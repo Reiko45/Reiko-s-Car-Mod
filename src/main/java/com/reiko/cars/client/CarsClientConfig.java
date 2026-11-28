@@ -10,6 +10,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue GPS_ON_MINIMAP;
     public static final ModConfigSpec.BooleanValue CARS_ON_MINIMAP;
     public static final ModConfigSpec.IntValue SIREN_VOLUME;
+    public static final ModConfigSpec.IntValue ALARM_VOLUME;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -19,6 +20,10 @@ public final class CarsClientConfig {
                         "200 is about as loud as they were up close before 1.39.3, and 0 silences them. They're also turned down",
                         "with Minecraft's Friendly Creatures volume.")
                 .defineInRange("sirenVolume", 100, 0, 200);
+        ALARM_VOLUME = builder.comment("How loud car alarms are, in percent: 100 is normal, 200 is about as loud as they were",
+                        "up close before 1.39.4, and 0 silences them (the owner is still told in chat). They're also turned",
+                        "down with Minecraft's Friendly Creatures volume.")
+                .defineInRange("alarmVolume", 100, 0, 200);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -59,6 +64,11 @@ public final class CarsClientConfig {
 
     public static boolean carsOnMinimap() {
         return !SPEC.isLoaded() || CARS_ON_MINIMAP.get();
+    }
+
+    /** 1 at the normal car alarm volume. */
+    public static float alarmVolume() {
+        return SPEC.isLoaded() ? ALARM_VOLUME.get() / 100.0F : 1.0F;
     }
 
     /** 1 at the normal siren volume. */

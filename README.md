@@ -199,7 +199,8 @@ Cars from before 1.12.0 have no keys yet: cut one before driving.
   open its trunk. It blares for half a minute with every light flashing, and its owner (if they're on) gets a chat
   message saying where it is and who set it off. The owner or anyone with its key stops it with **L**, with the
   key's lock button (right-click with the key; the car stays locked), or by getting in. Unlocked cars have no alarm.
-  A server can change how long alarms sound, or turn them off, with `driving.alarmSeconds`.
+  It carries about 48 blocks. A server can change how long alarms sound, or turn them off, with
+  `driving.alarmSeconds`; each player can set how loud they are with `alarmVolume` in `config/reikocars-client.toml`.
 
 All the keys can be changed under Controls, in the Reiko's Car Mod section.
 
@@ -1404,9 +1405,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `roadPaver.lampPrice` | `1.00` | What it pays for a Street Lamp |
 | `roadPaver.railingPrice` | `0.10` | What it pays for a block of wall for a bridge's railing |
 
-Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens are (`sirenVolume`, in
-percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose whether the GPS destination and their
-cars show on the minimap, in `config/reikocars-client.toml`.
+Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
+(`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose
+whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
 
