@@ -17,7 +17,8 @@ public final class SirenSound extends AbstractTickableSoundInstance {
         this.car = car;
         this.looping = true;
         this.delay = 0;
-        this.volume = 2.0F; // carries about 32 blocks
+        // The sound files carry their own level and a 48-block reach (sounds.json); this is the player's setting.
+        this.volume = CarsClientConfig.sirenVolume();
         this.pitch = car.carType() == CarType.AMBULANCE ? 0.9F : 1.0F;
         this.x = car.getX();
         this.y = car.getY();
@@ -38,5 +39,6 @@ public final class SirenSound extends AbstractTickableSoundInstance {
         x = car.getX();
         y = car.getY();
         z = car.getZ();
+        volume = CarsClientConfig.sirenVolume();
     }
 }

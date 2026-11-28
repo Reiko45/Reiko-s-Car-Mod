@@ -65,7 +65,8 @@
     "sounds": [
       {
         "name": "reikocars:siren",
-        "attenuation_distance": 64,
+        "volume": 0.45,
+        "attenuation_distance": 48,
         "stream": true
       }
     ],
@@ -215,7 +216,8 @@
     "sounds": [
       {
         "name": "reikocars:fire_siren",
-        "attenuation_distance": 64,
+        "volume": 0.75,
+        "attenuation_distance": 48,
         "stream": true
       }
     ],

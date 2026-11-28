@@ -3,6 +3,14 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.39.3
+
+- Sirens are quieter: the police car's and ambulance's by about 7 dB, the fire truck's (which was already quieter)
+  by about 2.5 dB, so all three are now as loud as each other. They also fade out over 48 blocks instead of
+  carrying about 128.
+- A new per-player setting, `sirenVolume` in `config/reikocars-client.toml`, in percent: 100 is the new normal,
+  200 is about as loud as before up close, and 0 silences them.
+
 ## 1.39.2
 
 - The ambulance's red crosses (on its sides, back doors and roof) are now a blue heart, the mod's own emblem. The

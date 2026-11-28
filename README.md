@@ -920,7 +920,7 @@ driver's side.
 ## Work vehicles
 
 - **Police car and ambulance:** the driver's **K** turns on the **light bar and siren**: the beacons flash red and
-  blue (the ambulance's red and white) and the siren wails until **K** turns them off. In the dark the beacons light
+  blue (the ambulance's red and white) and the siren wails until **K** turns them off; it carries about 48 blocks. In the dark the beacons light
   up the ground around the car too. The **ambulance** heals
   everyone riding in it except the driver, half a heart every two and a half seconds. Its emblem is a blue heart, the
   mod's own design: the red cross is a protected emblem (as are the red crescent, the red crystal and the Star of
@@ -1404,8 +1404,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `roadPaver.lampPrice` | `1.00` | What it pays for a Street Lamp |
 | `roadPaver.railingPrice` | `0.10` | What it pays for a block of wall for a bridge's railing |
 
-Each player can pick **mph** or **km/h**, turn the dashboard off, and (with Xaero's Minimap) choose whether the GPS
-destination and their cars show on the minimap, in `config/reikocars-client.toml`.
+Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens are (`sirenVolume`, in
+percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose whether the GPS destination and their
+cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
 
