@@ -3,6 +3,13 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.39.2
+
+- The ambulance's red crosses (on its sides, back doors and roof) are now a blue heart, the mod's own emblem. The
+  red cross is a protected emblem, reserved for the Red Cross and armed forces' medical services (the red crescent,
+  the red crystal and the Star of Life are restricted too), so games shouldn't use it. The ambulance is now fine to
+  show in videos and streams.
+
 ## 1.39.1
 
 - Parked cars are much lighter on the server: a car with nobody at the wheel, sitting still on the ground, skips its

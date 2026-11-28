@@ -922,7 +922,9 @@ driver's side.
 - **Police car and ambulance:** the driver's **K** turns on the **light bar and siren**: the beacons flash red and
   blue (the ambulance's red and white) and the siren wails until **K** turns them off. In the dark the beacons light
   up the ground around the car too. The **ambulance** heals
-  everyone riding in it except the driver, half a heart every two and a half seconds.
+  everyone riding in it except the driver, half a heart every two and a half seconds. Its emblem is a blue heart, the
+  mod's own design: the red cross is a protected emblem (as are the red crescent, the red crystal and the Star of
+  Life), so the ambulance carries none of them and is fine to show in videos and streams.
 - **Garbage truck:** put **Trash Cans** out by the road (anyone can throw things in them; they hold 27 stacks). Back
   the truck's hopper up to them (within 3.5 blocks of its back end) and press **G**: every can in reach is emptied
   and the trash is crushed and gone. Each can with anything in it pays the **Garbage Collector** job, at most once a
