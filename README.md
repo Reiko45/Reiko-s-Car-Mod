@@ -27,7 +27,8 @@ And **custom cars** are built by hand, part by part: put down a bare frame, bolt
 and seats from over 330 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
-practiced hand makes better parts than the bench can, and signs them.
+practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
+raise, drop, lean and **bounce** a car on hydraulics while you drive.
 
 **Custom motorcycles** go together the same way, from **8 frames** (chopper, bobber, touring bike, superbike, café racer, dirt
 bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
@@ -75,7 +76,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Forty-three **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Fifty-four **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -703,7 +704,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 336 parts, and 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles).
+are 14 frames and 337 parts, and 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -771,7 +772,7 @@ diamond gears).
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Lifted Suspension, Heavy-Duty Springs |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel |
@@ -893,6 +894,7 @@ part on a car, but every bike part goes on every bike frame, so put ape hangers 
   for it; a Long-Travel Fork and Swingarm stand it up off the ground, to go off the road.
 - **Sprockets** gear it: the Big Sprocket leaps away and runs out sooner, the Small Sprocket is for long roads.
 - **Wind:** the rider's most of what the wind catches on a bike, so a fairing does a lot for its top speed.
+- **Shift it yourself** if you like: see [Shifting for yourself](#shifting-for-yourself). A bike only needs its clutch to set off.
 - **It leans** into turns, its fork steers, and with enough engine it **pulls the front wheel up** as it leaves. Short bikes do
   it sooner than long ones.
 - **The kickstand** isn't needed, but without a Kickstand or a Center Stand the bike lies down on its side when you get off.
@@ -1005,7 +1007,7 @@ screen too, for anyone standing by.
 | Boost | a turbo or a supercharger | 30% less to 60% more (superchargers 20% to 40%) | More power, heat, pressure and knock |
 | Timing | the ignition | 4° to 8° either way, by the ignition | A little early makes more power, too early knocks |
 | Fuel Mixture | the fuel pump | 12% to 24% either way, by the pump | Rich runs cool and burns more, lean saves fuel and runs hot |
-| Front and Rear Height | coilovers or air suspension | 9 cm either way, or 13 cm down to 16 cm up on air | Low grips the road, high clears the rough |
+| Front and Rear Height | coilovers, air suspension or hydraulics | 9 cm either way, 13 cm down to 16 cm up on air, or 13 cm either way on hydraulics | Low grips the road, high clears the rough |
 
 What's set stays with the part, on or off the car, and a blueprint keeps it. Cars from the workbench don't go on a dyno: they
 have the Tuning Bench.
@@ -1043,6 +1045,50 @@ parts with it, or an engine's on an Engine Stand: one filling does 8 parts, or o
 A finish stays on when a car or a part is picked up, and goes along in a blueprint. A dye still works on it: it changes the
 color and keeps the finish. Paint doesn't stick to rusty parts, the engine isn't painted along with the rest of the car, and
 underglow isn't painted at all. What each finish is made with is a tag, `data/reikocars/tags/item/paint/`, for data packs.
+
+### Shifting for yourself
+
+A custom car with a **4-, 5- or 6-Speed Manual** or a **Sequential Gearbox** can shift itself, which is how it comes, or leave it
+to you. So can a custom motorcycle: a bike's gears go one after another anyway, so all its gearboxes are sequential. **J** at the
+wheel goes round the three ways; it's kept for you, for every car you drive:
+
+| | Shifts | Clutch | |
+| --- | --- | --- | --- |
+| Automatic | by itself | by itself | As every other car drives |
+| Stick | you | by itself | Can't go wrong: it won't take a gear that's too low |
+| Stick and clutch | you | you | The quickest, and the easiest to get wrong |
+
+- **Keys:** **X** shifts up, **Z** down, and holding **C** is the clutch. With the clutch in, the mouse wheel shifts too. Below
+  first gear is neutral, and below that reverse; **back** is only the brake.
+- **The dashboard** shows the gear and the engine's revs. An engine makes most of its power near its redline, in the red at the
+  end: shift just before it, and you're away quicker than the automatic is. Shift too soon and it bogs down.
+- **Setting off** with the clutch: hold it, shift into first, bring the revs up some, and let go with the gas still down. Too few
+  and it bogs, or stalls; too many and a powerful car **spins its tires**.
+- **A missed shift:** a gear won't go in without the clutch. It grinds, and you're in neither gear until you shift again,
+  properly. A sequential box needs the clutch only to set off. A worn-out or junk box misses now and then whatever you do.
+- **Stalling:** stopped in gear with the clutch out, the engine dies. Hold the clutch and the gas to start it again.
+- **A money shift** is too low a gear at too high a speed: the wheels turn the engine faster than it goes. A little over the redline
+  only wears it. Far over, and it can break (`customCars.engineFailures` turns that off).
+- Slowing down in gear, the engine helps. High gears and low revs save fuel, and working the engine hard burns more.
+
+Everybody nearby hears the shifts, and your engine's revs.
+
+### Air suspension and hydraulics
+
+With **Air Suspension** or **Hydraulics** at both ends (or at one, for that end alone), how the car sits is up to its driver,
+moving or not:
+
+- Hold **V**, and the **movement keys** lean it instead of steering (the car keeps going as it was): forward for the nose, back for
+  the tail, left and right for the sides. The **mouse wheel** raises and lowers all of it, and **B** drops it on the ground, or
+  if it's anywhere but level, brings it back.
+- **Air** goes up 19 cm and down 14, slowly. **B** by itself drops it and brings it back.
+- **Hydraulics** go up 44 cm, quickly. Lean one over as far as it goes and it's on **three wheels**, and drives like it. **B** by
+  itself makes it **hop**; press it again just as it lands and the next one's higher, up to about a block. Hold **V**, a
+  direction and **B** to hop only that end or side.
+- It rides as it's set: low turns sharper, high goes further off the road, and with a wheel in the air there's less grip. Slammed
+  on the ground at speed, it throws sparks.
+- The pumps run off the battery. A car with a trailer or a load on its back won't hop, and one that's missing a rim or a tire stays put
+  on its jacks. It's kept as it was set, till it's picked up.
 
 ### Liveries
 
@@ -1584,7 +1630,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 50 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 54 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1628,6 +1674,10 @@ before it (or the one before that) is done.
 | Rust Bucket | Finish a class F custom car | Built, Not Bought |
 | Masterpiece (challenge) | Finish a class S custom car; 100 experience | Built, Not Bought |
 | Hold On Tight | Use nitrous | Some Assembly Required |
+| Row Your Own | Go up through every gear with your own foot on the clutch, and miss none | Some Assembly Required |
+| Money Shift | Shift into far too low a gear, far too fast | Row Your Own |
+| Hop to It (goal) | Time your bounces until your hydraulics throw the car as high as they can | Some Assembly Required |
+| Three-Wheel Motion | Drive on hydraulics with a wheel up in the air | Hop to It |
 | Was That Important? | Have a part with loose bolts fall off while you're driving | Some Assembly Required |
 | Pick-a-Part | Take a part off a wreck | Some Assembly Required |
 | Back From the Dead (goal) | Restore a wreck; 50 experience | Pick-a-Part |
@@ -1649,7 +1699,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`) with an
@@ -1973,7 +2023,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, and (with Xaero's Minimap) choose
+(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -1997,7 +2047,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2016,6 +2066,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift
+./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -2168,7 +2220,7 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
@@ -2220,6 +2272,7 @@ tools/models/             builds every vehicle and block model, and the vehicles
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
+tools/sounds/             makes the gearbox's and the suspension's sounds (driving.py; it needs numpy and ffmpeg)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)

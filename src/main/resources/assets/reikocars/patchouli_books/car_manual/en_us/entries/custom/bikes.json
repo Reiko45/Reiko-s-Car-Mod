@@ -34,7 +34,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Riding:$() it steers by its fork and $(l)leans$() into turns. With enough engine, the front wheel comes up as you pull away, on a short bike sooner than on a long one.$(br2)Fit a $(l)kickstand$() or a center stand. Without one, it lies down when you get off.$(br2)A passenger fits if the frame has two seats, and the saddle's made for two."
+      "text": "$(l)Riding:$() it steers by its fork and $(l)leans$() into turns. With enough engine, the front wheel comes up as you pull away, on a short bike sooner than on a long one. You can $(l:custom/shifting)shift$(/l) for yourself.$(br2)Fit a $(l)kickstand$() or a center stand. Without one, it lies down when you get off.$(br2)A passenger fits if the frame has two seats, and the saddle's made for two."
     },
     {
       "type": "patchouli:image",

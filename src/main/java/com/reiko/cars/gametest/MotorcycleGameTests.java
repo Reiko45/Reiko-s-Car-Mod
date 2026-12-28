@@ -16,6 +16,7 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Gearbox;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartPicker;
@@ -260,6 +261,38 @@ public final class MotorcycleGameTests {
             ItemStack door = new ItemStack(ModItems.customPart(CustomParts.get("door_plain")));
             player.setItemInHand(InteractionHand.MAIN_HAND, door);
             check(helper, !Assembly.fit(player, bike, door, PartSlot.DOOR_FL) && door.getCount() == 1, "but not a door");
+            bike.discard();
+        });
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    /** A motorcycle's gearbox can be shifted by hand like a car's, and its fork and swingarm don't go up and down on a pump. */
+    @GameTest(template = EMPTY)
+    public static void bikesShiftByHand(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            for (CarType type : frames()) {
+                BuildStats stats = stats(type, Examples.of(type));
+                check(helper, stats.gears >= 4 && stats.gears <= 6 && stats.sequential && !stats.front.moves() && !stats.back.moves(), type.id() + " has gears to shift: " + stats.gears);
+            }
+            CustomCar bike = CustomCarGameTests.car(helper, CarType.SUPERBIKE_FRAME);
+            Build build = Examples.of(CarType.SUPERBIKE_FRAME);
+            bike.setBuild(build.with(PartSlot.TRANSMISSION, Fitted.tight(CustomParts.get("gearbox_race"))));
+            bike.setOwner(player);
+            bike.setFuel(1.0E9);
+            bike.setCharge(1.0F);
+            CarGameTests.giveKey(player, bike);
+            player.startRiding(bike, true);
+            check(helper, bike.stats().gears == 6 && bike.stats().sequential && !bike.shiftsByHand(), "six, one after another, shifting themselves");
+            Gearbox box = new Gearbox();
+            box.fit(6, true, 0.0);
+            box.use(Gearbox.Mode.STICK, 0.0, bike.topGear());
+            box.shift(true, 0.0, bike.topGear(), 0.5);
+            bike.shifted(player, box.pack(), Gearbox.Event.SHIFTED.ordinal(), 0.0F);
+            check(helper, bike.shiftsByHand() && bike.gearbox().gear() == 1, "in first: " + bike.gearbox().gear());
+            bike.setBuild(build.with(PartSlot.TRANSMISSION, Fitted.tight(CustomParts.get("gearbox_single"))));
+            check(helper, bike.stats().gears == 0, "an electric one has nothing to shift");
             bike.discard();
         });
         leave(helper, player);

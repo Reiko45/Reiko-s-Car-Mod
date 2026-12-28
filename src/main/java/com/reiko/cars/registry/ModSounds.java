@@ -48,6 +48,18 @@ public final class ModSounds {
     /** A charging station's connector going in and the power coming up. */
     public static final Supplier<SoundEvent> CHARGE = register("charging_station.charge");
 
+    /** A gear going in, and one that won't: teeth on teeth. */
+    public static final Supplier<SoundEvent> GEAR_SHIFT = register("car.gear_shift");
+    public static final Supplier<SoundEvent> GEAR_GRIND = register("car.gear_grind");
+    /** An engine shuddering to a stop, and one being turned a great deal too fast. */
+    public static final Supplier<SoundEvent> STALL = register("car.stall");
+    public static final Supplier<SoundEvent> OVER_REV = register("car.over_rev");
+    /** Air going into a suspension's bags, or out of them; and a hydraulic pump running, and throwing a car in the air. */
+    public static final Supplier<SoundEvent> AIR_UP = register("car.air_up");
+    public static final Supplier<SoundEvent> AIR_OUT = register("car.air_out");
+    public static final Supplier<SoundEvent> PUMP_UP = register("car.pump_up");
+    public static final Supplier<SoundEvent> HOP = register("car.hop");
+
     private ModSounds() {
     }
 

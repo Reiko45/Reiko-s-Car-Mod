@@ -74,6 +74,16 @@ public final class BuildStats {
     public final double charging;
     /** Ticks of nitrous in a full bottle. */
     public final int nitrous;
+    /** The gears its driver can shift for themselves (0 in one that only shifts itself), and whether it's a sequential box. */
+    public final int gears;
+    public final boolean sequential;
+    /** How likely a gear is not to go in, done right: a worn out or badly made box's, 0 to 1. */
+    public final double balky;
+    /** What the suspension at each end does while it's driven, if anything. */
+    public final Stance.End front;
+    public final Stance.End back;
+    /** How much harder it'd pull if its tires held on, and how much harder they'd let it, as shares of what it does. */
+    public final double spare;
     private final boolean drivesFront;
     private final boolean drivesRear;
     /** The share of a crash's damage that still gets through. */
@@ -164,7 +174,16 @@ public final class BuildStats {
         // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
         double pull = 0.012 * Math.pow(wheelPower / 150.0, 0.8) / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9) * stat(build, PartSlot.TRANSMISSION, "pull")
                 * this.engine.spread * (1.0 - 0.035 * gearing) * (1.0 + sums.spin);
-        this.acceleration = Math.min(pull, 0.034 * traction * Math.max(0.3, grip));
+        double holds = 0.034 * traction * Math.max(0.3, grip);
+        this.acceleration = Math.min(pull, holds);
+        this.spare = holds / Math.max(pull, 1.0E-4);
+        Fitted box = build.get(PartSlot.TRANSMISSION);
+        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || build.has(slot)) && PartSlot.TIRES.stream().allMatch(slot -> !frame.has(slot) || build.has(slot));
+        this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
+        this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
+        this.gears = box == null ? 0 : (int) box.part().stat("speeds");
+        this.sequential = box != null && box.part().stat("sequential") > 0.0F;
+        this.balky = box == null || sequential ? 0.0 : (box.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * box.rust();
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
             // (On two wheels, it's the front one that stops you.)
@@ -260,6 +279,11 @@ public final class BuildStats {
                 }
             }
         }
+    }
+
+    private static Stance.End moves(Build build, PartSlot slot) {
+        float reach = stat(build, slot, "reach");
+        return reach <= 0.0F ? Stance.End.FIXED : new Stance.End(reach, stat(build, slot, "sink"), stat(build, slot, "hops") > 0.0F);
     }
 
     private static double good(Build build, PartSlot slot, String name) {

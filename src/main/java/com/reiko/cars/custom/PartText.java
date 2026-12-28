@@ -170,6 +170,12 @@ public final class PartText {
         if (part.stat("solo") > 0) {
             line(out, "solo");
         }
+        if (part.stat("speeds") > 0) {
+            line(out, part.stat("sequential") > 0 ? "sequential" : "speeds", (int) part.stat("speeds"));
+        }
+        if (part.stat("reach") > 0) {
+            line(out, part.stat("hops") > 0 ? "hops" : "moves");
+        }
         if (part.stat("wide") > 0) {
             line(out, "wide");
         }

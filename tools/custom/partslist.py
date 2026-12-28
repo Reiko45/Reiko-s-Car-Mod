@@ -26,6 +26,12 @@ meaning something to com.reiko.cars.custom.BuildStats:
   glow     underglow: 1 steady, 2 slow pulse, 3 running round the car, 4 rainbow, 5 brighter with speed
   flames   1 if it spits flames when the driver lifts off (exhaust tips)
 
+What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
+
+  speeds   gears a manual gearbox has     sequential   1 if it goes up and down one gear at a time, without the clutch
+  reach    pixels a suspension raises the body, over how it's set                 sink   and how far it lets it down
+  hops     1 if it does it quickly enough to throw the car off the ground
+
 What a part's set to on the dyno (see com.reiko.cars.custom.Dial):
 
   up       how many steps it can be turned up             down   and how many down
@@ -148,10 +154,10 @@ PARTS = {
     # ---- power to the wheels ----
     "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92), "Slushy and simple."),
     "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08), "Always in the right gear."),
-    "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02), "Tough and old."),
-    "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05), "The one most cars should have."),
-    "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1), "Close gears for fast cars."),
-    "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2), "Straight-cut gears out of a race car."),
+    "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02, speeds=4), "Tough and old. Shift it yourself, or let it."),
+    "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05, speeds=5), "The one most cars should have. Shift it yourself, or let it."),
+    "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1, speeds=6), "Close gears for fast cars."),
+    "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2, speeds=6, sequential=1), "Straight-cut gears out of a race car. Up and down without the clutch."),
     "transmission_heavy": ("Heavy-Duty Transmission", 130, "2 iron_block, 8 iron_gear", dict(rating=1000, gears=1.0, pull=1.12, carry=.25), "Low gears for towing."),
     "transmission_cvt": ("CVT", 40, "8 iron, 3 iron_gear, 2 chain", dict(rating=190, gears=1.05, pull=1.04, burn=.88), "One belt and no gears. Saves fuel; hates power."),
     "transmission_single": ("Single-Speed Drive", 28, "8 iron, 3 iron_gear, 1 gold_gear", dict(rating=1000, gears=1.5, pull=1.18), "All an electric motor needs."),
@@ -177,7 +183,8 @@ PARTS = {
     "suspension_stock": ("Stock Suspension", 32, "6 iron, 1 slime", dict(), "Coil springs and ordinary shocks."),
     "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
     "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02, up=3, down=3), "Race shocks inside race springs, set as high or low as you like on a dyno."),
-    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4), "Rides on bags of air, let down or pumped up on a dyno."),
+    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4, reach=3, sink=2.2), "Rides on bags of air: let it down or pump it up as you drive."),
+    "suspension_hydraulic": ("Hydraulics", 58, "10 iron, 4 copper, 1 piston, 2 gold_gear, 4 redstone", dict(turn=-.05, carry=.05, up=4, down=4, reach=7, sink=2.5, hops=1), "Pumps and chrome rams. Raise it, drop it, lean it over, or bounce it off the ground."),
     "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),

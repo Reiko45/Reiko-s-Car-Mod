@@ -1,0 +1,28 @@
+{
+  "name": "Shifting for Yourself",
+  "icon": "reikocars:transmission_manual6",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A manual or sequential gearbox, on a car or a motorcycle, shifts itself, unless you'd rather. At the wheel, $(k:key.reikocars.shifting) goes round three ways:$(li)$(l)Automatic$()$(li)$(l)Stick$(): you shift. It won't let you go wrong.$(li)$(l)Stick and clutch$(): it's all up to you. Quickest, in good hands.$(br2)$(k:key.reikocars.shift_up) shifts up and $(k:key.reikocars.shift_down) down. Holding $(k:key.reikocars.clutch) is the clutch."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shifting.png"
+      ],
+      "border": true,
+      "text": "Second gear, and time for third."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Setting off:$() hold $(k:key.reikocars.clutch), shift up into first, press the gas, and let go of the clutch as the revs come up. Too few revs and it bogs; too many and the tires spin.$(br2)$(l)On the move:$() the bar by the gear is the engine's revs. It pulls hardest near the red. Hold the clutch, shift, let go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Going wrong:$()$(li)No clutch, no gear: it grinds, and you're in neither. Shift again.$(li)Stopped in gear, it $(l)stalls$(). Hold the clutch and the gas to start it.$(li)Too low a gear, too fast, and the wheels spin the engine past its red: a $(l)money shift$(). It can break it.$(br2)A sequential box only needs the clutch to set off."
+    }
+  ]
+}

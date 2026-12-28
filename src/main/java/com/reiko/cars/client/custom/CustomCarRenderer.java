@@ -31,6 +31,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
         if (look != null) {
             CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), distance, onStands);
+            look.sit(car.stance(), partialTick);
             if (car.isOnDyno()) {
                 look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
             }

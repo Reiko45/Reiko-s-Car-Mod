@@ -898,6 +898,27 @@ def suspension_air(m, s):
     P.tube(m, "trim", (-3.0, 2.4, 2.6), (3.0, 2.4, 2.6), 0.85, M.brushed((200, 203, 210)), 8, "air_tank", "airtank")
 
 
+def suspension_hydraulic(m, s):
+    """Chrome rams on short coils, a pump and its tank between them, and braided hoses out to each side."""
+    chrome, gold = M.chrome, M.brushed((214, 168, 62))
+    arms(m, 4.8, s.track - 2.4, -0.9, -1.5, chrome)
+    knuckle(m, s, M.brushed((150, 153, 160)))
+    h, x, xt = top(s), s.track - 3.4, s.track - 5.0
+    for q in (-1, 1):
+        at = lambda y: q * (x + (xt - x) * (y + 1.0) / (h + 1.0))
+        m.rod("trim", (q * x, -1.0, 0), (at(h), h, 0), 0.42, chrome, "ram", square=False)
+        coil(m, at(-0.2), -0.6, 1.0, 0, 1.0, gold, 3)
+        P.tube(m, "trim", (at(1.9), 1.2, 0), (at(1.9), h - 0.5, 0), 0.92, chrome, 10, "cylinder", "hydrocylinder")
+        for y in (1.25, h - 0.55):
+            P.tube(m, "trim", (at(1.9), y - 0.18, 0), (at(1.9), y + 0.18, 0), 1.12, gold, 10, "cylinder_ring", "hydroring")
+        cable(m, [(at(1.9), h - 1.1, 0.8), (q * 4.0, h - 0.6, 2.0), (q * 1.7, 2.9, 2.9)], 0.17, M.on(M.steel, M.slats((196, 199, 206), (120, 124, 132), 0.4, 0.4)))
+    m.box("trim", -2.0, 1.1, 2.2, 2.0, 2.7, 3.6, M.brushed((200, 203, 210)), name="pump_block")
+    P.tube(m, "trim", (-1.9, 3.3, 2.9), (1.9, 3.3, 2.9), 0.85, chrome, 10, "pump_tank", "pumptank")
+    for q in (-1, 1):
+        P.tube(m, "trim", (q * 2.0, 1.9, 2.9), (q * 3.5, 1.9, 2.9), 0.62, M.flat((34, 35, 39), 0.05), 8, "pump_motor", "pumpmotor")
+        P.tube(m, "trim", (q * 3.5, 1.9, 2.9), (q * 3.7, 1.9, 2.9), 0.7, gold, 8, "pump_motor", "pumpcap")
+
+
 def sway_bar(m, s, r, mat, ends):
     x, y = s.track - 3.4, -0.2
     m.rod("trim", (-x + 1.2, y, -2.8), (x - 1.2, y, -2.8), r, mat, "sway_bar", square=False)
@@ -976,7 +997,7 @@ PARTS |= {
     "steering_quick": ("size", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
     "suspension_leaf": ("axle", suspension_leaf), "suspension_stock": ("axle", suspension_stock), "suspension_lowered": ("axle", suspension_lowered),
     "suspension_coilover": ("axle", suspension_coilover), "suspension_air": ("axle", suspension_air), "suspension_lift": ("axle", suspension_lift),
-    "suspension_heavy": ("axle", suspension_heavy),
+    "suspension_heavy": ("axle", suspension_heavy), "suspension_hydraulic": ("axle", suspension_hydraulic),
     "sway_bar_steel": ("axle", lambda m, s: sway_bar(m, s, 0.32, M.black, M.rubber)), "sway_bar_race": ("axle", lambda m, s: sway_bar(m, s, 0.45, M.flat((206, 40, 36), 0.04), M.brushed((200, 203, 210)))),
     "brake_drum": one(brake_drum), "brake_disc": one(brake_disc), "brake_sport": one(brake_sport), "brake_ceramic": one(brake_ceramic),
 }

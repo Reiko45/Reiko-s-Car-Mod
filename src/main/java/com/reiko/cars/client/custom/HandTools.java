@@ -321,7 +321,7 @@ public final class HandTools {
 
     private static void write(Workpiece car, Layout layout, Piece piece, Vec3 eye, PoseStack.Pose pose, VertexConsumer consumer, int color) {
         PartMesh mesh = piece.mesh;
-        Spot spot = car.spot();
+        Spot spot = piece.wheel >= 0 ? car.spot().wheels() : car.spot();
         float size = (float) spot.pixel();
         float[] at = new float[3];
         // Where the model's zero is, and which way it goes from there along each of its axes.

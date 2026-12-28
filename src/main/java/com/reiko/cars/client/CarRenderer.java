@@ -101,6 +101,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (hurt > 0.0F) {
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 40.0F * car.getHurtDir()));
         }
+        sit(poseStack, car, partialTick);
         boolean near = near(entityRenderDispatcher, car);
         model.showDetail(near);
         boolean wrecked = wreck.setup(car);
@@ -461,6 +462,19 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             poseStack.translate(sin * back, 0.0, -cos * back);
             poseStack.mulPose(new Quaternionf().rotationAxis(up * Mth.DEG_TO_RAD, -cos, 0.0F, -sin));
             poseStack.translate(-sin * back, 0.0, cos * back);
+        }
+    }
+
+    /**
+     * Raises, drops and leans a custom car's body as its driver's set it on its air suspension or hydraulics, in the pose with the
+     * model's pixels at (x, y, z) / 16. (Its wheels stay where they are: see CustomCarModel.)
+     */
+    static void sit(PoseStack poseStack, CarEntity car, float partialTick) {
+        org.joml.Matrix4f body = car instanceof com.reiko.cars.custom.CustomCar custom ? custom.stance().body(partialTick) : null;
+        if (body != null) {
+            poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
+            poseStack.mulPose(body);
+            poseStack.scale(16.0F, 16.0F, 16.0F);
         }
     }
 
