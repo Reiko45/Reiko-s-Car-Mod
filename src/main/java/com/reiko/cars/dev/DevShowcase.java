@@ -1936,6 +1936,7 @@ public final class DevShowcase {
         java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 12.0, (i / 4 - 1) * 12.0};
         com.reiko.cars.custom.CustomCar[] ridden = new com.reiko.cars.custom.CustomCar[1];
         at(20, mc -> {
+            com.reiko.cars.client.CarsClientConfig.setShifting(com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
             mc.options.hideGui = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             server(mc, player -> {
@@ -2950,7 +2951,10 @@ public final class DevShowcase {
         at(t + 24, mc -> shot(mc, "gearbox_over_revved"));
         at(t + 60, mc -> mc.options.keyDown.setDown(true));
         at(t + 130, mc -> shot(mc, "gearbox_stalled"));
-        at(t + 131, mc -> mc.stop());
+        at(t + 131, mc -> {
+            com.reiko.cars.client.CarsClientConfig.setShifting(com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC); // (it's kept)
+            mc.stop();
+        });
     }
 
     // ---- a part made by hand on the lathe and the mill, and signed: ./gradlew runClient -Pshowcase=machineshop ----
