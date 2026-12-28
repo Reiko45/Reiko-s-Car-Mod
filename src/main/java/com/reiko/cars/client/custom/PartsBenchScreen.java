@@ -11,6 +11,7 @@ import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartRecipe;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.custom.ShoppingList;
@@ -226,7 +227,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             if (part != null && part.kind() != kind) {
                 kind = part.kind();
                 y += row == null ? 0 : CELL;
-                rows.add(new Row(part.isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : kind.displayName(), List.of(), y));
+                rows.add(new Row(part.kindName(), List.of(), y));
                 y += HEADER;
                 row = null;
             }
@@ -457,6 +458,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             FrameKind frame = FrameKind.of(car.carType());
+            if (frame.bike) {
+                return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
+                        Component.translatable("item.reikocars.frame.rake", Math.round(frame.rake)),
+                        Component.translatable(frame.has(PartSlot.REAR_SUSPENSION) ? "item.reikocars.frame.swingarm" : "item.reikocars.frame.hardtail"));
+            }
             return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
                     Component.translatable("item.reikocars.frame.doors", frame.doors),
                     Component.translatable(frame.rearEngine ? "item.reikocars.frame.engine_back" : "item.reikocars.frame.engine_front"));

@@ -159,7 +159,16 @@ public final class PartText {
         share(out, "snow", part.stat("snow"));
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         if (part.stat("lift") != 0) {
-            out.add(Component.translatable(part.stat("lift") > 0 ? "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
+            out.add(Component.translatable(part.stat("lift") > 0 ? part.isBike() ? "part_stat.reikocars.lift_bike" : "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
+        }
+        if (part.stat("long") > 0) {
+            line(out, "long");
+        }
+        if (part.stat("ratio") != 0) {
+            line(out, part.stat("ratio") > 0 ? "ratio_tall" : "ratio_short");
+        }
+        if (part.stat("solo") > 0) {
+            line(out, "solo");
         }
         if (part.stat("wide") > 0) {
             line(out, "wide");
@@ -167,7 +176,7 @@ public final class PartText {
         if (part.stat("flames") > 0) {
             line(out, "flames");
         }
-        share(out, "down", part.stat("down"));
+        share(out, "down", part.stat("press"));
         share(out, "drag", part.stat("drag"));
         share(out, "armor", part.stat("armor"));
         share(out, "carry", part.stat("carry"));

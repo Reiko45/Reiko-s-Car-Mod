@@ -41,13 +41,16 @@ public final class Assembly {
         if (part.kind().group == PartKind.Group.ENGINE) {
             return Component.translatable("custom.reikocars.goes_in_engine", part.displayName());
         }
-        if (slot.kind != part.kind() || !frame.has(slot)) {
+        if (part.isBike() != frame.bike) {
+            return Component.translatable(frame.bike ? "custom.reikocars.for_cars" : "custom.reikocars.for_bikes", part.displayName());
+        }
+        if (!frame.takes(slot, part)) {
             return Component.translatable("custom.reikocars.no_place", part.displayName());
         }
         if (build.has(slot)) {
             return Component.translatable("custom.reikocars.taken", frame.slotName(slot), build.part(slot).displayName());
         }
-        for (PartSlot need : slot.needs()) {
+        for (PartSlot need : frame.needs(slot)) {
             if (!build.has(need)) {
                 return Component.translatable("custom.reikocars.needs_first", frame.slotName(need));
             }
@@ -93,9 +96,18 @@ public final class Assembly {
         return null;
     }
 
-    /** What has to come off before {@code slot} can be reached, or null. An engine behind the seats isn't under the hood. */
+    /**
+     * What has to come off before {@code slot} can be reached, or null. An engine behind the seats isn't under the hood; a
+     * motorcycle's is out in the open, unless there's a full fairing round it.
+     */
     @Nullable
     static PartSlot inTheWay(FrameKind frame, Build build, PartSlot slot) {
+        if (frame.bike && build.has(PartSlot.FRONT_END, "fairing_race") && switch (slot) {
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, RADIATOR, EXHAUST -> true;
+            default -> false;
+        }) {
+            return PartSlot.FRONT_END;
+        }
         for (PartSlot way : slot.blockedBy()) {
             if (build.has(way) && !(way == PartSlot.HOOD && (frame.rearEngine || build.has(PartSlot.HOOD, "hood_cutout")))) {
                 return way;
@@ -120,7 +132,7 @@ public final class Assembly {
     /** Why what's in {@code slot} can't come off, or null if it can. */
     @Nullable
     public static Component stuck(FrameKind frame, Build build, PartSlot slot) {
-        for (PartSlot other : slot.holds()) {
+        for (PartSlot other : frame.holds(slot)) {
             if (build.has(other)) {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
             }
@@ -132,6 +144,7 @@ public final class Assembly {
     /**
      * Which slot {@code part} goes in, for someone at {@code from} looking along {@code way} (in the model's pixels): of the ones
      * it can go in, the nearest to where they're looking, and to them; if it can't go in any, an empty one, or any, to say why not.
+     * Null if this frame hasn't anywhere for a part of its kind.
      */
     @Nullable
     public static PartSlot slotFor(Layout layout, CustomPart part, Vec3 from, Vec3 way) {
@@ -388,7 +401,7 @@ public final class Assembly {
     /** {@code slot}'s part comes off the car on the road, and anything on it with it: bounced away as items. */
     static void fallOff(CustomCar car, PartSlot slot) {
         Vec3 at = car.partPosition(slot);
-        for (PartSlot other : slot.holds()) {
+        for (PartSlot other : car.frame().holds(slot)) {
             if (car.build().has(other)) {
                 fallOff(car, other);
             }

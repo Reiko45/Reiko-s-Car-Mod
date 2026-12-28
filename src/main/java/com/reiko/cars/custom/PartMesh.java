@@ -75,7 +75,7 @@ public final class PartMesh {
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
             details = java.util.Arrays.copyOf(details, faces + count);
-            painted |= bone == BODY || bone == UP_PAINT || bone == GLOW_IN_FILE && !part.equals("underglow_rainbow");
+            painted |= bone == BODY || bone == UP_PAINT || bone == GLOW_IN_FILE && !part.endsWith("_rainbow");
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
                 details[face] = detail;

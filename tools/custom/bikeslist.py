@@ -173,7 +173,7 @@ PARTS = {
     "fairing_windshield": ("Bike Windshield", 3, "2 glass, 1 nugget", dict(drag=-.04), "Tall and clear, on brackets. No bugs in your teeth."),
     "fairing_batwing": ("Batwing Fairing", 9, "4 iron, 1 glass, 1 redstone", dict(drag=-.08), "Wide as a barn door, with a stereo in it."),
     "fairing_number": ("Number Board", 1, "1 slime, 1 white", dict(), "Lucky number seven."),
-    "fairing_race": ("Full Race Fairing", 8, "5 iron, 1 glass, 3 coal", dict(drag=-.30, down=.02, fixed=1), "Nose, sides and belly: everything's out of the wind but your elbows."),
+    "fairing_race": ("Full Race Fairing", 8, "5 iron, 1 glass, 3 coal", dict(drag=-.30, press=.02, fixed=1), "Nose, sides and belly: everything's out of the wind but your elbows."),
     "fairing_half": ("Half Fairing", 5, "3 iron, 1 glass", dict(drag=-.18, fixed=1), "The top half, with the engine left showing."),
     "fairing_beak": ("Adventure Fairing", 6, "3 iron, 1 glass, 1 slime", dict(drag=-.12, rough=.03, fixed=1), "A tall screen and a beak like a bird's."),
     "panel_oval": ("Oval Side Covers", 2, "1 iron, 1 nugget", dict(), "Plain, with a chrome badge."),

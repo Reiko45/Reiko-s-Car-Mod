@@ -38,11 +38,21 @@ public final class PartPreview {
 
     private static Shape shape(CustomPart part) {
         return SHAPES.computeIfAbsent(part, key -> {
-            PartSlot slot = PartSlot.of(key.kind()).getFirst();
-            // An engine for the ones that bolt to it, and pipes for exhaust tips.
-            Layout layout = Layout.of(FrameKind.of(CarType.MIDSIZE_FRAME), slot.needs().contains(PartSlot.ENGINE)
-                    ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
-                    : slot.needs().contains(PartSlot.EXHAUST) ? Build.EMPTY.with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock"))) : Build.EMPTY);
+            FrameKind frame = FrameKind.of(key.isBike() ? CarType.CAFE_FRAME : CarType.MIDSIZE_FRAME);
+            PartSlot slot = PartSlot.of(key.kind()).stream().filter(each -> frame.takes(each, key)).findFirst().orElseThrow();
+            // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
+            Build under = Build.EMPTY;
+            for (PartSlot need : frame.needs(slot)) {
+                String with = switch (need) {
+                    case ENGINE -> key.isBike() ? "engine_parallel_twin" : "engine_v8";
+                    case EXHAUST -> "exhaust_stock";
+                    case STEERING_WHEEL -> key.isBike() ? "bars_street" : null;
+                    case REAR_BODY -> key.isBike() ? "tail_classic" : null;
+                    default -> null;
+                };
+                under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
+            }
+            Layout layout = Layout.of(frame, under);
             List<Piece> pieces = layout.pieces(slot, key);
             float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
             float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};

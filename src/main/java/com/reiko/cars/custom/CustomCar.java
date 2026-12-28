@@ -82,6 +82,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private double paceBefore;
     private int pulling;
     private int flames;
+    /** On a client, for a motorcycle's wheelies: how fast it's gaining speed, and how far up its front wheel is. */
+    private double gaining;
+    private double gainedFrom;
+    private float wheelie;
+    private float wheelieBefore;
     /** Ticks until it's let go of a dyno that's stopped turning it. */
     private int dynoTicks;
 
@@ -468,7 +473,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return rough + (1.0 - rough) * stats().rough;
     }
 
-    /** What most of its tires are, for the weather. */
+    /** What most of its tires are (or both of them), for the weather. */
     @Override
     public Upgrades.Tires tireKind() {
         int[] count = new int[Upgrades.Tires.values().length];
@@ -476,15 +481,15 @@ public final class CustomCar extends CarEntity implements Workpiece {
             CustomPart tire = build().part(slot);
             if (tire != null) {
                 count[(switch (tire.id()) {
-                    case "tire_sport", "tire_slick" -> Upgrades.Tires.SPORT;
+                    case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
                     case "tire_winter" -> Upgrades.Tires.WINTER;
-                    case "tire_mud", "tire_all_terrain" -> Upgrades.Tires.OFF_ROAD;
+                    case "tire_mud", "tire_all_terrain", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
                     default -> Upgrades.Tires.STOCK;
                 }).ordinal()]++;
             }
         }
         for (Upgrades.Tires kind : Upgrades.Tires.values()) {
-            if (count[kind.ordinal()] >= 3) {
+            if (count[kind.ordinal()] >= Math.min(3, carType().wheels)) {
                 return kind;
             }
         }
@@ -540,7 +545,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public int seatCount() {
-        return build().has(PartSlot.SEATS) ? frame().seats.size() : 0;
+        CustomPart seat = build().part(PartSlot.SEATS);
+        return seat == null ? 0 : seat.stat("solo") > 0.0F ? 1 : frame().seats.size();
     }
 
     @Override
@@ -558,6 +564,14 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public String storageKey() {
+        if (carType().isBike()) {
+            CustomPart bags = build().part(PartSlot.ROOF_EXTRA);
+            return switch (bags == null ? "" : bags.id()) {
+                case "bags_top_box" -> "container.reikocars.top_box";
+                case "bags_bedroll" -> "container.reikocars.duffel";
+                default -> "container.reikocars.saddlebags";
+            };
+        }
         CustomPart rear = build().part(PartSlot.REAR_BODY);
         return switch (rear == null ? "" : rear.id()) {
             case "rear_bed", "rear_flatbed" -> "container.reikocars.truck_bed";
@@ -629,7 +643,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
             case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME -> 0.9F;
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
             case HAULER_FRAME -> 0.7F;
-            default -> 1.0F;
+            case CHOPPER_FRAME, TOURER_FRAME -> 1.05F;
+            case MINI_BIKE_FRAME -> 1.7F;
+            default -> carType().isBike() ? 1.3F : 1.0F;
         };
     }
 
@@ -883,7 +899,10 @@ public final class CustomCar extends CarEntity implements Workpiece {
     protected void crashed(double impact, double angle) {
         double ahead = Math.cos(angle);
         double left = Math.sin(angle);
-        List<PartSlot> hit = ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
+        List<PartSlot> hit = carType().isBike() ? ahead > 0.6 ? List.of(PartSlot.FENDERS, PartSlot.HEADLIGHTS, PartSlot.FRONT_END, PartSlot.RADIATOR)
+                : ahead < -0.6 ? List.of(PartSlot.TAILLIGHTS, PartSlot.REAR_BODY, PartSlot.SPOILER, PartSlot.ROOF_EXTRA)
+                : List.of(PartSlot.MIRRORS, PartSlot.PEGS, PartSlot.SKIRTS, PartSlot.EXHAUST)
+                : ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
                 : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST_TIPS,
                         PartSlot.EXHAUST)
                 : left > 0.0 ? List.of(PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.MIRRORS, PartSlot.SKIRTS)
@@ -914,7 +933,47 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
+        if (carType().isBike()) {
+            lift();
+        }
         backfire();
+    }
+
+    /** A motorcycle that gathers speed hard enough gets its front wheel off the ground: the longer it is, the harder that has to be. */
+    private void lift() {
+        double pace = displaySpeed();
+        gaining += (pace - gainedFrom - gaining) * 0.35;
+        gainedFrom = pace;
+        double takes = 0.0145 * (frame().rearAxle - layout().hub(0)[2]) / 24.0;
+        float target = isVehicle() && pace > 0.05 ? (float) Mth.clamp((gaining - takes) * 2400.0, 0.0, 27.0) : 0.0F;
+        wheelieBefore = wheelie;
+        wheelie += (target - wheelie) * (target > wheelie ? 0.22F : 0.14F);
+        if (target == 0.0F && wheelie < 0.05F) {
+            wheelie = 0.0F;
+        }
+    }
+
+    @Override
+    public float wheelie(float partialTick) {
+        return Mth.lerp(partialTick, wheelieBefore, wheelie);
+    }
+
+    @Override
+    public double rearWheel() {
+        return frame().rearAxle / 16.0;
+    }
+
+    /** Upright while something else holds it up, or there's something under it; or over as far as its kickstand has it. */
+    @Override
+    protected float parkedLean() {
+        return isOnDyno() || isPassenger() || Math.abs(displaySpeed()) > 0.1 ? 0.0F : layout().leans();
+    }
+
+    /** (It takes less and less turning of the bars, the faster a motorcycle's going: it leans instead.) */
+    @Override
+    public float steerAngle(float partialTick) {
+        float angle = super.steerAngle(partialTick);
+        return carType().isBike() ? angle * (float) (1.0 - 0.7 * Math.min(1.0, Math.abs(displaySpeed()) / 0.35)) : angle;
     }
 
     /** Exhaust tips with a spark in them light what's left in the pipes when the driver lifts off, going fast, after pulling hard. */

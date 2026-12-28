@@ -124,7 +124,7 @@ public final class CustomCarIcons {
      * little from above, {@code size} across from end to end.
      */
     public static void pose(PoseStack pose, FrameKind frame, float size, float yaw) {
-        float scale = size / Math.max(2.4F, frame.type.length * 0.94F);
+        float scale = size / Math.max(frame.bike ? 1.75F : 2.4F, frame.type.length * 0.94F);
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));

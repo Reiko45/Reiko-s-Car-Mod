@@ -175,7 +175,25 @@ public enum CarType {
     TRIKE_FRAME(2.0f, 1.75f, 3.4f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 5.1f, 6, 144, 0xA7ABB0, 7, false, 0, 3, GASOLINE, noFifthWheel(),
             seat(6, 0), seat(-6, 0)),
     ROADSTER_FRAME(2.1f, 1.55f, 3.85f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
-            seat(6, 0), seat(-6, 0));
+            seat(6, 0), seat(-6, 0)),
+
+    // And the ones for motorcycles.
+    CHOPPER_FRAME(1.1f, 1.5f, 2.85f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.0f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 7)),
+    BOBBER_FRAME(1.1f, 1.45f, 2.35f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.9f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 7)),
+    TOURER_FRAME(1.1f, 1.5f, 2.5f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.6f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 7), seat(0, 13)),
+    SUPERBIKE_FRAME(1.1f, 1.45f, 2.25f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 4.8f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 6), seat(0, 12)),
+    CAFE_FRAME(1.1f, 1.4f, 2.25f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 4.9f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 6), seat(0, 11)),
+    MOTOCROSS_FRAME(1.1f, 1.6f, 2.35f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 5.2f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 5)),
+    ADVENTURE_FRAME(1.1f, 1.6f, 2.4f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 4.4f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 6), seat(0, 12)),
+    MINI_BIKE_FRAME(0.9f, 1.2f, 1.55f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 5.6f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 5));
 
     /** Every finished vehicle, in order: all but the frames for building your own. */
     public static final CarType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(CarType[]::new);
@@ -295,12 +313,12 @@ public enum CarType {
         return tankBuckets * fuel.bucketEnergy;
     }
 
-    /** A motorcycle: two wheels, leans into turns. */
     /** Whether its riders sit in the open, so people nearby hear its radio better: the convertible, the tractor, the bikes. */
     public boolean openTop() {
         return this == CONVERTIBLE || this == FARM_TRACTOR || isBike();
     }
 
+    /** A motorcycle: two wheels, leans into turns. */
     public boolean isBike() {
         return wheels == 2;
     }

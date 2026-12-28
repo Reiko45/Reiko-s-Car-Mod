@@ -9,6 +9,10 @@ import net.minecraft.network.chat.Component;
  * A place on a frame where a part goes. Some need another part there first ({@link #needs}), and some can't be reached with
  * another in the way ({@link #blockedBy}). A car won't start until its {@link #core} parts are all on, and tight; the rest it can
  * do without, and if they're loose they can fall off on the road.
+ *
+ * <p>A motorcycle's parts go in the same places as a car's that come nearest: its fork is its front suspension, the clamps that
+ * hold that its steering, its handlebars its steering wheel, and it has only the left one of each pair of wheels. What they're
+ * called on one, and what needs what, is for its {@link FrameKind} to say.
  */
 public enum PartSlot {
     FRONT_SUSPENSION(PartKind.SUSPENSION, true),
@@ -77,7 +81,10 @@ public enum PartSlot {
     VALVETRAIN(PartKind.VALVETRAIN, false),
     TIMING(PartKind.TIMING, false),
     FLYWHEEL(PartKind.FLYWHEEL, false),
-    COVERS(PartKind.COVERS, false);
+    COVERS(PartKind.COVERS, false),
+    // Only on a motorcycle.
+    PEGS(PartKind.PEGS, false),
+    KICKSTAND(PartKind.KICKSTAND, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -118,7 +125,22 @@ public enum PartSlot {
         };
     }
 
-    /** What must be on the car before this can be. */
+    /** What must be on a motorcycle before this can be: from the clamps down to the front wheel, and from the engine back to the other. */
+    List<PartSlot> bikeNeeds() {
+        return switch (this) {
+            case FRONT_SUSPENSION, STEERING_WHEEL, DASHBOARD, HEADLIGHTS, FRONT_END -> List.of(STEERING);
+            case BRAKES_FL, RIM_FL, FENDERS -> List.of(FRONT_SUSPENSION);
+            case BRAKES_RL, RIM_RL -> List.of(REAR_SUSPENSION);
+            case DRIVETRAIN -> List.of(TRANSMISSION, REAR_SUSPENSION);
+            case DIFFERENTIAL -> List.of(DRIVETRAIN);
+            case MIRRORS -> List.of(STEERING_WHEEL);
+            case TAILLIGHTS -> List.of(REAR_BODY);
+            case STEERING, SPOILER, ROOF_EXTRA -> List.of();
+            default -> needs();
+        };
+    }
+
+    /** What must be on the car before this can be. (On a frame, {@link FrameKind#needs} is what to ask: a motorcycle's go together differently.) */
     public List<PartSlot> needs() {
         return switch (this) {
             case STEERING -> List.of(FRONT_SUSPENSION);
@@ -147,11 +169,6 @@ public enum PartSlot {
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
             default -> List.of();
         };
-    }
-
-    /** What rests on this: it all has to come off first. (A tire comes off with its rim.) */
-    public List<PartSlot> holds() {
-        return Arrays.stream(values()).filter(other -> other.kind != PartKind.TIRE && other.needs().contains(this)).toList();
     }
 
     /** Whether it can fall off on the road when its bolts are loose. */

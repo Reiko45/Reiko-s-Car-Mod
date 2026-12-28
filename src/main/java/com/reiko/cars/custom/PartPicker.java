@@ -25,7 +25,8 @@ public final class PartPicker {
      */
     public record Spot(Vec3 at, float yaw, double pixel, float roll, float axis) {
         public static Spot of(Entity car) {
-            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, 0.0F, 0.0F);
+            float lean = car instanceof CustomCar bike ? bike.lean(1.0F) : 0.0F; // (a motorcycle's, to its right; a car hasn't any)
+            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, -lean, 0.0F);
         }
 
         /** {@code point} in the world, in the model's pixels: x to its right, y up from its foot, z to its back. */

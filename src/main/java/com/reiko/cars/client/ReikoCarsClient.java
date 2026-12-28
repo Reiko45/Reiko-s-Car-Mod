@@ -504,7 +504,7 @@ public final class ReikoCarsClient {
         }
         float partialTick = event.getPartialTick();
         float lean = bike.lean(partialTick);
-        if (lean == 0.0F) {
+        if (lean == 0.0F && bike.wheelie(partialTick) == 0.0F) {
             return;
         }
         PoseStack pose = event.getPoseStack();

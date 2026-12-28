@@ -6,6 +6,7 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
@@ -34,6 +35,8 @@ final class LiverySkin {
     final ResourceLocation texture;
     /** The faces with some on them: those always drawn, and those only drawn close to. */
     final CustomCarModel.Faces[] faces = {new CustomCarModel.Faces(), new CustomCarModel.Faces()};
+    /** The ones that turn with a motorcycle's bars. */
+    final CustomCarModel.Faces turning = new CustomCarModel.Faces();
 
     /** One face, and what turns a texel of its picture into a place on the car: {@code at = origin + u * alongU + v * alongV}. */
     private static final class Patch {
@@ -61,7 +64,8 @@ final class LiverySkin {
         // What's in front of the paint on its sides (wood, chrome, glass) matters only to where there's room for a number.
         List<Patch> trim = new ArrayList<>();
         for (Piece piece : layout.pieces) {
-            if (piece.slot != null && piece.wheel < 0 && piece.slot.kind.group == PartKind.Group.EXTERIOR) {
+            // (A motorcycle's tank is most of its bodywork.)
+            if (piece.slot != null && piece.wheel < 0 && (piece.slot.kind.group == PartKind.Group.EXTERIOR || layout.frame.bike && piece.slot == PartSlot.FUEL_TANK)) {
                 boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN; // paint won't stick to it
                 for (int face = 0; face < piece.mesh.faces; face++) {
                     boolean painted = piece.mesh.bone(face) == PartMesh.BODY && !rusty;
@@ -128,11 +132,12 @@ final class LiverySkin {
                 CustomCarModel.vertex(face, c, corner[0], corner[1], corner[2], (left + patch.uv[c * 2] - patch.left) / WIDTH,
                         (top + patch.uv[c * 2 + 1] - patch.top) / height, piece.normalX(patch.face), piece.normalY(patch.face), piece.normalZ(patch.face), false);
             }
-            faces[piece.mesh.isDetail(patch.face) ? 1 : 0].add(face, 0);
+            (piece.isTurning() ? turning : faces[piece.mesh.isDetail(patch.face) ? 1 : 0]).add(face, 0);
         }
         for (CustomCarModel.Faces each : faces) {
             each.trim();
         }
+        turning.trim();
         this.texture = ReikoCars.id("dynamic/livery/" + made++ + ".png");
         Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(image));
     }

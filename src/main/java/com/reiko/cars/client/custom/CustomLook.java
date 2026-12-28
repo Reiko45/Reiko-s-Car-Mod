@@ -275,7 +275,8 @@ public final class CustomLook {
             return new Sheet(at[0], at[1], width, height);
         };
         this.model = new CustomCarModel(layout, frameRust, sheets);
-        this.plates = new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)};
+        this.plates = layout.frame != null && layout.frame.bike ? new PlateMounts.Mount[] {null, plate(PartSlot.REAR_BODY, 1.0F)}
+                : new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)};
     }
 
     private static boolean isJunk(@Nullable Fitted fitted) {
@@ -579,6 +580,7 @@ public final class CustomLook {
     public void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, int light, int overlay, double distance,
             boolean onStands) {
         model.prepare(build, frameColor, skin(livery), distance, onStands);
+        model.park();
         model.pose(0.0F, 0.0F);
         pose.pushPose();
         pose.scale(-1.0F, -1.0F, 1.0F);

@@ -12,11 +12,22 @@ import org.jetbrains.annotations.Nullable;
  * <p>The wheels stand on the ground, so bigger ones lift their axle, and a lifted suspension lifts the body over it: with
  * different ones front and back, the body tips.
  *
+ * <p>On a motorcycle, everything's in the middle, and the fork leans back: a longer one puts the front wheel further out, and the
+ * steering head up. What's on the fork turns with the bars, about the line the frame's neck is on.
+ *
  * <p>Or, with no frame, where everything is in an engine on its stand: about the middle of its crank, its sump at 0.
  */
 public final class Layout {
-    /** What a piece moves with. */
-    public enum Rides { BODY, FRONT_AXLE, REAR_AXLE }
+    /** What a piece moves with. The rest are only on motorcycles. */
+    public enum Rides {
+        BODY, FRONT_AXLE, REAR_AXLE,
+        /** The top of the fork: it goes up as that does, and turns. */
+        FORK,
+        /** The swingarm and its springs, and the chain: one end's on the frame, and the other goes with the back wheel. */
+        SWINGARM, CHAIN,
+        /** What stands on the ground, and holds up the frame. */
+        STAND
+    }
 
     /** One copy of a part's shape, in its place. {@code slot} is null for the frame itself. */
     public static final class Piece {
@@ -28,6 +39,9 @@ public final class Layout {
         private final float z;
         private final float flipX;
         private final float flipZ;
+        /** How far it leans back: the sine and cosine of that. */
+        private final float tiltSin;
+        private final float tiltCos;
         public final Rides rides;
         /** The slot the part itself is in: {@link #slot}, or for something in an engine that's in a car, its place in the engine. */
         @Nullable
@@ -41,7 +55,7 @@ public final class Layout {
         public final boolean rolls;
 
         private Piece(@Nullable PartSlot slot, @Nullable PartSlot own, @Nullable Fitted fitted, PartMesh mesh, float x, float y, float z,
-                boolean mirrored, boolean turned, Rides rides, int wheel, boolean rolls) {
+                Place place, Rides rides, int wheel, boolean rolls) {
             this.slot = slot;
             this.own = own;
             this.fitted = fitted;
@@ -49,8 +63,10 @@ public final class Layout {
             this.x = x;
             this.y = y;
             this.z = z;
-            this.flipX = mirrored != turned ? -1.0F : 1.0F;
-            this.flipZ = turned ? -1.0F : 1.0F;
+            this.flipX = place.mirrored() != place.turned() ? -1.0F : 1.0F;
+            this.flipZ = place.turned() ? -1.0F : 1.0F;
+            this.tiltSin = place.tilt() == 0.0F ? 0.0F : (float) Math.sin(Math.toRadians(place.tilt()));
+            this.tiltCos = place.tilt() == 0.0F ? 1.0F : (float) Math.cos(Math.toRadians(place.tilt()));
             this.rides = rides;
             this.wheel = wheel;
             this.rolls = rolls;
@@ -66,11 +82,16 @@ public final class Layout {
         }
 
         public float normalY(int face) {
-            return mesh.normals[face * 3 + 1];
+            return mesh.normals[face * 3 + 1] * tiltCos - mesh.normals[face * 3 + 2] * flipZ * tiltSin;
         }
 
         public float normalZ(int face) {
-            return mesh.normals[face * 3 + 2] * flipZ;
+            return mesh.normals[face * 3 + 1] * tiltSin + mesh.normals[face * 3 + 2] * flipZ * tiltCos;
+        }
+
+        /** Whether it turns with a motorcycle's handlebars. (Its front wheel's {@link #wheel} 0, as a car's front left one is.) */
+        public boolean isTurning() {
+            return rides == Rides.FORK || rides == Rides.FRONT_AXLE && tiltSin != 0.0F;
         }
     }
 
@@ -91,15 +112,31 @@ public final class Layout {
     private final float rearBody;
     /** How much further out than usual the wheels stand, under wide fenders. */
     private final float wide;
+    /** How much further out in front than usual a motorcycle's front wheel is, on a longer fork. */
+    private final float reach;
+    /** A motorcycle that's still in bits, and would fall over without something under it. */
+    private final boolean inBits;
+    private float lies = -1.0F;
 
     private Layout(FrameKind frame, Build build) {
         this.frame = frame;
         this.engine = null;
         this.build = build;
         this.covered = build.isCovered();
-        this.frontAxle = frame.frontWheel - frame.radius;
-        this.rearAxle = frame.rearWheel - frame.radius;
-        this.frontBody = frontAxle + frame.lift + lift(build, PartSlot.FRONT_SUSPENSION);
+        float fork = lift(build, PartSlot.FRONT_SUSPENSION);
+        if (frame.bike) {
+            fork += build.has(PartSlot.FRONT_SUSPENSION) ? build.part(PartSlot.FRONT_SUSPENSION).stat("long") : 0.0F;
+            this.frontAxle = this.rearAxle = 0.0F;
+            this.frontBody = fork * (float) Math.cos(Math.toRadians(frame.rake));
+            this.reach = fork * (float) Math.sin(Math.toRadians(frame.rake));
+            this.inBits = frame.slots.stream().anyMatch(slot -> slot.core && !build.has(slot));
+        } else {
+            this.frontAxle = frame.frontWheel - frame.radius;
+            this.rearAxle = frame.rearWheel - frame.radius;
+            this.frontBody = frontAxle + frame.lift + fork;
+            this.reach = 0.0F;
+            this.inBits = false;
+        }
         this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
@@ -117,7 +154,8 @@ public final class Layout {
         this.engine = engine;
         this.build = engine.inside();
         this.covered = false;
-        this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = 0.0F;
+        this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = this.reach = 0.0F;
+        this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
         pieces.add(piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, 0));
         for (PartSlot slot : build.slots()) {
@@ -154,7 +192,11 @@ public final class Layout {
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
             return out;
         }
-        if (frame == null) {
+        if (frame == null || !frame.takes(slot, part)) {
+            return out;
+        }
+        if (frame.bike) {
+            onBike(out, slot, part, fitted);
             return out;
         }
         switch (part.kind()) {
@@ -225,10 +267,59 @@ public final class Layout {
         return out;
     }
 
+    /** The same, on a motorcycle. (The same sums as {@code pieces} in bike_bits.py.) */
+    private void onBike(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
+        CustomPart engine = part.kind() == PartKind.ENGINE ? part : build.part(PartSlot.ENGINE);
+        switch (part.kind()) {
+            case ENGINE -> onBikeEngine(out, slot, fitted, engine, "one");
+            case INTAKE, BOOST, IGNITION, ALTERNATOR -> {
+                if (engine != null) {
+                    onBikeEngine(out, slot, fitted, engine, engine.id());
+                }
+            }
+            case EXHAUST -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                if (engine != null && engine.stat("fuel") != 2.0F) {
+                    onBikeEngine(out, slot, fitted, engine, engine.id()); // up to its ports
+                }
+            }
+            case TAILLIGHTS -> {
+                if (build.has(PartSlot.REAR_BODY)) {
+                    all(out, slot, fitted, part.id(), "taillights_" + build.part(PartSlot.REAR_BODY).id(), Rides.BODY);
+                }
+            }
+            case MIRRORS -> {
+                if (build.has(PartSlot.STEERING_WHEEL)) {
+                    all(out, slot, fitted, part.id(), (part.is("mirror_bike_bar_end") ? "mirrors_end_" : "mirrors_") + build.part(PartSlot.STEERING_WHEEL).id(), Rides.FORK);
+                }
+            }
+            case HEADLIGHTS -> {
+                CustomPart fairing = build.part(PartSlot.FRONT_END);
+                boolean fixed = fairing != null && fairing.isFixed();
+                all(out, slot, fitted, part.id(), fixed ? "headlights_" + fairing.id() : slot.id(), fixed ? Rides.BODY : Rides.FORK);
+            }
+            case FRONT -> all(out, slot, fitted, part.id(), part.isFixed() ? "front_end_fixed" : slot.id(), part.isFixed() ? Rides.BODY : Rides.FORK);
+            case STEERING, STEERING_WHEEL, DASHBOARD -> all(out, slot, fitted, part.id(), slot.id(), Rides.FORK);
+            case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : Rides.SWINGARM);
+            case FENDERS -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
+            case BRAKE, RIM, TIRE -> all(out, slot, fitted, part.id(), slot.id(), slot.corner() == 0 ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case DRIVETRAIN -> all(out, slot, fitted, part.id(), slot.id(), Rides.CHAIN);
+            case DIFFERENTIAL -> all(out, slot, fitted, part.id(), slot.id(), Rides.REAR_AXLE);
+            case KICKSTAND -> all(out, slot, fitted, part.id(), slot.id(), Rides.STAND);
+            default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+        }
+    }
+
+    /** What's on a motorcycle's engine is made about its middle, and the engines all have their back in the same place, at the gearbox. */
+    private void onBikeEngine(List<Piece> out, PartSlot slot, Fitted fitted, CustomPart engine, String model) {
+        Place at = frame.places("engine").getFirst();
+        out.add(new Piece(slot, slot, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z() - FrameKind.engine(engine).half(), at, Rides.BODY, -1, false));
+    }
+
     /** {@code fitted}, at {@code in} in {@code engine} (or in any, if that's null). */
     private static Piece inside(PartSlot slot, PartSlot in, @Nullable Fitted engine, Fitted fitted, Place at) {
         String model = engine == null ? "one" : Engines.model(engine.part(), fitted.part());
-        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z(), at.mirrored(), at.turned(), Rides.BODY, -1, false);
+        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z(), at, Rides.BODY, -1, false);
     }
 
     /** Whether what's at {@code slot} in an engine in a car can be seen at all. */
@@ -263,7 +354,7 @@ public final class Layout {
 
     private static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
         int wheel = slot == null ? -1 : slot.corner();
-        return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place.mirrored(), place.turned(), rides,
+        return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
     }
 
@@ -274,9 +365,33 @@ public final class Layout {
     }
 
     private void place(Piece piece, float x, float y, float z, float[] out) {
+        z *= piece.flipZ;
         out[0] = piece.x + x * piece.flipX;
-        out[2] = piece.z + z * piece.flipZ;
-        out[1] = piece.y + y + (piece.rides == Rides.FRONT_AXLE ? frontAxle : piece.rides == Rides.REAR_AXLE ? rearAxle : rise(out[2]));
+        out[1] = piece.y + y * piece.tiltCos - z * piece.tiltSin;
+        out[2] = piece.z + y * piece.tiltSin + z * piece.tiltCos;
+        out[1] += switch (piece.rides) {
+            case BODY -> rise(out[2]);
+            case FRONT_AXLE -> frontAxle;
+            case REAR_AXLE -> rearAxle;
+            case FORK -> frontBody;
+            // As much of what the frame does as it's near to it: all of it at the pivot, and none at the wheel.
+            case CHAIN -> rise(out[2]) * along(out[2]);
+            case SWINGARM -> rise(out[2]) * Math.max(along(out[2]), Math.clamp((out[1] - frame.rearWheel - 2.0F) / 4.0F, 0.0F, 1.0F));
+            case STAND -> rise(out[2]) * Math.clamp((out[1] - 1.0F) / (frame.floor - 1.0F), 0.0F, 1.0F);
+        };
+        if (piece.rides == Rides.FRONT_AXLE) {
+            out[2] -= reach;
+        }
+    }
+
+    /** How near {@code z} is to the swingarm's pivot, 1, from the back wheel's axle, 0. */
+    private float along(float z) {
+        return Math.clamp((frame.rearAxle - z) / (frame.rearAxle - frame.pivot[1]), 0.0F, 1.0F);
+    }
+
+    /** What a motorcycle's bars turn about, on the line of the fork: its height and how far back it is. */
+    public float[] neck() {
+        return new float[] {frame.neck[0] + frontBody, frame.neck[1]};
     }
 
     /** Where a point of {@code piece}'s own is on the car: x, y, z. */
@@ -288,7 +403,11 @@ public final class Layout {
 
     /** How far the body's above where the models have it, {@code z} back from the car's middle. */
     public float rise(float z) {
-        return frame == null ? 0.0F : frontBody + (rearBody - frontBody) * (z - frame.frontAxle) / (frame.rearAxle - frame.frontAxle);
+        if (frame == null) {
+            return 0.0F;
+        }
+        float front = frame.bike ? frame.cowl : frame.frontAxle; // (that's where a motorcycle's fork holds it up)
+        return frontBody + (rearBody - frontBody) * (z - front) / (frame.rearAxle - front);
     }
 
     /** The middle of a piece. */
@@ -317,12 +436,12 @@ public final class Layout {
 
     /** Which side of the car wheel {@code wheel} is on: -1 its left, 1 its right, or 0 in the middle. */
     private float side(int wheel) {
-        return wheel >= 2 && frame.single ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
+        return frame.bike || wheel >= 2 && frame.single ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
     }
 
     /** Wheel {@code wheel}'s hub: x, y, z. */
     public float[] hub(int wheel) {
-        return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle : frame.rearAxle};
+        return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
     }
 
     /** Where each exhaust pipe ends, with whatever's on the end of it: x, y, z, and 1 if it points up instead of back. */
@@ -341,14 +460,59 @@ public final class Layout {
         return out;
     }
 
-    /** Whether a corner has no wheel to stand on: a jack stand holds it up while the car's being built. */
+    /**
+     * Whether a corner has no wheel to stand on: a jack stand holds it up while the car's being built. A motorcycle that's still in
+     * bits needs one under it even on its wheels, until it has a stand of its own.
+     */
     public boolean needsStand(int wheel) {
+        if (frame != null && frame.bike && wheel == 2 && inBits && !build.has(PartSlot.KICKSTAND)) {
+            return true;
+        }
         return frame != null && frame.has(PartSlot.RIMS.get(wheel)) && (!build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel)));
     }
 
     /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */
     public float[] stand(int wheel) {
+        if (frame.bike) { // under its engine
+            float z = wheel < 2 ? Math.min(frame.pivot[1] - 7.0F, frame.cowl + 4.0F) : frame.pivot[1] - 1.0F;
+            return new float[] {0.0F, frame.floor - 0.6F + rise(z), z};
+        }
         float z = wheel < 2 ? frame.frontAxle + 6.4F : frame.rearAxle - 6.4F;
         return new float[] {side(wheel) * frame.width * 0.42F, frame.floor - 1.4F + rise(z), z};
     }
+
+    /**
+     * How far over a motorcycle leans with nobody holding it, in degrees to its left: not at all while something's under it, a
+     * little on a kickstand, and with neither, right down on its side.
+     */
+    public float leans() {
+        if (needsStand(0) || needsStand(2) || build.has(PartSlot.KICKSTAND, "kickstand_center")) {
+            return 0.0F;
+        }
+        return build.has(PartSlot.KICKSTAND) ? ON_KICKSTAND : lies();
+    }
+
+    /** As far as it goes: until whatever sticks out furthest is on the ground. */
+    private float lies() {
+        if (lies < 0.0F) {
+            double least = Math.toRadians(80.0);
+            float[] at = new float[3];
+            for (Piece piece : pieces) {
+                if (piece.wheel >= 0) {
+                    continue;
+                }
+                for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+                    corner(piece, corner / 4, corner % 4, at);
+                    if (at[0] < -2.0F) {
+                        least = Math.min(least, Math.atan2(at[1], -at[0]));
+                    }
+                }
+            }
+            lies = (float) Math.toDegrees(least);
+        }
+        return lies;
+    }
+
+    /** How far over a motorcycle stands on its kickstand, in degrees. */
+    public static final float ON_KICKSTAND = 9.0F;
 }

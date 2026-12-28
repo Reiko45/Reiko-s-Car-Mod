@@ -396,13 +396,23 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
 
     /**
      * Tips the pose over by a motorcycle's lean, about the line where its wheels touch the ground (the pose's origin
-     * is the bike's position, on the ground), so it leans into turns. Its riders are tipped over the same way.
+     * is the bike's position, on the ground), so it leans into turns; and back, about where its back wheel does, when it's up on
+     * that. Its riders are tipped over the same way.
      */
     static void leanOver(PoseStack poseStack, CarEntity car, float yaw, float partialTick) {
         float lean = car.lean(partialTick);
         if (lean != 0.0F) {
             float radians = yaw * Mth.DEG_TO_RAD;
             poseStack.mulPose(new Quaternionf().rotationAxis(lean * Mth.DEG_TO_RAD, -Mth.sin(radians), 0.0F, Mth.cos(radians)));
+        }
+        float up = car.wheelie(partialTick);
+        if (up != 0.0F) {
+            float sin = Mth.sin(yaw * Mth.DEG_TO_RAD);
+            float cos = Mth.cos(yaw * Mth.DEG_TO_RAD);
+            double back = car.rearWheel();
+            poseStack.translate(sin * back, 0.0, -cos * back);
+            poseStack.mulPose(new Quaternionf().rotationAxis(up * Mth.DEG_TO_RAD, -cos, 0.0F, -sin));
+            poseStack.translate(-sin * back, 0.0, cos * back);
         }
     }
 

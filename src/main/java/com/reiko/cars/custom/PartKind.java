@@ -48,6 +48,9 @@ public enum PartKind {
     DASHBOARD(Group.INTERIOR, 2, false),
     UNDERGLOW(Group.EXTERIOR, 2, false),
     EXHAUST_TIPS(Group.EXTERIOR, 1, false),
+    /** A motorcycle's foot pegs, with its pedals, and what it leans on when it's parked. */
+    PEGS(Group.MECHANICAL, 2, false),
+    KICKSTAND(Group.MECHANICAL, 1, false),
     // What an engine's built from, on a stand. (Its block's an ENGINE, like the ones that come in one piece.)
     CRANKSHAFT(Group.ENGINE, 4, true),
     RODS(Group.ENGINE, 2, true),
@@ -64,7 +67,9 @@ public enum PartKind {
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR;
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR,
+        /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
+        BIKE, BIKE_BODY;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -90,6 +95,11 @@ public enum PartKind {
     /** "Engines", "Front Bumpers". */
     public Component displayName() {
         return Component.translatable("part_kind.reikocars." + id());
+    }
+
+    /** What a motorcycle's parts of this kind are called: "Handlebars", for its steering wheels. */
+    public Component bikeName() {
+        return Component.translatable("part_kind.reikocars." + (this == PEGS || this == KICKSTAND ? "" : "bike_") + id());
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
