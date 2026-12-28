@@ -388,6 +388,9 @@ public final class HandTools {
         } else if (fitted != null) {
             add(top, font, widest, CustomPartItem.stack(fitted).getHoverName(), 0xFFFFFFFF);
             add(top, font, widest, at.car.slotName(at.slot), 0xFFA8B0BA);
+            if (fitted.craft().isSigned()) {
+                add(top, font, widest, fitted.craft().signature(), 0xFFF2D25C);
+            }
         }
         List<Line> under = new ArrayList<>();
         if (at.part == null) {

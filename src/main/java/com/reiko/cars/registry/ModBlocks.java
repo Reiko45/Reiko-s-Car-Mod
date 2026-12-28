@@ -86,6 +86,12 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** A machine shop's two machines, for making parts by hand: one two blocks wide, the other two tall. */
+    public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> LATHE = BLOCKS.register("lathe",
+            () -> machine(com.reiko.cars.machining.Machine.LATHE));
+    public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> MILLING_MACHINE = BLOCKS.register("milling_machine",
+            () -> machine(com.reiko.cars.machining.Machine.MILL));
+
     /** A Paint Booth's console, two blocks tall, and what the booth round it is built from: only the floor's a must. */
     public static final DeferredBlock<com.reiko.cars.paint.PaintBoothBlock> PAINT_BOOTH = BLOCKS.register("paint_booth",
             () -> new com.reiko.cars.paint.PaintBoothBlock(BlockBehaviour.Properties.of()
@@ -377,6 +383,16 @@ public final class ModBlocks {
     /** Sheets of corrugated iron, rusting, on wooden rails: it joins up as glass panes do. */
     public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> CORRUGATED_FENCE = BLOCKS.register("corrugated_fence",
             () -> new net.minecraft.world.level.block.IronBarsBlock(junk(MapColor.METAL)));
+
+    private static com.reiko.cars.machining.MachineBlock machine(com.reiko.cars.machining.Machine machine) {
+        return new com.reiko.cars.machining.MachineBlock(machine, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_GREEN)
+                .strength(4.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(PushReaction.BLOCK));
+    }
 
     private ModBlocks() {
     }

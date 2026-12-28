@@ -17,6 +17,21 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Three advancements (Fresh Paint, All That Glitters and Hall of Mirrors), an entry in the Car Manual, JEI pages, a
   `customCars.paintCosts` setting, and a `paintReflections` setting for each player.
 
+## 1.47.0
+
+- **A machine shop.** On a **Lathe** and a **Milling Machine** you make a custom car's parts by hand: up to 15% better than the
+  Parts Bench can, if they're cut well, or 5% worse if they aren't. It works for every part that comes in grades, but for junk
+  ones and engines in one piece.
+- It starts with a **blank**, from the new Blank button at the Parts Bench, for the same materials as the part (or four alike,
+  with shift). Each part takes two or three steps: turn it down to size and stop on the line, or follow a line with the cutter.
+- How close you come makes a part Rough, Sound, Good, Fine, Precision or a Masterpiece.
+- **Sign it**, with your shop's name if you have one. The name stays on the part, on or off a car, and a car's tooltip and
+  its card at a dealership say whose parts are in it. Well-made parts are worth more.
+- **Practice makes better:** from Apprentice to Machinist, Toolmaker and Master Machinist, who alone can make a Masterpiece.
+- Parts you already have, and the ones the Parts Bench makes, are as they were.
+- Four advancements (Chips Fly, Signature Move, Within a Hair and Old Hand), an entry in the Car Manual, JEI pages, and a
+  `customCars.machinistPractice` setting.
+
 ## 1.46.0
 
 - **Build your own engines.** Put a bare block on an **Engine Stand** and fit what goes in it by hand, bolt by bolt: crankshaft,

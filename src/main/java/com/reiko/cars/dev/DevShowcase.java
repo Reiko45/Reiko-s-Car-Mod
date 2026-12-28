@@ -224,6 +224,8 @@ public final class DevShowcase {
             enginesScript();
         } else if (MODE.equals("dyno")) {
             dynoScript();
+        } else if (MODE.equals("machineshop")) {
+            machineShopScript();
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -2450,6 +2452,202 @@ public final class DevShowcase {
         });
         at(565, mc -> shot(mc, "dyno_09_heights"));
         at(570, mc -> mc.stop());
+    }
+
+    // ---- a part made by hand on the lathe and the mill, and signed: ./gradlew runClient -Pshowcase=machineshop ----
+
+    private static final BlockPos LATHE = new BlockPos(0, -60, 0);
+    private static final BlockPos MILL = new BlockPos(3, -60, 0);
+    /** When the feed's to come off again, or 0; and when anything was last done at a machine. */
+    private static long releaseAt;
+    private static long handsOff;
+
+    private static void machine(ServerLevel level, ServerPlayer player, com.reiko.cars.machining.MachineBlock block, BlockPos pos) {
+        BlockState state = block.defaultBlockState().setValue(com.reiko.cars.machining.MachineBlock.FACING, Direction.SOUTH);
+        level.setBlock(pos, state, 3);
+        block.setPlacedBy(level, pos, state, player, new ItemStack(block));
+    }
+
+    /** Works whichever machine's screen is up, near enough as a careful player would, taking a picture of each kind of step on the way. */
+    private static void work(Minecraft mc, java.util.Set<String> taken) {
+        if (!(mc.screen instanceof com.reiko.cars.client.machining.MachineScreen screen)
+                || !(mc.level.getBlockEntity(screen.getMenu().pos()) instanceof com.reiko.cars.machining.MachineBlockEntity machine) || machine.blank() == null) {
+            return;
+        }
+        // How the first one came out, while it says so.
+        if (machine.blank().scores().size() == 1 && net.minecraft.Util.getMillis() - handsOff > 700L && taken.add("score")) {
+            shot(mc, "shop_05_score");
+        }
+        if (machine.step() == null) {
+            return;
+        }
+        com.reiko.cars.machining.Operation step = machine.step();
+        double x = screen.getGuiLeft() + 60.0;
+        double middle = screen.getGuiTop() + 102.0;
+        float pace = com.reiko.cars.machining.Cutting.pace(machine.blank().grade(), screen.getMenu().rank());
+        long now = net.minecraft.Util.getMillis();
+        String name = "shop_" + (machine.machine() == com.reiko.cars.machining.Machine.LATHE ? "lathe_" : "mill_") + step.id();
+        if (step.look().traced) {
+            float[] line = com.reiko.cars.machining.Cutting.line(machine.seed(), step.look());
+            boolean moving = machine.doing() != com.reiko.cars.machining.MachineBlockEntity.Doing.NOTHING;
+            float along = moving ? machine.ticks(1.0F) / 20.0F / com.reiko.cars.machining.Cutting.travel(pace) : 0.0F;
+            // (A hand that's a little late, and a little off.)
+            float to = com.reiko.cars.machining.Cutting.at(line, along) + 0.03F * (float) Math.sin(now / 170.0);
+            hover(mc, x + along * 200.0, middle - to * 45.0);
+            if (!moving && now - handsOff > 3200L) {
+                handsOff = now;
+                screen.mouseClicked(x, middle, 0);
+                screen.mouseReleased(x, middle, 0);
+            } else if (along > 0.62F && taken.add(name)) {
+                shot(mc, name);
+            }
+            return;
+        }
+        if (releaseAt == 0L && machine.doing() == com.reiko.cars.machining.MachineBlockEntity.Doing.NOTHING && now - handsOff > (machine.cuts() == 0 ? 3200L : 500L)) {
+            float leave = machine.cuts() == 0 ? 11.0F : machine.cuts() == 1 ? 2.5F : 0.2F;
+            releaseAt = now + com.reiko.cars.machining.Cutting.time(Math.max(0.2F, machine.left() - leave), pace);
+            screen.mouseClicked(x, middle, 0);
+        } else if (releaseAt != 0L && now >= releaseAt - 20L) {
+            releaseAt = 0L;
+            handsOff = now;
+            screen.mouseReleased(x, middle, 0);
+        } else if (releaseAt != 0L && machine.cuts() == 0 && now > releaseAt - 500L && taken.add(name)) {
+            shot(mc, name);
+        }
+    }
+
+    private static void machineShopScript() {
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        com.reiko.cars.custom.CustomPart pistons = com.reiko.cars.custom.CustomParts.get("pistons_forged");
+        com.reiko.cars.custom.CustomPart heads = com.reiko.cars.custom.CustomParts.get("heads_ported");
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            player.getInventory().clearContent();
+            for (int x = -4; x <= 7; x++) {
+                for (int z = -1; z <= 5; z++) {
+                    level.setBlockAndUpdate(new BlockPos(x, -61, z), ((x + z) % 2 == 0 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE).defaultBlockState());
+                }
+                for (int y = 0; y < 4; y++) {
+                    level.setBlockAndUpdate(new BlockPos(x, -60 + y, -1), (y == 0 ? Blocks.STONE_BRICKS : Blocks.WHITE_CONCRETE).defaultBlockState());
+                }
+            }
+            machine(level, player, ModBlocks.LATHE.get(), LATHE);
+            machine(level, player, ModBlocks.MILLING_MACHINE.get(), MILL);
+            level.setBlockAndUpdate(new BlockPos(-2, -60, 0), ModBlocks.PARTS_BENCH.get().defaultBlockState().setValue(com.reiko.cars.custom.PartsBenchBlock.FACING, Direction.SOUTH));
+            level.setBlockAndUpdate(new BlockPos(5, -60, 0), ModBlocks.ENGINE_STAND.get().defaultBlockState()
+                    .setValue(com.reiko.cars.custom.EngineStandBlock.FACING, Direction.SOUTH));
+            if (level.getBlockEntity(new BlockPos(5, -60, 0)) instanceof com.reiko.cars.custom.EngineStandBlockEntity stand) {
+                stand.put(com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Examples.engines().getFirst()));
+            }
+        }));
+        at(40, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 1.9, -59.2, 0.5, -1.3, 1.1, 3.4);
+        });
+        at(60, mc -> shot(mc, "shop_01_shop"));
+        at(61, mc -> mc.options.hideGui = false);
+        at(62, mc -> showPart(mc, "pistons_forged", com.reiko.cars.custom.PartKind.Group.ENGINE, com.reiko.cars.custom.Grade.SPORT));
+        at(63, mc -> aim(mc, -1.5, -59.4, 0.8, 0.0, 0.9, 2.0));
+        at(75, mc -> press(mc, mc.options.keyUse, true));
+        at(77, mc -> press(mc, mc.options.keyUse, false));
+        at(82, mc -> hover(mc, 4.0, 4.0));
+        at(90, mc -> shot(mc, "shop_02_bench"));
+        at(91, mc -> {
+            mc.player.closeContainer();
+            aim(mc, 1.0, -59.3, 0.6, 0.1, 0.9, 2.0);
+            server(mc, player -> player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.reiko.cars.machining.Blank.stack(pistons, com.reiko.cars.custom.Grade.SPORT).copyWithCount(4)));
+        });
+        at(105, mc -> press(mc, mc.options.keyUse, true));
+        at(107, mc -> press(mc, mc.options.keyUse, false));
+        at(112, mc -> hover(mc, 4.0, 4.0));
+        at(122, mc -> {
+            shot(mc, "shop_03_lathe_ready");
+            handsOff = net.minecraft.Util.getMillis() - 3000L;
+        });
+        for (int t = 123; t < 560; t++) {
+            at(t, mc -> work(mc, taken));
+        }
+        at(560, mc -> {
+            hover(mc, 4.0, 4.0);
+            shot(mc, "shop_04_next_machine");
+        });
+        at(561, mc -> server(mc, player -> { // the same, on the mill, with the last step to do
+            machineAt(player, MILL).put(machineAt(player, LATHE).takeAway());
+        }));
+        at(565, mc -> {
+            mc.player.closeContainer();
+            aim(mc, 3.5, -58.9, 0.6, 0.1, 0.5, 2.0);
+        });
+        at(580, mc -> press(mc, mc.options.keyUse, true));
+        at(582, mc -> press(mc, mc.options.keyUse, false));
+        at(590, mc -> handsOff = net.minecraft.Util.getMillis() - 3000L);
+        for (int t = 591; t < 850; t++) {
+            at(t, mc -> work(mc, taken));
+        }
+        at(851, mc -> {
+            hover(mc, 4.0, 4.0);
+            if (mc.screen instanceof com.reiko.cars.client.machining.MachineScreen screen) {
+                screen.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast)
+                        .forEach(box -> box.setValue("Midnight Garage"));
+            }
+        });
+        at(860, mc -> shot(mc, "shop_06_sign"));
+        at(861, mc -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.MachiningPayload(
+                com.reiko.cars.network.MachiningPayload.SIGN, 0, new byte[0], "Midnight Garage")));
+        at(870, mc -> {
+            mc.player.closeContainer();
+            mc.gameMode.setLocalMode(GameType.SURVIVAL);
+            server(mc, player -> { // some of the best there is, to look at
+                player.getInventory().setItem(1, com.reiko.cars.custom.CustomPartItem.withCraft(com.reiko.cars.custom.CustomPartItem.withGrade(
+                                new ItemStack(ModItems.customPart(heads)), com.reiko.cars.custom.Grade.RACE),
+                        new com.reiko.cars.custom.Craft(com.reiko.cars.custom.Workmanship.MASTERPIECE, player.getGameProfile().getName(), "Midnight Garage")));
+                player.getInventory().setItem(2, com.reiko.cars.machining.Blank.stack(heads, com.reiko.cars.custom.Grade.RACE));
+                player.getInventory().setItem(3, com.reiko.cars.machining.Blank.stack(pistons, com.reiko.cars.custom.Grade.STOCK));
+            });
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        at(880, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 - 88 + 16 + 18, mc.getWindow().getGuiScaledHeight() / 2.0 + 66));
+        at(890, mc -> shot(mc, "shop_07_part"));
+        at(891, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 - 88 + 16 + 36, mc.getWindow().getGuiScaledHeight() / 2.0 + 66));
+        at(900, mc -> shot(mc, "shop_08_blank"));
+        at(901, mc -> {
+            mc.setScreen(null);
+            // And both of them at work, from outside: with the screens put away, but the server none the wiser.
+            server(mc, player -> {
+                machineAt(player, LATHE).put(com.reiko.cars.machining.Blank.stack(com.reiko.cars.custom.CustomParts.get("crank_forged"), com.reiko.cars.custom.Grade.STOCK));
+                player.containerMenu = com.reiko.cars.machining.MachineMenu.create(90, player, machineAt(player, LATHE));
+                machineAt(player, LATHE).feed(player);
+            });
+            mc.options.hideGui = true;
+            aim(mc, 1.0, -59.2, 0.5, -0.5, 0.75, 1.6);
+        });
+        at(925, mc -> shot(mc, "shop_09_turning"));
+        at(930, mc -> server(mc, player -> {
+            machineAt(player, LATHE).takeAway();
+            machineAt(player, MILL).put(com.reiko.cars.machining.Blank.stack(heads, com.reiko.cars.custom.Grade.STOCK));
+            player.containerMenu = com.reiko.cars.machining.MachineMenu.create(91, player, machineAt(player, MILL));
+            machineAt(player, MILL).feed(player);
+        }));
+        at(990, mc -> server(mc, player -> {
+            machineAt(player, MILL).cut(player, 2200);
+            machineAt(player, MILL).done(player);
+            machineAt(player, MILL).follow(player);
+        }));
+        at(991, mc -> aim(mc, 3.5, -58.8, 0.5, 0.55, 0.45, 1.3));
+        at(1040, mc -> shot(mc, "shop_10_milling"));
+        at(1041, mc -> {
+            mc.options.hideGui = false;
+            mc.player.closeContainer();
+        });
+        at(1045, mc -> jeiShow(true, com.reiko.cars.custom.CustomPartItem.withGrade(new ItemStack(ModItems.customPart(heads)), com.reiko.cars.custom.Grade.RACE)));
+        at(1070, mc -> shot(mc, "shop_11_jei"));
+        at(1075, mc -> mc.stop());
+    }
+
+    private static com.reiko.cars.machining.MachineBlockEntity machineAt(ServerPlayer player, BlockPos pos) {
+        return (com.reiko.cars.machining.MachineBlockEntity) player.level().getBlockEntity(pos);
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

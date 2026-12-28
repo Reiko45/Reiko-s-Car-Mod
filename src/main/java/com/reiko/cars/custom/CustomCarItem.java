@@ -58,6 +58,7 @@ public final class CustomCarItem extends CarItem {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
         }
+        tooltip.addAll(Craft.lines(build));
         int rusty = build.rusty() + (rust(stack) > Rust.CLEAN ? 1 : 0);
         if (rusty > 0) {
             tooltip.add(Component.translatable("custom.reikocars.rusty_parts", rusty).withStyle(ChatFormatting.GOLD));

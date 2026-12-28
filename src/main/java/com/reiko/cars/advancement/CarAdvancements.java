@@ -30,7 +30,9 @@ import java.util.UUID;
  * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
  * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
  * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For
- * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores).
+ * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores). For parts
+ * made by hand: {@code machined} (finished one), {@code masterpiece}, {@code machinist} (a rank, 1 to 3) and {@code own_work}
+ * (fitted one they'd signed).
  */
 @EventBusSubscriber(modid = ReikoCars.MODID)
 public final class CarAdvancements {

@@ -44,6 +44,9 @@ public final class ModItems {
     /** Takes the rust off what comes out of a wreck; and what's left of what's past saving. */
     public static final DeferredItem<com.reiko.cars.custom.WireBrushItem> WIRE_BRUSH = ITEMS.register("wire_brush",
             () -> new com.reiko.cars.custom.WireBrushItem(new Item.Properties().durability(384)));
+    /** A part on its way to being made by hand. */
+    public static final DeferredItem<com.reiko.cars.machining.BlankItem> MACHINIST_BLANK = ITEMS.register("machinist_blank",
+            () -> new com.reiko.cars.machining.BlankItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
     public static final DeferredItem<BlockItem> SCRAP_HEAP = ITEMS.registerSimpleBlockItem(ModBlocks.SCRAP_HEAP);
     public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
@@ -123,6 +126,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
+    public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);
+    public static final DeferredItem<BlockItem> MILLING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.MILLING_MACHINE);
     public static final DeferredItem<BlockItem> PAINT_BOOTH = ITEMS.registerSimpleBlockItem(ModBlocks.PAINT_BOOTH);
     public static final DeferredItem<BlockItem> BOOTH_FLOOR = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_FLOOR);
     public static final DeferredItem<BlockItem> BOOTH_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_WALL);

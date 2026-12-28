@@ -26,7 +26,8 @@ lifts vehicles and blocks, with what's inside them, and sets them down where you
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
 and seats from over 300 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
-what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height.
+what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
+practiced hand makes better parts than the bench can, and signs them.
 
 A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
 **color-shift** paint that turns from one color to another as you walk by.
@@ -814,6 +815,42 @@ diamond gears).
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
   springs pull better.
 
+### The machine shop
+
+The Parts Bench's parts are as good as their grade says. On a **Lathe** and a **Milling Machine** you can make better ones by
+hand, up to 15% better, and put your name on them. It works for everything that comes in grades, from brakes to camshafts, but
+for junk ones and engines that come in one piece (their blocks and what goes in them are fine).
+
+1. At the Parts Bench, pick a part and a grade and press **Blank**, beside Make. It takes the same materials, and gives you a
+   rough lump of metal. Hold shift for four alike, which are cut together.
+2. Right-click a machine with it. The boxes along the top of its screen are the steps the part takes, two or three of them, and
+   which machine each one's on. Most parts need some work on both.
+3. Do the step. When the next one's on the other machine, take the part off (**Take it off**, or sneak and right-click with an
+   empty hand) and carry it over.
+4. When the last one's done, type your shop's name if you have one, and **Sign it**. (Or leave it off, with **No name**.)
+
+- **Cut to size:** hold to feed the cutter in and let go at the gold line. It goes faster the longer you hold. You get three
+  cuts, and what's too much off stays off. The dial shows the last twenty thousandths.
+- **Follow the line:** the table moves by itself; keep the cutter on the line with the mouse, or with up and down.
+- **Every step is scored** out of 100, for how close it came. Together they make the part's workmanship:
+
+| Workmanship | Its steps, on average | Against one off the bench |
+| --- | --- | --- |
+| Rough | under 35 | 5% worse |
+| Sound | 35 or more | the same |
+| Good | 55 or more | 4% better |
+| Fine | 72 or more | 7% better |
+| Precision | 85 or more | 11% better |
+| Masterpiece | 94 or more | 15% better |
+
+- **Practice:** each step earns up to 10 points for how well it went, and more on a Sport or Race part. You start as an
+  **Apprentice**, and can make up to Good parts; a **Machinist** (150 points) up to Fine; a **Toolmaker** (500) up to
+  Precision; and a **Master Machinist** (1,200) makes Masterpieces. The machines are easier to keep up with at every rank.
+- **Your name** and your shop's stay on the part, on or off a car. A car's tooltip and the card at a dealership say whose
+  parts are in it. Well-made parts are worth more, too. A blueprint copies the parts, but not the workmanship.
+- **One at a time:** only whoever started a blank can go on with it, but anyone can clear a machine that's been left with one on
+  it. A blank that comes off in the middle of a step keeps the step as it is.
+
 ### Building an engine
 
 An engine from the Parts Bench comes in one piece. One you build yourself starts as a bare **block** and can end up as
@@ -1458,7 +1495,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 46 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 50 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1508,6 +1545,10 @@ before it (or the one before that) is done.
 | Threw a Rod | Ask more of an engine than what's in it can take, and blow it up | Block Party |
 | On the Rollers | Measure a custom car on a dyno | Some Assembly Required |
 | Four Digits (challenge) | Make 1,000 horsepower on a dyno; 100 experience | On the Rollers |
+| Chips Fly | Make a part by hand, on a Lathe and a Milling Machine | Some Assembly Required |
+| Signature Move | Fit a part with your own name on it | Chips Fly |
+| Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
+| Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -1519,7 +1560,8 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
 `rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
-`blown_engine`, `dyno`, `dyno_power`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
+`blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
+`restored`, `restored_points`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -1544,6 +1586,8 @@ optional `min`, so a datapack can add its own.
 | Semi Livestock Trailer Body | as the Livestock Trailer Body, with an iron ingot in the top middle |
 | Repair Bench | iron ingot, anvil, iron ingot on top, iron gear, chest, iron gear across the middle, iron legs |
 | Engine Stand | iron gear and iron ingot; red dye and iron ingot; iron ingot, iron block, iron ingot along the bottom |
+| Lathe | iron gear, diamond, iron ingot on top, redstone block, green dye, iron ingot across the middle, iron blocks along the bottom |
+| Milling Machine | iron gear, redstone block, iron ingot on top, iron ingot, diamond, green dye across the middle, iron block, iron block, iron ingot along the bottom |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
 | Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
@@ -1832,6 +1876,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
+| `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
@@ -1861,7 +1906,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1879,6 +1924,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
@@ -1993,10 +2039,10 @@ of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence) and `tuning.py` (the engine stand, the dyno and its rollers); `doors.py`
-draws the garage doors' textures. What's drawn in code has to match them: a pump is two blocks tall and faces north, its
-screen's face at z = 3, 19 to 26 pixels up, and its sign's face at z = 3, 28 to 32 up, because that's where the lit
-price and the fuel's name are drawn.
+cars, scrap heaps, tire stacks and corrugated fence), `tuning.py` (the engine stand, the dyno and its rollers) and
+`machining.py` (the lathe and the milling machine); `doors.py` draws the garage doors' textures. What's drawn in code
+has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
+sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
 The Car Wash is a block model per part of its arch: `car_wash_base` (the left post's foot, with the pay terminal),
 `car_wash_base_far`, `car_wash_post`, `car_wash_beam_end` and `car_wash_beam_1` to `car_wash_beam_4`, which spell
@@ -2030,6 +2076,7 @@ src/main/java/com/reiko/cars/
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests

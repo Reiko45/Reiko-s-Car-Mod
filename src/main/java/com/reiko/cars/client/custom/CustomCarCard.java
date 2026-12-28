@@ -1,6 +1,7 @@
 package com.reiko.cars.client.custom;
 
 import com.reiko.cars.custom.BuildStats;
+import com.reiko.cars.custom.Craft;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.Worth;
@@ -27,6 +28,7 @@ public final class CustomCarCard {
     private static final int MUTED = 0xFF6B6B6B;
     private static final int GREEN = 0xFF2E7D32;
     private static final int RED = 0xFFB3261E;
+    private static final int SIGNED = 0xFF8A5A00;
 
     private record Line(FormattedCharSequence label, @Nullable Component value, int color) {
         Line(Component label, @Nullable Component value, int color) {
@@ -92,6 +94,9 @@ public final class CustomCarCard {
         }
         if (!stats.canRun()) {
             out.add(new Line(Component.translatable("gui.reikocars.worth.wont_run"), null, RED));
+        }
+        for (Component line : Craft.lines(car.build())) {
+            Minecraft.getInstance().font.split(line.copy().withStyle(net.minecraft.ChatFormatting.RESET), WIDTH - 12).forEach(part -> out.add(new Line(part, null, SIGNED)));
         }
         Worth worth = Worth.of(car);
         for (PartKind.Group group : PartKind.Group.values()) {

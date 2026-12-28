@@ -43,6 +43,10 @@ public final class ModBlockEntities {
     /** A dyno's console: its bottom half has it. */
     public static final Supplier<BlockEntityType<com.reiko.cars.dyno.DynoBlockEntity>> DYNO = BLOCK_ENTITIES.register(
             "dyno", () -> BlockEntityType.Builder.of(com.reiko.cars.dyno.DynoBlockEntity::new, ModBlocks.DYNO.get()).build(null));
+    /** A lathe or a milling machine: its main block has it. */
+    public static final Supplier<BlockEntityType<com.reiko.cars.machining.MachineBlockEntity>> MACHINE = BLOCK_ENTITIES.register(
+            "machine", () -> BlockEntityType.Builder.of(com.reiko.cars.machining.MachineBlockEntity::new, ModBlocks.LATHE.get(), ModBlocks.MILLING_MACHINE.get())
+                    .build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.racing.RaceControlBlockEntity>> RACE_CONTROL = BLOCK_ENTITIES.register(
             "race_control", () -> BlockEntityType.Builder.of(com.reiko.cars.racing.RaceControlBlockEntity::new, ModBlocks.RACE_CONTROL.get()).build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.racing.RaceFlagBlockEntity>> RACE_FLAG = BLOCK_ENTITIES.register(

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,main=true": {
+      "model": "reikocars:block/lathe"
+    },
+    "facing=north,main=false": {
+      "model": "reikocars:block/lathe_end"
+    },
+    "facing=east,main=true": {
+      "model": "reikocars:block/lathe",
+      "y": 90
+    },
+    "facing=east,main=false": {
+      "model": "reikocars:block/lathe_end"
+    },
+    "facing=south,main=true": {
+      "model": "reikocars:block/lathe",
+      "y": 180
+    },
+    "facing=south,main=false": {
+      "model": "reikocars:block/lathe_end"
+    },
+    "facing=west,main=true": {
+      "model": "reikocars:block/lathe",
+      "y": 270
+    },
+    "facing=west,main=false": {
+      "model": "reikocars:block/lathe_end"
+    }
+  }
+}

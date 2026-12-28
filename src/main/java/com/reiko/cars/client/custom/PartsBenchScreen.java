@@ -83,6 +83,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private final Button[] grades = new Button[Grade.values().length];
     private Button make;
     private Button makeSet;
+    private Button blank;
     private Button plan;
     private Set<Cell> affordable = Set.of();
     /** The blueprint the player has on them, or null. */
@@ -133,6 +134,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
                 .bounds(leftPos + RIGHT_X, topPos + HEIGHT - 26, half, 17).build());
         makeSet = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.make_set", PartsBenchMenu.SET), button -> make(true))
                 .bounds(leftPos + RIGHT_X + half + 4, topPos + HEIGHT - 26, half, 17).build());
+        blank = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.blank"), button -> makeBlank())
+                .bounds(leftPos + RIGHT_X + RIGHT_WIDTH - 48, topPos + HEIGHT - 26, 48, 17).build());
         if (com.reiko.cars.guide.Guide.available()) {
             Button guide = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.guide"), button -> {
                 minecraft.player.closeContainer();
@@ -302,12 +305,27 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         Tooltip why = Tooltip.create(Component.translatable("gui.reikocars.parts_bench.short"));
         make.setTooltip(make.active ? null : why);
         makeSet.setTooltip(makeSet.active ? null : why);
+        blank.visible = recipe != null && PartsBenchMenu.hasBlank(recipe, grade(recipe));
+        blank.active = make.active;
+        blank.setTooltip(blank.active ? Tooltip.create(Component.translatable("gui.reikocars.parts_bench.blank.hint", PartsBenchMenu.SET)) : why);
+        int wide = (RIGHT_WIDTH - 4 - (blank.visible ? 52 : 0)) / 2;
+        make.setWidth(wide);
+        makeSet.setWidth(wide);
+        makeSet.setX(make.getX() + wide + 4);
     }
 
     private void make(boolean set) {
         int index = index();
         if (index >= 0) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PartsBenchMenu.button(index, grade(recipe(index)), set));
+        }
+    }
+
+    /** Makes a blank to cut by hand, or with shift held, a set of them. */
+    private void makeBlank() {
+        int index = index();
+        if (index >= 0) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PartsBenchMenu.blankButton(index, grade(recipe(index)), hasShiftDown()));
         }
     }
 

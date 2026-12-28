@@ -208,7 +208,7 @@ entry('getting_started', 'advancements', 'Advancements', 'minecraft:knowledge_bo
          'tuning kit and a race), trailers, and the driving jobs.'),
     image('advancement_toast', 'Five cars to your name: a goal reached.'),
     text('The hardest:$(li)$(l)Cross Country$(): 10,000 blocks without getting out, worth 100 experience$(li)$(l)Fleet Owner$(): '
-         'five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Four Digits$(): 1,000 horsepower on a dyno$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
+         'five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Four Digits$(): 1,000 horsepower on a dyno$(li)$(l)Within a Hair$(): a Masterpiece of a part$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
          'Road Paver in one go'),
     image('advancements', 'The Reiko\'s Cars tab, with your first drive at its root.'),
 ], sort=3)
@@ -564,6 +564,32 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
          '$(li)$(l)Stock$(): what it says on the box$(li)$(l)Sport$(): 12% better, for a few gold gears$(li)$(l)Race$(): 25% better '
          'and lighter, for gold and diamond gears$(br2)Mix them as you like.'),
 ], sort=1)
+
+entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
+    text(f'The bench\'s parts are fine. Yours can be better. On a {I("lathe")} and a {I("milling_machine")} you cut a part by hand, and '
+         'sign it. The closer you cut, the better it is, by up to $(l)15%$() over one off the bench.$(br2)It works for everything that '
+         'comes in grades, from brakes to camshafts, except junk ones and engines in one piece.'),
+    craft('lathe', 'milling_machine'),
+    text(f'$(li)At the {I("parts_bench")}, pick a part and press $(l)Blank$(): a rough lump of metal, for the same materials. Hold shift '
+         f'for four alike.$(li)Click {USE} on the machine with it. The boxes along the top say what it needs, and on which machine. Most need '
+         'some work on each.$(li)Press $(l)Take it off$(), and carry it to the other one.'),
+    image('machine_shop', 'Chips fly.'),
+    text('$(l)Cut to size:$() hold to feed the cutter in, and let go at the $(l)gold line$(). It speeds up the longer you hold. You get three '
+         'cuts, so take most of it off with the first and creep up with the rest; the dial shows the last little bit.$(br2)Too much off can\'t '
+         'be put back.'),
+    image('machine_size', 'Two cuts left, and some way to go.'),
+    text('$(l)Follow the line:$() the table moves by itself. Keep the cutter on the line with the mouse, or with up and down. Look ahead of '
+         'it, not at it.$(br2)Each step is scored out of 100. Together they make the part $(l)Rough$(), $(l)Sound$() (as the bench\'s), '
+         '$(l)Good$(), $(l)Fine$(), $(l)Precision$() or a $(l)Masterpiece$().'),
+    image('machine_line', 'Valve reliefs, following the plan.'),
+    text('$(l)Practice$() makes you better. Every step earns points, more for Sport and Race parts.$(li)$(l)Apprentice$(): up to Good'
+         '$(li)$(l)Machinist$(): up to Fine$(li)$(l)Toolmaker$(): up to Precision$(li)$(l)Master Machinist$(): Masterpieces$(br2)With '
+         'every rank the machines get easier to keep up with, too.'),
+    text('$(l)Signing:$() when it\'s done, put your shop\'s name to it if you have one, and press $(l)Sign it$(). Your name stays on the '
+         'part for good, on or off a car, and a car says who made what\'s in it.$(br2)Well-made parts are worth more, so there\'s a living in '
+         'making them for other people.'),
+    image('machine_signed', 'Somebody\'s best work.'),
+], sort=2)
 
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 13 to choose from, in four sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '

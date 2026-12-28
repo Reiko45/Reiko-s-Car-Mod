@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:lathe"
+    },
+    "title": {
+      "translate": "advancements.reikocars.chips_fly.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.chips_fly.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "machined": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "machined"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "machined"
+    ]
+  ]
+}
