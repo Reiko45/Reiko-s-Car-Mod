@@ -857,6 +857,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         boolean on = !isBarLit();
         if (on && bar.stat("current") > 0.0F && !hasCurrent()) {
+            setAddOn(BAR_LIT, false);
             player.displayClientMessage(Component.translatable("custom.reikocars.bar_flat"), true);
             return;
         }

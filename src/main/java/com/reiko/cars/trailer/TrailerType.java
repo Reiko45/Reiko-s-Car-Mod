@@ -31,7 +31,7 @@ public enum TrailerType {
     LONG_TRAILER_FRAME(      Hitch.BALL,        6.75f,   2.125f,  1.075f,  0x2B2E33),
     GOOSENECK_TRAILER_FRAME( Hitch.FIFTH_WHEEL, 7.0f,    2.125f,  1.25f,   0x2B2E33),
     SEMI_TRAILER_FRAME(      Hitch.FIFTH_WHEEL, 9.0f,    2.125f,  1.3f,    0x2B2E33),
-    LOWBOY_TRAILER_FRAME(    Hitch.FIFTH_WHEEL, 10.625f, 2.125f,  0.98f,   0x2B2E33);
+    LOWBOY_TRAILER_FRAME(    Hitch.FIFTH_WHEEL, 10.625f, 2.125f,  0.98125f,  0x2B2E33);
 
     /** The ones that come finished, from a Car Workbench. */
     public static final TrailerType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(TrailerType[]::new);

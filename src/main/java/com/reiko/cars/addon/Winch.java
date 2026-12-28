@@ -12,6 +12,7 @@ import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.trailer.TrailerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -38,6 +39,10 @@ public final class Winch {
     /** How near to the winch it pulls the hook, in blocks, and how much further out than it reaches the rope gives before it lets go. */
     private static final double HOME = 1.4;
     private static final double GIVE = 2.0;
+    /** How much further off than its rope reaches somebody can stand and still hear about it, in blocks. */
+    private static final double NEAR = 4.0;
+    /** As good as there, in blocks. */
+    private static final double CLOSE = 0.02;
     /** How much heavier than the truck a vehicle has to be for the truck to be what moves. */
     private static final double HEAVIER = 1.6;
     /** How much of what it can move it still moves at full speed, and how fast it goes with all of it. */
@@ -125,7 +130,7 @@ public final class Winch {
     /** Whether it's hooked to something (not just off its winch, in somebody's hand). */
     public boolean isHooked() {
         WinchHook hook = truck.winchHook();
-        return !hook.isStowed() && (hook.isOnBlock() || !(target() instanceof Player));
+        return !hook.isStowed() && !hook.isInHand();
     }
 
     /** Where the hook is, or null if it's stowed, or on something that isn't about. (In a hand is near enough at the middle of whoever has it.) */
@@ -361,7 +366,7 @@ public final class Winch {
         Vec3 rope = mouth().subtract(at);
         double left = rope.length() - HOME;
         boolean server = !truck.level().isClientSide;
-        if (left <= 0.0) {
+        if (left <= CLOSE) {
             if (server) {
                 truck.setReeling(false);
                 sound(SoundEvents.CHAIN_HIT, 0.8F, 0.8F);
@@ -433,7 +438,8 @@ public final class Winch {
 
     /** Whoever's in the truck, or standing about it, and may use it. */
     private java.util.List<ServerPlayer> around() {
-        return truck.level().getEntitiesOfClass(ServerPlayer.class, truck.getBoundingBox().inflate(reach()), truck::canBeUsedBy);
+        return truck.level() instanceof ServerLevel level
+                ? level.getPlayers(player -> player.distanceToSqr(truck) < Mth.square(reach() + GIVE + NEAR) && truck.canBeUsedBy(player)) : java.util.List.of();
     }
 
     private void tellAround(Component message) {

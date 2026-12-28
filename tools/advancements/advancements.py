@@ -54,6 +54,12 @@ ADVANCEMENTS = [
     ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
     ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
      'task', 0),
+    ('hitch_it_yourself', 'some_assembly', 'reikocars:tandem_trailer_frame', 'Hitch It Yourself', 'Build a trailer from the frame up, ready for the road',
+     'built_trailer', 0, 'goal', 0),
+    ('what_could_go_wrong', 'hitch_it_yourself', 'reikocars:axle_heavy', 'What Could Go Wrong?', 'Set off with more on a trailer than it can bear',
+     'overloaded', 0, 'task', 0),
+    ('reeled_in', 'some_assembly', 'reikocars:winch_electric', 'Reeled In', 'Winch a car or a trailer in from 8 blocks off', 'winched', 0, 'task', 0),
+    ('snow_day', 'some_assembly', 'reikocars:plow_straight', 'Snow Day', 'Plow the snow off a good stretch of road', 'plowed', 0, 'task', 0),
 
     # Paint
     ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),

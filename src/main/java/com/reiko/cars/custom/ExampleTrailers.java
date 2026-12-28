@@ -29,7 +29,7 @@ public final class ExampleTrailers {
             example("utility", TrailerType.SMALL_TRAILER_FRAME, 0x2F6B45, 1, "jack_wheel deck_planks side_mesh gate_ramp tfender_round tongue_spare"),
             example("camp", TrailerType.SMALL_TRAILER_FRAME, 0xC9772E, 1, "coupler_latch axle_torsion tire_all_terrain side_steel gate_drop top_rack tfender_square "
                     + "tongue_propane tlight_round"),
-            example("horses", TrailerType.TANDEM_TRAILER_FRAME, 0x8C2F39, 2, "coupler_cast axle_torsion deck_rubber side_stock gate_ramp_door tfender_teardrop "
+            example("horses", TrailerType.TANDEM_TRAILER_FRAME, 0x8C2F39, 2, "coupler_cast axle_torsion deck_rubber side_stock gate_ramp tfender_teardrop "
                     + "tbrake_drum tlight_led"),
             example("car", TrailerType.TANDEM_TRAILER_FRAME, 0x24262B, 2, "coupler_spread jack_electric axle_torsion rim_ten_spoke deck_runways side_rail gate_ramps "
                     + "tfender_teardrop tbrake_disc tongue_winch tlight_led"),

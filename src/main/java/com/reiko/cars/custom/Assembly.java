@@ -264,6 +264,9 @@ public final class Assembly {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "own_work");
             }
         }
+        if (fitted.isTight()) {
+            car.worked(player); // (a tire has no bolts to do up, and may well go on last)
+        }
         return true;
     }
 

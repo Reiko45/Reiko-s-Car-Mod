@@ -219,7 +219,7 @@ public final class CarGameTests {
         }
     }
 
-    private static void near(GameTestHelper helper, double actual, double expected, String what) {
+    static void near(GameTestHelper helper, double actual, double expected, String what) {
         helper.assertTrue(Math.abs(actual - expected) < 1.0E-3 * Math.max(1.0, Math.abs(expected)),
                 what + ": expected " + expected + " but was " + actual);
     }
@@ -914,7 +914,7 @@ public final class CarGameTests {
     // ---- semis and trailers ----
 
     /** A long empty yard (10 x 34 blocks) for the semi tests: a rig is 15 blocks long. */
-    private static final String YARD = "yard";
+    static final String YARD = "yard";
 
     /** A {@code type} in the yard, its middle at ({@code x}, {@code z}), facing south (+z). */
     static CarEntity vehicle(GameTestHelper helper, CarType type, double x, double z) {
@@ -925,7 +925,7 @@ public final class CarGameTests {
         return car;
     }
 
-    private static TrailerEntity trailer(GameTestHelper helper, TrailerType type, Vec3 relative, float yaw) {
+    static TrailerEntity trailer(GameTestHelper helper, TrailerType type, Vec3 relative, float yaw) {
         Vec3 at = helper.absoluteVec(relative);
         return trailerAt(helper, type, at, yaw);
     }
@@ -945,12 +945,12 @@ public final class CarGameTests {
         return trailerAt(helper, type, at, tractor.getYRot());
     }
 
-    private static Vec3 facing(float yaw) {
+    static Vec3 facing(float yaw) {
         float radians = yaw * net.minecraft.util.Mth.DEG_TO_RAD;
         return new Vec3(-Math.sin(radians), 0.0, Math.cos(radians));
     }
 
-    private static double flatDistance(Vec3 a, Vec3 b) {
+    static double flatDistance(Vec3 a, Vec3 b) {
         return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
     }
 
@@ -1624,7 +1624,7 @@ public final class CarGameTests {
     // ---- tow trucks ----
 
     /** A car standing behind {@code truck}, facing the same way, its front {@code gap} blocks short of the pickup point. */
-    private static CarEntity behind(GameTestHelper helper, CarEntity truck, CarType type, double gap) {
+    static CarEntity behind(GameTestHelper helper, CarEntity truck, CarType type, double gap) {
         Vec3 point = helper.relativeVec(Towing.pickupPoint(truck));
         return vehicle(helper, type, point.x, point.z - type.length / 2.0 - gap);
     }

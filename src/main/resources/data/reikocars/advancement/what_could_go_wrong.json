@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hitch_it_yourself",
+  "display": {
+    "icon": {
+      "id": "reikocars:axle_heavy"
+    },
+    "title": {
+      "translate": "advancements.reikocars.what_could_go_wrong.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.what_could_go_wrong.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "overloaded": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "overloaded"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "overloaded"
+    ]
+  ]
+}

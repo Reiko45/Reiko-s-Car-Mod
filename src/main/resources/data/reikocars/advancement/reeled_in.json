@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:winch_electric"
+    },
+    "title": {
+      "translate": "advancements.reikocars.reeled_in.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.reeled_in.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "winched": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "winched"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "winched"
+    ]
+  ]
+}

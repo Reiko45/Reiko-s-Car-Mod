@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:plow_straight"
+    },
+    "title": {
+      "translate": "advancements.reikocars.snow_day.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.snow_day.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "plowed": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "plowed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "plowed"
+    ]
+  ]
+}

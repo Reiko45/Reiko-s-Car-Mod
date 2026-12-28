@@ -57,6 +57,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     private static final double ORDINARY = 3000.0;
     /** Pixels between one vehicle on the deck and the next. */
     private static final float GAP = 2.0F;
+    /** How much wider than the deck a vehicle can be, in pixels: its sides stick out over the trailer's fenders. */
+    private static final float OVERHANG = 12.5F;
     /** How many times what it bears it can be made to carry, badly. */
     private static final double MOST = 1.5;
     /** How far behind it the loading winch's rope reaches, in blocks. */
@@ -226,7 +228,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
             used += other.carType().length * 16.0F + GAP;
         }
         return stats.deck > 0.0F && car != tractor() && !car.carType().isTractor() && car.trailer() == null && animals().isEmpty()
-                && used + car.carType().length * 16.0F <= stats.deck + 4.0F && car.carType().width * 16.0F <= frame.width * 2.0F + 6.0F
+                && used + car.carType().length * 16.0F <= stats.deck + 4.0F && car.carType().width * 16.0F <= frame.width * 2.0F + OVERHANG
                 && (!stats.shut || car.carType().height * 16.0F <= frame.tall) && load() + car.mass() <= stats.payload * MOST;
     }
 
@@ -405,6 +407,9 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
                 if (isOverloaded() && !warned) {
                     warned = true;
                     tellDriver(overloadedText());
+                    if (tractor.getControllingPassenger() instanceof ServerPlayer driver) {
+                        com.reiko.cars.advancement.CarAdvancements.award(driver, "overloaded");
+                    }
                 }
                 shakeLoose();
                 spill();

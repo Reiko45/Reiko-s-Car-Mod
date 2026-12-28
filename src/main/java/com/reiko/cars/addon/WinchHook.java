@@ -37,6 +37,11 @@ public record WinchHook(int target, BlockPos block, Vec3 at) {
         return new WinchHook(vehicle.getId(), BlockPos.ZERO, end);
     }
 
+    /** In somebody's hand, on its way to something. */
+    public boolean isInHand() {
+        return target >= 0 && at.equals(Vec3.ZERO);
+    }
+
     public boolean isStowed() {
         return target == STOWED_AWAY;
     }

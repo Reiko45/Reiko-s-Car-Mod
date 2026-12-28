@@ -26,6 +26,7 @@ import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartsBenchMenu;
+import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import java.util.ArrayList;
@@ -59,7 +60,7 @@ public final class CustomCarGameTests {
         return (CustomCar) CarGameTests.car(helper, type);
     }
 
-    private static ItemStack item(String id) {
+    static ItemStack item(String id) {
         return new ItemStack(ModItems.customPart(CustomParts.get(id)));
     }
 
@@ -68,10 +69,10 @@ public final class CustomCarGameTests {
     }
 
     /** Puts {@code part} on by hand and does its bolts up. */
-    private static void fit(GameTestHelper helper, ServerPlayer player, CustomCar car, PartSlot slot, ItemStack stack) {
+    static void fit(GameTestHelper helper, ServerPlayer player, Workpiece car, PartSlot slot, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         String name = CustomPartItem.of(stack).id() + " in " + slot.id();
-        check(helper, Assembly.fit(player, car, stack, slot), name + " goes on the " + car.carType().id());
+        check(helper, Assembly.fit(player, car, stack, slot), name + " goes on the " + car.workName().getString());
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CAR_WRENCH.get()));
         int bolts = car.build().get(slot).part().kind().bolts;
         for (int i = 0; i < bolts; i++) {
@@ -457,6 +458,10 @@ public final class CustomCarGameTests {
                         continue;
                     }
                     List<Layout.Piece> pieces = layout.pieces(slot, part);
+                    if (part.stat("fifth") > 0.0F && Assembly.refusal(frame, Build.EMPTY, slot, part) != null) {
+                        check(helper, pieces.isEmpty(), "no fifth wheel on " + type.id());
+                        continue; // (there's no bed to stand it in)
+                    }
                     if (pieces.isEmpty() || pieces.stream().anyMatch(piece -> piece.mesh.faces == 0)) {
                         missing.add(part.id() + " on " + type.id());
                     }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:tandem_trailer_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hitch_it_yourself.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hitch_it_yourself.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_trailer": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_trailer"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_trailer"
+    ]
+  ]
+}
