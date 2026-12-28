@@ -224,7 +224,7 @@ KINDS = {"stator": "alternator", "gearbox": "transmission", "chain": "drivetrain
 # What a page of each kind is called, for motorcycles.
 KIND_NAMES = {"engine": "Bike Engines", "intake": "Bike Intakes", "boost": "Bike Turbos", "ignition": "Bike Ignitions", "alternator": "Stators", "radiator": "Bike Radiators", "battery": "Bike Batteries",
               "nitrous": "Bike Nitrous", "tank": "Bike Tanks and Battery Packs", "pump": "Bike Fuel Pumps", "transmission": "Bike Gearboxes", "drivetrain": "Chains and Belts", "differential": "Sprockets",
-              "exhaust": "Bike Exhausts", "suspension": "Forks and Swingarms", "steering": "Triple Clamps", "brake": "Bike Brakes", "rim": "Bike Wheels", "tire": "Bike Tires", "steering_wheel": "Handlebars",
+              "exhaust": "Bike Exhausts", "suspension": "Suspension", "steering": "Triple Clamps", "brake": "Bike Brakes", "rim": "Bike Wheels", "tire": "Bike Tires", "steering_wheel": "Handlebars",
               "dashboard": "Gauges", "seats": "Saddles", "pegs": "Foot Controls", "kickstand": "Kickstands", "rear": "Rear Fenders and Tails", "fenders": "Front Fenders", "front": "Fairings",
               "skirts": "Side Covers", "roof_extra": "Luggage", "spoiler": "Sissy Bars", "cage": "Guards", "headlights": "Bike Headlights", "taillights": "Bike Taillights", "mirrors": "Bike Mirrors",
               "underglow": "Bike Underglow"}

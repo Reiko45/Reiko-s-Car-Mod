@@ -48,10 +48,25 @@ final class LiveryPaint {
         this.frame = layout.frame;
         this.covered = layout.build.isCovered();
         this.livery = livery;
-        if (frame.bike) { // its tank, and what's behind that
-            this.floor = frame.belt - 3.0F;
-            this.belt = frame.belt + 4.5F;
-            this.nose = frame.cowl + 1.0F;
+        if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
+            float[] body = {frame.belt - 1.5F, frame.belt + 4.5F, frame.cowl + 1.0F};
+            boolean any = false;
+            for (Layout.Piece piece : layout.pieces) {
+                if (piece.slot == PartSlot.FUEL_TANK || piece.slot == PartSlot.FRONT_END && piece.fitted.part().stat("fixed") > 0.0F) {
+                    if (!any) {
+                        body = new float[] {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE};
+                        any = true;
+                    }
+                    float[] at = new float[3];
+                    for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+                        layout.corner(piece, corner / 4, corner % 4, at);
+                        body = new float[] {Math.min(body[0], at[1]), Math.max(body[1], at[1]), Math.min(body[2], at[2])};
+                    }
+                }
+            }
+            this.floor = body[0];
+            this.belt = body[1] - 0.6F;
+            this.nose = body[2] - 1.5F;
             this.tail = frame.tail - 3.0F;
             this.width = 3.4F;
         } else {
@@ -259,7 +274,7 @@ final class LiveryPaint {
         CustomPart door = layout.build.part(PartSlot.DOOR_FL);
         float[] middle = door == null ? null : layout.middle(PartSlot.DOOR_FL, door);
         float wantedZ = middle == null ? (frame.cowl + frame.bulkhead) / 2.0F : middle[2];
-        float size = Math.min(side * 0.47F, 5.4F);
+        float size = Math.min(side * 0.47F, frame.bike ? 3.4F : 5.4F);
         float best = -9.0F;
         float there = 0.0F;
         for (int shrink = 0; shrink < 5 && best < 0.75F; shrink++, size *= 0.85F) {

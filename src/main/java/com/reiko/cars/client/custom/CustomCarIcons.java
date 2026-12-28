@@ -12,6 +12,8 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Layout;
+import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -102,7 +104,7 @@ public final class CustomCarIcons {
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         PoseStack pose = new PoseStack();
         pose.translate(0.5F, 0.5F, 0.0F);
-        pose(pose, FrameKind.of(key.type), 0.97F, 38.0F);
+        pose(pose, FrameKind.of(key.type), key.build, 0.97F, 38.0F);
         CustomLook.of(key.type, key.build, key.rust).draw(pose, buffers, key.build, key.color, key.livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
         buffers.endBatch();
         NativeImage image = new NativeImage(big, big, false);
@@ -121,16 +123,24 @@ public final class CustomCarIcons {
 
     /**
      * Sets {@code pose} up to draw a car on a screen (where y goes down): its middle on zero, turned {@code yaw} degrees and seen a
-     * little from above, {@code size} across from end to end.
+     * little from above, {@code size} across from end to end. (A motorcycle's bare frame is a small part of one, so that's drawn larger.)
      */
-    public static void pose(PoseStack pose, FrameKind frame, float size, float yaw) {
+    public static void pose(PoseStack pose, FrameKind frame, Build build, float size, float yaw) {
         float scale = size / Math.max(frame.bike ? 1.75F : 2.4F, frame.type.length * 0.94F);
+        float high = frame.type.height * 0.5F;
+        float along = (frame.nose + frame.tail) / 32.0F;
+        if (frame.bike && build.isEmpty()) {
+            PartMesh bare = Layout.of(frame, build).pieces.getFirst().mesh;
+            scale = size / Math.max(1.0F, (bare.max[2] - bare.min[2]) / 16.0F * 1.12F);
+            high = (bare.max[1] + bare.min[1]) / 32.0F;
+            along = (bare.max[2] + bare.min[2]) / 32.0F;
+        }
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
-        pose.translate(0.0F, -frame.type.height * 0.5F, 0.0F);
+        pose.translate(0.0F, -high, 0.0F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        pose.translate(0.0F, 0.0F, -(frame.nose + frame.tail) / 32.0F);
+        pose.translate(0.0F, 0.0F, -along);
     }
 
     private static NativeImage shrink(NativeImage big, int size) {

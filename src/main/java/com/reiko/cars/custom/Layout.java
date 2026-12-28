@@ -492,13 +492,13 @@ public final class Layout {
         return build.has(PartSlot.KICKSTAND) ? ON_KICKSTAND : lies();
     }
 
-    /** As far as it goes: until whatever sticks out furthest is on the ground. */
+    /** As far as it goes: until whatever sticks out furthest is on the ground. (Its pegs fold.) */
     private float lies() {
         if (lies < 0.0F) {
             double least = Math.toRadians(80.0);
             float[] at = new float[3];
             for (Piece piece : pieces) {
-                if (piece.wheel >= 0) {
+                if (piece.wheel >= 0 || piece.slot == PartSlot.PEGS) {
                     continue;
                 }
                 for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
@@ -508,7 +508,7 @@ public final class Layout {
                     }
                 }
             }
-            lies = (float) Math.toDegrees(least);
+            lies = Math.max(45.0F, (float) Math.toDegrees(least));
         }
         return lies;
     }

@@ -82,7 +82,7 @@ public final class Assembly {
                 }
             }
             case ROOF_EXTRA -> {
-                if (!build.isCovered()) {
+                if (!frame.bike && !build.isCovered()) { // (a motorcycle carries its luggage on the back)
                     return Component.translatable("custom.reikocars.no_roof");
                 }
             }
