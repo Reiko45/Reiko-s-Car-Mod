@@ -71,15 +71,17 @@ public final class DynoRenderer implements BlockEntityRenderer<DynoBlockEntity> 
         double progress = dyno.progress(partialTick);
         curve(quads, at, run, false, progress, left, right, top, bottom, most, revs, DynoGraph.TORQUE, 1.3F, 0.04F);
         curve(quads, at, run, true, progress, left, right, top, bottom, most, revs, DynoGraph.POWER, 1.3F, 0.06F);
+        if (!run.blew()) { // (all the lines first: lettering goes in another buffer, which ends this one)
+            swatch(quads, at, 4.0F, 5.5F, DynoGraph.POWER);
+            swatch(quads, at, 64.0F, 5.5F, DynoGraph.TORQUE);
+        }
         // Two numbers over it: now, while it's running, and the best it made after.
         int point = dyno.isRunning() ? Math.max(0, (int) Math.round(Math.min(progress, dyno.needle(partialTick)) * (DynoRun.POINTS - 1))) : run.peakPower();
         int twist = dyno.isRunning() ? point : run.peakTorque();
         if (run.blew()) {
             text(pose, buffers, Component.translatable("display.reikocars.dyno.blew").getString(), DOTS / 2.0F, 4.0F, 1.0F, DynoGraph.CRITICAL, 0.5F);
         } else if (point >= 0) {
-            swatch(quads, at, 4.0F, 5.5F, DynoGraph.POWER);
             text(pose, buffers, Math.round(run.power()[point]) + " hp", 9.0F, 3.0F, 1.0F, DynoGraph.INK, 0.0F);
-            swatch(quads, at, 64.0F, 5.5F, DynoGraph.TORQUE);
             text(pose, buffers, Math.round(run.torque(Math.max(twist, 0))) + " Nm", 69.0F, 3.0F, 1.0F, DynoGraph.INK, 0.0F);
             text(pose, buffers, PartText.rpm(run.rpm(point)) + " rpm", 9.0F, 12.5F, 0.6F, DynoGraph.MUTED, 0.0F);
             text(pose, buffers, PartText.rpm(run.rpm(Math.max(twist, 0))) + " rpm", 69.0F, 12.5F, 0.6F, DynoGraph.MUTED, 0.0F);

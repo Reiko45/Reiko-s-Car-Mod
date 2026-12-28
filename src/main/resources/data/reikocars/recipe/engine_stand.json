@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "R": {
+      "tag": "c:dyes/red"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    }
+  },
+  "pattern": [
+    " GI",
+    "R I",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:engine_stand"
+  }
+}

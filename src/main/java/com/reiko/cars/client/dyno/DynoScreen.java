@@ -242,7 +242,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private void number(GuiGraphics graphics, int y, String name, @Nullable Component value, int change) {
         int x = leftPos + GRAPH_X;
         graphics.drawString(font, Component.translatable(name), x, y, DIM, false);
-        graphics.drawString(font, value == null ? Component.literal("-") : fit(value, GRAPH_WIDTH - 58), x + 56, y, LABEL_COLOR, false);
+        graphics.drawString(font, value == null ? Component.literal("-") : fit(value, GRAPH_WIDTH - 60), x + 58, y, LABEL_COLOR, false);
         if (value != null && change != 0) {
             String by = (change > 0 ? "+" : "") + change;
             graphics.drawString(font, by, x + GRAPH_WIDTH - font.width(by), y, change > 0 ? GOOD : BAD, false);

@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/engine_stand",
+    "particle": "reikocars:block/engine_stand"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/engine_stand.obj",
+  "render_type": "minecraft:cutout"
+}

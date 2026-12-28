@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "engine=false,facing=north": {
+      "model": "reikocars:block/engine_stand"
+    },
+    "engine=true,facing=north": {
+      "model": "reikocars:block/engine_stand"
+    },
+    "engine=false,facing=east": {
+      "model": "reikocars:block/engine_stand",
+      "y": 90
+    },
+    "engine=true,facing=east": {
+      "model": "reikocars:block/engine_stand",
+      "y": 90
+    },
+    "engine=false,facing=south": {
+      "model": "reikocars:block/engine_stand",
+      "y": 180
+    },
+    "engine=true,facing=south": {
+      "model": "reikocars:block/engine_stand",
+      "y": 180
+    },
+    "engine=false,facing=west": {
+      "model": "reikocars:block/engine_stand",
+      "y": 270
+    },
+    "engine=true,facing=west": {
+      "model": "reikocars:block/engine_stand",
+      "y": 270
+    }
+  }
+}

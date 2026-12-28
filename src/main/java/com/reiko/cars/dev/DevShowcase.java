@@ -204,6 +204,10 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.equals("engines")) {
+            enginesScript();
+        } else if (MODE.equals("dyno")) {
+            dynoScript();
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -1432,10 +1436,9 @@ public final class DevShowcase {
         return new ItemStack(ModItems.customPart(com.reiko.cars.custom.CustomParts.get(id)));
     }
 
-    /** Looks at the middle of what's in {@code slot} of the {@code index}th car (or would be, with {@code part}), from (dx, dy, dz) away. */
-    private static void aimAt(Minecraft minecraft, com.reiko.cars.custom.CustomCar car, com.reiko.cars.custom.PartSlot slot, String part, double dx, double dy, double dz) {
-        float[] middle = car.layout().middle(slot, com.reiko.cars.custom.CustomParts.get(part));
-        net.minecraft.world.phys.Vec3 at = com.reiko.cars.custom.PartPicker.toWorld(car, middle);
+    /** Looks at the middle of what's in {@code slot} of a car or an engine on its stand (or would be, with {@code part}), from (dx, dy, dz) away. */
+    private static void aimAt(Minecraft minecraft, com.reiko.cars.custom.Workpiece on, com.reiko.cars.custom.PartSlot slot, String part, double dx, double dy, double dz) {
+        net.minecraft.world.phys.Vec3 at = on.spot().toWorld(on.layout().middle(slot, com.reiko.cars.custom.CustomParts.get(part)));
         aim(minecraft, at.x, at.y, at.z, dx, dy, dz);
     }
 
@@ -1516,6 +1519,152 @@ public final class DevShowcase {
         at(331, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         at(340, mc -> shot(mc, "build_15_first_person"));
         at(345, mc -> mc.stop());
+    }
+
+    // ---- building engines on stands, through the player's own keys, and every kind of engine: ./gradlew runClient -Pshowcase=engines ----
+
+    private static com.reiko.cars.custom.EngineStandBlockEntity stand(ServerLevel level, int x, int z, com.reiko.cars.custom.Fitted engine) {
+        BlockPos pos = new BlockPos(x, -60, z);
+        level.setBlockAndUpdate(pos, ModBlocks.ENGINE_STAND.get().defaultBlockState().setValue(com.reiko.cars.custom.EngineStandBlock.FACING, Direction.SOUTH));
+        var stand = (com.reiko.cars.custom.EngineStandBlockEntity) level.getBlockEntity(pos);
+        if (engine != null) {
+            stand.put(com.reiko.cars.custom.CustomPartItem.stack(engine));
+        }
+        return stand;
+    }
+
+    /** The engine block {@code id} with its first {@code count} parts in it, as they come from the factory. */
+    private static com.reiko.cars.custom.Fitted engineStage(String id, int count) {
+        com.reiko.cars.custom.Fitted whole = com.reiko.cars.custom.Engines.stock(com.reiko.cars.custom.CustomParts.get(id), com.reiko.cars.custom.Grade.STOCK);
+        com.reiko.cars.custom.Build inside = com.reiko.cars.custom.Build.EMPTY;
+        for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.Engines.slots(whole.part())) {
+            if (inside.size() < count) {
+                inside = inside.with(slot, whole.inside().get(slot));
+            }
+        }
+        return whole.withInside(inside);
+    }
+
+    private static void enginesScript() {
+        List<String> blocks = com.reiko.cars.custom.CustomParts.ALL.stream().filter(com.reiko.cars.custom.CustomPart::isBlock).map(com.reiko.cars.custom.CustomPart::id).toList();
+        com.reiko.cars.custom.EngineStandBlockEntity[] stands = new com.reiko.cars.custom.EngineStandBlockEntity[8];
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.getInventory().clearContent();
+            player.setGameMode(GameType.SURVIVAL);
+            player.getAbilities().mayfly = true;
+            player.onUpdateAbilities();
+            stands[0] = stand(level, 0, 0, null);
+            stands[1] = stand(level, 6, 0, engineStage("block_v8", 5));
+            for (int i = 0; i < 6; i++) { // one going together
+                stands[2 + i] = stand(level, i * 2 - 5, 20, i == 5 ? com.reiko.cars.custom.Examples.engines().getFirst() : engineStage("block_v8", new int[] {0, 2, 4, 6, 9, 11}[i]));
+            }
+            for (int i = 0; i < blocks.size(); i++) { // and one of each
+                stand(level, i % 6 * 3 - 8, 40 + i / 6 * 4, engineStage(blocks.get(i), 11));
+            }
+        }));
+        at(40, mc -> aim(mc, 0.5, -59.3, 0.5, 1.2, 0.9, 1.9));
+        at(50, mc -> shot(mc, "engine_01_stand"));
+        at(51, mc -> hold(mc, part("block_v8")));
+        at(60, mc -> press(mc, mc.options.keyUse, true));
+        at(62, mc -> press(mc, mc.options.keyUse, false));
+        at(72, mc -> hold(mc, part("crank_forged")));
+        at(74, mc -> aimAt(mc, stands[0], com.reiko.cars.custom.PartSlot.CRANKSHAFT, "crank_forged", 1.3, 0.6, 1.5));
+        at(88, mc -> shot(mc, "engine_02_crank_ghost"));
+        at(89, mc -> press(mc, mc.options.keyUse, true));
+        at(91, mc -> press(mc, mc.options.keyUse, false));
+        at(100, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
+        at(110, mc -> shot(mc, "engine_03_crank_loose"));
+        at(111, mc -> press(mc, mc.options.keyUse, true));
+        at(150, mc -> press(mc, mc.options.keyUse, false));
+        at(155, mc -> shot(mc, "engine_04_crank_tight"));
+        at(156, mc -> hold(mc, part("heads_aluminum")));
+        at(165, mc -> shot(mc, "engine_05_too_soon"));
+        at(166, mc -> hold(mc, part("heads_ported")));
+        at(167, mc -> aimAt(mc, stands[1], com.reiko.cars.custom.PartSlot.HEADS, "heads_ported", 1.1, 1.0, 1.7));
+        at(182, mc -> shot(mc, "engine_06_heads_ghost"));
+        at(183, mc -> hold(mc, ItemStack.EMPTY));
+        at(185, mc -> aim(mc, 6.5, -59.2, 0.9, 1.4, 0.5, 1.5));
+        at(190, mc -> press(mc, mc.options.keyUse, true));
+        at(192, mc -> press(mc, mc.options.keyUse, false));
+        at(197, mc -> shot(mc, "engine_07_turning"));
+        at(210, mc -> shot(mc, "engine_08_turned"));
+        at(211, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 0.5, -59.4, 20.5, 0.8, 1.6, 6.6);
+        });
+        at(225, mc -> shot(mc, "engine_09_stages"));
+        at(226, mc -> aim(mc, 0.5, -59.0, 42.0, 1.0, 4.0, 9.0));
+        at(240, mc -> shot(mc, "engine_10_all"));
+        int t = 241;
+        for (int i = 0; i < blocks.size(); i++) {
+            int x = i % 6 * 3 - 8;
+            int z = 40 + i / 6 * 4;
+            String name = blocks.get(i);
+            at(t, mc -> aim(mc, x + 0.5, -59.1, z + 0.9, 1.4, 0.9, 1.5));
+            at(t + 9, mc -> shot(mc, "engine_11_" + name));
+            t += 10;
+        }
+        at(t, mc -> mc.stop());
+    }
+
+    // ---- a car measured and tuned on the dyno: ./gradlew runClient -Pshowcase=dyno ----
+
+    private static void dynoScript() {
+        BlockPos console = new BlockPos(3, -60, 3);
+        com.reiko.cars.custom.CustomCar[] cars = new com.reiko.cars.custom.CustomCar[1];
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.getInventory().clearContent();
+            for (int x = -2; x <= 1; x++) {
+                level.setBlockAndUpdate(new BlockPos(x, -60, 0), ModBlocks.DYNO_ROLLERS.get().defaultBlockState());
+            }
+            BlockState state = ModBlocks.DYNO.get().defaultBlockState().setValue(com.reiko.cars.dyno.DynoBlock.FACING, Direction.SOUTH);
+            level.setBlock(console, state, 3);
+            ModBlocks.DYNO.get().setPlacedBy(level, console, state, player, new ItemStack(ModBlocks.DYNO.get()));
+            com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME)
+                    .with(com.reiko.cars.custom.PartSlot.ENGINE, com.reiko.cars.custom.Examples.engines().getFirst())
+                    .with(com.reiko.cars.custom.PartSlot.BOOST, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("turbo_single")))
+                    .with(com.reiko.cars.custom.PartSlot.TRANSMISSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("transmission_sequential")))
+                    .with(com.reiko.cars.custom.PartSlot.PUMP, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pump_high_flow")))
+                    .with(com.reiko.cars.custom.PartSlot.SUSPENSION_FRONT, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")))
+                    .with(com.reiko.cars.custom.PartSlot.SUSPENSION_REAR, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")));
+            cars[0] = custom(level, CarType.CRUISER_FRAME, build, 0.2, 0.4 - CarType.CRUISER_FRAME.length * 0.3, 180.0F);
+            cars[0].setOwner(player);
+        }));
+        at(40, mc -> aim(mc, 0.5, -59.2, 0.5, 5.0, 2.4, 5.6));
+        at(55, mc -> shot(mc, "dyno_01_setup"));
+        at(56, mc -> aim(mc, 3.5, -58.6, 3.8, 0.3, 0.3, 1.7));
+        at(65, mc -> shot(mc, "dyno_02_console"));
+        at(66, mc -> press(mc, mc.options.keyUse, true));
+        at(68, mc -> press(mc, mc.options.keyUse, false));
+        at(80, mc -> shot(mc, "dyno_03_screen"));
+        java.util.function.BiConsumer<Integer, Integer> act = (action, value) ->
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.DynoActionPayload(action, value));
+        at(81, mc -> act.accept(com.reiko.cars.network.DynoActionPayload.RUN, 0));
+        at(170, mc -> shot(mc, "dyno_04_running"));
+        at(290, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 - 40.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 30.0));
+        at(300, mc -> shot(mc, "dyno_05_done"));
+        at(301, mc -> {
+            act.accept(com.reiko.cars.custom.Dial.BOOST.ordinal(), 3);
+            act.accept(com.reiko.cars.custom.Dial.TIMING.ordinal(), 2);
+            act.accept(com.reiko.cars.custom.Dial.GEARING.ordinal(), 2);
+        });
+        at(304, mc -> act.accept(com.reiko.cars.network.DynoActionPayload.RUN, 0));
+        at(306, mc -> {
+            mc.player.closeContainer();
+            aim(mc, -0.8, -59.5, 0.4, -3.4, 0.7, 1.4);
+        });
+        at(410, mc -> shot(mc, "dyno_06_wheels"));
+        at(420, mc -> aim(mc, 3.5, -58.6, 3.8, 0.3, 0.3, 1.7));
+        at(440, mc -> shot(mc, "dyno_07_in_world"));
+        at(520, mc -> press(mc, mc.options.keyUse, true));
+        at(522, mc -> press(mc, mc.options.keyUse, false));
+        at(530, mc -> hover(mc, 4.0, 4.0));
+        at(540, mc -> shot(mc, "dyno_08_compare"));
+        at(545, mc -> mc.stop());
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

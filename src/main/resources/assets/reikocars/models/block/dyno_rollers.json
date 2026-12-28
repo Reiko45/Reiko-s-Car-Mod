@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/dyno_rollers",
+    "particle": "reikocars:block/dyno_rollers"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/dyno_rollers.obj",
+  "render_type": "minecraft:cutout"
+}

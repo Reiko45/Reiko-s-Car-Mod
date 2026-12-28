@@ -67,6 +67,9 @@ final class DynoGraph {
         for (int rpm = 0; rpm <= revs; rpm += thousands) {
             int x = x(rpm, revs);
             graphics.fill(x, y1, x + 1, y1 + 3, AXIS);
+            if (rpm == 0) {
+                continue; // (where it says they're thousands)
+            }
             String label = Integer.toString(rpm / 1000);
             graphics.drawString(font, label, x - font.width(label) / 2, y1 + 5, MUTED, false);
         }

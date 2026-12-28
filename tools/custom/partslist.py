@@ -431,4 +431,4 @@ def kind(id):
     raise KeyError(id)
 
 
-KIND_NAMES = {k: name for k, name in KINDS.values()}
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"}  # the Parts Bench lists blocks on their own
