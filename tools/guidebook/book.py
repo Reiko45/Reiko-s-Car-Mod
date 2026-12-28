@@ -258,7 +258,7 @@ entry('driving', 'radio', 'Car Radio', 'minecraft:jukebox', [
 
 entry('driving', 'gps', 'GPS', 'minecraft:compass', [
     text(f'Press {K("gps")}, in a car or on foot, and pick somewhere to go:$(li)$(l)Places$(): gas stations, chargers, mechanics, '
-         'car washes, dealerships and every other business, nearest first, with their prices. Type to search.'
+         'car washes, dealerships, junkyards and every other business, nearest first, with their prices. Type to search.'
          '$(li)$(l)My Cars$(): your cars, wherever you left them.$(li)$(l)Coordinates$(): any X and Z.$(br2)A chime tells you when you\'ve arrived.'),
     image('gps_places', 'The Places list, with prices.'),
     image('gps_driving', 'An arrow at the top points the way, with the distance and time to go.'),
@@ -602,6 +602,31 @@ entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
          'steel bumpers take some of the blow.$(br2)$(l)Class:$() the panel gives a finished car a score, from class $(l)F$() (it moves) '
          'to class $(l)S$(). An ordinary car from the workbench would be about a C.'),
 ], sort=5)
+
+entry('custom', 'junkyards', 'Junkyards and Wrecks', 'reikocars:crushed_car', [
+    text('Out in the country there are $(l)junkyards$(): a fence of rusty iron, a wall of crushed cars, and rows of wrecks nobody '
+         'wants. Help yourself. Mind the dog, or bring it a bone.$(br2)A Cartographer sells a $(thing)Junkyard Map$() to one, and any '
+         'you\'ve been to is on your ' + L('driving/gps', 'GPS') + '. In the office there\'s a chest, and a Parts Bench.'),
+    image('junkyard', 'Come in. Pick your own.'),
+    text('$(l)Strip them:$() with a wrench, take off whatever you like. It\'s the cheap way to a first car. Rusty $(l)bolts$() are '
+         'seized, so keep at them, and a rusted-out part may $(l)crumble$() to scrap.$(br2)Tires, brakes and engines are as worn as '
+         'the car was: a new one\'s worth making.'),
+    text(f'$(l)Rust$() makes a part do its job worse, and paint won\'t stick to it. Hold a {I("wire_brush")} and keep {USE} down on a '
+         'part to brush it clean. What\'s behind another part can\'t be reached until that\'s off. A loose part can be brushed on '
+         'a crafting table.$(br2)Glass, seats and tires don\'t rust; they only get filthy.'),
+    image('junkyard_brush', 'Clean, a part at a time. The panel counts what\'s left.'),
+    craft('wire_brush'),
+    text('$(l)Restore one:$() work on a wreck and it\'s yours. Tow it home, or pick it up. Then brush off all the rust, find what\'s '
+         'missing, change what\'s worn out and fill it up. When nothing\'s left to do, it\'s a $(l)restored$() car, and says so.'
+         '$(br2)Until then, wreck or not, it drives as soon as it has all it needs.'),
+    text('$(l)Old barns$() stand alone in the fields. There\'s one car in each, under the dust: nearly whole, not very rusty, and '
+         'often something good. Look in the loft too.$(br2)Lone $(l)wrecks$() lie by old roads, in the weeds, and up against the '
+         'tree that stopped them.'),
+    image('junkyard_barn', 'Forty years under the dust.'),
+    text(f'$(l)Scrap:$() break scrap heaps and crushed cars for {I("scrap_metal")}. Now and then a heap has a part in it that '
+         'somebody missed. Parts you don\'t want can be melted down for it in a $(item)Blast Furnace$(). Scrap smelts into '
+         'iron.$(br2)Crushed cars, tire stacks and corrugated fence can be made too, for a yard of your own.'),
+], sort=6)
 
 # -- Garages --
 

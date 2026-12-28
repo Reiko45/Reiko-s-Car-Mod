@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Press $(k:key.reikocars.gps), in a car or on foot, and pick somewhere to go:$(li)$(l)Places$(): gas stations, chargers, mechanics, car washes, dealerships and every other business, nearest first, with their prices. Type to search.$(li)$(l)My Cars$(): your cars, wherever you left them.$(li)$(l)Coordinates$(): any X and Z.$(br2)A chime tells you when you've arrived."
+      "text": "Press $(k:key.reikocars.gps), in a car or on foot, and pick somewhere to go:$(li)$(l)Places$(): gas stations, chargers, mechanics, car washes, dealerships, junkyards and every other business, nearest first, with their prices. Type to search.$(li)$(l)My Cars$(): your cars, wherever you left them.$(li)$(l)Coordinates$(): any X and Z.$(br2)A chime tells you when you've arrived."
     },
     {
       "type": "patchouli:image",

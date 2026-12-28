@@ -1325,6 +1325,7 @@ public final class DevShowcase {
         }
         java.util.Map<String, List<View>> views = new java.util.LinkedHashMap<>();
         views.put("junkyard", List.of(new View("1air", -6.0, -14.0, 17.0, 17.0, 14.0, 0.0), new View("2gate", 16.5, -8.0, 2.2, 16.5, 8.0, 2.4),
+                new View("2sign", 17.0, -3.0, 5.9, 17.0, 0.0, 5.5), new View("4inside", 7.6, 4.2, 2.0, 4.0, 7.0, 0.7),
                 new View("3lane", 16.5, 5.0, 2.4, 22.0, 24.0, 0.6), new View("4office", 14.0, 11.0, 2.4, 5.0, 4.0, 1.2),
                 new View("5back", 16.5, 17.0, 3.2, 15.0, 30.0, 1.4), new View("6side", 40.0, 34.0, 14.0, 17.0, 14.0, 0.0)));
         views.put("old_barn", List.of(new View("1front", -4.0, -9.0, 4.5, 5.5, 5.0, 3.0), new View("2inside", 5.5, 0.5, 1.9, 5.5, 8.0, 1.6),
@@ -1354,7 +1355,7 @@ public final class DevShowcase {
                     player.onUpdateAbilities();
                 });
             });
-            t += 260;
+            t += 220;
             for (View view : views.get(site)) {
                 at(t, mc -> {
                     var from = found[0].at(view.x, view.z);
@@ -1368,8 +1369,33 @@ public final class DevShowcase {
                 var box = net.minecraft.world.phys.AABB.of(found[0].getBoundingBox()).inflate(2.0);
                 player.serverLevel().getEntities((net.minecraft.world.entity.Entity) null, box, entity -> entity != player)
                         .forEach(entity -> ReikoCars.LOGGER.info("SHOWCASE {}: {} at {}", site, entity.getName().getString(), entity.position()));
+                if (!site.equals("junkyard")) {
+                    return;
+                }
+                // The way to the next one: what a cartographer sells.
+                var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(player.serverLevel());
+                villager.moveTo(player.position());
+                for (var trade : net.minecraft.world.entity.npc.VillagerTrades.TRADES.get(net.minecraft.world.entity.npc.VillagerProfession.CARTOGRAPHER).get(2)) {
+                    var offer = trade.getOffer(villager, player.getRandom());
+                    ReikoCars.LOGGER.info("SHOWCASE a cartographer sells: {}", offer == null ? "nothing" : offer.getCostA().getHoverName().getString() + " x" + offer.getCostA().getCount()
+                            + " for " + offer.getResult().getHoverName().getString());
+                    if (offer != null && offer.getResult().getHoverName().getString().equals("Junkyard Map")) {
+                        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, offer.getResult().copy());
+                    }
+                }
             }));
             t += 2;
+            if (site.equals("junkyard")) {
+                at(t + 10, mc -> mc.options.hideGui = false);
+                at(t + 60, mc -> shot(mc, "junkyard_7map"));
+                at(t + 61, mc -> mc.setScreen(new com.reiko.cars.client.GpsScreen()));
+                at(t + 100, mc -> shot(mc, "junkyard_8gps"));
+                at(t + 101, mc -> {
+                    mc.setScreen(null);
+                    mc.options.hideGui = true;
+                });
+                t += 102;
+            }
         }
         at(t + 5, mc -> mc.stop());
     }
@@ -1446,7 +1472,22 @@ public final class DevShowcase {
         at(t + 64, mc -> shot(mc, "wrecks_brush_2"));
         at(t + 65, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 90, mc -> shot(mc, "wrecks_slots"));
-        at(t + 95, mc -> mc.stop());
+        at(t + 92, mc -> { // coming on a junkyard, a car like none before it at a time
+            net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(77L);
+            StringBuilder took = new StringBuilder();
+            for (int i = 0; i < 24; i++) {
+                com.reiko.cars.custom.Wrecks.Wreck wreck = com.reiko.cars.custom.Wrecks.random(kinds[0], random);
+                long before = System.nanoTime();
+                com.reiko.cars.client.custom.CustomLook.of(wreck.type(), wreck.build(), wreck.frameRust());
+                took.append(' ').append((System.nanoTime() - before) / 1000000);
+            }
+            ReikoCars.LOGGER.info("SHOWCASE a new wreck's look takes, in ms:{}", took);
+        });
+        at(t + 93, mc -> jeiShow(true, new ItemStack(ModItems.WIRE_BRUSH.get())));
+        at(t + 115, mc -> shot(mc, "wrecks_jei_brush"));
+        at(t + 116, mc -> jeiShow(false, new ItemStack(ModBlocks.CRUSHED_CAR.get())));
+        at(t + 135, mc -> shot(mc, "wrecks_jei_crushed_car"));
+        at(t + 140, mc -> mc.stop());
     }
 
     // ---- the mod's creative tabs, and which others share their page: ./gradlew runClient -Pshowcase=creative ----

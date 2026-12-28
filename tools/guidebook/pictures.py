@@ -71,6 +71,9 @@ CROPS = {
     'custom_ghost': ('build_01_engine_ghost', 310, 70, 770, 330),
     'custom_bolts': ('build_03_tightening', 310, 70, 770, 330),
     'custom_paint': ('build_12_painted_door', 190, 60, 745, 395),
+    'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
+    'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
+    'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),
     'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
     'parts_bench': ('bench_02_frames', 160, 28, 694, 448),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),

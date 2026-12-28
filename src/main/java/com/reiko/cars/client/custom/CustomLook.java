@@ -53,7 +53,10 @@ public final class CustomLook {
     private static final float[] RUST_FROM = {1.0F, 0.56F, 0.44F, 0.33F};
     /** What a rotten panel's pattern has to come to for the rust to be right through it. */
     private static final float HOLES_FROM = 0.735F;
+    /** How long after making one it is before there's time for another, in nanoseconds. */
+    private static final long BREATHER = 8_000_000L;
     private static int made;
+    private static long lastMade;
 
     /** A part's picture, as ABGR texels. */
     private record Picture(int width, int height, int[] texels) {
@@ -98,6 +101,17 @@ public final class CustomLook {
         return of(type, build, Rust.CLEAN);
     }
 
+    /**
+     * The same, unless it's one nobody's seen yet and another was made only just now: then null, till the next frame or so. A yard
+     * full of wrecks comes into sight a car at a time, and not all at once with a jerk.
+     */
+    @Nullable
+    static CustomLook ofIfTime(CarType type, Build build, int frameRust) {
+        CustomLook look = OF.get(build);
+        boolean seen = look != null && !look.gone;
+        return seen || Util.getNanos() - lastMade > BREATHER ? of(type, build, frameRust) : null;
+    }
+
     /** The look of a car on {@code type} with {@code build} on it, its frame as rusty as {@code frameRust} says. */
     public static CustomLook of(CarType type, Build build, int frameRust) {
         // (Two frames can have equal builds: a look is only right for its own.)
@@ -114,6 +128,7 @@ public final class CustomLook {
                 dropOld();
                 look = new CustomLook(Layout.of(FrameKind.of(type), build), frameRust);
                 LOOKS.put(key, look);
+                lastMade = Util.getNanos();
             }
             OF.put(build, look);
         }
@@ -220,7 +235,19 @@ public final class CustomLook {
         return out;
     }
 
+    /** It's worked out once for all the cars with one: a yard full of wrecks has the same few rusty doors on them. */
     private Picture finished(Piece piece, Finish finish) {
+        String key = key(piece.mesh, piece.slot, finish) + (piece.slot == null || piece.slot.kind.isMetal() ? "" : "~");
+        SoftReference<Picture> kept = PICTURES.get(key);
+        Picture picture = kept == null ? null : kept.get();
+        if (picture == null) {
+            picture = finish(piece, finish);
+            PICTURES.put(key, new SoftReference<>(picture));
+        }
+        return picture;
+    }
+
+    private Picture finish(Piece piece, Finish finish) {
         Picture picture = picture(piece.mesh);
         int rust = rust(layout, frameRust, piece.slot);
         return switch (finish) {
@@ -307,25 +334,25 @@ public final class CustomLook {
                     texels[i] = finish == Finish.RUST ? 0 : was;
                     continue;
                 }
-                float patch = 0.5F * smooth(x + 13, y + 5, 14) + 0.32F * smooth(x + 57, y + 23, 6) + 0.18F * smooth(x + 91, y + 37, 2);
+                float patch = Weather.PATCHES[Weather.at(x, y)];
                 float rust = Math.clamp((patch - from) * 7.0F, 0.0F, 1.0F);
                 if (level == Rust.ROTTEN && finish != Finish.RUSTY && patch > HOLES_FROM) {
                     texels[i] = 0;
                     continue;
                 }
-                float grit = 0.78F + 0.44F * hash(x, y);
+                float grit = 0.78F + 0.44F * Weather.GRIT[Weather.at(x, y)];
                 float r = was & 255;
                 float g = was >> 8 & 255;
                 float b = was >> 16 & 255;
                 float light = (r + g + b) / 765.0F;
                 // Chalky and uneven, and brown for a way round the rust.
-                float chalk = (0.94F - 0.05F * level) * (0.93F + 0.14F * smooth(x + 201, y + 77, 9));
+                float chalk = (0.94F - 0.05F * level) * (0.93F + 0.14F * Weather.CHALK[Weather.at(x, y)]);
                 float stain = finish == Finish.RUST ? 0.0F : 0.3F * Math.clamp((patch - from + 0.12F) * 8.0F, 0.0F, 1.0F);
                 r = r * chalk * (1.0F - 0.12F * stain);
                 g = g * chalk * (1.0F - 0.55F * stain);
                 b = b * chalk * (1.0F - 0.85F * stain);
                 if (finish == Finish.RUST) {
-                    if (rust < 0.35F + 0.4F * hash(x + 5, y + 9)) {
+                    if (rust < 0.35F + 0.4F * Weather.GRIT[Weather.at(x + 5, y + 9)]) {
                         texels[i] = 0;
                         continue;
                     }
@@ -342,6 +369,28 @@ public final class CustomLook {
             }
         }
         return new Picture(picture.width, picture.height, texels);
+    }
+
+    /** Where the weather gets to first, the same on every part: how rusty, how gritty and how chalky, 0 to 1, for each texel. */
+    private static final class Weather {
+        private static final int SIZE = 512; // (all but one part's picture is smaller)
+        static final float[] PATCHES = new float[SIZE * SIZE];
+        static final float[] GRIT = new float[SIZE * SIZE];
+        static final float[] CHALK = new float[SIZE * SIZE];
+
+        static {
+            for (int y = 0; y < SIZE; y++) {
+                for (int x = 0; x < SIZE; x++) {
+                    PATCHES[at(x, y)] = 0.5F * smooth(x + 13, y + 5, 14) + 0.32F * smooth(x + 57, y + 23, 6) + 0.18F * smooth(x + 91, y + 37, 2);
+                    GRIT[at(x, y)] = hash(x, y);
+                    CHALK[at(x, y)] = smooth(x + 201, y + 77, 9);
+                }
+            }
+        }
+
+        static int at(int x, int y) {
+            return (y & SIZE - 1) * SIZE + (x & SIZE - 1);
+        }
     }
 
     /** Cloth, leather and plastic don't rust: they get dusty and stained. */

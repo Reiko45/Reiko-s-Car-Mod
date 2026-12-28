@@ -26,8 +26,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     public void render(CarEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         CustomCar car = (CustomCar) entity;
         boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving();
-        CustomLook.of(car.carType(), car.build(), car.frameRust()).renderer(context, car.build(), car.color(), Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands)
-                .render(car, entityYaw, partialTick, poseStack, buffers, light);
+        CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
+        if (look != null) {
+            look.renderer(context, car.build(), car.color(), Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands)
+                    .render(car, entityYaw, partialTick, poseStack, buffers, light);
+        }
     }
 
     @Override
