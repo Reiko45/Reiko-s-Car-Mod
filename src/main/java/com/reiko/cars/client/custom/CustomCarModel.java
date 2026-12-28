@@ -11,7 +11,9 @@ import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.Rust;
 import java.util.Arrays;
+import java.util.List;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -28,8 +30,10 @@ final class CustomCarModel extends CarModel {
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
     private static final int BURIED = 2;
+    private static final List<CustomLook.Finish> RUSTY_PAINT = List.of(CustomLook.Finish.FADED, CustomLook.Finish.RUST);
 
     private final Layout layout;
+    private final int frameRust;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
     private final Faces[][] body = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
@@ -65,8 +69,9 @@ final class CustomCarModel extends CarModel {
         }
     }
 
-    CustomCarModel(Layout layout, CustomLook.Sheets sheets) {
+    CustomCarModel(Layout layout, int frameRust, CustomLook.Sheets sheets) {
         this.layout = layout;
+        this.frameRust = frameRust;
         for (Faces[] pass : body) {
             Arrays.setAll(pass, i -> new Faces());
         }
@@ -98,31 +103,36 @@ final class CustomCarModel extends CarModel {
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         float[] corner = new float[3];
         float[] face = new float[32];
-        CustomLook.Sheet sheet = sheets.of(mesh, piece.slot == null ? null : layout.build.get(piece.slot));
         for (int i = 0; i < mesh.faces; i++) {
             if (mesh.isUpper(i) && !layout.covered) {
                 continue;
             }
-            for (int c = 0; c < 4; c++) {
-                layout.corner(piece, i, c, corner);
-                vertex(face, c, corner[0] - hub[0], corner[1] - hub[1], corner[2] - hub[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
-                        sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0);
-            }
             int bone = mesh.bone(i);
-            if (piece.wheel >= 0) {
-                wheels[piece.wheel][piece.rolls ? 0 : 1][bone == PartMesh.BODY ? 0 : 1].add(face, slot);
-            } else {
-                body[bone][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS].add(face, slot);
+            CustomLook.Finish finish = CustomLook.finish(layout, frameRust, piece, bone);
+            // (Rusty paintwork's drawn twice: its paint, tinted, and then the rust on it, with the trim.)
+            for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
+                CustomLook.Sheet sheet = sheets.of(mesh, piece.slot, coat);
+                for (int c = 0; c < 4; c++) {
+                    layout.corner(piece, i, c, corner);
+                    vertex(face, c, corner[0] - hub[0], corner[1] - hub[1], corner[2] - hub[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
+                            sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0);
+                }
+                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone;
+                if (piece.wheel >= 0) {
+                    wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
+                } else {
+                    body[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS].add(face, slot);
+                }
             }
         }
     }
 
     private void addStand(float[] head, CustomLook.Sheets sheets) {
-        PartMesh mesh = PartMesh.of("jack_stand", "one");
-        CustomLook.Sheet sheet = sheets.of(mesh, null);
+        PartMesh mesh = CustomLook.stand(frameRust);
+        CustomLook.Sheet sheet = sheets.of(mesh, null, CustomLook.Finish.PLAIN);
         float[] face = new float[32];
-        // As tall as it has to be: only its stem stretches, from the ground to the frame.
-        float tall = -mesh.min[1];
+        // As tall as it has to be: only a jack stand's stem stretches, from the ground to the frame; blocks go on down into the ground.
+        float tall = frameRust > Rust.CLEAN ? 1000.0F : -mesh.min[1];
         for (int i = 0; i < mesh.faces; i++) {
             for (int c = 0; c < 4; c++) {
                 float y = mesh.corners[i * 12 + c * 3 + 1];

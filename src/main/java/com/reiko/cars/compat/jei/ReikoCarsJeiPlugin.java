@@ -5,10 +5,12 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarWorkbenchScreen;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
+import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
@@ -23,9 +25,12 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -92,6 +97,11 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         if (level != null) {
             registration.addRecipes(CAR_ASSEMBLY, CarWorkbenchMenu.sortedRecipes(level.getRecipeManager()));
             registration.addRecipes(PARTS, PartJob.all(level.getRecipeManager()));
+        }
+        // What no recipe says: where junk comes from, and what a brush is for.
+        for (ItemLike junk : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP)) {
+            ItemStack stack = new ItemStack(junk);
+            registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));
         }
     }
 

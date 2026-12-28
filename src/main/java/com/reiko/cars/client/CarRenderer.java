@@ -256,6 +256,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (plates == null || number.isEmpty()) {
             return;
         }
+        boolean old = car instanceof com.reiko.cars.custom.CustomCar custom && custom.past() == com.reiko.cars.custom.Past.WRECK;
         for (int i = 0; i < plates.length; i++) {
             PlateMounts.Mount mount = plates[i];
             if (mount == null) {
@@ -278,7 +279,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 float h = mount.height() / 32.0F;
                 quad(panel, poseStack.last(), -w - 0.016F, -h - 0.016F, 0.0F, w + 0.016F, -h - 0.016F, 0.0F, w + 0.016F, h + 0.016F, 0.0F,
                         -w - 0.016F, h + 0.016F, 0.0F, 0xFF2B2E33, light, 0.0F, 0.0F, 1.0F);
-                quad(panel, poseStack.last(), -w, -h, 0.004F, w, -h, 0.004F, w, h, 0.004F, -w, h, 0.004F, 0xFFEDEFE9, light, 0.0F, 0.0F, 1.0F);
+                quad(panel, poseStack.last(), -w, -h, 0.004F, w, -h, 0.004F, w, h, 0.004F, -w, h, 0.004F, old ? 0xFFA88F6E : 0xFFEDEFE9, light, 0.0F, 0.0F, 1.0F);
                 poseStack.translate(0.0F, 0.0F, 0.006F);
             }
             writePlate(poseStack, buffers, number, mount.width(), mount.height(), light);

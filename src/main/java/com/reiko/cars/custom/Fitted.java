@@ -8,8 +8,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
-/** A part on a car: how well it's made, how many of its bolts are tight, and its paint (RGB, for the parts that take any). */
-public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
+/**
+ * A part on a car: how well it's made, how many of its bolts are tight, its paint (RGB, for the parts that take any), and how rusty
+ * it is (see {@link Rust}).
+ */
+public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
@@ -22,7 +25,8 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
             PART.fieldOf("part").forGetter(Fitted::part),
             Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
             Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
-            Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color)
+            Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color),
+            Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust)
     ).apply(instance, Fitted::new));
 
     static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.composite(
@@ -30,6 +34,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
             Grade.STREAM_CODEC, Fitted::grade,
             ByteBufCodecs.VAR_INT, Fitted::bolts,
             ByteBufCodecs.INT, Fitted::color,
+            ByteBufCodecs.VAR_INT, Fitted::rust,
             Fitted::new);
 
     public Fitted {
@@ -38,6 +43,13 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
         if (!part.kind().graded) {
             grade = Grade.STOCK;
         }
+        // (Tires don't: what's left of them is in the car's condition.)
+        rust = part.kind() == PartKind.TIRE ? Rust.CLEAN : Rust.clamp(rust);
+    }
+
+    /** A clean one. */
+    public Fitted(CustomPart part, Grade grade, int bolts, int color) {
+        this(part, grade, bolts, color, Rust.CLEAN);
     }
 
     /** The part, stock and in primer, with every bolt tight. */
@@ -55,16 +67,20 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color);
+        return new Fitted(part, grade, bolts, color, rust);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color);
+        return new Fitted(part, grade, bolts, color, rust);
     }
 
-    /** Its number called {@code name}, better or worse for how well it's made. */
+    public Fitted withRust(int rust) {
+        return new Fitted(part, grade, bolts, color, rust);
+    }
+
+    /** Its number called {@code name}, better or worse for how well it's made and how rusty it is. */
     float good(String name) {
-        return part.stat(name) * grade.quality;
+        return part.stat(name) * grade.quality * Rust.quality(rust);
     }
 
     float mass() {

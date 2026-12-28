@@ -1,0 +1,8 @@
+{
+  "type": "reikocars:wreck_site",
+  "site": "roadside",
+  "biomes": "#reikocars:has_structure/roadside_wreck",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -15,6 +15,9 @@ import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartPicker.Hit;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.Past;
+import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.WireBrushItem;
 import com.reiko.cars.custom.WrenchItem;
 import com.reiko.cars.network.CustomCarActionPayload;
 import java.util.ArrayList;
@@ -45,9 +48,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Working on a custom car by hand, on the player's side: which part they're pointing at with a part, a wrench or a dye in their
- * hand, what the use key does to it, and showing them. A part in hand is drawn see-through where it'd go; the one a wrench or a
- * dye is on is outlined, through whatever's in front of it; and a panel beside the crosshair says what it is, how its bolts
+ * Working on a custom car by hand, on the player's side: which part they're pointing at with a part, a wrench, a wire brush or a dye in
+ * their hand, what the use key does to it, and showing them. A part in hand is drawn see-through where it'd go; the one a tool or
+ * a dye is on is outlined, through whatever's in front of it; and a panel beside the crosshair says what it is, how its bolts
  * are and what the car still needs.
  */
 public final class HandTools {
@@ -61,9 +64,9 @@ public final class HandTools {
      * of the {@code of} parts in line it is.
      */
     private record Target(CustomCar car, int action, @Nullable PartSlot slot, @Nullable CustomPart part, @Nullable Component no, int pick, int of) {
-        /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight. */
+        /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight, or there's no rust on it. */
         boolean idle() {
-            return action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
+            return action == CustomCarActionPayload.BRUSH && car.rust(slot) == Rust.CLEAN || action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
         }
     }
 
@@ -93,7 +96,8 @@ public final class HandTools {
         ItemStack held = player.getMainHandItem();
         CustomPart part = CustomPartItem.of(held);
         boolean wrench = WrenchItem.isWrench(held);
-        if (part == null && !wrench && !(held.getItem() instanceof DyeItem) || player.isPassenger() || player.isSpectator()) {
+        boolean brush = held.getItem() instanceof WireBrushItem;
+        if (part == null && !wrench && !brush && !(held.getItem() instanceof DyeItem) || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -128,6 +132,9 @@ public final class HandTools {
                     : Assembly.refusal(car.frame(), car.build(), slot, part);
             return new Target(car, CustomCarActionPayload.FIT, slot, part, no, 0, 1);
         }
+        if (brush) {
+            return toBrush(car, hits);
+        }
         boolean sneaking = player.isShiftKeyDown();
         if (!wrench) {
             PartSlot slot = sneaking ? null : hits.getFirst().slot();
@@ -153,20 +160,41 @@ public final class HandTools {
             }
         }
         if (loose == null) {
-            float[] at = hits.getFirst().at();
-            double near = 14.0;
-            for (PartSlot slot : car.build().slots()) {
-                if (!car.build().get(slot).isTight()) {
-                    float[] middle = car.layout().middle(slot, car.build().part(slot));
-                    double away = middle == null ? near : Math.sqrt(sq(middle[0] - at[0]) + sq(middle[1] - at[1]) + sq(middle[2] - at[2]));
-                    if (away < near) {
-                        near = away;
-                        loose = slot;
-                    }
+            com.reiko.cars.custom.Build build = car.build();
+            loose = near(car, hits.getFirst().at(), slot -> !build.get(slot).isTight());
+        }
+        return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
+    }
+
+    /** What a wire brush is on: the first rusty thing in line that it can get at, or close to where they're looking. */
+    private static Target toBrush(CustomCar car, List<Hit> hits) {
+        java.util.function.Predicate<PartSlot> ready = slot -> car.rust(slot) > Rust.CLEAN && Assembly.hidden(car.frame(), car.build(), slot) == null;
+        for (Hit hit : hits) {
+            if (ready.test(hit.slot())) {
+                return new Target(car, CustomCarActionPayload.BRUSH, hit.slot(), null, null, 0, 1);
+            }
+        }
+        PartSlot close = near(car, hits.getFirst().at(), ready);
+        PartSlot slot = close != null ? close : hits.getFirst().slot();
+        return new Target(car, CustomCarActionPayload.BRUSH, slot, null, car.rust(slot) == Rust.CLEAN ? null : Assembly.hidden(car.frame(), car.build(), slot), 0, 1);
+    }
+
+    /** The part nearest to {@code at} that {@code wanted} says yes to, if one's close; or null. */
+    @Nullable
+    private static PartSlot near(CustomCar car, float[] at, java.util.function.Predicate<PartSlot> wanted) {
+        PartSlot nearest = null;
+        double near = 14.0;
+        for (PartSlot slot : car.build().slots()) {
+            if (wanted.test(slot)) {
+                float[] middle = car.layout().middle(slot, car.build().part(slot));
+                double away = middle == null ? near : Math.sqrt(sq(middle[0] - at[0]) + sq(middle[1] - at[1]) + sq(middle[2] - at[2]));
+                if (away < near) {
+                    near = away;
+                    nearest = slot;
                 }
             }
         }
-        return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
+        return nearest;
     }
 
     private static double sq(double n) {
@@ -308,8 +336,12 @@ public final class HandTools {
             }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
+            boolean rusty = at.car.frameRust() > Rust.CLEAN;
             add(top, font, widest, all ? at.car.getDisplayName() : Component.translatable("custom.reikocars.panel.frame"), 0xFFFFFFFF);
-            if (at.action == CustomCarActionPayload.PAINT || all) {
+            if (rusty && !all) {
+                add(top, font, widest, Rust.describe(null, at.car.frameRust()), 0xFFFFFFFF);
+            }
+            if (at.action == CustomCarActionPayload.PAINT && !rusty || all) {
                 add(top, font, widest, Component.translatable(all ? "custom.reikocars.panel.paint_all_now" : "custom.reikocars.panel.paint"), GOOD);
             }
         } else if (fitted != null) {
@@ -337,8 +369,17 @@ public final class HandTools {
                         add(under, font, widest, Component.translatable("custom.reikocars.panel.scroll", at.pick + 1, at.of), 0xFFA8B0BA);
                     }
                 }
+                case CustomCarActionPayload.BRUSH -> {
+                    if (at.idle()) {
+                        add(under, font, widest, Component.translatable("custom.reikocars.panel.no_rust"), 0xFFA8B0BA);
+                    } else if (at.no == null) {
+                        add(under, font, widest, Component.translatable("custom.reikocars.panel.brush"), GOOD);
+                    }
+                }
                 case CustomCarActionPayload.PAINT -> {
-                    if (at.no == null && at.slot != null) {
+                    if (at.no == null && at.car.rust(at.slot) > Rust.CLEAN) {
+                        add(under, font, widest, Component.translatable("custom.reikocars.paint_flakes"), BAD);
+                    } else if (at.no == null && at.slot != null) {
                         add(under, font, widest, Component.translatable("custom.reikocars.panel.paint"), GOOD);
                     }
                     add(under, font, widest, Component.translatable("custom.reikocars.panel.paint_all"), 0xFFA8B0BA);
@@ -358,6 +399,9 @@ public final class HandTools {
             for (int i = 0; i < Math.min(3, problems.size()); i++) {
                 add(car, font, widest, problems.get(i).text(), 0xFFD5DAE0);
             }
+        }
+        if (at.car.past() == Past.WRECK) {
+            restoring(car, font, widest, at.car);
         }
 
         int bolts = fitted == null || at.part != null ? -1 : at.slot.kind.bolts;
@@ -384,6 +428,18 @@ public final class HandTools {
         line = lines(graphics, font, under, x + 6, line);
         graphics.fill(x + 6, line + 1, x + width + 5, line + 2, 0x40FFFFFF);
         lines(graphics, font, car, x + 6, line + 5);
+    }
+
+    /** What's between a wreck and being a car again, besides what's missing. */
+    private static void restoring(List<Line> lines, Font font, int widest, CustomCar car) {
+        int rusty = car.rustLeft();
+        com.reiko.cars.car.CarCondition.Part worn = car.worn();
+        if (rusty > 0) {
+            add(lines, font, widest, Component.translatable(rusty == 1 ? "custom.reikocars.panel.rust_one" : "custom.reikocars.panel.rust", rusty), LOOSE);
+        }
+        if (worn != null) {
+            add(lines, font, widest, Component.translatable("custom.reikocars.panel.worn", worn.displayName()), LOOSE);
+        }
     }
 
     private static String bolts(Fitted fitted, int bolts) {

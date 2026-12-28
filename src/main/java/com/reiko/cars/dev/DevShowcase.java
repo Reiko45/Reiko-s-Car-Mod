@@ -112,8 +112,8 @@ public final class DevShowcase {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             LevelSettings settings = new LevelSettings("showcase-" + System.currentTimeMillis(), GameType.CREATIVE, false,
                     Difficulty.PEACEFUL, !MODE.equals("repair") && !MODE.equals("lots") && !MODE.equals("sales") && !MODE.equals("tolls") && !MODE.equals("insurance") && !MODE.equals("work") && !MODE.equals("garages"), rules, WorldDataConfiguration.DEFAULT); // no cheats: a customer, not an admin
-            minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(1L, false, false),
-                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT)
+            minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(MODE.startsWith("junkyard:") ? Long.parseLong(MODE.substring(9)) : 1L, MODE.startsWith("junkyard"), false),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(MODE.startsWith("junkyard") ? WorldPresets.NORMAL : WorldPresets.FLAT)
                             .value().createWorldDimensions(), new TitleScreen());
         });
         if (MODE.equals("workbench")) {
@@ -204,6 +204,10 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.startsWith("junkyard")) {
+            junkyardScript();
+        } else if (MODE.equals("wrecks")) {
+            wrecksScript();
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -1312,6 +1316,137 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 25, mc -> shot(mc, "custom_slots"));
         at(t + 32, mc -> mc.stop());
+    }
+
+    // ---- the junkyards, barns and lone wrecks of an ordinary world, wherever it's put them: ./gradlew runClient -Pshowcase=junkyard[:seed] ----
+
+    private static void junkyardScript() {
+        record View(String name, double x, double z, double up, double toX, double toZ, double toUp) {
+        }
+        java.util.Map<String, List<View>> views = new java.util.LinkedHashMap<>();
+        views.put("junkyard", List.of(new View("1air", -6.0, -14.0, 17.0, 17.0, 14.0, 0.0), new View("2gate", 16.5, -8.0, 2.2, 16.5, 8.0, 2.4),
+                new View("3lane", 16.5, 5.0, 2.4, 22.0, 24.0, 0.6), new View("4office", 14.0, 11.0, 2.4, 5.0, 4.0, 1.2),
+                new View("5back", 16.5, 17.0, 3.2, 15.0, 30.0, 1.4), new View("6side", 40.0, 34.0, 14.0, 17.0, 14.0, 0.0)));
+        views.put("old_barn", List.of(new View("1front", -4.0, -9.0, 4.5, 5.5, 5.0, 3.0), new View("2inside", 5.5, 0.5, 1.9, 5.5, 8.0, 1.6),
+                new View("3loft", 2.0, 3.0, 4.2, 7.5, 12.0, 4.5), new View("4back", 16.0, 22.0, 9.0, 5.5, 7.0, 3.0)));
+        views.put("roadside_wreck", List.of(new View("1", -3.5, 0.5, 2.6, 3.5, 5.5, 0.6), new View("2", 10.0, 11.0, 4.0, 3.5, 5.5, 0.5)));
+        com.reiko.cars.junkyard.WreckSitePiece[] found = new com.reiko.cars.junkyard.WreckSitePiece[1];
+        int t = 40;
+        for (String site : views.keySet()) {
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                server(mc, player -> {
+                    ServerLevel level = player.serverLevel();
+                    level.setDayTime(3500);
+                    var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                            .getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, ReikoCars.id(site)));
+                    long before = System.nanoTime();
+                    var at = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(structure), player.blockPosition(), 60, false);
+                    ReikoCars.LOGGER.info("SHOWCASE {} at {} from {} ({} ms)", site, at == null ? null : at.getFirst(), player.blockPosition(), (System.nanoTime() - before) / 1000000);
+                    if (at == null) {
+                        return;
+                    }
+                    var start = level.getChunk(at.getFirst()).getStartForStructure(structure.value());
+                    found[0] = (com.reiko.cars.junkyard.WreckSitePiece) start.getPieces().getFirst();
+                    var middle = found[0].getBoundingBox().getCenter();
+                    player.teleportTo(level, middle.getX(), middle.getY() + 25.0, middle.getZ(), 0.0F, 80.0F);
+                    player.getAbilities().flying = true;
+                    player.onUpdateAbilities();
+                });
+            });
+            t += 260;
+            for (View view : views.get(site)) {
+                at(t, mc -> {
+                    var from = found[0].at(view.x, view.z);
+                    var to = found[0].at(view.toX, view.toZ);
+                    aim(mc, to.x, to.y + view.toUp, to.z, from.x - to.x, view.up - view.toUp, from.z - to.z);
+                });
+                at(t + 24, mc -> shot(mc, site + "_" + view.name));
+                t += 26;
+            }
+            at(t, mc -> server(mc, player -> {
+                var box = net.minecraft.world.phys.AABB.of(found[0].getBoundingBox()).inflate(2.0);
+                player.serverLevel().getEntities((net.minecraft.world.entity.Entity) null, box, entity -> entity != player)
+                        .forEach(entity -> ReikoCars.LOGGER.info("SHOWCASE {}: {} at {}", site, entity.getName().getString(), entity.position()));
+            }));
+            t += 2;
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- wrecks of every kind, brushing one, and rusty parts in slots: ./gradlew runClient -Pshowcase=wrecks ----
+
+    private static void wrecksScript() {
+        com.reiko.cars.custom.Wrecks.Kind[] kinds = com.reiko.cars.custom.Wrecks.Kind.values();
+        com.reiko.cars.custom.CustomCar[] brushed = new com.reiko.cars.custom.CustomCar[1];
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                player.getInventory().clearContent();
+                net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11L);
+                for (int row = 0; row < kinds.length; row++) {
+                    for (int i = 0; i < 6; i++) {
+                        level.addFreshEntity(com.reiko.cars.custom.Wrecks.create(level, com.reiko.cars.custom.Wrecks.random(kinds[row], random),
+                                new net.minecraft.world.phys.Vec3(i * 4.2 - 10.5, -60.0, row * 24.0), 180.0F + (i % 3 - 1) * 8.0F));
+                    }
+                }
+                // One car at every level of rust.
+                for (int rust = 0; rust <= 3; rust++) {
+                    com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME);
+                    for (com.reiko.cars.custom.PartSlot slot : build.slots()) {
+                        build = build.with(slot, build.get(slot).withRust(rust));
+                    }
+                    com.reiko.cars.custom.CustomCar car = custom(level, CarType.CRUISER_FRAME, build, rust * 4.0 - 6.0, 80.0, 180.0F);
+                    car.setFrameRust(rust);
+                    if (rust == 2) {
+                        car.setPast(com.reiko.cars.custom.Past.WRECK);
+                        brushed[0] = car;
+                    }
+                }
+            });
+        });
+        int t = 60;
+        for (int row = 0; row < kinds.length; row++) {
+            int z = row * 24;
+            String name = kinds[row].name().toLowerCase(java.util.Locale.ROOT);
+            at(t, mc -> aim(mc, 0.0, -59.6, z, 0.0, 4.2, -10.5));
+            at(t + 12, mc -> shot(mc, "wrecks_" + name));
+            for (int i = 0; i < 3; i++) {
+                double x = i * 8.4 - 8.4;
+                at(t + 13 + i * 12, mc -> aim(mc, x, -59.4, z, 1.5, 1.7, -4.8));
+                at(t + 24 + i * 12, mc -> shot(mc, "wrecks_" + name + "_" + x));
+            }
+            t += 50;
+        }
+        at(t, mc -> aim(mc, 0.0, -59.6, 80.0, 3.0, 3.2, -8.0));
+        at(t + 12, mc -> shot(mc, "wrecks_levels"));
+        at(t + 13, mc -> {
+            mc.options.hideGui = false;
+            hold(mc, new ItemStack(ModItems.WIRE_BRUSH.get()));
+            server(mc, player -> {
+                player.setGameMode(GameType.SURVIVAL);
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+                net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(3L);
+                for (int i = 9; i < 30; i++) {
+                    player.getInventory().setItem(i, com.reiko.cars.custom.Wrecks.part(random));
+                }
+                for (int i = 0; i < 6; i++) {
+                    player.getInventory().setItem(30 + i, com.reiko.cars.custom.Wrecks.stack(com.reiko.cars.custom.Wrecks.random(kinds[i % 3], random)));
+                }
+                player.getInventory().setItem(1, new ItemStack(ModItems.SCRAP_METAL.get(), 7));
+            });
+        });
+        at(t + 14, mc -> aimAt(mc, brushed[0], com.reiko.cars.custom.PartSlot.DOOR_FL, "door_two_tone", 2.4, 0.9, -1.2));
+        at(t + 26, mc -> shot(mc, "wrecks_brush_1"));
+        at(t + 27, mc -> press(mc, mc.options.keyUse, true));
+        at(t + 60, mc -> press(mc, mc.options.keyUse, false));
+        at(t + 64, mc -> shot(mc, "wrecks_brush_2"));
+        at(t + 65, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        at(t + 90, mc -> shot(mc, "wrecks_slots"));
+        at(t + 95, mc -> mc.stop());
     }
 
     // ---- the mod's creative tabs, and which others share their page: ./gradlew runClient -Pshowcase=creative ----

@@ -15,15 +15,18 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.Rust;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -32,6 +35,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,6 +49,10 @@ public final class CustomLook {
     /** Which look each build has, so it's only worked out once. */
     private static final Map<Build, CustomLook> OF = new WeakHashMap<>();
     private static final Map<String, SoftReference<Picture>> PICTURES = new HashMap<>();
+    /** How much of a part's metal the rust's got to at each level: under this much of its pattern shows none. */
+    private static final float[] RUST_FROM = {1.0F, 0.56F, 0.44F, 0.33F};
+    /** What a rotten panel's pattern has to come to for the rust to be right through it. */
+    private static final float HOLES_FROM = 0.735F;
     private static int made;
 
     /** A part's picture, as ABGR texels. */
@@ -62,12 +70,20 @@ public final class CustomLook {
         }
     }
 
+    /**
+     * Which of a part's pictures: as it is; rusty all over (what isn't painted); or, for paintwork, which is tinted, the paint
+     * itself, faded and holed, and the rust on its own, to go over it untinted.
+     */
+    enum Finish { PLAIN, RUSTY, FADED, RUST }
+
     /** Where every picture is. */
     interface Sheets {
-        Sheet of(PartMesh mesh, @Nullable Fitted fitted);
+        Sheet of(PartMesh mesh, @Nullable PartSlot slot, Finish finish);
     }
 
     public final Layout layout;
+    /** How rusty the frame is (each part's own is in the build). */
+    final int frameRust;
     private final ResourceLocation texture;
     private final CustomCarModel model;
     private final CarGlass glass;
@@ -77,21 +93,26 @@ public final class CustomLook {
     private long lastUsed;
     private boolean gone;
 
-    /** The look of a car on {@code type} with {@code build} on it. */
+    /** The look of a car on a clean frame of {@code type} with {@code build} on it. */
     public static CustomLook of(CarType type, Build build) {
+        return of(type, build, Rust.CLEAN);
+    }
+
+    /** The look of a car on {@code type} with {@code build} on it, its frame as rusty as {@code frameRust} says. */
+    public static CustomLook of(CarType type, Build build, int frameRust) {
         // (Two frames can have equal builds: a look is only right for its own.)
         CustomLook look = OF.get(build);
-        if (look == null || look.gone || look.layout.frame.type != type) {
+        if (look == null || look.gone || look.layout.frame.type != type || look.frameRust != frameRust) {
             List<Integer> key = new ArrayList<>();
-            key.add(type.ordinal());
+            key.add(type.ordinal() << 2 | frameRust);
             for (PartSlot slot : build.slots()) {
                 Fitted fitted = build.get(slot);
-                key.add(slot.ordinal() << 16 | fitted.part().index() << 1 | (fitted.grade() == Grade.JUNK ? 1 : 0));
+                key.add(slot.ordinal() << 20 | fitted.part().index() << 3 | fitted.rust() << 1 | (fitted.grade() == Grade.JUNK ? 1 : 0));
             }
             look = LOOKS.get(key);
             if (look == null) {
                 dropOld();
-                look = new CustomLook(Layout.of(FrameKind.of(type), build));
+                look = new CustomLook(Layout.of(FrameKind.of(type), build), frameRust);
                 LOOKS.put(key, look);
             }
             OF.put(build, look);
@@ -129,16 +150,18 @@ public final class CustomLook {
         Minecraft.getInstance().getTextureManager().release(texture);
     }
 
-    private CustomLook(Layout layout) {
+    private CustomLook(Layout layout, int frameRust) {
         this.layout = layout;
+        this.frameRust = frameRust;
         // Every different picture once, tallest first, in rows.
         Map<String, Picture> pictures = new LinkedHashMap<>();
         for (Piece piece : layout.pieces) {
-            boolean junk = piece.slot != null && layout.build.get(piece.slot).grade() == Grade.JUNK;
-            pictures.computeIfAbsent(key(piece.mesh, junk), key -> junk ? rusty(picture(piece.mesh)) : picture(piece.mesh));
+            for (Finish finish : finishes(piece)) {
+                pictures.computeIfAbsent(key(piece.mesh, piece.slot, finish), key -> finished(piece, finish));
+            }
         }
-        PartMesh stand = PartMesh.of("jack_stand", "one");
-        pictures.put(key(stand, false), picture(stand));
+        PartMesh stand = stand(frameRust);
+        pictures.put(key(stand, null, Finish.PLAIN), picture(stand));
         List<String> order = new ArrayList<>(pictures.keySet());
         order.sort(Comparator.comparingInt((String key) -> -pictures.get(key).height));
         long area = pictures.values().stream().mapToLong(picture -> (picture.width + 2L) * (picture.height + 2L)).sum();
@@ -164,15 +187,57 @@ public final class CustomLook {
         this.texture = ReikoCars.id("dynamic/custom/" + made++ + ".png");
         Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(image));
         this.glass = new CarGlass(texture);
-        this.model = new CustomCarModel(layout, (mesh, fitted) -> {
-            int[] at = places.get(key(mesh, fitted != null && fitted.grade() == Grade.JUNK));
+        this.model = new CustomCarModel(layout, frameRust, (mesh, slot, finish) -> {
+            int[] at = places.get(key(mesh, slot, finish));
             return new Sheet(at[0], at[1], width, height);
         });
         this.plates = new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)};
     }
 
-    private static String key(PartMesh mesh, boolean junk) {
-        return junk ? mesh + "!" : mesh.toString();
+    private boolean isJunk(@Nullable PartSlot slot) {
+        return slot != null && layout.build.get(slot).grade() == Grade.JUNK;
+    }
+
+    private static int rust(Layout layout, int frameRust, @Nullable PartSlot slot) {
+        return slot == null ? frameRust : layout.build.get(slot).rust();
+    }
+
+    /** What {@code piece}'s faces on {@code bone} are drawn with. */
+    static Finish finish(Layout layout, int frameRust, Piece piece, int bone) {
+        return rust(layout, frameRust, piece.slot) == Rust.CLEAN || bone == PartMesh.LIGHTS || bone >= PartMesh.SIGNAL_LEFT ? Finish.PLAIN
+                : bone == PartMesh.BODY ? Finish.FADED : Finish.RUSTY;
+    }
+
+    /** Every picture of it {@code piece} needs. */
+    private Set<Finish> finishes(Piece piece) {
+        Set<Finish> out = EnumSet.noneOf(Finish.class);
+        for (int face = 0; face < piece.mesh.faces; face++) {
+            out.add(finish(layout, frameRust, piece, piece.mesh.bone(face)));
+        }
+        if (out.contains(Finish.FADED)) {
+            out.add(Finish.RUST);
+        }
+        return out;
+    }
+
+    private Picture finished(Piece piece, Finish finish) {
+        Picture picture = picture(piece.mesh);
+        int rust = rust(layout, frameRust, piece.slot);
+        return switch (finish) {
+            case PLAIN -> isJunk(piece.slot) ? rusty(picture) : picture;
+            case RUSTY -> piece.slot == null || piece.slot.kind.isMetal() ? rusted(isJunk(piece.slot) ? rusty(picture) : picture, rust, finish) : grimy(picture, rust);
+            default -> rusted(picture, rust, finish);
+        };
+    }
+
+    /** What holds up the corners without a wheel: jack stands under a car somebody's working on, cinder blocks under one nobody has for years. */
+    static PartMesh stand(int frameRust) {
+        return PartMesh.of(frameRust > Rust.CLEAN ? "cinder_blocks" : "jack_stand", "one");
+    }
+
+    private String key(PartMesh mesh, @Nullable PartSlot slot, Finish finish) {
+        String key = isJunk(slot) ? mesh + "!" : mesh.toString();
+        return finish == Finish.PLAIN ? key : key + "#" + finish.ordinal() + rust(layout, frameRust, slot);
     }
 
     /** With its edges run out a texel all round, so a face that ends at the picture's edge doesn't catch its neighbor's. */
@@ -222,6 +287,81 @@ public final class CustomLook {
                 g += (74.0F * shade * speck - g) * rust;
                 b += (38.0F * shade * speck - b) * rust;
                 texels[i] = 0xFF000000 | clamp(b) << 16 | clamp(g) << 8 | clamp(r);
+            }
+        }
+        return new Picture(picture.width, picture.height, texels);
+    }
+
+    /**
+     * What years of weather leave of a part: rust in patches, darker and flaking in their middles, with a stain round the edges; and
+     * in a rotten panel, holes. {@link Finish#FADED} is the paint left round it, chalky, and {@link Finish#RUST} just the rust.
+     */
+    private static Picture rusted(Picture picture, int level, Finish finish) {
+        int[] texels = picture.texels.clone();
+        float from = RUST_FROM[level];
+        for (int y = 0; y < picture.height; y++) {
+            for (int x = 0; x < picture.width; x++) {
+                int i = y * picture.width + x;
+                int was = texels[i];
+                if (was >>> 24 < 255) {
+                    texels[i] = finish == Finish.RUST ? 0 : was;
+                    continue;
+                }
+                float patch = 0.5F * smooth(x + 13, y + 5, 14) + 0.32F * smooth(x + 57, y + 23, 6) + 0.18F * smooth(x + 91, y + 37, 2);
+                float rust = Math.clamp((patch - from) * 7.0F, 0.0F, 1.0F);
+                if (level == Rust.ROTTEN && finish != Finish.RUSTY && patch > HOLES_FROM) {
+                    texels[i] = 0;
+                    continue;
+                }
+                float grit = 0.78F + 0.44F * hash(x, y);
+                float r = was & 255;
+                float g = was >> 8 & 255;
+                float b = was >> 16 & 255;
+                float light = (r + g + b) / 765.0F;
+                // Chalky and uneven, and brown for a way round the rust.
+                float chalk = (0.94F - 0.05F * level) * (0.93F + 0.14F * smooth(x + 201, y + 77, 9));
+                float stain = finish == Finish.RUST ? 0.0F : 0.3F * Math.clamp((patch - from + 0.12F) * 8.0F, 0.0F, 1.0F);
+                r = r * chalk * (1.0F - 0.12F * stain);
+                g = g * chalk * (1.0F - 0.55F * stain);
+                b = b * chalk * (1.0F - 0.85F * stain);
+                if (finish == Finish.RUST) {
+                    if (rust < 0.35F + 0.4F * hash(x + 5, y + 9)) {
+                        texels[i] = 0;
+                        continue;
+                    }
+                    rust = 1.0F;
+                } else if (finish == Finish.FADED) {
+                    rust = 0.0F; // it's drawn over this
+                }
+                float deep = Math.clamp((patch - from - 0.1F) * 5.0F, 0.0F, 1.0F);
+                float shade = (0.5F + 0.62F * light) * grit;
+                r += (Mth.lerp(deep, 158.0F, 98.0F) * shade - r) * rust;
+                g += (Mth.lerp(deep, 84.0F, 52.0F) * shade - g) * rust;
+                b += (Mth.lerp(deep, 42.0F, 33.0F) * shade - b) * rust;
+                texels[i] = 0xFF000000 | clamp(b) << 16 | clamp(g) << 8 | clamp(r);
+            }
+        }
+        return new Picture(picture.width, picture.height, texels);
+    }
+
+    /** Cloth, leather and plastic don't rust: they get dusty and stained. */
+    private static Picture grimy(Picture picture, int level) {
+        int[] texels = picture.texels.clone();
+        for (int y = 0; y < picture.height; y++) {
+            for (int x = 0; x < picture.width; x++) {
+                int i = y * picture.width + x;
+                int was = texels[i];
+                if (was >>> 24 == 0) {
+                    continue;
+                }
+                float patch = 0.6F * smooth(x + 31, y + 3, 9) + 0.4F * smooth(x + 7, y + 71, 3);
+                float grime = Math.clamp(0.14F * level + (patch - 0.62F + 0.09F * level) * 2.0F, 0.0F, 0.72F) * (was >>> 24 < 255 ? 0.6F : 1.0F);
+                float speck = 0.85F + 0.3F * hash(x, y);
+                float r = Mth.lerp(grime, was & 255, 112.0F * speck);
+                float g = Mth.lerp(grime, was >> 8 & 255, 100.0F * speck);
+                float b = Mth.lerp(grime, was >> 16 & 255, 78.0F * speck);
+                int alpha = was >>> 24 < 255 ? clamp((was >>> 24) + 90.0F * grime) : 255;
+                texels[i] = alpha << 24 | clamp(b) << 16 | clamp(g) << 8 | clamp(r);
             }
         }
         return new Picture(picture.width, picture.height, texels);

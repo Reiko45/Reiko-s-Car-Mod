@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/crushed_car_red",
+    "particle": "reikocars:block/crushed_car_red"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/crushed_car_red.obj",
+  "render_type": "minecraft:cutout"
+}

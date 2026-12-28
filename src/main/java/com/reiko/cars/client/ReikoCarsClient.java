@@ -303,8 +303,11 @@ public final class ReikoCarsClient {
         }
         // A custom car's parts in their own paint.
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
-            event.register((stack, tintIndex) -> tintIndex == 0 && stack.is(net.minecraft.tags.ItemTags.DYEABLE)
-                    ? FastColor.ARGB32.opaque(com.reiko.cars.custom.CustomPartItem.color(stack)) : -1, ModItems.customPart(part));
+            event.register((stack, tintIndex) -> {
+                int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
+                return tintIndex == 0 && stack.is(net.minecraft.tags.ItemTags.DYEABLE)
+                        ? FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(com.reiko.cars.custom.CustomPartItem.color(stack)), rust) : rust;
+            }, ModItems.customPart(part));
         }
         // A key's fob in its car's paint.
         event.register((stack, tintIndex) -> {

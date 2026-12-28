@@ -77,6 +77,11 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + id());
     }
 
+    /** Whether it's made of metal, and rusts; the rest only gets grimy. */
+    public boolean isMetal() {
+        return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD;
+    }
+
     static PartKind byId(String id) {
         return valueOf(id.toUpperCase(Locale.ROOT));
     }

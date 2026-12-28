@@ -1,12 +1,14 @@
 package com.reiko.cars.registry;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.custom.BrushingRecipe;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModRecipes {
@@ -24,6 +26,10 @@ public final class ModRecipes {
             () -> RecipeType.simple(ReikoCars.id("part_fabrication")));
     public static final Supplier<RecipeSerializer<PartRecipe>> PART_FABRICATION_SERIALIZER = SERIALIZERS.register("part_fabrication",
             PartRecipe.Serializer::new);
+
+    /** A rusty part brushed clean in a crafting grid. */
+    public static final Supplier<RecipeSerializer<BrushingRecipe>> BRUSHING_SERIALIZER = SERIALIZERS.register("brushing",
+            () -> new SimpleCraftingRecipeSerializer<>(BrushingRecipe::new));
 
     private ModRecipes() {
     }

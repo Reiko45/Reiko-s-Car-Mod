@@ -115,6 +115,12 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.CAR_WRENCH.get());
+                output.accept(ModItems.WIRE_BRUSH.get());
+                output.accept(ModItems.SCRAP_METAL.get());
+                output.accept(ModItems.SCRAP_HEAP.get());
+                output.accept(ModItems.CRUSHED_CAR.get());
+                output.accept(ModItems.TIRE_STACK.get());
+                output.accept(ModItems.CORRUGATED_FENCE.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(ModItems.car(type));
@@ -125,6 +131,13 @@ public final class ModCreativeTabs {
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(Examples.stack(type));
+                    }
+                }
+                // And some wrecks to bring back.
+                net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);
+                for (com.reiko.cars.custom.Wrecks.Kind kind : com.reiko.cars.custom.Wrecks.Kind.values()) {
+                    for (int i = 0; i < 3; i++) {
+                        output.accept(com.reiko.cars.custom.Wrecks.stack(com.reiko.cars.custom.Wrecks.random(kind, random)));
                     }
                 }
             })

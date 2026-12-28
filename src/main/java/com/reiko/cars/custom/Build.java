@@ -98,9 +98,14 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
     }
 
-    /** With everything painted {@code color}. */
+    /** With everything painted {@code color}, but for what's too rusty to take it. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.rust() > Rust.CLEAN ? fitted : fitted.withColor(color)));
+    }
+
+    /** How many of its parts are rusty, or grimy. */
+    public int rusty() {
+        return (int) parts.values().stream().filter(fitted -> fitted.rust() > Rust.CLEAN).count();
     }
 
     private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {

@@ -142,6 +142,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue LOOSE_PARTS;
     public static final ModConfigSpec.BooleanValue OVERHEATING;
     public static final ModConfigSpec.BooleanValue CAR_BATTERIES;
+    /** Whether junkyards, lone wrecks and old barns turn up in the world. */
+    public static final ModConfigSpec.BooleanValue WRECK_SITES;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -645,6 +647,9 @@ public final class CarsConfig {
         CAR_BATTERIES = builder
                 .comment("Whether a custom car's battery runs down with no alternator (or too small a one) to charge it.")
                 .define("batteries", true);
+        WRECK_SITES = builder
+                .comment("Whether junkyards, lone wrecks and old barns turn up in new parts of the world.")
+                .define("wreckSites", true);
         builder.pop();
 
         SPEC = builder.build();

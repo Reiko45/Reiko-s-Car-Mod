@@ -43,6 +43,13 @@ ADVANCEMENTS = [
     ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
      'part_fell_off', 0, 'task', 0),
 
+    # Wrecks
+    ('pick_a_part', 'some_assembly', 'reikocars:crushed_car', 'Pick-a-Part', 'Take a part off a wreck', 'strip', 0, 'task', 0),
+    ('back_from_the_dead', 'pick_a_part', 'reikocars:wire_brush', 'Back From the Dead', 'Restore a wreck: no rust, nothing missing and nothing worn out',
+     'restored', 0, 'goal', 50),
+    ('concours', 'back_from_the_dead', 'reikocars:bumper_front_chrome', 'Best in Show', 'Take a restored wreck to class A or better', 'restored_points', 140,
+     'challenge', 100),
+
     # The law
     ('licensed', 'root', 'reikocars:drivers_license', 'Licensed to Drive', 'Pass the driving test at a DMV', 'license', 0, 'task', 0),
     ('vanity_plate', 'licensed', 'reikocars:dmv_office', 'Vanity Plate', 'Buy a custom license plate at a DMV', 'plate', 0, 'task', 0),

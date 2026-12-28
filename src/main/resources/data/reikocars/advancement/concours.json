@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:back_from_the_dead",
+  "display": {
+    "icon": {
+      "id": "reikocars:bumper_front_chrome"
+    },
+    "title": {
+      "translate": "advancements.reikocars.concours.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.concours.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "restored_points": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "restored_points",
+        "min": 140
+      }
+    }
+  },
+  "requirements": [
+    [
+      "restored_points"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

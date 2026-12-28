@@ -510,6 +510,30 @@ def stand(m):
     m.rod("trim", (0.4, -1.8, 0.0), (2.4, -2.6, 0.0), 0.22, M.black, "stand_handle")
 
 
+def cinder(F, rgba):
+    """Old concrete block: rough, pitted and stained."""
+    k = 0.86 + 0.2 * noise(F.P, 1.3, 31) + 0.16 * (grain(F.P, 32) - 0.5)
+    k[grain(F.P, 33) > 0.93] *= 0.72
+    rgba[..., :3] = np.array([150, 147, 139.0]) * k[..., None]
+    M.edge(F, rgba, 1.08, 0.82, 0.3)
+
+
+def cinder_blocks(m):
+    """What a wreck stands on where it's lost a wheel: blocks laid crosswise, one on another, for as far down as the ground is."""
+    planks = M.wood((104, 82, 58))
+    m.box("trim", -2.6, -0.8, -2.9, 2.6, 0.0, 2.9, planks, rot=(0, 5, 0), name="cinder_plank")
+    for i, turn in enumerate((3, 94, -5, 88, 2)):
+        y = -0.8 - 3.2 * i
+        with m.placed((0, turn, 0), (0, 0, 0), (0.25 * (-1) ** i, y, 0)):
+            # Two webs and an end each side, round two holes; blocks laid flat show their holes to the sides.
+            m.box("trim", -1.7, -0.75, -3.3, 1.7, 0.0, 3.3, cinder, name="cinder")
+            m.box("trim", -1.7, -3.15, -3.3, 1.7, -2.4, 3.3, cinder, name="cinder")
+            for z0, z1 in ((-3.3, -2.5), (-0.4, 0.4), (2.5, 3.3)):
+                m.box("trim", -1.7, -2.4, z0, 1.7, -0.75, z1, cinder, name="cinder")
+            for z0, z1 in ((-2.5, -0.4), (0.4, 2.5)):
+                m.box("trim", -0.2, -2.4, z0, 0.2, -0.75, z1, M.dark, name="cinder_hole")
+
+
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
           "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "hauler_frame": hauler, "van_frame": van}
 
@@ -518,4 +542,4 @@ def frame(m, f):
     FRAMES[f.id](m, f)
 
 
-PARTS = {"frame": ("frame", frame), "jack_stand": ("one", stand)}
+PARTS = {"frame": ("frame", frame), "jack_stand": ("one", stand), "cinder_blocks": ("one", cinder_blocks)}

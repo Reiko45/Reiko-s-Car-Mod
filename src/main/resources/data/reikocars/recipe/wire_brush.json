@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": {
+      "tag": "c:nuggets/iron"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "SS ",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:wire_brush"
+  }
+}

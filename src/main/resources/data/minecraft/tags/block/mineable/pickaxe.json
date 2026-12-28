@@ -32,6 +32,9 @@
     "reikocars:bus_shelter",
     "reikocars:garage_door",
     "reikocars:roller_shutter",
-    "reikocars:garage_button"
+    "reikocars:garage_button",
+    "reikocars:scrap_heap",
+    "reikocars:crushed_car",
+    "reikocars:corrugated_fence"
   ]
 }

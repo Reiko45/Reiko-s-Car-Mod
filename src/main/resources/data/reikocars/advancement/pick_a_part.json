@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:crushed_car"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pick_a_part.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pick_a_part.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "strip": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "strip"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "strip"
+    ]
+  ]
+}

@@ -41,6 +41,14 @@ public final class ModItems {
             new java.util.LinkedHashMap<>();
     public static final DeferredItem<com.reiko.cars.custom.WrenchItem> CAR_WRENCH = ITEMS.register("car_wrench",
             () -> new com.reiko.cars.custom.WrenchItem(new Item.Properties().stacksTo(1)));
+    /** Takes the rust off what comes out of a wreck; and what's left of what's past saving. */
+    public static final DeferredItem<com.reiko.cars.custom.WireBrushItem> WIRE_BRUSH = ITEMS.register("wire_brush",
+            () -> new com.reiko.cars.custom.WireBrushItem(new Item.Properties().durability(384)));
+    public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
+    public static final DeferredItem<BlockItem> SCRAP_HEAP = ITEMS.registerSimpleBlockItem(ModBlocks.SCRAP_HEAP);
+    public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
+    public static final DeferredItem<BlockItem> TIRE_STACK = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_STACK);
+    public static final DeferredItem<BlockItem> CORRUGATED_FENCE = ITEMS.registerSimpleBlockItem(ModBlocks.CORRUGATED_FENCE);
 
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {

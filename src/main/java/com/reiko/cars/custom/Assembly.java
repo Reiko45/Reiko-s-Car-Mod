@@ -170,6 +170,7 @@ public final class Assembly {
             }
             case CustomCarActionPayload.PAINT -> paint(player, car, held, slot, false);
             case CustomCarActionPayload.PAINT_ALL -> paint(player, car, held, null, true);
+            case CustomCarActionPayload.BRUSH -> brush(player, car, held, slot);
             default -> {
             }
         }
@@ -183,6 +184,14 @@ public final class Assembly {
             say(player, no);
         }
         return no == null;
+    }
+
+    /** Whoever first puts some work into a wreck has it for their own (stripping it doesn't count). */
+    private static void claim(Player player, CustomCar car) {
+        if (car.owner() == null && car.past() == Past.WRECK) {
+            car.setOwner(player);
+            player.displayClientMessage(Component.translatable("custom.reikocars.claimed", car.kindName()), false);
+        }
     }
 
     private static void say(Player player, Component message) {
@@ -205,6 +214,7 @@ public final class Assembly {
             say(player, no);
             return false;
         }
+        claim(player, car);
         boolean creative = player.hasInfiniteMaterials();
         Fitted fitted = CustomPartItem.fitted(held, creative ? part.kind().bolts : 0);
         car.setBuild(car.build().with(slot, fitted));
@@ -298,13 +308,19 @@ public final class Assembly {
         if (fitted == null || fitted.isTight() || !mayWork(player, car)) {
             return false;
         }
+        claim(player, car);
         Fitted turned = fitted.withBolts(player.hasInfiniteMaterials() ? slot.kind.bolts : fitted.bolts() + 1);
         car.setBuild(car.build().with(slot, turned));
         sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.3F + 0.08F * turned.bolts());
         if (turned.isTight()) {
             sound(car, slot, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.7F, 1.5F);
             if (car.stats().canRun() && player instanceof net.minecraft.server.level.ServerPlayer builder) {
-                com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                switch (car.past()) {
+                    case NEW -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                    case RESTORED -> com.reiko.cars.advancement.CarAdvancements.reach(builder, "restored_points", car.stats().score);
+                    default -> { // somebody else built a wreck
+                    }
+                }
                 com.reiko.cars.advancement.CarAdvancements.reach(builder, "class_points", car.stats().score);
                 if (car.stats().letter().equals("F")) {
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
@@ -327,11 +343,25 @@ public final class Assembly {
             return false;
         }
         if (fitted.bolts() > 0 && !player.hasInfiniteMaterials()) {
+            if (car.getRandom().nextFloat() < Rust.seized(fitted.rust())) {
+                sound(car, slot, SoundEvents.CHAIN_HIT, 0.9F, 0.5F);
+                say(player, Component.translatable("custom.reikocars.seized"));
+                return true;
+            }
             car.setBuild(car.build().with(slot, fitted.withBolts(fitted.bolts() - 1)));
             sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.0F + 0.08F * fitted.bolts());
             return true;
         }
+        if (car.past() == Past.WRECK && player instanceof net.minecraft.server.level.ServerPlayer picker) {
+            com.reiko.cars.advancement.CarAdvancements.award(picker, "strip");
+        }
+        boolean crumbled = fitted.part().kind().isMetal() && !player.hasInfiniteMaterials() && car.getRandom().nextFloat() < Rust.crumbles(fitted.rust());
         for (ItemStack stack : takeOff(car, slot)) {
+            if (crumbled && CustomPartItem.of(stack) == fitted.part()) {
+                stack = new ItemStack(com.reiko.cars.registry.ModItems.SCRAP_METAL.get());
+                say(player, Component.translatable("custom.reikocars.crumbled", fitted.part().displayName()));
+                sound(car, slot, SoundEvents.ITEM_BREAK, 0.8F, 0.7F);
+            }
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }
@@ -396,18 +426,64 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.no_paint"));
                 return false;
             }
+            if (fitted.rust() > Rust.CLEAN) {
+                say(player, Component.translatable("custom.reikocars.paint_flakes"));
+                return false;
+            }
             after = before.with(slot, fitted.withColor(color));
         }
-        if (after.equals(before) && (slot != null || car.color() == color)) {
+        boolean frame = slot == null && car.frameRust() == Rust.CLEAN;
+        if (after.equals(before) && (!frame || car.color() == color)) {
+            if (slot == null && car.rustLeft() > 0) {
+                say(player, Component.translatable("custom.reikocars.paint_flakes"));
+            }
             return false; // it's that color already
         }
+        claim(player, car);
         car.setBuild(after);
-        if (slot == null) {
+        if (frame) {
             car.setColor(color);
         }
         held.consume(1, player);
         car.level().playSound(null, car.getX(), car.getY() + 0.6, car.getZ(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
         return true;
+    }
+
+    /** One stroke of the wire brush in {@code held} on what's in {@code slot}, or on the frame if that's null. */
+    public static boolean brush(Player player, CustomCar car, ItemStack held, @Nullable PartSlot slot) {
+        if (!(held.getItem() instanceof WireBrushItem) || car.rust(slot) == Rust.CLEAN || !mayWork(player, car)) {
+            return false;
+        }
+        Component no = hidden(car.frame(), car.build(), slot);
+        if (no != null) {
+            say(player, no);
+            return false;
+        }
+        claim(player, car);
+        Vec3 at = slot == null ? car.position().add(0.0, 0.4, 0.0) : car.partPosition(slot);
+        boolean metal = slot == null || slot.kind.isMetal();
+        boolean came = car.brush(slot, player.hasInfiniteMaterials());
+        car.level().playSound(null, at.x, at.y, at.z, metal ? SoundEvents.BRUSH_GRAVEL : SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 0.9F,
+                metal ? 1.5F : 1.1F);
+        if (car.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.55F, 0.3F, 0.16F), 0.8F), at.x, at.y + 0.1, at.z,
+                    came ? 14 : 5, 0.25, 0.15, 0.25, 0.0);
+        }
+        held.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if (came && car.rust(slot) == Rust.CLEAN) {
+            car.level().playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 0.8F, 1.5F);
+            if (car.rustLeft() == 0) {
+                say(player, Component.translatable("custom.reikocars.no_rust_left"));
+            }
+        }
+        return true;
+    }
+
+    /** Why a brush can't get at what's in {@code slot}, or null if it can. */
+    @Nullable
+    public static Component hidden(FrameKind frame, Build build, @Nullable PartSlot slot) {
+        PartSlot way = slot == null ? null : inTheWay(frame, build, slot);
+        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", way.displayName());
     }
 
     /** Whether any of what's in {@code slot} is painted, rather than bare metal, chrome or glass. */
