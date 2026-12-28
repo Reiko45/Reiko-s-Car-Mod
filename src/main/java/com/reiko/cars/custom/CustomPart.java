@@ -43,7 +43,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     }
 
     /** What holds a motorcycle's front wheel, rather than its back one. */
-    boolean isFork() {
+    public boolean isFork() {
         return id.startsWith("fork_");
     }
 

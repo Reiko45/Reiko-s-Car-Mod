@@ -28,6 +28,8 @@ import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.custom.WrenchItem;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.network.EngineStandActionPayload;
+import com.reiko.cars.paint.Paint;
+import com.reiko.cars.paint.SprayGunItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
@@ -106,7 +108,8 @@ public final class HandTools {
         CustomPart part = CustomPartItem.of(held);
         boolean wrench = WrenchItem.isWrench(held);
         boolean brush = held.getItem() instanceof WireBrushItem;
-        if (part == null && !wrench && !brush && !(held.getItem() instanceof DyeItem) || player.isPassenger() || player.isSpectator()) {
+        boolean gun = held.getItem() instanceof SprayGunItem;
+        if (part == null && !wrench && !brush && !gun && !(held.getItem() instanceof DyeItem) || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -166,9 +169,11 @@ public final class HandTools {
         }
         boolean sneaking = player.isShiftKeyDown();
         if (!wrench) {
-            PartSlot slot = sneaking ? null : hits.getFirst().slot();
-            Component no = slot == null || Assembly.takesPaint(car.layout(), slot) ? null : Component.translatable("custom.reikocars.no_paint");
-            return new Target(car, sneaking ? CustomCarActionPayload.PAINT_ALL : CustomCarActionPayload.PAINT, slot, null, no, 0, 1);
+            boolean all = sneaking && !gun;
+            PartSlot slot = all ? null : hits.getFirst().slot();
+            Component no = gun && SprayGunItem.load(held) == null ? Component.translatable("item.reikocars.spray_gun.empty_now")
+                    : slot == null || Assembly.takesPaint(car.layout(), slot) ? null : Component.translatable("custom.reikocars.no_paint");
+            return new Target(car, all ? CustomCarActionPayload.PAINT_ALL : CustomCarActionPayload.PAINT, slot, null, no, 0, 1);
         }
         List<PartSlot> inLine = hits.stream().map(Hit::slot).filter(java.util.Objects::nonNull).toList();
         PartSlot first = inLine.isEmpty() ? null : inLine.getFirst();
@@ -307,7 +312,9 @@ public final class HandTools {
             return BAD;
         }
         if (at.action == CustomCarActionPayload.PAINT || at.action == CustomCarActionPayload.PAINT_ALL) {
-            return Minecraft.getInstance().player.getMainHandItem().getItem() instanceof DyeItem dye ? dye.getDyeColor().getTextureDiffuseColor() : -1;
+            ItemStack held = Minecraft.getInstance().player.getMainHandItem();
+            SprayGunItem.Load sprayed = SprayGunItem.load(held);
+            return sprayed != null ? 0xFF000000 | Paint.rgb(sprayed.paint()) : held.getItem() instanceof DyeItem dye ? dye.getDyeColor().getTextureDiffuseColor() : -1;
         }
         return at.action == CustomCarActionPayload.LOOSEN ? 0xFFFFFFFF : at.idle() ? 0xFF9AA3AD : LOOSE;
     }
@@ -386,6 +393,9 @@ public final class HandTools {
         } else if (fitted != null) {
             add(top, font, widest, CustomPartItem.stack(fitted).getHoverName(), 0xFFFFFFFF);
             add(top, font, widest, at.car.slotName(at.slot), 0xFFA8B0BA);
+            if (fitted.craft().isSigned()) {
+                add(top, font, widest, fitted.craft().signature(), 0xFFF2D25C);
+            }
         }
         List<Line> under = new ArrayList<>();
         if (at.part == null) {
@@ -421,7 +431,14 @@ public final class HandTools {
                     } else if (at.no == null && at.slot != null) {
                         add(under, font, widest, Component.translatable("custom.reikocars.panel.paint"), GOOD);
                     }
-                    add(under, font, widest, Component.translatable(paintAll(at, "custom.reikocars.panel.paint_all")), 0xFFA8B0BA);
+                    SprayGunItem.Load sprayed = SprayGunItem.load(minecraft.player.getMainHandItem());
+                    if (sprayed != null) {
+                        add(under, font, widest, Paint.swatch(sprayed.paint()), 0xFFFFFFFF);
+                        add(under, font, widest, Component.translatable(sprayed.left() == 1 ? "item.reikocars.spray_gun.left_one" : "item.reikocars.spray_gun.left",
+                                sprayed.left()), 0xFFA8B0BA);
+                    } else if (minecraft.player.getMainHandItem().getItem() instanceof DyeItem) {
+                        add(under, font, widest, Component.translatable(paintAll(at, "custom.reikocars.panel.paint_all")), 0xFFA8B0BA);
+                    }
                 }
                 default -> {
                 }

@@ -1,14 +1,13 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.DyedItemColor;
 
 /** A part for a custom car, off it. It goes on by hand: right-click the car with it (see {@link Assembly}). */
 public final class CustomPartItem extends Item {
@@ -70,15 +69,30 @@ public final class CustomPartItem extends Item {
         return stack;
     }
 
+    /** Who made it by hand, and how well. */
+    public static Craft craft(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.CRAFT.get(), Craft.NONE);
+    }
+
+    public static ItemStack withCraft(ItemStack stack, Craft craft) {
+        if (craft.equals(Craft.NONE)) {
+            stack.remove(ModDataComponents.CRAFT.get());
+        } else {
+            stack.set(ModDataComponents.CRAFT.get(), craft);
+        }
+        return stack;
+    }
+
+    /** Its paint (see {@link Paint}). */
     public static int color(ItemStack stack) {
         CustomPart part = of(stack);
-        return DyedItemColor.getOrDefault(stack, part == null ? Fitted.PRIMER : part.factoryColor()) & 0xFFFFFF;
+        return Paint.on(stack, part == null ? Fitted.PRIMER : part.factoryColor());
     }
 
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
-                stack.getOrDefault(ModDataComponents.SETTING.get(), 0));
+                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack));
     }
 
     /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
@@ -90,7 +104,7 @@ public final class CustomPartItem extends Item {
     public static ItemStack stack(Fitted fitted) {
         ItemStack stack = withRust(withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade()), fitted.rust());
         if (fitted.color() != fitted.part().factoryColor() && stack.is(net.minecraft.tags.ItemTags.DYEABLE)) { // (a bare one stacks with others like it)
-            stack.set(DataComponents.DYED_COLOR, new DyedItemColor(fitted.color(), false));
+            Paint.put(stack, fitted.color());
         }
         if (!fitted.inside().isEmpty()) {
             stack.set(ModDataComponents.BUILD.get(), fitted.inside());
@@ -98,7 +112,7 @@ public final class CustomPartItem extends Item {
         if (fitted.setting() != 0) {
             stack.set(ModDataComponents.SETTING.get(), fitted.setting());
         }
-        return stack;
+        return withCraft(stack, fitted.craft());
     }
 
     @Override
@@ -108,6 +122,7 @@ public final class CustomPartItem extends Item {
         if (grade != Grade.STOCK) {
             name = Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
         }
+        name = craft(stack).on(name);
         int rust = rust(stack);
         return rust == Rust.CLEAN ? name : Component.translatable("item.reikocars.graded", Rust.describe(part.kind(), rust), name);
     }
@@ -115,11 +130,19 @@ public final class CustomPartItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(part.about().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        Craft craft = craft(stack);
+        if (craft.isSigned()) {
+            tooltip.add(craft.signature().copy().withStyle(ChatFormatting.YELLOW));
+        }
+        if (craft.level() != Workmanship.SOUND) {
+            tooltip.add(Component.translatable("craft.reikocars.better", craft.level().displayName(), craft.level().percent()).withStyle(craft.level().style));
+        }
         if (part.isBlock()) {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
-            PartText.stats(part, grade(stack), rust(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
+        Paint.addTo(tooltip, stack);
         Integer setting = stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));

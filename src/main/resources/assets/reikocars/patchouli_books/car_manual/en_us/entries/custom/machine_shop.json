@@ -1,0 +1,69 @@
+{
+  "name": "The Machine Shop",
+  "icon": "reikocars:lathe",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The bench's parts are fine. Yours can be better. On a $(item)Lathe$() and a $(item)Milling Machine$() you cut a part by hand, and sign it. The closer you cut, the better it is, by up to $(l)15%$() over one off the bench.$(br2)It works for everything that comes in grades, from brakes to camshafts, except junk ones and engines in one piece."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:lathe",
+      "recipe2": "reikocars:milling_machine"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)At the $(item)Parts Bench$(), pick a part and press $(l)Blank$(): a rough lump of metal, for the same materials. Hold shift for four alike.$(li)Click $(k:key.use) on the machine with it. The boxes along the top say what it needs, and on which machine. Most need some work on each.$(li)Press $(l)Take it off$(), and carry it to the other one."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/machine_shop.png"
+      ],
+      "border": true,
+      "text": "Chips fly."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Cut to size:$() hold to feed the cutter in, and let go at the $(l)gold line$(). It speeds up the longer you hold. You get three cuts, so take most of it off with the first and creep up with the rest; the dial shows the last little bit.$(br2)Too much off can't be put back."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/machine_size.png"
+      ],
+      "border": true,
+      "text": "Two cuts left, and some way to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Follow the line:$() the table moves by itself. Keep the cutter on the line with the mouse, or with up and down. Look ahead of it, not at it.$(br2)Each step is scored out of 100. Together they make the part $(l)Rough$(), $(l)Sound$() (as the bench's), $(l)Good$(), $(l)Fine$(), $(l)Precision$() or a $(l)Masterpiece$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/machine_line.png"
+      ],
+      "border": true,
+      "text": "Valve reliefs, following the plan."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Practice$() makes you better. Every step earns points, more for Sport and Race parts.$(li)$(l)Apprentice$(): up to Good$(li)$(l)Machinist$(): up to Fine$(li)$(l)Toolmaker$(): up to Precision$(li)$(l)Master Machinist$(): Masterpieces$(br2)With every rank the machines get easier to keep up with, too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Signing:$() when it's done, put your shop's name to it if you have one, and press $(l)Sign it$(). Your name stays on the part for good, on or off a car, and a car says who made what's in it.$(br2)Well-made parts are worth more, so there's a living in making them for other people."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/machine_signed.png"
+      ],
+      "border": true,
+      "text": "Somebody's best work."
+    }
+  ]
+}

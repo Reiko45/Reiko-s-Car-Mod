@@ -154,7 +154,7 @@ public final class BuildStats {
         double front = Dial.FRONT_HEIGHT.get(build);
         double rear = Dial.REAR_HEIGHT.get(build);
         double height = (front + rear) / 2.0;
-        double gears = build.has(PartSlot.TRANSMISSION) ? build.get(PartSlot.TRANSMISSION).part().stat("gears") * (0.5 + 0.5 * build.get(PartSlot.TRANSMISSION).grade().quality)
+        double gears = build.has(PartSlot.TRANSMISSION) ? build.get(PartSlot.TRANSMISSION).part().stat("gears") * (0.5 + 0.5 * build.get(PartSlot.TRANSMISSION).made())
                 : 1.0;
         this.gearSpeed = gears * (1.0 + 0.05 * gearing);
         this.powerSpeed = 0.90 * Math.pow(wheelPower / 150.0 / drag, 0.36) * Math.pow(1200.0 / mass, 0.06);
@@ -179,7 +179,7 @@ public final class BuildStats {
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12);
 
         // ---- fuel, heat and electrics ----
-        double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.grade().quality))
+        double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
                 * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F);
         double each = switch (fuel) {
             case GASOLINE -> 1.0;

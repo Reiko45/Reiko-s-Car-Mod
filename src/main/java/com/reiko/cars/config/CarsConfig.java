@@ -146,6 +146,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WRECK_SITES;
     public static final ModConfigSpec.DoubleValue PARTS_VALUE;
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
+    public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
+    public static final ModConfigSpec.BooleanValue PAINT_COSTS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -658,6 +660,12 @@ public final class CarsConfig {
         ENGINE_FAILURES = builder
                 .comment("Whether an engine making more power than what's in it can take may break. (It wears out fast either way.)")
                 .define("engineFailures", true);
+        MACHINIST_PRACTICE = builder
+                .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
+                .defineInRange("machinistPractice", 1.0, 0.0, 100.0);
+        PAINT_COSTS = builder
+                .comment("Whether a Paint Booth uses up dyes, and what each finish is made with, for the paint it mixes.")
+                .define("paintCosts", true);
         builder.pop();
 
         SPEC = builder.build();

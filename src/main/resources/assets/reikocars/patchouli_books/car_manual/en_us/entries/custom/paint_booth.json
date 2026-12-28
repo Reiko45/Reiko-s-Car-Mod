@@ -1,0 +1,66 @@
+{
+  "name": "The Paint Booth",
+  "icon": "reikocars:paint_booth",
+  "category": "reikocars:custom",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A dye gives plain paint. A $(item)Paint Booth$() gives any color there is, in eight finishes, on $(l)every$() car, custom or not.$(br2)Lay $(item)Booth Floor$() for the car to stand on, within 8 blocks of the Paint Booth, and put a roof over it. Park, get out, and click $(k:key.use) on the Paint Booth."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:paint_booth",
+      "recipe2": "reikocars:booth_floor"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/paint_booth.png"
+      ],
+      "border": true,
+      "text": "From nose to tail."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)High Gloss$(): a deep clear coat$(li)$(l)Matte$(): no shine at all$(li)$(l)Metallic$(): fine metal in it$(li)$(l)Metal Flake$(): big ones, that glitter$(li)$(l)Candy$(): color over silver$(li)$(l)Pearl$(): a sheen of a second color$(li)$(l)Chrome$(): a mirror, in any color$(li)$(l)Color-Shift$(): turns to another color as you walk by"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/paint_finishes.png"
+      ],
+      "border": true,
+      "text": "In front: Color-Shift, Chrome and Candy."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Mixing:$() pick a finish, then a color: from the square, a dye, or type its code. The car wears it on the screen before you pay.$(br2)Paint $(l)all$() of a custom car, its body, its wheels or its frame; or click on a part to do only that. Right-click a part to copy its paint."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/paint_screen.png"
+      ],
+      "border": true,
+      "text": "Teal that turns to purple."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What it takes:$() for each pot, the nearest dye, a second color's if there is one, and for the finish: honeycomb (gloss), clay (matte), iron nuggets (metallic), glowstone dust (flake), sugar (candy), quartz (pearl), iron ingots (chrome) or amethyst (color-shift).$(br2)A car takes 3 or 4 pots, a motorcycle one, a few parts one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Spray Gun$() paints by hand. Fill it at a Paint Booth, for one pot, then click $(k:key.use) on a custom car's part, or an engine on its stand. That's enough for 8 parts, or for one whole car that isn't custom.$(br2)Dyes still work on special paint: they change the color and keep the finish. Paint won't stick to rust."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:spray_gun",
+      "recipe2": "reikocars:booth_wall"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:booth_light"
+    }
+  ]
+}

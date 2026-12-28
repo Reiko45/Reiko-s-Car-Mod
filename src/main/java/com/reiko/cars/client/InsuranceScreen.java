@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.insurance.InsuranceMenu;
 import com.reiko.cars.insurance.InsuranceService;
 import com.reiko.cars.network.InsuranceActionPayload;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.economy.client.screen.ShopScreenBase;
 import com.reiko.economy.shop.Payment;
@@ -11,11 +12,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -125,7 +124,7 @@ public final class InsuranceScreen extends ShopScreenBase<InsuranceMenu> {
 
     private static ItemStack carStack(CarType type, int color) {
         ItemStack stack = new ItemStack(ModItems.car(type));
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, false));
+        Paint.put(stack, color);
         return stack;
     }
 

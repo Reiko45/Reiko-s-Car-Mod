@@ -97,7 +97,7 @@ public final class EnginePower {
         double strong = Math.max(STOCK_STRONG, STOCK_STRONG * quality);
         PartSlot weak = null;
         double burns = 1.0;
-        double wears = part == null ? 1.0 : engine.grade().wear;
+        double wears = part == null ? 1.0 : engine.wear();
         double lumps = 0.0;
         if (built) {
             PartSlot[] slots = rotary ? ROTARY_MAKES : MAKES;
@@ -139,7 +139,7 @@ public final class EnginePower {
             strong = weak == null ? STOCK_STRONG : strong;
             Fitted pistons = inside.get(PartSlot.PISTONS);
             Fitted crank = inside.get(PartSlot.CRANKSHAFT);
-            wears = (pistons == null ? 1.0 : pistons.grade().wear * 0.6) + (crank == null ? 0.4 : crank.grade().wear * 0.4);
+            wears = (pistons == null ? 1.0 : pistons.wear() * 0.6) + (crank == null ? 0.4 : crank.wear() * 0.4);
             wears *= stat(inside, PartSlot.OIL_PAN, "oils") > 0.0 ? stat(inside, PartSlot.OIL_PAN, "oils") : 1.0;
         }
 

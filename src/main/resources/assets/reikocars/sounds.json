@@ -213,6 +213,24 @@
     ],
     "subtitle": "subtitles.reikocars.charging_station.charge"
   },
+  "machine.run": {
+    "sounds": [
+      {
+        "name": "reikocars:machine_run",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.machine.run"
+  },
+  "machine.cut": {
+    "sounds": [
+      {
+        "name": "reikocars:machine_cut",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.machine.cut"
+  },
   "car.fire_siren": {
     "sounds": [
       {
@@ -232,5 +250,14 @@
       }
     ],
     "subtitle": "subtitles.reikocars.fire_hose.spray"
+  },
+  "spray_gun.spray": {
+    "sounds": [
+      {
+        "name": "reikocars:spray",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.spray_gun.spray"
   }
 }

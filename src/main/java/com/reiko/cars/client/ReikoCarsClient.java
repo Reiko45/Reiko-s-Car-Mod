@@ -115,6 +115,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         modBus.addListener(ReikoCarsClient::registerItemProperties);
+        modBus.addListener(com.reiko.cars.client.machining.MachineRenderer::registerModels);
+        modBus.addListener(ReikoCarsClient::registerItemDecorations);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
@@ -228,6 +230,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.CHARGING_STATION.get(), ChargingStationRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TOLL_GATE.get(), TollGateRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SPEED_SIGN.get(), SpeedSignRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TRAFFIC_CONE.get(), TrafficConeRenderer::new);
@@ -245,6 +248,8 @@ public final class ReikoCarsClient {
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
+        event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
+        event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
         event.register(ModMenus.FARE.get(), FareScreen::new);
@@ -299,10 +304,28 @@ public final class ReikoCarsClient {
         }
     }
 
+    /** A blank has the part it's going to be on it, small, in the corner. */
+    private static void registerItemDecorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+        event.register(ModItems.MACHINIST_BLANK.get(), (graphics, font, stack, x, y) -> {
+            com.reiko.cars.machining.Blank blank = com.reiko.cars.machining.Blank.of(stack);
+            if (blank == null) {
+                return false;
+            }
+            graphics.pose().pushPose();
+            graphics.pose().translate(x - 1.0F, y - 1.0F, 100.0F);
+            graphics.pose().scale(0.6F, 0.6F, 1.0F);
+            graphics.renderItem(blank.finished(), 0, 0);
+            graphics.pose().popPose();
+            return true;
+        });
+    }
+
     /** A blueprint with a car on it looks different from a blank one, and an engine block that's been built up like the engine it makes. */
     private static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
+            ItemProperties.register(ModItems.MACHINIST_BLANK.get(), ReikoCars.id("cut"),
+                    (stack, level, entity, seed) -> com.reiko.cars.machining.BlankItem.progress(stack));
             for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
                 if (part.isBlock()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
@@ -334,6 +357,11 @@ public final class ReikoCarsClient {
                 return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color), rust);
             }, ModItems.customPart(part));
         }
+        // What's in a spray gun's cup.
+        event.register((stack, tintIndex) -> {
+            com.reiko.cars.paint.SprayGunItem.Load load = com.reiko.cars.paint.SprayGunItem.load(stack);
+            return tintIndex == 1 ? load == null ? 0xFF3A3E44 : FastColor.ARGB32.opaque(com.reiko.cars.paint.Paint.rgb(load.paint())) : -1;
+        }, ModItems.SPRAY_GUN.get());
         // A key's fob in its car's paint.
         event.register((stack, tintIndex) -> {
             com.reiko.cars.key.CarKey key = stack.get(com.reiko.cars.registry.ModDataComponents.CAR_KEY.get());

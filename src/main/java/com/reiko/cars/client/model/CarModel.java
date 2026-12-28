@@ -2,6 +2,7 @@ package com.reiko.cars.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.reiko.cars.client.paint.PaintShine;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.model.geom.ModelPart;
@@ -71,6 +72,8 @@ public class CarModel {
     @Nullable
     private final ModelPart screed;
     private final List<ModelPart> details;
+    /** What its paint's finish does to it. */
+    public final PaintShine shine = new PaintShine();
     /** A construction machine's moving parts, or null for anything else. */
     @Nullable
     private final MachineModel machine;
@@ -277,9 +280,23 @@ public class CarModel {
         }
     }
 
-    /** The paintwork in the car's own paint, {@code color} (ARGB): a custom car's parts each have theirs. */
-    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        renderBody(poseStack, consumer, light, overlay, color);
+    /**
+     * The paintwork in the car's own {@code paint} (see {@link com.reiko.cars.paint.Paint}): a custom car's parts each have theirs.
+     * {@code consumer} leads to the paint itself or to a coat over it, by way of {@link #shine}.
+     */
+    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int paint) {
+        shine.use(paint);
+        renderBody(poseStack, consumer, light, overlay, 0xFF000000 | paint);
+    }
+
+    /** Whether any of it has {@code coat} over it, when the car's painted {@code paint}. */
+    public boolean wears(PaintShine.Coat coat, int paint) {
+        return PaintShine.wears(paint, coat);
+    }
+
+    /** One coat over the paint on its wheels, if they take any: only a custom car's do. */
+    public void renderWheelCoat(PaintShine.Coat coat, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+            int overlay) {
     }
 
     /** What's painted over that, from a texture of its own: only on a custom car (the others' stripes and numbers are drawn on top). */
