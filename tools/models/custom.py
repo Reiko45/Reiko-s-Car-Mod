@@ -152,7 +152,7 @@ def books():
 
 def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, frame or wheel."""
-    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "rear": D.REARS, "size": D.SIZES, "frame": D.FRAMES,
+    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS, "size": D.SIZES, "frame": D.FRAMES,
             "wheel": {str(r): r for r in D.WHEELS}}[kind]
 
 

@@ -19,7 +19,7 @@ class Size:
 SIZES = {s.id: s for s in (
     Size("n", 11.5, 2.6, 8.0, 12.8, 25.4, 27.0, 10.75, 8.7, 5.0, 6.1, 9.9, 3.2, 4.0, 7.0, 3.2),
     Size("m", 13.0, 2.6, 8.2, 13.0, 27.0, 28.8, 12.15, 9.9, 5.0, 6.1, 11.3, 3.6, 4.0, 7.0, 3.4),
-    Size("s", 13.2, 2.2, 7.2, 11.4, 22.6, 24.0, 12.2, 9.4, 5.0, 6.1, 11.4, 3.8, 3.4, 5.0, 3.0),
+    Size("s", 13.2, 2.2, 7.4, 12.0, 22.8, 24.2, 12.2, 9.4, 5.0, 6.1, 11.4, 3.8, 3.4, 5.0, 3.0),
     Size("l", 14.6, 5.0, 11.0, 17.6, 30.4, 32.0, 13.7, 11.9, 6.0, 7.2, 12.6, 4.2, 7.0, 10.0, 5.0),
 )}
 
@@ -31,6 +31,14 @@ class Front:
         self.id, self.size, self.len, self.axle, self.nose = id, SIZES[size], len, axle, nose
         self.R = R or self.size.R
         self.join = min(5.4, len - axle - self.R - 0.4)  # how long the front end is, back to where the fenders and hood start
+        s = self.size
+        # the openings in its face: the grille from the middle to gw, a headlight from l0 to l1, both from lo up to hi; the bumper's below
+        self.lo, self.hi = round(s.sill + 3.9 + max(0, nose - s.sill - 7.8) * 0.12, 2), round(nose - 0.9, 2)
+        self.gw, self.l0, self.l1 = round(s.W * 0.45, 2), round(s.W * 0.48, 2), round(s.W * 0.79, 2)
+
+    def deck(self, z):
+        """How high the hood's edge is, z back from the cowl's zero."""
+        return self.size.belt + (self.nose - self.size.belt) * -z / self.len
 
 
 class CabinM:
@@ -38,7 +46,14 @@ class CabinM:
         self.id, self.size, self.len, self.rows = id, SIZES[size], len, rows  # rows: how far behind the cowl each row's hips are
         s = self.size
         self.head = (7.4, s.eave - 0.1) if size != "s" else (9.6, s.eave - 0.1)
-        self.door0, self.door1 = 2.0, len - 2.4  # the doors' ends
+        self.door0, self.door1 = 1.4, len - 2.4  # the doors' ends
+
+
+class Door:
+    """One side's door opening: the front one, or the one behind it (which in a limousine takes in the long middle)."""
+
+    def __init__(self, id, cabin, z0, z1, front):
+        self.id, self.cabin, self.size, self.z0, self.z1, self.front = id, cabin, cabin.size, z0, z1, front
 
 
 class Rear:
@@ -48,14 +63,18 @@ class Rear:
         self.id, self.size, self.len, self.axle, self.deck, self.glass = id, SIZES[size], len, axle, deck, glass
         self.R = R or self.size.R
         self.box = box
+        s = self.size
+        # a taillight's place on the back: from t0 to t1 across, and from lo up to hi
+        self.t0, self.t1 = round(s.W * 0.47, 2), round(s.W * 0.84, 2)
+        self.lo, self.hi = round(deck - 4.4, 2), round(deck - 1.2, 2)
 
 
 FRONTS = {f.id: f for f in (
-    Front("n14", "n", 14.0, 5.2, 10.4),
+    Front("n14", "n", 14.0, 5.2, 10.8),
     Front("n22", "n", 22.0, 14.6, 11.4),
     Front("m15", "m", 15.4, 4.6, 11.0),
     Front("m21", "m", 21.4, 9.4, 11.4),
-    Front("s18", "s", 18.0, 7.0, 8.8),
+    Front("s18", "s", 18.0, 7.0, 10.2),
     Front("l15", "l", 15.4, 5.6, 15.4),
     Front("l19", "l", 19.4, 9.6, 16.8),
 )}
@@ -68,12 +87,18 @@ CABINS = {c.id: c for c in (
     CabinM("l18", "l", 18.4, (10.4,)),
     CabinM("l29", "l", 29.0, (10.8, 23.4)),
 )}
+DOORS = {}
+for _c in CABINS.values():
+    _mid = 14.4 if len(_c.rows) > 1 else _c.door1
+    DOORS[_c.id + "f"] = Door(_c.id + "f", _c, _c.door0, _mid, True)
+    if len(_c.rows) > 1:
+        DOORS[_c.id + "r"] = Door(_c.id + "r", _c, _mid + 0.1, _c.door1, False)
 REARS = {r.id: r for r in (
     Rear("n11", "n", 11.4, 4.2, 13.6, 6.4),
     Rear("n15", "n", 15.0, 6.4, 13.4, 6.6, R=7.2),
     Rear("m16", "m", 16.4, 4.8, 14.4, 7.6),
     Rear("m21", "m", 21.4, 7.4, 14.0, 8.0),
-    Rear("s16", "s", 16.0, 4.8, 12.6, 9.0),
+    Rear("s16", "s", 16.0, 4.8, 13.0, 9.0),
     Rear("l16", "l", 16.0, 6.4, 17.8, 5.0),
     Rear("l22", "l", 22.4, 10.4, 17.6, 1.2),
     Rear("l31", "l", 31.0, 14.0, 17.6, 1.2),

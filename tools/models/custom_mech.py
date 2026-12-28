@@ -234,15 +234,16 @@ def intake_cold_air(m):
 
 
 def intake_carburetors(m):
-    m.box("trim", -1.9, 0, -2.6, 1.9, 0.8, 2.6, ALU, name="intake_manifold")
+    m.box("trim", -1.9, 0, -2.6, 1.9, 0.6, 2.6, ALU, name="intake_manifold")
+    brass = M.flat((202, 178, 118), 0.07)
     for z in (-1.3, 1.3):
-        m.box("trim", -1.2, 0.8, z - 1.0, 1.2, 1.9, z + 1.0, M.flat((202, 178, 118), 0.07), name="carburetor")
-        m.box("trim", 1.2, 0.9, z - 0.6, 1.8, 1.6, z + 0.6, M.flat((202, 178, 118), 0.07), name="float_bowl")
-        m.rod("trim", (-1.5, 1.3, z - 0.8), (-1.5, 1.3, z + 0.8), 0.12, M.steel, "linkage")
+        m.box("trim", -1.2, 0.6, z - 1.0, 1.2, 1.5, z + 1.0, brass, name="carburetor")
+        m.box("trim", 1.2, 0.7, z - 0.6, 1.8, 1.3, z + 0.6, brass, name="float_bowl")
+        m.rod("trim", (-1.5, 1.1, z - 0.8), (-1.5, 1.1, z + 0.8), 0.12, M.steel, "linkage")
     # one round chrome air cleaner over both
-    P.tube(m, "trim", (0, 1.9, 0), (0, 2.9, 0), 2.7, fins((226, 224, 214), (150, 148, 140), 0.5), 14, "air_cleaner", "aircleaner")
-    P.tube(m, "trim", (0, 2.9, 0), (0, 3.2, 0), 2.9, M.chrome, 14, "air_cleaner", "aircleanertop")
-    bolt(m, 0, 3.35, 0, 1, 0.4)
+    P.tube(m, "trim", (0, 1.5, 0), (0, 2.2, 0), 2.7, fins((226, 224, 214), (150, 148, 140), 0.5), 14, "air_cleaner", "aircleaner")
+    P.tube(m, "trim", (0, 2.2, 0), (0, 2.45, 0), 2.9, M.chrome, 14, "air_cleaner", "aircleanertop")
+    bolt(m, 0, 2.6, 0, 1, 0.4)
 
 
 def intake_stacks(m):
@@ -531,7 +532,7 @@ def transmission_single(m):
 
 def heights(f):
     s = f.size
-    return {"n": 3.8, "m": 3.8, "s": 2.6, "l": 6.2}[s.id]
+    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0}[s.id]
 
 
 def joint(m, x, y, z, r=0.8):
@@ -547,8 +548,8 @@ def shaft(m, a, b, r, mat):
 
 def half_shafts(m, f, axle, w=None):
     """From the middle out to each wheel."""
-    s, r = f.size, f.wheels[axle]
-    y, z = f.wheels[axle], f.axles[axle]
+    s = f.size
+    y, z = s.r, f.axles[axle]
     for q in (-1, 1):
         m.rod("trim", (q * 1.6, y, z), (q * (s.track - 1.6), y, z), 0.42, M.steel, "axle", square=False)
         for x in (2.4, s.track - 2.4):
@@ -563,21 +564,21 @@ def gearbox_end(f):
 def drive_shaft(m, f, r, mat):
     y = heights(f) + 2.6
     if f.rear_engine:
-        joint(m, 0, f.wheels[1], f.axles[1] - 1.8)
+        joint(m, 0, f.size.r, f.axles[1] - 1.8)
         return
     a, b = f.engine + 12.4, f.axles[1] - 2.4
     if b - a > 24:  # in two halves, with a bearing between
         mid = (a + b) / 2
         shaft(m, (0, y, a), (0, y - 0.6, mid), r, mat)
-        shaft(m, (0, y - 0.6, mid), (0, f.wheels[1], b), r, mat)
+        shaft(m, (0, y - 0.6, mid), (0, f.size.r, b), r, mat)
         m.box("trim", -1.6, y - 1.8, mid - 0.6, 1.6, y + 0.4, mid + 0.6, M.black, name="centre_bearing")
     elif b > a + 1:
-        shaft(m, (0, y, a), (0, f.wheels[1], b), r, mat)
+        shaft(m, (0, y, a), (0, f.size.r, b), r, mat)
 
 
 def drive_front(m, f):
     half_shafts(m, f, 0)
-    y, z = f.wheels[0], f.axles[0]
+    y, z = f.size.r, f.axles[0]
     m.box("trim", -2.0, y - 1.4, z - 1.4, 2.0, y + 1.2, z + 1.4, ALU, name="transaxle")
     P.tube(m, "trim", (-2.2, y, z), (2.2, y, z), 1.7, ALU, 10, "transaxle", "transaxle")
 
@@ -597,7 +598,7 @@ def transfer(m, f, mat, lever=False):
     P.tube(m, "trim", (2.2, y - 0.6, z - 2.2), (2.2, y - 0.6, z + 1.8), 1.2, mat, 8, "transfer_case", "tcase")
     a = f.axles[0] + 2.0
     if z - 2.4 > a + 2:
-        shaft(m, (2.4, y - 0.8, z - 2.6), (1.6, f.wheels[0], a), 0.5, M.steel)
+        shaft(m, (2.4, y - 0.8, z - 2.6), (1.6, f.size.r, a), 0.5, M.steel)
     if lever:
         m.rod("trim", (2.0, y + 1.2, z), (2.4, y + 5.6, z + 0.8), 0.2, M.chrome, "transfer_lever")
         m.box("trim", 1.9, y + 5.2, z + 0.4, 2.9, y + 6.2, z + 1.4, M.flat((206, 34, 36), 0.03), name="transfer_lever")
@@ -607,7 +608,7 @@ def drive_all(m, f):
     drive_shaft(m, f, 0.62, M.steel)
     transfer(m, f, ALU)
     half_shafts(m, f, 0)
-    y, z = f.wheels[0], f.axles[0]
+    y, z = f.size.r, f.axles[0]
     P.tube(m, "trim", (0.4, y, z - 1.3), (0.4, y, z + 1.6), 1.5, ALU, 8, "front_differential", "fdiff")
 
 
@@ -616,7 +617,7 @@ def drive_four(m, f):
     s = f.size
     drive_shaft(m, f, 0.75, M.iron)
     transfer(m, f, IRON, True)
-    y, z = f.wheels[0], f.axles[0]
+    y, z = f.size.r, f.axles[0]
     P.tube(m, "trim", (-(s.track - 2.0), y, z), (s.track - 2.0, y, z), 0.8, IRON, 8, "axle_housing", None)
     P.lathe(m, "trim", (1.6, y, z), [(-1.8, 0.9), (-0.9, 1.9), (0.9, 1.9), (1.7, 1.0)], 10, IRON, "axle_housing")
     P.roundel(m, "trim", (1.6, y, z - 1.8), 2, -1, 1.0, IRON, "axle_housing")
