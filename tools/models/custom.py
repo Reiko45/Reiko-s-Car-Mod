@@ -24,13 +24,15 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import bike_dims as B  # noqa: E402
 import custom_dims as D  # noqa: E402
 import kit  # noqa: E402
 import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine")
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine",
+         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow")  # numbered in this order in the files
 UPPER = ("up_paint", "up_trim", "up_lights")
@@ -177,14 +179,18 @@ def books():
 
 def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
-    or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself."""
+    or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
+    Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
+    for exhausts both: the back half's made for the frame, and the front half for the engine."""
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
         return {"one": None} | {k: f for k, f in custom_engine.FAMILIES.items() if fits(f)}
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
-            "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS}}[kind]
+            "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
+            "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
+            "bike_pipes": B.FRAMES | B.GAS}[kind]
 
 
 def make(id, kind, fn, variant, **k):
@@ -200,16 +206,17 @@ def make(id, kind, fn, variant, **k):
 
 
 def together(pieces):
-    """One view.Mesh from [(mesh, (x, y, z)[, turned over[, turned about]])]."""
+    """One view.Mesh from [(mesh, (x, y, z)[, turned over[, turned about[, leaned back, in degrees]]])]."""
     out, y = view.Mesh(), 0
     W = max(m.tex.shape[1] for m, *_ in pieces)
     tex = []
     for m, at, *how in pieces:
-        mirror, about = (list(how) + [False, False])[:2]
+        mirror, about, tilt = (list(how) + [False, False, 0])[:3]
         s = np.array([-1 if mirror != about else 1, 1, -1 if about else 1])
+        lean = view.euler(tilt, 0, 0).T
         for p, n, uv, t in zip(m.pos, m.nrm, m.uv, m.tint):
-            out.pos.append(p * s + np.array(at))
-            out.nrm.append(n * s)
+            out.pos.append(p * s @ lean + np.array(at))
+            out.nrm.append(n * s @ lean)
             out.uv.append(uv + np.array([0, y]))
             out.tint.append(t)
         pad = np.zeros((m.tex.shape[0], W, 4), np.uint8)
@@ -267,6 +274,20 @@ def assemble(frame, parts, known, rays=12, skip=()):
                     setattr(new, n, [getattr(mesh, n)[i] for i in keep])
                 mesh = cache[id, v] = new
             out.append((mesh, (x, y, z), m, t))
+    return out
+
+
+def assemble_bike(frame, parts, known, rays=12, cache=None):
+    """The same for a motorcycle: `parts` is a list of ids."""
+    import bike_bits
+    f = B.FRAMES[frame]
+    cache = {} if cache is None else cache
+    out = []
+    for id, v, *at in bike_bits.pieces(f, parts):
+        if (id, v) not in cache:
+            cache[id, v] = make(id, *known[id], v, rays=rays).picture()
+        x, y, z, mirrored, turned, tilt = at
+        out.append((cache[id, v], (x, y, z), mirrored, turned, tilt))
     return out
 
 
