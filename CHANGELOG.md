@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.48.0
+
+- **A Paint Booth**, for every car, custom or not. Lay **Booth Floor**, put a roof over it, park and pick a finish and any color
+  at all (from a color square, a dye, or its code). You see it on your own car first; then the booth sprays it on, nose to tail.
+- **Eight finishes:** high gloss, matte, metallic, metal flake, candy, pearl, chrome in any color, and color-shift, which turns
+  from one color to another as you walk round the car.
+- Paint all of a custom car, its body, its wheels, its frame, or a single part, and copy the paint off one part to use on another.
+- **A Spray Gun**, filled at the booth, paints a custom car's parts and engines on their stands by hand, one part at a time.
+- **Booth Walls** and glowing **Booth Lights** to build the booth from.
+- Finishes stay on cars and parts when they're picked up, and go along in blueprints. Dyes still work: they change the color and
+  keep the finish. A special finish adds a little to what a custom car's worth.
+- Three advancements (Fresh Paint, All That Glitters and Hall of Mirrors), an entry in the Car Manual, JEI pages, a
+  `customCars.paintCosts` setting, and a `paintReflections` setting for each player.
+
 ## 1.46.0
 
 - **Build your own engines.** Put a bare block on an **Engine Stand** and fit what goes in it by hand, bolt by bolt: crankshaft,

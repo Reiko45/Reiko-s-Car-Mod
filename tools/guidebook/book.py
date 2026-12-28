@@ -633,13 +633,37 @@ entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
          'weight. Leaving them off costs a little speed to the wind.'),
     image('custom_lineup', 'Same bench, different ideas.'),
     text(f'$(l)Paint:$() every panel has a color of its own. Hold a dye and click {USE} on a part to paint that part; sneak and click '
-         'to paint the whole car. Click with other dyes to mix colors.$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. '
-         'You can\'t get in until it has seats.'),
+         'to paint the whole car. For chrome, candy and the rest there\'s the ' + L('custom/paint_booth', 'Paint Booth') + '.$(br2)$(l)Inside:$() '
+         'seats, a steering wheel and a dashboard. You can\'t get in until it has seats.'),
     image('custom_paint', 'One yellow door.'),
     text('$(l)Liveries:$() park it by a ' + L('tuning/tuning', 'Tuning Bench') + ' and open the $(l)Livery$() tab for stripes, flames, a '
          'second color and a race number. They\'re free.$(br2)Pick a row, a color for it, and a style with the arrows. The picture '
          'shows it on your car; $(l)Paint it on$() makes it so.'),
     image('custom_livery', 'Every hot rod needs some.'),
+], sort=6)
+
+entry('custom', 'paint_booth', 'The Paint Booth', 'reikocars:paint_booth', [
+    text(f'A dye gives plain paint. A {I("paint_booth")} gives any color there is, in eight finishes, on $(l)every$() car, custom or not.'
+         f'$(br2)Lay {I("booth_floor")} for the car to stand on, within 8 blocks of the Paint Booth, and put a roof over it. Park, get out, and '
+         f'click {USE} on the Paint Booth.'),
+    craft('paint_booth', 'booth_floor'),
+    image('paint_booth', 'From nose to tail.'),
+    text('$(li)$(l)High Gloss$(): a deep clear coat$(li)$(l)Matte$(): no shine at all$(li)$(l)Metallic$(): fine metal in it$(li)$(l)Metal '
+         'Flake$(): big ones, that glitter$(li)$(l)Candy$(): color over silver$(li)$(l)Pearl$(): a sheen of a second color$(li)$(l)Chrome$(): '
+         'a mirror, in any color$(li)$(l)Color-Shift$(): turns to another color as you walk by'),
+    image('paint_finishes', 'In front: Color-Shift, Chrome and Candy.'),
+    text('$(l)Mixing:$() pick a finish, then a color: from the square, a dye, or type its code. The car wears it on the screen before you pay.'
+         '$(br2)Paint $(l)all$() of a custom car, its body, its wheels or its frame; or click on a part to do only that. Right-click a part to '
+         'copy its paint.'),
+    image('paint_screen', 'Teal that turns to purple.'),
+    text('$(l)What it takes:$() for each pot, the nearest dye, a second color\'s if there is one, and for the finish: honeycomb '
+         '(gloss), clay (matte), iron nuggets (metallic), glowstone dust (flake), sugar (candy), quartz (pearl), iron ingots (chrome) or amethyst '
+         '(color-shift).$(br2)A car takes 3 or 4 pots, a motorcycle one, a few parts one.'),
+    text(f'A {I("spray_gun")} paints by hand. Fill it at a Paint Booth, for one pot, then click {USE} on a custom car\'s part, or an engine '
+         'on its stand. That\'s enough for 8 parts, or for one whole car that isn\'t custom.$(br2)Dyes still work on special paint: they '
+         'change the color and keep the finish. Paint won\'t stick to rust.'),
+    craft('spray_gun', 'booth_wall'),
+    craft('booth_light'),
 ], sort=6)
 
 entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
@@ -873,7 +897,8 @@ entry('tuning', 'tuning', 'The Tuning Bench', 'reikocars:tuning_bench', [
 
 entry('tuning', 'livery', 'Liveries', 'minecraft:white_dye', [
     text('The Tuning Bench\'s $(l)Livery$() tab puts a $(l)race number$() on both doors and $(l)racing stripes$() in any color along '
-         'the hood, roof and trunk. It\'s free.$(br2)A ' + L('custom/looks', 'custom car') + ' takes flames and a second color as well.'),
+         'the hood, roof and trunk. It\'s free.$(br2)A ' + L('custom/looks', 'custom car') + ' takes flames and a second color as well.$(br2)For chrome '
+         'or metallic paint, see the ' + L('custom/paint_booth', 'Paint Booth') + '.'),
     image('livery', 'A car with a race number and stripes.'),
 ], sort=1)
 

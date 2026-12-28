@@ -28,6 +28,9 @@ and seats from over 300 parts made at a **Parts Bench**, do up every bolt, and p
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height.
 
+A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
+**color-shift** paint that turns from one color to another as you walk by.
+
 **Junkyards**, old barns and lone wrecks at the roadside turn up as you explore: strip the wrecks for parts, or brush the
 rust off one, find what it's missing and bring it back to life.
 
@@ -171,7 +174,7 @@ fit beside the hotbar, at a big GUI scale, it moves to the top right, under your
 - **Ownership:** whoever puts a car down owns it. New cars start **locked**, so only the owner and anyone with its
   key can get in, though anyone can ride along with them. Only the owner (or an admin) can pick a car back up. Punch
   it a few times and it drops as an item, keeping its fuel, paint and locks. A pickup's bed spills its items.
-- **Paint:** right-click a car with any dye.
+- **Paint:** right-click a car with any dye, or take it to a [Paint Booth](#the-paint-booth) for chrome, metallic and other finishes.
 - **Headlights:** the lights come on with the engine, and in the dark (at night, in a tunnel or a cave) they really
   light the road: brightly about twelve blocks ahead and softly just in front, moving along as you drive. The light
   stops at walls, so it doesn't shine through into buildings. It's real block light (from invisible light blocks
@@ -715,7 +718,7 @@ are 14 frames and 336 parts.
   and sooner or later **falls off** on the road; it lies where it fell. A crash works bolts loose on the side it hit, and
   a hard one knocks parts clean off. Roll cages and steel bumpers take some of the blow.
 - **Paint:** every panel has a color of its own. Right-click a part with a dye to paint it, or sneak and right-click to
-  paint the whole car. Different dyes one after another mix.
+  paint the whole car. Different dyes one after another mix. A [Paint Booth](#the-paint-booth) does chrome, candy and the rest.
 - **Class:** the panel and the car's tooltip give its power, weight, top speed and a score, from class **F** to class
   **S**. A stock build is about a C.
 - **Otherwise it's a car like any other:** keys, plates, fuel, washing, the Repair Bench, selling it, picking it up (it
@@ -881,6 +884,40 @@ screen too, for anyone standing by.
 What's set stays with the part, on or off the car, and a blueprint keeps it. Cars from the workbench don't go on a dyno: they
 have the Tuning Bench.
 
+### The Paint Booth
+
+A dye gives plain paint. A **Paint Booth** gives any color there is, in eight finishes, on every car there is, custom or not:
+
+| Finish | | What goes in a pot of it, besides the dye |
+| --- | --- | --- |
+| High Gloss | A deep clear coat that mirrors the sky | honeycomb |
+| Matte | Flat, with no shine at all | a clay ball |
+| Metallic | Fine metal in it: bright where it faces you, dark where it turns away | 2 iron nuggets |
+| Metal Flake | Big flakes that glitter as you walk by | 2 glowstone dust |
+| Candy | See-through color over silver: deep, wet, darker at the edges | 2 sugar |
+| Pearl | A sheen of a second color over it, where it turns away from you | quartz, and the second color's dye |
+| Chrome | A mirror, in any color | 2 iron ingots |
+| Color-Shift | Turns from one color to another as you walk round it | 2 amethyst shards, and the second color's dye |
+
+Lay **Booth Floor** within 8 blocks of the Paint Booth, long enough for the car, and put a roof of any sort over that. **Booth
+Walls** and **Booth Lights** look the part, but any blocks will do. Park on the floor, get everybody out, and right-click the
+Paint Booth. It only paints cars you own.
+
+- **Mix it:** pick a finish, and a color from the square, from the dyes, or by typing its code (`#1E8A5A`). The picture shows it
+  on your car before you pay for it; drag to turn it.
+- **What to paint** on a custom car: all of it, the body, the wheels, what's under the hood, or the frame. Or click on a part in
+  the picture to paint only that, and right-click one to copy the paint that's on it. Other cars are painted all over.
+- **Spray It** and it goes on from nose to tail, in a few seconds. Drive off too soon and it stops where it was.
+- **It takes** the dye nearest to the color for each pot. A custom car takes a pot for every 8 parts, up to 4; other cars take 3,
+  long ones 4, and motorcycles 1.
+
+A **Spray Gun** paints by hand, anywhere. The Paint Booth fills it with one pot of whatever's mixed. Right-click a custom car's
+parts with it, or an engine's on an Engine Stand: one filling does 8 parts, or one whole car that isn't custom.
+
+A finish stays on when a car or a part is picked up, and goes along in a blueprint. A dye still works on it: it changes the
+color and keeps the finish. Paint doesn't stick to rusty parts, the engine isn't painted along with the rest of the car, and
+underglow isn't painted at all. What each finish is made with is a tag, `data/reikocars/tags/item/paint/`, for data packs.
+
 ### Liveries
 
 Park a custom car by a **Tuning Bench** and open its **Livery** tab. It's free, and you see it on the car before you
@@ -900,6 +937,7 @@ A custom car is worth what's in it. Each part has a value, more for a better gra
 
 - **Wear** takes off up to 60% of what a worn-out part is worth, and **dirt** a little of the lot.
 - A high **class** adds to it, up to half as much again for a class S; a class F costs it a tenth.
+- A special **finish** adds a little for each part that has it.
 - A car that **can't drive** is worth 60% of its parts.
 
 **Car dealerships** take custom cars in trade for the share of that their owner has set (0, to start with: they don't).
@@ -1420,7 +1458,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 43 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 46 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1443,6 +1481,9 @@ before it (or the one before that) is done.
 | Good as New | Have a car fixed up at a Repair Bench | Fender Bender |
 | Tuned Up | Fit a kit to a car at a Tuning Bench | Good as New |
 | Checkered Flag (goal) | Win a race | Tuned Up |
+| Fresh Paint | Paint a car, or a part of one, at a Paint Booth or with a Spray Gun | Tuned Up |
+| All That Glitters (challenge) | Use all eight special finishes; 100 experience | Fresh Paint |
+| Hall of Mirrors (goal) | Paint a whole car chrome | Fresh Paint |
 | Hitched | Hitch up a trailer | Reiko's Cars |
 | Big Rig | Hitch a semi-trailer to a semi truck | Hitched |
 | Happy Camper | Sleep in a camper | Hitched |
@@ -1477,6 +1518,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
 `rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `engine_builder`,
+`paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
 optional `min`, so a datapack can add its own.
 
@@ -1504,6 +1546,11 @@ optional `min`, so a datapack can add its own.
 | Engine Stand | iron gear and iron ingot; red dye and iron ingot; iron ingot, iron block, iron ingot along the bottom |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
+| Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
+| Booth Floor ×6 | three iron bars over three wool |
+| Booth Wall ×8 | two iron ingots and two white wool, in a checkerboard |
+| Booth Light | a glass pane over glowstone dust over a Booth Wall |
+| Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
 | Car Dealership | paper, any sign, paper on top, iron ingot, gold ingot, iron ingot across the middle, iron ingot, chest, iron ingot below |
@@ -1785,10 +1832,12 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
+| `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
-(`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose
+(`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), turn off the shine of special paint
+(`paintReflections`), which saves drawing it, and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -1812,7 +1861,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1830,6 +1879,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
 ./gradlew runClient -Pshowcase=trade      # painting a livery on a custom car, trading one in, selling one, drawing a blueprint, its code and its shopping list
@@ -1981,6 +2031,7 @@ src/main/java/com/reiko/cars/
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
+├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)
@@ -2030,6 +2081,7 @@ tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cr
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
+tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)

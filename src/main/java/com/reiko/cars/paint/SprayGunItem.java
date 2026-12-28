@@ -2,6 +2,7 @@ package com.reiko.cars.paint;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.reiko.cars.advancement.CarAdvancements;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModSounds;
@@ -115,6 +116,9 @@ public final class SprayGunItem extends Item {
             }
             if (player instanceof ServerPlayer painter) {
                 PaintBoothBlockEntity.sprayed(painter, Paint.finish(load.paint));
+                if (Paint.finish(load.paint) == PaintFinish.CHROME) {
+                    CarAdvancements.award(painter, "all_chrome");
+                }
             }
         }
         return InteractionResult.sidedSuccess(car.level().isClientSide);

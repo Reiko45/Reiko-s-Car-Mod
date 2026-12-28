@@ -79,6 +79,9 @@ CROPS = {
     'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
     'custom_livery': ('trade_03_livery_flames', 238, 0, 612, 374),  # -Pshowcase=trade
     'blueprint': ('trade_11_parts', 122, 32, 730, 448),
+    'paint_booth': ('booth_spraying_1', 235, 95, 645, 395),  # -Pshowcase=paint:booth, and paint:lineup
+    'paint_screen': ('booth_screen_shift', 90, 26, 764, 454),
+    'paint_finishes': ('paint_lineup', 130, 130, 700, 420),
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
     'parts_bench': ('bench_02_frames', 124, 28, 730, 450),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno

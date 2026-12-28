@@ -1535,7 +1535,8 @@ public final class DevShowcase {
         });
         at(112, mc -> server(mc, player -> com.reiko.cars.paint.PaintBoothMenu.open(player, (com.reiko.cars.paint.PaintBoothBlockEntity) player.serverLevel().getBlockEntity(console))));
         at(130, mc -> shot(mc, "booth_screen"));
-        // Chrome, then color-shift, then only the hood.
+        // Chrome, then color-shift, then only the wheels. (With the mouse off the car, which would show what it's over.)
+        at(113, mc -> hover(mc, 2, 2));
         onScreen.accept(132, screen -> click(screen, 210 + 2 * 24 + 8, 28 + 23 + 8));
         at(140, mc -> shot(mc, "booth_screen_chrome"));
         onScreen.accept(141, screen -> click(screen, 210 + 3 * 24 + 8, 28 + 23 + 8));
@@ -1578,6 +1579,7 @@ public final class DevShowcase {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             aim(mc, 30.5, -59.0, 0.3, 3.0, 1.3, 4.6);
         });
+        at(397, mc -> hover(mc, 2, 2));
         at(395, mc -> server(mc, player -> com.reiko.cars.paint.PaintBoothMenu.open(player,
                 (com.reiko.cars.paint.PaintBoothBlockEntity) player.serverLevel().getBlockEntity(console.offset(30, 0, 0)))));
         at(410, mc -> shot(mc, "booth_screen_regular"));
@@ -1592,9 +1594,42 @@ public final class DevShowcase {
         screen.mouseReleased(left + x, top + y, 0);
     }
 
+    /** A car in every finish, three rows of three, by day and at sunset. */
+    private static void paintLineup() {
+        CarType[] types = {CarType.SPORT_FRAME, CarType.CRUISER_FRAME, CarType.ROADSTER_FRAME};
+        int[] order = {8, 7, 5, 4, 3, 6, 2, 1, 0}; // the showiest in front
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(3500);
+                for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-14, -61, -24), new BlockPos(14, -61, 10))) {
+                    level.setBlockAndUpdate(pos, Blocks.GRAY_CONCRETE.defaultBlockState());
+                }
+                for (int i = 0; i < 9; i++) {
+                    CarType type = types[(i + i / 3) % 3];
+                    int paint = order[i] == 0 ? com.reiko.cars.paint.Paint.of(0xF0C020, com.reiko.cars.paint.PaintFinish.STANDARD, null) : PAINTS[order[i]];
+                    custom(level, type, com.reiko.cars.custom.Examples.of(type).painted(paint), (i % 3 - 1) * (3.2 + i / 3 * 0.5) + (i / 3 - 1) * 0.6, i / 3 * -4.6, -28.0F).setColor(paint);
+                }
+            });
+        });
+        at(80, mc -> aim(mc, 0.1, -60.0, -3.2, -0.4, 3.9, 8.0));
+        at(100, mc -> shot(mc, "paint_lineup"));
+        at(101, mc -> aim(mc, 0.0, -59.5, -0.4, -0.4, 1.3, 4.9));
+        at(115, mc -> shot(mc, "paint_lineup_front"));
+        at(116, mc -> server(mc, player -> player.serverLevel().setDayTime(12600)));
+        at(135, mc -> shot(mc, "paint_lineup_sunset"));
+        at(140, Minecraft::stop);
+    }
+
     private static void paintScript(List<String> what) {
         if (what.contains("booth")) {
             boothScript();
+            return;
+        }
+        if (what.contains("lineup")) {
+            paintLineup();
             return;
         }
         int count = PAINTS.length;
