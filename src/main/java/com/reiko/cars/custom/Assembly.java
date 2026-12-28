@@ -116,11 +116,11 @@ public final class Assembly {
     }
 
     /**
-     * Which slot {@code part} goes in, for someone pointing at {@code at} (in the model's pixels): of the ones it can go in, the
-     * nearest; if it can't go in any, the nearest empty one, or the nearest of all, to say why not.
+     * Which slot {@code part} goes in, for someone at {@code from} looking along {@code way} (in the model's pixels): of the ones
+     * it can go in, the nearest to where they're looking, and to them; if it can't go in any, an empty one, or any, to say why not.
      */
     @Nullable
-    public static PartSlot slotFor(Layout layout, CustomPart part, float[] at) {
+    public static PartSlot slotFor(Layout layout, CustomPart part, Vec3 from, Vec3 way) {
         PartSlot best = null;
         double bestScore = Double.MAX_VALUE;
         for (PartSlot slot : PartSlot.of(part.kind())) {
@@ -128,18 +128,19 @@ public final class Assembly {
             if (!layout.frame.has(slot)) {
                 continue;
             }
-            double away = middle == null ? 0.0 : Math.sqrt(sq(middle[0] - at[0]) + sq(middle[1] - at[1]) + sq(middle[2] - at[2]));
-            double score = away + (layout.build.has(slot) ? 2000.0 : refusal(layout.frame, layout.build, slot, part) != null ? 1000.0 : 0.0);
+            double score = 0.0;
+            if (middle != null) {
+                Vec3 to = new Vec3(middle[0], middle[1], middle[2]).subtract(from);
+                double along = Math.max(0.0, to.dot(way));
+                score = to.distanceTo(way.scale(along)) + 0.25 * along;
+            }
+            score += (layout.build.has(slot) ? 2000.0 : refusal(layout.frame, layout.build, slot, part) != null ? 1000.0 : 0.0);
             if (score < bestScore) {
                 bestScore = score;
                 best = slot;
             }
         }
         return best;
-    }
-
-    private static double sq(double n) {
-        return n * n;
     }
 
     // ---- doing it, on the server ----

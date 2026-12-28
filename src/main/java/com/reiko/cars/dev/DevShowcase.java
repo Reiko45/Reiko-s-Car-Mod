@@ -198,6 +198,8 @@ public final class DevShowcase {
             galleryScript(MODE.contains(":") ? MODE.substring(MODE.indexOf(':') + 1) : "");
         } else if (MODE.startsWith("blocks")) {
             blocksScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.equals("build")) {
+            buildScript();
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -962,8 +964,9 @@ public final class DevShowcase {
 
     private static void driverScript(List<String> only, boolean rain) {
         List<CarType> cars = new ArrayList<>();
-        for (CarType type : CarType.PRESETS) {
-            if ((only.isEmpty() || only.contains(type.id())) && !(rain && type.isBike())) {
+        boolean custom = MODE.startsWith("driver_custom"); // finished custom cars, instead of the ones that come that way
+        for (CarType type : CarType.values()) {
+            if ((only.isEmpty() || only.contains(type.id())) && !(rain && type.isBike()) && type.isCustom() == custom) {
                 cars.add(type);
             }
         }
@@ -989,7 +992,7 @@ public final class DevShowcase {
                 ServerLevel level = player.serverLevel();
                 player.stopRiding();
                 level.getEntitiesOfClass(CarEntity.class, new net.minecraft.world.phys.AABB(-20, -70, -20, 20, -40, 20)).forEach(net.minecraft.world.entity.Entity::discard);
-                CarEntity car = spawned(level, type, 0.5, 0.5, 0.0F, 0.9);
+                CarEntity car = custom ? custom(level, type, com.reiko.cars.custom.Examples.of(type), 0.5, 0.5, 0.0F) : spawned(level, type, 0.5, 0.5, 0.0F, 0.9);
                 player.startRiding(car, true);
             }));
             if (rain) {
@@ -1206,6 +1209,8 @@ public final class DevShowcase {
         car.setBuild(build);
         car.setColor(com.reiko.cars.custom.Examples.color(type));
         car.setFuel(car.tankCapacity() * 0.6);
+        car.setCharge(1.0F);
+        car.setNitrous(1.0F);
         level.addFreshEntity(car);
         return car;
     }
@@ -1290,6 +1295,106 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 25, mc -> shot(mc, "custom_slots"));
         at(t + 32, mc -> mc.stop());
+    }
+
+    // ---- building a custom car by hand, through the player's own keys: ./gradlew runClient -Pshowcase=build ----
+
+    private static void hold(Minecraft minecraft, ItemStack stack) {
+        minecraft.player.getInventory().selected = 0;
+        server(minecraft, player -> {
+            player.getInventory().selected = 0;
+            player.getInventory().setItem(0, stack);
+        });
+    }
+
+    private static ItemStack part(String id) {
+        return new ItemStack(ModItems.customPart(com.reiko.cars.custom.CustomParts.get(id)));
+    }
+
+    /** Looks at the middle of what's in {@code slot} of the {@code index}th car (or would be, with {@code part}), from (dx, dy, dz) away. */
+    private static void aimAt(Minecraft minecraft, com.reiko.cars.custom.CustomCar car, com.reiko.cars.custom.PartSlot slot, String part, double dx, double dy, double dz) {
+        float[] middle = car.layout().middle(slot, com.reiko.cars.custom.CustomParts.get(part));
+        net.minecraft.world.phys.Vec3 at = com.reiko.cars.custom.PartPicker.toWorld(car, middle);
+        aim(minecraft, at.x, at.y, at.z, dx, dy, dz);
+    }
+
+    private static void press(Minecraft minecraft, net.minecraft.client.KeyMapping key, boolean down) {
+        if (down) {
+            net.minecraft.client.KeyMapping.click(key.getKey());
+        }
+        key.setDown(down);
+    }
+
+    private static void buildScript() {
+        com.reiko.cars.custom.CustomCar[] cars = new com.reiko.cars.custom.CustomCar[4];
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.getInventory().clearContent();
+            player.setGameMode(GameType.SURVIVAL);
+            player.getAbilities().mayfly = true;
+            player.onUpdateAbilities();
+            com.reiko.cars.custom.Build cruiser = com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME);
+            cars[0] = custom(level, CarType.CRUISER_FRAME, stage(CarType.CRUISER_FRAME, 0), 0.0, 0.0, 0.0F);
+            cars[1] = custom(level, CarType.CRUISER_FRAME, cruiser.without(com.reiko.cars.custom.PartSlot.DOOR_FL)
+                    .without(com.reiko.cars.custom.PartSlot.TIRE_FL).without(com.reiko.cars.custom.PartSlot.RIM_FL), 12.0, 0.0, 0.0F);
+            cars[2] = custom(level, CarType.PICKUP_FRAME, com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME), 24.0, 0.0, 0.0F);
+            cars[3] = custom(level, CarType.BUGGY_FRAME, com.reiko.cars.custom.Examples.of(CarType.BUGGY_FRAME), 40.0, 0.0, 0.0F);
+            cars[3].setOwner(player);
+        }));
+        // An engine for a bare frame.
+        at(50, mc -> hold(mc, part("engine_v8")));
+        at(52, mc -> aimAt(mc, cars[0], com.reiko.cars.custom.PartSlot.ENGINE, "engine_v8", 1.3, 1.7, 1.5));
+        at(65, mc -> shot(mc, "build_01_engine_ghost"));
+        at(66, mc -> press(mc, mc.options.keyUse, true));
+        at(68, mc -> press(mc, mc.options.keyUse, false));
+        at(78, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
+        at(84, mc -> shot(mc, "build_02_engine_loose"));
+        at(85, mc -> press(mc, mc.options.keyUse, true));
+        at(94, mc -> shot(mc, "build_03_tightening"));
+        at(125, mc -> press(mc, mc.options.keyUse, false));
+        at(130, mc -> shot(mc, "build_04_engine_tight"));
+        // A gearbox, before what it goes on; and a tire with no rim to go on.
+        at(131, mc -> hold(mc, part("drive_rear")));
+        at(140, mc -> shot(mc, "build_05_too_soon"));
+        at(141, mc -> hold(mc, part("door_two_tone")));
+        at(142, mc -> aimAt(mc, cars[1], com.reiko.cars.custom.PartSlot.DOOR_FL, "door_two_tone", 2.6, 0.9, 1.0));
+        at(155, mc -> shot(mc, "build_06_door_ghost"));
+        at(156, mc -> hold(mc, part("tire_whitewall")));
+        at(157, mc -> aimAt(mc, cars[1], com.reiko.cars.custom.PartSlot.TIRE_FL, "tire_whitewall", 2.2, 0.8, 0.9));
+        at(168, mc -> shot(mc, "build_07_no_rim"));
+        at(169, mc -> hold(mc, part("rim_wire")));
+        at(178, mc -> shot(mc, "build_08_rim_ghost"));
+        // Taking things off: the hood, and what's under it.
+        at(179, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
+        at(180, mc -> aimAt(mc, cars[2], com.reiko.cars.custom.PartSlot.HOOD, "hood_cowl", 1.9, 2.0, 1.2));
+        at(190, mc -> shot(mc, "build_09_hood_wrench"));
+        at(191, mc -> press(mc, mc.options.keyShift, true));
+        at(200, mc -> shot(mc, "build_10_hood_loosen"));
+        at(201, mc -> press(mc, mc.options.keyUse, true));
+        at(216, mc -> press(mc, mc.options.keyUse, false));
+        at(222, mc -> shot(mc, "build_11_hood_off"));
+        at(223, mc -> press(mc, mc.options.keyShift, false));
+        at(224, mc -> hold(mc, new ItemStack(net.minecraft.world.item.Items.YELLOW_DYE, 8)));
+        at(225, mc -> aimAt(mc, cars[2], com.reiko.cars.custom.PartSlot.DOOR_FL, "door_plain", 2.6, 0.7, 1.3));
+        at(234, mc -> press(mc, mc.options.keyUse, true));
+        at(236, mc -> press(mc, mc.options.keyUse, false));
+        at(246, mc -> shot(mc, "build_12_painted_door"));
+        // And driving, on the nitrous.
+        at(247, mc -> {
+            hold(mc, ItemStack.EMPTY);
+            server(mc, player -> player.startRiding(cars[3], true));
+        });
+        at(255, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            press(mc, mc.options.keyUp, true);
+        });
+        at(300, mc -> shot(mc, "build_13_driving"));
+        at(301, mc -> press(mc, com.reiko.cars.client.ReikoCarsClient.NITROUS, true));
+        at(330, mc -> shot(mc, "build_14_nitrous"));
+        at(331, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        at(340, mc -> shot(mc, "build_15_first_person"));
+        at(345, mc -> mc.stop());
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

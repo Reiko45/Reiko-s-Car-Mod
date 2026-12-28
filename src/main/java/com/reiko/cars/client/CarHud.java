@@ -44,6 +44,11 @@ public final class CarHud implements LayeredDraw.Layer {
     private static final int WATER_ROW = 8;
     /** A shovel, for the start of a digger's load gauge (which takes the water gauge's place). */
     private static final String[] SHOVEL = {"#####", "#####", ".###.", "..#..", "..#.."};
+    /** A custom car's own gauges (heat, battery and nitrous), under its fuel, add this much. */
+    private static final int ENGINE_ROW = 9;
+    private static final String[] THERMOMETER = {".#.", ".#.", ".#.", "###", "###", ".#."};
+    private static final String[] BATTERY = {".#.#.", "#####", "#...#", "#...#", "#####"};
+    private static final String[] BOTTLE = {".#.", "###", "###", "###", "###", "###"};
     /** A drop of water, for the start of the water gauge. */
     private static final String[] DROP = {"..#..", ".###.", "#####", "#####", ".###."};
     private static final int MARGIN = 6;
@@ -127,7 +132,8 @@ public final class CarHud implements LayeredDraw.Layer {
         boolean fireTruck = car.carType().isFireTruck();
         int bucket = com.reiko.cars.construction.Earthworks.capacity(car.carType()); // how much a digger's bucket holds
         boolean gauge = fireTruck || bucket > 0;
-        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0);
+        com.reiko.cars.custom.CustomCar custom = car instanceof com.reiko.cars.custom.CustomCar built ? built : null;
+        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
         int y;
         boolean atBottom = fitsBesideHotbar(minecraft, graphics.guiWidth());
@@ -161,6 +167,8 @@ public final class CarHud implements LayeredDraw.Layer {
                 : renting && rentalLeft <= 0 ? Component.translatable("hud.reikocars.rental_over")
                 : car.getControllingPassenger() != null && car.unlicensed() ? Component.translatable("hud.reikocars.no_license")
                 : car.getControllingPassenger() != null && !car.keyedIn() ? Component.translatable("hud.reikocars.no_key")
+                : custom != null && custom.getControllingPassenger() != null && !custom.canRun()
+                        ? Component.translatable(custom.stats().canRun() ? "hud.reikocars.flat_battery" : "hud.reikocars.wont_start")
                 : car.fuelFraction() <= 0 ? Component.translatable(car.isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
                 : null;
         int unitX = x + 8 + font.width(number) * 2;
@@ -262,9 +270,13 @@ public final class CarHud implements LayeredDraw.Layer {
             graphics.drawString(font, count, x + WIDTH - 5 - font.width(count), loadY - 2, load >= bucket ? 0xFFFFD54F : 0xFFD7CCC8, false);
         }
 
+        if (custom != null) {
+            drawEngineGauges(graphics, custom, x + 5, barY + 9, (minecraft.player.tickCount / 5) % 2 == 0);
+        }
+
         // Warning lights
         int lightsX = x + (WIDTH - (LIGHT_SPACING * (LIGHTS.length - 1) + 9)) / 2;
-        int lightsY = y + 38 + (gauge ? WATER_ROW : 0);
+        int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
@@ -291,6 +303,36 @@ public final class CarHud implements LayeredDraw.Layer {
         for (int i = 0; i < hints.size(); i++) {
             Hint hint = hints.get(i);
             graphics.drawString(font, hint.text(), x + WIDTH - font.width(hint.text()), hintY + i * hintStep, hint.color(), true);
+        }
+    }
+
+    /** A custom car's: how hot its engine is, and what's left in its battery and its nitrous bottle, for the ones it has. */
+    private static void drawEngineGauges(GuiGraphics graphics, com.reiko.cars.custom.CustomCar car, int x, int y, boolean flash) {
+        com.reiko.cars.custom.BuildStats stats = car.stats();
+        boolean battery = !car.isElectric() && stats.battery > 0.0 && com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.CAR_BATTERIES);
+        boolean nitrous = stats.nitrous > 0;
+        int gauges = 1 + (battery ? 1 : 0) + (nitrous ? 1 : 0);
+        int each = (WIDTH - 10 + 4) / gauges;
+        float heat = car.heat();
+        boolean cooking = heat >= com.reiko.cars.custom.CustomCar.OVERHEATED;
+        int hot = cooking ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : heat >= com.reiko.cars.custom.CustomCar.HOT ? 0xFFFF7A1A : heat < 55.0F ? 0xFF64B5F6 : 0xFF66BB6A;
+        drawGauge(graphics, THERMOMETER, x, y, each - 4, (heat - com.reiko.cars.custom.CustomCar.COLD) / 100.0F, hot);
+        if (battery) {
+            float charge = car.charge();
+            drawGauge(graphics, BATTERY, x + each, y, each - 4, charge, charge < 0.2F ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : 0xFFFDD835);
+        }
+        if (nitrous) {
+            drawGauge(graphics, BOTTLE, x + each * (gauges - 1), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
+        }
+    }
+
+    private static void drawGauge(GuiGraphics graphics, String[] glyph, int x, int y, int width, float full, int color) {
+        drawLight(graphics, glyph, x, y - 1, color);
+        int left = x + glyph[0].length() + 2;
+        int length = width - glyph[0].length() - 2;
+        graphics.fill(left, y, left + length, y + 4, 0xFF2A2A2A);
+        if (full > 0.0F) {
+            graphics.fill(left, y, left + Math.max(1, Mth.floor(length * Math.min(1.0F, full))), y + 4, color);
         }
     }
 
@@ -335,6 +377,10 @@ public final class CarHud implements LayeredDraw.Layer {
                 hints.add(new Hint(Component.translatable(keys + (raised ? ".primary_raised" : ".primary"),
                         minecraft.options.keyAttack.getTranslatedKeyMessage()), 0xFFFFFFFF));
             }
+        }
+        if (driving && car instanceof com.reiko.cars.custom.CustomCar custom && custom.stats().nitrous > 0) {
+            hints.add(custom.nitrous() > 0.0F ? new Hint(Component.translatable("hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
+                    custom.isBoosting() ? 0xFF42A5F5 : 0xC0FFFFFF) : new Hint(Component.translatable("hud.reikocars.nitrous_empty"), 0xC0FFFFFF));
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {

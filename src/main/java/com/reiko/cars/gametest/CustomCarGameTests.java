@@ -223,9 +223,13 @@ public final class CustomCarGameTests {
         // A tire in hand goes to the corner that's pointed at.
         CustomPart tire = CustomParts.get("tire_mud");
         car.setBuild(car.build().without(PartSlot.TIRE_FL).without(PartSlot.TIRE_RR));
-        float[] rear = car.layout().middle(PartSlot.TIRE_RR, tire);
-        check(helper, Assembly.slotFor(car.layout(), tire, rear) == PartSlot.TIRE_RR, "a tire goes on the wheel it's held to");
-        check(helper, Assembly.slotFor(car.layout(), tire, car.layout().middle(PartSlot.TIRE_RL, tire)) == PartSlot.TIRE_RR, "or the nearest one that needs it");
+        for (PartSlot at : List.of(PartSlot.TIRE_RR, PartSlot.TIRE_RL)) {
+            // From two blocks out to the side of it, looking straight at it.
+            float[] middle = car.layout().middle(at, tire);
+            double side = Math.signum(middle[0]);
+            check(helper, Assembly.slotFor(car.layout(), tire, new Vec3(middle[0] + side * 32.0, middle[1], middle[2]), new Vec3(-side, 0.0, 0.0))
+                    == PartSlot.TIRE_RR, "a tire goes on the wheel it's held to, or the nearest one that needs it");
+        }
         helper.succeed();
     }
 

@@ -10,6 +10,7 @@ import com.reiko.cars.car.CarEntity;
 import net.minecraft.world.entity.Entity;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.custom.HandTools;
 import com.reiko.cars.client.model.BoxTrailerModel;
 import com.reiko.cars.client.model.CarHaulerModel;
 import com.reiko.cars.client.model.OffRoaderModel;
@@ -97,6 +98,8 @@ public final class ReikoCarsClient {
             InputConstants.Type.KEYSYM, InputConstants.KEY_DOWN, "key.categories.reikocars");
     public static final KeyMapping RADIO = new KeyMapping("key.reikocars.radio", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, InputConstants.KEY_R, "key.categories.reikocars");
+    public static final KeyMapping NITROUS = new KeyMapping("key.reikocars.nitrous", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, "key.categories.reikocars");
 
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
@@ -109,6 +112,9 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
+        NeoForge.EVENT_BUS.addListener(HandTools::onUse);
+        NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
+        NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -267,11 +273,13 @@ public final class ReikoCarsClient {
         event.register(HAZARDS);
         event.register(RADIO);
         event.register(GpsClient.KEY);
+        event.register(NITROUS);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
@@ -325,6 +333,8 @@ public final class ReikoCarsClient {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         MachineControls.tick(minecraft);
+        HandTools.tick(minecraft);
+        holdNitrous(minecraft);
         if (player == null || !(player.getVehicle() instanceof CarEntity car)) {
             HORN.consumeClick();
             LOCK.consumeClick();
@@ -371,6 +381,22 @@ public final class ReikoCarsClient {
             PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.RADIO));
         }
         tickTock(minecraft, car);
+    }
+
+    /** Whether the car we're driving was last told the nitrous key's down. */
+    private static boolean nitrousHeld;
+
+    /** Tells the server as the nitrous key goes down and comes up, at the wheel of a custom car with a bottle in it. */
+    private static void holdNitrous(Minecraft minecraft) {
+        boolean held = minecraft.player != null && minecraft.screen == null && NITROUS.isDown()
+                && minecraft.player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car && car.getControllingPassenger() == minecraft.player
+                && car.stats().nitrous > 0;
+        if (held != nitrousHeld) {
+            nitrousHeld = held;
+            if (minecraft.getConnection() != null) {
+                PacketDistributor.sendToServer(new CarActionPayload(held ? CarActionPayload.NITROUS_ON : CarActionPayload.NITROUS_OFF));
+            }
+        }
     }
 
     /** Whether the signal lamps of the car we're in were lit last tick, for the relay's tick and tock. */

@@ -633,14 +633,8 @@ public final class CustomCar extends CarEntity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
-        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held)) {
+        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
-        }
-        if (held.getItem() instanceof DyeItem) {
-            if (!client) {
-                Assembly.paint(player, this, held, null, true);
-            }
-            return InteractionResult.sidedSuccess(client);
         }
         if (held.is(Items.REDSTONE) && build().has(PartSlot.BATTERY) && !isElectric() && charge() < 0.99F) {
             if (!client) {

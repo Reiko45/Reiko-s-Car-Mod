@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +23,8 @@ public final class PartPicker {
         return turn(car, point.subtract(car.position())).scale(16.0);
     }
 
-    private static Vec3 turn(Entity car, Vec3 way) {
+    /** A direction in the world, as the model has it. */
+    public static Vec3 turn(Entity car, Vec3 way) {
         double yaw = Math.toRadians(car.getYRot());
         double sin = Math.sin(yaw);
         double cos = Math.cos(yaw);
@@ -38,6 +40,13 @@ public final class PartPicker {
         double left = -at[0] / 16.0;
         double ahead = -at[2] / 16.0;
         return car.position().add(left * cos - ahead * sin, at[1] / 16.0, left * sin + ahead * cos);
+    }
+
+    /** Whether the line from {@code eye} along {@code way} goes through the room a car on this frame takes up, parts or no parts. */
+    public static boolean through(Entity car, FrameKind frame, Vec3 eye, Vec3 way, double reach) {
+        Vec3 from = toModel(car, eye);
+        AABB room = new AABB(-frame.width / 2.0 - 3.0, 0.0, frame.nose - 5.0, frame.width / 2.0 + 3.0, frame.roof + 4.0, frame.tail + 5.0);
+        return room.contains(from) || room.clip(from, from.add(turn(car, way.normalize()).scale(reach * 16.0))).isPresent();
     }
 
     /** Every part the line from {@code eye} along {@code way} goes through within {@code reach} blocks, nearest first, each once. */
