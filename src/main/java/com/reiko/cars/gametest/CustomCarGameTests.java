@@ -115,7 +115,7 @@ public final class CustomCarGameTests {
                 }
                 check(helper, car.build().equals(asItems), type.id() + " is what was built");
                 check(helper, car.stats().problems.isEmpty() && car.canRun(), type.id() + " runs: " + car.stats().problems);
-                check(helper, car.seatCount() >= 2, type.id() + " has seats");
+                check(helper, car.seatCount() >= (type.isBike() ? 1 : 2), type.id() + " has seats");
                 // And off again, down to the frame.
                 for (int round = 0; round < 12 && !car.build().isEmpty(); round++) {
                     for (PartSlot slot : List.copyOf(car.build().slots())) {
@@ -444,16 +444,16 @@ public final class CustomCarGameTests {
         List<String> missing = new ArrayList<>();
         for (CarType type : frames()) {
             FrameKind frame = FrameKind.of(type);
-            Build whole = Examples.of(type).with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4")))
-                    .with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock")));
+            Build whole = Examples.of(type).with(PartSlot.ENGINE, Fitted.tight(CustomParts.get(frame.bike ? "engine_vtwin" : "engine_i4")))
+                    .with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get(frame.bike ? "pipes_stock" : "exhaust_stock")));
             Layout layout = Layout.of(frame, whole);
             for (CustomPart part : CustomParts.ALL) {
                 for (PartSlot slot : PartSlot.of(part.kind())) {
                     if (slot.isInside()) {
                         continue; // (that's in an engine: see EngineGameTests)
                     }
-                    if (!frame.has(slot)) {
-                        check(helper, layout.pieces(slot, part).isEmpty(), type.id() + " has no " + slot.id());
+                    if (!frame.takes(slot, part)) {
+                        check(helper, layout.pieces(slot, part).isEmpty(), type.id() + " has no " + slot.id() + " for a " + part.id());
                         continue;
                     }
                     List<Layout.Piece> pieces = layout.pieces(slot, part);

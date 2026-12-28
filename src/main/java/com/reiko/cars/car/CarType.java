@@ -178,8 +178,8 @@ public enum CarType {
             seat(6, 0), seat(-6, 0)),
 
     // And the ones for motorcycles.
-    CHOPPER_FRAME(1.1f, 1.5f, 2.85f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.0f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
-            seat(0, 7)),
+    CHOPPER_FRAME(1.1f, 1.5f, 2.85f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.3f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
+            seat(0, 7), seat(0, 12)),
     BOBBER_FRAME(1.1f, 1.45f, 2.35f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.9f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
             seat(0, 7)),
     TOURER_FRAME(1.1f, 1.5f, 2.5f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.6f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),

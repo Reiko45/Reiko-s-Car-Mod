@@ -31,9 +31,10 @@ WHEELS = {w.id: w for w in (Wheel("f55", 5.5, 2.3, True), Wheel("f62", 6.25, 2.0
 class BikeFrame:
     """One frame. `front` and `rear` are its wheels; `a` and `b` where their axles are; `rake` how far the fork leans, in degrees, and
     `neck` how far up it the lower clamp is. `gear` is the foot of the gearbox's front (y, z), `spine` where the backbone ends (y, z), and
-    `seat` the seat's pan: its height, its two ends, how much it climbs, and how many it's for."""
+    `seat` the seat's pan: its height, its two ends, how much it climbs, and how many it's for. A passenger who'd
+    hang over the end of it sits at `pillion`, on the back fender."""
 
-    def __init__(self, id, title, front, rear, a, b, rake, neck, gear, spine, seat, bay, style, hard=False, tank=None):
+    def __init__(self, id, title, front, rear, a, b, rake, neck, gear, spine, seat, bay, style, hard=False, tank=None, pillion=None):
         self.id, self.title, self.front, self.rear = id, title, WHEELS[front], WHEELS[rear]
         self.a, self.b, self.rake, self.neck, self.gear, self.spine = a, b, rake, neck, gear, spine
         self.sy, self.s0, self.s1, self.climb, self.riders = seat
@@ -47,6 +48,9 @@ class BikeFrame:
         self.pitch = math.degrees(math.atan2(-ly, lz))  # how steeply the backbone falls toward the back
         self.tank = (math.hypot(ly, lz) - 1.4) if tank is None else tank  # how long the tank can be
         self.hips = [(self.pan(z) + RIDER, z) for z in ((self.s0 + 4.0,) if self.riders == 1 else (self.s0 + 3.6, self.s1 - 1.8))]
+        if pillion is not None:
+            self.hips.append((self.pan(self.s1) + RIDER + 0.9, pillion))
+            self.riders = 2
         self.face = self.on_fork(neck + CLAMP * 0.5, -0.6)  # the back of the headlight, between the clamps (y, z)
         self.nose, self.tail = round(a - self.rf, 2), round(b + self.rr + 0.6, 2)
 
@@ -70,7 +74,7 @@ class BikeFrame:
 
 
 FRAMES = {f.id: f for f in (
-    BikeFrame("chopper_frame", "Chopper Frame", "f62", "x55", -20.0, 12.0, 40, 13.6, (3.2, 2.6), (12.0, 3.6), (10.5, 3.2, 9.8, 1.7, 1), 4, "cruiser", hard=True),
+    BikeFrame("chopper_frame", "Chopper Frame", "f62", "x55", -20.0, 12.0, 40, 13.6, (3.2, 2.6), (12.0, 3.6), (10.5, 3.2, 9.8, 1.7, 1), 4, "cruiser", hard=True, pillion=12.2),
     BikeFrame("bobber_frame", "Bobber Frame", "f55", "r55", -14.0, 11.5, 31, 10.4, (2.8, 2.4), (11.8, 3.4), (10.3, 3.0, 9.0, 1.7, 1), 3, "cruiser", hard=True),
     BikeFrame("tourer_frame", "Touring Frame", "f55", "r55", -14.8, 13.5, 29, 10.4, (2.8, 3.2), (12.4, 3.8), (11.3, 3.4, 14.8, 1.8, 2), 4, "cruiser"),
     BikeFrame("superbike_frame", "Superbike Frame", "f55", "r55", -12.2, 11.5, 24, 9.4, (3.4, 2.0), (12.8, 2.6), (13.0, 2.2, 14.0, 3.4, 2), 4, "sport"),

@@ -65,7 +65,7 @@ public final class Examples {
                 + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
                 + "rim_hubcap");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
-                + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag "
+                + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
         add(CarType.BOBBER_FRAME, 0x2B2C30, "fork_springer bars_drag clocks_single lamp_round mudguard_bobbed tank_peanut saddle_spring "
                 + "tail_bobbed brakelight_round engine_vtwin gearbox_4 intake_teardrop ignition_points pipes_shorty rim_bike_colored "

@@ -28,7 +28,7 @@ CAR_NAMES = {
 
 PARTS = {
     # ---- engines ----
-    "engine_mower": ("Lawnmower Engine", 16, "4 iron, 1 iron_gear, 1 redstone", dict(hp=11, size=1, burn=.4, heat=1.4, air=1, redline=1.02, rpm=3800, litres=.2, cylinders=1), "One cylinder, a tin shroud and a pull cord. It used to cut grass."),
+    "engine_mower": ("Lawnmower Engine", 13, "4 iron, 1 iron_gear, 1 redstone", dict(hp=15, size=1, burn=.4, heat=1.4, air=1, redline=1.02, rpm=3800, litres=.2, cylinders=1), "One cylinder, a tin shroud and a pull cord. It used to cut grass."),
     "engine_two_stroke": ("Two-Stroke Single", 21, "5 iron, 2 iron_gear, 2 redstone, 1 piston", dict(hp=46, size=1, burn=1.05, heat=1.25, redline=1.5, rpm=8800, litres=.25, cylinders=1), "Small, light and furious. Wants a radiator, and an expansion chamber."),
     "engine_thumper": ("Big Single", 39, "7 iron, 2 iron_gear, 2 redstone, 1 piston", dict(hp=48, size=2, burn=.6, heat=1.0, air=1, redline=.84, rpm=6600, litres=.65, cylinders=1), "One great big piston. You can count every beat. Air-cooled."),
     "engine_parallel_twin": ("Parallel Twin", 56, "9 iron, 3 iron_gear, 2 redstone, 1 piston", dict(hp=64, size=2, burn=.66, heat=1.0, air=1, redline=1.0, rpm=7000, litres=.75, cylinders=2), "Two cylinders, side by side and bolt upright. Air-cooled."),
@@ -91,7 +91,7 @@ PARTS = {
     "pipes_chamber": ("Expansion Chamber", 4, "4 iron, 1 copper", dict(power=.12, loud=1.5), "A fat belly of a pipe that sounds like angry bees."),
     # ---- fork, swingarm, steering and brakes ----
     "fork_telescopic": ("Telescopic Fork", 14, "4 iron, 1 slime", dict(), "Two legs that slide. Most bikes have one."),
-    "fork_extended": ("Extended Fork", 19, "7 iron, 1 slime", dict(long=5, turn=-.18), "Longer than it has any reason to be. The front wheel gets there first."),
+    "fork_extended": ("Extended Fork", 19, "7 iron, 1 slime", dict(long=5, turn=-.13), "Longer than it has any reason to be. The front wheel gets there first."),
     "fork_upside_down": ("Upside-Down Fork", 11, "5 iron, 1 gold, 1 slime", dict(turn=.10, grip=.02, up=3, down=3), "Fat gold legs, the thick end up. Set how high it rides on a dyno."),
     "fork_long_travel": ("Long-Travel Fork", 13, "5 iron, 2 slime", dict(lift=1.2, turn=-.02, rough=.4), "A foot of give, for landing on."),
     "fork_springer": ("Springer Fork", 17, "6 iron, 2 nugget", dict(turn=-.06, rough=.05), "Two chrome springs out in the air, bouncing away."),

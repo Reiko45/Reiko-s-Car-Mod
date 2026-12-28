@@ -348,6 +348,11 @@ public final class HandTools {
     private record Line(FormattedCharSequence text, int color) {
     }
 
+    /** {@code key}, for a car; a motorcycle has one of its own. */
+    private static String paintAll(Target at, String key) {
+        return at.car instanceof CustomCar car && car.frame().bike ? key + "_bike" : key;
+    }
+
     /** Beside the crosshair: what's being pointed at, its bolts, what the keys do, and how the car's coming on. */
     public static void drawPanel(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Target at = target;
@@ -376,7 +381,7 @@ public final class HandTools {
                 add(top, font, widest, Rust.describe(null, rust), 0xFFFFFFFF);
             }
             if (at.action == CustomCarActionPayload.PAINT && rust == Rust.CLEAN || all) {
-                add(top, font, widest, Component.translatable(all ? "custom.reikocars.panel.paint_all_now" : "custom.reikocars.panel.paint"), GOOD);
+                add(top, font, widest, Component.translatable(all ? paintAll(at, "custom.reikocars.panel.paint_all_now") : "custom.reikocars.panel.paint"), GOOD);
             }
         } else if (fitted != null) {
             add(top, font, widest, CustomPartItem.stack(fitted).getHoverName(), 0xFFFFFFFF);
@@ -416,7 +421,7 @@ public final class HandTools {
                     } else if (at.no == null && at.slot != null) {
                         add(under, font, widest, Component.translatable("custom.reikocars.panel.paint"), GOOD);
                     }
-                    add(under, font, widest, Component.translatable("custom.reikocars.panel.paint_all"), 0xFFA8B0BA);
+                    add(under, font, widest, Component.translatable(paintAll(at, "custom.reikocars.panel.paint_all")), 0xFFA8B0BA);
                 }
                 default -> {
                 }

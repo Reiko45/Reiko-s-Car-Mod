@@ -141,7 +141,7 @@ public final class Layout {
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
         for (Place place : frame.places("frame")) {
-            pieces.add(piece(null, null, "frame", place, Rides.BODY, 0, 0, 0));
+            pieces.add(piece(null, null, frame.bike ? "bike_frame" : "frame", place, Rides.BODY, 0, 0, 0));
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));

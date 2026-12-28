@@ -79,7 +79,7 @@ public final class CustomCarTradeGameTests {
             if (type.isCustom()) {
                 long worth = worth(type, Examples.of(type));
                 ReikoCars.LOGGER.info("A new {} is worth {}", type.id(), EconomyApi.get().format(worth));
-                check(helper, worth > 30_000 && worth < 1_000_000, type.id() + " is worth " + worth);
+                check(helper, worth > (type.isBike() ? 15_000 : 30_000) && worth < 1_000_000, type.id() + " is worth " + worth);
                 check(helper, worth(type, Build.EMPTY) < worth / 4, "far more than its frame");
             }
         }
