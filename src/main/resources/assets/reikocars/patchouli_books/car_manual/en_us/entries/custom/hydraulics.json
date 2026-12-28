@@ -1,0 +1,32 @@
+{
+  "name": "Air and Hydraulics",
+  "icon": "reikocars:suspension_hydraulic",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Air Suspension$() and $(item)Hydraulics$() move while you drive. Hold $(k:key.reikocars.suspension), and the movement keys lean the car in place of steering. The mouse wheel raises and lowers it, and $(k:key.reikocars.bounce) drops it on the ground, or brings it back level.$(br2)Low turns sharper; high clears the rough. The pumps use the battery."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/hydraulics_lean.png"
+      ],
+      "border": true,
+      "text": "Leaning over to one side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Hydraulics$() are quick enough to $(l)hop$(). Press $(k:key.reikocars.bounce), and again just as it lands: each one in time goes higher. With $(k:key.reikocars.suspension) held and a direction, only that end or side hops.$(br2)Lean it all the way over to drive on three wheels. A car that's towing won't hop."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/hydraulics_hop.png"
+      ],
+      "border": true,
+      "text": "In time, that's about a block."
+    }
+  ]
+}

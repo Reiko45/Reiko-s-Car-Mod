@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.49.0
+
+- **Shift for yourself.** A custom car with a manual or sequential gearbox can be left to shift itself, as before, or you can: just
+  the stick, or the stick and the **clutch**. **J** at the wheel changes which; **X** shifts up, **Z** down, and **C** is the clutch.
+- The dashboard has a **rev counter** and the gear you're in. Shift near the redline and keep it in its power and you'll beat the
+  automatic. Miss the clutch and the gears grind, and you're in neither. Stop in gear and it stalls. Let the clutch out with the
+  revs up and the tires spin.
+- Drop into far too low a gear at speed and the engine's over-revved. That wears it, and badly enough, it breaks it.
+- **Air suspension** goes up and down as you drive: hold **V** and lean it with the movement keys, raise and lower it with the mouse
+  wheel, or drop it on the ground with **B**.
+- **Hydraulics**, a new suspension for the Parts Bench, go higher, lean the car over onto three wheels, and **bounce** it clean off
+  the ground with **B**. Time each bounce as it lands and the next goes higher. Everyone in the car goes along with it.
+- **Fixed:** turbos, superchargers, ignitions, fuel pumps, differentials and coilovers pressed a custom car onto the road as hard as
+  dozens of spoilers, so since 1.46.0 most custom cars picked up speed, gripped and braked several times too hard. They're back
+  to what they were before that: slower off the line than you may have got used to.
+- Four advancements (Row Your Own, Money Shift, Hop to It and Three-Wheel Motion), two entries in the Car Manual, and a `shifting`
+  setting for each player.
+
 ## 1.48.0
 
 - **A Paint Booth**, for every car, custom or not. Lay **Booth Floor**, put a roof over it, park and pick a finish and any color

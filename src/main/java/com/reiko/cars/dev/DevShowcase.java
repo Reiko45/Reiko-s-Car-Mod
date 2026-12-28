@@ -224,7 +224,7 @@ public final class DevShowcase {
             enginesScript();
         } else if (MODE.equals("dyno")) {
             dynoScript();
-        } else if (MODE.equals("suspension")) {
+        } else if (MODE.startsWith("suspension")) {
             suspensionScript();
         } else if (MODE.equals("gearbox")) {
             gearboxScript();
@@ -2504,13 +2504,24 @@ public final class DevShowcase {
             at(152 + i * 12, mc -> shot(mc, "suspension_03_" + types[n].id()));
         }
         // Closer, at what's between the wheel and the body.
-        at(202, mc -> server(mc, player -> cars.get(1).setBuild(cars.get(1).build().without(com.reiko.cars.custom.PartSlot.FENDERS).without(com.reiko.cars.custom.PartSlot.TIRES.get(0))
-                .without(com.reiko.cars.custom.PartSlot.HOOD).without(com.reiko.cars.custom.PartSlot.FRONT_END))));
-        at(203, mc -> aim(mc, -4.75, -59.5, -1.5, -1.2, 0.6, -2.2));
+        at(202, mc -> server(mc, player -> {
+            com.reiko.cars.custom.Build bare = cars.get(1).build();
+            for (var slot : List.of(com.reiko.cars.custom.PartSlot.FENDERS, com.reiko.cars.custom.PartSlot.HOOD, com.reiko.cars.custom.PartSlot.FRONT_END, com.reiko.cars.custom.PartSlot.GRILLE,
+                    com.reiko.cars.custom.PartSlot.HEADLIGHTS, com.reiko.cars.custom.PartSlot.FRONT_BUMPER)) {
+                bare = bare.without(slot);
+            }
+            cars.get(1).setBuild(bare);
+        }));
+        at(203, mc -> aim(mc, -4.0, -59.45, -0.6, 0.15, 0.1, -1.5));
         at(222, mc -> shot(mc, "suspension_04_rams"));
+        at(223, mc -> {
+            if (MODE.endsWith(":rams")) {
+                mc.stop();
+            }
+        });
         // One hop, a frame every other tick.
         at(224, mc -> {
-            aim(mc, 0.0, -59.0, 0.5, -5.0, 1.6, -11.0);
+            aim(mc, -7.6, -59.2, 0.5, -3.2, 0.7, -6.2);
             server(mc, player -> cars.forEach(car -> {
                 car.stance().level();
                 car.setStance(player, car.stance().pack(), 0);
@@ -2565,7 +2576,25 @@ public final class DevShowcase {
                         car.stance().isFlying(), String.format("%.1f", car.stance().wheelUp(0, 1.0F)));
             });
         }
-        at(471, mc -> mc.stop());
+        // Over on three wheels, and off down the road like that.
+        at(474, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            press(mc, com.reiko.cars.client.custom.DriverControls.SUSPENSION, true);
+            press(mc, mc.options.keyLeft, true);
+            press(mc, mc.options.keyDown, true);
+        });
+        at(500, mc -> {
+            press(mc, com.reiko.cars.client.custom.DriverControls.SUSPENSION, false);
+            press(mc, mc.options.keyLeft, false);
+            press(mc, mc.options.keyDown, false);
+            press(mc, mc.options.keyUp, true);
+        });
+        at(501, mc -> {
+            turnHead(mc, 32.0F, 1.0F);
+            mc.options.hideGui = true;
+        });
+        at(512, mc -> shot(mc, "suspension_10_three_wheels"));
+        at(513, mc -> mc.stop());
     }
 
     // ---- a manual gearbox, driven by somebody who knows how: ./gradlew runClient -Pshowcase=gearbox ----
@@ -2628,11 +2657,12 @@ public final class DevShowcase {
                 at(t + 8, mc -> turnHead(mc, 20.0F, 12.0F));
                 at(t + 18, mc -> shot(mc, "gearbox_" + name + "_1"));
                 boolean[] done = new boolean[1];
+                boolean[] redline = new boolean[1];
                 at(t + 20, mc -> {
                     began = tick;
                     clutchFor = 0;
                 });
-                for (int i = 21; i < 190; i++) {
+                for (int i = 21; i < 118; i++) {
                     int n = i;
                     at(t + i, mc -> {
                         if (!done[0] && drive(mc, mode)) {
@@ -2640,6 +2670,10 @@ public final class DevShowcase {
                             ReikoCars.LOGGER.info("Gearbox {}: nine tenths of its top speed in {} ticks", name, tick - began);
                         }
                         com.reiko.cars.custom.CustomCar car = com.reiko.cars.client.custom.DriverControls.driving(mc);
+                        if (car.gearbox().gear() == 3 && car.gearbox().revs() > 0.88 && !redline[0]) {
+                            redline[0] = true;
+                            shot(mc, "gearbox_" + name + "_redline");
+                        }
                         if (n % 4 == 0 && !done[0]) {
                             ReikoCars.LOGGER.info("  {} gear {} revs {} speed {}", tick - began, car.gearbox().gear(), String.format("%.2f", car.gearbox().revs()),
                                     String.format("%.3f", car.displaySpeed()));
@@ -2647,7 +2681,7 @@ public final class DevShowcase {
                     });
                 }
                 at(t + 62, mc -> shot(mc, "gearbox_" + name + "_2"));
-                t += 192;
+                t += 120;
             }
         }
         // Too low a gear, at speed: and what happens when the clutch comes out with no gas.

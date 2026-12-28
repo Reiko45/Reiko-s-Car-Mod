@@ -208,12 +208,18 @@ final class CustomCarModel extends CarModel {
         return top;
     }
 
-    /** How far what's at {@code at} between the body and the wheels goes with the body: all the way at the top of a spring and at the inner end of an arm. */
+    /**
+     * How far what's at {@code at} between the body and the wheels goes with the body: all the way at the top of a spring and at the inner
+     * end of an arm, and not at all at the wheel. A hydraulic ram's cylinder is all body, and its rod comes down out of it.
+     */
     private float held(Piece piece, float[] at, float top) {
-        float[] hub = layout.hub(piece.rides == Layout.Rides.REAR_AXLE ? 3 : 1);
-        float out = Math.max(2.0F, Math.abs(hub[0]) - 1.5F);
-        float in = (out - Math.abs(at[0])) / (out * 0.6F);
-        float up = top == Float.MAX_VALUE ? 0.0F : (at[1] - hub[1] - 1.0F) / Math.max(1.0F, top - hub[1] - 1.5F);
+        float out = layout.frame.track - 2.4F - Math.abs(at[0]);
+        float in = out / (layout.frame.track - 7.2F);
+        if (top == Float.MAX_VALUE || out < 0.5F) {
+            return Math.clamp(in, 0.0F, 1.0F);
+        }
+        float over = at[1] - layout.hub(piece.rides == Layout.Rides.REAR_AXLE ? 3 : 1)[1] - 1.0F;
+        float up = piece.fitted != null && piece.fitted.part().stat("hops") > 0.0F ? over * 10.0F : over / Math.max(1.0F, top - (at[1] - over) - 0.5F);
         return Math.clamp(Math.max(in, up), 0.0F, 1.0F);
     }
 
