@@ -118,6 +118,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
@@ -283,6 +284,7 @@ public final class ReikoCarsClient {
         event.register(RADIO);
         event.register(GpsClient.KEY);
         event.register(NITROUS);
+        com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
@@ -363,6 +365,7 @@ public final class ReikoCarsClient {
         LocalPlayer player = minecraft.player;
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
+        com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
         if (player == null || !(player.getVehicle() instanceof CarEntity car)) {
             HORN.consumeClick();
@@ -378,8 +381,10 @@ public final class ReikoCarsClient {
         if (car.getControllingPassenger() == player) {
             Input input = player.input;
             boolean typing = minecraft.screen != null;
-            car.setInput(!typing && input.up, !typing && input.down, !typing && input.left, !typing && input.right,
-                    !typing && input.jumping);
+            if (!com.reiko.cars.client.custom.DriverControls.steers(car, input, typing)) {
+                car.setInput(!typing && input.up, !typing && input.down, !typing && input.left, !typing && input.right,
+                        !typing && input.jumping);
+            }
             float[] wear = car.takeWearReport();
             if (wear != null) {
                 PacketDistributor.sendToServer(new CarWearPayload(wear[0], wear[1], wear[2], wear[3]));
@@ -499,6 +504,10 @@ public final class ReikoCarsClient {
     /** Tips a motorcycle's riders over with it, about the line where its wheels touch the ground. */
     private static void leanRider(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity rider = event.getEntity();
+        if (rider.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.client.custom.DriverControls.tipRider(event, rider, car, LEANING);
+            return;
+        }
         if (!(rider.getVehicle() instanceof CarEntity bike) || !bike.carType().isBike()) {
             return;
         }
@@ -532,6 +541,7 @@ public final class ReikoCarsClient {
                 && minecraft.player.getVehicle() instanceof CarEntity bike && bike.carType().isBike()) {
             event.setRoll(event.getRoll() + bike.lean((float) event.getPartialTick()) * 0.6F);
         }
+        com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

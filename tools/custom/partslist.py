@@ -19,12 +19,18 @@ meaning something to com.reiko.cars.custom.BuildStats:
   turn     steering (1, or a share added)             brake   stopping (1)
   grip     dry grip (1)      wet, snow  what's left of it in the wet, on snow and ice
   lift     ride height added, in pixels               carry   towing and hauling, as a share
-  drag     air resistance added, as a share           down    pressed onto the road at speed, as a share
+  drag     air resistance added, as a share           press   pressed onto the road at speed, as a share
   armor    crash damage it saves, as a share          rows    rows of storage
   high     how far above the engine it stands, in pixels (intakes)
   wide     how much further out the wheels stand, in pixels (fenders; the same as WIDE in tools/models/custom_kits.py)
   glow     underglow: 1 steady, 2 slow pulse, 3 running round the car, 4 rainbow, 5 brighter with speed
   flames   1 if it spits flames when the driver lifts off (exhaust tips)
+
+What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
+
+  speeds   gears a manual gearbox has     sequential   1 if it goes up and down one gear at a time, without the clutch
+  reach    pixels a suspension raises the body, over how it's set                 sink   and how far it lets it down
+  hops     1 if it does it quickly enough to throw the car off the ground
 
 What a part's set to on the dyno (see com.reiko.cars.custom.Dial):
 
@@ -146,10 +152,10 @@ PARTS = {
     # ---- power to the wheels ----
     "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92), "Slushy and simple."),
     "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08), "Always in the right gear."),
-    "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02), "Tough and old."),
-    "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05), "The one most cars should have."),
-    "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1), "Close gears for fast cars."),
-    "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2), "Straight-cut gears out of a race car."),
+    "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02, speeds=4), "Tough and old. Shift it yourself, or let it."),
+    "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05, speeds=5), "The one most cars should have. Shift it yourself, or let it."),
+    "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1, speeds=6), "Close gears for fast cars."),
+    "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2, speeds=6, sequential=1), "Straight-cut gears out of a race car. Up and down without the clutch."),
     "transmission_heavy": ("Heavy-Duty Transmission", 130, "2 iron_block, 8 iron_gear", dict(rating=1000, gears=1.0, pull=1.12, carry=.25), "Low gears for towing."),
     "transmission_cvt": ("CVT", 40, "8 iron, 3 iron_gear, 2 chain", dict(rating=190, gears=1.05, pull=1.04, burn=.88), "One belt and no gears. Saves fuel; hates power."),
     "transmission_single": ("Single-Speed Drive", 28, "8 iron, 3 iron_gear, 1 gold_gear", dict(rating=1000, gears=1.5, pull=1.18), "All an electric motor needs."),
@@ -175,7 +181,8 @@ PARTS = {
     "suspension_stock": ("Stock Suspension", 32, "6 iron, 1 slime", dict(), "Coil springs and ordinary shocks."),
     "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
     "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02, up=3, down=3), "Race shocks inside race springs, set as high or low as you like on a dyno."),
-    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4), "Rides on bags of air, let down or pumped up on a dyno."),
+    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4, reach=3, sink=2.2), "Rides on bags of air: let it down or pump it up as you drive."),
+    "suspension_hydraulic": ("Hydraulics", 58, "10 iron, 4 copper, 1 piston, 2 gold_gear, 4 redstone", dict(turn=-.05, carry=.05, up=4, down=4, reach=7, sink=2.5, hops=1), "Pumps and chrome rams. Raise it, drop it, lean it over, or bounce it off the ground."),
     "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
@@ -210,11 +217,11 @@ PARTS = {
 PARTS |= {
     "front_round": ("Rounded Front End", 22, "6 iron", dict(drag=-.02), "Soft corners and a friendly face."),
     "front_boxy": ("Boxy Front End", 24, "6 iron", dict(drag=.04), "Drawn with a ruler."),
-    "front_wedge": ("Wedge Front End", 18, "6 iron", dict(drag=-.06, down=.02), "A doorstop, in the nicest way."),
+    "front_wedge": ("Wedge Front End", 18, "6 iron", dict(drag=-.06, press=.02), "A doorstop, in the nicest way."),
     "front_shark": ("Shark-Nose Front End", 23, "7 iron", dict(drag=-.02), "Leans forward, as if it's already moving."),
     "front_retro": ("Retro Front End", 27, "7 iron", dict(drag=.03), "Tall and proud, between two big fenders."),
     "front_bug": ("Bug-Eyed Front End", 19, "6 iron", dict(drag=0), "Round all over."),
-    "front_race": ("Race Front End", 13, "5 iron, 2 coal", dict(drag=-.05, down=.05, cool=.05), "Ducts, splitters and more ducts."),
+    "front_race": ("Race Front End", 13, "5 iron, 2 coal", dict(drag=-.05, press=.05, cool=.05), "Ducts, splitters and more ducts."),
     "grille_bars": ("Bar Grille", 3, "3 bars", dict(cool=.03), "Chrome bars across."),
     "grille_mesh": ("Mesh Grille", 2, "2 bars, 1 string", dict(cool=.06), "Black honeycomb."),
     "grille_waterfall": ("Waterfall Grille", 4, "3 bars, 1 iron", dict(cool=.02), "Tall chrome slats, standing in a row."),
@@ -300,16 +307,16 @@ PARTS |= {
     "taillights_trailer": ("Trailer Taillights", 2, "1 iron, 1 red, 1 redstone", dict(), "Two bolt-on lamps from a farm shop."),
     "bumper_rear_chrome": ("Chrome Rear Bumper", 13, "5 iron", dict(armor=.05), "Heavy, shiny and square."),
     "bumper_rear_smooth": ("Smooth Rear Bumper", 8, "3 iron, 1 slime", dict(armor=.03), "Painted to match, or not."),
-    "bumper_rear_sport": ("Diffuser Rear Bumper", 8, "4 iron, 2 coal", dict(armor=.02, down=.03), "Fins underneath, for the air."),
+    "bumper_rear_sport": ("Diffuser Rear Bumper", 8, "4 iron, 2 coal", dict(armor=.02, press=.03), "Fins underneath, for the air."),
     "bumper_rear_steel": ("Steel Step Bumper", 24, "8 iron", dict(armor=.08), "Diamond plate, and something to stand on."),
     "bumper_rear_tube": ("Tube Rear Bumper", 11, "5 bars", dict(armor=.05), "Bent pipe."),
     "bumper_rear_split": ("Split Rear Bumper", 8, "4 iron", dict(armor=.03), "Two little ones."),
-    "spoiler_lip": ("Lip Spoiler", 2, "1 iron", dict(down=.02), "You have to look twice."),
-    "spoiler_ducktail": ("Ducktail Spoiler", 5, "2 iron", dict(down=.035), "Kicks up at the back."),
-    "spoiler_wing": ("Wing", 7, "3 iron", dict(down=.05, drag=.01), "On two legs."),
-    "spoiler_gt": ("GT Wing", 8, "3 iron, 4 coal, 1 gold", dict(down=.09, drag=.03), "Carbon, on swan-neck stands, and very serious."),
-    "spoiler_whale": ("Whale Tail", 9, "4 iron", dict(down=.05, drag=.01), "A shelf with a rubber edge."),
-    "spoiler_box": ("Box Wing", 10, "5 iron", dict(down=.07, drag=.03), "Two planes and side plates."),
+    "spoiler_lip": ("Lip Spoiler", 2, "1 iron", dict(press=.02), "You have to look twice."),
+    "spoiler_ducktail": ("Ducktail Spoiler", 5, "2 iron", dict(press=.035), "Kicks up at the back."),
+    "spoiler_wing": ("Wing", 7, "3 iron", dict(press=.05, drag=.01), "On two legs."),
+    "spoiler_gt": ("GT Wing", 8, "3 iron, 4 coal, 1 gold", dict(press=.09, drag=.03), "Carbon, on swan-neck stands, and very serious."),
+    "spoiler_whale": ("Whale Tail", 9, "4 iron", dict(press=.05, drag=.01), "A shelf with a rubber edge."),
+    "spoiler_box": ("Box Wing", 10, "5 iron", dict(press=.07, drag=.03), "Two planes and side plates."),
     "mirror_door": ("Door Mirrors", 2, "1 iron, 1 glass", dict(), "Painted shells."),
     "mirror_chrome": ("Chrome Mirrors", 2, "1 iron, 1 glass, 1 nugget", dict(), "Round, on bright stalks."),
     "mirror_race": ("Race Mirrors", 1, "1 iron, 1 glass, 1 coal", dict(drag=-.005), "Tiny."),
@@ -341,17 +348,17 @@ PARTS |= {
 # Body kits, which go on as fenders, bumpers and skirts; what goes on a roof or a tailpipe; and lights for underneath.
 PARTS |= {
     "fenders_riveted": ("Riveted Over-Fenders", 24, "8 iron, 8 nugget", dict(wide=1.5, drag=.03, turn=.04), "Street widebody kit. Round flares with every rivet showing, and the wheels out under them."),
-    "bumper_front_riveted": ("Riveted Kit Front Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, down=.02, cool=.02), "Street widebody kit. A long chin held up on rods."),
-    "skirts_riveted": ("Riveted Kit Side Blades", 9, "3 iron, 4 nugget", dict(drag=-.01, down=.01), "Street widebody kit. Flat blades out to the wheels."),
-    "bumper_rear_riveted": ("Riveted Kit Rear Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, down=.03), "Street widebody kit. Cut away over a finned diffuser."),
+    "bumper_front_riveted": ("Riveted Kit Front Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, press=.02, cool=.02), "Street widebody kit. A long chin held up on rods."),
+    "skirts_riveted": ("Riveted Kit Side Blades", 9, "3 iron, 4 nugget", dict(drag=-.01, press=.01), "Street widebody kit. Flat blades out to the wheels."),
+    "bumper_rear_riveted": ("Riveted Kit Rear Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, press=.03), "Street widebody kit. Cut away over a finned diffuser."),
     "fenders_boxed": ("Box Fenders", 26, "10 iron", dict(wide=1.2, drag=.03, turn=.03, armor=.02), "Touring car widebody kit. Square blisters, folded into the panels."),
-    "bumper_front_boxed": ("Box Kit Front Bumper", 14, "5 iron, 1 slime, 1 glowstone", dict(armor=.08, down=.02), "Touring car widebody kit. Deep and square, with driving lamps let into it."),
+    "bumper_front_boxed": ("Box Kit Front Bumper", 14, "5 iron, 1 slime, 1 glowstone", dict(armor=.08, press=.02), "Touring car widebody kit. Deep and square, with driving lamps let into it."),
     "skirts_boxed": ("Box Kit Side Sills", 12, "4 iron", dict(armor=.02), "Touring car widebody kit. Stepped out flush with the wheels."),
     "bumper_rear_boxed": ("Box Kit Rear Bumper", 14, "5 iron, 1 slime", dict(armor=.08), "Touring car widebody kit. Square, with a slot for the exhaust."),
     "fenders_attack": ("Time Attack Fenders", 14, "6 iron, 8 coal, 1 gold", dict(wide=1.9, drag=.03, turn=.06, cool=.04), "Time attack widebody kit. Louvres on top and wide open behind the wheel."),
-    "bumper_front_attack": ("Time Attack Front Bumper", 8, "4 iron, 8 coal, 1 gold", dict(armor=.02, down=.07, cool=.06, drag=.02), "Time attack widebody kit. All opening, with canards and a splitter to serve tea on."),
-    "skirts_attack": ("Time Attack Side Floors", 7, "2 iron, 6 coal", dict(down=.03, drag=-.01), "Time attack widebody kit. Carbon, with vanes standing on it."),
-    "bumper_rear_attack": ("Time Attack Rear Bumper", 8, "3 iron, 8 coal, 1 gold", dict(armor=.02, down=.07, drag=.01), "Time attack widebody kit. What's left of a bumper, over an enormous diffuser."),
+    "bumper_front_attack": ("Time Attack Front Bumper", 8, "4 iron, 8 coal, 1 gold", dict(armor=.02, press=.07, cool=.06, drag=.02), "Time attack widebody kit. All opening, with canards and a splitter to serve tea on."),
+    "skirts_attack": ("Time Attack Side Floors", 7, "2 iron, 6 coal", dict(press=.03, drag=-.01), "Time attack widebody kit. Carbon, with vanes standing on it."),
+    "bumper_rear_attack": ("Time Attack Rear Bumper", 8, "3 iron, 8 coal, 1 gold", dict(armor=.02, press=.07, drag=.01), "Time attack widebody kit. What's left of a bumper, over an enormous diffuser."),
     "fenders_trophy": ("Trophy Truck Fenders", 28, "9 iron, 1 slime, 1 glowstone", dict(wide=1.7, drag=.05, rough=.05, armor=.03), "Desert truck widebody kit. Tall bulges with marker lamps on top."),
     "bumper_front_trophy": ("Trophy Truck Front Bumper", 22, "4 iron, 6 bars, 2 glowstone", dict(armor=.12, rough=.03, drag=.02), "Desert truck widebody kit. Bent tube, a skid plate and a row of lamps."),
     "skirts_trophy": ("Trophy Truck Side Steps", 18, "2 iron, 5 bars", dict(armor=.05, rough=.03), "Desert truck widebody kit. Braced tube, with a plate to tread on."),

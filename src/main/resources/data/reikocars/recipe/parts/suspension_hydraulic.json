@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 10
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 4
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:suspension_hydraulic"
+  }
+}

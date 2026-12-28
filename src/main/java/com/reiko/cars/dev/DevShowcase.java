@@ -219,6 +219,10 @@ public final class DevShowcase {
             enginesScript();
         } else if (MODE.equals("dyno")) {
             dynoScript();
+        } else if (MODE.equals("suspension")) {
+            suspensionScript();
+        } else if (MODE.equals("gearbox")) {
+            gearboxScript();
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -2212,6 +2216,216 @@ public final class DevShowcase {
         });
         at(565, mc -> shot(mc, "dyno_09_heights"));
         at(570, mc -> mc.stop());
+    }
+
+    // ---- air suspension and hydraulics, from outside and at the wheel: ./gradlew runClient -Pshowcase=suspension ----
+
+    private static com.reiko.cars.custom.Build on(CarType type, String suspension) {
+        return com.reiko.cars.custom.Examples.of(type)
+                .with(com.reiko.cars.custom.PartSlot.FRONT_SUSPENSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get(suspension)))
+                .with(com.reiko.cars.custom.PartSlot.REAR_SUSPENSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get(suspension)));
+    }
+
+    private static void suspensionScript() {
+        List<com.reiko.cars.custom.CustomCar> cars = new ArrayList<>();
+        CarType[] types = {CarType.CRUISER_FRAME, CarType.SPORT_FRAME, CarType.PICKUP_FRAME, CarType.COMPACT_FRAME, CarType.LIMO_FRAME};
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int x = -14; x <= 14; x++) {
+                    for (int z = -6; z <= 6; z++) {
+                        level.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState());
+                    }
+                }
+                for (int i = 0; i < types.length; i++) {
+                    cars.add(custom(level, types[i], on(types[i], i == 2 ? "suspension_air" : "suspension_hydraulic"), -9.5 + i * 4.75, 0.5, 180.0F));
+                }
+            });
+        });
+        // Level, then: down on the ground, all the way up, air let out, nose up, and up on three wheels.
+        at(40, mc -> aim(mc, 0.0, -59.2, 0.5, -5.0, 3.0, -11.0));
+        at(60, mc -> shot(mc, "suspension_01_level"));
+        at(61, mc -> server(mc, player -> {
+            cars.get(0).stance().drop();
+            cars.get(1).stance().raise(10.0F);
+            cars.get(2).stance().drop();
+            cars.get(3).stance().lean(10.0F, 0.0F);
+            cars.get(4).stance().lean(10.0F, 10.0F);
+            cars.forEach(car -> car.setStance(player, car.stance().pack(), 0));
+        }));
+        at(140, mc -> shot(mc, "suspension_02_set"));
+        for (int i = 0; i < types.length; i++) {
+            int n = i;
+            at(141 + i * 12, mc -> aim(mc, -9.5 + n * 4.75, -59.4, 0.0, -2.1, 0.5, -4.4));
+            at(152 + i * 12, mc -> shot(mc, "suspension_03_" + types[n].id()));
+        }
+        // Closer, at what's between the wheel and the body.
+        at(202, mc -> server(mc, player -> cars.get(1).setBuild(cars.get(1).build().without(com.reiko.cars.custom.PartSlot.FENDERS).without(com.reiko.cars.custom.PartSlot.TIRES.get(0))
+                .without(com.reiko.cars.custom.PartSlot.HOOD).without(com.reiko.cars.custom.PartSlot.FRONT_END))));
+        at(203, mc -> aim(mc, -4.75, -59.5, -1.5, -1.2, 0.6, -2.2));
+        at(222, mc -> shot(mc, "suspension_04_rams"));
+        // One hop, a frame every other tick.
+        at(224, mc -> {
+            aim(mc, 0.0, -59.0, 0.5, -5.0, 1.6, -11.0);
+            server(mc, player -> cars.forEach(car -> {
+                car.stance().level();
+                car.setStance(player, car.stance().pack(), 0);
+            }));
+        });
+        at(260, mc -> server(mc, player -> {
+            int[] ways = {com.reiko.cars.custom.Stance.ALL, com.reiko.cars.custom.Stance.ALL, 0, com.reiko.cars.custom.Stance.FRONT, com.reiko.cars.custom.Stance.LEFT};
+            for (int i = 0; i < ways.length; i++) {
+                if (ways[i] != 0) {
+                    cars.get(i).setStance(player, cars.get(i).stance().pack(), ways[i] | Math.round((i == 0 ? com.reiko.cars.custom.Stance.HARDEST : com.reiko.cars.custom.Stance.HOP) * 16.0F) << 8);
+                }
+            }
+        }));
+        for (int i = 0; i < 10; i++) {
+            int n = i;
+            at(261 + i * 2, mc -> shot(mc, "suspension_05_hop_" + n));
+        }
+        // At the wheel.
+        at(300, mc -> server(mc, player -> player.startRiding(cars.get(0), true)));
+        at(306, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            turnHead(mc, 200.0F, 14.0F);
+        });
+        at(316, mc -> shot(mc, "suspension_06_hints"));
+        at(317, mc -> press(mc, com.reiko.cars.client.custom.DriverControls.SUSPENSION, true));
+        at(318, mc -> press(mc, mc.options.keyLeft, true));
+        at(319, mc -> press(mc, mc.options.keyDown, true));
+        at(340, mc -> shot(mc, "suspension_07_switches"));
+        at(341, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            turnHead(mc, 180.0F, 4.0F);
+        });
+        at(346, mc -> shot(mc, "suspension_08_leaning"));
+        at(347, mc -> {
+            press(mc, mc.options.keyLeft, false);
+            press(mc, mc.options.keyDown, false);
+        });
+        at(349, mc -> press(mc, com.reiko.cars.client.custom.DriverControls.BOUNCE, true));
+        at(350, mc -> press(mc, com.reiko.cars.client.custom.DriverControls.BOUNCE, false));
+        at(351, mc -> press(mc, com.reiko.cars.client.custom.DriverControls.SUSPENSION, false));
+        at(375, mc -> shot(mc, "suspension_09_level_again"));
+        // Bouncing, each one timed as it comes down.
+        for (int tick = 376; tick < 470; tick++) {
+            at(tick, mc -> {
+                com.reiko.cars.custom.CustomCar car = com.reiko.cars.client.custom.DriverControls.driving(mc);
+                if (car != null && car.canHop()) {
+                    press(mc, com.reiko.cars.client.custom.DriverControls.BOUNCE, true);
+                    com.reiko.cars.client.custom.DriverControls.BOUNCE.setDown(false);
+                }
+                ReikoCars.LOGGER.info("Bounce {}: up {} {} wheel {}", mc.level.getGameTime() % 1000, String.format("%.1f", car.stance().body(1.0F) == null ? 0.0 : car.stance().move(0, 0, 0, 1.0F).y),
+                        car.stance().isFlying(), String.format("%.1f", car.stance().wheelUp(0, 1.0F)));
+            });
+        }
+        at(471, mc -> mc.stop());
+    }
+
+    // ---- a manual gearbox, driven by somebody who knows how: ./gradlew runClient -Pshowcase=gearbox ----
+
+    private static int began;
+    private static int clutchFor;
+
+    /** Drives the car we're in as {@code mode} for a tick: gas down, up through the gears as the revs come up. True once it's at nine tenths of its top speed. */
+    private static boolean drive(Minecraft mc, com.reiko.cars.custom.Gearbox.Mode mode) {
+        com.reiko.cars.custom.CustomCar car = com.reiko.cars.client.custom.DriverControls.driving(mc);
+        com.reiko.cars.custom.Gearbox box = car.gearbox();
+        boolean clutch = mode == com.reiko.cars.custom.Gearbox.Mode.CLUTCH;
+        press(mc, mc.options.keyUp, true);
+        if (box.byHand()) {
+            if (clutchFor > 0) {
+                clutchFor--;
+                if (clutchFor == 2) {
+                    press(mc, com.reiko.cars.client.custom.DriverControls.SHIFT_UP, true);
+                    com.reiko.cars.client.custom.DriverControls.SHIFT_UP.setDown(false);
+                }
+            } else if (box.gear() < box.gears() && box.gear() > 0 && box.isJoined() && car.displaySpeed() > 0.93 * box.speedIn(box.gear(), car.topGear()) || box.gear() == 0 && (!clutch || box.revs() > 0.6)) {
+                clutchFor = clutch ? 5 : 3;
+            }
+            com.reiko.cars.client.custom.DriverControls.CLUTCH.setDown(clutch && (clutchFor > 0 || box.gear() == 0));
+        }
+        return Math.abs(car.displaySpeed()) > car.topSpeed() * 0.9;
+    }
+
+    private static void gearboxScript() {
+        com.reiko.cars.custom.CustomCar[] cars = new com.reiko.cars.custom.CustomCar[1];
+        CarType[] types = {CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME};
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.getInventory().clearContent();
+            for (int z = 0; z < 420; z++) {
+                for (int x = -2; x <= 2; x++) {
+                    level.setBlockAndUpdate(new BlockPos(x, -61, z), ModBlocks.ASPHALT.get().defaultBlockState());
+                }
+            }
+        }));
+        int t = 60;
+        for (CarType type : types) {
+            for (com.reiko.cars.custom.Gearbox.Mode mode : com.reiko.cars.custom.Gearbox.Mode.values()) {
+                String name = type.id() + "_" + mode.name().toLowerCase(java.util.Locale.ROOT);
+                at(t, mc -> {
+                    com.reiko.cars.client.CarsClientConfig.setShifting(mode);
+                    mc.options.hideGui = false;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    mc.options.keyUp.setDown(false);
+                    server(mc, player -> {
+                        player.stopRiding();
+                        if (cars[0] != null) {
+                            cars[0].discard();
+                        }
+                        cars[0] = custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), 0.5, 4.5, 0.0F);
+                        player.startRiding(cars[0], true);
+                    });
+                });
+                at(t + 8, mc -> turnHead(mc, 20.0F, 12.0F));
+                at(t + 18, mc -> shot(mc, "gearbox_" + name + "_1"));
+                boolean[] done = new boolean[1];
+                at(t + 20, mc -> {
+                    began = tick;
+                    clutchFor = 0;
+                });
+                for (int i = 21; i < 190; i++) {
+                    int n = i;
+                    at(t + i, mc -> {
+                        if (!done[0] && drive(mc, mode)) {
+                            done[0] = true;
+                            ReikoCars.LOGGER.info("Gearbox {}: nine tenths of its top speed in {} ticks", name, tick - began);
+                        }
+                        com.reiko.cars.custom.CustomCar car = com.reiko.cars.client.custom.DriverControls.driving(mc);
+                        if (n % 4 == 0 && !done[0]) {
+                            ReikoCars.LOGGER.info("  {} gear {} revs {} speed {}", tick - began, car.gearbox().gear(), String.format("%.2f", car.gearbox().revs()),
+                                    String.format("%.3f", car.displaySpeed()));
+                        }
+                    });
+                }
+                at(t + 62, mc -> shot(mc, "gearbox_" + name + "_2"));
+                t += 192;
+            }
+        }
+        // Too low a gear, at speed: and what happens when the clutch comes out with no gas.
+        at(t, mc -> {
+            mc.options.keyUp.setDown(false);
+            com.reiko.cars.client.custom.DriverControls.CLUTCH.setDown(false);
+            press(mc, com.reiko.cars.client.custom.DriverControls.SHIFT_DOWN, true);
+        });
+        at(t + 3, mc -> shot(mc, "gearbox_ground"));
+        at(t + 5, mc -> com.reiko.cars.client.custom.DriverControls.CLUTCH.setDown(true));
+        for (int i = 0; i < 4; i++) {
+            at(t + 9 + i * 2, mc -> press(mc, com.reiko.cars.client.custom.DriverControls.SHIFT_DOWN, true));
+        }
+        at(t + 20, mc -> com.reiko.cars.client.custom.DriverControls.CLUTCH.setDown(false));
+        at(t + 24, mc -> shot(mc, "gearbox_over_revved"));
+        at(t + 60, mc -> mc.options.keyDown.setDown(true));
+        at(t + 130, mc -> shot(mc, "gearbox_stalled"));
+        at(t + 131, mc -> mc.stop());
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

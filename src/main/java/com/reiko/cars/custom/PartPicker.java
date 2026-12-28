@@ -8,6 +8,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** Finds which parts of a custom car, or of an engine on its stand, a line of sight goes through, by the shapes they're drawn with. */
 public final class PartPicker {
@@ -21,20 +23,36 @@ public final class PartPicker {
     /**
      * Where a model stands in the world, and which way it faces: its own zero is at {@code at}, {@code yaw} is as an entity's, and a
      * pixel of it is {@code pixel} blocks. An engine on a stand is also rolled over by {@code roll} degrees, about a line {@code axis}
-     * pixels up from its zero, which is what's at {@code at} then.
+     * pixels up from its zero, which is what's at {@code at} then. A car that's been raised, dropped or leaned over on its suspension
+     * has its body moved by {@code body}, in its own pixels ({@link Stance#body}); null if it hasn't.
      */
-    public record Spot(Vec3 at, float yaw, double pixel, float roll, float axis) {
+    public record Spot(Vec3 at, float yaw, double pixel, float roll, float axis, @Nullable Matrix4f body) {
+        public Spot(Vec3 at, float yaw, double pixel, float roll, float axis) {
+            this(at, yaw, pixel, roll, axis, null);
+        }
+
         public static Spot of(Entity car) {
-            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, 0.0F, 0.0F);
+            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, 0.0F, 0.0F, car instanceof CustomCar custom ? custom.stance().body(1.0F) : null);
+        }
+
+        /** The same car's wheels, which stay on the ground. */
+        public Spot wheels() {
+            return body == null ? this : new Spot(at, yaw, pixel, roll, axis);
         }
 
         /** {@code point} in the world, in the model's pixels: x to its right, y up from its foot, z to its back. */
         public Vec3 toModel(Vec3 point) {
-            return turn(point.subtract(at)).scale(1.0 / pixel).add(0.0, axis, 0.0);
+            Vec3 in = level(point.subtract(at)).scale(1.0 / pixel).add(0.0, axis, 0.0);
+            return body == null ? in : new Vec3(body.invertAffine(new Matrix4f()).transformPosition(in.toVector3f()));
         }
 
         /** A direction in the world, as the model has it. */
         public Vec3 turn(Vec3 way) {
+            Vec3 in = level(way);
+            return body == null ? in : new Vec3(body.invertAffine(new Matrix4f()).transformDirection(in.toVector3f()));
+        }
+
+        private Vec3 level(Vec3 way) {
             double yaw = Math.toRadians(this.yaw);
             double sin = Math.sin(yaw);
             double cos = Math.cos(yaw);
@@ -50,11 +68,20 @@ public final class PartPicker {
 
         /** Where {@code at}, in the model's pixels, is in the world. */
         public Vec3 toWorld(float[] at) {
-            return this.at.add(turned(at[0], at[1] - axis, at[2]).scale(pixel));
+            Vec3 on = body == null ? new Vec3(at[0], at[1], at[2]) : new Vec3(body.transformPosition(new Vector3f(at[0], at[1], at[2])));
+            return this.at.add(out(on.x, on.y - axis, on.z).scale(pixel));
         }
 
         /** A direction the model has, in the world. */
         public Vec3 turned(double x, double y, double z) {
+            if (body == null) {
+                return out(x, y, z);
+            }
+            Vector3f way = body.transformDirection(new Vector3f((float) x, (float) y, (float) z));
+            return out(way.x, way.y, way.z);
+        }
+
+        private Vec3 out(double x, double y, double z) {
             double over = Math.toRadians(roll);
             double rolledX = roll == 0.0F ? x : x * Math.cos(over) - y * Math.sin(over);
             double rolledY = roll == 0.0F ? y : x * Math.sin(over) + y * Math.cos(over);
@@ -93,12 +120,16 @@ public final class PartPicker {
     }
 
     public static List<Hit> along(Spot spot, Layout layout, Vec3 eye, Vec3 way, double reach) {
-        Vec3 from = spot.toModel(eye);
-        Vec3 along = spot.turn(way.normalize());
+        Vec3 bodyFrom = spot.toModel(eye);
+        Vec3 bodyAlong = spot.turn(way.normalize());
+        Vec3 wheelsFrom = spot.wheels().toModel(eye);
+        Vec3 wheelsAlong = spot.wheels().turn(way.normalize());
         double most = reach / spot.pixel;
         List<Hit> hits = new ArrayList<>();
         float[][] corners = new float[4][3];
         for (Piece piece : layout.pieces) {
+            Vec3 from = piece.wheel >= 0 ? wheelsFrom : bodyFrom;
+            Vec3 along = piece.wheel >= 0 ? wheelsAlong : bodyAlong;
             if (!nearBox(layout, piece, from, along, most)) {
                 continue;
             }
