@@ -2,11 +2,11 @@ package com.reiko.cars.car;
 
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModEntities;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -111,10 +110,9 @@ public class CarItem extends Item {
         return stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0);
     }
 
-    /** The car's paint: its dyed colour, or the type's factory colour. */
+    /** The car's paint (see {@link Paint}): the type's factory colour, unless it's been painted. */
     public static int colorOf(ItemStack stack, CarType type) {
-        DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
-        return dyed != null ? dyed.rgb() : type.defaultColor;
+        return Paint.on(stack, type.defaultColor);
     }
 
     @Override
@@ -231,6 +229,7 @@ public class CarItem extends Item {
         if (stack.has(ModDataComponents.LOCK.get())) {
             tooltip.add(Component.translatable("item.reikocars.car.keyed").withStyle(ChatFormatting.DARK_GRAY));
         }
+        Paint.addTo(tooltip, stack);
         String plate = stack.get(ModDataComponents.PLATE.get());
         if (plate != null && !plate.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.car.plate", plate).withStyle(ChatFormatting.GRAY));

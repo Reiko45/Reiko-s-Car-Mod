@@ -3,6 +3,7 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.trailer.Livestock;
@@ -283,7 +284,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     private Component overloadedText() {
         TrailerStats stats = stats();
         return Component.translatable("custom_trailer.reikocars.overloaded", load(), Math.round(stats.payload),
-                Component.translatable("part_kind.reikocars." + (stats.weakest == null ? PartKind.AXLE : stats.weakest.kind).id() + ".one"));
+                TrailerStats.weakest(stats.weakest));
     }
 
     @Override
@@ -489,7 +490,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
             rattle = 12;
             Vec3 at = partPosition(rattles);
             level().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 1.0F, 0.6F);
-            tellDriver(Component.translatable("custom.reikocars.rattle", frame().slotName(rattles)));
+            tellDriver(Component.translatable("custom.reikocars.rattling", frame().slotName(rattles)));
         }
     }
 
@@ -611,7 +612,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem) {
+        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem
+                || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(level().isClientSide); // the client says which part they're pointing at: see CustomCarActionPayload
         }
         return super.interact(player, hand);
@@ -794,7 +796,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         ItemStack stack = super.getPickResult();
         dress(stack);
         if (color() != trailerType().defaultColor) {
-            stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(color(), false));
+            Paint.put(stack, color());
         }
         return stack;
     }

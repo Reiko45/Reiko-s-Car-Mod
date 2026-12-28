@@ -5,6 +5,7 @@ import com.reiko.cars.client.custom.CustomCarCard;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.network.SaleActionPayload;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.sale.DealershipMenu;
 import com.reiko.cars.sale.SaleService;
@@ -15,12 +16,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -220,7 +219,7 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
 
     private static ItemStack carStack(CarType type, int color) {
         ItemStack stack = new ItemStack(ModItems.car(type));
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, false));
+        Paint.put(stack, color);
         return stack;
     }
 

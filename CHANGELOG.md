@@ -3,6 +3,35 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.48.0
+
+- **A Paint Booth**, for every car, custom or not. Lay **Booth Floor**, put a roof over it, park and pick a finish and any color
+  at all (from a color square, a dye, or its code). You see it on your own car first; then the booth sprays it on, nose to tail.
+- **Eight finishes:** high gloss, matte, metallic, metal flake, candy, pearl, chrome in any color, and color-shift, which turns
+  from one color to another as you walk round the car.
+- Paint all of a custom car, its body, its wheels, its frame, or a single part, and copy the paint off one part to use on another.
+- **A Spray Gun**, filled at the booth, paints a custom car's parts and engines on their stands by hand, one part at a time.
+- **Booth Walls** and glowing **Booth Lights** to build the booth from.
+- Finishes stay on cars and parts when they're picked up, and go along in blueprints. Dyes still work: they change the color and
+  keep the finish. A special finish adds a little to what a custom car's worth.
+- Three advancements (Fresh Paint, All That Glitters and Hall of Mirrors), an entry in the Car Manual, JEI pages, a
+  `customCars.paintCosts` setting, and a `paintReflections` setting for each player.
+
+## 1.47.0
+
+- **A machine shop.** On a **Lathe** and a **Milling Machine** you make a custom car's parts by hand: up to 15% better than the
+  Parts Bench can, if they're cut well, or 5% worse if they aren't. It works for every part that comes in grades, but for junk
+  ones and engines in one piece.
+- It starts with a **blank**, from the new Blank button at the Parts Bench, for the same materials as the part (or four alike,
+  with shift). Each part takes two or three steps: turn it down to size and stop on the line, or follow a line with the cutter.
+- How close you come makes a part Rough, Sound, Good, Fine, Precision or a Masterpiece.
+- **Sign it**, with your shop's name if you have one. The name stays on the part, on or off a car, and a car's tooltip and
+  its card at a dealership say whose parts are in it. Well-made parts are worth more.
+- **Practice makes better:** from Apprentice to Machinist, Toolmaker and Master Machinist, who alone can make a Masterpiece.
+- Parts you already have, and the ones the Parts Bench makes, are as they were.
+- Four advancements (Chips Fly, Signature Move, Within a Hair and Old Hand), an entry in the Car Manual, JEI pages, and a
+  `customCars.machinistPractice` setting.
+
 ## 1.46.0
 
 - **Build your own engines.** Put a bare block on an **Engine Stand** and fit what goes in it by hand, bolt by bolt: crankshaft,

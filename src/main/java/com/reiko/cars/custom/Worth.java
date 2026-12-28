@@ -5,6 +5,7 @@ import com.reiko.cars.car.CarDamage;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.wash.Dirt;
+import com.reiko.cars.paint.Paint;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -56,9 +57,13 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built));
     }
 
-    /** What one part is worth, in dollars, before any wear: less if it's rusty. */
+    /**
+     * What one part is worth, in dollars, before any wear: less if it's rusty, and more if it's been made well by hand, or has a finish
+     * on it that costs something.
+     */
     public static double part(Fitted fitted) {
-        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust());
+        double paint = fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
+        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint;
     }
 
     private static double left(float shape) {

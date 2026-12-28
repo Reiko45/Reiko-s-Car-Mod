@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarItem;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.trailer.TrailerItem;
 import com.reiko.cars.trailer.TrailerType;
@@ -37,6 +38,7 @@ public final class CustomTrailerItem extends TrailerItem {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
         }
+        tooltip.addAll(Craft.lines(build));
         SimpleFluidContent fluid = stack.get(ModDataComponents.TANK_FLUID.get());
         if (fluid != null && !fluid.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.tanker_trailer.holds", fluid.getAmount() / 1000, fluid.copy().getHoverName())
@@ -44,6 +46,7 @@ public final class CustomTrailerItem extends TrailerItem {
         }
         CarItem.addConditionLines(tooltip, CarItem.conditionOf(stack), part -> part == CarCondition.Part.TIRES && TrailerAssembly.tires(build) > 0
                 || part == CarCondition.Part.BRAKES && build.has(PartSlot.TRAILER_BRAKES) || part == CarCondition.Part.BODY);
+        Paint.addTo(tooltip, stack);
         tooltip.add(Component.translatable(frame.ball ? "item.reikocars.trailer.ball_hitch_hint" : "item.reikocars.trailer.hitch_hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

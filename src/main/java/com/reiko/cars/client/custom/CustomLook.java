@@ -7,6 +7,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarGlass;
 import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.client.PlateMounts;
+import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
@@ -577,6 +578,9 @@ public final class CustomLook {
         return far == -Float.MAX_VALUE ? null : new PlateMounts.Mount((low + high) / 2.0F, (far + 0.1F) * out, 6.0F, 2.8F);
     }
 
+    /** How near a trailer has to be for its paint's finish to show, in blocks. */
+    private static final double COATS_DISTANCE = 48.0;
+
     /** The renderer that draws cars with this look; {@code frameColor} and the rest are for the car it's about to draw. */
     CarRenderer renderer(EntityRendererProvider.Context context, Build build, int frameColor, Livery livery, double distance, boolean onStands) {
         if (renderer == null) {
@@ -602,8 +606,8 @@ public final class CustomLook {
         model.move(moves);
         model.pose(turned, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        model.renderPaint(pose, buffers.getBuffer(solid), light, overlay, -1);
-        glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
+        coated(pose, buffers, solid, frameColor, distance < COATS_DISTANCE, light, overlay, () -> {
+        });
         if (lit) {
             model.renderLights(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
         } else {
@@ -614,6 +618,26 @@ public final class CustomLook {
         }
         if (right) {
             model.renderSignal(false, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
+        }
+    }
+
+    /** The paint with its finish over it, then {@code livery}, and then the trim and the wheels: all but the lights. */
+    private void coated(PoseStack pose, MultiBufferSource buffers, RenderType solid, int frameColor, boolean shines, int light, int overlay, Runnable livery) {
+        boolean coats = shines && PaintShine.isOn();
+        glass.measure(model.shine);
+        model.shine.begin(pose.last(), light);
+        model.renderPaint(pose, model.shine.paint(buffers.getBuffer(solid)), light, overlay, frameColor);
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (coats && model.wears(coat, frameColor)) {
+                model.renderPaint(pose, model.shine.coat(coat, buffers.getBuffer(coat.type)), light, overlay, frameColor);
+            }
+        }
+        livery.run();
+        glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (coats) {
+                model.renderWheelCoat(coat, pose, buffers, light, overlay);
+            }
         }
     }
 
@@ -632,9 +656,8 @@ public final class CustomLook {
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        model.renderPaint(pose, buffers.getBuffer(solid), light, overlay, -1);
-        model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay);
-        glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
+        coated(pose, buffers, solid, frameColor, true, light, overlay,
+                () -> model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
         if (build.has(PartSlot.UNDERGLOW)) {
             model.renderGlow(new Underglow(layout, build, 0.0F, 1.0F), pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);

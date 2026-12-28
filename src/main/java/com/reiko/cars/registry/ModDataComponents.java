@@ -101,9 +101,25 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Grade>> GRADE = COMPONENTS.registerComponentType("grade",
             builder -> builder.persistent(com.reiko.cars.custom.Grade.CODEC).networkSynchronized(com.reiko.cars.custom.Grade.STREAM_CODEC));
 
+    /** Who made a custom car's part by hand, and how well. Missing means it's off the bench. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Craft>> CRAFT = COMPONENTS.registerComponentType("craft",
+            builder -> builder.persistent(com.reiko.cars.custom.Craft.CODEC).networkSynchronized(com.reiko.cars.custom.Craft.STREAM_CODEC));
+
+    /** The part a machinist's blank is on the way to being, and how it's come out so far. */
+    public static final Supplier<DataComponentType<com.reiko.cars.machining.Blank>> BLANK = COMPONENTS.registerComponentType("blank",
+            builder -> builder.persistent(com.reiko.cars.machining.Blank.CODEC).networkSynchronized(com.reiko.cars.machining.Blank.STREAM_CODEC));
+
     /** How rusty a part off a wreck is, or a picked-up wreck's frame, 1 to 3. Missing means clean. */
     public static final Supplier<DataComponentType<Integer>> RUST = COMPONENTS.registerComponentType("rust",
             builder -> builder.persistent(Codec.intRange(0, com.reiko.cars.custom.Rust.ROTTEN)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** The finish of a picked-up car's or a part's paint: all of a {@link com.reiko.cars.paint.Paint} but its color. Missing means standard. */
+    public static final Supplier<DataComponentType<Integer>> PAINT_COAT = COMPONENTS.registerComponentType("paint_coat",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
+    /** What's in a spray gun. An empty one has none. */
+    public static final Supplier<DataComponentType<com.reiko.cars.paint.SprayGunItem.Load>> SPRAY = COMPONENTS.registerComponentType("spray",
+            builder -> builder.persistent(com.reiko.cars.paint.SprayGunItem.Load.CODEC).networkSynchronized(com.reiko.cars.paint.SprayGunItem.Load.STREAM_CODEC));
 
     /** Whether a picked-up custom car's a wreck, or was one. Missing means neither. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Past>> PAST = COMPONENTS.registerComponentType("past",

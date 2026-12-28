@@ -10,6 +10,7 @@ import com.reiko.cars.parking.ParkingMeterBlock;
 import com.reiko.cars.toll.TollBoothBlock;
 import com.reiko.cars.toll.TollGateBlock;
 import com.reiko.cars.workbench.CarWorkbenchBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -84,6 +85,42 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+
+    /** A machine shop's two machines, for making parts by hand: one two blocks wide, the other two tall. */
+    public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> LATHE = BLOCKS.register("lathe",
+            () -> machine(com.reiko.cars.machining.Machine.LATHE));
+    public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> MILLING_MACHINE = BLOCKS.register("milling_machine",
+            () -> machine(com.reiko.cars.machining.Machine.MILL));
+
+    /** A Paint Booth's console, two blocks tall, and what the booth round it is built from: only the floor's a must. */
+    public static final DeferredBlock<com.reiko.cars.paint.PaintBoothBlock> PAINT_BOOTH = BLOCKS.register("paint_booth",
+            () -> new com.reiko.cars.paint.PaintBoothBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 4)));
+    public static final DeferredBlock<com.reiko.cars.paint.BoothFloorBlock> BOOTH_FLOOR = BLOCKS.register("booth_floor",
+            () -> new com.reiko.cars.paint.BoothFloorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+    public static final DeferredBlock<Block> BOOTH_WALL = BLOCKS.registerSimpleBlock("booth_wall", BlockBehaviour.Properties.of()
+            .mapColor(MapColor.SNOW)
+            .strength(2.0F, 6.0F)
+            .requiresCorrectToolForDrops()
+            .sound(SoundType.METAL));
+    public static final DeferredBlock<com.reiko.cars.paint.BoothLightBlock> BOOTH_LIGHT = BLOCKS.register("booth_light",
+            () -> new com.reiko.cars.paint.BoothLightBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 15)));
 
     /** Where cars are serviced and repaired: by their drivers with their own parts, or by the bench's owner for money. */
     public static final DeferredBlock<RepairBenchBlock> REPAIR_BENCH = BLOCKS.register("repair_bench", () -> new RepairBenchBlock(
@@ -346,6 +383,16 @@ public final class ModBlocks {
     /** Sheets of corrugated iron, rusting, on wooden rails: it joins up as glass panes do. */
     public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> CORRUGATED_FENCE = BLOCKS.register("corrugated_fence",
             () -> new net.minecraft.world.level.block.IronBarsBlock(junk(MapColor.METAL)));
+
+    private static com.reiko.cars.machining.MachineBlock machine(com.reiko.cars.machining.Machine machine) {
+        return new com.reiko.cars.machining.MachineBlock(machine, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_GREEN)
+                .strength(4.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(PushReaction.BLOCK));
+    }
 
     private ModBlocks() {
     }

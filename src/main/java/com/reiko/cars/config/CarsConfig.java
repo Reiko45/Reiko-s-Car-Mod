@@ -149,6 +149,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
     public static final ModConfigSpec.BooleanValue PLOWS;
+    public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
+    public static final ModConfigSpec.BooleanValue PAINT_COSTS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -670,6 +672,12 @@ public final class CarsConfig {
         PLOWS = builder
                 .comment("Whether a snow plow on a custom truck clears snow, and piles it up beside the road.")
                 .define("plows", true);
+        MACHINIST_PRACTICE = builder
+                .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
+                .defineInRange("machinistPractice", 1.0, 0.0, 100.0);
+        PAINT_COSTS = builder
+                .comment("Whether a Paint Booth uses up dyes, and what each finish is made with, for the paint it mixes.")
+                .define("paintCosts", true);
         builder.pop();
 
         SPEC = builder.build();

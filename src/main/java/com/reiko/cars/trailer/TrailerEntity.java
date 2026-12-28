@@ -7,6 +7,7 @@ import com.reiko.cars.car.CarItem;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.key.CarKeys;
 import com.reiko.cars.key.Keyed;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.registry.ModItems;
@@ -52,7 +53,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -332,12 +332,13 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     // ---- paint, owner, lock (as for cars) ----
 
+    /** Its paint: a color, and on one that's built by hand a finish too (see {@link Paint}). */
     public int color() {
         return entityData.get(DATA_COLOR);
     }
 
-    public void setColor(int rgb) {
-        entityData.set(DATA_COLOR, rgb & 0xFFFFFF);
+    public void setColor(int paint) {
+        entityData.set(DATA_COLOR, type.isCustom() ? Paint.tidy(paint) : Paint.rgb(paint));
     }
 
     public boolean isLocked() {
@@ -1216,7 +1217,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
             stack.set(ModDataComponents.LOCK.get(), lockCode()); // so the keys still fit when it's put down again
         }
         if (color() != type.defaultColor) {
-            stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color(), false));
+            Paint.put(stack, color());
         }
         if (!tank.isEmpty() && tankBuckets() > 0) {
             stack.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(tank.getFluid()));
@@ -1229,8 +1230,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Sets up a trailer just put down from {@code stack} by {@code player}. */
     public void setUpFrom(ItemStack stack, Player player) {
-        DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
-        setColor(dyed != null ? dyed.rgb() : type.defaultColor);
+        setColor(TrailerItem.colorOf(stack, type));
         SimpleFluidContent fluid = stack.get(ModDataComponents.TANK_FLUID.get());
         if (fluid != null && tankBuckets() > 0) {
             tank.setFluid(fluid.copy());

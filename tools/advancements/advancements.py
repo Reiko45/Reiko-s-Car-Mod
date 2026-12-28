@@ -1,7 +1,7 @@
 """Writes the mod's advancements (data/reikocars/advancement/*.json) and their names in en_us.json.
 
 Every advancement has one criterion, the mod's own trigger reikocars:car, with the event it waits for (and, for the
-ones that count, the least it has to reach). The events are fired by com.reiko.cars.advancement.CarAdvancements.
+ones that count, the least it has to reach); or several, all of them needed, if its event is a list. The events are fired by com.reiko.cars.advancement.CarAdvancements.
 
 Run from the repository root: python3 tools/advancements/advancements.py
 """
@@ -44,12 +44,22 @@ ADVANCEMENTS = [
      'task', 0),
     ('on_the_rollers', 'some_assembly', 'reikocars:dyno', 'On the Rollers', 'Measure a custom car on a dyno', 'dyno', 0, 'task', 0),
     ('four_digits', 'on_the_rollers', 'reikocars:supercharger_roots', 'Four Digits', 'Make 1,000 horsepower on a dyno', 'dyno_power', 1000, 'challenge', 100),
+    ('chips_fly', 'some_assembly', 'reikocars:lathe', 'Chips Fly', 'Make a part by hand, on a Lathe and a Milling Machine', 'machined', 0, 'task', 0),
+    ('signature_move', 'chips_fly', 'reikocars:crank_forged', 'Signature Move', 'Fit a part with your own name on it', 'own_work', 0, 'task', 0),
+    ('within_a_hair', 'chips_fly', 'reikocars:pistons_race', 'Within a Hair', 'Make a Masterpiece of a part', 'masterpiece', 0, 'challenge', 100),
+    ('master_machinist', 'chips_fly', 'reikocars:milling_machine', 'Old Hand', 'Become a Master Machinist', 'machinist', 3, 'goal', 50),
     ('hold_on_tight', 'some_assembly', 'reikocars:nitrous_single', 'Hold On Tight', 'Use nitrous', 'nitrous', 0, 'task', 0),
     ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
      'part_fell_off', 0, 'task', 0),
     ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
     ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
      'task', 0),
+
+    # Paint
+    ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),
+    ('all_that_glitters', 'fresh_paint', 'reikocars:spray_gun', 'All That Glitters', 'Use every special finish: high gloss, matte, metallic, metal flake, candy, '
+     'pearl, chrome and color-shift', ['paint_' + f for f in ('gloss', 'matte', 'metallic', 'flake', 'candy', 'pearl', 'chrome', 'shift')], 0, 'challenge', 100),
+    ('hall_of_mirrors', 'fresh_paint', 'reikocars:bumper_rear_chrome', 'Hall of Mirrors', 'Have a whole car painted chrome', 'all_chrome', 0, 'goal', 0),
 
     # Wrecks
     ('pick_a_part', 'some_assembly', 'reikocars:crushed_car', 'Pick-a-Part', 'Take a part off a wreck', 'strip', 0, 'task', 0),
@@ -110,8 +120,9 @@ def advancement(entry):
     if parent is not None:
         data['parent'] = f'reikocars:{parent}'
     data['display'] = display
-    data['criteria'] = {event: {'trigger': 'reikocars:car', 'conditions': conditions}}
-    data['requirements'] = [[event]]
+    events = event if isinstance(event, list) else [event]
+    data['criteria'] = {e: {'trigger': 'reikocars:car', 'conditions': {**conditions, 'event': e}} for e in events}
+    data['requirements'] = [[e] for e in events]
     if experience:
         data['rewards'] = {'experience': experience}
     return data

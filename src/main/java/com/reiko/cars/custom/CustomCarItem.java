@@ -58,6 +58,7 @@ public final class CustomCarItem extends CarItem {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
         }
+        tooltip.addAll(Craft.lines(build));
         int rusty = build.rusty() + (rust(stack) > Rust.CLEAN ? 1 : 0);
         if (rusty > 0) {
             tooltip.add(Component.translatable("custom.reikocars.rusty_parts", rusty).withStyle(ChatFormatting.GOLD));
@@ -66,6 +67,7 @@ public final class CustomCarItem extends CarItem {
             tooltip.add(Component.translatable("custom.reikocars.was_wreck").withStyle(ChatFormatting.GREEN));
         }
         addConditionLines(tooltip, conditionOf(stack), part -> part != CarCondition.Part.OIL || !stats.fuel.isElectric());
+        com.reiko.cars.paint.Paint.addTo(tooltip, stack);
         String plate = stack.get(ModDataComponents.PLATE.get());
         if (plate != null && !plate.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.car.plate", plate).withStyle(ChatFormatting.GRAY));

@@ -31,7 +31,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 /** Draws a custom car's frame or a part on a screen, turning, as it is on a middling sort of car: for the Parts Bench and JEI. */
 public final class PartPreview {
     /** One of {@link #at} for each corner: where it is about the part's middle, in units of its size, y up. */
-    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float size) {
+    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size) {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
@@ -65,7 +65,7 @@ public final class PartPreview {
             float z = max[2] - min[2];
             // As big as it gets, turning: wide enough lying down, tall enough standing up.
             float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
-            return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, size);
+            return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size);
         });
     }
 
@@ -88,7 +88,13 @@ public final class PartPreview {
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
         Lighting.setupForEntityInInventory();
-        MultiBufferSource.BufferSource buffers = graphics.bufferSource();
+        mesh(shape, part, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        graphics.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
+    }
+
+    private static void mesh(Shape shape, CustomPart part, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float[] at = new float[3];
         for (Piece piece : shape.pieces) {
             PartMesh mesh = piece.mesh;
@@ -100,14 +106,60 @@ public final class PartPreview {
                     shape.layout.corner(piece, face, i, at);
                     consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)
                             .setUv(mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight)
-                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
+                            .setOverlay(overlay).setLight(light)
                             .setNormal(last, piece.normalX(face), piece.normalY(face), piece.normalZ(face));
                 }
             }
         }
-        graphics.flush();
-        Lighting.setupFor3DItems();
+    }
+
+    /** Which way through {@code part} a lathe would turn it: along its length, or for a disc, through it. 0 is across the car, 1 up, 2 along it. */
+    private static int axle(Shape shape) {
+        float[] size = shape.extent;
+        int longest = size[0] >= size[1] && size[0] >= size[2] ? 0 : size[1] >= size[2] ? 1 : 2;
+        int shortest = size[0] <= size[1] && size[0] <= size[2] ? 0 : size[1] <= size[2] ? 1 : 2;
+        int other = longest == shortest ? (longest + 1) % 3 : 3 - longest - shortest;
+        return size[other] > 0.75F * size[longest] && size[shortest] < 0.6F * size[other] ? shortest : longest;
+    }
+
+    /**
+     * Draws {@code part} in the world about where {@code pose} is, for a machine that's working on it: no more than {@code length}
+     * along x, and on a lathe, no wider than {@code across} all the way round that; on a mill, no wider than that along z nor taller than
+     * {@code high}, and standing on {@code pose}'s floor. Says how long it came out.
+     */
+    public static float drawAt(CustomPart part, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float length, float across, float high, boolean lathe) {
+        Shape shape = shape(part);
+        float[] size = shape.extent;
+        pose.pushPose();
+        float scale;
+        float along;
+        if (lathe) {
+            int axle = axle(shape);
+            float round = (float) Math.hypot(size[(axle + 1) % 3], size[(axle + 2) % 3]);
+            scale = Math.min(length / size[axle], across / round);
+            along = size[axle] * scale;
+            pose.translate(along / 2.0F, 0.0F, 0.0F);
+            if (axle == 1) {
+                pose.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            } else if (axle == 2) {
+                pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+            }
+        } else {
+            boolean turned = size[2] > size[0];
+            float x = turned ? size[2] : size[0];
+            float z = turned ? size[0] : size[2];
+            scale = Math.min(Math.min(length / x, across / z), high / size[1]);
+            along = x * scale;
+            pose.translate(0.0F, size[1] * scale / 2.0F, 0.0F);
+            if (turned) {
+                pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+            }
+        }
+        pose.scale(scale, scale, scale);
+        pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
+        mesh(shape, part, pose, buffers, light, overlay);
         pose.popPose();
+        return along;
     }
 
     /** Draws a trailer on {@code type}'s frame with {@code build} on it, the same way. */

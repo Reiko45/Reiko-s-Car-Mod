@@ -151,12 +151,17 @@ public final class TrailerStats {
         return problems.isEmpty();
     }
 
+    /** What to call the part that bears least: "axles", "coupler" or "deck". */
+    static Component weakest(@Nullable PartSlot slot) {
+        return Component.translatable("custom_trailer.reikocars.weakest." + (slot == null ? PartKind.AXLE : slot.kind).id());
+    }
+
     /** What it weighs, bears and holds, in words. */
     public List<Component> lines() {
         List<Component> out = new ArrayList<>();
         out.add(Component.translatable("custom_trailer.reikocars.weight", Math.round(mass)));
         if (weakest != null && payload > 0.0) {
-            out.add(Component.translatable("custom_trailer.reikocars.payload", Math.round(payload / 10.0) * 10, Component.translatable("part_kind.reikocars." + weakest.kind.id() + ".one")));
+            out.add(Component.translatable("custom_trailer.reikocars.payload", Math.round(payload / 10.0) * 10, weakest(weakest)));
         } else if (weakest != null) {
             out.add(Component.translatable("custom_trailer.reikocars.too_heavy"));
         }

@@ -1,14 +1,13 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.trailer.TrailerType;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 
 /** Some finished trailers, for the creative tab, the tests and the manual's pictures: what the {@link Examples} are to cars. */
 public final class ExampleTrailers {
@@ -21,7 +20,7 @@ public final class ExampleTrailers {
         public ItemStack stack() {
             ItemStack stack = new ItemStack(ModItems.trailer(type));
             stack.set(ModDataComponents.BUILD.get(), build);
-            stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, false));
+            Paint.put(stack, color);
             return stack;
         }
     }

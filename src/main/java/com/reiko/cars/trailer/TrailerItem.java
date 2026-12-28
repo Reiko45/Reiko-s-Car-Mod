@@ -2,11 +2,11 @@ package com.reiko.cars.trailer;
 
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarItem;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModEntities;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -44,8 +43,7 @@ public class TrailerItem extends Item {
 
     /** The trailer's paint: its dyed colour, or the type's own. */
     public static int colorOf(ItemStack stack, TrailerType type) {
-        DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
-        return dyed != null ? dyed.rgb() : type.defaultColor;
+        return Paint.on(stack, type.defaultColor);
     }
 
     @Override

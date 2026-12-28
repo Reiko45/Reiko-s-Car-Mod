@@ -47,12 +47,15 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>A "Parts Bench" page does the same for custom cars' frames and parts, one for each grade they come in.
  *
+ * <p>"Machining" shows how the parts that can be made by hand are, step by step.
+ *
  * <p>The other cars' parts are ordinary crafting-table recipes, which JEI shows on its own.
  */
 @JeiPlugin
 public final class ReikoCarsJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<CarAssemblyRecipe>> CAR_ASSEMBLY = RecipeType.createRecipeHolderType(ReikoCars.id("car_assembly"));
     static final RecipeType<PartJob> PARTS = new RecipeType<>(ReikoCars.id("part_fabrication"), PartJob.class);
+    static final RecipeType<CustomPart> MACHINING = new RecipeType<>(ReikoCars.id("machining"), CustomPart.class);
 
     @Nullable
     private static IJeiRuntime runtime;
@@ -66,6 +69,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new CarAssemblyCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new PartCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new MachiningCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     /** A junk engine and a race one are different things to look up, and so are a frame and a car that's been built on it. */
@@ -76,6 +80,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
             }
         }
+        registration.registerSubtypeInterpreter(ModItems.MACHINIST_BLANK.get(), new Subtype(ModDataComponents.BLANK.get()));
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 registration.registerSubtypeInterpreter(ModItems.car(type), new Subtype(ModDataComponents.BUILD.get()));
@@ -110,9 +115,11 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
             registration.addRecipes(CAR_ASSEMBLY, CarWorkbenchMenu.sortedRecipes(level.getRecipeManager()));
             registration.addRecipes(PARTS, PartJob.all(level.getRecipeManager()));
         }
-        // What no recipe says: where junk comes from, and what a brush is for.
-        for (ItemLike junk : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP)) {
-            ItemStack stack = new ItemStack(junk);
+        registration.addRecipes(MACHINING, MachiningCategory.all());
+        // What no recipe says: where junk comes from, what a brush is for, what a machine shop does, and how a car's painted.
+        for (ItemLike thing : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP, ModBlocks.LATHE,
+                ModBlocks.MILLING_MACHINE, ModBlocks.PAINT_BOOTH, ModBlocks.BOOTH_FLOOR, ModItems.SPRAY_GUN)) {
+            ItemStack stack = new ItemStack(thing);
             registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));
         }
     }
@@ -121,6 +128,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(ModItems.CAR_WORKBENCH.get(), CAR_ASSEMBLY);
         registration.addRecipeCatalyst(ModItems.PARTS_BENCH.get(), PARTS);
+        registration.addRecipeCatalyst(ModItems.LATHE.get(), MACHINING);
+        registration.addRecipeCatalyst(ModItems.MILLING_MACHINE.get(), MACHINING);
     }
 
     @Override

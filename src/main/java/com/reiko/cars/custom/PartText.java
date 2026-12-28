@@ -25,7 +25,7 @@ public final class PartText {
             CustomPart block = engine.part();
             out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
                     (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
-            stats(block, engine.grade()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            stats(block, engine.grade(), engine.rust(), engine.craft().level()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         if (engine.inside().isEmpty()) {
             return out;
@@ -71,13 +71,13 @@ public final class PartText {
 
     /** One line for each thing worth knowing about {@code part}, made to {@code grade}. */
     public static List<Component> stats(CustomPart part, Grade grade) {
-        return stats(part, grade, Rust.CLEAN);
+        return stats(part, grade, Rust.CLEAN, Workmanship.SOUND);
     }
 
-    /** The same, as {@code rust}y as it is. */
-    public static List<Component> stats(CustomPart part, Grade grade, int rust) {
+    /** The same, as {@code rust}y as it is, and made as well as it was. */
+    public static List<Component> stats(CustomPart part, Grade grade, int rust, Workmanship level) {
         List<Component> out = new ArrayList<>();
-        float good = (part.kind().graded ? grade.quality : 1.0F) * Rust.quality(rust);
+        float good = (part.kind().graded ? grade.quality * level.quality : 1.0F) * Rust.quality(rust);
         if (part.stat("hp") > 0) {
             line(out, "hp", Math.round(part.stat("hp") * good));
             if (part.stat("size") > 0) {
@@ -130,7 +130,7 @@ public final class PartText {
         if (part.stat("shots") > 0) {
             line(out, "shots", Math.round(part.stat("shots") / 20.0F));
         }
-        if (part.stat("tank") > 0) {
+        if (part.stat("tank") > 0 && part.group() != PartKind.Group.TRAILER) {
             line(out, part.isPack() ? "pack" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
         }
         if (part.stat("rating") > 0) {
@@ -171,7 +171,11 @@ public final class PartText {
         share(out, "drag", part.stat("drag"));
         share(out, "armor", part.stat("armor"));
         share(out, "carry", part.stat("carry"));
-        if (part.stat("rows") > 0) {
+        if (part.group() == PartKind.Group.TRAILER) {
+            trailer(out, part, good);
+        } else if (part.group() == PartKind.Group.ADDONS) {
+            addOn(out, part, good);
+        } else if (part.stat("rows") > 0) {
             line(out, "rows", (int) part.stat("rows") * 9);
         }
         if (part.stat("up") > 0) {
@@ -179,6 +183,70 @@ public final class PartText {
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** What a trailer's part does for it. (Sides are as good as the trailer's long: it says what they'd hold on a car trailer, 16 feet of it.) */
+    private static void trailer(List<Component> out, CustomPart part, float good) {
+        float length = TrailerFrame.of(com.reiko.cars.trailer.TrailerType.TANDEM_TRAILER_FRAME).length();
+        if (part.stat("bear") > 0) {
+            line(out, part.kind() == PartKind.DECK ? "deck_bears" : "bears", kilos(part.stat("bear") * good * (part.kind() == PartKind.DECK ? Math.sqrt(length) : 1.0)));
+        }
+        share(out, "smooth", part.stat("smooth"));
+        share(out, "steady", part.stat("sway"));
+        if (part.stat("reach") > 0) {
+            line(out, "hitches", String.format(Locale.ROOT, "%.2f", part.stat("reach")).replaceAll("0+$", ""));
+        }
+        if (part.stat("stop") > 0) {
+            line(out, "stops", Math.min(100, Math.round(part.stat("stop") * good * 100)));
+        }
+        if (part.stat("rows") > 0) {
+            line(out, part.kind() == PartKind.SIDES ? part.stat("logs") > 0 ? "holds_logs" : "holds" : "rows", Math.round(part.stat("rows") * (part.kind() == PartKind.TONGUE ? 1.0F : length)) * 9);
+        }
+        if (part.stat("tank") > 0) {
+            line(out, "holds_buckets", Math.round(part.stat("tank") * length));
+        }
+        for (String does : List.of("stock", "shut", "cold", "ramp", "spare", "shift")) {
+            if (part.stat(does) > 0) {
+                line(out, "trailer_" + does);
+            }
+        }
+        if (part.stat("tops_up") > 0) {
+            line(out, "tops_up");
+        }
+    }
+
+    /** What something for a truck does. */
+    private static void addOn(List<Component> out, CustomPart part, float good) {
+        if (part.stat("haul") > 0) {
+            line(out, "pulls", kilos(part.stat("haul") * good * com.reiko.cars.addon.Winch.KILOS));
+            line(out, "rope", (int) part.stat("reach"), String.format(Locale.ROOT, "%.1f", part.stat("reel") * 20.0F));
+            line(out, part.stat("current") <= 0 ? "by_hand" : part.is("winch_hydraulic") ? "hydraulic" : "on_battery", minutes(part));
+        }
+        if (part.stat("clear") > 0) {
+            line(out, "clears", (int) part.stat("clear"), String.format(Locale.ROOT, "%.1f", part.stat("deep")));
+            line(out, part.stat("keep") > 0 ? "keeps_snow" : part.stat("both") > 0 ? "throws_both" : "throws", (int) part.stat("throw"));
+        }
+        for (String does : List.of("ball", "strap", "hoist", "fifth", "amber")) {
+            if (part.stat(does) > 0) {
+                line(out, "tows_" + does);
+            }
+        }
+        if (part.stat("beam") > 0) {
+            line(out, "beam", (int) part.stat("beam"));
+        }
+        if (part.kind() == PartKind.LIGHT_BAR) {
+            line(out, part.stat("current") <= 0 ? "burns_free" : "on_battery", minutes(part));
+        }
+    }
+
+    /** How long a full battery runs it with the engine off, in minutes. */
+    private static String minutes(CustomPart part) {
+        double minutes = 0.9 / Math.max(1.0E-3, part.stat("current") * 0.1) / 60.0;
+        return minutes < 10.0 ? String.format(Locale.ROOT, "%.1f", minutes) : String.valueOf(Math.round(minutes));
+    }
+
+    private static String kilos(double kilos) {
+        return String.format(Locale.ROOT, "%,d", Math.round(kilos / 10.0) * 10);
     }
 
     private static void line(List<Component> out, String name, Object... values) {
