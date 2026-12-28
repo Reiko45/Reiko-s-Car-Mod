@@ -442,6 +442,9 @@ public final class CustomCarGameTests {
             Layout layout = Layout.of(frame, whole);
             for (CustomPart part : CustomParts.ALL) {
                 for (PartSlot slot : PartSlot.of(part.kind())) {
+                    if (slot.isInside()) {
+                        continue; // (that's in an engine: see EngineGameTests)
+                    }
                     if (!frame.has(slot)) {
                         check(helper, layout.pieces(slot, part).isEmpty(), type.id() + " has no " + slot.id());
                         continue;

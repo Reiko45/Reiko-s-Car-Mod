@@ -397,7 +397,7 @@ PARTS |= {
         dict(hp=92, size=1, burn=.75, heat=.75, air=1, redline=.95, rpm=5000, litres=1.6, cylinders=4, scale=0.45, paint=0xB4B8BE), "Two halves of a case with finned cylinders. Air-cooled: it needs no radiator."),
     "block_i4": ("Inline-Four Block", 55, "7 iron",
         dict(hp=145, size=2, burn=.85, redline=1.08, rpm=6200, litres=2.0, cylinders=4, scale=0.52, paint=0x7C8086), "Small, light, and takes any part ever made for one."),
-    "block_rotary": ("Rotary Block", 42, "6 iron, 1 gold_gear",
+    "block_rotary": ("Rotary Block", 66, "6 iron, 1 gold_gear",
         dict(hp=205, size=1, burn=1.35, heat=1.3, redline=1.4, rpm=8000, litres=1.3, cylinders=2, scale=0.40, paint=0xB4B8BE), "Housings and no cylinders. It takes rotors, seals and ports of its own."),
     "block_v6": ("V6 Block", 75, "10 iron",
         dict(hp=245, size=2, redline=1.0, rpm=6200, litres=3.0, cylinders=6, scale=0.71, paint=0x85898F), "Six cylinders in a short block."),
