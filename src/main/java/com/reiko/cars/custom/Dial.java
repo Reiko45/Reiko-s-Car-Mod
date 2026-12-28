@@ -19,7 +19,7 @@ public enum Dial {
     TIMING(PartSlot.IGNITION),
     /** How rich the fuel's mixed: lean goes further and runs hot, rich runs cool and drinks it. */
     MIXTURE(PartSlot.FUEL_PUMP),
-    /** How high each end rides, half a pixel a step. */
+    /** How high each end rides, half a pixel (3 cm) a step. */
     FRONT_HEIGHT(PartSlot.FRONT_SUSPENSION),
     REAR_HEIGHT(PartSlot.REAR_SUSPENSION);
 
@@ -91,7 +91,7 @@ public enum Dial {
             case MIXTURE -> at == 0 ? Component.translatable("dial.reikocars.stock")
                     : Component.translatable(at > 0 ? "dial.reikocars.mixture.rich" : "dial.reikocars.mixture.lean", Math.abs(at) * 6);
             case FRONT_HEIGHT, REAR_HEIGHT -> at == 0 ? Component.translatable("dial.reikocars.stock")
-                    : Component.translatable("dial.reikocars.height.at", (at > 0 ? "+" : "-") + (Math.abs(at) % 2 == 0 ? "" + Math.abs(at) / 2 : Math.abs(at) / 2 + ".5"));
+                    : Component.translatable("dial.reikocars.height.at", (at > 0 ? "+" : "-") + Math.round(Math.abs(at) * HEIGHT_STEP * 6.25F));
         };
     }
 }

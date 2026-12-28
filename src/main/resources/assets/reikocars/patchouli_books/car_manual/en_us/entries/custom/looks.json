@@ -2,7 +2,7 @@
   "name": "Bodywork and Paint",
   "icon": "reikocars:hood_scoop",
   "category": "reikocars:custom",
-  "sortnum": 4,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",

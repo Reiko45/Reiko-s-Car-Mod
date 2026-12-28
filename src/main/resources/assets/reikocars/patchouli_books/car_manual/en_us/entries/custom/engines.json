@@ -1,0 +1,52 @@
+{
+  "name": "Building an Engine",
+  "icon": "reikocars:engine_stand",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An engine from the bench comes in one piece, and it's fine. One you build yourself, on an $(item)Engine Stand$(), can be a lot more: 11 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the $(l:custom/parts_bench)Parts Bench$(/l), on the engine page. A rotary and a diesel take a few parts of their own."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:engine_stand"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Click $(k:key.use) on the stand with a block to put it on.$(li)Hold a part and look at the engine: it goes in where the green ghost is, as on a car. Do its bolts up with a $(item)Mechanic's Wrench$().$(li)With an empty hand, $(k:key.use) rolls the engine over. Sneak as well to take it off.$(li)When it says $(l)Ready to go in a car$(), carry it to one."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/engine_build.png"
+      ],
+      "border": true,
+      "text": "A forged crank, finger-tight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In this order:$() the $(l)crankshaft$(), the $(l)rods$(), the $(l)pistons$(), the $(l)gaskets$(), the $(l)heads$(), the $(l)camshaft$() and the $(l)valvetrain$(). The $(l)timing set$() goes on the front, the $(l)flywheel$() on the back, the $(l)oil pan$() underneath and the $(l)valve covers$() on top.$(br2)Something in the way? The panel says what."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/engine_stages.png"
+      ],
+      "border": true,
+      "text": "From a bare block to a whole V8."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)More air:$() better heads make more power. A race cam moves it all up high: nothing at a stoplight, everything at the redline. A towing cam does the reverse, and an economy cam saves fuel.$(br2)$(l)More revs:$() stiffer valve springs, lighter rods and a lighter crank let it spin faster. You need both for a race cam to be worth it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with a turbo.$(br2)$(l)Strength:$() an engine is as strong as the weakest of its crank, rods, pistons and gaskets. Its panel says how much boost it's good for. Forged parts take a lot. A stroker crank makes any block bigger."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Too much$() and something lets go, with a bang. In an engine you built, only the weakest part is scrap: take the engine to the stand and put in a better one. An engine in one piece is finished until it's repaired.$(br2)You can open up a one-piece engine on the stand too. What's in a rusty one is rusty: use a $(item)Wire Brush$()."
+    }
+  ]
+}

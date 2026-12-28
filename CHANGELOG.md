@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.46.0
+
+- **Build your own engines.** Put a bare block on an **Engine Stand** and fit what goes in it by hand, bolt by bolt: crankshaft,
+  rods, pistons, gaskets, heads, camshaft, valvetrain, timing set, oil pan, flywheel and valve covers. 11 blocks and 50 parts,
+  in four grades, all with shapes of their own, on a new page of the Parts Bench.
+- What you put in decides how much power it makes and where in the revs, how fast it spins, how it idles and sounds, what it
+  burns, and how much boost it can take. Ask too much of it and it blows: then only the weakest part needs replacing.
+- An engine in one piece can be opened up on the stand. One off a wreck has rusty parts in it, to brush clean.
+- **A Dyno**, with rollers, measures a custom car's power and torque on a graph, against its last run, and what's holding it back.
+- **Tuning:** the Dyno sets the gearing, boost, ignition timing, fuel mixture and front and rear ride height of a custom car.
+- Engines in cars you've already built are as they were.
+- The Parts Bench is a bit wider.
+- Four advancements (Block Party, Threw a Rod, On the Rollers and Four Digits), two entries in the Car Manual, JEI pages, and a
+  `customCars.engineFailures` setting.
+
 ## 1.45.0
 
 - **Junkyards** turn up as you explore, with rows of rusty wrecks to strip for parts, a wall of crushed cars, scrap heaps, an

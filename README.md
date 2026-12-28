@@ -24,7 +24,9 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 200 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color.
+and seats from over 300 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
+what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height.
 
 **Junkyards**, old barns and lone wrecks at the roadside turn up as you explore: strip the wrecks for parts, or brush the
 rust off one, find what it's missing and bring it back to life.
@@ -65,7 +67,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Thirty-nine **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Forty-three **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -691,7 +693,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 275 parts.
+are 14 frames and 336 parts.
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -717,7 +719,8 @@ are 14 frames and 275 parts.
 - **Class:** the panel and the car's tooltip give its power, weight, top speed and a score, from class **F** to class
   **S**. A stock build is about a C.
 - **Otherwise it's a car like any other:** keys, plates, fuel, washing, the Repair Bench, selling it, picking it up (it
-  keeps its parts, bolts and paint). Tuning kits don't go on it: to tune it, change its parts.
+  keeps its parts, bolts and paint). Tuning kits don't go on it: to tune it, change its parts, or put it on a
+  [Dyno](#the-dyno).
 
 | Frame | Seats | Engine bay | |
 | --- | --- | --- | --- |
@@ -807,6 +810,76 @@ diamond gears).
 - **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
   springs pull better.
+
+### Building an engine
+
+An engine from the Parts Bench comes in one piece. One you build yourself starts as a bare **block** and can end up as
+anything: 11 blocks and 50 parts to go in them, on the bench's **Engine** page.
+
+1. Craft an **Engine Stand** and right-click it with a block.
+2. Parts go in by hand, as on a car: hold one and look at the engine, right-click where the green ghost is, and do its bolts
+   up with a wrench. The panel says what's still missing, and what has to go in first.
+3. With an empty hand, right-click to roll the engine over a quarter turn. Sneak and right-click to take it off.
+4. When it says **Ready to go in a car**, the panel shows what it makes. It goes in a car like any other engine of its size.
+
+They go together from the inside out: the crankshaft, rods, pistons, gaskets, heads, camshaft and valvetrain, then the timing
+set on the front, the flywheel on the back, the oil pan underneath and the valve covers on top. (A rotary has an eccentric
+shaft, rotors, apex seals and ports in place of a crank, pistons, gaskets and a cam, and past those needs only an oil pan and a
+flywheel. Diesels take pistons of their own.)
+
+| Parts | |
+| --- | --- |
+| Engine Blocks | Inline-Three Block, Flat-Four Block, Inline-Four Block, Rotary Block, V6 Block, Inline-Six Block, V8 Block, Big-Block V8 Block, V12 Block, Diesel Four Block, Diesel Six Block |
+| Crankshafts | Cast Crankshaft, Forged Crankshaft, Stroker Crankshaft, Lightened Crankshaft, Eccentric Shaft |
+| Connecting Rods | Stock Rods, Forged H-Beam Rods, Titanium Rods |
+| Pistons | Cast Pistons, High-Compression Pistons, Forged Pistons, Race Pistons, Diesel Pistons, Forged Diesel Pistons, Cast Rotors, Lightened Rotors |
+| Head Gaskets | Composite Head Gaskets, Steel Head Gaskets, Copper Head Gaskets, Iron Apex Seals, Ceramic Apex Seals |
+| Cylinder Heads | Iron Heads, Aluminum Heads, Ported Heads, Four-Valve Heads |
+| Camshafts | Economy Camshaft, Stock Camshaft, Towing Camshaft, Sport Camshaft, Race Camshaft, Side Ports, Bridge Ports, Peripheral Ports |
+| Valvetrains | Stock Valvetrain, Dual Valve Springs, Titanium Valvetrain |
+| Timing Sets | Timing Belt, Timing Chain, Timing Gears |
+| Valve Covers | Stamped Valve Covers, Finned Valve Covers, Chrome Valve Covers, Tall Valve Covers, Coil-Pack Covers |
+| Oil Pans | Oil Pan and Pump, Deep Oil Pan, Dry Sump |
+| Flywheels | Heavy Flywheel, Stock Flywheel, Lightened Flywheel |
+
+- **Power:** heads that breathe better make more. A **camshaft** moves where it's made: a towing cam down low, a race cam all
+  at the top, with a lumpy idle you can hear, and an economy cam saves fuel. A **stroker** crank makes a block bigger.
+- **Revs:** stiffer valve springs, lighter rods, pistons, cranks and flywheels let it spin faster, which is what a race cam needs.
+- **Squeeze:** pistons that squeeze harder make more of the same fuel, but with a turbo or a supercharger they **knock**.
+- **Strength:** an engine takes as much as the weakest of its crank, rods, pistons and gaskets (or seals). The panel and the
+  tooltip say how much boost it's good for. Built from stock parts, it takes any blower as it comes.
+- **Too much**, and it wears out fast; more than that, and sooner or later something lets go. In an engine you built, only the
+  weakest part is scrap: take the engine to the stand and put in a better one. An engine in one piece needs a Repair Bench.
+- **Grades** work inside an engine as they do outside it, part by part. The block takes paint, and so do most valve covers.
+- **An engine in one piece** can go on the stand too: it opens up into its block and stock parts. A rusty one off a wreck has
+  rusty parts in it, to brush clean one by one, or all at once in the car. Electric motors are sealed.
+
+Engines in cars from before 1.46.0 are as they were.
+
+### The dyno
+
+A **Dyno** measures what a custom car makes, and tunes it. Lay **Dyno Rollers** side by side, as wide as the car, with the
+Dyno within six blocks. Drive the wheels that do the driving on to them, get out, and right-click the Dyno. **Run** straps the
+car down and takes it from idle to its redline, wheels turning, with the engine howling; the graph is on the Dyno's own
+screen too, for anyone standing by.
+
+- **The graph** shows power and torque over the revs. Point at it to read it. After a change, the last run stays behind the
+  new one, and the numbers say what it gained or lost.
+- **Under it:** peak power and torque, the top speed and whether power or the gears hold it back, how long it takes to get
+  going, and the **weak link**, if a fuel pump or a gearbox can't pass all of the power on.
+- **Pressure** is how hard the engine is pushed against what its weakest part takes, and **knock** how near the fuel is to going
+  off too soon, which costs power and wears it out. Past the mark, it can blow, there on the rollers or out on the road.
+
+| Dial | It's on | How far | |
+| --- | --- | --- | --- |
+| Gearing | the differential | 25% shorter to 25% longer | Short gears pull harder, long ones go faster if there's the power for it |
+| Boost | a turbo or a supercharger | 30% less to 60% more (superchargers 20% to 40%) | More power, heat, pressure and knock |
+| Timing | the ignition | 4° to 8° either way, by the ignition | A little early makes more power, too early knocks |
+| Fuel Mixture | the fuel pump | 12% to 24% either way, by the pump | Rich runs cool and burns more, lean saves fuel and runs hot |
+| Front and Rear Height | coilovers or air suspension | 9 cm either way, or 13 cm down to 16 cm up on air | Low grips the road, high clears the rough |
+
+What's set stays with the part, on or off the car, and a blueprint keeps it. Cars from the workbench don't go on a dyno: they
+have the Tuning Bench.
 
 ### Liveries
 
@@ -1347,7 +1420,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 39 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 43 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1390,6 +1463,10 @@ before it (or the one before that) is done.
 | Pick-a-Part | Take a part off a wreck | Some Assembly Required |
 | Back From the Dead (goal) | Restore a wreck; 50 experience | Pick-a-Part |
 | Best in Show (challenge) | Take a restored wreck to class A or better; 100 experience | Back From the Dead |
+| Block Party (goal) | Put an engine together on an Engine Stand | Some Assembly Required |
+| Threw a Rod | Ask more of an engine than what's in it can take, and blow it up | Block Party |
+| On the Rollers | Measure a custom car on a dyno | Some Assembly Required |
+| Four Digits (challenge) | Make 1,000 horsepower on a dyno; 100 experience | On the Rollers |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -1399,7 +1476,8 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
+`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `engine_builder`,
+`blown_engine`, `dyno`, `dyno_power`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -1423,6 +1501,9 @@ optional `min`, so a datapack can add its own.
 | Livestock Trailer Body | iron bars in the top corners, iron bar, hay bale, iron bar across the middle, iron ingots along the bottom |
 | Semi Livestock Trailer Body | as the Livestock Trailer Body, with an iron ingot in the top middle |
 | Repair Bench | iron ingot, anvil, iron ingot on top, iron gear, chest, iron gear across the middle, iron legs |
+| Engine Stand | iron gear and iron ingot; red dye and iron ingot; iron ingot, iron block, iron ingot along the bottom |
+| Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
+| Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
 | Car Dealership | paper, any sign, paper on top, iron ingot, gold ingot, iron ingot across the middle, iron ingot, chest, iron ingot below |
@@ -1703,6 +1784,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.overheating` | `true` | Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of |
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
+| `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
@@ -1730,7 +1812,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1746,6 +1828,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
+./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
+./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
 ./gradlew runClient -Pshowcase=trade      # painting a livery on a custom car, trading one in, selling one, drawing a blueprint, its code and its shopping list
@@ -1858,8 +1942,8 @@ The car's front faces north (−Z), and the driver's side is **−X** in Blockbe
 of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
-benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button) and `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence); `doors.py`
+benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
+cars, scrap heaps, tire stacks and corrugated fence) and `tuning.py` (the engine stand, the dyno and its rollers); `doors.py`
 draws the garage doors' textures. What's drawn in code has to match them: a pump is two blocks tall and faces north, its
 screen's face at z = 3, 19 to 26 pixels up, and its sign's face at z = 3, 28 to 32 up, because that's where the lit
 price and the fuel's name are drawn.
@@ -1895,7 +1979,8 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)

@@ -1918,7 +1918,13 @@ public final class DevShowcase {
             at(195 + i * 14, mc -> hover(mc, 4.0, 4.0));
             at(206 + i * 14, mc -> shot(mc, "bench_11_" + id));
         }
-        at(240, mc -> mc.stop());
+        List<String> inside = List.of("block_v8", "heads_four_valve", "cam_race");
+        for (int i = 0; i < inside.size(); i++) {
+            String id = inside.get(i);
+            at(238 + i * 14, mc -> showPart(mc, id, com.reiko.cars.custom.PartKind.Group.ENGINE, com.reiko.cars.custom.Grade.STOCK));
+            at(250 + i * 14, mc -> shot(mc, "bench_12_" + id));
+        }
+        at(282, mc -> mc.stop());
     }
 
     private static int partRecipe(Minecraft minecraft, String part) {
@@ -2080,6 +2086,7 @@ public final class DevShowcase {
             for (int i = 0; i < blocks.size(); i++) { // and one of each
                 stand(level, i % 6 * 3 - 8, 40 + i / 6 * 4, engineStage(blocks.get(i), 11));
             }
+            stand(level, 0, 60, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("engine_i6")).withRust(com.reiko.cars.custom.Rust.ROTTEN));
         }));
         at(40, mc -> aim(mc, 0.5, -59.3, 0.5, 1.2, 0.9, 1.9));
         at(50, mc -> shot(mc, "engine_01_stand"));
@@ -2109,7 +2116,7 @@ public final class DevShowcase {
         at(210, mc -> shot(mc, "engine_08_turned"));
         at(211, mc -> {
             mc.options.hideGui = true;
-            aim(mc, 0.5, -59.4, 20.5, 0.8, 1.6, 6.6);
+            aim(mc, 0.5, -59.4, 20.5, 0.0, 1.0, 4.4);
         });
         at(225, mc -> shot(mc, "engine_09_stages"));
         at(226, mc -> aim(mc, 0.5, -59.0, 42.0, 1.0, 4.0, 9.0));
@@ -2123,6 +2130,13 @@ public final class DevShowcase {
             at(t + 9, mc -> shot(mc, "engine_11_" + name));
             t += 10;
         }
+        at(t, mc -> { // one off a wreck, to brush up
+            mc.options.hideGui = false;
+            hold(mc, new ItemStack(ModItems.WIRE_BRUSH.get()));
+            aimAt(mc, (com.reiko.cars.custom.EngineStandBlockEntity) mc.level.getBlockEntity(new BlockPos(0, -60, 60)), com.reiko.cars.custom.PartSlot.COVERS, "covers_stamped", 1.2, 0.8, 1.5);
+        });
+        at(t + 9, mc -> shot(mc, "engine_12_rusty"));
+        t += 10;
         at(t, mc -> mc.stop());
     }
 
@@ -2181,7 +2195,23 @@ public final class DevShowcase {
         at(522, mc -> press(mc, mc.options.keyUse, false));
         at(530, mc -> hover(mc, 4.0, 4.0));
         at(540, mc -> shot(mc, "dyno_08_compare"));
-        at(545, mc -> mc.stop());
+        at(541, mc -> server(mc, player -> { // the same car on air, let all the way down, and pumped all the way up
+            ServerLevel level = player.serverLevel();
+            for (int i = -1; i <= 1; i++) {
+                com.reiko.cars.custom.Build build = cars[0].build();
+                for (com.reiko.cars.custom.PartSlot slot : List.of(com.reiko.cars.custom.PartSlot.FRONT_SUSPENSION, com.reiko.cars.custom.PartSlot.REAR_SUSPENSION)) {
+                    build = build.with(slot, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_air")).withSetting(i * 5));
+                }
+                custom(level, CarType.CRUISER_FRAME, build, 0.5, 30.5 + i * 5.4, 0.0F);
+            }
+        }));
+        at(542, mc -> {
+            mc.player.closeContainer();
+            mc.options.hideGui = true;
+            aim(mc, 0.5, -59.5, 30.5, 7.6, 0.6, 0.0);
+        });
+        at(565, mc -> shot(mc, "dyno_09_heights"));
+        at(570, mc -> mc.stop());
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

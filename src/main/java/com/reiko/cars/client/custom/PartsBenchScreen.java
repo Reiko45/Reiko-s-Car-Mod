@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
  * on them, a player gets a page more: what's still to be made for it.
  */
 public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
-    private static final int WIDTH = 262;
+    private static final int WIDTH = 298;
     private static final int HEIGHT = 208;
     private static final int LIST_X = 8;
     private static final int LIST_Y = 37;
@@ -414,7 +414,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             PartPreview.draw(graphics, part, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, x1 - x0 - 6, y1 - y0 - 6, yaw);
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, (x0 + x1) / 2.0F, y0 + (y1 - y0) * 0.36F,
-                    (x1 - x0) * 0.72F, yaw);
+                    (y1 - y0) * 1.73F, yaw);
         } else {
             graphics.renderItem(stack, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 8);
         }

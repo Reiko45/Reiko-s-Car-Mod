@@ -208,7 +208,7 @@ entry('getting_started', 'advancements', 'Advancements', 'minecraft:knowledge_bo
          'tuning kit and a race), trailers, and the driving jobs.'),
     image('advancement_toast', 'Five cars to your name: a goal reached.'),
     text('The hardest:$(li)$(l)Cross Country$(): 10,000 blocks without getting out, worth 100 experience$(li)$(l)Fleet Owner$(): '
-         'five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
+         'five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Four Digits$(): 1,000 horsepower on a dyno$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
          'Road Paver in one go'),
     image('advancements', 'The Reiko\'s Cars tab, with your first drive at its root.'),
 ], sort=3)
@@ -534,7 +534,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)14 frames$() and over 250 parts.'),
+         'you put in it.$(br2)There are $(l)14 frames$() and over 300 parts.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
@@ -550,12 +550,13 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
          '$(br2)The panel lists what\'s left; when it says $(l)Ready to drive$(), fill it up and go.'),
     craft('car_wrench'),
     text('Then it\'s a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair '
-         'Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don\'t go on it. To tune it, change its parts.'),
+         'Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don\'t go on it. To tune it, change its parts, or put it on a '
+         + L('custom/dyno', 'Dyno') + '.'),
 ], sort=0, priority=True)
 
 entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
-    text(f'A {I("parts_bench")} makes every frame and part. Its tabs are frames, mechanical parts, wheels, the exterior and the '
-         'interior. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
+    text(f'A {I("parts_bench")} makes every frame and part. Its tabs are frames, mechanical parts, what goes inside an engine, wheels, the '
+         'exterior and the interior. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
          'square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors.'),
     craft('parts_bench'),
     image('parts_bench', 'What it takes is along the bottom, in red if you\'re short.'),
@@ -565,8 +566,8 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
 ], sort=1)
 
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
-    text('$(l)Engine:$() 13 to choose from, in four sizes. It has to fit the frame\'s engine bay. A diesel burns diesel and needs no '
-         'ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
+    text('$(l)Engine:$() 13 to choose from, in four sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
+         'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
          'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat.'),
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
@@ -583,6 +584,49 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
          'light car is quicker, stops sooner and burns less.'),
 ], sort=3)
 
+entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
+    text(f'An engine from the bench comes in one piece, and it\'s fine. One you build yourself, on an {I("engine_stand")}, can be a lot '
+         'more: 11 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the '
+         + L('custom/parts_bench', 'Parts Bench') + ', on the engine page. A rotary and a diesel take a few parts of their own.'),
+    craft('engine_stand'),
+    text(f'$(li)Click {USE} on the stand with a block to put it on.$(li)Hold a part and look at the engine: it goes in where the green ghost '
+         f'is, as on a car. Do its bolts up with a {I("car_wrench")}.$(li)With an empty hand, {USE} rolls the engine over. Sneak as well to take '
+         'it off.$(li)When it says $(l)Ready to go in a car$(), carry it to one.'),
+    image('engine_build', 'A forged crank, finger-tight.'),
+    text('$(l)In this order:$() the $(l)crankshaft$(), the $(l)rods$(), the $(l)pistons$(), the $(l)gaskets$(), the $(l)heads$(), the '
+         '$(l)camshaft$() and the $(l)valvetrain$(). The $(l)timing set$() goes on the front, the $(l)flywheel$() on the back, the '
+         '$(l)oil pan$() underneath and the $(l)valve covers$() on top.$(br2)Something in the way? The panel says what.'),
+    image('engine_stages', 'From a bare block to a whole V8.'),
+    text('$(l)More air:$() better heads make more power. A race cam moves it all up high: nothing at a stoplight, everything at the '
+         'redline. A towing cam does the reverse, and an economy cam saves fuel.$(br2)$(l)More revs:$() stiffer valve springs, '
+         'lighter rods and a lighter crank let it spin faster. You need both for a race cam to be worth it.'),
+    text('$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with a turbo.$(br2)$(l)Strength:$() an '
+         'engine is as strong as the weakest of its crank, rods, pistons and gaskets. Its panel says how much boost it\'s good for. '
+         'Forged parts take a lot. A stroker crank makes any block bigger.'),
+    text('$(l)Too much$() and something lets go, with a bang. In an engine you built, only the weakest part is scrap: take the engine to '
+         'the stand and put in a better one. An engine in one piece is finished until it\'s repaired.$(br2)You can open up a one-piece '
+         f'engine on the stand too. What\'s in a rusty one is rusty: use a {I("wire_brush")}.'),
+], sort=4)
+
+entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
+    text(f'A {I("dyno")} measures what a custom car really makes, and lets you tune it.$(br2)Lay {I("dyno_rollers")} side by side, wide enough '
+         f'for the car, with the Dyno near them. Drive on until the wheels sit on the rollers, get out, and click {USE} on the Dyno. '
+         '$(l)Run$() takes the engine from idle to its redline.'),
+    craft('dyno', 'dyno_rollers'),
+    image('dyno_car', 'Strapped down.'),
+    text('The graph shows power in blue and torque in orange, all the way up the revs. Point at it to read it. After a change, the run '
+         'before stays behind the new one.$(br2)Below are the top speed and what holds it back, how hard it pulls, and the '
+         '$(l)weak link$(): a fuel pump or a gearbox that can\'t pass all that power on.'),
+    image('dyno_graph', 'The same car, before and after.'),
+    text('$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)'
+         '$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)'
+         '$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers or air suspension.'),
+    text('Watch the bars. $(l)Pressure$() is how hard the engine\'s pushed, against what its weakest part can hold. $(l)Knock$() is the fuel '
+         'going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the '
+         'dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off.'),
+    image('dyno_heights', 'Pumped up, as it came, and let down.'),
+], sort=5)
+
 entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
     text('$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, '
          'backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little '
@@ -596,7 +640,7 @@ entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
          'second color and a race number. They\'re free.$(br2)Pick a row, a color for it, and a style with the arrows. The picture '
          'shows it on your car; $(l)Paint it on$() makes it so.'),
     image('custom_livery', 'Every hot rod needs some.'),
-], sort=4)
+], sort=6)
 
 entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
     text(f'A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click {USE} on your car with a blank one to '
@@ -607,7 +651,7 @@ entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
     text('With one in your pockets, the ' + L('custom/parts_bench', 'Parts Bench') + ' has a $(l)Blueprint$() button: everything still to '
          'make, on one page.$(br2)$(l)Sharing:$() craft it with blank ones to copy it. Or press $(l)Copy code$() and send the text to a '
          'friend, on any server. They unroll a blank one and press $(l)Paste code$().'),
-], sort=6)
+], sort=8)
 entry('custom', 'styles', 'Kits and Underglow', 'reikocars:underglow_rainbow', [
     text('$(l)Widebody kits:$() Riveted, Box, Time Attack and Trophy Truck. Each is a set of fenders, bumpers and skirts for any frame, and the '
          'fenders push the wheels out to fill them. Mix the pieces as you like.$(br2)$(l)Roof loads:$() racks, skis, bikes, a kayak, a tent, '
@@ -619,7 +663,7 @@ entry('custom', 'styles', 'Kits and Underglow', 'reikocars:underglow_rainbow', [
     text('$(l)Exhaust tips$() go on the ends of any exhaust, and change how loud the car is.$(br2)$(l)Flame-Thrower$() and $(l)Dragon$() tips '
          'spit fire: go fast, then lift off the gas.$(br2)A $(l)three-wheeler$() takes three rims, tires and brakes, not four.'),
     image('custom_flames', 'Lifting off.'),
-], sort=5)
+], sort=7)
 
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '
@@ -628,7 +672,7 @@ entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A $(l)crash$() works bolts loose on the side it hit, and a hard one knocks bumpers, doors and mirrors clean off. Roll cages and '
          'steel bumpers take some of the blow.$(br2)$(l)Class:$() the panel gives a finished car a score, from class $(l)F$() (it moves) '
          'to class $(l)S$(). An ordinary car from the workbench would be about a C.'),
-], sort=7)
+], sort=9)
 
 entry('custom', 'junkyards', 'Junkyards and Wrecks', 'reikocars:crushed_car', [
     text('Out in the country there are $(l)junkyards$(): a fence of rusty iron, a wall of crushed cars, and rows of wrecks nobody '
@@ -653,7 +697,7 @@ entry('custom', 'junkyards', 'Junkyards and Wrecks', 'reikocars:crushed_car', [
     text(f'$(l)Scrap:$() break scrap heaps and crushed cars for {I("scrap_metal")}. Now and then a heap has a part in it that '
          'somebody missed. Parts you don\'t want can be melted down for it in a $(item)Blast Furnace$(). Scrap smelts into '
          'iron.$(br2)Crushed cars, tire stacks and corrugated fence can be made too, for a yard of your own.'),
-], sort=6)
+], sort=10)
 
 # -- Garages --
 

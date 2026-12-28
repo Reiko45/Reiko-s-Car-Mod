@@ -64,7 +64,7 @@ public enum PartKind {
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, WHEELS, EXTERIOR, INTERIOR, ENGINE;
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));

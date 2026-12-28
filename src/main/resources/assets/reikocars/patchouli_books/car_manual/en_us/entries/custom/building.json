@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The cars at the $(l:getting_started/workbench)Car Workbench$(/l) come ready made. A $(l)custom car$() is one you put together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what you put in it.$(br2)There are $(l)14 frames$() and over 250 parts."
+      "text": "The cars at the $(l:getting_started/workbench)Car Workbench$(/l) come ready made. A $(l)custom car$() is one you put together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what you put in it.$(br2)There are $(l)14 frames$() and over 300 parts."
     },
     {
       "type": "patchouli:image",
@@ -50,7 +50,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Then it's a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don't go on it. To tune it, change its parts."
+      "text": "Then it's a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don't go on it. To tune it, change its parts, or put it on a $(l:custom/dyno)Dyno$(/l)."
     }
   ],
   "priority": true

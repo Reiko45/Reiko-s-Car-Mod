@@ -11,7 +11,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SHOTS = f'{REPO}/run/screenshots'
 OUT = f'{REPO}/src/main/resources/assets/reikocars/textures/gui/guide'
 
-# picture: (screenshot, crop box x0, y0, x1, y1) on the 854x480 screenshot
+# picture: (screenshot, crop box x0, y0, x1, y1) on the 854x480 screenshot; or several boxes of a size, to go one above another
 CROPS = {
     'bus_route': ('338_bus_villagers_aboard', 188, 20, 568, 400),
     'bus_shelter': ('331_bus_shelter', 200, 40, 600, 440),
@@ -80,15 +80,24 @@ CROPS = {
     'custom_livery': ('trade_03_livery_flames', 238, 0, 612, 374),  # -Pshowcase=trade
     'blueprint': ('trade_11_parts', 122, 32, 730, 448),
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
-    'parts_bench': ('bench_02_frames', 160, 28, 694, 448),
+    'parts_bench': ('bench_02_frames', 124, 28, 730, 450),
+    'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
+    'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
+    'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
+    'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
+    'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }
 
 
 def picture(shot, box):
-    crop = Image.open(f'{SHOTS}/{shot}.png').convert('RGB').crop(box)
-    w, h = crop.size
+    whole = Image.open(f'{SHOTS}/{shot}.png').convert('RGB')
+    parts = [whole.crop(box[i:i + 4]) for i in range(0, len(box), 4)]
+    w, h = parts[0].width, sum(part.height for part in parts)
+    crop = Image.new('RGB', (w, h))
+    for i, part in enumerate(parts):
+        crop.paste(part, (0, i * part.height))
     scale = 200.0 / max(w, h)
     small = crop.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
     frame = Image.new('RGB', (200, 200), tuple(int(c) for c in ImageStat.Stat(crop).mean))

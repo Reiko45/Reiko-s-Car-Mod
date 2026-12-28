@@ -2,7 +2,7 @@
   "name": "Loose Parts",
   "icon": "reikocars:car_wrench",
   "category": "reikocars:custom",
-  "sortnum": 7,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:text",

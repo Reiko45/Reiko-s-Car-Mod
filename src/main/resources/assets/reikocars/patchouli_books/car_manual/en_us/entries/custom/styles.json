@@ -2,7 +2,7 @@
   "name": "Kits and Underglow",
   "icon": "reikocars:underglow_rainbow",
   "category": "reikocars:custom",
-  "sortnum": 5,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",

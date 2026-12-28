@@ -1,0 +1,53 @@
+{
+  "name": "The Dyno",
+  "icon": "reikocars:dyno",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Dyno$() measures what a custom car really makes, and lets you tune it.$(br2)Lay $(item)Dyno Rollers$() side by side, wide enough for the car, with the Dyno near them. Drive on until the wheels sit on the rollers, get out, and click $(k:key.use) on the Dyno. $(l)Run$() takes the engine from idle to its redline."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:dyno",
+      "recipe2": "reikocars:dyno_rollers"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dyno_car.png"
+      ],
+      "border": true,
+      "text": "Strapped down."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The graph shows power in blue and torque in orange, all the way up the revs. Point at it to read it. After a change, the run before stays behind the new one.$(br2)Below are the top speed and what holds it back, how hard it pulls, and the $(l)weak link$(): a fuel pump or a gearbox that can't pass all that power on."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dyno_graph.png"
+      ],
+      "border": true,
+      "text": "The same car, before and after."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers or air suspension."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Watch the bars. $(l)Pressure$() is how hard the engine's pushed, against what its weakest part can hold. $(l)Knock$() is the fuel going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dyno_heights.png"
+      ],
+      "border": true,
+      "text": "Pumped up, as it came, and let down."
+    }
+  ]
+}
