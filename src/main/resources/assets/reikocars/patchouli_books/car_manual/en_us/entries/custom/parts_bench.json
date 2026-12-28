@@ -1,0 +1,28 @@
+{
+  "name": "The Parts Bench",
+  "icon": "reikocars:parts_bench",
+  "category": "reikocars:custom",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Parts Bench$() makes every frame and part. Its tabs are frames, mechanical parts, wheels, the exterior and the interior. Click a part to see it turn, what it does and what it takes; the bench uses what you're carrying. A green square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:parts_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/parts_bench.png"
+      ],
+      "border": true,
+      "text": "What it takes is along the bottom, in red if you're short."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Grades:$() mechanical parts come in four.$(li)$(l)Junk$(): half the materials. Weak, heavy, and soon worn out$(li)$(l)Stock$(): what it says on the box$(li)$(l)Sport$(): 12% better, for a few gold gears$(li)$(l)Race$(): 25% better and lighter, for gold and diamond gears$(br2)Mix them as you like."
+    }
+  ]
+}

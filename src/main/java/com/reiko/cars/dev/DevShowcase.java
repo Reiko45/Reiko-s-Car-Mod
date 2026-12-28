@@ -1259,6 +1259,14 @@ public final class DevShowcase {
                         custom(level, CarType.CRUISER_FRAME, stage(CarType.CRUISER_FRAME, i), -6.0 + i * 4.0, 60.0, 0.0F);
                     }
                 }
+                if (only.isEmpty() || only.contains("lineup")) {
+                    CarType[] back = {CarType.HAULER_FRAME, CarType.VAN_FRAME, CarType.LIMO_FRAME, CarType.OFF_ROAD_FRAME, CarType.PICKUP_FRAME, CarType.CRUISER_FRAME};
+                    CarType[] front = {CarType.MIDSIZE_FRAME, CarType.HOT_ROD_FRAME, CarType.SPORT_FRAME, CarType.BUGGY_FRAME, CarType.COMPACT_FRAME, CarType.MICRO_FRAME};
+                    for (int i = 0; i < 6; i++) {
+                        custom(level, back[i], com.reiko.cars.custom.Examples.of(back[i]), -6.5 + i * 2.6, 85.0 + back[i].length * 0.5, 180.0F);
+                        custom(level, front[i], com.reiko.cars.custom.Examples.of(front[i]), -5.5 + i * 2.2, 80.0, 180.0F);
+                    }
+                }
             });
         });
         int t = 70;
@@ -1283,6 +1291,11 @@ public final class DevShowcase {
                 at(t + FLEET_SPAN - 1, mc -> shot(mc, "custom_stage_" + stage));
                 t += FLEET_SPAN;
             }
+        }
+        if (only.isEmpty() || only.contains("lineup")) {
+            at(t, mc -> aim(mc, 0.0, -59.6, 81.0, 2.6, 3.0, -7.4));
+            at(t + 20, mc -> shot(mc, "custom_lineup"));
+            t += 22;
         }
         at(t, mc -> {
             mc.options.hideGui = false;
@@ -1321,6 +1334,7 @@ public final class DevShowcase {
         at(40, mc -> shot(mc, "bench_01_block"));
         at(41, mc -> press(mc, mc.options.keyUse, true));
         at(43, mc -> press(mc, mc.options.keyUse, false));
+        at(50, mc -> hover(mc, 4.0, 4.0));
         at(60, mc -> shot(mc, "bench_02_frames"));
         at(61, mc -> showPart(mc, "engine_v8", com.reiko.cars.custom.PartKind.Group.MECHANICAL, com.reiko.cars.custom.Grade.STOCK));
         at(75, mc -> shot(mc, "bench_03_v8"));
@@ -1430,7 +1444,7 @@ public final class DevShowcase {
         at(178, mc -> shot(mc, "build_08_rim_ghost"));
         // Taking things off: the hood, and what's under it.
         at(179, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
-        at(180, mc -> aimAt(mc, cars[2], com.reiko.cars.custom.PartSlot.HOOD, "hood_cowl", 1.9, 2.0, 1.2));
+        at(180, mc -> aimAt(mc, cars[2], com.reiko.cars.custom.PartSlot.HOOD, "hood_cowl", 1.3, 2.4, 0.9));
         at(190, mc -> shot(mc, "build_09_hood_wrench"));
         at(191, mc -> press(mc, mc.options.keyShift, true));
         at(200, mc -> shot(mc, "build_10_hood_loosen"));

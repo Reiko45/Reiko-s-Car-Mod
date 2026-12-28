@@ -1,0 +1,32 @@
+{
+  "name": "Bodywork and Paint",
+  "icon": "reikocars:hood_scoop",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little weight. Leaving them off costs a little speed to the wind."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_lineup.png"
+      ],
+      "border": true,
+      "text": "Same bench, different ideas."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Paint:$() every panel has a color of its own. Hold a dye and click $(k:key.use) on a part to paint that part; sneak and click to paint the whole car. Click with other dyes to mix colors.$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. You can't get in until it has seats."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_paint.png"
+      ],
+      "border": true,
+      "text": "One yellow door."
+    }
+  ]
+}

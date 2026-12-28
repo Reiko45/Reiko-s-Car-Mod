@@ -1,0 +1,108 @@
+{
+  "name": "Frames",
+  "icon": "reikocars:sport_frame",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every frame has its own size, seats and engine bay, from size 1 to 4. Bigger ones are heavier.$(br2)The frame decides the shape of what goes on it: the same hood comes out short on a compact and long on a cruiser.$(br2)To tow, a pickup or an off-roader needs a $(item)Steel Step Bumper$(). The hauler has its own hitch."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:micro_frame",
+      "scale": 0.695,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 1$()$(br)Tiny, and easy to park",
+      "offset": -0.125
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:compact_frame",
+      "scale": 0.624,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 2$()$(br)Short and nimble",
+      "offset": -0.175
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:midsize_frame",
+      "scale": 0.599,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 3$()$(br)Takes almost any engine",
+      "offset": -0.225
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:cruiser_frame",
+      "scale": 0.518,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 4$()$(br)Long hood, long trunk",
+      "offset": -0.25
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:sport_frame",
+      "scale": 0.65,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Low and wide, with a low hood",
+      "offset": -0.325
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:hot_rod_frame",
+      "scale": 0.59,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Big back wheels, engine out front",
+      "offset": -0.175
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:buggy_frame",
+      "scale": 0.683,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)Bent tube; its engine is in the back",
+      "offset": -0.125
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:limo_frame",
+      "scale": 0.433,
+      "rotate": true,
+      "text": "$(l)8$() seats · engine bay $(l)size 3$()$(br)Four rows of seats",
+      "offset": -0.25
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:pickup_frame",
+      "scale": 0.623,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Room for a bed; tows",
+      "offset": -0.175
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:off_road_frame",
+      "scale": 0.586,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 4$()$(br)Tall, on big wheels; tows",
+      "offset": -0.1
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:hauler_frame",
+      "scale": 0.502,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 4$()$(br)Made for towing trailers",
+      "offset": -0.15
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:van_frame",
+      "scale": 0.529,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)The rest is for cargo",
+      "offset": -0.175
+    }
+  ]
+}

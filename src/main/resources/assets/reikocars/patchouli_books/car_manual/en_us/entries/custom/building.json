@@ -1,0 +1,57 @@
+{
+  "name": "Building a Custom Car",
+  "icon": "reikocars:hot_rod_frame",
+  "category": "reikocars:custom",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The cars at the $(l:getting_started/workbench)Car Workbench$(/l) come ready made. A $(l)custom car$() is one you put together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what you put in it.$(br2)There are $(l)12 frames$() and over 200 parts."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_stages.png"
+      ],
+      "border": true,
+      "text": "Halfway there: running gear, wheels and seats, and no body yet."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Make a frame and some parts at a $(item)Parts Bench$() ($(l:custom/parts_bench)the next page$(/l)).$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it goes; click $(k:key.use) to put it there. If it's $(l)red$(), the panel beside it says why.$(li)Do its bolts up with a $(item)Mechanic's Wrench$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_ghost.png"
+      ],
+      "border": true,
+      "text": "An engine, about to go in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Bolts:$() a part goes on finger-tight. With the wrench in your hand, hold $(k:key.use) on it until every bolt's done up. Hold $(k:key.sneak) as well to undo them; with none left, the part comes off into your pockets.$(br2)To reach a part behind another, sneak and scroll. BuildCraft's wrench does as well as ours."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_bolts.png"
+      ],
+      "border": true,
+      "text": "Two of six done. Under them, what the car still needs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What goes first:$() brakes and rims need the suspension, tires need rims, the transmission needs the engine, and the drivetrain the transmission. Take the hood off to get at the engine. A tall engine needs a hood with a scoop or a cutout.$(br2)The panel lists what's left; when it says $(l)Ready to drive$(), fill it up and go."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:car_wrench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Then it's a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair Bench, sell it, or pick it up (it keeps its parts).$(br2)The Tuning Bench does nothing for it. To tune it, change its parts."
+    }
+  ],
+  "priority": true
+}

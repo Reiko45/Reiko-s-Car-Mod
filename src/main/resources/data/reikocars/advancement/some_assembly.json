@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:parts_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.some_assembly.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.some_assembly.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "first_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "first_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "first_part"
+    ]
+  ]
+}

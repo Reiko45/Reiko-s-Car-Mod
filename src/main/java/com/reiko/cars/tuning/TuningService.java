@@ -113,6 +113,9 @@ public final class TuningService {
         if (!mayTune(player, car)) {
             return ShopActionResult.fail("tuning.reikocars.not_yours", car.kindName(), car.ownerName());
         }
+        if (car.carType().isCustom()) {
+            return ShopActionResult.fail("tuning.reikocars.custom", car.kindName());
+        }
         return null;
     }
 

@@ -66,6 +66,13 @@ CROPS = {
     'wheel_loader': ('412_loader_tipping', 250, 130, 560, 440),
     'crane': ('414_crane_car', 290, 40, 620, 370),
     'crane_seat': ('419_crane_seat', 250, 20, 610, 380),
+    'custom_stages': ('custom_stage_2', 210, 100, 590, 480),  # -Pshowcase=custom, and build and partsbench, all with -Pclean
+    'custom_lineup': ('custom_lineup', 60, 110, 710, 370),
+    'custom_ghost': ('build_01_engine_ghost', 310, 70, 770, 330),
+    'custom_bolts': ('build_03_tightening', 310, 70, 770, 330),
+    'custom_paint': ('build_12_painted_door', 190, 60, 745, 395),
+    'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
+    'parts_bench': ('bench_02_frames', 160, 28, 694, 448),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }

@@ -11,7 +11,8 @@ RES = REPO + '/src/main/resources'
 BOOK = 'car_manual'
 OUT = f'{RES}/assets/reikocars/patchouli_books/{BOOK}/en_us'
 LANG = json.load(open(f'{RES}/assets/reikocars/lang/en_us.json'))
-RECIPES = {f[:-5] for f in os.listdir(f'{RES}/data/reikocars/recipe')}
+RECIPES = {f[:-5] for f in os.listdir(f'{RES}/data/reikocars/recipe') if f.endswith('.json')}
+ADVANCEMENTS = len(os.listdir(f'{RES}/data/reikocars/advancement'))
 IMAGES = set()
 
 
@@ -133,15 +134,16 @@ category('vehicles/trucks', 'Work Vehicles', 'Diesel trucks, tow trucks, vans, t
 category('vehicles/machines', 'Construction', 'The excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 4, 'vehicles')
 category('vehicles/service', 'Public Service', 'The taxi, bus, police car, ambulance and fire truck.', 'reikocars:city_bus', 5, 'vehicles')
 category('vehicles/trailers', 'Trailers', 'The semi\'s trailers, campers and livestock trailers.', 'reikocars:box_trailer', 6, 'vehicles')
-category('fuel', 'Fuel and Charging', 'Gasoline, diesel and electricity: where they come from and how to sell them.', 'reikocars:gas_pump', 3)
-category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Bench, tow broken cars, wash dirty ones.', 'reikocars:repair_bench', 4)
-category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 5)
-category('roads', 'Roads and Traffic', 'Asphalt, markings, the road paver, traffic lights, cameras, parking meters and tolls.', 'reikocars:traffic_light', 6)
-category('construction', 'Construction', 'Working the excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 7)
-category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, and parking garages.', 'reikocars:garage_door', 8)
-category('business', 'Money and Business', 'Selling cars, dealerships, loans, rentals, impound lots, insurance, the DMV and jobs.', 'reikocars:dealership', 9)
-category('services', 'Public Services', 'Bus routes, mail, emergency vehicles and the work trucks.', 'reikocars:bus_stop_sign', 10)
-category('tuning', 'Tuning and Racing', 'Upgrade kits, liveries, and race tracks.', 'reikocars:tuning_bench', 11)
+category('custom', 'Custom Cars', 'Building a car of your own, part by part, on a bare frame.', 'reikocars:hot_rod_frame', 3)
+category('fuel', 'Fuel and Charging', 'Gasoline, diesel and electricity: where they come from and how to sell them.', 'reikocars:gas_pump', 4)
+category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Bench, tow broken cars, wash dirty ones.', 'reikocars:repair_bench', 5)
+category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 6)
+category('roads', 'Roads and Traffic', 'Asphalt, markings, the road paver, traffic lights, cameras, parking meters and tolls.', 'reikocars:traffic_light', 7)
+category('construction', 'Construction', 'Working the excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 8)
+category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, and parking garages.', 'reikocars:garage_door', 9)
+category('business', 'Money and Business', 'Selling cars, dealerships, loans, rentals, impound lots, insurance, the DMV and jobs.', 'reikocars:dealership', 10)
+category('services', 'Public Services', 'Bus routes, mail, emergency vehicles and the work trucks.', 'reikocars:bus_stop_sign', 11)
+category('tuning', 'Tuning and Racing', 'Upgrade kits, liveries, and race tracks.', 'reikocars:tuning_bench', 12)
 
 def off_roaders():
     """The vehicles that keep their speed off-road (CarType's off-road column), by name."""
@@ -201,12 +203,12 @@ entry('getting_started', 'workbench', 'The Car Workbench', 'reikocars:car_workbe
 ], sort=2)
 
 entry('getting_started', 'advancements', 'Advancements', 'minecraft:knowledge_book', [
-    text('The mod has its own tab of $(thing)advancements$() (press ' + K('key.advancements') + '): 28 of them, starting with your first '
-         'drive. Its branches: road trips, fuel, owning cars, the law, looking after a car (from a wash to a dent, a repair, a '
+    text('The mod has its own tab of $(thing)advancements$() (press ' + K('key.advancements') + f'): {ADVANCEMENTS} of them, starting with your first '
+         'drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a '
          'tuning kit and a race), trailers, and the driving jobs.'),
     image('advancement_toast', 'Five cars to your name: a goal reached.'),
     text('The hardest:$(li)$(l)Cross Country$(): 10,000 blocks without getting out, worth 100 experience$(li)$(l)Fleet Owner$(): '
-         'five cars of your own at once$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
+         'five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a '
          'Road Paver in one go'),
     image('advancements', 'The Reiko\'s Cars tab, with your first drive at its root.'),
 ], sort=3)
@@ -527,6 +529,80 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
     image('crane_seat', 'The outline shows where a block will go.'),
 ], sort=4)
 
+# -- Custom cars --
+
+entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
+    text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
+         'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
+         'you put in it.$(br2)There are $(l)12 frames$() and over 200 parts.'),
+    image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
+    text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
+         f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
+         f'goes; click {USE} to put it there. If it\'s $(l)red$(), the panel beside it says why.$(li)Do its bolts up with a '
+         f'{I("car_wrench")}.'),
+    image('custom_ghost', 'An engine, about to go in.'),
+    text(f'$(l)Bolts:$() a part goes on finger-tight. With the wrench in your hand, hold {USE} on it until every bolt\'s done up. '
+         f'Hold {K("key.sneak")} as well to undo them; with none left, the part comes off into your pockets.$(br2)To reach a part '
+         f'behind another, sneak and scroll. BuildCraft\'s wrench does as well as ours.'),
+    image('custom_bolts', 'Two of six done. Under them, what the car still needs.'),
+    text('$(l)What goes first:$() brakes and rims need the suspension, tires need rims, the transmission needs the engine, and the '
+         'drivetrain the transmission. Take the hood off to get at the engine. A tall engine needs a hood with a scoop or a cutout.'
+         '$(br2)The panel lists what\'s left; when it says $(l)Ready to drive$(), fill it up and go.'),
+    craft('car_wrench'),
+    text('Then it\'s a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair '
+         'Bench, sell it, or pick it up (it keeps its parts).$(br2)The Tuning Bench does nothing for it. To tune it, change its parts.'),
+], sort=0, priority=True)
+
+entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
+    text(f'A {I("parts_bench")} makes every frame and part. Its tabs are frames, mechanical parts, wheels, the exterior and the '
+         'interior. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
+         'square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors.'),
+    craft('parts_bench'),
+    image('parts_bench', 'What it takes is along the bottom, in red if you\'re short.'),
+    text('$(l)Grades:$() mechanical parts come in four.$(li)$(l)Junk$(): half the materials. Weak, heavy, and soon worn out'
+         '$(li)$(l)Stock$(): what it says on the box$(li)$(l)Sport$(): 12% better, for a few gold gears$(li)$(l)Race$(): 25% better '
+         'and lighter, for gold and diamond gears$(br2)Mix them as you like.'),
+], sort=1)
+
+entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
+    text('$(l)Engine:$() 13 to choose from, in four sizes. It has to fit the frame\'s engine bay. A diesel burns diesel and needs no '
+         'ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
+         'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat.'),
+    text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
+         'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
+         'front is light and good in snow, rear gets away harder, and all four pull hardest but weigh the most.'),
+    text('$(l)Heat:$() a powerful engine needs a big $(l)radiator$(). If the gauge on the dashboard turns red, ease off: past boiling, '
+         'the engine wears out fast.$(br2)$(l)Battery:$() it runs the engine\'s electrics, and the $(l)alternator$() charges it. If '
+         'it goes flat, rub $(item)Redstone Dust$() on the car.'),
+    text(f'$(l)Nitrous:$() hold {K("nitrous")} for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the '
+         'bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank '
+         'goes, and a single-speed drive. Charge it at a ' + L('fuel/charging', 'Charging Station') + '.'),
+    image('custom_nitrous', 'On the nitrous, with the gauges for heat, battery and the bottle.'),
+    text('$(l)Front and back$() are set up separately: springs, brakes, rims and tires can all be different. Soft springs and mud '
+         'tires go further off the road; stiff ones and slicks turn sharper on it.$(br2)Everything has a $(l)weight$(), and a '
+         'light car is quicker, stops sooner and burns less.'),
+], sort=3)
+
+entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
+    text('$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, '
+         'backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little '
+         'weight. Leaving them off costs a little speed to the wind.'),
+    image('custom_lineup', 'Same bench, different ideas.'),
+    text(f'$(l)Paint:$() every panel has a color of its own. Hold a dye and click {USE} on a part to paint that part; sneak and click '
+         'to paint the whole car. Click with other dyes to mix colors.$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. '
+         'You can\'t get in until it has seats.'),
+    image('custom_paint', 'One yellow door.'),
+], sort=4)
+
+entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
+    text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '
+         'sooner or later $(l)falls off$() on the road, the faster you go the sooner. You\'ll be told what\'s rattling: stop and '
+         'tighten it.$(br2)What falls off lies where it fell. Go back for it.'),
+    text('A $(l)crash$() works bolts loose on the side it hit, and a hard one knocks bumpers, doors and mirrors clean off. Roll cages and '
+         'steel bumpers take some of the blow.$(br2)$(l)Class:$() the panel gives a finished car a score, from class $(l)F$() (it moves) '
+         'to class $(l)S$(). An ordinary car from the workbench would be about a C.'),
+], sort=5)
+
 # -- Garages --
 
 entry('garages', 'doors', 'Garage Doors', 'reikocars:garage_door', [
@@ -815,6 +891,8 @@ SHORT = {  # shorter notes, to fit under the 3D view; the README has the full on
 TRACKED = ('excavator', 'bulldozer')
 ENGINE = {}
 for f in os.listdir(f'{RES}/data/reikocars/recipe'):
+    if not f.endswith('.json'):
+        continue  # the Parts Bench's, in a folder of their own
     d = json.load(open(f'{RES}/data/reikocars/recipe/{f}'))
     if d.get('type') == 'reikocars:car_assembly':
         ENGINE[f[:-5]] = (d.get('engine', {}).get('item', '').split(':')[-1], d.get('wheels', 4))
@@ -863,6 +941,32 @@ entry('vehicles/motorcycles', 'riding', 'Riding Motorcycles', 'reikocars:motorcy
          'faster you go, and so do their riders. Parked, a bike stands on its kickstand.$(br2)They\'re built with a '
          '$(item)Motorcycle Engine$() and two tires: the front wheel in the front left slot, the back wheel in the rear left.'),
 ], sort=-1)
+
+
+FRAMES = json.load(open(f'{RES}/data/reikocars/custom/frames.json'))['frames']
+FRAME_TEXT = {
+    'micro_frame': 'Tiny, and easy to park',
+    'compact_frame': 'Short and nimble',
+    'midsize_frame': 'Takes almost any engine',
+    'cruiser_frame': 'Long hood, long trunk',
+    'sport_frame': 'Low and wide, with a low hood',
+    'hot_rod_frame': 'Big back wheels, engine out front',
+    'buggy_frame': 'Bent tube; its engine is in the back',
+    'limo_frame': 'Four rows of seats',
+    'pickup_frame': 'Room for a bed; tows',
+    'off_road_frame': 'Tall, on big wheels; tows',
+    'hauler_frame': 'Made for towing trailers',
+    'van_frame': 'The rest is for cargo',
+}
+
+entry('custom', 'frames', 'Frames', 'reikocars:sport_frame', [
+    text('Every frame has its own size, seats and engine bay, from size 1 to 4. Bigger ones are heavier.$(br2)The frame decides the '
+         'shape of what goes on it: the same hood comes out short on a compact and long on a cruiser.$(br2)To tow, a pickup or an '
+         'off-roader needs a $(item)Steel Step Bumper$(). The hauler has its own hitch.'),
+] + [
+    entity(frame, scaled(*DIMS[frame])[0], f'$(l){len(FRAMES[frame]["seats"])}$() seats · engine bay $(l)size {FRAMES[frame]["bay"]}$()$(br){about}',
+           scaled(*DIMS[frame])[1]) for frame, about in FRAME_TEXT.items()
+], sort=2)
 
 
 # ---- writing it out ----

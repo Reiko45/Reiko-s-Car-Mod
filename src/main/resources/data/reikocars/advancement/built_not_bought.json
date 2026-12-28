@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_wrench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.built_not_bought.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.built_not_bought.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_by_hand": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_by_hand"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_by_hand"
+    ]
+  ]
+}

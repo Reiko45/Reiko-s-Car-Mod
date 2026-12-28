@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:exhaust_stock"
+    },
+    "title": {
+      "translate": "advancements.reikocars.was_that_important.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.was_that_important.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_fell_off": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "part_fell_off"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "part_fell_off"
+    ]
+  ]
+}

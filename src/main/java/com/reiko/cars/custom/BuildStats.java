@@ -291,6 +291,6 @@ public final class BuildStats {
 
     /** From F, a rust bucket, to S. */
     public String letter() {
-        return score <= 0 ? "-" : score < 70 ? "F" : score < 90 ? "D" : score < 112 ? "C" : score < 140 ? "B" : score < 175 ? "A" : "S";
+        return score <= 0 ? "-" : score < 82 ? "F" : score < 90 ? "D" : score < 112 ? "C" : score < 140 ? "B" : score < 175 ? "A" : "S";
     }
 }

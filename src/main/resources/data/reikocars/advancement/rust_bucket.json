@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:engine_i3"
+    },
+    "title": {
+      "translate": "advancements.reikocars.rust_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.rust_bucket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rust_bucket": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "rust_bucket"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rust_bucket"
+    ]
+  ]
+}

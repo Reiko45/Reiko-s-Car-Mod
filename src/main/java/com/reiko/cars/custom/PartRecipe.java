@@ -89,12 +89,24 @@ public final class PartRecipe implements Recipe<RecipeInput> {
             out.add(grade == Grade.JUNK ? new SizedIngredient(material.ingredient(), (material.count() + 1) / 2) : material);
         }
         if (grade == Grade.SPORT || grade == Grade.RACE) {
-            out.add(SizedIngredient.of(GOLD_GEARS, 1 + all / 16));
+            add(out, GOLD_GEARS, 1 + all / 16);
         }
         if (grade == Grade.RACE) {
-            out.add(SizedIngredient.of(DIAMOND_GEARS, 1 + all / 20));
+            add(out, DIAMOND_GEARS, 1 + all / 20);
         }
         return out;
+    }
+
+    /** Adds {@code count} of {@code gears}, on top of any it takes already. */
+    private static void add(List<SizedIngredient> materials, TagKey<Item> gears, int count) {
+        for (int i = 0; i < materials.size(); i++) {
+            ItemStack[] items = materials.get(i).getItems();
+            if (items.length > 0 && java.util.Arrays.stream(items).allMatch(stack -> stack.is(gears))) {
+                materials.set(i, new SizedIngredient(materials.get(i).ingredient(), materials.get(i).count() + count));
+                return;
+            }
+        }
+        materials.add(SizedIngredient.of(gears, count));
     }
 
     /** One, made to {@code grade}. */

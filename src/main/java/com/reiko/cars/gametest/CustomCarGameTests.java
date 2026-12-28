@@ -23,7 +23,9 @@ import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartPicker;
+import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import java.util.ArrayList;
@@ -200,6 +202,85 @@ public final class CustomCarGameTests {
         BuildStats electric = new BuildStats(frame, sedan.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_electric"))));
         check(helper, electric.fuel == FuelType.ELECTRIC && electric.tank == 0.0 && !electric.canRun(), "a motor needs a battery pack");
         helper.succeed();
+    }
+
+    /** From a rust bucket to the best there is: the lowest and the highest class are both there to be built. */
+    @GameTest(template = EMPTY)
+    public static void classesRunFromWorstToBest(GameTestHelper helper) {
+        CarType micro = CarType.MICRO_FRAME;
+        BuildStats worst = new BuildStats(FrameKind.of(micro), graded(Examples.of(micro).with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i3"))),
+                Grade.JUNK));
+        check(helper, worst.canRun() && worst.letter().equals("F"), "junk on a micro car: " + worst.letter() + " " + worst.score);
+        CarType sport = CarType.SPORT_FRAME;
+        BuildStats best = new BuildStats(FrameKind.of(sport), graded(Examples.of(sport), Grade.RACE));
+        check(helper, best.canRun() && best.letter().equals("S"), "race parts on a sport car: " + best.letter() + " " + best.score);
+        helper.succeed();
+    }
+
+    /** {@code build} with everything that comes in grades made to {@code grade}. */
+    private static Build graded(Build build, Grade grade) {
+        return Build.of(build.slots().stream().collect(java.util.stream.Collectors.toMap(slot -> slot, slot -> {
+            Fitted fitted = build.get(slot);
+            return fitted.part().kind().graded ? new Fitted(fitted.part(), grade, fitted.bolts(), fitted.color()) : fitted;
+        })));
+    }
+
+    /** Makes parts at the Parts Bench out of what's in the player's pockets. */
+    @GameTest(template = EMPTY)
+    public static void partsBenchMakesParts(GameTestHelper helper) {
+        var recipes = PartRecipe.sorted(helper.getLevel().getRecipeManager());
+        for (CarType type : frames()) {
+            check(helper, recipes.stream().anyMatch(holder -> holder.value().result(Grade.STOCK).is(ModItems.car(type))), "the bench makes a " + type.id());
+        }
+        for (CustomPart part : CustomParts.ALL) {
+            check(helper, recipes.stream().anyMatch(holder -> CustomPartItem.of(holder.value().result(Grade.STOCK)) == part), "the bench makes a " + part.id());
+        }
+        for (var holder : recipes) {
+            for (Grade grade : Grade.values()) {
+                for (var material : holder.value().materials(grade)) {
+                    check(helper, material.getItems().length > 0 && !material.getItems()[0].is(net.minecraft.world.item.Items.BARRIER),
+                            holder.id() + " takes something there is: " + java.util.Arrays.toString(material.getItems()));
+                }
+            }
+        }
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            player.setGameMode(GameType.SURVIVAL);
+            for (String id : List.of("engine_v8", "tire_standard")) {
+                int index = 0;
+                while (CustomPartItem.of(recipes.get(index).value().result(Grade.STOCK)) != CustomParts.get(id)) {
+                    index++;
+                }
+                PartRecipe recipe = recipes.get(index).value();
+                for (Grade grade : recipe.isGraded() ? List.of(Grade.values()) : List.of(Grade.STOCK)) {
+                    for (int times : new int[] {1, PartsBenchMenu.SET}) {
+                        makeParts(helper, player, index, recipe, grade, times);
+                    }
+                }
+            }
+        });
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    /** Gives {@code player} exactly what {@code times} of a part take, and has the bench make them. */
+    private static void makeParts(GameTestHelper helper, ServerPlayer player, int index, PartRecipe recipe, Grade grade, int times) {
+        player.getInventory().clearContent();
+        PartsBenchMenu menu = new PartsBenchMenu(1, player.getInventory());
+        for (var material : recipe.materials(grade)) {
+            for (int left = material.count() * times; left > 0; left -= 64) {
+                player.getInventory().add(material.getItems()[0].copyWithCount(Math.min(left, 64)));
+            }
+        }
+        CustomPart part = CustomPartItem.of(recipe.result(grade));
+        String what = times + " " + grade + " " + part.id();
+        int button = PartsBenchMenu.button(index, grade, times > 1);
+        check(helper, menu.clickMenuButton(player, button), "enough for " + what);
+        int made = player.getInventory().items.stream().filter(stack -> CustomPartItem.of(stack) == part && CustomPartItem.fitted(stack, 0).grade() == grade)
+                .mapToInt(ItemStack::getCount).sum();
+        int all = player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
+        check(helper, made == times && all == times, "made " + made + " of " + what + ", with nothing left over: " + all);
+        check(helper, !menu.clickMenuButton(player, button), "nothing to make more with: " + what);
     }
 
     /** Points at parts from outside the car, as a player would. */

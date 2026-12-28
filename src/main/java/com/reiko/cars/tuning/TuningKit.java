@@ -87,9 +87,13 @@ public enum TuningKit {
 
     /**
      * Whether a {@code type} can take this kit at all: a fuel tank for gasoline and diesel cars, a battery for electric
-     * ones; no tires for one on tracks, and no springs for a construction machine, which hasn't any.
+     * ones; no tires for one on tracks, and no springs for a construction machine, which hasn't any. A custom car takes none:
+     * it's tuned by swapping its parts.
      */
     public boolean suits(com.reiko.cars.car.CarType type) {
+        if (type.isCustom()) {
+            return false;
+        }
         return switch (this) {
             case FUEL_TANK -> !type.isElectric();
             case BATTERY -> type.isElectric();

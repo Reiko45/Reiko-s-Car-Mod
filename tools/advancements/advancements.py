@@ -32,6 +32,17 @@ ADVANCEMENTS = [
     ('fleet_owner', 'off_the_lot', 'reikocars:car_key', 'Fleet Owner', 'Own five cars at once', 'fleet', 5, 'goal', 0),
     ('open_sesame', 'off_the_lot', 'reikocars:garage_remote', 'Open Sesame', 'Drive up to a garage door that opens for you', 'garage', 0, 'task', 0),
 
+    # Custom cars
+    ('some_assembly', 'root', 'reikocars:parts_bench', 'Some Assembly Required', 'Fit a part to a custom car\'s frame', 'first_part', 0, 'task', 0),
+    ('built_not_bought', 'some_assembly', 'reikocars:car_wrench', 'Built, Not Bought', 'Build a custom car from the frame up, and tighten its last bolt',
+     'built_by_hand', 0, 'goal', 0),
+    ('rust_bucket', 'built_not_bought', 'reikocars:engine_i3', 'Rust Bucket', "Finish a class F custom car. It runs, and that's all it does", 'rust_bucket', 0,
+     'task', 0),
+    ('masterpiece', 'built_not_bought', 'reikocars:engine_v12', 'Masterpiece', 'Finish a class S custom car', 'class_points', 175, 'challenge', 100),
+    ('hold_on_tight', 'some_assembly', 'reikocars:nitrous_single', 'Hold On Tight', 'Use nitrous', 'nitrous', 0, 'task', 0),
+    ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
+     'part_fell_off', 0, 'task', 0),
+
     # The law
     ('licensed', 'root', 'reikocars:drivers_license', 'Licensed to Drive', 'Pass the driving test at a DMV', 'license', 0, 'task', 0),
     ('vanity_plate', 'licensed', 'reikocars:dmv_office', 'Vanity Plate', 'Buy a custom license plate at a DMV', 'plate', 0, 'task', 0),

@@ -180,7 +180,7 @@ public final class TuningBenchMenu extends AbstractContainerMenu {
         data.set(COUNT, cars.size());
         data.set(UPGRADES, target == null ? 0 : target.upgrades().pack());
         data.set(LIVERY, target == null ? 0 : target.livery().pack());
-        data.set(MAY_TUNE, target != null && TuningService.mayTune(viewer, target) ? 1 : 0);
+        data.set(MAY_TUNE, target != null && !target.carType().isCustom() && TuningService.mayTune(viewer, target) ? 1 : 0);
         for (TuningKit kit : TuningKit.values()) {
             data.set(STOCK + kit.ordinal(), Math.min(Short.MAX_VALUE, bench.count(kit)));
         }

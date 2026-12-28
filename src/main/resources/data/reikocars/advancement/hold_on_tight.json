@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:nitrous_single"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hold_on_tight.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hold_on_tight.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "nitrous": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "nitrous"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nitrous"
+    ]
+  ]
+}

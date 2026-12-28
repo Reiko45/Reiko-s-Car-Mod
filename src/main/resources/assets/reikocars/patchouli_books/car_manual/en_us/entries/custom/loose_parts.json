@@ -1,0 +1,16 @@
+{
+  "name": "Loose Parts",
+  "icon": "reikocars:car_wrench",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and sooner or later $(l)falls off$() on the road, the faster you go the sooner. You'll be told what's rattling: stop and tighten it.$(br2)What falls off lies where it fell. Go back for it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)crash$() works bolts loose on the side it hit, and a hard one knocks bumpers, doors and mirrors clean off. Roll cages and steel bumpers take some of the blow.$(br2)$(l)Class:$() the panel gives a finished car a score, from class $(l)F$() (it moves) to class $(l)S$(). An ordinary car from the workbench would be about a C."
+    }
+  ]
+}

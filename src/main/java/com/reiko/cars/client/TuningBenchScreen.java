@@ -274,7 +274,8 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             boolean fits = hasCar && menu.mayTune() && kit.suits(menu.carType()) && kit.fit(upgrades) != null;
             int carried = TuningService.carried(minecraft.player, kit);
             fitButtons[i].active = fits && carried > 0;
-            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
+            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && menu.carType().isCustom() ? "gui.reikocars.kit_custom"
+                    : hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
                     : hasCar && kit.fit(upgrades) == null ? "gui.reikocars.kit_maxed"
                     : "gui.reikocars.fit_nothing") : Component.translatable("gui.reikocars.kit_fit_tooltip", kit.displayName(), carried)));
             boolean can = benchCan(kit);
@@ -360,7 +361,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
         }
         int right = imageWidth - 8 - (previousButton.visible ? 30 : 0);
         if (!menu.mayTune()) {
-            name = Component.translatable("gui.reikocars.not_yours_to_tune", name);
+            name = Component.translatable(menu.carType().isCustom() ? "gui.reikocars.tuned_by_parts" : "gui.reikocars.not_yours_to_tune", name);
         }
         graphics.drawString(font, fit(name, right - 8), 8, TOP, menu.mayTune() ? LABEL_COLOR : BAD, false);
     }

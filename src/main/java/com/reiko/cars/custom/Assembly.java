@@ -305,6 +305,10 @@ public final class Assembly {
             sound(car, slot, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.7F, 1.5F);
             if (car.stats().canRun() && player instanceof net.minecraft.server.level.ServerPlayer builder) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                com.reiko.cars.advancement.CarAdvancements.reach(builder, "class_points", car.stats().score);
+                if (car.stats().letter().equals("F")) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
+                }
                 say(player, Component.translatable("custom.reikocars.ready"));
             }
         }
