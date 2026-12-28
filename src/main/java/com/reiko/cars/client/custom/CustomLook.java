@@ -13,6 +13,7 @@ import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import java.io.IOException;
@@ -25,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -44,6 +46,7 @@ public final class CustomLook {
     private static final Map<List<Integer>, CustomLook> LOOKS = new HashMap<>();
     /** Which look each build has, so it's only worked out once. */
     private static final Map<Build, CustomLook> OF = new WeakHashMap<>();
+    private static final Map<Fitted, CustomLook> OF_ENGINE = new WeakHashMap<>();
     private static final Map<String, SoftReference<Picture>> PICTURES = new HashMap<>();
     private static int made;
 
@@ -84,19 +87,48 @@ public final class CustomLook {
         if (look == null || look.gone || look.layout.frame.type != type) {
             List<Integer> key = new ArrayList<>();
             key.add(type.ordinal());
-            for (PartSlot slot : build.slots()) {
-                Fitted fitted = build.get(slot);
-                key.add(slot.ordinal() << 16 | fitted.part().index() << 1 | (fitted.grade() == Grade.JUNK ? 1 : 0));
-            }
-            look = LOOKS.get(key);
-            if (look == null) {
-                dropOld();
-                look = new CustomLook(Layout.of(FrameKind.of(type), build));
-                LOOKS.put(key, look);
-            }
+            add(key, build);
+            look = made(key, () -> Layout.of(FrameKind.of(type), build));
             OF.put(build, look);
         }
         look.lastUsed = Util.getMillis();
+        return look;
+    }
+
+    /** The look of an engine by itself, with everything that's in it. */
+    public static CustomLook of(Fitted engine) {
+        CustomLook look = OF_ENGINE.get(engine);
+        if (look == null || look.gone) {
+            List<Integer> key = new ArrayList<>();
+            key.add(-1);
+            key.add(engine.part().index() << 1 | (engine.grade() == Grade.JUNK ? 1 : 0));
+            add(key, engine.inside());
+            look = made(key, () -> Layout.of(engine));
+            OF_ENGINE.put(engine, look);
+        }
+        look.lastUsed = Util.getMillis();
+        return look;
+    }
+
+    /** What there is about {@code build} that can be seen, but for its paint. */
+    private static void add(List<Integer> key, Build build) {
+        for (PartSlot slot : build.slots()) {
+            Fitted fitted = build.get(slot);
+            key.add(slot.ordinal() << 16 | fitted.part().index() << 1 | (fitted.grade() == Grade.JUNK ? 1 : 0));
+            if (slot.kind == PartKind.SUSPENSION && fitted.setting() != 0) {
+                key.add(-100 - fitted.setting()); // how high it rides
+            }
+            add(key, fitted.inside());
+        }
+    }
+
+    private static CustomLook made(List<Integer> key, Supplier<Layout> layout) {
+        CustomLook look = LOOKS.get(key);
+        if (look == null) {
+            dropOld();
+            look = new CustomLook(layout.get());
+            LOOKS.put(key, look);
+        }
         return look;
     }
 
@@ -116,6 +148,7 @@ public final class CustomLook {
         List.copyOf(LOOKS.values()).forEach(CustomLook::close);
         LOOKS.clear();
         OF.clear();
+        OF_ENGINE.clear();
         PICTURES.clear();
         CustomCarIcons.forgetAll();
     }
@@ -123,6 +156,7 @@ public final class CustomLook {
     private void close() {
         gone = true;
         OF.values().removeIf(look -> look == this); // (it'd hold on to its own key)
+        OF_ENGINE.values().removeIf(look -> look == this);
         if (renderer != null) {
             renderer.close();
         }
@@ -134,7 +168,7 @@ public final class CustomLook {
         // Every different picture once, tallest first, in rows.
         Map<String, Picture> pictures = new LinkedHashMap<>();
         for (Piece piece : layout.pieces) {
-            boolean junk = piece.slot != null && layout.build.get(piece.slot).grade() == Grade.JUNK;
+            boolean junk = piece.fitted != null && piece.fitted.grade() == Grade.JUNK;
             pictures.computeIfAbsent(key(piece.mesh, junk), key -> junk ? rusty(picture(piece.mesh)) : picture(piece.mesh));
         }
         PartMesh stand = PartMesh.of("jack_stand", "one");
@@ -297,6 +331,11 @@ public final class CustomLook {
         }
         model.prepare(build, frameColor, distance, onStands);
         return renderer;
+    }
+
+    /** Only the wheels for which {@code turns} is true go round, for the car it's about to draw. */
+    void turnOnly(boolean[] turns) {
+        model.turnOnly(turns);
     }
 
     /** Draws the car on its own, for a picture of it: standing on {@code pose}'s zero, its front toward -z, in blocks, with as much

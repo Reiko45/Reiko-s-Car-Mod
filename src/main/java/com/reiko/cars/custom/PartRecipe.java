@@ -70,7 +70,7 @@ public final class PartRecipe implements Recipe<RecipeInput> {
     /** Which of the bench's pages it's on. */
     public PartKind.Group group() {
         CustomPart part = CustomPartItem.of(result);
-        return part == null ? PartKind.Group.FRAMES : part.kind().group;
+        return part == null ? PartKind.Group.FRAMES : part.group();
     }
 
     public boolean isGraded() {

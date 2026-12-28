@@ -96,6 +96,23 @@ public final class Examples {
         return java.util.Arrays.stream(ids.split(" ")).map(CustomParts::get).toList();
     }
 
+    /** Engines built by hand to go with them: one for low down, two for high up, one for boost, and one that'll never let you down. */
+    public static List<Fitted> engines() {
+        return List.of(
+                engine("block_v8", Grade.STOCK, 0x2A5096, "cam_torque heads_aluminum crank_stroker pistons_high covers_finned flywheel_heavy"),
+                engine("block_i4", Grade.SPORT, 0xB03A2E, "crank_light rods_titanium pistons_race gasket_steel heads_four_valve cam_race valves_titanium "
+                        + "timing_gears oil_pan_dry flywheel_light covers_coil"),
+                engine("block_i6", Grade.SPORT, 0x505A5F, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve cam_sport valves_dual "
+                        + "timing_chain oil_pan_deep covers_tall"),
+                engine("block_rotary", Grade.SPORT, 0xB4B8BE, "rotors_light seals_ceramic ports_bridge oil_pan_deep flywheel_light"),
+                engine("block_diesel_i6", Grade.STOCK, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper cam_economy timing_gears "
+                        + "oil_pan_deep flywheel_heavy"));
+    }
+
+    private static Fitted engine(String block, Grade grade, int color, String parts) {
+        return Engines.with(CustomParts.get(block), grade, parts(parts).toArray(CustomPart[]::new)).withColor(color);
+    }
+
     /** The finished car on frame {@code type}. */
     public static Build of(CarType type) {
         return BUILDS.get(type);

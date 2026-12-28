@@ -487,6 +487,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return upgrades().engineWear();
     }
 
+    /** How fast it goes through its oil, against an ordinary car. */
+    protected double oilWear() {
+        return 1.0;
+    }
+
     /** How much of a crash's damage gets through to it: less with a roll cage and strong bumpers. */
     protected double crashShare() {
         return 1.0;
@@ -2046,13 +2051,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             brakes *= 0.4 + 0.6 * trailerWear.braking() * trailerWear.grip();
             top *= 0.5 + 0.5 * trailerWear.drag();
         }
-        boolean anchored = machine != null && machine.anchored();
+        boolean anchored = machine != null && machine.anchored() || isHeld();
         boolean engine = getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
         if (anchored) {
             // A crane on its outriggers stays where it is.
             speed = approach(speed, 0, 0.05);
             if ((inputForward || inputBack) && level().isClientSide && tickCount % 40 == 0 && getControllingPassenger() instanceof Player driver) {
-                driver.displayClientMessage(Component.translatable("machine.reikocars.crane.anchored"), true);
+                driver.displayClientMessage(Component.translatable(isHeld() ? "dyno.reikocars.strapped" : "machine.reikocars.crane.anchored"), true);
             }
         }
         if (ladderDeployed()) {
@@ -2325,6 +2330,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 // A tuned engine wears faster.
                 worn = worn.with(Part.ENGINE, (float) (condition.engine() - (condition.engine() - worn.engine()) * engineWear));
             }
+            if (oilWear() != 1.0) {
+                worn = worn.with(Part.OIL, (float) (condition.oil() - (condition.oil() - worn.oil()) * oilWear()));
+            }
             setCondition(isElectric() ? worn.with(Part.OIL, 1.0F) : worn); // no oil in an electric motor
         }
         com.reiko.cars.wash.Dirt.tick(this, moved, driver != null);
@@ -2422,7 +2430,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         Vec3 delta = position().subtract(xo, yo, zo);
         measuredSpeed = delta.dot(forward());
         wheelAngleO = wheelAngle;
-        wheelAngle += (float) (measuredSpeed / wheelRadius());
+        wheelAngle += (float) (wheelSpeed() / wheelRadius());
         steerAngleO = steerAngle;
         float target;
         if (isControlledByLocalInstance()) {
@@ -2501,6 +2509,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Speed along the heading in blocks per tick, as seen on this client. */
     public double displaySpeed() {
         return measuredSpeed;
+    }
+
+    /** How hard its engine's turning, by how fast it's going: 0 standing still, 1 at its top speed. */
+    public double enginePace() {
+        return Math.abs(displaySpeed()) / Math.max(0.01, topSpeed());
+    }
+
+    /** How fast its wheels are going round, in blocks a tick, on this client. */
+    protected double wheelSpeed() {
+        return measuredSpeed;
+    }
+
+    /** Whether something's holding it where it stands, engine running or not: a dyno's straps. */
+    protected boolean isHeld() {
+        return false;
     }
 
     public float wheelAngle(float partialTick) {

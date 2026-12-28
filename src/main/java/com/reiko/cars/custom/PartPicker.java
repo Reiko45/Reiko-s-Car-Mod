@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Finds which parts of a custom car a line of sight goes through, by the shapes they're drawn with. */
+/** Finds which parts of a custom car, or of an engine on its stand, a line of sight goes through, by the shapes they're drawn with. */
 public final class PartPicker {
     /** A part the line goes through ({@code slot} is null for the frame), how far along it, and where, in the model's pixels. */
     public record Hit(@Nullable PartSlot slot, double distance, float[] at) {
@@ -18,28 +18,66 @@ public final class PartPicker {
     private PartPicker() {
     }
 
+    /**
+     * Where a model stands in the world, and which way it faces: its own zero is at {@code at}, {@code yaw} is as an entity's, and a
+     * pixel of it is {@code pixel} blocks. An engine on a stand is also rolled over by {@code roll} degrees, about a line {@code axis}
+     * pixels up from its zero, which is what's at {@code at} then.
+     */
+    public record Spot(Vec3 at, float yaw, double pixel, float roll, float axis) {
+        public static Spot of(Entity car) {
+            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, 0.0F, 0.0F);
+        }
+
+        /** {@code point} in the world, in the model's pixels: x to its right, y up from its foot, z to its back. */
+        public Vec3 toModel(Vec3 point) {
+            return turn(point.subtract(at)).scale(1.0 / pixel).add(0.0, axis, 0.0);
+        }
+
+        /** A direction in the world, as the model has it. */
+        public Vec3 turn(Vec3 way) {
+            double yaw = Math.toRadians(this.yaw);
+            double sin = Math.sin(yaw);
+            double cos = Math.cos(yaw);
+            // Forward is (-sin, cos), and its left is (cos, sin).
+            double x = -(way.x * cos + way.z * sin);
+            double z = way.x * sin - way.z * cos;
+            if (roll == 0.0F) {
+                return new Vec3(x, way.y, z);
+            }
+            double over = Math.toRadians(-roll);
+            return new Vec3(x * Math.cos(over) - way.y * Math.sin(over), x * Math.sin(over) + way.y * Math.cos(over), z);
+        }
+
+        /** Where {@code at}, in the model's pixels, is in the world. */
+        public Vec3 toWorld(float[] at) {
+            return this.at.add(turned(at[0], at[1] - axis, at[2]).scale(pixel));
+        }
+
+        /** A direction the model has, in the world. */
+        public Vec3 turned(double x, double y, double z) {
+            double over = Math.toRadians(roll);
+            double rolledX = roll == 0.0F ? x : x * Math.cos(over) - y * Math.sin(over);
+            double rolledY = roll == 0.0F ? y : x * Math.sin(over) + y * Math.cos(over);
+            double yaw = Math.toRadians(this.yaw);
+            double sin = Math.sin(yaw);
+            double cos = Math.cos(yaw);
+            return new Vec3(-rolledX * cos + z * sin, rolledY, -rolledX * sin - z * cos);
+        }
+    }
+
     /** {@code point} in the world, in the model's pixels: x to the car's right, y up from the ground, z to its back. */
     public static Vec3 toModel(Entity car, Vec3 point) {
-        return turn(car, point.subtract(car.position())).scale(16.0);
+        return Spot.of(car).toModel(point);
     }
 
     /** A direction in the world, as the model has it. */
     public static Vec3 turn(Entity car, Vec3 way) {
-        double yaw = Math.toRadians(car.getYRot());
-        double sin = Math.sin(yaw);
-        double cos = Math.cos(yaw);
-        // Forward is (-sin, cos), and the car's left is (cos, sin).
-        return new Vec3(-(way.x * cos + way.z * sin), way.y, way.x * sin - way.z * cos);
+        return Spot.of(car).turn(way);
     }
 
     /** Where {@code at}, in the model's pixels, is in the world. */
     public static Vec3 toWorld(Entity car, float[] at) {
-        double yaw = Math.toRadians(car.getYRot());
-        double sin = Math.sin(yaw);
-        double cos = Math.cos(yaw);
-        double left = -at[0] / 16.0;
-        double ahead = -at[2] / 16.0;
-        return car.position().add(left * cos - ahead * sin, at[1] / 16.0, left * sin + ahead * cos);
+        return Spot.of(car).toWorld(at);
     }
 
     /** Whether the line from {@code eye} along {@code way} goes through the room a car on this frame takes up, parts or no parts. */
@@ -51,9 +89,13 @@ public final class PartPicker {
 
     /** Every part the line from {@code eye} along {@code way} goes through within {@code reach} blocks, nearest first, each once. */
     public static List<Hit> along(Entity car, Layout layout, Vec3 eye, Vec3 way, double reach) {
-        Vec3 from = toModel(car, eye);
-        Vec3 along = turn(car, way.normalize());
-        double most = reach * 16.0;
+        return along(Spot.of(car), layout, eye, way, reach);
+    }
+
+    public static List<Hit> along(Spot spot, Layout layout, Vec3 eye, Vec3 way, double reach) {
+        Vec3 from = spot.toModel(eye);
+        Vec3 along = spot.turn(way.normalize());
+        double most = reach / spot.pixel;
         List<Hit> hits = new ArrayList<>();
         float[][] corners = new float[4][3];
         for (Piece piece : layout.pieces) {
@@ -76,7 +118,7 @@ public final class PartPicker {
                 }
             }
             if (found) {
-                add(hits, new Hit(piece.slot, nearest / 16.0, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest),
+                add(hits, new Hit(piece.slot, nearest * spot.pixel, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest),
                         (float) (from.z + along.z * nearest)}));
             }
         }

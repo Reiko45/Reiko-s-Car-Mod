@@ -3,6 +3,7 @@ package com.reiko.cars.client.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.custom.CustomCar;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -26,8 +27,12 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     public void render(CarEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         CustomCar car = (CustomCar) entity;
         boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving();
-        CustomLook.of(car.carType(), car.build()).renderer(context, car.build(), car.color(), Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands)
-                .render(car, entityYaw, partialTick, poseStack, buffers, light);
+        CustomLook look = CustomLook.of(car.carType(), car.build());
+        CarRenderer renderer = look.renderer(context, car.build(), car.color(), Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands);
+        if (car.isOnDyno()) {
+            look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
+        }
+        renderer.render(car, entityYaw, partialTick, poseStack, buffers, light);
     }
 
     @Override

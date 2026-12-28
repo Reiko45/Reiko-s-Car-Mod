@@ -93,13 +93,17 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.garage.RemoteLinks>> GARAGE_LINKS = COMPONENTS.registerComponentType("garage_links",
             builder -> builder.persistent(com.reiko.cars.garage.RemoteLinks.CODEC).networkSynchronized(com.reiko.cars.garage.RemoteLinks.STREAM_CODEC));
 
-    /** What's fitted to a custom car's frame, and how tight, so it's all there when the car's put down again. */
+    /** What's fitted to a custom car's frame, and how tight, so it's all there when the car's put down again; or in an engine block. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Build>> BUILD = COMPONENTS.registerComponentType("build",
             builder -> builder.persistent(com.reiko.cars.custom.Build.CODEC).networkSynchronized(com.reiko.cars.custom.Build.STREAM_CODEC).cacheEncoding());
 
     /** How well a custom car's part is made, if it isn't stock. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Grade>> GRADE = COMPONENTS.registerComponentType("grade",
             builder -> builder.persistent(com.reiko.cars.custom.Grade.CODEC).networkSynchronized(com.reiko.cars.custom.Grade.STREAM_CODEC));
+
+    /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
+    public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** What's left of an engine, a brake or a tire that's been driven on, 0 to 1. Missing means new. */
     public static final Supplier<DataComponentType<Float>> PART_CONDITION = COMPONENTS.registerComponentType("part_condition",

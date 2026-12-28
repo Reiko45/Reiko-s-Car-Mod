@@ -2,11 +2,71 @@ package com.reiko.cars.custom;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /** A part's numbers in words, for its tooltip, the Parts Bench and the panel you get looking at a car with a part in your hand. */
 public final class PartText {
     private PartText() {
+    }
+
+    /**
+     * About an engine built on a stand, or its bare block: what it makes, or what it still needs; and what's in it, if {@code all} of
+     * it's wanted.
+     */
+    public static List<Component> engine(Fitted engine, boolean all) {
+        List<Component> out = new ArrayList<>();
+        List<BuildStats.Problem> left = Engines.problems(engine);
+        if (left.isEmpty()) {
+            power(new EnginePower(engine, Build.EMPTY)).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        } else {
+            CustomPart block = engine.part();
+            out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
+                    (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
+            stats(block, engine.grade()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        }
+        if (engine.inside().isEmpty()) {
+            return out;
+        }
+        if (!left.isEmpty()) {
+            MutableComponent names = Component.empty();
+            for (int i = 0; i < Math.min(3, left.size()); i++) {
+                names.append(i == 0 ? "" : ", ").append(left.get(i).slot().displayName());
+            }
+            out.add(Component.translatable(left.size() > 3 ? "custom.reikocars.engine_needs_more" : "custom.reikocars.engine_needs", names, left.size() - 3)
+                    .withStyle(ChatFormatting.GOLD));
+        }
+        if (all) {
+            for (PartSlot slot : Engines.slots(engine.part())) {
+                Fitted in = engine.inside().get(slot);
+                if (in != null) {
+                    out.add(Component.literal(" ").append(CustomPartItem.stack(in).getHoverName()).withStyle(ChatFormatting.GRAY));
+                }
+            }
+        } else {
+            out.add(Component.translatable("custom.reikocars.engine_shift").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        return out;
+    }
+
+    /** What an engine makes and what it's good for, a line each. */
+    public static List<Component> power(EnginePower engine) {
+        List<Component> out = new ArrayList<>();
+        double[] torque = engine.mostTorque();
+        line(out, "makes", Math.round(engine.horsepower), rpm(engine.peakRpm));
+        line(out, "torque", Math.round(torque[0]), rpm(torque[1]));
+        line(out, "redline", rpm(engine.redline));
+        if (engine.compression > 0.0) {
+            line(out, "compression", String.format(Locale.ROOT, "%.1f", engine.compression), Math.round(engine.goodFor));
+        }
+        return out;
+    }
+
+    /** Revs a minute, to the nearest hundred: "5,600". */
+    public static String rpm(double rpm) {
+        return String.format(Locale.ROOT, "%,d", Math.round(rpm / 100.0) * 100);
     }
 
     /** One line for each thing worth knowing about {@code part}, made to {@code grade}. */
@@ -23,7 +83,34 @@ public final class PartText {
                 line(out, "air_cooled");
             }
         }
-        share(out, "power", part.stat("power") * good);
+        if (part.stat("rotary") > 0) {
+            line(out, "rotary");
+        } else if (part.stat("diesel") > 0) {
+            line(out, "diesel_only");
+        }
+        share(out, "power", part.stat("power") * (part.stat("power") > 0 ? good : 1.0F));
+        float strong = Math.max(part.stat("strong"), part.stat("seals"));
+        if (strong > 0) {
+            line(out, "strong", Math.round(Math.max(0.0F, strong * good - 1.0F) * EnginePower.PSI));
+        }
+        if (part.stat("squeeze") != 0) {
+            line(out, "squeeze", String.format(Locale.ROOT, "%+.1f", part.stat("squeeze")));
+        }
+        share(out, "stroke", part.stat("stroke"));
+        share(out, "revs", part.stat("revs"));
+        if (part.stat("peak") != 0) {
+            line(out, part.stat("peak") > 0 ? "peak_up" : "peak_down", Math.round(Math.abs(part.stat("peak")) * 100));
+        }
+        if (part.stat("lope") > 0) {
+            line(out, part.stat("lope") > 0.5F ? "lope_much" : "lope");
+        }
+        share(out, "pickup", part.stat("spin"));
+        if (part.stat("oils") > 0) {
+            share(out, "oils", part.stat("oils") - 1.0F);
+        }
+        if (part.group() == PartKind.Group.ENGINE && part.kind() != PartKind.ENGINE && part.stat("burn") > 0) {
+            share(out, "burn", part.stat("burn") - 1.0F);
+        }
         if (part.kind() == PartKind.BOOST) {
             share(out, "heat", part.stat("heat") * 0.5F);
         }
@@ -75,6 +162,9 @@ public final class PartText {
         share(out, "carry", part.stat("carry"));
         if (part.stat("rows") > 0) {
             line(out, "rows", (int) part.stat("rows") * 9);
+        }
+        if (part.stat("up") > 0) {
+            line(out, "adjusts");
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;

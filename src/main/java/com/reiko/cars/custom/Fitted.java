@@ -1,15 +1,23 @@
 package com.reiko.cars.custom;
 
+import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
-/** A part on a car: how well it's made, how many of its bolts are tight, and its paint (RGB, for the parts that take any). */
-public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
+/**
+ * A part on a car: how well it's made, how many of its bolts are tight, and its paint (RGB, for the parts that take any). An
+ * engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a dyno has a {@code setting},
+ * in steps up or down from how it came (see {@link Dial}).
+ */
+public record Fitted(CustomPart part, Grade grade, int bolts, int color, Build inside, int setting) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
@@ -18,19 +26,47 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
         return part == null ? DataResult.error(() -> "No custom car part called " + id) : DataResult.success(part);
     }, CustomPart::id);
 
-    static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    /** One with nothing inside it: what goes in an engine has no parts of its own. */
+    static final Codec<Fitted> INNER_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             PART.fieldOf("part").forGetter(Fitted::part),
             Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
             Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
             Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color)
-    ).apply(instance, Fitted::new));
+    ).apply(instance, (Function4<CustomPart, Grade, Integer, Integer, Fitted>) Fitted::new));
 
-    static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT.map(index -> CustomParts.ALL.get(Mth.clamp(index, 0, CustomParts.ALL.size() - 1)), CustomPart::index), Fitted::part,
-            Grade.STREAM_CODEC, Fitted::grade,
-            ByteBufCodecs.VAR_INT, Fitted::bolts,
-            ByteBufCodecs.INT, Fitted::color,
-            Fitted::new);
+    // (A build is made of these, so its own codec isn't there yet when this one's made.)
+    static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            PART.fieldOf("part").forGetter(Fitted::part),
+            Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
+            Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
+            Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color),
+            Codec.lazyInitialized(() -> Build.INNER_CODEC).optionalFieldOf("inside").forGetter(fitted -> fitted.inside.isEmpty() ? java.util.Optional.empty()
+                    : java.util.Optional.of(fitted.inside)),
+            Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting)
+    ).apply(instance, (part, grade, bolts, color, inside, setting) -> new Fitted(part, grade, bolts, color, inside.orElse(Build.EMPTY), setting)));
+
+    static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of(Fitted::write, buffer -> read(buffer, Build.EMPTY, 0));
+
+    static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
+        buffer.writeByte(fitted.setting);
+        Build.INNER_STREAM_CODEC.encode(buffer, fitted.inside);
+        write(buffer, fitted);
+    }, buffer -> {
+        int setting = buffer.readByte();
+        return read(buffer, Build.INNER_STREAM_CODEC.decode(buffer), setting);
+    });
+
+    private static void write(ByteBuf buffer, Fitted fitted) {
+        VarInt.write(buffer, fitted.part.index());
+        Grade.STREAM_CODEC.encode(buffer, fitted.grade);
+        VarInt.write(buffer, fitted.bolts);
+        ByteBufCodecs.INT.encode(buffer, fitted.color);
+    }
+
+    private static Fitted read(ByteBuf buffer, Build inside, int setting) {
+        return new Fitted(CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1)), Grade.STREAM_CODEC.decode(buffer),
+                VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), inside, setting);
+    }
 
     public Fitted {
         bolts = Mth.clamp(bolts, 0, part.kind().bolts);
@@ -38,11 +74,19 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
         if (!part.kind().graded) {
             grade = Grade.STOCK;
         }
+        if (!part.isBlock()) {
+            inside = Build.EMPTY;
+        }
+        setting = Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
     }
 
-    /** The part, stock and in primer, with every bolt tight. */
+    public Fitted(CustomPart part, Grade grade, int bolts, int color) {
+        this(part, grade, bolts, color, Build.EMPTY, 0);
+    }
+
+    /** The part, stock and as it comes from the factory, with every bolt tight. */
     public static Fitted tight(CustomPart part) {
-        return new Fitted(part, Grade.STOCK, part.kind().bolts, PRIMER);
+        return new Fitted(part, Grade.STOCK, part.kind().bolts, part.factoryColor());
     }
 
     public boolean isTight() {
@@ -55,11 +99,30 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color);
+        return new Fitted(part, grade, bolts, color, inside, setting);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color);
+        return new Fitted(part, grade, bolts, color, inside, setting);
+    }
+
+    public Fitted withInside(Build inside) {
+        return new Fitted(part, grade, bolts, color, inside, setting);
+    }
+
+    public Fitted withSetting(int setting) {
+        return new Fitted(part, grade, bolts, color, inside, setting);
+    }
+
+    /** It, and everything in it. */
+    public List<Fitted> parts() {
+        if (inside.isEmpty()) {
+            return List.of(this);
+        }
+        List<Fitted> all = new ArrayList<>(inside.size() + 1);
+        all.add(this);
+        all.addAll(inside.fitted());
+        return all;
     }
 
     /** Its number called {@code name}, better or worse for how well it's made. */
@@ -67,7 +130,12 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
         return part.stat(name) * grade.quality;
     }
 
+    /** What it weighs, in kilograms, with everything in it. (What's in a big engine is bigger than what's in a small one.) */
     float mass() {
-        return part.mass() * grade.mass;
+        float mass = part.mass() * grade.mass;
+        for (Fitted in : inside.fitted()) {
+            mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);
+        }
+        return mass;
     }
 }

@@ -30,6 +30,8 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<com.reiko.cars.custom.PartsBenchMenu>> PARTS_BENCH = MENUS.register("parts_bench",
             () -> new MenuType<>(com.reiko.cars.custom.PartsBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<MenuType<com.reiko.cars.dyno.DynoMenu>> DYNO = MENUS.register("dyno",
+            () -> IMenuTypeExtension.create(com.reiko.cars.dyno.DynoMenu::new));
     public static final Supplier<MenuType<RepairBenchMenu>> REPAIR_BENCH = MENUS.register("repair_bench",
             () -> IMenuTypeExtension.create(RepairBenchMenu::new));
 

@@ -43,6 +43,8 @@ final class CustomCarModel extends CarModel {
     private boolean onStands;
     private float roll;
     private float steer;
+    /** Which wheels are turning, on a dyno; null if they all are. */
+    private boolean[] driven;
 
     /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
     private static final class Faces {
@@ -94,11 +96,11 @@ final class CustomCarModel extends CarModel {
     private void add(Piece piece, CustomLook.Sheets sheets) {
         PartMesh mesh = piece.mesh;
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
-        int slot = piece.slot == null ? colors.length - 1 : piece.slot.ordinal();
+        int slot = piece.own == null ? colors.length - 1 : piece.own.ordinal();
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         float[] corner = new float[3];
         float[] face = new float[32];
-        CustomLook.Sheet sheet = sheets.of(mesh, piece.slot == null ? null : layout.build.get(piece.slot));
+        CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted);
         for (int i = 0; i < mesh.faces; i++) {
             if (mesh.isUpper(i) && !layout.covered) {
                 continue;
@@ -150,7 +152,7 @@ final class CustomCarModel extends CarModel {
 
     /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
     private static boolean isBuried(Layout layout, PartSlot slot) {
-        return switch (slot) {
+        return layout.frame != null && switch (slot) {
             case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
@@ -161,14 +163,21 @@ final class CustomCarModel extends CarModel {
 
     /** Sets it up for one car this frame: its paint, and how much of it can be seen from {@code distance} blocks. */
     void prepare(Build build, int frameColor, double distance, boolean onStands) {
+        Fitted engine = build.get(PartSlot.ENGINE);
         for (PartSlot slot : PartSlot.values()) {
-            Fitted fitted = build.get(slot);
+            Fitted fitted = slot.isInside() && engine != null ? engine.inside().get(slot) : build.get(slot);
             colors[slot.ordinal()] = 0xFF000000 | (fitted == null ? Fitted.PRIMER : fitted.color());
         }
         colors[colors.length - 1] = 0xFF000000 | frameColor;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
         this.near = distance < 48.0;
+        this.driven = null;
+    }
+
+    /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
+    void turnOnly(boolean[] wheels) {
+        driven = wheels;
     }
 
     @Override
@@ -195,7 +204,7 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
         pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, -1);
-        for (int wheel = 0; wheel < 4; wheel++) {
+        for (int wheel = 0; wheel < 4 && layout.frame != null; wheel++) {
             float[] hub = layout.hub(wheel);
             poseStack.pushPose();
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
@@ -204,7 +213,9 @@ final class CustomCarModel extends CarModel {
             }
             write(wheels[wheel][1][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
             write(wheels[wheel][1][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
-            poseStack.mulPose(Axis.XP.rotation(roll));
+            if (driven == null || driven[wheel]) {
+                poseStack.mulPose(Axis.XP.rotation(roll));
+            }
             write(wheels[wheel][0][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
             write(wheels[wheel][0][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
             poseStack.popPose();

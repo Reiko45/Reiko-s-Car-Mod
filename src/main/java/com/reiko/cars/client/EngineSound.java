@@ -50,7 +50,7 @@ public final class EngineSound extends AbstractTickableSoundInstance {
         float target = car.isEngineRunning() ? 1.0F : 0.0F;
         level += (target - level) * 0.15F;
         float loud = car.engineVolume();
-        float pace = (float) Mth.clamp(Math.abs(car.displaySpeed()) / car.topSpeed(), 0.0, 1.2);
+        float pace = (float) Mth.clamp(car.enginePace(), 0.0, 1.2);
         if (car.isElectric()) {
             volume = loud * level * (0.06F + 0.5F * pace);
             pitch = (0.55F + 1.1F * pace) * car.enginePitch();

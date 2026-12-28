@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Building a custom car by hand: putting parts on it, tightening their bolts with a wrench, taking them off and painting them.
+ * Building a custom car by hand, or an engine on its stand: putting parts on it, tightening their bolts with a wrench, taking them off and painting them.
  * The rules about what goes where are here for both sides; what changes the car runs on the server.
  */
 public final class Assembly {
@@ -31,6 +31,16 @@ public final class Assembly {
     /** Why {@code part} can't go in {@code slot} of {@code build} as it stands, or null if it can. */
     @Nullable
     public static Component refusal(FrameKind frame, Build build, PartSlot slot, CustomPart part) {
+        return refusal(frame, build, slot, Fitted.tight(part));
+    }
+
+    /** The same, for one that may have parts of its own in it: a bare engine block has to be built up before it goes in. */
+    @Nullable
+    public static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
+        CustomPart part = fitted.part();
+        if (part.kind().group == PartKind.Group.ENGINE) {
+            return Component.translatable("custom.reikocars.goes_in_engine", part.displayName());
+        }
         if (slot.kind != part.kind() || !frame.has(slot)) {
             return Component.translatable("custom.reikocars.no_place", part.displayName());
         }
@@ -50,6 +60,10 @@ public final class Assembly {
             case ENGINE -> {
                 if (part.stat("size") > frame.bay) {
                     return Component.translatable("custom.reikocars.too_big", (int) part.stat("size"), frame.bay);
+                }
+                List<BuildStats.Problem> left = Engines.problems(fitted);
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.engine_unfinished", left.getFirst().text());
                 }
             }
             case BOOST, INTAKE, IGNITION, EXHAUST, ALTERNATOR -> {
@@ -146,9 +160,8 @@ public final class Assembly {
     // ---- doing it, on the server ----
 
     /** Does what a player's client says they did (one of {@link CustomCarActionPayload}'s actions) to {@code slot}, or to the frame. */
-    public static void act(Player player, CustomCar car, int action, @Nullable PartSlot slot) {
-        double reach = player.blockInteractionRange() + car.carType().length / 2.0 + 1.5;
-        if (car.isRemoved() || player.distanceToSqr(car) > reach * reach) {
+    public static void act(Player player, Workpiece car, int action, @Nullable PartSlot slot) {
+        if (car.isGone() || !car.isInReach(player)) {
             return;
         }
         ItemStack held = player.getMainHandItem();
@@ -176,9 +189,8 @@ public final class Assembly {
     }
 
     /** Whether {@code player} may work on {@code car} right now; tells them why not. */
-    private static boolean mayWork(Player player, CustomCar car) {
-        Component no = !car.canManage(player) ? Component.translatable("car.reikocars.not_yours", car.ownerName())
-                : car.isMoving() || car.isPassenger() ? Component.translatable("custom.reikocars.moving") : null;
+    private static boolean mayWork(Player player, Workpiece car) {
+        Component no = car.mayNot(player);
         if (no != null) {
             say(player, no);
         }
@@ -189,26 +201,26 @@ public final class Assembly {
         player.displayClientMessage(message, true);
     }
 
-    private static void sound(CustomCar car, PartSlot slot, SoundEvent sound, float volume, float pitch) {
+    private static void sound(Workpiece car, PartSlot slot, SoundEvent sound, float volume, float pitch) {
         Vec3 at = car.partPosition(slot);
-        car.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+        car.workLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
-    /** Puts the part in {@code held} on the car, using it up: finger tight, or done up tight in creative. */
-    public static boolean fit(Player player, CustomCar car, ItemStack held, PartSlot slot) {
+    /** Puts the part in {@code held} on it, using it up: finger tight, or done up tight in creative. */
+    public static boolean fit(Player player, Workpiece car, ItemStack held, PartSlot slot) {
         CustomPart part = CustomPartItem.of(held);
         if (part == null || !mayWork(player, car)) {
             return false;
         }
-        Component no = refusal(car.frame(), car.build(), slot, part);
+        boolean creative = player.hasInfiniteMaterials();
+        Fitted fitted = CustomPartItem.fitted(held, creative ? part.kind().bolts : 0);
+        Component no = car.refusal(slot, fitted);
         if (no != null) {
             say(player, no);
             return false;
         }
-        boolean creative = player.hasInfiniteMaterials();
-        Fitted fitted = CustomPartItem.fitted(held, creative ? part.kind().bolts : 0);
         car.setBuild(car.build().with(slot, fitted));
-        settle(car, slot, held);
+        car.settle(slot, held);
         held.consume(1, player);
         sound(car, slot, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8F, 0.9F);
         if (!creative && part.kind().bolts > 0) {
@@ -221,7 +233,7 @@ public final class Assembly {
     }
 
     /** Brings what a part has in it (its wear, a tank's fuel, a battery's charge) to the car it's gone on. */
-    private static void settle(CustomCar car, PartSlot slot, ItemStack stack) {
+    static void settle(CustomCar car, PartSlot slot, ItemStack stack) {
         float worn = stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F);
         CarCondition condition = car.condition();
         switch (slot.kind) {
@@ -293,7 +305,7 @@ public final class Assembly {
     }
 
     /** Turns one of {@code slot}'s bolts. */
-    public static boolean tighten(Player player, CustomCar car, PartSlot slot) {
+    public static boolean tighten(Player player, Workpiece car, PartSlot slot) {
         Fitted fitted = car.build().get(slot);
         if (fitted == null || fitted.isTight() || !mayWork(player, car)) {
             return false;
@@ -303,25 +315,18 @@ public final class Assembly {
         sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.3F + 0.08F * turned.bolts());
         if (turned.isTight()) {
             sound(car, slot, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.7F, 1.5F);
-            if (car.stats().canRun() && player instanceof net.minecraft.server.level.ServerPlayer builder) {
-                com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
-                com.reiko.cars.advancement.CarAdvancements.reach(builder, "class_points", car.stats().score);
-                if (car.stats().letter().equals("F")) {
-                    com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
-                }
-                say(player, Component.translatable("custom.reikocars.ready"));
-            }
+            car.worked(player);
         }
         return true;
     }
 
     /** Undoes one of {@code slot}'s bolts; with none left to undo, takes the part off. */
-    public static boolean loosen(Player player, CustomCar car, PartSlot slot) {
+    public static boolean loosen(Player player, Workpiece car, PartSlot slot) {
         Fitted fitted = car.build().get(slot);
         if (fitted == null || !mayWork(player, car)) {
             return false;
         }
-        Component no = slot == PartSlot.SEATS && car.isVehicle() ? Component.translatable("custom.reikocars.everyone_out") : stuck(car.frame(), car.build(), slot);
+        Component no = car.stuck(slot);
         if (no != null) {
             say(player, no);
             return false;
@@ -331,12 +336,13 @@ public final class Assembly {
             sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.0F + 0.08F * fitted.bolts());
             return true;
         }
-        for (ItemStack stack : takeOff(car, slot)) {
+        for (ItemStack stack : car.takeOff(slot)) {
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }
         }
-        car.level().playSound(null, car.getX(), car.getY() + 0.6, car.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
+        Vec3 at = car.middle();
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
         return true;
     }
 
@@ -381,7 +387,7 @@ public final class Assembly {
     }
 
     /** Paints {@code slot}'s part (the frame, if it's null), or {@code all} of the car, with the dye in {@code held}. */
-    public static boolean paint(Player player, CustomCar car, ItemStack held, @Nullable PartSlot slot, boolean all) {
+    public static boolean paint(Player player, Workpiece car, ItemStack held, @Nullable PartSlot slot, boolean all) {
         if (!(held.getItem() instanceof DyeItem dye) || !mayWork(player, car)) {
             return false;
         }
@@ -398,20 +404,21 @@ public final class Assembly {
             }
             after = before.with(slot, fitted.withColor(color));
         }
-        if (after.equals(before) && (slot != null || car.color() == color)) {
+        if (after.equals(before) && (slot != null || car.baseColor() == color)) {
             return false; // it's that color already
         }
         car.setBuild(after);
         if (slot == null) {
-            car.setColor(color);
+            car.setBaseColor(color);
         }
         held.consume(1, player);
-        car.level().playSound(null, car.getX(), car.getY() + 0.6, car.getZ(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        Vec3 at = car.middle();
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
         return true;
     }
 
     /** Whether any of what's in {@code slot} is painted, rather than bare metal, chrome or glass. */
     public static boolean takesPaint(Layout layout, PartSlot slot) {
-        return layout.pieces.stream().anyMatch(piece -> piece.slot == slot && piece.mesh.painted);
+        return layout.pieces.stream().anyMatch(piece -> piece.slot == slot && piece.own == piece.slot && piece.mesh.painted);
     }
 }

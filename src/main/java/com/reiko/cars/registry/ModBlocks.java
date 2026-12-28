@@ -59,6 +59,32 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Holds an engine to build it, or take it apart. */
+    public static final DeferredBlock<com.reiko.cars.custom.EngineStandBlock> ENGINE_STAND = BLOCKS.register("engine_stand",
+            () -> new com.reiko.cars.custom.EngineStandBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
+    /** A dyno's console, two blocks tall, and the rollers a car's driven wheels stand on. */
+    public static final DeferredBlock<com.reiko.cars.dyno.DynoBlock> DYNO = BLOCKS.register("dyno",
+            () -> new com.reiko.cars.dyno.DynoBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 4)));
+    public static final DeferredBlock<com.reiko.cars.dyno.DynoRollersBlock> DYNO_ROLLERS = BLOCKS.register("dyno_rollers",
+            () -> new com.reiko.cars.dyno.DynoRollersBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
     /** Where cars are serviced and repaired: by their drivers with their own parts, or by the bench's owner for money. */
     public static final DeferredBlock<RepairBenchBlock> REPAIR_BENCH = BLOCKS.register("repair_bench", () -> new RepairBenchBlock(
             BlockBehaviour.Properties.of()

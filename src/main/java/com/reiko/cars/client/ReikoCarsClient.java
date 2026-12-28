@@ -111,6 +111,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
+        modBus.addListener(ReikoCarsClient::registerItemProperties);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
@@ -221,6 +222,8 @@ public final class ReikoCarsClient {
         }
         BlockEntityRenderers.register(ModBlockEntities.GAS_PUMP.get(), GasPumpRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CHARGING_STATION.get(), ChargingStationRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TOLL_GATE.get(), TollGateRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SPEED_SIGN.get(), SpeedSignRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TRAFFIC_CONE.get(), TrafficConeRenderer::new);
@@ -237,6 +240,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.CHARGER.get(), ChargerScreen::new);
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
+        event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
         event.register(ModMenus.FARE.get(), FareScreen::new);
@@ -289,6 +293,18 @@ public final class ReikoCarsClient {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
             }
         }
+    }
+
+    /** An engine block that's been built up has another icon: the engine it makes. */
+    private static void registerItemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+                if (part.isBlock()) {
+                    net.minecraft.client.renderer.item.ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
+                            (stack, level, entity, seed) -> com.reiko.cars.custom.CustomPartItem.isBuilt(stack) ? 1.0F : 0.0F);
+                }
+            }
+        });
     }
 
     /** Layer 0 of a car item's icon is its paintwork, tinted the car's colour. */

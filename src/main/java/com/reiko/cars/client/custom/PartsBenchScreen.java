@@ -172,7 +172,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             if (part != null && part.kind() != kind) {
                 kind = part.kind();
                 y += row == null ? 0 : CELL;
-                rows.add(new Row(kind.displayName(), List.of(), y));
+                rows.add(new Row(part.isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : kind.displayName(), List.of(), y));
                 y += HEADER;
                 row = null;
             }

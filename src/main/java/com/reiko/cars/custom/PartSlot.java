@@ -63,7 +63,19 @@ public enum PartSlot {
     REAR_BUMPER(PartKind.REAR_BUMPER, false),
     SPOILER(PartKind.SPOILER, false),
     MIRRORS(PartKind.MIRRORS, false),
-    ROOF_EXTRA(PartKind.ROOF_EXTRA, false);
+    ROOF_EXTRA(PartKind.ROOF_EXTRA, false),
+    // Places in an engine, not on a car: see Engines.
+    CRANKSHAFT(PartKind.CRANKSHAFT, false),
+    RODS(PartKind.RODS, false),
+    PISTONS(PartKind.PISTONS, false),
+    OIL_PAN(PartKind.OIL_PAN, false),
+    GASKETS(PartKind.GASKETS, false),
+    HEADS(PartKind.HEADS, false),
+    CAMSHAFT(PartKind.CAMSHAFT, false),
+    VALVETRAIN(PartKind.VALVETRAIN, false),
+    TIMING(PartKind.TIMING, false),
+    FLYWHEEL(PartKind.FLYWHEEL, false),
+    COVERS(PartKind.COVERS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -86,6 +98,11 @@ public enum PartSlot {
 
     public Component displayName() {
         return Component.translatable("part_slot.reikocars." + id());
+    }
+
+    /** Whether it's a place inside an engine, rather than on a car. */
+    public boolean isInside() {
+        return kind.group == PartKind.Group.ENGINE;
     }
 
     /** Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right), for brakes, rims and tires; -1 for the rest. */

@@ -3,6 +3,7 @@ package com.reiko.cars.registry;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.trailer.TrailerType;
@@ -114,6 +115,9 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.customPart(CustomParts.get("engine_v8"))))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PARTS_BENCH.get());
+                output.accept(ModItems.ENGINE_STAND.get());
+                output.accept(ModItems.DYNO.get());
+                output.accept(ModItems.DYNO_ROLLERS.get());
                 output.accept(ModItems.CAR_WRENCH.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
@@ -121,7 +125,8 @@ public final class ModCreativeTabs {
                     }
                 }
                 CustomParts.ALL.forEach(part -> output.accept(ModItems.customPart(part)));
-                // A finished car on each frame, to drive or to take apart.
+                // Some engines built up by hand, and a finished car on each frame, to drive or to take apart.
+                Examples.engines().forEach(engine -> output.accept(CustomPartItem.stack(engine)));
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(Examples.stack(type));

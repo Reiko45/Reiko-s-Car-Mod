@@ -41,6 +41,21 @@ public record CustomPart(int index, String id, PartKind kind, float mass, Map<St
         return is("roof_open") || is("roof_targa");
     }
 
+    /** A bare engine block, to build an engine in; not one that comes in one piece. */
+    public boolean isBlock() {
+        return kind == PartKind.ENGINE && stats.containsKey("scale");
+    }
+
+    /** Which page of the Parts Bench it's on. */
+    public PartKind.Group group() {
+        return isBlock() ? PartKind.Group.ENGINE : kind.group;
+    }
+
+    /** What it's painted when it's new. */
+    public int factoryColor() {
+        return (int) stat("paint", Fitted.PRIMER);
+    }
+
     @Override
     public boolean equals(Object other) {
         return this == other;

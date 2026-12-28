@@ -34,6 +34,12 @@ public final class ModBlockEntities {
             "impound_office", () -> BlockEntityType.Builder.of(com.reiko.cars.impound.ImpoundOfficeBlockEntity::new, ModBlocks.IMPOUND_OFFICE.get()).build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.tuning.TuningBenchBlockEntity>> TUNING_BENCH = BLOCK_ENTITIES.register(
             "tuning_bench", () -> BlockEntityType.Builder.of(com.reiko.cars.tuning.TuningBenchBlockEntity::new, ModBlocks.TUNING_BENCH.get()).build(null));
+    /** An engine being built. */
+    public static final Supplier<BlockEntityType<com.reiko.cars.custom.EngineStandBlockEntity>> ENGINE_STAND = BLOCK_ENTITIES.register(
+            "engine_stand", () -> BlockEntityType.Builder.of(com.reiko.cars.custom.EngineStandBlockEntity::new, ModBlocks.ENGINE_STAND.get()).build(null));
+    /** A dyno's console: its bottom half has it. */
+    public static final Supplier<BlockEntityType<com.reiko.cars.dyno.DynoBlockEntity>> DYNO = BLOCK_ENTITIES.register(
+            "dyno", () -> BlockEntityType.Builder.of(com.reiko.cars.dyno.DynoBlockEntity::new, ModBlocks.DYNO.get()).build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.racing.RaceControlBlockEntity>> RACE_CONTROL = BLOCK_ENTITIES.register(
             "race_control", () -> BlockEntityType.Builder.of(com.reiko.cars.racing.RaceControlBlockEntity::new, ModBlocks.RACE_CONTROL.get()).build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.racing.RaceFlagBlockEntity>> RACE_FLAG = BLOCK_ENTITIES.register(

@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
  * and how it looks from where they go ({@link Layout}). Besides what every car has, it has an engine temperature, a battery
  * that starts it, and maybe a bottle of nitrous.
  */
-public final class CustomCar extends CarEntity {
+public final class CustomCar extends CarEntity implements Workpiece {
     private static final EntityDataAccessor<Build> DATA_BUILD = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.BUILD);
     /** The engine's temperature, in degrees C. */
     private static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
@@ -49,6 +49,8 @@ public final class CustomCar extends CarEntity {
     private static final EntityDataAccessor<Float> DATA_CHARGE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_NITROUS = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_BOOSTING = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BOOLEAN);
+    /** How fast it's turning on a dyno, as a share of its top speed; below 0 off one. */
+    private static final EntityDataAccessor<Float> DATA_DYNO = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -73,6 +75,8 @@ public final class CustomCar extends CarEntity {
     /** Blocks driven in the last tick, on the server. */
     private double moved;
     private int rattleCooldown;
+    /** Ticks until it's let go of a dyno that's stopped turning it. */
+    private int dynoTicks;
 
     public CustomCar(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level, type);
@@ -86,6 +90,7 @@ public final class CustomCar extends CarEntity {
         builder.define(DATA_CHARGE, 0.0F);
         builder.define(DATA_NITROUS, 0.0F);
         builder.define(DATA_BOOSTING, false);
+        builder.define(DATA_DYNO, -1.0F);
     }
 
     // ---- what's on it ----
@@ -94,11 +99,13 @@ public final class CustomCar extends CarEntity {
         return FrameKind.of(carType());
     }
 
+    @Override
     public Build build() {
         return entityData.get(DATA_BUILD);
     }
 
     /** Puts {@code build} on the frame in place of what's there. Fuel, or bags in the trunk, that it's no room for is lost or spilled. */
+    @Override
     public void setBuild(Build build) {
         FuelType fuelBefore = fuelType();
         entityData.set(DATA_BUILD, build);
@@ -121,6 +128,7 @@ public final class CustomCar extends CarEntity {
     }
 
     /** Where everything on it is. */
+    @Override
     public Layout layout() {
         Build build = build();
         if (layout == null || layout.build != build) {
@@ -139,11 +147,100 @@ public final class CustomCar extends CarEntity {
         return stats;
     }
 
-    /** The middle of what's in {@code slot}, in the world; or the car's own, if there's nothing there. */
-    public Vec3 partPosition(PartSlot slot) {
-        CustomPart part = build().part(slot);
-        float[] middle = part == null ? null : layout().middle(slot, part);
-        return middle == null ? position().add(0.0, 0.5, 0.0) : PartPicker.toWorld(this, middle);
+    // ---- working on it, by the rules in Assembly ----
+
+    @Override
+    public PartPicker.Spot spot() {
+        return PartPicker.Spot.of(this);
+    }
+
+    @Override
+    public Vec3 middle() {
+        return position().add(0.0, 0.5, 0.0);
+    }
+
+    @Override
+    public Level workLevel() {
+        return level();
+    }
+
+    @Override
+    public boolean isGone() {
+        return isRemoved();
+    }
+
+    @Override
+    public boolean isInReach(Player player) {
+        double reach = player.blockInteractionRange() + carType().length / 2.0 + 1.5;
+        return player.distanceToSqr(this) <= reach * reach;
+    }
+
+    @Override
+    @Nullable
+    public Component mayNot(Player player) {
+        return !canManage(player) ? Component.translatable("car.reikocars.not_yours", ownerName())
+                : isMoving() || isPassenger() || isOnDyno() ? Component.translatable("custom.reikocars.moving") : null;
+    }
+
+    @Override
+    @Nullable
+    public Component refusal(PartSlot slot, Fitted fitted) {
+        return Assembly.refusal(frame(), build(), slot, fitted);
+    }
+
+    @Override
+    @Nullable
+    public PartSlot slotFor(CustomPart part, Vec3 from, Vec3 way) {
+        return Assembly.slotFor(layout(), part, from, way);
+    }
+
+    @Override
+    @Nullable
+    public Component stuck(PartSlot slot) {
+        return slot == PartSlot.SEATS && isVehicle() ? Component.translatable("custom.reikocars.everyone_out") : Assembly.stuck(frame(), build(), slot);
+    }
+
+    @Override
+    public void settle(PartSlot slot, ItemStack stack) {
+        Assembly.settle(this, slot, stack);
+    }
+
+    @Override
+    public List<ItemStack> takeOff(PartSlot slot) {
+        return Assembly.takeOff(this, slot);
+    }
+
+    @Override
+    public int baseColor() {
+        return color();
+    }
+
+    @Override
+    public void setBaseColor(int color) {
+        setColor(color);
+    }
+
+    @Override
+    public List<BuildStats.Problem> problems() {
+        return stats().problems;
+    }
+
+    @Override
+    public Component workName() {
+        return getDisplayName();
+    }
+
+    @Override
+    public void worked(Player player) {
+        BuildStats stats = stats();
+        if (stats.canRun() && player instanceof ServerPlayer builder) {
+            com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+            com.reiko.cars.advancement.CarAdvancements.reach(builder, "class_points", stats.score);
+            if (stats.letter().equals("F")) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
+            }
+            player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
+        }
     }
 
     // ---- its engine's temperature, its battery and its nitrous ----
@@ -304,8 +401,14 @@ public final class CustomCar extends CarEntity {
 
     @Override
     protected double engineWear() {
+        return build().has(PartSlot.ENGINE) ? stats().engine.wear * (isBoosting() ? 3.0 : 1.0) : 1.0;
+    }
+
+    /** With no valve covers on it, an engine throws its oil out of the top. */
+    @Override
+    protected double oilWear() {
         Fitted engine = build().get(PartSlot.ENGINE);
-        return engine == null ? 1.0 : engine.grade().wear * (isBoosting() ? 3.0 : 1.0);
+        return engine != null && Engines.leaksOil(engine) ? 6.0 : 1.0;
     }
 
     @Override
@@ -414,9 +517,11 @@ public final class CustomCar extends CarEntity {
         }
     }
 
+    /** (A wild camshaft lopes: it hunts up and down, ticking over, and smooths out as it gets going.) */
     @Override
     public float enginePitch() {
-        return stats().pitch;
+        double lope = stats().engine.lope * (1.0 - Math.min(1.0, enginePace() * 4.0));
+        return stats().pitch * (lope <= 0.0 ? 1.0F : (float) (1.0 + 0.22 * lope * Math.sin(tickCount * 1.7) * Math.sin(tickCount * 0.53)));
     }
 
     @Override
@@ -483,11 +588,53 @@ public final class CustomCar extends CarEntity {
         return moved;
     }
 
+    // ---- on a dyno ----
+
+    /** Whether it's strapped down on a dyno's rollers, with its engine running. */
+    public boolean isOnDyno() {
+        return entityData.get(DATA_DYNO) >= 0.0F;
+    }
+
+    /** Turns it on a dyno's rollers at {@code pace} of its top speed, for the next few ticks. */
+    public void turnOnDyno(double pace) {
+        entityData.set(DATA_DYNO, (float) Math.max(0.0, pace));
+        dynoTicks = 3;
+    }
+
+    @Override
+    protected boolean isHeld() {
+        return isOnDyno();
+    }
+
+    @Override
+    public boolean isEngineRunning() {
+        return isOnDyno() || super.isEngineRunning();
+    }
+
+    @Override
+    public double enginePace() {
+        return isOnDyno() ? entityData.get(DATA_DYNO) : super.enginePace();
+    }
+
+    /** On a dyno, the wheels it drives turn and the rest stand still. */
+    @Override
+    protected double wheelSpeed() {
+        return isOnDyno() ? enginePace() * topSpeed() : super.wheelSpeed();
+    }
+
+    /** Whether wheel {@code wheel} (0 front left, 1 front right, 2 rear left, 3 rear right) is turning now, if any is. */
+    public boolean turns(int wheel) {
+        return !isOnDyno() || stats().drives(wheel);
+    }
+
     // ---- driving it, on the server ----
 
     @Override
     protected void afterDriving(double blocks) {
         moved = blocks;
+        if (dynoTicks > 0 && --dynoTicks == 0) {
+            entityData.set(DATA_DYNO, -1.0F);
+        }
         BuildStats stats = stats();
         boolean running = isEngineRunning();
         boolean boosting = running && nitrousHeld && nitrous > 0.0F && stats.nitrous > 0 && blocks > 0.02;
@@ -513,7 +660,56 @@ public final class CustomCar extends CarEntity {
         }
         if (blocks > 0.08 && tickCount % 20 == 0) {
             shakeLoose(blocks);
+            if (running && !isElectric()) {
+                double load = Math.min(1.0, blocks / Math.max(0.1, stats.topSpeed * CarsConfig.get(CarsConfig.SPEED)));
+                strainEngine(0.05 * load * load);
+            }
         }
+    }
+
+    /**
+     * An engine making more than the weakest part in it takes may break it: {@code chance} is how likely that is this time, for each
+     * whole part too much. True if it did.
+     */
+    public boolean strainEngine(double chance) {
+        EnginePower engine = stats().engine;
+        if (!engine.isOverstrained() || !CarsConfig.get(CarsConfig.ENGINE_FAILURES) || random.nextDouble() >= (engine.strain - EnginePower.BREAKS) * chance) {
+            return false;
+        }
+        blowEngine();
+        return true;
+    }
+
+    /** Something in the engine lets go: in one that's been built by hand, its weakest part is scrap; one in one piece is finished. */
+    public void blowEngine() {
+        Fitted engine = build().get(PartSlot.ENGINE);
+        if (engine == null) {
+            return;
+        }
+        Vec3 at = partPosition(PartSlot.ENGINE);
+        PartSlot weakest = stats().engine.weakest;
+        CarCondition worn = condition();
+        Component what;
+        if (engine.part().isBlock() && weakest != null) {
+            what = Component.translatable("custom.reikocars.blew_part", engine.inside().part(weakest).displayName());
+            setBuild(build().with(PartSlot.ENGINE, engine.withInside(engine.inside().without(weakest))));
+            setCondition(worn.with(Part.ENGINE, worn.engine() * 0.6F).with(Part.OIL, worn.oil() * 0.4F));
+        } else {
+            what = Component.translatable("custom.reikocars.blew");
+            setCondition(worn.with(Part.ENGINE, 0.0F).with(Part.OIL, worn.oil() * 0.4F));
+        }
+        level().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7F, 1.6F);
+        level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 40, 0.35, 0.3, 0.35, 0.03);
+            server.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 14, 0.25, 0.2, 0.25, 0.04);
+            for (ServerPlayer player : server.players()) {
+                if (player.distanceToSqr(this) < 16.0 * 16.0 && (player.getVehicle() == this || canManage(player))) {
+                    player.displayClientMessage(what, true);
+                }
+            }
+        }
+        com.reiko.cars.advancement.CarAdvancements.award(driver(), "blown_engine");
     }
 
     @Nullable

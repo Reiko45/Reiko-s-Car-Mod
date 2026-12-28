@@ -135,9 +135,9 @@ public final class FrameKind {
         return places.getOrDefault(name, List.of());
     }
 
-    /** Whether it has {@code slot} at all: a two-door frame has no back doors. */
+    /** Whether it has {@code slot} at all: a two-door frame has no back doors, and what goes in an engine doesn't go on a frame. */
     public boolean has(PartSlot slot) {
-        return slot.kind == PartKind.DOOR ? !places(slot.id()).isEmpty() : true;
+        return slot.kind == PartKind.DOOR ? !places(slot.id()).isEmpty() : !slot.isInside();
     }
 
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */

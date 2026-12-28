@@ -53,6 +53,8 @@ public final class ModNetwork {
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
+        registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
+        registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
@@ -625,6 +627,19 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
                 && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
             com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
+        }
+    }
+
+    private static void handleEngineStand(EngineStandActionPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger() && player.level().isLoaded(payload.pos())
+                && player.level().getBlockEntity(payload.pos()) instanceof com.reiko.cars.custom.EngineStandBlockEntity stand) {
+            com.reiko.cars.custom.Assembly.act(player, stand, payload.action(), payload.partSlot());
+        }
+    }
+
+    private static void handleDyno(DynoActionPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.dyno.DynoMenu menu) {
+            menu.act(player, payload.action(), payload.value());
         }
     }
 

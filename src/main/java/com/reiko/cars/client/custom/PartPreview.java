@@ -83,7 +83,7 @@ public final class PartPreview {
             VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(ReikoCars.id(mesh.picture())));
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
-                int color = mesh.bone(face) == PartMesh.BODY ? 0xFF000000 | Fitted.PRIMER : -1;
+                int color = mesh.bone(face) == PartMesh.BODY ? 0xFF000000 | part.factoryColor() : -1;
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
                     consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)

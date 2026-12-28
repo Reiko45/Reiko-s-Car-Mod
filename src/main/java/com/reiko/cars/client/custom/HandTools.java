@@ -4,19 +4,27 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.EnginePower;
+import com.reiko.cars.custom.EngineStandBlockEntity;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartPicker.Hit;
+import com.reiko.cars.custom.PartPicker.Spot;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.PartText;
+import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.custom.WrenchItem;
 import com.reiko.cars.network.CustomCarActionPayload;
+import com.reiko.cars.network.EngineStandActionPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
@@ -43,9 +51,10 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /**
- * Working on a custom car by hand, on the player's side: which part they're pointing at with a part, a wrench or a dye in their
+ * Working by hand on a custom car, or on an engine on its stand, on the player's side: which part they're pointing at with a part, a wrench or a dye in their
  * hand, what the use key does to it, and showing them. A part in hand is drawn see-through where it'd go; the one a wrench or a
  * dye is on is outlined, through whatever's in front of it; and a panel beside the crosshair says what it is, how its bolts
  * are and what the car still needs.
@@ -60,7 +69,7 @@ public final class HandTools {
      * if that's null. {@code part} is the one in hand, if there is one, and {@code no} why it can't be done. {@code pick} is which
      * of the {@code of} parts in line it is.
      */
-    private record Target(CustomCar car, int action, @Nullable PartSlot slot, @Nullable CustomPart part, @Nullable Component no, int pick, int of) {
+    private record Target(Workpiece car, int action, @Nullable PartSlot slot, @Nullable CustomPart part, @Nullable Component no, int pick, int of) {
         /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight. */
         boolean idle() {
             return action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
@@ -99,11 +108,12 @@ public final class HandTools {
         Vec3 eye = player.getEyePosition();
         Vec3 way = player.getLookAngle();
         double reach = player.blockInteractionRange() + 1.0;
+        double full = reach;
         BlockHitResult wall = minecraft.level.clip(new ClipContext(eye, eye.add(way.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (wall.getType() != HitResult.Type.MISS) {
             reach = wall.getLocation().distanceTo(eye) + 0.05;
         }
-        CustomCar car = null;
+        Workpiece car = null;
         List<Hit> hits = List.of();
         double best = Double.MAX_VALUE;
         for (CustomCar other : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
@@ -119,13 +129,32 @@ public final class HandTools {
                 hits = on;
             }
         }
+        for (EngineStandBlockEntity stand : EngineStandBlockEntity.IN_SIGHT) {
+            if (stand.getLevel() != minecraft.level || stand.isGone() || part != null && part.kind() == PartKind.ENGINE
+                    || stand.middle().distanceToSqr(eye) > (full + 2.0) * (full + 2.0)) {
+                continue;
+            }
+            // (An engine doesn't get in its own way, nor does its stand.)
+            double most = wall.getType() != HitResult.Type.MISS && !wall.getBlockPos().equals(stand.getBlockPos()) ? reach : full;
+            List<Hit> on = PartPicker.along(stand.spot(), stand.layout(), eye, way, most);
+            AABB room = new AABB(stand.getBlockPos()).expandTowards(0.0, 0.3, 0.0).inflate(0.15);
+            if (on.isEmpty() && (part == null || room.clip(eye, eye.add(way.scale(most))).isEmpty())) {
+                continue;
+            }
+            double away = on.isEmpty() ? most + stand.middle().distanceTo(eye) : on.getFirst().distance();
+            if (away < best) {
+                best = away;
+                car = stand;
+                hits = on;
+            }
+        }
         if (car == null) {
             return null;
         }
         if (part != null) {
-            PartSlot slot = Assembly.slotFor(car.layout(), part, PartPicker.toModel(car, eye), PartPicker.turn(car, way));
-            Component no = slot == null ? Component.translatable("custom.reikocars.no_place", part.displayName())
-                    : Assembly.refusal(car.frame(), car.build(), slot, part);
+            Spot spot = car.spot();
+            PartSlot slot = car.slotFor(part, spot.toModel(eye), spot.turn(way));
+            Component no = car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, CustomPartItem.fitted(held, 0));
             return new Target(car, CustomCarActionPayload.FIT, slot, part, no, 0, 1);
         }
         boolean sneaking = player.isShiftKeyDown();
@@ -143,7 +172,7 @@ public final class HandTools {
         if (sneaking && first != null) {
             int pick = Math.floorMod(deeper, inLine.size());
             PartSlot slot = inLine.get(pick);
-            return new Target(car, CustomCarActionPayload.LOOSEN, slot, null, Assembly.stuck(car.frame(), car.build(), slot), pick, inLine.size());
+            return new Target(car, CustomCarActionPayload.LOOSEN, slot, null, car.stuck(slot), pick, inLine.size());
         }
         // Whatever's loose, however deep it is; or close to where they're looking.
         PartSlot loose = null;
@@ -192,7 +221,8 @@ public final class HandTools {
             return;
         }
         justFitted = fitting;
-        PacketDistributor.sendToServer(new CustomCarActionPayload(at.car.getId(), at.action, at.slot));
+        PacketDistributor.sendToServer(at.car instanceof EngineStandBlockEntity stand ? new EngineStandActionPayload(stand.getBlockPos(), at.action, at.slot)
+                : new CustomCarActionPayload(((CustomCar) at.car).getId(), at.action, at.slot));
     }
 
     /** Sneaking with a wrench, the scroll wheel goes through the parts in line instead of the hotbar. */
@@ -209,20 +239,20 @@ public final class HandTools {
     public static void draw(RenderLevelStageEvent event) {
         Target at = target;
         Minecraft minecraft = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || at == null || at.car.isRemoved() || minecraft.options.hideGui) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || at == null || at.car.isGone() || minecraft.options.hideGui) {
             return;
         }
         Vec3 eye = event.getCamera().getPosition();
         PoseStack.Pose pose = event.getPoseStack().last();
         Layout layout = at.car.layout();
         if (at.part != null) {
-            if (at.slot == null) {
+            if (at.slot == null || CustomPartItem.of(minecraft.player.getMainHandItem()) != at.part) {
                 return;
             }
             float pulse = 0.5F + 0.12F * (float) Math.sin((minecraft.level.getGameTime() % 1000 + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.25);
             int color = (int) (pulse * 255.0F) << 24 | (at.no == null ? 0x9CFFB4 : 0xFF6A5A);
             MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-            for (Piece piece : layout.pieces(at.slot, at.part)) {
+            for (Piece piece : layout.pieces(at.slot, CustomPartItem.fitted(minecraft.player.getMainHandItem(), 0))) {
                 RenderType type = RenderType.entityTranslucent(ReikoCars.id(piece.mesh.picture()));
                 write(at.car, layout, piece, eye, pose, buffers.getBuffer(type), color);
                 buffers.endBatch(type);
@@ -254,30 +284,33 @@ public final class HandTools {
         return at.action == CustomCarActionPayload.LOOSEN ? 0xFFFFFFFF : at.idle() ? 0xFF9AA3AD : LOOSE;
     }
 
-    private static void write(CustomCar car, Layout layout, Piece piece, Vec3 eye, PoseStack.Pose pose, VertexConsumer consumer, int color) {
+    private static void write(Workpiece car, Layout layout, Piece piece, Vec3 eye, PoseStack.Pose pose, VertexConsumer consumer, int color) {
         PartMesh mesh = piece.mesh;
-        double yaw = Math.toRadians(car.getYRot());
-        float sin = (float) Math.sin(yaw);
-        float cos = (float) Math.cos(yaw);
-        float x0 = (float) (car.getX() - eye.x);
-        float y0 = (float) (car.getY() - eye.y);
-        float z0 = (float) (car.getZ() - eye.z);
+        Spot spot = car.spot();
+        float size = (float) spot.pixel();
         float[] at = new float[3];
+        // Where the model's zero is, and which way it goes from there along each of its axes.
+        Vector3f zero = spot.toWorld(at).subtract(eye).toVector3f();
+        Vector3f x = spot.turned(1.0, 0.0, 0.0).toVector3f();
+        Vector3f y = spot.turned(0.0, 1.0, 0.0).toVector3f();
+        Vector3f z = spot.turned(0.0, 0.0, 1.0).toVector3f();
         for (int face = 0; face < mesh.faces; face++) {
             if (mesh.isUpper(face) && !layout.covered) {
                 continue;
             }
-            float nx = -piece.normalX(face);
-            float nz = -piece.normalZ(face);
+            float nx = piece.normalX(face);
+            float ny = piece.normalY(face);
+            float nz = piece.normalZ(face);
             for (int i = 0; i < 4; i++) {
                 layout.corner(piece, face, i, at);
-                // (The same sums as PartPicker.toWorld: to the car's left, and ahead.)
-                float left = -at[0] / 16.0F;
-                float ahead = -at[2] / 16.0F;
-                consumer.addVertex(pose, x0 + left * cos - ahead * sin, y0 + at[1] / 16.0F, z0 + left * sin + ahead * cos).setColor(color)
+                float ax = at[0] * size;
+                float ay = at[1] * size;
+                float az = at[2] * size;
+                consumer.addVertex(pose, zero.x + x.x * ax + y.x * ay + z.x * az, zero.y + x.y * ax + y.y * ay + z.y * az,
+                                zero.z + x.z * ax + y.z * ay + z.z * az).setColor(color)
                         .setUv(mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
-                        .setNormal(pose, nx * cos - nz * sin, piece.normalY(face), nx * sin + nz * cos);
+                        .setNormal(pose, x.x * nx + y.x * ny + z.x * nz, x.y * nx + y.y * ny + z.y * nz, x.z * nx + y.z * ny + z.z * nz);
             }
         }
     }
@@ -291,7 +324,7 @@ public final class HandTools {
     public static void drawPanel(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Target at = target;
         Minecraft minecraft = Minecraft.getInstance();
-        if (at == null || at.car.isRemoved() || minecraft.options.hideGui || minecraft.screen != null) {
+        if (at == null || at.car.isGone() || minecraft.options.hideGui || minecraft.screen != null) {
             return;
         }
         Font font = minecraft.font;
@@ -308,7 +341,7 @@ public final class HandTools {
             }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
-            add(top, font, widest, all ? at.car.getDisplayName() : Component.translatable("custom.reikocars.panel.frame"), 0xFFFFFFFF);
+            add(top, font, widest, all || !(at.car instanceof CustomCar) ? at.car.workName() : Component.translatable("custom.reikocars.panel.frame"), 0xFFFFFFFF);
             if (at.action == CustomCarActionPayload.PAINT || all) {
                 add(top, font, widest, Component.translatable(all ? "custom.reikocars.panel.paint_all_now" : "custom.reikocars.panel.paint"), GOOD);
             }
@@ -348,12 +381,15 @@ public final class HandTools {
             }
         }
         List<Line> car = new ArrayList<>();
-        BuildStats stats = at.car.stats();
-        if (stats.canRun()) {
+        List<BuildStats.Problem> problems = at.car.problems();
+        if (problems.isEmpty() && at.car instanceof CustomCar whole) {
+            BuildStats stats = whole.stats();
             add(car, font, widest, Component.translatable("custom.reikocars.panel.ready"), GOOD);
             add(car, font, widest, Component.translatable("custom.reikocars.class", stats.letter(), stats.score), 0xFFA8B0BA);
+        } else if (problems.isEmpty() && at.car instanceof EngineStandBlockEntity stand) {
+            add(car, font, widest, Component.translatable("custom.reikocars.panel.engine_ready"), GOOD);
+            PartText.power(new EnginePower(stand.engine(), Build.EMPTY)).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
         } else {
-            List<BuildStats.Problem> problems = stats.problems;
             add(car, font, widest, Component.translatable(problems.size() == 1 ? "custom.reikocars.panel.left_one" : "custom.reikocars.panel.left", problems.size()), LOOSE);
             for (int i = 0; i < Math.min(3, problems.size()); i++) {
                 add(car, font, widest, problems.get(i).text(), 0xFFD5DAE0);
@@ -361,7 +397,7 @@ public final class HandTools {
         }
 
         int bolts = fitted == null || at.part != null ? -1 : at.slot.kind.bolts;
-        int boltsWidth = bolts < 0 ? 0 : bolts == 0 ? font.width(Component.translatable("custom.reikocars.held_by_rim")) : bolts * 9 + 3 + font.width(bolts(fitted, bolts));
+        int boltsWidth = bolts < 0 ? 0 : bolts == 0 ? font.width(held(at.slot)) : bolts * 9 + 3 + font.width(bolts(fitted, bolts));
         int width = Math.max(boltsWidth, Math.max(Math.max(widest(font, top), widest(font, under)), widest(font, car)));
         int height = (top.size() + under.size() + car.size()) * 10 + (bolts < 0 ? 0 : 11) + 5;
         int x = graphics.guiWidth() / 2 + 14;
@@ -372,7 +408,7 @@ public final class HandTools {
         int line = y + 5;
         line = lines(graphics, font, top, x + 6, line);
         if (bolts == 0) {
-            graphics.drawString(font, Component.translatable("custom.reikocars.held_by_rim"), x + 6, line, 0xFFA8B0BA, false);
+            graphics.drawString(font, held(at.slot), x + 6, line, 0xFFA8B0BA, false);
             line += 11;
         } else if (bolts > 0) {
             for (int i = 0; i < bolts; i++) {
@@ -384,6 +420,11 @@ public final class HandTools {
         line = lines(graphics, font, under, x + 6, line);
         graphics.fill(x + 6, line + 1, x + width + 5, line + 2, 0x40FFFFFF);
         lines(graphics, font, car, x + 6, line + 5);
+    }
+
+    /** What holds a part with no bolts of its own. */
+    private static Component held(PartSlot slot) {
+        return Component.translatable(slot == PartSlot.GASKETS ? "custom.reikocars.held_by_heads" : "custom.reikocars.held_by_rim");
     }
 
     private static String bolts(Fitted fitted, int bolts) {

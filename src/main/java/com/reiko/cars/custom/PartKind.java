@@ -45,11 +45,24 @@ public enum PartKind {
     ROOF_EXTRA(Group.EXTERIOR, 2, false),
     SEATS(Group.INTERIOR, 4, false),
     STEERING_WHEEL(Group.INTERIOR, 1, false),
-    DASHBOARD(Group.INTERIOR, 2, false);
+    DASHBOARD(Group.INTERIOR, 2, false),
+    // What an engine's built from, on a stand. (Its block's an ENGINE, like the ones that come in one piece.)
+    CRANKSHAFT(Group.ENGINE, 4, true),
+    RODS(Group.ENGINE, 2, true),
+    PISTONS(Group.ENGINE, 4, true),
+    OIL_PAN(Group.ENGINE, 3, true),
+    /** Held down by the heads, not by bolts of its own. */
+    GASKETS(Group.ENGINE, 0, true),
+    HEADS(Group.ENGINE, 6, true),
+    CAMSHAFT(Group.ENGINE, 3, true),
+    VALVETRAIN(Group.ENGINE, 2, true),
+    TIMING(Group.ENGINE, 2, true),
+    FLYWHEEL(Group.ENGINE, 3, true),
+    COVERS(Group.ENGINE, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, WHEELS, EXTERIOR, INTERIOR;
+        FRAMES, MECHANICAL, WHEELS, EXTERIOR, INTERIOR, ENGINE;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));

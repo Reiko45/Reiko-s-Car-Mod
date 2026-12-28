@@ -43,19 +43,32 @@ public final class CustomPartItem extends Item {
     }
 
     public static int color(ItemStack stack) {
-        return DyedItemColor.getOrDefault(stack, Fitted.PRIMER) & 0xFFFFFF;
+        CustomPart part = of(stack);
+        return DyedItemColor.getOrDefault(stack, part == null ? Fitted.PRIMER : part.factoryColor()) & 0xFFFFFF;
     }
 
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
-        return new Fitted(of(stack), grade(stack), bolts, color(stack));
+        return new Fitted(of(stack), grade(stack), bolts, color(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
+                stack.getOrDefault(ModDataComponents.SETTING.get(), 0));
+    }
+
+    /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
+    public static boolean isBuilt(ItemStack stack) {
+        return stack.has(ModDataComponents.BUILD.get()) && of(stack) != null && Engines.isFinished(fitted(stack, 0));
     }
 
     /** {@code fitted}, taken off, as an item. */
     public static ItemStack stack(Fitted fitted) {
         ItemStack stack = withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade());
-        if (fitted.color() != Fitted.PRIMER) {
+        if (fitted.color() != fitted.part().factoryColor()) {
             stack.set(DataComponents.DYED_COLOR, new DyedItemColor(fitted.color(), false));
+        }
+        if (!fitted.inside().isEmpty()) {
+            stack.set(ModDataComponents.BUILD.get(), fitted.inside());
+        }
+        if (fitted.setting() != 0) {
+            stack.set(ModDataComponents.SETTING.get(), fitted.setting());
         }
         return stack;
     }
@@ -63,14 +76,22 @@ public final class CustomPartItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         Grade grade = grade(stack);
-        Component name = super.getName(stack);
+        Component name = stack.has(ModDataComponents.BUILD.get()) ? Engines.name(fitted(stack, 0)) : super.getName(stack);
         return grade == Grade.STOCK ? name : Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(part.about().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        PartText.stats(part, grade(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        if (part.isBlock()) {
+            PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
+        } else {
+            PartText.stats(part, grade(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        }
+        Integer setting = stack.get(ModDataComponents.SETTING.get());
+        if (setting != null) {
+            tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
+        }
         Float condition = stack.get(ModDataComponents.PART_CONDITION.get());
         if (condition != null) {
             tooltip.add(Component.translatable("item.reikocars.car.condition", Math.round(condition * 100) + "%").withStyle(ChatFormatting.GRAY));
@@ -81,5 +102,8 @@ public final class CustomPartItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("item.reikocars.part.fits", part.kind().displayName()).withStyle(ChatFormatting.DARK_GRAY));
+        if (part.isBlock() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE) {
+            tooltip.add(Component.translatable("item.reikocars.part.on_stand").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }

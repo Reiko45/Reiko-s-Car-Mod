@@ -14,19 +14,28 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.Nullable;
 
-/** Everything fitted to a custom car's frame, slot by slot. It never changes: fitting a part makes a new one. */
+/**
+ * Everything fitted to a custom car's frame, slot by slot; or everything in an engine's block. It never changes: fitting a part
+ * makes a new one.
+ */
 public final class Build {
     public static final Build EMPTY = new Build(new EnumMap<>(PartSlot.class));
 
     private static final Codec<PartSlot> SLOT = Codec.STRING.comapFlatMap(id -> Arrays.stream(PartSlot.values()).filter(slot -> slot.id().equals(id)).findFirst()
             .map(DataResult::success).orElseGet(() -> DataResult.error(() -> "No place on a custom car called " + id)), PartSlot::id);
 
-    public static final Codec<Build> CODEC = Codec.unboundedMap(SLOT, Fitted.CODEC).xmap(Build::of, build -> build.parts);
+    /** What's in an engine: parts with nothing in them. */
+    static final Codec<Build> INNER_CODEC = Codec.unboundedMap(SLOT, Fitted.INNER_CODEC).xmap(Build::of, build -> build.parts);
+    static final StreamCodec<ByteBuf, Build> INNER_STREAM_CODEC = streamed(Fitted.INNER_STREAM_CODEC);
 
-    public static final StreamCodec<ByteBuf, Build> STREAM_CODEC = ByteBufCodecs.<ByteBuf, PartSlot, Fitted, Map<PartSlot, Fitted>>map(
-            size -> new EnumMap<>(PartSlot.class),
-            ByteBufCodecs.BYTE.map(index -> PartSlot.values()[Math.floorMod(index, PartSlot.values().length)], slot -> (byte) slot.ordinal()),
-            Fitted.STREAM_CODEC).map(Build::of, build -> new EnumMap<>(build.parts));
+    public static final Codec<Build> CODEC = Codec.unboundedMap(SLOT, Fitted.CODEC).xmap(Build::of, build -> build.parts);
+    public static final StreamCodec<ByteBuf, Build> STREAM_CODEC = streamed(Fitted.STREAM_CODEC);
+
+    private static StreamCodec<ByteBuf, Build> streamed(StreamCodec<ByteBuf, Fitted> parts) {
+        return ByteBufCodecs.<ByteBuf, PartSlot, Fitted, Map<PartSlot, Fitted>>map(size -> new EnumMap<>(PartSlot.class),
+                ByteBufCodecs.BYTE.map(index -> PartSlot.values()[Math.floorMod(index, PartSlot.values().length)], slot -> (byte) slot.ordinal()), parts)
+                .map(Build::of, build -> new EnumMap<>(build.parts));
+    }
 
     private final EnumMap<PartSlot, Fitted> parts;
     private final int hash;
@@ -98,9 +107,9 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
     }
 
-    /** With everything painted {@code color}. */
+    /** With everything painted {@code color}, but for the engine, which has a color of its own. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE ? fitted : fitted.withColor(color)));
     }
 
     private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {
