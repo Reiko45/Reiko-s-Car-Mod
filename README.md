@@ -1453,6 +1453,9 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=busstops   # a bus stop sign and shelter, the owner's screens, a bus route, the doors, the bell, villagers aboard
 ./gradlew runClient -Pshowcase=garages    # a garage door and a roller shutter going up, inside, painted, opening for a car, the screens, paying to park
 ./gradlew runClient -Pshowcase=guide      # the Car Manual: its pictures' scenes, then its pages, one screenshot each
+./gradlew runClient -Pshowcase=fleet      # every vehicle and trailer, front and back, then crashed and dirty (or fleet:sedan,taxi)
+./gradlew runClient -Pshowcase=blocks     # every block with a model, front and back, at night and in a slot (or blocks:gas_pump)
+./gradlew runClient -Pshowcase=driver     # what each vehicle's driver sees, ahead and down at the dash; driver_rain for the wipers
 ./gradlew runClient -Pshowcase=book       # every spread of the Car Manual, and a check that every item and block has a name and model
 ./gradlew runClient -Pshowcase=rig3p      # riding a semi with its trailer and a pickup with a camper, in third person
 ./gradlew runClient -Pshowcase=mp         # joins a dedicated server on localhost and plays through the mod (see below)
@@ -1481,11 +1484,26 @@ parked cars and 40 drivers ran at a full 20 ticks a second, at 13.5 ms a tick (s
 
 ## Editing the models
 
-The cars are Blockbench projects in `blockbench/` (format: Modded Entity, box UV), built at Minecraft's own scale:
-one texture pixel to one model pixel. They have real wheel arches with dark wells, tires with recessed rims and a
-hub, raked windshields and rear windows, furnished cabins (seats, dashboards with lit gauges, steering wheels, door
-panels), and detailed lights, grilles, bumpers, mirrors and trim. Each has the same top-level bones, which the mod
-relies on:
+Every vehicle, trailer and block model is described in Python, in `tools/models/`, and built from there (it needs
+NumPy, Pillow and a C compiler):
+
+```text
+python3 tools/models/build.py sedan gas_pump            build these again (or: all)
+python3 tools/models/build.py sedan --look /tmp/look    only draw a preview, in /tmp/look
+python3 tools/models/icons.py sedan                     redraw its inventory icon and its parts' (or none: all of them)
+python3 tools/models/mounts.py                          find where license plates, door decals and racing stripes go again
+```
+
+- A vehicle becomes a Blockbench project (`blockbench/<id>.bbmodel`), its Java layer (`client/model/<Name>Model.java`)
+  and its texture (`textures/entity/car/` or `textures/entity/trailer/`).
+- A block becomes an OBJ model with its JSON (`models/block/<id>.obj` and `.json`, loaded with NeoForge's OBJ loader,
+  since a block's own JSON can't turn a piece by just any angle), its texture and a project in `blockbench/blocks/`.
+
+The kit (`kit.py`) paints and shades everything by where it is on the finished model, so textures needn't be laid out
+by hand. They're 4 texture pixels to a model pixel: `S` in `kit.py`. Small pieces that can't be made out from afar are
+in `detail` bones, which aren't drawn beyond 48 blocks (`CarRenderer.DETAIL_DISTANCE`).
+
+A vehicle's model has these top-level bones, which the mod relies on:
 
 - `body`: the paintwork. Paint it light gray: the game tints it the car's color.
 - `trim`: glass (may be see-through), seats, bumpers, grille and so on, drawn as painted.
@@ -1516,26 +1534,24 @@ steering wheels, a motorcycle's raked fork legs (`fork_legs`, inside `fork`, so 
 fairing, the tanker's tank. A child is drawn the way its parent is (tinted under `body`, lit under `lights`). Some
 textures aren't square (512×256, say); Blockbench and the game both take that.
 
-The car's front faces north (−Z), and the driver's side is **−X** in Blockbench. To change a car, edit its
-`.bbmodel`, save the texture over `src/main/resources/assets/reikocars/textures/entity/car/<car>.png`, use
-**File > Export > Export Java Entity**, and paste the exported `createBodyLayer()` into
-`client/model/<Car>Model.java`. If you move the seats, update the seat table at the top of `car/CarType.java`.
+The car's front faces north (−Z), and the driver's side is **−X** in Blockbench. To change a car, change it in
+`tools/models/` and build it again. The projects open in Blockbench as usual too: save the texture over the car's in
+`textures/entity/car/`, use **File > Export > Export Java Entity**, and paste the exported `createBodyLayer()` into
+`client/model/<Car>Model.java` (building it again undoes that). If you move the seats, update the seat table at the top
+of `car/CarType.java`.
 
-The pumps, the Car Workbench, the Repair Bench and the mailbox are block models: `models/block/gas_pump.json` (the
-diesel pump uses the same model with `textures/block/diesel_pump.png`), `models/block/car_workbench.json`,
-`models/block/repair_bench.json` and `models/block/mailbox.json` (with `mailbox_flag_up.json` for when there's mail
-waiting to go out), each with one 128×128 texture. The
-pump's model is two blocks tall and faces north. Its screen's face must stay at z = 3, 19 to 26 pixels up, and its
-sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn. The screen and
-sign glow (`neoforge_data` light on those elements).
+The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
+benches and the offices) and `roadside.py` (the toll booth and gate, the car wash and the garage button); `doors.py`
+draws the garage doors' textures. What's drawn in code has to match them: a pump is two blocks tall and faces north, its
+screen's face at z = 3, 19 to 26 pixels up, and its sign's face at z = 3, 28 to 32 up, because that's where the lit
+price and the fuel's name are drawn.
 
-The Car Wash is a block model per part of its arch, all sharing `textures/block/car_wash.png`: `car_wash_base` (the
-left post's foot, with the pay terminal), `car_wash_base_far`, `car_wash_post`, `car_wash_beam_end` and
-`car_wash_beam_1` to `car_wash_beam_4`, which spell CAR WASH two letters a block (backwards from behind, so it reads
-from both sides). Its brushes are drawn in code (`client/CarWashRenderer.java`), and the dirt and snow on cars are
-made from each car's own texture (`client/CarGrime.java`). The wipers find each car's windshield in its model (the
-biggest forward-facing pane of see-through glass in `trim`, with any panes in line with it: `client/Wipers.java`), so a
-new car gets them as long as its windshield is glass that faces forward.
+The Car Wash is a block model per part of its arch: `car_wash_base` (the left post's foot, with the pay terminal),
+`car_wash_base_far`, `car_wash_post`, `car_wash_beam_end` and `car_wash_beam_1` to `car_wash_beam_4`, which spell
+CAR WASH two letters a block, on both sides. Its brushes are drawn in code (`client/CarWashRenderer.java`), and the dirt
+and snow on cars are made from each car's own texture (`client/CarGrime.java`). The wipers find each car's windshield in
+its model (the biggest forward-facing pane of see-through glass in `trim`, with any panes in line with it:
+`client/Wipers.java`), so a new car gets them as long as its windshield is glass that faces forward.
 
 ## Project layout
 
@@ -1586,9 +1602,10 @@ src/main/java/com/reiko/cars/
 ├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
 ├── gametest/             in-game tests
 └── dev/                  the showcases and the multiplayer play test (dev only, not in the jar)
-blockbench/               the car, motorcycle, truck and trailer models (Blockbench projects)
+blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
+tools/models/             builds every vehicle and block model, and the vehicles' icons (see Editing the models)
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
-tools/garage/             draws the garage doors' textures and writes their block states, models, loot tables and recipes (assets.py)
+tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)

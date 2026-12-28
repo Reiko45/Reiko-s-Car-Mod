@@ -30,10 +30,11 @@ import net.minecraft.world.phys.AABB;
  */
 public final class CarWashRenderer implements BlockEntityRenderer<CarWashBlockEntity> {
     private static final ResourceLocation WHITE = ReikoCars.id("textures/entity/white.png");
-    private static final int FINS = 10;
+    private static final int FINS = 18;
     private static final int[] SIDE_COLORS = {0x1E6FD0, 0x6FB4F0, 0xF0F4F8};
     private static final int[] TOP_COLORS = {0xD43A3A, 0xF0F4F8};
     private static final int AXLE = 0x3A3D42;
+    private static final int MOTOR = 0xE0B020;
     private static final float BOTTOM = 0.12F;
     private static final float SIDE_TOP = CarWashBlock.POSTS - 0.55F;
     private static final Map<CarWashBlockEntity, WashSound> SOUNDS = new WeakHashMap<>();
@@ -72,12 +73,22 @@ public final class CarWashRenderer implements BlockEntityRenderer<CarWashBlockEn
         TollGateRenderer.box(buffer, pose, Math.min(post, x) + (post < x ? 0.12F : -0.04F), armY, -0.05F, Math.max(post, x) - (post < x ? -0.04F : 0.12F),
                 armY + 0.1F, 0.05F, AXLE, light);
         TollGateRenderer.box(buffer, pose, x - 0.05F, BOTTOM, -0.05F, x + 0.05F, armY + 0.05F, 0.05F, AXLE, light);
+        // Its motor on the end of the arm, and the caps the strips are held by.
+        TollGateRenderer.box(buffer, pose, x - 0.14F, armY + 0.1F, -0.14F, x + 0.14F, armY + 0.3F, 0.14F, MOTOR, light);
+        TollGateRenderer.box(buffer, pose, x - 0.1F, armY + 0.3F, -0.1F, x + 0.1F, armY + 0.34F, 0.1F, AXLE, light);
+        for (float cap : new float[] {BOTTOM - 0.03F, SIDE_TOP}) {
+            TollGateRenderer.box(buffer, pose, x - 0.16F, cap, -0.16F, x + 0.16F, cap + 0.03F, 0.16F, AXLE, light);
+        }
         for (int i = 0; i < FINS; i++) {
             poseStack.pushPose();
             poseStack.translate(x, 0.0F, 0.0F);
             poseStack.mulPose(Axis.YP.rotationDegrees(spin + i * 360.0F / FINS));
             // Foam strips hang a little looser at the bottom.
-            TollGateRenderer.box(buffer, poseStack.last(), 0.05F, BOTTOM, -0.035F, r, SIDE_TOP, 0.035F, SIDE_COLORS[i % SIDE_COLORS.length], light);
+            float reach = i % 2 == 0 ? r : r * 0.93F;
+            int color = SIDE_COLORS[i % SIDE_COLORS.length];
+            float middle = (BOTTOM + SIDE_TOP) / 2.0F;
+            TollGateRenderer.box(buffer, poseStack.last(), 0.05F, BOTTOM, -0.02F, reach, middle - 0.03F, 0.02F, color, light);
+            TollGateRenderer.box(buffer, poseStack.last(), 0.05F, middle + 0.03F, -0.02F, reach * 0.96F, SIDE_TOP, 0.02F, color, light);
             poseStack.popPose();
         }
     }
@@ -96,7 +107,13 @@ public final class CarWashRenderer implements BlockEntityRenderer<CarWashBlockEn
             poseStack.pushPose();
             poseStack.translate(0.0F, y, 0.0F);
             poseStack.mulPose(Axis.XP.rotationDegrees(spin + i * 360.0F / FINS));
-            TollGateRenderer.box(buffer, poseStack.last(), x0 + 0.08F, 0.05F, -0.035F, x1 - 0.08F, r, 0.035F, TOP_COLORS[i % TOP_COLORS.length], light);
+            int pieces = 4;
+            float piece = (x1 - x0 - 0.16F) / pieces;
+            for (int k = 0; k < pieces; k++) {
+                float a = x0 + 0.08F + k * piece;
+                TollGateRenderer.box(buffer, poseStack.last(), a + 0.02F, 0.05F, -0.02F, a + piece - 0.02F, (i + k) % 2 == 0 ? r : r * 0.94F, 0.02F,
+                        TOP_COLORS[(i / 2 + k) % TOP_COLORS.length], light);
+            }
             poseStack.popPose();
         }
     }

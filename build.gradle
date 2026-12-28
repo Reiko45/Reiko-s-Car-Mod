@@ -45,7 +45,7 @@ neoForge {
             def showcase = project.findProperty('showcase')
             systemProperty 'reikocars.showcase', showcase == null ? 'false' : (showcase.toString() ?: 'true')
             // -Pclean: no hand, toasts or chat in the screenshots (for a gallery).
-            if (project.findProperty('clean') != null) {
+            if (gradle.startParameter.projectProperties.containsKey('clean')) { // findProperty would find the clean task
                 systemProperty 'reikocars.clean', 'true'
             }
             // -PwindowSize=1920x1080: a bigger window, for bigger screenshots.

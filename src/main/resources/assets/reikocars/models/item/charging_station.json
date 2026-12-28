@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reikocars:item/charging_station"
-  }
+  "parent": "reikocars:block/charging_station"
 }

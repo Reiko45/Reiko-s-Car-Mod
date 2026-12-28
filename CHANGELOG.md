@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.40.0
+
+- Every model is new, with rounded shapes and far more detail, and textures four times as fine: all 34 cars,
+  motorcycles and trucks, all 7 trailers, and the pumps, chargers, benches, offices, signs, lights, bus shelter, toll
+  gate, car wash and other blocks. The garage doors and shutters have finer textures.
+- Cabins are furnished right through, with nothing between the driver's eye and the road.
+- New inventory icons for the vehicles and their bodies, chassis and interiors, drawn from the models. The pumps, the
+  charger, the bus stop and shelter, the car wash, the toll gate, the parking meter and the garage button show their
+  models in the inventory.
+- Small pieces aren't drawn beyond 48 blocks, to go easy on the frame rate.
+- License plates, door decals, racing stripes, wipers, crash damage, dirt and snow fit the new shapes.
+- New pictures in the Car Manual.
+
 ## 1.39.4
 
 - Car alarms are quieter, about 7 dB, as loud as the sirens now, and fade out over 48 blocks instead of carrying

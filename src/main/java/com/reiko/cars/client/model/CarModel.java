@@ -68,8 +68,10 @@ public final class CarModel {
     private final List<ModelPart> flies = new ArrayList<>();
     @Nullable
     private final ModelPart screed;
+    private final List<ModelPart> details;
 
     public CarModel(ModelPart root) {
+        this.details = details(root);
         this.body = root.getChild("body");
         this.trim = root.getChild("trim");
         this.lights = root.hasChild("lights") ? root.getChild("lights") : null;
@@ -97,6 +99,18 @@ public final class CarModel {
         } else {
             steered.add(wheels[0]);
             steered.add(wheels[1]);
+        }
+    }
+
+    /** The {@code detail} parts anywhere in a model: what's too small to see from far away. */
+    static List<ModelPart> details(ModelPart root) {
+        return root.getAllParts().filter(part -> part.hasChild("detail")).map(part -> part.getChild("detail")).toList();
+    }
+
+    /** Whether to draw the small parts too: they're about half of a model's faces, and lost to the eye from far away. */
+    public void showDetail(boolean near) {
+        for (ModelPart part : details) {
+            part.visible = near;
         }
     }
 

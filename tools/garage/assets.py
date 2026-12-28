@@ -1,4 +1,6 @@
-"""Draws the garage doors' textures and writes their block states, models, loot tables and recipes.
+"""Draws the garage remote and writes the garage doors' and button's block states, models, loot tables and recipes.
+
+The doors' textures come from tools/models/doors.py, and the button's model from tools/models/roadside.py.
 
 Run from the repository root: python3 tools/garage/assets.py
 """
@@ -28,127 +30,6 @@ def gray(v, a=255):
 
 
 # ---- textures ----
-
-def sectional_front(window=False):
-    img = Image.new("RGBA", (16, 16), gray(226))
-    for x in range(16):
-        img.putpixel((x, 0), gray(244))   # the top lip
-        img.putpixel((x, 15), gray(150))  # the joint below
-        img.putpixel((x, 14), gray(205))
-    if window:
-        # a frame with two panes (holes: the glass is drawn behind)
-        for x in range(2, 14):
-            for y in range(3, 13):
-                img.putpixel((x, y), gray(236))
-        for x in range(3, 13):
-            for y in range(4, 12):
-                img.putpixel((x, y), (0, 0, 0, 0))
-        for y in range(4, 12):
-            img.putpixel((7, y), gray(236))
-            img.putpixel((8, y), gray(228))
-        for x in range(2, 14):
-            img.putpixel((x, 3), gray(250))
-            img.putpixel((x, 12), gray(190))
-        return img
-    # a raised panel
-    for x in range(2, 14):
-        for y in range(3, 12):
-            img.putpixel((x, y), gray(238))
-    for x in range(2, 14):
-        img.putpixel((x, 3), gray(252))
-        img.putpixel((x, 11), gray(182))
-    for y in range(3, 12):
-        img.putpixel((2, y), gray(248))
-        img.putpixel((13, y), gray(190))
-    for x in range(4, 12):
-        for y in range(5, 10):
-            img.putpixel((x, y), gray(232))
-    return img
-
-
-def sectional_back(window=False):
-    img = Image.new("RGBA", (16, 16), gray(196))
-    for x in range(16):
-        img.putpixel((x, 0), gray(178))
-        img.putpixel((x, 15), gray(150))
-        img.putpixel((x, 8), gray(172))
-        img.putpixel((x, 7), gray(208))
-    for y in range(16):
-        img.putpixel((0, y), gray(182))
-        img.putpixel((15, y), gray(182))
-    if window:
-        for x in range(3, 13):
-            for y in range(4, 12):
-                img.putpixel((x, y), (0, 0, 0, 0))
-        for y in range(4, 12):
-            img.putpixel((7, y), gray(200))
-            img.putpixel((8, y), gray(192))
-    return img
-
-
-def glass():
-    img = Image.new("RGBA", (16, 16), (58, 70, 84, 255))
-    for i in range(16):
-        for d in (0, 1):
-            x = i + d - 6
-            y = 15 - i
-            if 0 <= x < 16:
-                img.putpixel((x, y), (112, 128, 146, 255))
-        x = i + 4
-        if 0 <= x < 16:
-            img.putpixel((x, 15 - i), (92, 106, 122, 255))
-    return img
-
-
-def shutter():
-    img = Image.new("RGBA", (16, 16), gray(200))
-    for y in range(16):
-        v = 228 if y % 2 == 0 else 168
-        for x in range(16):
-            img.putpixel((x, y), gray(v))
-    return img
-
-
-def button():
-    img = Image.new("RGBA", (16, 16), (222, 220, 212, 255))
-    for i in range(16):
-        img.putpixel((i, 0), (200, 198, 190, 255))
-        img.putpixel((i, 15), (176, 174, 166, 255))
-        img.putpixel((0, i), (206, 204, 196, 255))
-        img.putpixel((15, i), (186, 184, 176, 255))
-    # the button: a dark rocker
-    for x in range(5, 11):
-        for y in range(5, 11):
-            img.putpixel((x, y), (66, 70, 76, 255))
-    for x in range(5, 11):
-        img.putpixel((x, 5), (96, 100, 108, 255))
-    # a little green light
-    img.putpixel((7, 2), (96, 220, 110, 255))
-    img.putpixel((8, 2), (96, 220, 110, 255))
-    return img
-
-
-def button_item():
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    plate = (222, 220, 212, 255)
-    for x in range(4, 12):
-        for y in range(1, 15):
-            img.putpixel((x, y), plate)
-    for x in range(4, 12):
-        img.putpixel((x, 1), (236, 234, 228, 255))
-        img.putpixel((x, 14), (168, 166, 158, 255))
-    for y in range(1, 15):
-        img.putpixel((4, y), (200, 198, 190, 255))
-        img.putpixel((11, y), (176, 174, 166, 255))
-    for x in range(6, 10):
-        for y in range(6, 11):
-            img.putpixel((x, y), (66, 70, 76, 255))
-    for x in range(6, 10):
-        img.putpixel((x, 6), (100, 104, 112, 255))
-    img.putpixel((7, 3), (96, 220, 110, 255))
-    img.putpixel((8, 3), (96, 220, 110, 255))
-    return img
-
 
 def remote():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -215,30 +96,7 @@ def door_models(name, front, back):
     write(f"{ASSETS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"reikocars:block/{front}"}})
 
 
-def button_models():
-    def elements(depth):
-        # facing north: on the wall to its south, sticking out north
-        return [
-            {"from": [5, 3, 15], "to": [11, 13, 16], "faces": {
-                "north": {"texture": "#plate", "uv": [3, 0, 13, 16]},
-                "south": {"texture": "#plate", "uv": [3, 0, 13, 16], "cullface": "south"},
-                "up": {"texture": "#plate", "uv": [3, 0, 13, 1]},
-                "down": {"texture": "#plate", "uv": [3, 15, 13, 16]},
-                "east": {"texture": "#plate", "uv": [0, 0, 1, 16]},
-                "west": {"texture": "#plate", "uv": [15, 0, 16, 16]},
-            }},
-            {"from": [6.5, 6, 15 - depth], "to": [9.5, 10, 15], "faces": {
-                "north": {"texture": "#plate", "uv": [5, 5, 11, 11]},
-                "up": {"texture": "#plate", "uv": [5, 5, 11, 6]},
-                "down": {"texture": "#plate", "uv": [5, 10, 11, 11]},
-                "east": {"texture": "#plate", "uv": [5, 5, 6, 11]},
-                "west": {"texture": "#plate", "uv": [10, 5, 11, 11]},
-            }},
-        ]
-    tex = {"plate": "reikocars:block/garage_button", "particle": "reikocars:block/garage_button"}
-    write(f"{ASSETS}/models/block/garage_button.json", {"parent": "block/block", "textures": tex, "elements": elements(1)})
-    write(f"{ASSETS}/models/block/garage_button_pressed.json", {"parent": "block/block", "textures": tex, "elements": elements(0.25)})
-    write(f"{ASSETS}/models/item/garage_button.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "reikocars:item/garage_button"}})
+def button_states():
     rot = {"north": 0, "east": 90, "south": 180, "west": 270}
     variants = {}
     for facing, y in rot.items():
@@ -285,21 +143,10 @@ def recipes():
 
 
 def main():
-    save(sectional_front(), f"{ASSETS}/textures/block/garage_door.png")
-    save(sectional_back(), f"{ASSETS}/textures/block/garage_door_back.png")
-    save(shutter(), f"{ASSETS}/textures/block/roller_shutter.png")
-    save(button(), f"{ASSETS}/textures/block/garage_button.png")
-    save(sectional_front(), f"{ASSETS}/textures/entity/garage/sectional.png")
-    save(sectional_back(), f"{ASSETS}/textures/entity/garage/sectional_back.png")
-    save(sectional_front(True), f"{ASSETS}/textures/entity/garage/sectional_window.png")
-    save(sectional_back(True), f"{ASSETS}/textures/entity/garage/sectional_window_back.png")
-    save(glass(), f"{ASSETS}/textures/entity/garage/glass.png")
-    save(shutter(), f"{ASSETS}/textures/entity/garage/shutter.png")
     save(remote(), f"{ASSETS}/textures/item/garage_remote.png")
-    save(button_item(), f"{ASSETS}/textures/item/garage_button.png")
     door_models("garage_door", "garage_door", "garage_door_back")
     door_models("roller_shutter", "roller_shutter", "roller_shutter")
-    button_models()
+    button_states()
     write(f"{ASSETS}/models/item/garage_remote.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "reikocars:item/garage_remote"}})
     for name in ("garage_door", "roller_shutter", "garage_button"):
         loot(name)

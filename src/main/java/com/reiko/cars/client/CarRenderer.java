@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Draws a car in three passes: the paint tinted with the car's colour, then the trim and wheels (whose glass can
@@ -72,9 +73,10 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (hurt > 0.0F) {
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 40.0F * car.getHurtDir()));
         }
+        model.showDetail(near(entityRenderDispatcher, car));
         boolean wrecked = wreck.setup(car);
         drawPlates(car, poseStack, buffers, light, wrecked);
-        drawLivery(car, poseStack, buffers, light);
+        drawLivery(car, poseStack, buffers, light, wrecked);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
         if (wrecked) {
@@ -182,6 +184,20 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         return wrecked ? wreck.bend(consumer, mode) : consumer;
     }
 
+    /** How near (in blocks) a vehicle's small parts are drawn: past this they're about a pixel on the screen. */
+    private static final double DETAIL_DISTANCE = 48.0;
+
+    /** Whether to draw {@code entity}'s small parts: when it's near, or on a screen. */
+    static boolean near(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher, net.minecraft.world.entity.Entity entity) {
+        return dispatcher.distanceToSqr(entity) < DETAIL_DISTANCE * DETAIL_DISTANCE || inGui();
+    }
+
+    /** Whether what's being drawn is on a screen, not in the world: its projection is flat. */
+    private static boolean inGui() {
+        org.joml.Matrix4f projection = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
+        return projection.m33() == 1.0F && projection.m23() == 0.0F;
+    }
+
     /**
      * Patchouli's entity pages (the Car Manual's 3D views) draw an entity mirrored: a screen's axes are left-handed,
      * and unlike the inventory's view of the player it doesn't flip z to make up for it, so the lettering on a
@@ -189,9 +205,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
      * round. In the world, and wherever an entity is drawn as the inventory draws it, this changes nothing.
      */
     static void unmirrorInGui(PoseStack poseStack) {
-        org.joml.Matrix4f projection = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
-        boolean flat = projection.m33() == 1.0F && projection.m23() == 0.0F;
-        if (flat && poseStack.last().pose().determinant() > 0.0F) {
+        if (inGui() && poseStack.last().pose().determinant() > 0.0F) {
             poseStack.scale(-1.0F, 1.0F, 1.0F);
         }
     }
@@ -215,7 +229,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             poseStack.translate(0.0F, mount.y() / 16.0F, (mount.z() + (back ? 0.01F : -0.01F)) / 16.0F);
             if (wrecked) {
                 // Moved with the bumper it's on (this pose has the model's x and y turned over).
-                org.joml.Vector3f shift = wreck.displacement(0.0F, 1.501F - mount.y() / 16.0F, mount.z() / 16.0F, new org.joml.Vector3f());
+                Vector3f shift = wreck.displacement(0.0F, 1.501F - mount.y() / 16.0F, mount.z() / 16.0F, new Vector3f());
                 poseStack.translate(-shift.x, -shift.y, shift.z);
             }
             if (!back) {
@@ -228,9 +242,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
 
     /**
      * The car's livery, in the same pose as the plates: stripes along the top of the bodywork, and its race number on a
-     * white roundel on each door.
+     * white roundel on each door. On a crashed car they're bent with the panels they're painted on.
      */
-    private void drawLivery(CarEntity car, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    private void drawLivery(CarEntity car, PoseStack poseStack, MultiBufferSource buffers, int light, boolean wrecked) {
         com.reiko.cars.tuning.Livery paint = car.livery();
         if (livery == null || paint.isPlain()) {
             return;
@@ -241,14 +255,18 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             PoseStack.Pose pose = poseStack.last();
             int color = 0xFF000000 | stripes.getTextureDiffuseColor();
             float[] runs = livery.stripes();
-            for (int i = 0; i + 2 < runs.length; i += 3) {
-                float z0 = runs[i] / 16.0F;
-                float z1 = runs[i + 1] / 16.0F;
-                float y = runs[i + 2] / 16.0F + 0.004F;
-                for (float side : new float[] {1.0F, -1.0F}) {
-                    float x0 = side * 1.5F / 16.0F;
-                    float x1 = side * 3.5F / 16.0F;
-                    quad(consumer, pose, x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0, color, light, 0.0F, 1.0F, 0.0F);
+            for (int i = 0; i + 5 < runs.length; i += 6) {
+                int pieces = wrecked ? Mth.ceil((runs[i + 3] - runs[i]) / 3.0F) : 1;
+                for (int k = 0; k < pieces; k++) {
+                    float from = (float) k / pieces;
+                    float to = (float) (k + 1) / pieces;
+                    for (float side : new float[] {1.0F, -1.0F}) {
+                        Vector3f a = onBody(side * 1.5F, Mth.lerp(from, runs[i + 1], runs[i + 4]), Mth.lerp(from, runs[i], runs[i + 3]), wrecked);
+                        Vector3f b = onBody(side * 1.5F, Mth.lerp(to, runs[i + 1], runs[i + 4]), Mth.lerp(to, runs[i], runs[i + 3]), wrecked);
+                        Vector3f c = onBody(side * 3.5F, Mth.lerp(to, runs[i + 2], runs[i + 5]), Mth.lerp(to, runs[i], runs[i + 3]), wrecked);
+                        Vector3f d = onBody(side * 3.5F, Mth.lerp(from, runs[i + 2], runs[i + 5]), Mth.lerp(from, runs[i], runs[i + 3]), wrecked);
+                        quad(consumer, pose, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z, color, light, 0.0F, 1.0F, 0.0F);
+                    }
                 }
             }
         }
@@ -259,6 +277,10 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             for (int side : new int[] {1, -1}) {
                 poseStack.pushPose();
                 poseStack.translate(side * (door[0] / 16.0F + 0.006F), door[1] / 16.0F, door[2] / 16.0F);
+                if (wrecked) {
+                    Vector3f shift = wreck.displacement(-side * door[0] / 16.0F, 1.501F - door[1] / 16.0F, door[2] / 16.0F, new Vector3f());
+                    poseStack.translate(-shift.x, -shift.y, shift.z);
+                }
                 poseStack.mulPose(Axis.YP.rotationDegrees(90.0F * side));
                 // Now the door faces +z here: a black-edged white roundel, and the number on it.
                 com.mojang.blaze3d.vertex.VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
@@ -278,6 +300,16 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 poseStack.popPose();
             }
         }
+    }
+
+    /** A point on top of the bodywork (in model pixels) in blocks, just off the paint, moved with any dent there. */
+    private Vector3f onBody(float x, float y, float z, boolean wrecked) {
+        Vector3f at = new Vector3f(x / 16.0F, y / 16.0F + 0.004F, z / 16.0F);
+        if (wrecked) {
+            Vector3f shift = wreck.displacement(-at.x, 1.501F - at.y, at.z, new Vector3f());
+            at.add(-shift.x, -shift.y + 0.008F, shift.z);
+        }
+        return at;
     }
 
     private static void quad(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose pose, float x0, float y0, float z0, float x1,

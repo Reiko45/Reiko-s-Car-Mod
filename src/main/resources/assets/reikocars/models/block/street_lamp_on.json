@@ -4,495 +4,111 @@
     "all": "reikocars:block/street_lamp_on",
     "particle": "reikocars:block/street_lamp_on"
   },
-  "elements": [
-    {
-      "name": "stub",
-      "from": [
-        6.5,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -3.96,
+        5.33,
+        0.0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "rotation": [
         0,
-        6.5
+        0,
+        0
       ],
-      "to": [
-        9.5,
-        4,
-        9.5
+      "translation": [
+        0.0,
+        4.29,
+        1.39
       ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.25,
-            0.0,
-            5.625,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            5.625,
-            0.0,
-            6.0,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            6.0,
-            0.0,
-            6.375,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            6.375,
-            0.0,
-            6.75,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "up": {
-          "uv": [
-            10.25,
-            0.0,
-            10.625,
-            0.375
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            10.625,
-            0.0,
-            11.0,
-            0.375
-          ],
-          "texture": "#all",
-          "cullface": "down"
-        }
-      }
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
     },
-    {
-      "name": "cap",
-      "from": [
-        6,
-        4,
-        6
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
       ],
-      "to": [
-        10,
-        4.75,
-        10
+      "translation": [
+        0.0,
+        2.96,
+        3.18
       ],
-      "faces": {
-        "up": {
-          "uv": [
-            4.25,
-            0.0,
-            4.75,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            4.75,
-            0.0,
-            5.25,
-            0.5
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            4.5,
-            1.5,
-            5.0,
-            1.5938
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            5.0,
-            1.5,
-            5.5,
-            1.5938
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            5.5,
-            1.5,
-            6.0,
-            1.5938
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            6.0,
-            1.5,
-            6.5,
-            1.5938
-          ],
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ]
     },
-    {
-      "name": "arm",
-      "from": [
-        7.25,
-        3,
-        -5
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
       ],
-      "to": [
-        8.75,
-        4.5,
-        6.5
+      "translation": [
+        1.47,
+        1.58,
+        2.26
       ],
-      "faces": {
-        "up": {
-          "uv": [
-            0.0,
-            0.0,
-            0.1875,
-            1.4375
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            0.25,
-            0.0,
-            0.4375,
-            1.4375
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            11.0,
-            0.0,
-            12.4375,
-            0.1875
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            12.5,
-            0.0,
-            13.9375,
-            0.1875
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            14.0,
-            0.0,
-            14.1875,
-            0.1875
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            14.25,
-            0.0,
-            14.4375,
-            0.1875
-          ],
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
     },
-    {
-      "name": "brace",
-      "from": [
-        7.5,
-        1,
-        4.5
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
       ],
-      "to": [
-        8.5,
-        3,
-        6.5
+      "translation": [
+        1.57,
+        2.07,
+        1.57
       ],
-      "faces": {
-        "east": {
-          "uv": [
-            14.5,
-            0.0,
-            14.75,
-            0.25
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            14.75,
-            0.0,
-            15.0,
-            0.25
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            15.0,
-            0.0,
-            15.125,
-            0.25
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            15.125,
-            0.0,
-            15.25,
-            0.25
-          ],
-          "texture": "#all"
-        },
-        "up": {
-          "uv": [
-            15.25,
-            0.0,
-            15.375,
-            0.25
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            15.375,
-            0.0,
-            15.5,
-            0.25
-          ],
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
     },
-    {
-      "name": "hood",
-      "from": [
-        5,
-        2,
-        -12
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
       ],
-      "to": [
-        11,
-        4.5,
-        -4
+      "translation": [
+        -1.57,
+        2.07,
+        -1.57
       ],
-      "faces": {
-        "up": {
-          "uv": [
-            0.5,
-            0.0,
-            1.25,
-            1.0
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            1.25,
-            0.0,
-            2.0,
-            1.0
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            6.75,
-            0.0,
-            7.75,
-            0.3125
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            7.75,
-            0.0,
-            8.75,
-            0.3125
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            8.75,
-            0.0,
-            9.5,
-            0.3125
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            9.5,
-            0.0,
-            10.25,
-            0.3125
-          ],
-          "texture": "#all"
-        }
-      }
-    },
-    {
-      "name": "hood_top",
-      "from": [
-        6,
-        4.5,
-        -11
-      ],
-      "to": [
-        10,
-        5,
-        -5
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            3.25,
-            0.0,
-            3.75,
-            0.75
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            3.75,
-            0.0,
-            4.25,
-            0.75
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            1.75,
-            1.5,
-            2.5,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            2.5,
-            1.5,
-            3.25,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            6.5,
-            1.5,
-            7.0,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            7.0,
-            1.5,
-            7.5,
-            1.5625
-          ],
-          "texture": "#all"
-        }
-      }
-    },
-    {
-      "name": "glass",
-      "from": [
-        5.5,
-        1.5,
-        -11.5
-      ],
-      "to": [
-        10.5,
-        2,
-        -4.5
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            2.0,
-            0.0,
-            2.625,
-            0.875
-          ],
-          "texture": "#all"
-        },
-        "down": {
-          "uv": [
-            2.625,
-            0.0,
-            3.25,
-            0.875
-          ],
-          "texture": "#all"
-        },
-        "east": {
-          "uv": [
-            0.0,
-            1.5,
-            0.875,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "west": {
-          "uv": [
-            0.875,
-            1.5,
-            1.75,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "north": {
-          "uv": [
-            3.25,
-            1.5,
-            3.875,
-            1.5625
-          ],
-          "texture": "#all"
-        },
-        "south": {
-          "uv": [
-            3.875,
-            1.5,
-            4.5,
-            1.5625
-          ],
-          "texture": "#all"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      }
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
     }
-  ]
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/street_lamp_on.obj",
+  "render_type": "minecraft:cutout"
 }

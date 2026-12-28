@@ -705,6 +705,9 @@ final class CarWreck {
         }
     }
 
+    /** The size of the pieces a dented panel is bent in, in blocks. */
+    private static final float PIECE = 3.0F / 16.0F;
+
     /** Bends each face by the dents on its way to the target, and leaves out (or holds back, or darkens) what its mode says. */
     private final class Bend extends QuadCollector {
         private VertexConsumer target;
@@ -715,6 +718,8 @@ final class CarWreck {
         /** The face's middle in the model's frame, before it's bent. */
         final Vector3f centre = new Vector3f();
         private final Vector3f normal = new Vector3f();
+        private final Vector3f[] corners = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+        private final float[] piece = new float[32];
 
         Bend to(VertexConsumer target, int mode) {
             this.target = target;
@@ -729,12 +734,14 @@ final class CarWreck {
         @Override
         void quad() {
             centre.set(0.0F);
+            float moved = 0.0F;
             for (int i = 0; i < 4; i++) {
                 int f = i * 8;
-                toModel.transformPosition(floats[f], floats[f + 1], floats[f + 2], scratch);
-                centre.add(scratch);
-                displacement(scratch.x, scratch.y, scratch.z, shift);
-                scratch.add(shift);
+                Vector3f corner = toModel.transformPosition(floats[f], floats[f + 1], floats[f + 2], corners[i]);
+                centre.add(corner);
+                displacement(corner.x, corner.y, corner.z, shift);
+                moved = Math.max(moved, shift.lengthSquared());
+                scratch.set(corner).add(shift);
                 modelPose.transformPosition(scratch);
                 floats[f] = scratch.x;
                 floats[f + 1] = scratch.y;
@@ -772,12 +779,67 @@ final class CarWreck {
                 default -> {
                 }
             }
+            int across = moved == 0.0F ? 1 : pieces(0, 1, 3, 2);
+            int down = moved == 0.0F ? 1 : pieces(1, 2, 0, 3);
+            if (across * down > 1 && !isGlassFace(glass)) {
+                inPieces(across, down);
+                return;
+            }
             for (int i = 0; i < 4; i++) {
                 int f = i * 8;
                 int n = i * 3;
                 target.addVertex(floats[f], floats[f + 1], floats[f + 2], ints[n], floats[f + 3], floats[f + 4], ints[n + 1], ints[n + 2],
                         floats[f + 5], floats[f + 6], floats[f + 7]);
             }
+        }
+
+        /** How many pieces to bend a face in along its sides a-b and c-d. */
+        private int pieces(int a, int b, int c, int d) {
+            return Math.max(1, Mth.ceil(Math.max(corners[a].distance(corners[b]), corners[c].distance(corners[d])) / PIECE - 0.01F));
+        }
+
+        /**
+         * A big dented panel, bent piece by piece: moved only at its corners it would stay flat, and the lettering and
+         * stripes lying on it, which have corners of their own, would sink into it.
+         */
+        private void inPieces(int across, int down) {
+            Vector3f whole = new Vector3f(centre);
+            for (int i = 0; i < across; i++) {
+                for (int j = 0; j < down; j++) {
+                    centre.set(0.0F);
+                    for (int k = 0; k < 4; k++) {
+                        float s = (float) (i + (k == 1 || k == 2 ? 1 : 0)) / across;
+                        float t = (float) (j + (k >= 2 ? 1 : 0)) / down;
+                        float w0 = (1.0F - s) * (1.0F - t);
+                        float w1 = s * (1.0F - t);
+                        float w2 = s * t;
+                        float w3 = (1.0F - s) * t;
+                        scratch.set(corners[0]).mul(w0);
+                        scratch.add(corners[1].x * w1, corners[1].y * w1, corners[1].z * w1);
+                        scratch.add(corners[2].x * w2, corners[2].y * w2, corners[2].z * w2);
+                        scratch.add(corners[3].x * w3, corners[3].y * w3, corners[3].z * w3);
+                        int f = k * 8;
+                        displacement(scratch.x, scratch.y, scratch.z, shift);
+                        scratch.add(shift);
+                        modelPose.transformPosition(scratch);
+                        piece[f] = scratch.x;
+                        piece[f + 1] = scratch.y;
+                        piece[f + 2] = scratch.z;
+                        piece[f + 3] = floats[3] * w0 + floats[11] * w1 + floats[19] * w2 + floats[27] * w3;
+                        piece[f + 4] = floats[4] * w0 + floats[12] * w1 + floats[20] * w2 + floats[28] * w3;
+                        centre.add(corners[0].x * w0 + corners[1].x * w1 + corners[2].x * w2 + corners[3].x * w3,
+                                corners[0].y * w0 + corners[1].y * w1 + corners[2].y * w2 + corners[3].y * w3,
+                                corners[0].z * w0 + corners[1].z * w1 + corners[2].z * w2 + corners[3].z * w3);
+                    }
+                    centre.div(4.0F); // scraped by where this piece is
+                    for (int k = 0; k < 4; k++) {
+                        int f = k * 8;
+                        target.addVertex(piece[f], piece[f + 1], piece[f + 2], ints[0], piece[f + 3], piece[f + 4], ints[1], ints[2], floats[5], floats[6],
+                                floats[7]);
+                    }
+                }
+            }
+            centre.set(whole);
         }
     }
 

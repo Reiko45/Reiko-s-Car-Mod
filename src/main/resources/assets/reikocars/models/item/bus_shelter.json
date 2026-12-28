@@ -1,6 +1,134 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "block/block",
   "textures": {
-    "layer0": "reikocars:item/bus_shelter"
-  }
+    "all": "reikocars:block/bus_shelter_item",
+    "particle": "reikocars:block/bus_shelter_item"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.2,
+        -2.01,
+        0.0
+      ],
+      "scale": [
+        0.309,
+        0.309,
+        0.309
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.2,
+        0.09
+      ],
+      "scale": [
+        0.104,
+        0.104,
+        0.104
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.83,
+        0.22
+      ],
+      "scale": [
+        0.238,
+        0.238,
+        0.238
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.1,
+        2.09,
+        -1.14
+      ],
+      "scale": [
+        0.156,
+        0.156,
+        0.156
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.11,
+        -1.28,
+        0.11
+      ],
+      "scale": [
+        0.167,
+        0.167,
+        0.167
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -0.11,
+        -1.28,
+        -0.11
+      ],
+      "scale": [
+        0.167,
+        0.167,
+        0.167
+      ]
+    }
+  },
+  "loader": "neoforge:composite",
+  "children": {
+    "solid": {
+      "loader": "neoforge:obj",
+      "model": "reikocars:models/item/bus_shelter.obj",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "all": "reikocars:block/bus_shelter_item"
+      }
+    },
+    "glass": {
+      "loader": "neoforge:obj",
+      "model": "reikocars:models/item/bus_shelter_glass.obj",
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "all": "reikocars:block/bus_shelter_item"
+      }
+    }
+  },
+  "item_render_order": [
+    "solid",
+    "glass"
+  ]
 }

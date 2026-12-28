@@ -44,6 +44,7 @@ public final class TrailerRenderer extends EntityRenderer<TrailerEntity> {
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
+        model.showDetail(CarRenderer.near(entityRenderDispatcher, trailer));
         model.pose(trailer.wheelAngle(partialTick));
         float deployed = trailer.deployAmount(partialTick);
         model.poseCamp(deployed);

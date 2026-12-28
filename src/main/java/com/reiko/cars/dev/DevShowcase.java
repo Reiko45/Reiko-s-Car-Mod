@@ -190,8 +190,14 @@ public final class DevShowcase {
             paverScript();
         } else if (MODE.equals("advancements")) {
             advancementsScript();
+        } else if (MODE.startsWith("driver")) {
+            driverScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of(), MODE.startsWith("driver_rain"));
         } else if (MODE.startsWith("gallery")) {
             galleryScript(MODE.contains(":") ? MODE.substring(MODE.indexOf(':') + 1) : "");
+        } else if (MODE.startsWith("blocks")) {
+            blocksScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("fleet")) {
+            fleetScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else {
             script();
         }
@@ -935,6 +941,69 @@ public final class DevShowcase {
         at(515, mc -> mc.stop());
     }
 
+    // ---- what every driver sees, looking ahead and down at the dash: ./gradlew runClient -Pshowcase=driver:sedan,semi_truck ----
+    // ---- or with the wipers going, from inside and out: ./gradlew runClient -Pshowcase=driver_rain:sedan ----
+
+    private static void driverScript(List<String> only, boolean rain) {
+        List<CarType> cars = new ArrayList<>();
+        for (CarType type : CarType.values()) {
+            if ((only.isEmpty() || only.contains(type.id())) && !(rain && type.isBike())) {
+                cars.add(type);
+            }
+        }
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                if (rain) {
+                    level.setWeatherParameters(0, 12000, true, false);
+                }
+                level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+                player.getInventory().clearContent();
+                for (int i = 0; i < 3; i++) {
+                    level.setBlockAndUpdate(new BlockPos(-6 + i * 6, -60, 24), Blocks.RED_CONCRETE.defaultBlockState());
+                }
+            });
+        });
+        int t = 60;
+        for (CarType type : cars) {
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.stopRiding();
+                level.getEntitiesOfClass(CarEntity.class, new net.minecraft.world.phys.AABB(-20, -70, -20, 20, -40, 20)).forEach(net.minecraft.world.entity.Entity::discard);
+                CarEntity car = spawned(level, type, 0.5, 0.5, 0.0F, 0.9);
+                player.startRiding(car, true);
+            }));
+            if (rain) {
+                at(t + 4, mc -> turnHead(mc, 0.0F, 0.0F));
+                at(t + 27, mc -> shot(mc, "rain_" + type.id() + "_1ahead"));
+                at(t + 28, mc -> {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    turnHead(mc, 20.0F, 10.0F);
+                });
+                at(t + 34, mc -> shot(mc, "rain_" + type.id() + "_2front"));
+                at(t + 35, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                t += 37;
+                continue;
+            }
+            at(t + 5, mc -> turnHead(mc, 0.0F, 0.0F));
+            at(t + 9, mc -> shot(mc, "driver_" + type.id() + "_1ahead"));
+            at(t + 10, mc -> turnHead(mc, 0.0F, 35.0F));
+            at(t + 13, mc -> shot(mc, "driver_" + type.id() + "_2down"));
+            t += 15;
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    private static void turnHead(Minecraft minecraft, float yaw, float pitch) {
+        minecraft.player.setYRot(yaw);
+        minecraft.player.yRotO = yaw;
+        minecraft.player.setXRot(pitch);
+        minecraft.player.xRotO = pitch;
+    }
+
     // ---- every model from four sides: ./gradlew runClient -Pshowcase=gallery:sedan,box_trailer,pumps ----
 
     private static final int GALLERY_SPAN = 150;
@@ -1035,6 +1104,166 @@ public final class DevShowcase {
             at(t + 145, mc -> shot(mc, "gallery_" + name + "_4above"));
         }
         at(60 + names.size() * GALLERY_SPAN + 10, mc -> mc.stop());
+    }
+
+    // ---- the whole fleet with plates and livery, crashed and dirty: ./gradlew runClient -Pshowcase=fleet:sedan,taxi ----
+
+    private static final int FLEET_SPAN = 9;
+
+    private static void fleetScript(List<String> only) {
+        List<CarType> cars = new ArrayList<>();
+        for (CarType type : CarType.values()) {
+            if (only.isEmpty() || only.contains(type.id())) {
+                cars.add(type);
+            }
+        }
+        List<TrailerType> trailers = new ArrayList<>();
+        for (TrailerType type : TrailerType.values()) {
+            if (only.isEmpty() || only.contains(type.id())) {
+                trailers.add(type);
+            }
+        }
+        List<CarEntity> parked = new ArrayList<>();
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 6 - 2.5) * 14.0, (i / 6 - 3) * 16.0};
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+                player.getInventory().clearContent();
+                for (int i = 0; i < cars.size(); i++) {
+                    double[] at = place.apply(i);
+                    CarEntity car = spawned(level, cars.get(i), at[0], at[1], 0.0F, 0.5);
+                    car.setOwner(player);
+                    car.setPlate("RKO 427");
+                    parked.add(car);
+                }
+                for (int i = 0; i < trailers.size(); i++) {
+                    double[] at = place.apply(cars.size() + i);
+                    trailer(level, trailers.get(i), at[0], at[1], 0.0F);
+                }
+            });
+        });
+        com.reiko.cars.car.CarDamage crash = com.reiko.cars.car.CarDamage.NONE.withDent(com.reiko.cars.car.CarDamage.Zone.FRONT, 0.85F)
+                .withDent(com.reiko.cars.car.CarDamage.Zone.LEFT, 0.5F)
+                .withWindow(com.reiko.cars.car.CarDamage.WINDSHIELD, com.reiko.cars.car.CarDamage.CRACKED)
+                .withWindow(com.reiko.cars.car.CarDamage.LEFT_WINDOW, com.reiko.cars.car.CarDamage.SHATTERED)
+                .withLight(com.reiko.cars.car.CarDamage.FRONT_LEFT, true);
+        int t = 70;
+        for (String state : List.of("0plain", "1front", "2rear", "3crashed", "4dirty")) {
+            if (state.equals("1front")) {
+                at(t, mc -> server(mc, player -> parked.forEach(
+                        car -> car.setLivery(com.reiko.cars.tuning.Livery.of(27, net.minecraft.world.item.DyeColor.MAGENTA)))));
+                t += 6;
+            } else if (state.equals("3crashed")) {
+                at(t, mc -> server(mc, player -> parked.forEach(car -> car.setCondition(new com.reiko.cars.car.CarCondition(1.0F, 1.0F, 1.0F, 1.0F, 0.6F, crash)))));
+                t += 6;
+            } else if (state.equals("4dirty")) {
+                at(t, mc -> server(mc, player -> parked.forEach(car -> {
+                    car.setCondition(new com.reiko.cars.car.CarCondition(1.0F, 1.0F, 1.0F, 1.0F, 1.0F, com.reiko.cars.car.CarDamage.NONE));
+                    car.setDirt(0.9F);
+                })));
+                t += 6;
+            }
+            for (int i = 0; i < cars.size() + (state.charAt(0) < '3' ? trailers.size() : 0); i++) {
+                boolean car = i < cars.size();
+                String id = car ? cars.get(i).id() : trailers.get(i - cars.size()).id();
+                double far = Math.max(2.4, (car ? cars.get(i).length : trailers.get(i - cars.size()).length * 1.2) * 0.9);
+                double height = car ? cars.get(i).height : trailers.get(i - cars.size()).height;
+                double[] at = place.apply(i);
+                double side = state.equals("2rear") ? -1.0 : 1.0;
+                at(t, mc -> aim(mc, at[0], -60.0 + height * 0.45, at[1], far * 0.62, far * 0.34, side * far * 0.78));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "fleet_" + id + "_" + state));
+                t += FLEET_SPAN;
+            }
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----
+
+    private static final int BLOCK_SPAN = 8;
+
+    /** The blocks that take up more than their own space, by how far a camera has to stand back. */
+    private static final java.util.Map<String, Double> BIG_BLOCKS = java.util.Map.of("car_wash", 8.5, "bus_shelter", 4.2, "toll_gate", 3.6,
+            "garage_door", 4.4, "roller_shutter", 4.4, "traffic_light", 1.7, "street_lamp", 1.8, "stop_sign", 1.7, "speed_sign", 1.7);
+
+    private static void blocksScript(List<String> only) {
+        List<net.minecraft.world.level.block.Block> blocks = new ArrayList<>();
+        for (var holder : ModBlocks.BLOCKS.getEntries()) {
+            String id = holder.getId().getPath();
+            if (!id.startsWith("asphalt") && !id.equals("headlight_glow") && !id.equals("fire_ladder") && (only.isEmpty() || only.contains(id))) {
+                blocks.add(holder.get());
+            }
+        }
+        java.util.function.IntFunction<BlockPos> place = i -> {
+            // The garage doors stand in the row at z 0, by themselves.
+            boolean garage = blocks.get(i) instanceof com.reiko.cars.garage.GarageDoorBlock;
+            return new BlockPos((i % 6 - 2) * 10, -60, garage ? 0 : (i / 6 - 3) * 14 + 7);
+        };
+        java.util.function.Function<net.minecraft.world.level.block.Block, String> id =
+                block -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+                player.getInventory().clearContent();
+                for (int i = 0; i < blocks.size(); i++) {
+                    var block = blocks.get(i);
+                    BlockPos pos = place.apply(i);
+                    BlockState state = block.defaultBlockState();
+                    if (state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
+                        state = state.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.NORTH);
+                    }
+                    if (i < 36) {
+                        player.getInventory().setItem(i, new ItemStack(block));
+                    }
+                    String name = id.apply(block);
+                    if (block instanceof com.reiko.cars.garage.GarageDoorBlock door) {
+                        garagePanels(level, door, player, pos.getX(), pos.getX() + 3, -58);
+                        continue;
+                    }
+                    if (name.equals("garage_button")) {
+                        level.setBlockAndUpdate(pos.south(), Blocks.BRICKS.defaultBlockState());
+                    } else if (List.of("traffic_light", "street_lamp", "stop_sign", "speed_sign").contains(name)) {
+                        level.setBlockAndUpdate(pos, ModBlocks.STREET_POLE.get().defaultBlockState());
+                        pos = pos.above();
+                    }
+                    level.setBlock(pos, state, 3);
+                    block.setPlacedBy(level, pos, state, player, new ItemStack(block));
+                }
+            });
+        });
+        int t = 70;
+        for (String view : List.of("1front", "2rear", "3night")) {
+            if (view.equals("3night")) {
+                at(t, mc -> server(mc, player -> player.serverLevel().setDayTime(18000)));
+                t += 25;
+            }
+            for (int i = 0; i < blocks.size(); i++) {
+                String name = id.apply(blocks.get(i));
+                BlockPos pos = place.apply(i);
+                boolean garage = name.startsWith("garage_door") || name.startsWith("roller");
+                double far = BIG_BLOCKS.getOrDefault(name, 2.1);
+                double height = far > 4.0 ? far * 0.3 : name.equals("toll_gate") ? 0.8 : BIG_BLOCKS.containsKey(name) ? 1.5 : 0.8;
+                double cx = pos.getX() + (garage ? 2.0 : name.equals("car_wash") ? -2.0 : name.equals("bus_shelter") || name.equals("toll_gate") ? -0.5 : 0.5);
+                double side = view.equals("2rear") ? -1.0 : 1.0;
+                at(t, mc -> aim(mc, cx, -60.0 + height, pos.getZ() + 0.5, -far * 0.6 * side, far * 0.3, -far * 0.8 * side));
+                at(t + BLOCK_SPAN - 1, mc -> shot(mc, "blocks_" + name + "_" + view));
+                t += BLOCK_SPAN;
+            }
+        }
+        at(t + 5, mc -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        at(t + 15, mc -> shot(mc, "blocks_slots"));
+        at(t + 22, mc -> mc.stop());
     }
 
     // ---- wear and tear and the Repair Bench: ./gradlew runClient -Pshowcase=repair ----

@@ -1,137 +1,114 @@
 {
   "parent": "block/block",
   "textures": {
-    "plate": "reikocars:block/garage_button",
-    "particle": "reikocars:block/garage_button"
+    "all": "reikocars:block/garage_button_pressed",
+    "particle": "reikocars:block/garage_button_pressed"
   },
-  "elements": [
-    {
-      "from": [
-        5,
-        3,
-        15
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
       ],
-      "to": [
-        11,
-        13,
-        16
+      "translation": [
+        4.77,
+        -2.48,
+        0.0
       ],
-      "faces": {
-        "north": {
-          "texture": "#plate",
-          "uv": [
-            3,
-            0,
-            13,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#plate",
-          "uv": [
-            3,
-            0,
-            13,
-            16
-          ],
-          "cullface": "south"
-        },
-        "up": {
-          "texture": "#plate",
-          "uv": [
-            3,
-            0,
-            13,
-            1
-          ]
-        },
-        "down": {
-          "texture": "#plate",
-          "uv": [
-            3,
-            15,
-            13,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#plate",
-          "uv": [
-            0,
-            0,
-            1,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#plate",
-          "uv": [
-            15,
-            0,
-            16,
-            16
-          ]
-        }
-      }
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
     },
-    {
-      "from": [
-        6.5,
-        6,
-        14.75
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
       ],
-      "to": [
-        9.5,
-        10,
-        15
+      "translation": [
+        0.0,
+        3.0,
+        -1.83
       ],
-      "faces": {
-        "north": {
-          "texture": "#plate",
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ]
-        },
-        "up": {
-          "texture": "#plate",
-          "uv": [
-            5,
-            5,
-            11,
-            6
-          ]
-        },
-        "down": {
-          "texture": "#plate",
-          "uv": [
-            5,
-            10,
-            11,
-            11
-          ]
-        },
-        "east": {
-          "texture": "#plate",
-          "uv": [
-            5,
-            5,
-            6,
-            11
-          ]
-        },
-        "west": {
-          "texture": "#plate",
-          "uv": [
-            10,
-            5,
-            11,
-            11
-          ]
-        }
-      }
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -4.18
+      ],
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -1.94,
+        4.37,
+        -0.5
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -2.07,
+        0.0,
+        -2.07
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        2.07,
+        0.0,
+        2.07
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
     }
-  ]
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/garage_button_pressed.obj",
+  "render_type": "minecraft:cutout"
 }

@@ -59,6 +59,7 @@ public final class TrailerModel {
     private final ModelPart ramp;
     @Nullable
     private final ModelPart ballMount;
+    private final java.util.List<ModelPart> details;
 
     public TrailerModel(ModelPart root) {
         this(root, 0.0F);
@@ -67,6 +68,7 @@ public final class TrailerModel {
     /** @param rampOpen how far the ramp (if it has one) swings down, in radians */
     public TrailerModel(ModelPart root, float rampOpen) {
         this.rampOpen = rampOpen;
+        this.details = CarModel.details(root);
         this.body = root.getChild("body");
         this.trim = root.getChild("trim");
         this.lights = root.getChild("lights");
@@ -84,6 +86,13 @@ public final class TrailerModel {
         this.ballMount = optional(root, "ball_mount");
         poseCamp(0.0F);
         poseBallMount(false, 0.0F);
+    }
+
+    /** Whether to draw the small parts too, as {@link CarModel#showDetail}. */
+    public void showDetail(boolean near) {
+        for (ModelPart part : details) {
+            part.visible = near;
+        }
     }
 
     @Nullable

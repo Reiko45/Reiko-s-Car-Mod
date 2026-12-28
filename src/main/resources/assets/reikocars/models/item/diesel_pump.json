@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reikocars:item/diesel_pump"
-  }
+  "parent": "reikocars:block/diesel_pump"
 }

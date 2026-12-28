@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reikocars:item/garage_button"
-  }
+  "parent": "reikocars:block/garage_button"
 }

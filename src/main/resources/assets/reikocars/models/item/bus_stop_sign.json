@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reikocars:item/bus_stop_sign"
-  }
+  "parent": "reikocars:block/bus_stop_sign"
 }
