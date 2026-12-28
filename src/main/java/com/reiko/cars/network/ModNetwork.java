@@ -270,8 +270,8 @@ public final class ModNetwork {
                 yield set;
             }
             case TuningActionPayload.LIVERY -> {
-                com.reiko.cars.tuning.Livery livery = com.reiko.cars.tuning.Livery.unpack(payload.value());
-                yield com.reiko.cars.tuning.TuningService.setLivery(player, menu.bench(), menu.target(), livery.number(), livery.stripeColor());
+                yield com.reiko.cars.tuning.TuningService.setLivery(player, menu.bench(), menu.target(),
+                        com.reiko.cars.tuning.Livery.unpack(payload.value()));
             }
             default -> null;
         };

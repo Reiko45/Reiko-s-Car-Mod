@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * What a Tuning Bench does. Only a car's owner (or an admin; anyone, for nobody's car) may have it tuned. Fitting
  * your own kit is free; the bench fits kits from its stock at its owner's prices (plus sales tax, by card or cash),
  * free for its owner. A set of tires or springs fitted over another comes off and is handed back. The race number
- * and stripes cost nothing.
+ * and stripes cost nothing, and neither do a custom car's flames and second color. (Kits don't go on those.)
  */
 public final class TuningService {
     private TuningService() {
@@ -113,15 +113,19 @@ public final class TuningService {
         if (!mayTune(player, car)) {
             return ShopActionResult.fail("tuning.reikocars.not_yours", car.kindName(), car.ownerName());
         }
-        if (car.carType().isCustom()) {
-            return ShopActionResult.fail("tuning.reikocars.custom", car.kindName());
-        }
         return null;
+    }
+
+    /** As that, and it has to be a car kits go on: a custom one's tuned by swapping its parts. */
+    @Nullable
+    private static ShopActionResult checkKits(ServerPlayer player, TuningBenchBlockEntity bench, @Nullable CarEntity car) {
+        ShopActionResult refused = checkCar(player, bench, car);
+        return refused == null && car.carType().isCustom() ? ShopActionResult.fail("tuning.reikocars.custom", car.kindName()) : refused;
     }
 
     /** {@code player} fits a {@code kit} of their own to {@code car}, for nothing. */
     public static ShopActionResult fitOwn(ServerPlayer player, TuningBenchBlockEntity bench, @Nullable CarEntity car, TuningKit kit) {
-        ShopActionResult refused = checkCar(player, bench, car);
+        ShopActionResult refused = checkKits(player, bench, car);
         if (refused != null) {
             return refused;
         }
@@ -146,7 +150,7 @@ public final class TuningService {
     /** The bench fits the kits picked in {@code mask} (a bit per {@link TuningKit}) from its stock, for {@code expected} before tax. */
     public static ShopActionResult buy(ServerPlayer player, TuningBenchBlockEntity bench, @Nullable CarEntity car, int mask, long expected,
                                        Payment payment) {
-        ShopActionResult refused = checkCar(player, bench, car);
+        ShopActionResult refused = checkKits(player, bench, car);
         if (refused != null) {
             return refused;
         }
@@ -241,14 +245,19 @@ public final class TuningService {
     /** {@code player} paints {@code car} with race number {@code number} (0 for none) and {@code stripes} (null for none). */
     public static ShopActionResult setLivery(ServerPlayer player, TuningBenchBlockEntity bench, @Nullable CarEntity car, int number,
                                              @Nullable DyeColor stripes) {
+        if (number < 0 || number > Livery.MAX_NUMBER) {
+            return ShopActionResult.fail("tuning.reikocars.bad_number", Livery.MAX_NUMBER);
+        }
+        return setLivery(player, bench, car, Livery.of(number, stripes));
+    }
+
+    /** {@code player} paints {@code livery} on {@code car}: all of it on a custom car, and only the number and stripes on any other. */
+    public static ShopActionResult setLivery(ServerPlayer player, TuningBenchBlockEntity bench, @Nullable CarEntity car, Livery livery) {
         ShopActionResult refused = checkCar(player, bench, car);
         if (refused != null) {
             return refused;
         }
-        if (number < 0 || number > Livery.MAX_NUMBER) {
-            return ShopActionResult.fail("tuning.reikocars.bad_number", Livery.MAX_NUMBER);
-        }
-        car.setLivery(Livery.of(number, stripes));
+        car.setLivery(car.carType().isCustom() ? livery : livery.ordinary());
         car.level().playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         return ShopActionResult.ok(Component.translatable("tuning.reikocars.livery_set", car.kindName()));
     }

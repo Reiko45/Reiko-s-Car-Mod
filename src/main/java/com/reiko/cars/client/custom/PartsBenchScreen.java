@@ -11,6 +11,7 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.PartsBenchMenu;
+import com.reiko.cars.tuning.Livery;
 import com.reiko.economy.client.screen.ShopScreenBase;
 import java.util.ArrayList;
 import java.util.List;
@@ -303,7 +304,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         if (part != null) {
             PartPreview.draw(graphics, part, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, x1 - x0 - 6, y1 - y0 - 6, yaw);
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
-            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, (x1 - x0) * 0.78F, yaw);
+            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F,
+                    (x1 - x0) * 0.78F, yaw);
         } else {
             graphics.renderItem(stack, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 8);
         }

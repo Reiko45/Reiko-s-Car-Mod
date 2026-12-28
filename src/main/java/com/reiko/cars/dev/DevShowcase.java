@@ -25,6 +25,7 @@ import com.reiko.cars.workbench.CarPart;
 import com.reiko.cars.workbench.CarWorkbenchBlock;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import com.reiko.economy.bank.Purse;
 import com.reiko.economy.core.CardService;
@@ -204,6 +205,8 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.startsWith("liveries")) {
+            liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -1233,6 +1236,65 @@ public final class DevShowcase {
             }
         }
         return build;
+    }
+
+    // ---- every way to paint a custom car: ./gradlew runClient -Pshowcase=liveries (or liveries:sport_frame,van_frame) ----
+
+    private static com.reiko.cars.tuning.Livery livery(CarType type) {
+        com.reiko.cars.tuning.Livery plain = com.reiko.cars.tuning.Livery.PLAIN;
+        int fire = com.reiko.cars.tuning.Livery.FIRE;
+        return switch (type) {
+            case HOT_ROD_FRAME -> plain.withFlames(fire, com.reiko.cars.tuning.Livery.Flames.NOSE);
+            case SPORT_FRAME -> com.reiko.cars.tuning.Livery.of(27, DyeColor.WHITE);
+            case CRUISER_FRAME -> plain.withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.SWEEP);
+            case COMPACT_FRAME -> com.reiko.cars.tuning.Livery.of(8, null).withStripes(DyeColor.ORANGE, com.reiko.cars.tuning.Livery.Stripes.OFFSET);
+            case MIDSIZE_FRAME -> com.reiko.cars.tuning.Livery.of(12, null).withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.ROOF);
+            case PICKUP_FRAME -> plain.withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.WHITE), com.reiko.cars.tuning.Livery.Flames.WHEELS);
+            case VAN_FRAME -> com.reiko.cars.tuning.Livery.of(5, null).withSecond(DyeColor.PURPLE, com.reiko.cars.tuning.Livery.TwoTone.SLANT);
+            case BUGGY_FRAME -> com.reiko.cars.tuning.Livery.of(64, null).withStripes(DyeColor.BLACK, com.reiko.cars.tuning.Livery.Stripes.SINGLE);
+            case LIMO_FRAME -> plain.withStripes(DyeColor.YELLOW, com.reiko.cars.tuning.Livery.Stripes.SIDE)
+                    .withSecond(DyeColor.RED, com.reiko.cars.tuning.Livery.TwoTone.LOWER);
+            case MICRO_FRAME -> com.reiko.cars.tuning.Livery.of(3, null).withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.MAGENTA),
+                    com.reiko.cars.tuning.Livery.Flames.NOSE);
+            case OFF_ROAD_FRAME -> plain.withFlames(fire, com.reiko.cars.tuning.Livery.Flames.LONG);
+            default -> plain.withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.LIGHT_BLUE), com.reiko.cars.tuning.Livery.Flames.LONG)
+                    .withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.ROOF);
+        };
+    }
+
+    private static void liveriesScript(List<String> only) {
+        List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && (only.isEmpty() || only.contains(type.id()))).toList();
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                for (int i = 0; i < types.size(); i++) {
+                    CarType type = types.get(i);
+                    custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), (i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0, 0.0F).setLivery(livery(type));
+                }
+            });
+        });
+        int t = 60;
+        for (int view = 0; view < 3; view++) {
+            for (int i = 0; i < types.size(); i++) {
+                CarType type = types.get(i);
+                double x = (i % 4 - 1.5) * 16.0;
+                double z = (i / 4 - 1) * 18.0;
+                double far = Math.max(2.4, type.length * 0.8);
+                int angle = view;
+                at(t, mc -> {
+                    switch (angle) {
+                        case 0 -> aim(mc, x, -60.0 + type.height * 0.45, z, far * 0.7, far * 0.4, far * 0.75);
+                        case 1 -> aim(mc, x, -60.0 + type.height * 0.45, z, -far * 0.7, far * 0.4, -far * 0.75);
+                        default -> aim(mc, x, -60.0 + type.height * 0.45, z, -far, 0.3, 0.0);
+                    }
+                });
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "livery_" + type.id() + "_" + angle));
+                t += FLEET_SPAN;
+            }
+        }
+        at(t + 5, Minecraft::stop);
     }
 
     private static void customScript(List<String> only) {

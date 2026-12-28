@@ -15,12 +15,14 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.tuning.Livery;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +43,8 @@ import org.jetbrains.annotations.Nullable;
 public final class CustomLook {
     /** How many to keep; more only while there are more than that in sight. */
     private static final int KEPT = 40;
+    /** How many different liveries to keep for each. */
+    private static final int LIVERIES = 12;
     private static final Map<List<Integer>, CustomLook> LOOKS = new HashMap<>();
     /** Which look each build has, so it's only worked out once. */
     private static final Map<Build, CustomLook> OF = new WeakHashMap<>();
@@ -69,6 +73,9 @@ public final class CustomLook {
 
     public final Layout layout;
     private final ResourceLocation texture;
+    private final DynamicTexture picture;
+    private final Sheets sheets;
+    private final Map<Livery, LiverySkin> liveries = new LinkedHashMap<>(8, 0.75F, true);
     private final CustomCarModel model;
     private final CarGlass glass;
     private final PlateMounts.Mount[] plates;
@@ -126,7 +133,28 @@ public final class CustomLook {
         if (renderer != null) {
             renderer.close();
         }
+        liveries.values().forEach(LiverySkin::close);
+        liveries.clear();
         Minecraft.getInstance().getTextureManager().release(texture);
+    }
+
+    /** {@code livery} painted on it, or null for none. */
+    @Nullable
+    private LiverySkin skin(Livery livery) {
+        if (livery.isPlain() || picture.getPixels() == null) {
+            return null;
+        }
+        LiverySkin skin = liveries.get(livery);
+        if (skin == null) {
+            skin = new LiverySkin(layout, sheets, picture.getPixels(), livery);
+            liveries.put(livery, skin);
+            if (liveries.size() > LIVERIES) {
+                Iterator<LiverySkin> oldest = liveries.values().iterator();
+                oldest.next().close();
+                oldest.remove();
+            }
+        }
+        return skin;
     }
 
     private CustomLook(Layout layout) {
@@ -162,12 +190,14 @@ public final class CustomLook {
         NativeImage image = new NativeImage(width, Math.max(1, height), true);
         pictures.forEach((key, picture) -> paste(image, picture, places.get(key)[0], places.get(key)[1]));
         this.texture = ReikoCars.id("dynamic/custom/" + made++ + ".png");
-        Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(image));
+        this.picture = new DynamicTexture(image);
+        Minecraft.getInstance().getTextureManager().register(texture, picture);
         this.glass = new CarGlass(texture);
-        this.model = new CustomCarModel(layout, (mesh, fitted) -> {
+        this.sheets = (mesh, fitted) -> {
             int[] at = places.get(key(mesh, fitted != null && fitted.grade() == Grade.JUNK));
             return new Sheet(at[0], at[1], width, height);
-        });
+        };
+        this.model = new CustomCarModel(layout, sheets);
         this.plates = new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)};
     }
 
@@ -291,24 +321,26 @@ public final class CustomLook {
     }
 
     /** The renderer that draws cars with this look; {@code frameColor} and the rest are for the car it's about to draw. */
-    CarRenderer renderer(EntityRendererProvider.Context context, Build build, int frameColor, double distance, boolean onStands) {
+    CarRenderer renderer(EntityRendererProvider.Context context, Build build, int frameColor, Livery livery, double distance, boolean onStands) {
         if (renderer == null) {
             renderer = new CarRenderer(context, layout.frame.type, model, texture, plates);
         }
-        model.prepare(build, frameColor, distance, onStands);
+        model.prepare(build, frameColor, skin(livery), distance, onStands);
         return renderer;
     }
 
     /** Draws the car on its own, for a picture of it: standing on {@code pose}'s zero, its front toward -z, in blocks, with as much
      * of it as there'd be from {@code distance} away. */
-    public void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, int light, int overlay, double distance, boolean onStands) {
-        model.prepare(build, frameColor, distance, onStands);
+    public void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, int light, int overlay, double distance,
+            boolean onStands) {
+        model.prepare(build, frameColor, skin(livery), distance, onStands);
         model.pose(0.0F, 0.0F);
         pose.pushPose();
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         model.renderPaint(pose, buffers.getBuffer(solid), light, overlay, -1);
+        model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
         pose.popPose();

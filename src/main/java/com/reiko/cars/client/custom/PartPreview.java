@@ -15,6 +15,7 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.tuning.Livery;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,13 +100,13 @@ public final class PartPreview {
     }
 
     /** Draws a car on {@code type}'s frame with {@code build} on it, the same way. */
-    public static void draw(GuiGraphics graphics, CarType type, Build build, int color, float cx, float cy, float width, float yaw) {
+    public static void draw(GuiGraphics graphics, CarType type, Build build, int color, Livery livery, float cx, float cy, float width, float yaw) {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
         CustomCarIcons.pose(pose, FrameKind.of(type), width, yaw);
         Lighting.setupForEntityInInventory();
-        CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
+        CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();

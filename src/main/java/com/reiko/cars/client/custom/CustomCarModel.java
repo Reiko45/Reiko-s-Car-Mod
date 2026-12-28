@@ -12,6 +12,9 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import java.util.Arrays;
+import java.util.function.Function;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -38,6 +41,8 @@ final class CustomCarModel extends CarModel {
     private final Faces stands = new Faces();
     /** Each slot's paint, and the frame's (the last). */
     private final int[] colors = new int[PartSlot.values().length + 1];
+    @Nullable
+    private LiverySkin livery;
     private boolean near;
     private boolean nearer;
     private boolean onStands;
@@ -45,7 +50,7 @@ final class CustomCarModel extends CarModel {
     private float steer;
 
     /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
-    private static final class Faces {
+    static final class Faces {
         float[] at = new float[0];
         short[] paint = new short[0];
         int count;
@@ -136,7 +141,7 @@ final class CustomCarModel extends CarModel {
     }
 
     /** One corner, from the layout's pixels (y up) to the model's blocks (y down); about its own zero if it's a wheel's. */
-    private static void vertex(float[] face, int corner, float x, float y, float z, float u, float v, float nx, float ny, float nz, boolean own) {
+    static void vertex(float[] face, int corner, float x, float y, float z, float u, float v, float nx, float ny, float nz, boolean own) {
         int f = corner * 8;
         face[f] = -x / 16.0F;
         face[f + 1] = (own ? 0.0F : 1.5F) - y / 16.0F;
@@ -159,13 +164,14 @@ final class CustomCarModel extends CarModel {
         };
     }
 
-    /** Sets it up for one car this frame: its paint, and how much of it can be seen from {@code distance} blocks. */
-    void prepare(Build build, int frameColor, double distance, boolean onStands) {
+    /** Sets it up for one car this frame: its paint and livery, and how much of it can be seen from {@code distance} blocks. */
+    void prepare(Build build, int frameColor, @Nullable LiverySkin livery, double distance, boolean onStands) {
         for (PartSlot slot : PartSlot.values()) {
             Fitted fitted = build.get(slot);
             colors[slot.ordinal()] = 0xFF000000 | (fitted == null ? Fitted.PRIMER : fitted.color());
         }
         colors[colors.length - 1] = 0xFF000000 | frameColor;
+        this.livery = livery;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
         this.near = distance < 48.0;
@@ -185,6 +191,17 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         pass(PartMesh.BODY, poseStack, consumer, light, overlay, colors, 0);
+    }
+
+    @Override
+    public void renderLivery(PoseStack poseStack, Function<ResourceLocation, VertexConsumer> textured, int light, int overlay) {
+        if (livery != null) {
+            VertexConsumer consumer = textured.apply(livery.texture);
+            write(livery.faces[ALWAYS], poseStack.last(), consumer, light, overlay, null, -1);
+            if (near) {
+                write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, null, -1);
+            }
+        }
     }
 
     @Override
