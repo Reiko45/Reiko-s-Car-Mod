@@ -22,7 +22,7 @@ public interface Workpiece {
     /** Where it stands. */
     Spot spot();
 
-    /** How far up from where it's made what's in {@code slot} is right now, in the model's pixels: a plow that isn't at work. */
+    /** How far up from where it's made what moves of what's in {@code slot} is right now, in the model's pixels: a plow that isn't at work. */
     default float raised(PartSlot slot) {
         return 0.0F;
     }

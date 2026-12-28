@@ -410,7 +410,8 @@ public final class HandTools {
         PartMesh mesh = piece.mesh;
         Spot spot = piece.wheel >= 0 ? car.spot().wheels() : car.spot();
         float size = (float) spot.pixel();
-        float[] at = {0.0F, piece.slot == null ? 0.0F : car.raised(piece.slot), 0.0F};
+        float[] at = new float[3];
+        float raised = piece.slot == null ? 0.0F : car.raised(piece.slot);
         // Where the model's zero is, and which way it goes from there along each of its axes.
         Vector3f zero = spot.toWorld(at).subtract(eye).toVector3f();
         Vector3f x = spot.turned(1.0, 0.0, 0.0).toVector3f();
@@ -426,7 +427,7 @@ public final class HandTools {
             for (int i = 0; i < 4; i++) {
                 layout.corner(piece, face, i, at);
                 float ax = at[0] * size;
-                float ay = at[1] * size;
+                float ay = (mesh.moves(face) ? at[1] + raised : at[1]) * size;
                 float az = at[2] * size;
                 consumer.addVertex(pose, zero.x + x.x * ax + y.x * ay + z.x * az, zero.y + x.y * ax + y.y * ay + z.y * az,
                                 zero.z + x.z * ax + y.z * ay + z.z * az).setColor(color)

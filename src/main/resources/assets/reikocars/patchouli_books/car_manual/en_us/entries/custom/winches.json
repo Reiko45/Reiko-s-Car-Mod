@@ -1,0 +1,28 @@
+{
+  "name": "Winches",
+  "icon": "reikocars:winch_electric",
+  "category": "reikocars:custom",
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)pickup$(), an $(l)off-roader$(), a $(l)hauler$() and a $(l)van$() have places for what a truck works with: a winch, a plow, tow gear and a light bar, on the Truck Add-Ons tab of the $(item)Parts Bench$(). They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or your truck out of one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)With empty hands, click $(k:key.use) on the winch to take its hook.$(li)Walk it over and click $(k:key.use) on a car, a trailer or a block.$(li)Click $(k:key.use) on the winch to reel in, and again to stop. At the wheel, $(k:key.reikocars.winch) does it.$(li)Sneak and click to let the hook go.$(br2)Hooked to a block, or to something much heavier, it's the truck that moves."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/addon_winch.png"
+      ],
+      "border": true,
+      "text": "Backwards, but out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Hand-cranked:$() 12 blocks of rope. Each click's a turn of the handle$(li)$(l)Electric:$() 20 blocks, off the battery$(li)$(l)Synthetic rope:$() 30 blocks, and quickest$(li)$(l)Hydraulic:$() pulls twice as much, off the running engine$(li)$(l)Recovery:$() 32 blocks, and pulls machines$(br2)Too heavy? It says what it weighs, and what the winch pulls."
+    }
+  ]
+}

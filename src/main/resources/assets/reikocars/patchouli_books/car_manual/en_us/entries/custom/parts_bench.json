@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(item)Parts Bench$() makes every frame and part. Its tabs are frames, mechanical parts, what goes inside an engine, wheels, the exterior and the interior. Click a part to see it turn, what it does and what it takes; the bench uses what you're carrying. A green square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors."
+      "text": "A $(item)Parts Bench$() makes every frame and part. It has a tab for each sort, with trailers and truck add-ons last. Click a part to see it turn, what it does and what it takes; the bench uses what you're carrying. A green square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors."
     },
     {
       "type": "patchouli:crafting",

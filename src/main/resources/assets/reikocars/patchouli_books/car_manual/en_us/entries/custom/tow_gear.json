@@ -1,0 +1,32 @@
+{
+  "name": "Tow Gear and Lights",
+  "icon": "reikocars:tow_hook",
+  "category": "reikocars:custom",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Tow gear$() goes on the back. Back up to a car or a trailer and press $(k:key.reikocars.hitch); again lets it go.$(li)$(l)Receiver hitch:$() a tow ball$(li)$(l)Hook and strap:$() pulls a car along on its own wheels$(li)$(l)Tow crane$() and $(l)tow boom:$() lift it by its front, as the $(l:care/towing)wrecker$(/l) does. They need a bed or a flatbed$(li)$(l)Fifth-wheel hitch:$() for goosenecks, and on a hauler for semi trailers"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/addon_wrecker.png"
+      ],
+      "border": true,
+      "text": "A tow boom on a hauler."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)light bar$() goes on the roof. $(k:key.reikocars.siren) at the wheel switches it, or click $(k:key.use) on it with empty hands. It lights the road much further off than headlights do, for real, so nothing spawns there.$(br2)LED, curved, round and searchlights run on the battery, and will flatten it with the engine off. $(l)Barn lanterns$() don't. The $(l)amber$() one flashes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/addon_lights.png"
+      ],
+      "border": true,
+      "text": "Rally lamps."
+    }
+  ]
+}

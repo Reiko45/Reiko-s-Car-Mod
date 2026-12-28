@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The pickups, the Off-Roader, the Minivan and the Farm Tractor have a $(l)tow ball$(). They pull the $(item)Camper$() and the $(item)Livestock Trailer$().$(br2)Put the trailer down, back up to its tongue so the ball is under the coupler, and press $(k:key.reikocars.hitch). Press it again to unhitch."
+      "text": "The pickups, the Off-Roader, the Minivan and the Farm Tractor have a $(l)tow ball$(). They pull the $(item)Camper$() and the $(item)Livestock Trailer$().$(br2)Put the trailer down, back up to its tongue so the ball is under the coupler, and press $(k:key.reikocars.hitch). Press it again to unhitch.$(br2)You can $(l:custom/trailers)build your own trailer$(/l), too."
     },
     {
       "type": "patchouli:image",

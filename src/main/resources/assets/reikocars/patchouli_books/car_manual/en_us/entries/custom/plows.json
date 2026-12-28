@@ -1,0 +1,32 @@
+{
+  "name": "Snow Plows",
+  "icon": "reikocars:plow_straight",
+  "category": "reikocars:custom",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Fit a $(l)plow$() to a truck's nose. At the wheel, $(k:key.reikocars.hitch) lowers it and raises it. Drive, and it clears the snow ahead and throws it on a bank beside the road. With it down, the truck's about a third slower.$(br2)It leaves alone what you're not allowed to break."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/addon_plow.png"
+      ],
+      "border": true,
+      "text": "Three blocks at a time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Timber:$() two blocks wide, and only for a dusting$(li)$(l)Snow plow:$() three wide, thrown right$(li)$(l)V-plow:$() through deep drifts, half to each side$(li)$(l)Box plow:$() keeps it all, as snowballs in the back of the truck$(li)$(l)Highway plow:$() rolls it up and throws it five blocks"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/addon_v_plow.png"
+      ],
+      "border": true,
+      "text": "A V-plow, for the deep stuff."
+    }
+  ]
+}

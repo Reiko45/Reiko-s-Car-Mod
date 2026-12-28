@@ -143,9 +143,6 @@ public final class PartPicker {
             Vec3 from = piece.wheel >= 0 ? wheelsFrom : bodyFrom;
             Vec3 along = piece.wheel >= 0 ? wheelsAlong : bodyAlong;
             float up = on == null || piece.slot == null ? 0.0F : on.raised(piece.slot);
-            if (up != 0.0F) {
-                from = from.add(0.0, -up, 0.0);
-            }
             if (!nearBox(layout, piece, from, along, most)) {
                 continue;
             }
@@ -158,6 +155,7 @@ public final class PartPicker {
                 }
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, corners[i]);
+                    corners[i][1] += piece.mesh.moves(face) ? up : 0.0F;
                 }
                 double at = Math.min(cross(from, along, corners[0], corners[1], corners[2]), cross(from, along, corners[0], corners[2], corners[3]));
                 if (at < nearest) {
@@ -166,7 +164,7 @@ public final class PartPicker {
                 }
             }
             if (found) {
-                add(hits, new Hit(piece.slot, nearest * spot.pixel, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest) + up,
+                add(hits, new Hit(piece.slot, nearest * spot.pixel, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest),
                         (float) (from.z + along.z * nearest)}));
             }
         }

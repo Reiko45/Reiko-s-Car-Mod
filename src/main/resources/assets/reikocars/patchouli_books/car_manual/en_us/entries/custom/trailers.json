@@ -1,0 +1,40 @@
+{
+  "name": "Building a Trailer",
+  "icon": "reikocars:tandem_trailer_frame",
+  "category": "reikocars:custom",
+  "sortnum": 14,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)custom trailer$() goes together as a $(l:custom/building)custom car$(/l) does. The frames and parts are on the Trailers tab of the $(item)Parts Bench$(). Put a frame down, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trailer_stages.png"
+      ],
+      "border": true,
+      "text": "From a bare frame to a stock trailer."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)To roll,$() it needs a $(l)coupler$(), a $(l)jack$() or legs, and an $(l)axle$() (the big frames two) with a rim and a tire at each end. The panel lists what's left, and says when it's $(l)Ready for the road$().$(br2)Then lay a $(l)deck$(), and put on it what you like: sides, a gate, a top, fenders, lights, brakes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Hitching:$() back up to it and press $(k:key.reikocars.hitch), as with any trailer. Three frames go on a $(l)tow ball$(). A gooseneck goes on a $(l)fifth wheel$(), which a pickup can have too. A semi trailer and a lowboy take a semi truck, or a custom hauler with a $(l:custom/tow_gear)fifth-wheel hitch$(/l).$(br2)A better jack lets you hitch from further off."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Weight:$() a trailer's as hard to pull, and to stop, as it's heavy. The panel says how much it carries, and what gives out first: its axles, its coupler or its deck.$(br2)Put on more, and it drags, sways and wears out fast. $(l)Trailer brakes$() stop it for you.$(br2)Loose bolts shake looser, and what they hold falls off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trailer_load.png"
+      ],
+      "border": true,
+      "text": "A roadster on a tandem."
+    }
+  ]
+}

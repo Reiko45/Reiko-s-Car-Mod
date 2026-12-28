@@ -34,6 +34,10 @@ raise, drop, lean and **bounce** a car on hydraulics while you drive.
 bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
 fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 
+**Custom trailers** do too, from **6 frames** (a little one-axle one to a semi's lowboy) and 64 parts: axles, decks, sides, gates
+and tops for cargo, cars, animals, grain, logs or fuel. And the custom trucks that pull them take **working add-ons**: a winch
+that pulls a car out of a ditch, a snow plow, tow gear and light bars.
+
 A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
 **color-shift** paint that turns from one color to another as you walk by.
 
@@ -161,7 +165,8 @@ BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric 
 (see [Car keys](#car-keys)). The movement keys drive and steer, **jump**
 is the handbrake and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
 trailer, loads a car onto a car hauler, picks up or drops a car in a tow truck, stops the mail van for the mail, or
-does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren. The **left and right arrow
+does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren,
+or a custom truck's [light bar](#truck-add-ons), and **I** its winch. The **left and right arrow
 keys** work the turn signals and the **down arrow** the hazards (see [Turn signals, hazards and alarms](#turn-signals-hazards-and-alarms)).
 **R** opens the [radio](#car-radio) and **N** the [GPS](#gps). In a city bus, **G** opens the doors at a
 [bus stop](#bus-stops), and its passengers press **G** to ring for the next stop. While you're
@@ -582,7 +587,7 @@ Engine** and **two** tires: the front wheel goes in the front left slot and the 
 ## Semis and trailers
 
 The **Semi Truck** pulls one trailer at a time. There are three (and a camper and a livestock trailer, in
-[Campers and livestock trailers](#campers-and-livestock-trailers)):
+[Campers and livestock trailers](#campers-and-livestock-trailers)), besides the [ones you build yourself](#custom-trailers):
 
 | Trailer | Carries |
 | --- | --- |
@@ -704,7 +709,8 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 337 parts, and 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles).
+are 14 frames and 337 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+[trailers](#custom-trailers), and 21 [add-ons for trucks](#truck-add-ons).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -820,7 +826,7 @@ diamond gears).
 - **The three-wheeler** has one wheel, brake, rim and tire at the back, so it needs three of each.
 - **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
-  springs pull better.
+  springs pull better. A **Receiver Hitch** gives any truck one, among other [add-ons](#truck-add-ons).
 
 ### Custom motorcycles
 
@@ -905,6 +911,99 @@ part on a car, but every bike part goes on every bike frame, so put ape hangers 
   [liveries](#liveries), which follow the shape of the tank and the fairing, blueprints, the [Dyno](#the-dyno) (one block of
   rollers is enough), selling, hand-made parts from the machine shop, and rust: some of the wrecks in junkyards, barns and ditches are
   bikes. Bike engines come in one piece, though, and don't go on an Engine Stand.
+
+### Custom trailers
+
+A **custom trailer** goes together the way a custom car does: the frames and parts are on the Parts Bench's **Trailers** tab, and
+they go on by hand, with the same green ghosts, bolts and wrench. Its rims and tires are a car's.
+
+| Frame | Deck | Axles | Goes on | |
+| --- | --- | --- | --- | --- |
+| Small Trailer Frame | 2.8 blocks | 1 | a tow ball | As long as a pickup's bed. |
+| Tandem Trailer Frame | 4.8 blocks | 1 or 2 | a tow ball | Room for a car. |
+| Deck-Over Trailer Frame | 6.8 blocks | 2 or 3 | a tow ball | Long and wide, with its bed over the wheels. |
+| Gooseneck Trailer Frame | 7 blocks | 2 or 3 | a fifth wheel | Reaches over a truck's bed. Four wheels to an axle. |
+| Semi Trailer Frame | 9 blocks | 2 or 3 | a semi's fifth wheel | For a semi truck, or a heavy hauler with a Fifth-Wheel Hitch. |
+| Lowboy Trailer Frame | 6 blocks | 2 or 3 | a semi's fifth wheel | Dips almost to the ground, for the biggest machines. |
+
+| Parts | |
+| --- | --- |
+| Couplers | Latch Coupler, Collar Coupler, Pintle Ring, Weight-Spreading Coupler, Kingpin, Cushioned Kingpin |
+| Jacks and Legs | Tongue Jack, Jockey Wheel, Electric Tongue Jack, Landing Legs, Hydraulic Legs |
+| Axles | Beam Axle, Leaf-Spring Axle, Coil-Spring Axle, Torsion Axle, Heavy Axle, Air-Ride Axle |
+| Trailer Brakes | Electric Trailer Brakes, Trailer Disc Brakes, Air Brakes |
+| Trailer Fenders | Round Trailer Fenders, Tread Plate Fenders, Teardrop Fenders, Chrome Mud Flaps |
+| Decks | Oak Deck, Tarred Hardwood Deck, Tread Plate Deck, Smooth Steel Deck, Aluminum Deck, Mesh Deck, Car Runways, Rubber Mat Deck |
+| Sides and Bodies | Pipe Rails, Stake Sides, Folding Steel Sides, Mesh Sides, Grain Sides, Box Body, Refrigerated Body, Curtain-Side Body, Stock Sides, Tank Body, Log Bunks |
+| Gates and Ramps | Tailgate, Mesh Ramp Gate, Twin Ramps, Pipe Gate, Barn Doors, Roller Door, Ramp Door |
+| Trailer Tops | Canvas Top, Tarp, Ladder Rack |
+| Tongue Extras | Trailer Toolbox, Trailer Spare, Loading Winch, Propane Bottles, Generator, Headboard |
+| Trailer Lights | Square Trailer Lights, Round Trailer Lights, LED Trailer Lights, Truck Trailer Lights, Beehive Lights |
+
+- **It needs to roll:** a coupler (a kingpin on the three big ones), a jack or legs, and one axle (two on the four longer frames)
+  with a rim and a tire at each end. The panel says **Ready for the road** when it has them. The rest is up to you.
+- **What goes first:** an axle before its wheels and brakes, a deck before the sides, and the sides before a gate or a top.
+- **Hitching** works as with any trailer: line up and press **G**. A better jack (a jockey wheel, an electric jack, hydraulic
+  legs) lets you hitch from further off.
+- **Weight counts.** Everything on it weighs something, and the trailer's as hard to pull, and to stop, as it's heavy. The panel
+  says how much it carries, and what gives out first: the axles, the coupler or the deck. You can put up to half as much again on
+  it, but it drags, wears out fast and **sways** the faster you go. A Weight-Spreading Coupler and good axles steady it, and
+  **trailer brakes** stop it for you.
+- **Cargo:** right-click it to open it. A bare deck holds a little, rails and stake sides more, and grain sides and closed
+  bodies the most, up to 6 rows of 9. A Trailer Toolbox or a Ladder Rack adds a row. (The refrigerated one is for looks: nothing
+  in the game spoils.) A load in an open trailer shows; on rough ground at speed some of it **bounces out**, unless it's under a
+  tarp or a canvas top. Soft axles, sides and a headboard help.
+- **Fluids:** a Tank Body holds 32 buckets on a tandem, and more on a longer frame. It loads and unloads as the
+  [tanker](#semis-and-trailers) does.
+- **Vehicles:** with a deck and a ramp (a Mesh Ramp Gate, Twin Ramps, or a closed body's Ramp Door), drive up behind it, lined
+  up, and press **G**; press it again in the driver's seat to drive off. It takes whatever fits, one behind another: cars,
+  motorcycles, and on a big enough one, construction machines. What won't drive goes aboard with a **Loading Winch** on the tongue:
+  park within 10 blocks of the ramp and right-click the winch.
+- **Animals:** Stock Sides or Mesh Sides with a gate make pens, up to 6, which work as the
+  [livestock trailer](#campers-and-livestock-trailers)'s do.
+- **Gates and doors** open and shut with a right-click.
+- **On the tongue:** a Trailer Spare goes on by itself when a tire wears out, and a Generator charges the battery of whatever's
+  pulling it. A hard crash isn't good for Propane Bottles.
+- **Loose bolts** shake looser as you drive, and what they hold falls off.
+- **Paint:** dyes and the Spray Gun work on every part. The Paint Booth, liveries, blueprints and the Dyno are for cars and motorcycles only.
+
+### Truck add-ons
+
+A custom pickup, off-roader, heavy hauler or van has places for four things a truck works with, on the Parts Bench's **Truck
+Add-Ons** tab: a winch and a plow at the front, tow gear at the back, and a light bar on the roof. They fit like any part.
+
+| Winch | Rope | Pull | |
+| --- | --- | --- | --- |
+| Hand-Cranked Winch | 12 blocks | 0.8 | Right-click it for each turn of the handle |
+| Electric Winch | 20 blocks | 1.6 | Runs on the battery |
+| Synthetic-Rope Winch | 30 blocks | 1.7 | The quickest |
+| Hydraulic Winch | 24 blocks | 3 | Runs off the engine, so it has to be running |
+| Recovery Winch | 32 blocks | 6 | Pulls construction machines, and eats the battery |
+
+- **Winching:** right-click the winch with empty hands to take its hook, walk it over, and right-click a car, a trailer or a
+  block with it. Then right-click the winch, or press **I** at the wheel, to reel in; again stops it. It pulls a car out of a ditch
+  and up over the edge, whatever its wheels are doing. Hooked to a block, or to something a lot heavier than the truck, it's the
+  **truck** that moves, which is how to get your own out. Sneak and right-click the winch to let the hook go. It won't pull a car
+  that's locked, unless you've its key.
+
+| Plow | Clears | Throws it | |
+| --- | --- | --- | --- |
+| Timber Plow | 2 wide | right | Only a few layers deep |
+| Snow Plow | 3 wide | right, 2 blocks | |
+| V-Plow | 3 wide | to both sides | Through drifts a block and a half deep |
+| Box Plow | 3 wide | nowhere | It ends up in the back of the truck, as snowballs |
+| Highway Plow | 3 wide | right, 5 blocks | |
+
+- **Plowing:** **G** at the wheel lowers the plow and raises it. Drive, and it clears the snow in front and banks it up beside
+  the road. The truck goes about a third slower with it down. It leaves alone what you're not allowed to break, and
+  `customCars.plows` turns plowing off.
+- **Tow gear:** back up and press **G** to hook on, and again to let go. A **Receiver Hitch** is a tow ball. A **Tow Hook and Strap**
+  pulls a car home on its own wheels. A **Hand-Cranked Tow Crane** and a **Tow Boom** (which has a tow ball as well) lift it by one
+  end, as the [tow trucks](#tow-trucks) do. A **Fifth-Wheel Hitch** pulls goosenecks, and on a heavy hauler, semi trailers. The cranes
+  and the fifth wheel need a Pickup Bed, a Flatbed or a Tube Rear to stand on.
+- **Light bars:** **K** at the wheel, or a right-click with empty hands, switches one on and off. It lights the road for real, up
+  to three times as far out as headlights do, so mobs don't spawn there. All but the Barn Lanterns run on the battery, which goes
+  flat if they're left on with the engine off. The Amber Warning Light flashes, and only lights up what's round the truck.
 
 ### The machine shop
 
@@ -1630,7 +1729,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 54 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 60 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1690,6 +1789,10 @@ before it (or the one before that) is done.
 | Signature Move | Fit a part with your own name on it | Chips Fly |
 | Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
+| Hitch It Yourself (goal) | Build a trailer from the frame up, ready for the road | Some Assembly Required |
+| What Could Go Wrong? | Set off with more on a trailer than it can bear | Hitch It Yourself |
+| Reeled In | Winch a car or a trailer in from 8 blocks off | Some Assembly Required |
+| Snow Day | Plow the snow off a good stretch of road | Some Assembly Required |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -1699,7 +1802,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`) with an
@@ -2017,6 +2120,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
+| `customCars.trailerWeight` | `true` | Whether a custom trailer's as hard to pull, and to stop, as it and what's on it are heavy |
+| `customCars.trailerSpills` | `true` | Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground |
+| `customCars.plows` | `true` | Whether a snow plow on a custom truck clears snow, and piles it up beside the road |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -2061,6 +2167,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
 ./gradlew runClient -Pshowcase=custombikes # a custom motorcycle on every frame, odd mixes of their parts, one going together, by hand too, riding, wrecks, a blueprint and the Parts Bench (or custombikes:chopper_frame,mixes,liveries,stages,lineup,ride,wrecks,hand,paper,bench for some of it)
+./gradlew runClient -Pshowcase=trailers   # every example custom trailer, front and back, then loaded, one going together, and on the road (or trailers:horses,tank,stages,loaded,road for some of it)
+./gradlew runClient -Pshowcase=addons     # trucks with each kind of add-on, by day and at night, and winching, plowing, towing and fitting them (or addons:looks,winch,plow,tow,night,hands)
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
@@ -2208,7 +2316,8 @@ python3 tools/custom/icons.py engine_v8                 redraw their inventory i
 
 `custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
-`bikeslist.py` is the same for motorcycles.
+`bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
+plows, tow gear and light bars.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 
@@ -2220,7 +2329,8 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly)
+├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun

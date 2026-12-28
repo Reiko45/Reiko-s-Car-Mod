@@ -382,7 +382,7 @@ entry('trailers', 'semis', 'Semi Trailers', 'reikocars:box_trailer', [
 entry('trailers', 'tow_ball', 'The Tow Ball', 'reikocars:pickup_truck', [
     text('The pickups, the Off-Roader, the Minivan and the Farm Tractor have a $(l)tow ball$(). They pull the $(item)Camper$() and the '
          '$(item)Livestock Trailer$().$(br2)Put the trailer down, back up to its tongue so the ball is under the coupler, '
-         'and press ' + K('hitch') + '. Press it again to unhitch.'),
+         'and press ' + K('hitch') + '. Press it again to unhitch.$(br2)You can ' + L('custom/trailers', 'build your own trailer') + ', too.'),
     image('pickup_camper', 'A camper on a pickup\'s ball: it swings round behind on bends.'),
 ], sort=1)
 
@@ -534,7 +534,8 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)14 frames$() and over 330 parts, and more again for ' + L('custom/bikes', 'motorcycles') + '.'),
+         'you put in it.$(br2)There are $(l)14 frames$() and over 330 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
+         + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
@@ -555,8 +556,7 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
 ], sort=0, priority=True)
 
 entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
-    text(f'A {I("parts_bench")} makes every frame and part. Its tabs are frames, mechanical parts, what goes inside an engine, wheels, the '
-         'exterior and the interior. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
+    text(f'A {I("parts_bench")} makes every frame and part. It has a tab for each sort, with trailers and truck add-ons last. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
          'square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors.'),
     craft('parts_bench'),
     image('parts_bench', 'What it takes is along the bottom, in red if you\'re short.'),
@@ -1140,7 +1140,7 @@ FRAME_TEXT = {
 entry('custom', 'frames', 'Frames', 'reikocars:sport_frame', [
     text('Every frame has its own size, seats and engine bay, from size 1 to 4. Bigger ones are heavier.$(br2)The frame decides the '
          'shape of what goes on it: the same hood comes out short on a compact and long on a cruiser.$(br2)To tow, a pickup or an '
-         'off-roader needs a $(item)Steel Step Bumper$(). The hauler has its own hitch.'),
+         'off-roader needs a $(item)Steel Step Bumper$() or some ' + L('custom/tow_gear', 'tow gear') + '. The hauler has its own hitch.'),
 ] + [
     entity(frame, scaled(*DIMS[frame])[0], f'$(l){len(FRAMES[frame]["seats"])}$() seats · engine bay $(l)size {FRAMES[frame]["bay"]}$()$(br){about}',
            scaled(*DIMS[frame])[1]) for frame, about in FRAME_TEXT.items()
@@ -1200,6 +1200,76 @@ entry('custom', 'bike_frames', 'Motorcycle Frames', 'reikocars:superbike_frame',
     entity(frame, scaled(*DIMS[frame])[0] * 1.35, f'$(l){len(FRAMES[frame]["seats"])}$() seat{"s" * (len(FRAMES[frame]["seats"]) > 1)} · engine bay '
            f'$(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1]) for frame, about in BIKE_TEXT.items()
 ], sort=13)
+
+# -- Custom trailers and what trucks work with --
+
+entry('custom', 'trailers', 'Building a Trailer', 'reikocars:tandem_trailer_frame', [
+    text(f'A $(l)custom trailer$() goes together as a ' + L('custom/building', 'custom car') + ' does. The frames and parts are on the Trailers tab '
+         f'of the {I("parts_bench")}. Put a frame down, hold a part up to it, click {USE} where the ghost\'s green, and do its bolts up.$(br2)'
+         'There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car.'),
+    image('trailer_stages', 'From a bare frame to a stock trailer.'),
+    text('$(l)To roll,$() it needs a $(l)coupler$(), a $(l)jack$() or legs, and an $(l)axle$() (the big frames two) with a rim and a tire at each end. '
+         'The panel lists what\'s left, and says when it\'s $(l)Ready for the road$().$(br2)Then lay a $(l)deck$(), and put on it what you '
+         'like: sides, a gate, a top, fenders, lights, brakes.'),
+    text(f'$(l)Hitching:$() back up to it and press {K("hitch")}, as with any trailer. Three frames go on a $(l)tow ball$(). A gooseneck goes on a '
+         '$(l)fifth wheel$(), which a pickup can have too. A semi trailer and a lowboy take a semi truck, or a custom hauler with a '
+         + L('custom/tow_gear', 'fifth-wheel hitch') + '.$(br2)A better jack lets you hitch from further off.'),
+    text('$(l)Weight:$() a trailer\'s as hard to pull, and to stop, as it\'s heavy. The panel says how much it carries, and what gives out first: '
+         'its axles, its coupler or its deck.$(br2)Put on more, and it drags, sways and wears out fast. $(l)Trailer brakes$() stop it for you.$(br2)'
+         'Loose bolts shake looser, and what they hold falls off.'),
+    image('trailer_load', 'A roadster on a tandem.'),
+], sort=14)
+
+entry('custom', 'trailer_parts', 'What Trailers Carry', 'reikocars:side_box', [
+    text(f'$(l)Things:$() click {USE} on it to open it. A bare deck holds a little, rails and stakes more, and a grain body or a closed one the '
+         'most: up to 6 rows. A toolbox or a ladder rack adds one.$(br2)Whatever isn\'t closed or under a tarp can $(l)bounce out$() on rough '
+         'ground.'),
+    text('$(l)Fluids:$() a tank body holds 32 buckets on a tandem, and more on a longer frame. It works as the Tanker Trailer\'s does.$(br2)'
+         f'$(l)Gates:$() click {USE} on one to open or shut it. Closed bodies take doors, a roller door or a ramp door.'),
+    text('$(l)Animals:$() stock or mesh sides with a gate make pens. Lead them up, or click with them on their leads, as with a '
+         + L('trailers/livestock', 'livestock trailer') + '.$(br2)The longer the trailer, the more pens: up to 6.'),
+    image('trailer_animals', 'Room for their heads, too.'),
+    text(f'$(l)Vehicles:$() with a deck and a $(l)ramp$() on the back, drive up behind it, lined up, and press {K("hitch")}. {K("hitch")} again from its '
+         f'driver\'s seat drives it off. It takes whatever\'s short and narrow enough, one behind another, even machines.$(br2)If it won\'t drive, park it '
+         f'behind the ramp and click {USE} on a $(l)Loading Winch$() on the tongue.'),
+    text('$(l)Axles$() and what they\'re like: a beam axle is cheap and hard. Coils, torsion and air ride soft, so less bounces out and comes '
+         'loose. A heavy one bears the most.$(br2)$(l)On the tongue:$() a spare that goes on by itself, a toolbox, a winch, a headboard, a '
+         'generator that charges what\'s towing it, or two bottles of propane. Drive carefully.'),
+], sort=15)
+
+entry('custom', 'winches', 'Winches', 'reikocars:winch_electric', [
+    text('A $(l)pickup$(), an $(l)off-roader$(), a $(l)hauler$() and a $(l)van$() have places for what a truck works with: a winch, a plow, tow gear and a light bar, on the '
+         f'Truck Add-Ons tab of the {I("parts_bench")}. They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or '
+         'your truck out of one.'),
+    text(f'$(li)With empty hands, click {USE} on the winch to take its hook.$(li)Walk it over and click {USE} on a car, a trailer or a block.$(li)Click {USE} on the '
+         f'winch to reel in, and again to stop. At the wheel, {K("winch")} does it.$(li)Sneak and click to let the hook go.$(br2)Hooked to a block, or to something '
+         'much heavier, it\'s the truck that moves.'),
+    image('addon_winch', 'Backwards, but out.'),
+    text('$(li)$(l)Hand-cranked:$() 12 blocks of rope. Each click\'s a turn of the handle$(li)$(l)Electric:$() 20 blocks, off the battery$(li)$(l)Synthetic rope:$() '
+         '30 blocks, and quickest$(li)$(l)Hydraulic:$() pulls twice as much, off the running engine$(li)$(l)Recovery:$() 32 blocks, and pulls '
+         'machines$(br2)Too heavy? It says what it weighs, and what the winch pulls.'),
+], sort=16)
+
+entry('custom', 'plows', 'Snow Plows', 'reikocars:plow_straight', [
+    text(f'Fit a $(l)plow$() to a truck\'s nose. At the wheel, {K("hitch")} lowers it and raises it. Drive, and it clears the snow ahead and throws it '
+         'on a bank beside the road. With it down, the truck\'s about a third slower.$(br2)It leaves alone what you\'re not allowed to break.'),
+    image('addon_plow', 'Three blocks at a time.'),
+    text('$(li)$(l)Timber:$() two blocks wide, and only for a dusting$(li)$(l)Snow plow:$() three wide, thrown right$(li)$(l)V-plow:$() through deep '
+         'drifts, half to each side$(li)$(l)Box plow:$() keeps it all, as snowballs in the back of the truck$(li)$(l)Highway plow:$() rolls it up and '
+         'throws it five blocks'),
+    image('addon_v_plow', 'A V-plow, for the deep stuff.'),
+], sort=17)
+
+entry('custom', 'tow_gear', 'Tow Gear and Lights', 'reikocars:tow_hook', [
+    text(f'$(l)Tow gear$() goes on the back. Back up to a car or a trailer and press {K("hitch")}; again lets it go.$(li)$(l)Receiver hitch:$() a tow ball$(li)'
+         '$(l)Hook and strap:$() pulls a car along on its own wheels$(li)$(l)Tow crane$() and $(l)tow boom:$() lift it by its front, as the '
+         + L('care/towing', 'wrecker') + ' does. They need a bed or a flatbed$(li)$(l)Fifth-wheel hitch:$() for goosenecks, and on a hauler for semi trailers'),
+    image('addon_wrecker', 'A tow boom on a hauler.'),
+    text(f'A $(l)light bar$() goes on the roof. {K("siren")} at the wheel switches it, or click {USE} on it with empty hands. It lights the road much '
+         'further off than headlights do, for real, so nothing spawns there.$(br2)LED, curved, round and searchlights run on the battery, and will '
+         'flatten it with the engine off. $(l)Barn lanterns$() don\'t. The $(l)amber$() one flashes.'),
+    image('addon_lights', 'Rally lamps.'),
+], sort=18)
 
 
 # ---- writing it out ----

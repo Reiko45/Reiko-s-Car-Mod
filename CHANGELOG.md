@@ -3,6 +3,26 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.51.0
+
+- **Custom trailers**, built by hand from a bare frame like a custom car. Six frames: small, tandem, deck-over, gooseneck, semi
+  and lowboy, on a tow ball, a fifth wheel in a pickup's bed, or a semi truck.
+- **64 parts for them**, on a Trailers tab of the Parts Bench: couplers, jacks, axles, brakes, fenders, eight decks, eleven
+  kinds of sides and bodies, gates, ramps and doors, tops, lights, and extras for the tongue such as a spare or a loading winch.
+- They carry what you build them for: cargo, a tank of fuel, grain, logs, animals in pens, or cars, motorcycles and construction
+  machines, driven up a ramp or pulled up by the winch.
+- **Weight matters.** The panel says how much a trailer bears, and what gives out first. Overload it and it drags, sways and wears out
+  fast. On rough ground, things bounce out of an open one.
+- **Working add-ons for custom trucks** (pickup, off-roader, heavy hauler and van), on a tab of their own:
+  - Five **winches**. Take the hook, hang it on a car, a trailer or a block, and reel in with **I**: a car comes up out of the ditch,
+    or your truck does.
+  - Five **snow plows**. **G** lowers one, and it clears the road and banks the snow up beside it.
+  - Five kinds of **tow gear**: a tow ball, a hook and strap, two tow cranes that lift a car by one end, and a fifth wheel.
+  - Six **light bars**, switched with **K**, that light the road up to three times as far out as headlights.
+- The Parts Bench's tabs are in two rows, to fit them all.
+- Four advancements (Hitch It Yourself, What Could Go Wrong?, Reeled In and Snow Day), five entries in the Car Manual, and three
+  settings: `customCars.trailerWeight`, `customCars.trailerSpills` and `customCars.plows`.
+
 ## 1.50.0
 
 - **Custom motorcycles**, built by hand from a bare frame, part by part and bolt by bolt, like custom cars. Eight frames: chopper,

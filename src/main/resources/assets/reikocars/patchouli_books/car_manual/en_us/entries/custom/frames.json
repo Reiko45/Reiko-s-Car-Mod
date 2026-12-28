@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Every frame has its own size, seats and engine bay, from size 1 to 4. Bigger ones are heavier.$(br2)The frame decides the shape of what goes on it: the same hood comes out short on a compact and long on a cruiser.$(br2)To tow, a pickup or an off-roader needs a $(item)Steel Step Bumper$(). The hauler has its own hitch."
+      "text": "Every frame has its own size, seats and engine bay, from size 1 to 4. Bigger ones are heavier.$(br2)The frame decides the shape of what goes on it: the same hood comes out short on a compact and long on a cruiser.$(br2)To tow, a pickup or an off-roader needs a $(item)Steel Step Bumper$() or some $(l:custom/tow_gear)tow gear$(/l). The hauler has its own hitch."
     },
     {
       "type": "patchouli:entity",

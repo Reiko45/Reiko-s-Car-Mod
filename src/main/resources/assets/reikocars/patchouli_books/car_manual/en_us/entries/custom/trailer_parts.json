@@ -1,0 +1,36 @@
+{
+  "name": "What Trailers Carry",
+  "icon": "reikocars:side_box",
+  "category": "reikocars:custom",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Things:$() click $(k:key.use) on it to open it. A bare deck holds a little, rails and stakes more, and a grain body or a closed one the most: up to 6 rows. A toolbox or a ladder rack adds one.$(br2)Whatever isn't closed or under a tarp can $(l)bounce out$() on rough ground."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Fluids:$() a tank body holds 32 buckets on a tandem, and more on a longer frame. It works as the Tanker Trailer's does.$(br2)$(l)Gates:$() click $(k:key.use) on one to open or shut it. Closed bodies take doors, a roller door or a ramp door."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Animals:$() stock or mesh sides with a gate make pens. Lead them up, or click with them on their leads, as with a $(l:trailers/livestock)livestock trailer$(/l).$(br2)The longer the trailer, the more pens: up to 6."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trailer_animals.png"
+      ],
+      "border": true,
+      "text": "Room for their heads, too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Vehicles:$() with a deck and a $(l)ramp$() on the back, drive up behind it, lined up, and press $(k:key.reikocars.hitch). $(k:key.reikocars.hitch) again from its driver's seat drives it off. It takes whatever's short and narrow enough, one behind another, even machines.$(br2)If it won't drive, park it behind the ramp and click $(k:key.use) on a $(l)Loading Winch$() on the tongue."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Axles$() and what they're like: a beam axle is cheap and hard. Coils, torsion and air ride soft, so less bounces out and comes loose. A heavy one bears the most.$(br2)$(l)On the tongue:$() a spare that goes on by itself, a toolbox, a winch, a headboard, a generator that charges what's towing it, or two bottles of propane. Drive carefully."
+    }
+  ]
+}

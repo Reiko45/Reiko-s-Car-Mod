@@ -79,6 +79,14 @@ CROPS = {
     'bike_mixes': ('bikes_clown_1front', 240, 0, 700, 380),
     'bike_livery': ('bikes_livery_chopper_frame_1front', 140, 0, 560, 380),
     'bike_wrecks': ('bikes_wrecks', 33, 100, 423, 310, 423, 100, 813, 310),
+    'trailer_stages': ('trailer_stages', 180, 130, 720, 400),  # -Pshowcase=trailers:horses,stages,loaded, and addons, with -Pclean
+    'trailer_load': ('trailer_loaded_car', 250, 110, 650, 414),
+    'trailer_animals': ('trailer_loaded_horses', 280, 110, 620, 370),
+    'addon_winch': ('addon_winch_5', 180, 60, 854, 420),
+    'addon_plow': ('addon_plow_1', 0, 30, 640, 460),
+    'addon_v_plow': ('addon_plow_v_1front', 160, 80, 700, 460),
+    'addon_wrecker': ('addon_tow_2_1', 60, 100, 620, 440),
+    'addon_lights': ('addon_crane_3night', 200, 60, 640, 440),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),
@@ -89,7 +97,7 @@ CROPS = {
     'paint_screen': ('booth_screen_shift', 90, 26, 764, 454),
     'paint_finishes': ('paint_lineup', 130, 130, 700, 420),
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
-    'parts_bench': ('bench_02_frames', 124, 28, 730, 450),
+    'parts_bench': ('bench_02_frames', 124, 14, 730, 466),
     'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
