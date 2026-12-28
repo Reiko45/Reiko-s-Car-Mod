@@ -332,7 +332,7 @@ public final class HandTools {
             if (at.no != null) {
                 add(top, font, widest, at.no, BAD);
             } else {
-                add(top, font, widest, Component.translatable("custom.reikocars.panel.fit", at.slot.displayName()), GOOD);
+                add(top, font, widest, Component.translatable("custom.reikocars.panel.fit", at.car.frame().slotName(at.slot)), GOOD);
             }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
@@ -346,7 +346,7 @@ public final class HandTools {
             }
         } else if (fitted != null) {
             add(top, font, widest, CustomPartItem.stack(fitted).getHoverName(), 0xFFFFFFFF);
-            add(top, font, widest, at.slot.displayName(), 0xFFA8B0BA);
+            add(top, font, widest, at.car.frame().slotName(at.slot), 0xFFA8B0BA);
         }
         List<Line> under = new ArrayList<>();
         if (at.part == null) {

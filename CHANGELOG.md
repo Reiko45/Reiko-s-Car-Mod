@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
-## 1.43.0
+## 1.45.0
 
 - **Junkyards** turn up as you explore, with rows of rusty wrecks to strip for parts, a wall of crushed cars, scrap heaps, an
   office with a Parts Bench and a chest, and a dog. **Old barns** hide one car each, all but whole, under the dust, and
@@ -14,12 +14,41 @@ JEI, Patchouli and Xaero's Minimap are optional.
   them crumble as they come off. New parts never rust.
 - New items: the **Wire Brush**, which takes rust off on the car or at a crafting table, and **Scrap Metal**, which smelts into
   iron. Unwanted metal parts melt down for scrap in a blast furnace.
-- **Restore a wreck** (no rust, nothing missing, nothing worn out) and it's a wreck no more.
+- **Restore a wreck** (no rust, nothing missing, nothing worn out) and it's a wreck no more. A dealership pays a little extra for
+  one that's been restored, and less for rust.
 - New blocks: Crushed Car, Scrap Heap, Tire Stack and Corrugated Fence.
 - Cartographers sell a **Junkyard Map**, and junkyards are on the GPS.
 - Three advancements (Pick-a-Part, Back From the Dead and Best in Show), a page in the Car Manual, JEI pages, and a
   `customCars.wreckSites` setting.
 - A car nobody's seen before no longer makes the game stutter as much when it comes into sight.
+
+## 1.44.0
+
+- **Dealerships buy custom cars.** A dealer sets what share of a car's worth to pay, on the last page of the Trade-ins tab.
+  What it's worth comes from its parts, their grades and wear, its class and its dirt. A card beside the dealership's and
+  the sale screens shows the car turning, what it can do, and what it's worth part by part.
+- **Liveries for custom cars**, at the Tuning Bench, for free: stripes, flames, a second color and a race number, each in
+  several styles and any dye. You see it on your own car before you paint it on.
+- **Blueprints:** right-click a custom car with a blank one to save the whole car on paper. It shows a shopping list: what's
+  on the car you're building, what you're carrying, and the parts and materials still to get. The Parts Bench has a page for
+  the one you're carrying. Copy one by crafting it with blank ones, or send it to a friend on any server as a line of text.
+- Two advancements, a Car Manual page on blueprints, and a setting: `customCars.partsValue`.
+
+## 1.43.0
+
+- **More custom car styles:** two frames and 46 parts, all made at the Parts Bench.
+  - **Three-Wheeler** and **Classic Roadster** frames, with a boat-tail rear, an oval nose and aero screens to go with
+    them (or with any other frame).
+  - **Four widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each with its own fenders, bumpers and skirts.
+    They fit every frame, and the wheels move out to fill them.
+  - **Twelve exhaust tips**, from chrome to a megaphone. Flame-Thrower and Dragon Tips spit fire when you lift off the gas
+    at speed.
+  - **Underglow** in five kinds: steady, pulsing, chasing, rainbow, and brighter with speed. It lights up the ground, in
+    any dye's color.
+  - **Ten more roof racks and loads:** cross bars, skis, bikes, a kayak, a safari rack, a rooftop tent, luggage, ladders, a
+    tree and a taxi sign.
+- Smoke now comes out of a custom car's own exhaust pipes, wherever they end, and license plates sit where each bumper has
+  room for one.
 
 ## 1.42.0
 

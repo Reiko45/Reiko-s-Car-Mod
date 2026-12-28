@@ -1,0 +1,28 @@
+{
+  "name": "Blueprints",
+  "icon": "reikocars:blueprint",
+  "category": "reikocars:custom",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click $(k:key.use) on your car with a blank one to draw it.$(br2)Click $(k:key.use) in the air to unroll it. Its $(l)shopping list$() ticks off what's on the car you're building and what you're carrying. $(l)Materials$() adds up what the rest takes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:blueprint"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blueprint.png"
+      ],
+      "border": true,
+      "text": "What's still to get comes first."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With one in your pockets, the $(l:custom/parts_bench)Parts Bench$(/l) has a $(l)Blueprint$() button: everything still to make, on one page.$(br2)$(l)Sharing:$() craft it with blank ones to copy it. Or press $(l)Copy code$() and send the text to a friend, on any server. They unroll a blank one and press $(l)Paste code$()."
+    }
+  ]
+}

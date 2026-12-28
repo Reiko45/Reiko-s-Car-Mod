@@ -23,6 +23,7 @@ public final class CustomParts {
     public static final List<CustomPart> ALL;
     private static final Map<String, CustomPart> BY_ID = new LinkedHashMap<>();
     private static final Map<String, Float> FRAME_MASS = new HashMap<>();
+    private static final Map<String, Float> FRAME_VALUE = new HashMap<>();
 
     static {
         List<CustomPart> all = new ArrayList<>();
@@ -31,13 +32,19 @@ public final class CustomParts {
             JsonObject object = element.getAsJsonObject();
             Map<String, Float> stats = new HashMap<>();
             object.getAsJsonObject("stats").entrySet().forEach(stat -> stats.put(stat.getKey(), stat.getValue().getAsFloat()));
+            List<Float> values = new ArrayList<>();
+            object.getAsJsonArray("value").forEach(value -> values.add(value.getAsFloat()));
             CustomPart part = new CustomPart(all.size(), object.get("id").getAsString(), PartKind.byId(object.get("kind").getAsString()),
-                    object.get("mass").getAsFloat(), Map.copyOf(stats));
+                    object.get("mass").getAsFloat(), List.copyOf(values), Map.copyOf(stats));
             all.add(part);
             BY_ID.put(part.id(), part);
         }
         ALL = List.copyOf(all);
-        json.getAsJsonObject("frames").entrySet().forEach(frame -> FRAME_MASS.put(frame.getKey(), frame.getValue().getAsFloat()));
+        json.getAsJsonObject("frames").entrySet().forEach(frame -> {
+            JsonObject object = frame.getValue().getAsJsonObject();
+            FRAME_MASS.put(frame.getKey(), object.get("mass").getAsFloat());
+            FRAME_VALUE.put(frame.getKey(), object.get("value").getAsFloat());
+        });
     }
 
     private CustomParts() {
@@ -61,6 +68,11 @@ public final class CustomParts {
     /** What the frame called {@code id} weighs, in kilograms. */
     static float frameMass(String id) {
         return FRAME_MASS.get(id);
+    }
+
+    /** What the frame called {@code id} is worth new, in dollars. */
+    static float frameValue(String id) {
+        return FRAME_VALUE.get(id);
     }
 
     public static List<CustomPart> of(PartKind kind) {

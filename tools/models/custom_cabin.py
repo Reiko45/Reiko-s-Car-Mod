@@ -131,6 +131,28 @@ def windshield_low(m, c):
         m.rod("trim", (q * (w - 0.2), y0, z0 + 2.8), (q * (w - 1.0), y0 + 3.0, z0 + 2.0), 0.2, M.chrome, "windshield_stay")
 
 
+def windshield_aero(m, c):
+    """A little curved screen for each seat, as racing roadsters had: for open cars."""
+    scuttle(m, c)
+    s = c.size
+    y0, z0 = s.belt + 0.1, 1.0
+    for q in (-1, 1):
+        cx, r = q * s.W * 0.46, s.W * 0.33
+        n = 5
+        at = [(cx + r * math.sin(math.radians(a)), z0 + 2.6 * (1 - math.cos(math.radians(a)))) for a in np.linspace(-78, 78, n + 1)]
+        top = [(cx + (x - cx) * 0.80, z + 1.5) for x, z in at]
+        h = lambda i: 3.7 - 1.5 * abs(i / n - 0.5) * 2
+        for i in range(n):
+            a, b, u, v = at[i], at[i + 1], top[i], top[i + 1]
+            m.surface("trim", [(a[0], y0, a[1]), (b[0], y0, b[1]), (v[0], y0 + h(i + 1), v[1]), (u[0], y0 + h(i), u[1])], M.glass((150, 176, 190), 74, seal=0.0), out=((a[0] + b[0]) / 2 - cx, 0.5, -2), name="aero_screen")
+            m.rod("trim", (u[0], y0 + h(i), u[1]), (v[0], y0 + h(i + 1), v[1]), 0.15, M.chrome, "aero_trim")
+            m.rod("trim", (a[0], y0, a[1]), (b[0], y0, b[1]), 0.2, M.chrome, "aero_trim")
+        for i in (0, n):
+            m.rod("trim", (at[i][0], y0, at[i][1]), (top[i][0], y0 + h(i), top[i][1]), 0.17, M.chrome, "aero_trim")
+    m.rod("trim", (0, y0 - 0.2, 1.4), (0, y0 + 1.6, 1.9), 0.2, M.chrome, "mirror_stalk")
+    m.box("trim", -1.5, y0 + 1.3, 1.7, 1.5, y0 + 2.4, 2.1, {"*": M.chrome, "south": P.looking}, name="rearview_mirror")
+
+
 # ---------------------------------------------------------------- doors
 
 def poly(c, z0, z1, front, inset=(0.0, 0.0, 0.0, 0.0)):

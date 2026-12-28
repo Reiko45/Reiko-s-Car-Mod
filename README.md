@@ -65,7 +65,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Thirty-seven **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Thirty-nine **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -436,7 +436,8 @@ admin) can break it. The cars its owner parks within **10 blocks** make up the l
 - **The owner's Lot tab:** pick each of your cars on the lot with the arrows, set its price or take it off sale.
 - **The owner's Trade-ins tab:** what the dealership pays for each kind of car (pick the kind with the arrows). That's
   for one in perfect condition; worn ones fetch less, down to 40% for a wreck. 0 means it isn't taking that kind.
-  The tab also shows the books: cars sold and trade-ins bought.
+  The tab also shows the books: cars sold and trade-ins bought. **Custom Cars** are the last page: they're all
+  different, so you set what share of its worth you pay for one, in percent (see [Selling](#selling-a-custom-car)).
 - **Customers' Buy tab:** browse the cars for sale on the lot, then **Buy this car...** for the paying screen (or
   just right-click the car).
 - **Customers' Trade in tab:** park your own car on the lot and sell it to the dealership for its offer, paid from the
@@ -517,13 +518,14 @@ car's owner can have it tuned.
   tax); the money goes to the bench's owner, whose own jobs are free. One set of tires and one set of springs: fitting
   another kind hands the old ones back.
 - **Livery tab:** a **race number** (1 to 99) on a white roundel on both doors, and **racing stripes** in any dye color
-  along the hood, roof and trunk. Free. Motorcycles don't take a livery.
+  along the hood, roof and trunk. Free. Motorcycles don't take a livery, and custom cars take a lot more of one: see
+  [Liveries](#liveries).
 - **The owner's Stock and Prices tabs:** load the bench with kits (hoppers and pipes can fill it too) and set what
   fitting each costs ($40.00 to start). Fitting kits to someone else's car pays the Mechanic job.
 
 A car keeps its tuning and livery when it's picked up (and the fuel or charge in a bigger tank or battery); its
 tooltip lists them. The bench only shows the kits a car can take: a fuel tank for gasoline and diesel cars, a battery
-module for electric ones. A [custom car](#custom-cars) takes none: it's tuned by swapping its parts.
+module for electric ones. A [custom car](#custom-cars) takes none: it's tuned by swapping its parts, and comes here for its paint.
 
 ## Racing
 
@@ -689,11 +691,11 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 12 frames and 229 parts.
+are 14 frames and 275 parts.
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
-2. Put a frame down. It stands on jacks until it has four wheels.
+2. Put a frame down. It stands on jacks until it has all its wheels.
 3. Hold a part and look at the frame. A see-through **green** ghost shows where it goes; right-click to put it there. If
    it's **red**, the panel beside the crosshair says why.
 4. It's on finger-tight. Look at it with the wrench in your hand and hold right-click until every bolt is done up.
@@ -715,7 +717,7 @@ are 12 frames and 229 parts.
 - **Class:** the panel and the car's tooltip give its power, weight, top speed and a score, from class **F** to class
   **S**. A stock build is about a C.
 - **Otherwise it's a car like any other:** keys, plates, fuel, washing, the Repair Bench, selling it, picking it up (it
-  keeps its parts, bolts and paint). The Tuning Bench does nothing for it: to tune it, change its parts.
+  keeps its parts, bolts and paint). Tuning kits don't go on it: to tune it, change its parts.
 
 | Frame | Seats | Engine bay | |
 | --- | --- | --- | --- |
@@ -731,6 +733,8 @@ are 12 frames and 229 parts.
 | Off-Road Frame | 4 | 4 | Stands tall on big wheels, with four seats. Tows small trailers. |
 | Heavy Hauler Frame | 4 | 4 | Doubled rails and a tow hitch. Pulls any small trailer without slowing much. |
 | Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
+| Three-Wheeler Frame | 2 | 2 | Two wheels in front, one behind on a chain, and two seats. Light and quick to turn. |
+| Classic Roadster Frame | 2 | 4 | A long nose, a short tail and curves all over. Two seats, and room for any engine. |
 
 The mechanical parts, all but the tanks and nitrous, come in four **grades**: **Junk** (half the materials; weak, heavy
 and soon worn out), **Stock**, **Sport** (12% better, for gold gears) and **Race** (25% better and lighter, for gold and
@@ -752,29 +756,31 @@ diamond gears).
 | Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
 | Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
+| Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
 | Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Lifted Suspension, Heavy-Duty Springs |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel |
 | Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire |
-| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End |
+| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Rally Lights |
-| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper |
+| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper |
 | Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood |
-| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders |
-| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders |
+| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens |
 | Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door |
 | Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Folded Top, Targa Bar, High Roof, Scooped Roof |
-| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders |
+| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps |
 | Roll Cages | Roll Bar, Full Roll Cage |
-| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear |
+| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights |
-| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper |
+| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper |
 | Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing |
 | Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors |
-| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns |
+| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign |
+| Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
 | Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats |
 | Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke |
 | Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard |
@@ -790,9 +796,58 @@ diamond gears).
 - **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
 - **Electric builds:** a motor, a **battery pack** where the tank goes, and a **Single-Speed Drive**. Charge it at a
   Charging Station.
+- **Widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each a set of fenders, bumpers and skirts. The fenders
+  push the wheels out under them, on any frame, and the pieces mix with other parts.
+- **Exhaust tips** go on the ends of whatever pipes the car has, and change how loud it is. Flame-Thrower Tips and Dragon
+  Tips spit fire when you lift off the gas at speed.
+- **Underglow** lights up the ground round the car while the engine runs, and at night when it's parked. Dye it for its
+  color (black makes a blacklight); painting the whole car leaves it alone. It can stay steady, pulse, run round the car,
+  roll through the rainbow, or brighten with speed.
+- **The three-wheeler** has one wheel, brake, rim and tire at the back, so it needs three of each.
 - **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
   springs pull better.
+
+### Liveries
+
+Park a custom car by a **Tuning Bench** and open its **Livery** tab. It's free, and you see it on the car before you
+paint it on (drag the picture to turn it). Pick a row, then a color for it, and a style with the arrows:
+
+- **Stripes:** twin, single, offset, or along the sides.
+- **Flames:** hot rod flames over the nose, long ones down the sides, or off the wheels, in any dye or in fire colors.
+- **Two-tone:** a second color for the lower half, for the roof, in a fifties sweep, or slanted across the back.
+- **Race number:** 1 to 99, on both sides, wherever there's room for it near the doors.
+
+They go over the paint of every panel, whatever shape it is, and can all go on together. Chrome, glass and trim stay as
+they are.
+
+### Selling a custom car
+
+A custom car is worth what's in it. Each part has a value, more for a better grade, and so has the frame. Then:
+
+- **Wear** takes off up to 60% of what a worn-out part is worth, and **dirt** a little of the lot.
+- A high **class** adds to it, up to half as much again for a class S; a class F costs it a tenth.
+- A car that **can't drive** is worth 60% of its parts.
+
+**Car dealerships** take custom cars in trade for the share of that their owner has set (0, to start with: they don't).
+The dealership's screens, and the screen of a custom car that's for sale, show a card beside them with the car turning,
+what it can do, and what it's worth, part by part.
+
+### Blueprints
+
+A **blueprint** is a custom car on paper: its frame, every part and grade, its paint and its livery.
+
+- **Draw one:** right-click your car with a blank blueprint. Give it a name on its screen.
+- **Build from it:** right-click with it to see the car and its **shopping list**: what's on the car you're building
+  already (the nearest one on the same frame, or the one you click with it), what you're carrying, and what's still to
+  get. Its **Materials** tab adds up what it takes to make the rest. While you carry it, the **Parts Bench** has a
+  **Blueprint** button, with everything that's still to be made on one page.
+- **Share it:** hand it over, or craft it together with blank ones for copies. To send it to a friend on another server,
+  press **Copy code** and send them the line of text it puts on your clipboard. They right-click with a blank one and
+  press **Paste code**.
+
+A better part than the blueprint asks for will do. Nothing's built for you: it's still made at the bench and bolted on by
+hand.
 
 With JEI, every part has a **Parts Bench** page for each grade, and its **+** button picks the part on the bench. What
 parts cost is in `data/reikocars/recipe/parts/`, so a data pack can change it, and how easily loose parts fall off, and
@@ -800,7 +855,7 @@ whether engines overheat and batteries run down, is in the server config (see [S
 
 ### Junkyards and wrecks
 
-Three places turn up in new parts of the world (chunks nobody had been to before 1.43.0), on fairly level ground:
+Three places turn up in new parts of the world (chunks nobody had been to before 1.45.0), on fairly level ground:
 
 - **Junkyards**, in open country and woods: a fence of corrugated iron, a gate with its sign, a wall of crushed cars, heaps of
   scrap and up to ten wrecks. In the office there's a Parts Bench and a chest. Mind the dog, or bring it a bone. A
@@ -810,7 +865,7 @@ Three places turn up in new parts of the world (chunks nobody had been to before
   chest in the loft.
 - **Lone wrecks:** on what's left of a road, in the weeds, or against the tree that stopped them.
 
-A wreck is a custom car on any of the 12 frames, with some of its parts gone, worn out or off another car, and always at least
+A wreck is a custom car on any of the 14 frames, with some of its parts gone, worn out or off another car, and always at least
 three things to put right before it'll drive. It's nobody's, so anyone can take parts off it. Whoever first works on it (fits a
 part, does up a bolt, brushes it or paints it) has it for their own.
 
@@ -1292,7 +1347,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 37 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 39 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1335,14 +1390,17 @@ before it (or the one before that) is done.
 | Pick-a-Part | Take a part off a wreck | Some Assembly Required |
 | Back From the Dead (goal) | Restore a wreck; 50 experience | Pick-a-Part |
 | Best in Show (challenge) | Take a restored wreck to class A or better; 100 experience | Back From the Dead |
+| On Paper | Draw a blueprint of a custom car | Some Assembly Required |
+| Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
 A road trip is the blocks driven since getting in, until getting out (or logging out). Fleet Owner counts the cars
 that are yours, wherever they're parked (not rentals); cars you already own count when you log in. The advancements are
 in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`; each waits on the mod's trigger,
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
-`job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`, `class_points`,
-`rust_bucket`, `nitrous`, `part_fell_off`, `strip`, `restored`, `restored_points`) with an optional `min`, so a datapack can add its own.
+`job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
+`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
+optional `min`, so a datapack can add its own.
 
 ## Recipes
 
@@ -1369,6 +1427,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
 | Car Dealership | paper, any sign, paper on top, iron ingot, gold ingot, iron ingot across the middle, iron ingot, chest, iron ingot below |
 | For Sale Sign | any sign, red dye and paper (shapeless) |
+| Blueprint ×3 | three paper and blue dye (shapeless) |
 | Car Rental Desk | paper, any sign, paper on top, blank key, blue dye, blank key across the middle, iron ingot, chest, iron ingot below |
 | Impound Office | yellow dye, any sign, yellow dye on top, iron ingot, iron bars, iron ingot across the middle, iron ingot, chain, iron ingot below |
 | DMV Office | paper, any sign, paper on top, book, light blue dye, glass pane across the middle, iron ingot, chest, iron ingot below |
@@ -1643,6 +1702,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.looseParts` | `1.0` | How easily parts with loose bolts fall off a custom car (0 and they never do) |
 | `customCars.overheating` | `true` | Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of |
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
+| `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
@@ -1683,10 +1743,13 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
+./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
+./gradlew runClient -Pshowcase=trade      # painting a livery on a custom car, trading one in, selling one, drawing a blueprint, its code and its shopping list
+./gradlew runClient -Pshowcase=liveries   # a livery on every custom frame, from three sides (or liveries:sport_frame,van_frame)
 ./gradlew runClient -Pshowcase=creative   # the mod's two creative tabs
 ./gradlew runClient -Pshowcase=driver_custom # every custom car from its driver's seat
 ./gradlew runClient -Pshowcase=advancements # an advancement's toast, and the mod's advancement tab
@@ -1819,7 +1882,7 @@ python3 tools/custom/build.py                           write what parts do and 
 python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
 ```
 
-`custom_dims.py` has the 12 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+`custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
@@ -1832,7 +1895,7 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), and the Parts Bench with its part_fabrication recipes; and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)

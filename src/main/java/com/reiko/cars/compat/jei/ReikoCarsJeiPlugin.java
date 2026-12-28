@@ -2,7 +2,9 @@ package com.reiko.cars.compat.jei;
 
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.CarSaleScreen;
 import com.reiko.cars.client.CarWorkbenchScreen;
+import com.reiko.cars.client.DealershipScreen;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.registry.ModBlocks;
@@ -11,8 +13,10 @@ import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
 import java.util.List;
+import java.util.function.Function;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.RecipeType;
@@ -24,6 +28,8 @@ import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -115,6 +121,18 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addRecipeClickArea(CarWorkbenchScreen.class, CarWorkbenchScreen.ARROW_X, CarWorkbenchScreen.ARROW_Y,
                 CarWorkbenchScreen.ARROW_WIDTH, CarWorkbenchScreen.ARROW_HEIGHT, CAR_ASSEMBLY);
+        // A custom car's card stands beside these.
+        registration.addGuiContainerHandler(DealershipScreen.class, new Beside<>(DealershipScreen::cardArea));
+        registration.addGuiContainerHandler(CarSaleScreen.class, new Beside<>(CarSaleScreen::cardArea));
+    }
+
+    /** Keeps JEI's lists off what a screen draws beside itself. */
+    private record Beside<T extends AbstractContainerScreen<?>>(Function<T, Rect2i> area) implements IGuiContainerHandler<T> {
+        @Override
+        public List<Rect2i> getGuiExtraAreas(T screen) {
+            Rect2i covered = area.apply(screen);
+            return covered == null ? List.of() : List.of(covered);
+        }
     }
 
     @Override

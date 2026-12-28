@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.tuning.Livery;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -68,6 +69,10 @@ public final class CustomCarItem extends CarItem {
         String plate = stack.get(ModDataComponents.PLATE.get());
         if (plate != null && !plate.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.car.plate", plate).withStyle(ChatFormatting.GRAY));
+        }
+        Livery livery = stack.get(ModDataComponents.LIVERY.get());
+        if (livery != null && livery.number() > 0) {
+            tooltip.add(Component.translatable("item.reikocars.car.race_number", livery.number()).withStyle(ChatFormatting.GRAY));
         }
         if (stack.has(ModDataComponents.LOCK.get())) {
             tooltip.add(Component.translatable("item.reikocars.car.keyed").withStyle(ChatFormatting.DARK_GRAY));

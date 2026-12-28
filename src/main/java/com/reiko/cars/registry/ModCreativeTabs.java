@@ -115,6 +115,7 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.CAR_WRENCH.get());
+                output.accept(ModItems.BLUEPRINT.get());
                 output.accept(ModItems.WIRE_BRUSH.get());
                 output.accept(ModItems.SCRAP_METAL.get());
                 output.accept(ModItems.SCRAP_HEAP.get());

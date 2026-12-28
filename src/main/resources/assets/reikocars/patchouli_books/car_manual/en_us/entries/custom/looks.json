@@ -27,6 +27,18 @@
       ],
       "border": true,
       "text": "One yellow door."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Liveries:$() park it by a $(l:tuning/tuning)Tuning Bench$(/l) and open the $(l)Livery$() tab for stripes, flames, a second color and a race number. They're free.$(br2)Pick a row, a color for it, and a style with the arrows. The picture shows it on your car; $(l)Paint it on$() makes it so."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_livery.png"
+      ],
+      "border": true,
+      "text": "Every hot rod needs some."
     }
   ]
 }

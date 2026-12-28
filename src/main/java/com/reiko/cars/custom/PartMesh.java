@@ -4,8 +4,10 @@ import com.reiko.cars.ReikoCars;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One part's shape, as {@code tools/models/custom.py} bakes it: flat four-cornered faces, each on one of a car's bones. Kept in
@@ -19,7 +21,10 @@ public final class PartMesh {
     public static final int LIGHTS = 2;
     public static final int SIGNAL_LEFT = 3;
     public static final int SIGNAL_RIGHT = 4;
+    /** Underglow: it shines, in its paint's color. */
+    public static final int GLOW = 5;
     private static final int UP_PAINT = 5;
+    private static final int GLOW_IN_FILE = 8;
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 
@@ -35,7 +40,7 @@ public final class PartMesh {
     public final float[] normals;
     /** Each corner's place in the picture, in texels: u, v, eight to a face. */
     public final float[] uvs;
-    /** Which bone each face is on: {@link #BODY} to {@link #SIGNAL_RIGHT}. */
+    /** Which bone each face is on, by its number in the file. */
     private final byte[] bones;
     /** Whether each face is small enough to leave out from far away. */
     private final boolean[] details;
@@ -44,6 +49,9 @@ public final class PartMesh {
     public final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
     /** Whether any of it takes paint. */
     public final boolean painted;
+    /** Where a bumper's license plate goes: how high, how far back, how wide and how tall; or null. */
+    @Nullable
+    public final float[] plate;
 
     private PartMesh(String part, String model, DataInputStream in) throws IOException {
         this.part = part;
@@ -67,7 +75,7 @@ public final class PartMesh {
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
             details = java.util.Arrays.copyOf(details, faces + count);
-            painted |= bone == BODY || bone == UP_PAINT;
+            painted |= bone == BODY || bone == UP_PAINT || bone == GLOW_IN_FILE && !part.equals("underglow_rainbow");
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
                 details[face] = detail;
@@ -93,6 +101,9 @@ public final class PartMesh {
         this.bones = bones;
         this.details = details;
         this.painted = painted;
+        ByteBuffer rest = ByteBuffer.wrap(in.readAllBytes());
+        this.plate = rest.remaining() < 8 ? null
+                : new float[] {rest.getShort() / 128.0F, rest.getShort() / 128.0F, rest.getShort() / 128.0F, rest.getShort() / 128.0F};
     }
 
     /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything). */
@@ -120,14 +131,14 @@ public final class PartMesh {
         return "custom/" + part + "/" + model + ".png";
     }
 
-    /** The bone face {@code face} is on, {@link #BODY} to {@link #SIGNAL_RIGHT}. */
+    /** The bone face {@code face} is on, {@link #BODY} to {@link #GLOW}. */
     public int bone(int face) {
-        return bones[face] >= UP_PAINT ? bones[face] - UP_PAINT : bones[face];
+        return bones[face] == GLOW_IN_FILE ? GLOW : isUpper(face) ? bones[face] - UP_PAINT : bones[face];
     }
 
     /** Whether face {@code face} is only there under a closed roof. */
     public boolean isUpper(int face) {
-        return bones[face] >= UP_PAINT;
+        return bones[face] >= UP_PAINT && bones[face] < GLOW_IN_FILE;
     }
 
     public boolean isDetail(int face) {

@@ -9,6 +9,7 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
@@ -22,6 +23,7 @@ import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Past;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.Worth;
 import com.reiko.cars.custom.Wrecks;
 import com.reiko.cars.junkyard.WreckSitePiece;
 import com.reiko.cars.registry.ModBlocks;
@@ -277,6 +279,29 @@ public final class JunkyardGameTests {
 
     private static boolean done(ServerPlayer player, String advancement) {
         return player.getAdvancements().getOrStartProgress(player.server.getAdvancements().get(ReikoCars.id(advancement))).isDone();
+    }
+
+    /** A dealer gives less for rust, and more for a car that's been brought back; and a blueprint of a wreck is of the car it was. */
+    @GameTest(template = EMPTY)
+    public static void whatRustIsWorth(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            long last = Long.MAX_VALUE;
+            for (int rust = Rust.CLEAN; rust <= Rust.ROTTEN; rust++) {
+                CustomCar car = whole(helper, CarType.MIDSIZE_FRAME, rust);
+                long worth = Worth.of(car).total();
+                check(helper, worth > 0 && worth < last, "level " + rust + " is worth " + worth + ", less than " + last);
+                last = worth;
+                if (rust == Rust.CLEAN) {
+                    car.setPast(Past.RESTORED);
+                    check(helper, Worth.of(car).total() > worth * 1.1, "restored, it's worth more: " + Worth.of(car).total() + " to " + worth);
+                }
+                check(helper, Blueprint.of(car, "Tester").build().rusty() == 0, "a blueprint has no rust on it");
+                car.discard();
+            }
+        });
+        leave(helper, player);
+        helper.succeed();
     }
 
     /** At a crafting table a brush cleans a part in one go, and wears out by it. */

@@ -132,6 +132,28 @@ def front_bug(m, f):
     end_seams(m, [[(-f.gw, f.hi + 0.3), (-f.gw * 0.8, f.lo - 1.0), (f.gw * 0.8, f.lo - 1.0), (f.gw, f.hi + 0.3)]], sides=-1)
 
 
+def front_oval(m, f):
+    """A long nose drawn in to one chrome-ringed mouth, with a pod faired in for each lamp."""
+    s, z = f.size, -f.len
+    zj = z + f.join
+    shell(m, f, [sect(z, s.W * 0.82, f.nose - 0.7, s.sill + 0.9, f.lo, 1.3, 1.2), sect(z + 1.4, s.W * 0.915, f.nose - 0.05, s.sill + 0.4, s.mid - 0.8, 1.9, 1.5), sect(z + f.join * 0.62, s.W * 0.975, (f.nose + f.deck(zj)) / 2 + 0.15, s.sill + 0.1, s.mid - 0.3, 1.7, 1.2), joint(f)])
+    # the mouth: a ring standing out from the face round the grille
+    cy, a, b = (f.lo + f.hi) / 2, f.gw + 0.9, (f.hi - f.lo) / 2 + 0.85
+    n = 16
+    at = lambda i, k, zz: (math.cos(2 * math.pi * i / n) * a * k, cy + math.sin(2 * math.pi * i / n) * b * k, zz)
+    for i in range(n):
+        d = (math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n), 0)
+        m.surface("body", [at(i, 1.10, z + 0.15), at(i + 1, 1.10, z + 0.15), at(i + 1, 1.0, z - 1.7), at(i, 1.0, z - 1.7)], M.paint, out=d, name="mouth", tol=0.3)
+        m.surface("trim", [at(i, 0.86, z - 0.1), at(i + 1, 0.86, z - 0.1), at(i + 1, 0.94, z - 1.75), at(i, 0.94, z - 1.75)], M.black, out=(-d[0], -d[1], 0), name="mouth", tol=0.3)
+        m.rod("trim", at(i, 0.98, z - 1.75), at(i + 1, 0.98, z - 1.75), 0.26, M.chrome, "mouth_ring")
+    for q in (-1, 1):  # the lamps' pods
+        cx, R = q * (f.l0 + f.l1) / 2, max(f.l1 - f.l0, f.hi - f.lo) / 2 + 0.45
+        m.ring("trim", (cx, cy, z - 0.35), R - 0.35, R + 0.05, 0.4, 12, M.chrome, 2, "lamp_ring", "ovalring")
+        P.lathe(m, "body", (cx, cy + 0.2, z), [(0.0, R), (f.join * 0.9, R * 0.5)], 12, M.paint, "lamp_pod")
+    m.rod("trim", (0, f.nose + 0.05, z + 0.6), (0, f.deck(zj) + 0.45, zj), (0.2, 0.16), M.chrome, "hood_strip")
+    P.tube(m, "trim", (0, cy + b + 0.2, z - 0.2), (0, cy + b + 0.2, z + 0.9), 0.62, M.gold, 8, "nose_badge", "nosebadge")
+
+
 def front_race(m, f):
     """Ducted: gills behind the lamps, canards at the corners, nostrils on top."""
     s, z = f.size, -f.len
@@ -636,6 +658,26 @@ def seams(m, f):
     side_seams(m, [[(-0.1, s.sill), (-0.1, s.belt)]], faint=[[(-f.len + f.join, f.deck(-f.len + f.join) - 2.2), (-0.2, s.belt - 2.4)]])
 
 
+def hugger(m, r, mat=None, bone="body"):
+    """The back "fender" of a car with one back wheel: a guard behind it, under the tail."""
+    m.bend = None  # it goes with the wheel
+    y, z, R, h = r.size.r, r.axle, r.R + 0.9, 2.9
+    for i in range(6):
+        t0, t1 = (math.radians(28 + 78 * (i + k) / 6) for k in (0, 1))
+        at = lambda t, x, rr: (x, y + rr * math.cos(t), z + rr * math.sin(t))
+        way = (0, math.cos((t0 + t1) / 2), math.sin((t0 + t1) / 2))
+        m.panel(bone, [at(t0, -h, R), at(t1, -h, R), at(t1, h, R), at(t0, h, R)], mat or M.paint, out=way, name="hugger")
+        for q in (-1, 1):
+            m.panel(bone, [at(t0, q * h, R), at(t1, q * h, R), at(t1, q * h, R - 0.9), at(t0, q * h, R - 0.9)], mat or M.paint, out=(q, 0, 0), name="hugger")
+    for q in (-1, 1):
+        m.rod("trim", (q * (h + 0.1), y, z), at_(y, z, R - 0.4, 96, q * (h + 0.1)), 0.2, M.steel, "fender_stay")
+
+
+def at_(y, z, r, deg, x):
+    t = math.radians(deg)
+    return x, y + r * math.cos(t), z + r * math.sin(t)
+
+
 def arch(m, z, R, y, x, thick, half, mat=None, bone="body", out=0.0, arc=196):
     P.flare(m, x, y, z, R, thick, half, 11, arc, mat, bone, out)
 
@@ -779,4 +821,12 @@ def rear_clad(m, r):
 
 
 PARTS = {k: ("front", v) for k, v in dict(globals()).items() if k.split("_")[0] in ("front", "grille", "lights", "hood", "fenders", "bumper") and callable(v) and k not in ("hood_y",)}
-PARTS |= {"fenders_%s_rear" % k[5:]: ("rear", v) for k, v in dict(globals()).items() if k.startswith("rear_") and callable(v)}
+
+
+def behind(fn, single):
+    """What a set of fenders has behind; on a car with one back wheel, a guard over that."""
+    return lambda m, r: hugger(m, r, *single) if r.single else fn(m, r)
+
+
+SINGLE = {"cycle": (M.chrome, "trim"), "clad": (M.flat((46, 47, 51), 0.09), "trim")}
+PARTS |= {"fenders_%s_rear" % k[5:]: ("rear", behind(v, SINGLE.get(k[5:], ()))) for k, v in dict(globals()).items() if k.startswith("rear_") and callable(v)}

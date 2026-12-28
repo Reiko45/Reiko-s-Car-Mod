@@ -74,6 +74,8 @@ public final class Layout {
     private final float rearAxle;
     private final float frontBody;
     private final float rearBody;
+    /** How much further out than usual the wheels stand, under wide fenders. */
+    private final float wide;
 
     private Layout(FrameKind frame, Build build) {
         this.frame = frame;
@@ -83,6 +85,7 @@ public final class Layout {
         this.rearAxle = frame.rearWheel - frame.radius;
         this.frontBody = frontAxle + frame.lift + lift(build, PartSlot.FRONT_SUSPENSION);
         this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
+        this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
         for (Place place : frame.places("frame")) {
             pieces.add(piece(null, "frame", place, Rides.BODY, 0, 0, 0));
@@ -127,7 +130,18 @@ public final class Layout {
                 out.add(piece(slot, part.id(), ends.get(0), Rides.FRONT_AXLE, 0, 0, 0));
                 out.add(piece(slot, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
             }
-            case BRAKE, RIM, TIRE -> all(out, slot, part.id(), slot.id(), slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case BRAKE, RIM, TIRE -> {
+                for (Place place : frame.places(slot.id())) {
+                    out.add(piece(slot, part.id(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
+                }
+            }
+            case EXHAUST_TIPS -> {
+                if (build.has(PartSlot.EXHAUST)) {
+                    for (Place place : frame.pipes(build.part(PartSlot.EXHAUST))) {
+                        out.add(piece(slot, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+            }
             case FENDERS -> {
                 all(out, slot, part.id(), slot.id(), Rides.BODY);
                 all(out, slot, part.id() + "_rear", "fenders_rear", Rides.BODY);
@@ -189,6 +203,13 @@ public final class Layout {
         out[1] = piece.y + y + (piece.rides == Rides.FRONT_AXLE ? frontAxle : piece.rides == Rides.REAR_AXLE ? rearAxle : rise(out[2]));
     }
 
+    /** Where a point of {@code piece}'s own is on the car: x, y, z. */
+    public float[] point(Piece piece, float x, float y, float z) {
+        float[] out = new float[3];
+        place(piece, x, y, z, out);
+        return out;
+    }
+
     /** How far the body's above where the models have it, {@code z} back from the car's middle. */
     public float rise(float z) {
         return frontBody + (rearBody - frontBody) * (z - frame.frontAxle) / (frame.rearAxle - frame.frontAxle);
@@ -218,20 +239,40 @@ public final class Layout {
         return sum;
     }
 
+    /** Which side of the car wheel {@code wheel} is on: -1 its left, 1 its right, or 0 in the middle. */
+    private float side(int wheel) {
+        return wheel >= 2 && frame.single ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
+    }
+
     /** Wheel {@code wheel}'s hub: x, y, z. */
     public float[] hub(int wheel) {
-        return new float[] {wheel % 2 == 0 ? -frame.track : frame.track, wheel < 2 ? frame.frontWheel : frame.rearWheel,
-                wheel < 2 ? frame.frontAxle : frame.rearAxle};
+        return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle : frame.rearAxle};
+    }
+
+    /** Where each exhaust pipe ends, with whatever's on the end of it: x, y, z, and 1 if it points up instead of back. */
+    public List<float[]> pipes() {
+        CustomPart exhaust = build.part(PartSlot.EXHAUST);
+        if (exhaust == null) {
+            return List.of();
+        }
+        List<float[]> out = new ArrayList<>();
+        CustomPart tips = build.part(PartSlot.EXHAUST_TIPS);
+        for (Place place : frame.pipes(exhaust)) {
+            boolean up = place.model().equals("up");
+            float reach = tips == null ? 0.0F : PartMesh.of(tips.id(), place.model()).max[up ? 1 : 2];
+            out.add(new float[] {place.x(), place.y() + rise(place.z()) + (up ? reach : 0.0F), place.z() + (up ? 0.0F : reach), up ? 1.0F : 0.0F});
+        }
+        return out;
     }
 
     /** Whether a corner has no wheel to stand on: a jack stand holds it up while the car's being built. */
     public boolean needsStand(int wheel) {
-        return !build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel));
+        return frame.has(PartSlot.RIMS.get(wheel)) && (!build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel)));
     }
 
     /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */
     public float[] stand(int wheel) {
         float z = wheel < 2 ? frame.frontAxle + 6.4F : frame.rearAxle - 6.4F;
-        return new float[] {(wheel % 2 == 0 ? -1 : 1) * frame.width * 0.42F, frame.floor - 1.4F + rise(z), z};
+        return new float[] {side(wheel) * frame.width * 0.42F, frame.floor - 1.4F + rise(z), z};
     }
 }

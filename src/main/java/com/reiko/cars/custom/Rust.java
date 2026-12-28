@@ -23,6 +23,7 @@ public final class Rust {
     private static final String[] NAMES = {"clean", "spotted", "rusty", "rotten"};
     /** How well a part does its job at each level, against a clean one. */
     private static final float[] QUALITY = {1.0F, 0.96F, 0.9F, 0.8F};
+    private static final double[] WORTH = {1.0, 0.8, 0.6, 0.35};
 
     private Rust() {
     }
@@ -33,6 +34,11 @@ public final class Rust {
 
     static float quality(int rust) {
         return QUALITY[clamp(rust)];
+    }
+
+    /** What a part's worth at each level, against a clean one. */
+    static double worth(int rust) {
+        return WORTH[clamp(rust)];
     }
 
     /** The chance that a bolt doesn't budge when it's turned. */

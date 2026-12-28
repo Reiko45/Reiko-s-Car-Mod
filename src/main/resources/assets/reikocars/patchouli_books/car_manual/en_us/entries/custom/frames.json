@@ -103,6 +103,22 @@
       "rotate": true,
       "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)The rest is for cargo",
       "offset": -0.175
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:trike_frame",
+      "scale": 0.603,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 2$()$(br)Three wheels; light and quick to turn",
+      "offset": -0.125
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:roadster_frame",
+      "scale": 0.559,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Long hood, no roof, any engine",
+      "offset": -0.275
     }
   ]
 }

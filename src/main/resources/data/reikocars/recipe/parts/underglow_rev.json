@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:underglow_rev"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Kits and Underglow",
+  "icon": "reikocars:underglow_rainbow",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Widebody kits:$() Riveted, Box, Time Attack and Trophy Truck. Each is a set of fenders, bumpers and skirts for any frame, and the fenders push the wheels out to fill them. Mix the pieces as you like.$(br2)$(l)Roof loads:$() racks, skis, bikes, a kayak, a tent, a taxi sign and more. They need a closed roof."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_styles.png"
+      ],
+      "border": true,
+      "text": "Kits and underglow, just after sunset."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Underglow$() lights the ground while the engine runs, and parked at night. Dye it for its color; black makes a blacklight. Painting the whole car leaves it alone.$(li)Neon: steady$(li)Pulsing: in and out$(li)Chasing: round and round$(li)Rainbow: every color$(li)Speed: brighter as you go"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Exhaust tips$() go on the ends of any exhaust, and change how loud the car is.$(br2)$(l)Flame-Thrower$() and $(l)Dragon$() tips spit fire: go fast, then lift off the gas.$(br2)A $(l)three-wheeler$() takes three rims, tires and brakes, not four."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_flames.png"
+      ],
+      "border": true,
+      "text": "Lifting off."
+    }
+  ]
+}

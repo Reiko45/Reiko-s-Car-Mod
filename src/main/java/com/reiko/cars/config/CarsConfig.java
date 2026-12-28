@@ -144,6 +144,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue CAR_BATTERIES;
     /** Whether junkyards, lone wrecks and old barns turn up in the world. */
     public static final ModConfigSpec.BooleanValue WRECK_SITES;
+    public static final ModConfigSpec.DoubleValue PARTS_VALUE;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -650,6 +651,9 @@ public final class CarsConfig {
         WRECK_SITES = builder
                 .comment("Whether junkyards, lone wrecks and old barns turn up in new parts of the world.")
                 .define("wreckSites", true);
+        PARTS_VALUE = builder
+                .comment("What custom cars' parts are worth when a dealership's offered one, against the usual (which is about what they cost to make).")
+                .defineInRange("partsValue", 1.0, 0.0, 1000.0);
         builder.pop();
 
         SPEC = builder.build();

@@ -74,6 +74,12 @@ public final class PartText {
         if (part.stat("lift") != 0) {
             out.add(Component.translatable(part.stat("lift") > 0 ? "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
         }
+        if (part.stat("wide") > 0) {
+            line(out, "wide");
+        }
+        if (part.stat("flames") > 0) {
+            line(out, "flames");
+        }
         share(out, "down", part.stat("down"));
         share(out, "drag", part.stat("drag"));
         share(out, "armor", part.stat("armor"));

@@ -1,5 +1,7 @@
 package com.reiko.cars.client;
 
+import com.reiko.cars.custom.BlueprintItem;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.Mth;
@@ -62,6 +64,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -109,6 +112,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
         modBus.addListener(ReikoCarsClient::registerItemColors);
+        modBus.addListener(ReikoCarsClient::registerItemProperties);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
@@ -131,6 +135,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(GpsClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(GpsHud::onFrame);
         NeoForge.EVENT_BUS.addListener(GpsHud::onBossBar);
+        BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
 
@@ -292,6 +297,12 @@ public final class ReikoCarsClient {
     }
 
     /** Layer 0 of a car item's icon is its paintwork, tinted the car's colour. */
+    /** A blueprint with a car on it looks different from a blank one. */
+    private static void registerItemProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"),
+                (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F));
+    }
+
     private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         for (CarType type : CarType.PRESETS) {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(CarItem.colorOf(stack, type)) : -1,
@@ -301,12 +312,16 @@ public final class ReikoCarsClient {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(TrailerItem.colorOf(stack, type)) : -1,
                     ModItems.trailer(type));
         }
-        // A custom car's parts in their own paint.
+        // A custom car's parts in their own paint (or light).
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+            boolean glows = part.kind() == com.reiko.cars.custom.PartKind.UNDERGLOW;
             event.register((stack, tintIndex) -> {
                 int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
-                return tintIndex == 0 && stack.is(net.minecraft.tags.ItemTags.DYEABLE)
-                        ? FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(com.reiko.cars.custom.CustomPartItem.color(stack)), rust) : rust;
+                if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
+                    return rust;
+                }
+                int color = com.reiko.cars.custom.CustomPartItem.color(stack);
+                return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color), rust);
             }, ModItems.customPart(part));
         }
         // A key's fob in its car's paint.

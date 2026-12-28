@@ -45,7 +45,9 @@ public enum PartKind {
     ROOF_EXTRA(Group.EXTERIOR, 2, false),
     SEATS(Group.INTERIOR, 4, false),
     STEERING_WHEEL(Group.INTERIOR, 1, false),
-    DASHBOARD(Group.INTERIOR, 2, false);
+    DASHBOARD(Group.INTERIOR, 2, false),
+    UNDERGLOW(Group.EXTERIOR, 2, false),
+    EXHAUST_TIPS(Group.EXTERIOR, 1, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -79,7 +81,7 @@ public enum PartKind {
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
-        return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD;
+        return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW;
     }
 
     static PartKind byId(String id) {

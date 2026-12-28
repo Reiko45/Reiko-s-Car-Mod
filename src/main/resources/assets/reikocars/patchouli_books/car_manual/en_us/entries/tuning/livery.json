@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The Tuning Bench's $(l)Livery$() tab puts a $(l)race number$() on both doors and $(l)racing stripes$() in any color along the hood, roof and trunk. It's free."
+      "text": "The Tuning Bench's $(l)Livery$() tab puts a $(l)race number$() on both doors and $(l)racing stripes$() in any color along the hood, roof and trunk. It's free.$(br2)A $(l:custom/looks)custom car$(/l) takes flames and a second color as well."
     },
     {
       "type": "patchouli:image",

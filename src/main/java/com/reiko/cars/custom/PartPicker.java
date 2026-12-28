@@ -63,7 +63,7 @@ public final class PartPicker {
             double nearest = most;
             boolean found = false;
             for (int face = 0; face < piece.mesh.faces; face++) {
-                if (!layout.covered && piece.mesh.isUpper(face) || piece.mesh.bone(face) >= PartMesh.SIGNAL_LEFT) {
+                if (!layout.covered && piece.mesh.isUpper(face) || piece.mesh.bone(face) == PartMesh.SIGNAL_LEFT || piece.mesh.bone(face) == PartMesh.SIGNAL_RIGHT) {
                     continue;
                 }
                 for (int i = 0; i < 4; i++) {

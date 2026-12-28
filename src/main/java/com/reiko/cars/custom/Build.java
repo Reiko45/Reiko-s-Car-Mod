@@ -98,9 +98,19 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
     }
 
-    /** With everything painted {@code color}, but for what's too rusty to take it. */
+    /** With no bolts done up at all: as good as a list of parts. */
+    Build untightened() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(0)));
+    }
+
+    /** With everything painted {@code color}, but for what's too rusty to take it; and underglow keeps the color of its light. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.rust() > Rust.CLEAN ? fitted : fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.UNDERGLOW || fitted.rust() > Rust.CLEAN ? fitted : fitted.withColor(color)));
+    }
+
+    /** With no rust on any of it. */
+    public Build clean() {
+        return rusty() == 0 ? this : change(own -> own.replaceAll((slot, fitted) -> fitted.withRust(Rust.CLEAN)));
     }
 
     /** How many of its parts are rusty, or grimy. */

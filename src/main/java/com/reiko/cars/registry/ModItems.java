@@ -49,6 +49,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
     public static final DeferredItem<BlockItem> TIRE_STACK = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_STACK);
     public static final DeferredItem<BlockItem> CORRUGATED_FENCE = ITEMS.registerSimpleBlockItem(ModBlocks.CORRUGATED_FENCE);
+    /** A custom car on paper, to share and to build from; or a blank one. */
+    public static final DeferredItem<com.reiko.cars.custom.BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
+            () -> new com.reiko.cars.custom.BlueprintItem(new Item.Properties().stacksTo(16)));
 
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {

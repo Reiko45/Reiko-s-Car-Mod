@@ -96,7 +96,13 @@ public final class Wrecks {
             odds("bumper_rear_chrome", 4.0F), odds("bumper_rear_split", 2.0F), odds("bumper_rear_sport", 0.3F), odds("spoiler_gt", 0.1F),
             odds("mirror_chrome", 3.0F), odds("mirror_camera", 0.03F), odds("roofext_rack", 2.0F), odds("roofext_horns", 0.5F),
             odds("seat_cloth", 4.0F), odds("seat_race", 0.1F), odds("wheel_standard", 4.0F), odds("wheel_yoke", 0.05F),
-            odds("dash_basic", 4.0F), odds("dash_digital", 0.15F), odds("dash_race", 0.1F));
+            odds("dash_basic", 4.0F), odds("dash_digital", 0.15F), odds("dash_race", 0.1F),
+            odds("tips_chrome", 4.0F), odds("tips_slash", 2.0F), odds("tips_titanium", 0.05F), odds("tips_carbon", 0.05F), odds("tips_cannon", 0.2F),
+            odds("tips_flame", 0.1F), odds("tips_dragon", 0.03F), odds("fenders_attack", 0.05F), odds("fenders_trophy", 0.15F), odds("fenders_riveted", 0.2F),
+            odds("fenders_boxed", 0.3F), odds("bumper_front_attack", 0.05F), odds("bumper_front_trophy", 0.15F), odds("bumper_front_riveted", 0.2F),
+            odds("bumper_front_boxed", 0.3F), odds("skirts_attack", 0.05F), odds("skirts_trophy", 0.15F), odds("skirts_riveted", 0.2F),
+            odds("skirts_boxed", 0.3F), odds("bumper_rear_attack", 0.05F), odds("bumper_rear_trophy", 0.15F), odds("bumper_rear_riveted", 0.2F),
+            odds("bumper_rear_boxed", 0.3F));
 
     /** Paint that's seen forty summers, and paint that's been indoors. */
     private static final int[] FADED = {0x7E3B2F, 0x6D8574, 0x8B9AA0, 0xC4B58E, 0x4A6580, 0x737650, 0x9C7538, 0x55565A, 0xB9B7AF, 0x3F5A4A, 0x7F5744, 0x84A29F};
@@ -123,10 +129,10 @@ public final class Wrecks {
     public static Wreck random(Kind kind, RandomSource random) {
         List<CarType> frames = java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).toList();
         CarType type = pick(frames, frame -> switch (frame) {
-            case SPORT_FRAME, HOT_ROD_FRAME -> kind == Kind.BARN ? 2.5 : 0.35;
+            case SPORT_FRAME, HOT_ROD_FRAME, ROADSTER_FRAME -> kind == Kind.BARN ? 2.5 : 0.35;
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
-            case BUGGY_FRAME -> 0.5;
+            case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
             default -> 1.0;
         }, random);
         return of(type, kind, random);
@@ -174,6 +180,7 @@ public final class Wrecks {
         }
         float even = switch (slot.kind) {
             // What few cars have in the first place.
+            case UNDERGLOW -> 0.0F;
             case BOOST -> 0.06F;
             case NITROUS -> 0.02F;
             case CAGE -> 0.06F;
@@ -186,7 +193,7 @@ public final class Wrecks {
             case INTAKE, IGNITION, ALTERNATOR, EXHAUST, PUMP, BRAKE, SWAY_BAR, RIM, HOOD, WINDSHIELD -> 0.68F;
             // What goes first.
             case BATTERY -> 0.35F;
-            case SKIRTS, MIRRORS -> 0.45F;
+            case SKIRTS, MIRRORS, EXHAUST_TIPS -> 0.45F;
             default -> 0.6F;
         };
         return switch (slot.kind) {
@@ -212,6 +219,7 @@ public final class Wrecks {
             case ENGINE -> part.id().startsWith("engine_") && part.stat("fuel") != 2.0F;
             case TANK -> !part.isPack();
             case TRANSMISSION -> !part.is("transmission_single");
+            case UNDERGLOW -> false;
             default -> true;
         };
     }

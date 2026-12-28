@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/blueprint"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:drawn": 1
+      },
+      "model": "reikocars:item/blueprint_drawn"
+    }
+  ]
+}

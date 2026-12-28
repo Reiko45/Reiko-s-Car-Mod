@@ -11,7 +11,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * Client to server, from a car's sale screen or a dealership's: buy the car ({@link #BUY}, at the price shown, how),
  * put it up for sale ({@link #SET_PRICE}, as typed) or take it off ({@link #OFF_SALE}); at a dealership, open the
  * buying screen for the car picked ({@link #OPEN_BUY}), trade the car picked in ({@link #TRADE_IN}, at the offer shown),
- * or set a trade-in offer ({@link #SET_OFFER}, for the car type by ordinal, as typed).
+ * or set a trade-in offer ({@link #SET_OFFER}, for the car type by ordinal, or {@link #SET_CUSTOM_OFFER}, for custom ones, as
+ * typed).
  */
 public record SaleActionPayload(int containerId, int action, long expected, Payment payment, String text, int carType)
         implements CustomPacketPayload {
@@ -25,6 +26,8 @@ public record SaleActionPayload(int containerId, int action, long expected, Paym
     public static final int FINANCE = 6;
     /** At a dealership: pay off the picked car's loan, from the bank. */
     public static final int PAY_OFF = 7;
+    /** What a dealership pays for custom cars, in percent of what they're worth. */
+    public static final int SET_CUSTOM_OFFER = 8;
 
     public static final Type<SaleActionPayload> TYPE = new Type<>(ReikoCars.id("sale_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SaleActionPayload> STREAM_CODEC = StreamCodec.composite(

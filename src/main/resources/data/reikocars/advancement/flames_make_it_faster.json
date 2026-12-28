@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancements.reikocars.flames_make_it_faster.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.flames_make_it_faster.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "flames": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "flames"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flames"
+    ]
+  ]
+}

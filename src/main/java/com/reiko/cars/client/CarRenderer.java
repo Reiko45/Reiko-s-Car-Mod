@@ -125,6 +125,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
         model.renderPaint(poseStack, bent(wrecked, buffers.getBuffer(solid), CarWreck.SOLID), light, overlay, 0xFF000000 | car.color());
+        model.renderLivery(poseStack, painted -> bent(wrecked, buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay));
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
@@ -172,6 +173,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                         LightTexture.FULL_BRIGHT, overlay);
             }
         }
+        model.renderGlow(car, partialTick, poseStack, buffers, texture, light, overlay);
         if (model.hasBeacons()) {
             // With the siren on (or the paver paving), the two sets of beacons flash in turn, a few times a second.
             boolean firstOn = (car.level().getGameTime() + car.getId()) / 4 % 2 == 0;
