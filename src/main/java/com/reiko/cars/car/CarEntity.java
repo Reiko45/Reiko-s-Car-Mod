@@ -5,6 +5,7 @@ import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.fare.CarFares;
 import com.reiko.cars.fare.FareSettingsMenu;
 import com.reiko.cars.key.CarKeys;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.sale.CarSaleMenu;
 import com.reiko.cars.sale.ForSaleSignItem;
 import com.reiko.cars.key.Keyed;
@@ -60,7 +61,6 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -848,12 +848,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     // ---- paint, owner, lock ----
 
+    /** Its paint: a color, and a finish (see {@link Paint}). */
     public int color() {
         return entityData.get(DATA_COLOR);
     }
 
-    public void setColor(int rgb) {
-        entityData.set(DATA_COLOR, rgb & 0xFFFFFF);
+    public void setColor(int paint) {
+        entityData.set(DATA_COLOR, Paint.tidy(paint));
     }
 
     public boolean isLocked() {
@@ -1588,10 +1589,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (!canManage(player)) {
                 return refuse(player, Component.translatable("car.reikocars.not_yours", ownerName));
             }
-            int rgb = dye.getDyeColor().getTextureDiffuseColor() & 0xFFFFFF;
-            if (rgb != color()) {
+            int paint = Paint.recolored(color(), Paint.rgb(dye.getDyeColor()));
+            if (paint != color()) {
                 if (!level().isClientSide) {
-                    setColor(rgb);
+                    setColor(paint);
                     held.consume(1, player);
                 }
                 return InteractionResult.sidedSuccess(level().isClientSide);
@@ -2698,7 +2699,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             stack.set(ModDataComponents.LOCK.get(), lockCode()); // so the keys still fit when it's put down again
         }
         if (color() != type.defaultColor) {
-            stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new DyedItemColor(color(), false));
+            Paint.put(stack, color());
         }
         if (hasCustomName()) {
             stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, getCustomName());

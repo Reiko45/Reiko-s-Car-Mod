@@ -5,15 +5,18 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.model.CarModel;
+import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.paint.Paint;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -51,6 +54,8 @@ final class CustomCarModel extends CarModel {
     private final Faces[][][] wheels = new Faces[4][2][2];
     /** The jack stands under the corners without a wheel. */
     private final Faces stands = new Faces();
+    /** Its wheels are little domes of their own to look at. */
+    private final PaintShine wheelShine;
     /** Each slot's paint, and the frame's (the last). */
     private final int[] colors = new int[PartSlot.values().length + 1];
     @Nullable
@@ -108,7 +113,15 @@ final class CustomCarModel extends CarModel {
                 faces.trim();
             }
         }
-        Arrays.fill(colors, 0xFF000000 | Fitted.PRIMER);
+        Arrays.fill(colors, Fitted.PRIMER);
+        FrameKind frame = layout.frame;
+        if (frame != null) {
+            shine.shape(0.0F, 1.5F - frame.roof / 32.0F, (frame.nose + frame.tail) / 32.0F, frame.width / 16.0F, frame.roof / 16.0F, (frame.tail - frame.nose) / 16.0F);
+            wheelShine = new PaintShine().shape(0.0F, 0.0F, 0.0F, 0.8F, 0.9F, 0.9F);
+        } else {
+            shine.shape(0.0F, 1.0F, 0.0F, 1.4F, 1.4F, 1.4F); // an engine on its own
+            wheelShine = shine;
+        }
     }
 
     private void add(Piece piece, CustomLook.Sheets sheets) {
@@ -189,9 +202,9 @@ final class CustomCarModel extends CarModel {
         Fitted engine = build.get(PartSlot.ENGINE);
         for (PartSlot slot : PartSlot.values()) {
             Fitted fitted = slot.isInside() && engine != null ? engine.inside().get(slot) : build.get(slot);
-            colors[slot.ordinal()] = 0xFF000000 | (fitted == null ? Fitted.PRIMER : fitted.color());
+            colors[slot.ordinal()] = fitted == null ? Fitted.PRIMER : fitted.rust() > Rust.CLEAN ? Paint.rgb(fitted.color()) : fitted.color(); // (rust has no shine)
         }
-        colors[colors.length - 1] = 0xFF000000 | frameColor;
+        colors[colors.length - 1] = frameRust > Rust.CLEAN ? Paint.rgb(frameColor) : frameColor;
         this.livery = livery;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
@@ -216,29 +229,48 @@ final class CustomCarModel extends CarModel {
     }
 
     @Override
-    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        pass(PartMesh.BODY, poseStack, consumer, light, overlay, colors, 0);
-    }
-
-    @Override
-    public void renderLivery(PoseStack poseStack, Function<ResourceLocation, VertexConsumer> textured, int light, int overlay) {
-        if (livery != null) {
-            VertexConsumer consumer = textured.apply(livery.texture);
-            write(livery.faces[ALWAYS], poseStack.last(), consumer, light, overlay, null, -1);
-            if (near) {
-                write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, null, -1);
-            }
+    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int paint) {
+        paint(body[PartMesh.BODY][ALWAYS], shine, poseStack.last(), consumer, light, overlay);
+        if (near) {
+            paint(body[PartMesh.BODY][DETAIL], shine, poseStack.last(), consumer, light, overlay);
+        }
+        if (nearer) {
+            paint(body[PartMesh.BODY][BURIED], shine, poseStack.last(), consumer, light, overlay);
         }
     }
 
     @Override
-    public void renderBody(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        pass(PartMesh.BODY, poseStack, consumer, light, overlay, null, color);
+    public boolean wears(PaintShine.Coat coat, int paint) {
+        for (int color : colors) {
+            if (PaintShine.wears(color, coat)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
-    public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
-        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, -1);
+    public void renderWheelCoat(PaintShine.Coat coat, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        boolean any = false;
+        for (PartSlot slot : PartSlot.RIMS) {
+            any |= PaintShine.wears(colors[slot.ordinal()], coat);
+        }
+        if (any) {
+            VertexConsumer consumer = buffers.getBuffer(coat.type);
+            wheelShine.sheet(shine);
+            onWheels(poseStack, (wheel, turning) -> {
+                wheelShine.begin(poseStack.last(), light);
+                paint(wheels[wheel][turning ? 0 : 1][0], wheelShine, poseStack.last(), wheelShine.coat(coat, consumer), light, overlay);
+            });
+        }
+    }
+
+    /** Something done once at each wheel's hub, first as it steers and then as it rolls. */
+    private interface AtWheel {
+        void draw(int wheel, boolean turning);
+    }
+
+    private void onWheels(PoseStack poseStack, AtWheel draw) {
         for (int wheel = 0; wheel < 4 && layout.frame != null; wheel++) {
             float[] hub = layout.hub(wheel);
             poseStack.pushPose();
@@ -246,33 +278,58 @@ final class CustomCarModel extends CarModel {
             if (wheel < 2) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
             }
-            write(wheels[wheel][1][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
-            write(wheels[wheel][1][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
+            draw.draw(wheel, false);
             if (driven == null || driven[wheel]) {
                 poseStack.mulPose(Axis.XP.rotation(roll));
             }
-            write(wheels[wheel][0][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
-            write(wheels[wheel][0][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
+            draw.draw(wheel, true);
             poseStack.popPose();
         }
+    }
+
+    @Override
+    public void renderLivery(PoseStack poseStack, Function<ResourceLocation, VertexConsumer> textured, int light, int overlay) {
+        if (livery != null) {
+            VertexConsumer consumer = textured.apply(livery.texture);
+            write(livery.faces[ALWAYS], poseStack.last(), consumer, light, overlay, -1);
+            if (near) {
+                write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, -1);
+            }
+        }
+    }
+
+    @Override
+    public void renderBody(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        pass(PartMesh.BODY, poseStack, consumer, light, overlay, color);
+    }
+
+    @Override
+    public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
+        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, -1);
+        onWheels(poseStack, (wheel, turning) -> {
+            Faces[] faces = wheels[wheel][turning ? 0 : 1];
+            wheelShine.begin(poseStack.last(), light);
+            paint(faces[0], wheelShine, poseStack.last(), wheelShine.paint(wheelConsumer), light, overlay);
+            write(faces[1], poseStack.last(), wheelConsumer, light, overlay, -1);
+        });
         if (onStands) {
-            write(stands, poseStack.last(), wheelConsumer, light, overlay, null, -1);
+            write(stands, poseStack.last(), wheelConsumer, light, overlay, -1);
         }
     }
 
     @Override
     public void renderTrimOnly(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, color);
+        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, color);
     }
 
     @Override
     public void renderLights(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        pass(PartMesh.LIGHTS, poseStack, consumer, light, overlay, null, color);
+        pass(PartMesh.LIGHTS, poseStack, consumer, light, overlay, color);
     }
 
     @Override
     public void renderSignal(boolean left, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
-        pass(left ? PartMesh.SIGNAL_LEFT : PartMesh.SIGNAL_RIGHT, poseStack, consumer, light, overlay, null, -1);
+        pass(left ? PartMesh.SIGNAL_LEFT : PartMesh.SIGNAL_RIGHT, poseStack, consumer, light, overlay, -1);
     }
 
     @Override
@@ -304,19 +361,27 @@ final class CustomCarModel extends CarModel {
         return 1.0F;
     }
 
-    private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
-        write(body[bone][ALWAYS], poseStack.last(), consumer, light, overlay, paints, color);
+    private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        write(body[bone][ALWAYS], poseStack.last(), consumer, light, overlay, color);
         if (near) {
-            write(body[bone][DETAIL], poseStack.last(), consumer, light, overlay, paints, color);
+            write(body[bone][DETAIL], poseStack.last(), consumer, light, overlay, color);
         }
         if (nearer) {
-            write(body[bone][BURIED], poseStack.last(), consumer, light, overlay, paints, color);
+            write(body[bone][BURIED], poseStack.last(), consumer, light, overlay, color);
         }
     }
 
-    /** Writes {@code faces} out, in each one's part's paint from {@code paints}, or all in {@code color} if that's null. */
-    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
-        write(faces, pose, consumer, light, overlay, face -> paints == null ? color : paints[faces.paint[face]]);
+    /** Writes {@code faces} out, each in its own part's paint, which {@code shine} (that {@code consumer} goes by way of) makes look as it should. */
+    private void paint(Faces faces, PaintShine shine, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay) {
+        write(faces, pose, consumer, light, overlay, face -> {
+            shine.use(colors[faces.paint[face]]);
+            return 0xFF000000 | colors[faces.paint[face]];
+        });
+    }
+
+    /** Writes {@code faces} out, all in {@code color}. */
+    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int color) {
+        write(faces, pose, consumer, light, overlay, face -> color);
     }
 
     /** The same, each face in the color {@code colors} has for it. */

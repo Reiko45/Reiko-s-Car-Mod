@@ -105,6 +105,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> RUST = COMPONENTS.registerComponentType("rust",
             builder -> builder.persistent(Codec.intRange(0, com.reiko.cars.custom.Rust.ROTTEN)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** The finish of a picked-up car's or a part's paint: all of a {@link com.reiko.cars.paint.Paint} but its color. Missing means standard. */
+    public static final Supplier<DataComponentType<Integer>> PAINT_COAT = COMPONENTS.registerComponentType("paint_coat",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
     /** Whether a picked-up custom car's a wreck, or was one. Missing means neither. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Past>> PAST = COMPONENTS.registerComponentType("past",
             builder -> builder.persistent(com.reiko.cars.custom.Past.CODEC).networkSynchronized(com.reiko.cars.custom.Past.STREAM_CODEC));

@@ -57,6 +57,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -213,6 +214,8 @@ public final class DevShowcase {
             tradeScript();
         } else if (MODE.startsWith("liveries")) {
             liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("paint")) {
+            paintScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("day", "roof", "regular"));
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
@@ -1437,6 +1440,83 @@ public final class DevShowcase {
                 });
                 at(t + FLEET_SPAN - 1, mc -> shot(mc, "livery_" + type.id() + "_" + angle));
                 t += FLEET_SPAN;
+            }
+        }
+        at(t + 5, Minecraft::stop);
+    }
+
+    // ---- every finish of paint: ./gradlew runClient -Pshowcase=paint (or paint:day,roof,regular,colors) ----
+
+    private static final int[] PAINTS = {
+            com.reiko.cars.paint.Paint.of(0xB02E26, com.reiko.cars.paint.PaintFinish.STANDARD, null),
+            com.reiko.cars.paint.Paint.of(0xB02E26, com.reiko.cars.paint.PaintFinish.GLOSS, null),
+            com.reiko.cars.paint.Paint.of(0x3C4A3E, com.reiko.cars.paint.PaintFinish.MATTE, null),
+            com.reiko.cars.paint.Paint.of(0x2F5FB4, com.reiko.cars.paint.PaintFinish.METALLIC, null),
+            com.reiko.cars.paint.Paint.of(0x1E8A5A, com.reiko.cars.paint.PaintFinish.FLAKE, null),
+            com.reiko.cars.paint.Paint.of(0xD0201C, com.reiko.cars.paint.PaintFinish.CANDY, null),
+            com.reiko.cars.paint.Paint.of(0xE8E4EE, com.reiko.cars.paint.PaintFinish.PEARL, DyeColor.PINK),
+            com.reiko.cars.paint.Paint.of(0xD8DCE0, com.reiko.cars.paint.PaintFinish.CHROME, null),
+            com.reiko.cars.paint.Paint.of(0x14A08C, com.reiko.cars.paint.PaintFinish.SHIFT, DyeColor.PURPLE)};
+
+    private static final int[] MORE_PAINTS = {
+            com.reiko.cars.paint.Paint.of(0x18181C, com.reiko.cars.paint.PaintFinish.GLOSS, null),
+            com.reiko.cars.paint.Paint.of(0x18181C, com.reiko.cars.paint.PaintFinish.MATTE, null),
+            com.reiko.cars.paint.Paint.of(0xB4B8BE, com.reiko.cars.paint.PaintFinish.METALLIC, null),
+            com.reiko.cars.paint.Paint.of(0x7A2FC0, com.reiko.cars.paint.PaintFinish.FLAKE, null),
+            com.reiko.cars.paint.Paint.of(0x1C48C8, com.reiko.cars.paint.PaintFinish.CANDY, null),
+            com.reiko.cars.paint.Paint.of(0x2A1C40, com.reiko.cars.paint.PaintFinish.PEARL, DyeColor.CYAN),
+            com.reiko.cars.paint.Paint.of(0xE0A830, com.reiko.cars.paint.PaintFinish.CHROME, null),
+            com.reiko.cars.paint.Paint.of(0xD04A9C, com.reiko.cars.paint.PaintFinish.CHROME, null),
+            com.reiko.cars.paint.Paint.of(0xC8A020, com.reiko.cars.paint.PaintFinish.SHIFT, DyeColor.RED)};
+
+    private static String paintName(int paint) {
+        return com.reiko.cars.paint.Paint.finish(paint).id();
+    }
+
+    private static void paintScript(List<String> what) {
+        int count = PAINTS.length;
+        int[] rows = {what.contains("day") ? 0 : -1, what.contains("roof") ? 1 : -1, what.contains("colors") ? 2 : -1, what.contains("regular") ? 3 : -1};
+        java.util.function.IntFunction<Vec3> place = i -> new Vec3((i % count - 4) * 8.0, -60.0, new double[] {0.0, 26.0, -22.0, -44.0}[i / count]);
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(4000);
+                for (int row : rows) {
+                    for (int i = 0; row >= 0 && i < count; i++) {
+                        Vec3 at = place.apply(row * count + i);
+                        int paint = (row == 2 ? MORE_PAINTS : PAINTS)[i];
+                        if (row == 3) {
+                            CarEntity car = ModEntities.car(CarType.SEDAN).create(level);
+                            car.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+                            car.setColor(paint);
+                            level.addFreshEntity(car);
+                        } else {
+                            CarType type = row == 2 ? CarType.CRUISER_FRAME : CarType.SPORT_FRAME;
+                            custom(level, type, com.reiko.cars.custom.Examples.of(type).painted(paint), at.x, at.z, 0.0F).setColor(paint);
+                        }
+                        if (row == 1) {
+                            BlockPos under = BlockPos.containing(at);
+                            for (BlockPos pos : BlockPos.betweenClosed(under.offset(-4, 4, -7), under.offset(4, 4, 7))) {
+                                level.setBlockAndUpdate(pos, (pos.getX() - under.getX()) % 3 == 0 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.SMOOTH_STONE.defaultBlockState());
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        int t = 80;
+        for (int row : rows) {
+            for (int view = 0; view < 2; view++) {
+                for (int i = 0; row >= 0 && i < count; i++) {
+                    Vec3 at = place.apply(row * count + i);
+                    int angle = view;
+                    String name = "paint_" + new String[] {"day", "roof", "colors", "regular"}[row] + "_" + i + "_" + angle;
+                    at(t, mc -> aim(mc, at.x, at.y + 0.55, at.z, angle == 0 ? 2.5 : -3.0, angle == 0 ? 1.35 : 0.9, angle == 0 ? 2.9 : -1.2));
+                    at(t + FLEET_SPAN - 1, mc -> shot(mc, name));
+                    t += FLEET_SPAN;
+                }
             }
         }
         at(t + 5, Minecraft::stop);

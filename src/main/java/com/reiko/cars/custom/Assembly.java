@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarDamage;
 import com.reiko.cars.network.CustomCarActionPayload;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.List;
@@ -403,16 +404,19 @@ public final class Assembly {
         car.level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.7F, 1.4F);
     }
 
-    /** Paints {@code slot}'s part (the frame, if it's null), or {@code all} of the car, with the dye in {@code held}. */
+    /**
+     * Paints {@code slot}'s part (the frame, if it's null), or {@code all} of the car, with what's in {@code held}: a dye, which gives it
+     * another color and leaves its finish as it is, or a Spray Gun, which gives it both.
+     */
     public static boolean paint(Player player, Workpiece car, ItemStack held, @Nullable PartSlot slot, boolean all) {
         if (!(held.getItem() instanceof DyeItem dye) || !mayWork(player, car)) {
             return false;
         }
-        int color = dye.getDyeColor().getTextureDiffuseColor() & 0xFFFFFF;
+        int rgb = Paint.rgb(dye.getDyeColor());
         Build before = car.build();
         Build after = before;
         if (all) {
-            after = before.painted(color);
+            after = before.recolored(rgb);
         } else if (slot != null) {
             Fitted fitted = before.get(slot);
             if (fitted == null || !takesPaint(car.layout(), slot)) {
@@ -423,10 +427,11 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
                 return false;
             }
-            after = before.with(slot, fitted.withColor(color));
+            after = before.with(slot, fitted.withColor(Paint.recolored(fitted.color(), rgb)));
         }
         boolean frame = slot == null && car.rust(null) == Rust.CLEAN;
-        if (after.equals(before) && (!frame || car.baseColor() == color)) {
+        int base = Paint.recolored(car.baseColor(), rgb);
+        if (after.equals(before) && (!frame || car.baseColor() == base)) {
             if (slot == null && car.rustLeft() > 0) {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
             }
@@ -435,7 +440,7 @@ public final class Assembly {
         car.claim(player);
         car.setBuild(after);
         if (frame) {
-            car.setBaseColor(color);
+            car.setBaseColor(base);
         }
         held.consume(1, player);
         Vec3 at = car.middle();

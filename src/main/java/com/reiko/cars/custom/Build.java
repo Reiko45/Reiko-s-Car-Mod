@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.reiko.cars.paint.Paint;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.Collection;
@@ -112,10 +113,22 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().untightened()).withBolts(0)));
     }
 
-    /** With everything painted {@code color}, but for what's too rusty to take it, the engine, which has a color of its own, and underglow, which keeps its light's. */
-    public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE || slot == PartSlot.UNDERGLOW || fitted.rust() > Rust.CLEAN ? fitted
-                : fitted.withColor(color)));
+    /** With everything {@link #isBodywork painted with the car} in {@code paint}, finish and all. */
+    public Build painted(int paint) {
+        return change(own -> own.replaceAll((slot, fitted) -> isBodywork(slot, fitted) ? fitted.withColor(paint) : fitted));
+    }
+
+    /** With all that in the color {@code rgb}, each part keeping its own finish. */
+    public Build recolored(int rgb) {
+        return change(own -> own.replaceAll((slot, fitted) -> isBodywork(slot, fitted) ? fitted.withColor(Paint.recolored(fitted.color(), rgb)) : fitted));
+    }
+
+    /**
+     * Whether painting the whole car paints the part in {@code slot}: not if it's too rusty to take it, nor the engine, which has a color
+     * of its own, nor underglow, which keeps its light's.
+     */
+    private static boolean isBodywork(PartSlot slot, Fitted fitted) {
+        return slot != PartSlot.ENGINE && slot != PartSlot.UNDERGLOW && fitted.rust() == Rust.CLEAN;
     }
 
     /** With no rust on any of it, nor in its engine. */

@@ -7,6 +7,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarGlass;
 import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.client.PlateMounts;
+import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
@@ -584,9 +585,22 @@ public final class CustomLook {
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        model.renderPaint(pose, buffers.getBuffer(solid), light, overlay, -1);
+        glass.measure(model.shine);
+        model.shine.begin(pose.last(), light);
+        model.renderPaint(pose, model.shine.paint(buffers.getBuffer(solid)), light, overlay, frameColor);
+        boolean shines = PaintShine.isOn();
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines && model.wears(coat, frameColor)) {
+                model.renderPaint(pose, model.shine.coat(coat, buffers.getBuffer(coat.type)), light, overlay, frameColor);
+            }
+        }
         model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines) {
+                model.renderWheelCoat(coat, pose, buffers, light, overlay);
+            }
+        }
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
         if (build.has(PartSlot.UNDERGLOW)) {
             model.renderGlow(new Underglow(layout, build, 0.0F, 1.0F), pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);

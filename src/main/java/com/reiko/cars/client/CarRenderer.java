@@ -8,6 +8,7 @@ import com.reiko.cars.car.CarSignals;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.WorkVehicles;
 import com.reiko.cars.client.model.CarModel;
+import com.reiko.cars.client.paint.PaintShine;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.LightTexture;
@@ -58,6 +59,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
         this.shadowRadius = type.width * 0.55F;
+        model.shine.shape(0.0F, 1.5F - type.height / 2.0F, 0.0F, type.width, type.height, type.length);
     }
 
     /** One that draws {@code model}, a custom car put together from its parts, with {@code plates} on its bumpers. */
@@ -99,7 +101,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (hurt > 0.0F) {
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 40.0F * car.getHurtDir()));
         }
-        model.showDetail(near(entityRenderDispatcher, car));
+        boolean near = near(entityRenderDispatcher, car);
+        model.showDetail(near);
         boolean wrecked = wreck.setup(car);
         if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {
             model.inCab(poseStack, () -> drawPlates(car, poseStack, buffers, light, wrecked)); // it's on its counterweight
@@ -124,9 +127,23 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         int overlay = OverlayTexture.NO_OVERLAY;
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
-        model.renderPaint(poseStack, bent(wrecked, buffers.getBuffer(solid), CarWreck.SOLID), light, overlay, 0xFF000000 | car.color());
+        PaintShine shine = model.shine;
+        glass.measure(shine);
+        shine.begin(poseStack.last(), light);
+        model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, car.color());
+        boolean shines = near && PaintShine.isOn();
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines && model.wears(coat, car.color())) {
+                model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, car.color());
+            }
+        }
         model.renderLivery(poseStack, painted -> bent(wrecked, buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay));
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines) {
+                model.renderWheelCoat(coat, poseStack, buffers, light, overlay);
+            }
+        }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
             wreck.drawOverlays(buffers, consumer -> {

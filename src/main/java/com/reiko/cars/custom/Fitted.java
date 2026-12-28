@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.reiko.cars.paint.Paint;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
- * A part on a car: how well it's made, how many of its bolts are tight, its paint (RGB, for the parts that take any), and how rusty
+ * A part on a car: how well it's made, how many of its bolts are tight, its paint (a {@link Paint}, for the parts that take any), and how rusty
  * it is (see {@link Rust}). An engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a
  * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}).
  */
@@ -73,7 +74,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
 
     public Fitted {
         bolts = Mth.clamp(bolts, 0, part.kind().bolts);
-        color &= 0xFFFFFF;
+        color = part.kind() == PartKind.UNDERGLOW ? Paint.rgb(color) : Paint.tidy(color); // (a light has no finish)
         if (!part.kind().graded) {
             grade = Grade.STOCK;
         }

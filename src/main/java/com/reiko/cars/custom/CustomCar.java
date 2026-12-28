@@ -6,6 +6,7 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.trailer.TrailerType;
@@ -1030,7 +1031,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         ItemStack stack = super.getPickResult();
         dress(stack);
         if (color() != carType().defaultColor) {
-            stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(color(), false));
+            Paint.put(stack, color());
         }
         return stack;
     }

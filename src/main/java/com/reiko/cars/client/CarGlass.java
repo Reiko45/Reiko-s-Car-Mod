@@ -3,6 +3,7 @@ package com.reiko.cars.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.client.paint.PaintShine;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -85,6 +86,12 @@ public final class CarGlass {
         if (glassBefore != null) {
             draw.accept(filter.to(deferring ? null : buffers.getBuffer(RenderType.entityTranslucent(drawTexture)), true));
         }
+    }
+
+    /** Tells {@code shine} how big the texture is. */
+    public void measure(PaintShine shine) {
+        load();
+        shine.sheet(width, height);
     }
 
     /** Called at every stage of drawing the level: starts holding glass back after the sky, and draws it later on. */
