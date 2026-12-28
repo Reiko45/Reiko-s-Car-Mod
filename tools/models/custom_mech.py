@@ -531,8 +531,7 @@ def transmission_single(m):
 # ---------------------------------------------------------------- the drive, made for each frame's length
 
 def heights(f):
-    s = f.size
-    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0}[s.id]
+    return D.sump(f.size)
 
 
 def joint(m, x, y, z, r=0.8):

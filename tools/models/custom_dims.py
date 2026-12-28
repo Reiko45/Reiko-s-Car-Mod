@@ -156,3 +156,74 @@ def line(s, z, w=None, deck=None, belt=True, sill=None):
     tall = s.id == "l"
     edge, sh = (1.0, 1.2) if tall else (1.3, 1.0)
     return (z, [(w - 1.0, y0), (w - 0.25, y0 + 1.6), (w, s.mid), (w - 0.35, deck - sh), (w - edge, deck), (0, deck + (0.2 if tall else 0.35))])
+
+
+# ---------------------------------------------------------------- where everything goes
+
+FRONT_SLOTS = ("front_end", "grille", "headlights", "front_bumper", "hood", "fenders")
+CABIN_SLOTS = ("windshield", "roof", "skirts", "roll_cage")
+REAR_SLOTS = ("rear_body", "taillights", "rear_bumper")
+CORNERS = (("fl", -1, 0), ("fr", 1, 0), ("rl", -1, 1), ("rr", 1, 1))
+
+
+def sump(s):
+    """How high the engine sits."""
+    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0}[s.id]
+
+
+def places(f):
+    """{slot: [(variant, x, y, z, turned over, turned about)]} for one frame, but for what sits on the engine (see on_engine).
+    A variant of "" is the part's only one. The axles are where a car stands with stock suspension and wheels: the game moves
+    what's on them."""
+    s, fr, c, r = f.size, f.front, f.cabin, f.rear
+    a, b = f.axles
+    out = {"frame": [(f.id, 0, 0, 0, False, False)]}
+    for k in FRONT_SLOTS:
+        out[k] = [(fr.id, 0, 0, f.cowl, False, False)]
+    for k in CABIN_SLOTS:
+        out[k] = [(c.id, 0, 0, f.cowl, False, False)]
+    for k in REAR_SLOTS:
+        out[k] = [(r.id, 0, 0, f.bulk, False, False)]
+    out["fenders_rear"] = [(r.id, 0, 0, f.bulk, False, False)]
+    out["door_fl"], out["door_fr"] = [(c.id + "f", 0, 0, f.cowl, False, False)], [(c.id + "f", 0, 0, f.cowl, True, False)]
+    if len(c.rows) > 1:
+        out["door_rl"], out["door_rr"] = [(c.id + "r", 0, 0, f.cowl, False, False)], [(c.id + "r", 0, 0, f.cowl, True, False)]
+    out["dashboard"] = [(s.id, 0, 0, f.cowl, False, False)]
+    out["spoiler"] = [(s.id, 0, r.deck + 0.1, f.tail - 0.2, False, False)]
+    out["roof_extra"] = [(s.id, 0, s.roof, f.cowl + (c.head[0] + c.len) / 2 + 0.6, False, False)]
+    out["mirrors"] = [("", q * (s.xb + 0.1), s.belt + 1.0, f.cowl + 3.4, q > 0, False) for q in (-1, 1)]
+    x = s.W * 0.46
+    out["seats"] = [("", q * x, s.seat, f.cowl + z, q > 0, False) for z in c.rows for q in (-1, 1)]
+    out["steering_wheel"] = [("", -x, min(s.seat + 6.2, s.belt + 0.6), f.cowl + max(6.0, c.rows[0] - 6.0), False, False)]
+    out["exhaust"] = out["drivetrain"] = [(f.id, 0, 0, 0, False, False)]
+    out["engine"] = [("", 0, sump(s), f.engine, False, f.rear_engine)]
+    out["radiator"] = [("", 0, fr.nose - 6.6, f.nose + 3.0, False, False)]
+    out["battery"] = [("", -s.W * 0.72, fr.lo - 0.4, f.nose + 3.2, False, False)]
+    out["nitrous"] = [("", 3.2, s.r + 3.2, f.bulk + 3.8, False, False)]
+    out["fuel_tank"] = [("", 0, s.sill + 1.0, f.nose + 6.2 if f.rear_engine else f.tail - 3.6, False, False)]
+    out["battery_pack"] = [("", 0, s.floor + 0.05, f.cowl + c.rows[0] - 0.6, False, False)]
+    out["fuel_pump"] = [("", -5.4, s.rail + 1.4, f.bulk + 1.0, False, False)]
+    out["differential"] = [("", 0, s.r, b, False, False)]
+    out["front_differential"] = [("", 0, s.r, a, False, False)]
+    out["steering"] = [(s.id, 0, s.r, a, False, False)]
+    out["front_suspension"], out["rear_suspension"] = [(s.id, 0, s.r, a, False, False)], [(s.id, 0, s.r, b, False, False)]
+    out["sway_bars"] = [(s.id, 0, s.r, a, False, False), (s.id, 0, s.r, b, False, True)]
+    for name, q, i in CORNERS:
+        at = (q * s.track, s.r, f.axles[i], False, q > 0)
+        out["brakes_" + name] = [("",) + at]
+        out["rim_" + name] = out["tire_" + name] = [(str(f.wheels[i]),) + at]
+    return out
+
+
+def on_engine(engine, slot, part, blown):
+    """What's bolted to an engine, from its foot: x, y, z. `engine` is (top, side, half its length, its ports' height)."""
+    top, side, half, port = engine
+    if slot == "intake":
+        return 0, top + (3.2 if blown else 0), 0
+    if slot == "boost":
+        return {"supercharger_roots": (0, top, 0), "supercharger_centrifugal": (side - 2.4, top - 2.4, 3.4 - half)}.get(part, (side, port, 0.6))
+    if slot == "ignition":
+        return 0, top, half - 0.8
+    if slot == "alternator":
+        return side + 1.5, 1.9, 1.2 - half
+    return 0, 0, half  # the transmission

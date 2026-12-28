@@ -133,7 +133,7 @@ class Part(kit.Model):
             groups.setdefault((BONES.index(bone), detail), []).append((p, n, uv))
         out = [struct.pack(">HHB", self.sheet.shape[1], self.sheet.shape[0], len(groups))]
         for (bone, detail), fs in sorted(groups.items()):
-            out.append(struct.pack(">BBH", bone, detail, len(fs)))
+            out.append(struct.pack(">BBH", bone, int(detail), len(fs)))
             for p, n, uv in fs:
                 out.append(struct.pack(">12h", *np.clip(np.round(p * 128), -32768, 32767).astype(int).ravel()))
                 out.append(struct.pack(">3b", *np.round(n * 127).astype(int)))
@@ -168,12 +168,13 @@ def make(id, kind, fn, variant, **k):
 
 
 def together(pieces):
-    """One view.Mesh from [(mesh, (x, y, z)[, mirrored])]."""
+    """One view.Mesh from [(mesh, (x, y, z)[, turned over[, turned about]])]."""
     out, y = view.Mesh(), 0
     W = max(m.tex.shape[1] for m, *_ in pieces)
     tex = []
-    for m, at, *mir in pieces:
-        s = np.array([-1 if mir and mir[0] else 1, 1, 1])
+    for m, at, *how in pieces:
+        mirror, about = (list(how) + [False, False])[:2]
+        s = np.array([-1 if mirror != about else 1, 1, -1 if about else 1])
         for p, n, uv, t in zip(m.pos, m.nrm, m.uv, m.tint):
             out.pos.append(p * s + np.array(at))
             out.nrm.append(n * s)
@@ -188,6 +189,69 @@ def together(pieces):
     return out
 
 
+def assemble(frame, parts, known, rays=12, skip=()):
+    """A whole car's pieces for `together`: `parts` is {slot: part}, with one for every wheel at rim, tire and brakes."""
+    import custom_mech
+    f = D.FRAMES[frame]
+    at, out = D.places(f), []
+    parts = dict(parts, frame="frame")
+    for k in ("rim", "tire", "brakes"):
+        if k in parts:
+            v = parts.pop(k)
+            parts |= {k + "_" + c[0]: v for c in D.CORNERS}
+    if parts.get("fenders"):
+        parts["fenders_rear"] = parts["fenders"] + "_rear"
+    if "door" in parts:
+        v = parts.pop("door")
+        parts |= {k: v for k in ("door_fl", "door_fr", "door_rl", "door_rr")}
+    opened = parts.get("roof") in ("roof_open", "roof_targa", None)
+    cache = {}
+    for slot, id in parts.items():
+        if slot in ("intake", "boost", "ignition", "alternator", "transmission"):
+            v, x, y, z, m, t = at["engine"][0]
+            dx, dy, dz = D.on_engine(custom_mech.ENGINES[parts["engine"]], slot, id, parts.get("boost") == "supercharger_roots")
+            spots = [(v, x + (-dx if t else dx), y + dy, z + (-dz if t else dz), m, t)]
+        else:
+            if slot == "fuel_tank" and id.startswith("pack"):
+                slot = "battery_pack"
+            if slot == "differential" and parts.get("drivetrain") == "drive_front":
+                slot = "front_differential"
+            spots = at.get(slot, ())
+        for v, x, y, z, m, t in spots:
+            v = v or "one"
+            if (id, v) not in cache:
+                cache[id, v] = make(id, *known[id], v, rays=rays).picture()
+            mesh = cache[id, v]
+            if opened and any(b in UPPER for b in mesh.bone):
+                keep = [i for i, b in enumerate(mesh.bone) if b not in UPPER]
+                new = view.Mesh()
+                new.tex = mesh.tex
+                for n in ("pos", "nrm", "uv", "tint", "bone"):
+                    setattr(new, n, [getattr(mesh, n)[i] for i in keep])
+                mesh = cache[id, v] = new
+            out.append((mesh, (x, y, z), m, t))
+    return out
+
+
+def sizes():
+    """frames.json: what the game needs to know of all this."""
+    import custom_mech
+    frames = {}
+    for f in D.FRAMES.values():
+        s, c, r = f.size, f.cabin, f.rear
+        frames[f.id] = {
+            "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": s.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
+            "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": s.track,
+            "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
+            "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()}}
+    data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()}}
+    text = json.dumps(data)
+    path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").write(text.replace('}, "', '},\n"') + "\n")
+    print("frames.json", len(text))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
@@ -200,6 +264,9 @@ if __name__ == "__main__":
     ap.add_argument("--sizes", action="store_true")
     o = ap.parse_args()
     known = books()
+    if o.sizes:
+        sizes()
+        sys.exit()
     ids = list(known) if o.ids == ["all"] else [k for i in o.ids for k in known if k == i or i.endswith("*") and k.startswith(i[:-1])]
     jobs = [(i, v) for i in ids for v in variants(known[i][0]) if not o.only or v in o.only.split(",")]
     part, parts = (int(x) for x in o.part.split("/"))

@@ -396,6 +396,13 @@ def roof_hard(m, c):
     drip(m, c)
 
 
+def roof_carbon(m, c):
+    """Bare carbon, with a stub aerial."""
+    roof_skin(m, c, CARBON, "trim")
+    drip(m, c)
+    m.box("trim", -0.4, c.size.roof - 0.1, c.len - 2.6, 0.4, c.size.roof + 1.2, c.len - 1.4, M.black, rot=(-24, 0, 0), name="aerial")
+
+
 def roof_ribbed(m, c):
     """Pressed ribs from end to end, with chrome gutters."""
     roof_skin(m, c)
