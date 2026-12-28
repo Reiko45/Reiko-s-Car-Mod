@@ -103,9 +103,9 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(0)));
     }
 
-    /** With everything painted {@code color}. */
+    /** With everything painted {@code color}; but underglow keeps the color of its light. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.UNDERGLOW ? fitted : fitted.withColor(color)));
     }
 
     private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {

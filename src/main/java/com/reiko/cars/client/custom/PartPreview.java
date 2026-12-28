@@ -39,9 +39,10 @@ public final class PartPreview {
     private static Shape shape(CustomPart part) {
         return SHAPES.computeIfAbsent(part, key -> {
             PartSlot slot = PartSlot.of(key.kind()).getFirst();
-            // An engine for the ones that bolt to it.
+            // An engine for the ones that bolt to it, and pipes for exhaust tips.
             Layout layout = Layout.of(FrameKind.of(CarType.MIDSIZE_FRAME), slot.needs().contains(PartSlot.ENGINE)
-                    ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8"))) : Build.EMPTY);
+                    ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
+                    : slot.needs().contains(PartSlot.EXHAUST) ? Build.EMPTY.with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock"))) : Build.EMPTY);
             List<Piece> pieces = layout.pieces(slot, key);
             float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
             float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};

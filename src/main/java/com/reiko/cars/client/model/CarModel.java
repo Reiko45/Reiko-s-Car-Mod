@@ -261,6 +261,10 @@ public class CarModel {
         }
     }
 
+    public void renderGlow(com.reiko.cars.car.CarEntity car, float partialTick, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers,
+                           net.minecraft.resources.ResourceLocation texture, int light, int overlay) {
+    }
+
     public boolean hasBeacons() {
         return beaconA != null || beaconB != null;
     }

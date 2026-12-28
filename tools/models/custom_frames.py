@@ -492,6 +492,71 @@ def van(m, f):
             m.rod("trim", (q * x, up - 0.4, z), (q * (s.W - 2.0), up + 2.0, z), (0.5, 0.4), mat, "brace")
 
 
+def trike(m, f):
+    """A backbone: two tubes that run back from the front axle and close on the one wheel behind, with a fork to hold it."""
+    s, mat = f.size, coated((34, 78, 60), 0.08)
+    za, zb, y = *f.axles, s.rail + 1.0
+    up, x = s.r + 1.6, 5.4
+    for q in (-1, 1):
+        pts = [(f.nose + 1.6, up, x), (za + 1.0, up, x), (f.cowl + 1.0, y, 6.4), (f.bulk - 1.6, y, 6.4), (f.diff + 1.2, y + 1.4, 4.2)]
+        for a, b in zip(pts, pts[1:]):
+            tube(m, (q * a[2], a[1], a[0]), (q * b[2], b[1], b[0]), 0.75, mat, name="frame_rail")
+        # an upper tube, and the braces between
+        tube(m, (q * 6.8, s.belt - 2.4, f.bulk), (q * 3.6, s.belt - 2.6, f.tail - 2.6), 0.5, mat)
+        tube(m, (q * 6.4, y, f.bulk - 1.6), (q * 6.8, s.belt - 2.4, f.bulk), 0.5, mat)
+        tube(m, (q * 4.2, y + 1.4, f.diff + 1.2), (q * 5.4, s.belt - 2.5, zb - 3.0), 0.42, mat)
+        tube(m, (q * 6.6, s.belt - 2.4, f.bulk + 0.4), (q * 4.2, y + 1.4, f.diff + 1.2), 0.42, mat)
+        # the fork, out to the wheel's hub
+        tube(m, (q * 4.2, s.r, f.diff + 1.0), (q * 3.4, s.r, zb), 0.7, mat, name="swing_arm")
+        m.box("trim", q * 3.4 - 0.4, s.r - 1.3, zb - 1.3, q * 3.4 + 0.4, s.r + 1.3, zb + 1.3, mat, name="axle_plate")
+        bolt(m, q * 3.9, s.r, zb, 0, 0.5)
+        m.box("trim", q * 4.6 - 0.9, s.r - 0.9, f.diff - 0.2, q * 4.6 + 0.9, s.r + 0.9, f.diff + 1.6, mat, name="swing_arm_pivot")
+    for z, h, w in ((f.nose + 1.6, up, x), (f.cowl + 8.0, y, 6.4), (f.bulk - 1.6, y, 6.4), (f.bulk, s.belt - 2.4, 6.8), (f.tail - 2.6, s.belt - 2.6, 3.6)):
+        cross(m, w, h, z, mat, 0.6)
+    pan(m, s.W - 1.5, s.floor, f.cowl, f.bulk + 0.6, coated((132, 136, 140), ribs=2.4), th=1.8)
+    nose_hoop(m, s.W, up - 1, f.front.nose - 1.6, f.nose + 3.0, mat)
+    horns(m, x, up, f.nose + 0.9, -1, 2.4, mat)
+    horns(m, 3.2, s.belt - 2.6, f.tail - 0.9, 1, 1.8, mat)
+    firewall(m, s.W - 1.6, s.floor, s.belt, f.cowl + 0.4, mat)
+    mounts(m, f, x, s.rail + 1.4, mat)
+    tower(m, 6.8, s.r + 1.0, za, 4.2, mat)
+    lines(m, -5.2, y + 1.0, f.cowl, f.bulk)
+
+
+def roadster(m, f):
+    """Slim boxed rails under an ash frame, the old way: steel to carry it, and timber to hang the body on."""
+    s, mat = f.size, coated((70, 82, 92), 0.08)
+    ash = M.wood((176, 138, 92))
+    za, zb = f.axles
+    path = car_path(f, 5.0, 4.4, 6.2, 7.4)
+    path[1] = (za + 1.0, path[1][1], 4.6)
+    rails(m, path, 0.7, 1.15, mat)
+    pan(m, s.W - 2.0, s.floor, f.cowl, f.bulk + 0.6, M.planks((150, 112, 72), 2.4, "b"), th=1.8, sills=False)
+    for q in (-1, 1):  # the ash sill, the posts for the door, and the hoop behind the seats
+        a, c = sorted((q * (s.W - 3.0), q * (s.W - 1.6)))
+        m.box("trim", a, s.floor - 0.8, f.cowl, c, s.floor + 0.8, f.bulk + 1.0, ash, name="ash_sill", split=15)
+        m.box("trim", a, s.floor + 0.8, f.bulk - 0.6, c, s.belt - 1.6, f.bulk + 0.6, ash, name="ash_post")
+        m.rod("trim", (q * (s.W - 2.3), s.belt - 2.0, f.bulk + 0.2), (q * 5.0, s.belt - 2.4, f.tail - 3.0), (0.5, 0.6), ash, "ash_rail")
+        m.rod("trim", (q * 5.0, s.belt - 2.4, f.tail - 3.0), (q * 5.4, s.r + 2.4, f.tail - 2.6), (0.5, 0.5), ash, "ash_post")
+        for z in (f.cowl + 3.0, f.bulk - 2.0):
+            m.box("trim", *sorted((q * 6.6, q * (s.W - 2.0)))[:1], s.rail + 0.3, z - 0.6, sorted((q * 6.6, q * (s.W - 2.0)))[1], s.rail + 1.1, z + 0.6, mat, name="outrigger")
+            bolt(m, q * (s.W - 2.3), s.floor + 0.9, z, 1, 0.32, M.gold)
+    m.rod("trim", (-(s.W - 2.3), s.belt - 2.0, f.bulk + 0.2), (s.W - 2.3, s.belt - 2.0, f.bulk + 0.2), (0.5, 0.6), ash, "ash_rail")
+    m.rod("trim", (-5.0, s.belt - 2.4, f.tail - 3.0), (5.0, s.belt - 2.4, f.tail - 3.0), (0.5, 0.5), ash, "ash_rail")
+    horns(m, 4.4, s.r + 1.6, f.nose + 1.5, -1, 1.8, mat)
+    horns(m, 6.0, s.r + 2.0, f.tail - 1.5, 1, 2.2, mat)
+    firewall(m, s.W - 2.0, s.floor, s.belt, f.cowl + 0.4, M.brushed((186, 188, 194), 0.08))
+    nose_hoop(m, s.W - 2.4, s.r + 0.6, f.front.nose - 1.8, f.nose + 3.6, mat)
+    for z, x, y in ((f.nose + 6.0, 4.5, s.r + 1.6), (f.cowl - 1.4, 7.2, s.rail + 0.9), (f.cowl + 10.0, 7.4, s.rail + 0.9), (f.bulk - 1.0, 7.4, s.rail + 0.9), (f.tail - 2.6, 6.2, s.r + 2.0)):
+        cross(m, x, y, z, mat, 0.55)
+    for q in (-1, 1):  # the X between the rails
+        m.rod("trim", (q * 7.0, s.rail + 0.9, f.cowl - 1.0), (-q * 7.0, s.rail + 0.9, f.bulk - 1.4), (0.8, 0.35), mat, "x_member")
+    mounts(m, f, 5.6, s.rail + 1.4, mat)
+    tower(m, 6.6, s.r + 1.0, za, 4.0, mat)
+    tower(m, 6.8, s.r + 1.4, zb, 3.6, mat)
+    lines(m, -6.0, s.rail + 1.8, f.cowl + 1, f.bulk)
+
+
 def stand(m):
     """A jack stand: its head at zero, for the game to put under a corner with no wheel. Its foot is cut off by the ground."""
     red = M.flat((196, 42, 36), 0.05)
@@ -511,7 +576,7 @@ def stand(m):
 
 
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
-          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "hauler_frame": hauler, "van_frame": van}
+          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster}
 
 
 def frame(m, f):

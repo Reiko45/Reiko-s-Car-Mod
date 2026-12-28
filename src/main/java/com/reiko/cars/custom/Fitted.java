@@ -45,6 +45,26 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
         return new Fitted(part, Grade.STOCK, part.kind().bolts, PRIMER);
     }
 
+    /**
+     * The light a lamp dyed {@code color} gives: the dye's color as bright and clear as it goes. Undyed, it's white, and dyed black
+     * it's a blacklight.
+     */
+    public static int glow(int color) {
+        int most = Math.max(color >> 16 & 255, Math.max(color >> 8 & 255, color & 255));
+        if (color == PRIMER) {
+            return 0xFFFFFF;
+        } else if (most < 60) {
+            return 0x6A1CFF;
+        }
+        float grey = 0.6F * Math.min(color >> 16 & 255, Math.min(color >> 8 & 255, color & 255));
+        float scale = 255.0F / (most - grey);
+        int out = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            out |= Math.round(Math.max(0.0F, (color >> shift & 255) - grey) * scale) << shift;
+        }
+        return out;
+    }
+
     public boolean isTight() {
         return bolts >= part.kind().bolts;
     }

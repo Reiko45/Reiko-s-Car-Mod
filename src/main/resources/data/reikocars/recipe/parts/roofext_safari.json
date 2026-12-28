@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 6
+    },
+    {
+      "tag": "c:chests/wooden",
+      "count": 2
+    },
+    {
+      "item": "reikocars:tire",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_safari"
+  }
+}

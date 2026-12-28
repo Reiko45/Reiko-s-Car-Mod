@@ -4,6 +4,7 @@
 
 Run build.py after it: a part with a painted layer gets a two-layer item model.
 """
+import colorsys
 import os
 import struct
 import sys
@@ -19,14 +20,14 @@ import partslist as P  # noqa: E402
 
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources/assets/reikocars/")
 OUT = RES + "textures/item/part/"
-BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights"]
+BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5"]
+SIZES = ["one", "back", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5"]
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
          "door": (-104, 6), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
          "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-140, 22), "wheel": (-160, 24),
-         "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14)}
+         "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14), "tips": (-136, 16)}
 
 
 def load(id):
@@ -57,7 +58,58 @@ def load(id):
     return m
 
 
+def underglow(id):
+    """It goes all round a car, and as a whole it's as thin as a thread: here's a pair of its lamps, lit, on their cable."""
+    fine = 4
+    y, x = (np.mgrid[0:I.N * fine, 0:I.N * fine] + 0.5) / fine
+    rgb, on, lit = np.zeros(x.shape + (3,)), np.zeros(x.shape, bool), np.zeros(x.shape, bool)
+    kind = id.split("_")[1]
+    tube = kind in ("neon", "pulse")
+    cable = np.abs(np.hypot(x - 47, y - 33) - 12.5) < 1.3
+    cable &= x > 47
+    rgb[cable], on[cable] = (46, 47, 51), True
+    for cy in (22, 45):
+        # Along the lamp, 0 to 1, and across it, -1 to 1.
+        dx, dy = x - 29.5, y - cy
+        turn = np.radians(-17)
+        along = (dx * np.cos(turn) + dy * np.sin(turn)) / 50 + 0.5
+        across = (dy * np.cos(turn) - dx * np.sin(turn)) / 6.6
+        shape = (np.abs(across) < 1) & (np.abs(along - 0.5) < 0.5)
+        caps = np.abs(along - 0.5) > 0.40
+        light = np.sqrt(np.clip(1 - across ** 2, 0, 1)) if tube else np.where(np.abs(across + 0.1) < 0.55, 1.0, 0.0)
+        glow = shape & ~caps & (light > 0)
+        share = {"neon": 1.0, "pulse": 0.55 + 0.45 * np.cos((along - 0.5) * 13), "chase": 0.25 + 0.75 * np.clip(along * 1.25 - 0.1, 0, 1) ** 2,
+                 "rainbow": 1.0, "rev": 0.35 + 0.65 * np.clip((along - 0.1) / 0.8, 0, 1)}[kind] * np.ones(x.shape)
+        if kind in ("chase", "rev"):  # one lamp after another
+            step = np.floor((along - 0.1) / 0.8 * 6)
+            share = (0.22 + 0.78 * ((step + 0.5) / 6) ** (2 if kind == "chase" else 1)) * np.where(((along - 0.1) / 0.8 * 6) % 1 < 0.2, 0.3, 1)
+            if kind == "rev":
+                glow &= np.abs(across + 0.1) < 0.12 + 0.08 * (step + 1)
+        metal = 150 + 70 * np.sqrt(np.clip(1 - (across + 0.35) ** 2, 0, 1)) - 60 * np.clip(across, 0, 1)
+        rgb[shape] = np.repeat((metal * (1.0 if tube else 0.42))[..., None], 3, -1)[shape]
+        rgb[shape & caps] *= 0.8 if tube else 1.7
+        color = np.ones(x.shape + (3,))
+        if kind == "rainbow":
+            hues = np.array([colorsys.hsv_to_rgb(h / 256, 0.85, 1) for h in range(256)])
+            color = hues[np.clip((along - 0.1) / 0.8 * 235, 0, 255).astype(int)]
+        bright = 255 * share * (0.62 + 0.38 * light if tube else 1.0)
+        rgb[glow] = (bright[..., None] * color)[glow]
+        on |= shape
+        lit |= glow
+
+    def small(a):
+        return a.reshape(I.N, fine, I.N, fine, -1).mean((1, 3)).squeeze()
+
+    whole, glow = small(on.astype(float)) > 0.42, small(lit.astype(float)) > 0.5
+    out = I.outline(small(rgb * on[..., None]) / np.maximum(small(on.astype(float)), 0.3)[..., None], whole, 0.6)
+    if kind == "rainbow":
+        return {id: I.layer(out, whole)}
+    return {id + "_paint": I.layer(out, whole & glow), id + "_rest": I.layer(out, whole & ~glow)}
+
+
 def pictures(id):
+    if id.startswith("underglow"):
+        return underglow(id)
     m = load(id)
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar":
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks

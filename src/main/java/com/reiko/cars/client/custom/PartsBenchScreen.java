@@ -413,8 +413,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         if (part != null) {
             PartPreview.draw(graphics, part, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, x1 - x0 - 6, y1 - y0 - 6, yaw);
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
-            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F,
-                    (x1 - x0) * 0.78F, yaw);
+            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, (x0 + x1) / 2.0F, y0 + (y1 - y0) * 0.36F,
+                    (x1 - x0) * 0.72F, yaw);
         } else {
             graphics.renderItem(stack, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 8);
         }

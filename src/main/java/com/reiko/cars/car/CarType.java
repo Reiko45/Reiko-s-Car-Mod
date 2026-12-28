@@ -171,6 +171,10 @@ public enum CarType {
     HAULER_FRAME(2.5f, 2.2f, 5.1f, 7, 0.90f, 0.012f, 0.040f, 0.20f, 3.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
     VAN_FRAME(2.4f, 2.05f, 4.65f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 3.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    TRIKE_FRAME(2.0f, 1.75f, 3.4f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 5.1f, 6, 144, 0xA7ABB0, 7, false, 0, 3, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    ROADSTER_FRAME(2.1f, 1.55f, 3.85f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, 0), seat(-6, 0));
 
     /** Every finished vehicle, in order: all but the frames for building your own. */
@@ -204,7 +208,7 @@ public enum CarType {
     public final boolean offRoad;
     /** Rows of 9 slots in the truck bed (or saddlebags), or 0 for none. */
     public final int storageRows;
-    /** 4 for a car, 2 for a motorcycle. */
+    /** 4 for a car, 2 for a motorcycle, 3 for a three-wheeler. */
     public final int wheels;
     private final FuelType fuel;
     @Nullable

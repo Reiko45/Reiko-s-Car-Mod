@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -281,9 +282,16 @@ public final class CustomLook {
         return (h & 0xFFFFFF) / (float) 0x1000000;
     }
 
-    /** Where the license plate goes on a bumper: on whatever's furthest out in the middle of it. */
+    /** Where the license plate goes on a bumper: where its shape says, or on whatever's furthest out in the middle of it. */
     @Nullable
     private PlateMounts.Mount plate(PartSlot slot, float out) {
+        for (Piece piece : layout.pieces) {
+            float[] plate = piece.slot == slot ? piece.mesh.plate : null;
+            if (plate != null) {
+                float[] at = layout.point(piece, 0.0F, plate[0], plate[1]);
+                return new PlateMounts.Mount(at[1], at[2] + 0.1F * out, plate[2], plate[3] - 0.2F);
+            }
+        }
         float far = -Float.MAX_VALUE;
         float low = Float.MAX_VALUE;
         float high = -Float.MAX_VALUE;
@@ -343,6 +351,9 @@ public final class CustomLook {
         model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
+        if (build.has(PartSlot.UNDERGLOW)) {
+            model.renderGlow(new Underglow(layout, build, 0.0F, 1.0F), pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
+        }
         pose.popPose();
     }
 }

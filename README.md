@@ -688,11 +688,11 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 12 frames and 229 parts.
+are 14 frames and 275 parts.
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
-2. Put a frame down. It stands on jacks until it has four wheels.
+2. Put a frame down. It stands on jacks until it has all its wheels.
 3. Hold a part and look at the frame. A see-through **green** ghost shows where it goes; right-click to put it there. If
    it's **red**, the panel beside the crosshair says why.
 4. It's on finger-tight. Look at it with the wrench in your hand and hold right-click until every bolt is done up.
@@ -730,6 +730,8 @@ are 12 frames and 229 parts.
 | Off-Road Frame | 4 | 4 | Stands tall on big wheels, with four seats. Tows small trailers. |
 | Heavy Hauler Frame | 4 | 4 | Doubled rails and a tow hitch. Pulls any small trailer without slowing much. |
 | Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
+| Three-Wheeler Frame | 2 | 2 | Two wheels in front, one behind on a chain, and two seats. Light and quick to turn. |
+| Classic Roadster Frame | 2 | 4 | A long nose, a short tail and curves all over. Two seats, and room for any engine. |
 
 The mechanical parts, all but the tanks and nitrous, come in four **grades**: **Junk** (half the materials; weak, heavy
 and soon worn out), **Stock**, **Sport** (12% better, for gold gears) and **Race** (25% better and lighter, for gold and
@@ -751,29 +753,31 @@ diamond gears).
 | Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
 | Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
+| Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
 | Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Lifted Suspension, Heavy-Duty Springs |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel |
 | Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire |
-| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End |
+| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Rally Lights |
-| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper |
+| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper |
 | Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood |
-| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders |
-| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders |
+| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens |
 | Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door |
 | Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Folded Top, Targa Bar, High Roof, Scooped Roof |
-| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders |
+| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps |
 | Roll Cages | Roll Bar, Full Roll Cage |
-| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear |
+| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights |
-| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper |
+| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper |
 | Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing |
 | Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors |
-| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns |
+| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign |
+| Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
 | Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats |
 | Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke |
 | Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard |
@@ -789,6 +793,14 @@ diamond gears).
 - **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
 - **Electric builds:** a motor, a **battery pack** where the tank goes, and a **Single-Speed Drive**. Charge it at a
   Charging Station.
+- **Widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each a set of fenders, bumpers and skirts. The fenders
+  push the wheels out under them, on any frame, and the pieces mix with other parts.
+- **Exhaust tips** go on the ends of whatever pipes the car has, and change how loud it is. Flame-Thrower Tips and Dragon
+  Tips spit fire when you lift off the gas at speed.
+- **Underglow** lights up the ground round the car while the engine runs, and at night when it's parked. Dye it for its
+  color (black makes a blacklight); painting the whole car leaves it alone. It can stay steady, pulse, run round the car,
+  roll through the rainbow, or brighten with speed.
+- **The three-wheeler** has one wheel, brake, rim and tire at the back, so it needs three of each.
 - **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
   springs pull better.
@@ -1689,6 +1701,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
+./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=trade      # painting a livery on a custom car, trading one in, selling one, drawing a blueprint, its code and its shopping list
@@ -1824,7 +1837,7 @@ python3 tools/custom/build.py                           write what parts do and 
 python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
 ```
 
-`custom_dims.py` has the 12 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+`custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car.

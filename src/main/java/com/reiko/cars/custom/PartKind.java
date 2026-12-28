@@ -45,7 +45,9 @@ public enum PartKind {
     ROOF_EXTRA(Group.EXTERIOR, 2, false),
     SEATS(Group.INTERIOR, 4, false),
     STEERING_WHEEL(Group.INTERIOR, 1, false),
-    DASHBOARD(Group.INTERIOR, 2, false);
+    DASHBOARD(Group.INTERIOR, 2, false),
+    UNDERGLOW(Group.EXTERIOR, 2, false),
+    EXHAUST_TIPS(Group.EXTERIOR, 1, false);
 
     /** The Parts Bench's pages. */
     public enum Group {

@@ -173,6 +173,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                         LightTexture.FULL_BRIGHT, overlay);
             }
         }
+        model.renderGlow(car, partialTick, poseStack, buffers, texture, light, overlay);
         if (model.hasBeacons()) {
             // With the siren on (or the paver paving), the two sets of beacons flash in turn, a few times a second.
             boolean firstOn = (car.level().getGameTime() + car.getId()) / 4 % 2 == 0;

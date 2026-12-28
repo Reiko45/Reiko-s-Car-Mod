@@ -35,7 +35,7 @@
     {
       "type": "patchouli:image",
       "images": [
-        "reikocars:textures/gui/guide/custom_flames.png"
+        "reikocars:textures/gui/guide/custom_livery.png"
       ],
       "border": true,
       "text": "Every hot rod needs some."

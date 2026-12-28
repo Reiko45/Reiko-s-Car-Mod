@@ -430,4 +430,97 @@ public final class CustomCarGameTests {
         car.discard();
         helper.succeed();
     }
+
+    /** Every part there is has a shape for every frame it goes on, so nothing's ever fitted and not there to be seen. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void everyPartHasAShapeOnEveryFrame(GameTestHelper helper) {
+        List<String> missing = new ArrayList<>();
+        for (CarType type : frames()) {
+            FrameKind frame = FrameKind.of(type);
+            Build whole = Examples.of(type).with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4")))
+                    .with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock")));
+            Layout layout = Layout.of(frame, whole);
+            for (CustomPart part : CustomParts.ALL) {
+                for (PartSlot slot : PartSlot.of(part.kind())) {
+                    if (!frame.has(slot)) {
+                        check(helper, layout.pieces(slot, part).isEmpty(), type.id() + " has no " + slot.id());
+                        continue;
+                    }
+                    List<Layout.Piece> pieces = layout.pieces(slot, part);
+                    if (pieces.isEmpty() || pieces.stream().anyMatch(piece -> piece.mesh.faces == 0)) {
+                        missing.add(part.id() + " on " + type.id());
+                    }
+                    if (slot == PartSlot.EXHAUST) {
+                        check(helper, !Layout.of(frame, whole.with(slot, Fitted.tight(part))).pipes().isEmpty(), part.id() + " on " + type.id() + " ends somewhere");
+                    }
+                }
+            }
+        }
+        check(helper, missing.isEmpty(), "no shape: " + missing);
+        helper.succeed();
+    }
+
+    /** A three-wheeler has one of everything at the back: it's built, stood up and driven on three wheels. */
+    @GameTest(template = EMPTY)
+    public static void threeWheelersHaveThree(GameTestHelper helper) {
+        CustomCar car = car(helper, CarType.TRIKE_FRAME);
+        car.setBuild(Examples.of(CarType.TRIKE_FRAME));
+        FrameKind frame = car.frame();
+        check(helper, frame.single && frame.has(PartSlot.RIM_RL) && !frame.has(PartSlot.RIM_RR) && !frame.has(PartSlot.TIRE_RR) && !frame.has(PartSlot.BRAKES_RR),
+                "one wheel at the back");
+        check(helper, car.stats().canRun() && car.stats().problems.isEmpty(), "it runs without a fourth: " + car.stats().problems);
+        check(helper, car.layout().hub(2)[0] == 0.0F && car.layout().hub(0)[0] < 0.0F, "in the middle");
+        car.setBuild(car.build().without(PartSlot.TIRE_RL));
+        check(helper, car.layout().needsStand(2) && !car.layout().needsStand(3), "one stand holds the back up");
+        check(helper, car.stats().problems.size() == 1 && !car.stats().canRun(), "and it wants its tire: " + car.stats().problems);
+        check(helper, Assembly.refusal(frame, car.build(), PartSlot.TIRE_RR, CustomParts.get("tire_standard")) != null
+                && Assembly.refusal(frame, car.build(), PartSlot.TIRE_RL, CustomParts.get("tire_standard")) == null, "just the one");
+        check(helper, !frame.slotName(PartSlot.TIRE_RL).equals(PartSlot.TIRE_RL.displayName())
+                && FrameKind.of(CarType.SPORT_FRAME).slotName(PartSlot.TIRE_RL).equals(PartSlot.TIRE_RL.displayName()), "which isn't on the left");
+        car.discard();
+        helper.succeed();
+    }
+
+    /** Widebody kits, exhaust tips, underglow and aero screens do what they say. */
+    @GameTest(template = EMPTY)
+    public static void stylesDoWhatTheySay(GameTestHelper helper) {
+        FrameKind frame = FrameKind.of(CarType.COMPACT_FRAME);
+        Build plain = Examples.of(CarType.COMPACT_FRAME).without(PartSlot.FENDERS);
+        for (String kit : List.of("riveted", "boxed", "attack", "trophy")) {
+            CustomPart fenders = CustomParts.get("fenders_" + kit);
+            Build wide = plain.with(PartSlot.FENDERS, Fitted.tight(fenders));
+            for (int wheel = 0; wheel < 4; wheel++) {
+                float was = Layout.of(frame, plain).hub(wheel)[0];
+                float now = Layout.of(frame, wide).hub(wheel)[0];
+                check(helper, Math.abs(Math.abs(now) - Math.abs(was) - fenders.stat("wide")) < 1.0E-4 && Math.signum(now) == Math.signum(was), kit + " wheels stand out");
+            }
+        }
+        // Tips go on an exhaust, and come off before it does.
+        CustomPart tips = CustomParts.get("tips_megaphone");
+        check(helper, Assembly.refusal(frame, plain.without(PartSlot.EXHAUST), PartSlot.EXHAUST_TIPS, tips) != null, "nothing to put tips on");
+        check(helper, Assembly.refusal(frame, plain, PartSlot.EXHAUST_TIPS, tips) == null, "tips go on an exhaust");
+        Build tipped = plain.with(PartSlot.EXHAUST_TIPS, Fitted.tight(tips));
+        check(helper, Assembly.stuck(frame, tipped, PartSlot.EXHAUST) != null, "and come off first");
+        BuildStats quiet = new BuildStats(frame, plain);
+        BuildStats loud = new BuildStats(frame, tipped);
+        check(helper, loud.loudness > quiet.loudness && loud.horsepower >= quiet.horsepower, "a megaphone's louder: " + quiet.loudness + " " + loud.loudness);
+        // Aero screens are no good under a roof.
+        Build open = plain.without(PartSlot.ROOF_EXTRA).without(PartSlot.ROOF).with(PartSlot.WINDSHIELD, Fitted.tight(CustomParts.get("windshield_aero")));
+        check(helper, Assembly.refusal(frame, open, PartSlot.ROOF, CustomParts.get("roof_hard")) != null
+                && Assembly.refusal(frame, open, PartSlot.ROOF, CustomParts.get("roof_open")) == null, "aero screens hold no roof up");
+        // Painting the car leaves its light alone, and the light's as bright as its color goes.
+        Build lit = plain.with(PartSlot.UNDERGLOW, Fitted.tight(CustomParts.get("underglow_neon")).withColor(0x3AB3DA));
+        check(helper, lit.painted(0x111111).get(PartSlot.UNDERGLOW).color() == 0x3AB3DA && lit.painted(0x111111).get(PartSlot.HOOD).color() == 0x111111,
+                "underglow keeps its color");
+        check(helper, Fitted.glow(Fitted.PRIMER) == 0xFFFFFF && (Fitted.glow(0xB02E26) >> 16 & 255) == 255, "as bright as it goes");
+        check(helper, Assembly.takesPaint(Layout.of(frame, lit), PartSlot.UNDERGLOW)
+                && !Assembly.takesPaint(Layout.of(frame, plain.with(PartSlot.UNDERGLOW, Fitted.tight(CustomParts.get("underglow_rainbow")))), PartSlot.UNDERGLOW),
+                "you can't dye a rainbow");
+        CustomCar car = car(helper, CarType.COMPACT_FRAME);
+        car.setBuild(lit);
+        car.setCharge(0.0F);
+        check(helper, !car.isGlowing(), "a flat battery lights nothing");
+        car.discard();
+        helper.succeed();
+    }
 }

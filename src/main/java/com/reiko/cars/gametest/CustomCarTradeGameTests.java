@@ -181,6 +181,7 @@ public final class CustomCarTradeGameTests {
             ShopActionResult painted = TuningService.setLivery(driver, bench, car, livery);
             check(helper, painted.success() && car.livery().equals(livery), "painted: " + painted.message().getString());
             helper.assertValueEqual(car.toItem().get(ModDataComponents.LIVERY.get()), livery, "the livery on the item");
+            check(helper, earned(helper, driver, "flames_make_it_faster"), "flames are an advancement");
             driver.getInventory().add(new ItemStack(ModItems.kit(TuningKit.TURBO)));
             check(helper, !TuningService.fitOwn(driver, bench, car, TuningKit.TURBO).success() && TuningService.carried(driver, TuningKit.TURBO) == 1,
                     "kits still don't go on it");
@@ -251,6 +252,7 @@ public final class CustomCarTradeGameTests {
             check(helper, drawn != null && drawn.build().equals(car.build().tightened()) && drawn.color() == car.color() && drawn.livery().equals(car.livery())
                     && drawn.author().equals(builder.getGameProfile().getName()), "it's all there: " + drawn);
             check(helper, builder.getMainHandItem().getCount() == 2, "one blank used");
+            check(helper, earned(helper, builder, "on_paper") && !earned(helper, stranger, "on_paper"), "and that's an advancement");
 
             // Two blanks and the blueprint make two more, and it's kept.
             var recipes = helper.getLevel().getRecipeManager();
@@ -318,6 +320,10 @@ public final class CustomCarTradeGameTests {
             }
         }
         helper.succeed();
+    }
+
+    private static boolean earned(GameTestHelper helper, ServerPlayer player, String advancement) {
+        return player.getAdvancements().getOrStartProgress(helper.getLevel().getServer().getAdvancements().get(ReikoCars.id(advancement))).isDone();
     }
 
     private static ShoppingList.Line line(ShoppingList list, String part) {

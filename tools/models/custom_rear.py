@@ -36,9 +36,10 @@ def lower(m, r, z1=None, face=True, round_=0.0, bands=(0, 1, 2, 3), lift=0.0):
     if e:
         d = r.deck + lift
         secs.append(sect(L, s.W * 0.95 - round_, d - 0.2, s.sill + 0.5, s.mid, 1.0, 0.9))
-    b = Body(m, secs, [(s.r, r.axle, r.R)])
+    b = Body(m, secs, [] if r.single else [(s.r, r.axle, r.R)])
     b.skin(bands=bands)
-    P.well(m, s.W - 5.4, s.W - 0.3, s.r, r.axle, r.R + 0.1)
+    if not r.single:
+        P.well(m, s.W - 5.4, s.W - 0.3, s.r, r.axle, r.R + 0.1)
     if e and face:
         b.cap(L)
         m.box("trim", -s.W * 0.62, s.sill + 0.8, L - 0.4, s.W * 0.62, s.sill + 2.8, L + 0.25, M.iron, name="bumper_beam")
@@ -249,6 +250,45 @@ def rear_round(m, r):
     lid(m, r, b, 0.0)
 
 
+def rear_boat(m, r):
+    """A boat's tail turned over: the roof runs back to a point, with a spine down the middle and glass either side."""
+    s, L = r.size, r.len
+    b = lower(m, r)
+    lid(m, r, b, 0.0)
+    shelf(m, r, 1.0)
+    h = cab(m, r, 2.0)
+    roof_tail(m, r, 2.0, 2.0)
+    top, y1 = 2.0, s.eave - 0.1
+    ze, ye = L - 0.9, r.deck + 0.45  # where it comes to its point
+    xt, xe = h.x(y1), 0.9
+    foot = lambda t: (s.xb + (xe - s.xb) * t ** 1.35, deck(r, (ze - 0.4) * t) + 0.12, (ze - 0.4) * t)  # along the deck, bowed out
+    crest = lambda t: (xt + (xe - xt) * t, y1 + (ye - y1) * t ** 0.94, top + (ze - top) * t)  # along the roof's edge
+    n = 4
+    for q in (-1, 1):
+        flip = lambda p: (q * p[0], p[1], p[2])
+        m.panel("up_paint", [flip(p) for p in ((s.xb, s.belt + 0.1, FRONT), (h.x(s.eave), s.eave, FRONT), (h.x(s.eave), s.eave, 0.0), crest(0), foot(0))], M.paint, out=(q, 0.2, 0), back=LINING, name="boat_side")
+        for i in range(n):
+            a, c = i / n, (i + 1) / n
+            m.surface("up_paint", [flip(foot(a)), flip(crest(a)), flip(crest(c)), flip(foot(c))], M.paint, out=(q, 0.5, 0.2), back=LINING, name="boat_side", tol=0.3)
+            m.rod("up_paint", flip(crest(a)), flip(crest(c)), 0.3, M.paint, "boat_edge")
+            # the glass, from the edge in to the spine
+            e = 0.55
+            if i < n - 1:
+                u, v = crest(a), crest(c)
+                m.surface("up_trim", [(q * (u[0] - 0.4), u[1] - 0.05, u[2]), (q * e, u[1] + 0.25, u[2]), (q * e, v[1] + 0.25, v[2]), (q * (v[0] - 0.4), v[1] - 0.05, v[2])], M.glass(), out=(q * 0.1, 1, 0.8), name="rear_window", tol=0.3)
+            else:
+                u, v = crest(a), crest(c)
+                m.surface("up_paint", [(q * u[0], u[1], u[2]), (0, u[1] + 0.35, u[2]), (0, v[1] + 0.35, v[2]), (q * v[0], v[1], v[2])], M.paint, out=(q * 0.1, 1, 0.8), name="boat_tail", tol=0.3)
+    for i in range(n):
+        u, v = crest(i / n), crest((i + 1) / n)
+        m.rod("up_paint", (0, u[1] + 0.3, u[2]), (0, v[1] + 0.3, v[2]), (0.32, 0.6), M.paint, "boat_spine")
+    a, c = crest(0.75), crest(1.0)
+    m.rod("up_trim", (-a[0] + 0.3, a[1] + 0.1, a[2]), (a[0] - 0.3, a[1] + 0.1, a[2]), (0.24, 0.4), SEAL, "window_seal")
+    m.panel("up_paint", [(-c[0], c[1], c[2]), (c[0], c[1], c[2]), (0.5, r.deck - 0.1, L), (-0.5, r.deck - 0.1, L)], M.paint, out=(0, 0.2, 1), name="boat_tail")
+    m.box("up_lights", -0.6, c[1] - 0.1, c[2] - 0.2, 0.6, c[1] + 0.3, c[2] + 0.45, M.glow_red, name="third_brake_light")
+    side_seams(m, [], faint=[[(FRONT, s.belt - 2.4), (L - 0.5, r.deck - 2.2)]])
+
+
 def cab_back(m, r):
     """The back wall of a pickup's cab, with its window."""
     s = r.size
@@ -283,6 +323,9 @@ def rear_bed(m, r):
             m.rod("trim", (q * (x + 0.3), da + 0.15, a), (q * (x + 0.3), dc + 0.15, c), (0.2, 0.6), M.black, "bed_cap")
         h = min(s.r + r.R + 0.3, deck(r, r.axle) - 0.8)
         lo, hi = max(z0 + 0.2, r.axle - r.R), min(L - 1.4, r.axle + r.R)
+        if r.single:
+            m.box("trim", -4.6 if q < 0 else 0, fl, lo, 0 if q < 0 else 4.6, h, hi, liner, name="wheel_box")
+            continue
         m.box("trim", *sorted((q * (x - 2.6), q * x))[:1], fl, lo, sorted((q * (x - 2.6), q * x))[1], h, hi, liner, name="wheel_box")
     m.box("trim", -x, fl, z0 - 0.3, x, s.belt, z0, liner, name="bed_front", split=15)
     m.box("trim", -x, fl, L - 1.3, x, r.deck - 0.3, L - 0.9, liner, name="tailgate", split=15)

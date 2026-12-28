@@ -29,6 +29,7 @@ final class LiveryPaint {
     private final float side;
     private final int stripes;
     private final int second;
+    private final boolean covered;
     /** Where the race number is on each side, and its radius: set by {@link #findNumber}. */
     private float numberY;
     private float numberZ;
@@ -39,6 +40,7 @@ final class LiveryPaint {
 
     LiveryPaint(Layout layout, Livery livery) {
         this.frame = layout.frame;
+        this.covered = layout.build.isCovered();
         this.livery = livery;
         this.side = frame.belt - frame.floor;
         this.stripes = dye(livery.stripes());
@@ -78,7 +80,7 @@ final class LiveryPaint {
             case SWEEP -> ny > 0.75F && share > 0.6F ? -9.0F : (sweep((z - frame.nose) / (frame.tail - frame.nose)) - share) * side;
             case ROOF -> switch (slot) {
                 case ROOF, WINDSHIELD, DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR, MIRRORS -> y - frame.belt - 0.6F;
-                case REAR_BODY -> y - Math.max(frame.belt, frame.deck) - 0.9F;
+                case REAR_BODY -> covered ? y - Math.max(frame.belt, frame.deck) - 0.9F : -9.0F; // an open car's back has no roof to carry on
                 default -> -9.0F;
             };
             case SLANT -> (z - Mth.lerp(0.56F, frame.nose, frame.tail) + (y - frame.floor) * 0.8F) * 0.78F;

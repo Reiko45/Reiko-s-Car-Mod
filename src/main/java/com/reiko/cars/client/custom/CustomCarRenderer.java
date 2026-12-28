@@ -29,6 +29,15 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         CustomLook.of(car.carType(), car.build()).renderer(context, car.build(), car.color(), car.livery(),
                         Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands)
                 .render(car, entityYaw, partialTick, poseStack, buffers, light);
+        Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(car)));
+    }
+
+    /** Its own light drives the shadow out from under it in the dark. */
+    @Override
+    protected float getShadowRadius(CarEntity entity) {
+        float shadow = super.getShadowRadius(entity);
+        CustomCar car = (CustomCar) entity;
+        return car.isGlowing() ? shadow * net.minecraft.util.Mth.clamp((car.daylight() - 0.5F) * 2.5F, 0.0F, 1.0F) : shadow;
     }
 
     @Override
