@@ -1,0 +1,97 @@
+{
+  "parent": "reikocars:fresh_paint",
+  "display": {
+    "icon": {
+      "id": "reikocars:spray_gun"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_that_glitters.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_that_glitters.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "paint_gloss": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_gloss"
+      }
+    },
+    "paint_matte": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_matte"
+      }
+    },
+    "paint_metallic": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_metallic"
+      }
+    },
+    "paint_flake": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_flake"
+      }
+    },
+    "paint_candy": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_candy"
+      }
+    },
+    "paint_pearl": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_pearl"
+      }
+    },
+    "paint_chrome": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_chrome"
+      }
+    },
+    "paint_shift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "paint_shift"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "paint_gloss"
+    ],
+    [
+      "paint_matte"
+    ],
+    [
+      "paint_metallic"
+    ],
+    [
+      "paint_flake"
+    ],
+    [
+      "paint_candy"
+    ],
+    [
+      "paint_pearl"
+    ],
+    [
+      "paint_chrome"
+    ],
+    [
+      "paint_shift"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

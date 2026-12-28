@@ -58,6 +58,8 @@ public final class ModNetwork {
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
+        registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
+        registrar.playToServer(PaintBoothPayload.TYPE, PaintBoothPayload.STREAM_CODEC, ModNetwork::handlePaintBooth);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
@@ -674,6 +676,18 @@ public final class ModNetwork {
     private static void handleDyno(DynoActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.dyno.DynoMenu menu) {
             menu.act(player, payload.action(), payload.value());
+        }
+    }
+
+    private static void handleMachining(MachiningPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.machining.MachineMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handlePaintBooth(PaintBoothPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.paint.PaintBoothMenu menu) {
+            menu.act(player, payload.action(), payload.paint(), new com.reiko.cars.paint.PaintScope(payload.scope()));
         }
     }
 

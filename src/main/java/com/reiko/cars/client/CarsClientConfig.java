@@ -12,6 +12,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.IntValue SIREN_VOLUME;
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
+    public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -28,6 +29,9 @@ public final class CarsClientConfig {
         SHIFTING = builder.comment("How you shift a custom car with a manual gearbox: AUTOMATIC (it shifts itself), STICK (you shift, and the",
                         "clutch works itself) or CLUTCH (you do both, and can miss a gear or stall). A key at the wheel changes it too.")
                 .defineEnum("shifting", com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
+        PAINT_REFLECTIONS = builder.comment("Draw what shiny paint finishes mirror, and the glitter in them. Turn it off to go easier on a slow computer, or",
+                        "if a shader pack doesn't draw them right: the colors still change with where you look from.")
+                .define("paintReflections", true);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -79,6 +83,10 @@ public final class CarsClientConfig {
 
     public static boolean carsOnMinimap() {
         return !SPEC.isLoaded() || CARS_ON_MINIMAP.get();
+    }
+
+    public static boolean paintReflections() {
+        return !SPEC.isLoaded() || PAINT_REFLECTIONS.get();
     }
 
     /** 1 at the normal car alarm volume. */

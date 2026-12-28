@@ -7,6 +7,7 @@ import com.reiko.cars.dmv.DmvOfficeBlockEntity;
 import com.reiko.cars.dmv.DmvService;
 import com.reiko.cars.license.LicenseService;
 import com.reiko.cars.network.LotActionPayload;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.plate.Plates;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.rental.RentalService;
@@ -17,11 +18,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -267,7 +266,7 @@ public final class DmvScreen extends ShopScreenBase<DmvMenu> {
             name = Component.translatable("gui.reikocars.vehicle_of", name, menu.carIndex() + 1, menu.carCount());
         }
         ItemStack stack = new ItemStack(ModItems.car(type));
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(menu.carColor(), false));
+        Paint.put(stack, menu.carColor());
         graphics.renderFakeItem(stack, 8, TOP - 4);
         int right = imageWidth - 8 - (previous.visible ? 30 : 0);
         graphics.drawString(font, fit(name, right - 28), 28, TOP, LABEL_COLOR, false);

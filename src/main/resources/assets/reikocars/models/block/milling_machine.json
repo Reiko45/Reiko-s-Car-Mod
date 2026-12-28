@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/milling_machine",
+    "particle": "reikocars:block/milling_machine"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.1,
+        -2.33,
+        0.0
+      ],
+      "scale": [
+        0.469,
+        0.469,
+        0.469
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.12,
+        1.76,
+        -0.06
+      ],
+      "scale": [
+        0.157,
+        0.157,
+        0.157
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.28,
+        -2.84,
+        -0.13
+      ],
+      "scale": [
+        0.359,
+        0.359,
+        0.359
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.07,
+        2.2,
+        -1.85
+      ],
+      "scale": [
+        0.236,
+        0.236,
+        0.236
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.08,
+        -1.99,
+        -0.2
+      ],
+      "scale": [
+        0.251,
+        0.251,
+        0.251
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -0.08,
+        -1.99,
+        0.2
+      ],
+      "scale": [
+        0.251,
+        0.251,
+        0.251
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/milling_machine.obj",
+  "render_type": "minecraft:cutout"
+}

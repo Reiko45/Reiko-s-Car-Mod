@@ -8,6 +8,7 @@ import com.reiko.cars.car.CarSignals;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.WorkVehicles;
 import com.reiko.cars.client.model.CarModel;
+import com.reiko.cars.client.paint.PaintShine;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.LightTexture;
@@ -58,6 +59,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
         this.shadowRadius = type.width * 0.55F;
+        model.shine.shape(0.0F, 1.5F - type.height / 2.0F, 0.0F, type.width, type.height, type.length);
     }
 
     /** One that draws {@code model}, a custom car put together from its parts, with {@code plates} on its bumpers. */
@@ -100,7 +102,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 40.0F * car.getHurtDir()));
         }
         sit(poseStack, car, partialTick);
-        model.showDetail(near(entityRenderDispatcher, car));
+        boolean near = near(entityRenderDispatcher, car);
+        model.showDetail(near);
         boolean wrecked = wreck.setup(car);
         if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {
             model.inCab(poseStack, () -> drawPlates(car, poseStack, buffers, light, wrecked)); // it's on its counterweight
@@ -125,9 +128,24 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         int overlay = OverlayTexture.NO_OVERLAY;
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
-        model.renderPaint(poseStack, bent(wrecked, buffers.getBuffer(solid), CarWreck.SOLID), light, overlay, 0xFF000000 | car.color());
+        int paint = trying == null ? car.color() : trying;
+        PaintShine shine = model.shine;
+        glass.measure(shine);
+        shine.begin(poseStack.last(), light);
+        model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, paint);
+        boolean shines = near && PaintShine.isOn();
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines && model.wears(coat, paint)) {
+                model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, paint);
+            }
+        }
         model.renderLivery(poseStack, painted -> bent(wrecked, buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay));
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (shines) {
+                model.renderWheelCoat(coat, poseStack, buffers, light, overlay);
+            }
+        }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
             wreck.drawOverlays(buffers, consumer -> {
@@ -222,6 +240,36 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     /** {@code consumer}, bent by the crash damage (and whatever else {@code mode} does: see {@link CarWreck}) if the car has any. */
     private com.mojang.blaze3d.vertex.VertexConsumer bent(boolean wrecked, com.mojang.blaze3d.vertex.VertexConsumer consumer, int mode) {
         return wrecked ? wreck.bend(consumer, mode) : consumer;
+    }
+
+    /** The paint to draw a car in instead of its own, while a screen shows what it'd look like; or null. */
+    @org.jetbrains.annotations.Nullable
+    private static Integer trying;
+
+    /**
+     * Draws {@code car} on a screen in {@code paint}: about (cx, cy), {@code width} from end to end, turned to {@code yaw} degrees and seen
+     * a little from above.
+     */
+    public static void preview(net.minecraft.client.gui.GuiGraphics graphics, CarEntity car, int paint, float cx, float cy, float width, float yaw) {
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 150.0F);
+        float scale = width / Math.max(2.4F, Math.max(car.carType().length * 0.94F, car.carType().height * 1.9F));
+        pose.scale(scale, scale, -scale);
+        pose.mulPose(Axis.ZP.rotation((float) Math.PI));
+        pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
+        pose.translate(0.0F, -car.carType().height * 0.5F, 0.0F);
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        trying = paint;
+        try {
+            net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(car).render(car, yaw, 1.0F, pose, graphics.bufferSource(),
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            graphics.flush();
+        } finally {
+            trying = null;
+        }
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+        pose.popPose();
     }
 
     /** How near (in blocks) a vehicle's small parts are drawn: past this they're about a pixel on the screen. */

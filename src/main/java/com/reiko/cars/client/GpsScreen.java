@@ -7,6 +7,7 @@ import com.reiko.cars.gps.PlaceKind;
 import com.reiko.cars.network.GpsCarsPayload;
 import com.reiko.cars.network.GpsPlacesPayload;
 import com.reiko.cars.network.GpsRequestPayload;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,12 +22,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -218,7 +217,7 @@ public final class GpsScreen extends Screen {
                 UUID riding = minecraft.player.getRootVehicle() instanceof CarEntity car ? car.getUUID() : null;
                 for (GpsCarsPayload.Entry car : GpsInbox.cars()) {
                     ItemStack icon = new ItemStack(ModItems.car(car.type()));
-                    icon.set(DataComponents.DYED_COLOR, new DyedItemColor(car.color(), false));
+                    Paint.put(icon, car.color());
                     Component detail = car.id().equals(riding) ? Component.translatable("gps.reikocars.car_riding")
                             : !car.dimension().equals(dimension) ? Component.translatable("gps.reikocars.in_dimension", dimensionName(car.dimension()))
                             : car.rented() ? Component.translatable("gps.reikocars.car_rented")

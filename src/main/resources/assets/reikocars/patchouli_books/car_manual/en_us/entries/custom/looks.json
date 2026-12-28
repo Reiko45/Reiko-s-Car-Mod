@@ -18,7 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Paint:$() every panel has a color of its own. Hold a dye and click $(k:key.use) on a part to paint that part; sneak and click to paint the whole car. Click with other dyes to mix colors.$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. You can't get in until it has seats."
+      "text": "$(l)Paint:$() every panel has a color of its own. Hold a dye and click $(k:key.use) on a part to paint that part; sneak and click to paint the whole car. For chrome, candy and the rest there's the $(l:custom/paint_booth)Paint Booth$(/l).$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. You can't get in until it has seats."
     },
     {
       "type": "patchouli:image",

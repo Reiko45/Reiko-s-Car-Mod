@@ -27,12 +27,17 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FIRE_SIREN = register("car.fire_siren");
     /** The fire hose spraying: rushing water, looped. */
     public static final Supplier<SoundEvent> HOSE_SPRAY = register("fire_hose.spray");
+    /** A spray gun: one short hiss. A Paint Booth's are the same, one after another. */
+    public static final Supplier<SoundEvent> SPRAY = register("spray_gun.spray");
     /** The ice cream truck's jingle (Greensleeves). */
     public static final Supplier<SoundEvent> ICE_CREAM_JINGLE = register("car.ice_cream_jingle");
     /** The dump truck's bed going up or down. */
     public static final Supplier<SoundEvent> HYDRAULIC = register("car.hydraulic");
     /** The garbage truck's packer crushing a load. */
     public static final Supplier<SoundEvent> COMPACTOR = register("car.compactor");
+    /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
+    public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
+    public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");
     public static final Supplier<SoundEvent> SIGNAL_TICK = register("car.signal_tick");
     public static final Supplier<SoundEvent> SIGNAL_TOCK = register("car.signal_tock");
     public static final Supplier<SoundEvent> ALARM = register("car.alarm");

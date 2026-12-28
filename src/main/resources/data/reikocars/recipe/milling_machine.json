@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "L": {
+      "tag": "c:dyes/green"
+    }
+  },
+  "pattern": [
+    "GRI",
+    "IDL",
+    "BBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:milling_machine"
+  }
+}

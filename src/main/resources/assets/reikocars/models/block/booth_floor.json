@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/booth_floor",
+    "particle": "reikocars:block/booth_floor"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/booth_floor.obj",
+  "render_type": "minecraft:cutout"
+}

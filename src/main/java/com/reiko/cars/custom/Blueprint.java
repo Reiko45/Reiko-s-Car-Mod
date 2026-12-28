@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.paint.Paint;
 import com.reiko.cars.tuning.Livery;
 import io.netty.buffer.ByteBuf;
 import java.io.ByteArrayInputStream;
@@ -67,8 +68,8 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
     public Blueprint {
         name = tidy(name);
         author = tidy(author);
-        build = build.tightened().clean(); // (of the car as it should be)
-        color &= 0xFFFFFF;
+        build = build.tightened().clean().unsigned(); // (of the car as it should be, whoever makes its parts)
+        color = Paint.tidy(color);
     }
 
     private static String tidy(String text) {
