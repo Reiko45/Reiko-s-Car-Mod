@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:chopper_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_two_wheels.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_two_wheels.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_bike": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_bike"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_bike"
+    ]
+  ]
+}

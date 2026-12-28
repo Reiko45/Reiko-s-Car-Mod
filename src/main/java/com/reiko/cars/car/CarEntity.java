@@ -2537,7 +2537,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         leanO = lean;
         if (type.isBike()) {
             // Into the turn, more the faster it's going; parked with nobody on, over on its kickstand.
-            float leanTarget = riders().isEmpty() ? -KICKSTAND_LEAN
+            float leanTarget = riders().isEmpty() ? -parkedLean()
                     : -steerAngle / 0.5F * MAX_LEAN * (float) Math.min(1.0, Math.abs(measuredSpeed) / 0.35);
             lean += (leanTarget - lean) * 0.25F;
         }
@@ -2627,6 +2627,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** A motorcycle's lean in degrees, positive to its right; 0 for a car. */
     public float lean(float partialTick) {
         return Mth.lerp(partialTick, leanO, lean);
+    }
+
+    /** How far a motorcycle leans to its left with nobody on it, in degrees. */
+    protected float parkedLean() {
+        return KICKSTAND_LEAN;
+    }
+
+    /** How far a motorcycle's front wheel is off the ground, in degrees: it's up on the back one. 0 for most, most of the time. */
+    public float wheelie(float partialTick) {
+        return 0.0F;
+    }
+
+    /** How far behind its middle its back wheel stands, in blocks. */
+    public double rearWheel() {
+        return type.length * 0.33;
     }
 
     /** Front wheels' steering angle in radians, positive to the left. */

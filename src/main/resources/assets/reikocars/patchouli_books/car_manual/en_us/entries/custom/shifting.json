@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A manual or sequential gearbox shifts itself, unless you'd rather. At the wheel, $(k:key.reikocars.shifting) goes round three ways:$(li)$(l)Automatic$()$(li)$(l)Stick$(): you shift. It won't let you go wrong.$(li)$(l)Stick and clutch$(): it's all up to you. Quickest, in good hands.$(br2)$(k:key.reikocars.shift_up) shifts up and $(k:key.reikocars.shift_down) down. Holding $(k:key.reikocars.clutch) is the clutch."
+      "text": "A manual or sequential gearbox, on a car or a motorcycle, shifts itself, unless you'd rather. At the wheel, $(k:key.reikocars.shifting) goes round three ways:$(li)$(l)Automatic$()$(li)$(l)Stick$(): you shift. It won't let you go wrong.$(li)$(l)Stick and clutch$(): it's all up to you. Quickest, in good hands.$(br2)$(k:key.reikocars.shift_up) shifts up and $(k:key.reikocars.shift_down) down. Holding $(k:key.reikocars.clutch) is the clutch."
     },
     {
       "type": "patchouli:image",

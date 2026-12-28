@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:tire_bike_worn"
+  }
+}

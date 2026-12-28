@@ -76,7 +76,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class DevShowcase {
     /**
      * "true" for the cars and pumps, "workbench" for the Car Workbench, "diesel" for the diesel pump, "semi" for semis
-     * and trailers, "bikes" for the motorcycles, "cars2" for the second wave of cars, "repair" for wear and the Repair
+     * and trailers, "bikes" for the motorcycles, "custombikes" for custom ones, "cars2" for the second wave of cars, "repair" for wear and the Repair
      * Bench, "false" for none.
      */
     private static final String MODE = System.getProperty("reikocars.showcase", "false");
@@ -216,6 +216,8 @@ public final class DevShowcase {
             tradeScript();
         } else if (MODE.startsWith("liveries")) {
             liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("custombikes")) {
+            bikesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("paint")) {
             paintScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("day", "roof", "regular"));
         } else if (MODE.startsWith("trailers")) {
@@ -230,8 +232,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
-        } else if (MODE.equals("gearbox")) {
-            gearboxScript();
+        } else if (MODE.startsWith("gearbox")) {
+            gearboxScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("midsize_frame", "sport_frame"));
         } else if (MODE.equals("machineshop")) {
             machineShopScript();
         } else if (MODE.startsWith("custom")) {
@@ -1255,7 +1257,7 @@ public final class DevShowcase {
         com.reiko.cars.custom.Build build = com.reiko.cars.custom.Build.EMPTY;
         for (com.reiko.cars.custom.PartSlot slot : whole.slots()) {
             if (switch (slot.kind.group) {
-                case MECHANICAL -> groups >= 1;
+                case MECHANICAL -> groups >= (slot == com.reiko.cars.custom.PartSlot.PEGS || slot == com.reiko.cars.custom.PartSlot.KICKSTAND ? 2 : 1);
                 case WHEELS, INTERIOR -> groups >= 2;
                 default -> groups >= 3;
             }) {
@@ -1777,7 +1779,7 @@ public final class DevShowcase {
         com.reiko.cars.custom.Build build() {
             com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(type).painted(color);
             com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(type);
-            for (String word : parts.split(" ")) {
+            for (String word : parts.isEmpty() ? new String[0] : parts.split(" ")) {
                 if (word.startsWith("-")) {
                     build = build.without(com.reiko.cars.custom.PartSlot.valueOf(word.substring(1).toUpperCase(java.util.Locale.ROOT)));
                     continue;
@@ -1785,7 +1787,7 @@ public final class DevShowcase {
                 String[] id = word.split("#");
                 com.reiko.cars.custom.CustomPart part = com.reiko.cars.custom.CustomParts.get(id[0]);
                 for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.PartSlot.of(part.kind())) {
-                    if (frame.has(slot)) {
+                    if (frame.takes(slot, part)) {
                         build = build.with(slot, com.reiko.cars.custom.Fitted.tight(part).withColor(id.length > 1 ? Integer.parseInt(id[1], 16) : color));
                     }
                 }
@@ -1884,6 +1886,256 @@ public final class DevShowcase {
             t += 130;
         }
         at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- custom motorcycles: each of the examples, one going together, with other things on them, ridden, and at the Parts Bench:
+    // ./gradlew runClient -Pshowcase=bikes (or bikes:chopper_frame,stages,mixes,liveries,ride,bench,lineup) ----
+
+    private static final List<Styled> BIKE_MIXES = List.of(
+            new Styled("drag", CarType.CHOPPER_FRAME, 0x24262B, "engine_inline_four intake_ram_air radiator_bike_large pump_bike gearbox_race turbo_bike nitrous_bike bars_drag "
+                    + "fork_girder rim_bike_solid tail_ducktail saddle_solo -spoiler pipes_drag"),
+            new Styled("electric", CarType.CAFE_FRAME, 0xE8E4DA, "engine_hub_motor gearbox_single pack_bike -intake -ignition -alternator -battery -fuel_pump -exhaust "
+                    + "rim_bike_star tire_bike_sport fairing_half brakelight_led underglow_bike_neon#3AB3DA mirror_bike_sport"),
+            new Styled("police", CarType.TOURER_FRAME, 0xF4F4F0, "fairing_windshield bags_leather -spoiler rim_bike_wire tail_classic tank_teardrop"),
+            new Styled("flat_tracker", CarType.BOBBER_FRAME, 0xF2B21B, "fork_telescopic fairing_number -headlights bars_street engine_thumper gearbox_5 pipes_scrambler tail_loop "
+                    + "saddle_cafe panel_number rim_bike_cast tire_bike_dual_sport tank_peanut"),
+            new Styled("streetfighter", CarType.SUPERBIKE_FRAME, 0x5B2A86, "-front_end bars_street lamp_twin pipes_underseat rim_bike_carbon panel_mesh tail_cowl engine_triple"),
+            new Styled("rat", CarType.TOURER_FRAME, 0x6E4A2E, "fairing_bikini bags_bedroll bars_mini_ape saddle_king_queen sissy_sword fork_springer pipes_shorty tire_bike_worn "
+                    + "rim_bike_mag tank_coffin tail_bobbed"),
+            new Styled("supermoto", CarType.MOTOCROSS_FRAME, 0x80C71F, "lamp_enduro -front_end tire_bike_slick rim_bike_race engine_thumper pipes_race mirror_bike_round"),
+            new Styled("clown", CarType.MINI_BIKE_FRAME, 0xC74EBD, "bars_ape sissy_sword bags_top_box rim_bike_billet tire_bike_whitewall underglow_bike_rainbow"));
+
+    private static com.reiko.cars.tuning.Livery bikeLivery(int i) {
+        com.reiko.cars.tuning.Livery plain = com.reiko.cars.tuning.Livery.PLAIN;
+        int fire = com.reiko.cars.tuning.Livery.FIRE;
+        return switch (i % 8) {
+            case 0 -> plain.withFlames(fire, com.reiko.cars.tuning.Livery.Flames.NOSE);
+            case 1 -> plain.withStripes(DyeColor.WHITE, com.reiko.cars.tuning.Livery.Stripes.SIDE);
+            case 2 -> plain.withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.SWEEP);
+            case 3 -> com.reiko.cars.tuning.Livery.of(46, DyeColor.WHITE);
+            case 4 -> com.reiko.cars.tuning.Livery.of(7, null).withStripes(DyeColor.WHITE, com.reiko.cars.tuning.Livery.Stripes.SINGLE);
+            case 5 -> com.reiko.cars.tuning.Livery.of(21, null).withSecond(DyeColor.BLUE, com.reiko.cars.tuning.Livery.TwoTone.SLANT);
+            case 6 -> plain.withSecond(DyeColor.RED, com.reiko.cars.tuning.Livery.TwoTone.LOWER);
+            default -> plain.withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.ROOF).withFlames(fire, com.reiko.cars.tuning.Livery.Flames.LONG);
+        };
+    }
+
+    private static void bikesScript(List<String> only) {
+        List<CarType> frames = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && type.isBike()).toList();
+        List<Styled> bikes = new ArrayList<>();
+        for (CarType type : frames) {
+            if (only.isEmpty() || only.contains(type.id())) {
+                bikes.add(new Styled(type.id(), type, com.reiko.cars.custom.Examples.color(type), ""));
+            }
+        }
+        for (Styled mix : BIKE_MIXES) {
+            if (only.isEmpty() || only.contains("mixes") || only.contains(mix.name)) {
+                bikes.add(mix);
+            }
+        }
+        boolean liveries = only.contains("liveries");
+        if (liveries) {
+            frames.forEach(type -> bikes.add(new Styled("livery_" + type.id(), type, com.reiko.cars.custom.Examples.color(type), "")));
+        }
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 12.0, (i / 4 - 1) * 12.0};
+        com.reiko.cars.custom.CustomCar[] ridden = new com.reiko.cars.custom.CustomCar[1];
+        at(20, mc -> {
+            com.reiko.cars.client.CarsClientConfig.setShifting(com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < bikes.size(); i++) {
+                    double[] at = place.apply(i);
+                    Styled bike = bikes.get(i);
+                    com.reiko.cars.custom.CustomCar car = custom(player.serverLevel(), bike.type, bike.build(), at[0], at[1], 0.0F);
+                    car.setColor(bike.color);
+                    car.setPlate("RKO 427");
+                    if (bike.name.startsWith("livery")) {
+                        car.setLivery(bikeLivery(i));
+                    }
+                }
+            });
+        });
+        int t = 70;
+        for (int i = 0; i < bikes.size(); i++) {
+            Styled bike = bikes.get(i);
+            double[] at = place.apply(i);
+            double far = Math.max(1.5, bike.type.length * 0.85);
+            for (int view = 0; view < 2; view++) {
+                double side = view == 0 ? 1.0 : -1.0;
+                String name = "bikes_" + bike.name + (view == 0 ? "_1front" : "_2rear");
+                at(t, mc -> aim(mc, at[0], -59.5, at[1], side * far * 0.85, far * 0.3, side * far * 0.62));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, name));
+                t += FLEET_SPAN;
+            }
+        }
+        if (only.isEmpty() || only.contains("stages")) {
+            at(t, mc -> server(mc, player -> {
+                for (int i = 0; i < 4; i++) {
+                    custom(player.serverLevel(), CarType.CHOPPER_FRAME, stage(CarType.CHOPPER_FRAME, i), -5.1 + i * 3.4, 60.0, -60.0F);
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 0.2, -59.5, 60.0, 0.3, 1.7, 5.9));
+            at(t + 30, mc -> shot(mc, "bikes_stages"));
+            t += 32;
+        }
+        if (only.isEmpty() || only.contains("lineup")) {
+            // One on every frame, and then the odd ones.
+            for (boolean odd : new boolean[] {false, true}) {
+                double z = odd ? 200.0 : 82.0;
+                at(t, mc -> server(mc, player -> {
+                    for (int i = 0; i < 8; i++) {
+                        CarType type = frames.get(i);
+                        Styled bike = odd ? BIKE_MIXES.get(i) : new Styled(type.id(), type, com.reiko.cars.custom.Examples.color(type), "");
+                        custom(player.serverLevel(), bike.type, bike.build(), (i % 4 - 1.5) * 2.3 + (i / 4 - 0.5) * 1.1, z + i / 4 * 2.7, 128.0F).setColor(bike.color);
+                    }
+                }));
+                at(t + 10, mc -> aim(mc, -0.8, -59.6, z + 0.9, 0.0, 2.0, -5.4));
+                at(t + 35, mc -> shot(mc, odd ? "bikes_lineup_odd" : "bikes_lineup"));
+                t += 37;
+            }
+        }
+        if (only.isEmpty() || only.contains("ride")) {
+            t = bikeRide(t, "chopper", CarType.CHOPPER_FRAME, 60.0, 90, ridden);
+            t = bikeRide(t, "superbike", CarType.SUPERBIKE_FRAME, 90.0, 70, ridden);
+            t = bikeRide(t, "motocross", CarType.MOTOCROSS_FRAME, 120.0, 80, ridden);
+        }
+        if (only.isEmpty() || only.contains("wrecks")) {
+            at(t, mc -> server(mc, player -> {
+                net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(5L);
+                com.reiko.cars.custom.Wrecks.Kind[] kinds = com.reiko.cars.custom.Wrecks.Kind.values();
+                for (int i = 0; i < 6; i++) {
+                    com.reiko.cars.custom.CustomCar wreck = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), com.reiko.cars.custom.Wrecks.of(
+                            frames.get(i), kinds[i % kinds.length], random), new net.minecraft.world.phys.Vec3(i * 1.6 - 4.0, -60.0, 110.0), 215.0F);
+                    player.serverLevel().addFreshEntity(wreck);
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 0.0, -59.7, 110.0, 0.0, 1.5, -4.0));
+            at(t + 30, mc -> shot(mc, "bikes_wrecks"));
+            t += 32;
+        }
+        if (only.isEmpty() || only.contains("hand")) {
+            // Put together through the player's own hands: a tank held over a chopper that hasn't one, then its bolts.
+            com.reiko.cars.custom.PartSlot tank = com.reiko.cars.custom.PartSlot.FUEL_TANK;
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.setGameMode(GameType.SURVIVAL);
+                    player.getAbilities().mayfly = true;
+                    player.onUpdateAbilities();
+                    ridden[0] = custom(player.serverLevel(), CarType.CHOPPER_FRAME, stage(CarType.CHOPPER_FRAME, 2).without(tank), 0.0, 140.0, 0.0F);
+                });
+                hold(mc, part("tank_peanut"));
+            });
+            at(t + 12, mc -> aimAt(mc, ridden[0], tank, "tank_peanut", 1.5, 0.7, 0.9));
+            at(t + 25, mc -> shot(mc, "bikes_hand_1ghost"));
+            at(t + 26, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 28, mc -> press(mc, mc.options.keyUse, false));
+            at(t + 32, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
+            at(t + 34, mc -> aimAt(mc, ridden[0], tank, "tank_peanut", 1.5, 0.7, 0.9));
+            at(t + 40, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 52, mc -> shot(mc, "bikes_hand_2bolts"));
+            at(t + 90, mc -> press(mc, mc.options.keyUse, false));
+            t += 95;
+        }
+        if (only.isEmpty() || only.contains("paper")) {
+            CarType type = CarType.SUPERBIKE_FRAME;
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                hold(mc, com.reiko.cars.custom.BlueprintItem.stack(new com.reiko.cars.custom.Blueprint("Track Day", "Dee", type,
+                        com.reiko.cars.custom.Examples.of(type), com.reiko.cars.custom.Examples.color(type), com.reiko.cars.tuning.Livery.of(46, DyeColor.WHITE))));
+            });
+            at(t + 8, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+            at(t + 20, mc -> shot(mc, "bikes_blueprint"));
+            at(t + 21, mc -> mc.setScreen(null));
+            t += 24;
+        }
+        if (only.isEmpty() || only.contains("bench")) {
+            BlockPos bench = new BlockPos(0, -60, 40);
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.serverLevel().setDayTime(5000);
+                    player.serverLevel().setBlockAndUpdate(bench, ModBlocks.PARTS_BENCH.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 64));
+                });
+            });
+            at(t + 5, mc -> aim(mc, 0.5, -59.4, 40.5, 0.0, 0.6, 2.4));
+            at(t + 15, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 17, mc -> press(mc, mc.options.keyUse, false));
+            t += 25;
+            for (String id : List.of("chopper_frame", "engine_big_vtwin", "fork_springer", "swingarm_race", "mirror_bike_teardrop", "fairing_race", "brakelight_cat_eye", "bags_top_box")) {
+                com.reiko.cars.custom.PartKind.Group page = id.endsWith("_frame") ? com.reiko.cars.custom.PartKind.Group.FRAMES
+                        : com.reiko.cars.custom.CustomParts.get(id).group();
+                at(t, mc -> {
+                    hover(mc, 4.0, 4.0);
+                    showPart(mc, id, page, com.reiko.cars.custom.Grade.STOCK);
+                });
+                at(t + 12, mc -> shot(mc, "bikes_bench_" + id));
+                t += 14;
+            }
+            at(t, mc -> {
+                mc.player.closeContainer();
+                server(mc, player -> {
+                    player.setGameMode(GameType.SURVIVAL);
+                    player.getInventory().clearContent();
+                    for (int i = 0; i < 8; i++) {
+                        player.getInventory().setItem(9 + i, com.reiko.cars.custom.Examples.stack(frames.get(i)));
+                        player.getInventory().setItem(18 + i, new ItemStack(ModItems.car(frames.get(i))));
+                    }
+                });
+            });
+            at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+            at(t + 25, mc -> shot(mc, "bikes_slots"));
+            t += 27;
+        }
+        at(t + 5, Minecraft::stop);
+    }
+
+    private static void look(Minecraft minecraft, float yaw, float pitch) {
+        minecraft.player.setYRot(yaw);
+        minecraft.player.yRotO = yaw;
+        minecraft.player.setXRot(pitch);
+        minecraft.player.xRotO = pitch;
+    }
+
+    /** Off the line, seen from the side, then round a bend, seen from behind, from in front and from the saddle. */
+    private static int bikeRide(int t, String name, CarType type, double x, int straight, com.reiko.cars.custom.CustomCar[] ridden) {
+        at(t, mc -> server(mc, player -> {
+            player.stopRiding();
+            ridden[0] = custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), x, 0.0, 0.0F);
+            ridden[0].setOwner(player);
+            player.startRiding(ridden[0], true);
+        }));
+        at(t + 15, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            look(mc, 70.0F, 8.0F);
+        });
+        at(t + 24, mc -> shot(mc, "bikes_ride_" + name + "_1still"));
+        at(t + 25, mc -> mc.options.keyUp.setDown(true));
+        for (int i = 0; i < 3; i++) {
+            int shot = i;
+            at(t + 31 + i * 6, mc -> shot(mc, "bikes_ride_" + name + "_2launch" + shot));
+        }
+        at(t + 45, mc -> look(mc, 0.0F, 8.0F));
+        at(t + straight, mc -> mc.options.keyLeft.setDown(true));
+        at(t + straight + 12, mc -> shot(mc, "bikes_ride_" + name + "_3lean"));
+        at(t + straight + 13, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        at(t + straight + 18, mc -> shot(mc, "bikes_ride_" + name + "_4lean_front"));
+        at(t + straight + 19, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        at(t + straight + 24, mc -> shot(mc, "bikes_ride_" + name + "_5saddle"));
+        at(t + straight + 25, mc -> {
+            mc.options.keyUp.setDown(false);
+            mc.options.keyLeft.setDown(false);
+        });
+        return t + straight + 28;
     }
 
     // ---- trailers built by hand: ./gradlew runClient -Pshowcase=trailers[:name,...], or :stages, :road, :loaded ----
@@ -2993,7 +3245,7 @@ public final class DevShowcase {
         at(513, mc -> mc.stop());
     }
 
-    // ---- a manual gearbox, driven by somebody who knows how: ./gradlew runClient -Pshowcase=gearbox ----
+    // ---- a manual gearbox, driven by somebody who knows how: ./gradlew runClient -Pshowcase=gearbox[:superbike_frame] ----
 
     private static int began;
     private static int clutchFor;
@@ -3019,9 +3271,9 @@ public final class DevShowcase {
         return Math.abs(car.displaySpeed()) > car.topSpeed() * 0.9;
     }
 
-    private static void gearboxScript() {
+    private static void gearboxScript(List<String> frames) {
         com.reiko.cars.custom.CustomCar[] cars = new com.reiko.cars.custom.CustomCar[1];
-        CarType[] types = {CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME};
+        List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> frames.contains(type.id())).toList();
         at(20, mc -> server(mc, player -> {
             ServerLevel level = player.serverLevel();
             level.setDayTime(5000);
@@ -3095,7 +3347,10 @@ public final class DevShowcase {
         at(t + 24, mc -> shot(mc, "gearbox_over_revved"));
         at(t + 60, mc -> mc.options.keyDown.setDown(true));
         at(t + 130, mc -> shot(mc, "gearbox_stalled"));
-        at(t + 131, mc -> mc.stop());
+        at(t + 131, mc -> {
+            com.reiko.cars.client.CarsClientConfig.setShifting(com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC); // (it's kept)
+            mc.stop();
+        });
     }
 
     // ---- a part made by hand on the lathe and the mill, and signed: ./gradlew runClient -Pshowcase=machineshop ----

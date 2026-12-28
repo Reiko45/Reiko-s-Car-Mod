@@ -29,9 +29,11 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -56,6 +58,13 @@ final class CustomCarModel extends CarModel {
     private final int frameRust;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
     private final Faces[][] body = new Faces[PASSES][3];
+    /** The same, for what turns with a motorcycle's bars; null on a car. */
+    @Nullable
+    private final Faces[][] fork;
+    /** And for its kickstand, which folds up behind when somebody gets on; and where that hinges, in the layout's pixels. */
+    @Nullable
+    private final Faces[][] prop;
+    private final float[] hinge = {0.0F, -1.0F, 0.0F};
     /** The suspension, and what else is between the body and the wheels: one end of it goes with each. */
     private final Faces[][] between = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
@@ -71,6 +80,7 @@ final class CustomCarModel extends CarModel {
     private boolean near;
     private boolean nearer;
     private boolean onStands;
+    private boolean parked;
     private float roll;
     private float steer;
     /** Which wheels are turning, on a dyno; null if they all are. */
@@ -146,8 +156,13 @@ final class CustomCarModel extends CarModel {
     CustomCarModel(Layout layout, int frameRust, CustomLook.Sheets sheets) {
         this.layout = layout;
         this.frameRust = frameRust;
-        for (Faces[] pass : body) {
-            Arrays.setAll(pass, i -> new Faces());
+        boolean bike = layout.frame != null && layout.frame.bike;
+        this.fork = bike ? new Faces[PASSES][3] : null;
+        this.prop = bike ? new Faces[PASSES][3] : null;
+        for (Faces[][] each : bike ? new Faces[][][] {body, fork, prop} : new Faces[][][] {body}) {
+            for (Faces[] pass : each) {
+                Arrays.setAll(pass, i -> new Faces());
+            }
         }
         for (Faces[] pass : between) {
             Arrays.setAll(pass, i -> new Faces());
@@ -165,9 +180,11 @@ final class CustomCarModel extends CarModel {
                 addStand(layout.stand(corner), sheets);
             }
         }
-        for (Faces[] pass : body) {
-            for (Faces faces : pass) {
-                faces.trim();
+        for (Faces[][] each : bike ? new Faces[][][] {body, fork, prop} : new Faces[][][] {body}) {
+            for (Faces[] pass : each) {
+                for (Faces faces : pass) {
+                    faces.trim();
+                }
             }
         }
         for (Faces[] pass : between) {
@@ -195,8 +212,10 @@ final class CustomCarModel extends CarModel {
         PartMesh mesh = piece.mesh;
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
         int slot = piece.own == null ? colors.length - 1 : piece.own.ordinal();
+        Faces[][] into = piece.isTurning() ? fork : piece.rides == Layout.Rides.STAND ? prop : body;
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
-        boolean hung = layout.frame != null && piece.wheel < 0 && piece.rides != Layout.Rides.BODY;
+        // (A trailer has no springs to go up and down on by itself, and nor does a motorcycle.)
+        boolean hung = layout.frame != null && fork == null && piece.wheel < 0 && piece.rides != Layout.Rides.BODY;
         float top = hung && piece.slot.kind == PartKind.SUSPENSION ? top(piece) : Float.MAX_VALUE;
         float[] corner = new float[3];
         float[] face = new float[32];
@@ -224,6 +243,9 @@ final class CustomCarModel extends CarModel {
                 CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
                 for (int c = 0; c < 4; c++) {
                     layout.corner(piece, i, c, corner);
+                    if (into == prop && corner[1] > hinge[1]) {
+                        System.arraycopy(corner, 0, hinge, 0, 3);
+                    }
                     if (hung) {
                         held[c] = held(piece, corner, top);
                     }
@@ -236,7 +258,7 @@ final class CustomCarModel extends CarModel {
                 } else if (piece.wheel >= 0) {
                     wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
                 } else {
-                    Faces faces = (hung ? between : body)[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
+                    Faces faces = (hung ? between : into)[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
@@ -321,7 +343,7 @@ final class CustomCarModel extends CarModel {
 
     /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
     private static boolean isBuried(Layout layout, PartSlot slot) {
-        return layout.frame != null && switch (slot) {
+        return layout.frame != null && !layout.frame.bike && switch (slot) {
             case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
@@ -341,6 +363,7 @@ final class CustomCarModel extends CarModel {
         this.livery = livery;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
+        this.parked = onStands;
         this.near = distance < 48.0;
         this.driven = null;
         this.moves = Moves.STILL;
@@ -387,6 +410,11 @@ final class CustomCarModel extends CarModel {
                 wheelUp[wheel] = stance.wheelUp(wheel, partialTick) / 16.0F;
             }
         }
+    }
+
+    /** Has its kickstand down, whether or not it's on stands: it isn't being ridden. (After {@link #prepare}.) */
+    void park() {
+        parked = true;
     }
 
     /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
@@ -447,12 +475,15 @@ final class CustomCarModel extends CarModel {
             float[] hub = layout.hub(wheel);
             tuck(wheel, hub, poseStack.last());
             poseStack.pushPose();
+            if (wheel < 2 && fork != null) {
+                turn(poseStack);
+            }
             if (standing != null) {
                 poseStack.mulPose(standing);
                 poseStack.translate(0.0F, -wheelUp[wheel], 0.0F);
             }
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
-            if (wheel < 2 && layout.frame != null) {
+            if (wheel < 2 && layout.frame != null && fork == null) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
             }
             draw.draw(wheel, false);
@@ -472,6 +503,12 @@ final class CustomCarModel extends CarModel {
             write(livery.faces[ALWAYS], poseStack.last(), consumer, light, overlay, -1);
             if (near) {
                 write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, -1);
+            }
+            if (fork != null) {
+                poseStack.pushPose();
+                turn(poseStack);
+                write(livery.turning, poseStack.last(), consumer, light, overlay, -1);
+                poseStack.popPose();
             }
         }
     }
@@ -568,20 +605,59 @@ final class CustomCarModel extends CarModel {
         return 1.0F;
     }
 
+    /** Turns {@code pose} as far as the bars are, about the line a motorcycle's fork turns on. */
+    private void turn(PoseStack pose) {
+        float[] neck = layout.neck();
+        float rake = layout.frame.rake * Mth.DEG_TO_RAD;
+        float y = 1.5F - neck[0] / 16.0F;
+        float z = neck[1] / 16.0F;
+        pose.translate(0.0F, y, z);
+        pose.mulPose(new Quaternionf().rotationAxis(steer, 0.0F, -Mth.cos(rake), Mth.sin(rake)));
+        pose.translate(0.0F, -y, -z);
+    }
+
     private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         pass(bone, poseStack, consumer, light, overlay, faces -> face -> color);
     }
 
     /** Draws what doesn't roll, as much of it as can be seen from here; {@code colors} has each face's color, for any list of them. */
     private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Function<Faces, IntUnaryOperator> colors) {
+        pass(body[bone], poseStack, consumer, light, overlay, colors);
         for (int how = ALWAYS; how <= BURIED; how++) {
-            if (how == ALWAYS || (how == DETAIL ? near : nearer)) {
-                Faces still = body[bone][how];
-                write(still, poseStack.last(), consumer, light, overlay, colors.apply(still));
+            if (isSeen(how)) {
                 Faces hung = between[bone][how];
                 stretch(hung, poseStack.last(), consumer, light, overlay, colors.apply(hung));
             }
         }
+        if (fork != null) {
+            poseStack.pushPose();
+            turn(poseStack);
+            pass(fork[bone], poseStack, consumer, light, overlay, colors);
+            poseStack.popPose();
+        }
+        if (prop != null) {
+            poseStack.pushPose();
+            if (!parked) {
+                poseStack.translate(0.0F, 1.5F - hinge[1] / 16.0F, hinge[2] / 16.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(80.0F));
+                poseStack.translate(0.0F, hinge[1] / 16.0F - 1.5F, -hinge[2] / 16.0F);
+            }
+            pass(prop[bone], poseStack, consumer, light, overlay, colors);
+            poseStack.popPose();
+        }
+    }
+
+    private void pass(Faces[] bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Function<Faces, IntUnaryOperator> colors) {
+        for (int how = ALWAYS; how <= BURIED; how++) {
+            if (isSeen(how)) {
+                write(bone[how], poseStack.last(), consumer, light, overlay, colors.apply(bone[how]));
+            }
+        }
+    }
+
+    /** Whether what's drawn {@code how} is, from this far off. */
+    private boolean isSeen(int how) {
+        return how == ALWAYS || (how == DETAIL ? near : nearer);
     }
 
     /** The suspension: stretched, or squashed, from the wheels to wherever the body is. */

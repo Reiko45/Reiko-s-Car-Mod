@@ -99,9 +99,9 @@ public final class TrailerFrame {
         return (slot.kind.group == PartKind.Group.TRAILER || slot.kind == PartKind.RIM || slot.kind == PartKind.TIRE) && !places(slot.id()).isEmpty();
     }
 
-    /** Whether {@code part} is the right sort for its hitch: a tongue jack's no use on a semi trailer. */
+    /** Whether {@code part} is the right sort: a tongue jack's no use on a semi trailer, and a motorcycle's wheels on none. */
     public boolean goesOn(CustomPart part) {
-        return part.kind() != PartKind.COUPLER && part.kind() != PartKind.JACK || part.stat("hitch") > 0.0F != ball;
+        return !part.isBike() && (part.kind() != PartKind.COUPLER && part.kind() != PartKind.JACK || part.stat("hitch") > 0.0F != ball);
     }
 
     /** How long its bed is, against an ordinary one's. */

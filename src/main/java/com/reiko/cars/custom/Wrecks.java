@@ -102,7 +102,19 @@ public final class Wrecks {
             odds("fenders_boxed", 0.3F), odds("bumper_front_attack", 0.05F), odds("bumper_front_trophy", 0.15F), odds("bumper_front_riveted", 0.2F),
             odds("bumper_front_boxed", 0.3F), odds("skirts_attack", 0.05F), odds("skirts_trophy", 0.15F), odds("skirts_riveted", 0.2F),
             odds("skirts_boxed", 0.3F), odds("bumper_rear_attack", 0.05F), odds("bumper_rear_trophy", 0.15F), odds("bumper_rear_riveted", 0.2F),
-            odds("bumper_rear_boxed", 0.3F));
+            odds("bumper_rear_boxed", 0.3F),
+            // Off motorcycles.
+            odds("engine_parallel_twin", 3.0F), odds("engine_thumper", 2.0F), odds("engine_vtwin", 1.5F), odds("engine_big_vtwin", 0.4F),
+            odds("engine_inline_four", 0.2F), odds("engine_mower", 0.4F), odds("intake_airbox", 3.0F), odds("intake_ram_air", 0.1F),
+            odds("ignition_points", 4.0F), odds("ignition_mapped", 0.1F), odds("stator_stock", 5.0F), odds("battery_bike", 4.0F),
+            odds("battery_bike_lithium", 0.1F), odds("pump_petcock", 4.0F), odds("gearbox_4", 3.0F), odds("gearbox_6", 0.3F), odds("gearbox_race", 0.05F),
+            odds("chain_steel", 5.0F), odds("chain_gold", 0.1F), odds("belt_drive", 0.4F), odds("sprocket_standard", 4.0F), odds("pipes_stock", 4.0F),
+            odds("pipes_race", 0.08F), odds("fork_telescopic", 4.0F), odds("fork_extended", 0.6F), odds("fork_upside_down", 0.2F),
+            odds("swingarm_twin_shock", 4.0F), odds("swingarm_race", 0.1F), odds("clamps_steel", 4.0F), odds("clamps_billet", 0.1F),
+            odds("brake_bike_drum", 3.0F), odds("brake_bike_radial", 0.05F), odds("rim_bike_wire", 4.0F), odds("rim_bike_race", 0.2F),
+            odds("rim_bike_carbon", 0.04F), odds("tire_bike_worn", 12.0F), odds("tire_bike_slick", 0.1F), odds("clocks_digital", 0.1F),
+            odds("clocks_race", 0.2F), odds("fairing_race", 0.2F), odds("lamp_round", 3.0F), odds("lamp_led", 0.05F), odds("brakelight_led", 0.1F),
+            odds("tank_jerry", 0.3F));
 
     /** Paint that's seen forty summers, and paint that's been indoors. */
     private static final int[] FADED = {0x7E3B2F, 0x6D8574, 0x8B9AA0, 0xC4B58E, 0x4A6580, 0x737650, 0x9C7538, 0x55565A, 0xB9B7AF, 0x3F5A4A, 0x7F5744, 0x84A29F};
@@ -133,6 +145,9 @@ public final class Wrecks {
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
+            case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
+            case SUPERBIKE_FRAME -> 0.15;
+            case TOURER_FRAME, MOTOCROSS_FRAME, ADVENTURE_FRAME, MINI_BIKE_FRAME -> 0.35;
             default -> 1.0;
         }, random);
         return of(type, kind, random);
@@ -148,8 +163,8 @@ public final class Wrecks {
         Build build = Build.EMPTY;
         // Whoever built it put the same rims on every corner, and the same doors on both sides.
         Map<PartKind, CustomPart> usual = new java.util.EnumMap<>(PartKind.class);
-        for (PartSlot slot : PartSlot.values()) {
-            if (!frame.has(slot) || random.nextFloat() >= chance(slot, left, kind)) {
+        for (PartSlot slot : frame.slots) {
+            if (random.nextFloat() >= chance(frame, slot, left, kind)) {
                 continue;
             }
             CustomPart part = usual.get(slot.kind);
@@ -165,6 +180,9 @@ public final class Wrecks {
         }
         // There's always something to find for it.
         List<PartSlot> ends = new ArrayList<>(LOOSE_ENDS);
+        if (frame.bike) {
+            ends.remove(PartSlot.STEERING_WHEEL); // (its mirrors are on that)
+        }
         while (new BuildStats(frame, build).problems.size() < LEAST_PROBLEMS && !ends.isEmpty()) {
             build = build.without(ends.remove(random.nextInt(ends.size())));
         }
@@ -174,9 +192,22 @@ public final class Wrecks {
     }
 
     /** The chance that what goes in {@code slot} is still there, on a car with {@code left} (0 to 1) of it left. */
-    private static float chance(PartSlot slot, float left, Kind kind) {
-        if (kind == Kind.BARN && KEEPERS.contains(slot)) {
+    private static float chance(FrameKind frame, PartSlot slot, float left, Kind kind) {
+        if (kind == Kind.BARN && (KEEPERS.contains(slot) && !(frame.bike && slot == PartSlot.FRONT_END) || frame.bike && (slot == PartSlot.STEERING || slot == PartSlot.FUEL_TANK))) {
             return 1.0F;
+        }
+        if (frame.bike) {
+            switch (slot.kind) {
+                // Most were never given these.
+                case FRONT -> {
+                    return 0.2F;
+                }
+                case CAGE, SPOILER, ROOF_EXTRA -> {
+                    return 0.15F;
+                }
+                default -> {
+                }
+            }
         }
         float even = switch (slot.kind) {
             // What few cars have in the first place.
@@ -190,7 +221,7 @@ public final class Wrecks {
             case PLOW -> 0.02F;
             // What's too much trouble to take, or what nobody wants.
             case SUSPENSION, FRONT, REAR -> 0.94F;
-            case STEERING, DASHBOARD, ROOF -> 0.86F;
+            case STEERING, DASHBOARD, ROOF, PEGS, KICKSTAND -> 0.86F;
             case ENGINE, TANK, TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, DOOR, FENDERS -> 0.78F;
             case INTAKE, IGNITION, ALTERNATOR, EXHAUST, PUMP, BRAKE, SWAY_BAR, RIM, HOOD, WINDSHIELD -> 0.68F;
             // What goes first.
@@ -220,7 +251,7 @@ public final class Wrecks {
         return switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_") && part.stat("fuel") != 2.0F;
             case TANK -> !part.isPack();
-            case TRANSMISSION -> !part.is("transmission_single");
+            case TRANSMISSION -> !part.isSingleSpeed();
             case UNDERGLOW -> false;
             default -> true;
         };

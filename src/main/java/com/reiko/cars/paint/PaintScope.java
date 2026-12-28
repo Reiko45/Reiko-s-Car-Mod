@@ -64,8 +64,8 @@ public record PaintScope(int code) {
         return code < 0 || code >= Group.ALL.size() ? null : Group.ALL.get(code);
     }
 
-    /** Whether it takes in what's in {@code slot}, or the frame if that's null, on a car that has one. */
-    public boolean has(@Nullable PartSlot slot) {
+    /** Whether it takes in what's in {@code slot}, or the frame if that's null, on a car that has one, or on a motorcycle. */
+    private boolean has(@Nullable PartSlot slot, boolean bike) {
         Group group = group();
         if (group == null) {
             return slot != null && slot == slot();
@@ -74,7 +74,7 @@ public record PaintScope(int code) {
             return group == Group.WHOLE || group == Group.FRAME;
         }
         boolean wheels = slot.kind.group == PartKind.Group.WHEELS;
-        boolean mechanical = slot.kind.group == PartKind.Group.MECHANICAL;
+        boolean mechanical = slot.kind.group == PartKind.Group.MECHANICAL && !(bike && slot == PartSlot.FUEL_TANK); // (that's most of a motorcycle's body)
         return slot != PartSlot.UNDERGLOW && switch (group) {
             case WHOLE -> slot != PartSlot.ENGINE;
             case BODY -> !wheels && !mechanical;
@@ -96,11 +96,11 @@ public record PaintScope(int code) {
         Layout layout = custom.layout();
         for (PartSlot slot : custom.build().slots()) {
             Fitted fitted = custom.build().get(slot);
-            if (has(slot) && fitted.rust() == Rust.CLEAN && Assembly.takesPaint(layout, slot)) {
+            if (has(slot, layout.frame.bike) && fitted.rust() == Rust.CLEAN && Assembly.takesPaint(layout, slot)) {
                 spots.add(new Spot(slot, along(custom, slot, fitted.part())));
             }
         }
-        if (has(null) && custom.frameRust() == Rust.CLEAN) {
+        if (has(null, layout.frame.bike) && custom.frameRust() == Rust.CLEAN) {
             spots.add(new Spot(null, 0.5F));
         }
         spots.sort(java.util.Comparator.comparingDouble(Spot::along));

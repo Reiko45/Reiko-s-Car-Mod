@@ -5,6 +5,7 @@ import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.PartKind;
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One step of making a part by hand: on which machine, and what there is to do. Half of them are cut to size, by stopping the feed
@@ -44,9 +45,24 @@ public record Operation(String id, Machine machine, Look look) {
         return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part));
     }
 
+    /** The same for a motorcycle's, or null for those that are made as a car's are. */
+    @Nullable
+    private static List<Operation> ofBike(CustomPart part) {
+        return switch (part.kind()) {
+            case ENGINE -> part.stat("fuel") == 2.0F ? null : List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), lathe("journals", Look.TURN));
+            case DRIVETRAIN -> List.of(mill("links", Look.CURVE), lathe("pins", Look.TURN));
+            case DIFFERENTIAL -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
+            case EXHAUST -> List.of(lathe("flange", Look.FACE), mill("baffles", Look.SLOT));
+            case STEERING -> List.of(mill("clamps", Look.BORE), lathe("stem", Look.TURN));
+            case SUSPENSION -> part.isFork() ? List.of(lathe("tubes", Look.TURN), mill("lowers", Look.CURVE)) : null;
+            default -> null;
+        };
+    }
+
     /** What it takes to make {@code part}, in order. */
     public static List<Operation> of(CustomPart part) {
-        return switch (part.kind()) {
+        List<Operation> bike = part.isBike() ? ofBike(part) : null;
+        return bike != null ? bike : switch (part.kind()) {
             case ENGINE -> part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
                     : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
             case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));

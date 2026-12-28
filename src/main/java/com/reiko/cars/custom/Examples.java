@@ -18,6 +18,8 @@ public final class Examples {
     private static final String ORDINARY = "engine_i4 intake_stock ignition_coils alternator_stock transmission_manual5 radiator_standard battery_standard "
             + "exhaust_stock drive_rear diff_open tank_standard pump_electric steering_power suspension_stock sway_bar_steel brake_disc rim_five_spoke "
             + "tire_standard seat_cloth wheel_standard dash_basic";
+    private static final String ORDINARY_BIKE = "fork_telescopic clamps_steel swingarm_twin_shock engine_parallel_twin gearbox_5 intake_airbox ignition_cdi stator_stock pipes_stock "
+            + "chain_steel sprocket_standard rim_bike_wire tire_bike_street brake_bike_disc pegs_mid kickstand_side battery_bike pump_petcock";
 
     private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
@@ -62,12 +64,39 @@ public final class Examples {
         add(CarType.VAN_FRAME, 0x4FA39A, "engine_electric transmission_single pack_large front_round grille_split lights_round bumper_front_split hood_flat "
                 + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
                 + "rim_hubcap");
+        add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
+                + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
+                + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
+        add(CarType.BOBBER_FRAME, 0x2B2C30, "fork_springer bars_drag clocks_single lamp_round mudguard_bobbed tank_peanut saddle_spring "
+                + "tail_bobbed brakelight_round engine_vtwin gearbox_4 intake_teardrop ignition_points pipes_shorty rim_bike_colored "
+                + "tire_bike_vintage brake_bike_drum panel_leather mirror_bike_bar_end");
+        add(CarType.TOURER_FRAME, 0x1C3A6E, "clamps_chrome bars_pullback clocks_twin lamp_round mudguard_classic tank_fat saddle_touring "
+                + "tail_stretched brakelight_cat_eye engine_big_vtwin gearbox_6 stator_high pipes_dual belt_drive sprocket_tall rim_bike_mag "
+                + "tire_bike_whitewall brake_bike_twin pegs_floorboards pump_bike fairing_batwing bags_hard bags_top_box guard_highway panel_oval "
+                + "mirror_bike_teardrop");
+        add(CarType.SUPERBIKE_FRAME, 0xC81E1E, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport "
+                + "tank_sport saddle_sport tail_cowl brakelight_led engine_inline_four gearbox_race intake_ram_air ignition_mapped pipes_race "
+                + "chain_gold sprocket_short rim_bike_race tire_bike_sport brake_bike_radial pegs_rearset battery_bike_lithium pump_bike "
+                + "fairing_race radiator_bike_large mirror_bike_sport underglow_bike_neon");
+        add(CarType.CAFE_FRAME, 0x1F4D36, "clamps_billet bars_clubman clocks_twin lamp_round mudguard_blade tank_cafe saddle_cafe tail_loop "
+                + "brakelight_round intake_trumpets pipes_fishtail pegs_rearset panel_number mirror_bike_bar_end");
+        add(CarType.MOTOCROSS_FRAME, 0xE0641C, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number "
+                + "mudguard_motocross tank_motocross saddle_motocross tail_motocross brakelight_led engine_two_stroke intake_pods pipes_chamber "
+                + "chain_gold sprocket_short tire_bike_knobby pegs_serrated battery_bike_lithium radiator_bike guard_skid_plate panel_shrouds");
+        add(CarType.ADVENTURE_FRAME, 0xD9D2BE, "fork_upside_down swingarm_long_travel bars_motocross clocks_digital lamp_twin mudguard_motocross "
+                + "tank_sport saddle_touring tail_loop brakelight_led engine_triple gearbox_6 ignition_mapped stator_high pipes_scrambler "
+                + "chain_gold rim_bike_fat_spoke tire_bike_dual_sport brake_bike_twin pegs_serrated kickstand_center pump_bike fairing_beak "
+                + "radiator_bike_large guard_skid_plate bags_panniers panel_mesh mirror_bike_round");
+        add(CarType.MINI_BIKE_FRAME, 0x2F6FB0, "bars_mini_ape lamp_bates mudguard_bobbed tank_jerry saddle_banana tail_loop brakelight_round "
+                + "engine_mower gearbox_4 intake_pods ignition_points pipes_shorty rim_bike_split tire_bike_dual_sport brake_bike_drum sissy_tall "
+                + "mirror_bike_round");
     }
 
     private Examples() {
     }
 
     private static void add(CarType type, int color, String parts) {
+        FrameKind frame = FrameKind.of(type);
         // (One with a color of its own has it after a #.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
@@ -79,8 +108,8 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
-        for (CustomPart part : parts(ORDINARY)) {
-            if (own.stream().noneMatch(other -> other.kind() == part.kind())) {
+        for (CustomPart part : parts(frame.bike ? ORDINARY_BIKE : ORDINARY)) {
+            if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork())) {
                 all.add(part);
             }
         }
@@ -94,11 +123,10 @@ public final class Examples {
         } else if (own.stream().anyMatch(part -> part.stat("fuel") == 1.0F)) {
             all.removeIf(part -> part.kind() == PartKind.IGNITION);
         }
-        FrameKind frame = FrameKind.of(type);
         EnumMap<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (frame.has(slot)) {
+                if (frame.takes(slot, part)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), color)));
                 }
             }

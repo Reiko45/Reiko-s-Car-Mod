@@ -75,6 +75,12 @@ public final class PartRecipe implements Recipe<RecipeInput> {
         return part != null ? part.group() : result.getItem() instanceof TrailerItem ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
     }
 
+    /** Whether it's for a motorcycle, and not for a car. */
+    public boolean isBike() {
+        CustomPart part = CustomPartItem.of(result);
+        return part == null ? result.getItem() instanceof CarItem frame && FrameKind.of(frame.carType()).bike : part.isBike();
+    }
+
     public boolean isGraded() {
         CustomPart part = CustomPartItem.of(result);
         return part != null && part.kind().graded;

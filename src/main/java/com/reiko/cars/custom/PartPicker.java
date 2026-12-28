@@ -32,7 +32,8 @@ public final class PartPicker {
         }
 
         public static Spot of(Entity car) {
-            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, 0.0F, 0.0F, car instanceof CustomCar custom ? custom.stance().body(1.0F) : null);
+            float lean = car instanceof CustomCar bike ? bike.lean(1.0F) : 0.0F; // (a motorcycle's, to its right; a car hasn't any)
+            return new Spot(car.position(), car.getYRot(), 1.0 / 16.0, -lean, 0.0F, car instanceof CustomCar custom ? custom.stance().body(1.0F) : null);
         }
 
         /** The same car's wheels, which stay on the ground. */
@@ -123,10 +124,14 @@ public final class PartPicker {
 
     /** Every part the line from {@code eye} along {@code way} goes through within {@code reach} blocks, nearest first, each once. */
     public static List<Hit> along(Entity car, Layout layout, Vec3 eye, Vec3 way, double reach) {
-        return along(Spot.of(car), layout, eye, way, reach);
+        return along(Spot.of(car), layout, eye, way, reach, car instanceof Workpiece piece ? piece : null);
     }
 
     public static List<Hit> along(Spot spot, Layout layout, Vec3 eye, Vec3 way, double reach) {
+        return along(spot, layout, eye, way, reach, null);
+    }
+
+    private static List<Hit> along(Spot spot, Layout layout, Vec3 eye, Vec3 way, double reach, @Nullable Workpiece on) {
         Vec3 bodyFrom = spot.toModel(eye);
         Vec3 bodyAlong = spot.turn(way.normalize());
         Vec3 wheelsFrom = spot.wheels().toModel(eye);
@@ -137,6 +142,10 @@ public final class PartPicker {
         for (Piece piece : layout.pieces) {
             Vec3 from = piece.wheel >= 0 ? wheelsFrom : bodyFrom;
             Vec3 along = piece.wheel >= 0 ? wheelsAlong : bodyAlong;
+            float up = on == null || piece.slot == null ? 0.0F : on.raised(piece.slot);
+            if (up != 0.0F) {
+                from = from.add(0.0, -up, 0.0);
+            }
             if (!nearBox(layout, piece, from, along, most)) {
                 continue;
             }
@@ -157,7 +166,7 @@ public final class PartPicker {
                 }
             }
             if (found) {
-                add(hits, new Hit(piece.slot, nearest * spot.pixel, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest),
+                add(hits, new Hit(piece.slot, nearest * spot.pixel, new float[] {(float) (from.x + along.x * nearest), (float) (from.y + along.y * nearest) + up,
                         (float) (from.z + along.z * nearest)}));
             }
         }

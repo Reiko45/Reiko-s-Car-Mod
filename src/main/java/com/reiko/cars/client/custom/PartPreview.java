@@ -41,32 +41,47 @@ public final class PartPreview {
 
     private static Shape shape(CustomPart part) {
         return SHAPES.computeIfAbsent(part, key -> {
-            PartSlot slot = PartSlot.of(key.kind()).getFirst();
-            // An engine for the ones that bolt to it, and pipes for exhaust tips.
-            Layout layout = key.kind().group == PartKind.Group.TRAILER ? Layout.of(trailerFor(key), Build.EMPTY)
-                    : Layout.of(FrameKind.of(key.kind().group == PartKind.Group.ADDONS ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME), slot.needs().contains(PartSlot.ENGINE)
-                    ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
-                    : slot.needs().contains(PartSlot.EXHAUST) ? Build.EMPTY.with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock"))) : Build.EMPTY);
-            List<Piece> pieces = layout.pieces(slot, key);
-            float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
-            float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
-            float[] at = new float[3];
-            for (Piece piece : pieces) {
-                for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
-                    layout.corner(piece, corner / 4, corner % 4, at);
-                    for (int i = 0; i < 3; i++) {
-                        min[i] = Math.min(min[i], at[i]);
-                        max[i] = Math.max(max[i], at[i]);
-                    }
+            if (key.kind().group == PartKind.Group.TRAILER) {
+                return shape(key, PartSlot.of(key.kind()).getFirst(), Layout.of(trailerFor(key), Build.EMPTY));
+            }
+            FrameKind frame = FrameKind.of(key.isBike() ? CarType.CAFE_FRAME : key.kind().group == PartKind.Group.ADDONS ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
+            PartSlot slot = PartSlot.of(key.kind()).stream().filter(each -> frame.takes(each, key)).findFirst().orElseThrow();
+            // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
+            Build under = Build.EMPTY;
+            for (PartSlot need : frame.needs(slot)) {
+                String with = switch (need) {
+                    case ENGINE -> key.isBike() ? "engine_parallel_twin" : "engine_v8";
+                    case EXHAUST -> "exhaust_stock";
+                    case STEERING_WHEEL -> key.isBike() ? "bars_street" : null;
+                    case REAR_BODY -> key.isBike() ? "tail_classic" : null;
+                    default -> null;
+                };
+                under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
+            }
+            return shape(key, slot, Layout.of(frame, under));
+        });
+    }
+
+    private static Shape shape(CustomPart key, PartSlot slot, Layout layout) {
+        List<Piece> pieces = layout.pieces(slot, key);
+        float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+        float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        float[] at = new float[3];
+        for (Piece piece : pieces) {
+            for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+                layout.corner(piece, corner / 4, corner % 4, at);
+                for (int i = 0; i < 3; i++) {
+                    min[i] = Math.min(min[i], at[i]);
+                    max[i] = Math.max(max[i], at[i]);
                 }
             }
-            float x = max[0] - min[0];
-            float y = max[1] - min[1];
-            float z = max[2] - min[2];
-            // As big as it gets, turning: wide enough lying down, tall enough standing up.
-            float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
-            return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size);
-        });
+        }
+        float x = max[0] - min[0];
+        float y = max[1] - min[1];
+        float z = max[2] - min[2];
+        // As big as it gets, turning: wide enough lying down, tall enough standing up.
+        float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
+        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size);
     }
 
     /** A trailer to see {@code part} on: a short one if it's any use there. */
@@ -168,7 +183,7 @@ public final class PartPreview {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
-        CustomCarIcons.pose(pose, subject.length(), subject.height(), subject.middle(), width, yaw);
+        subject.pose(pose, width, yaw);
         Lighting.setupForEntityInInventory();
         subject.look().draw(pose, graphics.bufferSource(), build, color, Livery.PLAIN, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();
@@ -181,7 +196,7 @@ public final class PartPreview {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
-        CustomCarIcons.pose(pose, FrameKind.of(type), width, yaw);
+        CustomCarIcons.pose(pose, FrameKind.of(type), build, width, yaw);
         Lighting.setupForEntityInInventory();
         CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();

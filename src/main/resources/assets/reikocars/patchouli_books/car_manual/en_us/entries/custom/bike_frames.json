@@ -1,0 +1,68 @@
+{
+  "name": "Motorcycle Frames",
+  "icon": "reikocars:superbike_frame",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The frame sets how long and how tall a motorcycle is, how far its fork's $(l)raked$() out, how big an engine goes in, and how many can ride.$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:chopper_frame",
+      "scale": 0.728,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Long, low and raked out; a hardtail"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:bobber_frame",
+      "scale": 0.854,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 3$()$(br)Plain and rigid; a hardtail"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:tourer_frame",
+      "scale": 0.83,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Heavy and comfortable, for long roads"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:superbike_frame",
+      "scale": 0.892,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Two beams round the biggest engine"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:cafe_frame",
+      "scale": 0.861,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)Light, with a flat back for low bars"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:motocross_frame",
+      "scale": 0.942,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 2$()$(br)Tall and narrow, for off the road"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:adventure_frame",
+      "scale": 0.923,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)A tall trellis, for any road or none"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:mini_bike_frame",
+      "scale": 1.071,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 1$()$(br)Tiny, with tiny wheels; a hardtail"
+    }
+  ]
+}

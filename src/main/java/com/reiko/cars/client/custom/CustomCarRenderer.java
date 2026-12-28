@@ -45,8 +45,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
 
     /** How a truck's add-ons are: its plow up or down, its hook and its strap on it unless they're in use, and its light bar lit. */
     private record Moving(CustomCar car, float partialTick) implements CustomCarModel.Moves {
-        /** How far a plow goes up, in pixels, and how far it leans back up there, in degrees. */
-        private static final float PLOW_UP = 6.0F;
+        /** How far a plow leans back when it's up, in degrees. */
         private static final float PLOW_BACK = 5.0F;
 
         @Override
@@ -56,7 +55,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                 case TOW_GEAR -> car.trailer() == null && (car.towed() == null || !car.hasGear("strap"));
                 case PLOW -> {
                     float up = car.plowUp(partialTick);
-                    pose.translate(0.0F, -PLOW_UP * up / 16.0F, 0.0F);
+                    pose.translate(0.0F, -com.reiko.cars.addon.Plow.UP * up / 16.0F, 0.0F);
                     pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-PLOW_BACK * up));
                     yield true;
                 }

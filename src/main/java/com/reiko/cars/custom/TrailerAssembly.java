@@ -28,6 +28,9 @@ public final class TrailerAssembly {
         if (slot.kind != part.kind() || !frame.has(slot)) {
             return Component.translatable("custom_trailer.reikocars.no_place", part.displayName());
         }
+        if (part.isBike()) {
+            return Component.translatable("custom.reikocars.for_bikes", part.displayName());
+        }
         if (!frame.goesOn(part)) {
             return Component.translatable(frame.ball ? "custom_trailer.reikocars.for_fifth_wheels" : "custom_trailer.reikocars.for_tow_balls", part.displayName());
         }

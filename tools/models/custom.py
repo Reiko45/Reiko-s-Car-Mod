@@ -25,13 +25,15 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import bike_dims as B  # noqa: E402
 import custom_dims as D  # noqa: E402
 import kit  # noqa: E402
 import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons")
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons",
+         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint")  # numbered in this order in the files
 UPPER = ("up_paint", "up_trim", "up_lights")
@@ -178,7 +180,9 @@ def books():
 
 def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
-    or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself."""
+    or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
+    Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
+    for exhausts both: the back half's made for the frame, and the front half for the engine."""
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
@@ -188,7 +192,9 @@ def variants(kind):
         return {"trailer": custom_trailers.TRAILERS, "tball": custom_trailers.TBALL, "tfifth": custom_trailers.TFIFTH, "taxles": custom_trailers.TAXLES}[kind]
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
-            "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS}}[kind]
+            "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
+            "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
+            "bike_pipes": B.FRAMES | B.GAS}[kind]
 
 
 def make(id, kind, fn, variant, **k):
@@ -204,16 +210,17 @@ def make(id, kind, fn, variant, **k):
 
 
 def together(pieces):
-    """One view.Mesh from [(mesh, (x, y, z)[, turned over[, turned about]])]."""
+    """One view.Mesh from [(mesh, (x, y, z)[, turned over[, turned about[, leaned back, in degrees]]])]."""
     out, y = view.Mesh(), 0
     W = max(m.tex.shape[1] for m, *_ in pieces)
     tex = []
     for m, at, *how in pieces:
-        mirror, about = (list(how) + [False, False])[:2]
+        mirror, about, tilt = (list(how) + [False, False, 0])[:3]
         s = np.array([-1 if mirror != about else 1, 1, -1 if about else 1])
+        lean = view.euler(tilt, 0, 0).T
         for p, n, uv, t in zip(m.pos, m.nrm, m.uv, m.tint):
-            out.pos.append(p * s + np.array(at))
-            out.nrm.append(n * s)
+            out.pos.append(p * s @ lean + np.array(at))
+            out.nrm.append(n * s @ lean)
             out.uv.append(uv + np.array([0, y]))
             out.tint.append(t)
         pad = np.zeros((m.tex.shape[0], W, 4), np.uint8)
@@ -294,6 +301,20 @@ def assemble_trailer(id, parts, known, rays=12):
     return out
 
 
+def assemble_bike(frame, parts, known, rays=12, cache=None):
+    """The same for a motorcycle: `parts` is a list of ids."""
+    import bike_bits
+    f = B.FRAMES[frame]
+    cache = {} if cache is None else cache
+    out = []
+    for id, v, *at in bike_bits.pieces(f, parts):
+        if (id, v) not in cache:
+            cache[id, v] = make(id, *known[id], v, rays=rays).picture()
+        x, y, z, mirrored, turned, tilt = at
+        out.append((cache[id, v], (x, y, z), mirrored, turned, tilt))
+    return out
+
+
 def sizes():
     """frames.json: what the game needs to know of all this; and trailers.json (custom_trailers.py)."""
     import custom_trailers
@@ -309,7 +330,16 @@ def sizes():
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()}}
-    data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
+    import bike_bits
+    import bike_engines
+    for f in B.FRAMES.values():
+        spots = lambda ps: [[v, *(round(float(q), 3) for q in (x, y, z)), int(m), int(t), *([round(tilt, 3)] if tilt else [])] for v, x, y, z, m, t, tilt in ps]
+        frames[f.id] = {
+            "bike": True, "bay": f.bay, "wheels": [f.rf, f.rr], "axles": [f.a, f.b], "nose": f.nose, "tail": f.tail, "width": 4.2, "rake": f.rake, "head": round(f.face[1], 3),
+            "neck": [round(q, 3) for q in f.on_fork(f.neck, B.OFF)], "pivot": [round(q, 3) for q in f.pivot], "belt": round(f.sy, 3), "roof": round(f.hips[0][0] + 12.0, 3), "floor": round(f.gear[0], 3),
+            "seats": [[0, round(y, 3), round(z, 3)] for y, z in f.hips], "places": {k: spots(ps) for k, ps in bike_bits.places(f).items()},
+            "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")}}
+    data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
         k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items() if "electric" not in k}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")

@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:sissy_grab_rail"
+  }
+}

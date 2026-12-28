@@ -34,6 +34,8 @@ public final class BuildStats {
         UNFINISHED
     }
 
+    /** What it's all on. */
+    private final FrameKind frame;
     /** What its engine makes, all the way up its revs. */
     public final EnginePower engine;
     /** Horsepower at the engine, and what gets to the wheels past the fuel pump, the transmission and the drivetrain. */
@@ -96,6 +98,8 @@ public final class BuildStats {
     public final List<Problem> problems;
 
     public BuildStats(FrameKind frame, Build build) {
+        this.frame = frame;
+        boolean bike = frame.bike;
         Sums sums = new Sums(build);
         Fitted engine = build.get(PartSlot.ENGINE);
         CustomPart tankPart = build.part(PartSlot.FUEL_TANK);
@@ -132,7 +136,11 @@ public final class BuildStats {
         double open = (build.has(PartSlot.FRONT_END) ? 0.0 : 0.08) + (build.has(PartSlot.HOOD) ? 0.0 : 0.02) + (build.has(PartSlot.WINDSHIELD) ? 0.0 : 0.05)
                 + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)
                 + (build.has(PartSlot.DOOR_FL) && build.has(PartSlot.DOOR_FR) ? 0.0 : 0.02);
-        double drag = Math.max(0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
+        if (bike) { // most of it's the rider, sat out in the wind; a fairing's what helps
+            bluff = 0.5;
+            open = 0.0;
+        }
+        double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
 
         // ---- going, stopping and turning ----
         double tireGrip = 0.0;
@@ -147,10 +155,11 @@ public final class BuildStats {
                 snow += part.stat("snow") / frame.type.wheels;
             }
         }
-        this.grip = tireGrip * (1.0 + sums.grip) * (frame.single ? 0.94 : 1.0); // three tires hold on a little less than four
+        this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
         this.wet = wet;
         this.snow = snow;
-        int gearing = Dial.GEARING.get(build);
+        // (A motorcycle's sprocket's geared one way or the other to begin with.)
+        double gearing = Dial.GEARING.get(build) + stat(build, PartSlot.DIFFERENTIAL, "ratio");
         double front = Dial.FRONT_HEIGHT.get(build);
         double rear = Dial.REAR_HEIGHT.get(build);
         double height = (front + rear) / 2.0;
@@ -161,7 +170,8 @@ public final class BuildStats {
         this.topSpeed = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
         double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + good(build, PartSlot.DIFFERENTIAL, "traction"))
                 * (frame.rearEngine && !build.has(PartSlot.DRIVETRAIN, "drive_front") ? 1.1 : 1.0));
-        double pull = 0.012 * Math.pow(wheelPower / 150.0, 0.8) / Math.pow(mass / 1300.0, 0.9) * stat(build, PartSlot.TRANSMISSION, "pull")
+        // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
+        double pull = 0.012 * Math.pow(wheelPower / 150.0, 0.8) / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9) * stat(build, PartSlot.TRANSMISSION, "pull")
                 * this.engine.spread * (1.0 - 0.035 * gearing) * (1.0 + sums.spin);
         double holds = 0.034 * traction * Math.max(0.3, grip);
         this.acceleration = Math.min(pull, holds);
@@ -175,14 +185,16 @@ public final class BuildStats {
         this.balky = box == null || sequential ? 0.0 : (box.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * box.rust();
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
-            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (i < 2 || frame.single ? 0.3 : 0.2);
+            // (On two wheels, it's the front one that stops you.)
+            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (bike ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
         }
-        this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, 0.3) * Math.max(0.3, grip);
+        this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip);
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
         // Riding low, it leans less in a corner; and nose down, the air holds it to the road.
         this.downforce = sums.down + 0.012 * Mth.clamp(rear - front, 0.0, 5.0);
         this.rough = Mth.clamp(rough + 0.02 * height, 0.0, 1.0);
-        this.turnRate = frame.type.turnRate * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip)) * Math.pow(1300.0 / mass, 0.12);
+        this.turnRate = frame.type.turnRate * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
+                * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12);
 
         // ---- fuel, heat and electrics ----
         double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
@@ -195,7 +207,7 @@ public final class BuildStats {
         this.fuelPerBlock = 135.0 * each * burn * Math.pow(Math.max(horsepower, 40.0) / 150.0, 0.35) * Math.pow(mass / 1300.0, 0.4) * Math.sqrt(drag);
         double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * this.engine.heat * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat")));
         double cooling = (good(build, PartSlot.RADIATOR, "cool") + (electric ? 200.0 : engine != null && engine.part().stat("air") > 0 ? 170.0 : 25.0))
-                * (1.0 + sums.cool + (build.has(PartSlot.HOOD) ? 0.0 : 0.12));
+                * (1.0 + sums.cool + (build.has(PartSlot.HOOD) || bike ? 0.0 : 0.12));
         this.heat = hot / cooling;
         this.battery = good(build, PartSlot.BATTERY, "charge");
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
@@ -206,7 +218,7 @@ public final class BuildStats {
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-        this.drivesFront = drive != null && !drive.id().startsWith("drive_rear");
+        this.drivesFront = drive != null && !bike && !drive.id().startsWith("drive_rear");
         this.drivesRear = drive != null && !drive.is("drive_front");
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
@@ -304,7 +316,7 @@ public final class BuildStats {
                 out.add(new Problem(frame.slotName(slot), slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
             } else if (engine != null && slot == PartSlot.FUEL_TANK && fitted.part().isPack() != electric) {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
-            } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().is("transmission_single") != electric) {
+            } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().isSingleSpeed() != electric) {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
             } else if (slot.core && !fitted.isTight()) {
                 out.add(new Problem(frame.slotName(slot), slot, Reason.LOOSE));
@@ -332,7 +344,7 @@ public final class BuildStats {
         }
         if (horsepower > 0.0) {
             out.add(limitedBy == null ? Component.translatable("custom.reikocars.power", Math.round(horsepower), Math.round(mass))
-                    : Component.translatable("custom.reikocars.power_limited", Math.round(horsepower), Math.round(mass), limitedBy.displayName(),
+                    : Component.translatable("custom.reikocars.power_limited", Math.round(horsepower), Math.round(mass), frame.slotName(limitedBy),
                             Math.round(wheelPower)));
         } else {
             out.add(Component.translatable("custom.reikocars.weight", Math.round(mass)));

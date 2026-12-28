@@ -338,7 +338,7 @@ public final class PaintBoothScreen extends ShopScreenBase<PaintBoothMenu> {
     private static PartPicker.Hit pick(CustomCar car, float cx, float cy, float yaw, double mouseX, double mouseY) {
         PoseStack pose = new PoseStack();
         pose.translate(cx, cy, 0.0F);
-        CustomCarIcons.pose(pose, car.frame(), carWidth(), yaw);
+        CustomCarIcons.pose(pose, car.frame(), car.build(), carWidth(), yaw);
         Matrix4f back = pose.last().pose().invert(new Matrix4f());
         Vector3f from = back.transformPosition((float) mouseX, (float) mouseY, 1000.0F, new Vector3f()).mul(16.0F);
         Vector3f to = back.transformPosition((float) mouseX, (float) mouseY, -1000.0F, new Vector3f()).mul(16.0F);

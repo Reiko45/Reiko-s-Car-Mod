@@ -1,0 +1,48 @@
+{
+  "name": "Motorcycle Parts",
+  "icon": "reikocars:engine_vtwin",
+  "category": "reikocars:custom",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Engines:$() nine, from a lawnmower's to a screaming inline four. The lawnmower's, the big single and the twins are $(l)air-cooled$() and run without a radiator. The two-stroke, the triple and the four want one.$(br2)They come in one piece, and stay that way: they don't go on an Engine Stand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Forks:$() an extended one puts the front wheel out ahead, and turns wider for it. Long-travel ones stand the bike up for rough ground. Upside-down ones turn sharper, and set how high it rides on a $(l:custom/dyno)Dyno$(/l).$(br2)$(l)Sprockets:$() a big one leaps away, a small one goes on longer.$(br2)$(l)Tires:$() slicks and sport tires for the road, knobbly ones for everywhere else."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_mixes.png"
+      ],
+      "border": true,
+      "text": "Nobody said it had to make sense."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Wind$() hits a rider hard. A $(l)fairing$() does more for a bike's top speed than another few horsepower. Tall ape hangers do the reverse.$(br2)$(l)Luggage$() goes on behind: saddlebags, a top box, panniers or a bedroll, for one or two rows of storage.$(br2)$(l)Looks:$() sissy bars, side covers, guards, fenders, mirrors, lights and underglow."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_livery.png"
+      ],
+      "border": true,
+      "text": "Stripes, flames and numbers follow the tank."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Electric:$() an electric bike motor, a bike battery pack where the tank goes, and a single-speed drive.$(br2)Paint, $(l:custom/blueprints)blueprints$(/l), the Dyno, the machine shop and dealerships work as they do for cars, and some of the $(l:custom/junkyards)wrecks$(/l) out there are bikes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_wrecks.png"
+      ],
+      "border": true,
+      "text": "A few afternoons' work."
+    }
+  ]
+}

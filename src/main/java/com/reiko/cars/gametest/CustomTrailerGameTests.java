@@ -208,6 +208,8 @@ public final class CustomTrailerGameTests {
             check(helper, !Assembly.fit(player, small, item("gate_ramp"), PartSlot.GATE), "a box has doors, not a tailgate");
             check(helper, !Assembly.fit(player, small, item("top_canvas"), PartSlot.TRAILER_TOP), "and a roof already");
             fit(helper, player, small, PartSlot.GATE, item("gate_doors"));
+            fit(helper, player, small, PartSlot.AXLE_1, item("axle_leaf"));
+            check(helper, !Assembly.fit(player, small, item("rim_bike_wire"), PartSlot.RIM_FL), "a motorcycle's wheels are no use on it");
             check(helper, small.stuck(PartSlot.DECK) != null, "the deck holds it all up");
             check(helper, small.stuck(PartSlot.SIDES) != null, "and the body its doors");
             small.discard();

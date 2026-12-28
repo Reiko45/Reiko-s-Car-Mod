@@ -73,6 +73,12 @@ CROPS = {
     'custom_ghost': ('build_01_engine_ghost', 310, 70, 770, 330),
     'custom_bolts': ('build_03_tightening', 310, 70, 770, 330),
     'custom_paint': ('build_12_painted_door', 190, 60, 745, 395),
+    'bike_stages': ('bikes_stages', 148, 145, 400, 290, 602, 143, 854, 288),  # -Pshowcase=custombikes, and custombikes:liveries, with -Pclean
+    'bike_ghost': ('bikes_hand_1ghost', 250, 105, 750, 425),
+    'bike_wheelie': ('bikes_ride_superbike_2launch2', 300, 180, 560, 410),
+    'bike_mixes': ('bikes_clown_1front', 240, 0, 700, 380),
+    'bike_livery': ('bikes_livery_chopper_frame_1front', 140, 0, 560, 380),
+    'bike_wrecks': ('bikes_wrecks', 33, 100, 423, 310, 423, 100, 813, 310),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),

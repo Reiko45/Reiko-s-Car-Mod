@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:leathers",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:saddle_spring"
+  }
+}

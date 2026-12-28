@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 7
+    },
+    {
+      "tag": "c:chests/wooden",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:bags_panniers"
+  }
+}

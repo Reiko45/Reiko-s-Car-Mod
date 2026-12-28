@@ -25,6 +25,12 @@ final class LiveryPaint {
     private static final float[] LICK_LENGTH = {0.62F, 1.0F, 0.55F, 0.86F, 0.5F, 0.94F, 0.58F, 0.8F, 0.52F, 0.9F, 0.6F, 0.84F};
 
     private final FrameKind frame;
+    /** Where it's painted: from the sills up to under the windows, from end to end, and half as wide as it is. */
+    private final float floor;
+    private final float belt;
+    private final float nose;
+    private final float tail;
+    private final float width;
     private final Livery livery;
     private final float side;
     private final int stripes;
@@ -42,7 +48,35 @@ final class LiveryPaint {
         this.frame = layout.frame;
         this.covered = layout.build.isCovered();
         this.livery = livery;
-        this.side = frame.belt - frame.floor;
+        if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
+            float[] body = {frame.belt - 1.5F, frame.belt + 4.5F, frame.cowl + 1.0F};
+            boolean any = false;
+            for (Layout.Piece piece : layout.pieces) {
+                if (piece.slot == PartSlot.FUEL_TANK || piece.slot == PartSlot.FRONT_END && piece.fitted.part().stat("fixed") > 0.0F) {
+                    if (!any) {
+                        body = new float[] {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE};
+                        any = true;
+                    }
+                    float[] at = new float[3];
+                    for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+                        layout.corner(piece, corner / 4, corner % 4, at);
+                        body = new float[] {Math.min(body[0], at[1]), Math.max(body[1], at[1]), Math.min(body[2], at[2])};
+                    }
+                }
+            }
+            this.floor = body[0];
+            this.belt = body[1] - 0.6F;
+            this.nose = body[2] - 1.5F;
+            this.tail = frame.tail - 3.0F;
+            this.width = 3.4F;
+        } else {
+            this.floor = frame.floor;
+            this.belt = frame.belt;
+            this.nose = frame.nose;
+            this.tail = frame.tail;
+            this.width = frame.width;
+        }
+        this.side = belt - floor;
         this.stripes = dye(livery.stripes());
         this.second = dye(livery.second());
     }
@@ -54,7 +88,7 @@ final class LiveryPaint {
 
     /** The color at a point of the panel in {@code slot}, which looks along (nx, ny, nz) there; or {@link #NONE}. */
     int at(PartSlot slot, float x, float y, float z, float nx, float ny, float nz) {
-        if (slot == PartSlot.ROOF_EXTRA || slot == PartSlot.ROLL_CAGE) {
+        if (slot == PartSlot.ROOF_EXTRA || slot == PartSlot.ROLL_CAGE || slot == PartSlot.HEADLIGHTS) {
             return NONE;
         }
         int color = number(x, y, z, nx);
@@ -73,17 +107,18 @@ final class LiveryPaint {
         if (second == NONE) {
             return NONE;
         }
-        float share = (y - frame.floor) / side;
+        float share = (y - floor) / side;
         // How far past the line it is, in pixels.
         float past = switch (livery.secondStyle()) {
             case LOWER -> ny > 0.75F && share > 0.6F ? -9.0F : (0.47F - share) * side;
-            case SWEEP -> ny > 0.75F && share > 0.6F ? -9.0F : (sweep((z - frame.nose) / (frame.tail - frame.nose)) - share) * side;
+            case SWEEP -> ny > 0.75F && share > 0.6F ? -9.0F : (sweep((z - nose) / (tail - nose)) - share) * side;
             case ROOF -> switch (slot) {
-                case ROOF, WINDSHIELD, DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR, MIRRORS -> y - frame.belt - 0.6F;
-                case REAR_BODY -> covered ? y - Math.max(frame.belt, frame.deck) - 0.9F : -9.0F; // an open car's back has no roof to carry on
+                case ROOF, WINDSHIELD, DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR, MIRRORS -> y - belt - 0.6F;
+                case FUEL_TANK -> 9.0F; // (on a motorcycle, that's what comes in another color)
+                case REAR_BODY -> covered ? y - Math.max(belt, frame.deck) - 0.9F : -9.0F; // an open car's back has no roof to carry on
                 default -> -9.0F;
             };
-            case SLANT -> (z - Mth.lerp(0.56F, frame.nose, frame.tail) + (y - frame.floor) * 0.8F) * 0.78F;
+            case SLANT -> (z - Mth.lerp(0.56F, nose, tail) + (y - floor) * 0.8F) * 0.78F;
         };
         // A thin line of it runs along beside the edge.
         return past > 0.0F || past < -0.55F && past > -1.0F && livery.secondStyle() != Livery.TwoTone.ROOF ? second : NONE;
@@ -108,16 +143,16 @@ final class LiveryPaint {
         }
         boolean on;
         if (livery.stripeStyle() == Livery.Stripes.SIDE) {
-            float up = y - frame.floor - side * 0.26F;
+            float up = y - floor - side * 0.26F;
             on = Math.abs(nx) > 0.5F && (Math.abs(up) < side * 0.11F || up > side * 0.17F && up < side * 0.215F);
         } else {
             if (Math.abs(nx) > 0.75F || slot == PartSlot.MIRRORS || slot == PartSlot.SKIRTS) {
                 return NONE;
             }
-            float off = Math.abs(x);
+            float off = Math.abs(x) * (frame.bike ? 1.7F : 1.0F);
             on = switch (livery.stripeStyle()) {
                 case SINGLE -> off < 2.6F || off > 3.3F && off < 3.8F;
-                case OFFSET -> x > -6.8F && x < -3.0F || x > -2.4F && x < -1.7F;
+                case OFFSET -> frame.bike ? x > -2.2F && x < -0.7F || x > -0.3F && x < 0.1F : x > -6.8F && x < -3.0F || x > -2.4F && x < -1.7F;
                 default -> off > 1.2F && off < 3.7F;
             };
         }
@@ -127,30 +162,30 @@ final class LiveryPaint {
     // ---- flames ----
 
     private int flames(PartSlot slot, float x, float y, float z, float nx, float ny) {
-        if (livery.flames() == 0 || slot == PartSlot.MIRRORS) {
+        if (livery.flames() == 0 || slot == PartSlot.MIRRORS || frame.bike && slot == PartSlot.FENDERS && livery.flameStyle() != Livery.Flames.WHEELS) {
             return NONE;
         }
         boolean top = ny > 0.5F && ny > Math.abs(nx);
-        if (top ? slot != PartSlot.HOOD && y > frame.belt + 2.5F : y > frame.belt + (slot == PartSlot.HOOD ? 6.0F : 0.9F)) {
+        if (top ? slot != PartSlot.HOOD && y > belt + 2.5F : y > belt + (slot == PartSlot.HOOD ? 6.0F : 0.9F)) {
             return NONE;
         }
         flameIn = 0.0F;
         if (livery.flameStyle() == Livery.Flames.WHEELS) {
-            if (Math.abs(nx) > 0.5F && y > frame.floor - 1.5F && slot != PartSlot.HOOD) {
+            if (Math.abs(nx) > 0.5F && y > floor - 1.5F && slot != PartSlot.HOOD) {
                 flamesOff(frame.frontAxle, frame.frontWheel, y, z);
                 flamesOff(frame.rearAxle, frame.rearWheel, y, z);
             }
             return flame();
         }
         boolean far = livery.flameStyle() == Livery.Flames.LONG;
-        float length = (frame.tail - frame.nose) * (far ? 0.72F : 0.42F);
+        float length = (tail - nose) * (far ? 0.72F : 0.42F);
         float base = far ? 2.0F : 3.2F;
-        float back = z - frame.nose;
+        float back = z - nose;
         // How far up it is, and then in over the hood, as if the body were unrolled flat.
-        float round = top ? frame.belt + frame.width - Math.abs(x) : Math.min(y, frame.belt + frame.width);
-        float at = frame.floor - 1.0F;
+        float round = top ? belt + width - Math.abs(x) : Math.min(y, belt + width);
+        float at = floor - 1.0F;
         lick(0.0F, base - back);
-        for (int i = 0; i < LICK_WIDTH.length && at < frame.belt + frame.width + 2.0F; i++) {
+        for (int i = 0; i < LICK_WIDTH.length && at < belt + width + 2.0F; i++) {
             float half = LICK_WIDTH[i] * (far ? 1.3F : 1.12F);
             lick(back - base, length * LICK_LENGTH[i], round - at - half, half, i, far ? 1.25F : 0.85F);
             at += half * 2.0F;
@@ -165,7 +200,7 @@ final class LiveryPaint {
         float back = z - axle;
         lick(0.0F, Math.min(reach - (float) Math.sqrt(back * back + up * up), back + reach * 0.55F));
         float at = -4.2F;
-        for (int i = 0; i < 6 && at + wheel < frame.belt + 1.0F; i++) {
+        for (int i = 0; i < 6 && at + wheel < belt + 1.0F; i++) {
             float half = LICK_WIDTH[i] * 1.3F;
             float middle = at + half;
             float from = (float) Math.sqrt(Math.max(1.0F, reach * reach - middle * middle)) - 0.6F;
@@ -239,17 +274,17 @@ final class LiveryPaint {
         CustomPart door = layout.build.part(PartSlot.DOOR_FL);
         float[] middle = door == null ? null : layout.middle(PartSlot.DOOR_FL, door);
         float wantedZ = middle == null ? (frame.cowl + frame.bulkhead) / 2.0F : middle[2];
-        float size = Math.min(side * 0.47F, 5.4F);
+        float size = Math.min(side * 0.47F, frame.bike ? 3.4F : 5.4F);
         float best = -9.0F;
         float there = 0.0F;
         for (int shrink = 0; shrink < 5 && best < 0.75F; shrink++, size *= 0.85F) {
-            for (float z = frame.nose + size; z <= frame.tail - size; z += 0.5F) {
-                for (float y = frame.floor + size * 0.7F; y <= frame.belt - size * 0.7F; y += 0.5F) {
+            for (float z = nose + size; z <= tail - size; z += 0.5F) {
+                for (float y = floor + size * 0.7F; y <= belt - size * 0.7F; y += 0.5F) {
                     // (Behind the doors rather than ahead of them, where the front wheel leaves little room.)
                     float away = z < wantedZ ? (wantedZ - z) * 0.022F : (z - wantedZ) * 0.012F;
                     float covered = covered(panels, y, z, size * 1.12F);
                     // A small one that's all there beats a big one with holes in it.
-                    float score = covered - (covered < 0.85F ? 0.5F : 0.0F) - away - Math.abs(y - frame.floor - side * 0.52F) * 0.01F - shrink * 0.05F;
+                    float score = covered - (covered < 0.85F ? 0.5F : 0.0F) - away - Math.abs(y - floor - side * 0.52F) * 0.01F - shrink * 0.05F;
                     if (score > best) {
                         best = score;
                         there = covered;

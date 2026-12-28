@@ -24,11 +24,15 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 300 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 330 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive.
+
+**Custom motorcycles** go together the same way, from **8 frames** (chopper, bobber, touring bike, superbike, café racer, dirt
+bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
+fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 
 A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
 **color-shift** paint that turns from one color to another as you walk by.
@@ -525,7 +529,7 @@ car's owner can have it tuned.
   tax); the money goes to the bench's owner, whose own jobs are free. One set of tires and one set of springs: fitting
   another kind hands the old ones back.
 - **Livery tab:** a **race number** (1 to 99) on a white roundel on both doors, and **racing stripes** in any dye color
-  along the hood, roof and trunk. Free. Motorcycles don't take a livery, and custom cars take a lot more of one: see
+  along the hood, roof and trunk. Free. Motorcycles don't take a livery, unless they're custom ones, and those and custom cars take a lot more of one: see
   [Liveries](#liveries).
 - **The owner's Stock and Prices tabs:** load the bench with kits (hoppers and pipes can fill it too) and set what
   fitting each costs ($40.00 to start). Fitting kits to someone else's car pays the Mechanic job.
@@ -569,6 +573,8 @@ Four motorcycles ride like the cars (same keys, fuel, locks, paint and pumps), o
 
 They turn tighter than cars and **lean into turns**, more the faster you go, and the rider and passenger lean with
 them. In first person the view tilts a little too. Parked with nobody on, a bike stands over on its kickstand.
+
+To build one of your own from a bare frame, see [Custom motorcycles](#custom-motorcycles).
 
 They're built at the Car Workbench like the cars, from their own **frame**, **bodywork** and **seat**, a **Motorcycle
 Engine** and **two** tires: the front wheel goes in the front left slot and the back wheel in the rear left one.
@@ -698,7 +704,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 337 parts.
+are 14 frames and 337 parts, and 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -815,6 +821,90 @@ diamond gears).
 - **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
 - **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
   springs pull better.
+
+### Custom motorcycles
+
+A **custom motorcycle** goes together the way a custom car does, from the same Parts Bench (press **Motorcycles** at the top),
+with the same wrench: frame, green ghosts, bolts, class and all. Its parts are its own. No car part goes on a bike, and no bike
+part on a car, but every bike part goes on every bike frame, so put ape hangers on a dirt bike if you like.
+
+| Frame | Seats | Engine bay | |
+| --- | --- | --- | --- |
+| Chopper Frame | 2 | 4 | Long, low and raked out, with nothing springy behind. Room for the biggest V-twin. |
+| Bobber Frame | 1 | 3 | A plain old rigid cradle. Put on what it needs and leave the rest off. |
+| Touring Frame | 2 | 4 | Heavy, comfortable and made for two. Hang all the bags you like on it. |
+| Superbike Frame | 2 | 4 | Two aluminum beams round the biggest engine that fits. |
+| Café Racer Frame | 2 | 3 | A nickel-plated double cradle, flat along the top. Low bars belong on it. |
+| Motocross Frame | 1 | 2 | Tall and narrow, a long way off the ground, for knobbly tires. |
+| Adventure Frame | 2 | 3 | A tall trellis for two, for wherever the road gives out. |
+| Mini Bike Frame | 1 | 1 | Bent tube and tiny wheels. Only the smallest engines go in. |
+
+1. Put the frame down. It stands on a jack until it has both its wheels.
+2. Work outward from the frame. The **triple clamps** go on first and hold the **fork**, the handlebars, the gauges and the
+   headlight; the fork holds the front brake, wheel and fender. The **swingarm** holds the back ones. A chopper, a bobber and a
+   mini bike are **hardtails**: the back wheel's bolted straight to the frame, and there's no swingarm to fit.
+3. The engine carries its intake, ignition, stator, exhaust and gearbox. The chain (or belt) needs the gearbox and the swingarm,
+   and its sprocket goes on last. A full race fairing covers all that up, so it comes off when you want at the engine.
+4. When the panel says **Ready to drive**, fuel it and go.
+
+| Parts | |
+| --- | --- |
+| Bike Engines | Lawnmower Engine, Two-Stroke Single, Big Single, Parallel Twin, V-Twin Engine, Big V-Twin Engine, Inline-Triple Engine, Screaming Inline Four, Electric Bike Motor |
+| Bike Intakes | Airbox, Teardrop Air Cleaner, Pod Filters, Bell Mouths, Ram-Air Ducts |
+| Bike Turbos | Bike Turbo |
+| Bike Ignitions | Points Ignition, CDI Box, Mapped ECU |
+| Stators | Stator, High-Output Stator |
+| Bike Radiators | Bike Radiator, Large Bike Radiator, Oil Cooler |
+| Bike Batteries | Bike Battery, Lithium Bike Battery |
+| Bike Nitrous | Bike Nitrous Kit |
+| Bike Tanks and Battery Packs | Teardrop Tank, Peanut Tank, Fat Bob Tank, Coffin Tank, Café Racer Tank, Superbike Tank, Motocross Tank, Jerrycan Tank, Bike Battery Pack, Large Bike Battery Pack |
+| Bike Fuel Pumps | Petcock, Bike Fuel Pump |
+| Bike Gearboxes | 4-Speed Bike Gearbox, 5-Speed Bike Gearbox, 6-Speed Bike Gearbox, Race Bike Gearbox, Single-Speed Bike Drive |
+| Chains and Belts | Drive Chain, Gold Race Chain, Belt Drive |
+| Sprockets | Standard Sprocket, Big Sprocket, Small Sprocket |
+| Bike Exhausts | Bike Exhaust, Dual Mufflers, Drag Pipes, Fishtail Pipe, Wrapped Shorty, Titanium Bike Exhaust, Underseat Exhaust, High Scrambler Pipes, Expansion Chamber |
+| Triple Clamps | Steel Triple Clamps, Chrome Triple Clamps, Billet Triple Clamps |
+| Suspension | Telescopic Fork, Extended Fork, Upside-Down Fork, Long-Travel Fork, Springer Fork, Girder Fork, Twin-Shock Swingarm, Monoshock Swingarm, Race Swingarm, Long-Travel Swingarm |
+| Bike Brakes | Bike Drum Brake, Bike Disc Brake, Twin-Disc Bike Brake, Radial Bike Brake |
+| Bike Wheels | Chrome Spoked Wheel, Painted Spoked Wheel, Fat-Spoke Wheel, Seven-Spoke Mag, Five-Spoke Cast Wheel, Three-Spoke Race Wheel, Star Wheel, Solid Disc Wheel, Billet Wheel, Carbon Bike Wheel, Split-Rim Wheel |
+| Bike Tires | Bike Tire, Whitewall Bike Tire, Sport Bike Tire, Bike Racing Slick, Sawtooth Tire, Dual-Sport Tire, Knobby Tire, Worn-Out Bike Tire |
+| Handlebars | Ape Hangers, Mini Ape Hangers, Drag Bars, Pullback Bars, Clip-Ons, Clubman Bars, Motocross Bars, Street Bars, Z-Bars |
+| Gauges | Chrome Speedometer, Twin Clocks, Bike Display, Race Tachometer |
+| Saddles | Sprung Saddle, Solo Saddle, King and Queen Seat, Banana Seat, Café Racer Seat, Superbike Seat, Motocross Seat, Touring Seat |
+| Foot Controls | Mid Controls, Forward Controls, Floorboards, Rearsets, Serrated Pegs |
+| Kickstands | Kickstand, Center Stand |
+| Fairings | Bikini Fairing, Bike Windshield, Batwing Fairing, Number Board, Full Race Fairing, Half Fairing, Adventure Fairing |
+| Bike Headlights | Round Bike Headlight, Bates Headlight, Twin Streetfighter Lamps, Square Bike Headlight, LED Bike Headlight, Enduro Headlight |
+| Front Fenders | Classic Front Fender, Bobbed Front Fender, Hugger Front Fender, Blade Front Fender, Motocross Front Fender |
+| Side Covers | Oval Side Covers, Number Side Covers, Round Oil Tank, Tool Rolls, Mesh Side Covers, Motocross Shrouds |
+| Guards | Engine Guard, Highway Bars, Skid Plate, Frame Sliders |
+| Rear Fenders and Tails | Bobbed Rear Fender, Classic Rear Fender, Ducktail Rear Fender, Stretched Rear Fender, Tail Cowl, Seat Loop, Motocross Rear Fender |
+| Bike Taillights | Beehive Taillight, Tombstone Taillight, Cat-Eye Taillight, LED Bike Taillight, Twin Bike Taillights |
+| Sissy Bars | Backrest, Tall Sissy Bar, Sword Sissy Bar, Grab Rail |
+| Bike Mirrors | Round Bike Mirrors, Teardrop Mirrors, Sport Bike Mirrors, Bar-End Mirrors |
+| Luggage | Leather Saddlebags, Hard Saddlebags, Aluminum Panniers, Top Box, Bedroll and Duffel |
+| Bike Underglow | Bike Underglow, Rainbow Bike Underglow |
+
+- **It needs to run:** what a car does, more or less: clamps, fork, swingarm (if the frame takes one), handlebars, a saddle, an
+  engine with an intake, a petcock or a fuel pump, a battery and an ignition, a tank, a gearbox, a chain, a sprocket, and two
+  wheels with tires. Brakes, lights, foot pegs and the rest are up to you.
+- **Air-cooled engines** (the lawnmower engine, the big single, the twins) run cool enough without a radiator. The two-stroke, the triple and the inline
+  four want one.
+- **The fork** shapes the whole bike. An Extended Fork puts the front wheel out ahead and the nose in the air, and turns wider
+  for it; a Long-Travel Fork and Swingarm stand it up off the ground, to go off the road.
+- **Sprockets** gear it: the Big Sprocket leaps away and runs out sooner, the Small Sprocket is for long roads.
+- **Wind:** the rider's most of what the wind catches on a bike, so a fairing does a lot for its top speed.
+- **Shift it yourself** if you like: see [Shifting for yourself](#shifting-for-yourself). A bike only needs its clutch to set off.
+- **It leans** into turns, its fork steers, and with enough engine it **pulls the front wheel up** as it leaves. Short bikes do
+  it sooner than long ones.
+- **The kickstand** isn't needed, but without a Kickstand or a Center Stand the bike lies down on its side when you get off.
+- **A passenger** fits on the frames with two seats, unless the saddle's made for one.
+- **Luggage** goes on behind: leather saddlebags, a top box or a bedroll hold 9 stacks, hard saddlebags and panniers 18.
+- **Electric:** an Electric Bike Motor, a bike battery pack in place of the tank, and a Single-Speed Bike Drive.
+- **Everything else custom cars do** works on bikes too: grades, dyes and the [Paint Booth](#the-paint-booth),
+  [liveries](#liveries), which follow the shape of the tank and the fairing, blueprints, the [Dyno](#the-dyno) (one block of
+  rollers is enough), selling, hand-made parts from the machine shop, and rust: some of the wrecks in junkyards, barns and ditches are
+  bikes. Bike engines come in one piece, though, and don't go on an Engine Stand.
 
 ### The machine shop
 
@@ -959,7 +1049,8 @@ underglow isn't painted at all. What each finish is made with is a tag, `data/re
 ### Shifting for yourself
 
 A custom car with a **4-, 5- or 6-Speed Manual** or a **Sequential Gearbox** can shift itself, which is how it comes, or leave it
-to you. **J** at the wheel goes round the three ways; it's kept for you, for every car you drive:
+to you. So can a custom motorcycle: a bike's gears go one after another anyway, so all its gearboxes are sequential. **J** at the
+wheel goes round the three ways; it's kept for you, for every car you drive:
 
 | | Shifts | Clutch | |
 | --- | --- | --- | --- |
@@ -1057,7 +1148,7 @@ Three places turn up in new parts of the world (chunks nobody had been to before
   chest in the loft.
 - **Lone wrecks:** on what's left of a road, in the weeds, or against the tree that stopped them.
 
-A wreck is a custom car on any of the 14 frames, with some of its parts gone, worn out or off another car, and always at least
+A wreck is a custom car (or, now and then, a custom motorcycle) on any of the frames, with some of its parts gone, worn out or off another car, and always at least
 three things to put right before it'll drive. It's nobody's, so anyone can take parts off it. Whoever first works on it (fits a
 part, does up a bolt, brushes it or paints it) has it for their own.
 
@@ -1578,6 +1669,8 @@ before it (or the one before that) is done.
 | Heavy Lifting | Pick something up with a crane | Breaking Ground |
 | Some Assembly Required | Fit a part to a custom car's frame | Reiko's Cars |
 | Built, Not Bought (goal) | Build a custom car from the frame up, and tighten its last bolt | Some Assembly Required |
+| On Two Wheels (goal) | Build a custom motorcycle from the frame up | Built, Not Bought |
+| Front Wheel Optional | Pull away so hard on a custom motorcycle that its front wheel leaves the ground | On Two Wheels |
 | Rust Bucket | Finish a class F custom car | Built, Not Bought |
 | Masterpiece (challenge) | Finish a class S custom car; 100 experience | Built, Not Bought |
 | Hold On Tight | Use nitrous | Some Assembly Required |
@@ -1606,7 +1699,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`) with an
@@ -1967,12 +2060,13 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
+./gradlew runClient -Pshowcase=custombikes # a custom motorcycle on every frame, odd mixes of their parts, one going together, by hand too, riding, wrecks, a blueprint and the Parts Bench (or custombikes:chopper_frame,mixes,liveries,stages,lineup,ride,wrecks,hand,paper,bench for some of it)
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
-./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift
+./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
@@ -2113,7 +2207,8 @@ python3 tools/custom/icons.py engine_v8                 redraw their inventory i
 ```
 
 `custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
-frame it's shaped to. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does.
+frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
+`bikeslist.py` is the same for motorcycles.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 

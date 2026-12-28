@@ -12,6 +12,7 @@ import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartRecipe;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.custom.ShoppingList;
@@ -63,7 +64,14 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int GOLD = 0xFFFFC83D;
 
     // What was picked last, for the next time it's opened.
+    /** The pages for cars, and the ones for motorcycles. */
+    private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.WHEELS,
+            PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS);
+    private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
+
     private static PartKind.Group group = PartKind.Group.FRAMES;
+    /** Whether it's showing what's for motorcycles, instead of what's for cars. */
+    private static boolean bikes;
     @Nullable
     private static ResourceLocation picked;
     private static Grade grade = Grade.STOCK;
@@ -85,6 +93,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private List<Row> rows = List.of();
     private int listHeight;
     private Button[] tabs = new Button[0];
+    private Button[] sorts = new Button[0];
     private final Button[] grades = new Button[Grade.values().length];
     private Button make;
     private Button makeSet;
@@ -122,11 +131,22 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void init() {
         super.init();
-        PartKind.Group[] groups = PartKind.Group.values();
-        tabs = new Button[groups.length];
-        int across = (groups.length + 1) / 2;
-        addTabRow(groups, 0, across, TABS_Y);
-        addTabRow(groups, across, groups.length, TABS_Y + TAB_ROW);
+        if (index() >= 0) {
+            bikes = recipe(index()).isBike();
+        }
+        // Cars' pages in two rows, and motorcycles', of which there are only three, in one as high as both.
+        List<PartKind.Group> pages = pages();
+        tabs = new Button[pages.size()];
+        int across = bikes ? tabs.length : (tabs.length + 1) / 2;
+        addTabRow(pages, 0, across, TABS_Y, bikes ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
+        addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
+        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles"}, i -> {
+            if (bikes != (i == 1)) {
+                bikes = i == 1;
+                openPage(PartKind.Group.FRAMES);
+                rebuildWidgets();
+            }
+        });
         for (Grade each : Grade.values()) {
             int width = RIGHT_WIDTH / 4;
             grades[each.ordinal()] = addRenderableWidget(Button.builder(each.displayName(), button -> grade = each)
@@ -165,20 +185,34 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     }
 
     /** The tabs of {@code groups} from {@code from} up to {@code to}, side by side, filling the screen's width. */
-    private void addTabRow(PartKind.Group[] groups, int from, int to, int y) {
+    private void addTabRow(List<PartKind.Group> groups, int from, int to, int y, int height) {
         int text = 0;
         for (int i = from; i < to; i++) {
-            text += font.width(groups[i].displayName());
+            text += font.width(groups.get(i).displayName());
         }
         int count = to - from;
         int spare = WIDTH - 2 * LIST_X + 1 - text;
         int x = LIST_X;
         for (int i = from; i < to; i++) {
-            PartKind.Group each = groups[i];
+            PartKind.Group each = groups.get(i);
             int width = font.width(each.displayName()) + spare * (i - from + 1) / count - spare * (i - from) / count;
-            tabs[i] = addRenderableWidget(Button.builder(each.displayName(), button -> openPage(each)).bounds(leftPos + x, topPos + y, width - 1, 13).build());
+            tabs[i] = addRenderableWidget(Button.builder(each.displayName(), button -> openPage(each)).bounds(leftPos + x, topPos + y, width - 1, height).build());
             x += width;
         }
+    }
+
+    private static List<PartKind.Group> pages() {
+        return bikes ? BIKE_PAGES : CAR_PAGES;
+    }
+
+    /** A row of tabs, each as wide as what's written on it. */
+    private Button[] addTabs(int x, int y, String[] names, java.util.function.IntConsumer onPress) {
+        return addTabs(x, y, names, java.util.Arrays.stream(names).mapToInt(name -> font.width(Component.translatable(name)) + 6).toArray(), onPress);
+    }
+
+    /** Whether {@code recipe} is one that {@code page} shows. */
+    private static boolean isOn(PartKind.Group page, PartRecipe recipe) {
+        return recipe.group() == page && recipe.isBike() == bikes;
     }
 
     private void openPlan() {
@@ -204,7 +238,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         layOut();
         // The first one on it.
         for (int i = 0; i < menu.recipes().size(); i++) {
-            if (recipe(i).group() == page) {
+            if (isOn(page, recipe(i))) {
                 picked = menu.recipes().get(i).id();
                 break;
             }
@@ -242,14 +276,14 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         List<Cell> row = null;
         for (int i = 0; i < menu.recipes().size(); i++) {
             PartRecipe recipe = recipe(i);
-            if (recipe.group() != group) {
+            if (!isOn(group, recipe)) {
                 continue;
             }
             CustomPart part = CustomPartItem.of(recipe.result(Grade.STOCK));
             if (part != null && part.kind() != kind) {
                 kind = part.kind();
                 y += row == null ? 0 : CELL;
-                rows.add(new Row(part.isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : kind.displayName(), List.of(), y));
+                rows.add(new Row(part.kindName(), List.of(), y));
                 y += HEADER;
                 row = null;
             }
@@ -497,6 +531,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             FrameKind frame = FrameKind.of(car.carType());
+            if (frame.bike) {
+                return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
+                        Component.translatable("item.reikocars.frame.rake", Math.round(frame.rake)),
+                        Component.translatable(frame.has(PartSlot.REAR_SUSPENSION) ? "item.reikocars.frame.swingarm" : "item.reikocars.frame.hardtail"));
+            }
             return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
                     Component.translatable("item.reikocars.frame.doors", frame.doors),
                     Component.translatable(frame.rearEngine ? "item.reikocars.frame.engine_back" : "item.reikocars.frame.engine_front"));
@@ -519,7 +558,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
-        drawSelectedTab(graphics, planned ? plan : tabs[group.ordinal()]);
+        drawSelectedTab(graphics, planned ? plan : tabs[pages().indexOf(group)]);
+        drawSelectedTab(graphics, sorts[bikes ? 1 : 0]);
     }
 
     private void tooltips(GuiGraphics graphics, int mouseX, int mouseY) {

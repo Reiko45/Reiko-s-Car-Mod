@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:tail_loop"
+  }
+}

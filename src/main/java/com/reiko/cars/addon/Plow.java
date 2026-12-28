@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Plow {
     /** How fast a truck goes with its plow down, as a share of its top speed. */
     public static final double PACE = 0.65;
+    /** How far it goes up when it isn't at work, in the model's pixels. */
+    public static final float UP = 6.0F;
     /** A bank gets this high in one place, in layers: any more spills over. */
     private static final int BANK = 7;
     /** How much of what it throws is still there once it's landed and packed down. */

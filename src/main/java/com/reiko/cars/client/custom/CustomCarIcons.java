@@ -12,6 +12,8 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Layout;
+import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.custom.TrailerStats;
@@ -57,6 +59,15 @@ public final class CustomCarIcons {
 
         CustomLook look() {
             return car != null ? CustomLook.of(car, build, rust) : CustomLook.of(trailer, build);
+        }
+
+        /** Sets {@code pose} up to draw it on a screen, as {@link CustomCarIcons#pose(PoseStack, FrameKind, Build, float, float)} does. */
+        void pose(PoseStack pose, float size, float yaw) {
+            if (car != null) {
+                CustomCarIcons.pose(pose, FrameKind.of(car), build, size, yaw);
+                return;
+            }
+            CustomCarIcons.pose(pose, Math.max(2.4F, trailer.length * 0.94F), height(), middle(), size, yaw);
         }
 
         /** How long and high it is, and how far back its middle is from its own zero, in blocks. */
@@ -135,7 +146,7 @@ public final class CustomCarIcons {
         PoseStack pose = new PoseStack();
         pose.translate(0.5F, 0.5F, 0.0F);
         Subject subject = key.subject;
-        pose(pose, subject.length(), subject.height(), subject.middle(), 0.97F, 38.0F);
+        subject.pose(pose, 0.97F, 38.0F);
         subject.look().draw(pose, buffers, subject.build, subject.color, subject.livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
         buffers.endBatch();
         NativeImage image = new NativeImage(big, big, false);
@@ -154,15 +165,20 @@ public final class CustomCarIcons {
 
     /**
      * Sets {@code pose} up to draw a car on a screen (where y goes down): its middle on zero, turned {@code yaw} degrees and seen a
-     * little from above, {@code size} across from end to end.
+     * little from above, {@code size} across from end to end. (A motorcycle's bare frame is a small part of one, so that's drawn larger.)
      */
-    public static void pose(PoseStack pose, FrameKind frame, float size, float yaw) {
-        pose(pose, frame.type.length, frame.type.height, (frame.nose + frame.tail) / 32.0F, size, yaw);
+    public static void pose(PoseStack pose, FrameKind frame, Build build, float size, float yaw) {
+        if (frame.bike && build.isEmpty()) {
+            PartMesh bare = Layout.of(frame, build).pieces.getFirst().mesh;
+            pose(pose, Math.max(1.0F, (bare.max[2] - bare.min[2]) / 16.0F * 1.12F), (bare.max[1] + bare.min[1]) / 16.0F, (bare.max[2] + bare.min[2]) / 32.0F, size, yaw);
+            return;
+        }
+        pose(pose, Math.max(frame.bike ? 1.75F : 2.4F, frame.type.length * 0.94F), frame.type.height, (frame.nose + frame.tail) / 32.0F, size, yaw);
     }
 
-    /** The same for one that long and high, with its middle that far back from its own zero, in blocks. */
-    static void pose(PoseStack pose, float length, float height, float middle, float size, float yaw) {
-        float scale = size / Math.max(2.4F, length * 0.94F);
+    /** The same for something {@code across} blocks from end to end and {@code height} high, with its middle that far back from its own zero. */
+    private static void pose(PoseStack pose, float across, float height, float middle, float size, float yaw) {
+        float scale = size / across;
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));

@@ -546,7 +546,7 @@ public final class ReikoCarsClient {
     /** Tips a motorcycle's riders over with it, about the line where its wheels touch the ground. */
     private static void leanRider(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity rider = event.getEntity();
-        if (rider.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
+        if (rider.getVehicle() instanceof com.reiko.cars.custom.CustomCar car && !car.carType().isBike()) {
             com.reiko.cars.client.custom.DriverControls.tipRider(event, rider, car, LEANING);
             return;
         }
@@ -555,7 +555,7 @@ public final class ReikoCarsClient {
         }
         float partialTick = event.getPartialTick();
         float lean = bike.lean(partialTick);
-        if (lean == 0.0F) {
+        if (lean == 0.0F && bike.wheelie(partialTick) == 0.0F) {
             return;
         }
         PoseStack pose = event.getPoseStack();

@@ -528,7 +528,8 @@ public final class EngineGameTests {
                 float most = dyno.run().power()[dyno.run().peakPower()];
                 double wheels = car.stats().wheelPower;
                 check(helper, Math.abs(most - wheels) < wheels * 0.03, "it made " + most + " of the " + wheels + " hp it drives with");
-                check(helper, car.fuel() < car.tankCapacity() && !car.isOnDyno(), "on its own fuel");
+                check(helper, car.fuel() < car.tankCapacity() && !car.isOnDyno(), "on its own fuel: " + car.fuel() + " of " + car.tankCapacity()
+                        + (car.isOnDyno() ? ", still on it" : ""));
                 CompoundTag tag = dyno.saveWithoutMetadata(helper.getLevel().registryAccess());
                 check(helper, tag.contains("Run"), "the run's kept");
                 car.discard();

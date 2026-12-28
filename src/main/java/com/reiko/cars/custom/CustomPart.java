@@ -37,6 +37,31 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return id.equals(other);
     }
 
+    /** Made for a motorcycle: it goes on nothing else, and nothing else goes on one. */
+    public boolean isBike() {
+        return stat("bike") > 0.0F;
+    }
+
+    /** What holds a motorcycle's front wheel, rather than its back one. */
+    public boolean isFork() {
+        return id.startsWith("fork_");
+    }
+
+    /** A fairing that's bolted to the frame, and stays where it is when the bars turn. */
+    boolean isFixed() {
+        return stat("fixed") > 0.0F;
+    }
+
+    /** A drive with only one speed, for an electric motor. */
+    public boolean isSingleSpeed() {
+        return is("transmission_single") || is("gearbox_single");
+    }
+
+    /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
+    public Component kindName() {
+        return isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : isBike() ? kind.bikeName() : kind.displayName();
+    }
+
     /** A battery pack, which goes where the fuel tank would. */
     public boolean isPack() {
         return id.startsWith("pack_");
@@ -59,6 +84,9 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** Which page of the Parts Bench it's on. */
     public PartKind.Group group() {
+        if (isBike()) {
+            return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
+        }
         return isBlock() ? PartKind.Group.ENGINE : kind.group;
     }
 
