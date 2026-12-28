@@ -98,6 +98,11 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
     }
 
+    /** With no bolts done up at all: as good as a list of parts. */
+    Build untightened() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(0)));
+    }
+
     /** With everything painted {@code color}. */
     public Build painted(int color) {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withColor(color)));

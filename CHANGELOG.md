@@ -3,6 +3,18 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.43.0
+
+- **Dealerships buy custom cars.** A dealer sets what share of a car's worth to pay, on the last page of the Trade-ins tab.
+  What it's worth comes from its parts, their grades and wear, its class and its dirt. A card beside the dealership's and
+  the sale screens shows the car turning, what it can do, and what it's worth part by part.
+- **Liveries for custom cars**, at the Tuning Bench, for free: stripes, flames, a second color and a race number, each in
+  several styles and any dye. You see it on your own car before you paint it on.
+- **Blueprints:** right-click a custom car with a blank one to save the whole car on paper. It shows a shopping list: what's
+  on the car you're building, what you're carrying, and the parts and materials still to get. The Parts Bench has a page for
+  the one you're carrying. Copy one by crafting it with blank ones, or send it to a friend on any server as a line of text.
+- Two advancements, a Car Manual page on blueprints, and a setting: `customCars.partsValue`.
+
 ## 1.42.0
 
 - **Custom cars**, built by hand from the frame up. Put a bare frame down in the world, hold a part and right-click to

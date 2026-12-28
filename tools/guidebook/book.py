@@ -550,7 +550,7 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
          '$(br2)The panel lists what\'s left; when it says $(l)Ready to drive$(), fill it up and go.'),
     craft('car_wrench'),
     text('Then it\'s a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair '
-         'Bench, sell it, or pick it up (it keeps its parts).$(br2)The Tuning Bench does nothing for it. To tune it, change its parts.'),
+         'Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don\'t go on it. To tune it, change its parts.'),
 ], sort=0, priority=True)
 
 entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
@@ -592,7 +592,22 @@ entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
          'to paint the whole car. Click with other dyes to mix colors.$(br2)$(l)Inside:$() seats, a steering wheel and a dashboard. '
          'You can\'t get in until it has seats.'),
     image('custom_paint', 'One yellow door.'),
+    text('$(l)Liveries:$() park it by a ' + L('tuning/tuning', 'Tuning Bench') + ' and open the $(l)Livery$() tab for stripes, flames, a '
+         'second color and a race number. They\'re free.$(br2)Pick a row, a color for it, and a style with the arrows. The picture '
+         'shows it on your car; $(l)Paint it on$() makes it so.'),
+    image('custom_flames', 'Every hot rod needs some.'),
 ], sort=4)
+
+entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
+    text(f'A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click {USE} on your car with a blank one to '
+         f'draw it.$(br2)Click {USE} in the air to unroll it. Its $(l)shopping list$() ticks off what\'s on the car you\'re building '
+         'and what you\'re carrying. $(l)Materials$() adds up what the rest takes.'),
+    craft('blueprint'),
+    image('blueprint', 'What\'s still to get comes first.'),
+    text('With one in your pockets, the ' + L('custom/parts_bench', 'Parts Bench') + ' has a $(l)Blueprint$() button: everything still to '
+         'make, on one page.$(br2)$(l)Sharing:$() craft it with blank ones to copy it. Or press $(l)Copy code$() and send the text to a '
+         'friend, on any server. They unroll a blank one and press $(l)Paste code$().'),
+], sort=6)
 
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '
@@ -656,6 +671,10 @@ entry('business', 'dealerships', 'Dealerships and Loans', 'reikocars:dealership'
     text('A $(item)Car Dealership$()\'s owner parks cars within 10 blocks of it to make a lot, prices them on the $(l)Lot$() tab, and '
          'sets what it pays for trade-ins. Customers buy from the lot, or sell their own car to the dealership.'),
     craft('dealership'),
+    text('$(l)Custom cars$() are the last page of the Trade-ins tab: the owner sets what share of a car\'s worth to pay, in percent.'
+         '$(br2)It\'s worth what its parts are, by grade, less for wear and dirt. A high class adds up to half as much again. One '
+         'that can\'t drive fetches 60%.'),
+    image('custom_worth', 'The card at the side shows what it\'s worth.'),
     image('finance', 'Buy on $(l)finance$(): 20% down, then ten daily payments, with 10% interest.'),
     text('Until a loan\'s paid off, the car can\'t be sold or picked up. Miss three payments in a row and it\'s $(4)repossessed$() '
          'to the nearest impound lot. Pay off the loan early from the dealership\'s Trade in tab.'),
@@ -773,7 +792,7 @@ entry('tuning', 'tuning', 'The Tuning Bench', 'reikocars:tuning_bench', [
 
 entry('tuning', 'livery', 'Liveries', 'minecraft:white_dye', [
     text('The Tuning Bench\'s $(l)Livery$() tab puts a $(l)race number$() on both doors and $(l)racing stripes$() in any color along '
-         'the hood, roof and trunk. It\'s free.'),
+         'the hood, roof and trunk. It\'s free.$(br2)A ' + L('custom/looks', 'custom car') + ' takes flames and a second color as well.'),
     image('livery', 'A car with a race number and stripes.'),
 ], sort=1)
 

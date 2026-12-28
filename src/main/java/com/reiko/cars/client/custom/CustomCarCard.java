@@ -13,6 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -27,7 +28,10 @@ public final class CustomCarCard {
     private static final int GREEN = 0xFF2E7D32;
     private static final int RED = 0xFFB3261E;
 
-    private record Line(Component label, @Nullable Component value, int color) {
+    private record Line(FormattedCharSequence label, @Nullable Component value, int color) {
+        Line(Component label, @Nullable Component value, int color) {
+            this(label.getVisualOrderText(), value, color);
+        }
     }
 
     private CustomCarCard() {
@@ -73,7 +77,7 @@ public final class CustomCarCard {
         }
     }
 
-    private static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+    static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
         graphics.fill(x, y, x + width, y + height, 0xFF000000);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFFFFFFF);
         graphics.fill(x + 3, y + 3, x + width - 1, y + height - 1, 0xFF555555);
@@ -84,7 +88,7 @@ public final class CustomCarCard {
         List<Line> out = new ArrayList<>();
         BuildStats stats = car.stats();
         for (Component line : stats.lines().stream().limit(3).toList()) {
-            out.add(new Line(line, null, MUTED));
+            Minecraft.getInstance().font.split(line, WIDTH - 12).forEach(part -> out.add(new Line(part, null, MUTED)));
         }
         if (!stats.canRun()) {
             out.add(new Line(Component.translatable("gui.reikocars.worth.wont_run"), null, RED));

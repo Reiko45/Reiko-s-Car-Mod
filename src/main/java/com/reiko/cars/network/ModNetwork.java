@@ -53,6 +53,7 @@ public final class ModNetwork {
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
+        registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
@@ -632,6 +633,16 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
                 && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
             com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
+        }
+    }
+
+    private static void handleBlueprint(BlueprintPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            if (payload.draw()) {
+                com.reiko.cars.custom.BlueprintItem.draw(player, payload.hand(), payload.text());
+            } else {
+                com.reiko.cars.custom.BlueprintItem.rename(player, payload.hand(), payload.text());
+            }
         }
     }
 

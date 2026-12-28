@@ -111,6 +111,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Float>> NITROUS = COMPONENTS.registerComponentType("nitrous",
             builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
 
+    /** The car a blueprint's of. A blank one has none. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Blueprint>> BLUEPRINT = COMPONENTS.registerComponentType("blueprint",
+            builder -> builder.persistent(com.reiko.cars.custom.Blueprint.CODEC).networkSynchronized(com.reiko.cars.custom.Blueprint.STREAM_CODEC).cacheEncoding());
+
     private ModDataComponents() {
     }
 }

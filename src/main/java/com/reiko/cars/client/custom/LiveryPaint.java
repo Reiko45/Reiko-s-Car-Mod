@@ -239,12 +239,18 @@ final class LiveryPaint {
         float wantedZ = middle == null ? (frame.cowl + frame.bulkhead) / 2.0F : middle[2];
         float size = Math.min(side * 0.47F, 5.4F);
         float best = -9.0F;
-        for (int shrink = 0; shrink < 3 && best < 0.8F; shrink++, size *= 0.85F) {
+        float there = 0.0F;
+        for (int shrink = 0; shrink < 5 && best < 0.75F; shrink++, size *= 0.85F) {
             for (float z = frame.nose + size; z <= frame.tail - size; z += 0.5F) {
                 for (float y = frame.floor + size * 0.7F; y <= frame.belt - size * 0.7F; y += 0.5F) {
-                    float score = covered(panels, y, z, size) - Math.abs(z - wantedZ) * 0.012F - Math.abs(y - frame.floor - side * 0.52F) * 0.01F - shrink * 0.05F;
+                    // (Behind the doors rather than ahead of them, where the front wheel leaves little room.)
+                    float away = z < wantedZ ? (wantedZ - z) * 0.022F : (z - wantedZ) * 0.012F;
+                    float covered = covered(panels, y, z, size * 1.12F);
+                    // A small one that's all there beats a big one with holes in it.
+                    float score = covered - (covered < 0.85F ? 0.5F : 0.0F) - away - Math.abs(y - frame.floor - side * 0.52F) * 0.01F - shrink * 0.05F;
                     if (score > best) {
                         best = score;
+                        there = covered;
                         numberY = y;
                         numberZ = z;
                         numberSize = size;
@@ -252,7 +258,7 @@ final class LiveryPaint {
                 }
             }
         }
-        if (best < 0.35F) {
+        if (there < 0.55F) {
             numberSize = 0.0F; // there's next to no bodywork on it
         }
     }

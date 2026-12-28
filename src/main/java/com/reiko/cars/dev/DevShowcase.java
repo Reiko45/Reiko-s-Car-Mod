@@ -205,6 +205,8 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.equals("trade")) {
+            tradeScript();
         } else if (MODE.startsWith("liveries")) {
             liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("custom")) {
@@ -1236,6 +1238,139 @@ public final class DevShowcase {
             }
         }
         return build;
+    }
+
+    // ---- selling, painting and drawing a custom car: ./gradlew runClient -Pshowcase=trade ----
+
+    private static com.reiko.cars.custom.Blueprint cruiserPlan() {
+        return new com.reiko.cars.custom.Blueprint("Sunday Cruiser", "Dee", CarType.CRUISER_FRAME, com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME),
+                com.reiko.cars.custom.Examples.color(CarType.CRUISER_FRAME), livery(CarType.CRUISER_FRAME));
+    }
+
+    private static void tradeScript() {
+        at(20, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                level.setBlockAndUpdate(TUNER, ModBlocks.TUNING_BENCH.get().defaultBlockState()
+                        .setValue(com.reiko.cars.tuning.TuningBenchBlock.FACING, Direction.SOUTH));
+                level.setBlockAndUpdate(DESK, ModBlocks.DEALERSHIP.get().defaultBlockState()
+                        .setValue(com.reiko.cars.sale.DealershipBlock.FACING, Direction.NORTH));
+                level.setBlockAndUpdate(BENCH, ModBlocks.PARTS_BENCH.get().defaultBlockState().setValue(com.reiko.cars.custom.PartsBenchBlock.FACING, Direction.NORTH));
+                ServerPlayer dee = extraPlayer(level.getServer(), "Dee");
+                EconomyService.INSTANCE.deposit(level.getServer(), dee.getUUID(), 5_000_000, "showcase");
+                desk(player).setOwner(dee);
+                desk(player).setCustomPercent(85);
+                var painted = custom(level, CarType.HOT_ROD_FRAME, com.reiko.cars.custom.Examples.of(CarType.HOT_ROD_FRAME), 20.0, 6.0, -90.0F);
+                painted.setOwner(player);
+                var worn = custom(level, CarType.PICKUP_FRAME, com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME), 2.0, 10.0, 160.0F);
+                worn.setOwner(player);
+                worn.setCondition(new CarCondition(0.6F, 0.9F, 0.5F, 0.7F, 0.8F));
+                worn.setDirt(0.5F);
+                var started = custom(level, CarType.CRUISER_FRAME, stage(CarType.CRUISER_FRAME, 1), -8.0, 3.0, 0.0F);
+                started.setOwner(player);
+                player.getInventory().clearContent();
+                player.setGameMode(GameType.SURVIVAL);
+                give(player, net.minecraft.world.item.Items.IRON_INGOT, 100);
+                give(player, net.minecraft.world.item.Items.GLASS_PANE, 24);
+                give(player, ModItems.customPart(com.reiko.cars.custom.CustomParts.get("rim_wire")), 3);
+                give(player, ModItems.customPart(com.reiko.cars.custom.CustomParts.get("hood_dome")), 1);
+                Purse.give(player, 50_000);
+            });
+        });
+        // Flames on the hot rod.
+        at(50, mc -> server(mc, player -> {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            player.teleportTo(player.serverLevel(), 20.5, -60.0, 2.5, 180.0F, 30.0F);
+            com.reiko.cars.tuning.TuningBenchMenu.open(player, tuner(player));
+        }));
+        at(65, mc -> shot(mc, "trade_01_tune_custom"));
+        at(66, mc -> clickAt(mc, 74, 22));
+        at(68, mc -> hoverOn(mc, 2, 2));
+        at(74, mc -> shot(mc, "trade_02_livery_plain"));
+        at(75, mc -> clickAt(mc, 180, 32 + 12 + 72 + 22 + 16 + 6)); // another style of flames, and some
+        at(76, mc -> clickAt(mc, 30, 32 + 12 + 72 + 22 + 32 + 6)); // then the second color
+        at(77, mc -> clickAt(mc, 30, 32 + 12 + 72 + 22 + 48 + 3 + 5));
+        at(78, mc -> hoverOn(mc, 2, 2));
+        at(90, mc -> shot(mc, "trade_03_livery_flames"));
+        at(92, mc -> mc.player.closeContainer());
+        // Trading in the worn pickup.
+        at(94, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), 4.5, -60.0, 1.5, 0.0F, 30.0F);
+            com.reiko.cars.sale.DealershipMenu.open(player, desk(player));
+        }));
+        at(104, mc -> clickAt(mc, 103, 22));
+        at(118, mc -> shot(mc, "trade_04_trade_in"));
+        at(120, mc -> mc.player.closeContainer());
+        at(122, mc -> server(mc, player -> {
+            desk(player).setOwner(player);
+            com.reiko.cars.sale.DealershipMenu.open(player, desk(player));
+        }));
+        at(132, mc -> shot(mc, "trade_05_lot"));
+        at(133, mc -> clickAt(mc, 103, 22));
+        at(136, mc -> {
+            clickAt(mc, 12, 37); // back from the first is the last
+            hoverOn(mc, 2, 2);
+        });
+        at(146, mc -> shot(mc, "trade_06_custom_offer"));
+        at(148, mc -> mc.player.closeContainer());
+        at(150, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), 20.5, -60.0, 2.5, 0.0F, 30.0F);
+            com.reiko.cars.sale.CarSaleMenu.open(player, car(player.serverLevel(), CarType.HOT_ROD_FRAME));
+        }));
+        at(165, mc -> shot(mc, "trade_07_for_sale"));
+        at(167, mc -> mc.player.closeContainer());
+        // Blueprints: a blank one, a friend's code, and one being built to.
+        at(170, mc -> {
+            server(mc, player -> player.teleportTo(player.serverLevel(), -5.0, -60.0, 0.5, 60.0F, 20.0F));
+            hold(mc, new ItemStack(ModItems.BLUEPRINT.get(), 3));
+        });
+        at(180, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+        at(190, mc -> shot(mc, "trade_08_blank"));
+        at(191, mc -> {
+            mc.keyboardHandler.setClipboard(cruiserPlan().code().substring(0, 200));
+            pressButton(mc, "gui.reikocars.blueprint.paste");
+        });
+        at(194, mc -> shot(mc, "trade_08_cut_short"));
+        at(195, mc -> {
+            mc.keyboardHandler.setClipboard("Try this! " + cruiserPlan().code());
+            pressButton(mc, "gui.reikocars.blueprint.paste");
+        });
+        at(205, mc -> shot(mc, "trade_09_pasted"));
+        at(207, mc -> pressButton(mc, "gui.reikocars.blueprint.draw"));
+        at(215, mc -> shot(mc, "trade_10_drawn"));
+        at(217, mc -> hold(mc, com.reiko.cars.custom.BlueprintItem.stack(cruiserPlan())));
+        at(225, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+        at(227, mc -> hover(mc, 2.0, 2.0)); // so no tooltip's in the way: opening a screen puts the mouse in its middle
+        at(236, mc -> shot(mc, "trade_11_parts"));
+        at(238, mc -> pressButton(mc, "gui.reikocars.blueprint.copy"));
+        at(242, mc -> pressButton(mc, "gui.reikocars.blueprint.materials"));
+        at(255, mc -> shot(mc, "trade_12_materials"));
+        at(257, mc -> mc.setScreen(null));
+        // The Parts Bench's page for it.
+        at(260, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), BENCH.getX() + 0.5, -60.0, BENCH.getZ() - 1.5, 0.0F, 30.0F);
+            player.openMenu(player.serverLevel().getBlockState(BENCH).getMenuProvider(player.serverLevel(), BENCH));
+        }));
+        at(275, mc -> pressButton(mc, "gui.reikocars.parts_bench.blueprint"));
+        at(276, mc -> hover(mc, 2.0, 2.0));
+        at(290, mc -> shot(mc, "trade_13_bench"));
+        at(295, mc -> mc.stop());
+    }
+
+    /** Presses the open screen's button that says {@code key}. */
+    private static void pressButton(Minecraft minecraft, String key) {
+        String label = net.minecraft.network.chat.Component.translatable(key).getString();
+        for (var child : minecraft.screen == null ? List.<net.minecraft.client.gui.components.events.GuiEventListener>of() : List.copyOf(minecraft.screen.children())) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.visible && button.getMessage().getString().equals(label)) {
+                button.onPress();
+                return;
+            }
+        }
+        ReikoCars.LOGGER.warn("Showcase: there's no {} button", label);
     }
 
     // ---- every way to paint a custom car: ./gradlew runClient -Pshowcase=liveries (or liveries:sport_frame,van_frame) ----

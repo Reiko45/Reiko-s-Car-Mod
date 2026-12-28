@@ -115,6 +115,7 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.CAR_WRENCH.get());
+                output.accept(ModItems.BLUEPRINT.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(ModItems.car(type));

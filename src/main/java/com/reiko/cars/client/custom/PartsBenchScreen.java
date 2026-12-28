@@ -1,6 +1,8 @@
 package com.reiko.cars.client.custom;
 
 import com.reiko.cars.car.CarItem;
+import com.reiko.cars.custom.Blueprint;
+import com.reiko.cars.custom.BlueprintItem;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
@@ -11,10 +13,13 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.PartsBenchMenu;
+import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.tuning.Livery;
 import com.reiko.economy.client.screen.ShopScreenBase;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +37,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Parts Bench screen: every frame and part of a custom car, by page and by kind, down the left. The one that's picked turns on
- * its stand on the right, over what it does, how well it's to be made, and what that takes; the buttons make it.
+ * its stand on the right, over what it does, how well it's to be made, and what that takes; the buttons make it. With a blueprint
+ * on them, a player gets a page more: what's still to be made for it.
  */
 public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int WIDTH = 262;
@@ -57,9 +63,18 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static ResourceLocation picked;
     private static Grade grade = Grade.STOCK;
     private static float scroll;
+    /** Whether it's at the blueprint's page, instead of {@link #group}'s. */
+    private static boolean planned;
 
-    /** A line of the list: a kind's name, or a row of up to {@link #COLUMNS} recipes (their numbers in the menu's list). */
-    private record Row(@Nullable Component header, List<Integer> recipes, int y) {
+    /** One of the things to make: a recipe's number in the menu's list, and on the blueprint's page, what that wants of it. */
+    private record Cell(int recipe, @Nullable ShoppingList.Line wanted) {
+        Grade grade() {
+            return wanted == null ? Grade.STOCK : wanted.grade();
+        }
+    }
+
+    /** A line of the list: a kind's name, or a row of up to {@link #COLUMNS} things. */
+    private record Row(@Nullable Component header, List<Cell> cells, int y) {
     }
 
     private List<Row> rows = List.of();
@@ -68,7 +83,12 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private final Button[] grades = new Button[Grade.values().length];
     private Button make;
     private Button makeSet;
-    private boolean[] affordable = new boolean[0];
+    private Button plan;
+    private Set<Cell> affordable = Set.of();
+    /** The blueprint the player has on them, or null. */
+    @Nullable
+    private Blueprint blueprint;
+    private int ticks;
     private float yaw = 215.0F;
     private long lastFrame = Util.getMillis();
     private boolean draggingPart;
@@ -84,6 +104,13 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         group = page;
         grade = how;
         scroll = -1.0F;
+        planned = false;
+    }
+
+    /** Shows what's still to be made for the blueprint the player's carrying, the next time the bench is opened. */
+    public static void choosePlan() {
+        planned = true;
+        scroll = 0.0F;
     }
 
     @Override
@@ -113,6 +140,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             }).bounds(leftPos + WIDTH - 48, topPos + 4, 40, 12).build());
             guide.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.guide.hint")));
         }
+        plan = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.blueprint"), button -> openPlan())
+                .bounds(leftPos + WIDTH - 112, topPos + 4, 60, 12).build());
+        plan.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.blueprint.hint")));
+        blueprint = BlueprintItem.carriedBy(minecraft.player);
+        planned &= blueprint != null;
         if (index() < 0 && !menu.recipes().isEmpty()) {
             picked = menu.recipes().getFirst().id();
         }
@@ -120,13 +152,30 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         if (scroll < 0.0F) {
             // Down to what was asked for.
             int at = index();
-            scroll = rows.stream().filter(row -> row.recipes.contains(at)).findFirst().map(row -> (float) row.y - 30.0F).orElse(0.0F);
+            scroll = rows.stream().filter(row -> row.cells.stream().anyMatch(cell -> cell.recipe == at)).findFirst().map(row -> (float) row.y - 30.0F).orElse(0.0F);
         }
         scroll = Mth.clamp(scroll, 0.0F, maxScroll());
         refresh();
     }
 
+    private void openPlan() {
+        planned = true;
+        scroll = 0.0F;
+        layOut();
+        // The first thing it's short of.
+        rows.stream().flatMap(row -> row.cells.stream()).filter(cell -> cell.wanted != null && cell.wanted.missing() > 0).findFirst().ifPresent(this::pick);
+        refresh();
+    }
+
+    private void pick(Cell cell) {
+        picked = menu.recipes().get(cell.recipe).id();
+        if (cell.wanted != null && recipe(cell.recipe).isGraded()) {
+            grade = cell.grade();
+        }
+    }
+
     private void openPage(PartKind.Group page) {
+        planned = false;
         group = page;
         scroll = 0.0F;
         layOut();
@@ -161,9 +210,13 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     /** Works out the list's rows for this page. */
     private void layOut() {
         rows = new ArrayList<>();
+        if (planned && blueprint != null) {
+            layOutPlan(blueprint);
+            return;
+        }
         int y = 0;
         PartKind kind = null;
-        List<Integer> row = null;
+        List<Cell> row = null;
         for (int i = 0; i < menu.recipes().size(); i++) {
             PartRecipe recipe = recipe(i);
             if (recipe.group() != group) {
@@ -182,9 +235,45 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
                 row = new ArrayList<>();
                 rows.add(new Row(null, row, y));
             }
-            row.add(i);
+            row.add(new Cell(i, null));
         }
         listHeight = y + (row == null ? 0 : CELL);
+    }
+
+    /** The same for the blueprint's page: everything on it, group by group, and what they have already below that. */
+    private void layOutPlan(Blueprint blueprint) {
+        ShoppingList list = ShoppingList.of(blueprint, ShoppingList.carFor(blueprint, minecraft.player), minecraft.player.getInventory().items);
+        rows.add(new Row(blueprint.title(), List.of(), 0));
+        rows.add(new Row(Component.translatable(list.missing() == 0 ? "gui.reikocars.parts_bench.all_made" : "gui.reikocars.parts_bench.to_make", list.missing()),
+                List.of(), HEADER));
+        int y = 2 * HEADER + 2;
+        for (PartKind.Group each : PartKind.Group.values()) {
+            y = layOutLines(list.lines().stream().filter(line -> line.missing() > 0 && line.group() == each).toList(), y);
+        }
+        List<ShoppingList.Line> had = list.lines().stream().filter(line -> line.missing() == 0).toList();
+        if (!had.isEmpty() && list.missing() > 0) {
+            rows.add(new Row(Component.translatable("gui.reikocars.parts_bench.had"), List.of(), y + 2));
+            y += HEADER + 2;
+        }
+        listHeight = layOutLines(had, y);
+    }
+
+    /** Puts {@code lines} in rows from {@code y} down, and says where they end. */
+    private int layOutLines(List<ShoppingList.Line> lines, int y) {
+        List<Cell> row = null;
+        for (ShoppingList.Line line : lines) {
+            int recipe = line.recipeIndex(menu.recipes());
+            if (recipe < 0) {
+                continue;
+            }
+            if (row == null || row.size() == COLUMNS) {
+                y += row == null ? 0 : CELL;
+                row = new ArrayList<>();
+                rows.add(new Row(null, row, y));
+            }
+            row.add(new Cell(recipe, line));
+        }
+        return row == null ? y : y + CELL + 3;
     }
 
     private int maxScroll() {
@@ -192,18 +281,23 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     }
 
     private void refresh() {
-        affordable = new boolean[menu.recipes().size()];
-        for (int i = 0; i < affordable.length; i++) {
-            PartRecipe recipe = recipe(i);
-            affordable[i] = recipe.group() == group && menu.canMake(recipe, grade(recipe), 1);
+        affordable = new HashSet<>();
+        for (Row row : rows) {
+            for (Cell cell : row.cells) {
+                PartRecipe recipe = recipe(cell.recipe);
+                if (menu.canMake(recipe, cell.wanted == null ? grade(recipe) : cell.grade(), 1)) {
+                    affordable.add(cell);
+                }
+            }
         }
+        plan.visible = blueprint != null;
         int index = index();
         PartRecipe recipe = index < 0 ? null : recipe(index);
         boolean graded = recipe != null && recipe.isGraded();
         for (Button button : grades) {
             button.visible = graded;
         }
-        make.active = index >= 0 && affordable[index];
+        make.active = index >= 0 && menu.canMake(recipe, grade(recipe), 1);
         makeSet.active = index >= 0 && menu.canMake(recipe, grade(recipe), PartsBenchMenu.SET);
         Tooltip why = Tooltip.create(Component.translatable("gui.reikocars.parts_bench.short"));
         make.setTooltip(make.active ? null : why);
@@ -220,6 +314,14 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (++ticks % 5 == 0) {
+            blueprint = BlueprintItem.carriedBy(minecraft.player);
+            if (planned) {
+                planned = blueprint != null;
+                layOut();
+                scroll = Mth.clamp(scroll, 0.0F, maxScroll());
+            }
+        }
         refresh();
     }
 
@@ -252,7 +354,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         int y0 = topPos + LIST_Y;
         int y1 = topPos + LIST_BOTTOM;
         sunken(graphics, x, y0, x + LIST_WIDTH, y1, 0xFF9A9A9A);
-        int hovered = at(mouseX, mouseY);
+        Cell hovered = at(mouseX, mouseY);
         int chosen = index();
         graphics.enableScissor(x, y0, x + LIST_WIDTH, y1);
         for (Row row : rows) {
@@ -264,13 +366,20 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
                 graphics.drawString(font, fit(row.header, LIST_WIDTH - 4), x + 2, y + 2, 0xFF2B2E33, false);
                 continue;
             }
-            for (int i = 0; i < row.recipes.size(); i++) {
-                int index = row.recipes.get(i);
+            for (int i = 0; i < row.cells.size(); i++) {
+                Cell cell = row.cells.get(i);
                 int cx = x + 1 + i * CELL;
-                boolean can = index < affordable.length && affordable[index];
-                graphics.fill(cx, y, cx + CELL - 1, y + CELL - 1, index == chosen ? GOLD : index == hovered ? 0xFFFFFFFF : 0xFF6E6E6E);
-                graphics.fill(cx + 1, y + 1, cx + CELL - 2, y + CELL - 2, can ? 0xFFA9C6A2 : 0xFFB4B4B4);
-                graphics.renderItem(recipe(index).result(Grade.STOCK), cx + 1, y + 1);
+                boolean picked = cell.recipe == chosen && (cell.wanted == null || cell.grade() == grade(recipe(chosen)));
+                boolean had = cell.wanted != null && cell.wanted.missing() == 0;
+                graphics.fill(cx, y, cx + CELL - 1, y + CELL - 1, picked ? GOLD : cell == hovered ? 0xFFFFFFFF : 0xFF6E6E6E);
+                graphics.fill(cx + 1, y + 1, cx + CELL - 2, y + CELL - 2, had ? 0xFF7F8A93 : affordable.contains(cell) ? 0xFFA9C6A2 : 0xFFB4B4B4);
+                ItemStack stack = recipe(cell.recipe).result(cell.grade());
+                graphics.renderItem(stack, cx + 1, y + 1);
+                if (had) {
+                    BlueprintScreen.tick(graphics, cx + CELL - 9, y + CELL - 9);
+                } else if (cell.wanted != null && cell.wanted.missing() > 1) {
+                    graphics.renderItemDecorations(font, stack, cx + 1, y + 1, Integer.toString(cell.wanted.missing()));
+                }
             }
         }
         graphics.disableScissor();
@@ -364,13 +473,13 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
-        drawSelectedTab(graphics, tabs[group.ordinal()]);
+        drawSelectedTab(graphics, planned ? plan : tabs[group.ordinal()]);
     }
 
     private void tooltips(GuiGraphics graphics, int mouseX, int mouseY) {
-        int hovered = at(mouseX, mouseY);
-        if (hovered >= 0) {
-            graphics.renderTooltip(font, recipe(hovered).result(Grade.STOCK), mouseX, mouseY);
+        Cell hovered = at(mouseX, mouseY);
+        if (hovered != null) {
+            graphics.renderTooltip(font, recipe(hovered.recipe).result(hovered.grade()), mouseX, mouseY);
             return;
         }
         int index = index();
@@ -398,27 +507,28 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
 
     // ---- the mouse ----
 
-    /** The recipe under the mouse in the list, or -1. */
-    private int at(double mouseX, double mouseY) {
+    /** What's under the mouse in the list, or null. */
+    @Nullable
+    private Cell at(double mouseX, double mouseY) {
         double x = mouseX - leftPos - LIST_X - 1;
         double y = mouseY - topPos - LIST_Y;
         if (x < 0 || x >= COLUMNS * CELL || y < 0 || y >= LIST_BOTTOM - LIST_Y) {
-            return -1;
+            return null;
         }
         double at = y - 1 + (int) scroll;
         for (Row row : rows) {
-            if (row.header == null && at >= row.y && at < row.y + CELL && (int) (x / CELL) < row.recipes.size()) {
-                return row.recipes.get((int) (x / CELL));
+            if (row.header == null && at >= row.y && at < row.y + CELL && (int) (x / CELL) < row.cells.size()) {
+                return row.cells.get((int) (x / CELL));
             }
         }
-        return -1;
+        return null;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int index = at(mouseX, mouseY);
-        if (index >= 0 && button == 0) {
-            picked = menu.recipes().get(index).id();
+        Cell cell = at(mouseX, mouseY);
+        if (cell != null && button == 0) {
+            pick(cell);
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             refresh();
             return true;

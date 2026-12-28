@@ -50,7 +50,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Then it's a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair Bench, sell it, or pick it up (it keeps its parts).$(br2)The Tuning Bench does nothing for it. To tune it, change its parts."
+      "text": "Then it's a car like any other: it needs a key, a license plate and fuel, and you can wash it, fix it at a Repair Bench, sell it, or pick it up (it keeps its parts).$(br2)Tuning kits don't go on it. To tune it, change its parts."
     }
   ],
   "priority": true

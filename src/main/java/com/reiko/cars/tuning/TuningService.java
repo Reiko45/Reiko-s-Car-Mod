@@ -258,6 +258,9 @@ public final class TuningService {
             return refused;
         }
         car.setLivery(car.carType().isCustom() ? livery : livery.ordinary());
+        if (car.livery().flames() != 0) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "flames");
+        }
         car.level().playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         return ShopActionResult.ok(Component.translatable("tuning.reikocars.livery_set", car.kindName()));
     }

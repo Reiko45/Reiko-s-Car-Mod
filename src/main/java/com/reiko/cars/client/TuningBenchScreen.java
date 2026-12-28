@@ -387,8 +387,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             boolean fits = hasCar && menu.mayTune() && kit.suits(menu.carType()) && kit.fit(upgrades) != null;
             int carried = TuningService.carried(minecraft.player, kit);
             fitButtons[i].active = fits && carried > 0;
-            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && menu.carType().isCustom() ? "gui.reikocars.kit_custom"
-                    : hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
+            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
                     : hasCar && kit.fit(upgrades) == null ? "gui.reikocars.kit_maxed"
                     : "gui.reikocars.fit_nothing") : Component.translatable("gui.reikocars.kit_fit_tooltip", kit.displayName(), carried)));
             boolean can = benchCan(kit);
@@ -406,8 +405,9 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
                     menu.stock(kit))));
         }
         boolean free = menu.isOwner();
-        pinBox.visible = cardButton.visible = cashButton.visible = tune && !free;
-        freeButton.visible = tune && free;
+        boolean kits = tune && !isCustom();
+        pinBox.visible = cardButton.visible = cashButton.visible = kits && !free;
+        freeButton.visible = kits && free;
         long total = total();
         if (total != shownTotal) {
             shownTotal = total;
@@ -441,7 +441,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             for (int row = 0; row < shown().size(); row++) {
                 drawSlot(graphics, leftPos + 8, topPos + kitsRow() + row * ROW_HEIGHT);
             }
-            if (!menu.isOwner()) {
+            if (!menu.isOwner() && !isCustom()) {
                 graphics.fill(leftPos + 6, topPos + totalRow() - 4, leftPos + imageWidth - 6, topPos + totalRow() - 3, 0xFF8B8B8B);
             }
         } else if (tab == TuningBenchMenu.TAB_STOCK) {
@@ -480,15 +480,18 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             name = Component.translatable("gui.reikocars.vehicle_of", name, menu.targetIndex() + 1, menu.carCount());
         }
         int right = imageWidth - 8 - (previousButton.visible ? 30 : 0);
-        boolean byParts = isCustom() && tab == TuningBenchMenu.TAB_TUNE;
-        if (!menu.mayTune() || byParts) {
-            name = Component.translatable(byParts ? "gui.reikocars.tuned_by_parts" : "gui.reikocars.not_yours_to_tune", name);
+        if (!menu.mayTune()) {
+            name = Component.translatable("gui.reikocars.not_yours_to_tune", name);
         }
-        graphics.drawString(font, fit(name, right - 8), 8, TOP, menu.mayTune() && !byParts ? LABEL_COLOR : BAD, false);
+        graphics.drawString(font, fit(name, right - 8), 8, TOP, menu.mayTune() ? LABEL_COLOR : BAD, false);
     }
 
     private void renderTune(GuiGraphics graphics) {
         carLine(graphics);
+        if (isCustom()) {
+            graphics.drawWordWrap(font, Component.translatable("gui.reikocars.tuned_by_parts"), 8, TOP + 16, imageWidth - 16, MUTED_COLOR);
+            return;
+        }
         Upgrades upgrades = menu.upgrades();
         java.util.List<TuningKit> shown = shown();
         for (TuningKit kit : shown) {

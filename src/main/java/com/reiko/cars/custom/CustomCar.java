@@ -636,6 +636,9 @@ public final class CustomCar extends CarEntity {
         if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
+        if (held.getItem() instanceof BlueprintItem) {
+            return BlueprintItem.useOn(this, player, hand);
+        }
         if (held.is(Items.REDSTONE) && build().has(PartSlot.BATTERY) && !isElectric() && charge() < 0.99F) {
             if (!client) {
                 setCharge(charge + 0.25F);

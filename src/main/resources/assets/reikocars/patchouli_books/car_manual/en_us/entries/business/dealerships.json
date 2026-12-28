@@ -13,6 +13,18 @@
       "recipe": "reikocars:dealership"
     },
     {
+      "type": "patchouli:text",
+      "text": "$(l)Custom cars$() are the last page of the Trade-ins tab: the owner sets what share of a car's worth to pay, in percent.$(br2)It's worth what its parts are, by grade, less for wear and dirt. A high class adds up to half as much again. One that can't drive fetches 60%."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/custom_worth.png"
+      ],
+      "border": true,
+      "text": "The card at the side shows what it's worth."
+    },
+    {
       "type": "patchouli:image",
       "images": [
         "reikocars:textures/gui/guide/finance.png"

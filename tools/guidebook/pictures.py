@@ -72,6 +72,9 @@ CROPS = {
     'custom_bolts': ('build_03_tightening', 310, 70, 770, 330),
     'custom_paint': ('build_12_painted_door', 190, 60, 745, 395),
     'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
+    'custom_flames': ('trade_03_livery_flames', 238, 0, 612, 374),  # -Pshowcase=trade
+    'blueprint': ('trade_11_parts', 122, 32, 730, 448),
+    'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
     'parts_bench': ('bench_02_frames', 160, 28, 694, 448),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
