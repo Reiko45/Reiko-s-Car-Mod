@@ -30,7 +30,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside")
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_engine")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights")
 UPPER = ("up_paint", "up_trim", "up_lights")
@@ -151,7 +151,12 @@ def books():
 
 
 def variants(kind):
-    """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, frame or wheel."""
+    """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, frame or wheel; or,
+    for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself."""
+    if kind in ("engine", "piston", "diesel", "rotary"):
+        import custom_engine
+        fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
+        return {"one": None} | {k: f for k, f in custom_engine.FAMILIES.items() if fits(f)}
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS, "size": D.SIZES, "frame": D.FRAMES,
             "wheel": {str(r): r for r in D.WHEELS}}[kind]
 
@@ -244,7 +249,8 @@ def sizes():
             "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": s.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()}}
-    data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()}}
+    data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items() if "electric" not in k}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

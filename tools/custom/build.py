@@ -41,6 +41,11 @@ def painted(id):
     return os.path.exists(os.path.join(RES, "assets/reikocars/textures/item/part/%s_paint.png" % id))
 
 
+def item_model(id):
+    layers = ("%s_paint" % id, "%s_rest" % id) if painted(id) else (id,)
+    return {"parent": "minecraft:item/generated", "textures": {"layer%d" % i: "reikocars:item/part/" + t for i, t in enumerate(layers)}}
+
+
 def main():
     table = []
     names = {}
@@ -54,8 +59,12 @@ def main():
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
         table.append({"id": id, "kind": P.kind(id), "mass": mass, "stats": stats})
         write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
-        layers = ("%s_paint" % id, "%s_rest" % id) if painted(id) else (id,)
-        write("assets/reikocars/models/item/%s.json" % id, {"parent": "minecraft:item/generated", "textures": {"layer%d" % i: "reikocars:item/part/" + t for i, t in enumerate(layers)}})
+        model = item_model(id)
+        if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
+            write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
+            model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
+            names["item.reikocars." + id + ".built"] = P.PARTS[id.replace("block_", "engine_")][0]
+        write("assets/reikocars/models/item/%s.json" % id, model)
         names["item.reikocars." + id] = name
         names["item.reikocars." + id + ".about"] = line
     for k, name in P.KIND_NAMES.items():
@@ -68,7 +77,7 @@ def main():
     # The names go in the language file, in place of the ones written there before.
     text = open(LANG).read()
     lang = json.loads(text)
-    old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES)))
+    old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about|\.built)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES)))
     lang = {k: v for k, v in lang.items() if not old.match(k)} | names
     open(LANG, "w").write(json.dumps(lang, indent=2) + "\n")
     print(len(table), "parts,", len(P.FRAMES), "frames")

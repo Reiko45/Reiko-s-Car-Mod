@@ -206,7 +206,7 @@ def engine_electric_dual(m):
         cable(m, [(x, 5.4, 3.5), (x, 5.0, 4.3), (x, 3.4, 4.3)])
 
 
-# how each engine is measured: how high its intake mounts, how far out its sides go, half its length, and its exhaust ports' height
+# how each engine is measured (and the one you build from the block of the same name): how high its intake mounts, how far out its sides go, half its length, and its exhaust ports' height
 ENGINES = {"engine_i3": (6.2, 2.4, 3.0, 4.4), "engine_i4": (6.2, 2.6, 3.8, 4.4), "engine_flat4": (5.0, 5.4, 3.1, 1.6), "engine_i6": (6.2, 2.6, 5.2, 4.4),
            "engine_v6": (4.9, 5.0, 3.1, 3.6), "engine_v8": (4.9, 5.0, 3.9, 3.6), "engine_big_v8": (5.4, 5.4, 4.4, 3.8), "engine_v12": (5.0, 4.6, 5.8, 4.2),
            "engine_rotary": (5.6, 2.9, 2.8, 2.3), "engine_diesel_i4": (6.8, 2.9, 4.0, 5.0), "engine_diesel_i6": (7.2, 3.1, 5.5, 5.4),

@@ -22,6 +22,26 @@ meaning something to com.reiko.cars.custom.BuildStats:
   drag     air resistance added, as a share           down    pressed onto the road at speed, as a share
   armor    crash damage it saves, as a share          rows    rows of storage
   high     how far above the engine it stands, in pixels (intakes)
+
+What a part's set to on the dyno (see com.reiko.cars.custom.Dial):
+
+  up       how many steps it can be turned up             down   and how many down
+
+A bare engine block has an engine's stats, for one with stock parts in it, and these; so do whole engines, less the last three:
+
+  rpm      where it makes its most power                  litres  how big it is        cylinders  how many it has
+  scale    how heavy the parts inside it are, against a V8's
+  paint    the color a factory one's painted, as a number (valve covers have it too)
+
+And the parts inside one (com.reiko.cars.custom.EnginePower):
+
+  stroke   more, or less, out of each turn, as a share    revs    how much faster it can be turned, as a share
+  strong   the pressure it takes (a stock engine makes 1) seals   the pressure a gasket holds in
+  squeeze  compression, in points over an ordinary piston's
+  peak     power made at higher revs, or lower, as a share
+  flat     how evenly it pulls: where its torque peaks, as a share of where its power does (0.68 is ordinary)
+  lope     how lumpy it idles, 0 to 1                     oils    how fast it wears (1)
+  spin     getting away from a standstill, as a share     rotary  1 if it only goes in a rotary; diesel 1 for diesels only
 """
 
 MATERIALS = {
@@ -63,31 +83,31 @@ CAR_NAMES = {
 
 PARTS = {
     # ---- engines ----
-    "engine_i3": ("Inline-Three Engine", 70, "8 iron, 3 iron_gear, 3 redstone, 1 piston", dict(hp=75, size=1, burn=.62, heat=.9, redline=1.18), "Three little cylinders. Slow, but it sips fuel."),
-    "engine_flat4": ("Flat-Four Engine", 95, "10 iron, 3 iron_gear, 3 redstone, 2 piston", dict(hp=92, size=1, burn=.75, heat=.75, air=1, redline=.95), "Air-cooled: it needs no radiator."),
-    "engine_i4": ("Inline-Four Engine", 110, "12 iron, 4 iron_gear, 4 redstone, 2 piston", dict(hp=145, size=2, burn=.85, redline=1.08), "Honest, light and cheap to run."),
-    "engine_rotary": ("Rotary Engine", 85, "10 iron, 4 iron_gear, 2 gold_gear, 4 redstone", dict(hp=205, size=1, burn=1.35, heat=1.3, redline=1.4), "Tiny and screams. Drinks fuel and runs hot."),
-    "engine_v6": ("V6 Engine", 150, "16 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=245, size=2, redline=1.0), "Six cylinders folded up short enough for a compact."),
-    "engine_i6": ("Inline-Six Engine", 165, "18 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=275, size=3, burn=.96, heat=.95, redline=1.04), "Long, smooth and strong."),
-    "engine_v8": ("V8 Engine", 210, "22 iron, 6 iron_gear, 1 gold_gear, 6 redstone, 4 piston", dict(hp=355, size=3, burn=1.25, redline=.84), "The one with the rumble."),
-    "engine_big_v8": ("Big-Block V8 Engine", 270, "3 iron_block, 8 iron_gear, 2 gold_gear, 8 redstone, 4 piston", dict(hp=490, size=4, burn=1.6, heat=1.1, redline=.74), "Too much engine. Needs a big bay and a big radiator."),
-    "engine_v12": ("V12 Engine", 260, "3 iron_block, 6 iron_gear, 4 gold_gear, 1 diamond_gear, 8 redstone, 6 piston", dict(hp=610, size=4, burn=1.7, heat=1.1, redline=1.22), "Twelve cylinders, and the noise to go with them."),
-    "engine_diesel_i4": ("Diesel Four Engine", 180, "18 iron, 6 iron_gear, 3 redstone, 3 piston", dict(hp=155, size=3, burn=.75, heat=.85, fuel=1, redline=.8, carry=.15), "Slow to rev and pulls like a mule. Burns diesel, and needs no ignition."),
-    "engine_diesel_i6": ("Diesel Six Engine", 330, "4 iron_block, 8 iron_gear, 2 gold_gear, 4 redstone, 4 piston", dict(hp=335, size=4, burn=1.0, heat=.9, fuel=1, redline=.64, carry=.35), "A truck engine. Burns diesel, and needs no ignition."),
-    "engine_electric": ("Single Electric Motor", 80, "10 iron, 10 copper, 2 gold_gear, 6 redstone", dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1), "Silent and quick off the line. Needs a battery pack and a single-speed drive."),
-    "engine_electric_dual": ("Dual Electric Motors", 150, "16 iron, 20 copper, 3 gold_gear, 1 diamond_gear, 10 redstone", dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3), "Two motors on one shaft. Needs a battery pack and a single-speed drive."),
+    "engine_i3": ("Inline-Three Engine", 70, "8 iron, 3 iron_gear, 3 redstone, 1 piston", dict(hp=75, size=1, burn=.62, heat=.9, redline=1.18, rpm=5600, litres=1.0, cylinders=3), "Three little cylinders. Slow, but it sips fuel."),
+    "engine_flat4": ("Flat-Four Engine", 95, "10 iron, 3 iron_gear, 3 redstone, 2 piston", dict(hp=92, size=1, burn=.75, heat=.75, air=1, redline=.95, rpm=5000, litres=1.6, cylinders=4), "Air-cooled: it needs no radiator."),
+    "engine_i4": ("Inline-Four Engine", 110, "12 iron, 4 iron_gear, 4 redstone, 2 piston", dict(hp=145, size=2, burn=.85, redline=1.08, rpm=6200, litres=2.0, cylinders=4), "Honest, light and cheap to run."),
+    "engine_rotary": ("Rotary Engine", 85, "10 iron, 4 iron_gear, 2 gold_gear, 4 redstone", dict(hp=205, size=1, burn=1.35, heat=1.3, redline=1.4, rpm=8000, litres=1.3, cylinders=2), "Tiny and screams. Drinks fuel and runs hot."),
+    "engine_v6": ("V6 Engine", 150, "16 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=245, size=2, redline=1.0, rpm=6200, litres=3.0, cylinders=6), "Six cylinders folded up short enough for a compact."),
+    "engine_i6": ("Inline-Six Engine", 165, "18 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=275, size=3, burn=.96, heat=.95, redline=1.04, rpm=6000, litres=3.2, cylinders=6), "Long, smooth and strong."),
+    "engine_v8": ("V8 Engine", 210, "22 iron, 6 iron_gear, 1 gold_gear, 6 redstone, 4 piston", dict(hp=355, size=3, burn=1.25, redline=.84, rpm=5600, litres=5.0, cylinders=8), "The one with the rumble."),
+    "engine_big_v8": ("Big-Block V8 Engine", 270, "3 iron_block, 8 iron_gear, 2 gold_gear, 8 redstone, 4 piston", dict(hp=490, size=4, burn=1.6, heat=1.1, redline=.74, rpm=5200, litres=7.4, cylinders=8), "Too much engine. Needs a big bay and a big radiator."),
+    "engine_v12": ("V12 Engine", 260, "3 iron_block, 6 iron_gear, 4 gold_gear, 1 diamond_gear, 8 redstone, 6 piston", dict(hp=610, size=4, burn=1.7, heat=1.1, redline=1.22, rpm=7600, litres=6.0, cylinders=12), "Twelve cylinders, and the noise to go with them."),
+    "engine_diesel_i4": ("Diesel Four Engine", 180, "18 iron, 6 iron_gear, 3 redstone, 3 piston", dict(hp=155, size=3, burn=.75, heat=.85, fuel=1, redline=.8, carry=.15, rpm=3800, litres=2.5, cylinders=4), "Slow to rev and pulls like a mule. Burns diesel, and needs no ignition."),
+    "engine_diesel_i6": ("Diesel Six Engine", 330, "4 iron_block, 8 iron_gear, 2 gold_gear, 4 redstone, 4 piston", dict(hp=335, size=4, burn=1.0, heat=.9, fuel=1, redline=.64, carry=.35, rpm=3000, litres=6.7, cylinders=6), "A truck engine. Burns diesel, and needs no ignition."),
+    "engine_electric": ("Single Electric Motor", 80, "10 iron, 10 copper, 2 gold_gear, 6 redstone", dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1, rpm=9000), "Silent and quick off the line. Needs a battery pack and a single-speed drive."),
+    "engine_electric_dual": ("Dual Electric Motors", 150, "16 iron, 20 copper, 3 gold_gear, 1 diamond_gear, 10 redstone", dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3, rpm=9500), "Two motors on one shaft. Needs a battery pack and a single-speed drive."),
     # ---- what bolts to the engine ----
     "intake_stock": ("Stock Air Filter", 6, "4 iron, 1 wool", dict(high=.9), "A tin box with a paper filter in it."),
     "intake_cold_air": ("Cold Air Intake", 5, "4 iron, 1 iron_gear, 1 slime", dict(power=.05, high=.9), "A cone filter on a pipe to where the air's cooler."),
     "intake_carburetors": ("Twin Carburetors", 9, "6 iron, 2 iron_gear, 1 copper", dict(power=.10, high=2.6, heat=.04), "Stands tall: check it clears the hood."),
     "intake_stacks": ("Velocity Stacks", 8, "6 iron, 1 gold_gear, 2 copper", dict(power=.14, high=2.55, heat=.05), "One polished trumpet for each cylinder. They like to stick out of the hood."),
-    "turbo_single": ("Single Turbo", 14, "6 iron, 2 iron_gear, 1 gold_gear, 2 copper", dict(power=.35, heat=.30), "Spun by the exhaust. More power, and more heat."),
-    "turbo_twin": ("Twin Turbos", 24, "10 iron, 2 iron_gear, 2 gold_gear, 4 copper", dict(power=.55, heat=.48), "Two of them. Bring a big radiator."),
-    "supercharger_roots": ("Roots Supercharger", 34, "12 iron, 4 iron_gear, 1 gold_gear", dict(power=.48, heat=.42, high=3.2), "Sits on top of the engine and whines. Won't fit under an ordinary hood."),
-    "supercharger_centrifugal": ("Centrifugal Supercharger", 18, "8 iron, 3 iron_gear, 1 gold_gear, 1 copper", dict(power=.40, heat=.32), "Belt-driven, tucked in beside the engine."),
-    "ignition_distributor": ("Distributor", 4, "3 iron, 2 redstone, 1 copper", dict(), "Points, a cap and a nest of wires."),
-    "ignition_coils": ("Coil Packs", 3, "2 iron, 3 redstone, 3 copper", dict(power=.03), "A coil for each spark plug."),
-    "ignition_race": ("Race Ignition", 3, "2 iron, 4 redstone, 2 copper, 1 gold", dict(power=.07), "A fat blue spark, every time."),
+    "turbo_single": ("Single Turbo", 14, "6 iron, 2 iron_gear, 1 gold_gear, 2 copper", dict(power=.35, heat=.30, up=6, down=3), "Spun by the exhaust. More power, and more heat."),
+    "turbo_twin": ("Twin Turbos", 24, "10 iron, 2 iron_gear, 2 gold_gear, 4 copper", dict(power=.55, heat=.48, up=6, down=3), "Two of them. Bring a big radiator."),
+    "supercharger_roots": ("Roots Supercharger", 34, "12 iron, 4 iron_gear, 1 gold_gear", dict(power=.48, heat=.42, high=3.2, up=4, down=2), "Sits on top of the engine and whines. Won't fit under an ordinary hood."),
+    "supercharger_centrifugal": ("Centrifugal Supercharger", 18, "8 iron, 3 iron_gear, 1 gold_gear, 1 copper", dict(power=.40, heat=.32, up=4, down=2), "Belt-driven, tucked in beside the engine."),
+    "ignition_distributor": ("Distributor", 4, "3 iron, 2 redstone, 1 copper", dict(up=4, down=4), "Points, a cap and a nest of wires."),
+    "ignition_coils": ("Coil Packs", 3, "2 iron, 3 redstone, 3 copper", dict(power=.03, up=6, down=6), "A coil for each spark plug."),
+    "ignition_race": ("Race Ignition", 3, "2 iron, 4 redstone, 2 copper, 1 gold", dict(power=.07, up=8, down=8), "A fat blue spark, every time."),
     "alternator_stock": ("Alternator", 7, "4 iron, 4 copper, 1 redstone", dict(charge=1), "Keeps the battery up while you drive."),
     "alternator_high": ("High-Output Alternator", 9, "5 iron, 8 copper, 2 redstone, 1 gold", dict(charge=2.4), "Runs every light you have, and fills a flat battery fast."),
     "radiator_small": ("Small Radiator", 5, "4 iron, 2 copper", dict(cool=150), "Enough for a small engine on a cool day."),
@@ -106,9 +126,9 @@ PARTS = {
     "tank_race": ("Fuel Cell", 7, "4 iron, 1 bucket, 2 slime, 1 gold", dict(tank=4, armor=.05), "Foam-filled and light."),
     "pack_small": ("Small Battery Pack", 160, "8 iron, 2 battery", dict(tank=6), "Goes where the fuel tank would, in an electric build. Charge it at a charging station."),
     "pack_large": ("Large Battery Pack", 330, "14 iron, 4 battery, 2 gold", dict(tank=14), "More than twice as far on a charge, and more than twice the weight."),
-    "pump_mechanical": ("Mechanical Fuel Pump", 2, "2 iron, 1 iron_gear", dict(rating=260), "Driven off the engine. Feeds up to 260 hp."),
-    "pump_electric": ("Electric Fuel Pump", 2, "2 iron, 1 copper, 1 redstone", dict(rating=520), "Feeds up to 520 hp."),
-    "pump_high_flow": ("High-Flow Fuel Pump", 3, "3 iron, 2 copper, 2 redstone, 1 gold_gear", dict(rating=1600), "Feeds anything."),
+    "pump_mechanical": ("Mechanical Fuel Pump", 2, "2 iron, 1 iron_gear", dict(rating=260, up=2, down=2), "Driven off the engine. Feeds up to 260 hp."),
+    "pump_electric": ("Electric Fuel Pump", 2, "2 iron, 1 copper, 1 redstone", dict(rating=520, up=3, down=3), "Feeds up to 520 hp."),
+    "pump_high_flow": ("High-Flow Fuel Pump", 3, "3 iron, 2 copper, 2 redstone, 1 gold_gear", dict(rating=1600, up=4, down=4), "Feeds anything."),
     # ---- power to the wheels ----
     "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92), "Slushy and simple."),
     "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08), "Always in the right gear."),
@@ -124,9 +144,9 @@ PARTS = {
     "drive_rear_carbon": ("Carbon Rear-Wheel Drive", 18, "5 iron, 1 gold_gear, 6 coal", dict(traction=.8, loss=.01), "The same, with a carbon-fiber shaft."),
     "drive_all": ("All-Wheel Drive", 62, "10 iron, 4 iron_gear, 1 gold_gear", dict(traction=.96, loss=.07, rough=.25, snow=.12), "Power to every wheel, on any road."),
     "drive_four": ("Four-Wheel Drive", 90, "14 iron, 6 iron_gear", dict(traction=.9, loss=.10, rough=.5, snow=.14, carry=.1), "A transfer case for mud, sand and hills."),
-    "diff_open": ("Open Differential", 24, "5 iron, 2 iron_gear", dict(), "Lets the wheels turn as they like."),
-    "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03), "Puts the power down out of corners."),
-    "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05), "Both wheels turn together, whatever's under them."),
+    "diff_open": ("Open Differential", 24, "5 iron, 2 iron_gear", dict(up=5, down=5), "Lets the wheels turn as they like."),
+    "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03, up=5, down=5), "Puts the power down out of corners."),
+    "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05, up=5, down=5), "Both wheels turn together, whatever's under them."),
     "exhaust_stock": ("Stock Exhaust", 18, "6 iron", dict(loud=1), "One pipe and a big quiet muffler."),
     "exhaust_dual": ("Dual Exhaust", 24, "10 iron", dict(power=.04, loud=1.15), "A pipe for each side."),
     "exhaust_straight": ("Straight Pipe", 11, "7 iron, 1 copper", dict(power=.07, loud=1.6), "No muffler at all. Your neighbors will know."),
@@ -140,8 +160,8 @@ PARTS = {
     "suspension_leaf": ("Leaf Springs", 48, "8 iron", dict(turn=-.06, carry=.12, rough=.08), "Old, strong and bouncy."),
     "suspension_stock": ("Stock Suspension", 32, "6 iron, 1 slime", dict(), "Coil springs and ordinary shocks."),
     "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
-    "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02), "Race shocks inside race springs."),
-    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08), "Rides on bags of air."),
+    "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02, up=3, down=3), "Race shocks inside race springs, set as high or low as you like on a dyno."),
+    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4), "Rides on bags of air, let down or pumped up on a dyno."),
     "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
@@ -304,9 +324,90 @@ PARTS |= {
     "dash_race": ("Race Dashboard", 6, "2 iron, 1 glass, 3 redstone, 2 coal", dict(), "Switches, and one big dial."),
 }
 
+# What an engine's built from by hand, on an Engine Stand: a bare block, and the parts that go in it and on it, each made to fit any
+# block. A block with stock parts in it is the whole engine of the same sort, to the horsepower.
+PARTS |= {
+    "block_i3": ("Inline-Three Block", 35, "5 iron",
+        dict(hp=75, size=1, burn=.62, heat=.9, redline=1.18, rpm=5600, litres=1.0, cylinders=3, scale=0.33, paint=0x6E7276), "Bare iron with three holes in it. Everything else goes in by hand."),
+    "block_flat4": ("Flat-Four Block", 48, "6 iron, 2 copper",
+        dict(hp=92, size=1, burn=.75, heat=.75, air=1, redline=.95, rpm=5000, litres=1.6, cylinders=4, scale=0.45, paint=0xB4B8BE), "Two halves of a case with finned cylinders. Air-cooled: it needs no radiator."),
+    "block_i4": ("Inline-Four Block", 55, "7 iron",
+        dict(hp=145, size=2, burn=.85, redline=1.08, rpm=6200, litres=2.0, cylinders=4, scale=0.52, paint=0x7C8086), "Small, light, and takes any part ever made for one."),
+    "block_rotary": ("Rotary Block", 42, "6 iron, 1 gold_gear",
+        dict(hp=205, size=1, burn=1.35, heat=1.3, redline=1.4, rpm=8000, litres=1.3, cylinders=2, scale=0.40, paint=0xB4B8BE), "Housings and no cylinders. It takes rotors, seals and ports of its own."),
+    "block_v6": ("V6 Block", 75, "10 iron",
+        dict(hp=245, size=2, redline=1.0, rpm=6200, litres=3.0, cylinders=6, scale=0.71, paint=0x85898F), "Six cylinders in a short block."),
+    "block_i6": ("Inline-Six Block", 82, "11 iron",
+        dict(hp=275, size=3, burn=.96, heat=.95, redline=1.04, rpm=6000, litres=3.2, cylinders=6, scale=0.79, paint=0x50565F), "Seven main bearings: smooth however fast you turn it."),
+    "block_v8": ("V8 Block", 105, "13 iron, 1 iron_gear",
+        dict(hp=355, size=3, burn=1.25, redline=.84, rpm=5600, litres=5.0, cylinders=8, scale=1.00, paint=0x2A5096), "Where most good stories start."),
+    "block_big_v8": ("Big-Block V8 Block", 135, "2 iron_block, 1 iron_gear",
+        dict(hp=490, size=4, burn=1.6, heat=1.1, redline=.74, rpm=5200, litres=7.4, cylinders=8, scale=1.29, paint=0xD0561E), "Bores you could lose a cat in. Needs a big bay."),
+    "block_v12": ("V12 Block", 130, "2 iron_block, 2 gold_gear, 1 diamond_gear",
+        dict(hp=610, size=4, burn=1.7, heat=1.1, redline=1.22, rpm=7600, litres=6.0, cylinders=12, scale=1.24, paint=0xBFC3CA), "Two sixes, back to back. Bring a lot of parts."),
+    "block_diesel_i4": ("Diesel Four Block", 90, "11 iron, 1 iron_gear",
+        dict(hp=155, size=3, burn=.75, heat=.85, fuel=1, redline=.8, carry=.15, rpm=3800, litres=2.5, cylinders=4, scale=0.86, paint=0x48603F), "Thick walls, for diesel pistons. Burns diesel, and needs no ignition."),
+    "block_diesel_i6": ("Diesel Six Block", 165, "3 iron_block, 2 iron_gear",
+        dict(hp=335, size=4, burn=1.0, heat=.9, fuel=1, redline=.64, carry=.35, rpm=3000, litres=6.7, cylinders=6, scale=1.57, paint=0xB29830), "Cast for a truck. Burns diesel, and needs no ignition."),
+    "crank_cast": ("Cast Crankshaft", 22, "4 iron, 1 iron_gear", dict(strong=1.65), "Out of a sand mold. Fine for an ordinary engine."),
+    "crank_forged": ("Forged Crankshaft", 20, "6 iron, 2 iron_gear", dict(strong=2.5, revs=.04), "Hammered out of one bar. Takes big boost."),
+    "crank_stroker": ("Stroker Crankshaft", 25, "6 iron, 2 iron_gear, 1 gold", dict(strong=2.1, stroke=.12, revs=-.07), "Longer throws: more engine out of the same block, but not so fast."),
+    "crank_light": ("Lightened Crankshaft", 14, "5 iron, 1 iron_gear, 1 gold_gear", dict(strong=1.9, stroke=-.02, revs=.12, spin=.02), "Knife-edged and drilled, for revs."),
+    "crank_eccentric": ("Eccentric Shaft", 14, "4 iron, 1 gold_gear", dict(strong=2.4, revs=.05, rotary=1), "What a rotary has for a crankshaft."),
+    "rods_stock": ("Stock Rods", 5, "2 iron", dict(strong=1.65), "They've held so far."),
+    "rods_forged": ("Forged H-Beam Rods", 6, "4 iron, 1 iron_gear", dict(strong=2.8, revs=.05), "The ones that don't come out through the side."),
+    "rods_titanium": ("Titanium Rods", 3, "3 iron, 1 gold, 2 amethyst", dict(strong=2.3, revs=.13), "Half the weight, for twice the revs. Nearly."),
+    "pistons_cast": ("Cast Pistons", 5, "2 iron, 1 piston", dict(strong=1.65), "Quiet, cheap and good for a long time, if you're gentle."),
+    "pistons_high": ("High-Compression Pistons", 5, "3 iron, 1 piston, 1 copper", dict(strong=1.75, squeeze=1.8, revs=.02), "Domed tops squeeze harder. They don't like boost."),
+    "pistons_forged": ("Forged Pistons", 6, "4 iron, 1 piston, 1 gold", dict(strong=2.9, squeeze=-1.2, revs=.02), "Dished and thick, for turbos and superchargers."),
+    "pistons_race": ("Race Pistons", 4, "4 iron, 1 piston, 1 gold_gear", dict(strong=2.2, squeeze=3.0, revs=.08), "Gold on top, and hardly any skirt."),
+    "pistons_diesel": ("Diesel Pistons", 9, "3 iron, 1 piston", dict(strong=1.65, diesel=1), "A bowl in the top, for the fuel to burn in."),
+    "pistons_diesel_forged": ("Forged Diesel Pistons", 9, "5 iron, 1 piston, 1 gold", dict(strong=2.9, squeeze=-.8, revs=.04, diesel=1), "Steel, with oil running through them."),
+    "rotors_cast": ("Cast Rotors", 9, "4 iron, 1 iron_gear", dict(strong=1.65, rotary=1), "Two fat triangles, going round and round."),
+    "rotors_light": ("Lightened Rotors", 6, "4 iron, 1 gold_gear", dict(strong=2.1, squeeze=1.0, revs=.14, rotary=1), "Milled out on both sides. They'll spin all day."),
+    "oil_pan_stock": ("Oil Pan and Pump", 6, "2 iron", dict(oils=1), "Pressed steel, a pump and a filter."),
+    "oil_pan_deep": ("Deep Oil Pan", 8, "3 iron, 1 copper, 1 iron_gear", dict(oils=.75, cool=.02), "Finned, with more oil and a stronger pump. The engine lasts longer."),
+    "oil_pan_dry": ("Dry Sump", 7, "4 iron, 2 slime, 1 gold_gear", dict(oils=.6, cool=.03, revs=.03, power=.01), "A tray, a tank and a pump with three stages."),
+    "heads_iron": ("Iron Heads", 46, "4 iron", dict(), "Heavy, and they never crack."),
+    "heads_aluminum": ("Aluminum Heads", 26, "4 iron, 2 copper", dict(power=.04, peak=.01, cool=.04), "They breathe better, and run cooler."),
+    "heads_ported": ("Ported Heads", 25, "5 iron, 1 copper, 1 gold_gear", dict(power=.09, peak=.04, cool=.04), "Opened up by hand and polished like a mirror."),
+    "heads_four_valve": ("Four-Valve Heads", 31, "6 iron, 2 copper, 2 gold_gear", dict(power=.14, peak=.07, cool=.03, squeeze=-.3), "Twice the valves, for all the air there is."),
+    "gasket_composite": ("Composite Head Gaskets", 1, "1 iron, 1 coal", dict(seals=1.7), "Holds an ordinary engine's pressure."),
+    "gasket_steel": ("Steel Head Gaskets", 1, "2 iron", dict(seals=2.4), "Three layers. Holds good boost."),
+    "gasket_copper": ("Copper Head Gaskets", 1, "3 copper", dict(seals=3.4), "Holds anything you can throw at it."),
+    "seals_iron": ("Iron Apex Seals", 1, "2 iron", dict(seals=1.7, rotary=1), "The bit of a rotary that wears out."),
+    "seals_ceramic": ("Ceramic Apex Seals", 1, "2 iron, 2 quartz, 1 gold", dict(seals=2.8, revs=.06, rotary=1), "The bit of a rotary that doesn't."),
+    "cam_economy": ("Economy Camshaft", 4, "2 iron, 1 iron_gear", dict(power=-.05, peak=-.10, flat=.62, burn=.86), "Small lobes. Less power, and a lot less fuel."),
+    "cam_stock": ("Stock Camshaft", 4, "2 iron, 1 iron_gear", dict(flat=.68), "A bit of everything."),
+    "cam_torque": ("Towing Camshaft", 4, "3 iron, 1 iron_gear", dict(power=.05, peak=-.14, flat=.58, carry=.10, lope=.1), "All of it down low, where a load needs it."),
+    "cam_sport": ("Sport Camshaft", 4, "3 iron, 1 gold_gear", dict(power=.03, peak=.10, flat=.73, burn=1.06, lope=.35), "Wakes up in the middle, and lumpy at a stoplight."),
+    "cam_race": ("Race Camshaft", 4, "3 iron, 1 gold_gear, 1 gold", dict(power=.04, peak=.24, flat=.80, burn=1.18, lope=1), "Nothing below, everything above. It needs valves and rods that can take the revs."),
+    "ports_side": ("Side Ports", 9, "3 iron", dict(flat=.68, rotary=1), "End plates with modest holes in them."),
+    "ports_bridge": ("Bridge Ports", 9, "3 iron, 1 gold_gear", dict(power=.06, peak=.10, flat=.74, burn=1.1, lope=.7, rotary=1), "A second hole, with a bridge of iron between. Brap, brap."),
+    "ports_peripheral": ("Peripheral Ports", 10, "4 iron, 1 gold_gear, 1 gold", dict(power=.10, peak=.22, flat=.81, burn=1.25, lope=1, rotary=1), "Straight in through the housing. Race cars only, really."),
+    "valves_stock": ("Stock Valvetrain", 3, "1 iron, 4 nugget", dict(), "Springs, rockers and valves. They float if you rev them too far."),
+    "valves_dual": ("Dual Valve Springs", 4, "2 iron, 6 nugget", dict(revs=.12), "One spring inside another: more revs before the valves float."),
+    "valves_titanium": ("Titanium Valvetrain", 2, "2 iron, 4 nugget, 2 amethyst, 1 gold", dict(revs=.25), "As light as valves get. Redline's a long way off."),
+    "timing_belt": ("Timing Belt", 3, "1 iron, 1 iron_gear, 1 slime", dict(), "Rubber, with teeth. Quiet."),
+    "timing_chain": ("Timing Chain", 5, "1 iron, 1 iron_gear, 1 chain", dict(revs=.02, power=.005), "Runs in oil behind a steel cover."),
+    "timing_gears": ("Timing Gears", 7, "1 iron, 1 iron_gear, 2 gold_gear", dict(revs=.05, power=.015), "Nothing to stretch. You can hear them whine."),
+    "flywheel_heavy": ("Heavy Flywheel", 15, "5 iron", dict(spin=-.03, carry=.06), "Keeps turning whatever you hitch to it."),
+    "flywheel_stock": ("Stock Flywheel", 9, "3 iron", dict(), "Smooths things out."),
+    "flywheel_light": ("Lightened Flywheel", 4, "3 iron, 1 gold_gear", dict(spin=.04), "Aluminum, full of holes. Picks up revs in a blink."),
+    "covers_stamped": ("Stamped Valve Covers", 4, "2 iron", dict(paint=0x2E3136), "Pressed steel. Takes paint."),
+    "covers_finned": ("Finned Valve Covers", 4, "2 iron, 1 copper", dict(paint=0x2E3136), "Cast fins, bare on top, with paint between them."),
+    "covers_chrome": ("Chrome Valve Covers", 4, "2 iron, 1 nugget", dict(), "To see your face in."),
+    "covers_tall": ("Tall Valve Covers", 5, "3 iron, 1 bars", dict(paint=0x9A2226), "Two breathers each. Takes paint."),
+    "covers_coil": ("Coil-Pack Covers", 3, "1 iron, 1 coal, 1 redstone", dict(), "Black plastic and a neat row of coils."),
+}
+
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)
-    "engine": ("engine", "Engines"), "intake": ("intake", "Intakes"), "turbo": ("boost", "Turbos and Superchargers"),
+    "engine": ("engine", "Engines"), "block": ("engine", "Engines"), "crank": ("crankshaft", "Crankshafts"), "rods": ("rods", "Connecting Rods"),
+    "pistons": ("pistons", "Pistons"), "rotors": ("pistons", "Pistons"), "oil_pan": ("oil_pan", "Oil Pans"), "gasket": ("gaskets", "Head Gaskets"),
+    "seals": ("gaskets", "Head Gaskets"), "heads": ("heads", "Cylinder Heads"), "cam": ("camshaft", "Camshafts"), "ports": ("camshaft", "Camshafts"),
+    "valves": ("valvetrain", "Valvetrains"), "timing": ("timing", "Timing Sets"), "flywheel": ("flywheel", "Flywheels"),
+    "covers": ("covers", "Valve Covers"), "intake": ("intake", "Intakes"), "turbo": ("boost", "Turbos and Superchargers"),
     "supercharger": ("boost", "Turbos and Superchargers"), "ignition": ("ignition", "Ignitions"), "alternator": ("alternator", "Alternators"),
     "radiator": ("radiator", "Radiators"), "battery": ("battery", "Batteries"), "nitrous": ("nitrous", "Nitrous"), "tank": ("tank", "Fuel Tanks and Battery Packs"),
     "pack": ("tank", "Fuel Tanks and Battery Packs"), "pump": ("pump", "Fuel Pumps"), "transmission": ("transmission", "Transmissions"),

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/block_i4_paint",
+    "layer1": "reikocars:item/part/block_i4_rest"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/block_i4_built"
+    }
+  ]
+}

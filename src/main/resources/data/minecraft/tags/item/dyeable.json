@@ -88,6 +88,20 @@
     "reikocars:spoiler_box",
     "reikocars:mirror_door",
     "reikocars:mirror_race",
-    "reikocars:roofext_box"
+    "reikocars:roofext_box",
+    "reikocars:block_i3",
+    "reikocars:block_flat4",
+    "reikocars:block_i4",
+    "reikocars:block_rotary",
+    "reikocars:block_v6",
+    "reikocars:block_i6",
+    "reikocars:block_v8",
+    "reikocars:block_big_v8",
+    "reikocars:block_v12",
+    "reikocars:block_diesel_i4",
+    "reikocars:block_diesel_i6",
+    "reikocars:covers_stamped",
+    "reikocars:covers_finned",
+    "reikocars:covers_tall"
   ]
 }

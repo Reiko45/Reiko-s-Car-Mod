@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:pistons_race"
+  }
+}

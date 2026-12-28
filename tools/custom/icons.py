@@ -26,13 +26,28 @@ FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
          "door": (-104, 6), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
          "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-140, 22), "wheel": (-160, 24),
-         "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14)}
+         "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14),
+         "block": (-46, 30), "crank": (-52, 24), "rods": (-24, 14), "pistons": (-38, 26), "gasket": (-52, 44), "heads": (-46, 34), "cam": (-52, 26), "valves": (-24, 12),
+         "timing": (-28, 10), "flywheel": (-140, 10), "covers": (-46, 38), "seals": (-40, 34), "ports": (-34, 12), "rotors": (-28, 14)}
+# What's on a block in the picture of one that's been built up.
+BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
+BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
 
 
-def load(id):
+def built(id):
+    """A block with an engine's worth of parts on it."""
+    import custom
+    family = id[6:]
+    pieces = [load(id)]
+    for part in BUILT_ROTARY if family == "rotary" else BUILT:
+        pieces.append(load(part, family if os.path.exists(RES + "custom/%s/%s.mesh" % (part, family)) else "one"))
+    return custom.together([(m, (0, 0, 0)) for m in pieces])
+
+
+def load(id, size=None):
     folder = RES + "custom/" + id
     names = [f[:-5] for f in os.listdir(folder) if f.endswith(".mesh")]
-    path = folder + "/" + next(s for s in SIZES if s in names)
+    path = folder + "/" + (size or next(s for s in SIZES if s in names))
     m = view.Mesh()
     m.tex = np.array(Image.open(path + ".png").convert("RGBA"))
     data = open(path + ".mesh", "rb").read()
@@ -57,12 +72,18 @@ def load(id):
     return m
 
 
-def pictures(id):
-    m = load(id)
+def pictures(id, whole=False):
+    m = built(id) if whole else load(id)
+    if whole:
+        return drawn(m, id + "_built", VIEWS["block"])
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar":
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     at = next((VIEWS[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in VIEWS), FRONT)
+    return drawn(m, id, at)
+
+
+def drawn(m, id, at):
     white, black, cover = I.shots(m, at)
     on = cover > 0.42
     share = (white - black).mean(-1) / np.maximum(white.mean(-1), 1)
@@ -82,8 +103,9 @@ if __name__ == "__main__":
     i, n = (int(x) for x in part.split("/"))
     os.makedirs(OUT, exist_ok=True)
     shown = []
-    for id in ids[i - 1::n]:
-        pics = pictures(id)
+    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_")][i - 1::n]:
+        pics = pictures(id, whole)
+        id += "_built" if whole else ""
         flat = Image.new("RGBA", (I.N, I.N))
         for name, im in pics.items():
             for old in (id, id + "_paint", id + "_rest"):
