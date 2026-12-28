@@ -1637,6 +1637,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
+./gradlew runClient -Pshowcase=creative   # the mod's two creative tabs
 ./gradlew runClient -Pshowcase=driver_custom # every custom car from its driver's seat
 ./gradlew runClient -Pshowcase=advancements # an advancement's toast, and the mod's advancement tab
 ./gradlew runClient -Pshowcase=tow        # the tow trucks loaded and towing, posting a parcel, the mail van's round, the inbox

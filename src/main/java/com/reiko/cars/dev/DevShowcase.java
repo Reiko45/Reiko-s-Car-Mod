@@ -200,6 +200,8 @@ public final class DevShowcase {
             blocksScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("partsbench")) {
             partsBenchScript();
+        } else if (MODE.equals("creative")) {
+            creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
         } else if (MODE.startsWith("custom")) {
@@ -1310,6 +1312,48 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 25, mc -> shot(mc, "custom_slots"));
         at(t + 32, mc -> mc.stop());
+    }
+
+    // ---- the mod's creative tabs, and which others share their page: ./gradlew runClient -Pshowcase=creative ----
+
+    private static void creativeScript() {
+        at(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> player.setGameMode(GameType.CREATIVE));
+        });
+        at(40, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false)));
+        List<java.util.function.Supplier<net.minecraft.world.item.CreativeModeTab>> tabs =
+                List.of(com.reiko.cars.registry.ModCreativeTabs.CARS, com.reiko.cars.registry.ModCreativeTabs.CUSTOM);
+        for (int i = 0; i < tabs.size(); i++) {
+            int tab = i;
+            at(60 + i * 25, mc -> {
+                if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen screen) {
+                    openTab(screen, tabs.get(tab).get());
+                }
+            });
+            at(80 + i * 25, mc -> shot(mc, "creative_" + tab));
+        }
+        at(130, mc -> mc.stop());
+    }
+
+    /** Turns to the page {@code tab} is on and clicks it, as a player would. */
+    private static void openTab(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen screen, net.minecraft.world.item.CreativeModeTab tab) {
+        List<net.minecraft.world.item.CreativeModeTab> all = net.neoforged.neoforge.common.CreativeModeTabRegistry.getSortedCreativeModeTabs();
+        ReikoCars.LOGGER.info("Showcase: the creative tab {} is number {} of {}; it has {} items", tab.getDisplayName().getString(), all.indexOf(tab) + 1,
+                all.size(), tab.getDisplayItems().size());
+        for (int turned = 0; turned < 20 && !screen.getCurrentPage().getVisibleTabs().contains(tab); turned++) {
+            for (var child : List.copyOf(screen.children())) {
+                if (child instanceof net.minecraft.client.gui.components.Button button && button.getMessage().getString().equals(">")) {
+                    button.onPress();
+                    break;
+                }
+            }
+        }
+        var page = screen.getCurrentPage();
+        double x = screen.getGuiLeft() + page.getColumn(tab) * 27 + 13;
+        double y = page.isTop(tab) ? screen.getGuiTop() - 14 : screen.getGuiTop() + screen.getYSize() + 14;
+        screen.mouseClicked(x, y, 0);
+        screen.mouseReleased(x, y, 0);
     }
 
     // ---- the Parts Bench: ./gradlew runClient -Pshowcase=partsbench ----
