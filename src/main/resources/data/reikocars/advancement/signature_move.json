@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:chips_fly",
+  "display": {
+    "icon": {
+      "id": "reikocars:crank_forged"
+    },
+    "title": {
+      "translate": "advancements.reikocars.signature_move.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.signature_move.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_work": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_work"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_work"
+    ]
+  ]
+}

@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 43 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
+      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 47 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
     },
     {
       "type": "patchouli:image",
@@ -18,7 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The hardest:$(li)$(l)Cross Country$(): 10,000 blocks without getting out, worth 100 experience$(li)$(l)Fleet Owner$(): five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Four Digits$(): 1,000 horsepower on a dyno$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a Road Paver in one go"
+      "text": "The hardest:$(li)$(l)Cross Country$(): 10,000 blocks without getting out, worth 100 experience$(li)$(l)Fleet Owner$(): five cars of your own at once$(li)$(l)Masterpiece$(): a class S custom car, worth 100 too$(li)$(l)Four Digits$(): 1,000 horsepower on a dyno$(li)$(l)Within a Hair$(): a Masterpiece of a part$(li)$(l)Checkered Flag$(): win a race$(li)$(l)Road Crew$(): 100 blocks of road with a Road Paver in one go"
     },
     {
       "type": "patchouli:image",

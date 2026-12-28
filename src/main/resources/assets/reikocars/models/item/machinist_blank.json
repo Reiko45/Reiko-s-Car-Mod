@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/machinist_blank"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:cut": 0.5
+      },
+      "model": "reikocars:item/machinist_blank_cut"
+    },
+    {
+      "predicate": {
+        "reikocars:cut": 1
+      },
+      "model": "reikocars:item/machinist_blank_done"
+    }
+  ]
+}

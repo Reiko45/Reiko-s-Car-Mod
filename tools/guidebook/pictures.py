@@ -83,6 +83,10 @@ CROPS = {
     'parts_bench': ('bench_02_frames', 124, 28, 730, 450),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
+    'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop
+    'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
+    'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),
+    'machine_signed': ('shop_07_part', 330, 243, 812, 480),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

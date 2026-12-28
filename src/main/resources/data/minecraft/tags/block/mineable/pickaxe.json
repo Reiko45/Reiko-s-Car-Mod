@@ -5,6 +5,8 @@
     "reikocars:parts_bench",
     "reikocars:dyno_rollers",
     "reikocars:dyno",
+    "reikocars:lathe",
+    "reikocars:milling_machine",
     "reikocars:engine_stand",
     "reikocars:diesel_pump",
     "reikocars:repair_bench",

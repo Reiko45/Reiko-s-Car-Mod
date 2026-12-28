@@ -118,6 +118,11 @@ public final class Build {
                 : fitted.withColor(color)));
     }
 
+    /** With everything off the Parts Bench: nobody's name on any of it, nor on what's in its engine. */
+    Build unsigned() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().unsigned()).withCraft(Craft.NONE)));
+    }
+
     /** With no rust on any of it, nor in its engine. */
     public Build clean() {
         return scrubbed(Rust.CLEAN);

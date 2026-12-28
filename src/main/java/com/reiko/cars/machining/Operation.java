@@ -1,0 +1,84 @@
+package com.reiko.cars.machining;
+
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.Engines;
+import com.reiko.cars.custom.PartKind;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+
+/**
+ * One step of making a part by hand: on which machine, and what there is to do. Half of them are cut to size, by stopping the feed
+ * on the line; the other half follow a line with the cutter (see {@link Cutting} for how each is judged).
+ */
+public record Operation(String id, Machine machine, Look look) {
+    /** What it looks like on the machine's screen. */
+    public enum Look {
+        /** A bar gets thinner, a hole gets wider, or a face gets lower. */
+        TURN(false), BORE(false), FACE(false),
+        /** Straight runs with steps between them, teeth, a winding port, or a curve with a corner in it. */
+        SLOT(true), TEETH(true), PORT(true), CURVE(true);
+
+        /** Whether it follows a line, instead of being cut to size. */
+        public final boolean traced;
+
+        Look(boolean traced) {
+            this.traced = traced;
+        }
+    }
+
+    private static Operation lathe(String id, Look look) {
+        return new Operation(id, Machine.LATHE, look);
+    }
+
+    private static Operation mill(String id, Look look) {
+        return new Operation(id, Machine.MILL, look);
+    }
+
+    /** "Turn the journals". */
+    public Component displayName() {
+        return Component.translatable("machining.reikocars." + id);
+    }
+
+    /** Whether {@code part} can be made by hand: what comes in grades does, but for an engine in one piece, which is made of parts that do. */
+    public static boolean makes(CustomPart part) {
+        return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part));
+    }
+
+    /** What it takes to make {@code part}, in order. */
+    public static List<Operation> of(CustomPart part) {
+        return switch (part.kind()) {
+            case ENGINE -> part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
+                    : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
+            case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));
+            case BOOST -> List.of(lathe("shaft", Look.TURN), mill("volute", Look.CURVE), lathe("wheel", Look.PORT));
+            case IGNITION -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
+            case ALTERNATOR -> List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
+            case RADIATOR -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
+            case BATTERY -> List.of(mill("case", Look.CURVE), lathe("posts", Look.TURN));
+            case PUMP -> List.of(mill("bore", Look.BORE), mill("housing", Look.CURVE));
+            case TRANSMISSION -> List.of(lathe("shafts", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
+            case DRIVETRAIN -> List.of(lathe("shaft", Look.TURN), mill("splines", Look.TEETH));
+            case DIFFERENTIAL -> List.of(lathe("carrier", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
+            case EXHAUST -> List.of(lathe("flange", Look.FACE), mill("collector", Look.PORT));
+            case STEERING -> List.of(mill("rack", Look.TEETH), lathe("pinion", Look.TURN));
+            case SUSPENSION -> List.of(lathe("shocks", Look.TURN), mill("arms", Look.CURVE));
+            case SWAY_BAR -> List.of(lathe("bar", Look.TURN), mill("ends", Look.SLOT));
+            case BRAKE -> List.of(lathe("disc", Look.FACE), mill("vents", Look.CURVE));
+            case CRANKSHAFT -> List.of(lathe("journals", Look.TURN), lathe("throws", Look.TURN), mill("keyway", Look.SLOT));
+            case RODS -> List.of(mill("beams", Look.CURVE), mill("big_ends", Look.BORE));
+            case PISTONS -> part.stat("rotary") > 0.0F ? List.of(mill("flanks", Look.CURVE), mill("bearings", Look.BORE))
+                    : List.of(lathe("skirts", Look.TURN), lathe("grooves", Look.TEETH), mill("reliefs", Look.PORT));
+            case OIL_PAN -> List.of(mill("rail", Look.FACE), mill("baffles", Look.SLOT));
+            case GASKETS -> part.stat("rotary") > 0.0F ? List.of(mill("faces", Look.FACE), mill("tips", Look.CURVE))
+                    : List.of(mill("outline", Look.CURVE), mill("bores", Look.BORE));
+            case HEADS -> List.of(mill("deck", Look.FACE), mill("ports", Look.PORT), mill("seats", Look.BORE));
+            case CAMSHAFT -> part.stat("rotary") > 0.0F ? List.of(mill("faces", Look.FACE), mill("ports", Look.PORT))
+                    : List.of(lathe("journals", Look.TURN), lathe("lobes", Look.PORT));
+            case VALVETRAIN -> List.of(lathe("valves", Look.TURN), mill("rockers", Look.CURVE));
+            case TIMING -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH));
+            case FLYWHEEL -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
+            // Whatever else comes in grades some day: once on each machine.
+            default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
+        };
+    }
+}

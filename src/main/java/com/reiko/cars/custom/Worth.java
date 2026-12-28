@@ -56,9 +56,9 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built));
     }
 
-    /** What one part is worth, in dollars, before any wear: less if it's rusty. */
+    /** What one part is worth, in dollars, before any wear: less if it's rusty, and more if it's been made well by hand. */
     public static double part(Fitted fitted) {
-        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust());
+        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth;
     }
 
     private static double left(float shape) {

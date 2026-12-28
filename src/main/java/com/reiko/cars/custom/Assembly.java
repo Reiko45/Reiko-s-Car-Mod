@@ -230,6 +230,9 @@ public final class Assembly {
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer builder) {
             com.reiko.cars.advancement.CarAdvancements.award(builder, "first_part");
+            if (fitted.craft().maker().equals(player.getGameProfile().getName())) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "own_work");
+            }
         }
         return true;
     }

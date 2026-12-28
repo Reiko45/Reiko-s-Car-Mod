@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:chips_fly",
+  "display": {
+    "icon": {
+      "id": "reikocars:pistons_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.within_a_hair.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.within_a_hair.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "masterpiece": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "masterpiece"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "masterpiece"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

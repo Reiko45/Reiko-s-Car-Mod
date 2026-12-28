@@ -1,6 +1,6 @@
 package com.reiko.cars.custom;
 
-import com.mojang.datafixers.util.Function5;
+import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,13 +15,14 @@ import net.minecraft.util.Mth;
 /**
  * A part on a car: how well it's made, how many of its bolts are tight, its paint (RGB, for the parts that take any), and how rusty
  * it is (see {@link Rust}). An engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a
- * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}).
+ * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}). One made by hand in a machine shop has its
+ * maker's {@code craft} in it.
  */
-public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting) {
+public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
-    private static final Codec<CustomPart> PART = Codec.STRING.comapFlatMap(id -> {
+    public static final Codec<CustomPart> PART = Codec.STRING.comapFlatMap(id -> {
         CustomPart part = CustomParts.byId(id);
         return part == null ? DataResult.error(() -> "No custom car part called " + id) : DataResult.success(part);
     }, CustomPart::id);
@@ -32,8 +33,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
             Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
             Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color),
-            Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust)
-    ).apply(instance, (Function5<CustomPart, Grade, Integer, Integer, Integer, Fitted>) Fitted::new));
+            Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust),
+            Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft)
+    ).apply(instance, (Function6<CustomPart, Grade, Integer, Integer, Integer, Craft, Fitted>) (part, grade, bolts, color, rust, craft) ->
+            new Fitted(part, grade, bolts, color, rust, Build.EMPTY, 0, craft)));
 
     // (A build is made of these, so its own codec isn't there yet when this one's made.)
     static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -44,8 +47,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust),
             Codec.lazyInitialized(() -> Build.INNER_CODEC).optionalFieldOf("inside").forGetter(fitted -> fitted.inside.isEmpty() ? java.util.Optional.empty()
                     : java.util.Optional.of(fitted.inside)),
-            Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting)
-    ).apply(instance, (part, grade, bolts, color, rust, inside, setting) -> new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting)));
+            Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting),
+            Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft)
+    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft) ->
+            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft)));
 
     static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of(Fitted::write, buffer -> read(buffer, Build.EMPTY, 0));
 
@@ -64,11 +69,16 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         VarInt.write(buffer, fitted.bolts);
         ByteBufCodecs.INT.encode(buffer, fitted.color);
         buffer.writeByte(fitted.rust);
+        buffer.writeBoolean(!fitted.craft.equals(Craft.NONE)); // (most aren't made by hand)
+        if (!fitted.craft.equals(Craft.NONE)) {
+            Craft.STREAM_CODEC.encode(buffer, fitted.craft);
+        }
     }
 
     private static Fitted read(ByteBuf buffer, Build inside, int setting) {
         return new Fitted(CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1)), Grade.STREAM_CODEC.decode(buffer),
-                VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), buffer.readByte(), inside, setting);
+                VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), buffer.readByte(), inside, setting,
+                buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE);
     }
 
     public Fitted {
@@ -76,6 +86,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         color &= 0xFFFFFF;
         if (!part.kind().graded) {
             grade = Grade.STOCK;
+            craft = Craft.NONE;
         }
         // (Tires don't: what's left of them is in the car's condition.)
         rust = part.kind() == PartKind.TIRE ? Rust.CLEAN : Rust.clamp(rust);
@@ -92,6 +103,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
 
     public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust) {
         this(part, grade, bolts, color, rust, Build.EMPTY, 0);
+    }
+
+    public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting) {
+        this(part, grade, bolts, color, rust, inside, setting, Craft.NONE);
     }
 
     /** The part, stock and as it comes from the factory, with every bolt tight. */
@@ -129,15 +144,15 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
     }
 
     public Fitted withRust(int rust) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
     }
 
     /** With no more rust than {@code most} on it, or on anything in it. */
@@ -151,11 +166,15 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withInside(Build inside) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
     }
 
     public Fitted withSetting(int setting) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
+    }
+
+    public Fitted withCraft(Craft craft) {
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft);
     }
 
     /** It, and everything in it. */
@@ -169,9 +188,19 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         return all;
     }
 
+    /** How well it's made, against a stock one off the bench: its grade, and the hand that made it. */
+    float made() {
+        return grade.quality * craft.level().quality;
+    }
+
+    /** How fast it wears, against a stock one off the bench. */
+    float wear() {
+        return grade.wear * craft.level().wear;
+    }
+
     /** How well it does its job, against a clean stock one: for how well it's made, and how rusty it is. */
     float quality() {
-        return grade.quality * Rust.quality(rust);
+        return made() * Rust.quality(rust);
     }
 
     /** Its number called {@code name}, better or worse for how well it's made and how rusty it is. */

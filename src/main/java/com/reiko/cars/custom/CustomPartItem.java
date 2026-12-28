@@ -70,6 +70,20 @@ public final class CustomPartItem extends Item {
         return stack;
     }
 
+    /** Who made it by hand, and how well. */
+    public static Craft craft(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.CRAFT.get(), Craft.NONE);
+    }
+
+    public static ItemStack withCraft(ItemStack stack, Craft craft) {
+        if (craft.equals(Craft.NONE)) {
+            stack.remove(ModDataComponents.CRAFT.get());
+        } else {
+            stack.set(ModDataComponents.CRAFT.get(), craft);
+        }
+        return stack;
+    }
+
     public static int color(ItemStack stack) {
         CustomPart part = of(stack);
         return DyedItemColor.getOrDefault(stack, part == null ? Fitted.PRIMER : part.factoryColor()) & 0xFFFFFF;
@@ -78,7 +92,7 @@ public final class CustomPartItem extends Item {
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
-                stack.getOrDefault(ModDataComponents.SETTING.get(), 0));
+                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack));
     }
 
     /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
@@ -98,7 +112,7 @@ public final class CustomPartItem extends Item {
         if (fitted.setting() != 0) {
             stack.set(ModDataComponents.SETTING.get(), fitted.setting());
         }
-        return stack;
+        return withCraft(stack, fitted.craft());
     }
 
     @Override
@@ -108,6 +122,7 @@ public final class CustomPartItem extends Item {
         if (grade != Grade.STOCK) {
             name = Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
         }
+        name = craft(stack).on(name);
         int rust = rust(stack);
         return rust == Rust.CLEAN ? name : Component.translatable("item.reikocars.graded", Rust.describe(part.kind(), rust), name);
     }
@@ -115,10 +130,17 @@ public final class CustomPartItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(part.about().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        Craft craft = craft(stack);
+        if (craft.isSigned()) {
+            tooltip.add(craft.signature().copy().withStyle(ChatFormatting.YELLOW));
+        }
+        if (craft.level() != Workmanship.SOUND) {
+            tooltip.add(Component.translatable("craft.reikocars.better", craft.level().displayName(), craft.level().percent()).withStyle(craft.level().style));
+        }
         if (part.isBlock()) {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
-            PartText.stats(part, grade(stack), rust(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         Integer setting = stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {

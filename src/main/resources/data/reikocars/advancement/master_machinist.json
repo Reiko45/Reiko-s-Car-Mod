@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:chips_fly",
+  "display": {
+    "icon": {
+      "id": "reikocars:milling_machine"
+    },
+    "title": {
+      "translate": "advancements.reikocars.master_machinist.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.master_machinist.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "machinist": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "machinist",
+        "min": 3
+      }
+    }
+  },
+  "requirements": [
+    [
+      "machinist"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

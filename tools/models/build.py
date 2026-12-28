@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import view  # noqa: E402
 
-BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "roadside", "junk")
+BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "machining", "roadside", "junk")
 
 
 def models():

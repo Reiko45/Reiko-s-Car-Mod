@@ -25,7 +25,7 @@ public final class PartText {
             CustomPart block = engine.part();
             out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
                     (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
-            stats(block, engine.grade()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            stats(block, engine.grade(), engine.rust(), engine.craft().level()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         if (engine.inside().isEmpty()) {
             return out;
@@ -71,13 +71,13 @@ public final class PartText {
 
     /** One line for each thing worth knowing about {@code part}, made to {@code grade}. */
     public static List<Component> stats(CustomPart part, Grade grade) {
-        return stats(part, grade, Rust.CLEAN);
+        return stats(part, grade, Rust.CLEAN, Workmanship.SOUND);
     }
 
-    /** The same, as {@code rust}y as it is. */
-    public static List<Component> stats(CustomPart part, Grade grade, int rust) {
+    /** The same, as {@code rust}y as it is, and made as well as it was. */
+    public static List<Component> stats(CustomPart part, Grade grade, int rust, Workmanship level) {
         List<Component> out = new ArrayList<>();
-        float good = (part.kind().graded ? grade.quality : 1.0F) * Rust.quality(rust);
+        float good = (part.kind().graded ? grade.quality * level.quality : 1.0F) * Rust.quality(rust);
         if (part.stat("hp") > 0) {
             line(out, "hp", Math.round(part.stat("hp") * good));
             if (part.stat("size") > 0) {
