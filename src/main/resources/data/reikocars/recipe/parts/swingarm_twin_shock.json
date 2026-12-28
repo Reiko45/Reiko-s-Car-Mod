@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:swingarm_twin_shock"
+  }
+}

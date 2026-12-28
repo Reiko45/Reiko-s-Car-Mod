@@ -47,6 +47,8 @@ And the parts inside one (com.reiko.cars.custom.EnginePower):
   spin     getting away from a standstill, as a share     rotary  1 if it only goes in a rotary; diesel 1 for diesels only
 """
 
+import bikeslist
+
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
     "gold": "#c:ingots/gold", "redstone": "#c:dusts/redstone",
@@ -497,3 +499,10 @@ def kind(id):
 
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"}  # the Parts Bench lists blocks on their own
+
+# And motorcycles.
+FRAMES |= bikeslist.FRAMES
+CAR_NAMES |= bikeslist.CAR_NAMES
+PARTS |= bikeslist.PARTS
+KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()}
+KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")}

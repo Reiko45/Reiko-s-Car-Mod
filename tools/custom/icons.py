@@ -5,6 +5,7 @@
 Run build.py after it: a part with a painted layer gets a two-layer item model.
 """
 import colorsys
+import json
 import os
 import struct
 import sys
@@ -22,7 +23,20 @@ RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/r
 OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "back", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5"]
+SIZES = ["one", "back", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "x55", "cafe_frame", "engine_vtwin"]
+# The motorcycle parts that show better on some other frame or engine than those.
+BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
+              "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
+              "saddle_king": "chopper_frame", "saddle_touring": "tourer_frame", "saddle_motocross": "motocross_frame", "saddle_sport": "superbike_frame",
+              "bags": "tourer_frame", "bags_panniers": "adventure_frame", "swingarm_long": "motocross_frame", "swingarm_race": "superbike_frame",
+              "sissy": "chopper_frame", "sissy_grab": "tourer_frame", "ignition": "engine_vtwin", "stator": "engine_vtwin", "mudguard_blade": "superbike_frame",
+              "mudguard_sport": "superbike_frame", "tank_motocross": "motocross_frame", "tank_sport": "superbike_frame", "tank_coffin": "chopper_frame",
+              "panel_shrouds": "motocross_frame", "guard_highway": "tourer_frame"}
+# The frame and the engine each set of motorcycle pipes is drawn as it's on.
+PIPES = {"pipes_stock": ("cafe_frame", "engine_parallel_twin"), "pipes_dual": ("tourer_frame", "engine_vtwin"), "pipes_drag": ("chopper_frame", "engine_vtwin"),
+         "pipes_fishtail": ("tourer_frame", "engine_vtwin"), "pipes_shorty": ("bobber_frame", "engine_vtwin"), "pipes_race": ("superbike_frame", "engine_inline_four"),
+         "pipes_underseat": ("superbike_frame", "engine_inline_four"), "pipes_scrambler": ("adventure_frame", "engine_parallel_twin"),
+         "pipes_chamber": ("motocross_frame", "engine_two_stroke")}
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
          "door": (-104, 6), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
@@ -31,6 +45,11 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "block": (-46, 30), "crank": (-52, 24), "rods": (-24, 14), "pistons": (-38, 26), "gasket": (-52, 44), "heads": (-46, 34), "cam": (-52, 26), "valves": (-24, 12),
          "timing": (-28, 10), "flywheel": (-140, 10), "covers": (-46, 38), "seals": (-40, 34), "ports": (-34, 12), "rotors": (-28, 14),
          "tips": (-136, 16)}
+BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
+              "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
+              "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
+              "belt": (-76, 12), "sprocket": (-68, 8), "stator": (-66, 12), "tank": (-60, 22), "pack": (-60, 22), "intake": (-60, 18), "ignition": (-70, 14),
+              "engine": (-62, 14), "turbo": (-60, 16), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "mirror": (-152, 14)}
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
@@ -46,9 +65,22 @@ def built(id):
     return custom.together([(m, (0, 0, 0)) for m in pieces])
 
 
+def pipes(id):
+    """A motorcycle's pipes, from the engine's ports to where they end."""
+    import custom
+    frame, engine = PIPES[id]
+    with open(RES + "../../data/reikocars/custom/frames.json") as f:
+        data = json.load(f)
+    places, engines = data["frames"][frame]["places"], data["engines"]
+    back, front = places["exhaust"][0], places["engine"][0]
+    front[3] -= engines[engine][2]  # (the engine's back goes there)
+    return custom.together([(load(id, frame), back[1:4]), (load(id, engine), front[1:4])])
+
+
 def load(id, size=None):
     folder = RES + "custom/" + id
     names = [f[:-5] for f in os.listdir(folder) if f.endswith(".mesh")]
+    size = size or next((BIKE_SIZES[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if BIKE_SIZES.get(k) in names), None)
     path = folder + "/" + (size or next(s for s in SIZES if s in names))
     m = view.Mesh()
     m.tex = np.array(Image.open(path + ".png").convert("RGBA"))
@@ -79,7 +111,7 @@ def underglow(id):
     fine = 4
     y, x = (np.mgrid[0:I.N * fine, 0:I.N * fine] + 0.5) / fine
     rgb, on, lit = np.zeros(x.shape + (3,)), np.zeros(x.shape, bool), np.zeros(x.shape, bool)
-    kind = id.split("_")[1]
+    kind = id.split("_")[-1]
     tube = kind in ("neon", "pulse")
     cable = np.abs(np.hypot(x - 47, y - 33) - 12.5) < 1.3
     cable &= x > 47
@@ -126,13 +158,14 @@ def underglow(id):
 def pictures(id, whole=False):
     if id.startswith("underglow"):
         return underglow(id)
-    m = built(id) if whole else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else load(id)
     if whole:
         return drawn(m, id + "_built", VIEWS["block"])
-    if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar":
+    if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
-    at = next((VIEWS[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in VIEWS), FRONT)
+    views = BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
+    at = next((views[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in views), FRONT)
     return drawn(m, id, at)
 
 

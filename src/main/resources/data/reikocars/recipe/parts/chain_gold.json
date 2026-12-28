@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:chain",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:chain_gold"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:panel_mesh"
+  }
+}

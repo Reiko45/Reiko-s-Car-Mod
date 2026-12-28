@@ -119,28 +119,33 @@ LONG = {"fork_extended": 5.0}  # how much longer than the frame was drawn for a 
 # ---------------------------------------------------------------- where everything goes
 
 def places(f):
-    """{slot: [(variant, x, y, z, turned over, turned about, tilt)]}, as custom_dims.places has them for cars."""
+    """{slot: [(variant, x, y, z, turned over, turned about, tilt)]}, as custom_dims.places has them for cars. A motorcycle's parts go in
+    the slots a car's do that come nearest (see FrameKind.java): its fork's the front suspension, its tank bag the roof rack."""
     whole = [(f.id, 0, 0, 0, False, False, 0)]
     gy, gz = f.gear
-    out = {k: whole for k in ("frame", "swingarm", "kickstand", "crash_bars", "bike_tank", "bike_seat", "bike_tail", "side_covers", "luggage", "sissy_bar", "exhaust",
-                              "drivetrain", "foot_controls", "underglow", "fairing_fixed")}
+    out = {k: whole for k in ("frame", "rear_suspension", "kickstand", "roll_cage", "fuel_tank", "seats", "rear_body", "skirts", "roof_extra", "spoiler", "exhaust",
+                              "drivetrain", "pegs", "underglow", "front_end_fixed")}
     if f.hard:
-        del out["swingarm"]
+        del out["rear_suspension"]
     fork = lambda v, h, off=0.0: [(v, 0, *f.on_fork(h, off), False, False, f.rake)]
-    out["fork"] = out["front_fender"] = [(f.id, 0, f.rf, f.a, False, False, f.rake)]
-    out["triple_clamps"] = fork("", f.neck)
-    out["handlebars"] = fork("", f.neck + CLAMP)
-    out["gauges"] = fork("", f.neck + CLAMP)
-    out["headlights"] = out["fairing"] = [("", 0, *f.face, False, False, 0)]
+    out["front_suspension"] = out["fenders"] = [(f.id, 0, f.rf, f.a, False, False, f.rake)]
+    out["steering"] = fork("", f.neck)
+    out["steering_wheel"] = fork("", f.neck + CLAMP)
+    out["dashboard"] = fork("", f.neck + CLAMP)
+    out["headlights"] = out["front_end"] = [("", 0, *f.face, False, False, 0)]
     out["engine"] = [("", 0, gy, gz, False, False, 0)]  # its back
     out["transmission"] = [("", 0, gy, gz, False, False, 0)]
     out["radiator"] = [("", 0, gy + 8.4, f.down - 0.6 if f.style != "sport" else gz - 7.4, False, False, 0)]
-    out["battery"] = out["battery_box"] = [("", 0, f.pivot[0] + 1.6, gz + (2.0 if f.id != "mini_bike_frame" else 1.4), False, False, 0)]
+    out["battery"] = [("", 0, f.pivot[0] + 1.6, gz + (2.0 if f.id != "mini_bike_frame" else 1.4), False, False, 0)]
     out["nitrous"] = [("", -3.0, f.pivot[0] + 1.8, f.pivot[1] + 0.8, False, False, 0)]
     out["fuel_pump"] = [("", -1.2, f.spine_at(f.spine[1] - 1.6) - 0.8, f.spine[1] - 1.6, False, False, 0)]
     out["brakes_fl"] = [(f.front.id, 0, f.rf, f.a, False, False, f.rake)]
     out["brakes_rl"] = [(f.rear.id, 0, f.rr, f.b, False, False, 0)]
-    out["sprocket"] = [(f.rear.id, 0, f.rr, f.b, False, False, 0)]
+    out["differential"] = [(f.rear.id, 0, f.rr, f.b, False, False, 0)]
     for name, w, z in (("fl", f.front, f.a), ("rl", f.rear, f.b)):
         out["rim_" + name] = out["tire_" + name] = [(w.id, 0, w.r, z, False, False, 0)]
+    _, _, y, z, *_ = out["steering_wheel"][0]
+    for bars, (grip, foot) in BARS.items():  # where mirrors go depends on them: on their stalks, and on the ends of the bars
+        for k, (mx, my, mz) in (("mirrors_" + bars, foot), ("mirrors_end_" + bars, (grip[0] + 1.8, grip[1], grip[2]))):
+            out[k] = [("", q * mx, y + my * f.cos - mz * f.sin, z + my * f.sin + mz * f.cos, q < 0, False, 0) for q in (-1, 1)]
     return out

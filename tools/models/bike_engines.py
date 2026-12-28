@@ -453,6 +453,7 @@ def pipes_stock(m, f):
     z = f.b - f.rr * 0.8
     path(m, [a, (x, y, z)], 0.52, M.chrome, name="link_pipe")
     can(m, (x, y, z), (x, y + 0.5, f.b + f.rr * 0.7), 1.1 if f.rr > 4 else 0.8, M.chrome, M.flat((52, 54, 60), 0.05))
+    return [(x, y + 0.5, f.b + f.rr * 0.7)]
 
 
 def pipes_dual(m, f):
@@ -463,16 +464,20 @@ def pipes_dual(m, f):
         k = 1 if s > 0 else 1.12
         path(m, [side(s, start(f)), (s * x * k, y, z)], 0.5, M.chrome, name="link_pipe")
         can(m, (s * x * k, y, z), (s * x * k, y + 0.3, f.b + f.rr * 0.9), 0.95 if f.rr > 4 else 0.7, M.chrome, M.chrome)
+    return [(s * x * k, y + 0.3, f.b + f.rr * 0.9) for s, k in ((-1, 1.12), (1, 1))]
 
 
 def pipes_drag(m, f):
     """Two straight pipes and nothing in them, cut off at an angle."""
     a = start(f)
     x, _ = low(f)
+    ends = []
     for i, dy in enumerate((0.0, 1.5)):
         b = np.array((x + 0.3 - i * 0.2, f.gear[0] + 1.0 + dy, f.b + f.rr * (0.35 + 0.3 * (1 - i))))
         path(m, [a + (0, 0, i * 0.4), a + (x - a[0], dy, 1.4 + i * 0.8), b - (0, 0, 0.6), b + (0.9, 0, 0.6)], 0.66, M.chrome, name="drag_pipe")
         m.box("trim", b[0] + 0.9 - 0.3, b[1] - 0.42, b[2] + 0.4, b[0] + 0.9 + 0.42, b[1] + 0.42, b[2] + 1.15, M.void, rot=(0, 34, 0), name="pipe_mouth")
+        ends.append(tuple(b + (0.9, 0, 0.8)))
+    return ends
 
 
 def pipes_fishtail(m, f):
@@ -487,6 +492,7 @@ def pipes_fishtail(m, f):
     m.panel("trim", [b + (-0.6, 0.62, 0), b + (0.6, 0.62, 0), c + (0.34, 1.9, 0), c + (-0.34, 1.9, 0)], M.chrome, out=(0, 1, 0), name="fishtail")
     m.panel("trim", [b + (-0.6, -0.62, 0), b + (0.6, -0.62, 0), c + (0.34, -1.5, -0.6), c + (-0.34, -1.5, -0.6)], M.chrome, out=(0, -1, 0), name="fishtail")
     m.panel("trim", [c + (-0.3, 1.8, -0.15), c + (0.3, 1.8, -0.15), c + (0.3, -1.4, -0.7), c + (-0.3, -1.4, -0.7)], M.void, out=(0, 0, 1), name="fishtail")
+    return [tuple(c)]
 
 
 def pipes_shorty(m, f):
@@ -497,6 +503,7 @@ def pipes_shorty(m, f):
     b = np.array((x, y + 0.2, f.pivot[1] + 1.4))
     path(m, [a, b], 0.6, wrap, name="wrapped_pipe")
     can(m, b, b + (0.5, 0.6, 4.6 if f.rr > 4 else 3.0), 0.95, BLACK, STEEL)
+    return [tuple(b + (0.5, 0.6, 4.6 if f.rr > 4 else 3.0))]
 
 
 def pipes_race(m, f):
@@ -508,6 +515,7 @@ def pipes_race(m, f):
     blue = M.on(ti, lambda F, rgba: heat(F, rgba, b[2]))
     path(m, [a, (x - 0.2, a[1] + 0.6, f.pivot[1]), b], 0.6, blue, name="link_pipe")
     can(m, b, (x + 0.5, f.rr + 4.6, f.b + f.rr * 0.78), 1.25 if f.rr > 4 else 0.85, ti, M.flat((38, 39, 43), 0.03), M.flat((206, 40, 36), 0.03), 8)
+    return [(x + 0.5, f.rr + 4.6, f.b + f.rr * 0.78)]
 
 
 def heat(F, rgba, z):
@@ -525,6 +533,7 @@ def pipes_underseat(m, f):
     m.rod("trim", (1.6, y - 0.1, f.s1 - 5.2), (-1.4, y, f.s1 - 5.0), 0.55, M.brushed((150, 153, 160)), "link_pipe", square=False)
     for s in (-1, 1):
         can(m, (s * 1.4, y, f.s1 - 5.0), (s * 1.6, f.pan(z1) - 1.9, z1 + 1.6), 0.95, BLACK, ALU, None, 8)
+    return [(s * 1.6, f.pan(z1) - 1.9, z1 + 1.6) for s in (-1, 1)]
 
 
 def pipes_scrambler(m, f):
@@ -537,6 +546,7 @@ def pipes_scrambler(m, f):
         path(m, [a, (4.3, a[1] + 1.8, a[2] + 0.4 + d * 0.4), p + (0.1, d, 0), (x, y + 0.8 + d, f.b - 3.0)], 0.48, M.chrome, name="high_pipe")
     can(m, (x, y + 1.4, f.b - 3.2), (x + 0.2, y + 2.4, f.b + f.rr * 0.8), 1.15 if f.rr > 4 else 0.8, BLACK, M.chrome)
     m.box("trim", x + 0.9, y - 0.2, f.pivot[1] - 0.6, x + 1.15, y + 2.0, f.b - 3.8, M.on(M.chrome, M.slats((206, 209, 215), (70, 72, 78), 1.0, 0.7, vertical=True)), rot=(-6, 0, 0), name="heat_shield")
+    return [(x + 0.2, y + 2.4, f.b + f.rr * 0.8)]
 
 
 def pipes_chamber(m, f):
@@ -552,10 +562,11 @@ def pipes_chamber(m, f):
     with m.placed((math.degrees(math.atan2(-d[1], d[2])), math.degrees(math.asin(d[0])), 0), (0, 0, 0), p):
         P.lathe(m, "trim", (0, 0, 0), [(0, 0.55), (L * 0.35, 1.4), (L * 0.62, 1.4), (L * 0.95, 0.4)], 12, raw, "expansion_chamber")
     can(m, q, q + (0.2, 1.0, 4.0 if f.rr > 4 else 2.6), 0.7, ALU, STEEL, None, 8)
+    return [tuple(q + (0.2, 1.0, 4.0 if f.rr > 4 else 2.6))]
 
 
 def pipes(back, mat, r=0.5, both_sides=False, shield=False):
-    """An exhaust: `back` for a frame, and headers for an engine."""
+    """An exhaust: `back` for a frame, which gives back where it ends, and headers for an engine."""
     return "bike_pipes", lambda m, a: back(m, a) if isinstance(a, D.BikeFrame) else headers(m, a, mat, r, both_sides, shield)
 
 

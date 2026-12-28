@@ -304,7 +304,16 @@ def sizes():
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()}}
-    data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
+    import bike_bits
+    import bike_engines
+    for f in B.FRAMES.values():
+        spots = lambda ps: [[v, *(round(float(q), 3) for q in (x, y, z)), int(m), int(t), *([round(tilt, 3)] if tilt else [])] for v, x, y, z, m, t, tilt in ps]
+        frames[f.id] = {
+            "bike": True, "bay": f.bay, "wheels": [f.rf, f.rr], "axles": [f.a, f.b], "nose": f.nose, "tail": f.tail, "width": 4.2, "rake": f.rake, "head": round(f.face[1], 3),
+            "neck": [round(q, 3) for q in f.on_fork(f.neck, B.OFF)], "pivot": [round(q, 3) for q in f.pivot], "belt": round(f.sy, 3), "roof": round(f.hips[0][0] + 12.0, 3), "floor": round(f.gear[0], 3),
+            "seats": [[0, round(y, 3), round(z, 3)] for y, z in f.hips], "places": {k: spots(ps) for k, ps in bike_bits.places(f).items()},
+            "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")}}
+    data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
         k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items() if "electric" not in k}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")

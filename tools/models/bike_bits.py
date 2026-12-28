@@ -1,6 +1,8 @@
 """What's on a custom motorcycle's fork and tail: handlebars, gauges, mirrors and lamps; and how a whole one goes together."""
 import math
 
+import numpy as np
+
 import bike_body as body
 import bike_dims as D
 import mats as M
@@ -259,7 +261,31 @@ def brakelight_twin(m):
     back_winkers(m, 3.0)
 
 
+# ---------------------------------------------------------------- lights for underneath
+
+def lit(m, f, a, b, mat=None):
+    """A strip of diodes in a channel from a to b."""
+    from custom_extras import WHITE, dotted
+    m.rod("trim", a, b, 0.34, M.brushed((180, 183, 190)), "strip")
+    a, b = np.array(a, float), np.array(b, float)
+    d = (b - a) / np.linalg.norm(b - a)
+    m.rod("glow", a + d * 0.2 - (0, 0.24, 0), b - d * 0.2 - (0, 0.24, 0), 0.24, dotted if mat is None else WHITE, "diodes")
+
+
+def underglow(tubes):
+    def f(m, f):
+        """Under the engine on both sides, and under the seat, shining on the back wheel."""
+        y, z = f.gear
+        for s in (-1, 1):
+            lit(m, f, (s * 2.5, y - 0.5, f.down + 0.6), (s * 2.5, y - 0.5, f.pivot[1] - 0.6), tubes)
+        q = f.s1 - 1.0
+        lit(m, f, (-1.5, f.pan(q) - 1.0, q), (1.5, f.pan(q) - 1.0, q), tubes)
+        m.box("trim", -1.0, f.pivot[0] + 0.6, f.pivot[1] - 1.2, 0.6, f.pivot[0] + 1.8, f.pivot[1] + 0.2, M.flat((52, 54, 60), 0.06), name="transformer")
+    return "bike", f
+
+
 PARTS = {
+    "underglow_bike_neon": underglow(True), "underglow_bike_rainbow": underglow(None),
     "bars_ape": bars("bars_ape", [(3.4, 1.8, 0.2), (5.2, 6.6, 0.6), (5.8, 10.6, 1.8)], M.chrome), "bars_mini_ape": bars("bars_mini_ape", [(3.2, 1.7, 0.4), (4.8, 4.6, 0.6), (5.4, 6.8, 1.6)], M.chrome),
     "bars_drag": bars("bars_drag", [(5.4, 2.2, 0.6)], M.chrome, 1.9), "bars_pullback": bars("bars_pullback", [(3.0, 2.2, 0.2), (5.0, 4.8, 0.8), (6.0, 5.0, 2.4)], M.chrome),
     "bars_clip_on": ("one", bars_clip_on), "bars_clubman": bars("bars_clubman", [(3.0, 1.2, -1.4), (4.6, 0.6, -1.8), (5.4, -1.2, -0.2)], M.chrome, 0.9),
@@ -275,67 +301,63 @@ PARTS = {
 
 # ---------------------------------------------------------------- a whole one, for a look at it: the same sums as Layout.java's
 
-SLOTS = {"fork": "fork", "clamps": "triple_clamps", "swingarm": "swingarm", "bars": "handlebars", "clocks": "gauges", "lamp": "headlights", "brakelight": "taillights", "mudguard": "front_fender",
-         "tail": "bike_tail", "tank": "bike_tank", "pack": "bike_tank", "saddle": "bike_seat", "panel": "side_covers", "bags": "luggage", "sissy": "sissy_bar", "guard": "crash_bars", "kickstand": "kickstand",
-         "pegs": "foot_controls", "fairing": "fairing", "engine": "engine", "gearbox": "transmission", "intake": "", "ignition": "", "stator": "", "turbo": "", "pipes": "exhaust", "chain": "drivetrain",
-         "belt": "drivetrain", "radiator": "radiator", "battery": "battery", "nitrous": "nitrous", "pump": "fuel_pump", "mirror": "", "rim": "rim", "tire": "tire", "brake": "brakes", "sprocket": "sprocket"}
+SLOTS = {"fork": "front_suspension", "clamps": "steering", "swingarm": "rear_suspension", "bars": "steering_wheel", "clocks": "dashboard", "lamp": "headlights", "brakelight": "taillights",
+         "mudguard": "fenders", "tail": "rear_body", "tank": "fuel_tank", "pack": "fuel_tank", "saddle": "seats", "panel": "skirts", "bags": "roof_extra", "sissy": "spoiler", "guard": "roll_cage",
+         "kickstand": "kickstand", "pegs": "pegs", "fairing": "front_end", "engine": "engine", "gearbox": "transmission", "intake": "intake", "ignition": "ignition", "stator": "alternator",
+         "turbo": "boost", "pipes": "exhaust", "chain": "drivetrain", "belt": "drivetrain", "radiator": "radiator", "battery": "battery", "nitrous": "nitrous", "pump": "fuel_pump",
+         "mirror": "mirrors", "rim": "rim", "tire": "tire", "brake": "brakes", "sprocket": "differential", "underglow": "underglow"}
+
+
+def places(f):
+    """Everything in bike_dims.places, and the lamps', which depend on the tail they're on or the fairing they're in."""
+    out = D.places(f)
+    for tail in body.TAILS:
+        y, z, tilt = body.lamp(f, tail)
+        out["taillights_" + tail] = [("", 0, y, z, False, False, tilt)]
+    for fairing in body.FIXED:
+        y, z = body.prow(f, fairing)
+        out["headlights_" + fairing] = [("", 0, y, z + 3.2, False, False, 0)]
+    return out
+
+
+def pipe_ends(f, pipes):
+    """Where an exhaust's pipes end on a frame."""
+    import bike_engines
+    import kit
+    return [("back", *p) for p in getattr(bike_engines, pipes)(kit.Model(pipes, pipes), f)]
 
 
 def pieces(f, parts):
     """[(id, variant, x, y, z, turned over, turned about, leaned back)] for frame f with `parts` on it."""
-    at = D.places(f)
-    has = lambda k: next((p for p in parts if p.split("_")[0] == k), None)
-    long = D.LONG.get(has("fork"), 0.0)
-    head = f.face[1]
-    up = long * f.cos
-    rise = lambda z: up * (f.b - z) / (f.b - head)
-    out = [("bike_frame", f.id, 0, 0, 0, False, False, 0)]
-    engine = D.ENGINES.get(has("engine"))
-    for p in parts:
-        k = p.split("_")[0]
-        slot = SLOTS[k]
-        if k == "engine":
-            v, x, y, z, *how = at["engine"][0]
-            out.append((p, "one", x, y, z - engine.half, *how))
-        elif k in ("intake", "ignition", "stator", "turbo"):
-            v, x, y, z, *how = at["engine"][0]
-            out.append((p, engine.id, x, y, z - engine.half, *how))
-        elif k == "pipes":
-            out.append((p, f.id, 0, 0, 0, False, False, 0))
-            v, x, y, z, *how = at["engine"][0]
+    at = places(f)
+    by = {SLOTS[p.split("_")[0]]: p for p in parts}
+    engine = D.ENGINES.get(by.get("engine"))
+    fairing, long = by.get("front_end"), D.LONG.get(by.get("front_suspension"), 0.0)
+    out = [("bike_frame", *at["frame"][0], "body")]
+    for slot, id in by.items():
+        if slot in ("engine", "intake", "ignition", "alternator", "boost"):
+            _, x, y, z, *how = at["engine"][0]
+            out.append((id, "one" if slot == "engine" else engine.id, x, y, z - engine.half, *how, "body"))
+        elif slot == "exhaust":
+            out.append((id, *at[slot][0], "body"))
+            _, x, y, z, *how = at["engine"][0]
             if engine is not None and engine.ports:
-                out.append((p, engine.id, x, y, z - engine.half, *how))
-        elif k in ("rim", "tire", "brake"):
-            for c in ("fl", "rl"):
-                out += [(p, *q) for q in at[slot + "_" + c]]
-        elif k == "mirror":
-            v, x, y, z, a, b, tilt = at["handlebars"][0]
-            grip, foot = D.BARS[has("bars")]
-            mx, my, mz = (grip[0] + 1.8, grip[1], grip[2]) if p.endswith("bar_end") else foot
-            c, s = f.cos, f.sin
-            for q in (-1, 1):
-                out.append((p, "one", q * mx, y + my * c - mz * s, z + my * s + mz * c, q < 0, False, 0))
-        elif k == "brakelight":
-            y, z, tilt = body.lamp(f, has("tail"))
-            out.append((p, "one", 0, y, z, False, False, tilt))
-        elif k == "lamp" and has("fairing") in body.FIXED:
-            y, z = body.prow(f, has("fairing"))
-            out.append((p, "one", 0, y, z + 3.2, False, False, 0))
-        elif k == "fairing" and p in body.FIXED:
-            out += [(p, *q) for q in at["fairing_fixed"]]
+                out.append((id, engine.id, x, y, z - engine.half, *how, "body"))
+        elif slot in ("rim", "tire", "brakes"):
+            out += [(id, *q, r) for c, r in (("fl", "front"), ("rl", "rear")) for q in at[slot + "_" + c]]
+        elif slot == "mirrors":
+            out += [(id, *q, "fork") for q in at[("mirrors_end_" if id.endswith("bar_end") else "mirrors_") + by["steering_wheel"]]]
+        elif slot == "taillights":
+            out += [(id, *q, "body") for q in at["taillights_" + by["rear_body"]]]
+        elif slot == "headlights" and fairing in body.FIXED:
+            out += [(id, *q, "body") for q in at["headlights_" + fairing]]
+        elif slot == "front_end" and fairing in body.FIXED:
+            out += [(id, *q, "body") for q in at["front_end_fixed"]]
         else:
-            out += [(p, *q) for q in at.get(slot, ())]
-    done = []
-    for id, v, x, y, z, a, b, tilt in out:
-        k = id.split("_")[0]
-        if k in ("rim", "tire", "brake", "sprocket", "fork", "mudguard", "swingarm"):
-            front = k in ("fork", "mudguard") or z < 0
-            z -= long * f.sin if front else 0
-        elif k in ("clamps", "bars", "clocks", "mirror") or k in ("lamp", "fairing") and not (id in body.FIXED or has("fairing") in body.FIXED):
-            y += up
-        elif up and v == f.id:
-            y += rise(0)  # (only roughly: the game tips it)
-        elif up:
-            y += rise(z)
-        done.append((id, v or "one", x, y, z, a, b, tilt))
-    return done
+            rides = {"front_suspension": "front", "fenders": "front", "steering": "fork", "steering_wheel": "fork", "dashboard": "fork", "headlights": "fork", "front_end": "fork",
+                     "differential": "rear", "rear_suspension": "rear"}.get(slot, "body")
+            out += [(id, *q, rides) for q in at.get(slot, ())]
+    # A longer fork sets the wheel further forward, and lifts the front of everything else.
+    up = lambda z: long * f.cos * (f.b - z) / (f.b - f.face[1])
+    lift = {"front": lambda z: 0.0, "rear": lambda z: 0.0, "fork": lambda z: up(f.face[1]), "body": lambda z: up(0.0 if z == 0 else z)}
+    return [(id, v or "one", x, y + lift[r](z), z - (long * f.sin if r == "front" else 0.0), a, b, t) for id, v, x, y, z, a, b, t, r in out]

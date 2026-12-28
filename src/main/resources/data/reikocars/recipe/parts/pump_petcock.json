@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/copper",
+      "count": 1
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:pump_petcock"
+  }
+}

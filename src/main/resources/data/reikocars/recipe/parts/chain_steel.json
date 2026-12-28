@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:chain",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:chain_steel"
+  }
+}
