@@ -6,6 +6,8 @@ import numpy as np
 import mats as M
 from kit import S, euler, grain, noise, smooth
 
+SNUG = False  # round ends that stay inside their sides (custom cars' parts, which are seen close to)
+
 
 # ---------------------------------------------------------------- wheels
 
@@ -395,7 +397,7 @@ def tube(m, bone, a, b, r, mat, n=10, name="tube", share=None, r0=0.0):
         return
     m.ring(bone, (a + b) / 2, 0.0, r, half, n, mat, ax, name, share, only=["up"])
     for p in (a, b):
-        roundel(m, bone, p, ax, np.sign(p[ax] - (a + b)[ax] / 2), r * 1.03, mat, name, share and share + "end")
+        roundel(m, bone, p, ax, np.sign(p[ax] - (a + b)[ax] / 2), r * (math.cos(math.pi / n) * 1.02 if SNUG else 1.03), mat, name, share and share + "end")
 
 
 def lathe(m, bone, c, prof, n, mat, name="", start=0.0, only=None, ao=1.0):

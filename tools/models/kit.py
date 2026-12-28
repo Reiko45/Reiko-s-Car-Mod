@@ -39,14 +39,26 @@ def hash3(ix, iy, iz, seed=0):
     return ((h ^ (h >> 13)) & 0xFFFFFF) / float(0x1000000)
 
 
+MIRROR = False  # set, what's random is the same on both sides of the middle, so left and right can share a texture (custom.py)
+
+
+def _side(P):
+    if not MIRROR:
+        return P
+    P = P.copy()
+    P[..., 0] = np.abs(P[..., 0])
+    return P
+
+
 def grain(P, seed=0, size=None):
     """A random number 0..1 for each texel, by where it is (each `size` pixels across)."""
+    P = _side(P)
     q = np.floor(P / (size or 1.0 / S) + 0.01)
     return hash3(q[..., 0], q[..., 1], q[..., 2], seed)
 
 
 def noise(P, size=4.0, seed=0):
-    q = P / size
+    q = _side(P) / size
     i = np.floor(q)
     f = q - i
     f = f * f * (3 - 2 * f)

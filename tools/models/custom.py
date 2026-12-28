@@ -1,0 +1,225 @@
+"""Builds the parts custom cars are put together from: python3 tools/models/custom.py engine_v8 hood_scoop  (or: all).
+
+    --look OUT.png          only draw them, in every size, on a sheet
+    --part 2/4              only the second quarter of them, to share the work out
+    --sizes                 only write frames.json (custom_dims.py's sizes, for the game)
+
+Each part is described in custom_*.py: a function of the module it goes on (a front, a cabin, a rear, a size of car, a whole
+frame) that returns a Model. A part has these bones: `body` (the paintwork, tinted), `trim`, `lights`, `signal_l` and
+`signal_r`, as a whole vehicle has, and `up_paint`, `up_trim` and `up_lights` for what's only there under a roof (window
+glass, rear pillars). It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which
+the game puts together into one model and one texture for each car (client/custom/CustomLook.java).
+"""
+import argparse
+import importlib
+import json
+import math
+import os
+import struct
+import sys
+import time
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import custom_dims as D  # noqa: E402
+import kit  # noqa: E402
+import parts as shapes  # noqa: E402
+import view  # noqa: E402
+from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
+
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside")
+OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
+BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights")
+UPPER = ("up_paint", "up_trim", "up_lights")
+
+
+class Part(kit.Model):
+    fixed = UPPER
+
+    def __init__(self, id):
+        super().__init__(id, id)
+
+    def finish(self, rays=32, cull=True, reach=9.0, strength=0.62):
+        kit.MIRROR = True
+        try:
+            super().finish(rays, cull, reach, strength)
+        finally:
+            kit.MIRROR = False
+        self._sheet()
+        return self
+
+    def _sheet(self):
+        """Packs the faces that are drawn, each once, into a texture as small as it goes; and lists them."""
+        faces, blocks, byshape = [], [], {}
+        for c in self.cubes:
+            size = c.size()
+            M = c.matrix()
+            detail = sorted(size)[1] < DETAIL
+            for name in ORDER:
+                if name not in c.alpha or (c.seen is not None and name not in c.seen):
+                    continue
+                F = Face(c, name)
+                u1, v1, u2, v2 = [t * S for t in face_uv(name, *c.uv, *size)]
+                x, y = int(round(min(u1, u2))), int(round(min(v1, v2)))
+                if name in ("up", "down"):
+                    x, y = int(round(u1)), int(round(c.uv[1] * S))
+                block = self.tex[y:y + F.nv, x:x + F.nu]
+                if not (block[..., 3] > 0).any():
+                    continue
+                uv = np.array([[u2, v1], [u1, v1], [u1, v2], [u2, v2]], float) - [x, y]
+                k, flip = self._same(block, blocks, byshape)
+                if flip & 1:
+                    uv[:, 0] = F.nu - uv[:, 0]
+                if flip & 2:
+                    uv[:, 1] = F.nv - uv[:, 1]
+                corners, n = view.FACES[name]
+                pts = np.array([[(c.lo, c.hi)[q][i] for i, q in enumerate(cn)] + [1] for cn in corners])
+                faces.append((c.bone.top().name, detail, (pts @ M.T)[:, :3], M[:3, :3] @ np.array(n, float), uv, k))
+        items = sorted(((i, (b.shape[1], b.shape[0])) for i, b in enumerate(blocks)), key=lambda kv: (-kv[1][1], -kv[1][0]))
+        area = sum(w * h for _, (w, h) in items)
+        wide = max([w for _, (w, h) in items] + [16])
+        best = None
+        for k in (0.8, 1.0, 1.25, 1.6):
+            W = max(wide, 16 * math.ceil(math.sqrt(area) * k / 16))
+            places = kit.pack(items, W, 100000)
+            H = max(places[i][1] + h for i, (w, h) in items)
+            if best is None or W * H < best[0] * best[1]:
+                best = (W, H, places)
+        W, H, places = best
+        self.sheet = np.zeros((H, W, 4), np.uint8)
+        for i, b in enumerate(blocks):
+            x, y = places[i]
+            self.sheet[y:y + b.shape[0], x:x + b.shape[1]] = b
+        self.faces = [(bone, detail, p, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
+
+    @staticmethod
+    def _same(block, blocks, byshape):
+        """The block that looks like this one (turned over, perhaps), so the two share it; or this one, added."""
+        b = block.astype(np.int16)
+        mine = byshape.setdefault(block.shape, [])
+        for flip in (0, 1, 2, 3):
+            f = b[:, ::-1] if flip & 1 else b
+            f = f[::-1] if flip & 2 else f
+            for i, other in mine:
+                d = np.abs(f - other)
+                if d[..., 3].max() < 9 and d[..., :3][other[..., 3] > 0].mean() < 5:
+                    return i, flip
+        blocks.append(block)
+        mine.append((len(blocks) - 1, b))
+        return len(blocks) - 1, 0
+
+    def picture(self):
+        """As a view.Mesh."""
+        m = view.Mesh()
+        m.tex = self.sheet
+        for bone, _, p, n, uv in self.faces:
+            m.pos.append(p)
+            m.nrm.append(n)
+            m.uv.append(uv)
+            m.tint.append(kit.painted(bone))
+            m.bone.append(bone)
+        return m
+
+    def write(self, path):
+        """The mesh: for each bone its name's number, whether it's small detail, and its faces: four corners in 1/128 pixels
+        and texels (in 1/8s), and the way it faces."""
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        kit.compact(Image.fromarray(self.sheet)).save(path + ".png", optimize=True)
+        groups = {}
+        for bone, detail, p, n, uv in self.faces:
+            groups.setdefault((BONES.index(bone), detail), []).append((p, n, uv))
+        out = [struct.pack(">HHB", self.sheet.shape[1], self.sheet.shape[0], len(groups))]
+        for (bone, detail), fs in sorted(groups.items()):
+            out.append(struct.pack(">BBH", bone, detail, len(fs)))
+            for p, n, uv in fs:
+                out.append(struct.pack(">12h", *np.clip(np.round(p * 128), -32768, 32767).astype(int).ravel()))
+                out.append(struct.pack(">3b", *np.round(n * 127).astype(int)))
+                out.append(struct.pack(">8H", *np.clip(np.round(uv * 8), 0, 65535).astype(int).ravel()))
+        open(path + ".mesh", "wb").write(b"".join(out))
+
+
+def books():
+    """Every part: its id, the kind of thing it's made for (see variants), and what makes it."""
+    out = {}
+    for b in BOOKS:
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), b + ".py")):
+            out.update(importlib.import_module(b).PARTS)
+    return out
+
+
+def variants(kind):
+    """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, frame or wheel."""
+    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "rear": D.REARS, "size": D.SIZES, "frame": D.FRAMES,
+            "wheel": {str(r): r for r in D.WHEELS}}[kind]
+
+
+def make(id, kind, fn, variant, **k):
+    m = Part(id)
+    arg = variants(kind)[variant]
+    shapes.SNUG = True
+    try:
+        fn(m) if arg is None else fn(m, arg)
+    finally:
+        shapes.SNUG = False
+    return m.finish(**k)
+
+
+def together(pieces):
+    """One view.Mesh from [(mesh, (x, y, z)[, mirrored])]."""
+    out, y = view.Mesh(), 0
+    W = max(m.tex.shape[1] for m, *_ in pieces)
+    tex = []
+    for m, at, *mir in pieces:
+        s = np.array([-1 if mir and mir[0] else 1, 1, 1])
+        for p, n, uv, t in zip(m.pos, m.nrm, m.uv, m.tint):
+            out.pos.append(p * s + np.array(at))
+            out.nrm.append(n * s)
+            out.uv.append(uv + np.array([0, y]))
+            out.tint.append(t)
+        pad = np.zeros((m.tex.shape[0], W, 4), np.uint8)
+        pad[:, :m.tex.shape[1]] = m.tex
+        tex.append(pad)
+        y += m.tex.shape[0]
+    out.tex = np.concatenate(tex)
+    out.pos, out.nrm, out.uv, out.tint = np.array(out.pos), np.array(out.nrm), np.array(out.uv), np.array(out.tint)
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--look")
+    ap.add_argument("--views", default="front,rear")
+    ap.add_argument("--size", default="480x360")
+    ap.add_argument("--color", default="B03A2E")
+    ap.add_argument("--only", help="only these variants")
+    ap.add_argument("--part", default="1/1")
+    ap.add_argument("--sizes", action="store_true")
+    o = ap.parse_args()
+    known = books()
+    ids = list(known) if o.ids == ["all"] else [k for i in o.ids for k in known if k == i or i.endswith("*") and k.startswith(i[:-1])]
+    jobs = [(i, v) for i in ids for v in variants(known[i][0]) if not o.only or v in o.only.split(",")]
+    part, parts = (int(x) for x in o.part.split("/"))
+    ims, faces, texels = [], 0, 0
+    for id, v in jobs[part - 1::parts]:
+        t = time.time()
+        m = make(id, *known[id], v)
+        faces += len(m.faces)
+        texels += m.sheet.shape[0] * m.sheet.shape[1]
+        print("%-28s %-14s %4d faces %4dx%-4d %.1fs" % (id, v, len(m.faces), m.sheet.shape[1], m.sheet.shape[0], time.time() - t), flush=True)
+        if o.look:
+            w, h = (int(x) for x in o.size.split("x"))
+            mesh = together([(m.picture(), (0, 0, 0))])
+            for vw in o.views.split(","):
+                vw = vw if vw in view.VIEWS else tuple(float(x) for x in vw.split(":"))
+                ims.append(view.draw(mesh, vw, (w, h), int(o.color, 16)))
+        else:
+            m.write(os.path.join(OUT, id, v))
+    if o.look:
+        n = len(o.views.split(","))
+        cols = max(n, n * round(math.sqrt(len(ims) / n * 1.0)) or n)
+        view.sheet(ims, min(cols, 6)).save(o.look)
+    print("%d parts, %d faces, %.2fM texels" % (len(jobs[part - 1::parts]), faces, texels / 1e6))

@@ -455,6 +455,33 @@ def label(s, fg, bg, size=None, under=None, bold=False):
     return f
 
 
+def letters(s, fg):
+    """Small lettering, a whole number of texels to each dot so that it's sharp, along whichever way the face is longer."""
+    fg = col(fg)
+    w = text_width(s)
+
+    def f(F, rgba):
+        nv, nu = rgba.shape[:2]
+        turn = nv > nu * 1.3
+        L, H = (nv, nu) if turn else (nu, nv)
+        k = min((L - 1) // w, (H - 1) // 7)
+        if k < 1:
+            return
+        x, y0 = (L - w * k) // 2, (H - 7 * k) // 2
+        for ch in s:
+            rows = FONT.get(ch, FONT[" "])
+            for j, row in enumerate(rows):
+                for i, bit in enumerate(row):
+                    if bit == "#":
+                        a, b = slice(x + i * k, x + (i + 1) * k), slice(y0 + j * k, y0 + (j + 1) * k)
+                        if turn:  # read from the car's right side
+                            rgba[slice(nv - a.stop, nv - a.start), b, :3] = fg
+                        else:
+                            rgba[b, a, :3] = fg
+            x += (len(rows[0]) + 1) * k
+    return f
+
+
 def plate(F, rgba):
     """A number plate's blank: the game writes the number."""
     rgba[..., :3] = (236, 236, 228)
