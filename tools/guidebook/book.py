@@ -134,7 +134,7 @@ category('vehicles/trucks', 'Work Vehicles', 'Diesel trucks, tow trucks, vans, t
 category('vehicles/machines', 'Construction', 'The excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 4, 'vehicles')
 category('vehicles/service', 'Public Service', 'The taxi, bus, police car, ambulance and fire truck.', 'reikocars:city_bus', 5, 'vehicles')
 category('vehicles/trailers', 'Trailers', 'The semi\'s trailers, campers and livestock trailers.', 'reikocars:box_trailer', 6, 'vehicles')
-category('custom', 'Custom Cars', 'Building a car of your own, part by part, on a bare frame.', 'reikocars:hot_rod_frame', 3)
+category('custom', 'Custom Cars', 'Building a car or a motorcycle of your own, part by part, on a bare frame.', 'reikocars:hot_rod_frame', 3)
 category('fuel', 'Fuel and Charging', 'Gasoline, diesel and electricity: where they come from and how to sell them.', 'reikocars:gas_pump', 4)
 category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Bench, tow broken cars, wash dirty ones.', 'reikocars:repair_bench', 5)
 category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 6)
@@ -534,7 +534,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)14 frames$() and over 300 parts.'),
+         'you put in it.$(br2)There are $(l)14 frames$() and over 330 parts, and more again for ' + L('custom/bikes', 'motorcycles') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
@@ -1090,7 +1090,8 @@ for n, (trailer, what) in enumerate(TRAILERS.items()):
 entry('vehicles/motorcycles', 'riding', 'Riding Motorcycles', 'reikocars:motorcycle_engine', [
     text('Motorcycles ride like cars (same keys, fuel, locks and pumps), but turn tighter and $(l)lean into turns$(), more the '
          'faster you go, and so do their riders. Parked, a bike stands on its kickstand.$(br2)They\'re built with a '
-         '$(item)Motorcycle Engine$() and two tires: the front wheel in the front left slot, the back wheel in the rear left.'),
+         '$(item)Motorcycle Engine$() and two tires: the front wheel in the front left slot, the back wheel in the rear left.$(br2)You can also build '
+         'one of your own, ' + L('custom/bikes', 'part by part') + '.'),
 ], sort=-1)
 
 
@@ -1120,6 +1121,61 @@ entry('custom', 'frames', 'Frames', 'reikocars:sport_frame', [
     entity(frame, scaled(*DIMS[frame])[0], f'$(l){len(FRAMES[frame]["seats"])}$() seats · engine bay $(l)size {FRAMES[frame]["bay"]}$()$(br){about}',
            scaled(*DIMS[frame])[1]) for frame, about in FRAME_TEXT.items()
 ], sort=2)
+
+entry('custom', 'bikes', 'Custom Motorcycles', 'reikocars:chopper_frame', [
+    text('A $(l)custom motorcycle$() goes together by hand, as a ' + L('custom/building', 'custom car') + ' does: put down a bare frame, hold a '
+         f'part up to it, click {USE} where the ghost\'s green, and do its bolts up.$(br2)There are $(l)8 frames$() and 177 parts, behind '
+         f'$(l)Motorcycles$() at the top of the {I("parts_bench")}. Car parts don\'t go on bikes, but every bike part goes on $(l)every$() bike.'),
+    image('bike_stages', 'From a bare frame to a chopper.'),
+    text('$(l)At the front:$() the $(l)triple clamps$() go on first. They hold the $(l)fork$(), the $(l)handlebars$(), the gauges and the headlight. '
+         'The fork holds the front brake, wheel and fender.$(br2)$(l)At the back:$() the $(l)swingarm$() holds the brake and the wheel. Choppers, '
+         'bobbers and mini bikes are $(l)hardtails$(): they have none, and the wheel goes straight on the frame.'),
+    image('bike_ghost', 'A tank, about to go on.'),
+    text('$(l)In the middle:$() the engine, with its intake, ignition, stator, exhaust and gearbox. The $(l)chain$() needs the gearbox and the '
+         'swingarm, and the $(l)sprocket$() the chain.$(br2)A full race fairing covers all that. Take it off to get at the engine.$(br2)It also '
+         'takes a tank, a petcock or pump, a battery, a $(l)saddle$() and tires. The panel lists what\'s left.'),
+    text('$(l)Riding:$() it steers by its fork and $(l)leans$() into turns. With enough engine, the front wheel comes up as you pull away, on '
+         'a short bike sooner than on a long one.$(br2)Fit a $(l)kickstand$() or a center stand. Without one, it lies down when you get off.$(br2)A '
+         'passenger fits if the frame has two seats, and the saddle\'s made for two.'),
+    image('bike_wheelie', 'The front wheel is optional.'),
+], sort=11)
+
+entry('custom', 'bike_parts', 'Motorcycle Parts', 'reikocars:engine_vtwin', [
+    text('$(l)Engines:$() nine, from a lawnmower\'s to a screaming inline four. The lawnmower\'s, the big single and the twins are $(l)air-cooled$() and '
+         'run without a radiator. The two-stroke, the triple and the four want one.$(br2)They come in one piece, and stay that way: they don\'t go '
+         'on an Engine Stand.'),
+    text('$(l)Forks:$() an extended one puts the front wheel out ahead, and turns wider for it. Long-travel ones stand the bike up for rough '
+         'ground. Upside-down ones turn sharper, and set how high it rides on a ' + L('custom/dyno', 'Dyno') + '.$(br2)$(l)Sprockets:$() a big one leaps away, a small '
+         'one goes on longer.$(br2)$(l)Tires:$() slicks and sport tires for the road, knobbly ones for everywhere else.'),
+    image('bike_mixes', 'Nobody said it had to make sense.'),
+    text('$(l)Wind$() hits a rider hard. A $(l)fairing$() does more for a bike\'s top speed than another few horsepower. Tall ape hangers do the '
+         'reverse.$(br2)$(l)Luggage$() goes on behind: saddlebags, a top box, panniers or a bedroll, for one or two rows of storage.$(br2)$(l)Looks:$() '
+         'sissy bars, side covers, guards, fenders, mirrors, lights and underglow.'),
+    image('bike_livery', 'Stripes, flames and numbers follow the tank.'),
+    text('$(l)Electric:$() an electric bike motor, a bike battery pack where the tank goes, and a single-speed drive.$(br2)Paint, '
+         + L('custom/blueprints', 'blueprints') + ', the Dyno, the machine shop and dealerships work as they do for cars, and some of the '
+         + L('custom/junkyards', 'wrecks') + ' out there are bikes.'),
+    image('bike_wrecks', 'A few afternoons\' work.'),
+], sort=12)
+
+BIKE_TEXT = {
+    'chopper_frame': 'Long, low and raked out; a hardtail',
+    'bobber_frame': 'Plain and rigid; a hardtail',
+    'tourer_frame': 'Heavy and comfortable, for long roads',
+    'superbike_frame': 'Two beams round the biggest engine',
+    'cafe_frame': 'Light, with a flat back for low bars',
+    'motocross_frame': 'Tall and narrow, for off the road',
+    'adventure_frame': 'A tall trellis, for any road or none',
+    'mini_bike_frame': 'Tiny, with tiny wheels; a hardtail',
+}
+
+entry('custom', 'bike_frames', 'Motorcycle Frames', 'reikocars:superbike_frame', [
+    text('The frame sets how long and how tall a motorcycle is, how far its fork\'s $(l)raked$() out, how big an engine goes in, and how many can ride.'
+         '$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike.'),
+] + [
+    entity(frame, scaled(*DIMS[frame])[0] * 1.35, f'$(l){len(FRAMES[frame]["seats"])}$() seat{"s" * (len(FRAMES[frame]["seats"]) > 1)} · engine bay '
+           f'$(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1]) for frame, about in BIKE_TEXT.items()
+], sort=13)
 
 
 # ---- writing it out ----

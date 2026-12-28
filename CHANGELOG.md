@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.49.0
+
+- **Custom motorcycles**, built by hand from a bare frame, part by part and bolt by bolt, like custom cars. Eight frames: chopper,
+  bobber, touring bike, superbike, café racer, dirt bike, adventure bike and mini bike.
+- **177 parts of their own**, in a Motorcycles section of the Parts Bench: nine engines from a lawnmower's to a screaming inline
+  four, six forks, four swingarms, nine kinds of handlebars, nine exhausts, ten tanks and battery packs, saddles, fairings,
+  sissy bars, saddlebags, foot controls and more. Every part goes on every frame, so the mix is up to you.
+- They steer with the fork, **lean** into turns, and with enough engine **pull wheelies**. Without a kickstand, one lies down
+  when you get off.
+- Paint, special finishes, liveries, blueprints, the Dyno, the machine shop, dealerships and rust all work on them, and
+  motorcycles turn up among the wrecks in junkyards, barns and ditches.
+- Two advancements (On Two Wheels and Front Wheel Optional), a section in the Car Manual, and their recipes in JEI.
+
 ## 1.48.0
 
 - **A Paint Booth**, for every car, custom or not. Lay **Booth Floor**, put a roof over it, park and pick a finish and any color

@@ -1,0 +1,48 @@
+{
+  "name": "Custom Motorcycles",
+  "icon": "reikocars:chopper_frame",
+  "category": "reikocars:custom",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)custom motorcycle$() goes together by hand, as a $(l:custom/building)custom car$(/l) does: put down a bare frame, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)8 frames$() and 177 parts, behind $(l)Motorcycles$() at the top of the $(item)Parts Bench$(). Car parts don't go on bikes, but every bike part goes on $(l)every$() bike."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_stages.png"
+      ],
+      "border": true,
+      "text": "From a bare frame to a chopper."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)At the front:$() the $(l)triple clamps$() go on first. They hold the $(l)fork$(), the $(l)handlebars$(), the gauges and the headlight. The fork holds the front brake, wheel and fender.$(br2)$(l)At the back:$() the $(l)swingarm$() holds the brake and the wheel. Choppers, bobbers and mini bikes are $(l)hardtails$(): they have none, and the wheel goes straight on the frame."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_ghost.png"
+      ],
+      "border": true,
+      "text": "A tank, about to go on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In the middle:$() the engine, with its intake, ignition, stator, exhaust and gearbox. The $(l)chain$() needs the gearbox and the swingarm, and the $(l)sprocket$() the chain.$(br2)A full race fairing covers all that. Take it off to get at the engine.$(br2)It also takes a tank, a petcock or pump, a battery, a $(l)saddle$() and tires. The panel lists what's left."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Riding:$() it steers by its fork and $(l)leans$() into turns. With enough engine, the front wheel comes up as you pull away, on a short bike sooner than on a long one.$(br2)Fit a $(l)kickstand$() or a center stand. Without one, it lies down when you get off.$(br2)A passenger fits if the frame has two seats, and the saddle's made for two."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_wheelie.png"
+      ],
+      "border": true,
+      "text": "The front wheel is optional."
+    }
+  ]
+}

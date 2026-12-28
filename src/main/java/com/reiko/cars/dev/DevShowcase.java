@@ -76,7 +76,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class DevShowcase {
     /**
      * "true" for the cars and pumps, "workbench" for the Car Workbench, "diesel" for the diesel pump, "semi" for semis
-     * and trailers, "bikes" for the motorcycles, "cars2" for the second wave of cars, "repair" for wear and the Repair
+     * and trailers, "bikes" for the motorcycles, "custombikes" for custom ones, "cars2" for the second wave of cars, "repair" for wear and the Repair
      * Bench, "false" for none.
      */
     private static final String MODE = System.getProperty("reikocars.showcase", "false");
@@ -216,7 +216,7 @@ public final class DevShowcase {
             tradeScript();
         } else if (MODE.startsWith("liveries")) {
             liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
-        } else if (MODE.startsWith("bikes")) {
+        } else if (MODE.startsWith("custombikes")) {
             bikesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("paint")) {
             paintScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("day", "roof", "regular"));
@@ -1965,23 +1965,28 @@ public final class DevShowcase {
         if (only.isEmpty() || only.contains("stages")) {
             at(t, mc -> server(mc, player -> {
                 for (int i = 0; i < 4; i++) {
-                    custom(player.serverLevel(), CarType.CHOPPER_FRAME, stage(CarType.CHOPPER_FRAME, i), -4.5 + i * 3.0, 60.0, -60.0F);
+                    custom(player.serverLevel(), CarType.CHOPPER_FRAME, stage(CarType.CHOPPER_FRAME, i), -5.1 + i * 3.4, 60.0, -60.0F);
                 }
             }));
-            at(t + 10, mc -> aim(mc, 0.0, -59.5, 60.0, 0.3, 1.7, 5.4));
+            at(t + 10, mc -> aim(mc, 0.2, -59.5, 60.0, 0.3, 1.7, 5.9));
             at(t + 30, mc -> shot(mc, "bikes_stages"));
             t += 32;
         }
         if (only.isEmpty() || only.contains("lineup")) {
-            at(t, mc -> server(mc, player -> {
-                for (int i = 0; i < 8; i++) {
-                    CarType type = frames.get(i);
-                    custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), (i % 4 - 1.5) * 1.75 + i / 4 * 0.9, 82.0 + i / 4 * 2.4, 152.0F);
-                }
-            }));
-            at(t + 10, mc -> aim(mc, 0.2, -59.7, 82.8, 0.4, 1.9, -4.8));
-            at(t + 35, mc -> shot(mc, "bikes_lineup"));
-            t += 37;
+            // One on every frame, and then the odd ones.
+            for (boolean odd : new boolean[] {false, true}) {
+                double z = odd ? 200.0 : 82.0;
+                at(t, mc -> server(mc, player -> {
+                    for (int i = 0; i < 8; i++) {
+                        CarType type = frames.get(i);
+                        Styled bike = odd ? BIKE_MIXES.get(i) : new Styled(type.id(), type, com.reiko.cars.custom.Examples.color(type), "");
+                        custom(player.serverLevel(), bike.type, bike.build(), (i % 4 - 1.5) * 2.3 + (i / 4 - 0.5) * 1.1, z + i / 4 * 2.7, 128.0F).setColor(bike.color);
+                    }
+                }));
+                at(t + 10, mc -> aim(mc, -0.8, -59.6, z + 0.9, 0.0, 2.0, -5.4));
+                at(t + 35, mc -> shot(mc, odd ? "bikes_lineup_odd" : "bikes_lineup"));
+                t += 37;
+            }
         }
         if (only.isEmpty() || only.contains("ride")) {
             t = bikeRide(t, "chopper", CarType.CHOPPER_FRAME, 60.0, 90, ridden);
@@ -1994,11 +1999,11 @@ public final class DevShowcase {
                 com.reiko.cars.custom.Wrecks.Kind[] kinds = com.reiko.cars.custom.Wrecks.Kind.values();
                 for (int i = 0; i < 6; i++) {
                     com.reiko.cars.custom.CustomCar wreck = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), com.reiko.cars.custom.Wrecks.of(
-                            frames.get(i), kinds[i % kinds.length], random), new net.minecraft.world.phys.Vec3(i * 2.0 - 5.0, -60.0, 110.0), 215.0F);
+                            frames.get(i), kinds[i % kinds.length], random), new net.minecraft.world.phys.Vec3(i * 1.6 - 4.0, -60.0, 110.0), 215.0F);
                     player.serverLevel().addFreshEntity(wreck);
                 }
             }));
-            at(t + 10, mc -> aim(mc, 0.0, -59.6, 110.0, 0.0, 2.2, -5.6));
+            at(t + 10, mc -> aim(mc, 0.0, -59.7, 110.0, 0.0, 1.5, -4.0));
             at(t + 30, mc -> shot(mc, "bikes_wrecks"));
             t += 32;
         }
