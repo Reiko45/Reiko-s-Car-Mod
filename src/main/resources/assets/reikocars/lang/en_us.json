@@ -1827,7 +1827,7 @@
   "part_stat.reikocars.lift": "Lifts the car",
   "part_stat.reikocars.lowers": "Lowers the car",
   "part_stat.reikocars.wide": "Wheels stand further out",
-  "part_stat.reikocars.flames": "Spits flames when you lift off",
+  "part_stat.reikocars.flames": "Spits flames off the gas",
   "part_stat.reikocars.down": "%s%% grip at speed",
   "part_stat.reikocars.drag": "%s%% air drag",
   "part_stat.reikocars.armor": "%s%% crash protection",

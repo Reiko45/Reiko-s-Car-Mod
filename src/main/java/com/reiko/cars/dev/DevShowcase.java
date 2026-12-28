@@ -1395,6 +1395,21 @@ public final class DevShowcase {
                 t += FLEET_SPAN;
             }
         }
+        if (only.isEmpty() || only.contains("lineup")) {
+            List<String> row = List.of("rainbow", "riveted", "boxed", "trophy", "trike", "camper"); // three in front, three behind
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setDayTime(13100);
+                for (Styled car : STYLED) {
+                    int i = row.indexOf(car.name);
+                    if (i >= 0) {
+                        custom(player.serverLevel(), car.type, car.build(), (i % 3 - 1) * 3.6 + i / 3 * 2.4, 82.0 + i / 3 * 5.0, 158.0F).setColor(car.color);
+                    }
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 0.9, -59.6, 83.2, 0.4, 3.9, -6.6));
+            at(t + 40, mc -> shot(mc, "styles_lineup"));
+            t += 42;
+        }
         if (only.isEmpty() || only.contains("flames")) {
             // Down a long straight, flat out, then off the gas.
             at(t, mc -> server(mc, player -> {
@@ -1495,13 +1510,25 @@ public final class DevShowcase {
         at(106, mc -> showPart(mc, "tire_mud", com.reiko.cars.custom.PartKind.Group.WHEELS, com.reiko.cars.custom.Grade.STOCK));
         at(118, mc -> shot(mc, "bench_06_tire"));
         at(119, mc -> showPart(mc, "seat_race", com.reiko.cars.custom.PartKind.Group.INTERIOR, com.reiko.cars.custom.Grade.STOCK));
-        at(130, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 + 50.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 40.0));
+        at(121, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 + 50.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 40.0));
         at(135, mc -> shot(mc, "bench_07_seat"));
         at(140, mc -> jeiShow(true, part("engine_v8")));
         at(155, mc -> shot(mc, "bench_08_jei"));
         at(156, mc -> jeiShow(true, com.reiko.cars.custom.CustomPartItem.withGrade(part("engine_v8"), com.reiko.cars.custom.Grade.RACE)));
         at(168, mc -> shot(mc, "bench_09_jei_race"));
-        at(170, mc -> mc.stop());
+        at(170, mc -> jeiShow(true, part("underglow_rainbow")));
+        at(182, mc -> shot(mc, "bench_10_jei_underglow"));
+        at(183, mc -> mc.setScreen(null));
+        at(186, mc -> press(mc, mc.options.keyUse, true));
+        at(188, mc -> press(mc, mc.options.keyUse, false));
+        List<String> styles = List.of("fenders_attack", "tips_dragon", "underglow_neon");
+        for (int i = 0; i < styles.size(); i++) {
+            String id = styles.get(i);
+            at(194 + i * 14, mc -> showPart(mc, id, com.reiko.cars.custom.PartKind.Group.EXTERIOR, com.reiko.cars.custom.Grade.STOCK));
+            at(195 + i * 14, mc -> hover(mc, 4.0, 4.0));
+            at(206 + i * 14, mc -> shot(mc, "bench_11_" + id));
+        }
+        at(240, mc -> mc.stop());
     }
 
     private static int partRecipe(Minecraft minecraft, String part) {

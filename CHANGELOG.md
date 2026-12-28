@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.43.0
+
+- **More custom car styles:** two frames and 46 parts, all made at the Parts Bench.
+  - **Three-Wheeler** and **Classic Roadster** frames, with a boat-tail rear, an oval nose and aero screens to go with
+    them (or with any other frame).
+  - **Four widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each with its own fenders, bumpers and skirts.
+    They fit every frame, and the wheels move out to fill them.
+  - **Twelve exhaust tips**, from chrome to a megaphone. Flame-Thrower and Dragon Tips spit fire when you lift off the gas
+    at speed.
+  - **Underglow** in five kinds: steady, pulsing, chasing, rainbow, and brighter with speed. It lights up the ground, in
+    any dye's color.
+  - **Ten more roof racks and loads:** cross bars, skis, bikes, a kayak, a safari rack, a rooftop tent, luggage, ladders, a
+    tree and a taxi sign.
+- Smoke now comes out of a custom car's own exhaust pipes, wherever they end, and license plates sit where each bumper has
+  room for one.
+
 ## 1.42.0
 
 - **Custom cars**, built by hand from the frame up. Put a bare frame down in the world, hold a part and right-click to

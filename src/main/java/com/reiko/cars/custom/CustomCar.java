@@ -634,7 +634,7 @@ public final class CustomCar extends CarEntity {
         }
     }
 
-    /** Whether its underglow is lit: while the engine runs, and parked in the dark, as long as there's something to run it on. */
+    /** Whether its underglow is lit: while the engine runs, and parked from sunset on (or in a dark garage), as long as there's something to run it on. */
     public boolean isGlowing() {
         if (!build().has(PartSlot.UNDERGLOW)) {
             return false;
@@ -642,7 +642,7 @@ public final class CustomCar extends CarEntity {
         if (isEngineRunning()) {
             return true;
         }
-        return (isElectric() ? hasFuel() : build().has(PartSlot.BATTERY) && charge() > 0.0F) && daylight() < 0.35F;
+        return (isElectric() ? hasFuel() : build().has(PartSlot.BATTERY) && charge() > 0.0F) && daylight() < 0.55F;
     }
 
     /** How bright the sky makes it where the car is: 1 out in the sun, 0 at night or under a roof. */

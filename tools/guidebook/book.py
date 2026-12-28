@@ -534,7 +534,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)12 frames$() and over 200 parts.'),
+         'you put in it.$(br2)There are $(l)14 frames$() and over 250 parts.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
@@ -594,6 +594,19 @@ entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
     image('custom_paint', 'One yellow door.'),
 ], sort=4)
 
+entry('custom', 'styles', 'Kits and Underglow', 'reikocars:underglow_rainbow', [
+    text('$(l)Widebody kits:$() Riveted, Box, Time Attack and Trophy Truck. Each is a set of fenders, bumpers and skirts for any frame, and the '
+         'fenders push the wheels out to fill them. Mix the pieces as you like.$(br2)$(l)Roof loads:$() racks, skis, bikes, a kayak, a tent, '
+         'a taxi sign and more. They need a closed roof.'),
+    image('custom_styles', 'Kits and underglow, just after sunset.'),
+    text('$(l)Underglow$() lights the ground while the engine runs, and parked at night. Dye it for its color; black makes a blacklight. '
+         'Painting the whole car leaves it alone.$(li)Neon: steady$(li)Pulsing: in and out$(li)Chasing: round and round$(li)Rainbow: every '
+         'color$(li)Speed: brighter as you go'),
+    text('$(l)Exhaust tips$() go on the ends of any exhaust, and change how loud the car is.$(br2)$(l)Flame-Thrower$() and $(l)Dragon$() tips '
+         'spit fire: go fast, then lift off the gas.$(br2)A $(l)three-wheeler$() takes three rims, tires and brakes, not four.'),
+    image('custom_flames', 'Lifting off.'),
+], sort=5)
+
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '
          'sooner or later $(l)falls off$() on the road, the faster you go the sooner. You\'ll be told what\'s rattling: stop and '
@@ -601,7 +614,7 @@ entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A $(l)crash$() works bolts loose on the side it hit, and a hard one knocks bumpers, doors and mirrors clean off. Roll cages and '
          'steel bumpers take some of the blow.$(br2)$(l)Class:$() the panel gives a finished car a score, from class $(l)F$() (it moves) '
          'to class $(l)S$(). An ordinary car from the workbench would be about a C.'),
-], sort=5)
+], sort=6)
 
 # -- Garages --
 
@@ -957,6 +970,8 @@ FRAME_TEXT = {
     'off_road_frame': 'Tall, on big wheels; tows',
     'hauler_frame': 'Made for towing trailers',
     'van_frame': 'The rest is for cargo',
+    'trike_frame': 'Three wheels; light and quick to turn',
+    'roadster_frame': 'Long hood, no roof, any engine',
 }
 
 entry('custom', 'frames', 'Frames', 'reikocars:sport_frame', [

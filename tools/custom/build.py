@@ -61,6 +61,9 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
+    # All of a kind together, whatever order the table has them in: that's how the bench lists them.
+    kinds = list(dict.fromkeys(part["kind"] for part in table))
+    table.sort(key=lambda part: kinds.index(part["kind"]))
     path = os.path.join(RES, "data/reikocars/custom/parts.json")
     with open(path, "w") as f:
         frames = json.dumps({id: mass for id, (_, mass, _, _) in P.FRAMES.items()})

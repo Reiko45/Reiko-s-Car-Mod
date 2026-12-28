@@ -36,7 +36,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     protected float getShadowRadius(CarEntity entity) {
         float shadow = super.getShadowRadius(entity);
         CustomCar car = (CustomCar) entity;
-        return car.isGlowing() ? shadow * Math.min(1.0F, car.daylight() * 2.0F) : shadow;
+        return car.isGlowing() ? shadow * net.minecraft.util.Mth.clamp((car.daylight() - 0.5F) * 2.5F, 0.0F, 1.0F) : shadow;
     }
 
     @Override
