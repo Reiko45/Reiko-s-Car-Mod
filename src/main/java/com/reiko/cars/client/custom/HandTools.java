@@ -9,6 +9,7 @@ import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.CustomTrailer;
 import com.reiko.cars.custom.EnginePower;
 import com.reiko.cars.custom.EngineStandBlockEntity;
 import com.reiko.cars.custom.Fitted;
@@ -43,11 +44,13 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -124,6 +127,18 @@ public final class HandTools {
             Layout layout = other.layout();
             List<Hit> on = PartPicker.along(other, layout, eye, way, reach);
             if (on.isEmpty() && (part == null || !PartPicker.through(other, layout.frame, eye, way, reach))) {
+                continue;
+            }
+            double away = on.isEmpty() ? reach + other.distanceTo(player) : on.getFirst().distance();
+            if (away < best) {
+                best = away;
+                car = other;
+                hits = on;
+            }
+        }
+        for (CustomTrailer other : minecraft.level.getEntitiesOfClass(CustomTrailer.class, new AABB(eye, eye).inflate(reach + 8.0))) {
+            List<Hit> on = PartPicker.along(other, other.layout(), eye, way, reach);
+            if (on.isEmpty() && (part == null || !PartPicker.through(other, other.frame(), eye, way, reach))) {
                 continue;
             }
             double away = on.isEmpty() ? reach + other.distanceTo(player) : on.getFirst().distance();
@@ -240,6 +255,7 @@ public final class HandTools {
         }
         Target at = find(minecraft, minecraft.player);
         if (at == null) {
+            onRamp(event, minecraft, minecraft.player);
             return;
         }
         event.setCanceled(true);
@@ -250,7 +266,24 @@ public final class HandTools {
         }
         justFitted = fitting;
         PacketDistributor.sendToServer(at.car instanceof EngineStandBlockEntity stand ? new EngineStandActionPayload(stand.getBlockPos(), at.action, at.slot)
-                : new CustomCarActionPayload(((CustomCar) at.car).getId(), at.action, at.slot));
+                : new CustomCarActionPayload(((Entity) at.car).getId(), at.action, at.slot));
+    }
+
+    /** A trailer's ramp, let down behind it, is out of the way of its hitboxes: a click on it goes to the trailer all the same. */
+    private static void onRamp(InputEvent.InteractionKeyMappingTriggered event, Minecraft minecraft, LocalPlayer player) {
+        if (player.isPassenger() || player.isSpectator() || minecraft.hitResult instanceof EntityHitResult) {
+            return;
+        }
+        Vec3 eye = player.getEyePosition();
+        double reach = player.blockInteractionRange();
+        for (CustomTrailer trailer : minecraft.level.getEntitiesOfClass(CustomTrailer.class, new AABB(eye, eye).inflate(reach + 8.0))) {
+            if (trailer.gazesAtRamp(player, reach)) {
+                event.setCanceled(true);
+                event.setSwingHand(true);
+                minecraft.gameMode.interact(player, trailer, InteractionHand.MAIN_HAND);
+                return;
+            }
+        }
     }
 
     /** Sneaking with a wrench, the scroll wheel goes through the parts in line instead of the hotbar. */
@@ -369,7 +402,7 @@ public final class HandTools {
             }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
-            boolean whole = all || !(at.car instanceof CustomCar);
+            boolean whole = all || at.car instanceof EngineStandBlockEntity;
             int rust = at.car.rust(null);
             add(top, font, widest, whole ? at.car.workName() : Component.translatable("custom.reikocars.panel.frame"), 0xFFFFFFFF);
             if (rust > Rust.CLEAN && !all) {
@@ -431,6 +464,9 @@ public final class HandTools {
         } else if (problems.isEmpty() && at.car instanceof EngineStandBlockEntity stand) {
             add(car, font, widest, Component.translatable("custom.reikocars.panel.engine_ready"), GOOD);
             PartText.power(new EnginePower(stand.engine(), Build.EMPTY)).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
+        } else if (problems.isEmpty() && at.car instanceof CustomTrailer trailer) {
+            add(car, font, widest, Component.translatable("custom_trailer.reikocars.ready"), GOOD);
+            trailer.stats().lines().stream().skip(1).limit(3).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
         } else {
             add(car, font, widest, Component.translatable(problems.size() == 1 ? "custom.reikocars.panel.left_one" : "custom.reikocars.panel.left", problems.size()), LOOSE);
             for (int i = 0; i < Math.min(3, problems.size()); i++) {

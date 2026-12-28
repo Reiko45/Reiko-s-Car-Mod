@@ -31,7 +31,8 @@ public final class ModEntities {
         }
         for (TrailerType type : TrailerType.values()) {
             TRAILERS.put(type, ENTITIES.register(type.id(), () -> EntityType.Builder
-                    .<TrailerEntity>of((entityType, level) -> new TrailerEntity(entityType, level, type), MobCategory.MISC)
+                    .<TrailerEntity>of((entityType, level) -> type.isCustom() ? new com.reiko.cars.custom.CustomTrailer(entityType, level, type)
+                            : new TrailerEntity(entityType, level, type), MobCategory.MISC)
                     .sized(type.width, type.height)
                     .clientTrackingRange(10)
                     .build(ReikoCars.id(type.id()).toString())));

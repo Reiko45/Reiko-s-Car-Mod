@@ -17,11 +17,10 @@ public final class BuildStats {
     /** The fastest any custom car goes. */
     public static final double FASTEST = 1.75;
 
-    /** Something between the car and the road: a part it lacks, one that's loose, or one that doesn't go with the rest. */
-    public record Problem(@Nullable FrameKind frame, PartSlot slot, Reason reason) { // (no frame: it's in an engine)
+    /** Something between the car and the road: a part it lacks, one that's loose, or one that doesn't go with the rest; and what the place it's in is called. */
+    public record Problem(Component where, PartSlot slot, Reason reason) {
         public Component text() {
-            return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT),
-                    frame == null ? slot.displayName() : frame.slotName(slot));
+            return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT), where);
         }
     }
 
@@ -278,15 +277,15 @@ public final class BuildStats {
                 continue;
             }
             if (fitted == null) {
-                out.add(new Problem(frame, slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
+                out.add(new Problem(frame.slotName(slot), slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
             } else if (engine != null && slot == PartSlot.FUEL_TANK && fitted.part().isPack() != electric) {
-                out.add(new Problem(frame, slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
+                out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
             } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().is("transmission_single") != electric) {
-                out.add(new Problem(frame, slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
+                out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
             } else if (slot.core && !fitted.isTight()) {
-                out.add(new Problem(frame, slot, Reason.LOOSE));
+                out.add(new Problem(frame.slotName(slot), slot, Reason.LOOSE));
             } else if (slot == PartSlot.ENGINE) {
-                Engines.problems(fitted).forEach(problem -> out.add(new Problem(null, problem.slot(), Reason.UNFINISHED)));
+                Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot().displayName(), problem.slot(), Reason.UNFINISHED)));
             }
         }
         return List.copyOf(out);

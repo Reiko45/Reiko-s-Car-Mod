@@ -134,6 +134,12 @@ def pictures(id, whole=False):
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar":
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
+    if id.startswith("tlight_"):  # those along the sides would be specks too: what's on the tail, or half of it
+        z = m.pos[..., 2].mean(1)
+        tail = z > z.max() - 2.5
+        if id != "tlight_led":
+            tail &= m.pos[..., 0].mean(1) < 0
+        m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
     at = next((VIEWS[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in VIEWS), FRONT)
     return drawn(m, id, at)
 

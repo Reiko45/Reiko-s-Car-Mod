@@ -12,6 +12,10 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.custom.TrailerStats;
+import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -31,7 +35,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * Custom cars' pictures for the inventory. A whole car's far too much to draw again every frame in every slot that has one, so
+ * Custom cars' and trailers' pictures for the inventory. A whole car's far too much to draw again every frame in every slot that has one, so
  * each is drawn once, the size it's shown at, and kept.
  */
 public final class CustomCarIcons {
@@ -41,7 +45,35 @@ public final class CustomCarIcons {
     /** How many to draw in one frame, at most. */
     private static final int AT_ONCE = 3;
 
-    private record Key(CarType type, Build build, int rust, int color, Livery livery, int size) {
+    /** What there's to draw: a car on {@code car}, or if that's null a trailer on {@code trailer}. */
+    record Subject(@Nullable CarType car, @Nullable TrailerType trailer, Build build, int rust, int color, Livery livery) {
+        static Subject of(CarType type, Build build, int rust, int color, Livery livery) {
+            return new Subject(type, null, build, rust, color, livery);
+        }
+
+        static Subject of(TrailerType type, Build build, int color) {
+            return new Subject(null, type, build, Rust.CLEAN, color, Livery.PLAIN);
+        }
+
+        CustomLook look() {
+            return car != null ? CustomLook.of(car, build, rust) : CustomLook.of(trailer, build);
+        }
+
+        /** How long and high it is, and how far back its middle is from its own zero, in blocks. */
+        float length() {
+            return car != null ? car.length : trailer.length;
+        }
+
+        float height() {
+            return car != null ? car.height : new TrailerStats(TrailerFrame.of(trailer), build).height;
+        }
+
+        float middle() {
+            return car != null ? (FrameKind.of(car).nose + FrameKind.of(car).tail) / 32.0F : (TrailerFrame.of(trailer).nose + TrailerFrame.of(trailer).tail) / 32.0F;
+        }
+    }
+
+    private record Key(Subject subject, int size) {
     }
 
     private static final Map<Key, ResourceLocation> ICONS = new LinkedHashMap<>(64, 0.75F, true);
@@ -51,10 +83,10 @@ public final class CustomCarIcons {
     private CustomCarIcons() {
     }
 
-    /** The picture of a car like this, or null if it isn't drawn yet: it will be by the next frame or so. */
+    /** The picture of one like this, or null if it isn't drawn yet: it will be by the next frame or so. */
     @Nullable
-    static ResourceLocation of(CarType type, Build build, int rust, int color, Livery livery) {
-        Key key = new Key(type, build, rust, color, livery, (int) Math.max(16, 16 * Minecraft.getInstance().getWindow().getGuiScale()));
+    static ResourceLocation of(Subject subject) {
+        Key key = new Key(subject, (int) Math.max(16, 16 * Minecraft.getInstance().getWindow().getGuiScale()));
         ResourceLocation icon = ICONS.get(key);
         if (icon == null && WANTED.size() < 100 && !WANTED.contains(key)) {
             WANTED.add(key);
@@ -102,8 +134,9 @@ public final class CustomCarIcons {
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         PoseStack pose = new PoseStack();
         pose.translate(0.5F, 0.5F, 0.0F);
-        pose(pose, FrameKind.of(key.type), 0.97F, 38.0F);
-        CustomLook.of(key.type, key.build, key.rust).draw(pose, buffers, key.build, key.color, key.livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
+        Subject subject = key.subject;
+        pose(pose, subject.length(), subject.height(), subject.middle(), 0.97F, 38.0F);
+        subject.look().draw(pose, buffers, subject.build, subject.color, subject.livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
         buffers.endBatch();
         NativeImage image = new NativeImage(big, big, false);
         RenderSystem.bindTexture(target.getColorTextureId());
@@ -124,13 +157,18 @@ public final class CustomCarIcons {
      * little from above, {@code size} across from end to end.
      */
     public static void pose(PoseStack pose, FrameKind frame, float size, float yaw) {
-        float scale = size / Math.max(2.4F, frame.type.length * 0.94F);
+        pose(pose, frame.type.length, frame.type.height, (frame.nose + frame.tail) / 32.0F, size, yaw);
+    }
+
+    /** The same for one that long and high, with its middle that far back from its own zero, in blocks. */
+    static void pose(PoseStack pose, float length, float height, float middle, float size, float yaw) {
+        float scale = size / Math.max(2.4F, length * 0.94F);
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
-        pose.translate(0.0F, -frame.type.height * 0.5F, 0.0F);
+        pose.translate(0.0F, -height * 0.5F, 0.0F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        pose.translate(0.0F, 0.0F, -(frame.nose + frame.tail) / 32.0F);
+        pose.translate(0.0F, 0.0F, -middle);
     }
 
     private static NativeImage shrink(NativeImage big, int size) {

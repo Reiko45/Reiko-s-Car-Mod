@@ -36,8 +36,12 @@ public final class Headlights {
     static final int BEACON_BRIGHTNESS = 10;
     /** How much dimmer the road is lit with one headlight smashed. */
     static final int ONE_LAMP_DIMMER = 4;
+    /** The most a light bar's lamps reach, and how much of the way out the nearer of their two lights is. */
+    private static final double FURTHEST = 40.0;
+    private static final double[] LONG_BEAM = {0.55, 1.0};
     private static final int BEACON = 2;
-    private static final int SLOTS = 3;
+    private static final int LONG = 3;
+    private static final int SLOTS = LONG + LONG_BEAM.length;
     /** A light this close to where it should be (squared) stays put. */
     private static final double SLACK_SQ = 6.0;
     /** The lights come on below this much daylight (sky light less night's darkening) and go off again at {@link #DAYLIGHT}. */
@@ -62,13 +66,15 @@ public final class Headlights {
         Level level = car.level();
         boolean on = CarsConfig.REAL_HEADLIGHTS.get();
         boolean beams = on && car.isEngineRunning() && !car.isPassenger();
-        boolean beacons = on && car.sirenOn();
+        boolean amber = on && car.flashesAmber();
+        boolean beacons = on && car.sirenOn() || amber;
+        double far = on && !car.isPassenger() ? car.longBeam() : 0.0;
         BlockPos[] want = new BlockPos[SLOTS];
         int[] brightness = new int[SLOTS];
-        if (beams || beacons) {
+        if (beams || beacons || far > 0.0) {
             dark = isDark(level, BlockPos.containing(car.getX(), car.getY() + 0.6, car.getZ()), dark);
             // In rain, snow or a storm they light the road by day too.
-            boolean gloomy = beams && CarsConfig.WEATHER_HEADLIGHTS.get() && com.reiko.cars.weather.RoadWeather.precipitation(car);
+            boolean gloomy = (beams || far > 0.0) && CarsConfig.WEATHER_HEADLIGHTS.get() && com.reiko.cars.weather.RoadWeather.precipitation(car);
             // Smashed headlights light nothing; with one left, the road's dimmer.
             int working = car.condition().damage().workingHeadlights();
             if ((dark || gloomy) && beams && working > 0) {
@@ -80,6 +86,10 @@ public final class Headlights {
             if (dark && beacons) {
                 want[BEACON] = beacon(level);
                 brightness[BEACON] = BEACON_BRIGHTNESS;
+            }
+            for (int i = 0; i < LONG_BEAM.length && far > 0.0 && (dark || gloomy); i++) {
+                want[LONG + i] = beam(level, far * LONG_BEAM[i]);
+                brightness[LONG + i] = 15;
             }
         }
         move(level, want, brightness);
@@ -108,7 +118,7 @@ public final class Headlights {
 
     /** Whether some car nearby still has a light at {@code pos}. */
     static boolean owned(ServerLevel level, BlockPos pos) {
-        double reach = REACH[REACH.length - 1] + 12.0;
+        double reach = FURTHEST + 12.0;
         return !level.getEntitiesOfClass(CarEntity.class, new AABB(pos).inflate(reach), car -> car.headlights().holds(pos)).isEmpty();
     }
 

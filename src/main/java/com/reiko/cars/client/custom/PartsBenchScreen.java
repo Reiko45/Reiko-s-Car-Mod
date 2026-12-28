@@ -6,6 +6,7 @@ import com.reiko.cars.custom.BlueprintItem;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.CustomTrailerItem;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
@@ -14,6 +15,7 @@ import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.custom.ShoppingList;
+import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.tuning.Livery;
 import com.reiko.economy.client.screen.ShopScreenBase;
 import java.util.ArrayList;
@@ -415,6 +417,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, (x0 + x1) / 2.0F, y0 + (y1 - y0) * 0.36F,
                     (y1 - y0) * 1.73F, yaw);
+        } else if (stack.getItem() instanceof CustomTrailerItem trailer) {
+            PartPreview.draw(graphics, trailer.trailerType(), Build.EMPTY, Fitted.PRIMER, (x0 + x1) / 2.0F, y0 + (y1 - y0) * 0.5F, (y1 - y0) * 1.73F, yaw);
         } else {
             graphics.renderItem(stack, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 8);
         }
@@ -460,6 +464,12 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
                     Component.translatable("item.reikocars.frame.doors", frame.doors),
                     Component.translatable(frame.rearEngine ? "item.reikocars.frame.engine_back" : "item.reikocars.frame.engine_front"));
+        }
+        if (stack.getItem() instanceof CustomTrailerItem trailer) {
+            TrailerFrame frame = TrailerFrame.of(trailer.trailerType());
+            return List.of(Component.translatable("custom_trailer.reikocars.frame.bed", String.format(java.util.Locale.ROOT, "%.1f", (frame.back - frame.front) / 16.0F)),
+                    Component.translatable(frame.axles.length == frame.needed ? "custom_trailer.reikocars.frame.axle" : "custom_trailer.reikocars.frame.axles", frame.needed, frame.axles.length),
+                    Component.translatable(frame.ball ? "custom_trailer.reikocars.frame.ball" : "custom_trailer.reikocars.frame.fifth"));
         }
         return List.of();
     }

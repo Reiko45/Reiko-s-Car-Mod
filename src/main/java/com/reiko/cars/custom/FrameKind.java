@@ -107,7 +107,7 @@ public final class FrameKind {
         this.single = places("rim_rr").isEmpty();
     }
 
-    private static List<Place> list(JsonElement json) {
+    static List<Place> list(JsonElement json) {
         List<Place> list = new ArrayList<>();
         for (JsonElement element : json.getAsJsonArray()) {
             JsonArray at = element.getAsJsonArray();
@@ -118,7 +118,7 @@ public final class FrameKind {
         return List.copyOf(list);
     }
 
-    private static float[] floats(JsonElement json) {
+    static float[] floats(JsonElement json) {
         JsonArray array = json.getAsJsonArray();
         float[] out = new float[array.size()];
         for (int i = 0; i < out.length; i++) {
@@ -150,11 +150,15 @@ public final class FrameKind {
     }
 
     /**
-     * Whether it has {@code slot} at all: a two-door frame has no back doors, and a three-wheeler has one back wheel;
-     * and what goes in an engine doesn't go on a frame.
+     * Whether it has {@code slot} at all: a two-door frame has no back doors, and a three-wheeler has one back wheel; only a
+     * truck's has anywhere for what a truck works with; and what goes in an engine or on a trailer doesn't go on a frame.
      */
     public boolean has(PartSlot slot) {
-        return !slot.isInside() && (slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty());
+        return switch (slot.kind.group) {
+            case ENGINE, TRAILER -> false;
+            case ADDONS -> !places(slot.id()).isEmpty();
+            default -> slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty();
+        };
     }
 
     /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */

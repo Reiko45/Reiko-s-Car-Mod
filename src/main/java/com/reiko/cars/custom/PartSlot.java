@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A place on a frame where a part goes. Some need another part there first ({@link #needs}), and some can't be reached with
@@ -77,7 +78,30 @@ public enum PartSlot {
     VALVETRAIN(PartKind.VALVETRAIN, false),
     TIMING(PartKind.TIMING, false),
     FLYWHEEL(PartKind.FLYWHEEL, false),
-    COVERS(PartKind.COVERS, false);
+    COVERS(PartKind.COVERS, false),
+    // Places on a trailer: see TrailerFrame. Its first two axles' wheels go in the slots a car's do, and the third's here.
+    COUPLER(PartKind.COUPLER, true),
+    JACK(PartKind.JACK, true),
+    AXLE_1(PartKind.AXLE, true),
+    AXLE_2(PartKind.AXLE, true),
+    AXLE_3(PartKind.AXLE, true),
+    RIM_3L(PartKind.RIM, false),
+    RIM_3R(PartKind.RIM, false),
+    TIRE_3L(PartKind.TIRE, false),
+    TIRE_3R(PartKind.TIRE, false),
+    TRAILER_BRAKES(PartKind.TRAILER_BRAKES, false),
+    TRAILER_FENDERS(PartKind.TRAILER_FENDERS, false),
+    DECK(PartKind.DECK, false),
+    SIDES(PartKind.SIDES, false),
+    GATE(PartKind.GATE, false),
+    TRAILER_TOP(PartKind.TRAILER_TOP, false),
+    TONGUE(PartKind.TONGUE, false),
+    TRAILER_LIGHTS(PartKind.TRAILER_LIGHTS, false),
+    // What a truck works with: see the addon package.
+    WINCH(PartKind.WINCH, false),
+    PLOW(PartKind.PLOW, false),
+    TOW_GEAR(PartKind.TOW_GEAR, false),
+    LIGHT_BAR(PartKind.LIGHT_BAR, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -108,13 +132,26 @@ public enum PartSlot {
         return kind.group == PartKind.Group.ENGINE;
     }
 
-    /** Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right), for brakes, rims and tires; -1 for the rest. */
+    /**
+     * Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right, and 4 and 5 on a trailer's third axle), for
+     * brakes, rims and tires; -1 for the rest.
+     */
     public int corner() {
         return switch (kind) {
             case BRAKE -> ordinal() - BRAKES_FL.ordinal();
-            case RIM -> ordinal() - RIM_FL.ordinal();
-            case TIRE -> ordinal() - TIRE_FL.ordinal();
+            case RIM -> ordinal() >= RIM_3L.ordinal() ? 4 + ordinal() - RIM_3L.ordinal() : ordinal() - RIM_FL.ordinal();
+            case TIRE -> ordinal() >= TIRE_3L.ordinal() ? 4 + ordinal() - TIRE_3L.ordinal() : ordinal() - TIRE_FL.ordinal();
             default -> -1;
+        };
+    }
+
+    /** The rim that tire goes on, or the tire that goes on that rim, or null. */
+    @Nullable
+    public PartSlot wheelmate() {
+        return switch (kind) {
+            case RIM -> corner() >= 4 ? values()[TIRE_3L.ordinal() + corner() - 4] : TIRES.get(corner());
+            case TIRE -> corner() >= 4 ? values()[RIM_3L.ordinal() + corner() - 4] : RIMS.get(corner());
+            default -> null;
         };
     }
 
@@ -132,7 +169,7 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
-            case ROOF, MIRRORS -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
             case EXHAUST_TIPS -> List.of(EXHAUST);

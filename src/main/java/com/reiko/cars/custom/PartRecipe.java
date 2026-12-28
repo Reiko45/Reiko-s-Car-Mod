@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModRecipes;
+import com.reiko.cars.trailer.TrailerItem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -64,13 +65,14 @@ public final class PartRecipe implements Recipe<RecipeInput> {
 
     private int order() {
         CustomPart part = CustomPartItem.of(result);
-        return part != null ? 1000 + part.index() : result.getItem() instanceof CarItem car ? car.carType().ordinal() : Integer.MAX_VALUE;
+        return part != null ? 1000 + part.index() : result.getItem() instanceof CarItem car ? car.carType().ordinal()
+                : result.getItem() instanceof TrailerItem trailer ? 500 + trailer.trailerType().ordinal() : Integer.MAX_VALUE;
     }
 
     /** Which of the bench's pages it's on. */
     public PartKind.Group group() {
         CustomPart part = CustomPartItem.of(result);
-        return part == null ? PartKind.Group.FRAMES : part.group();
+        return part != null ? part.group() : result.getItem() instanceof TrailerItem ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
     }
 
     public boolean isGraded() {

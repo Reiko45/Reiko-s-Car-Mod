@@ -17,6 +17,8 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,6 +41,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -127,11 +130,25 @@ public final class CustomLook {
     public static CustomLook of(CarType type, Build build, int frameRust) {
         // (Two frames can have equal builds: a look is only right for its own.)
         CustomLook look = OF.get(build);
-        if (look == null || look.gone || look.layout.frame.type != type || look.frameRust != frameRust) {
+        if (look == null || look.gone || look.layout.frame == null || look.layout.frame.type != type || look.frameRust != frameRust) {
             List<Integer> key = new ArrayList<>();
             key.add(type.ordinal() << 2 | frameRust);
             add(key, build);
             look = made(key, () -> Layout.of(FrameKind.of(type), build), frameRust);
+            OF.put(build, look);
+        }
+        look.lastUsed = Util.getMillis();
+        return look;
+    }
+
+    /** The look of a trailer on a frame of {@code type} with {@code build} on it. */
+    public static CustomLook of(TrailerType type, Build build) {
+        CustomLook look = OF.get(build);
+        if (look == null || look.gone || look.layout.trailer == null || look.layout.trailer.type != type) {
+            List<Integer> key = new ArrayList<>();
+            key.add(-2 - type.ordinal());
+            add(key, build);
+            look = made(key, () -> Layout.of(TrailerFrame.of(type), build), Rust.CLEAN);
             OF.put(build, look);
         }
         look.lastUsed = Util.getMillis();
@@ -293,8 +310,8 @@ public final class CustomLook {
 
     /** What {@code piece}'s faces on {@code bone} are drawn with. */
     static Finish finish(int frameRust, Piece piece, int bone) {
-        return rust(frameRust, piece.fitted) == Rust.CLEAN || bone == PartMesh.LIGHTS || bone >= PartMesh.SIGNAL_LEFT ? Finish.PLAIN
-                : bone == PartMesh.BODY ? Finish.FADED : Finish.RUSTY;
+        return rust(frameRust, piece.fitted) == Rust.CLEAN || bone == PartMesh.LIGHTS || bone >= PartMesh.SIGNAL_LEFT && bone <= PartMesh.GLOW ? Finish.PLAIN
+                : bone == PartMesh.BODY || bone == PartMesh.MOVE_PAINT ? Finish.FADED : Finish.RUSTY;
     }
 
     /** Every picture of it {@code piece} needs. */
@@ -567,6 +584,37 @@ public final class CustomLook {
         }
         model.prepare(build, frameColor, skin(livery), distance, onStands);
         return renderer;
+    }
+
+    /** How its moving pieces are, for the one it's about to draw. */
+    void move(CustomCarModel.Moves moves) {
+        model.move(moves);
+    }
+
+    /**
+     * Draws a trailer, in the pose any renderer has its model in: {@code turned} is how far round its wheels are, {@code lit} whether
+     * its lights are on, and {@code left} and {@code right} whether that side's blinking.
+     */
+    void drawTrailer(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, CustomCarModel.Moves moves,
+            float turned, boolean lit, boolean left, boolean right, int light) {
+        int overlay = OverlayTexture.NO_OVERLAY;
+        model.prepare(build, frameColor, null, distance, onStands);
+        model.move(moves);
+        model.pose(turned, 0.0F);
+        RenderType solid = RenderType.entityCutoutNoCull(texture);
+        model.renderPaint(pose, buffers.getBuffer(solid), light, overlay, -1);
+        glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
+        if (lit) {
+            model.renderLights(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
+        } else {
+            glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
+        }
+        if (left) {
+            model.renderSignal(true, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
+        }
+        if (right) {
+            model.renderSignal(false, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
+        }
     }
 
     /** Only the wheels for which {@code turns} is true go round, for the car it's about to draw. */

@@ -87,6 +87,13 @@ public final class PartPicker {
         return room.contains(from) || room.clip(from, from.add(turn(car, way.normalize()).scale(reach * 16.0))).isPresent();
     }
 
+    /** The same for a trailer on {@code frame}, its tongue and all. */
+    public static boolean through(Entity trailer, TrailerFrame frame, Vec3 eye, Vec3 way, double reach) {
+        Vec3 from = toModel(trailer, eye);
+        AABB room = new AABB(-frame.width - 3.0, 0.0, Math.min(frame.nose, frame.coupler) - 5.0, frame.width + 3.0, frame.floor + frame.tall, frame.tail + 5.0);
+        return room.contains(from) || room.clip(from, from.add(turn(trailer, way.normalize()).scale(reach * 16.0))).isPresent();
+    }
+
     /** Every part the line from {@code eye} along {@code way} goes through within {@code reach} blocks, nearest first, each once. */
     public static List<Hit> along(Entity car, Layout layout, Vec3 eye, Vec3 way, double reach) {
         return along(Spot.of(car), layout, eye, way, reach);
@@ -105,8 +112,9 @@ public final class PartPicker {
             double nearest = most;
             boolean found = false;
             for (int face = 0; face < piece.mesh.faces; face++) {
-                if (!layout.covered && piece.mesh.isUpper(face) || piece.mesh.bone(face) == PartMesh.SIGNAL_LEFT || piece.mesh.bone(face) == PartMesh.SIGNAL_RIGHT) {
-                    continue;
+                if (!layout.covered && piece.mesh.isUpper(face) || piece.mesh.bone(face) == PartMesh.SIGNAL_LEFT || piece.mesh.bone(face) == PartMesh.SIGNAL_RIGHT
+                        || piece.slot == PartSlot.COUPLER && piece.mesh.moves(face)) {
+                    continue; // (a coupler's is the ball it goes on, which is the truck's)
                 }
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, corners[i]);

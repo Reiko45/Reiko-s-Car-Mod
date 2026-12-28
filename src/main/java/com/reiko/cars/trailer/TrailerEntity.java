@@ -120,6 +120,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
     private final SimpleContainer cargo;
     private final FluidTank tank;
     private final TrailerPart[] parts;
+    /** How far ahead of its middle each of them is, but for a camper's chairs. */
+    private final double[] partOffsets;
     /** A camper's stove: food, fuel, and what's cooked. */
     private final CamperStove stove;
     private String ownerName = "";
@@ -164,8 +166,10 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         this.type = type;
         this.blocksBuilding = true;
         List<TrailerPart> pieces = new ArrayList<>();
-        pieces.add(new TrailerPart(this, type.partWidth(), type.height, TrailerPart.Role.FRONT, 0));
-        pieces.add(new TrailerPart(this, type.partWidth(), type.height, TrailerPart.Role.BACK, 0));
+        this.partOffsets = type.partOffsets();
+        for (int i = 0; i < partOffsets.length; i++) {
+            pieces.add(new TrailerPart(this, type.partWidth(), type.height, partOffsets[i] > 0.0 ? TrailerPart.Role.FRONT : TrailerPart.Role.BACK, i));
+        }
         for (int chair = 0; chair < CampLayout.chairs(type).size(); chair++) {
             pieces.add(new TrailerPart(this, 0.8F, 1.0F, TrailerPart.Role.CHAIR, chair));
         }
@@ -204,6 +208,91 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     public TrailerType trailerType() {
         return type;
+    }
+
+    // ---- what it's like: the kind it is says, unless it's one that somebody's built (com.reiko.cars.custom.CustomTrailer) ----
+
+    /** How far ahead of its middle its body starts, and how far behind it ends, in blocks. */
+    public double ahead() {
+        return type.length / 2.0;
+    }
+
+    public double behind() {
+        return type.length / 2.0;
+    }
+
+    /** How far behind its middle the point it turns about is. */
+    public double axleBack() {
+        return type.axleBack();
+    }
+
+    /** How high it is {@code along} blocks ahead of its middle. */
+    protected float heightAt(double along) {
+        return type.height;
+    }
+
+    /** Rows of nine slots, and buckets, that it holds. */
+    public int cargoRows() {
+        return type.cargoRows;
+    }
+
+    public int tankBuckets() {
+        return type.tankBuckets;
+    }
+
+    /** Whether farm animals ride in it, and the pens they stand in. */
+    public boolean carriesLivestock() {
+        return type.carriesLivestock();
+    }
+
+    public Livestock.Pens pens() {
+        return Livestock.Pens.of(type);
+    }
+
+    /** Whether vehicles can ride on it at all, and whether there's room on it for {@code car}. */
+    public boolean carriesCars() {
+        return type.carSlots > 0;
+    }
+
+    public boolean takes(CarEntity car) {
+        return carriesCars() && car.carType().fitsOnHauler() && cars().size() < type.carSlots;
+    }
+
+    /** Where {@code car} stands on it. */
+    protected Vec3 carPosition(CarEntity car) {
+        int slot = Math.max(0, cars().indexOf(car));
+        return position().add(forward().scale(TrailerType.carSlotForward(slot))).add(0.0, TrailerType.DECK_HEIGHT / 16.0, 0.0);
+    }
+
+    /** Told when {@code car} has driven aboard, or off. */
+    public void loaded(CarEntity car, Player driver) {
+        driver.displayClientMessage(Component.translatable("trailer.reikocars.loaded", cars().size(), type.carSlots), true);
+    }
+
+    /** How much further off than usual it can be hitched up from. */
+    public double hitchReach() {
+        return 0.0;
+    }
+
+    /** How hard it is to pull, against a finished trailer with something in it: 1 is as hard, 0 nothing at all. */
+    public double pull() {
+        return 1.0;
+    }
+
+    /** How much of what the tractor's brakes could do is left with this pushing it. */
+    public double braking() {
+        return 0.4 + 0.6 * condition().braking() * condition().grip();
+    }
+
+    /** Whether it can be towed as it is, and why not. */
+    public boolean canBeTowed() {
+        return !isBrokenDown();
+    }
+
+    public Component whyNotTowed() {
+        // A trailer with a part worn out can't be towed: it has to be fixed where it stands.
+        Part broken = condition().brokenPart();
+        return Component.translatable("trailer.reikocars.too_worn_to_hitch", getDisplayName(), (broken == null ? Part.BODY : broken).displayName());
     }
 
     @Override
@@ -321,7 +410,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         return tank;
     }
 
-    private void syncFluid() {
+    protected void syncFluid() {
         FluidStack fluid = tank.getFluid();
         entityData.set(DATA_FLUID, fluid.isEmpty() ? 0 : BuiltInRegistries.FLUID.getId(fluid.getFluid()));
         entityData.set(DATA_FLUID_AMOUNT, fluid.getAmount());
@@ -382,7 +471,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         return CarsConfig.get(CarsConfig.BREAKDOWNS) && condition().brokenPart() != null;
     }
 
-    private void tellDriver(Component message) {
+    protected final void tellDriver(Component message) {
         CarEntity tractor = tractor();
         if (tractor != null && tractor.getControllingPassenger() instanceof Player player) {
             player.displayClientMessage(message, true);
@@ -426,13 +515,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
     /** How full it is, 0 to 1: a loaded trailer is harder on its tires. */
     public double fullness() {
         if (type.cargoRows > 0) {
-            int used = 0;
-            for (int slot = 0; slot < cargo.getContainerSize(); slot++) {
-                if (!cargo.getItem(slot).isEmpty()) {
-                    used++;
-                }
-            }
-            return used / (double) cargo.getContainerSize();
+            return usedSlots() / (double) cargo.getContainerSize();
         }
         if (type.tankBuckets > 0) {
             return tank.getFluidAmount() / (double) tank.getCapacity();
@@ -443,14 +526,30 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         return type.carSlots > 0 ? cars().size() / (double) type.carSlots : 0.0;
     }
 
+    /** How many of its cargo's slots have something in them. */
+    protected int usedSlots() {
+        int used = 0;
+        for (int slot = 0; slot < cargo.getContainerSize(); slot++) {
+            if (!cargo.getItem(slot).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
     /** The farm animals riding in a livestock trailer, front first. */
     public List<Entity> animals() {
         return getPassengers().stream().filter(passenger -> !(passenger instanceof CarEntity)).toList();
     }
 
+    /** How much faster than empty its load wears it out. */
+    protected double strain() {
+        return 1.0 + 0.4 * fullness();
+    }
+
     /** The tractor braked: the trailer's brakes did their share, and a skid scrubbed its tires. Server side. */
     public void brakeWear(double braked, double skidded) {
-        setCondition(condition.afterBraking(braked, skidded, 1.0 + 0.4 * fullness(), CarsConfig.get(CarsConfig.WEAR)));
+        setCondition(condition.afterBraking(braked, skidded, strain(), CarsConfig.get(CarsConfig.WEAR)));
     }
 
     /** The trailer took a knock at {@code impact} blocks per tick, with a clang if {@code loud}. Server side. */
@@ -466,21 +565,21 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.NEUTRAL,
                     (float) Math.min(1.2, 0.4 + impact), 0.6F);
             if (level() instanceof ServerLevel server) {
-                Vec3 nose = position().add(forward().scale(type.length / 2.0));
+                Vec3 nose = position().add(forward().scale(ahead()));
                 server.sendParticles(ParticleTypes.CRIT, nose.x, getY() + 1.5, nose.z, 10, 0.8, 0.4, 0.8, 0.2);
             }
         }
     }
 
     /** Wear from being towed {@code moved} blocks this tick. Server side. */
-    private void wearFromTowing(double moved) {
+    protected void wearFromTowing(double moved) {
         if (moved <= 0.0 || moved > 8.0) {
             return; // standing still, or teleported
         }
         BlockPos under = BlockPos.containing(getX(), getY() - 0.2, getZ());
         double tires = level().getBlockState(under).is(CarEntity.OFF_ROAD) || level().getBlockState(blockPosition()).is(CarEntity.OFF_ROAD)
                 ? 2.5 : 1.0;
-        setCondition(condition.afterRolling(moved, tires, 1.0 + 0.4 * fullness(), CarsConfig.get(CarsConfig.WEAR)));
+        setCondition(condition.afterRolling(moved, tires, strain(), CarsConfig.get(CarsConfig.WEAR)));
     }
 
     // ---- where its parts are ----
@@ -508,7 +607,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** The middle of the back end, where cars drive onto a car hauler and animals walk into a livestock trailer. */
     public Vec3 rear() {
-        return position().add(forward().scale(-type.length / 2.0));
+        return position().add(forward().scale(-behind()));
     }
 
     /** {@code spot} (in the model's pixels: x to the right, y up, z toward the back) where the trailer stands now. */
@@ -528,10 +627,10 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
      * client.
      */
     public void followTractor(CarEntity tractor) {
-        Vec3 hitch = tractor.hitchPoint();
+        Vec3 hitch = tractor.hitchPoint(type);
         if (axle == null) {
             Vec3 forward = forward();
-            axle = new Vec3(getX() - forward.x * type.axleBack(), 0.0, getZ() - forward.z * type.axleBack());
+            axle = new Vec3(getX() - forward.x * axleBack(), 0.0, getZ() - forward.z * axleBack());
         }
         double dx = hitch.x - axle.x;
         double dz = hitch.z - axle.z;
@@ -545,7 +644,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         }
         yaw = getYRot() + Mth.wrapDegrees(yaw - getYRot()); // keep turning smoothly, never jumping by 360
         Vec3 direction = fromYaw(yaw);
-        double couplerToAxle = type.couplerForward() + type.axleBack();
+        double couplerToAxle = type.couplerForward() + axleBack();
         axle = new Vec3(hitch.x - direction.x * couplerToAxle, 0.0, hitch.z - direction.z * couplerToAxle);
         Vec3 before = position();
         setYRot(yaw);
@@ -584,7 +683,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
                 Vec3 chair = toWorld(chairs.get(part.index()));
                 part.setPos(chair.x, getY(), chair.z);
             } else {
-                double along = part.front() ? type.partOffset() : -type.partOffset();
+                double along = partOffsets[part.index()];
+                part.setHeight(heightAt(along));
                 part.setPos(getX() + forward.x * along, getY(), getZ() + forward.z * along);
             }
         }
@@ -650,17 +750,29 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
             stove.tick(!isPassenger());
             entityData.set(DATA_STOVE_LIT, stove.lit() && !isPassenger());
             CamperLife.tickSleepers(this, sleepers);
-        } else if (type.carriesLivestock()) {
+        } else if (hasRamp()) {
             if (rampTicks > 0) {
                 rampTicks--;
             }
-            entityData.set(DATA_DEPLOYED, parkedTicks >= RAMP_DELAY || rampTicks > 0);
+            entityData.set(DATA_DEPLOYED, rampDown(parkedTicks >= RAMP_DELAY) || rampTicks > 0);
+        }
+        if (carriesLivestock()) {
             if (deployed() && tickCount % 5 == 0) {
                 long now = level().getGameTime();
                 justLetOut.values().removeIf(until -> until < now);
                 Livestock.loadAtRamp(this);
             }
         }
+    }
+
+    /** Whether it has a ramp (or a gate) that goes up and down. */
+    protected boolean hasRamp() {
+        return carriesLivestock();
+    }
+
+    /** Whether its ramp's down, when nothing's going in or out: a livestock trailer's is whenever it's parked. */
+    protected boolean rampDown(boolean parked) {
+        return parked && carriesLivestock();
     }
 
     /** A camper's camp is set up, or a livestock trailer's ramp is down. */
@@ -781,10 +893,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        if (type.carriesLivestock()) {
-            return Livestock.is(passenger) && Livestock.fits(this, passenger);
-        }
-        return type.carSlots > 0 && passenger instanceof CarEntity car && car.carType().fitsOnHauler() && cars().size() < type.carSlots;
+        return passenger instanceof CarEntity car ? takes(car) : carriesLivestock() && Livestock.is(passenger) && Livestock.fits(this, passenger);
     }
 
     /** Where the animals stand, worked out once a tick (for the passengers as they are then). */
@@ -794,21 +903,22 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction callback) {
-        if (type.carriesLivestock()) {
+        if (carriesLivestock() && !(passenger instanceof CarEntity)) {
             List<Entity> animals = animals();
             if (stockPlaces == null || !animals.equals(stockPlacesFor)) {
-                stockPlaces = Livestock.layout(type, animals);
+                stockPlaces = Livestock.layout(pens(), animals);
                 stockPlacesFor = animals;
             }
             int index = animals.indexOf(passenger);
             Livestock.Place place = stockPlaces != null && index >= 0 && index < stockPlaces.size() ? stockPlaces.get(index) : new Livestock.Place(0, 0);
             Vec3 at = position().add(forward().scale(place.along() / 16.0)).add(right().scale(place.across() / 16.0))
-                    .add(0.0, type.stockFloor() / 16.0, 0.0);
+                    .add(0.0, pens().floor() / 16.0, 0.0);
+            at = swung(at);
             callback.accept(passenger, at.x, at.y, at.z);
-            passenger.setYRot(getYRot());
-            passenger.setYBodyRot(getYRot());
+            passenger.setYRot(getYRot() + swing());
+            passenger.setYBodyRot(getYRot() + swing());
             if (passenger instanceof LivingEntity living) {
-                living.yBodyRotO = getYRot();
+                living.yBodyRotO = getYRot() + swing();
             }
             return;
         }
@@ -816,10 +926,23 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
             super.positionRider(passenger, callback);
             return;
         }
-        int slot = Math.max(0, cars().indexOf(car));
-        Vec3 at = position().add(forward().scale(TrailerType.carSlotForward(slot))).add(0.0, TrailerType.DECK_HEIGHT / 16.0, 0.0);
+        Vec3 at = swung(carPosition(car));
         callback.accept(passenger, at.x, at.y, at.z);
-        car.setYRot(getYRot());
+        car.setYRot(getYRot() + swing());
+    }
+
+    /** How far round its coupler it's swinging behind the tractor just now, in degrees, as it's drawn. What's on it swings with it. */
+    protected float swing() {
+        return 0.0F;
+    }
+
+    private Vec3 swung(Vec3 at) {
+        float swing = swing();
+        if (swing == 0.0F) {
+            return at;
+        }
+        Vec3 coupler = coupler();
+        return at.subtract(coupler).yRot(-swing * Mth.DEG_TO_RAD).add(coupler);
     }
 
     @Nullable
@@ -831,7 +954,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
     /** Animals getting out (or tipped out when the trailer's picked up) go down the ramp. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        if (type.carriesLivestock()) {
+        if (carriesLivestock()) {
             return Livestock.outside(this, passenger, 0);
         }
         return super.getDismountLocationForPassenger(passenger);
@@ -877,6 +1000,12 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         if (!canBeUsedBy(player)) {
             return refuse(player, Component.translatable("trailer.reikocars.locked"));
         }
+        use(player, hand, held);
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** Right-clicked by somebody who may use it: opens it, fills it, or lets out what's in it. On both sides. */
+    protected void use(Player player, InteractionHand hand, ItemStack held) {
         switch (type) {
             case BOX_TRAILER -> {
                 if (player instanceof ServerPlayer serverPlayer) {
@@ -884,13 +1013,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
                 }
             }
             case TANKER_TRAILER -> {
-                if (FluidUtil.getFluidHandler(held).isPresent()) {
-                    if (!level().isClientSide && !FluidUtil.interactWithFluidHandler(player, hand, tank)) {
-                        player.displayClientMessage(Component.translatable("trailer.reikocars.tank_wont_take"), true);
-                    }
-                } else if (level().isClientSide) {
-                    openTankerScreen.accept(this);
-                }
+                useTank(player, hand, held);
             }
             case CAR_HAULER -> {
                 if (!level().isClientSide) {
@@ -907,11 +1030,23 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
                     Livestock.interact(serverPlayer, hand, this);
                 }
             }
+            default -> {
+            }
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    private InteractionResult refuse(Player player, Component message) {
+    /** A bucket in or out of its tank, or with nothing of the sort in hand, the tanker's screen. */
+    protected final void useTank(Player player, InteractionHand hand, ItemStack held) {
+        if (FluidUtil.getFluidHandler(held).isPresent()) {
+            if (!level().isClientSide && !FluidUtil.interactWithFluidHandler(player, hand, tank)) {
+                player.displayClientMessage(Component.translatable("trailer.reikocars.tank_wont_take"), true);
+            }
+        } else if (level().isClientSide) {
+            openTankerScreen.accept(this);
+        }
+    }
+
+    protected final InteractionResult refuse(Player player, Component message) {
         if (!level().isClientSide) {
             player.displayClientMessage(message, true);
         }
@@ -960,7 +1095,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** {@link #followTractor}'s sums, without moving it: where it'd go behind a hitch at {@code hitch}. */
     public Pose poseBehind(Vec3 hitch, float tractorYaw) {
-        Vec3 from = axle != null ? axle : position().subtract(forward().scale(type.axleBack()));
+        Vec3 from = axle != null ? axle : position().subtract(forward().scale(axleBack()));
         double dx = hitch.x - from.x;
         double dz = hitch.z - from.z;
         float yaw = dx * dx + dz * dz < 1.0E-6 ? getYRot() : (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
@@ -981,8 +1116,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         Vec3 forward = fromYaw(pose.yaw());
         double half = type.width * 0.42;
         double bottom = pose.position().y + 1.01;
-        double top = pose.position().y + Math.min(trailerType().height - 0.1, 3.4);
-        for (double along = -type.length / 2.0 + half; along <= type.length / 2.0 - half + 1.0E-3; along += 1.0) {
+        double top = pose.position().y + Math.max(1.3, Math.min(getBbHeight() - 0.1, 3.4));
+        for (double along = -behind() + half; along <= ahead() - half + 1.0E-3; along += 1.0) {
             double x = pose.position().x + forward.x * along;
             double z = pose.position().z + forward.z * along;
             if (!level().noBlockCollision(this, new AABB(x - half, bottom, z - half, x + half, top, z + half))) {
@@ -1013,7 +1148,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
      */
     @Override
     public AABB getBoundingBoxForCulling() {
-        double reach = Math.max(type.length / 2.0, type.couplerForward()) + (type.camper ? 2.5 : 1.0);
+        double reach = Math.max(Math.max(ahead(), behind()), type.couplerForward()) + (type.camper ? 2.5 : 1.0);
         return getBoundingBox().inflate(reach, 0.5, reach);
     }
 
@@ -1066,7 +1201,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         if (color() != type.defaultColor) {
             stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color(), false));
         }
-        if (!tank.isEmpty() && type.tankBuckets > 0) {
+        if (!tank.isEmpty() && tankBuckets() > 0) {
             stack.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(tank.getFluid()));
         }
         if (hasCustomName()) {
@@ -1080,7 +1215,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         setColor(dyed != null ? dyed.rgb() : type.defaultColor);
         SimpleFluidContent fluid = stack.get(ModDataComponents.TANK_FLUID.get());
-        if (fluid != null && type.tankBuckets > 0) {
+        if (fluid != null && tankBuckets() > 0) {
             tank.setFluid(fluid.copy());
             syncFluid();
         }
@@ -1116,7 +1251,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         if (type.cargoRows > 0) {
             tag.put("Cargo", cargo.createTag(registryAccess()));
         }
-        if (type.tankBuckets > 0) {
+        if (tankBuckets() > 0) {
             tag.put("Tank", tank.writeToNBT(registryAccess(), new CompoundTag()));
         }
         if (!condition.isNew()) {
@@ -1139,7 +1274,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         if (type.cargoRows > 0 && tag.contains("Cargo", Tag.TAG_LIST)) {
             cargo.fromTag(tag.getList("Cargo", Tag.TAG_COMPOUND), registryAccess());
         }
-        if (type.tankBuckets > 0 && tag.contains("Tank", Tag.TAG_COMPOUND)) {
+        if (tankBuckets() > 0 && tag.contains("Tank", Tag.TAG_COMPOUND)) {
             tank.readFromNBT(registryAccess(), tag.getCompound("Tank"));
             syncFluid();
         }

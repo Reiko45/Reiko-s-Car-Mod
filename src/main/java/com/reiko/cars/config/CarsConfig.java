@@ -146,6 +146,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WRECK_SITES;
     public static final ModConfigSpec.DoubleValue PARTS_VALUE;
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
+    public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
+    public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -658,6 +660,12 @@ public final class CarsConfig {
         ENGINE_FAILURES = builder
                 .comment("Whether an engine making more power than what's in it can take may break. (It wears out fast either way.)")
                 .define("engineFailures", true);
+        TRAILER_WEIGHT = builder
+                .comment("Whether a custom trailer is as hard to pull, and to stop, as what's on it is heavy. (If not, they all pull like a finished one.)")
+                .define("trailerWeight", true);
+        TRAILER_SPILLS = builder
+                .comment("Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground.")
+                .define("trailerSpills", true);
         builder.pop();
 
         SPEC = builder.build();

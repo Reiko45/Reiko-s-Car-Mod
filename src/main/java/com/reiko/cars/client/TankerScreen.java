@@ -64,7 +64,7 @@ public final class TankerScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(font, title, left + 8, top + 7, 0x404040, false);
         FluidStack fluid = tanker.shownFluid();
-        int capacity = tanker.trailerType().tankBuckets * 1000;
+        int capacity = tanker.tankBuckets() * 1000;
         Component name = fluid.isEmpty() ? Component.translatable("gui.reikocars.tanker.empty") : fluid.getHoverName();
         Component amount = Component.translatable("gui.reikocars.buckets_of", buckets(fluid.getAmount()), buckets(capacity));
         graphics.drawString(font, name, left + 8, top + 22, 0x404040, false);

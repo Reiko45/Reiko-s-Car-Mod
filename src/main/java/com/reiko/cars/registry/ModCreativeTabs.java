@@ -5,6 +5,7 @@ import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.ExampleTrailers;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.workbench.CarPart;
@@ -80,7 +81,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.VANILLA_ICE_CREAM.get());
                 output.accept(ModItems.CHOCOLATE_ICE_CREAM.get());
                 output.accept(ModItems.STRAWBERRY_ICE_CREAM.get());
-                for (TrailerType type : TrailerType.values()) {
+                for (TrailerType type : TrailerType.PRESETS) {
                     output.accept(ModItems.trailer(type));
                 }
                 output.accept(ModItems.CAR_ENGINE.get());
@@ -102,7 +103,7 @@ public final class ModCreativeTabs {
                     }
                 }
                 output.accept(ModItems.TRAILER_CHASSIS.get());
-                for (TrailerType type : TrailerType.values()) {
+                for (TrailerType type : TrailerType.PRESETS) {
                     output.accept(ModItems.trailerBody(type));
                 }
             })
@@ -131,6 +132,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.car(type));
                     }
                 }
+                for (TrailerType type : TrailerType.values()) {
+                    if (type.isCustom()) {
+                        output.accept(ModItems.trailer(type));
+                    }
+                }
                 CustomParts.ALL.forEach(part -> output.accept(ModItems.customPart(part)));
                 // Some engines built up by hand, and a finished car on each frame, to drive or to take apart.
                 Examples.engines().forEach(engine -> output.accept(CustomPartItem.stack(engine)));
@@ -139,6 +145,7 @@ public final class ModCreativeTabs {
                         output.accept(Examples.stack(type));
                     }
                 }
+                ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);
                 for (com.reiko.cars.custom.Wrecks.Kind kind : com.reiko.cars.custom.Wrecks.Kind.values()) {

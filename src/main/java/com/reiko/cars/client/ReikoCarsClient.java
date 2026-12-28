@@ -156,6 +156,7 @@ public final class ReikoCarsClient {
             case LIVESTOCK_TRAILER -> com.reiko.cars.client.model.LivestockTrailerModel::createBodyLayer;
             case FIFTH_WHEEL_CAMPER -> com.reiko.cars.client.model.FifthWheelCamperModel::createBodyLayer;
             case SEMI_LIVESTOCK_TRAILER -> com.reiko.cars.client.model.SemiLivestockTrailerModel::createBodyLayer;
+            default -> throw new IllegalArgumentException(type + " is put together from its parts: see client.custom");
         };
     }
 
@@ -207,7 +208,7 @@ public final class ReikoCarsClient {
         for (CarType type : CarType.PRESETS) {
             event.registerLayerDefinition(layer(type), definition(type));
         }
-        for (TrailerType type : TrailerType.values()) {
+        for (TrailerType type : TrailerType.PRESETS) {
             event.registerLayerDefinition(layer(type), definition(type));
         }
     }
@@ -222,7 +223,8 @@ public final class ReikoCarsClient {
             }
         }
         for (TrailerType type : TrailerType.values()) {
-            event.registerEntityRenderer(ModEntities.trailer(type), context -> new TrailerRenderer(context, type, layer(type)));
+            event.registerEntityRenderer(ModEntities.trailer(type), context -> type.isCustom() ? new com.reiko.cars.client.custom.CustomTrailerRenderer(context)
+                    : new TrailerRenderer(context, type, layer(type)));
         }
         BlockEntityRenderers.register(ModBlockEntities.GAS_PUMP.get(), GasPumpRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CHARGING_STATION.get(), ChargingStationRenderer::new);
@@ -297,6 +299,11 @@ public final class ReikoCarsClient {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
             }
         }
+        for (TrailerType type : TrailerType.values()) {
+            if (type.isCustom()) {
+                event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.trailer(type));
+            }
+        }
     }
 
     /** A blueprint with a car on it looks different from a blank one, and an engine block that's been built up like the engine it makes. */
@@ -318,7 +325,7 @@ public final class ReikoCarsClient {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(CarItem.colorOf(stack, type)) : -1,
                     ModItems.car(type));
         }
-        for (TrailerType type : TrailerType.values()) {
+        for (TrailerType type : TrailerType.PRESETS) {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(TrailerItem.colorOf(stack, type)) : -1,
                     ModItems.trailer(type));
         }

@@ -44,6 +44,16 @@ public final class Towing {
     public static final double LOADED_SPEED = 0.9;
     public static final double LOADED_ACCELERATION = 0.8;
 
+    /**
+     * What a truck picks cars up with: how far behind its middle the car's end is held, how far that raises its front wheels, and
+     * whether it's carried on a deck, or only pulled on a strap, all four of its wheels on the road.
+     */
+    public record Rig(double back, double rise, boolean deck, boolean strap) {
+    }
+
+    public static final Rig FLATBED = new Rig(DECK_TAIL, 0.0, true, false);
+    public static final Rig WRECKER = new Rig(LIFT_BACK, LIFT_RISE, false, false);
+
     private Towing() {
     }
 
@@ -65,8 +75,8 @@ public final class Towing {
 
     /** Where the flatbed's tail or the wrecker's forks are, on the ground. */
     public static Vec3 pickupPoint(CarEntity truck) {
-        double back = truck.carType() == CarType.FLATBED ? DECK_TAIL : LIFT_BACK;
-        return truck.position().add(truck.forward().scale(-back));
+        Rig rig = truck.towRig();
+        return truck.position().add(truck.forward().scale(rig == null ? 0.0 : -rig.back));
     }
 
     /**
@@ -76,14 +86,13 @@ public final class Towing {
      */
     @Nullable
     public static CarEntity towable(CarEntity truck, Player driver) {
-        CarType type = truck.carType();
-        if (!type.isTowTruck() || towed(truck) != null) {
+        if (truck.towRig() == null || towed(truck) != null) {
             return null;
         }
         Vec3 point = pickupPoint(truck);
         return truck.level().getEntitiesOfClass(CarEntity.class, new AABB(point, point).inflate(8.0),
                         car -> car != truck && car.isAlive() && !car.isPassenger() && car.getPassengers().isEmpty()
-                                && car.carType().towableBy(type)
+                                && truck.picksUp(car)
                                 && (car.canBeUsedBy(driver) || com.reiko.cars.impound.ImpoundService.badlyParked(car))
                                 && (car.owner() == null || car.holdsKeyFor(driver) || !com.reiko.cars.garage.GarageDoors.garaged(car))
                                 && Math.abs(car.getY() - truck.getY()) <= 1.5
@@ -95,7 +104,7 @@ public final class Towing {
     private static double reach(CarEntity truck, CarEntity car, Vec3 point) {
         Vec3 half = car.forward().scale(car.carType().length / 2.0);
         double front = horizontal(car.position().add(half), point);
-        if (truck.carType() == CarType.WRECKER) {
+        if (!truck.towRig().deck) {
             // facing the same way as the truck, more or less, so its front is toward the truck's back
             float off = Math.abs(Mth.wrapDegrees(car.getYRot() - truck.getYRot()));
             return off <= 60.0F ? front : Double.MAX_VALUE;
@@ -119,8 +128,8 @@ public final class Towing {
         }
         CarEntity car = towable(truck, driver);
         if (car == null) {
-            driver.displayClientMessage(Component.translatable(truck.carType() == CarType.FLATBED
-                    ? "tow.reikocars.nothing_flatbed" : "tow.reikocars.nothing_wrecker"), true);
+            driver.displayClientMessage(Component.translatable(truck.towRig().deck ? "tow.reikocars.nothing_flatbed"
+                    : truck.towRig().strap ? "tow.reikocars.nothing_strap" : "tow.reikocars.nothing_wrecker"), true);
             return;
         }
         boolean badlyParked = com.reiko.cars.impound.ImpoundService.badlyParked(car);
@@ -155,7 +164,7 @@ public final class Towing {
     public static boolean drop(@Nullable ServerPlayer driver, CarEntity truck, CarEntity car) {
         Vec3 spot;
         float yaw;
-        if (truck.carType() == CarType.FLATBED) {
+        if (truck.towRig() != null && truck.towRig().deck) {
             Vec3 back = truck.forward().scale(-1.0);
             spot = pickupPoint(truck).add(back.scale(car.carType().length / 2.0 + 0.5));
             yaw = truck.getYRot();
@@ -195,7 +204,11 @@ public final class Towing {
      * wrecker: its front wheels in the forks, raised, its back wheels trailing behind on the road.
      */
     public static void position(CarEntity truck, CarEntity car, Entity.MoveFunction move) {
-        if (truck.carType() == CarType.FLATBED) {
+        Rig rig = truck.towRig();
+        if (rig == null) {
+            return; // it's just come off: see CustomCar.setBuild
+        }
+        if (rig.deck) {
             double middle = Math.max(DECK_MIDDLE, -DECK_HEAD + car.carType().length / 2.0);
             Vec3 at = truck.position().add(truck.forward().scale(-middle));
             move.accept(car, at.x, truck.getY() + DECK_TOP, at.z);
@@ -205,6 +218,8 @@ public final class Towing {
         }
         Vec3 lift = pickupPoint(truck);
         double axle = frontAxle(car.carType());
+        // (A strap's hooked to its very front.)
+        double front = rig.strap ? car.carType().length / 2.0 : axle;
         // The back axle trails: the car points from where its back axle was toward the lift.
         Vec3 rear = car.position().subtract(car.forward().scale(axle));
         double dx = lift.x - rear.x;
@@ -217,8 +232,8 @@ public final class Towing {
         yaw = car.getYRot() + Mth.wrapDegrees(yaw - car.getYRot()); // turn smoothly, never jumping by 360
         float radians = yaw * Mth.DEG_TO_RAD;
         Vec3 direction = new Vec3(-Mth.sin(radians), 0.0, Mth.cos(radians));
-        move.accept(car, lift.x - direction.x * axle, truck.getY() + LIFT_RISE / 2.0, lift.z - direction.z * axle);
+        move.accept(car, lift.x - direction.x * front, truck.getY() + rig.rise / 2.0, lift.z - direction.z * front);
         car.setYRot(yaw);
-        car.setTowPitch((float) Math.toDegrees(Math.asin(Math.min(1.0, LIFT_RISE / (2.0 * axle)))));
+        car.setTowPitch((float) Math.toDegrees(Math.asin(Math.min(1.0, rig.rise / (2.0 * axle)))));
     }
 }

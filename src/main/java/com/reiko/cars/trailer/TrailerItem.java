@@ -30,7 +30,7 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
  * A trailer, folded up. Use it on the ground to stand the trailer there on its legs, facing the way you look (so back
  * a semi, or for a camper or livestock trailer a pickup, up to its front to hitch it). Whoever puts it down owns it.
  */
-public final class TrailerItem extends Item {
+public class TrailerItem extends Item {
     private final TrailerType type;
 
     public TrailerItem(TrailerType type, Properties properties) {

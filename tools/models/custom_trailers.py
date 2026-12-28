@@ -55,7 +55,7 @@ TRAILERS = {t.id: t for t in (
     Trailer("long_trailer_frame", "Deck-Over Trailer Frame", 17.0, 15.8, (-54, 54), -84, (10, 24.6, 39.2), 2, 6, 14.2, deep=3.4),
     Trailer("gooseneck_trailer_frame", "Gooseneck Trailer Frame", 17.0, 18.6, (-56, 56), -86, (18, 34.6, 1.4), 2, 7, 14.4, True, deep=4.2),
     Trailer("semi_trailer_frame", "Semi Trailer Frame", 17.0, 19.4, (-72, 72), -56, (42, 58.6, 25.4), 2, 7, 14.4, True, deep=4.6),
-    Trailer("lowboy_trailer_frame", "Lowboy Trailer Frame", 17.0, 7.4, (-49, 29), -61, (41, 54.4, 67.8), 2, 6, 14.6, True, (-74, 78), 14.8, deep=4.0),
+    Trailer("lowboy_trailer_frame", "Lowboy Trailer Frame", 17.0, 7.4, (-49, 47), -61, (59, 72.4, 85.8), 2, 6, 14.6, True, (-74, 96), 14.8, deep=4.0),
 )}
 TBALL = {k: t for k, t in TRAILERS.items() if t.ball}
 TFIFTH = {k: t for k, t in TRAILERS.items() if not t.ball}

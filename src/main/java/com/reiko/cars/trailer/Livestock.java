@@ -56,16 +56,32 @@ public final class Livestock {
     }
 
     /**
+     * A trailer's pens, in pixels: {@code rows} of them over {@code length}, the front one starting {@code front} ahead of the
+     * trailer's middle, on a floor {@code floor} up, each side's animals {@code lane} from the middle; and the ramp they go in by.
+     */
+    public record Pens(int rows, double length, double front, double floor, double lane, double ramp) {
+        /** The pens a finished livestock trailer has. */
+        public static Pens of(TrailerType type) {
+            int[] span = type.stockSpan();
+            return new Pens(type.stockRows, span[0], span[1], type.stockFloor(), type == TrailerType.LIVESTOCK_TRAILER ? 7.0 : 8.0, type.rampLength());
+        }
+    }
+
+    /** The same, in a finished trailer. */
+    @Nullable
+    public static List<Place> layout(TrailerType type, List<? extends Entity> animals) {
+        return layout(Pens.of(type), animals);
+    }
+
+    /**
      * Where each of {@code animals} stands, filling the pens from the front, in the same order; null if they don't all
      * fit.
      */
     @Nullable
-    public static List<Place> layout(TrailerType type, List<? extends Entity> animals) {
-        int rows = type.stockRows;
-        boolean[] taken = new boolean[rows * CELLS];
-        int[] span = type.stockSpan();
-        double rowLength = span[0] / (double) rows;
-        double lane = type == TrailerType.LIVESTOCK_TRAILER ? 7.0 : 8.0;
+    public static List<Place> layout(Pens pens, List<? extends Entity> animals) {
+        boolean[] taken = new boolean[pens.rows() * CELLS];
+        double rowLength = pens.length() / pens.rows();
+        double lane = pens.lane();
         List<Place> places = new ArrayList<>();
         for (Entity animal : animals) {
             int size = cells(animal);
@@ -88,7 +104,7 @@ public final class Livestock {
             }
             int row = found / CELLS;
             int cell = found % CELLS;
-            double middle = span[1] - (row + 0.5) * rowLength;
+            double middle = pens.front() - (row + 0.5) * rowLength;
             double across = size == 4 ? 0.0 : cell < 2 ? -lane : lane;
             double along = size == 1 ? middle + (cell % 2 == 0 ? rowLength / 4.0 : -rowLength / 4.0) : middle;
             places.add(new Place(along, across));
@@ -100,7 +116,7 @@ public final class Livestock {
     public static boolean fits(TrailerEntity trailer, Entity animal) {
         List<Entity> all = new ArrayList<>(trailer.animals());
         all.add(animal);
-        return layout(trailer.trailerType(), all) != null;
+        return layout(trailer.pens(), all) != null;
     }
 
     /** How full the pens are, 0 to 1. */
@@ -109,7 +125,7 @@ public final class Livestock {
         for (Entity animal : trailer.animals()) {
             used += cells(animal);
         }
-        return used / (double) (trailer.trailerType().stockRows * CELLS);
+        return used / (double) (trailer.pens().rows() * CELLS);
     }
 
     /** The animals on {@code player}'s leads, near enough to load. */
@@ -123,7 +139,7 @@ public final class Livestock {
      * changing nothing, if it doesn't fit.
      */
     public static boolean load(TrailerEntity trailer, Mob animal) {
-        if (!trailer.trailerType().carriesLivestock() || !is(animal) || animal.isPassenger() || !fits(trailer, animal)) {
+        if (!trailer.carriesLivestock() || !is(animal) || animal.isPassenger() || !fits(trailer, animal)) {
             return false;
         }
         if (animal instanceof Leashable leashed && leashed.isLeashed()) {
@@ -218,7 +234,7 @@ public final class Livestock {
     public static Vec3 outside(TrailerEntity trailer, Entity animal, int n) {
         Vec3 back = trailer.forward().scale(-1.0);
         Vec3 right = trailer.right();
-        double beyond = trailer.trailerType().rampLength() / 16.0 + 0.8 + (n / 3) * 1.3;
+        double beyond = trailer.pens().ramp() / 16.0 + 0.8 + (n / 3) * 1.3;
         double side = ((n % 3) - 1) * 1.1;
         Vec3 spot = trailer.rear().add(back.scale(beyond)).add(right.scale(side));
         AABB box = animal.getType().getDimensions().makeBoundingBox(spot);
@@ -234,7 +250,7 @@ public final class Livestock {
     /** Animals led onto the lowered ramp walk in. Server side, every few ticks while the ramp is down. */
     public static void loadAtRamp(TrailerEntity trailer) {
         Vec3 back = trailer.forward().scale(-1.0);
-        double reach = trailer.trailerType().rampLength() / 16.0 + 1.0;
+        double reach = trailer.pens().ramp() / 16.0 + 1.0;
         Vec3 from = trailer.rear();
         Vec3 to = from.add(back.scale(reach));
         AABB ramp = new AABB(from, to).inflate(1.2, 0.0, 1.2).expandTowards(0.0, 2.5, 0.0).move(0.0, -0.5, 0.0);

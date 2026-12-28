@@ -5,6 +5,7 @@ import com.reiko.cars.client.custom.PartPreview;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.CustomTrailerItem;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.tuning.Livery;
@@ -101,6 +102,8 @@ final class PartCategory implements IRecipeCategory<PartJob> {
             PartPreview.draw(graphics, part, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, HEIGHT - 8, yaw);
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, yaw);
+        } else if (stack.getItem() instanceof CustomTrailerItem trailer) {
+            PartPreview.draw(graphics, trailer.trailerType(), Build.EMPTY, Fitted.PRIMER, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, yaw);
         }
     }
 }

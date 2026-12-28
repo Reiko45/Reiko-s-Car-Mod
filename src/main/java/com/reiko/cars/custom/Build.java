@@ -33,7 +33,7 @@ public final class Build {
 
     private static StreamCodec<ByteBuf, Build> streamed(StreamCodec<ByteBuf, Fitted> parts) {
         return ByteBufCodecs.<ByteBuf, PartSlot, Fitted, Map<PartSlot, Fitted>>map(size -> new EnumMap<>(PartSlot.class),
-                ByteBufCodecs.BYTE.map(index -> PartSlot.values()[Math.floorMod(index, PartSlot.values().length)], slot -> (byte) slot.ordinal()), parts)
+                ByteBufCodecs.VAR_INT.map(index -> PartSlot.values()[Math.floorMod(index, PartSlot.values().length)], PartSlot::ordinal), parts)
                 .map(Build::of, build -> new EnumMap<>(build.parts));
     }
 

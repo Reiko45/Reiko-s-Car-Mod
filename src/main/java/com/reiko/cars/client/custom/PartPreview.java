@@ -13,8 +13,11 @@ import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +43,8 @@ public final class PartPreview {
         return SHAPES.computeIfAbsent(part, key -> {
             PartSlot slot = PartSlot.of(key.kind()).getFirst();
             // An engine for the ones that bolt to it, and pipes for exhaust tips.
-            Layout layout = Layout.of(FrameKind.of(CarType.MIDSIZE_FRAME), slot.needs().contains(PartSlot.ENGINE)
+            Layout layout = key.kind().group == PartKind.Group.TRAILER ? Layout.of(trailerFor(key), Build.EMPTY)
+                    : Layout.of(FrameKind.of(key.kind().group == PartKind.Group.ADDONS ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME), slot.needs().contains(PartSlot.ENGINE)
                     ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
                     : slot.needs().contains(PartSlot.EXHAUST) ? Build.EMPTY.with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_stock"))) : Build.EMPTY);
             List<Piece> pieces = layout.pieces(slot, key);
@@ -65,6 +69,12 @@ public final class PartPreview {
         });
     }
 
+    /** A trailer to see {@code part} on: a short one if it's any use there. */
+    private static TrailerFrame trailerFor(CustomPart part) {
+        TrailerFrame tandem = TrailerFrame.of(TrailerType.TANDEM_TRAILER_FRAME);
+        return tandem.goesOn(part) ? tandem : TrailerFrame.of(TrailerType.GOOSENECK_TRAILER_FRAME);
+    }
+
     /** Draws {@code part} about (cx, cy), no more than {@code width} by {@code height}, turned to {@code yaw} degrees. */
     public static void draw(GuiGraphics graphics, CustomPart part, float cx, float cy, float width, float height, float yaw) {
         Shape shape = shape(part);
@@ -85,7 +95,7 @@ public final class PartPreview {
             VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(ReikoCars.id(mesh.picture())));
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
-                int color = mesh.bone(face) == PartMesh.BODY ? 0xFF000000 | part.factoryColor() : -1;
+                int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | part.factoryColor() : -1;
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
                     consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)
@@ -95,6 +105,20 @@ public final class PartPreview {
                 }
             }
         }
+        graphics.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
+    }
+
+    /** Draws a trailer on {@code type}'s frame with {@code build} on it, the same way. */
+    public static void draw(GuiGraphics graphics, TrailerType type, Build build, int color, float cx, float cy, float width, float yaw) {
+        CustomCarIcons.Subject subject = CustomCarIcons.Subject.of(type, build, color);
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 150.0F);
+        CustomCarIcons.pose(pose, subject.length(), subject.height(), subject.middle(), width, yaw);
+        Lighting.setupForEntityInInventory();
+        subject.look().draw(pose, graphics.bufferSource(), build, color, Livery.PLAIN, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();

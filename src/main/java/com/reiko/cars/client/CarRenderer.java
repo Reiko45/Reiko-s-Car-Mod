@@ -243,7 +243,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
      * vehicle's sides would read backwards there. Drawn that way (flat, unflipped), turns the vehicle the right way
      * round. In the world, and wherever an entity is drawn as the inventory draws it, this changes nothing.
      */
-    static void unmirrorInGui(PoseStack poseStack) {
+    public static void unmirrorInGui(PoseStack poseStack) {
         if (inGui() && poseStack.last().pose().determinant() > 0.0F) {
             poseStack.scale(-1.0F, 1.0F, 1.0F);
         }

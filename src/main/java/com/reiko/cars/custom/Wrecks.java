@@ -186,6 +186,8 @@ public final class Wrecks {
             case CAGE -> 0.06F;
             case SPOILER -> 0.14F;
             case ROOF_EXTRA -> 0.12F;
+            case WINCH, TOW_GEAR, LIGHT_BAR -> 0.05F;
+            case PLOW -> 0.02F;
             // What's too much trouble to take, or what nobody wants.
             case SUSPENSION, FRONT, REAR -> 0.94F;
             case STEERING, DASHBOARD, ROOF -> 0.86F;
@@ -197,7 +199,7 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA -> even;
+            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

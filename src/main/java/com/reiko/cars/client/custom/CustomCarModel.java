@@ -4,9 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.client.CarWreck;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
@@ -14,6 +16,7 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.TrailerFrame;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -42,13 +45,15 @@ final class CustomCarModel extends CarModel {
     private static final List<CustomLook.Finish> RUSTY_PAINT = List.of(CustomLook.Finish.FADED, CustomLook.Finish.RUST);
     /** Underglow that's switched off: pale glass. */
     private static final int OFF = 0x8A9096;
+    /** A light bar's lamps, switched off. */
+    private static final int UNLIT = 0xFF6E747B;
 
     private final Layout layout;
     private final int frameRust;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
     private final Faces[][] body = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
-    private final Faces[][][] wheels = new Faces[4][2][2];
+    private final Faces[][][] wheels = new Faces[6][2][2];
     /** The jack stands under the corners without a wheel. */
     private final Faces stands = new Faces();
     /** Each slot's paint, and the frame's (the last). */
@@ -62,6 +67,31 @@ final class CustomCarModel extends CarModel {
     private float steer;
     /** Which wheels are turning, on a dyno; null if they all are. */
     private boolean[] driven;
+
+    /** The pieces that move on their own. */
+    private final List<Mover> movers = new java.util.ArrayList<>();
+    private Moves moves = Moves.STILL;
+
+    /**
+     * A piece that moves: what's in {@code slot}, or of a pair of doors, the one on {@code side} (-1 left, 1 right; 0 if there's only
+     * one). Its faces are about {@code hinge}, a point of the layout's: its paint, and the rest of it.
+     */
+    record Mover(PartSlot slot, CustomPart part, int side, float[] hinge, Faces paint, Faces rest) {
+    }
+
+    /** How moving pieces are, this frame. */
+    interface Moves {
+        /** Everything where it's made: shut, down and unlit. A trailer's coupler has no ball under it. */
+        Moves STILL = (mover, pose) -> mover.slot != PartSlot.COUPLER;
+
+        /** Turns {@code pose}, whose zero is {@code mover}'s hinge, to how it is; false if it isn't there at all. */
+        boolean pose(Mover mover, PoseStack pose);
+
+        /** Whether what's in {@code slot} is lit up. */
+        default boolean isLit(PartSlot slot) {
+            return false;
+        }
+    }
 
     /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
     static final class Faces {
@@ -118,28 +148,58 @@ final class CustomCarModel extends CarModel {
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         float[] corner = new float[3];
         float[] face = new float[32];
+        Mover[] moving = new Mover[3];
         for (int i = 0; i < mesh.faces; i++) {
             if (mesh.isUpper(i) && !layout.covered) {
                 continue;
             }
             int bone = mesh.bone(i);
+            Mover mover = null;
+            float[] zero = hub;
+            if (mesh.moves(i)) {
+                int side = piece.fitted.part().is("gate_doors") ? mesh.corners[i * 12] + mesh.corners[i * 12 + 6] < 0.0F ? -1 : 1 : 0;
+                mover = moving[side + 1];
+                if (mover == null) {
+                    mover = moving[side + 1] = new Mover(piece.slot, piece.fitted.part(), side, hinge(piece, side), new Faces(), new Faces());
+                    movers.add(mover);
+                }
+                zero = mover.hinge;
+            }
             CustomLook.Finish finish = CustomLook.finish(frameRust, piece, bone);
             // (Rusty paintwork's drawn twice: its paint, tinted, and then the rust on it, with the trim.)
             for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
                 CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
                 for (int c = 0; c < 4; c++) {
                     layout.corner(piece, i, c, corner);
-                    vertex(face, c, corner[0] - hub[0], corner[1] - hub[1], corner[2] - hub[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
-                            sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0);
+                    vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
+                            sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
                 int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone;
-                if (piece.wheel >= 0) {
+                if (mover != null) {
+                    (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
+                } else if (piece.wheel >= 0) {
                     wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
                 } else {
                     body[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS].add(face, slot);
                 }
             }
         }
+    }
+
+    /** The point a moving piece moves about: its own zero, but for a trailer's gate, which is hinged somewhere along its edge. */
+    private float[] hinge(Piece piece, int side) {
+        TrailerFrame trailer = layout.trailer;
+        if (trailer == null || piece.slot != PartSlot.GATE) {
+            return layout.point(piece, 0.0F, 0.0F, 0.0F);
+        }
+        float foot = trailer.floor - 1.0F;
+        return switch (piece.fitted.part().id()) {
+            case "gate_doors" -> new float[] {side * (trailer.width - 1.3F), foot, trailer.back + 0.1F};
+            case "gate_ramp_door" -> new float[] {0.0F, foot, trailer.back + 0.1F};
+            case "gate_roller" -> new float[] {0.0F, piece.mesh.max[1], trailer.back};
+            case "gate_bar" -> new float[] {1.0F - trailer.width, trailer.sill, trailer.tail - 0.6F};
+            default -> new float[] {0.0F, trailer.sill, trailer.tail};
+        };
     }
 
     private void addStand(float[] head, CustomLook.Sheets sheets) {
@@ -197,6 +257,31 @@ final class CustomCarModel extends CarModel {
         this.onStands = onStands;
         this.near = distance < 48.0;
         this.driven = null;
+        this.moves = Moves.STILL;
+    }
+
+    /** How its moving pieces are. (After {@link #prepare}.) */
+    void move(Moves moves) {
+        this.moves = moves;
+    }
+
+    /** Draws the moving pieces: their paint, or the rest of them; or only what's lit up of them. */
+    private void drawMovers(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, boolean paint, boolean lit) {
+        for (Mover mover : movers) {
+            if (mover.slot == PartSlot.LIGHT_BAR && moves.isLit(mover.slot) != lit || mover.slot != PartSlot.LIGHT_BAR && lit) {
+                continue;
+            }
+            Faces faces = paint ? mover.paint : mover.rest;
+            if (faces.count == 0) {
+                continue;
+            }
+            poseStack.pushPose();
+            poseStack.translate(-mover.hinge[0] / 16.0F, 1.5F - mover.hinge[1] / 16.0F, mover.hinge[2] / 16.0F);
+            if (moves.pose(mover, poseStack)) {
+                write(faces, poseStack.last(), consumer, light, overlay, paint ? colors : null, mover.slot == PartSlot.LIGHT_BAR && !lit ? UNLIT : -1);
+            }
+            poseStack.popPose();
+        }
     }
 
     /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
@@ -218,6 +303,7 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         pass(PartMesh.BODY, poseStack, consumer, light, overlay, colors, 0);
+        drawMovers(poseStack, consumer, light, overlay, true, false);
     }
 
     @Override
@@ -239,11 +325,14 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
         pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, -1);
-        for (int wheel = 0; wheel < 4 && layout.frame != null; wheel++) {
+        if (wheelConsumer != CarWreck.SINK) {
+            drawMovers(poseStack, wheelConsumer, light, overlay, false, false);
+        }
+        for (int wheel = 0; wheel < (layout.frame != null ? 4 : layout.trailer != null ? layout.trailer.axles.length * 2 : 0); wheel++) {
             float[] hub = layout.hub(wheel);
             poseStack.pushPose();
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
-            if (wheel < 2) {
+            if (wheel < 2 && layout.frame != null) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
             }
             write(wheels[wheel][1][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
@@ -277,6 +366,9 @@ final class CustomCarModel extends CarModel {
 
     @Override
     public void renderGlow(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int light, int overlay) {
+        if (moves.isLit(PartSlot.LIGHT_BAR)) {
+            drawMovers(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay, false, true);
+        }
         if (layout.build.has(PartSlot.UNDERGLOW) && near) {
             boolean on = ((CustomCar) car).isGlowing();
             renderGlow(on ? Underglow.of((CustomCar) car, partialTick) : null, poseStack,

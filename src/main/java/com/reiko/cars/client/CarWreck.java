@@ -36,7 +36,7 @@ import org.joml.Vector3f;
  * The model's faces come in four vertices at a time, already placed by the pose; this works in the model's own frame,
  * the pose undone, where y runs down from the ground at 1.501 blocks.
  */
-final class CarWreck {
+public final class CarWreck {
     static final int STAGES = 4;
     // What a pass through {@link #bend} does besides bending.
     /** Nothing else. */
@@ -51,7 +51,7 @@ final class CarWreck {
     static final int SIGNAL = 4;
 
     /** Takes whatever it's given and draws nothing: for the wheels, in the passes that draw over the bodywork. */
-    static final VertexConsumer SINK = new Sink();
+    public static final VertexConsumer SINK = new Sink();
 
     private final ResourceLocation source;
     private final CarGlass glass;

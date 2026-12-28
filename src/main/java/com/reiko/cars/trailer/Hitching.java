@@ -1,6 +1,7 @@
 package com.reiko.cars.trailer;
 
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.custom.CustomTrailer;
 import com.reiko.cars.mail.MailService;
 import com.reiko.cars.toll.TollService;
 import com.reiko.cars.tow.Towing;
@@ -66,9 +67,20 @@ public final class Hitching {
     private Hitching() {
     }
 
+    /**
+     * Whether the hitch key gets {@code car} onto or off a trailer whatever else it would do there: up against the ramp of one
+     * somebody's built, which takes machines and work trucks too, or on it.
+     */
+    private static boolean loadsFirst(CarEntity car, Player driver) {
+        return car.getVehicle() instanceof CustomTrailer || haulerFor(car, driver) instanceof CustomTrailer;
+    }
+
     /** What the hitch key would do for {@code driver} driving {@code car}, or null if nothing. Works on either side. */
     @Nullable
     public static Action available(CarEntity car, Player driver) {
+        if (loadsFirst(car, driver)) {
+            return car.isPassenger() ? Action.UNLOAD : Action.LOAD;
+        }
         if (TollService.gateAhead(car) != null) {
             return Action.TOLL;
         }
@@ -131,7 +143,7 @@ public final class Hitching {
         if (car.getVehicle() instanceof TrailerEntity) {
             return Action.UNLOAD;
         }
-        if (car.hasTowBall()) {
+        if (car.canTowTrailers()) {
             if (car.trailer() != null) {
                 return Action.UNHITCH;
             }
@@ -148,14 +160,17 @@ public final class Hitching {
      */
     @Nullable
     public static TrailerEntity hitchable(CarEntity tractor, Player driver) {
-        Vec3 hitch = tractor.hitchPoint();
-        return tractor.level().getEntitiesOfClass(TrailerEntity.class, new AABB(hitch, hitch).inflate(8.0),
+        Vec3 around = tractor.position();
+        return tractor.level().getEntitiesOfClass(TrailerEntity.class, new AABB(around, around).inflate(12.0),
                         trailer -> !trailer.isPassenger() && trailer.isAlive() && trailer.canBeUsedBy(driver)
-                                && tractor.canTow(trailer.trailerType())
-                                && horizontalDistance(trailer.coupler(), hitch) <= HITCH_REACH
-                                && Math.abs(trailer.coupler().y - hitch.y) <= 1.0
-                                && Math.abs(Mth.wrapDegrees(trailer.getYRot() - tractor.getYRot())) <= HITCH_ANGLE)
-                .stream().min(Comparator.comparingDouble(trailer -> horizontalDistance(trailer.coupler(), hitch))).orElse(null);
+                                && tractor.canTow(trailer.trailerType()) && isOverHitch(tractor, trailer))
+                .stream().min(Comparator.comparingDouble(trailer -> horizontalDistance(trailer.coupler(), tractor.hitchPoint(trailer.trailerType())))).orElse(null);
+    }
+
+    private static boolean isOverHitch(CarEntity tractor, TrailerEntity trailer) {
+        Vec3 hitch = tractor.hitchPoint(trailer.trailerType());
+        return horizontalDistance(trailer.coupler(), hitch) <= HITCH_REACH + trailer.hitchReach() && Math.abs(trailer.coupler().y - hitch.y) <= 1.0
+                && Math.abs(Mth.wrapDegrees(trailer.getYRot() - tractor.getYRot())) <= HITCH_ANGLE;
     }
 
     /** The car hauler {@code car} could drive onto: one with room, whose back end its front is up against. */
@@ -163,8 +178,7 @@ public final class Hitching {
     public static TrailerEntity haulerFor(CarEntity car, Player driver) {
         Vec3 front = car.position().add(car.forward().scale(car.carType().length / 2.0));
         return car.level().getEntitiesOfClass(TrailerEntity.class, car.getBoundingBox().inflate(TrailerType.MAX_LENGTH),
-                        hauler -> hauler.trailerType().carSlots > 0 && hauler.isAlive() && hauler.cars().size() < hauler.trailerType().carSlots
-                                && hauler.canBeUsedBy(driver) && car.carType().fitsOnHauler() && car.trailer() == null
+                        hauler -> hauler.isAlive() && hauler.canBeUsedBy(driver) && hauler.takes(car) && car.trailer() == null
                                 && horizontalDistance(hauler.rear(), front) <= LOAD_REACH
                                 && Math.abs(hauler.rear().y - front.y) <= 1.5
                                 && Math.abs(Mth.wrapDegrees(hauler.getYRot() - car.getYRot())) <= 60.0F)
@@ -183,6 +197,10 @@ public final class Hitching {
         }
         if (!(player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != player) {
             player.displayClientMessage(Component.translatable("trailer.reikocars.drive_first"), true);
+            return;
+        }
+        if (loadsFirst(car, player)) {
+            load(player, car);
             return;
         }
         if (TollService.use(player, car)) {
@@ -236,7 +254,7 @@ public final class Hitching {
             default -> {
             }
         }
-        if (car.carType().isTractor() || (car.hasTowBall() && !(car.getVehicle() instanceof TrailerEntity)
+        if (car.carType().isTractor() || (car.canTowTrailers() && !(car.getVehicle() instanceof TrailerEntity)
                 && (car.trailer() != null || hitchable(car, player) != null))) {
             TrailerEntity hitched = car.trailer();
             if (hitched != null) {
@@ -250,10 +268,8 @@ public final class Hitching {
                 player.displayClientMessage(Component.translatable("trailer.reikocars.nothing_to_hitch"), true);
                 return;
             }
-            if (trailer.isBrokenDown()) {
-                // A trailer with a part worn out can't be towed: it has to be fixed where it stands.
-                player.displayClientMessage(Component.translatable("trailer.reikocars.too_worn_to_hitch", trailer.getDisplayName(),
-                        trailer.condition().brokenPart().displayName()), true);
+            if (!trailer.canBeTowed()) {
+                player.displayClientMessage(trailer.whyNotTowed(), true);
                 return;
             }
             trailer.startRiding(car, true);
@@ -265,6 +281,11 @@ public final class Hitching {
             }
             return;
         }
+        load(player, car);
+    }
+
+    /** Drives {@code car} onto the trailer it's up against, or off the one it's on. */
+    private static void load(ServerPlayer player, CarEntity car) {
         if (car.getVehicle() instanceof TrailerEntity hauler) {
             unload(player, car, hauler);
             return;
@@ -277,7 +298,7 @@ public final class Hitching {
         car.stopDead();
         car.startRiding(hauler, true);
         clank(hauler, 1.3F);
-        player.displayClientMessage(Component.translatable("trailer.reikocars.loaded", hauler.cars().size(), hauler.trailerType().carSlots), true);
+        hauler.loaded(car, player);
     }
 
     /** Rolls {@code car} off the back of {@code hauler}, turned to drive away. */

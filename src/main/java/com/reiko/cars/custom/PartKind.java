@@ -60,11 +60,28 @@ public enum PartKind {
     VALVETRAIN(Group.ENGINE, 2, true),
     TIMING(Group.ENGINE, 2, true),
     FLYWHEEL(Group.ENGINE, 3, true),
-    COVERS(Group.ENGINE, 2, false);
+    COVERS(Group.ENGINE, 2, false),
+    // What goes on a trailer's frame: see TrailerFrame. (Its wheels are the same RIMs and TIREs a car has.)
+    COUPLER(Group.TRAILER, 4, false),
+    JACK(Group.TRAILER, 3, false),
+    AXLE(Group.TRAILER, 4, true),
+    TRAILER_BRAKES(Group.TRAILER, 2, true),
+    TRAILER_FENDERS(Group.TRAILER, 2, false),
+    DECK(Group.TRAILER, 6, false),
+    SIDES(Group.TRAILER, 6, false),
+    GATE(Group.TRAILER, 2, false),
+    TRAILER_TOP(Group.TRAILER, 4, false),
+    TONGUE(Group.TRAILER, 3, false),
+    TRAILER_LIGHTS(Group.TRAILER, 2, false),
+    // What a truck can be put to work with: see the addon package.
+    WINCH(Group.ADDONS, 4, true),
+    PLOW(Group.ADDONS, 4, false),
+    TOW_GEAR(Group.ADDONS, 4, false),
+    LIGHT_BAR(Group.ADDONS, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR;
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -94,7 +111,8 @@ public enum PartKind {
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
-        return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW;
+        return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
+                && this != DECK && this != TRAILER_TOP;
     }
 
     static PartKind byId(String id) {

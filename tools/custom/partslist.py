@@ -46,7 +46,7 @@ And the parts inside one (com.reiko.cars.custom.EnginePower):
   lope     how lumpy it idles, 0 to 1                     oils    how fast it wears (1)
   spin     getting away from a standstill, as a share     rotary  1 if it only goes in a rotary; diesel 1 for diesels only
 
-And a trailer's (com.reiko.cars.custom.trailer.TrailerStats):
+And a trailer's (com.reiko.cars.custom.TrailerStats):
 
   hitch    a coupler or jack: 0 for a tow ball's trailers, 1 for a fifth wheel's
   bear     the kilograms a coupler, an axle or a deck takes
@@ -557,7 +557,7 @@ PARTS |= {
     "tongue_spare": ("Trailer Spare", 20, "2 iron, 1 tire", dict(spare=1), "Bolted to a post. It goes on by itself when a trailer tire wears out."),
     "tongue_winch": ("Loading Winch", 26, "5 iron, 1 iron_gear, 2 string", dict(shift=1), "Pulls aboard what won't drive aboard."),
     "tongue_propane": ("Propane Bottles", 30, "5 iron, 1 copper", dict(), "Two of them, on a tray. Please don't."),
-    "tongue_generator": ("Generator", 48, "8 iron, 1 iron_gear, 4 copper, 3 redstone", dict(power=.25), "Keeps the battery of whatever's towing it full."),
+    "tongue_generator": ("Generator", 48, "8 iron, 1 iron_gear, 4 copper, 3 redstone", dict(tops_up=.25), "Keeps the battery of whatever's towing it full."),
     "tongue_headboard": ("Headboard", 30, "6 iron, 2 bars", dict(), "Stops what comes forward, with a window to look back through."),
     "tlight_square": ("Square Trailer Lights", 3, "1 iron, 1 red, 1 redstone", dict(), "The ones every trailer comes with."),
     "tlight_round": ("Round Trailer Lights", 4, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Three a side, in chrome rings."),
@@ -577,8 +577,8 @@ PARTS |= {
     "plow_highway": ("Highway Plow", 260, "3 iron_block, 2 piston, 2 yellow", dict(clear=3, throw=5, deep=1.2), "Off a county truck. It rolls the snow like surf and throws it over the hedge."),
     "tow_ball": ("Receiver Hitch", 22, "6 iron", dict(ball=1), "A tow ball for any truck, whatever its bumper."),
     "tow_hook": ("Tow Hook and Strap", 24, "6 iron, 6 string", dict(strap=1), "Hook a car up behind you and pull it home on its own wheels."),
-    "tow_crane": ("Hand-Cranked Tow Crane", 120, "12 iron, 2 iron_gear, 3 chain", dict(lift=1), "How it was done in 1930. Lifts a car by its front axle."),
-    "tow_boom": ("Tow Boom", 170, "2 iron_block, 3 iron_gear, 2 piston, 2 chain", dict(lift=1, ball=1), "A wheel lift, a boom and two beacons: a wrecker, for the back of any truck."),
+    "tow_crane": ("Hand-Cranked Tow Crane", 120, "12 iron, 2 iron_gear, 3 chain", dict(hoist=1), "How it was done in 1930. Lifts a car by its front axle."),
+    "tow_boom": ("Tow Boom", 170, "2 iron_block, 3 iron_gear, 2 piston, 2 chain", dict(hoist=1, ball=1), "A wheel lift, a boom and two beacons: a wrecker, for the back of any truck."),
     "tow_fifth": ("Fifth-Wheel Hitch", 90, "12 iron, 1 iron_gear", dict(fifth=1), "A plate for a kingpin. Pickups pull goosenecks with it, and heavy haulers semi trailers too."),
     "lightbar_led": ("LED Light Bar", 6, "3 iron, 2 glass, 4 quartz, 2 redstone", dict(beam=28, current=.01), "Twelve lamps in a stick. Lights the road twice as far."),
     "lightbar_curved": ("Curved Light Bar", 8, "3 iron, 3 glass, 6 quartz, 2 redstone", dict(beam=32, current=.015), "Bent to follow the roof, and brighter still."),

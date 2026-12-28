@@ -3,11 +3,10 @@ package com.reiko.cars.client.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.car.CarItem;
-import com.reiko.cars.car.CarType;
-import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCarItem;
-import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.CustomTrailerItem;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.trailer.TrailerItem;
 import com.reiko.cars.tuning.Livery;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -19,7 +18,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
-/** Draws a frame or a custom car as an item: with whatever's been built on it, in its own colors. */
+/** Draws a frame, a custom car or a custom trailer as an item: with whatever's been built on it, in its own colors. */
 public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** What the items' extensions hand out. (It can't be made until the game's further on.) */
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
@@ -40,16 +39,17 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
 
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (!(stack.getItem() instanceof CustomCarItem item)) {
+        CustomCarIcons.Subject subject;
+        if (stack.getItem() instanceof CustomCarItem item) {
+            subject = CustomCarIcons.Subject.of(item.carType(), CustomCarItem.build(stack), CustomCarItem.rust(stack), CarItem.colorOf(stack, item.carType()),
+                    stack.getOrDefault(ModDataComponents.LIVERY.get(), Livery.PLAIN));
+        } else if (stack.getItem() instanceof CustomTrailerItem item) {
+            subject = CustomCarIcons.Subject.of(item.trailerType(), CustomCarItem.build(stack), TrailerItem.colorOf(stack, item.trailerType()));
+        } else {
             return;
         }
-        CarType type = item.carType();
-        Build build = CustomCarItem.build(stack);
-        int rust = CustomCarItem.rust(stack);
-        int color = CarItem.colorOf(stack, type);
-        Livery livery = stack.getOrDefault(ModDataComponents.LIVERY.get(), Livery.PLAIN);
         if (context == ItemDisplayContext.GUI) {
-            ResourceLocation icon = CustomCarIcons.of(type, build, rust, color, livery);
+            ResourceLocation icon = CustomCarIcons.of(subject);
             if (icon != null) {
                 VertexConsumer consumer = buffers.getBuffer(RenderType.text(icon));
                 PoseStack.Pose last = pose.last();
@@ -60,13 +60,12 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
             }
             return;
         }
-        FrameKind frame = FrameKind.of(type);
         pose.pushPose();
         pose.translate(0.5F, 0.5F, 0.5F);
-        float scale = 1.0F / type.length;
+        float scale = 1.0F / subject.length();
         pose.scale(scale, scale, scale);
-        pose.translate(0.0F, -type.height * 0.5F, -(frame.nose + frame.tail) / 32.0F);
-        CustomLook.of(type, build, rust).draw(pose, buffers, build, color, livery, light, overlay,
+        pose.translate(0.0F, -subject.height() * 0.5F, -subject.middle());
+        subject.look().draw(pose, buffers, subject.build(), subject.color(), subject.livery(), light, overlay,
                 context.firstPerson() || context == ItemDisplayContext.FIXED ? 30.0 : 60.0, false);
         pose.popPose();
     }

@@ -22,7 +22,19 @@ public enum TrailerType {
     /** The camper's big brother, for the semi: a bedroom over the fifth wheel and a slide-out. */
     FIFTH_WHEEL_CAMPER(      Hitch.FIFTH_WHEEL, 9.0f, 2.4f,  4.15f, 0xF4F1E8, 5,         0,    0,    0,         true),
     /** A cattle trailer for the semi: twice the livestock trailer's pens. */
-    SEMI_LIVESTOCK_TRAILER(  Hitch.FIFTH_WHEEL, 9.0f, 2.4f,  3.75f, 0xC9CED4, 0,         0,    0,    6,         false);
+    SEMI_LIVESTOCK_TRAILER(  Hitch.FIFTH_WHEEL, 9.0f, 2.4f,  3.75f, 0xC9CED4, 0,         0,    0,    6,         false),
+
+    // Bare frames, to build a trailer of your own on: see com.reiko.cars.custom.CustomTrailer, whose parts say what it holds, and
+    // TrailerFrame for where everything is. (These sizes are the frame's own.)
+    SMALL_TRAILER_FRAME(     Hitch.BALL,        2.75f,   1.5625f, 0.7375f, 0x2B2E33),
+    TANDEM_TRAILER_FRAME(    Hitch.BALL,        4.75f,   1.7f,    0.7625f, 0x2B2E33),
+    LONG_TRAILER_FRAME(      Hitch.BALL,        6.75f,   2.125f,  1.075f,  0x2B2E33),
+    GOOSENECK_TRAILER_FRAME( Hitch.FIFTH_WHEEL, 7.0f,    2.125f,  1.25f,   0x2B2E33),
+    SEMI_TRAILER_FRAME(      Hitch.FIFTH_WHEEL, 9.0f,    2.125f,  1.3f,    0x2B2E33),
+    LOWBOY_TRAILER_FRAME(    Hitch.FIFTH_WHEEL, 10.625f, 2.125f,  0.98f,   0x2B2E33);
+
+    /** The ones that come finished, from a Car Workbench. */
+    public static final TrailerType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(TrailerType[]::new);
 
     /** What a trailer hitches to. */
     public enum Hitch {
@@ -41,7 +53,7 @@ public enum TrailerType {
     /** A tow ball's height, in pixels: every pickup and SUV's ball is at this height, so any bumper-pull fits any. */
     public static final int BALL_HEIGHT = 10;
     /** The longest trailer's length: how far out to look for trailers whose body may reach something. */
-    public static final float MAX_LENGTH = 9.0f;
+    public static final float MAX_LENGTH = 10.625f;
 
     // The car hauler's deck, in pixels: its height, and where the middle of each car sits (ahead of the middle).
     public static final int DECK_HEIGHT = 22;
@@ -63,9 +75,20 @@ public enum TrailerType {
     public final int stockRows;
     /** A camper: a bed, cupboards, a stove, and a camp that unfolds when it's parked. */
     public final boolean camper;
+    private final boolean custom;
+
+    /** (A custom trailer's hold always has six rows; how many can be used is up to what's built on it.) */
+    TrailerType(Hitch hitch, float length, float width, float height, int defaultColor) {
+        this(hitch, length, width, height, defaultColor, 6, 0, 0, 0, false, true);
+    }
 
     TrailerType(Hitch hitch, float length, float width, float height, int defaultColor, int cargoRows, int tankBuckets, int carSlots,
             int stockRows, boolean camper) {
+        this(hitch, length, width, height, defaultColor, cargoRows, tankBuckets, carSlots, stockRows, camper, false);
+    }
+
+    TrailerType(Hitch hitch, float length, float width, float height, int defaultColor, int cargoRows, int tankBuckets, int carSlots,
+            int stockRows, boolean camper, boolean custom) {
         this.hitch = hitch;
         this.length = length;
         this.width = width;
@@ -76,11 +99,17 @@ public enum TrailerType {
         this.carSlots = carSlots;
         this.stockRows = stockRows;
         this.camper = camper;
+        this.custom = custom;
     }
 
     /** The registry name, like {@code box_trailer}. */
     public String id() {
         return id;
+    }
+
+    /** A bare frame to build on, rather than a finished trailer. */
+    public boolean isCustom() {
+        return custom;
     }
 
     /** A semi trailer, which hitches to a fifth wheel. */
@@ -103,7 +132,7 @@ public enum TrailerType {
         return switch (this) {
             case CAMPER -> 64 / 16.0;
             case LIVESTOCK_TRAILER -> 58 / 16.0;
-            default -> KINGPIN_FORWARD / 16.0;
+            default -> (custom ? -com.reiko.cars.custom.TrailerFrame.of(this).coupler : KINGPIN_FORWARD) / 16.0;
         };
     }
 
@@ -126,7 +155,7 @@ public enum TrailerType {
         return switch (this) {
             case CAMPER, LIVESTOCK_TRAILER -> 6 / 16.0;
             case FIFTH_WHEEL_CAMPER -> 7 / 16.0;
-            default -> SEMI_WHEEL_RADIUS / 16.0;
+            default -> (custom ? com.reiko.cars.custom.TrailerFrame.of(this).wheel : SEMI_WHEEL_RADIUS) / 16.0;
         };
     }
 
@@ -135,14 +164,18 @@ public enum TrailerType {
         return hitch == Hitch.BALL ? 85.0F : 100.0F;
     }
 
-    /** The width (and depth) of each of the trailer's two end parts, which cover its length beyond the hitbox. */
+    /** The width (and depth) of each of the trailer's end parts, which cover its length beyond the hitbox. */
     public float partWidth() {
-        return isSemiTrailer() ? 3.2F : width;
+        return isSemiTrailer() && !custom ? 3.2F : width;
     }
 
-    /** How far ahead of and behind the middle the two end parts are. */
-    public double partOffset() {
-        return isSemiTrailer() ? 3.0 : length / 2.0 - width / 2.0;
+    /** How far ahead of the middle each part that covers its length is (behind it, if that's below zero). */
+    public double[] partOffsets() {
+        if (custom) {
+            return com.reiko.cars.custom.TrailerFrame.of(this).partOffsets();
+        }
+        double off = isSemiTrailer() ? 3.0 : length / 2.0 - width / 2.0;
+        return new double[] {off, -off};
     }
 
     /** How far ahead of the trailer's middle car slot {@code slot}'s car sits, in blocks. */

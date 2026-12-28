@@ -416,6 +416,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return type.hasTowBall();
     }
 
+    /** What it weighs, in kilograms, near enough: by its size, and twice that for a machine. */
+    public double mass() {
+        return 117.0 * type.length * type.width * type.height * (type.isMachine() ? 2.0 : 1.0);
+    }
+
     /** Whether it can pull any trailer at all. */
     public boolean canTowTrailers() {
         return type.isTractor() || hasTowBall();
@@ -437,6 +442,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Where a trailer hitches: see {@link CarType#hitchOffset}. */
     public Vec3 hitchOffset() {
         return type.hitchOffset();
+    }
+
+    /** Where one of {@code trailer}'s sort does. (It's the same place for them all, unless it has a fifth wheel and a ball.) */
+    public Vec3 hitchOffset(com.reiko.cars.trailer.TrailerType trailer) {
+        return hitchOffset();
     }
 
     /** Where its exhaust stacks' tops are, if it has any: see {@link CarType#exhaustStacks}. */
@@ -624,22 +634,20 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public boolean isBrokenDown() {
-        if (!CarsConfig.get(CarsConfig.BREAKDOWNS)) {
-            return false;
-        }
         TrailerEntity towed = trailer();
-        return condition().brokenPart() != null || (towed != null && towed.isBrokenDown());
+        return CarsConfig.get(CarsConfig.BREAKDOWNS) && condition().brokenPart() != null || towed != null && !towed.canBeTowed();
     }
 
     /** What's broken down, for the driver: one of the car's parts, or its trailer's. */
     private Component brokenDownMessage() {
         Part own = condition().brokenPart();
-        if (own != null) {
+        if (own != null && CarsConfig.get(CarsConfig.BREAKDOWNS)) {
             return Component.translatable("car.reikocars.broke_down." + own.id());
         }
         TrailerEntity towed = trailer();
         Part trailers = towed == null ? null : towed.condition().brokenPart();
-        return Component.translatable("car.reikocars.trailer_broke_down." + (trailers == null ? Part.BODY : trailers).id());
+        return towed != null && trailers == null ? towed.whyNotTowed()
+                : Component.translatable("car.reikocars.trailer_broke_down." + (trailers == null ? Part.BODY : trailers).id());
     }
 
     /** A car has every part, but an electric one has no oil to change, a motorcycle no windows, and a machine on tracks no tires. */
@@ -766,7 +774,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         double rate = CarsConfig.get(CarsConfig.WEAR);
-        double load = trailer() != null ? 1.4 : towed() != null ? 1.3 : 1.0;
+        double load = haulage();
         if ((brakeSpeed > 0.0F || skidSpeed > 0.0F) && tickCount - lastBrakeReport >= REPORT_INTERVAL) {
             // At most what the brakes could take off in two seconds.
             double most = braking() * 1.5 * 40;
@@ -1669,14 +1677,19 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private void openBed(ServerPlayer player) {
         Component title = Component.translatable(storageKey());
         int rows = storageRows();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> switch (rows) {
-            case 1 -> new ChestMenu(MenuType.GENERIC_9x1, id, inventory, bed, 1);
-            case 2 -> new ChestMenu(MenuType.GENERIC_9x2, id, inventory, bed, 2);
-            case 4 -> new ChestMenu(MenuType.GENERIC_9x4, id, inventory, bed, 4);
-            case 5 -> new ChestMenu(MenuType.GENERIC_9x5, id, inventory, bed, 5);
-            case 6 -> ChestMenu.sixRows(id, inventory, bed);
-            default -> ChestMenu.threeRows(id, inventory, bed);
-        }, title));
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> chest(id, inventory, bed, rows), title));
+    }
+
+    /** A chest's screen for the first {@code rows} rows of {@code hold}. */
+    public static ChestMenu chest(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.Container hold, int rows) {
+        return switch (rows) {
+            case 1 -> new ChestMenu(MenuType.GENERIC_9x1, id, inventory, hold, 1);
+            case 2 -> new ChestMenu(MenuType.GENERIC_9x2, id, inventory, hold, 2);
+            case 4 -> new ChestMenu(MenuType.GENERIC_9x4, id, inventory, hold, 4);
+            case 5 -> new ChestMenu(MenuType.GENERIC_9x5, id, inventory, hold, 5);
+            case 6 -> ChestMenu.sixRows(id, inventory, hold);
+            default -> ChestMenu.threeRows(id, inventory, hold);
+        };
     }
 
     /** The truck bed's items, or an empty container for cars without one. */
@@ -1739,6 +1752,17 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Towing.towed(this);
     }
 
+    /** What it picks up other cars with, or null if it isn't a tow truck. */
+    @Nullable
+    public Towing.Rig towRig() {
+        return type == CarType.FLATBED ? Towing.FLATBED : type == CarType.WRECKER ? Towing.WRECKER : null;
+    }
+
+    /** Whether what it tows with is any good for {@code car}, as big and heavy as that is. */
+    public boolean picksUp(CarEntity car) {
+        return car.carType().towableBy(type);
+    }
+
     /** Nose-up tilt while hanging off a wrecker's wheel-lift, in degrees. */
     public float towPitch(float partialTick) {
         return Mth.lerp(partialTick, towPitchO, towPitch);
@@ -1769,6 +1793,17 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return position().add(hitchOffset().yRot(-getYRot() * Mth.DEG_TO_RAD));
     }
 
+    /** Where one of {@code trailer}'s sort does. */
+    public Vec3 hitchPoint(com.reiko.cars.trailer.TrailerType trailer) {
+        return position().add(hitchOffset(trailer).yRot(-getYRot() * Mth.DEG_TO_RAD));
+    }
+
+    /** How much harder its engine works for what it's pulling. */
+    private double haulage() {
+        TrailerEntity trailer = trailer();
+        return trailer != null ? 1.0 + 0.4 * trailer.pull() : towed() != null ? 1.3 : 1.0;
+    }
+
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         if (passenger instanceof TrailerEntity trailer) {
@@ -1778,7 +1813,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (type.isCrane()) {
                 return machine != null && !machine.carrying();
             }
-            return type.isTowTruck() && towed() == null && car.carType().towableBy(type);
+            return towRig() != null && towed() == null && picksUp(car);
         }
         return riders().size() < seatCount();
     }
@@ -1949,15 +1984,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 setInput(false, false, false, false, false);
             }
             drive();
+            Vec3 shift = pivotShift.add(hauledAlong());
             Vec3 before = position();
-            Vec3 intended = getDeltaMovement().add(pivotShift);
+            Vec3 intended = getDeltaMovement().add(shift);
             boolean endsWereClear = !endsBlocked();
             TrailerEntity towing = trailer();
             boolean trailerWasClear = towing == null || !towing.blockedAt(new TrailerEntity.Pose(towing.position(), towing.getYRot()));
-            // The pivot shift moves the car but isn't speed: it mustn't carry over into next tick's velocity.
-            move(MoverType.SELF, getDeltaMovement().add(pivotShift));
+            // The pivot shift and a winch's pull move the car but aren't speed: they mustn't carry over into next tick's velocity.
+            move(MoverType.SELF, getDeltaMovement().add(shift));
             if (endsWereClear && endsBlocked() || trailerWasClear && towing != null
-                    && towing.blockedAt(towing.poseBehind(hitchPoint(), getYRot()))) {
+                    && towing.blockedAt(towing.poseBehind(hitchPoint(towing.trailerType()), getYRot()))) {
                 // A long vehicle's nose or tail ran into a wall, or its trailer did: stop it there, as its hitbox alone
                 // wouldn't.
                 noteImpact(Math.abs(speed), speed >= 0.0 ? 0.0F : Mth.PI);
@@ -1984,6 +2020,46 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
+    /** How a winch is moving it this tick, on whichever side works out where it goes; null if none is. */
+    @Nullable
+    private Vec3 hauledBy;
+    private float hauledTurn;
+
+    /** A winch moves it by {@code way}, and turns it {@code turn} degrees, as it next moves: told every tick, for as long as it pulls. */
+    public void haul(Vec3 way, float turn) {
+        hauledBy = way;
+        hauledTurn = turn;
+    }
+
+    /** What it's moved by that way, once. One that's pulled up something steep hangs on the rope: it doesn't fall meanwhile. */
+    private Vec3 hauledAlong() {
+        Vec3 way = hauledBy;
+        if (way == null) {
+            return Vec3.ZERO;
+        }
+        hauledBy = null;
+        setYRot(getYRot() + hauledTurn);
+        if (way.y > 0.0) {
+            setDeltaMovement(getDeltaMovement().multiply(1.0, 0.0, 1.0));
+        }
+        return way;
+    }
+
+    /** How much of its top speed what it's working with leaves it: less with a plow down. */
+    protected double workPace() {
+        return 1.0;
+    }
+
+    /** How far ahead the lamps on its roof reach, in blocks, if there are any and they're lit; or 0. */
+    protected double longBeam() {
+        return 0.0;
+    }
+
+    /** Whether there's a light flashing on its roof. */
+    protected boolean flashesAmber() {
+        return false;
+    }
+
     /** Ticks it's been sat still, with nobody at the wheel, on the server. */
     private int restTicks;
 
@@ -1993,7 +2069,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      */
     private boolean restingNow() {
         boolean still = !level().isClientSide && getControllingPassenger() == null && Math.abs(speed) < 1.0E-4 && onGround() && !isInWater()
-                && !isInLava() && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
+                && !isInLava() && hauledBy == null && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
         restTicks = still ? restTicks + 1 : 0;
         return still && restTicks % 20 != 0;
     }
@@ -2036,6 +2112,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (machine != null) {
             top = machine.limit(top);
         }
+        top *= workPace();
         double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires;
         double brakes = braking() * tuned.braking() * wear.braking() * tires;
         if (machine == null && towed() != null) {
@@ -2044,12 +2121,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         TrailerEntity towed = trailer();
         if (towed != null) {
-            top *= towedSpeed(); // pulling a trailer: slower, and slower to get going
-            accel *= towedAcceleration();
+            double pull = towed.pull();
+            top *= Math.pow(towedSpeed(), pull); // pulling a trailer: slower, and slower to get going
+            accel *= Math.pow(towedAcceleration(), pull);
             // A trailer's worn brakes and bald tires don't help stop the rig; a battered one drags.
-            CarCondition trailerWear = towed.condition();
-            brakes *= 0.4 + 0.6 * trailerWear.braking() * trailerWear.grip();
-            top *= 0.5 + 0.5 * trailerWear.drag();
+            brakes *= towed.braking();
+            top *= 0.5 + 0.5 * towed.condition().drag();
         }
         boolean anchored = machine != null && machine.anchored() || isHeld();
         boolean engine = getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
@@ -2307,7 +2384,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (driver instanceof net.minecraft.server.level.ServerPlayer player && moved > 0.0) {
             com.reiko.cars.advancement.CarAdvancements.drove(player, this, moved);
         }
-        double load = trailer() != null ? 1.4 : towed() != null ? 1.3 : 1.0;
+        double load = haulage();
         if (driver != null && fuel > 0 && canRun() && !isBrokenDown() && keyedIn()) {
             haul(driver, moved);
             // An electric car draws next to nothing standing still.

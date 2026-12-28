@@ -10,6 +10,7 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
 import java.util.List;
@@ -78,6 +79,11 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 registration.registerSubtypeInterpreter(ModItems.car(type), new Subtype(ModDataComponents.BUILD.get()));
+            }
+        }
+        for (TrailerType type : TrailerType.values()) {
+            if (type.isCustom()) {
+                registration.registerSubtypeInterpreter(ModItems.trailer(type), new Subtype(ModDataComponents.BUILD.get()));
             }
         }
     }

@@ -74,9 +74,10 @@ public final class ModItems {
             PARTS.put(type, parts);
         }
         for (TrailerType type : TrailerType.values()) {
-            TRAILERS.put(type, ITEMS.register(type.id(), () -> new TrailerItem(type, new Item.Properties().stacksTo(1))));
+            TRAILERS.put(type, ITEMS.register(type.id(), () -> type.isCustom() ? new com.reiko.cars.custom.CustomTrailerItem(type, new Item.Properties().stacksTo(1))
+                    : new TrailerItem(type, new Item.Properties().stacksTo(1))));
         }
-        for (TrailerType type : TrailerType.values()) {
+        for (TrailerType type : TrailerType.PRESETS) {
             TRAILER_BODIES.put(type, ITEMS.register(type.id() + "_body", () -> new TrailerPartItem(type, new Item.Properties().stacksTo(16))));
         }
     }

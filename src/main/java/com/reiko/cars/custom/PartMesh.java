@@ -23,8 +23,12 @@ public final class PartMesh {
     public static final int SIGNAL_RIGHT = 4;
     /** Underglow: it shines, in its paint's color. */
     public static final int GLOW = 5;
+    /** What moves on its own: a gate, a jack's leg, a plow's blade. And the same, in the part's paint. */
+    public static final int MOVE = 6;
+    public static final int MOVE_PAINT = 7;
     private static final int UP_PAINT = 5;
     private static final int GLOW_IN_FILE = 8;
+    private static final int MOVE_PAINT_IN_FILE = 10;
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 
@@ -75,7 +79,7 @@ public final class PartMesh {
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
             details = java.util.Arrays.copyOf(details, faces + count);
-            painted |= bone == BODY || bone == UP_PAINT || bone == GLOW_IN_FILE && !part.equals("underglow_rainbow");
+            painted |= bone == BODY || bone == UP_PAINT || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !part.equals("underglow_rainbow");
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
                 details[face] = detail;
@@ -131,9 +135,14 @@ public final class PartMesh {
         return "custom/" + part + "/" + model + ".png";
     }
 
-    /** The bone face {@code face} is on, {@link #BODY} to {@link #GLOW}. */
+    /** The bone face {@code face} is on, {@link #BODY} to {@link #MOVE_PAINT}. */
     public int bone(int face) {
-        return bones[face] == GLOW_IN_FILE ? GLOW : isUpper(face) ? bones[face] - UP_PAINT : bones[face];
+        return bones[face] >= GLOW_IN_FILE ? GLOW + bones[face] - GLOW_IN_FILE : isUpper(face) ? bones[face] - UP_PAINT : bones[face];
+    }
+
+    /** Whether face {@code face} is on a piece that moves on its own. */
+    public boolean moves(int face) {
+        return bones[face] > GLOW_IN_FILE;
     }
 
     /** Whether face {@code face} is only there under a closed roof. */

@@ -31,7 +31,7 @@ public final class TrailerPart extends PartEntity<TrailerEntity> {
         CHAIR
     }
 
-    private final EntityDimensions size;
+    private EntityDimensions size;
     private final Role role;
     /** Which chair, for a chair. */
     private final int index;
@@ -42,6 +42,14 @@ public final class TrailerPart extends PartEntity<TrailerEntity> {
         this.role = role;
         this.index = index;
         refreshDimensions();
+    }
+
+    /** Makes it this high, if it isn't already. */
+    void setHeight(float height) {
+        if (size.height() != height) {
+            size = EntityDimensions.scalable(size.width(), height);
+            refreshDimensions();
+        }
     }
 
     /** Whether this is the front part, over the kingpin, which a semi backs under to hitch. */

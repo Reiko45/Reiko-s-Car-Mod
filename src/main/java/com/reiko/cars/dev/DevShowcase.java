@@ -700,7 +700,7 @@ public final class DevShowcase {
                 spawned(level, CarType.PICKUP_TRUCK, -12.5, -16.5, -90.0F, 0.5);
                 player.getInventory().clearContent();
                 give(player, ModItems.car(CarType.SEMI_TRUCK), 1);
-                for (TrailerType type : TrailerType.values()) {
+                for (TrailerType type : TrailerType.PRESETS) {
                     give(player, ModItems.trailer(type), 1);
                 }
                 give(player, ModItems.DIESEL_ENGINE.get(), 1);
@@ -794,7 +794,7 @@ public final class DevShowcase {
                 give(player, ModItems.TRAILER_CHASSIS.get(), 1);
                 give(player, ModItems.trailerBody(TrailerType.CAR_HAULER), 1);
                 give(player, ModItems.TIRE.get(), 2);
-                for (TrailerType type : TrailerType.values()) {
+                for (TrailerType type : TrailerType.PRESETS) {
                     give(player, ModItems.trailerBody(type), 1);
                 }
                 player.openMenu(player.serverLevel().getBlockState(bench).getMenuProvider(player.serverLevel(), bench));
@@ -1060,7 +1060,7 @@ public final class DevShowcase {
             for (CarType type : CarType.PRESETS) {
                 names.add(type.id());
             }
-            for (TrailerType type : TrailerType.values()) {
+            for (TrailerType type : TrailerType.PRESETS) {
                 names.add(type.id());
             }
             names.add("pumps");
@@ -1106,7 +1106,7 @@ public final class DevShowcase {
                         spawned(level, type, 0.5, 0.5, 0.0F, 0.5);
                     }
                 }
-                for (TrailerType type : TrailerType.values()) {
+                for (TrailerType type : TrailerType.PRESETS) {
                     if (type.id().equals(name)) {
                         trailer(level, type, 0.5, 0.5, 0.0F);
                     }
@@ -1121,7 +1121,7 @@ public final class DevShowcase {
                     height = type.height;
                 }
             }
-            for (TrailerType type : TrailerType.values()) {
+            for (TrailerType type : TrailerType.PRESETS) {
                 if (type.id().equals(name)) {
                     length = type.length;
                     height = type.height * 0.8;
@@ -1156,7 +1156,7 @@ public final class DevShowcase {
             }
         }
         List<TrailerType> trailers = new ArrayList<>();
-        for (TrailerType type : TrailerType.values()) {
+        for (TrailerType type : TrailerType.PRESETS) {
             if (only.isEmpty() || only.contains(type.id())) {
                 trailers.add(type);
             }
@@ -3672,7 +3672,7 @@ public final class DevShowcase {
             for (CarType type : CarType.PRESETS) {
                 give(player, ModItems.car(type), 1);
             }
-            for (TrailerType type : TrailerType.values()) {
+            for (TrailerType type : TrailerType.PRESETS) {
                 give(player, ModItems.trailer(type), 1);
             }
         }));

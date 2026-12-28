@@ -633,7 +633,7 @@ public final class ModNetwork {
 
     private static void handleCustomCar(CustomCarActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
-                && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
+                && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.Workpiece car) {
             com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
         }
     }
@@ -670,7 +670,7 @@ public final class ModNetwork {
     private static void handleTrailer(TrailerActionPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)
                 || !(player.level().getEntity(payload.entityId()) instanceof TrailerEntity tanker)
-                || tanker.trailerType().tankBuckets <= 0
+                || tanker.tankBuckets() <= 0
                 || player.distanceToSqr(tanker) > 12.0 * 12.0
                 || !tanker.canBeUsedBy(player)) {
             return;

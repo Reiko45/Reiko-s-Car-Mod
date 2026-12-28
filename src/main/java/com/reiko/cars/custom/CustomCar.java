@@ -573,8 +573,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
     }
 
     @Override
+    public double mass() {
+        return stats().mass;
+    }
+
+    @Override
     public boolean hasTowBall() {
-        return stats().towBall;
+        return stats().towBall || hasGear("ball");
     }
 
     @Override
@@ -589,8 +594,34 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public Vec3 hitchOffset() {
-        float back = frame().tail + (carType() == CarType.HAULER_FRAME ? 2.8F : 4.0F);
+        return hitchOffset(trailer() != null ? trailer().trailerType() : TrailerType.CAMPER);
+    }
+
+    /** (A ball in a receiver sits further out than a hauler's own.) */
+    @Override
+    public Vec3 hitchOffset(TrailerType trailer) {
+        if (trailer.isSemiTrailer() && hasGear("fifth")) {
+            return new Vec3(0.0, trailer.couplerHeight(), -frame().places("fifth_wheel").getFirst().z() / 16.0);
+        }
+        float back = frame().tail + (carType() == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
         return new Vec3(0.0, TrailerType.BALL_HEIGHT / 16.0, -back / 16.0);
+    }
+
+    /** Whether what it has for towing is (or has) a {@code kind}: a {@code ball}, a {@code strap}, a {@code hoist} or a {@code fifth} wheel. */
+    public boolean hasGear(String kind) {
+        CustomPart gear = build().part(PartSlot.TOW_GEAR);
+        return gear != null && gear.stat(kind) > 0.0F;
+    }
+
+    @Override
+    public boolean canTowTrailers() {
+        return hasTowBall() || hasGear("fifth");
+    }
+
+    /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler anything there is. */
+    @Override
+    public boolean canTow(TrailerType trailer) {
+        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || carType() == CarType.HAULER_FRAME) : hasTowBall();
     }
 
     /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */

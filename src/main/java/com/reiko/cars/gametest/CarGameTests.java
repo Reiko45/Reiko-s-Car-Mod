@@ -493,12 +493,12 @@ public final class CarGameTests {
         ServerPlayer player = join(helper);
         try {
             CarWorkbenchMenu menu = workbench(helper, player);
-            helper.assertValueEqual(menu.recipes().size(), CarType.PRESETS.length + TrailerType.values().length,
+            helper.assertValueEqual(menu.recipes().size(), CarType.PRESETS.length + TrailerType.PRESETS.length,
                     "one recipe per car and trailer");
             for (CarType type : CarType.PRESETS) {
                 helper.assertValueEqual(button(menu, type), type.ordinal(), "cars listed in order");
             }
-            for (TrailerType type : TrailerType.values()) {
+            for (TrailerType type : TrailerType.PRESETS) {
                 helper.assertValueEqual(button(menu, type), CarType.PRESETS.length + type.ordinal(), "then the trailers");
             }
             giveParts(player, CarType.SEDAN);

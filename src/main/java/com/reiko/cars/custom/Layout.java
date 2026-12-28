@@ -35,7 +35,7 @@ public final class Layout {
         /** The part as it's fitted; null for a frame, or for one that isn't on yet. */
         @Nullable
         public final Fitted fitted;
-        /** The wheel it's part of (0 front left, 1 front right, 2 rear left, 3 rear right), or -1. */
+        /** The wheel it's part of (0 front left, 1 front right, 2 rear left, 3 rear right, 4 and 5 on a third axle), or -1. */
         public final int wheel;
         /** Whether it rolls with that wheel (a brake only steers with it). */
         public final boolean rolls;
@@ -74,9 +74,12 @@ public final class Layout {
         }
     }
 
-    /** The frame it's all on; null for an engine by itself. */
+    /** The frame it's all on; null for a trailer, or an engine by itself. */
     @Nullable
     public final FrameKind frame;
+    /** The trailer's frame it's all on, or null. */
+    @Nullable
+    public final TrailerFrame trailer;
     /** The engine by itself, or null. */
     @Nullable
     public final Fitted engine;
@@ -94,6 +97,7 @@ public final class Layout {
 
     private Layout(FrameKind frame, Build build) {
         this.frame = frame;
+        this.trailer = null;
         this.engine = null;
         this.build = build;
         this.covered = build.isCovered();
@@ -114,12 +118,30 @@ public final class Layout {
 
     private Layout(Fitted engine) {
         this.frame = null;
+        this.trailer = null;
         this.engine = engine;
         this.build = engine.inside();
         this.covered = false;
         this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = 0.0F;
         List<Piece> pieces = new ArrayList<>();
         pieces.add(piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, 0));
+        for (PartSlot slot : build.slots()) {
+            pieces.addAll(pieces(slot, build.get(slot)));
+        }
+        this.pieces = List.copyOf(pieces);
+    }
+
+    private Layout(TrailerFrame trailer, Build build) {
+        this.frame = null;
+        this.trailer = trailer;
+        this.engine = null;
+        this.build = build;
+        this.covered = true;
+        this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = 0.0F;
+        List<Piece> pieces = new ArrayList<>();
+        for (Place place : trailer.places("frame")) {
+            pieces.add(piece(null, null, "trailer_frame", place, Rides.BODY, 0, 0, 0));
+        }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
         }
@@ -137,6 +159,10 @@ public final class Layout {
         return new Layout(frame, build);
     }
 
+    public static Layout of(TrailerFrame trailer, Build build) {
+        return new Layout(trailer, build);
+    }
+
     private static float lift(Build build, PartSlot slot) {
         Fitted fitted = build.get(slot);
         return fitted == null ? 0.0F : fitted.part().stat("lift") + fitted.setting() * Dial.HEIGHT_STEP;
@@ -152,6 +178,10 @@ public final class Layout {
         List<Piece> out = new ArrayList<>();
         if (slot.isInside()) {
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
+            return out;
+        }
+        if (trailer != null) {
+            onTrailer(out, slot, fitted);
             return out;
         }
         if (frame == null) {
@@ -220,9 +250,28 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
                 }
             }
+            // These stand on the ground, or pull at a set height above it, however high the truck's body rides.
+            case PLOW, TOW_GEAR -> {
+                for (Place place : frame.places(part.is("tow_fifth") ? "fifth_wheel" : slot.id())) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, -rise(place.z()), 0));
+                }
+            }
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    private void onTrailer(List<Piece> out, PartSlot slot, Fitted fitted) {
+        CustomPart part = fitted.part();
+        if (!trailer.goesOn(part)) {
+            return;
+        }
+        for (Place place : trailer.places(slot.id())) {
+            // Fenders come as long as the row of axles they go over, and a tarp goes over the top of what's under it.
+            Place at = slot == PartSlot.TRAILER_FENDERS ? new Place(place.model() + "_" + trailer.axlesUnder(build), place.x(), place.y(), place.z(), false, false) : place;
+            float up = slot == PartSlot.TRAILER_TOP && build.has(PartSlot.SIDES) && build.part(PartSlot.SIDES).stat("heap") > 0.0F ? trailer.heap : 0.0F;
+            out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, up, 0));
+        }
     }
 
     /** {@code fitted}, at {@code in} in {@code engine} (or in any, if that's null). */
@@ -317,11 +366,14 @@ public final class Layout {
 
     /** Which side of the car wheel {@code wheel} is on: -1 its left, 1 its right, or 0 in the middle. */
     private float side(int wheel) {
-        return wheel >= 2 && frame.single ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
+        return wheel >= 2 && frame != null && frame.single ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
     }
 
     /** Wheel {@code wheel}'s hub: x, y, z. */
     public float[] hub(int wheel) {
+        if (trailer != null) {
+            return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
+        }
         return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle : frame.rearAxle};
     }
 
@@ -343,11 +395,17 @@ public final class Layout {
 
     /** Whether a corner has no wheel to stand on: a jack stand holds it up while the car's being built. */
     public boolean needsStand(int wheel) {
+        if (trailer != null) {
+            return trailer.needsStand(build, wheel);
+        }
         return frame != null && frame.has(PartSlot.RIMS.get(wheel)) && (!build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel)));
     }
 
     /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */
     public float[] stand(int wheel) {
+        if (trailer != null) {
+            return trailer.stand(wheel);
+        }
         float z = wheel < 2 ? frame.frontAxle + 6.4F : frame.rearAxle - 6.4F;
         return new float[] {side(wheel) * frame.width * 0.42F, frame.floor - 1.4F + rise(z), z};
     }
