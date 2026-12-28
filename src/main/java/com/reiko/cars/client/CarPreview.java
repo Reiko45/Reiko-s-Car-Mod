@@ -65,6 +65,7 @@ public final class CarPreview {
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         model.pose(0.0F, 0.0F);
+        model.restMachine();
 
         Lighting.setupForEntityInInventory();
         MultiBufferSource.BufferSource buffers = graphics.bufferSource();

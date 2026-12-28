@@ -52,7 +52,15 @@ public final class Hitching {
         PARK,
         LEAVE_PARKING,
         PAVE_START,
-        PAVE_STOP
+        PAVE_STOP,
+        DIG_START,
+        DIG_STOP,
+        BLADE_DOWN,
+        BLADE_UP,
+        BUCKET_DOWN,
+        BUCKET_UP,
+        CRANE_START,
+        CRANE_STOP
     }
 
     private Hitching() {
@@ -101,6 +109,18 @@ public final class Hitching {
             }
             case ROAD_PAVER -> {
                 return car.paving() ? Action.PAVE_STOP : Action.PAVE_START;
+            }
+            case EXCAVATOR -> {
+                return car.machine().working() ? Action.DIG_STOP : Action.DIG_START;
+            }
+            case BULLDOZER -> {
+                return car.machine().working() ? Action.BLADE_UP : Action.BLADE_DOWN;
+            }
+            case WHEEL_LOADER -> {
+                return car.machine().working() ? Action.BUCKET_UP : Action.BUCKET_DOWN;
+            }
+            case CRANE -> {
+                return car.machine().working() ? Action.CRANE_STOP : Action.CRANE_START;
             }
             default -> {
             }
@@ -207,6 +227,10 @@ public final class Hitching {
             }
             case ROAD_PAVER -> {
                 com.reiko.cars.road.RoadPaver.toggle(player, car);
+                return;
+            }
+            case EXCAVATOR, BULLDOZER, WHEEL_LOADER, CRANE -> {
+                car.machine().toggle(player);
                 return;
             }
             default -> {

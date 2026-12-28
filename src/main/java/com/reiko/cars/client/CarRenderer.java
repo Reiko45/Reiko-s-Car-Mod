@@ -51,7 +51,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.grime = new CarGrime(texture, glass);
         this.snowCover = new CarGrime(texture, glass, true);
         this.wreck = new CarWreck(texture, glass, model, type);
-        this.wipers = type.isBike() ? null : new Wipers(model, glass, texture);
+        this.wipers = type.isBike() || type.isMachine() ? null : new Wipers(model, glass, texture);
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
@@ -75,7 +75,11 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
         model.showDetail(near(entityRenderDispatcher, car));
         boolean wrecked = wreck.setup(car);
-        drawPlates(car, poseStack, buffers, light, wrecked);
+        if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {
+            model.inCab(poseStack, () -> drawPlates(car, poseStack, buffers, light, wrecked)); // it's on its counterweight
+        } else {
+            drawPlates(car, poseStack, buffers, light, wrecked);
+        }
         drawLivery(car, poseStack, buffers, light, wrecked);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
@@ -90,6 +94,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             float out = car.ladderOut(partialTick);
             model.poseLadder(com.reiko.cars.fire.FireLadder.swing(out), com.reiko.cars.fire.FireLadder.extension(out, car.ladderHeight()));
         }
+        model.poseMachine(car, partialTick);
         int overlay = OverlayTexture.NO_OVERLAY;
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
@@ -118,6 +123,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });
         }
+        if (car.machine() != null) {
+            MachineLoads.drawHeap(car, model, poseStack, buffers, light);
+        }
         if (wipers != null) {
             wipers.render(car, partialTick, poseStack, buffers, light);
         }
@@ -142,7 +150,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             // With the siren on (or the paver paving), the two sets of beacons flash in turn, a few times a second.
             boolean firstOn = (car.level().getGameTime() + car.getId()) / 4 % 2 == 0;
             for (boolean first : new boolean[] {true, false}) {
-                boolean flashing = (car.sirenOn() || car.paving()) && first == firstOn;
+                boolean flashing = (car.sirenOn() || car.paving() || car.machine() != null && car.machine().working() && car.isEngineRunning()) && first == firstOn;
                 if (flashing) {
                     model.renderBeacons(first, poseStack, bent(wrecked, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), CarWreck.PLAIN),
                             LightTexture.FULL_BRIGHT, overlay);
@@ -152,6 +160,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             }
         }
         poseStack.popPose();
+        if (car.carType().isCrane()) {
+            MachineLoads.drawHook(car, partialTick, poseStack, buffers);
+        }
         if (car.carType().isFireTruck()) {
             FireHoseLines.draw(car, partialTick, poseStack, buffers);
         }

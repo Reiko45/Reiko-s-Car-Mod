@@ -85,11 +85,16 @@ public enum TuningKit {
         };
     }
 
-    /** Whether a {@code type} can take this kit at all: a fuel tank for gasoline and diesel cars, a battery for electric ones. */
+    /**
+     * Whether a {@code type} can take this kit at all: a fuel tank for gasoline and diesel cars, a battery for electric
+     * ones; no tires for one on tracks, and no springs for a construction machine, which hasn't any.
+     */
     public boolean suits(com.reiko.cars.car.CarType type) {
         return switch (this) {
             case FUEL_TANK -> !type.isElectric();
             case BATTERY -> type.isElectric();
+            case SPORT_TIRES, OFF_ROAD_TIRES, WINTER_TIRES -> !type.isTracked();
+            case LOWERING, LIFT -> !type.isMachine();
             default -> true;
         };
     }

@@ -198,7 +198,7 @@ public final class CarGameTests {
     }
 
     /** Gives {@code player} a key for {@code vehicle}, as if its owner had cut one. */
-    private static void giveKey(ServerPlayer player, Keyed vehicle) {
+    static void giveKey(ServerPlayer player, Keyed vehicle) {
         if (vehicle.lockCode() == 0L) {
             vehicle.setLockCode(new java.util.Random().nextLong() | 1L);
         }

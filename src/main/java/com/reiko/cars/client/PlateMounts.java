@@ -47,6 +47,10 @@ final class PlateMounts {
             case "city_bus" -> new Mount[] {new Mount(11.0F, -62.7F, 6.0F, 2.8F), new Mount(25.6F, 62.8F, 6.0F, 2.6F)};
             case "fire_truck" -> new Mount[] {new Mount(8.4F, -66.0F, 6.0F, 2.8F), new Mount(9.9F, 57.4F, 6.0F, 2.6F)};
             case "road_paver" -> new Mount[] {new Mount(13.0F, -40.1F, 6.0F, 2.8F), new Mount(20.5F, 23.3F, 6.0F, 2.8F)};
+            case "excavator" -> new Mount[] {null, new Mount(19.9F, 33.0F, 6.0F, 2.6F)};
+            case "bulldozer" -> new Mount[] {null, new Mount(22.2F, 32.1F, 6.0F, 2.6F)};
+            case "wheel_loader" -> new Mount[] {null, new Mount(23.0F, 46.4F, 6.0F, 2.6F)};
+            case "crane" -> new Mount[] {null, new Mount(22.2F, 46.5F, 6.0F, 2.6F)};
             case "sport_bike" -> new Mount[] {null, new Mount(10.8F, 17.2F, 4.0F, 3.0F)};
             case "cruiser" -> new Mount[] {null, new Mount(8.6F, 20.7F, 4.0F, 3.0F)};
             case "scooter" -> new Mount[] {null, new Mount(6.7F, 14.8F, 4.0F, 3.0F)};

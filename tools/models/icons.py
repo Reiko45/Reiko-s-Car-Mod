@@ -22,6 +22,8 @@ CHASSIS = re.compile(r"(axle|differential|drive_shaft|frame|frame_rail|rail|cros
                      r"fuel_tank|fuel_tank_strap|fuel_tank_cap|gear_tunnel|axle_housing|axle_pivot|front_axle|axle_block|motor|hub_motor|tongue|coupler|"
                      r"jack|jack_foot|jack_wheel|hitch|fan_belt|oil_filter|platform|fifth_wheel.*|brake_chamber|air_tank|stand|track|track_.*|roller|sprocket)$")
 BIKES = ("sport_bike", "cruiser", "dirt_bike", "scooter", "electric_moped")
+MACHINES = ("excavator", "bulldozer", "wheel_loader", "crane")
+UNDER = re.compile(r"(rear_frame|front_frame|axle_housing|bend_pin|bend_yoke|hull|idler_yoke|carrier_roller|steering_ram|track_.*)$")
 BARE = re.compile(r"(seat_well|bench_box)")
 
 
@@ -89,6 +91,11 @@ def under(cubes, low=11):
     return wheels + [rest[a] for a in keep]
 
 
+def undercarriage(cubes):
+    """What a construction machine runs on: its tracks or its wheels, and the frame between them."""
+    return [q for q in cubes if q.bone.top().name.startswith(("wheel", "track", "under")) or UNDER.match(q.name)]
+
+
 def piece(m, cubes, at, c, gain=1.0, lift=0):
     m.cubes = cubes
     a, b, cover = shots(m.mesh(), at)
@@ -110,13 +117,15 @@ def pictures(id, tint):
         inside = [q for q in cubes if q.bone.top().name in ("trim", "lights") and CABIN.match(q.name) and not BARE.match(q.name)]
         if id in BIKES:
             inside = [q for q in cubes if q.name.startswith("seat")]
+        if id in MACHINES:
+            inside = [q for q in inside if q.name != "steering_ram"]
         z = [(q.matrix() @ np.append((q.lo + q.hi) / 2, 1))[2] for q in inside]
         inside = [q for q, d in zip(inside, z) if d < min(z) + 34]  # only the front rows of a bus's many
         out[id + "_interior"] = piece(m, inside, (-140, 24), c, 1.15, 10)
-        out[id + "_chassis"] = piece(m, under(cubes), VIEW, c, 1.3, 16)
+        out[id + "_chassis"] = piece(m, undercarriage(cubes) if id in MACHINES else under(cubes), VIEW, c, 1.3, 16)
     elif id == "box_trailer":
         out["trailer_chassis"] = piece(m, under(cubes, 20), VIEW, c, 1.3, 16)
-    out[id + "_body"] = piece(m, [q for q in cubes if q.bone.top().name == "body"], VIEW, c, 1, 14 if c.max() < 0.25 else 0)
+    out[id + "_body"] = piece(m, [q for q in cubes if q.bone.top().name == "body" and q.name != "track_frame"], VIEW, c, 1, 14 if c.max() < 0.25 else 0)
     return out
 
 

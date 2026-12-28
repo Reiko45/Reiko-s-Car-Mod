@@ -42,6 +42,8 @@ public final class CarHud implements LayeredDraw.Layer {
     private static final int TRAILER_ROW = 10;
     /** A fire truck's water gauge, under the fuel gauge, adds this much. */
     private static final int WATER_ROW = 8;
+    /** A shovel, for the start of a digger's load gauge (which takes the water gauge's place). */
+    private static final String[] SHOVEL = {"#####", "#####", ".###.", "..#..", "..#.."};
     /** A drop of water, for the start of the water gauge. */
     private static final String[] DROP = {"..#..", ".###.", "#####", "#####", ".###."};
     private static final int MARGIN = 6;
@@ -123,7 +125,9 @@ public final class CarHud implements LayeredDraw.Layer {
         }
         TrailerEntity towed = car.trailer();
         boolean fireTruck = car.carType().isFireTruck();
-        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (fireTruck ? WATER_ROW : 0);
+        int bucket = com.reiko.cars.construction.Earthworks.capacity(car.carType()); // how much a digger's bucket holds
+        boolean gauge = fireTruck || bucket > 0;
+        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
         int y;
         boolean atBottom = fitsBesideHotbar(minecraft, graphics.guiWidth());
@@ -243,9 +247,24 @@ public final class CarHud implements LayeredDraw.Layer {
             }
         }
 
+        if (bucket > 0) {
+            // What's in its bucket, under the fuel: a shovel, then an earthy bar, and how many blocks.
+            int loadY = barY + 9;
+            int load = car.machineLoad();
+            String count = Integer.toString(load);
+            int loadWidth = WIDTH - 22 - font.width(count);
+            drawLight(graphics, SHOVEL, x + 5, loadY - 1, 0xFFD7A86E);
+            graphics.fill(barX, loadY, barX + loadWidth, loadY + 4, 0xFF2A2A2A);
+            if (load > 0) {
+                graphics.fill(barX, loadY, barX + Math.max(1, Mth.floor(loadWidth * Math.min(1.0F, (float) load / bucket))), loadY + 4,
+                        load >= bucket ? 0xFFFFB300 : 0xFFB07A45);
+            }
+            graphics.drawString(font, count, x + WIDTH - 5 - font.width(count), loadY - 2, load >= bucket ? 0xFFFFD54F : 0xFFD7CCC8, false);
+        }
+
         // Warning lights
         int lightsX = x + (WIDTH - (LIGHT_SPACING * (LIGHTS.length - 1) + 9)) / 2;
-        int lightsY = y + 38 + (fireTruck ? WATER_ROW : 0);
+        int lightsY = y + 38 + (gauge ? WATER_ROW : 0);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
@@ -301,6 +320,21 @@ public final class CarHud implements LayeredDraw.Layer {
         if (action != null) {
             hints.add(new Hint(Component.translatable("hud.reikocars.hitch." + action.name().toLowerCase(java.util.Locale.ROOT),
                     ReikoCarsClient.HITCH.getTranslatedKeyMessage()), 0xFFFFD54F));
+        }
+        // What the mouse buttons do, in a machine that's working.
+        com.reiko.cars.construction.Machine machine = MachineControls.working(minecraft);
+        if (machine != null) {
+            String keys = "hud.reikocars.machine." + car.carType().id();
+            boolean raised = machine.flag(com.reiko.cars.construction.Machine.RAISED);
+            if (car.carType().isCrane()) {
+                hints.add(machine.carrying() ? new Hint(Component.translatable(keys + ".set_down", minecraft.options.keyUse.getTranslatedKeyMessage()), 0xFFFFFFFF)
+                        : new Hint(Component.translatable(keys + ".pick_up", minecraft.options.keyAttack.getTranslatedKeyMessage()), 0xFFFFFFFF));
+            } else {
+                hints.add(new Hint(Component.translatable(keys + (raised ? ".secondary_raised" : ".secondary"),
+                        minecraft.options.keyUse.getTranslatedKeyMessage()), 0xFFFFFFFF));
+                hints.add(new Hint(Component.translatable(keys + (raised ? ".primary_raised" : ".primary"),
+                        minecraft.options.keyAttack.getTranslatedKeyMessage()), 0xFFFFFFFF));
+            }
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {

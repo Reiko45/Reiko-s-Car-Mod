@@ -61,6 +61,8 @@ public final class ModItems {
             () -> new TrailerPartItem(null, new Item.Properties().stacksTo(16)));
 
     public static final DeferredItem<Item> TIRE = ITEMS.registerSimpleItem("tire");
+    /** What the excavator and the bulldozer run on, in place of tires. */
+    public static final DeferredItem<Item> CRAWLER_TRACK = ITEMS.registerSimpleItem("crawler_track");
     public static final DeferredItem<Item> CAR_ENGINE = ITEMS.registerSimpleItem("car_engine");
     /** The semi's engine. */
     public static final DeferredItem<Item> DIESEL_ENGINE = ITEMS.registerSimpleItem("diesel_engine");

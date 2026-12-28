@@ -31,6 +31,8 @@ import org.jetbrains.annotations.Nullable;
  * each sliding out of the one before (toward -z, its tip); and {@code screed}, the road paver's screed, let down a
  * little while it paves (its beacons flash then too).
  *
+ * <p>The construction machines have arms, blades, tracks and turning cabs: see {@link MachineModel}.
+ *
  * <p>A motorcycle has no right-hand wheels: {@code wheel_fl} is its front wheel and {@code wheel_rl} its back one.
  * Its front wheel sits inside a {@code fork} bone, with the forks and handlebars, and the whole fork steers.
  */
@@ -69,9 +71,13 @@ public final class CarModel {
     @Nullable
     private final ModelPart screed;
     private final List<ModelPart> details;
+    /** A construction machine's moving parts, or null for anything else. */
+    @Nullable
+    private final MachineModel machine;
 
     public CarModel(ModelPart root) {
         this.details = details(root);
+        this.machine = MachineModel.of(root);
         this.body = root.getChild("body");
         this.trim = root.getChild("trim");
         this.lights = root.hasChild("lights") ? root.getChild("lights") : null;
@@ -170,11 +176,57 @@ public final class CarModel {
         }
     }
 
+    /** Moves a construction machine's arm, tracks and cab to where {@code car}'s are this frame. */
+    public void poseMachine(com.reiko.cars.car.CarEntity car, float partialTick) {
+        if (machine == null || car.machine() == null) {
+            return;
+        }
+        machine.pose(car, partialTick);
+        float radius = (float) car.carType().wheelRadius();
+        for (int i = 0; i < wheels.length; i++) {
+            if (car.carType().isTracked()) {
+                wheels[i].xRot = car.machine().track(i % 2 == 0, partialTick) / radius; // each side's go with its track
+            }
+            if (car.carType().isTracked() || machine.bends()) {
+                wheels[i].yRot = 0.0F;
+            }
+        }
+    }
+
+    /** Folds a construction machine up, for a picture of it. */
+    public void restMachine() {
+        if (machine != null) {
+            machine.rest();
+        }
+    }
+
+    /** Moves {@code poseStack} to one of a machine's moving parts and draws there; does nothing if it hasn't one of that name. */
+    public void onMachinePart(String name, PoseStack poseStack, Runnable draw) {
+        if (machine != null) {
+            machine.turned(poseStack, () -> {
+                poseStack.pushPose();
+                if (machine.to(name, poseStack)) {
+                    draw.run();
+                }
+                poseStack.popPose();
+            });
+        }
+    }
+
+    /** Draws something of the cab's: turned with it, on a machine whose cab turns. */
+    public void inCab(PoseStack poseStack, Runnable draw) {
+        if (machine != null && machine.cabTurns()) {
+            machine.turned(poseStack, draw);
+        } else {
+            draw.run();
+        }
+    }
+
     /** One side's turn signal lamps, lit. */
     public void renderSignal(boolean left, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
         ModelPart signal = left ? signalLeft : signalRight;
         if (signal != null) {
-            signal.render(poseStack, consumer, light, overlay);
+            inCab(poseStack, () -> signal.render(poseStack, consumer, light, overlay));
         }
     }
 
@@ -186,13 +238,16 @@ public final class CarModel {
     public void renderBeacons(boolean first, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
         ModelPart beacon = first ? beaconA : beaconB;
         if (beacon != null) {
-            beacon.render(poseStack, consumer, light, overlay);
+            inCab(poseStack, () -> beacon.render(poseStack, consumer, light, overlay));
         }
     }
 
     /** The paintwork, tinted {@code color} (ARGB). */
     public void renderBody(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        body.render(poseStack, consumer, light, overlay, color);
+        inCab(poseStack, () -> body.render(poseStack, consumer, light, overlay, color));
+        if (machine != null) {
+            machine.render(true, poseStack, consumer, light, overlay, color);
+        }
     }
 
     /** Everything that isn't paint or a light. */
@@ -202,18 +257,28 @@ public final class CarModel {
 
     /** Everything that isn't paint or a light: the wheels (and a motorcycle's forks) into {@code wheelConsumer}, the rest into {@code consumer}. */
     public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
-        trim.render(poseStack, consumer, light, overlay);
+        inCab(poseStack, () -> trim.render(poseStack, consumer, light, overlay));
         renderWorkParts(poseStack, consumer, light, overlay, -1);
         if (fork != null) {
             fork.render(poseStack, wheelConsumer, light, overlay); // the front wheel with it
         }
         for (int i = fork != null ? 1 : 0; i < wheels.length; i++) {
-            if (wheels[i] != null) {
-                wheels[i].render(poseStack, wheelConsumer, light, overlay);
+            ModelPart wheel = wheels[i];
+            if (wheel != null) {
+                onAxle(i, poseStack, () -> wheel.render(poseStack, wheelConsumer, light, overlay));
             }
         }
         for (ModelPart wheel : twins) {
             wheel.render(poseStack, wheelConsumer, light, overlay);
+        }
+    }
+
+    /** Draws wheel {@code index} where its axle is: the wheel loader's front ones turn with its front half. */
+    private void onAxle(int index, PoseStack poseStack, Runnable draw) {
+        if (index < 2 && machine != null && machine.bends()) {
+            machine.turned(poseStack, draw);
+        } else {
+            draw.run();
         }
     }
 
@@ -235,7 +300,7 @@ public final class CarModel {
 
     public void renderLights(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         if (lights != null) {
-            lights.render(poseStack, consumer, light, overlay, color);
+            inCab(poseStack, () -> lights.render(poseStack, consumer, light, overlay, color));
         }
     }
 
@@ -251,6 +316,9 @@ public final class CarModel {
         }
         if (screed != null) {
             screed.render(poseStack, consumer, light, overlay, color);
+        }
+        if (machine != null) {
+            machine.render(false, poseStack, consumer, light, overlay, color);
         }
     }
 

@@ -113,7 +113,12 @@ class Face:
 # ---------------------------------------------------------------- cubes and bones
 
 DETAIL = 1.5  # pixels: nothing thicker than this in two directions is drawn from far away
-DETAILED = ("body", "trim", "lights", "bed", "ladder", "drum_mount", "screed", "fork")
+DETAILED = ("body", "trim", "lights", "bed", "ladder", "drum_mount", "screed", "fork", "under", "front", "boom", "stick", "bucket", "arms", "blade", "hook")
+
+
+def painted(bone):
+    """Whether what's on a bone is dyed the vehicle's colour: the body, and a construction machine's painted moving parts."""
+    return bone == "body" or bone.endswith("_paint")
 
 
 class Bone:
@@ -491,7 +496,7 @@ class Model:
                 rgba[..., 3] = 255
                 res = mat(F, rgba)
                 rgba = rgba if res is None else res
-                if c.bone.top().name == "body" and getattr(mat, "decorated", False):
+                if painted(c.bone.top().name) and getattr(mat, "decorated", False):
                     for fn in self.decor:
                         r2 = fn(F, rgba)
                         rgba = rgba if r2 is None else r2
@@ -684,7 +689,7 @@ class Model:
                 m.nrm.append(M[:3, :3] @ np.array(n, float))
                 u1, v1, u2, v2 = [t * S for t in face_uv(name, *c.uv, w, h, d)]
                 m.uv.append([[u2, v1], [u1, v1], [u1, v2], [u2, v2]])
-                m.tint.append(top == "body")
+                m.tint.append(painted(top))
         m.pos, m.nrm, m.uv, m.tint = np.array(m.pos), np.array(m.nrm), np.array(m.uv), np.array(m.tint)
         return m
 
@@ -784,7 +789,7 @@ class Model:
             cs = by.get(b.name, [])
             kids = [k for k in self.bones.values() if k.parent is b]
             # small parts go in a "detail" part of their own, which the game leaves out far away
-            small = [c for c in cs if sorted(c.size())[1] < DETAIL] if b.top().name in DETAILED else []
+            small = [c for c in cs if sorted(c.size())[1] < DETAIL] if b.top().name.removesuffix("_paint") in DETAILED else []
             for var, name, mine, up, at in ((b.name, b.name, [c for c in cs if c not in small], parent_var, pose(b.pivot, parent_pivot, b.rot)),
                                             (b.name + "_detail", "detail", small, b.name, "PartPose.ZERO")):
                 if name == "detail" and not mine:

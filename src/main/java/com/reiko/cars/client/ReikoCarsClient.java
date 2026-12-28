@@ -108,6 +108,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::pullCameraBack);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::leanRider);
@@ -171,6 +172,10 @@ public final class ReikoCarsClient {
             case CEMENT_MIXER -> com.reiko.cars.client.model.CementMixerModel::createBodyLayer;
             case FIRE_TRUCK -> com.reiko.cars.client.model.FireTruckModel::createBodyLayer;
             case ROAD_PAVER -> com.reiko.cars.client.model.RoadPaverModel::createBodyLayer;
+            case EXCAVATOR -> com.reiko.cars.client.model.ExcavatorModel::createBodyLayer;
+            case BULLDOZER -> com.reiko.cars.client.model.BulldozerModel::createBodyLayer;
+            case WHEEL_LOADER -> com.reiko.cars.client.model.WheelLoaderModel::createBodyLayer;
+            case CRANE -> com.reiko.cars.client.model.CraneModel::createBodyLayer;
             case SPORT_BIKE -> SportBikeModel::createBodyLayer;
             case CRUISER -> CruiserModel::createBodyLayer;
             case DIRT_BIKE -> DirtBikeModel::createBodyLayer;
@@ -297,6 +302,7 @@ public final class ReikoCarsClient {
     private static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        MachineControls.tick(minecraft);
         if (player == null || !(player.getVehicle() instanceof CarEntity car)) {
             HORN.consumeClick();
             LOCK.consumeClick();
@@ -397,6 +403,10 @@ public final class ReikoCarsClient {
         Entity viewer = event.getCamera().getEntity();
         if (viewer.getRootVehicle() instanceof CarEntity car && car != viewer) {
             double reach = car.carType().length * 0.75 + 1.0;
+            if (car.machine() != null) {
+                // Far enough to see its arm too: an excavator's reaches eight blocks, a crane's boom twenty.
+                reach = Math.max(reach, car.carType().isCrane() ? (car.machine().working() ? 16.0 : 8.0) : 8.0);
+            }
             com.reiko.cars.trailer.TrailerEntity trailer = car.trailer();
             if (trailer != null) {
                 double toMiddle = Math.hypot(trailer.getX() - viewer.getX(), trailer.getZ() - viewer.getZ());

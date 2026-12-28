@@ -129,6 +129,16 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue PAVER_POLE_PRICE;
     public static final ModConfigSpec.DoubleValue PAVER_LAMP_PRICE;
     public static final ModConfigSpec.DoubleValue PAVER_RAILING_PRICE;
+    public static final ModConfigSpec.DoubleValue MACHINE_POWER;
+    public static final ModConfigSpec.DoubleValue MACHINE_MAX_HARDNESS;
+    public static final ModConfigSpec.DoubleValue MACHINE_DIG_FUEL;
+    public static final ModConfigSpec.DoubleValue MACHINE_SLOPE;
+    public static final ModConfigSpec.IntValue EXCAVATOR_BUCKET;
+    public static final ModConfigSpec.IntValue LOADER_BUCKET;
+    public static final ModConfigSpec.IntValue BULLDOZER_BLADE;
+    public static final ModConfigSpec.DoubleValue BULLDOZER_SPEED;
+    public static final ModConfigSpec.IntValue BULLDOZER_FILL_DEPTH;
+    public static final ModConfigSpec.BooleanValue CRANE_LIFTS_BLOCKS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -587,6 +597,39 @@ public final class CarsConfig {
         PAVER_RAILING_PRICE = builder
                 .comment("What it pays for a block of wall for a bridge's railing it hasn't got (stone brick wall).")
                 .defineInRange("railingPrice", 0.10, 0.0, 1.0E6);
+        builder.pop();
+
+        builder.push("construction");
+        MACHINE_POWER = builder
+                .comment("How fast the excavator, bulldozer and wheel loader dig, against the usual speed.")
+                .defineInRange("digSpeed", 1.0, 0.1, 10.0);
+        MACHINE_MAX_HARDNESS = builder
+                .comment("The hardest block they dig: stone is 1.5, deepslate 3, a block of iron 5, ancient debris 30, obsidian 50.")
+                .defineInRange("maxHardness", 10.0, 0.0, 100.0);
+        MACHINE_DIG_FUEL = builder
+                .comment("Fuel used for each block dug, in MJ (a bucket of diesel is 360,000).")
+                .defineInRange("digFuel", 150.0, 0.0, 1.0E6);
+        MACHINE_SLOPE = builder
+                .comment("How steep a ramp the bulldozer and wheel loader make, in blocks down (or up) for each block along.")
+                .defineInRange("rampSlope", 0.34, 0.05, 1.0);
+        EXCAVATOR_BUCKET = builder
+                .comment("How many blocks the excavator's bucket holds.")
+                .defineInRange("excavatorBucket", 64, 1, 576);
+        LOADER_BUCKET = builder
+                .comment("How many blocks the wheel loader's bucket holds.")
+                .defineInRange("loaderBucket", 128, 1, 1152);
+        BULLDOZER_BLADE = builder
+                .comment("How many blocks the bulldozer pushes in front of its blade before they start to spill off its ends.")
+                .defineInRange("bulldozerBlade", 256, 1, 1728);
+        BULLDOZER_SPEED = builder
+                .comment("How fast the bulldozer goes with its blade down, in blocks a second.")
+                .defineInRange("bulldozerSpeed", 3.5, 0.5, 8.0);
+        BULLDOZER_FILL_DEPTH = builder
+                .comment("How deep a dip it fills, in blocks; it drives down into anything deeper.")
+                .defineInRange("fillDepth", 4, 0, 16);
+        CRANE_LIFTS_BLOCKS = builder
+                .comment("Whether the crane can lift blocks (with what's inside them), as well as vehicles.")
+                .define("craneLiftsBlocks", true);
         builder.pop();
 
         SPEC = builder.build();

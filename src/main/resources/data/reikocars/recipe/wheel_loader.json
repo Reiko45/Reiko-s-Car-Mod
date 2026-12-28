@@ -1,0 +1,22 @@
+{
+  "type": "reikocars:car_assembly",
+  "chassis": {
+    "item": "reikocars:wheel_loader_chassis"
+  },
+  "body": {
+    "item": "reikocars:wheel_loader_body"
+  },
+  "interior": {
+    "item": "reikocars:wheel_loader_interior"
+  },
+  "engine": {
+    "item": "reikocars:diesel_engine"
+  },
+  "wheel": {
+    "item": "reikocars:tire"
+  },
+  "result": {
+    "count": 1,
+    "id": "reikocars:wheel_loader"
+  }
+}

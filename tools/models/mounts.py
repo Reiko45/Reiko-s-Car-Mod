@@ -9,7 +9,8 @@ import build
 from kit import ROOT, Face, fl
 
 JAVA = os.path.join(ROOT, "src/main/java/com/reiko/cars/client")
-PLAIN = ("sport_bike", "cruiser", "dirt_bike", "scooter", "electric_moped", "road_paver")  # these take no livery
+PLAIN = ("sport_bike", "cruiser", "dirt_bike", "scooter", "electric_moped", "road_paver", "excavator", "bulldozer", "wheel_loader",
+         "crane")  # these take no livery
 STEP = 0.25
 IN, OUT = 1.5, 3.5  # the stripes: from this far out to this far, on both sides of the middle
 

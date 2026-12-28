@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:breaking_ground",
+  "display": {
+    "icon": {
+      "id": "reikocars:crane"
+    },
+    "title": {
+      "translate": "advancements.reikocars.heavy_lifting.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.heavy_lifting.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crane": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "crane"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crane"
+    ]
+  ]
+}

@@ -59,6 +59,8 @@ ADVANCEMENTS = [
     ('special_delivery', 'on_the_job', 'reikocars:parcel', 'Special Delivery', 'Deliver a parcel from a mail van', 'delivery', 0, 'task', 0),
     ('on_the_hook', 'on_the_job', 'reikocars:wrecker', 'On the Hook', "Tow someone's broken-down car to a Repair Bench", 'job_tow', 0, 'task', 0),
     ('road_crew', 'on_the_job', 'reikocars:road_paver', 'Road Crew', 'Lay 100 blocks of road with a Road Paver in one go', 'pave', 100, 'task', 0),
+    ('breaking_ground', 'on_the_job', 'reikocars:excavator', 'Breaking Ground', 'Dig with an excavator, a bulldozer or a wheel loader', 'dig', 0, 'task', 0),
+    ('heavy_lifting', 'breaking_ground', 'reikocars:crane', 'Heavy Lifting', 'Pick something up with a crane', 'crane', 0, 'task', 0),
 ]
 
 

@@ -86,6 +86,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ELECTRIC_MOTOR.get());
                 output.accept(ModItems.BATTERY_PACK.get());
                 output.accept(ModItems.TIRE.get());
+                output.accept(ModItems.CRAWLER_TRACK.get());
                 output.accept(ModItems.MOTOR_OIL.get());
                 output.accept(ModItems.ENGINE_PARTS.get());
                 output.accept(ModItems.BRAKE_PADS.get());

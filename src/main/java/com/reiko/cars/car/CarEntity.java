@@ -141,6 +141,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Integer> DATA_LADDER_HEIGHT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Whether a road paver's screed is down: it's paving. */
     private static final EntityDataAccessor<Boolean> DATA_PAVING = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** A construction machine: what it's doing, where its arm's headed, and how much of what is in its bucket or on its hook. */
+    private static final EntityDataAccessor<Integer> DATA_MACHINE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<org.joml.Vector3f> DATA_ARM = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Integer> DATA_LOAD = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockState> DATA_LOAD_BLOCK = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BLOCK_STATE);
     /** The entity event that flashes the lights, when it's locked or unlocked with a key. */
     private static final byte FLASH_EVENT = 101;
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
@@ -249,6 +254,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** A road paver's settings, and its road in progress (on the server). */
     private com.reiko.cars.road.PaverSettings paverSettings = com.reiko.cars.road.PaverSettings.DEFAULT;
     private final com.reiko.cars.road.RoadPaver.State paverState = new com.reiko.cars.road.RoadPaver.State();
+    /** A construction machine's arm and what it's doing with it; null for anything else. */
+    @Nullable
+    private final com.reiko.cars.construction.Machine machine;
 
     public CarEntity(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level);
@@ -261,6 +269,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         };
         this.entityData.set(DATA_COLOR, type.defaultColor);
+        this.machine = com.reiko.cars.construction.Machine.of(type, this);
+        if (machine != null) {
+            machine.load(new CompoundTag()); // its arm folded away
+        }
     }
 
     @Override
@@ -290,6 +302,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_LADDER_UP, false);
         builder.define(DATA_LADDER_HEIGHT, 0);
         builder.define(DATA_PAVING, false);
+        builder.define(DATA_MACHINE, 0);
+        builder.define(DATA_ARM, new org.joml.Vector3f());
+        builder.define(DATA_LOAD, 0);
+        builder.define(DATA_LOAD_BLOCK, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         builder.define(DATA_SIGNAL, CarSignals.OFF);
         builder.define(DATA_ALARM_UNTIL, 0L);
         builder.define(DATA_RADIO, com.reiko.cars.radio.CarRadio.DEFAULT);
@@ -444,12 +460,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Component.translatable("car.reikocars.trailer_broke_down." + (trailers == null ? Part.BODY : trailers).id());
     }
 
-    /** A car has every part, but an electric one has no oil to change, and a motorcycle no windows. */
+    /** A car has every part, but an electric one has no oil to change, a motorcycle no windows, and a machine on tracks no tires. */
     @Override
     public boolean hasPart(Part part) {
         return switch (part) {
             case OIL -> !type.isElectric();
             case GLASS -> !type.isBike();
+            case TIRES -> !type.isTracked();
             default -> true;
         };
     }
@@ -910,6 +927,56 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** A road paver's road in progress, on the server. */
     public com.reiko.cars.road.RoadPaver.State paverState() {
         return paverState;
+    }
+
+    // ---- construction machines (see com.reiko.cars.construction) ----
+
+    /** What makes it a construction machine, or null if it isn't one. */
+    @Nullable
+    public com.reiko.cars.construction.Machine machine() {
+        return machine;
+    }
+
+    /** What the machine's doing: {@link com.reiko.cars.construction.Machine#WORKING} and the rest. */
+    public int machineFlags() {
+        return entityData.get(DATA_MACHINE);
+    }
+
+    public void setMachineFlags(int flags) {
+        entityData.set(DATA_MACHINE, flags);
+    }
+
+    /** Where its arm's headed: how far round (degrees), out and up (blocks). */
+    public org.joml.Vector3f armTarget() {
+        return entityData.get(DATA_ARM);
+    }
+
+    public void setArmTarget(org.joml.Vector3f target) {
+        org.joml.Vector3f now = armTarget();
+        // (Not for a hair's breadth: that would be a packet to everyone, every tick, as the driver's view settles.)
+        if (Math.abs(Mth.wrapDegrees(target.x - now.x)) > 0.15F || Math.abs(target.y - now.y) > 0.01F || Math.abs(target.z - now.z) > 0.01F) {
+            entityData.set(DATA_ARM, target);
+        }
+    }
+
+    /** How many blocks are in its bucket, or in front of its blade. */
+    public int machineLoad() {
+        return entityData.get(DATA_LOAD);
+    }
+
+    /** What they mostly are, or the block on the crane's hook; air for nothing. */
+    public BlockState machineLoadBlock() {
+        return entityData.get(DATA_LOAD_BLOCK);
+    }
+
+    public void setMachineLoad(int count, BlockState block) {
+        entityData.set(DATA_LOAD, count);
+        entityData.set(DATA_LOAD_BLOCK, block);
+    }
+
+    /** The way its seats face: with an excavator's or a crane's cab, which turns. */
+    public float seatYaw() {
+        return machine == null ? getYRot() : getYRot() + machine.cabSwing();
     }
 
     /** The ladder's come all the way down. */
@@ -1525,6 +1592,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return type.canTow(trailer.trailerType()) && trailer() == null;
         }
         if (passenger instanceof CarEntity car) {
+            if (type.isCrane()) {
+                return machine != null && !machine.carrying();
+            }
             return type.isTowTruck() && towed() == null && car.carType().towableBy(type);
         }
         return riders().size() < type.seatCount();
@@ -1572,7 +1642,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         int seat = Math.max(0, riders().indexOf(entity));
-        return type.seatOffset(seat).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        return type.seatOffset(seat).yRot(-seatYaw() * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -1582,7 +1652,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         if (passenger instanceof CarEntity car) {
-            Towing.position(this, car, callback);
+            if (machine != null) {
+                Vec3 at = machine.hangs(car); // on the crane's hook
+                callback.accept(car, at.x, at.y, at.z);
+            } else {
+                Towing.position(this, car, callback);
+            }
             return;
         }
         super.positionRider(passenger, callback);
@@ -1595,6 +1670,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Passengers face roughly forward, but can look over their shoulder. */
     protected void clampRotation(Entity passenger) {
+        if (type.cabTurns()) {
+            passenger.setYBodyRot(seatYaw()); // the cab turns to face where its driver looks, so they can look anywhere
+            passenger.setYHeadRot(passenger.getYRot());
+            return;
+        }
         passenger.setYBodyRot(getYRot());
         float relative = Mth.wrapDegrees(passenger.getYRot() - getYRot());
         float clamped = Mth.clamp(relative, -120.0F, 120.0F);
@@ -1710,6 +1790,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         } else {
             serverTick();
         }
+        if (machine != null && !isRemoved()) {
+            machine.tick();
+        }
         if (!parked) {
             checkInsideBlocks();
         }
@@ -1764,9 +1847,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (paving()) {
             top = Math.min(top, CarsConfig.get(CarsConfig.PAVING_SPEED) / 20.0); // laying road: a walking pace
         }
+        if (machine != null) {
+            top = machine.limit(top);
+        }
         double accel = type.acceleration * tuned.acceleration() * speedScale * wear.power() * tires;
         double brakes = type.braking * tuned.braking() * wear.braking() * tires;
-        if (towed() != null) {
+        if (machine == null && towed() != null) {
             top *= Towing.LOADED_SPEED; // a car on the back: slower, and slower to get going
             accel *= Towing.LOADED_ACCELERATION;
         }
@@ -1779,7 +1865,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             brakes *= 0.4 + 0.6 * trailerWear.braking() * trailerWear.grip();
             top *= 0.5 + 0.5 * trailerWear.drag();
         }
-        boolean engine = getControllingPassenger() != null && hasFuel() && !isBrokenDown() && keyedIn() && !ladderDeployed();
+        boolean anchored = machine != null && machine.anchored();
+        boolean engine = getControllingPassenger() != null && hasFuel() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
+        if (anchored) {
+            // A crane on its outriggers stays where it is.
+            speed = approach(speed, 0, 0.05);
+            if ((inputForward || inputBack) && level().isClientSide && tickCount % 40 == 0 && getControllingPassenger() instanceof Player driver) {
+                driver.displayClientMessage(Component.translatable("machine.reikocars.crane.anchored"), true);
+            }
+        }
         if (ladderDeployed()) {
             // The ladder's out and the truck's on its jacks: it doesn't go anywhere until the ladder's down.
             speed = approach(speed, 0, 0.05);
@@ -1811,6 +1905,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         } else {
             speed *= 0.995;
         }
+        if (machine != null && speed > 0.0 && machine.blocked()) {
+            speed = 0.0; // up against ground it hasn't cleared yet
+        }
         if (braking && level().isClientSide) {
             noteBraking(Math.abs(before) - Math.abs(speed), wear);
         }
@@ -1821,6 +1918,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / type.topSpeed));
         float turn = (float) (steering * type.turnRate * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
+        if (type.isTracked()) {
+            // On tracks it turns on the spot, one forward and one back.
+            turn = engine && onGround() ? (float) (steering * type.turnRate * tuned.turning() * (speed < -0.01 ? -1.0 : 1.0)) : 0.0F;
+        }
         // A car bent on one side pulls that way, and the driver has to hold it straight.
         turn += (float) (wear.damage().pull() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.0));
         if (paving() && steerTarget == 0.0F && Math.abs(steering) < 0.05F) {
@@ -2287,6 +2388,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public AABB getBoundingBoxForCulling() {
         AABB box = getBoundingBox().inflate(type.length / 2.0, 0.5, type.length / 2.0);
+        if (machine != null) {
+            return box.inflate(machine.drawnWithin()); // wherever its arm's reaching
+        }
         return ladderDeployed() ? box.expandTowards(0.0, ladderHeight(), 0.0) : box; // a fire truck's raised ladder
     }
 
@@ -2364,6 +2468,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (!level().isClientSide && reason.shouldDestroy()) {
             Containers.dropContents(level(), this, radioDisc);
+            if (machine != null) {
+                machine.broken();
+            }
         }
         if (!level().isClientSide && reason != RemovalReason.UNLOADED_TO_CHUNK && reason != RemovalReason.UNLOADED_WITH_PLAYER) {
             headlights.clear(); // (an unloading car's lights see to themselves: no car, no light)
@@ -2426,6 +2533,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (type.isPaver()) {
             com.reiko.cars.road.PaverSettings.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, paverSettings)
                     .ifSuccess(settings -> tag.put("Paver", settings));
+        }
+        if (machine != null) {
+            CompoundTag work = new CompoundTag();
+            machine.save(work);
+            tag.put("Machine", work);
         }
         tag.putInt("Color", color());
         tag.putBoolean("Locked", isLocked());
@@ -2506,6 +2618,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         entityData.set(DATA_UPGRADES, tag.getInt("Upgrades")); // first: a bigger tank holds more
         if (tag.contains("Paver")) {
             com.reiko.cars.road.PaverSettings.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Paver")).ifSuccess(settings -> paverSettings = settings);
+        }
+        if (machine != null) {
+            machine.load(tag.getCompound("Machine"));
         }
         setFuel(tag.getDouble("Fuel"));
         entityData.set(DATA_FUEL, (float) fuel);

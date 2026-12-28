@@ -219,6 +219,9 @@ public final class CarItem extends Item {
         } else if (type.hasTowBall()) {
             tooltip.add(Component.translatable("item.reikocars.car.tow_ball").withStyle(ChatFormatting.DARK_GRAY));
         }
+        if (type.isMachine()) {
+            tooltip.add(Component.translatable("item.reikocars.car." + type.id()).withStyle(ChatFormatting.DARK_GRAY));
+        }
         if (type.takesFares()) {
             tooltip.add(Component.translatable("item.reikocars.car.fares").withStyle(ChatFormatting.DARK_GRAY));
         }

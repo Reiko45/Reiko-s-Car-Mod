@@ -100,6 +100,20 @@ public enum CarType {
     ROAD_PAVER(  2.6f,  3.25f, 4.9f,  9,    0.40f, 0.008f, 0.040f, 0.15f, 3.6f, 10, 800, 0xF2C014, 33, true,  3, 4, DIESEL, noFifthWheel(),
             seat(0, 14)),
 
+    // Construction machines (see com.reiko.cars.construction): G starts work, and then the mouse buttons run them.
+    /** Digs with a bucket on a long arm that goes where its driver looks. On tracks; its cab turns all the way round. */
+    EXCAVATOR(   2.9f,  3.1f,  3.9f,  7,    0.24f, 0.010f, 0.040f, 0.20f, 2.6f, 10, 1300, 0xF2B010, 28, true,  1, 4, DIESEL, noFifthWheel(),
+            seat(11, 5)),
+    /** Levels the ground with its blade: cuts what's high, pushes it along and fills what's low. On tracks. */
+    BULLDOZER(   2.9f,  3.2f,  4.7f,  8,    0.30f, 0.010f, 0.045f, 0.22f, 2.6f, 12, 1400, 0xF2B010, 33, true,  3, 4, DIESEL, noFifthWheel(),
+            seat(0, 13)),
+    /** Scoops up loose ground in a wide bucket and lifts it over a truck's side. */
+    WHEEL_LOADER(2.8f,  3.4f,  4.8f, 12,    0.55f, 0.012f, 0.040f, 0.28f, 3.4f, 12, 1000, 0xF2B010, 38, true,  2, 4, DIESEL, noFifthWheel(),
+            seat(0, 5)),
+    /** Lifts vehicles and blocks on a hook, on a boom that slides out twenty blocks. Its cab turns with the boom. */
+    CRANE(       2.8f,  3.6f,  5.9f, 12,    0.55f, 0.009f, 0.036f, 0.20f, 3.0f, 14, 1100, 0xF2B010, 36, true,  0, 4, DIESEL, noFifthWheel(),
+            seat(13, -6)),
+
     // Electric: charged at a charging station. Quick off the line, quiet, and they get a little back when braking.
     /** A tall little two-seater for town: nippy, turns on a coin, and sips its battery. */
     CITY_EV(     2.0f,  1.75f, 2.8f,  5,    0.75f, 0.018f, 0.042f, 0.25f, 5.2f,  8,  32, 0x4FC3F7,  7, false, 1, 4, ELECTRIC, noFifthWheel(),
@@ -266,6 +280,8 @@ public enum CarType {
             case CEMENT_MIXER -> "container.reikocars.drum";
             case FIRE_TRUCK -> "container.reikocars.compartments";
             case ROAD_PAVER -> "container.reikocars.hopper";
+            case EXCAVATOR, WHEEL_LOADER -> "container.reikocars.bucket";
+            case BULLDOZER -> "container.reikocars.blade";
             case CITY_EV -> "container.reikocars.trunk";
             case ELECTRIC_SEDAN -> "container.reikocars.frunk";
             case ELECTRIC_VAN -> "container.reikocars.cargo_area";
@@ -284,7 +300,7 @@ public enum CarType {
      * front wheels, so it needs four.
      */
     public boolean towableBy(CarType truck) {
-        if (!truck.isTowTruck() || isTowTruck() || isTractor() || this == CITY_BUS || length > 4.8f) {
+        if (!truck.isTowTruck() || isTowTruck() || isTractor() || isMachine() || this == CITY_BUS || length > 4.8f) {
             return false;
         }
         return truck == FLATBED || !isBike();
@@ -315,6 +331,25 @@ public enum CarType {
         return this == ROAD_PAVER;
     }
 
+    /** The construction machines: the excavator, the bulldozer, the wheel loader and the crane. */
+    public boolean isMachine() {
+        return this == EXCAVATOR || this == BULLDOZER || this == WHEEL_LOADER || this == CRANE;
+    }
+
+    /** Runs on tracks, so it can turn on the spot. */
+    public boolean isTracked() {
+        return this == EXCAVATOR || this == BULLDOZER;
+    }
+
+    /** Its cab, and the driver in it, turns on top of the rest: the excavator's and the crane's. */
+    public boolean cabTurns() {
+        return this == EXCAVATOR || this == CRANE;
+    }
+
+    public boolean isCrane() {
+        return this == CRANE;
+    }
+
     /** The fire truck: a water tank, the fire hose and the ladder (see {@code com.reiko.cars.fire}). */
     public boolean isFireTruck() {
         return this == FIRE_TRUCK;
@@ -340,6 +375,8 @@ public enum CarType {
             case FARM_TRACTOR -> List.of(new Vec3(-0.375, 2.6, 0.81));
             case FLATBED, WRECKER, GARBAGE_TRUCK, DUMP_TRUCK, CEMENT_MIXER -> List.of(new Vec3(-1.03, 3.31, 0.375));
             case ROAD_PAVER -> List.of(new Vec3(0.59, 2.8, 0.66));
+            case BULLDOZER -> List.of(new Vec3(-0.47, 3.2, 1.05));
+            case WHEEL_LOADER -> List.of(new Vec3(-0.47, 3.4, -1.5));
             default -> List.of();
         };
     }
@@ -363,7 +400,8 @@ public enum CarType {
             case AMBULANCE -> 0.95F;
             case GARBAGE_TRUCK, DUMP_TRUCK, CEMENT_MIXER -> 0.68F;
             case FIRE_TRUCK -> 0.55F; // an air horn
-            case ROAD_PAVER -> 0.7F;
+            case ROAD_PAVER, EXCAVATOR, BULLDOZER, WHEEL_LOADER -> 0.7F;
+            case CRANE -> 0.62F;
             case CITY_EV -> 1.3F;
             case ELECTRIC_SEDAN -> 1.1F;
             case ELECTRIC_PICKUP -> 0.85F;
@@ -391,7 +429,8 @@ public enum CarType {
             case POLICE_CAR -> 0.92F;
             case AMBULANCE -> 0.85F;
             case GARBAGE_TRUCK, DUMP_TRUCK, CEMENT_MIXER, FIRE_TRUCK -> 0.72F;
-            case ROAD_PAVER -> 0.66F;
+            case ROAD_PAVER, EXCAVATOR, WHEEL_LOADER, CRANE -> 0.66F;
+            case BULLDOZER -> 0.58F;
             case CITY_EV -> 1.15F;
             case ELECTRIC_PICKUP -> 0.85F;
             case ELECTRIC_VAN -> 0.9F;
