@@ -63,7 +63,9 @@ public enum PartSlot {
     REAR_BUMPER(PartKind.REAR_BUMPER, false),
     SPOILER(PartKind.SPOILER, false),
     MIRRORS(PartKind.MIRRORS, false),
-    ROOF_EXTRA(PartKind.ROOF_EXTRA, false);
+    ROOF_EXTRA(PartKind.ROOF_EXTRA, false),
+    UNDERGLOW(PartKind.UNDERGLOW, false),
+    EXHAUST_TIPS(PartKind.EXHAUST_TIPS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -84,6 +86,7 @@ public enum PartSlot {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** (On a frame, {@link FrameKind#slotName} is what to ask: a three-wheeler's one back wheel isn't on its left.) */
     public Component displayName() {
         return Component.translatable("part_slot.reikocars." + id());
     }
@@ -115,6 +118,7 @@ public enum PartSlot {
             case ROOF, MIRRORS -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
+            case EXHAUST_TIPS -> List.of(EXHAUST);
             default -> List.of();
         };
     }

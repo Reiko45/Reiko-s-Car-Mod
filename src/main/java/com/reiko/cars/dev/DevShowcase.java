@@ -204,6 +204,8 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.startsWith("styles")) {
+            stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("custom")) {
             customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
@@ -1312,6 +1314,108 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 25, mc -> shot(mc, "custom_slots"));
         at(t + 32, mc -> mc.stop());
+    }
+
+    // ---- widebody kits, exhaust tips, roof loads and underglow, by day and by night, and flames out of the back:
+    // ./gradlew runClient -Pshowcase=styles:trophy,rainbow,night,flames ----
+
+    /** A custom car of the styles showcase: the example for {@code type} in {@code color}, with {@code parts} on it instead. */
+    private record Styled(String name, CarType type, int color, String parts) {
+        com.reiko.cars.custom.Build build() {
+            com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(type).painted(color);
+            com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(type);
+            for (String word : parts.split(" ")) {
+                if (word.startsWith("-")) {
+                    build = build.without(com.reiko.cars.custom.PartSlot.valueOf(word.substring(1).toUpperCase(java.util.Locale.ROOT)));
+                    continue;
+                }
+                String[] id = word.split("#");
+                com.reiko.cars.custom.CustomPart part = com.reiko.cars.custom.CustomParts.get(id[0]);
+                for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.PartSlot.of(part.kind())) {
+                    if (frame.has(slot)) {
+                        build = build.with(slot, com.reiko.cars.custom.Fitted.tight(part).withColor(id.length > 1 ? Integer.parseInt(id[1], 16) : color));
+                    }
+                }
+            }
+            return build;
+        }
+    }
+
+    private static final List<Styled> STYLED = List.of(
+            new Styled("trike", CarType.TRIKE_FRAME, 0xD9480F, "underglow_chase#F9801D"),
+            new Styled("roadster", CarType.ROADSTER_FRAME, 0x1F4D36, "tips_fishtail"),
+            new Styled("riveted", CarType.COMPACT_FRAME, 0xE8E4DA, "fenders_riveted bumper_front_riveted skirts_riveted bumper_rear_riveted tips_titanium rim_deep_dish "
+                    + "tire_sport spoiler_ducktail roof_hard roofext_ski underglow_neon#3AB3DA"),
+            new Styled("boxed", CarType.MIDSIZE_FRAME, 0xA31D22, "fenders_boxed bumper_front_boxed skirts_boxed bumper_rear_boxed tips_twin rim_mesh rear_notchback "
+                    + "door_plain roof_hard tire_sport spoiler_wing underglow_pulse#B02E26"),
+            new Styled("attack", CarType.SPORT_FRAME, 0x2348C9, "fenders_attack bumper_front_attack skirts_attack bumper_rear_attack tips_cannon underglow_rev#8932B8"),
+            new Styled("trophy", CarType.PICKUP_FRAME, 0xF2B21B, "fenders_trophy bumper_front_trophy skirts_trophy bumper_rear_trophy exhaust_dual tips_shotgun rim_beadlock "
+                    + "suspension_lift roofext_lightbar underglow_neon#80C71F"),
+            new Styled("rainbow", CarType.CRUISER_FRAME, 0x5B2A86, "fenders_riveted tips_dragon exhaust_dual underglow_rainbow"),
+            new Styled("camper", CarType.OFF_ROAD_FRAME, 0x3F6B57, "roofext_tent underglow_neon#FED83D"),
+            new Styled("safari", CarType.PICKUP_FRAME, 0xB99B6B, "roofext_safari skirts_trophy fenders_trophy bumper_rear_trophy"),
+            new Styled("bikes", CarType.MIDSIZE_FRAME, 0x3C6E9E, "roofext_bikes"),
+            new Styled("kayak", CarType.VAN_FRAME, 0xD96C3F, "roofext_kayak"),
+            new Styled("tree", CarType.MICRO_FRAME, 0x9E2B25, "roof_hard roofext_tree tips_chrome"),
+            new Styled("taxi", CarType.LIMO_FRAME, 0xF2B21B, "roofext_taxi roof_hard tips_square"),
+            new Styled("hauler", CarType.HAULER_FRAME, 0x7A1F2B, "tips_flame fenders_boxed roofext_ladder underglow_neon#C74EBD"));
+
+    private static void stylesScript(List<String> only) {
+        List<Styled> cars = STYLED.stream().filter(car -> only.isEmpty() || only.contains(car.name) || only.contains("all")).toList();
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
+        com.reiko.cars.custom.CustomCar[] flamer = new com.reiko.cars.custom.CustomCar[1];
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < cars.size(); i++) {
+                    double[] at = place.apply(i);
+                    com.reiko.cars.custom.CustomCar car = custom(player.serverLevel(), cars.get(i).type, cars.get(i).build(), at[0], at[1], 0.0F);
+                    car.setColor(cars.get(i).color);
+                    car.setPlate("RKO 427");
+                }
+            });
+        });
+        int t = 70;
+        for (String view : only.isEmpty() || only.contains("night") ? List.of("1front", "2rear", "3night", "4nightrear") : List.of("1front", "2rear")) {
+            boolean night = view.contains("night");
+            if (view.equals("3night")) {
+                at(t, mc -> server(mc, player -> player.serverLevel().setDayTime(18000)));
+                t += 20;
+            }
+            for (int i = 0; i < cars.size(); i++) {
+                Styled car = cars.get(i);
+                double[] at = place.apply(i);
+                double far = Math.max(2.4, car.type.length * (night ? 0.95 : 0.85));
+                double side = view.endsWith("rear") ? -1.0 : 1.0;
+                at(t, mc -> aim(mc, at[0], -60.0 + car.type.height * (night ? 0.3 : 0.45), at[1], far * 0.66, far * (night ? 0.45 : 0.34), side * far * 0.78));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "styles_" + car.name + "_" + view));
+                t += FLEET_SPAN;
+            }
+        }
+        if (only.isEmpty() || only.contains("flames")) {
+            // Down a long straight, flat out, then off the gas.
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setDayTime(13500);
+                Styled car = new Styled("flames", CarType.SPORT_FRAME, 0x24262B, "fenders_attack skirts_attack bumper_rear_attack tips_flame exhaust_dual underglow_rev#F9801D");
+                flamer[0] = custom(player.serverLevel(), car.type, car.build(), 60.0, 0.0, 0.0F);
+                flamer[0].setColor(car.color);
+                flamer[0].setOwner(player);
+                player.startRiding(flamer[0], true);
+            }));
+            at(t + 20, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            at(t + 25, mc -> mc.options.keyUp.setDown(true));
+            at(t + 100, mc -> shot(mc, "styles_flames_1"));
+            at(t + 101, mc -> mc.options.keyUp.setDown(false));
+            for (int i = 0; i < 5; i++) {
+                int shot = i + 2;
+                at(t + 103 + i * 3, mc -> shot(mc, "styles_flames_" + shot));
+            }
+            t += 130;
+        }
+        at(t + 5, mc -> mc.stop());
     }
 
     // ---- the mod's creative tabs, and which others share their page: ./gradlew runClient -Pshowcase=creative ----

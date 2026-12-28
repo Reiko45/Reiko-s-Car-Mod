@@ -41,6 +41,11 @@ public record CustomPart(int index, String id, PartKind kind, float mass, Map<St
         return is("roof_open") || is("roof_targa");
     }
 
+    /** A windshield that's too low to hold a closed roof up. */
+    public boolean isLowWindshield() {
+        return is("windshield_low") || is("windshield_aero");
+    }
+
     @Override
     public boolean equals(Object other) {
         return this == other;

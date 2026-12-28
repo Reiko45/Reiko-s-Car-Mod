@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:dyes/black",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:tips_shotgun"
+  }
+}

@@ -6,13 +6,11 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
-import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Upgrades;
 import com.reiko.cars.weather.RoadWeather;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -33,6 +31,7 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,8 +61,8 @@ public final class CustomCar extends CarEntity {
     private Layout layout;
     private BuildStats stats;
     private Build statsFor;
-    private List<Vec3> stacks;
-    private Layout stacksFor;
+    private List<Vec3> pipes;
+    private Layout pipesFor;
 
     // Exact, on the server; clients are told as they change enough to show.
     private float heat = COLD;
@@ -73,6 +72,10 @@ public final class CustomCar extends CarEntity {
     /** Blocks driven in the last tick, on the server. */
     private double moved;
     private int rattleCooldown;
+    // On a client, for exhaust tips that spit flames: how fast it was going, how long it's been pulling, and the flames left to come.
+    private double paceBefore;
+    private int pulling;
+    private int flames;
 
     public CustomCar(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level, type);
@@ -377,41 +380,15 @@ public final class CustomCar extends CarEntity {
         return new Vec3(0.0, TrailerType.BALL_HEIGHT / 16.0, -back / 16.0);
     }
 
-    /** The tops of a pair of exhaust stacks: the highest points of each side's pipe. */
+    /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */
     @Override
     public List<Vec3> exhaustStacks() {
         Layout layout = layout();
-        if (stacks == null || stacksFor != layout) {
-            List<Vec3> tops = new ArrayList<>();
-            if (layout.build.has(PartSlot.EXHAUST, "exhaust_stacks")) {
-                for (Piece piece : layout.pieces) {
-                    if (piece.slot == PartSlot.EXHAUST) {
-                        addStacks(layout, piece, tops);
-                    }
-                }
-            }
-            stacks = List.copyOf(tops);
-            stacksFor = layout;
+        if (pipes == null || pipesFor != layout) {
+            pipes = layout.pipes().stream().map(end -> new Vec3(-end[0] / 16.0, end[1] / 16.0, -end[2] / 16.0)).toList();
+            pipesFor = layout;
         }
-        return stacks;
-    }
-
-    private static void addStacks(Layout layout, Piece piece, List<Vec3> tops) {
-        float[] at = new float[3];
-        for (int side = -1; side <= 1; side += 2) {
-            float[] top = {0.0F, -1.0F, 0.0F};
-            for (int face = 0; face < piece.mesh.faces; face++) {
-                for (int i = 0; i < 4; i++) {
-                    layout.corner(piece, face, i, at);
-                    if (at[0] * side > 0.0F && at[1] > top[1]) {
-                        System.arraycopy(at, 0, top, 0, 3);
-                    }
-                }
-            }
-            if (top[1] > 0.0F) {
-                tops.add(new Vec3(-top[0] / 16.0, top[1] / 16.0, -top[2] / 16.0));
-            }
-        }
+        return pipes;
     }
 
     @Override
@@ -431,8 +408,9 @@ public final class CustomCar extends CarEntity {
         }
         return switch (carType()) {
             case MICRO_FRAME -> 1.4F;
+            case TRIKE_FRAME -> 1.3F;
             case BUGGY_FRAME, COMPACT_FRAME -> 1.2F;
-            case SPORT_FRAME -> 1.12F;
+            case SPORT_FRAME, ROADSTER_FRAME -> 1.12F;
             case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME -> 0.9F;
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
             case HAULER_FRAME -> 0.7F;
@@ -591,7 +569,8 @@ public final class CustomCar extends CarEntity {
         double ahead = Math.cos(angle);
         double left = Math.sin(angle);
         List<PartSlot> hit = ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
-                : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST)
+                : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST_TIPS,
+                        PartSlot.EXHAUST)
                 : left > 0.0 ? List.of(PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.MIRRORS, PartSlot.SKIRTS)
                 : List.of(PartSlot.DOOR_FR, PartSlot.DOOR_RR, PartSlot.MIRRORS, PartSlot.SKIRTS);
         double hard = impact * (0.4 + 0.6 * stats().crashShare);
@@ -618,13 +597,58 @@ public final class CustomCar extends CarEntity {
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }
         if (isBoosting()) {
-            Vec3 back = forward().scale(-frame().tail / 16.0 - 0.15);
-            for (int side = -1; side <= 1; side += 2) {
-                Vec3 at = position().add(back).add(left().scale(side * 0.4)).add(0.0, 0.35, 0.0);
-                Vec3 way = getDeltaMovement().subtract(forward().scale(0.12));
-                level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, way.x, 0.01, way.z);
+            spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
+        }
+        backfire();
+    }
+
+    /** Exhaust tips with a spark in them light what's left in the pipes when the driver lifts off, going fast, after pulling hard. */
+    private void backfire() {
+        double pace = Math.abs(displaySpeed());
+        CustomPart tips = build().part(PartSlot.EXHAUST_TIPS);
+        if (tips == null || tips.stat("flames") <= 0.0F || !isEngineRunning() || isElectric()) {
+            pulling = 0;
+        } else if (pace > paceBefore + 1.0E-4) {
+            pulling = Math.min(pulling + 1, 40);
+        } else if (pace < paceBefore - 0.002 && pulling >= 10 && pace > 0.3 * topSpeed()) {
+            pulling = 0;
+            flames = 5 + random.nextInt(5);
+            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.7F, 0.6F + random.nextFloat() * 0.2F, false);
+            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.35F, 1.5F, false);
+        }
+        paceBefore = pace;
+        if (flames > 0) {
+            flames--;
+            for (int i = 0; i < 3; i++) {
+                spit(ParticleTypes.FLAME, 0.10 + 0.08 * i);
             }
         }
+    }
+
+    /** One {@code particle} out of each exhaust pipe, the way it points, at {@code speed} blocks a tick. */
+    private void spit(net.minecraft.core.particles.ParticleOptions particle, double speed) {
+        for (float[] end : layout().pipes()) {
+            Vec3 at = PartPicker.toWorld(this, end);
+            Vec3 way = (end[3] > 0.0F ? new Vec3(0.0, 1.0, 0.0) : forward().scale(-1.0)).scale(speed).add(getDeltaMovement());
+            level().addParticle(particle, at.x, at.y, at.z, way.x + (random.nextDouble() - 0.5) * 0.02, way.y + 0.01, way.z + (random.nextDouble() - 0.5) * 0.02);
+        }
+    }
+
+    /** Whether its underglow is lit: while the engine runs, and parked in the dark, as long as there's something to run it on. */
+    public boolean isGlowing() {
+        if (!build().has(PartSlot.UNDERGLOW)) {
+            return false;
+        }
+        if (isEngineRunning()) {
+            return true;
+        }
+        return (isElectric() ? hasFuel() : build().has(PartSlot.BATTERY) && charge() > 0.0F) && daylight() < 0.35F;
+    }
+
+    /** How bright the sky makes it where the car is: 1 out in the sun, 0 at night or under a roof. */
+    public float daylight() {
+        float sun = Mth.clamp(Mth.cos(level().getSunAngle(1.0F)) * 2.0F + 0.5F, 0.0F, 1.0F);
+        return level().getBrightness(LightLayer.SKY, blockPosition().above()) / 15.0F * sun;
     }
 
     // ---- working on it ----

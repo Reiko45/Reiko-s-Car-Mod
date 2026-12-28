@@ -3,7 +3,11 @@ bulkhead) and the rear (bulkhead to tail). Each is built about its own zero (the
 frame says which three it takes, so frames share panels. Cross-sections match where modules meet: see `line`.
 
 All in pixels, as in kit.py: x to the right, y up from the ground, z to the back.
+
+Some modules are bent once they're built (see "bends"): a roadster's wings and doors rise and dip, and a three-wheeler's tail
+draws in to its one back wheel. Every part made for such a module is bent with it, so they all still fit together.
 """
+import numpy as np
 
 
 class Size:
@@ -21,14 +25,73 @@ SIZES = {s.id: s for s in (
     Size("m", 13.0, 2.6, 8.2, 13.0, 27.0, 28.8, 12.15, 9.9, 5.0, 6.1, 11.3, 3.6, 4.0, 7.0, 3.4),
     Size("s", 13.2, 2.2, 7.4, 12.0, 22.8, 24.2, 12.2, 9.4, 5.0, 6.1, 11.4, 3.8, 3.4, 5.0, 3.0),
     Size("l", 14.6, 5.0, 11.0, 17.6, 30.4, 32.0, 13.7, 11.9, 6.0, 7.2, 12.6, 4.2, 7.0, 10.0, 5.0),
+    Size("c", 11.8, 2.8, 7.4, 11.8, 21.8, 23.2, 10.9, 8.6, 5.0, 5.7, 10.2, 3.2, 3.4, 5.4, 3.0),
 )}
+# What goes on an axle or a tail is made for each size, and once more, narrow, for a three-wheeler's back end.
+AXLES = dict(SIZES, t=SIZES["n"])
+
+
+# ---------------------------------------------------------------- bends: (n, 3) points of a module, about its own zero, to where they end up
+
+def rise(a, b, t):
+    t = np.clip((t - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def hump(z, c, w):
+    """1 at c, easing to nothing w either side."""
+    return np.cos(np.clip((z - c) / w, -1, 1) * np.pi / 2) ** 2
+
+
+def roadster(at):
+    """Swept wings: the shoulder rises over each wheel and dips at the door, and the nose and tail draw in. z is `at` behind the cowl."""
+    s = SIZES["c"]
+
+    def bend(p):
+        x, y, z = p[:, 0], p[:, 1], p[:, 2] + at
+        side = rise(s.W * 0.40, s.W * 0.80, np.abs(x))
+        up = np.where(y < s.belt, rise(s.mid - 1.4, s.belt, y), np.clip(1 - (y - s.belt) / (s.eave - s.belt), 0, 1))
+        nose, tail = rise(-16.5, -23.4, z), rise(27.5, 35.4, z)
+        h = side * (3.0 * hump(z, -14.4, 9.5) - 2.3 * hump(z, 9.8, 8.2) + 2.6 * hump(z, 24.4, 9.0)) - 1.5 * nose - 0.8 * tail
+        low = 1 - rise(s.sill, s.mid, y)
+        wide = 1 - 0.24 * nose ** 1.4 - 0.035 * hump(z, 9.8, 10) - 0.20 * tail ** 1.3
+        return np.stack([x * wide, y + h * up + low * (1.1 * nose + 1.4 * tail), p[:, 2]], 1)
+    return bend
+
+
+def boat_tail(p):
+    """Drawn in and up toward the back, over a wheel in the middle."""
+    s, r = SIZES["n"], REARS["t19"]
+    t = np.clip(p[:, 2] / r.len, 0, None)
+    k = np.clip((p[:, 1] - s.sill) / (r.deck - s.sill), None, 1)
+    return np.stack([p[:, 0] * (1 - 0.56 * t ** 1.5), p[:, 1] + (1 - k) * 3.4 * rise(0, 11, p[:, 2]), p[:, 2]], 1)
+
+
+def narrow(p):
+    """An axle's worth of springs, drawn in to stand either side of one wheel."""
+    x = p[:, 0]
+    return np.stack([np.sign(x) * np.where(np.abs(x) < 9, np.abs(x) * 0.42, 3.78 + (np.abs(x) - 9) * 0.3), p[:, 1], p[:, 2]], 1)
+
+
+def upright(p):
+    """What points back, stood on end."""
+    return np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1)
+
+
+def slim(k):
+    """Made narrower, for a tail that draws in."""
+    return lambda p: p * [k, 1, 1]
+
+
+# The bends of parts that aren't made for a module: (what they're made for, which) to what bends them.
+BENDS = {("axle", "t"): narrow, ("tail", "t"): slim(0.5), ("tail", "c"): slim(0.84), ("way", "up"): upright}
 
 
 class Front:
     """Nose to cowl: `len` long, its axle `axle` ahead of the cowl; the hood drops from the belt to `nose` at the front."""
 
-    def __init__(self, id, size, len, axle, nose, R=None):
-        self.id, self.size, self.len, self.axle, self.nose = id, SIZES[size], len, axle, nose
+    def __init__(self, id, size, len, axle, nose, R=None, bend=None):
+        self.id, self.size, self.len, self.axle, self.nose, self.bend = id, SIZES[size], len, axle, nose, bend
         self.R = R or self.size.R
         self.join = min(5.4, len - axle - self.R - 0.4)  # how long the front end is, back to where the fenders and hood start
         s = self.size
@@ -42,8 +105,8 @@ class Front:
 
 
 class CabinM:
-    def __init__(self, id, size, len, rows):
-        self.id, self.size, self.len, self.rows = id, SIZES[size], len, rows  # rows: how far behind the cowl each row's hips are
+    def __init__(self, id, size, len, rows, bend=None):
+        self.id, self.size, self.len, self.rows, self.bend = id, SIZES[size], len, rows, bend  # rows: how far behind the cowl each row's hips are
         s = self.size
         self.head = (7.4, s.eave - 0.1) if size != "s" else (9.6, s.eave - 0.1)
         self.door0, self.door1 = 1.4, len - 2.4  # the doors' ends
@@ -54,13 +117,15 @@ class Door:
 
     def __init__(self, id, cabin, z0, z1, front):
         self.id, self.cabin, self.size, self.z0, self.z1, self.front = id, cabin, cabin.size, z0, z1, front
+        self.bend = cabin.bend
 
 
 class Rear:
-    """Bulkhead to tail. `deck` is how high the trunk is at the back; `glass` where a notchback's rear window's foot is."""
+    """Bulkhead to tail. `deck` is how high the trunk is at the back; `glass` where a notchback's rear window's foot is. `single`
+    has one wheel, in the middle, and so no arches in its sides."""
 
-    def __init__(self, id, size, len, axle, deck, glass, R=None, box=False):
-        self.id, self.size, self.len, self.axle, self.deck, self.glass = id, SIZES[size], len, axle, deck, glass
+    def __init__(self, id, size, len, axle, deck, glass, R=None, box=False, bend=None, single=False):
+        self.id, self.size, self.len, self.axle, self.deck, self.glass, self.bend, self.single = id, SIZES[size], len, axle, deck, glass, bend, single
         self.R = R or self.size.R
         self.box = box
         s = self.size
@@ -77,6 +142,7 @@ FRONTS = {f.id: f for f in (
     Front("s18", "s", 18.0, 7.0, 10.2),
     Front("l15", "l", 15.4, 5.6, 15.4),
     Front("l19", "l", 19.4, 9.6, 16.8),
+    Front("c23", "c", 23.4, 14.4, 11.3, bend=roadster(0)),
 )}
 CABINS = {c.id: c for c in (
     CabinM("n19", "n", 19.0, (10.6,)),
@@ -86,6 +152,7 @@ CABINS = {c.id: c for c in (
     CabinM("s20", "s", 20.4, (13.2,)),
     CabinM("l18", "l", 18.4, (10.4,)),
     CabinM("l29", "l", 29.0, (10.8, 23.4)),
+    CabinM("c19", "c", 18.8, (11.4,), bend=roadster(0)),
 )}
 DOORS = {}
 for _c in CABINS.values():
@@ -103,6 +170,8 @@ REARS = {r.id: r for r in (
     Rear("l22", "l", 22.4, 10.4, 17.6, 1.2),
     Rear("l31", "l", 31.0, 14.0, 17.6, 1.2),
     Rear("l38", "l", 38.0, 20.0, 17.8, 1.2, box=True),
+    Rear("c16", "c", 16.6, 5.6, 11.8, 6.4, bend=roadster(18.8)),
+    Rear("t19", "n", 19.0, 11.0, 13.4, 6.8, bend=boat_tail, single=True),
 )}
 
 
@@ -120,6 +189,16 @@ class FrameSize:
         self.bulk = round(self.cowl + self.cabin.len, 2)
         self.nose, self.tail = round(self.cowl - self.front.len, 2), round(self.bulk + self.rear.len, 2)
         self.axles = (round(self.cowl - self.front.axle, 2), round(self.bulk + self.rear.axle, 2))
+
+    @property
+    def single(self):
+        """Whether it has one back wheel, in the middle."""
+        return self.rear.single
+
+    @property
+    def diff(self):
+        """Where the differential goes: on the back axle, or ahead of the one wheel there."""
+        return round(self.axles[1] - (self.wheels[1] + 3.2 if self.single else 0), 2)
 
     @property
     def engine(self):
@@ -143,6 +222,8 @@ FRAMES = {f.id: f for f in (
     FrameSize("off_road_frame", "Off-Road Frame", "l19", "l29", "l16", (7, 7), 4, lift=1.6),
     FrameSize("hauler_frame", "Heavy Hauler Frame", "l19", "l29", "l31", (7, 7), 4, lift=1.0),
     FrameSize("van_frame", "Van Frame", "l15", "l18", "l38", (6, 6), 3),
+    FrameSize("trike_frame", "Three-Wheeler Frame", "n14", "n19", "t19", (5, 6), 2),
+    FrameSize("roadster_frame", "Classic Roadster Frame", "c23", "c19", "c16", (5, 5), 4),
 )}
 WHEELS = (5, 6, 7)  # radii
 TREAD = {5: 3.6, 6: 4.4, 7: 5.0}
@@ -168,7 +249,7 @@ CORNERS = (("fl", -1, 0), ("fr", 1, 0), ("rl", -1, 1), ("rr", 1, 1))
 
 def sump(s):
     """How high the engine sits."""
-    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0}[s.id]
+    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0, "c": 2.6}[s.id]
 
 
 def places(f):
@@ -189,26 +270,39 @@ def places(f):
     if len(c.rows) > 1:
         out["door_rl"], out["door_rr"] = [(c.id + "r", 0, 0, f.cowl, False, False)], [(c.id + "r", 0, 0, f.cowl, True, False)]
     out["dashboard"] = [(s.id, 0, 0, f.cowl, False, False)]
-    out["spoiler"] = [(s.id, 0, r.deck + 0.1, f.tail - 0.2, False, False)]
+    top = [0, r.deck, r.len] if r.bend is None else r.bend(np.array([[0, r.deck, r.len]], float))[0]
+    out["spoiler"] = [("t" if f.single else s.id, 0, top[1] + 0.1, f.tail - 0.2, False, False)]
     out["roof_extra"] = [(s.id, 0, s.roof, f.cowl + (c.head[0] + c.len) / 2 + 0.6, False, False)]
     out["mirrors"] = [("", q * (s.xb + 0.1), s.belt + 1.0, f.cowl + 3.4, q > 0, False) for q in (-1, 1)]
     x = s.W * 0.46
     out["seats"] = [("", q * x, s.seat, f.cowl + z, q > 0, False) for z in c.rows for q in (-1, 1)]
     out["steering_wheel"] = [("", -x, min(s.seat + 6.2, s.belt + 0.6), f.cowl + max(6.0, c.rows[0] - 6.0), False, False)]
-    out["exhaust"] = out["drivetrain"] = [(f.id, 0, 0, 0, False, False)]
+    out["exhaust"] = out["drivetrain"] = out["underglow"] = [(f.id, 0, 0, 0, False, False)]
     out["engine"] = [("", 0, sump(s), f.engine, False, f.rear_engine)]
     out["radiator"] = [("", 0, fr.nose - 6.6, f.nose + 3.0, False, False)]
     out["battery"] = [("", -s.W * 0.72, fr.lo - 0.4, f.nose + 3.2, False, False)]
+    if fr.bend is not None:  # the nose is too narrow for it: back by the firewall
+        out["battery"] = [("", -s.W * 0.62, s.r + 2.0, f.cowl - 2.2, False, False)]
     out["nitrous"] = [("", 3.2, s.r + 3.2, f.bulk + 3.8, False, False)]
     out["fuel_tank"] = [("", 0, s.sill + 1.0, f.nose + 6.2 if f.rear_engine else f.tail - 3.6, False, False)]
+    if f.single:  # over the differential, ahead of the wheel
+        out["fuel_tank"] = [("", 0, s.r + 2.2, f.bulk + 1.8, False, False)]
     out["battery_pack"] = [("", 0, s.floor + 0.05, f.cowl + c.rows[0] - 0.6, False, False)]
     out["fuel_pump"] = [("", -5.4, s.rail + 1.4, f.bulk + 1.0, False, False)]
-    out["differential"] = [("", 0, s.r, b, False, False)]
+    out["differential"] = [("", 0, s.r, f.diff, False, False)]
     out["front_differential"] = [("", 0, s.r, a, False, False)]
     out["steering"] = [(s.id, 0, s.r, a, False, False)]
-    out["front_suspension"], out["rear_suspension"] = [(s.id, 0, s.r, a, False, False)], [(s.id, 0, s.r, b, False, False)]
-    out["sway_bars"] = [(s.id, 0, s.r, a, False, False), (s.id, 0, s.r, b, False, True)]
+    back = "t" if f.single else s.id
+    out["front_suspension"], out["rear_suspension"] = [(s.id, 0, s.r, a, False, False)], [(back, 0, s.r, b, False, False)]
+    out["sway_bars"] = [(s.id, 0, s.r, a, False, False), (back, 0, s.r, b, False, True)]
     for name, q, i in CORNERS:
+        if i and f.single:
+            # Its one back wheel is the "left" one, with a rim showing on both sides.
+            if q < 0:
+                out["brakes_rl"] = [("", -1.2, s.r, b, False, False)]
+                out["tire_rl"] = [(str(f.wheels[i]), 0, s.r, b, False, False)]
+                out["rim_rl"] = [(str(f.wheels[i]), 0, s.r, b, False, t) for t in (False, True)]
+            continue
         at = (q * s.track, s.r, f.axles[i], False, q > 0)
         out["brakes_" + name] = [("",) + at]
         out["rim_" + name] = out["tire_" + name] = [(str(f.wheels[i]),) + at]

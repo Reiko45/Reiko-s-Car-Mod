@@ -3,8 +3,10 @@ package com.reiko.cars.client.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
@@ -12,6 +14,12 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import java.util.Arrays;
+import java.util.function.IntUnaryOperator;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -23,11 +31,13 @@ import org.joml.Vector3f;
 final class CustomCarModel extends CarModel {
     /** How near (in blocks) what's under the hood and under the floor is drawn, when the hood's shut. */
     private static final double BURIED_DISTANCE = 22.0;
-    private static final int PASSES = PartMesh.SIGNAL_RIGHT + 1;
+    private static final int PASSES = PartMesh.GLOW + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
     private static final int BURIED = 2;
+    /** Underglow that's switched off: pale glass. */
+    private static final int OFF = 0x8A9096;
 
     private final Layout layout;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
@@ -230,6 +240,25 @@ final class CustomCarModel extends CarModel {
     }
 
     @Override
+    public void renderGlow(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int light, int overlay) {
+        if (layout.build.has(PartSlot.UNDERGLOW) && near) {
+            boolean on = ((CustomCar) car).isGlowing();
+            renderGlow(on ? Underglow.of((CustomCar) car, partialTick) : null, poseStack,
+                    buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
+                    on ? LightTexture.FULL_BRIGHT : light, overlay);
+        }
+    }
+
+    /** The underglow's own lamps: each face the color {@code glow} has there, or if that's null, off. */
+    void renderGlow(@Nullable Underglow glow, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        for (Faces faces : body[PartMesh.GLOW]) {
+            // (Asked halfway between two opposite corners, back in the layout's pixels.)
+            write(faces, poseStack.last(), consumer, light, overlay, face -> 0xFF000000 | (glow == null ? OFF
+                    : glow.lamp(-(faces.at[face * 32] + faces.at[face * 32 + 16]) * 8.0F, (faces.at[face * 32 + 2] + faces.at[face * 32 + 18]) * 8.0F)));
+        }
+    }
+
+    @Override
     public float frontSign() {
         return -1.0F;
     }
@@ -251,13 +280,18 @@ final class CustomCarModel extends CarModel {
 
     /** Writes {@code faces} out, in each one's part's paint from {@code paints}, or all in {@code color} if that's null. */
     private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
+        write(faces, pose, consumer, light, overlay, face -> paints == null ? color : paints[faces.paint[face]]);
+    }
+
+    /** The same, each face in the color {@code colors} has for it. */
+    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
         Matrix4f matrix = pose.pose();
         Matrix3f normals = pose.normal();
         Vector3f point = new Vector3f();
         Vector3f normal = new Vector3f();
         float[] at = faces.at;
         for (int face = 0; face < faces.count; face++) {
-            int argb = paints == null ? color : paints[faces.paint[face]];
+            int argb = colors.applyAsInt(face);
             int f = face * 32;
             normals.transform(at[f + 5], at[f + 6], at[f + 7], normal);
             for (int corner = 0; corner < 4; corner++, f += 8) {

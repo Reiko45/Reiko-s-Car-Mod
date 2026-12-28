@@ -22,6 +22,9 @@ meaning something to com.reiko.cars.custom.BuildStats:
   drag     air resistance added, as a share           down    pressed onto the road at speed, as a share
   armor    crash damage it saves, as a share          rows    rows of storage
   high     how far above the engine it stands, in pixels (intakes)
+  wide     how much further out the wheels stand, in pixels (fenders; the same as WIDE in tools/models/custom_kits.py)
+  glow     underglow: 1 steady, 2 slow pulse, 3 running round the car, 4 rainbow, 5 brighter with speed
+  flames   1 if it spits flames when the driver lifts off (exhaust tips)
 """
 
 MATERIALS = {
@@ -52,6 +55,8 @@ FRAMES = {
     "off_road_frame": ("Off-Road Frame", 360, "24 iron, 5 iron_gear", "Stands tall on big wheels, with four seats. Tows small trailers."),
     "hauler_frame": ("Heavy Hauler Frame", 520, "4 iron_block, 8 iron, 6 iron_gear", "Doubled rails and a tow hitch. Pulls any small trailer without slowing much."),
     "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
+    "trike_frame": ("Three-Wheeler Frame", 150, "9 iron, 2 iron_gear, 1 chain", "Two wheels in front, one behind on a chain, and two seats. Light and quick to turn."),
+    "roadster_frame": ("Classic Roadster Frame", 225, "16 iron, 2 planks, 4 iron_gear", "A long nose, a short tail and curves all over. Two seats, and room for any engine."),
 }
 
 # What a car built on each is called.
@@ -59,6 +64,7 @@ CAR_NAMES = {
     "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
     "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
     "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van",
+    "trike_frame": "Custom Three-Wheeler", "roadster_frame": "Custom Roadster",
 }
 
 PARTS = {
@@ -304,6 +310,56 @@ PARTS |= {
     "dash_race": ("Race Dashboard", 6, "2 iron, 1 glass, 3 redstone, 2 coal", dict(), "Switches, and one big dial."),
 }
 
+# Body kits, which go on as fenders, bumpers and skirts; what goes on a roof or a tailpipe; and lights for underneath.
+PARTS |= {
+    "fenders_riveted": ("Riveted Over-Fenders", 24, "8 iron, 8 nugget", dict(wide=1.5, drag=.03, turn=.04), "Street widebody kit. Round flares with every rivet showing, and the wheels out under them."),
+    "bumper_front_riveted": ("Riveted Kit Front Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, down=.02, cool=.02), "Street widebody kit. A long chin held up on rods."),
+    "skirts_riveted": ("Riveted Kit Side Blades", 9, "3 iron, 4 nugget", dict(drag=-.01, down=.01), "Street widebody kit. Flat blades out to the wheels."),
+    "bumper_rear_riveted": ("Riveted Kit Rear Bumper", 9, "4 iron, 2 nugget", dict(armor=.04, down=.03), "Street widebody kit. Cut away over a finned diffuser."),
+    "fenders_boxed": ("Box Fenders", 26, "10 iron", dict(wide=1.2, drag=.03, turn=.03, armor=.02), "Touring car widebody kit. Square blisters, folded into the panels."),
+    "bumper_front_boxed": ("Box Kit Front Bumper", 14, "5 iron, 1 slime, 1 glowstone", dict(armor=.08, down=.02), "Touring car widebody kit. Deep and square, with driving lamps let into it."),
+    "skirts_boxed": ("Box Kit Side Sills", 12, "4 iron", dict(armor=.02), "Touring car widebody kit. Stepped out flush with the wheels."),
+    "bumper_rear_boxed": ("Box Kit Rear Bumper", 14, "5 iron, 1 slime", dict(armor=.08), "Touring car widebody kit. Square, with a slot for the exhaust."),
+    "fenders_attack": ("Time Attack Fenders", 14, "6 iron, 8 coal, 1 gold", dict(wide=1.9, drag=.03, turn=.06, cool=.04), "Time attack widebody kit. Louvres on top and wide open behind the wheel."),
+    "bumper_front_attack": ("Time Attack Front Bumper", 8, "4 iron, 8 coal, 1 gold", dict(armor=.02, down=.07, cool=.06, drag=.02), "Time attack widebody kit. All opening, with canards and a splitter to serve tea on."),
+    "skirts_attack": ("Time Attack Side Floors", 7, "2 iron, 6 coal", dict(down=.03, drag=-.01), "Time attack widebody kit. Carbon, with vanes standing on it."),
+    "bumper_rear_attack": ("Time Attack Rear Bumper", 8, "3 iron, 8 coal, 1 gold", dict(armor=.02, down=.07, drag=.01), "Time attack widebody kit. What's left of a bumper, over an enormous diffuser."),
+    "fenders_trophy": ("Trophy Truck Fenders", 28, "9 iron, 1 slime, 1 glowstone", dict(wide=1.7, drag=.05, rough=.05, armor=.03), "Desert truck widebody kit. Tall bulges with marker lamps on top."),
+    "bumper_front_trophy": ("Trophy Truck Front Bumper", 22, "4 iron, 6 bars, 2 glowstone", dict(armor=.12, rough=.03, drag=.02), "Desert truck widebody kit. Bent tube, a skid plate and a row of lamps."),
+    "skirts_trophy": ("Trophy Truck Side Steps", 18, "2 iron, 5 bars", dict(armor=.05, rough=.03), "Desert truck widebody kit. Braced tube, with a plate to tread on."),
+    "bumper_rear_trophy": ("Trophy Truck Rear Bumper", 18, "3 iron, 5 bars, 1 red", dict(armor=.10, rough=.02), "Desert truck widebody kit. Bent tube, two hooks and a dust light."),
+    "tips_chrome": ("Chrome Tips", 2, "2 iron, 1 quartz", dict(loud=.02), "Polished, with a rolled edge."),
+    "tips_slash": ("Slash-Cut Tips", 2, "2 iron, 1 nugget", dict(power=.005, loud=.04), "Cut on a slant."),
+    "tips_twin": ("Twin Tips", 3, "4 iron, 1 quartz", dict(power=.005, loud=.03), "Two out of every pipe."),
+    "tips_shotgun": ("Over-Under Tips", 3, "4 iron, 1 black", dict(power=.005, loud=.05), "One barrel over the other."),
+    "tips_titanium": ("Burnt Titanium Tips", 1, "2 iron, 1 gold, 2 amethyst", dict(power=.015, loud=.05), "Straw, purple and blue, from the heat."),
+    "tips_carbon": ("Carbon Tips", 1, "1 iron, 4 coal", dict(power=.01, loud=.03), "A carbon sleeve over polished steel."),
+    "tips_square": ("Square Tips", 3, "3 iron", dict(loud=.02), "Wide and flat, as if they came with the bumper."),
+    "tips_fishtail": ("Fishtail Tips", 3, "4 iron, 1 quartz", dict(loud=.06), "Spread out flat, like something from the thirties."),
+    "tips_megaphone": ("Megaphone Tips", 3, "3 iron, 2 copper, 1 gold", dict(power=.01, loud=.14), "A brass cone, open wide."),
+    "tips_cannon": ("Cannon Tips", 6, "7 iron, 1 red", dict(loud=.25), "The size of a drainpipe. They add nothing but noise."),
+    "tips_flame": ("Flame-Thrower Tips", 3, "3 iron, 2 blaze, 1 redstone, 1 copper", dict(loud=.12, flames=1), "With a spark plug in each. Lift off at speed and they spit fire."),
+    "tips_dragon": ("Dragon Tips", 5, "3 iron, 2 blaze, 2 gold, 2 copper", dict(loud=.10, flames=1), "A brass dragon's head on each pipe. It breathes fire when you lift off at speed."),
+    "underglow_neon": ("Neon Underglow", 5, "2 glass, 3 glowstone, 2 copper, 1 redstone", dict(glow=1), "Glass tubes under the sills. Dye it for the color."),
+    "underglow_pulse": ("Pulsing Underglow", 5, "2 glass, 3 glowstone, 2 copper, 2 redstone", dict(glow=2), "Neon that breathes slowly in and out. Dye it for the color."),
+    "underglow_chase": ("Chasing Underglow", 3, "2 iron, 3 glowstone, 2 copper, 3 redstone", dict(glow=3), "A light that runs round and round the car. Dye it for the color."),
+    "underglow_rainbow": ("Rainbow Underglow", 3, "2 iron, 4 glowstone, 2 copper, 2 redstone, 2 amethyst", dict(glow=4), "Every color there is, rolling from nose to tail."),
+    "underglow_rev": ("Speed Underglow", 3, "2 iron, 3 glowstone, 2 copper, 2 redstone, 1 quartz", dict(glow=5), "Brighter the faster you go. Dye it for the color."),
+    "front_oval": ("Oval-Mouth Front End", 21, "7 iron, 1 quartz", dict(drag=-.04), "One chrome-ringed mouth, and a pod for each lamp."),
+    "windshield_aero": ("Aero Screens", 4, "2 glass, 2 nugget", dict(drag=-.02), "A little curved screen for each seat. Only for cars with no roof."),
+    "rear_boat": ("Boat-Tail Rear", 47, "10 iron, 3 glass", dict(rows=1, drag=-.05), "The roof runs back to a point, with a spine down the middle. A row of storage."),
+    "roofext_bars": ("Crossbars", 5, "3 iron", dict(drag=.01), "Two bare bars, ready for anything."),
+    "roofext_ski": ("Ski Rack", 12, "3 iron, 2 planks, 1 red", dict(drag=.03), "Skis and poles, clamped down for the mountains."),
+    "roofext_bikes": ("Bicycle Rack", 24, "8 iron, 1 leather", dict(drag=.05), "Two bicycles, standing up. Mind the garage door."),
+    "roofext_kayak": ("Kayak", 26, "3 iron, 3 slime, 2 string", dict(drag=.04), "On cradles, with its paddle beside it."),
+    "roofext_safari": ("Expedition Rack", 48, "6 bars, 2 chest, 1 tire, 2 glowstone", dict(rows=2, drag=.07), "Fuel cans, a spare, a chest, sand ladders and an awning. Two rows more storage."),
+    "roofext_tent": ("Rooftop Tent", 42, "3 iron, 6 wool, 3 planks", dict(rows=1, drag=.09), "Camp anywhere you can park. A row more storage."),
+    "roofext_luggage": ("Classic Luggage Rack", 22, "3 iron, 3 planks, 3 leather", dict(rows=1, drag=.03), "Chrome rails and varnished slats, with a steamer trunk strapped on. A row more storage."),
+    "roofext_ladder": ("Ladder Rack", 28, "7 iron, 2 copper", dict(rows=1, drag=.05), "A tradesman's ladder and pipes, with a flag on the end. A row more storage."),
+    "roofext_tree": ("Spruce Tree", 30, "2 iron, 4 planks, 2 string", dict(drag=.08), "Netted, tied on, and dropping needles all the way home."),
+    "roofext_taxi": ("Taxi Sign", 4, "2 iron, 2 glowstone, 1 yellow, 1 black", dict(), "Lit while the engine runs. No one checks for a license."),
+}
+
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)
     "engine": ("engine", "Engines"), "intake": ("intake", "Intakes"), "turbo": ("boost", "Turbos and Superchargers"),
@@ -318,6 +374,7 @@ KINDS = {
     "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "taillights": ("taillights", "Taillights"),
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
+    "tips": ("exhaust_tips", "Exhaust Tips"), "underglow": ("underglow", "Underglow"),
 }
 
 
