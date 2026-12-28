@@ -23,6 +23,9 @@ tank, a ladder that raises up the back, and **fire hydrants** to fill it from Bu
 hills and fills dips as it drives, a **wheel loader** scoops up loose earth and tips it into a truck, and a **crane**
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
+And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
+and seats from over 200 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color.
+
 Dealerships sell cars **on finance**, paid off a day at a time from the bank, and a car whose payments stop is
 **repossessed** to an **impound lot**, where tow trucks also bring cars left at expired parking meters. **Rental
 desks** hire out cars by the day; a rented car goes back to its lot by itself when the time's up.
@@ -59,7 +62,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Twenty-eight **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Thirty-four **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -81,7 +84,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 ## The Car Manual
 
 The mod's guide book, shown by **Patchouli**. It has a chapter for each part of the mod: getting started, driving,
-every vehicle (each turning in 3D, with its seats, top speed, tank and recipes), fuel and charging, repairs and
+every vehicle (each turning in 3D, with its seats, top speed, tank and recipes), custom cars, fuel and charging, repairs and
 washing, towing, roads, construction, garages, money and business, public services, and tuning and racing, with screenshots of each.
 
 - **Getting one:** every player is given one the first time they join a world (once: not again after dying or
@@ -517,7 +520,7 @@ car's owner can have it tuned.
 
 A car keeps its tuning and livery when it's picked up (and the fuel or charge in a bigger tank or battery); its
 tooltip lists them. The bench only shows the kits a car can take: a fuel tank for gasoline and diesel cars, a battery
-module for electric ones.
+module for electric ones. A [custom car](#custom-cars) takes none: it's tuned by swapping its parts.
 
 ## Racing
 
@@ -678,6 +681,119 @@ workbench, the vehicle turning in 3D, and a car's seats, top speed and tank size
 is used for (U). Clicking the arrow in the workbench's screen lists every car. With the workbench open, JEI's **+**
 button puts that car's parts in from your inventory, the same as clicking the car's button; if you're missing any,
 the button is grayed out and JEI marks the missing parts in red.
+
+## Custom cars
+
+The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
+**frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
+are 12 frames and 229 parts.
+
+1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
+   makes every frame and part straight from what you're carrying.
+2. Put a frame down. It stands on jacks until it has four wheels.
+3. Hold a part and look at the frame. A see-through **green** ghost shows where it goes; right-click to put it there. If
+   it's **red**, the panel beside the crosshair says why.
+4. It's on finger-tight. Look at it with the wrench in your hand and hold right-click until every bolt is done up.
+5. The panel lists what the car still needs. When it says **Ready to drive**, fuel it and go.
+
+- **Taking parts off:** sneak and right-click with the wrench to undo a part's bolts; with none left, it comes off.
+  To reach a part behind another, sneak and scroll. What's in a part stays in it: a tank keeps its fuel, a battery its
+  charge, a tire its wear.
+- **What goes first:** brakes, rims and steering need the suspension on, tires need their rims, everything that bolts to
+  the engine needs the engine, and the drivetrain needs the transmission. The hood comes off to get at the engine, and a
+  wheel to get at its brake. A tall engine (velocity stacks, a Roots supercharger) needs a hood with a scoop or a cutout.
+- **It needs to drive:** suspension, steering, a steering wheel, seats, an engine with an intake, a fuel pump, a battery
+  and an ignition (a diesel needs no ignition), a tank, a transmission, a drivetrain, a differential, rims and tires. The rest, brakes included, is up to you.
+- **Loose bolts:** the car won't start with a loose engine, steering or the like. Anything else that's loose **rattles**,
+  and sooner or later **falls off** on the road; it lies where it fell. A crash works bolts loose on the side it hit, and
+  a hard one knocks parts clean off. Roll cages and steel bumpers take some of the blow.
+- **Paint:** every panel has a color of its own. Right-click a part with a dye to paint it, or sneak and right-click to
+  paint the whole car. Different dyes one after another mix.
+- **Class:** the panel and the car's tooltip give its power, weight, top speed and a score, from class **F** to class
+  **S**. A stock build is about a C.
+- **Otherwise it's a car like any other:** keys, plates, fuel, washing, the Repair Bench, selling it, picking it up (it
+  keeps its parts, bolts and paint). The Tuning Bench does nothing for it: to tune it, change its parts.
+
+| Frame | Seats | Engine bay | |
+| --- | --- | --- | --- |
+| Micro Car Frame | 2 | 1 | Tiny. Two seats, and room for only the smallest engines. |
+| Compact Frame | 4 | 2 | Short and easy to park, with four seats and a four-cylinder's worth of engine bay. |
+| Midsize Frame | 4 | 3 | Four doors, four seats, and room for almost any engine. |
+| Long Cruiser Frame | 4 | 4 | A long hood and a long trunk. Anything fits under that hood. |
+| Low Sport Frame | 2 | 4 | Low and wide, with two seats and the lowest hood there is. |
+| Hot Rod Frame | 2 | 4 | Two old-fashioned rails, big back wheels, and an engine out in front of you. |
+| Tube Buggy Frame | 2 | 3 | Bent tube and not much else, with its engine behind the seats. |
+| Stretch Limo Frame | 8 | 3 | Eight seats, in four rows. Give it plenty of engine. |
+| Pickup Frame | 2 | 4 | A ladder frame with a cab for two and room for a bed. Tows small trailers. |
+| Off-Road Frame | 4 | 4 | Stands tall on big wheels, with four seats. Tows small trailers. |
+| Heavy Hauler Frame | 4 | 4 | Doubled rails and a tow hitch. Pulls any small trailer without slowing much. |
+| Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
+
+The mechanical parts, all but the tanks and nitrous, come in four **grades**: **Junk** (half the materials; weak, heavy
+and soon worn out), **Stock**, **Sport** (12% better, for gold gears) and **Race** (25% better and lighter, for gold and
+diamond gears).
+
+| Parts | |
+| --- | --- |
+| Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors |
+| Intakes | Stock Air Filter, Cold Air Intake, Twin Carburetors, Velocity Stacks |
+| Turbos and Superchargers | Single Turbo, Twin Turbos, Roots Supercharger, Centrifugal Supercharger |
+| Ignitions | Distributor, Coil Packs, Race Ignition |
+| Alternators | Alternator, High-Output Alternator |
+| Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator |
+| Batteries | Car Battery, Heavy-Duty Battery, Lithium Battery |
+| Nitrous | Nitrous Kit, Twin Nitrous Kit |
+| Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack |
+| Fuel Pumps | Mechanical Fuel Pump, Electric Fuel Pump, High-Flow Fuel Pump |
+| Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive |
+| Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
+| Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
+| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
+| Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Lifted Suspension, Heavy-Duty Springs |
+| Sway Bars | Steel Sway Bars, Race Sway Bars |
+| Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
+| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire |
+| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End |
+| Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
+| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Rally Lights |
+| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper |
+| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders |
+| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield |
+| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door |
+| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Folded Top, Targa Bar, High Roof, Scooped Roof |
+| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders |
+| Roll Cages | Roll Bar, Full Roll Cage |
+| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear |
+| Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights |
+| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper |
+| Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing |
+| Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors |
+| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns |
+| Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats |
+| Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke |
+| Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard |
+
+- **Engines** come in sizes 1 to 4 and have to fit the frame's bay. Diesels burn diesel. A **turbo** or a
+  **supercharger** adds a lot of power, and heat.
+- The **fuel pump** and the **transmission** only pass on so many horsepower: the panel says if one is holding the
+  engine back.
+- **Heat:** an engine that makes more than its **radiator** gets rid of runs hot (the dashboard has a gauge) and, past
+  boiling, wears out fast. Ease off, or fit a bigger radiator, a vented hood, or no hood.
+- **Battery:** it runs the engine's electrics and the **alternator** charges it. If it's flat, rub **redstone dust** on
+  the car.
+- **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
+- **Electric builds:** a motor, a **battery pack** where the tank goes, and a **Single-Speed Drive**. Charge it at a
+  Charging Station.
+- **Front, rear, all-** or **four-wheel drive**, and springs, brakes, rims and tires can differ front to back.
+- **Towing:** a pickup or an off-roader with a **Steel Step Bumper** has a tow ball, and a hauler always has one; heavy
+  springs pull better.
+
+With JEI, every part has a **Parts Bench** page for each grade, and its **+** button picks the part on the bench. What
+parts cost is in `data/reikocars/recipe/parts/`, so a data pack can change it, and how easily loose parts fall off, and
+whether engines overheat and batteries run down, is in the server config (see [Settings](#settings)).
 
 ## Gas and diesel pumps
 
@@ -1139,7 +1255,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 28 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 34 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1477,6 +1593,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `construction.bulldozerSpeed` | `3.5` | How fast the bulldozer goes with its blade down, in blocks a second |
 | `construction.fillDepth` | `4` | How deep a dip the bulldozer fills; it drives down into anything deeper |
 | `construction.craneLiftsBlocks` | `true` | Whether the crane lifts blocks as well as vehicles |
+| `customCars.looseParts` | `1.0` | How easily parts with loose bolts fall off a custom car (0 and they never do) |
+| `customCars.overheating` | `true` | Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of |
+| `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose
@@ -1503,7 +1622,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1515,6 +1634,10 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=damage     # crashed cars: crumpled fronts, caved-in sides, cracked and shattered glass, smashed lamps, one headlight at night, the repair bench
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
+./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
+./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
+./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
+./gradlew runClient -Pshowcase=driver_custom # every custom car from its driver's seat
 ./gradlew runClient -Pshowcase=advancements # an advancement's toast, and the mod's advancement tab
 ./gradlew runClient -Pshowcase=tow        # the tow trucks loaded and towing, posting a parcel, the mail van's round, the inbox
 ./gradlew runClient -Pshowcase=keys       # no key, cutting one, its tooltip, driving with it, locking it from a distance
@@ -1633,6 +1756,22 @@ and snow on cars are made from each car's own texture (`client/CarGrime.java`). 
 its model (the biggest forward-facing pane of see-through glass in `trim`, with any panes in line with it:
 `client/Wipers.java`), so a new car gets them as long as its windshield is glass that faces forward.
 
+### Custom cars' parts
+
+A custom car's model is put together in the game from its parts' own. They're described in `tools/models/custom_*.py`:
+
+```text
+python3 tools/models/custom.py engine_v8 hood_scoop     build these again (or: all)
+python3 tools/models/custom.py hood_scoop --look a.png  only draw it, on every frame
+python3 tools/custom/build.py                           write what parts do and cost, their recipes, item models and names
+python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
+```
+
+`custom_dims.py` has the 12 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+frame it's shaped to. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does.
+Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
+puts together, one texture to a car.
+
 ## Project layout
 
 ```text
@@ -1641,6 +1780,7 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), and the Parts Bench with its part_fabrication recipes
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)
 ├── radio/                the car radio: its settings (CarRadio), the stations, and its menu
@@ -1686,6 +1826,7 @@ src/main/java/com/reiko/cars/
 blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
 tools/models/             builds every vehicle and block model, and the vehicles' icons (see Editing the models)
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
+tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)

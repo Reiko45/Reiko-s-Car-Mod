@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.42.0
+
+- **Custom cars**, built by hand from the frame up. Put a bare frame down in the world, hold a part and right-click to
+  put it on, and do up its bolts with a wrench. A see-through preview shows where each part goes, and a panel beside the
+  crosshair shows its bolts and what the car still needs.
+  - **12 frames:** micro, compact, midsize, long cruiser, low sport, hot rod, tube buggy, stretch limo, pickup, off-road,
+    heavy hauler and van.
+  - **229 parts:** 13 engines, turbos and superchargers, nitrous, radiators, gearboxes, front, rear and all-wheel drive,
+    springs, brakes, rims and tires for each corner, and body panels, lights, roofs, spoilers, seats and dashboards.
+  - **Four grades** of mechanical parts, from junk to race.
+  - **Every panel has its own paint.**
+  - What you fit decides its power, weight, speed, grip, braking, fuel use, heat and class, from F to S.
+  - Bolts matter: loose parts rattle and fall off on the road, and crashes knock them loose.
+  - Engines can overheat, batteries can go flat, and electric builds charge at a Charging Station.
+- New blocks and items: the **Parts Bench**, which makes frames and parts, and the **Mechanic's Wrench**.
+- JEI pages for every part and grade, a Custom Cars chapter in the Car Manual, six advancements, and a `customCars`
+  section in the server config.
+- New key: Nitrous (Left Alt).
+
 ## 1.41.0
 
 - Four construction machines that do real work, all diesel, built at the Car Workbench:

@@ -74,7 +74,7 @@ PARTS = {
     "engine_v12": ("V12 Engine", 260, "3 iron_block, 6 iron_gear, 4 gold_gear, 1 diamond_gear, 8 redstone, 6 piston", dict(hp=610, size=4, burn=1.7, heat=1.1, redline=1.22), "Twelve cylinders, and the noise to go with them."),
     "engine_diesel_i4": ("Diesel Four Engine", 180, "18 iron, 6 iron_gear, 3 redstone, 3 piston", dict(hp=155, size=3, burn=.75, heat=.85, fuel=1, redline=.8, carry=.15), "Slow to rev and pulls like a mule. Burns diesel, and needs no ignition."),
     "engine_diesel_i6": ("Diesel Six Engine", 330, "4 iron_block, 8 iron_gear, 2 gold_gear, 4 redstone, 4 piston", dict(hp=335, size=4, burn=1.0, heat=.9, fuel=1, redline=.64, carry=.35), "A truck engine. Burns diesel, and needs no ignition."),
-    "engine_electric": ("Electric Motor", 80, "10 iron, 10 copper, 2 gold_gear, 6 redstone", dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1), "Silent and quick off the line. Needs a battery pack and a single-speed drive."),
+    "engine_electric": ("Single Electric Motor", 80, "10 iron, 10 copper, 2 gold_gear, 6 redstone", dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1), "Silent and quick off the line. Needs a battery pack and a single-speed drive."),
     "engine_electric_dual": ("Dual Electric Motors", 150, "16 iron, 20 copper, 3 gold_gear, 1 diamond_gear, 10 redstone", dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3), "Two motors on one shaft. Needs a battery pack and a single-speed drive."),
     # ---- what bolts to the engine ----
     "intake_stock": ("Stock Air Filter", 6, "4 iron, 1 wool", dict(high=.9), "A tin box with a paper filter in it."),
@@ -142,7 +142,7 @@ PARTS = {
     "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
     "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02), "Race shocks inside race springs."),
     "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08), "Rides on bags of air."),
-    "suspension_lift": ("Lift Kit", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
+    "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
     "sway_bar_race": ("Race Sway Bars", 8, "4 iron, 1 gold_gear", dict(turn=.09), "Thicker, and adjustable."),
