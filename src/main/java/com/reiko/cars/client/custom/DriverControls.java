@@ -241,12 +241,12 @@ public final class DriverControls {
         }
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        // About their hips, which are where they ought to be already.
+        // About their eyes, which are where they ought to be already.
         float turn = (180.0F - car.getViewYRot(partialTick)) * Mth.DEG_TO_RAD;
-        float hips = 0.6F;
-        pose.translate(0.0F, hips, 0.0F);
+        float eyes = rider.getEyeHeight();
+        pose.translate(0.0F, eyes, 0.0F);
         pose.mulPose(new org.joml.Quaternionf().rotateY(turn).rotateX(nose).rotateZ(side).rotateY(-turn));
-        pose.translate(0.0F, -hips, 0.0F);
+        pose.translate(0.0F, -eyes, 0.0F);
         tipped.add(rider.getId());
     }
 

@@ -325,6 +325,11 @@ public final class Layout {
         return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle : frame.rearAxle};
     }
 
+    /** How high the body's skin is over wheel {@code wheel}, {@code z} back from the car's middle, for a tire to stay under; a long way up if it's bare there. */
+    public float skin(int wheel, float z) {
+        return build.has(wheel < 2 ? PartSlot.FENDERS : PartSlot.REAR_BODY) ? (wheel < 2 ? frame.hoodAt(z) : frame.belt) + rise(z) - 1.0F : Float.MAX_VALUE;
+    }
+
     /** Where each exhaust pipe ends, with whatever's on the end of it: x, y, z, and 1 if it points up instead of back. */
     public List<float[]> pipes() {
         CustomPart exhaust = build.part(PartSlot.EXHAUST);

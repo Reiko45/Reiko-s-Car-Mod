@@ -565,13 +565,17 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return build().has(PartSlot.SEATS) ? frame().seats.size() : 0;
     }
 
+    /** How far a seated player's eyes are above their hips, in pixels. */
+    private static final float EYES = 16.3F;
+
     @Override
     public Vec3 seatOffset(int index) {
         List<float[]> seats = frame().seats;
         float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
+        // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
+        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES, hips[2], 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
-        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]), hips[2], 1.0F);
-        return new Vec3(-at.x / 16.0, (at.y - 1.65) / 16.0, -at.z / 16.0);
+        return new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
     }
 
     @Override
@@ -919,7 +923,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         if (hop != 0 && stance.hops() && trailer() == null && towed() == null && !isHeld() && tickCount - lastHop >= 6) {
             lastHop = tickCount;
-            float power = Math.min((hop >> 8) / 16.0F, Stance.HARDEST);
+            float power = Mth.clamp((hop >> 8) / 16.0F, 0.0F, Stance.HARDEST);
             entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | hop & 255 | Math.round(power * 16.0F) << 8);
             hopNoise(player, power);
             drain(0.02F);

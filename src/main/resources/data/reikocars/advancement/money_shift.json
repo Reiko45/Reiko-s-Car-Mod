@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:all_the_gears",
+  "display": {
+    "icon": {
+      "id": "reikocars:transmission_manual4"
+    },
+    "title": {
+      "translate": "advancements.reikocars.money_shift.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.money_shift.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "money_shift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "money_shift"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "money_shift"
+    ]
+  ]
+}

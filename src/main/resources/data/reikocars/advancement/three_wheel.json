@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hop",
+  "display": {
+    "icon": {
+      "id": "reikocars:rim_wire"
+    },
+    "title": {
+      "translate": "advancements.reikocars.three_wheel.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.three_wheel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "three_wheel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "three_wheel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "three_wheel"
+    ]
+  ]
+}

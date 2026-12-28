@@ -318,6 +318,7 @@ final class CustomCarModel extends CarModel {
         pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, -1);
         for (int wheel = 0; wheel < 4 && layout.frame != null; wheel++) {
             float[] hub = layout.hub(wheel);
+            tuck(wheel, hub, poseStack.last());
             poseStack.pushPose();
             if (standing != null) {
                 poseStack.mulPose(standing);
@@ -336,8 +337,32 @@ final class CustomCarModel extends CarModel {
             write(wheels[wheel][0][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
             poseStack.popPose();
         }
+        tucked = false;
         if (onStands) {
             write(stands, poseStack.last(), wheelConsumer, light, overlay, null, -1);
+        }
+    }
+
+    /** Whether the wheel being drawn is up inside the body, let down over it: where its skin is over it, in the model's blocks, and how to get there and back. */
+    private boolean tucked;
+    private float skin;
+    private final Matrix4f toBody = new Matrix4f();
+    private final Matrix4f fromBody = new Matrix4f();
+
+    /** Before drawing wheel {@code wheel}: if the body's let down far enough for its tire to come through the top, it's flattened under it instead. */
+    private void tuck(int wheel, float[] hub, PoseStack.Pose body) {
+        tucked = false;
+        if (standing == null) {
+            return;
+        }
+        float top = 1.5F - layout.skin(wheel, hub[2]) / 16.0F;
+        // (The model's y is down.)
+        Vector3f tread = standing.transformPosition(new Vector3f(-hub[0] / 16.0F, 1.5F - hub[1] * 2.0F / 16.0F - wheelUp[wheel], hub[2] / 16.0F));
+        if (tread.y < top) {
+            tucked = true;
+            skin = top;
+            fromBody.set(body.pose());
+            fromBody.invertAffine(toBody);
         }
     }
 
@@ -421,12 +446,12 @@ final class CustomCarModel extends CarModel {
     }
 
     /** Writes {@code faces} out, in each one's part's paint from {@code paints}, or all in {@code color} if that's null. */
-    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
+    private void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
         write(faces, pose, consumer, light, overlay, face -> paints == null ? color : paints[faces.paint[face]]);
     }
 
     /** The same, each face in the color {@code colors} has for it. */
-    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
+    private void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
         Matrix4f matrix = pose.pose();
         Matrix3f normals = pose.normal();
         Vector3f point = new Vector3f();
@@ -438,6 +463,11 @@ final class CustomCarModel extends CarModel {
             normals.transform(at[f + 5], at[f + 6], at[f + 7], normal);
             for (int corner = 0; corner < 4; corner++, f += 8) {
                 matrix.transformPosition(at[f], at[f + 1], at[f + 2], point);
+                if (tucked) {
+                    toBody.transformPosition(point);
+                    point.y = Math.max(point.y, skin);
+                    fromBody.transformPosition(point);
+                }
                 consumer.addVertex(point.x, point.y, point.z, argb, at[f + 3], at[f + 4], overlay, light, normal.x, normal.y, normal.z);
             }
         }
