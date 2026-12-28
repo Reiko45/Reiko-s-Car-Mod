@@ -474,6 +474,13 @@ public final class ModNetwork {
                 }
                 yield set;
             }
+            case SaleActionPayload.SET_CUSTOM_OFFER -> {
+                ShopActionResult set = SaleService.setCustomPercent(player, menu.lot(), payload.text());
+                if (set.success()) {
+                    DealershipMenu.open(player, menu.lot());
+                }
+                yield set;
+            }
             default -> ShopActionResult.fail(Component.literal("?"));
         };
         menu.refresh();

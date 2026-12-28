@@ -3,6 +3,8 @@ package com.reiko.cars.sale;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Worth;
 import com.reiko.cars.key.CarKeys;
 import com.reiko.economy.api.EconomyApi;
 import com.reiko.economy.api.TransactionResult;
@@ -37,7 +39,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>A dealership also buys cars: its owner sets what it pays for each kind of car, and a player who parks theirs on
  * the lot can trade it in, paid from the dealer's bank account, less for wear (down to {@link #WORN_OUT_SHARE} for a
- * worn-out car) and for dirt (see {@link com.reiko.cars.wash.Dirt#tradeInShare}).
+ * worn-out car) and for dirt (see {@link com.reiko.cars.wash.Dirt#tradeInShare}). No two custom cars are the same, so for
+ * those the owner sets a share of what each is {@link Worth worth}, part by part.
  */
 public final class SaleService {
     /** What a trade-in in the worst condition fetches, as a share of the dealer's offer for one in perfect condition. */
@@ -86,6 +89,9 @@ public final class SaleService {
 
     /** What {@code lot} pays for {@code car}: its offer for that kind, less for wear. 0 if it isn't buying them. */
     public static long offerFor(DealershipBlockEntity lot, CarEntity car) {
+        if (car instanceof CustomCar custom) {
+            return lot.customPercent() <= 0 ? 0 : Math.round(Worth.of(custom).total() * (lot.customPercent() / 100.0));
+        }
         long base = lot.offer(car.carType());
         if (base <= 0) {
             return 0;
@@ -326,5 +332,20 @@ public final class SaleService {
         return ShopActionResult.ok(offer.getAsLong() > 0
                 ? Component.translatable("sale.reikocars.offer_set", name, EconomyApi.get().format(offer.getAsLong()))
                 : Component.translatable("sale.reikocars.offer_off", name));
+    }
+
+    /** The dealer sets what they'll pay for custom cars, in percent of what each is worth (0 to stop buying them). */
+    public static ShopActionResult setCustomPercent(ServerPlayer player, DealershipBlockEntity lot, String text) {
+        if (!lot.canManage(player) || lot.owner() == null) {
+            return ShopActionResult.fail("sale.reikocars.dealer_only", lot.ownerName());
+        }
+        String digits = text.trim().replaceFirst("[.,]\\d*$", "");
+        if (!digits.matches("\\d{0,3}") || !digits.isEmpty() && Integer.parseInt(digits) > DealershipBlockEntity.MOST_PERCENT) {
+            return ShopActionResult.fail("sale.reikocars.bad_percent", DealershipBlockEntity.MOST_PERCENT);
+        }
+        int percent = digits.isEmpty() ? 0 : Integer.parseInt(digits);
+        lot.setCustomPercent(percent);
+        return ShopActionResult.ok(percent > 0 ? Component.translatable("sale.reikocars.custom_offer_set", percent)
+                : Component.translatable("sale.reikocars.custom_offer_off"));
     }
 }

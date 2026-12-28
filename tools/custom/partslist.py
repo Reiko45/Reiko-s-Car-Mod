@@ -38,6 +38,14 @@ MATERIALS = {
     "black": "#c:dyes/black", "yellow": "#c:dyes/yellow", "red": "#c:dyes/red",
 }
 
+# What each is worth, in dollars. A part's worth what it's made of, and a dealership goes by that when it's offered a custom car.
+VALUES = {
+    "iron": 2, "iron_block": 18, "nugget": .22, "copper": 1, "gold": 5, "redstone": .4, "quartz": .8, "glass": .15, "leather": 1.5, "wool": .5,
+    "planks": .1, "coal": .6, "slime": 1, "string": .3, "chain": 2.5, "kelp": .1, "bars": .75, "glowstone": .5, "blaze": 1, "bucket": 6,
+    "chest": .8, "crate": .7, "bone": .2, "amethyst": .5, "piston": 3.5, "clock": 21, "iron_gear": 9, "gold_gear": 30, "diamond_gear": 80,
+    "tire": 4, "battery": 30, "white": .3, "black": .3, "yellow": .3, "red": .3,
+}
+
 # The frames: name, kilograms, materials, the line about it.
 FRAMES = {
     "micro_frame": ("Micro Car Frame", 180, "10 iron, 2 iron_gear", "Tiny. Two seats, and room for only the smallest engines."),

@@ -1,5 +1,7 @@
 package com.reiko.cars.client;
 
+import com.reiko.cars.client.custom.CustomCarCard;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.network.SaleActionPayload;
 import com.reiko.cars.sale.CarSaleMenu;
 import com.reiko.economy.client.screen.ShopScreenBase;
@@ -7,14 +9,16 @@ import com.reiko.economy.shop.Payment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One car's sale screen. Buying: what it is, its condition and fuel, the seller and the price, paid by card (with
  * PIN) or cash; at a dealership, outright or on finance (a down payment now, the rest a day at a time). Selling (its
- * owner): the asking price, and putting it up for sale or taking it off.
+ * owner): the asking price, and putting it up for sale or taking it off. A custom car gets a card at the side.
  */
 public final class CarSaleScreen extends ShopScreenBase<CarSaleMenu> {
     private static final int WIDTH = 194;
@@ -49,6 +53,9 @@ public final class CarSaleScreen extends ShopScreenBase<CarSaleMenu> {
     @Override
     protected void init() {
         super.init();
+        if (CustomCarCard.find(menu.carId()) != null) {
+            leftPos = CustomCarCard.makeRoom(width, imageWidth, leftPos);
+        }
         if (menu.isSelling()) {
             priceBox = addRenderableWidget(new EditBox(font, leftPos + 50, topPos + PRICE_ROW - 4, 100, 16, Component.translatable("gui.reikocars.price")));
             priceBox.setFilter(MONEY_FILTER);
@@ -148,6 +155,17 @@ public final class CarSaleScreen extends ShopScreenBase<CarSaleMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         drawPanel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        CustomCar custom = CustomCarCard.find(menu.carId());
+        if (custom != null) {
+            CustomCarCard.draw(graphics, custom, leftPos, topPos, imageWidth);
+        }
+    }
+
+    /** What's covered beside the screen, for JEI to keep out of. */
+    @Nullable
+    public Rect2i cardArea() {
+        CustomCar custom = CustomCarCard.find(menu.carId());
+        return custom == null ? null : CustomCarCard.area(custom, leftPos, topPos, imageWidth);
     }
 
     /** A little square of the car's paint. */

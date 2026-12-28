@@ -49,7 +49,9 @@ public final class DealershipMenu extends AbstractContainerMenu {
     private static final int OWED = 17;
     /** How dirty the picked car is, in percent. */
     private static final int DIRT = 21;
-    private static final int SLOTS = 22;
+    /** The picked car itself, by its entity's id (two slots). */
+    private static final int CAR = 22;
+    private static final int SLOTS = 24;
 
     @Nullable
     private final DealershipBlockEntity lot; // null on the client
@@ -59,6 +61,7 @@ public final class DealershipMenu extends AbstractContainerMenu {
     private final String ownerName;
     private final boolean manager;
     private final long[] offers;
+    private final int customPercent;
     private final long earned;
     private final int sold;
     private final long spent;
@@ -69,18 +72,19 @@ public final class DealershipMenu extends AbstractContainerMenu {
     private CarEntity selected;
 
     public DealershipMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, null, buf.readBlockPos(), buf.readUtf(64), buf.readBoolean(), buf.readLongArray(), buf.readVarLong(),
-                buf.readVarInt(), buf.readVarLong(), buf.readVarInt(), new SimpleContainerData(SLOTS));
+        this(containerId, null, buf.readBlockPos(), buf.readUtf(64), buf.readBoolean(), buf.readLongArray(), buf.readVarInt(),
+                buf.readVarLong(), buf.readVarInt(), buf.readVarLong(), buf.readVarInt(), new SimpleContainerData(SLOTS));
     }
 
     private DealershipMenu(int containerId, @Nullable DealershipBlockEntity lot, BlockPos pos, String ownerName, boolean manager,
-                           long[] offers, long earned, int sold, long spent, int bought, ContainerData data) {
+                           long[] offers, int customPercent, long earned, int sold, long spent, int bought, ContainerData data) {
         super(ModMenus.DEALERSHIP.get(), containerId);
         this.lot = lot;
         this.pos = pos;
         this.ownerName = ownerName;
         this.manager = manager;
         this.offers = offers.length == CarType.values().length ? offers : new long[CarType.values().length];
+        this.customPercent = customPercent;
         this.earned = earned;
         this.sold = sold;
         this.spent = spent;
@@ -100,6 +104,7 @@ public final class DealershipMenu extends AbstractContainerMenu {
             buf.writeUtf(lot.ownerName(), 64);
             buf.writeBoolean(manager);
             buf.writeLongArray(lot.offers());
+            buf.writeVarInt(lot.customPercent());
             buf.writeVarLong(lot.earned());
             buf.writeVarInt(lot.sold());
             buf.writeVarLong(lot.spent());
@@ -109,7 +114,7 @@ public final class DealershipMenu extends AbstractContainerMenu {
 
     public static DealershipMenu create(int containerId, ServerPlayer player, DealershipBlockEntity lot) {
         DealershipMenu menu = new DealershipMenu(containerId, lot, lot.getBlockPos(), lot.ownerName(), lot.isOwner(player),
-                lot.offers(), lot.earned(), lot.sold(), lot.spent(), lot.bought(), new SimpleContainerData(SLOTS));
+                lot.offers(), lot.customPercent(), lot.earned(), lot.sold(), lot.spent(), lot.bought(), new SimpleContainerData(SLOTS));
         menu.viewer = player;
         menu.refresh();
         return menu;
@@ -148,6 +153,9 @@ public final class DealershipMenu extends AbstractContainerMenu {
         data.set(CONDITION, selected == null ? 0 : Math.round(selected.condition().overall(selected::hasPart) * 1000));
         data.set(FUEL, selected == null ? 0 : Math.round(selected.fuelFraction() * 1000));
         data.set(DIRT, selected == null ? 0 : Math.round(selected.dirt() * 100));
+        int id = selected == null ? 0 : selected.getId();
+        data.set(CAR, (id >> 16) & 0xFFFF);
+        data.set(CAR + 1, id & 0xFFFF);
         putLong(PRICE, selected == null ? -1 : selected.salePrice());
         putLong(OFFER, selected == null || tab != TAB_TRADE ? 0 : SaleService.offerFor(lot, selected));
         putLong(OWED, selected == null || tab != TAB_TRADE ? -1 : com.reiko.cars.finance.LoanService.owed(selected));
@@ -235,6 +243,11 @@ public final class DealershipMenu extends AbstractContainerMenu {
         return offers[type.ordinal()];
     }
 
+    /** What the dealer pays for custom cars, in percent of what they're worth, when the screen opened. */
+    public int customPercent() {
+        return customPercent;
+    }
+
     public long earned() {
         return earned;
     }
@@ -261,6 +274,11 @@ public final class DealershipMenu extends AbstractContainerMenu {
     public CarType carType() {
         int type = data.get(TYPE);
         return hasCar() && type >= 0 && type < CarType.values().length ? CarType.values()[type] : null;
+    }
+
+    /** The car itself, by its entity's id. */
+    public int carId() {
+        return ((data.get(CAR) & 0xFFFF) << 16) | (data.get(CAR + 1) & 0xFFFF);
     }
 
     public int carIndex() {
