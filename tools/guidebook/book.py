@@ -646,11 +646,35 @@ entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
     image('dyno_graph', 'The same car, before and after.'),
     text('$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)'
          '$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)'
-         '$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers or air suspension.'),
+         '$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers, air suspension or hydraulics.'),
     text('Watch the bars. $(l)Pressure$() is how hard the engine\'s pushed, against what its weakest part can hold. $(l)Knock$() is the fuel '
          'going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the '
          'dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off.'),
     image('dyno_heights', 'Pumped up, as it came, and let down.'),
+], sort=5)
+
+entry('custom', 'shifting', 'Shifting for Yourself', 'reikocars:transmission_manual6', [
+    text(f'A manual or sequential gearbox shifts itself, unless you\'d rather. At the wheel, {K("shifting")} goes round three ways:$(li)'
+         '$(l)Automatic$()$(li)$(l)Stick$(): you shift. It won\'t let you go wrong.$(li)$(l)Stick and clutch$(): it\'s all up to you. Quickest, '
+         f'in good hands.$(br2){K("shift_up")} shifts up and {K("shift_down")} down. Holding {K("clutch")} is the clutch.'),
+    image('shifting', 'Second gear, and time for third.'),
+    text(f'$(l)Setting off:$() hold {K("clutch")}, shift up into first, press the gas, and let go of the clutch as the revs come up. '
+         'Too few revs and it bogs; too many and the tires spin.$(br2)$(l)On the move:$() the bar by the gear is the engine\'s revs. '
+         'It pulls hardest near the red. Hold the clutch, shift, let go.'),
+    text('$(l)Going wrong:$()$(li)No clutch, no gear: it grinds, and you\'re in neither. Shift again.$(li)Stopped in gear, it $(l)stalls$(). '
+         'Hold the clutch and the gas to start it.$(li)Too low a gear, too fast, and the wheels spin the engine past its red: a '
+         '$(l)money shift$(). It can break it.$(br2)A sequential box only needs the clutch to set off.'),
+], sort=5)
+
+entry('custom', 'hydraulics', 'Air and Hydraulics', 'reikocars:suspension_hydraulic', [
+    text(f'$(item)Air Suspension$() and $(item)Hydraulics$() move while you drive. Hold {K("suspension")}, and the movement keys lean the car '
+         f'in place of steering. The mouse wheel raises and lowers it, and {K("bounce")} drops it on the ground, or brings it back '
+         'level.$(br2)Low turns sharper; high clears the rough. The pumps use the battery.'),
+    image('hydraulics_lean', 'Leaning over to one side.'),
+    text(f'$(l)Hydraulics$() are quick enough to $(l)hop$(). Press {K("bounce")}, and again just as it lands: each one in time goes higher. '
+         f'With {K("suspension")} held and a direction, only that end or side hops.$(br2)Lean it all the way over to drive on three wheels. A car '
+         'that\'s towing won\'t hop.'),
+    image('hydraulics_hop', 'In time, that\'s about a block.'),
 ], sort=5)
 
 entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [

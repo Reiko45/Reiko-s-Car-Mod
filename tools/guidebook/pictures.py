@@ -84,6 +84,9 @@ CROPS = {
     'paint_finishes': ('paint_lineup', 130, 130, 700, 420),
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
     'parts_bench': ('bench_02_frames', 124, 28, 730, 450),
+    'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
+    'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
+    'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
     'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop

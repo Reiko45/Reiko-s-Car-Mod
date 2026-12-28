@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:transmission_manual6"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_the_gears.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_the_gears.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all_the_gears": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "all_the_gears"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "all_the_gears"
+    ]
+  ]
+}

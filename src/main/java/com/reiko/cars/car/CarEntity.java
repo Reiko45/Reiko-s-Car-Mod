@@ -519,6 +519,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     protected void afterClientTick() {
     }
 
+    /** Whether its driver's shifting its gears for themselves: then the pedals are gas and brake, and reverse is a gear. */
+    public boolean shiftsByHand() {
+        return false;
+    }
+
+    /** How fast it's going after a tick of that, having gone {@code speed}: see {@link com.reiko.cars.custom.Gearbox}. */
+    protected double driveByHand(double speed, boolean gas, boolean brake, boolean handbrake, double accel, double brakes, double top, double grip, boolean engine) {
+        return speed;
+    }
+
     // ---- fuel ----
 
     /** MJ in the tank. Exact on the server; on clients, accurate to within a few hundred MJ. */
@@ -2149,9 +2159,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         }
         double before = speed;
-        boolean braking = onGround() && ((inputForward && speed < 0) || (inputBack && speed > 0.001) || inputBrake);
+        boolean byHand = shiftsByHand();
+        boolean braking = onGround() && (byHand ? inputBack || inputBrake : (inputForward && speed < 0) || (inputBack && speed > 0.001) || inputBrake);
 
-        if (onGround()) {
+        if (byHand) {
+            speed = driveByHand(speed, inputForward, inputBack, inputBrake, accel, brakes, top, grip, engine);
+        } else if (onGround()) {
             if (inputForward && engine) {
                 speed = speed < 0 ? approach(speed, 0, brakes * grip) : speed + accel * grip * (1.0 - 0.5 * speed / top);
             } else if (inputBack) {

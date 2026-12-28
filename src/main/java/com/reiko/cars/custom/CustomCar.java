@@ -12,6 +12,7 @@ import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
+import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.tow.Towing;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Upgrades;
@@ -72,6 +73,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** How far behind the truck a towed car's nose is on a strap, and its front axle on a crane, in pixels. */
     private static final float STRAP = 26.0F;
     private static final float HOIST = 12.8F;
+    /** What gear it's in and what its driver's feet are doing, while they're shifting for themselves (see {@link Gearbox#pack}). */
+    private static final EntityDataAccessor<Integer> DATA_GEARS = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** How it's been set to sit (see {@link Stance#pack}); and its last hop: how many there have been, which way, and how hard. */
+    private static final EntityDataAccessor<Integer> DATA_STANCE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_HOP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -109,6 +115,18 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private float plowUp = -1.0F;
     private float plowUpO;
 
+    private final Gearbox gearbox = new Gearbox();
+    /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
+    private int gearNews;
+    private int cleanGears;
+
+    /** How it's sitting on its suspension. (Null while the entity's own constructor runs.) */
+    private final Stance stance = new Stance();
+    private BuildStats stanceFor;
+    private int hopped = -1;
+    private int lastHop;
+    private int stanceNoise;
+
     public CustomCar(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level, type);
     }
@@ -126,6 +144,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_DYNO, -1.0F);
         builder.define(DATA_ADD_ONS, (byte) 0);
         builder.define(DATA_WINCH_HOOK, WinchHook.STOWED);
+        builder.define(DATA_GEARS, 0);
+        builder.define(DATA_STANCE, 0);
+        builder.define(DATA_HOP, 0);
     }
 
     // ---- what's on it ----
@@ -470,12 +491,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public double turnRate() {
-        return stats().turnRate;
+        // (Raised or dropped at the wheel, it's as it would be set that high on a dyno.)
+        return stats().turnRate * (1.0 - 0.012 * stance.height() / Dial.HEIGHT_STEP);
     }
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * (isBoosting() ? 1.6 : 1.0);
+        return stats().fuelPerBlock * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -501,7 +523,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     @Override
     protected double offRoadSpeed() {
         double rough = CarsConfig.get(CarsConfig.OFF_ROAD_SPEED);
-        return rough + (1.0 - rough) * stats().rough;
+        return rough + (1.0 - rough) * Mth.clamp(stats().rough + 0.02 * stance.height() / Dial.HEIGHT_STEP, 0.0, 1.0);
     }
 
     /** What most of its tires are, for the weather. */
@@ -536,7 +558,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             case SNOW, ICE -> 1.0 + stats.snow * (stats.snow > 0.0 ? 0.35 : 1.0);
             default -> 1.0;
         };
-        return Math.max(0.3, wet) * (1.0 + stats.downforce * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
+        return Math.max(0.3, wet) * Math.max(0.1, stance.footing()) * (1.0 + stats.downforce * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
     }
 
     private static double sqr(double n) {
@@ -579,12 +601,17 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return build().has(PartSlot.SEATS) ? frame().seats.size() : 0;
     }
 
+    /** How far a seated player's eyes are above their hips, in pixels. */
+    private static final float EYES = 16.3F;
+
     @Override
     public Vec3 seatOffset(int index) {
         List<float[]> seats = frame().seats;
         float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
+        // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
+        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES, hips[2], 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
-        return new Vec3(-hips[0] / 16.0, (hips[1] + layout().rise(hips[2]) - 1.65) / 16.0, -hips[2] / 16.0);
+        return new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
     }
 
     @Override
@@ -769,18 +796,18 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public boolean isEngineRunning() {
-        return isOnDyno() || super.isEngineRunning();
+        return isOnDyno() || super.isEngineRunning() && !(gearbox.byHand() && gearbox.isStalled());
     }
 
     @Override
     public double enginePace() {
-        return isOnDyno() ? entityData.get(DATA_DYNO) : super.enginePace();
+        return isOnDyno() ? entityData.get(DATA_DYNO) : gearbox.byHand() ? Math.max(0.0, gearbox.revs() * 1.15 - 0.1) : super.enginePace();
     }
 
     /** On a dyno, the wheels it drives turn and the rest stand still. */
     @Override
     protected double wheelSpeed() {
-        return isOnDyno() ? enginePace() * topSpeed() : super.wheelSpeed();
+        return isOnDyno() ? enginePace() * topSpeed() : gearbox.byHand() && gearbox.isSpinning() ? topGear() * 0.3 : super.wheelSpeed();
     }
 
     /** Whether wheel {@code wheel} (0 front left, 1 front right, 2 rear left, 3 rear right) is turning now, if any is. */
@@ -912,6 +939,87 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
     }
 
+    // ---- shifting it yourself ----
+
+    /** Its gearbox, fitted to what's in it now: its driver's client works it, and everyone else's follows it. */
+    public Gearbox gearbox() {
+        BuildStats stats = stats();
+        gearbox.fit(stats.gears, stats.sequential, stats.balky);
+        return gearbox;
+    }
+
+    @Override
+    public boolean shiftsByHand() {
+        return gearbox().byHand();
+    }
+
+    /** How fast it'd go at the redline in top gear. */
+    public double topGear() {
+        return Math.max(stats().gearSpeed, topSpeed()) * CarsConfig.get(CarsConfig.SPEED);
+    }
+
+    /** What its engine ticks over at, as a share of its redline. */
+    private double idle() {
+        EnginePower engine = stats().engine;
+        return engine.redline <= 0.0 ? 0.12 : Mth.clamp(engine.idle / engine.redline, 0.05, 0.3);
+    }
+
+    @Override
+    protected double driveByHand(double speed, boolean gas, boolean brake, boolean handbrake, double accel, double brakes, double top, double grip, boolean engine) {
+        EnginePower makes = stats().engine;
+        double most = Math.max(1.0, makes.horsepower);
+        double after = gearbox().drive(speed, new Gearbox.Feet(gas, brake, handbrake, clutchDown),
+                new Gearbox.Car(accel, brakes, Math.max(top, 0.02), grip, topGear(), stats().spare, idle(), 1.0,
+                        revs -> Math.min(1.0, makes.power(revs * makes.redline) / most)), engine);
+        return onGround() ? after : speed * 0.995;
+    }
+
+    private boolean clutchDown;
+
+    /** The driver's clutch pedal: on their client only, as the rest of their input is. */
+    public void setClutch(boolean down) {
+        clutchDown = down;
+    }
+
+    /** From the driver: what gear it's in, and whatever's just happened to it (an ordinal of {@link Gearbox.Event}, or -1). */
+    public void shifted(ServerPlayer player, int state, int event, float amount) {
+        if (stats().gears == 0) {
+            return;
+        }
+        entityData.set(DATA_GEARS, state);
+        gearbox().unpack(state);
+        if (event < 0 || event >= Gearbox.Event.values().length || tickCount == gearNews) {
+            return;
+        }
+        gearNews = tickCount;
+        Gearbox.Event what = Gearbox.Event.values()[event];
+        gearNoise(player, what);
+        int gear = gearbox.gear();
+        switch (what) {
+            case SHIFTED -> {
+                // Up through all of them, one after another, with your own foot on the clutch.
+                cleanGears = gear == 1 ? 1 : gear != 0 && gear == cleanGears + 1 ? gear : gear == 0 ? cleanGears : 0;
+                if (cleanGears == stats().gears && gearbox.mode() == Gearbox.Mode.CLUTCH && moved > 0.2) {
+                    com.reiko.cars.advancement.CarAdvancements.award(player, "all_the_gears");
+                }
+            }
+            case GROUND -> cleanGears = 0;
+            case CRANKED -> {
+                if (CarsConfig.get(CarsConfig.CAR_BATTERIES)) {
+                    setCharge(charge - 0.01F);
+                }
+            }
+            case SPUN -> {
+                CarCondition worn = condition();
+                setCondition(worn.with(Part.TIRES, worn.tires() - 0.002F * (float) CarsConfig.get(CarsConfig.WEAR)));
+                smokeTires();
+            }
+            case OVER_REVVED -> overRevved(player, Mth.clamp(amount, 1.0F, 4.0F));
+            default -> {
+            }
+        }
+    }
+
     /** What's gone from {@code build} stops what it was doing. */
     private void dropAddOns(Build build) {
         if (!build.has(PartSlot.WINCH) && !winchHook().isStowed()) {
@@ -961,11 +1069,186 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return hook == null ? box : box.minmax(new net.minecraft.world.phys.AABB(hook, hook).inflate(0.5));
     }
 
+    /** The wheels turned the engine {@code times} as fast as it ought to go. */
+    private void overRevved(ServerPlayer player, float times) {
+        if (times < Gearbox.HURTS || moved < 0.05) {
+            return;
+        }
+        if (times > Gearbox.WRECKS) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "money_shift");
+            if (CarsConfig.get(CarsConfig.ENGINE_FAILURES) && random.nextFloat() < 0.35F + (times - Gearbox.WRECKS)) {
+                blowEngine();
+                return;
+            }
+        }
+        CarCondition worn = condition();
+        setCondition(worn.with(Part.ENGINE, worn.engine() - Math.min(0.3F, (times - 1.0F) * 0.12F) * (float) CarsConfig.get(CarsConfig.WEAR)));
+        tell(Component.translatable("custom.reikocars.over_revved"));
+    }
+
+    /** What that sounds like: to the driver, on their own client, at once; and to everybody else from the server. */
+    public void gearNoise(Player driver, Gearbox.Event event) {
+        net.minecraft.sounds.SoundEvent sound = switch (event) {
+            case SHIFTED, REFUSED -> ModSounds.GEAR_SHIFT.get();
+            case GROUND -> ModSounds.GEAR_GRIND.get();
+            case STALLED -> ModSounds.STALL.get();
+            case CRANKED -> ModSounds.ENGINE_START.get();
+            case SPUN -> ModSounds.BRAKE_SQUEAL.get();
+            case OVER_REVVED -> ModSounds.OVER_REV.get();
+        };
+        float volume = event == Gearbox.Event.SHIFTED || event == Gearbox.Event.REFUSED ? 0.45F : 0.8F;
+        float pitch = event == Gearbox.Event.REFUSED ? 0.7F : event == Gearbox.Event.SPUN ? 1.25F : stats().sequential ? 1.3F : 0.95F + random.nextFloat() * 0.1F;
+        level().playSound(driver, getX(), getY() + 0.5, getZ(), sound, SoundSource.NEUTRAL, volume, pitch);
+    }
+
+    /** Tire smoke, off the wheels it drives. */
+    private void smokeTires() {
+        if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+            for (int wheel = 0; wheel < 4; wheel++) {
+                float[] hub = layout().hub(wheel);
+                if (hub != null && stats().drives(wheel)) {
+                    Vec3 at = PartPicker.toWorld(this, hub);
+                    server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, getY() + 0.15, at.z, 5, 0.15, 0.05, 0.15, 0.012);
+                    server.sendParticles(ParticleTypes.CLOUD, at.x, getY() + 0.1, at.z, 6, 0.2, 0.05, 0.2, 0.03);
+                }
+            }
+        }
+    }
+
+    /** Keeps up with a car somebody else is driving, going {@code speed}. */
+    private void followGears(double speed) {
+        int state = entityData.get(DATA_GEARS);
+        if (!level().isClientSide && state != 0 && getControllingPassenger() == null) {
+            entityData.set(DATA_GEARS, state = 0);
+        }
+        gearbox().unpack(state);
+        if (state != 0) {
+            gearbox.follow(speed, topGear(), idle(), 1.0);
+        }
+    }
+
+    // ---- raising, dropping and bouncing it ----
+
+    /** How it's sitting, on what suspension it has now: its driver's client moves it, and everyone else's follows. */
+    public Stance stance() {
+        BuildStats stats = stats();
+        if (stanceFor != stats) {
+            stanceFor = stats;
+            stance.fit(frame(), stats.front, stats.back);
+        }
+        return stance;
+    }
+
+    /** Whether there's what it takes to work it: something in the battery. */
+    public boolean canMoveStance() {
+        return stance().moves() && (isElectric() ? hasFuel() : !isBatteryFlat());
+    }
+
+    /** Hopping, it'd shake a trailer (or what's on its bed) to pieces. */
+    public boolean canHop() {
+        return canMoveStance() && stance.canHop() && trailer() == null && towed() == null && !isHeld();
+    }
+
+    /** From the driver: where it's to sit; and a hop, if {@code hop} isn't 0: which way in its low byte, and how hard above that. */
+    public void setStance(ServerPlayer player, int packed, int hop) {
+        if (!canMoveStance()) {
+            return;
+        }
+        float before = stance.height();
+        stance.unpack(packed);
+        if (stance.pack() != entityData.get(DATA_STANCE)) {
+            entityData.set(DATA_STANCE, stance.pack());
+            stanceNoise(player, stance.height() - before);
+            drain(0.0015F);
+        }
+        if (hop != 0 && stance.hops() && trailer() == null && towed() == null && !isHeld() && tickCount - lastHop >= 6) {
+            lastHop = tickCount;
+            float power = Mth.clamp((hop >> 8) / 16.0F, 0.0F, Stance.HARDEST);
+            entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | hop & 255 | Math.round(power * 16.0F) << 8);
+            hopNoise(player, power);
+            drain(0.02F);
+            if (power >= Stance.HARDEST) {
+                com.reiko.cars.advancement.CarAdvancements.award(player, "hop");
+            }
+        }
+    }
+
+    private void drain(float share) {
+        if (!isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES)) {
+            setCharge(charge - share);
+        }
+    }
+
+    /** The pump, or the bags filling or emptying; to the driver on their own client, and everybody else from the server. */
+    public void stanceNoise(Player driver, float up) {
+        if (Math.abs(tickCount - stanceNoise) < (stance.hops() ? 9 : 16)) {
+            return;
+        }
+        stanceNoise = tickCount;
+        net.minecraft.sounds.SoundEvent sound = stance.hops() ? ModSounds.PUMP_UP.get() : up < 0.0F ? ModSounds.AIR_OUT.get() : ModSounds.AIR_UP.get();
+        level().playSound(driver, getX(), getY() + 0.3, getZ(), sound, SoundSource.NEUTRAL, 0.6F, stance.hops() && up < 0.0F ? 0.8F : 1.0F);
+    }
+
+    public void hopNoise(Player driver, float power) {
+        level().playSound(driver, getX(), getY() + 0.3, getZ(), ModSounds.HOP.get(), SoundSource.NEUTRAL, 0.7F + 0.06F * power, 0.85F + 0.04F * power);
+    }
+
+    /** One tick of it on its springs. {@code own} if it's this player's to move. */
+    private void swing(boolean own) {
+        Stance stance = stance();
+        if (!own) {
+            stance.unpack(entityData.get(DATA_STANCE));
+            int hop = entityData.get(DATA_HOP);
+            if (hopped >= 0 && hop >> 16 != hopped) {
+                stance.hop(hop & 255, (hop >> 8 & 255) / 16.0F);
+            }
+        }
+        hopped = entityData.get(DATA_HOP) >> 16;
+        stance.tick();
+    }
+
+    /** What it sounds and looks like coming down, and dragging its belly along the road. */
+    private void scrape() {
+        if (stance.landing() > 2.5F) {
+            level().playLocalSound(getX(), getY(), getZ(), ModSounds.HOP.get(), SoundSource.NEUTRAL, 0.12F * stance.landing(), 0.55F + random.nextFloat() * 0.1F, false);
+            dust();
+        }
+        if (stance.moves() && Math.abs(displaySpeed()) > 0.3 && onGround()) {
+            boolean front = stance.front() - Math.abs(stance.roll()) < 0.7F - stats().front.drop();
+            boolean back = stance.back() - Math.abs(stance.roll()) < 0.7F - stats().back.drop();
+            if ((front || back) && random.nextInt(4) == 0) {
+                FrameKind frame = frame();
+                float side = Math.abs(stance.roll()) > 1.0F ? -Math.signum(stance.roll()) : random.nextBoolean() ? 1.0F : -1.0F;
+                Vec3 at = PartPicker.toWorld(this, new float[] {side * frame.width * 0.4F, 0.0F, back && (!front || random.nextBoolean()) ? frame.tail - 4.0F : frame.nose + 6.0F});
+                for (int i = 0; i < 4; i++) {
+                    level().addParticle(ParticleTypes.ELECTRIC_SPARK, at.x, getY() + 0.06, at.z, -getDeltaMovement().x * 0.5 + (random.nextDouble() - 0.5) * 0.3,
+                            0.12 + random.nextDouble() * 0.2, -getDeltaMovement().z * 0.5 + (random.nextDouble() - 0.5) * 0.3);
+                }
+            }
+        }
+    }
+
+    /** A bit of the road, knocked up from under each wheel. */
+    private void dust() {
+        var ground = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn());
+        for (int wheel = 0; wheel < 4 && !getBlockStateOn().isAir(); wheel++) {
+            Vec3 at = PartPicker.toWorld(this, layout().hub(wheel));
+            for (int i = 0; i < 6; i++) {
+                level().addParticle(ground, at.x + (random.nextDouble() - 0.5) * 0.4, getY() + 0.1, at.z + (random.nextDouble() - 0.5) * 0.4, 0.0, 0.1, 0.0);
+            }
+        }
+    }
+
     // ---- driving it, on the server ----
 
     @Override
     protected void afterDriving(double blocks) {
         moved = blocks;
+        followGears(blocks);
+        swing(false);
+        if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "three_wheel");
+        }
         if (dynoTicks > 0 && --dynoTicks == 0) {
             entityData.set(DATA_DYNO, -1.0F);
         }
@@ -1158,6 +1441,12 @@ public final class CustomCar extends CarEntity implements Workpiece {
         float up = isPlowDown() ? 0.0F : 1.0F;
         plowUpO = plowUp < 0.0F ? up : plowUp;
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
+        boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
+        if (!own) {
+            followGears(displaySpeed());
+        }
+        swing(own);
+        scrape();
         if (heat() > HOT + 4.0F && tickCount % (heat() > OVERHEATED ? 2 : 5) == 0) {
             Vec3 at = partPosition(PartSlot.ENGINE);
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,
@@ -1328,6 +1617,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         tag.putBoolean("PlowDown", isPlowDown());
         tag.putBoolean("BarLit", addOn(BAR_LIT));
+        if (entityData.get(DATA_STANCE) != 0) {
+            tag.putInt("Stance", entityData.get(DATA_STANCE));
+        }
     }
 
     @Override
@@ -1345,5 +1637,6 @@ public final class CustomCar extends CarEntity implements Workpiece {
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
+        entityData.set(DATA_STANCE, tag.getInt("Stance"));
     }
 }

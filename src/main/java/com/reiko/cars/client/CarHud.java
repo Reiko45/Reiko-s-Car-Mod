@@ -5,6 +5,7 @@ import java.util.List;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.client.custom.DriverControls;
 import com.reiko.cars.trailer.Hitching;
 import com.reiko.cars.trailer.TrailerEntity;
 import net.minecraft.client.DeltaTracker;
@@ -46,6 +47,10 @@ public final class CarHud implements LayeredDraw.Layer {
     private static final String[] SHOVEL = {"#####", "#####", ".###.", "..#..", "..#.."};
     /** A custom car's own gauges (heat, battery and nitrous), under its fuel, add this much. */
     private static final int ENGINE_ROW = 9;
+    /** The rev counter and what gear it's in, in one its driver's shifting for themselves, over that. */
+    private static final int GEAR_ROW = 11;
+    /** What the rev counter goes up to, as a share of the redline. */
+    private static final float REVS = 1.2F;
     private static final String[] THERMOMETER = {".#.", ".#.", ".#.", "###", "###", ".#."};
     private static final String[] BATTERY = {".#.#.", "#####", "#...#", "#...#", "#####"};
     private static final String[] BOTTLE = {".#.", "###", "###", "###", "###", "###"};
@@ -133,7 +138,7 @@ public final class CarHud implements LayeredDraw.Layer {
         int bucket = com.reiko.cars.construction.Earthworks.capacity(car.carType()); // how much a digger's bucket holds
         boolean gauge = fireTruck || bucket > 0;
         com.reiko.cars.custom.CustomCar custom = car instanceof com.reiko.cars.custom.CustomCar built ? built : null;
-        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0);
+        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
         int y;
         boolean atBottom = fitsBesideHotbar(minecraft, graphics.guiWidth());
@@ -179,7 +184,7 @@ public final class CarHud implements LayeredDraw.Layer {
         if (unitX + font.width(unitLabel) < warningX - 2 || warning == null) {
             graphics.drawString(font, unitLabel, unitX, y + 12, 0xB0B0B0, false);
         }
-        if (car.displaySpeed() < -0.01) {
+        if (car.displaySpeed() < -0.01 && !car.shiftsByHand()) {
             graphics.drawString(font, "R", x + WIDTH - 12, y + 6, 0xFFD54F, false);
         }
         long meter = car.meterCents();
@@ -271,12 +276,16 @@ public final class CarHud implements LayeredDraw.Layer {
         }
 
         if (custom != null) {
-            drawEngineGauges(graphics, custom, x + 5, barY + 9, (minecraft.player.tickCount / 5) % 2 == 0);
+            boolean byHand = custom.shiftsByHand();
+            if (byHand) {
+                drawRevs(graphics, font, custom, x + 5, barY + 9, (minecraft.player.tickCount / 2) % 2 == 0);
+            }
+            drawEngineGauges(graphics, custom, x + 5, barY + 9 + (byHand ? GEAR_ROW : 0), (minecraft.player.tickCount / 5) % 2 == 0);
         }
 
         // Warning lights
         int lightsX = x + (WIDTH - (LIGHT_SPACING * (LIGHTS.length - 1) + 9)) / 2;
-        int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0);
+        int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
@@ -323,6 +332,31 @@ public final class CarHud implements LayeredDraw.Layer {
         }
         if (nitrous) {
             drawGauge(graphics, BOTTLE, x + each * (gauges - 1), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
+        }
+    }
+
+    /** What gear it's in, and its revs: green while they'd pull well, red past the redline, and all of it flashing when it's time to shift up. */
+    private static void drawRevs(GuiGraphics graphics, Font font, com.reiko.cars.custom.CustomCar car, int x, int y, boolean flash) {
+        com.reiko.cars.custom.Gearbox gearbox = car.gearbox();
+        int gear = gearbox.gear();
+        String name = gear < 0 ? "R" : gear == 0 ? "N" : Integer.toString(gear);
+        graphics.drawString(font, name, x + (8 - font.width(name)) / 2, y, gear == 0 ? 0xFF9E9E9E : gearbox.isClutchIn() ? 0xFFFFD54F : 0xFFFFFFFF, true);
+        int left = x + 11;
+        int length = WIDTH - 10 - 11;
+        float revs = (float) gearbox.revs();
+        int redline = left + Math.round(length / REVS);
+        graphics.fill(left, y, left + length, y + 7, 0xFF2A2A2A);
+        graphics.fill(redline, y, left + length, y + 7, 0xFF5A1C1A);
+        if (gearbox.isStalled()) {
+            return;
+        }
+        boolean shift = revs > 0.97F;
+        int color = revs > 1.02F || shift && flash ? 0xFFFF3B30 : revs > 0.85F ? 0xFFFFB300 : revs > 0.42F ? 0xFF66BB6A : 0xFF90A4AE;
+        int to = left + Math.round(length * Mth.clamp(revs / REVS, 0.0F, 1.0F));
+        graphics.fill(left, y, to, y + 7, color);
+        for (int i = 1; i < 6; i++) {
+            int tick = left + Math.round(length * i / 5.0F / REVS);
+            graphics.fill(tick, y + 4, tick + 1, y + 7, 0x90000000);
         }
     }
 
@@ -390,6 +424,8 @@ public final class CarHud implements LayeredDraw.Layer {
             if (truck.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR)) {
                 hints.add(new Hint(Component.translatable("hud.reikocars.light_bar", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), truck.isBarLit() ? 0xFFFFF176 : 0xC0FFFFFF));
             }
+            shiftingHints(hints, minecraft, truck);
+            suspensionHints(hints, minecraft, truck);
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {
@@ -397,6 +433,50 @@ public final class CarHud implements LayeredDraw.Layer {
             hints.add(new Hint(Component.translatable("hud.reikocars.siren", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), sirenColor));
         }
         return hints;
+    }
+
+    /** For a manual gearbox: how to shift it, or that it can be. */
+    private static void shiftingHints(List<Hint> hints, Minecraft minecraft, com.reiko.cars.custom.CustomCar car) {
+        com.reiko.cars.custom.Gearbox gearbox = car.gearbox();
+        if (gearbox.gears() == 0) {
+            return;
+        }
+        if (!gearbox.byHand()) {
+            if (Math.abs(car.displaySpeed()) < 0.05) { // (standing still: it's no time to be told, driving)
+                hints.add(new Hint(Component.translatable("hud.reikocars.shifting", DriverControls.SHIFTING.getTranslatedKeyMessage()), 0xC0FFFFFF));
+            }
+            return;
+        }
+        boolean clutch = gearbox.mode() == com.reiko.cars.custom.Gearbox.Mode.CLUTCH;
+        if (gearbox.isStalled()) {
+            boolean flash = (minecraft.level.getGameTime() / 6) % 2 == 0;
+            Component gas = minecraft.options.keyUp.getTranslatedKeyMessage();
+            hints.add(new Hint(clutch && gearbox.gear() != 0 ? Component.translatable("hud.reikocars.stalled", DriverControls.CLUTCH.getTranslatedKeyMessage(), gas)
+                    : Component.translatable("hud.reikocars.stalled_neutral", gas), flash ? 0xFFFF5252 : 0xFFFFCDD2));
+            return;
+        }
+        hints.add(new Hint(Component.translatable(clutch ? "hud.reikocars.gears_clutch" : "hud.reikocars.gears", DriverControls.SHIFT_UP.getTranslatedKeyMessage(),
+                DriverControls.SHIFT_DOWN.getTranslatedKeyMessage(), DriverControls.CLUTCH.getTranslatedKeyMessage()), clutch && gearbox.isClutchIn() ? 0xFFFFD54F : 0xC0FFFFFF));
+    }
+
+    /** For air suspension and hydraulics: the switches, and what they do while they're in hand. */
+    private static void suspensionHints(List<Hint> hints, Minecraft minecraft, com.reiko.cars.custom.CustomCar car) {
+        if (!car.stance().moves()) {
+            return;
+        }
+        boolean hops = car.stance().hops();
+        Component bounce = DriverControls.BOUNCE.getTranslatedKeyMessage();
+        if (!DriverControls.isSwitching()) {
+            hints.add(new Hint(Component.translatable(hops ? "hud.reikocars.hydraulics" : "hud.reikocars.air", DriverControls.SUSPENSION.getTranslatedKeyMessage(), bounce), 0xC0FFFFFF));
+            return;
+        }
+        if (hops) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.switches.hop", bounce), 0xFFFFD54F));
+        }
+        hints.add(new Hint(Component.translatable("hud.reikocars.switches.drop", bounce), 0xFFFFD54F));
+        hints.add(new Hint(Component.translatable("hud.reikocars.switches.raise"), 0xFFFFD54F));
+        hints.add(new Hint(Component.translatable("hud.reikocars.switches.lean", minecraft.options.keyUp.getTranslatedKeyMessage(), minecraft.options.keyLeft.getTranslatedKeyMessage(),
+                minecraft.options.keyDown.getTranslatedKeyMessage(), minecraft.options.keyRight.getTranslatedKeyMessage()), 0xFFFFD54F));
     }
 
     /** How far up the action bar goes to clear the lines over the dashboard, when the dashboard sits beside the hotbar. */

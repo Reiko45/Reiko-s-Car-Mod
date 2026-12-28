@@ -18,6 +18,7 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.custom.Stance;
 import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.paint.Paint;
 import java.util.Arrays;
@@ -55,6 +56,8 @@ final class CustomCarModel extends CarModel {
     private final int frameRust;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
     private final Faces[][] body = new Faces[PASSES][3];
+    /** The suspension, and what else is between the body and the wheels: one end of it goes with each. */
+    private final Faces[][] between = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
     private final Faces[][][] wheels = new Faces[6][2][2];
     /** The jack stands under the corners without a wheel. */
@@ -72,6 +75,10 @@ final class CustomCarModel extends CarModel {
     private float steer;
     /** Which wheels are turning, on a dyno; null if they all are. */
     private boolean[] driven;
+    /** Raised, dropped or leaned over: what undoes that, for the wheels, and how far off the ground each one is. Null if it's level. */
+    @Nullable
+    private Matrix4f standing;
+    private final float[] wheelUp = new float[4];
 
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
@@ -102,6 +109,9 @@ final class CustomCarModel extends CarModel {
     static final class Faces {
         float[] at = new float[0];
         short[] paint = new short[0];
+        /** For what's between the body and the wheels: how far each corner goes with the body, 0 to 1, and the wheel it otherwise goes with. */
+        float[] held;
+        byte[] near;
         int count;
 
         void add(float[] corners, int slot) {
@@ -111,6 +121,20 @@ final class CustomCarModel extends CarModel {
             }
             System.arraycopy(corners, 0, at, count * 32, 32);
             paint[count++] = (short) slot;
+        }
+
+        /** What the last one's corners go with. */
+        void hold(float[] corners, int wheel) {
+            if (held == null) {
+                held = new float[0];
+                near = new byte[0];
+            }
+            if (near.length < paint.length) {
+                held = Arrays.copyOf(held, paint.length * 4);
+                near = Arrays.copyOf(near, paint.length);
+            }
+            System.arraycopy(corners, 0, held, (count - 1) * 4, 4);
+            near[count - 1] = (byte) wheel;
         }
 
         void trim() {
@@ -123,6 +147,9 @@ final class CustomCarModel extends CarModel {
         this.layout = layout;
         this.frameRust = frameRust;
         for (Faces[] pass : body) {
+            Arrays.setAll(pass, i -> new Faces());
+        }
+        for (Faces[] pass : between) {
             Arrays.setAll(pass, i -> new Faces());
         }
         for (Faces[][] wheel : wheels) {
@@ -139,6 +166,11 @@ final class CustomCarModel extends CarModel {
             }
         }
         for (Faces[] pass : body) {
+            for (Faces faces : pass) {
+                faces.trim();
+            }
+        }
+        for (Faces[] pass : between) {
             for (Faces faces : pass) {
                 faces.trim();
             }
@@ -164,9 +196,12 @@ final class CustomCarModel extends CarModel {
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
         int slot = piece.own == null ? colors.length - 1 : piece.own.ordinal();
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
+        boolean hung = layout.frame != null && piece.wheel < 0 && piece.rides != Layout.Rides.BODY;
+        float top = hung && piece.slot.kind == PartKind.SUSPENSION ? top(piece) : Float.MAX_VALUE;
         float[] corner = new float[3];
         float[] face = new float[32];
         Mover[] moving = new Mover[3];
+        float[] held = new float[4];
         for (int i = 0; i < mesh.faces; i++) {
             if (mesh.isUpper(i) && !layout.covered) {
                 continue;
@@ -189,6 +224,9 @@ final class CustomCarModel extends CarModel {
                 CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
                 for (int c = 0; c < 4; c++) {
                     layout.corner(piece, i, c, corner);
+                    if (hung) {
+                        held[c] = held(piece, corner, top);
+                    }
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
@@ -198,7 +236,11 @@ final class CustomCarModel extends CarModel {
                 } else if (piece.wheel >= 0) {
                     wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
                 } else {
-                    body[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS].add(face, slot);
+                    Faces faces = (hung ? between : body)[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
+                    faces.add(face, slot);
+                    if (hung) {
+                        faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
+                    }
                 }
             }
         }
@@ -218,6 +260,32 @@ final class CustomCarModel extends CarModel {
             case "gate_bar" -> new float[] {1.0F - trailer.width, trailer.sill, trailer.tail - 0.6F};
             default -> new float[] {0.0F, trailer.sill, trailer.tail};
         };
+    }
+
+    /** The highest point of a piece. */
+    private float top(Piece piece) {
+        float[] corner = new float[3];
+        float top = -Float.MAX_VALUE;
+        for (int i = 0; i < piece.mesh.faces * 4; i++) {
+            layout.corner(piece, i / 4, i % 4, corner);
+            top = Math.max(top, corner[1]);
+        }
+        return top;
+    }
+
+    /**
+     * How far what's at {@code at} between the body and the wheels goes with the body: all the way at the top of a spring and at the inner
+     * end of an arm, and not at all at the wheel. A hydraulic ram's cylinder is all body, and its rod comes down out of it.
+     */
+    private float held(Piece piece, float[] at, float top) {
+        float out = layout.frame.track - 2.4F - Math.abs(at[0]);
+        float in = out / (layout.frame.track - 7.2F);
+        if (top == Float.MAX_VALUE || out < 0.5F) {
+            return Math.clamp(in, 0.0F, 1.0F);
+        }
+        float over = at[1] - layout.hub(piece.rides == Layout.Rides.REAR_AXLE ? 3 : 1)[1] - 1.0F;
+        float up = piece.fitted != null && piece.fitted.part().stat("hops") > 0.0F ? over * 10.0F : over / Math.max(1.0F, top - (at[1] - over) - 0.5F);
+        return Math.clamp(Math.max(in, up), 0.0F, 1.0F);
     }
 
     private void addStand(float[] head, CustomLook.Sheets sheets) {
@@ -276,6 +344,7 @@ final class CustomCarModel extends CarModel {
         this.near = distance < 48.0;
         this.driven = null;
         this.moves = Moves.STILL;
+        this.standing = null;
     }
 
     /** How its moving pieces are. (After {@link #prepare}.) */
@@ -306,6 +375,20 @@ final class CustomCarModel extends CarModel {
         }
     }
 
+    /** Sitting as {@code stance} has it: the body's drawn moved already, and the wheels aren't. (After {@link #prepare}.) */
+    void sit(Stance stance, float partialTick) {
+        Matrix4f body = stance.body(partialTick);
+        standing = null;
+        if (body != null && layout.frame != null) {
+            // From the model's blocks to the layout's pixels, back from where the body's gone, and to the model's again.
+            Matrix4f toPixels = new Matrix4f().scale(16.0F).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -1.501F, 0.0F);
+            standing = toPixels.invertAffine(new Matrix4f()).mul(body.invertAffine(new Matrix4f())).mul(toPixels);
+            for (int wheel = 0; wheel < 4; wheel++) {
+                wheelUp[wheel] = stance.wheelUp(wheel, partialTick) / 16.0F;
+            }
+        }
+    }
+
     /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
     void turnOnly(boolean[] wheels) {
         driven = wheels;
@@ -324,13 +407,7 @@ final class CustomCarModel extends CarModel {
 
     @Override
     public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int paint) {
-        paint(body[PartMesh.BODY][ALWAYS], shine, poseStack.last(), consumer, light, overlay);
-        if (near) {
-            paint(body[PartMesh.BODY][DETAIL], shine, poseStack.last(), consumer, light, overlay);
-        }
-        if (nearer) {
-            paint(body[PartMesh.BODY][BURIED], shine, poseStack.last(), consumer, light, overlay);
-        }
+        pass(PartMesh.BODY, poseStack, consumer, light, overlay, faces -> paints(faces, shine));
         drawMovers(poseStack, consumer, light, overlay, true, false);
     }
 
@@ -368,7 +445,12 @@ final class CustomCarModel extends CarModel {
     private void onWheels(PoseStack poseStack, AtWheel draw) {
         for (int wheel = 0; wheel < (layout.frame != null ? 4 : layout.trailer != null ? layout.trailer.axles.length * 2 : 0); wheel++) {
             float[] hub = layout.hub(wheel);
+            tuck(wheel, hub, poseStack.last());
             poseStack.pushPose();
+            if (standing != null) {
+                poseStack.mulPose(standing);
+                poseStack.translate(0.0F, -wheelUp[wheel], 0.0F);
+            }
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
             if (wheel < 2 && layout.frame != null) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
@@ -380,6 +462,7 @@ final class CustomCarModel extends CarModel {
             draw.draw(wheel, true);
             poseStack.popPose();
         }
+        tucked = false;
     }
 
     @Override
@@ -412,6 +495,29 @@ final class CustomCarModel extends CarModel {
         });
         if (onStands) {
             write(stands, poseStack.last(), wheelConsumer, light, overlay, -1);
+        }
+    }
+
+    /** Whether the wheel being drawn is up inside the body, let down over it: where its skin is over it, in the model's blocks, and how to get there and back. */
+    private boolean tucked;
+    private float skin;
+    private final Matrix4f toBody = new Matrix4f();
+    private final Matrix4f fromBody = new Matrix4f();
+
+    /** Before drawing wheel {@code wheel}: if the body's let down far enough for its tire to come through the top, it's flattened under it instead. */
+    private void tuck(int wheel, float[] hub, PoseStack.Pose body) {
+        tucked = false;
+        if (standing == null) {
+            return;
+        }
+        float top = 1.5F - layout.skin(wheel, hub[2]) / 16.0F;
+        // (The model's y is down.)
+        Vector3f tread = standing.transformPosition(new Vector3f(-hub[0] / 16.0F, 1.5F - hub[1] * 2.0F / 16.0F - wheelUp[wheel], hub[2] / 16.0F));
+        if (tread.y < top) {
+            tucked = true;
+            skin = top;
+            fromBody.set(body.pose());
+            fromBody.invertAffine(toBody);
         }
     }
 
@@ -463,30 +569,63 @@ final class CustomCarModel extends CarModel {
     }
 
     private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
-        write(body[bone][ALWAYS], poseStack.last(), consumer, light, overlay, color);
-        if (near) {
-            write(body[bone][DETAIL], poseStack.last(), consumer, light, overlay, color);
+        pass(bone, poseStack, consumer, light, overlay, faces -> face -> color);
+    }
+
+    /** Draws what doesn't roll, as much of it as can be seen from here; {@code colors} has each face's color, for any list of them. */
+    private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Function<Faces, IntUnaryOperator> colors) {
+        for (int how = ALWAYS; how <= BURIED; how++) {
+            if (how == ALWAYS || (how == DETAIL ? near : nearer)) {
+                Faces still = body[bone][how];
+                write(still, poseStack.last(), consumer, light, overlay, colors.apply(still));
+                Faces hung = between[bone][how];
+                stretch(hung, poseStack.last(), consumer, light, overlay, colors.apply(hung));
+            }
         }
-        if (nearer) {
-            write(body[bone][BURIED], poseStack.last(), consumer, light, overlay, color);
+    }
+
+    /** The suspension: stretched, or squashed, from the wheels to wherever the body is. */
+    private void stretch(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
+        if (standing == null || faces.count == 0) {
+            write(faces, pose, consumer, light, overlay, colors);
+            return;
+        }
+        Vector3f point = new Vector3f();
+        Vector3f stays = new Vector3f();
+        Vector3f normal = new Vector3f();
+        float[] at = faces.at;
+        for (int face = 0; face < faces.count; face++) {
+            int argb = colors.applyAsInt(face);
+            int f = face * 32;
+            pose.normal().transform(at[f + 5], at[f + 6], at[f + 7], normal);
+            for (int corner = 0; corner < 4; corner++, f += 8) {
+                standing.transformPosition(at[f], at[f + 1] - wheelUp[faces.near[face]], at[f + 2], stays);
+                pose.pose().transformPosition(stays.lerp(point.set(at[f], at[f + 1], at[f + 2]), faces.held[face * 4 + corner]), point);
+                consumer.addVertex(point.x, point.y, point.z, argb, at[f + 3], at[f + 4], overlay, light, normal.x, normal.y, normal.z);
+            }
         }
     }
 
     /** Writes {@code faces} out, each in its own part's paint, which {@code shine} (that {@code consumer} goes by way of) makes look as it should. */
     private void paint(Faces faces, PaintShine shine, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay) {
-        write(faces, pose, consumer, light, overlay, face -> {
+        write(faces, pose, consumer, light, overlay, paints(faces, shine));
+    }
+
+    /** Each of {@code faces}' own part's paint, as {@code shine} has it. */
+    private IntUnaryOperator paints(Faces faces, PaintShine shine) {
+        return face -> {
             shine.use(colors[faces.paint[face]]);
             return 0xFF000000 | colors[faces.paint[face]];
-        });
+        };
     }
 
     /** Writes {@code faces} out, all in {@code color}. */
-    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int color) {
+    private void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int color) {
         write(faces, pose, consumer, light, overlay, face -> color);
     }
 
     /** The same, each face in the color {@code colors} has for it. */
-    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
+    private void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
         Matrix4f matrix = pose.pose();
         Matrix3f normals = pose.normal();
         Vector3f point = new Vector3f();
@@ -498,6 +637,11 @@ final class CustomCarModel extends CarModel {
             normals.transform(at[f + 5], at[f + 6], at[f + 7], normal);
             for (int corner = 0; corner < 4; corner++, f += 8) {
                 matrix.transformPosition(at[f], at[f + 1], at[f + 2], point);
+                if (tucked) {
+                    toBody.transformPosition(point);
+                    point.y = Math.max(point.y, skin);
+                    fromBody.transformPosition(point);
+                }
                 consumer.addVertex(point.x, point.y, point.z, argb, at[f + 3], at[f + 4], overlay, light, normal.x, normal.y, normal.z);
             }
         }

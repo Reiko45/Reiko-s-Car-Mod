@@ -251,6 +251,78 @@
     ],
     "subtitle": "subtitles.reikocars.fire_hose.spray"
   },
+  "car.gear_shift": {
+    "sounds": [
+      {
+        "name": "reikocars:gear_shift",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.gear_shift"
+  },
+  "car.gear_grind": {
+    "sounds": [
+      {
+        "name": "reikocars:gear_grind",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.gear_grind"
+  },
+  "car.stall": {
+    "sounds": [
+      {
+        "name": "reikocars:stall",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.stall"
+  },
+  "car.over_rev": {
+    "sounds": [
+      {
+        "name": "reikocars:over_rev",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.over_rev"
+  },
+  "car.air_up": {
+    "sounds": [
+      {
+        "name": "reikocars:air_up",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.air_up"
+  },
+  "car.air_out": {
+    "sounds": [
+      {
+        "name": "reikocars:air_out",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.air_out"
+  },
+  "car.pump_up": {
+    "sounds": [
+      {
+        "name": "reikocars:pump_up",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.pump_up"
+  },
+  "car.hop": {
+    "sounds": [
+      {
+        "name": "reikocars:hop",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.hop"
+  },
   "spray_gun.spray": {
     "sounds": [
       {

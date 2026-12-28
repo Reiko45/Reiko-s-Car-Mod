@@ -11,6 +11,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue CARS_ON_MINIMAP;
     public static final ModConfigSpec.IntValue SIREN_VOLUME;
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
+    public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
 
     static {
@@ -25,6 +26,9 @@ public final class CarsClientConfig {
                         "up close before 1.39.4, and 0 silences them (the owner is still told in chat). They're also turned",
                         "down with Minecraft's Friendly Creatures volume.")
                 .defineInRange("alarmVolume", 100, 0, 200);
+        SHIFTING = builder.comment("How you shift a custom car with a manual gearbox: AUTOMATIC (it shifts itself), STICK (you shift, and the",
+                        "clutch works itself) or CLUTCH (you do both, and can miss a gear or stall). A key at the wheel changes it too.")
+                .defineEnum("shifting", com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
         PAINT_REFLECTIONS = builder.comment("Draw what shiny paint finishes mirror, and the glitter in them. Turn it off to go easier on a slow computer, or",
                         "if a shader pack doesn't draw them right: the colors still change with where you look from.")
                 .define("paintReflections", true);
@@ -56,6 +60,17 @@ public final class CarsClientConfig {
 
     public static SpeedUnit speedUnit() {
         return SPEC.isLoaded() ? SPEED_UNIT.get() : SpeedUnit.MPH;
+    }
+
+    public static com.reiko.cars.custom.Gearbox.Mode shifting() {
+        return SPEC.isLoaded() ? SHIFTING.get() : com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC;
+    }
+
+    public static void setShifting(com.reiko.cars.custom.Gearbox.Mode mode) {
+        if (SPEC.isLoaded()) {
+            SHIFTING.set(mode);
+            SHIFTING.save();
+        }
     }
 
     public static boolean showHud() {

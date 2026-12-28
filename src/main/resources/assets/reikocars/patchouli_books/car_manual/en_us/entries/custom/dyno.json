@@ -35,7 +35,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers or air suspension."
+      "text": "$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers, air suspension or hydraulics."
     },
     {
       "type": "patchouli:text",

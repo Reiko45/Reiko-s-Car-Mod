@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:suspension_hydraulic"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hop.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hop.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hop": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hop"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hop"
+    ]
+  ]
+}
