@@ -85,7 +85,7 @@ public final class PumpService {
 
     /** Whether the car runs on what the pump sells. */
     public static boolean runsOn(GasPumpBlockEntity pump, CarEntity car) {
-        return car.carType().fuel() == sells(pump);
+        return car.fuelType() == sells(pump);
     }
 
     /**
@@ -116,7 +116,7 @@ public final class PumpService {
             return ShopActionResult.fail("pump.reikocars.price_changed", EconomyApi.get().format(pump.price()));
         }
         if (!runsOn(pump, car)) {
-            return ShopActionResult.fail("pump.reikocars.wrong_car_fuel", car.getDisplayName(), car.carType().fuel().displayName(),
+            return ShopActionResult.fail("pump.reikocars.wrong_car_fuel", car.getDisplayName(), car.fuelType().displayName(),
                     sells(pump).displayName());
         }
         int room = room(pump, car);

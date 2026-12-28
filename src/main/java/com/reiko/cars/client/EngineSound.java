@@ -17,7 +17,7 @@ public final class EngineSound extends AbstractTickableSoundInstance {
     private float level;
 
     public EngineSound(CarEntity car) {
-        super(car.carType().isElectric() ? ModSounds.ELECTRIC_MOTOR.get() : ModSounds.ENGINE.get(), SoundSource.NEUTRAL,
+        super(car.isElectric() ? ModSounds.ELECTRIC_MOTOR.get() : ModSounds.ENGINE.get(), SoundSource.NEUTRAL,
                 SoundInstance.createUnseededRandom());
         this.car = car;
         this.looping = true;
@@ -49,13 +49,14 @@ public final class EngineSound extends AbstractTickableSoundInstance {
         z = car.getZ();
         float target = car.isEngineRunning() ? 1.0F : 0.0F;
         level += (target - level) * 0.15F;
-        float pace = (float) Mth.clamp(Math.abs(car.displaySpeed()) / car.carType().topSpeed, 0.0, 1.2);
-        if (car.carType().isElectric()) {
-            volume = level * (0.06F + 0.5F * pace);
-            pitch = (0.55F + 1.1F * pace) * car.carType().enginePitch();
+        float loud = car.engineVolume();
+        float pace = (float) Mth.clamp(Math.abs(car.displaySpeed()) / car.topSpeed(), 0.0, 1.2);
+        if (car.isElectric()) {
+            volume = loud * level * (0.06F + 0.5F * pace);
+            pitch = (0.55F + 1.1F * pace) * car.enginePitch();
         } else {
-            volume = level * (0.35F + 0.35F * pace);
-            pitch = (0.7F + 0.9F * pace) * car.carType().enginePitch();
+            volume = loud * level * (0.35F + 0.35F * pace);
+            pitch = (0.7F + 0.9F * pace) * car.enginePitch();
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 1
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:tank_race"
+  }
+}

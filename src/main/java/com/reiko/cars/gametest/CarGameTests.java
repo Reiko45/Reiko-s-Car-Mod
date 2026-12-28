@@ -235,7 +235,7 @@ public final class CarGameTests {
         check(helper, FuelType.of(new FluidStack(bc("fuel_mixed_heavy"), 1)) == FuelType.DIESEL, "so are the mixed heavy fuels");
         check(helper, !CarFuel.isFuel(new FluidStack(bc("oil"), 1)), "crude oil isn't a fuel");
         check(helper, !CarFuel.isFuel(new FluidStack(Fluids.WATER, 1)), "nor is water");
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             boolean diesel = type.fuel() == FuelType.DIESEL;
             boolean gasoline = type.fuel() == FuelType.GASOLINE;
             check(helper, CarFuel.runs(type, new FluidStack(bc("fuel_light"), 1)) == gasoline, type.id() + " runs on light fuel only if it's gasoline");
@@ -493,13 +493,13 @@ public final class CarGameTests {
         ServerPlayer player = join(helper);
         try {
             CarWorkbenchMenu menu = workbench(helper, player);
-            helper.assertValueEqual(menu.recipes().size(), CarType.values().length + TrailerType.values().length,
+            helper.assertValueEqual(menu.recipes().size(), CarType.PRESETS.length + TrailerType.values().length,
                     "one recipe per car and trailer");
-            for (CarType type : CarType.values()) {
+            for (CarType type : CarType.PRESETS) {
                 helper.assertValueEqual(button(menu, type), type.ordinal(), "cars listed in order");
             }
             for (TrailerType type : TrailerType.values()) {
-                helper.assertValueEqual(button(menu, type), CarType.values().length + type.ordinal(), "then the trailers");
+                helper.assertValueEqual(button(menu, type), CarType.PRESETS.length + type.ordinal(), "then the trailers");
             }
             giveParts(player, CarType.SEDAN);
             check(helper, menu.clickMenuButton(player, button(menu, CarType.SEDAN)), "sedan picked");
@@ -4921,7 +4921,7 @@ public final class CarGameTests {
     public static void gettingOutStandsYouBeside(GameTestHelper helper) {
         ServerPlayer player = join(helper);
         try {
-            for (CarType type : CarType.values()) {
+            for (CarType type : CarType.PRESETS) {
                 CarEntity car = vehicle(helper, type, 8.5, 12.5);
                 // Standing on the yard's floor.
                 int ground = helper.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, car.getBlockX(), car.getBlockZ());

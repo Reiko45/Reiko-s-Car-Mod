@@ -1,0 +1,115 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.car.CarItem;
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.registry.ModItems;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
+
+/** One finished car for each frame, for the creative tab, the tests and the manual's pictures: ideas of what can be made. */
+public final class Examples {
+    /** The parts most of them have in common; what a car names of the same sort goes on instead. */
+    private static final String ORDINARY = "engine_i4 intake_stock ignition_coils alternator_stock transmission_manual5 radiator_standard battery_standard "
+            + "exhaust_stock drive_rear diff_open tank_standard pump_electric steering_power suspension_stock sway_bar_steel brake_disc rim_five_spoke "
+            + "tire_standard seat_cloth wheel_standard dash_basic";
+
+    private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
+    private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
+
+    static {
+        add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
+                + "windshield_clear roof_soft rear_round taillights_round bumper_rear_chrome skirts_boards mirror_chrome");
+        add(CarType.COMPACT_FRAME, 0x2E6FB0, "turbo_single radiator_large front_round grille_mesh lights_square bumper_front_smooth hood_scoop fenders_flared "
+                + "door_sculpted windshield_tinted roof_scoop rear_fastback taillights_smoked bumper_rear_sport skirts_sport spoiler_whale mirror_door "
+                + "roofext_lightbar rim_turbofan drive_front");
+        add(CarType.MIDSIZE_FRAME, 0x2E8F50, "front_boxy grille_bars lights_quad bumper_front_chrome hood_flat fenders_smooth door_wood windshield_clear roof_ribbed "
+                + "rear_wagon taillights_tall bumper_rear_chrome skirts_plain mirror_chrome roofext_surf rim_hubcap tire_whitewall");
+        add(CarType.CRUISER_FRAME, 0x7FB7C9, "engine_v8 radiator_large front_shark grille_waterfall lights_quad bumper_front_chrome hood_dome fenders_smooth "
+                + "door_two_tone windshield_split roof_open rear_notchback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_wire tire_whitewall "
+                + "seat_tuck transmission_auto3");
+        add(CarType.SPORT_FRAME, 0xD8202E, "engine_v12 intake_stock transmission_sequential pump_high_flow radiator_race exhaust_titanium diff_locking brake_ceramic "
+                + "front_wedge grille_closed lights_popup bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_glass rear_fastback "
+                + "taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged tire_slick seat_race wheel_sport dash_race");
+        add(CarType.HOT_ROD_FRAME, 0x24262B, "engine_big_v8 supercharger_roots intake_stacks transmission_sequential pump_high_flow radiator_race exhaust_side front_retro "
+                + "grille_waterfall lights_round bumper_front_tube hood_cutout fenders_cycle door_plain windshield_split roof_hard rear_tube taillights_trailer "
+                + "bumper_rear_tube skirts_plain mirror_chrome roofext_steer rim_muscle tire_slick seat_tuck wheel_wood dash_wood");
+        add(CarType.BUGGY_FRAME, 0xF08A24, "engine_flat4 front_bug grille_closed lights_rally bumper_front_tube fenders_cycle door_tube windshield_low roof_open "
+                + "rear_tube taillights_smoked bumper_rear_tube skirts_rock cage_full rim_beadlock tire_all_terrain seat_crate nitrous_single");
+        add(CarType.LIMO_FRAME, 0x16181C, "engine_v8 radiator_large transmission_auto8 front_boxy grille_waterfall lights_led bumper_front_smooth hood_flat "
+                + "fenders_smooth door_plain windshield_tinted roof_vinyl rear_notchback taillights_block bumper_rear_smooth skirts_plain mirror_door rim_mesh "
+                + "seat_leather wheel_wood dash_digital tank_long_range");
+        add(CarType.PICKUP_FRAME, 0x9C3B2E, "engine_v8 radiator_large transmission_auto3 front_boxy grille_egg_crate lights_square bumper_front_steel hood_cowl "
+                + "fenders_clad door_plain windshield_visor roof_hard rear_bed taillights_block bumper_rear_steel skirts_steps mirror_truck roofext_lightbar "
+                + "tire_all_terrain drive_four suspension_leaf");
+        add(CarType.OFF_ROAD_FRAME, 0x6E7B4F, "engine_diesel_i4 transmission_heavy drive_four diff_locking suspension_lift front_boxy grille_mesh lights_rally "
+                + "bumper_front_steel hood_flat fenders_wide door_armored windshield_clear roof_high rear_wagon taillights_trailer bumper_rear_steel skirts_rock "
+                + "mirror_truck roofext_rack rim_steel tire_mud");
+        add(CarType.HAULER_FRAME, 0x2A4F7A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy "
+                + "front_boxy grille_billet lights_quad bumper_front_plow hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed "
+                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range");
+        add(CarType.VAN_FRAME, 0x4FA39A, "engine_electric transmission_single pack_large front_round grille_split lights_round bumper_front_split hood_flat "
+                + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
+                + "rim_hubcap");
+    }
+
+    private Examples() {
+    }
+
+    private static void add(CarType type, int color, String parts) {
+        List<CustomPart> own = parts(parts);
+        List<CustomPart> all = new ArrayList<>();
+        for (CustomPart part : parts(ORDINARY)) {
+            if (own.stream().noneMatch(other -> other.kind() == part.kind())) {
+                all.add(part);
+            }
+        }
+        all.addAll(own);
+        if (own.stream().anyMatch(part -> part.stat("fuel") == 2.0F)) {
+            // An electric car has no use for these.
+            all.removeIf(part -> switch (part.kind()) {
+                case INTAKE, IGNITION, ALTERNATOR, BATTERY, PUMP, EXHAUST -> true;
+                default -> false;
+            });
+        } else if (own.stream().anyMatch(part -> part.stat("fuel") == 1.0F)) {
+            all.removeIf(part -> part.kind() == PartKind.IGNITION);
+        }
+        FrameKind frame = FrameKind.of(type);
+        EnumMap<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);
+        for (CustomPart part : all) {
+            for (PartSlot slot : PartSlot.of(part.kind())) {
+                if (frame.has(slot)) {
+                    build.put(slot, Fitted.tight(part).withColor(color));
+                }
+            }
+        }
+        BUILDS.put(type, Build.of(build));
+        COLORS.put(type, color);
+    }
+
+    private static List<CustomPart> parts(String ids) {
+        return java.util.Arrays.stream(ids.split(" ")).map(CustomParts::get).toList();
+    }
+
+    /** The finished car on frame {@code type}. */
+    public static Build of(CarType type) {
+        return BUILDS.get(type);
+    }
+
+    public static int color(CarType type) {
+        return COLORS.get(type);
+    }
+
+    /** It as an item, with a full tank. */
+    public static ItemStack stack(CarType type) {
+        ItemStack stack = CarItem.withFuel(new ItemStack(ModItems.car(type)), new BuildStats(FrameKind.of(type), of(type)).tank);
+        stack.set(ModDataComponents.BUILD.get(), of(type));
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color(type), false));
+        return stack;
+    }
+}

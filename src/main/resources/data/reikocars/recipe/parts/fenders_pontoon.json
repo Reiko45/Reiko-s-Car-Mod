@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "reikocars:fenders_pontoon"
+  }
+}

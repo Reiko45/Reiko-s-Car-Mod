@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 18
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 5
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 5
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:engine_i6"
+  }
+}

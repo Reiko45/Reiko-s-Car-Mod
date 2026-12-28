@@ -186,11 +186,12 @@ public final class ReikoCarsClient {
             case ELECTRIC_PICKUP -> com.reiko.cars.client.model.ElectricPickupModel::createBodyLayer;
             case ELECTRIC_VAN -> com.reiko.cars.client.model.ElectricVanModel::createBodyLayer;
             case ELECTRIC_MOPED -> com.reiko.cars.client.model.ElectricMopedModel::createBodyLayer;
+            default -> throw new IllegalArgumentException(type + " is put together from its parts: see client.custom");
         };
     }
 
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             event.registerLayerDefinition(layer(type), definition(type));
         }
         for (TrailerType type : TrailerType.values()) {
@@ -199,7 +200,7 @@ public final class ReikoCarsClient {
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             event.registerEntityRenderer(ModEntities.car(type), context -> new CarRenderer(context, type, layer(type)));
         }
         for (TrailerType type : TrailerType.values()) {
@@ -268,7 +269,7 @@ public final class ReikoCarsClient {
 
     /** Layer 0 of a car item's icon is its paintwork, tinted the car's colour. */
     private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(CarItem.colorOf(stack, type)) : -1,
                     ModItems.car(type));
         }

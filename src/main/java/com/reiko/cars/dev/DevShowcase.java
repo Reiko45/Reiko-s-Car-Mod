@@ -777,13 +777,13 @@ public final class DevShowcase {
                 player.openMenu(player.serverLevel().getBlockState(bench).getMenuProvider(player.serverLevel(), bench));
             });
         });
-        at(905, mc -> clickCar(mc, CarType.values().length + TrailerType.CAR_HAULER.ordinal()));
+        at(905, mc -> clickCar(mc, CarType.PRESETS.length + TrailerType.CAR_HAULER.ordinal()));
         at(930, mc -> shot(mc, "45_workbench_car_hauler"));
         at(932, mc -> {
             if (mc.screen instanceof CarWorkbenchScreen screen) {
                 int left = (screen.width - 236) / 2;
                 int top = (screen.height - 212) / 2;
-                hover(mc, left + 8 + 24 * (CarType.values().length + TrailerType.TANKER_TRAILER.ordinal()) + 11, top + 17 + 11);
+                hover(mc, left + 8 + 24 * (CarType.PRESETS.length + TrailerType.TANKER_TRAILER.ordinal()) + 11, top + 17 + 11);
             }
         });
         at(955, mc -> shot(mc, "46_workbench_trailer_tooltip"));
@@ -960,7 +960,7 @@ public final class DevShowcase {
 
     private static void driverScript(List<String> only, boolean rain) {
         List<CarType> cars = new ArrayList<>();
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             if ((only.isEmpty() || only.contains(type.id())) && !(rain && type.isBike())) {
                 cars.add(type);
             }
@@ -1033,7 +1033,7 @@ public final class DevShowcase {
     private static void galleryScript(String list) {
         List<String> names = new ArrayList<>();
         if (list.isEmpty()) {
-            for (CarType type : CarType.values()) {
+            for (CarType type : CarType.PRESETS) {
                 names.add(type.id());
             }
             for (TrailerType type : TrailerType.values()) {
@@ -1077,7 +1077,7 @@ public final class DevShowcase {
                             .setValue(CarWorkbenchBlock.FACING, Direction.NORTH));
                     return;
                 }
-                for (CarType type : CarType.values()) {
+                for (CarType type : CarType.PRESETS) {
                     if (type.id().equals(name)) {
                         spawned(level, type, 0.5, 0.5, 0.0F, 0.5);
                     }
@@ -1091,7 +1091,7 @@ public final class DevShowcase {
             // Sizes: how far back to stand, and the middle of the thing, in blocks.
             double length = 3.0;
             double height = 1.6;
-            for (CarType type : CarType.values()) {
+            for (CarType type : CarType.PRESETS) {
                 if (type.id().equals(name)) {
                     length = type.length;
                     height = type.height;
@@ -1126,7 +1126,7 @@ public final class DevShowcase {
 
     private static void fleetScript(List<String> only) {
         List<CarType> cars = new ArrayList<>();
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             if (only.isEmpty() || only.contains(type.id())) {
                 cars.add(type);
             }
@@ -2651,7 +2651,7 @@ public final class DevShowcase {
             player.stopRiding();
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().clearContent();
-            for (CarType type : CarType.values()) {
+            for (CarType type : CarType.PRESETS) {
                 give(player, ModItems.car(type), 1);
             }
             for (TrailerType type : TrailerType.values()) {

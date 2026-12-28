@@ -41,7 +41,7 @@ public final class RadioSound extends AbstractTickableSoundInstance {
         float volume = CarRadio.volume(state) / (float) CarRadio.MAX_VOLUME;
         Minecraft minecraft = Minecraft.getInstance();
         boolean rider = minecraft.player != null && minecraft.player.getVehicle() == car;
-        return rider ? volume : volume * (car.carType().openTop() ? 0.5F : 0.25F);
+        return rider ? volume : volume * (car.openTop() ? 0.5F : 0.25F);
     }
 
     @Override

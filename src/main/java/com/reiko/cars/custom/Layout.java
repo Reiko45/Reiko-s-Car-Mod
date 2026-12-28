@@ -1,0 +1,237 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.custom.FrameKind.Place;
+import java.util.ArrayList;
+import java.util.List;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Where every part of a build is on its frame, for drawing it and for finding what someone's looking at. In model pixels: x to
+ * the car's right, y up from the ground, z to its back.
+ *
+ * <p>The wheels stand on the ground, so bigger ones lift their axle, and a lifted suspension lifts the body over it: with
+ * different ones front and back, the body tips.
+ */
+public final class Layout {
+    /** What a piece moves with. */
+    public enum Rides { BODY, FRONT_AXLE, REAR_AXLE }
+
+    /** One copy of a part's shape, in its place. {@code slot} is null for the frame itself. */
+    public static final class Piece {
+        @Nullable
+        public final PartSlot slot;
+        public final PartMesh mesh;
+        private final float x;
+        private final float y;
+        private final float z;
+        private final float flipX;
+        private final float flipZ;
+        public final Rides rides;
+        /** The wheel it's part of (0 front left, 1 front right, 2 rear left, 3 rear right), or -1. */
+        public final int wheel;
+        /** Whether it rolls with that wheel (a brake only steers with it). */
+        public final boolean rolls;
+
+        private Piece(@Nullable PartSlot slot, PartMesh mesh, float x, float y, float z, boolean mirrored, boolean turned, Rides rides, int wheel,
+                boolean rolls) {
+            this.slot = slot;
+            this.mesh = mesh;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.flipX = mirrored != turned ? -1.0F : 1.0F;
+            this.flipZ = turned ? -1.0F : 1.0F;
+            this.rides = rides;
+            this.wheel = wheel;
+            this.rolls = rolls;
+        }
+
+        /** Whether it's mirrored, which turns its faces inside out. */
+        public boolean isMirrored() {
+            return flipX * flipZ < 0.0F;
+        }
+
+        public float normalX(int face) {
+            return mesh.normals[face * 3] * flipX;
+        }
+
+        public float normalY(int face) {
+            return mesh.normals[face * 3 + 1];
+        }
+
+        public float normalZ(int face) {
+            return mesh.normals[face * 3 + 2] * flipZ;
+        }
+    }
+
+    public final FrameKind frame;
+    public final Build build;
+    public final List<Piece> pieces;
+    /** Whether what's only there under a closed roof is there. */
+    public final boolean covered;
+    /** How far each axle's above where the models have it, and each end of the body. */
+    private final float frontAxle;
+    private final float rearAxle;
+    private final float frontBody;
+    private final float rearBody;
+
+    private Layout(FrameKind frame, Build build) {
+        this.frame = frame;
+        this.build = build;
+        this.covered = build.isCovered();
+        this.frontAxle = frame.frontWheel - frame.radius;
+        this.rearAxle = frame.rearWheel - frame.radius;
+        this.frontBody = frontAxle + frame.lift + lift(build, PartSlot.FRONT_SUSPENSION);
+        this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
+        List<Piece> pieces = new ArrayList<>();
+        for (Place place : frame.places("frame")) {
+            pieces.add(piece(null, "frame", place, Rides.BODY, 0, 0, 0));
+        }
+        for (PartSlot slot : build.slots()) {
+            pieces.addAll(pieces(slot, build.part(slot)));
+        }
+        this.pieces = List.copyOf(pieces);
+    }
+
+    public static Layout of(FrameKind frame, Build build) {
+        return new Layout(frame, build);
+    }
+
+    private static float lift(Build build, PartSlot slot) {
+        CustomPart part = build.part(slot);
+        return part == null ? 0.0F : part.stat("lift");
+    }
+
+    /** Where {@code part} goes (or would go) in {@code slot}: nothing if this frame has no such place. */
+    public List<Piece> pieces(PartSlot slot, CustomPart part) {
+        List<Piece> out = new ArrayList<>();
+        switch (part.kind()) {
+            case INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    float[] offset = onEngine(FrameKind.engine(engine), part, build.has(PartSlot.BOOST, "supercharger_roots"));
+                    float turn = at.turned() ? -1.0F : 1.0F;
+                    out.add(piece(slot, part.id(), at, Rides.BODY, offset[0] * turn, offset[1], offset[2] * turn));
+                }
+            }
+            case TANK -> all(out, slot, part.id(), part.isPack() ? "battery_pack" : slot.id(), Rides.BODY);
+            case DIFFERENTIAL -> {
+                boolean front = build.has(PartSlot.DRIVETRAIN, "drive_front");
+                all(out, slot, part.id(), front ? "front_differential" : slot.id(), front ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            }
+            case SUSPENSION -> all(out, slot, part.id(), slot.id(), slot == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case STEERING -> all(out, slot, part.id(), slot.id(), Rides.FRONT_AXLE);
+            case SWAY_BAR -> {
+                List<Place> ends = frame.places(slot.id());
+                out.add(piece(slot, part.id(), ends.get(0), Rides.FRONT_AXLE, 0, 0, 0));
+                out.add(piece(slot, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
+            }
+            case BRAKE, RIM, TIRE -> all(out, slot, part.id(), slot.id(), slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case FENDERS -> {
+                all(out, slot, part.id(), slot.id(), Rides.BODY);
+                all(out, slot, part.id() + "_rear", "fenders_rear", Rides.BODY);
+            }
+            case SPOILER -> {
+                Place at = frame.places(slot.id()).getFirst();
+                if (build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel")) {
+                    // Up at the back edge of the roof, there being no trunk.
+                    out.add(piece(slot, part.id(), at, Rides.BODY, 0, frame.roof - at.y(), frame.tail - 1.8F - at.z()));
+                } else {
+                    out.add(piece(slot, part.id(), at, Rides.BODY, 0, 0, 0));
+                }
+            }
+            case ROOF_EXTRA -> {
+                float up = build.has(PartSlot.ROOF, "roof_high") ? 5.6F : 0.0F;
+                for (Place place : frame.places(slot.id())) {
+                    out.add(piece(slot, part.id(), place, Rides.BODY, 0, up, 0));
+                }
+            }
+            default -> all(out, slot, part.id(), slot.id(), Rides.BODY);
+        }
+        return out;
+    }
+
+    /** What's bolted to an engine, from the engine's foot. (The same sums as {@code on_engine} in custom_dims.py.) */
+    private static float[] onEngine(FrameKind.EngineSize engine, CustomPart part, boolean blown) {
+        return switch (part.kind()) {
+            case INTAKE -> new float[] {0, engine.top() + (blown ? 3.2F : 0.0F), 0};
+            case BOOST -> part.is("supercharger_roots") ? new float[] {0, engine.top(), 0}
+                    : part.is("supercharger_centrifugal") ? new float[] {engine.side() - 2.4F, engine.top() - 2.4F, 3.4F - engine.half()}
+                    : new float[] {engine.side(), engine.port(), 0.6F};
+            case IGNITION -> new float[] {0, engine.top(), engine.half() - 0.8F};
+            case ALTERNATOR -> new float[] {engine.side() + 1.5F, 1.9F, 1.2F - engine.half()};
+            default -> new float[] {0, 0, engine.half()}; // the transmission, on the back of it
+        };
+    }
+
+    private void all(List<Piece> out, PartSlot slot, String part, String places, Rides rides) {
+        for (Place place : frame.places(places)) {
+            out.add(piece(slot, part, place, rides, 0, 0, 0));
+        }
+    }
+
+    private static Piece piece(@Nullable PartSlot slot, String part, Place place, Rides rides, float dx, float dy, float dz) {
+        int wheel = slot == null ? -1 : slot.corner();
+        return new Piece(slot, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place.mirrored(), place.turned(), rides,
+                wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
+    }
+
+    /** Works out where corner {@code corner} of {@code piece}'s face {@code face} is, into {@code out}. */
+    public void corner(Piece piece, int face, int corner, float[] out) {
+        int i = face * 12 + corner * 3;
+        place(piece, piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2], out);
+    }
+
+    private void place(Piece piece, float x, float y, float z, float[] out) {
+        out[0] = piece.x + x * piece.flipX;
+        out[2] = piece.z + z * piece.flipZ;
+        out[1] = piece.y + y + (piece.rides == Rides.FRONT_AXLE ? frontAxle : piece.rides == Rides.REAR_AXLE ? rearAxle : rise(out[2]));
+    }
+
+    /** How far the body's above where the models have it, {@code z} back from the car's middle. */
+    public float rise(float z) {
+        return frontBody + (rearBody - frontBody) * (z - frame.frontAxle) / (frame.rearAxle - frame.frontAxle);
+    }
+
+    /** The middle of a piece. */
+    public float[] middle(Piece piece) {
+        float[] out = new float[3];
+        place(piece, piece.mesh.middle(0), piece.mesh.middle(1), piece.mesh.middle(2), out);
+        return out;
+    }
+
+    /** The middle of what's in {@code slot} (or would be, with {@code part} there), or null if there's no such place. */
+    @Nullable
+    public float[] middle(PartSlot slot, CustomPart part) {
+        List<Piece> pieces = pieces(slot, part);
+        if (pieces.isEmpty()) {
+            return null;
+        }
+        float[] sum = new float[3];
+        for (Piece piece : pieces) {
+            float[] at = middle(piece);
+            for (int i = 0; i < 3; i++) {
+                sum[i] += at[i] / pieces.size();
+            }
+        }
+        return sum;
+    }
+
+    /** Wheel {@code wheel}'s hub: x, y, z. */
+    public float[] hub(int wheel) {
+        return new float[] {wheel % 2 == 0 ? -frame.track : frame.track, wheel < 2 ? frame.frontWheel : frame.rearWheel,
+                wheel < 2 ? frame.frontAxle : frame.rearAxle};
+    }
+
+    /** Whether a corner has no wheel to stand on: a jack stand holds it up while the car's being built. */
+    public boolean needsStand(int wheel) {
+        return !build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel));
+    }
+
+    /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */
+    public float[] stand(int wheel) {
+        float z = wheel < 2 ? frame.frontAxle + 6.4F : frame.rearAxle - 6.4F;
+        return new float[] {(wheel % 2 == 0 ? -1 : 1) * frame.width * 0.42F, frame.floor - 1.4F + rise(z), z};
+    }
+}

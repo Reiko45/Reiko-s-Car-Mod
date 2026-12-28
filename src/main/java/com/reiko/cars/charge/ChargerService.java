@@ -54,7 +54,7 @@ public final class ChargerService {
         List<CarEntity> cars = level.getEntitiesOfClass(CarEntity.class, new AABB(station.getBlockPos()).inflate(cable + 2.0),
                 car -> car.isAlive() && car.canBeUsedBy(player) && inReach(station, car));
         // An electric car first, then the nearest of the rest (to say it doesn't run on electricity).
-        return cars.stream().min(Comparator.<CarEntity>comparingInt(car -> car.carType().isElectric() ? 0 : 1)
+        return cars.stream().min(Comparator.<CarEntity>comparingInt(car -> car.isElectric() ? 0 : 1)
                 .thenComparingDouble(car -> distance(center, car))).orElse(null);
     }
 
@@ -74,7 +74,7 @@ public final class ChargerService {
 
     /** Whole MJ the car's battery can still take: none if it isn't electric. */
     public static long room(CarEntity car) {
-        return car.carType().isElectric() ? (long) Math.floor(car.fuelRoom() + 1.0E-6) : 0;
+        return car.isElectric() ? (long) Math.floor(car.fuelRoom() + 1.0E-6) : 0;
     }
 
     /**
@@ -91,8 +91,8 @@ public final class ChargerService {
         if (station.price() != expectedPrice) {
             return ShopActionResult.fail("charge.reikocars.price_changed", EconomyApi.get().format(station.price()));
         }
-        if (!car.carType().isElectric()) {
-            return ShopActionResult.fail("charge.reikocars.not_electric", car.getDisplayName(), car.carType().fuel().displayName());
+        if (!car.isElectric()) {
+            return ShopActionResult.fail("charge.reikocars.not_electric", car.getDisplayName(), car.fuelType().displayName());
         }
         long stored = station.storedMj();
         if (stored <= 0) {

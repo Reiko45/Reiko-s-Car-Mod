@@ -1,0 +1,78 @@
+"""Writes the game's files for custom cars from the table in partslist.py: what the parts do, how the Parts Bench makes them, their
+item models and their names.
+
+    python3 tools/custom/build.py
+
+The parts' shapes come from tools/models/custom.py, and their pictures from icons.py here.
+"""
+import json
+import os
+import re
+
+import partslist as P
+
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources")
+LANG = RES + "/assets/reikocars/lang/en_us.json"
+
+
+def write(path, data):
+    path = os.path.join(RES, path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def materials(text):
+    out = []
+    for item in text.split(", "):
+        n, what = item.split()
+        id = P.MATERIALS[what]
+        out.append({"tag": id[1:], "count": int(n)} if id[0] == "#" else {"item": id, "count": int(n)})
+    return out
+
+
+def clear(folder):
+    folder = os.path.join(RES, folder)
+    for f in os.listdir(folder) if os.path.isdir(folder) else ():
+        os.remove(os.path.join(folder, f))
+
+
+def painted(id):
+    return os.path.exists(os.path.join(RES, "assets/reikocars/textures/item/part/%s_paint.png" % id))
+
+
+def main():
+    table = []
+    names = {}
+    clear("data/reikocars/recipe/parts")
+    for id, (name, mass, cost, line) in P.FRAMES.items():
+        write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
+        write("assets/reikocars/models/item/%s.json" % id, {"parent": "reikocars:item/custom_car"})
+        names["item.reikocars." + id] = name
+        names["entity.reikocars." + id] = P.CAR_NAMES[id]
+        names["item.reikocars." + id + ".about"] = line
+    for id, (name, mass, cost, stats, line) in P.PARTS.items():
+        table.append({"id": id, "kind": P.kind(id), "mass": mass, "stats": stats})
+        write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
+        layers = ("%s_paint" % id, "%s_rest" % id) if painted(id) else (id,)
+        write("assets/reikocars/models/item/%s.json" % id, {"parent": "minecraft:item/generated", "textures": {"layer%d" % i: "reikocars:item/part/" + t for i, t in enumerate(layers)}})
+        names["item.reikocars." + id] = name
+        names["item.reikocars." + id + ".about"] = line
+    for k, name in P.KIND_NAMES.items():
+        names["part_kind.reikocars." + k] = name
+    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
+    path = os.path.join(RES, "data/reikocars/custom/parts.json")
+    with open(path, "w") as f:
+        frames = json.dumps({id: mass for id, (_, mass, _, _) in P.FRAMES.items()})
+        f.write('{"frames": ' + frames + ',\n"parts": [\n' + ",\n".join(json.dumps(p) for p in table) + "\n]}\n")
+    # The names go in the language file, in place of the ones written there before.
+    text = open(LANG).read()
+    lang = json.loads(text)
+    old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES)))
+    lang = {k: v for k, v in lang.items() if not old.match(k)} | names
+    open(LANG, "w").write(json.dumps(lang, indent=2) + "\n")
+    print(len(table), "parts,", len(P.FRAMES), "frames")
+
+
+if __name__ == "__main__":
+    main()

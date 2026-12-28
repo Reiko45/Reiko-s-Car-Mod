@@ -1,0 +1,83 @@
+package com.reiko.cars.custom;
+
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
+
+/** What sort of thing a part is: which slots it goes in, how many bolts hold it, and whether it comes in grades. */
+public enum PartKind {
+    ENGINE(Group.MECHANICAL, 6, true),
+    INTAKE(Group.MECHANICAL, 2, true),
+    BOOST(Group.MECHANICAL, 3, true),
+    IGNITION(Group.MECHANICAL, 2, true),
+    ALTERNATOR(Group.MECHANICAL, 2, true),
+    RADIATOR(Group.MECHANICAL, 2, true),
+    BATTERY(Group.MECHANICAL, 2, true),
+    NITROUS(Group.MECHANICAL, 2, false),
+    TANK(Group.MECHANICAL, 4, false),
+    PUMP(Group.MECHANICAL, 2, true),
+    TRANSMISSION(Group.MECHANICAL, 4, true),
+    DRIVETRAIN(Group.MECHANICAL, 4, true),
+    DIFFERENTIAL(Group.MECHANICAL, 4, true),
+    EXHAUST(Group.MECHANICAL, 3, true),
+    STEERING(Group.MECHANICAL, 3, true),
+    SUSPENSION(Group.MECHANICAL, 4, true),
+    SWAY_BAR(Group.MECHANICAL, 2, true),
+    BRAKE(Group.MECHANICAL, 2, true),
+    RIM(Group.WHEELS, 5, false),
+    /** Held on by the rim, not by bolts. */
+    TIRE(Group.WHEELS, 0, false),
+    FRONT(Group.EXTERIOR, 4, false),
+    GRILLE(Group.EXTERIOR, 2, false),
+    HEADLIGHTS(Group.EXTERIOR, 2, false),
+    FRONT_BUMPER(Group.EXTERIOR, 3, false),
+    HOOD(Group.EXTERIOR, 2, false),
+    FENDERS(Group.EXTERIOR, 4, false),
+    WINDSHIELD(Group.EXTERIOR, 2, false),
+    DOOR(Group.EXTERIOR, 2, false),
+    ROOF(Group.EXTERIOR, 4, false),
+    SKIRTS(Group.EXTERIOR, 2, false),
+    CAGE(Group.EXTERIOR, 4, false),
+    REAR(Group.EXTERIOR, 4, false),
+    TAILLIGHTS(Group.EXTERIOR, 2, false),
+    REAR_BUMPER(Group.EXTERIOR, 3, false),
+    SPOILER(Group.EXTERIOR, 2, false),
+    MIRRORS(Group.EXTERIOR, 2, false),
+    ROOF_EXTRA(Group.EXTERIOR, 2, false),
+    SEATS(Group.INTERIOR, 4, false),
+    STEERING_WHEEL(Group.INTERIOR, 1, false),
+    DASHBOARD(Group.INTERIOR, 2, false);
+
+    /** The Parts Bench's pages. */
+    public enum Group {
+        FRAMES, MECHANICAL, WHEELS, EXTERIOR, INTERIOR;
+
+        public Component displayName() {
+            return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public final Group group;
+    /** How many bolts hold it on. */
+    public final int bolts;
+    /** Whether it comes in grades, from junk to race. */
+    public final boolean graded;
+
+    PartKind(Group group, int bolts, boolean graded) {
+        this.group = group;
+        this.bolts = bolts;
+        this.graded = graded;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** "Engines", "Front Bumpers". */
+    public Component displayName() {
+        return Component.translatable("part_kind.reikocars." + id());
+    }
+
+    static PartKind byId(String id) {
+        return valueOf(id.toUpperCase(Locale.ROOT));
+    }
+}

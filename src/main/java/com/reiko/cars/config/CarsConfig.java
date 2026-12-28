@@ -139,6 +139,9 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue BULLDOZER_SPEED;
     public static final ModConfigSpec.IntValue BULLDOZER_FILL_DEPTH;
     public static final ModConfigSpec.BooleanValue CRANE_LIFTS_BLOCKS;
+    public static final ModConfigSpec.DoubleValue LOOSE_PARTS;
+    public static final ModConfigSpec.BooleanValue OVERHEATING;
+    public static final ModConfigSpec.BooleanValue CAR_BATTERIES;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -630,6 +633,18 @@ public final class CarsConfig {
         CRANE_LIFTS_BLOCKS = builder
                 .comment("Whether the crane can lift blocks (with what's inside them), as well as vehicles.")
                 .define("craneLiftsBlocks", true);
+        builder.pop();
+
+        builder.push("customCars");
+        LOOSE_PARTS = builder
+                .comment("How easily parts with loose bolts fall off a custom car on the road, against the usual (0 and they never do).")
+                .defineInRange("looseParts", 1.0, 0.0, 10.0);
+        OVERHEATING = builder
+                .comment("Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of.")
+                .define("overheating", true);
+        CAR_BATTERIES = builder
+                .comment("Whether a custom car's battery runs down with no alternator (or too small a one) to charge it.")
+                .define("batteries", true);
         builder.pop();
 
         SPEC = builder.build();

@@ -1,0 +1,296 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.car.FuelType;
+import com.reiko.cars.client.CarsClientConfig;
+import com.reiko.cars.config.CarsConfig;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What a custom car can do, worked out from its frame and the parts on it. Speeds are in blocks a tick, as in
+ * {@link com.reiko.cars.car.CarType}: an ordinary car does about 0.9, and the fastest finished one 1.3.
+ */
+public final class BuildStats {
+    /** The fastest any custom car goes. */
+    public static final double FASTEST = 1.75;
+
+    /** Something between the car and the road: a part it lacks, one that's loose, or one that doesn't go with the rest. */
+    public record Problem(PartSlot slot, Reason reason) {
+        public Component text() {
+            return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT), slot.displayName());
+        }
+    }
+
+    public enum Reason {
+        MISSING, LOOSE,
+        /** An electric motor needs a battery pack where the fuel tank goes, and a single-speed drive. */
+        NEEDS_PACK, NEEDS_SINGLE,
+        /** An engine that burns fuel needs a fuel tank and a gearbox. */
+        NEEDS_TANK, NEEDS_GEARS
+    }
+
+    /** Horsepower at the engine, and what gets to the wheels past the fuel pump, the transmission and the drivetrain. */
+    public final double horsepower;
+    public final double wheelPower;
+    /** The part that's holding the power back, if one is: the fuel pump or the transmission. */
+    @Nullable
+    public final PartSlot limitedBy;
+    /** Kilograms, with a driver. */
+    public final double mass;
+    public final double topSpeed;
+    public final double acceleration;
+    public final double braking;
+    public final double turnRate;
+    public final double grip;
+    /** Grip gained in the wet, and on snow and ice, as shares; and pressed onto the road at speed. */
+    public final double wet;
+    public final double snow;
+    public final double downforce;
+    /** How well it does off the road: 0 as badly as any car, 1 as fast as on it. */
+    public final double rough;
+    public final FuelType fuel;
+    public final double fuelPerBlock;
+    /** MJ its tank or battery pack holds. */
+    public final double tank;
+    /** Heat made flat out against what the radiator can shed: over 1.1, it overheats if you keep your foot down. */
+    public final double heat;
+    /** What the battery holds, and what the alternator puts back against what the car uses. */
+    public final double battery;
+    public final double charging;
+    /** Ticks of nitrous in a full bottle. */
+    public final int nitrous;
+    /** The share of a crash's damage that still gets through. */
+    public final double crashShare;
+    public final int storageRows;
+    /** Whether it has a tow ball, and how well it pulls (0 to 1). */
+    public final boolean towBall;
+    public final double carry;
+    public final float pitch;
+    public final float loudness;
+    /** All of it in one number: about 100 for an ordinary finished car. */
+    public final int score;
+    public final List<Problem> problems;
+
+    public BuildStats(FrameKind frame, Build build) {
+        Sums sums = new Sums(build);
+        Fitted engine = build.get(PartSlot.ENGINE);
+        CustomPart tankPart = build.part(PartSlot.FUEL_TANK);
+        this.fuel = engine != null ? switch ((int) engine.part().stat("fuel")) {
+            case 1 -> FuelType.DIESEL;
+            case 2 -> FuelType.ELECTRIC;
+            default -> FuelType.GASOLINE;
+        } : tankPart != null && tankPart.isPack() ? FuelType.ELECTRIC : FuelType.GASOLINE;
+        boolean electric = fuel.isElectric();
+        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : tankPart.stat("tank") * fuel.bucketEnergy;
+
+        // ---- power ----
+        double boost = build.has(PartSlot.BOOST) && !electric ? build.get(PartSlot.BOOST).good("power") : 0.0;
+        double extra = electric ? 0.0 : good(build, PartSlot.INTAKE, "power") + good(build, PartSlot.IGNITION, "power") + good(build, PartSlot.EXHAUST, "power")
+                + (build.has(PartSlot.EXHAUST) ? 0.0 : 0.02);
+        this.horsepower = engine == null ? 0.0 : engine.good("hp") * (1.0 + boost + extra);
+        double power = horsepower;
+        PartSlot limit = null;
+        double pump = good(build, PartSlot.FUEL_PUMP, "rating");
+        if (!electric && pump > 0.0 && power > pump) {
+            power = pump;
+            limit = PartSlot.FUEL_PUMP;
+        }
+        double gearbox = good(build, PartSlot.TRANSMISSION, "rating");
+        if (gearbox > 0.0 && power > gearbox) {
+            power = gearbox;
+            limit = PartSlot.TRANSMISSION;
+        }
+        this.limitedBy = limit;
+        this.wheelPower = power * (1.0 - stat(build, PartSlot.DRIVETRAIN, "loss"));
+
+        // ---- weight and shape ----
+        this.mass = CustomParts.frameMass(frame.type.id()) + sums.mass + 75.0;
+        double bluff = frame.width / 13.0 * frame.roof / 28.8;
+        double open = (build.has(PartSlot.FRONT_END) ? 0.0 : 0.08) + (build.has(PartSlot.HOOD) ? 0.0 : 0.02) + (build.has(PartSlot.WINDSHIELD) ? 0.0 : 0.05)
+                + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)
+                + (build.has(PartSlot.DOOR_FL) && build.has(PartSlot.DOOR_FR) ? 0.0 : 0.02);
+        double drag = Math.max(0.5, bluff * (1.0 + sums.drag + open));
+
+        // ---- going, stopping and turning ----
+        double tireGrip = 0.0;
+        double wet = 0.0;
+        double snow = stat(build, PartSlot.DRIVETRAIN, "snow");
+        double rough = sums.rough;
+        for (PartSlot tire : PartSlot.TIRES) {
+            CustomPart part = build.part(tire);
+            if (part != null) {
+                tireGrip += part.stat("grip", 1.0F) / 4.0;
+                wet += part.stat("wet") / 4.0;
+                snow += part.stat("snow") / 4.0;
+            }
+        }
+        this.grip = tireGrip * (1.0 + sums.grip);
+        this.wet = wet;
+        this.snow = snow;
+        this.downforce = sums.down;
+        this.rough = Mth.clamp(rough, 0.0, 1.0);
+        double gears = build.has(PartSlot.TRANSMISSION) ? build.get(PartSlot.TRANSMISSION).part().stat("gears") * (0.5 + 0.5 * build.get(PartSlot.TRANSMISSION).grade().quality)
+                : 1.0;
+        this.topSpeed = Math.min(Math.min(FASTEST, gears), 0.90 * Math.pow(wheelPower / 150.0 / drag, 0.36) * Math.pow(1200.0 / mass, 0.06));
+        double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + good(build, PartSlot.DIFFERENTIAL, "traction"))
+                * (frame.rearEngine && !build.has(PartSlot.DRIVETRAIN, "drive_front") ? 1.1 : 1.0));
+        double pull = 0.012 * Math.pow(wheelPower / 150.0, 0.8) / Math.pow(mass / 1300.0, 0.9) * stat(build, PartSlot.TRANSMISSION, "pull");
+        this.acceleration = Math.min(pull, 0.034 * traction * Math.max(0.3, grip));
+        double brakes = 0.0;
+        for (int i = 0; i < 4; i++) {
+            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (i < 2 ? 0.3 : 0.2);
+        }
+        this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, 0.3) * Math.max(0.3, grip);
+        double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
+        this.turnRate = frame.type.turnRate * Math.min(1.2, steering) * (1.0 + sums.turn) * Math.sqrt(Math.max(0.4, grip)) * Math.pow(1300.0 / mass, 0.12);
+
+        // ---- fuel, heat and electrics ----
+        double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * (1.0 + boost * 0.6) / Math.sqrt(engine.grade().quality))
+                * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F);
+        double each = switch (fuel) {
+            case GASOLINE -> 1.0;
+            case DIESEL -> 3.6;
+            case ELECTRIC -> 0.27;
+        };
+        this.fuelPerBlock = 135.0 * each * burn * Math.pow(Math.max(horsepower, 40.0) / 150.0, 0.35) * Math.pow(mass / 1300.0, 0.4) * Math.sqrt(drag);
+        double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat")));
+        double cooling = (good(build, PartSlot.RADIATOR, "cool") + (electric ? 200.0 : engine != null && engine.part().stat("air") > 0 ? 170.0 : 25.0))
+                * (1.0 + sums.cool + (build.has(PartSlot.HOOD) ? 0.0 : 0.12));
+        this.heat = hot / cooling;
+        this.battery = good(build, PartSlot.BATTERY, "charge");
+        double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
+                + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0);
+        this.charging = good(build, PartSlot.ALTERNATOR, "charge") * 2.2 - draw;
+        this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
+
+        // ---- the rest ----
+        this.crashShare = Math.max(0.35, 1.0 - sums.armor);
+        this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
+        boolean hauler = frame.type == com.reiko.cars.car.CarType.HAULER_FRAME;
+        this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
+                && (frame.type == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.type == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
+                        || frame.type == com.reiko.cars.car.CarType.VAN_FRAME);
+        this.carry = Mth.clamp(sums.carry + (hauler ? 0.35 : 0.0) + Math.min(0.3, wheelPower / 1500.0), 0.0, 1.0);
+        this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F);
+        this.loudness = electric ? 1.0F : build.has(PartSlot.EXHAUST) ? stat(build, PartSlot.EXHAUST, "loud") : 1.9F;
+        this.problems = problems(frame, build);
+        this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
+                : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
+    }
+
+    /** Everything that adds up over the whole car. */
+    private static final class Sums {
+        double mass;
+        double drag;
+        double grip;
+        double turn;
+        double rough;
+        double armor;
+        double rows;
+        double carry;
+        double cool;
+        double down;
+
+        Sums(Build build) {
+            for (PartSlot slot : build.slots()) {
+                Fitted fitted = build.get(slot);
+                CustomPart part = fitted.part();
+                mass += fitted.mass();
+                drag += part.stat("drag");
+                armor += part.stat("armor");
+                rows += part.stat("rows");
+                down += part.stat("down");
+                rough += part.stat("rough") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                carry += part.stat("carry") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                if (part.kind() != PartKind.TIRE) {
+                    grip += part.stat("grip");
+                }
+                if (part.kind() != PartKind.STEERING) {
+                    turn += part.stat("turn") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                }
+                if (part.kind() != PartKind.RADIATOR) {
+                    cool += part.stat("cool");
+                }
+            }
+        }
+    }
+
+    private static double good(Build build, PartSlot slot, String name) {
+        Fitted fitted = build.get(slot);
+        return fitted == null ? 0.0 : fitted.good(name);
+    }
+
+    private static float stat(Build build, PartSlot slot, String name) {
+        CustomPart part = build.part(slot);
+        return part == null ? 0.0F : part.stat(name);
+    }
+
+    /** What keeps it from driving: every part it can't do without that's missing, loose or the wrong sort. */
+    private static List<Problem> problems(FrameKind frame, Build build) {
+        List<Problem> out = new ArrayList<>();
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        boolean electric = engine != null && engine.stat("fuel") == 2.0F;
+        boolean diesel = engine != null && engine.stat("fuel") == 1.0F;
+        for (PartSlot slot : PartSlot.values()) {
+            Fitted fitted = build.get(slot);
+            boolean needed = slot.core || switch (slot.kind) {
+                case RIM, TIRE -> true;
+                case BATTERY, PUMP, INTAKE -> !electric;
+                case IGNITION -> !electric && !diesel;
+                default -> false;
+            };
+            if (!needed) {
+                continue;
+            }
+            if (fitted == null) {
+                out.add(new Problem(slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
+            } else if (engine != null && slot == PartSlot.FUEL_TANK && fitted.part().isPack() != electric) {
+                out.add(new Problem(slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
+            } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().is("transmission_single") != electric) {
+                out.add(new Problem(slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
+            } else if (slot.core && !fitted.isTight()) {
+                out.add(new Problem(slot, Reason.LOOSE));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    public boolean canRun() {
+        return problems.isEmpty();
+    }
+
+    /** Its class, its power and weight, and its top speed, in words: for its tooltip and the panel you get working on it. */
+    public List<Component> lines() {
+        List<Component> out = new ArrayList<>();
+        if (score > 0) {
+            out.add(Component.translatable("custom.reikocars.class", letter(), score));
+        }
+        if (horsepower > 0.0) {
+            out.add(limitedBy == null ? Component.translatable("custom.reikocars.power", Math.round(horsepower), Math.round(mass))
+                    : Component.translatable("custom.reikocars.power_limited", Math.round(horsepower), Math.round(mass), limitedBy.displayName(),
+                            Math.round(wheelPower)));
+        } else {
+            out.add(Component.translatable("custom.reikocars.weight", Math.round(mass)));
+        }
+        if (score > 0) {
+            CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();
+            out.add(Component.translatable("custom.reikocars.speed", Math.round(topSpeed * CarsConfig.get(CarsConfig.SPEED) * unit.perBlockPerTick),
+                    Component.translatable(unit.translationKey)));
+            if (heat > 1.1) {
+                out.add(Component.translatable("custom.reikocars.runs_hot"));
+            }
+            if (!fuel.isElectric() && battery > 0.0 && charging < 0.0) {
+                out.add(Component.translatable("custom.reikocars.drains_battery"));
+            }
+        }
+        return out;
+    }
+
+    /** From F, a rust bucket, to S. */
+    public String letter() {
+        return score <= 0 ? "-" : score < 70 ? "F" : score < 90 ? "D" : score < 112 ? "C" : score < 140 ? "B" : score < 175 ? "A" : "S";
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 12
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:suspension_heavy"
+  }
+}

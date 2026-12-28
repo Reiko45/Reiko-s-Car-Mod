@@ -1,0 +1,32 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/diamond",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "reikocars:engine_v12"
+  }
+}

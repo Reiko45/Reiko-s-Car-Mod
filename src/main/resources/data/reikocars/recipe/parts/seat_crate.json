@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:barrel",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:seat_crate"
+  }
+}

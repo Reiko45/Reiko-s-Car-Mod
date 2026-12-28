@@ -85,7 +85,7 @@ public final class RentalScreen extends ShopScreenBase<RentalMenu> {
                 priceType = reopenType;
             }
             reopenPricesAt = null;
-            priceBox.setValue(plain(menu.price(CarType.values()[priceType])));
+            priceBox.setValue(plain(menu.price(CarType.PRESETS[priceType])));
         } else {
             fewer = addRenderableWidget(Button.builder(Component.literal("-"), button -> changeDays(-1)).bounds(leftPos + 44, topPos + 61, 14, 14).build());
             more = addRenderableWidget(Button.builder(Component.literal("+"), button -> changeDays(1)).bounds(leftPos + 80, topPos + 61, 14, 14).build());
@@ -120,8 +120,8 @@ public final class RentalScreen extends ShopScreenBase<RentalMenu> {
     }
 
     private void pickType(int step) {
-        priceType = Math.floorMod(priceType + step, CarType.values().length);
-        priceBox.setValue(plain(menu.price(CarType.values()[priceType])));
+        priceType = Math.floorMod(priceType + step, CarType.PRESETS.length);
+        priceBox.setValue(plain(menu.price(CarType.PRESETS[priceType])));
     }
 
     private void sendPrice() {
@@ -260,13 +260,13 @@ public final class RentalScreen extends ShopScreenBase<RentalMenu> {
 
     private void renderPrices(GuiGraphics graphics) {
         int top = top();
-        CarType type = CarType.values()[priceType];
+        CarType type = CarType.PRESETS[priceType];
         Component name = Component.translatable("entity.reikocars." + type.id());
         graphics.renderFakeItem(carStack(type, type.defaultColor), (imageWidth - 16) / 2 - font.width(name) / 2 - 10, top);
         graphics.drawString(font, name, (imageWidth - 16) / 2 - font.width(name) / 2 + 10, top + 4, LABEL_COLOR, false);
         graphics.drawString(font, Component.translatable("gui.reikocars.rent_a_day"), 8, top + 28, LABEL_COLOR, false);
         int count = 0;
-        for (CarType each : CarType.values()) {
+        for (CarType each : CarType.PRESETS) {
             if (menu.price(each) <= 0) {
                 count++;
             }

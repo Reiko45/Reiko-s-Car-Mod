@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:roof_soft"
+  }
+}

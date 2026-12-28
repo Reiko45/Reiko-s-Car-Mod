@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "tag": "minecraft:coals",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:seat_race"
+  }
+}

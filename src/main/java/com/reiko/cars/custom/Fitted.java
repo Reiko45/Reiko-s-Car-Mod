@@ -1,0 +1,73 @@
+package com.reiko.cars.custom;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
+
+/** A part on a car: how well it's made, how many of its bolts are tight, and its paint (RGB, for the parts that take any). */
+public record Fitted(CustomPart part, Grade grade, int bolts, int color) {
+    /** The primer new parts come in. */
+    public static final int PRIMER = 0xA7ABB0;
+
+    private static final Codec<CustomPart> PART = Codec.STRING.comapFlatMap(id -> {
+        CustomPart part = CustomParts.byId(id);
+        return part == null ? DataResult.error(() -> "No custom car part called " + id) : DataResult.success(part);
+    }, CustomPart::id);
+
+    static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            PART.fieldOf("part").forGetter(Fitted::part),
+            Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
+            Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
+            Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color)
+    ).apply(instance, Fitted::new));
+
+    static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT.map(index -> CustomParts.ALL.get(Mth.clamp(index, 0, CustomParts.ALL.size() - 1)), CustomPart::index), Fitted::part,
+            Grade.STREAM_CODEC, Fitted::grade,
+            ByteBufCodecs.VAR_INT, Fitted::bolts,
+            ByteBufCodecs.INT, Fitted::color,
+            Fitted::new);
+
+    public Fitted {
+        bolts = Mth.clamp(bolts, 0, part.kind().bolts);
+        color &= 0xFFFFFF;
+        if (!part.kind().graded) {
+            grade = Grade.STOCK;
+        }
+    }
+
+    /** The part, stock and in primer, with every bolt tight. */
+    public static Fitted tight(CustomPart part) {
+        return new Fitted(part, Grade.STOCK, part.kind().bolts, PRIMER);
+    }
+
+    public boolean isTight() {
+        return bolts >= part.kind().bolts;
+    }
+
+    /** How loose it is: 0 with every bolt tight, 1 with none. */
+    public float looseness() {
+        return part.kind().bolts == 0 ? 0.0F : 1.0F - (float) bolts / part.kind().bolts;
+    }
+
+    public Fitted withBolts(int bolts) {
+        return new Fitted(part, grade, bolts, color);
+    }
+
+    public Fitted withColor(int color) {
+        return new Fitted(part, grade, bolts, color);
+    }
+
+    /** Its number called {@code name}, better or worse for how well it's made. */
+    float good(String name) {
+        return part.stat(name) * grade.quality;
+    }
+
+    float mass() {
+        return part.mass() * grade.mass;
+    }
+}

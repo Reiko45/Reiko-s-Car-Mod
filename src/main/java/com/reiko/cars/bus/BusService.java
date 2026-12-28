@@ -303,7 +303,7 @@ public final class BusService {
             if (player.position().distanceTo(at) > WAIT_REACH + 2.0 || !waitingAt(player, stop) || bus.hasPassenger(player)) {
                 continue;
             }
-            if (bus.getPassengers().size() >= bus.carType().seatCount()) {
+            if (bus.getPassengers().size() >= bus.seatCount()) {
                 player.displayClientMessage(Component.translatable("bus.reikocars.full"), true);
                 continue;
             }
@@ -343,7 +343,7 @@ public final class BusService {
         double chance = CarsConfig.get(CarsConfig.VILLAGER_CHANCE);
         int on = 0;
         for (Villager villager : near) {
-            if (on >= VILLAGERS_A_STOP || bus.getPassengers().size() >= bus.carType().seatCount()) {
+            if (on >= VILLAGERS_A_STOP || bus.getPassengers().size() >= bus.seatCount()) {
                 break;
             }
             if (level.getRandom().nextDouble() >= chance) {

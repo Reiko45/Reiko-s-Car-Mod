@@ -131,7 +131,7 @@ public final class Hitching {
         if (car.getVehicle() instanceof TrailerEntity) {
             return Action.UNLOAD;
         }
-        if (car.carType().hasTowBall()) {
+        if (car.hasTowBall()) {
             if (car.trailer() != null) {
                 return Action.UNHITCH;
             }
@@ -151,7 +151,7 @@ public final class Hitching {
         Vec3 hitch = tractor.hitchPoint();
         return tractor.level().getEntitiesOfClass(TrailerEntity.class, new AABB(hitch, hitch).inflate(8.0),
                         trailer -> !trailer.isPassenger() && trailer.isAlive() && trailer.canBeUsedBy(driver)
-                                && tractor.carType().canTow(trailer.trailerType())
+                                && tractor.canTow(trailer.trailerType())
                                 && horizontalDistance(trailer.coupler(), hitch) <= HITCH_REACH
                                 && Math.abs(trailer.coupler().y - hitch.y) <= 1.0
                                 && Math.abs(Mth.wrapDegrees(trailer.getYRot() - tractor.getYRot())) <= HITCH_ANGLE)
@@ -236,7 +236,7 @@ public final class Hitching {
             default -> {
             }
         }
-        if (car.carType().isTractor() || (car.carType().hasTowBall() && !(car.getVehicle() instanceof TrailerEntity)
+        if (car.carType().isTractor() || (car.hasTowBall() && !(car.getVehicle() instanceof TrailerEntity)
                 && (car.trailer() != null || hitchable(car, player) != null))) {
             TrailerEntity hitched = car.trailer();
             if (hitched != null) {

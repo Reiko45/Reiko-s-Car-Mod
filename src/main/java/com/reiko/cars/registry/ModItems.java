@@ -36,11 +36,25 @@ public final class ModItems {
         }
     }
 
+    /** Every part a custom car can be built from, and the wrench that bolts them on. */
+    private static final Map<com.reiko.cars.custom.CustomPart, DeferredItem<com.reiko.cars.custom.CustomPartItem>> CUSTOM_PARTS =
+            new java.util.LinkedHashMap<>();
+    public static final DeferredItem<com.reiko.cars.custom.WrenchItem> CAR_WRENCH = ITEMS.register("car_wrench",
+            () -> new com.reiko.cars.custom.WrenchItem(new Item.Properties().stacksTo(1)));
+
+    static {
+        for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+            CUSTOM_PARTS.put(part, ITEMS.register(part.id(),
+                    () -> new com.reiko.cars.custom.CustomPartItem(part, new Item.Properties().stacksTo(16))));
+        }
+    }
+
     static {
         for (CarType type : CarType.values()) {
-            CARS.put(type, ITEMS.register(type.id(), () -> new CarItem(type, new Item.Properties().stacksTo(1))));
+            CARS.put(type, ITEMS.register(type.id(), () -> type.isCustom() ? new com.reiko.cars.custom.CustomCarItem(type, new Item.Properties().stacksTo(1))
+                    : new CarItem(type, new Item.Properties().stacksTo(1))));
         }
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             Map<CarPart, DeferredItem<CarPartItem>> parts = new EnumMap<>(CarPart.class);
             for (CarPart part : CarPart.values()) {
                 parts.put(part, ITEMS.register(type.id() + "_" + part.id(),
@@ -183,6 +197,11 @@ public final class ModItems {
     /** {@code type}'s chassis, body or interior, like {@code sedan_chassis}. */
     public static com.reiko.cars.tuning.TuningKitItem kit(com.reiko.cars.tuning.TuningKit kit) {
         return KITS.get(kit).get();
+    }
+
+    /** A custom car's {@code part}, like {@code engine_v8}. */
+    public static com.reiko.cars.custom.CustomPartItem customPart(com.reiko.cars.custom.CustomPart part) {
+        return CUSTOM_PARTS.get(part).get();
     }
 
     public static CarPartItem part(CarType type, CarPart part) {

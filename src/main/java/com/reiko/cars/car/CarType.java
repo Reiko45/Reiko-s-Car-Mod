@@ -143,7 +143,38 @@ public enum CarType {
             seat(0, 6)),
     /** A step-through electric moped with room for two: quiet, and goes a long way on a charge. */
     ELECTRIC_MOPED(1.0f, 1.3f, 2.0f,  4,    0.70f, 0.020f, 0.045f, 0.08f, 6.5f,  3,  12, 0xF2F2F2, 13, false, 0, 2, ELECTRIC, noFifthWheel(),
-            seat(0, 5), seat(0, 12));
+            seat(0, 5), seat(0, 12)),
+
+    // The frames cars are built up from by hand (see com.reiko.cars.custom). Only their sizes and how sharply they turn count:
+    // the rest comes from the parts on them. They stay last, after every finished vehicle (see PRESETS).
+    MICRO_FRAME(2.0f, 1.75f, 2.95f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 5.3f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    COMPACT_FRAME(2.1f, 1.75f, 3.45f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.8f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    MIDSIZE_FRAME(2.25f, 1.8f, 3.85f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.1f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    CRUISER_FRAME(2.3f, 1.8f, 4.55f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 3.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    SPORT_FRAME(2.25f, 1.6f, 3.55f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.6f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    HOT_ROD_FRAME(2.1f, 1.75f, 3.65f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 4.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    BUGGY_FRAME(2.1f, 1.85f, 3.15f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 5.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    LIMO_FRAME(2.3f, 1.8f, 5.45f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 2.6f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -15), seat(-6, -15), seat(6, -4), seat(-6, -4),
+            seat(6, 9), seat(-6, 9), seat(6, 21), seat(-6, 21)),
+    PICKUP_FRAME(2.4f, 2.05f, 3.95f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 3.6f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    OFF_ROAD_FRAME(2.4f, 2.2f, 4.2f, 7, 0.90f, 0.012f, 0.040f, 0.20f, 4.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    HAULER_FRAME(2.5f, 2.2f, 5.1f, 7, 0.90f, 0.012f, 0.040f, 0.20f, 3.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    VAN_FRAME(2.4f, 2.05f, 4.65f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 3.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0));
+
+    /** Every finished vehicle, in order: all but the frames for building your own. */
+    public static final CarType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(CarType[]::new);
 
     /**
      * How far a seated player's model hangs below the attachment point, in pixels: a player sits 0.6 blocks lower
@@ -218,6 +249,11 @@ public enum CarType {
     /** A seat {@code x} pixels to the car's left and {@code back} pixels behind its middle. */
     private static int[] seat(int x, int back) {
         return new int[] {x, back};
+    }
+
+    /** A frame to build a car on by hand, rather than a finished vehicle. */
+    public boolean isCustom() {
+        return ordinal() >= MICRO_FRAME.ordinal();
     }
 
     /** The registry name, like {@code sedan}. */

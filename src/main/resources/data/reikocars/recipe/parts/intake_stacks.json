@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:intake_stacks"
+  }
+}

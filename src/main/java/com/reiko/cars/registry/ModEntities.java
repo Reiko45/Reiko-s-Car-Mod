@@ -23,7 +23,8 @@ public final class ModEntities {
     static {
         for (CarType type : CarType.values()) {
             CARS.put(type, ENTITIES.register(type.id(), () -> EntityType.Builder
-                    .<CarEntity>of((entityType, level) -> new CarEntity(entityType, level, type), MobCategory.MISC)
+                    .<CarEntity>of((entityType, level) -> type.isCustom() ? new com.reiko.cars.custom.CustomCar(entityType, level, type)
+                            : new CarEntity(entityType, level, type), MobCategory.MISC)
                     .sized(type.width, type.height)
                     .clientTrackingRange(10)
                     .build(ReikoCars.id(type.id()).toString())));

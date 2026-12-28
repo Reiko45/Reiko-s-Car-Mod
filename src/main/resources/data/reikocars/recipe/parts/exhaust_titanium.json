@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    },
+    {
+      "tag": "c:gems/amethyst",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:exhaust_titanium"
+  }
+}

@@ -1,0 +1,146 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.ReikoCars;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * One part's shape, as {@code tools/models/custom.py} bakes it: flat four-cornered faces, each on one of a car's bones. Kept in
+ * the model's own pixels, about the part's own zero (see {@link FrameKind}). Read from the mod's jar, so a server knows the
+ * shapes too. The picture on it is the {@code .png} beside it.
+ */
+public final class PartMesh {
+    // The bones, in the order the files number them. The "up" ones are only there under a closed roof.
+    public static final int BODY = 0;
+    public static final int TRIM = 1;
+    public static final int LIGHTS = 2;
+    public static final int SIGNAL_LEFT = 3;
+    public static final int SIGNAL_RIGHT = 4;
+    private static final int UP_PAINT = 5;
+
+    private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
+
+    public final String part;
+    public final String model;
+    /** The picture's size, in texels. */
+    public final int sheetWidth;
+    public final int sheetHeight;
+    public final int faces;
+    /** Each face's four corners: x, y, z, twelve to a face. */
+    public final float[] corners;
+    /** The way each face looks: x, y, z. */
+    public final float[] normals;
+    /** Each corner's place in the picture, in texels: u, v, eight to a face. */
+    public final float[] uvs;
+    /** Which bone each face is on: {@link #BODY} to {@link #SIGNAL_RIGHT}. */
+    private final byte[] bones;
+    /** Whether each face is small enough to leave out from far away. */
+    private final boolean[] details;
+    /** Its smallest and largest x, y and z. */
+    public final float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+    public final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+    /** Whether any of it takes paint. */
+    public final boolean painted;
+
+    private PartMesh(String part, String model, DataInputStream in) throws IOException {
+        this.part = part;
+        this.model = model;
+        this.sheetWidth = in.readUnsignedShort();
+        this.sheetHeight = in.readUnsignedShort();
+        int groups = in.readUnsignedByte();
+        float[] corners = new float[0];
+        float[] normals = new float[0];
+        float[] uvs = new float[0];
+        byte[] bones = new byte[0];
+        boolean[] details = new boolean[0];
+        int faces = 0;
+        boolean painted = false;
+        for (int group = 0; group < groups; group++) {
+            byte bone = in.readByte();
+            boolean detail = in.readBoolean();
+            int count = in.readUnsignedShort();
+            corners = java.util.Arrays.copyOf(corners, (faces + count) * 12);
+            normals = java.util.Arrays.copyOf(normals, (faces + count) * 3);
+            uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
+            bones = java.util.Arrays.copyOf(bones, faces + count);
+            details = java.util.Arrays.copyOf(details, faces + count);
+            painted |= bone == BODY || bone == UP_PAINT;
+            for (int face = faces; face < faces + count; face++) {
+                bones[face] = bone;
+                details[face] = detail;
+                for (int i = 0; i < 12; i++) {
+                    float at = in.readShort() / 128.0F;
+                    corners[face * 12 + i] = at;
+                    min[i % 3] = Math.min(min[i % 3], at);
+                    max[i % 3] = Math.max(max[i % 3], at);
+                }
+                for (int i = 0; i < 3; i++) {
+                    normals[face * 3 + i] = in.readByte() / 127.0F;
+                }
+                for (int i = 0; i < 8; i++) {
+                    uvs[face * 8 + i] = in.readUnsignedShort() / 8.0F;
+                }
+            }
+            faces += count;
+        }
+        this.faces = faces;
+        this.corners = corners;
+        this.normals = normals;
+        this.uvs = uvs;
+        this.bones = bones;
+        this.details = details;
+        this.painted = painted;
+    }
+
+    /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything). */
+    public static PartMesh of(String part, String model) {
+        return LOADED.computeIfAbsent(part + "/" + model, key -> {
+            try (DataInputStream in = new DataInputStream(new BufferedInputStream(CustomParts.open(folder() + key + ".mesh")))) {
+                return new PartMesh(part, model, in);
+            } catch (IOException e) {
+                ReikoCars.LOGGER.error("Couldn't read the custom car part {}", key, e);
+                try {
+                    return new PartMesh(part, model, new DataInputStream(new java.io.ByteArrayInputStream(new byte[] {0, 1, 0, 1, 0})));
+                } catch (IOException impossible) {
+                    throw new java.io.UncheckedIOException(impossible);
+                }
+            }
+        });
+    }
+
+    private static String folder() {
+        return "/assets/" + ReikoCars.MODID + "/custom/";
+    }
+
+    /** Where its picture is among the mod's assets. */
+    public String picture() {
+        return "custom/" + part + "/" + model + ".png";
+    }
+
+    /** The bone face {@code face} is on, {@link #BODY} to {@link #SIGNAL_RIGHT}. */
+    public int bone(int face) {
+        return bones[face] >= UP_PAINT ? bones[face] - UP_PAINT : bones[face];
+    }
+
+    /** Whether face {@code face} is only there under a closed roof. */
+    public boolean isUpper(int face) {
+        return bones[face] >= UP_PAINT;
+    }
+
+    public boolean isDetail(int face) {
+        return details[face];
+    }
+
+    /** The middle of it, along x, y or z. */
+    public float middle(int axis) {
+        return (min[axis] + max[axis]) / 2.0F;
+    }
+
+    @Override
+    public String toString() {
+        return part + "/" + model;
+    }
+}

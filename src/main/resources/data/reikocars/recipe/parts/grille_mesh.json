@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 2
+    },
+    {
+      "tag": "c:strings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:grille_mesh"
+  }
+}

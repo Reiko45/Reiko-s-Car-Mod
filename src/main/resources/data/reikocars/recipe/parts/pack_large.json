@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 14
+    },
+    {
+      "item": "reikocars:battery_pack",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:pack_large"
+  }
+}

@@ -17,7 +17,7 @@ public final class AlarmSound extends AbstractTickableSoundInstance {
         this.delay = 0;
         // The sound file carries its own level and a 48-block reach (sounds.json); this is the player's setting.
         this.volume = CarsClientConfig.alarmVolume();
-        this.pitch = Math.max(0.85F, Math.min(1.15F, car.carType().hornPitch()));
+        this.pitch = Math.max(0.85F, Math.min(1.15F, car.hornPitch()));
         this.x = car.getX();
         this.y = car.getY();
         this.z = car.getZ();

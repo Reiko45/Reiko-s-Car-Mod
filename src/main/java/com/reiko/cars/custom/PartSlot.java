@@ -1,0 +1,149 @@
+package com.reiko.cars.custom;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
+
+/**
+ * A place on a frame where a part goes. Some need another part there first ({@link #needs}), and some can't be reached with
+ * another in the way ({@link #blockedBy}). A car won't start until its {@link #core} parts are all on, and tight; the rest it can
+ * do without, and if they're loose they can fall off on the road.
+ */
+public enum PartSlot {
+    FRONT_SUSPENSION(PartKind.SUSPENSION, true),
+    REAR_SUSPENSION(PartKind.SUSPENSION, true),
+    STEERING(PartKind.STEERING, true),
+    SWAY_BARS(PartKind.SWAY_BAR, false),
+    BRAKES_FL(PartKind.BRAKE, false),
+    BRAKES_FR(PartKind.BRAKE, false),
+    BRAKES_RL(PartKind.BRAKE, false),
+    BRAKES_RR(PartKind.BRAKE, false),
+    ENGINE(PartKind.ENGINE, true),
+    INTAKE(PartKind.INTAKE, false),
+    BOOST(PartKind.BOOST, false),
+    IGNITION(PartKind.IGNITION, false),
+    ALTERNATOR(PartKind.ALTERNATOR, false),
+    EXHAUST(PartKind.EXHAUST, false),
+    RADIATOR(PartKind.RADIATOR, false),
+    BATTERY(PartKind.BATTERY, false),
+    FUEL_TANK(PartKind.TANK, true),
+    FUEL_PUMP(PartKind.PUMP, false),
+    NITROUS(PartKind.NITROUS, false),
+    TRANSMISSION(PartKind.TRANSMISSION, true),
+    DRIVETRAIN(PartKind.DRIVETRAIN, true),
+    DIFFERENTIAL(PartKind.DIFFERENTIAL, true),
+    RIM_FL(PartKind.RIM, false),
+    RIM_FR(PartKind.RIM, false),
+    RIM_RL(PartKind.RIM, false),
+    RIM_RR(PartKind.RIM, false),
+    TIRE_FL(PartKind.TIRE, false),
+    TIRE_FR(PartKind.TIRE, false),
+    TIRE_RL(PartKind.TIRE, false),
+    TIRE_RR(PartKind.TIRE, false),
+    DASHBOARD(PartKind.DASHBOARD, false),
+    STEERING_WHEEL(PartKind.STEERING_WHEEL, true),
+    SEATS(PartKind.SEATS, true),
+    FRONT_END(PartKind.FRONT, false),
+    GRILLE(PartKind.GRILLE, false),
+    HEADLIGHTS(PartKind.HEADLIGHTS, false),
+    FRONT_BUMPER(PartKind.FRONT_BUMPER, false),
+    HOOD(PartKind.HOOD, false),
+    FENDERS(PartKind.FENDERS, false),
+    WINDSHIELD(PartKind.WINDSHIELD, false),
+    DOOR_FL(PartKind.DOOR, false),
+    DOOR_FR(PartKind.DOOR, false),
+    DOOR_RL(PartKind.DOOR, false),
+    DOOR_RR(PartKind.DOOR, false),
+    ROLL_CAGE(PartKind.CAGE, false),
+    ROOF(PartKind.ROOF, false),
+    SKIRTS(PartKind.SKIRTS, false),
+    REAR_BODY(PartKind.REAR, false),
+    TAILLIGHTS(PartKind.TAILLIGHTS, false),
+    REAR_BUMPER(PartKind.REAR_BUMPER, false),
+    SPOILER(PartKind.SPOILER, false),
+    MIRRORS(PartKind.MIRRORS, false),
+    ROOF_EXTRA(PartKind.ROOF_EXTRA, false);
+
+    /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
+    public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
+    public static final List<PartSlot> RIMS = List.of(RIM_FL, RIM_FR, RIM_RL, RIM_RR);
+    public static final List<PartSlot> TIRES = List.of(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR);
+    public static final List<PartSlot> DOORS = List.of(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR);
+
+    public final PartKind kind;
+    /** Whether the car can't start with this off, or loose. */
+    public final boolean core;
+
+    PartSlot(PartKind kind, boolean core) {
+        this.kind = kind;
+        this.core = core;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public Component displayName() {
+        return Component.translatable("part_slot.reikocars." + id());
+    }
+
+    /** Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right), for brakes, rims and tires; -1 for the rest. */
+    public int corner() {
+        return switch (kind) {
+            case BRAKE -> ordinal() - BRAKES_FL.ordinal();
+            case RIM -> ordinal() - RIM_FL.ordinal();
+            case TIRE -> ordinal() - TIRE_FL.ordinal();
+            default -> -1;
+        };
+    }
+
+    /** What must be on the car before this can be. */
+    public List<PartSlot> needs() {
+        return switch (this) {
+            case STEERING -> List.of(FRONT_SUSPENSION);
+            case SWAY_BARS -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
+            case BRAKES_FL, BRAKES_FR, RIM_FL, RIM_FR -> List.of(FRONT_SUSPENSION);
+            case BRAKES_RL, BRAKES_RR, RIM_RL, RIM_RR -> List.of(REAR_SUSPENSION);
+            case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
+            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION -> List.of(ENGINE);
+            case FUEL_PUMP -> List.of(FUEL_TANK);
+            case DRIVETRAIN -> List.of(TRANSMISSION);
+            case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
+            case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
+            case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
+            case ROOF, MIRRORS -> List.of(WINDSHIELD);
+            case ROOF_EXTRA -> List.of(ROOF);
+            case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
+            default -> List.of();
+        };
+    }
+
+    /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
+    public List<PartSlot> blockedBy() {
+        return switch (this) {
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION -> List.of(HOOD);
+            case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
+            default -> List.of();
+        };
+    }
+
+    /** What rests on this: it all has to come off first. (A tire comes off with its rim.) */
+    public List<PartSlot> holds() {
+        return Arrays.stream(values()).filter(other -> other.kind != PartKind.TIRE && other.needs().contains(this)).toList();
+    }
+
+    /** Whether it can fall off on the road when its bolts are loose. */
+    public boolean falls() {
+        return !core && kind != PartKind.TIRE && kind != PartKind.DASHBOARD && kind != PartKind.SWAY_BAR;
+    }
+
+    /** The slots {@code kind} goes in, in the order they're filled. */
+    public static List<PartSlot> of(PartKind kind) {
+        return BY_KIND[kind.ordinal()];
+    }
+
+    @SuppressWarnings("unchecked")
+    private static final List<PartSlot>[] BY_KIND = Arrays.stream(PartKind.values())
+            .map(kind -> Arrays.stream(values()).filter(slot -> slot.kind == kind).toList()).toArray(List[]::new);
+}

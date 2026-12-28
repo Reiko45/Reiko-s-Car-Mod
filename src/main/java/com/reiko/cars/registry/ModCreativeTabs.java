@@ -3,6 +3,8 @@ package com.reiko.cars.registry;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.Examples;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.workbench.CarPart;
 import java.util.function.Supplier;
@@ -19,11 +21,11 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.reikocars"))
             .icon(() -> new ItemStack(ModItems.car(CarType.SEDAN)))
             .displayItems((parameters, output) -> {
-                for (CarType type : CarType.values()) {
+                for (CarType type : CarType.PRESETS) {
                     output.accept(ModItems.car(type));
                 }
                 // Full-tank cars, handy for testing in creative (the fire truck with a full water tank too).
-                for (CarType type : CarType.values()) {
+                for (CarType type : CarType.PRESETS) {
                     ItemStack full = CarItem.withFuel(new ItemStack(ModItems.car(type)), type.tankCapacity());
                     if (type.isFireTruck()) {
                         CarItem.withWater(full, com.reiko.cars.fire.FireTrucks.tankCapacity());
@@ -93,7 +95,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BODY_PANEL.get());
                 output.accept(ModItems.CAR_WINDOW.get());
                 output.accept(ModItems.CAR_LIGHT.get());
-                for (CarType type : CarType.values()) {
+                for (CarType type : CarType.PRESETS) {
                     for (CarPart part : CarPart.values()) {
                         output.accept(ModItems.part(type, part));
                     }
@@ -101,6 +103,28 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.TRAILER_CHASSIS.get());
                 for (TrailerType type : TrailerType.values()) {
                     output.accept(ModItems.trailerBody(type));
+                }
+            })
+            .build());
+
+    /** Everything a custom car's built from: the frames and the wrench, then the parts, sort by sort. */
+    public static final Supplier<CreativeModeTab> CUSTOM = TABS.register("custom", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.reikocars.custom"))
+            .withTabsBefore(ReikoCars.id("cars"))
+            .icon(() -> new ItemStack(ModItems.customPart(CustomParts.get("engine_v8"))))
+            .displayItems((parameters, output) -> {
+                output.accept(ModItems.CAR_WRENCH.get());
+                for (CarType type : CarType.values()) {
+                    if (type.isCustom()) {
+                        output.accept(ModItems.car(type));
+                    }
+                }
+                CustomParts.ALL.forEach(part -> output.accept(ModItems.customPart(part)));
+                // A finished car on each frame, to drive or to take apart.
+                for (CarType type : CarType.values()) {
+                    if (type.isCustom()) {
+                        output.accept(Examples.stack(type));
+                    }
                 }
             })
             .build());

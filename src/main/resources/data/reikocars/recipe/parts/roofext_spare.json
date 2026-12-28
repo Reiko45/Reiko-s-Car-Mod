@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "item": "reikocars:tire",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_spare"
+  }
+}

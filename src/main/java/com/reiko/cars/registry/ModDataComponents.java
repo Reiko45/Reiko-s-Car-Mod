@@ -93,6 +93,24 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.garage.RemoteLinks>> GARAGE_LINKS = COMPONENTS.registerComponentType("garage_links",
             builder -> builder.persistent(com.reiko.cars.garage.RemoteLinks.CODEC).networkSynchronized(com.reiko.cars.garage.RemoteLinks.STREAM_CODEC));
 
+    /** What's fitted to a custom car's frame, and how tight, so it's all there when the car's put down again. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Build>> BUILD = COMPONENTS.registerComponentType("build",
+            builder -> builder.persistent(com.reiko.cars.custom.Build.CODEC).networkSynchronized(com.reiko.cars.custom.Build.STREAM_CODEC).cacheEncoding());
+
+    /** How well a custom car's part is made, if it isn't stock. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Grade>> GRADE = COMPONENTS.registerComponentType("grade",
+            builder -> builder.persistent(com.reiko.cars.custom.Grade.CODEC).networkSynchronized(com.reiko.cars.custom.Grade.STREAM_CODEC));
+
+    /** What's left of an engine, a brake or a tire that's been driven on, 0 to 1. Missing means new. */
+    public static final Supplier<DataComponentType<Float>> PART_CONDITION = COMPONENTS.registerComponentType("part_condition",
+            builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
+
+    /** What's in a car battery or a nitrous bottle, 0 to 1 (on the part, or on a picked-up car that has one). Missing means full. */
+    public static final Supplier<DataComponentType<Float>> CHARGE = COMPONENTS.registerComponentType("charge",
+            builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final Supplier<DataComponentType<Float>> NITROUS = COMPONENTS.registerComponentType("nitrous",
+            builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
+
     private ModDataComponents() {
     }
 }

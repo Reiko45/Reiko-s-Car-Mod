@@ -161,7 +161,7 @@ public final class CarHud implements LayeredDraw.Layer {
                 : renting && rentalLeft <= 0 ? Component.translatable("hud.reikocars.rental_over")
                 : car.getControllingPassenger() != null && car.unlicensed() ? Component.translatable("hud.reikocars.no_license")
                 : car.getControllingPassenger() != null && !car.keyedIn() ? Component.translatable("hud.reikocars.no_key")
-                : car.fuelFraction() <= 0 ? Component.translatable(car.carType().isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
+                : car.fuelFraction() <= 0 ? Component.translatable(car.isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
                 : null;
         int unitX = x + 8 + font.width(number) * 2;
         int warningX = warning == null ? x + WIDTH : x + WIDTH - 6 - font.width(warning);
@@ -207,7 +207,7 @@ public final class CarHud implements LayeredDraw.Layer {
         int barX = x + 14;
         int barY = y + 28;
         int barWidth = WIDTH - 28;
-        boolean electric = car.carType().isElectric();
+        boolean electric = car.isElectric();
         int color = fuel < 0.15F ? 0xFFE53935 : fuel < 0.35F ? 0xFFFDD835 : electric ? 0xFF29B6F6 : 0xFF43A047;
         if (electric) {
             graphics.fill(x + 4, barY, x + 11, barY + 6, 0xFF9E9E9E);

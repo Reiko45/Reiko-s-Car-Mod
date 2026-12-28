@@ -1,0 +1,133 @@
+package com.reiko.cars.custom;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import org.jetbrains.annotations.Nullable;
+
+/** Everything fitted to a custom car's frame, slot by slot. It never changes: fitting a part makes a new one. */
+public final class Build {
+    public static final Build EMPTY = new Build(new EnumMap<>(PartSlot.class));
+
+    private static final Codec<PartSlot> SLOT = Codec.STRING.comapFlatMap(id -> Arrays.stream(PartSlot.values()).filter(slot -> slot.id().equals(id)).findFirst()
+            .map(DataResult::success).orElseGet(() -> DataResult.error(() -> "No place on a custom car called " + id)), PartSlot::id);
+
+    public static final Codec<Build> CODEC = Codec.unboundedMap(SLOT, Fitted.CODEC).xmap(Build::of, build -> build.parts);
+
+    public static final StreamCodec<ByteBuf, Build> STREAM_CODEC = ByteBufCodecs.<ByteBuf, PartSlot, Fitted, Map<PartSlot, Fitted>>map(
+            size -> new EnumMap<>(PartSlot.class),
+            ByteBufCodecs.BYTE.map(index -> PartSlot.values()[Math.floorMod(index, PartSlot.values().length)], slot -> (byte) slot.ordinal()),
+            Fitted.STREAM_CODEC).map(Build::of, build -> new EnumMap<>(build.parts));
+
+    private final EnumMap<PartSlot, Fitted> parts;
+    private final int hash;
+
+    private Build(EnumMap<PartSlot, Fitted> parts) {
+        this.parts = parts;
+        this.hash = parts.hashCode();
+    }
+
+    /** What's in {@code parts}, less anything that's in the wrong sort of slot. */
+    public static Build of(Map<PartSlot, Fitted> parts) {
+        EnumMap<PartSlot, Fitted> own = new EnumMap<>(PartSlot.class);
+        parts.forEach((slot, fitted) -> {
+            if (fitted.part().kind() == slot.kind) {
+                own.put(slot, fitted);
+            }
+        });
+        return own.isEmpty() ? EMPTY : new Build(own);
+    }
+
+    @Nullable
+    public Fitted get(PartSlot slot) {
+        return parts.get(slot);
+    }
+
+    /** The part in {@code slot}, or null. */
+    @Nullable
+    public CustomPart part(PartSlot slot) {
+        Fitted fitted = parts.get(slot);
+        return fitted == null ? null : fitted.part();
+    }
+
+    public boolean has(PartSlot slot) {
+        return parts.containsKey(slot);
+    }
+
+    /** Whether the part in {@code slot} is the one called {@code id}. */
+    public boolean has(PartSlot slot, String id) {
+        CustomPart part = part(slot);
+        return part != null && part.is(id);
+    }
+
+    public boolean isEmpty() {
+        return parts.isEmpty();
+    }
+
+    public int size() {
+        return parts.size();
+    }
+
+    public Set<PartSlot> slots() {
+        return Collections.unmodifiableSet(parts.keySet());
+    }
+
+    public Collection<Fitted> fitted() {
+        return Collections.unmodifiableCollection(parts.values());
+    }
+
+    public Build with(PartSlot slot, Fitted fitted) {
+        return change(own -> own.put(slot, fitted));
+    }
+
+    public Build without(PartSlot slot) {
+        return change(own -> own.remove(slot));
+    }
+
+    /** With every part's bolts tight. */
+    public Build tightened() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
+    }
+
+    /** With everything painted {@code color}. */
+    public Build painted(int color) {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withColor(color)));
+    }
+
+    private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {
+        EnumMap<PartSlot, Fitted> own = new EnumMap<>(PartSlot.class);
+        own.putAll(parts);
+        change.accept(own);
+        return own.isEmpty() ? EMPTY : new Build(own);
+    }
+
+    /** Whether there's a closed roof over the seats. */
+    public boolean isCovered() {
+        CustomPart roof = part(PartSlot.ROOF);
+        return roof != null && !roof.isOpenRoof();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof Build build && hash == build.hash && parts.equals(build.parts);
+    }
+
+    @Override
+    public int hashCode() {
+        return hash;
+    }
+
+    @Override
+    public String toString() {
+        return parts.toString();
+    }
+}

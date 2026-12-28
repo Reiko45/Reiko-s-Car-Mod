@@ -107,7 +107,7 @@ public final class DealershipBlockEntity extends BlockEntity {
             tag.putString("OwnerName", ownerName);
         }
         CompoundTag saved = new CompoundTag();
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             if (offers[type.ordinal()] > 0) {
                 saved.putLong(type.id(), offers[type.ordinal()]); // by name, so new kinds of car don't shift them
             }
@@ -125,7 +125,7 @@ public final class DealershipBlockEntity extends BlockEntity {
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
         CompoundTag saved = tag.getCompound("Offers");
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             offers[type.ordinal()] = saved.getLong(type.id());
         }
         earned = tag.getLong("Earned");

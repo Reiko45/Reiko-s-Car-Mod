@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:grille_egg_crate"
+  }
+}

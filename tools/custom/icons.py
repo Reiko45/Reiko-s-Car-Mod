@@ -1,0 +1,105 @@
+"""Draws the custom car parts' inventory pictures from their baked models, the paintwork on a layer of its own for the game to dye.
+
+    python3 tools/custom/icons.py [ids...] [--look OUT.png] [--part 1/4]
+
+Run build.py after it: a part with a painted layer gets a two-layer item model.
+"""
+import os
+import struct
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../models"))
+import icons as I  # noqa: E402  (the vehicles' icons: the same size, outline and contrast)
+import view  # noqa: E402
+
+import partslist as P  # noqa: E402
+
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources/assets/reikocars/")
+OUT = RES + "textures/item/part/"
+BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights"]
+# Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
+SIZES = ["one", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5"]
+FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
+VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
+         "door": (-104, 6), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
+         "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-140, 22), "wheel": (-160, 24),
+         "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14)}
+
+
+def load(id):
+    folder = RES + "custom/" + id
+    names = [f[:-5] for f in os.listdir(folder) if f.endswith(".mesh")]
+    path = folder + "/" + next(s for s in SIZES if s in names)
+    m = view.Mesh()
+    m.tex = np.array(Image.open(path + ".png").convert("RGBA"))
+    data = open(path + ".mesh", "rb").read()
+    w, h, groups = struct.unpack_from(">HHB", data)
+    at = 5
+    for _ in range(groups):
+        bone, detail, n = struct.unpack_from(">BBH", data, at)
+        at += 4
+        for _ in range(n):
+            p = np.array(struct.unpack_from(">12h", data, at), float).reshape(4, 3) / 128
+            nr = np.array(struct.unpack_from(">3b", data, at + 24), float) / 127
+            uv = np.array(struct.unpack_from(">8H", data, at + 27), float).reshape(4, 2) / 8
+            at += 43
+            if BONES[bone].startswith("signal"):
+                continue
+            m.pos.append(p)
+            m.nrm.append(nr)
+            m.uv.append(uv)
+            m.tint.append(BONES[bone] in ("body", "up_paint"))
+            m.bone.append(BONES[bone])
+    m.pos, m.nrm, m.uv, m.tint = np.array(m.pos), np.array(m.nrm), np.array(m.uv), np.array(m.tint)
+    return m
+
+
+def pictures(id):
+    m = load(id)
+    if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar":
+        side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
+        m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
+    at = next((VIEWS[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in VIEWS), FRONT)
+    white, black, cover = I.shots(m, at)
+    on = cover > 0.42
+    share = (white - black).mean(-1) / np.maximum(white.mean(-1), 1)
+    paint = on & (share > 0.45)
+    bare = I.outline(np.clip(I.crisp(black) * 1.15 + 14, 0, 255), on)
+    if paint.sum() < 12:
+        return {id: I.layer(bare, on)}
+    grey = np.repeat((white - black).mean(-1, keepdims=True) + 0.4 * black.mean(-1, keepdims=True), 3, -1) * 1.06
+    return {id + "_paint": I.layer(I.outline(grey, on), paint), id + "_rest": I.layer(bare, on & ~paint)}
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    look = args[args.index("--look") + 1] if "--look" in args else None
+    part = args[args.index("--part") + 1] if "--part" in args else "1/1"
+    ids = [a for a in args if a in P.PARTS] or list(P.PARTS)
+    i, n = (int(x) for x in part.split("/"))
+    os.makedirs(OUT, exist_ok=True)
+    shown = []
+    for id in ids[i - 1::n]:
+        pics = pictures(id)
+        flat = Image.new("RGBA", (I.N, I.N))
+        for name, im in pics.items():
+            for old in (id, id + "_paint", id + "_rest"):
+                if old not in pics and os.path.exists(OUT + old + ".png"):
+                    os.remove(OUT + old + ".png")
+            im.save(OUT + name + ".png", optimize=True)
+            if name.endswith("_paint"):
+                a = np.array(im)
+                a[..., :3] = a[..., :3] * [0.72, 0.73, 0.74]
+                im = Image.fromarray(a)
+            flat.alpha_composite(im)
+        shown.append(flat)
+    if look:
+        cols = 16
+        sheet = Image.new("RGBA", (cols * 68, (len(shown) + cols - 1) // cols * 68), (139, 139, 139, 255))
+        for k, im in enumerate(shown):
+            sheet.alpha_composite(im, (k % cols * 68 + 2, k // cols * 68 + 2))
+        sheet.save(look)
+    print(len(shown), "pictures")

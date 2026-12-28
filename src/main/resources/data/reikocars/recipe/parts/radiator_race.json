@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 10
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:radiator_race"
+  }
+}

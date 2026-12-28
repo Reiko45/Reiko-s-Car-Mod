@@ -91,7 +91,7 @@ public final class RentalDeskBlockEntity extends BlockEntity {
             tag.putString("OwnerName", ownerName);
         }
         CompoundTag saved = new CompoundTag();
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             saved.putLong(type.id(), prices[type.ordinal()]); // by name, so new kinds of car don't shift them
         }
         tag.put("Prices", saved);
@@ -105,7 +105,7 @@ public final class RentalDeskBlockEntity extends BlockEntity {
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
         CompoundTag saved = tag.getCompound("Prices");
-        for (CarType type : CarType.values()) {
+        for (CarType type : CarType.PRESETS) {
             if (saved.contains(type.id())) {
                 prices[type.ordinal()] = saved.getLong(type.id());
             }

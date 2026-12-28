@@ -110,7 +110,7 @@ public final class ChargerMenu extends AbstractContainerMenu {
         data.set(CAR_TYPE, car == null ? -1 : car.carType().ordinal());
         data.set(CAR_CHARGE_PERMILLE, car == null ? 0 : Math.round(car.fuelFraction() * 1000));
         data.set(CAR_ROOM, car == null ? 0 : units(ChargerService.room(car)));
-        data.set(CAR_ELECTRIC, car != null && car.carType().isElectric() ? 1 : 0);
+        data.set(CAR_ELECTRIC, car != null && car.isElectric() ? 1 : 0);
     }
 
     private static int units(long mj) {

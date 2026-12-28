@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "reikocars:bumper_rear_tube"
+  }
+}

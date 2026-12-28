@@ -1,0 +1,333 @@
+"""Every part a custom car can be built from: its name, what it weighs, what it does, what it's made of, and a line about it.
+
+`build.py` turns this into the game's files: data/reikocars/custom/parts.json, the Parts Bench's recipes, the item models,
+the tags and the names. Shapes are elsewhere, in tools/models/custom_*.py, under the same ids.
+
+A part is id: (name, kilograms, materials, stats, line). Materials are "8 iron, 2 iron_gear" (see MATERIALS). The stats, each
+meaning something to com.reiko.cars.custom.BuildStats:
+
+  hp       an engine's horsepower                     size    how big an engine bay it needs, 1 to 4
+  heat     heat made for each horsepower (1)          burn    fuel burned against an ordinary engine (1)
+  fuel     0 gasoline, 1 diesel, 2 electric           air     1 if it's air-cooled: it needs no radiator
+  redline  the engine sound's pitch                   loud    how loud the exhaust is
+  power    power added, as a share                    cool    a radiator's cooling, or a share added to it (hood, grille)
+  charge   what a battery holds, or an alternator puts back
+  shots    ticks of nitrous a full bottle lasts       tank    buckets (or tens of thousands of MJ in a battery pack)
+  rating   the most horsepower it can take            gears   the top speed it's geared for, in blocks a tick
+  pull     getting away from a standstill (1)         loss    power lost on the way to the wheels
+  traction how much of the power the driven wheels put down            rough   keeping its speed off the road, 0 to 1
+  turn     steering (1, or a share added)             brake   stopping (1)
+  grip     dry grip (1)      wet, snow  what's left of it in the wet, on snow and ice
+  lift     ride height added, in pixels               carry   towing and hauling, as a share
+  drag     air resistance added, as a share           down    pressed onto the road at speed, as a share
+  armor    crash damage it saves, as a share          rows    rows of storage
+  high     how far above the engine it stands, in pixels (intakes)
+"""
+
+MATERIALS = {
+    "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
+    "gold": "#c:ingots/gold", "redstone": "#c:dusts/redstone",
+    "quartz": "#c:gems/quartz", "glass": "#c:glass_panes", "leather": "#c:leathers", "wool": "#minecraft:wool",
+    "planks": "#minecraft:planks", "coal": "#minecraft:coals", "slime": "#c:slime_balls",
+    "string": "#c:strings", "chain": "minecraft:chain", "kelp": "minecraft:dried_kelp",
+    "bars": "minecraft:iron_bars", "glowstone": "#c:dusts/glowstone", "blaze": "minecraft:blaze_powder",
+    "bucket": "minecraft:bucket", "chest": "#c:chests/wooden", "crate": "minecraft:barrel", "bone": "#c:bones",
+    "amethyst": "#c:gems/amethyst", "piston": "minecraft:piston", "clock": "minecraft:clock", 
+    "iron_gear": "#c:gears/iron", "gold_gear": "#c:gears/gold",
+    "diamond_gear": "#c:gears/diamond", "tire": "reikocars:tire", "battery": "reikocars:battery_pack", "white": "#c:dyes/white",
+    "black": "#c:dyes/black", "yellow": "#c:dyes/yellow", "red": "#c:dyes/red",
+}
+
+# The frames: name, kilograms, materials, the line about it.
+FRAMES = {
+    "micro_frame": ("Micro Car Frame", 180, "10 iron, 2 iron_gear", "Tiny. Two seats, and room for only the smallest engines."),
+    "compact_frame": ("Compact Frame", 240, "14 iron, 3 iron_gear", "Short and easy to park, with four seats and a four-cylinder's worth of engine bay."),
+    "midsize_frame": ("Midsize Frame", 290, "18 iron, 4 iron_gear", "Four doors, four seats, and room for almost any engine."),
+    "cruiser_frame": ("Long Cruiser Frame", 360, "22 iron, 4 iron_gear", "A long hood and a long trunk. Anything fits under that hood."),
+    "sport_frame": ("Low Sport Frame", 220, "16 iron, 2 gold_gear, 4 iron_gear", "Low and wide, with two seats and the lowest hood there is."),
+    "hot_rod_frame": ("Hot Rod Frame", 230, "16 iron, 4 iron_gear", "Two old-fashioned rails, big back wheels, and an engine out in front of you."),
+    "buggy_frame": ("Tube Buggy Frame", 170, "14 iron, 6 bars, 2 iron_gear", "Bent tube and not much else, with its engine behind the seats."),
+    "limo_frame": ("Stretch Limo Frame", 520, "34 iron, 6 iron_gear", "Eight seats, in four rows. Give it plenty of engine."),
+    "pickup_frame": ("Pickup Frame", 340, "22 iron, 4 iron_gear", "A ladder frame with a cab for two and room for a bed. Tows small trailers."),
+    "off_road_frame": ("Off-Road Frame", 360, "24 iron, 5 iron_gear", "Stands tall on big wheels, with four seats. Tows small trailers."),
+    "hauler_frame": ("Heavy Hauler Frame", 520, "4 iron_block, 8 iron, 6 iron_gear", "Doubled rails and a tow hitch. Pulls any small trailer without slowing much."),
+    "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
+}
+
+# What a car built on each is called.
+CAR_NAMES = {
+    "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
+    "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
+    "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van",
+}
+
+PARTS = {
+    # ---- engines ----
+    "engine_i3": ("Inline-Three Engine", 70, "8 iron, 3 iron_gear, 3 redstone, 1 piston", dict(hp=75, size=1, burn=.62, heat=.9, redline=1.18), "Three little cylinders. Slow, but it sips fuel."),
+    "engine_flat4": ("Flat-Four Engine", 95, "10 iron, 3 iron_gear, 3 redstone, 2 piston", dict(hp=92, size=1, burn=.75, heat=.75, air=1, redline=.95), "Air-cooled: it needs no radiator."),
+    "engine_i4": ("Inline-Four Engine", 110, "12 iron, 4 iron_gear, 4 redstone, 2 piston", dict(hp=145, size=2, burn=.85, redline=1.08), "Honest, light and cheap to run."),
+    "engine_rotary": ("Rotary Engine", 85, "10 iron, 4 iron_gear, 2 gold_gear, 4 redstone", dict(hp=205, size=1, burn=1.35, heat=1.3, redline=1.4), "Tiny and screams. Drinks fuel and runs hot."),
+    "engine_v6": ("V6 Engine", 150, "16 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=245, size=2, redline=1.0), "Six cylinders folded up short enough for a compact."),
+    "engine_i6": ("Inline-Six Engine", 165, "18 iron, 5 iron_gear, 5 redstone, 3 piston", dict(hp=275, size=3, burn=.96, heat=.95, redline=1.04), "Long, smooth and strong."),
+    "engine_v8": ("V8 Engine", 210, "22 iron, 6 iron_gear, 1 gold_gear, 6 redstone, 4 piston", dict(hp=355, size=3, burn=1.25, redline=.84), "The one with the rumble."),
+    "engine_big_v8": ("Big-Block V8 Engine", 270, "3 iron_block, 8 iron_gear, 2 gold_gear, 8 redstone, 4 piston", dict(hp=490, size=4, burn=1.6, heat=1.1, redline=.74), "Too much engine. Needs a big bay and a big radiator."),
+    "engine_v12": ("V12 Engine", 260, "3 iron_block, 6 iron_gear, 4 gold_gear, 1 diamond_gear, 8 redstone, 6 piston", dict(hp=610, size=4, burn=1.7, heat=1.1, redline=1.22), "Twelve cylinders, and the noise to go with them."),
+    "engine_diesel_i4": ("Diesel Four Engine", 180, "18 iron, 6 iron_gear, 3 redstone, 3 piston", dict(hp=155, size=3, burn=.75, heat=.85, fuel=1, redline=.8, carry=.15), "Slow to rev and pulls like a mule. Burns diesel, and needs no ignition."),
+    "engine_diesel_i6": ("Diesel Six Engine", 330, "4 iron_block, 8 iron_gear, 2 gold_gear, 4 redstone, 4 piston", dict(hp=335, size=4, burn=1.0, heat=.9, fuel=1, redline=.64, carry=.35), "A truck engine. Burns diesel, and needs no ignition."),
+    "engine_electric": ("Electric Motor", 80, "10 iron, 10 copper, 2 gold_gear, 6 redstone", dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1), "Silent and quick off the line. Needs a battery pack and a single-speed drive."),
+    "engine_electric_dual": ("Dual Electric Motors", 150, "16 iron, 20 copper, 3 gold_gear, 1 diamond_gear, 10 redstone", dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3), "Two motors on one shaft. Needs a battery pack and a single-speed drive."),
+    # ---- what bolts to the engine ----
+    "intake_stock": ("Stock Air Filter", 6, "4 iron, 1 wool", dict(high=.9), "A tin box with a paper filter in it."),
+    "intake_cold_air": ("Cold Air Intake", 5, "4 iron, 1 iron_gear, 1 slime", dict(power=.05, high=.9), "A cone filter on a pipe to where the air's cooler."),
+    "intake_carburetors": ("Twin Carburetors", 9, "6 iron, 2 iron_gear, 1 copper", dict(power=.10, high=2.6, heat=.04), "Stands tall: check it clears the hood."),
+    "intake_stacks": ("Velocity Stacks", 8, "6 iron, 1 gold_gear, 2 copper", dict(power=.14, high=2.55, heat=.05), "One polished trumpet for each cylinder. They like to stick out of the hood."),
+    "turbo_single": ("Single Turbo", 14, "6 iron, 2 iron_gear, 1 gold_gear, 2 copper", dict(power=.35, heat=.30), "Spun by the exhaust. More power, and more heat."),
+    "turbo_twin": ("Twin Turbos", 24, "10 iron, 2 iron_gear, 2 gold_gear, 4 copper", dict(power=.55, heat=.48), "Two of them. Bring a big radiator."),
+    "supercharger_roots": ("Roots Supercharger", 34, "12 iron, 4 iron_gear, 1 gold_gear", dict(power=.48, heat=.42, high=3.2), "Sits on top of the engine and whines. Won't fit under an ordinary hood."),
+    "supercharger_centrifugal": ("Centrifugal Supercharger", 18, "8 iron, 3 iron_gear, 1 gold_gear, 1 copper", dict(power=.40, heat=.32), "Belt-driven, tucked in beside the engine."),
+    "ignition_distributor": ("Distributor", 4, "3 iron, 2 redstone, 1 copper", dict(), "Points, a cap and a nest of wires."),
+    "ignition_coils": ("Coil Packs", 3, "2 iron, 3 redstone, 3 copper", dict(power=.03), "A coil for each spark plug."),
+    "ignition_race": ("Race Ignition", 3, "2 iron, 4 redstone, 2 copper, 1 gold", dict(power=.07), "A fat blue spark, every time."),
+    "alternator_stock": ("Alternator", 7, "4 iron, 4 copper, 1 redstone", dict(charge=1), "Keeps the battery up while you drive."),
+    "alternator_high": ("High-Output Alternator", 9, "5 iron, 8 copper, 2 redstone, 1 gold", dict(charge=2.4), "Runs every light you have, and fills a flat battery fast."),
+    "radiator_small": ("Small Radiator", 5, "4 iron, 2 copper", dict(cool=150), "Enough for a small engine on a cool day."),
+    "radiator_standard": ("Radiator", 9, "6 iron, 4 copper", dict(cool=300), "Keeps an ordinary engine happy."),
+    "radiator_large": ("Large Radiator", 14, "8 iron, 8 copper", dict(cool=540), "Two fans and three rows of tube, for big engines."),
+    "radiator_race": ("Race Radiator", 9, "6 iron, 10 copper, 1 gold_gear", dict(cool=900), "Polished aluminum. Cools almost anything."),
+    "battery_standard": ("Car Battery", 15, "3 iron, 2 copper, 2 redstone", dict(charge=100), "Starts the engine and runs the lights."),
+    "battery_heavy": ("Heavy-Duty Battery", 24, "5 iron, 4 copper, 4 redstone", dict(charge=220), "Twice the size, for lots of lights or no alternator."),
+    "battery_lithium": ("Lithium Battery", 5, "2 iron, 4 copper, 3 redstone, 1 quartz", dict(charge=160), "Weighs next to nothing."),
+    "nitrous_single": ("Nitrous Kit", 9, "4 iron, 2 copper, 2 blaze", dict(shots=160), "One blue bottle. Hold the nitrous key for a shove; refill it with blaze powder."),
+    "nitrous_twin": ("Twin Nitrous Kit", 17, "8 iron, 4 copper, 4 blaze, 1 gold", dict(shots=340), "Two blue bottles, for a longer shove."),
+    # ---- fuel ----
+    "tank_small": ("Small Fuel Tank", 8, "4 iron, 1 bucket", dict(tank=3), "Light, and soon empty."),
+    "tank_standard": ("Fuel Tank", 14, "6 iron, 1 bucket", dict(tank=6), "Six buckets."),
+    "tank_long_range": ("Long-Range Fuel Tank", 24, "10 iron, 2 bucket", dict(tank=12), "Twelve buckets, for a long way from a pump."),
+    "tank_race": ("Fuel Cell", 7, "4 iron, 1 bucket, 2 slime, 1 gold", dict(tank=4, armor=.05), "Foam-filled and light."),
+    "pack_small": ("Small Battery Pack", 160, "8 iron, 2 battery", dict(tank=6), "Goes where the fuel tank would, in an electric build. Charge it at a charging station."),
+    "pack_large": ("Large Battery Pack", 330, "14 iron, 4 battery, 2 gold", dict(tank=14), "More than twice as far on a charge, and more than twice the weight."),
+    "pump_mechanical": ("Mechanical Fuel Pump", 2, "2 iron, 1 iron_gear", dict(rating=260), "Driven off the engine. Feeds up to 260 hp."),
+    "pump_electric": ("Electric Fuel Pump", 2, "2 iron, 1 copper, 1 redstone", dict(rating=520), "Feeds up to 520 hp."),
+    "pump_high_flow": ("High-Flow Fuel Pump", 3, "3 iron, 2 copper, 2 redstone, 1 gold_gear", dict(rating=1600), "Feeds anything."),
+    # ---- power to the wheels ----
+    "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92), "Slushy and simple."),
+    "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08), "Always in the right gear."),
+    "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02), "Tough and old."),
+    "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05), "The one most cars should have."),
+    "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1), "Close gears for fast cars."),
+    "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2), "Straight-cut gears out of a race car."),
+    "transmission_heavy": ("Heavy-Duty Transmission", 130, "2 iron_block, 8 iron_gear", dict(rating=1000, gears=1.0, pull=1.12, carry=.25), "Low gears for towing."),
+    "transmission_cvt": ("CVT", 40, "8 iron, 3 iron_gear, 2 chain", dict(rating=190, gears=1.05, pull=1.04, burn=.88), "One belt and no gears. Saves fuel; hates power."),
+    "transmission_single": ("Single-Speed Drive", 28, "8 iron, 3 iron_gear, 1 gold_gear", dict(rating=1000, gears=1.5, pull=1.18), "All an electric motor needs."),
+    "drive_front": ("Front-Wheel Drive", 30, "6 iron, 2 iron_gear", dict(traction=.66, loss=.02, snow=.06), "Light, and it pulls itself through snow."),
+    "drive_rear": ("Rear-Wheel Drive", 38, "7 iron, 2 iron_gear", dict(traction=.8, loss=.04), "A driveshaft to the back wheels."),
+    "drive_rear_carbon": ("Carbon Rear-Wheel Drive", 18, "5 iron, 1 gold_gear, 6 coal", dict(traction=.8, loss=.01), "The same, with a carbon-fiber shaft."),
+    "drive_all": ("All-Wheel Drive", 62, "10 iron, 4 iron_gear, 1 gold_gear", dict(traction=.96, loss=.07, rough=.25, snow=.12), "Power to every wheel, on any road."),
+    "drive_four": ("Four-Wheel Drive", 90, "14 iron, 6 iron_gear", dict(traction=.9, loss=.10, rough=.5, snow=.14, carry=.1), "A transfer case for mud, sand and hills."),
+    "diff_open": ("Open Differential", 24, "5 iron, 2 iron_gear", dict(), "Lets the wheels turn as they like."),
+    "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03), "Puts the power down out of corners."),
+    "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05), "Both wheels turn together, whatever's under them."),
+    "exhaust_stock": ("Stock Exhaust", 18, "6 iron", dict(loud=1), "One pipe and a big quiet muffler."),
+    "exhaust_dual": ("Dual Exhaust", 24, "10 iron", dict(power=.04, loud=1.15), "A pipe for each side."),
+    "exhaust_straight": ("Straight Pipe", 11, "7 iron, 1 copper", dict(power=.07, loud=1.6), "No muffler at all. Your neighbors will know."),
+    "exhaust_side": ("Side Pipes", 20, "10 iron, 2 copper", dict(power=.06, loud=1.45), "Out by the doors, where you can hear them."),
+    "exhaust_stacks": ("Exhaust Stacks", 26, "12 iron", dict(power=.05, loud=1.35, carry=.05), "Two chrome chimneys behind the cab."),
+    "exhaust_titanium": ("Titanium Exhaust", 8, "6 iron, 1 gold, 2 amethyst", dict(power=.10, loud=1.3), "Weighs nothing and turns blue."),
+    # ---- steering, suspension and brakes ----
+    "steering_manual": ("Manual Steering Box", 12, "5 iron, 1 iron_gear", dict(turn=.9), "Heavy going when you're parking."),
+    "steering_power": ("Power Steering", 18, "6 iron, 2 iron_gear, 1 slime", dict(turn=1), "Turns with one finger."),
+    "steering_quick": ("Quick-Ratio Rack", 10, "5 iron, 1 gold_gear", dict(turn=1.14), "Half a turn from lock to lock."),
+    "suspension_leaf": ("Leaf Springs", 48, "8 iron", dict(turn=-.06, carry=.12, rough=.08), "Old, strong and bouncy."),
+    "suspension_stock": ("Stock Suspension", 32, "6 iron, 1 slime", dict(), "Coil springs and ordinary shocks."),
+    "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
+    "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02), "Race shocks inside race springs."),
+    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08), "Rides on bags of air."),
+    "suspension_lift": ("Lift Kit", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
+    "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
+    "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
+    "sway_bar_race": ("Race Sway Bars", 8, "4 iron, 1 gold_gear", dict(turn=.09), "Thicker, and adjustable."),
+    "brake_drum": ("Drum Brake", 9, "3 iron", dict(brake=.62), "Shoes in a drum. Leave plenty of room."),
+    "brake_disc": ("Disc Brake", 8, "3 iron, 1 copper", dict(brake=1), "A disc and a caliper."),
+    "brake_sport": ("Sport Brake", 7, "4 iron, 1 copper, 1 red", dict(brake=1.25), "Drilled discs and big red calipers."),
+    "brake_ceramic": ("Ceramic Brake", 5, "3 iron, 1 gold, 2 quartz", dict(brake=1.5), "Stops like a wall."),
+    # ---- wheels ----
+    "rim_steel": ("Steel Wheel", 9, "3 iron", dict(), "Painted steel, with holes in it."),
+    "rim_hubcap": ("Hubcap Wheel", 10, "3 iron, 1 nugget", dict(), "A steel wheel in its Sunday best."),
+    "rim_wire": ("Wire Wheel", 8, "2 iron, 4 nugget", dict(), "Dozens of thin bright spokes."),
+    "rim_turbofan": ("Turbofan Wheel", 8, "3 iron, 1 white", dict(cool=.01), "Flat white blades that fan the brakes."),
+    "rim_beadlock": ("Beadlock Wheel", 12, "4 iron, 2 nugget", dict(rough=.015), "A ring of bolts holds the tire on."),
+    "rim_five_spoke": ("Five-Spoke Wheel", 7, "3 iron, 1 copper", dict(), "Five straight spokes."),
+    "rim_ten_spoke": ("Ten-Spoke Wheel", 6, "3 iron, 1 copper", dict(), "Ten thin spokes."),
+    "rim_mesh": ("Mesh Wheel", 7, "3 iron, 2 nugget", dict(), "Crossed spokes and a polished lip."),
+    "rim_muscle": ("Muscle Wheel", 9, "3 iron, 1 copper", dict(), "Five fat spokes on a deep rim."),
+    "rim_deep_dish": ("Deep-Dish Wheel", 8, "4 iron", dict(), "Mostly lip."),
+    "rim_forged": ("Forged Wheel", 4, "3 iron, 1 gold", dict(), "The lightest there is."),
+    "tire_worn": ("Worn-Out Tire", 8, "3 kelp", dict(grip=.76, wet=-.12), "There was tread on it once."),
+    "tire_standard": ("Road Tire", 8, "1 tire", dict(grip=1), "Fine at everything."),
+    "tire_whitewall": ("Whitewall Tire", 8, "1 tire, 1 white", dict(grip=.97), "The same, dressed up."),
+    "tire_sport": ("Sport Tire", 8, "1 tire, 1 slime", dict(grip=1.12, snow=-.12), "Sticky on a dry road."),
+    "tire_slick": ("Racing Slick", 8, "1 tire, 2 slime", dict(grip=1.26, wet=-.35, snow=-.25, rough=-.05), "No tread at all. Glorious until it rains."),
+    "tire_all_terrain": ("All-Terrain Tire", 10, "2 tire", dict(grip=.98, wet=.05, snow=.08, rough=.09), "Road one day, dirt the next."),
+    "tire_mud": ("Mud Tire", 12, "2 tire, 1 slime", dict(grip=.88, wet=.04, snow=.1, rough=.16), "Great big lugs. They hum on asphalt."),
+    "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02), "Metal studs that bite into ice."),
+}
+
+# The exterior: what they weigh, and what they do besides look good.
+PARTS |= {
+    "front_round": ("Rounded Front End", 22, "6 iron", dict(drag=-.02), "Soft corners and a friendly face."),
+    "front_boxy": ("Boxy Front End", 24, "6 iron", dict(drag=.04), "Drawn with a ruler."),
+    "front_wedge": ("Wedge Front End", 18, "6 iron", dict(drag=-.06, down=.02), "A doorstop, in the nicest way."),
+    "front_shark": ("Shark-Nose Front End", 23, "7 iron", dict(drag=-.02), "Leans forward, as if it's already moving."),
+    "front_retro": ("Retro Front End", 27, "7 iron", dict(drag=.03), "Tall and proud, between two big fenders."),
+    "front_bug": ("Bug-Eyed Front End", 19, "6 iron", dict(drag=0), "Round all over."),
+    "front_race": ("Race Front End", 13, "5 iron, 2 coal", dict(drag=-.05, down=.05, cool=.05), "Ducts, splitters and more ducts."),
+    "grille_bars": ("Bar Grille", 3, "3 bars", dict(cool=.03), "Chrome bars across."),
+    "grille_mesh": ("Mesh Grille", 2, "2 bars, 1 string", dict(cool=.06), "Black honeycomb."),
+    "grille_waterfall": ("Waterfall Grille", 4, "3 bars, 1 iron", dict(cool=.02), "Tall chrome slats, standing in a row."),
+    "grille_split": ("Split Grille", 3, "2 bars, 1 iron", dict(cool=.02), "Two of them, side by side."),
+    "grille_egg_crate": ("Egg-Crate Grille", 4, "4 bars", dict(cool=.03), "A grid of little squares."),
+    "grille_closed": ("Closed Grille", 2, "2 iron", dict(cool=-.12, drag=-.02), "Smooth, for electric cars. Keeps air out of the radiator."),
+    "grille_billet": ("Billet Grille", 4, "3 iron", dict(cool=.04), "Thin bars cut from one block."),
+    "lights_round": ("Round Headlights", 4, "1 iron, 1 glass, 1 glowstone", dict(), "One each side, as they used to be."),
+    "lights_quad": ("Quad Headlights", 5, "1 iron, 2 glass, 1 glowstone", dict(), "Two each side."),
+    "lights_square": ("Square Headlights", 4, "1 iron, 1 glass, 1 glowstone", dict(), "Sealed beams."),
+    "lights_led": ("LED Headlights", 3, "1 iron, 1 glass, 1 quartz, 1 glowstone", dict(), "Thin bright strips."),
+    "lights_slant": ("Slanted Headlights", 3, "1 iron, 1 glass, 1 glowstone", dict(), "A bit of a scowl."),
+    "lights_popup": ("Pop-Up Headlights", 6, "2 iron, 1 glass, 1 glowstone, 1 iron_gear", dict(), "Up when the engine's running."),
+    "lights_rally": ("Rally Lights", 6, "2 iron, 2 glass, 2 glowstone", dict(), "Big yellow lamps with covers' clips still on."),
+    "bumper_front_chrome": ("Chrome Front Bumper", 14, "5 iron", dict(armor=.08), "Heavy, shiny and square."),
+    "bumper_front_smooth": ("Smooth Front Bumper", 8, "3 iron, 1 slime", dict(armor=.05), "Painted to match, or not."),
+    "bumper_front_sport": ("Sport Front Bumper", 7, "4 iron, 1 bars", dict(armor=.03, cool=.03), "All mouth."),
+    "bumper_front_steel": ("Steel Winch Bumper", 32, "10 iron, 1 chain", dict(armor=.16), "With a winch and two hooks."),
+    "bumper_front_tube": ("Tube Front Bumper", 12, "6 bars", dict(armor=.09), "Bent pipe."),
+    "bumper_front_split": ("Split Front Bumper", 9, "4 iron", dict(armor=.05), "Two little ones."),
+    "bumper_front_plow": ("Ram Bumper", 48, "2 iron_block", dict(armor=.24, drag=.05), "A steel wedge. Things get out of the way."),
+    "hood_flat": ("Flat Hood", 16, "4 iron", dict(), "Clean and simple."),
+    "hood_scoop": ("Scooped Hood", 17, "5 iron", dict(cool=.06, room=1.6), "A scoop for the engine to breathe through."),
+    "hood_cowl": ("Cowl Hood", 17, "5 iron", dict(cool=.04, room=1.4), "Raised toward the windshield."),
+    "hood_dome": ("Power-Dome Hood", 17, "5 iron", dict(room=1.0), "A bulge, with something under it."),
+    "hood_vented": ("Vented Hood", 14, "4 iron, 1 bars", dict(cool=.12), "Lets the heat out."),
+    "hood_louvered": ("Louvered Hood", 15, "5 iron", dict(cool=.10), "Rows of slots, pressed by hand."),
+    "hood_cutout": ("Cutout Hood", 11, "4 iron", dict(cool=.08, room=99), "A hole for whatever won't fit under it."),
+    "hood_carbon": ("Carbon Hood", 6, "2 iron, 5 coal", dict(cool=.05), "Weighs less than your lunch."),
+    "fenders_smooth": ("Smooth Fenders", 18, "6 iron", dict(), "Front and back, both sides."),
+    "fenders_flared": ("Flared Fenders", 20, "7 iron", dict(drag=.01), "Lips pulled out over the tires."),
+    "fenders_wide": ("Wide-Body Fenders", 22, "8 iron, 4 nugget", dict(drag=.02, turn=.02), "Bolted-on boxes. Wide is good."),
+    "fenders_vented": ("Vented Fenders", 17, "7 iron, 1 bars", dict(cool=.03), "Slots behind the wheels."),
+    "fenders_pontoon": ("Pontoon Fenders", 28, "9 iron", dict(drag=.03), "Big round ones, a shape of their own."),
+    "fenders_cycle": ("Cycle Fenders", 8, "4 iron", dict(drag=.01), "A strip over each wheel, and nothing else."),
+    "fenders_clad": ("Clad Fenders", 21, "6 iron, 3 slime", dict(armor=.03), "Black plastic along the edges, for scrapes."),
+    "windshield_clear": ("Clear Windshield", 14, "4 glass, 1 iron", dict(drag=-.05), "Keeps the flies off."),
+    "windshield_tinted": ("Tinted Windshield", 14, "4 glass, 1 iron, 1 black", dict(drag=-.05), "Dark glass, front, sides and back."),
+    "windshield_split": ("Split Windshield", 16, "4 glass, 2 iron", dict(drag=-.04), "Two flat panes and a bar."),
+    "windshield_visor": ("Visored Windshield", 17, "4 glass, 3 iron", dict(drag=-.03), "With a sun visor over it."),
+    "windshield_race": ("Race Windshield", 7, "4 glass, 1 iron, 1 slime", dict(drag=-.05), "Thin plastic and a race banner."),
+    "windshield_low": ("Low Windshield", 6, "2 glass, 1 iron", dict(), "Chopped down. Only for cars with no roof."),
+    "door_plain": ("Plain Door", 16, "3 iron, 1 glass", dict(), "Opens and shuts."),
+    "door_sculpted": ("Sculpted Door", 16, "4 iron, 1 glass", dict(), "A deep crease down its side."),
+    "door_wood": ("Wood-Paneled Door", 18, "3 iron, 1 glass, 2 planks", dict(), "For the family wagon."),
+    "door_two_tone": ("Two-Tone Door", 17, "3 iron, 1 glass, 1 white", dict(), "A cream flash behind a chrome strip."),
+    "door_tube": ("Tube Door", 5, "3 bars", dict(), "Three bars. Mind your elbow."),
+    "door_armored": ("Armored Door", 46, "1 iron_block, 1 glass", dict(armor=.05), "Riveted plate and a slit to see through."),
+    "door_retro": ("Retro Door", 18, "4 iron, 1 glass", dict(), "Rounded, with an old chrome handle."),
+    "roof_hard": ("Hard Top", 20, "5 iron", dict(armor=.03), "A plain steel roof."),
+    "roof_carbon": ("Carbon Roof", 7, "2 iron, 6 coal", dict(armor=.02), "Takes weight off the top."),
+    "roof_ribbed": ("Ribbed Roof", 21, "6 iron", dict(armor=.04), "Pressed with long ribs."),
+    "roof_sunroof": ("Sunroof", 24, "5 iron, 2 glass", dict(armor=.02), "A pane that slides."),
+    "roof_glass": ("Glass Roof", 26, "2 iron, 6 glass", dict(), "Nothing but sky."),
+    "roof_t_top": ("T-Top", 18, "4 iron, 3 glass", dict(), "Two panes and a bar between."),
+    "roof_vinyl": ("Vinyl Top", 23, "5 iron, 2 leather", dict(armor=.03), "Padded, like a good chair."),
+    "roof_soft": ("Soft Top", 11, "2 iron, 4 wool", dict(drag=.01), "Canvas over hoops."),
+    "roof_open": ("Folded Top", 9, "2 iron, 2 wool", dict(drag=.05), "The roof, put away."),
+    "roof_targa": ("Targa Bar", 13, "4 iron, 1 glass", dict(drag=.04, armor=.04), "One bright hoop behind the seats."),
+    "roof_high": ("High Roof", 34, "8 iron, 2 glass", dict(drag=.08, rows=1), "Stand up inside. A row more storage."),
+    "roof_scoop": ("Scooped Roof", 21, "6 iron", dict(armor=.03, cool=.04), "With a rally car's scoop on top."),
+    "skirts_plain": ("Plain Sills", 8, "2 iron", dict(), "Covers the frame."),
+    "skirts_sport": ("Sport Skirts", 9, "3 iron", dict(drag=-.02), "Low, with a duct in front of the back wheel."),
+    "skirts_steps": ("Step Bars", 14, "4 iron", dict(), "Something to climb up on."),
+    "skirts_boards": ("Running Boards", 16, "4 iron, 1 slime", dict(), "Long flat boards between the fenders."),
+    "skirts_rock": ("Rock Sliders", 22, "6 iron", dict(armor=.06, rough=.05), "Heavy tube that takes the knocks."),
+    "cage_bar": ("Roll Bar", 16, "6 bars", dict(armor=.10), "One hoop behind the seats."),
+    "cage_full": ("Full Roll Cage", 38, "14 bars", dict(armor=.24, turn=.02), "Ties the whole car together, and saves it in a crash."),
+    "rear_notchback": ("Notchback Rear", 46, "10 iron, 2 glass", dict(rows=2), "A trunk with a proper lid. Two rows of storage."),
+    "rear_fastback": ("Fastback Rear", 44, "9 iron, 3 glass", dict(rows=1, drag=-.05), "One long slope down to the tail. A row of storage."),
+    "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02), "Long roof, big back door. Three rows of storage."),
+    "rear_panel": ("Panel Rear", 68, "16 iron", dict(rows=5, drag=.06), "No windows, all cargo. Five rows of storage."),
+    "rear_round": ("Rounded Rear", 42, "9 iron, 2 glass", dict(rows=1, drag=-.02), "Curves right down to the bumper. A row of storage."),
+    "rear_bed": ("Pickup Bed", 58, "14 iron", dict(rows=3, drag=.05), "Ribbed floor, open top. Three rows of storage."),
+    "rear_flatbed": ("Flatbed", 52, "8 iron, 6 planks", dict(rows=4, drag=.05), "Oak planks on a steel deck. Four rows of storage."),
+    "rear_tube": ("Tube Rear", 18, "8 bars", dict(drag=.04), "Bent tube around whatever's back there."),
+    "taillights_block": ("Block Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Wide red blocks with an amber square."),
+    "taillights_round": ("Round Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Afterburners."),
+    "taillights_bar": ("Taillight Bar", 4, "1 iron, 2 glass, 1 red, 2 redstone", dict(), "One line of light from side to side."),
+    "taillights_tall": ("Tall Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Stood on end, in the corners."),
+    "taillights_fin": ("Fins", 9, "4 iron, 1 glass, 1 red, 1 redstone", dict(), "Tail fins with rocket lamps in them."),
+    "taillights_smoked": ("Smoked Taillights", 3, "1 iron, 1 glass, 1 black, 1 redstone", dict(), "Dark until you brake."),
+    "taillights_trailer": ("Trailer Taillights", 2, "1 iron, 1 red, 1 redstone", dict(), "Two bolt-on lamps from a farm shop."),
+    "bumper_rear_chrome": ("Chrome Rear Bumper", 13, "5 iron", dict(armor=.05), "Heavy, shiny and square."),
+    "bumper_rear_smooth": ("Smooth Rear Bumper", 8, "3 iron, 1 slime", dict(armor=.03), "Painted to match, or not."),
+    "bumper_rear_sport": ("Diffuser Rear Bumper", 8, "4 iron, 2 coal", dict(armor=.02, down=.03), "Fins underneath, for the air."),
+    "bumper_rear_steel": ("Steel Step Bumper", 24, "8 iron", dict(armor=.08), "Diamond plate, and something to stand on."),
+    "bumper_rear_tube": ("Tube Rear Bumper", 11, "5 bars", dict(armor=.05), "Bent pipe."),
+    "bumper_rear_split": ("Split Rear Bumper", 8, "4 iron", dict(armor=.03), "Two little ones."),
+    "spoiler_lip": ("Lip Spoiler", 2, "1 iron", dict(down=.02), "You have to look twice."),
+    "spoiler_ducktail": ("Ducktail Spoiler", 5, "2 iron", dict(down=.035), "Kicks up at the back."),
+    "spoiler_wing": ("Wing", 7, "3 iron", dict(down=.05, drag=.01), "On two legs."),
+    "spoiler_gt": ("GT Wing", 8, "3 iron, 4 coal, 1 gold", dict(down=.09, drag=.03), "Carbon, on swan-neck stands, and very serious."),
+    "spoiler_whale": ("Whale Tail", 9, "4 iron", dict(down=.05, drag=.01), "A shelf with a rubber edge."),
+    "spoiler_box": ("Box Wing", 10, "5 iron", dict(down=.07, drag=.03), "Two planes and side plates."),
+    "mirror_door": ("Door Mirrors", 2, "1 iron, 1 glass", dict(), "Painted shells."),
+    "mirror_chrome": ("Chrome Mirrors", 2, "1 iron, 1 glass, 1 nugget", dict(), "Round, on bright stalks."),
+    "mirror_race": ("Race Mirrors", 1, "1 iron, 1 glass, 1 coal", dict(drag=-.005), "Tiny."),
+    "mirror_truck": ("Truck Mirrors", 5, "2 iron, 2 glass", dict(drag=.01), "Tall ones, for seeing round a trailer."),
+    "mirror_camera": ("Camera Mirrors", 1, "1 iron, 1 glass, 1 redstone", dict(drag=-.01), "Not mirrors at all."),
+    "roofext_rack": ("Roof Rack", 14, "4 bars", dict(rows=1, drag=.03), "A row more storage, on the roof."),
+    "roofext_lightbar": ("Light Bar", 7, "2 iron, 2 glass, 2 glowstone", dict(drag=.01), "Five lamps across the roof."),
+    "roofext_spare": ("Roof Spare", 22, "1 iron, 1 tire", dict(drag=.03), "A spare tire and a shovel, strapped down."),
+    "roofext_box": ("Roof Box", 16, "4 iron, 1 chest", dict(rows=2, drag=.04), "Two rows more storage."),
+    "roofext_surf": ("Surfboards", 9, "3 planks, 1 white, 1 string", dict(drag=.02), "Two of them. Any day now."),
+    "roofext_horns": ("Air Horns", 6, "3 iron, 1 gold", dict(), "They can hear you two villages over."),
+    "roofext_steer": ("Steer Horns", 4, "4 bone, 1 leather", dict(), "Off the front of a very large cow."),
+    # ---- the interior ----
+    "seat_cloth": ("Cloth Seats", 40, "6 wool, 4 iron", dict(), "A seat for everyone the frame has room for."),
+    "seat_leather": ("Leather Seats", 48, "6 leather, 4 iron", dict(), "Smells expensive."),
+    "seat_race": ("Bucket Seats", 20, "4 wool, 4 iron, 4 coal", dict(turn=.02), "Hold you in place, and weigh half as much."),
+    "seat_tuck": ("Tuck-and-Roll Seats", 52, "8 leather, 4 iron, 2 white", dict(), "Pleated by hand, in two colors."),
+    "seat_crate": ("Crate Seats", 16, "3 crate", dict(), "Better than the floor."),
+    "wheel_standard": ("Steering Wheel", 3, "2 iron, 1 leather", dict(), "Round. Turns things."),
+    "wheel_wood": ("Wood-Rim Steering Wheel", 3, "2 iron, 1 planks", dict(), "Three drilled spokes and a varnished rim."),
+    "wheel_sport": ("Sport Steering Wheel", 2, "2 iron, 1 leather, 1 red", dict(turn=.01), "Small and thick, with a red mark at the top."),
+    "wheel_yoke": ("Steering Yoke", 2, "2 iron, 1 leather, 1 redstone", dict(turn=.01), "Half a wheel. The better half."),
+    "dash_basic": ("Basic Dashboard", 12, "4 iron, 1 glass, 1 redstone", dict(), "A speedometer, and a place for the wheel to go."),
+    "dash_wood": ("Wood Dashboard", 15, "2 iron, 4 planks, 1 glass, 1 clock", dict(), "Walnut, with a clock in it."),
+    "dash_digital": ("Digital Dashboard", 11, "3 iron, 2 glass, 4 redstone, 1 quartz", dict(), "Screens from door to door."),
+    "dash_race": ("Race Dashboard", 6, "2 iron, 1 glass, 3 redstone, 2 coal", dict(), "Switches, and one big dial."),
+}
+
+KINDS = {
+    # what an id starts with: (the kind's name in the game, what a page of them is called)
+    "engine": ("engine", "Engines"), "intake": ("intake", "Intakes"), "turbo": ("boost", "Turbos and Superchargers"),
+    "supercharger": ("boost", "Turbos and Superchargers"), "ignition": ("ignition", "Ignitions"), "alternator": ("alternator", "Alternators"),
+    "radiator": ("radiator", "Radiators"), "battery": ("battery", "Batteries"), "nitrous": ("nitrous", "Nitrous"), "tank": ("tank", "Fuel Tanks and Battery Packs"),
+    "pack": ("tank", "Fuel Tanks and Battery Packs"), "pump": ("pump", "Fuel Pumps"), "transmission": ("transmission", "Transmissions"),
+    "drive": ("drivetrain", "Drivetrains"), "diff": ("differential", "Differentials"), "exhaust": ("exhaust", "Exhausts"),
+    "steering": ("steering", "Steering"), "suspension": ("suspension", "Suspension"), "sway_bar": ("sway_bar", "Sway Bars"),
+    "brake": ("brake", "Brakes"), "rim": ("rim", "Wheels"), "tire": ("tire", "Tires"), "front": ("front", "Front Ends"), "grille": ("grille", "Grilles"),
+    "lights": ("headlights", "Headlights"), "bumper_front": ("front_bumper", "Front Bumpers"), "hood": ("hood", "Hoods"),
+    "fenders": ("fenders", "Fenders"), "windshield": ("windshield", "Windshields and Windows"), "door": ("door", "Doors"), "roof": ("roof", "Roofs"),
+    "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "taillights": ("taillights", "Taillights"),
+    "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
+    "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
+}
+
+
+def kind(id):
+    """What kind of part `id` is, as the game names it."""
+    for n in (2, 1):
+        k = "_".join(id.split("_")[:n])
+        if k in KINDS:
+            return KINDS[k][0]
+    raise KeyError(id)
+
+
+KIND_NAMES = {k: name for k, name in KINDS.values()}

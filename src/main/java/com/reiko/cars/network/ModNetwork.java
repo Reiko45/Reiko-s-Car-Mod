@@ -52,6 +52,7 @@ public final class ModNetwork {
         registrar.playToServer(PumpActionPayload.TYPE, PumpActionPayload.STREAM_CODEC, ModNetwork::handlePump);
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
+        registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
@@ -386,10 +387,10 @@ public final class ModNetwork {
                 case LotActionPayload.RENT -> car == null ? ShopActionResult.fail(nothing)
                         : com.reiko.cars.rental.RentalService.rent(player, menu.desk(), car, payload.value(), payload.expected(), payload.payment());
                 case LotActionPayload.SET_RENT -> {
-                    if (payload.value() < 0 || payload.value() >= CarType.values().length) {
+                    if (payload.value() < 0 || payload.value() >= CarType.PRESETS.length) {
                         yield ShopActionResult.fail(Component.literal("?"));
                     }
-                    ShopActionResult set = com.reiko.cars.rental.RentalService.setPrice(player, menu.desk(), CarType.values()[payload.value()],
+                    ShopActionResult set = com.reiko.cars.rental.RentalService.setPrice(player, menu.desk(), CarType.PRESETS[payload.value()],
                             payload.text());
                     if (set.success()) {
                         com.reiko.cars.rental.RentalMenu.open(player, menu.desk()); // reopen so the screen shows the new prices
@@ -464,10 +465,10 @@ public final class ModNetwork {
             case SaleActionPayload.OFF_SALE -> car == null ? ShopActionResult.fail(Component.translatable("sale.reikocars.nothing_picked"))
                     : SaleService.takeOffSale(player, car);
             case SaleActionPayload.SET_OFFER -> {
-                if (payload.carType() < 0 || payload.carType() >= CarType.values().length) {
+                if (payload.carType() < 0 || payload.carType() >= CarType.PRESETS.length) {
                     yield ShopActionResult.fail(Component.literal("?"));
                 }
-                ShopActionResult set = SaleService.setOffer(player, menu.lot(), CarType.values()[payload.carType()], payload.text());
+                ShopActionResult set = SaleService.setOffer(player, menu.lot(), CarType.PRESETS[payload.carType()], payload.text());
                 if (set.success()) {
                     DealershipMenu.open(player, menu.lot()); // reopen so the screen shows the new offers
                 }
@@ -610,8 +611,20 @@ public final class ModNetwork {
             case CarActionPayload.SIGNAL_RIGHT -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.RIGHT);
             case CarActionPayload.HAZARDS -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.HAZARDS);
             case CarActionPayload.RADIO -> com.reiko.cars.radio.RadioMenu.open(player, car);
+            case CarActionPayload.NITROUS_ON, CarActionPayload.NITROUS_OFF -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    custom.holdNitrous(payload.action() == CarActionPayload.NITROUS_ON);
+                }
+            }
             default -> {
             }
+        }
+    }
+
+    private static void handleCustomCar(CustomCarActionPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
+                && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
         }
     }
 

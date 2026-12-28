@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:bumper_front_plow"
+  }
+}

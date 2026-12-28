@@ -14,7 +14,11 @@ public final class ModDataSerializers {
     /** Made here, before any car is, since entity data ids are handed out when the car class loads. */
     public static final EntityDataSerializer<CarCondition> CONDITION = EntityDataSerializer.forValueType(CarCondition.STREAM_CODEC);
 
+    /** What's fitted to a custom car. */
+    public static final EntityDataSerializer<com.reiko.cars.custom.Build> BUILD = EntityDataSerializer.forValueType(com.reiko.cars.custom.Build.STREAM_CODEC);
+
     static {
+        SERIALIZERS.register("custom_build", () -> BUILD);
         SERIALIZERS.register("car_condition", () -> CONDITION);
     }
 

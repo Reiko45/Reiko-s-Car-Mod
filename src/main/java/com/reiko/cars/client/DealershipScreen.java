@@ -103,7 +103,7 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
             offerType = reopenType;
         }
         reopenOffersAt = null;
-        offerBox.setValue(plain(menu.offer(CarType.values()[offerType])));
+        offerBox.setValue(plain(menu.offer(CarType.PRESETS[offerType])));
         selectTab(tab);
     }
 
@@ -126,8 +126,8 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     }
 
     private void pickType(int step) {
-        offerType = Math.floorMod(offerType + step, CarType.values().length);
-        offerBox.setValue(plain(menu.offer(CarType.values()[offerType])));
+        offerType = Math.floorMod(offerType + step, CarType.PRESETS.length);
+        offerBox.setValue(plain(menu.offer(CarType.PRESETS[offerType])));
     }
 
     private void selectTab(int selected) {
@@ -258,7 +258,7 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     }
 
     private void renderOffers(GuiGraphics graphics) {
-        CarType type = CarType.values()[offerType];
+        CarType type = CarType.PRESETS[offerType];
         Component name = Component.translatable("entity.reikocars." + type.id());
         graphics.renderFakeItem(carStack(type, type.defaultColor), (imageWidth - 16) / 2 - font.width(name) / 2 - 10, TOP);
         graphics.drawString(font, name, (imageWidth - 16) / 2 - font.width(name) / 2 + 10, TOP + 4, LABEL_COLOR, false);
@@ -270,7 +270,7 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
         // What it's buying now.
         MutableComponent buying = Component.empty();
         int count = 0;
-        for (CarType each : CarType.values()) {
+        for (CarType each : CarType.PRESETS) {
             long offer = menu.offer(each);
             if (offer > 0) {
                 if (count++ > 0) {

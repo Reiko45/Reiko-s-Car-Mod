@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * A parked-away car. Use it on the ground to put the car down facing the way you look; it keeps the fuel, wear and
  * paint it had when it was picked up. Whoever puts it down owns it.
  */
-public final class CarItem extends Item {
+public class CarItem extends Item {
     private final CarType type;
 
     public CarItem(CarType type, Properties properties) {
@@ -149,6 +149,9 @@ public final class CarItem extends Item {
         }
         if (!level.isClientSide) {
             car.setUpgrades(stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK)); // before the fuel: the tank's size
+            if (car instanceof com.reiko.cars.custom.CustomCar custom) {
+                custom.setUpFrom(stack); // its parts, the fuel tank among them
+            }
             car.setFuel(fuelOf(stack));
             car.setWater(stack.getOrDefault(ModDataComponents.WATER.get(), 0));
             car.setCondition(conditionOf(stack));

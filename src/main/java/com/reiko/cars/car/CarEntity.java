@@ -262,7 +262,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         super(entityType, level);
         this.type = type;
         this.blocksBuilding = true;
-        this.bed = new SimpleContainer(Math.max(1, type.storageRows) * 9) {
+        this.bed = new SimpleContainer((type.isCustom() ? 6 : Math.max(1, type.storageRows)) * 9) {
             @Override
             public boolean stillValid(Player player) {
                 return CarEntity.this.isAlive() && player.distanceToSqr(CarEntity.this) < 64.0;
@@ -327,6 +327,183 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return headlights;
     }
 
+    // ---- what it can do: its type's, except for a car built by hand, which is worked out from its parts ----
+
+    /** Top speed on a road, in blocks a tick. */
+    public double topSpeed() {
+        return type.topSpeed;
+    }
+
+    /** Speed gained each tick from a standstill. */
+    public double acceleration() {
+        return type.acceleration;
+    }
+
+    /** Speed the brakes take off each tick. */
+    public double braking() {
+        return type.braking;
+    }
+
+    public double reverseSpeed() {
+        return type.reverseSpeed;
+    }
+
+    /** Degrees a tick at full lock. */
+    public double turnRate() {
+        return type.turnRate;
+    }
+
+    /** MJ burned for each block driven. */
+    public double fuelPerBlock() {
+        return type.fuelPerBlock;
+    }
+
+    /** What its tank (or battery) holds before any tuning, in MJ. */
+    public double baseTank() {
+        return type.tankCapacity();
+    }
+
+    public FuelType fuelType() {
+        return type.fuel();
+    }
+
+    public boolean isElectric() {
+        return fuelType().isElectric();
+    }
+
+    /** Whether it keeps its speed (and spares its tires) off the road. */
+    public boolean offRoad() {
+        return type.offRoad;
+    }
+
+    /** What share of its speed it keeps off the road. */
+    protected double offRoadSpeed() {
+        return upgrades().offRoad(offRoad() ? 1.0 : CarsConfig.get(CarsConfig.OFF_ROAD_SPEED));
+    }
+
+    /** The kind of tires it's on, for the weather. */
+    public com.reiko.cars.tuning.Upgrades.Tires tireKind() {
+        return upgrades().tires();
+    }
+
+    /** What the tires grip with on a dry road, against ordinary ones. */
+    protected double tireGrip() {
+        return 1.0;
+    }
+
+    public int seatCount() {
+        return type.seatCount();
+    }
+
+    /** Where seat {@code index}'s passenger is attached: see {@link CarType#seatOffset}. */
+    public Vec3 seatOffset(int index) {
+        return type.seatOffset(index);
+    }
+
+    public int storageRows() {
+        return type.storageRows;
+    }
+
+    public String storageKey() {
+        return type.storageKey();
+    }
+
+    public double wheelRadius() {
+        return type.wheelRadius();
+    }
+
+    public boolean hasTowBall() {
+        return type.hasTowBall();
+    }
+
+    /** Whether it can pull any trailer at all. */
+    public boolean canTowTrailers() {
+        return type.isTractor() || hasTowBall();
+    }
+
+    public boolean canTow(com.reiko.cars.trailer.TrailerType trailer) {
+        return trailer.isSemiTrailer() ? type.isTractor() : hasTowBall();
+    }
+
+    /** How much of its speed it keeps pulling a trailer, and how much of its acceleration. */
+    protected double towedSpeed() {
+        return 0.9;
+    }
+
+    protected double towedAcceleration() {
+        return 0.7;
+    }
+
+    /** Where a trailer hitches: see {@link CarType#hitchOffset}. */
+    public Vec3 hitchOffset() {
+        return type.hitchOffset();
+    }
+
+    /** Where its exhaust stacks' tops are, if it has any: see {@link CarType#exhaustStacks}. */
+    public List<Vec3> exhaustStacks() {
+        return type.exhaustStacks();
+    }
+
+    /** Whether the exhaust smokes (a finished car's always does). */
+    protected boolean hasExhaustSmoke() {
+        return !isElectric();
+    }
+
+    public float enginePitch() {
+        return type.enginePitch();
+    }
+
+    /** How loud its engine is, against an ordinary car's. */
+    public float engineVolume() {
+        return 1.0F;
+    }
+
+    public float hornPitch() {
+        return type.hornPitch();
+    }
+
+    /** Whether its riders sit in the open. */
+    public boolean openTop() {
+        return type.openTop();
+    }
+
+    /** Whether it can be driven at all: false for a car built by hand until everything it needs is on it and tight. */
+    public boolean canRun() {
+        return true;
+    }
+
+    /** What to tell a driver whose car can't run. */
+    protected Component cantRunMessage() {
+        return Component.empty();
+    }
+
+    /** How fast its tires wear, against a stock car's. */
+    protected double tireWear() {
+        return upgrades().tireWear();
+    }
+
+    /** How fast its engine wears, against a stock car's. */
+    protected double engineWear() {
+        return upgrades().engineWear();
+    }
+
+    /** How much of a crash's damage gets through to it: less with a roll cage and strong bumpers. */
+    protected double crashShare() {
+        return 1.0;
+    }
+
+    /** Called on the server after a crash that did it damage. */
+    protected void crashed(double impact, double angle) {
+    }
+
+    /** The rest of a car's tick on the server, once it's burned its fuel and worn its parts driving {@code moved} blocks. */
+    protected void afterDriving(double moved) {
+    }
+
+    /** The rest of a car's tick on a client. */
+    protected void afterClientTick() {
+    }
+
     // ---- fuel ----
 
     /** MJ in the tank. Exact on the server; on clients, accurate to within a few hundred MJ. */
@@ -336,7 +513,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** What its tank (or battery) holds, in MJ: as it came, or bigger with a fuel tank upgrade. */
     public double tankCapacity() {
-        return type.tankCapacity() * upgrades().tankSize();
+        return baseTank() * upgrades().tankSize();
     }
 
     /** 0 to 1. */
@@ -464,7 +641,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public boolean hasPart(Part part) {
         return switch (part) {
-            case OIL -> !type.isElectric();
+            case OIL -> !isElectric();
             case GLASS -> !type.isBike();
             case TIRES -> !type.isTracked();
             default -> true;
@@ -479,7 +656,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Diesel trucks are heavy-duty. */
     @Override
     public boolean isHeavy() {
-        return type.fuel() == FuelType.DIESEL;
+        return fuelType() == FuelType.DIESEL;
     }
 
     @Override
@@ -587,7 +764,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double load = trailer() != null ? 1.4 : towed() != null ? 1.3 : 1.0;
         if ((brakeSpeed > 0.0F || skidSpeed > 0.0F) && tickCount - lastBrakeReport >= REPORT_INTERVAL) {
             // At most what the brakes could take off in two seconds.
-            double most = type.braking * 1.5 * 40;
+            double most = braking() * 1.5 * 40;
             double braked = Mth.clamp(brakeSpeed, 0.0, most);
             double skidded = Mth.clamp(skidSpeed, 0.0, most);
             lastBrakeReport = tickCount;
@@ -603,7 +780,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (impact > 0.0F && tickCount - lastCrashReport >= REPORT_INTERVAL) {
             lastCrashReport = tickCount;
-            crash(Math.min(impact, type.topSpeed * CarsConfig.get(CarsConfig.SPEED) * 1.6), angle);
+            crash(Math.min(impact, topSpeed() * CarsConfig.get(CarsConfig.SPEED) * 1.6), angle);
         }
     }
 
@@ -612,10 +789,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      * of driving take (8 blocks' worth per block-per-tick of speed). Not with the wheels locked.
      */
     private void regenerate(double braked) {
-        if (!type.isElectric() || braked <= 0.0 || !keyedIn()) {
+        if (!isElectric() || braked <= 0.0 || !keyedIn()) {
             return;
         }
-        setFuel(fuel + braked * type.fuelPerBlock * REGEN_BLOCKS_PER_SPEED * CarsConfig.get(CarsConfig.FUEL_USE));
+        setFuel(fuel + braked * fuelPerBlock() * REGEN_BLOCKS_PER_SPEED * CarsConfig.get(CarsConfig.FUEL_USE));
     }
 
     /** MJ a full stop gives back, in blocks' worth of driving per block-per-tick of speed taken off. */
@@ -623,7 +800,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** The starter, or an electric car's chime. */
     private net.minecraft.sounds.SoundEvent startSound() {
-        return type.isElectric() ? ModSounds.EV_READY.get() : ModSounds.ENGINE_START.get();
+        return isElectric() ? ModSounds.EV_READY.get() : ModSounds.ENGINE_START.get();
     }
 
     /** A head-on crash: see {@link #crash(double, double)}. */
@@ -640,7 +817,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (impact <= CarCondition.CRASH_THRESHOLD) {
             return;
         }
-        double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE);
+        double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
         if (damage > 0.0) {
             CarCondition after = condition.afterCrash(impact, damage);
             setCondition(after.withDamage(after.damage().afterCrash(impact * Math.min(1.0, damage), angle, condition.body() - after.body(),
@@ -648,6 +825,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
+            crashed(impact, angle);
         }
         TrailerEntity towed = trailer();
         if (towed != null) {
@@ -1213,7 +1391,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         boolean was = entityData.get(DATA_KEYED);
         if (keyed != was) {
             entityData.set(DATA_KEYED, keyed);
-            if (announce && keyed && hasFuel() && !isBrokenDown()) {
+            if (announce && keyed && hasFuel() && canRun() && !isBrokenDown()) {
                 playSound(startSound(), 1.0F, 1.0F);
             }
         }
@@ -1383,7 +1561,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 }
                 return InteractionResult.sidedSuccess(level().isClientSide);
             }
-            if (type.storageRows == 0) {
+            if (storageRows() == 0) {
                 return InteractionResult.PASS;
             }
             if (!canBeUsedBy(player)) {
@@ -1426,8 +1604,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (CarsConfig.get(CarsConfig.BUCKET_FUELING) && FluidUtil.getFluidContained(held).filter(CarFuel::isFuel).isPresent()) {
             FuelType poured = FuelType.of(FluidUtil.getFluidContained(held).get());
-            if (poured != carType().fuel()) {
-                return refuse(player, Component.translatable("car.reikocars.wrong_fuel", carType().fuel().displayName(), poured.displayName()));
+            if (poured != fuelType()) {
+                return refuse(player, Component.translatable("car.reikocars.wrong_fuel", fuelType().displayName(), poured.displayName()));
             }
             if (!level().isClientSide) {
                 pourFrom(player, hand);
@@ -1484,8 +1662,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     private void openBed(ServerPlayer player) {
-        Component title = Component.translatable(type.storageKey());
-        int rows = type.storageRows;
+        Component title = Component.translatable(storageKey());
+        int rows = storageRows();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> switch (rows) {
             case 1 -> new ChestMenu(MenuType.GENERIC_9x1, id, inventory, bed, 1);
             case 2 -> new ChestMenu(MenuType.GENERIC_9x2, id, inventory, bed, 2);
@@ -1511,7 +1689,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             hornCooldown = HORN_COOLDOWN;
             level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN.get(), SoundSource.NEUTRAL, 2.0F,
-                    type.hornPitch());
+                    hornPitch());
         }
     }
 
@@ -1583,13 +1761,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Where a trailer hitches: a semi's fifth wheel, or a pickup's tow ball. */
     public Vec3 hitchPoint() {
-        return position().add(type.hitchOffset().yRot(-getYRot() * Mth.DEG_TO_RAD));
+        return position().add(hitchOffset().yRot(-getYRot() * Mth.DEG_TO_RAD));
     }
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         if (passenger instanceof TrailerEntity trailer) {
-            return type.canTow(trailer.trailerType()) && trailer() == null;
+            return canTow(trailer.trailerType()) && trailer() == null;
         }
         if (passenger instanceof CarEntity car) {
             if (type.isCrane()) {
@@ -1597,7 +1775,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             return type.isTowTruck() && towed() == null && car.carType().towableBy(type);
         }
-        return riders().size() < type.seatCount();
+        return riders().size() < seatCount();
     }
 
     /** The driver: whoever's in the first seat. */
@@ -1621,6 +1799,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (!updateKey(false)) {
                 playSound(ModSounds.LOCK.get(), 0.4F, 0.6F); // no key: nothing happens
                 tellDriver(unlicensed() ? Component.translatable("license.reikocars.cant_drive") : noKeyMessage(driver));
+            } else if (!canRun()) {
+                playSound(ModSounds.LOCK.get(), 0.4F, 0.8F);
+                tellDriver(cantRunMessage());
             } else if (hasFuel()) {
                 if (isBrokenDown()) {
                     playSound(ModSounds.BREAKDOWN.get(), 0.6F, 1.2F); // turns over, won't start
@@ -1642,7 +1823,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         int seat = Math.max(0, riders().indexOf(entity));
-        return type.seatOffset(seat).yRot(-seatYaw() * Mth.DEG_TO_RAD);
+        return seatOffset(seat).yRot(-seatYaw() * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -1692,7 +1873,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         // Out of the door on the passenger's own side, then the other side, then anywhere around the car.
         int seat = riders().indexOf(passenger);
-        double side = seat >= 0 && type.seatOffset(seat).x < 0 ? -1.0 : 1.0;
+        double side = seat >= 0 && seatOffset(seat).x < 0 ? -1.0 : 1.0;
         double reach = type.width / 2.0 + passenger.getBbWidth() / 2.0 + 0.2;
         for (double sideSign : new double[] {side, -side}) {
             Vec3 offset = new Vec3(sideSign * reach, 0.0, 0.0).yRot(-getYRot() * Mth.DEG_TO_RAD);
@@ -1835,12 +2016,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             double surface = Mth.clamp((1.0 - friction) / 0.4, 0.1, 1.0);
             com.reiko.cars.weather.RoadWeather.Condition road = com.reiko.cars.weather.RoadWeather.at(this);
             grip = road == com.reiko.cars.weather.RoadWeather.Condition.ICE || friction > 0.7F
-                    ? com.reiko.cars.weather.RoadWeather.iceGrip(surface, tuned.tires())
-                    : surface * com.reiko.cars.weather.RoadWeather.gripFactor(road, tuned.tires());
+                    ? com.reiko.cars.weather.RoadWeather.iceGrip(surface, tireKind())
+                    : surface * com.reiko.cars.weather.RoadWeather.gripFactor(road, tireKind());
         }
         CarCondition wear = condition();
-        double tires = wear.grip();
-        double top = type.topSpeed * tuned.topSpeed() * speedScale * surfaceFactor() * wear.power() * wear.drag();
+        double tires = wear.grip() * tireGrip();
+        double top = topSpeed() * tuned.topSpeed() * speedScale * surfaceFactor() * wear.power() * wear.drag();
         if (isInWater()) {
             top = Math.min(top, 0.1);
         }
@@ -1850,23 +2031,23 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (machine != null) {
             top = machine.limit(top);
         }
-        double accel = type.acceleration * tuned.acceleration() * speedScale * wear.power() * tires;
-        double brakes = type.braking * tuned.braking() * wear.braking() * tires;
+        double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires;
+        double brakes = braking() * tuned.braking() * wear.braking() * tires;
         if (machine == null && towed() != null) {
             top *= Towing.LOADED_SPEED; // a car on the back: slower, and slower to get going
             accel *= Towing.LOADED_ACCELERATION;
         }
         TrailerEntity towed = trailer();
         if (towed != null) {
-            top *= 0.9; // pulling a trailer: slower, and slower to get going
-            accel *= 0.7;
+            top *= towedSpeed(); // pulling a trailer: slower, and slower to get going
+            accel *= towedAcceleration();
             // A trailer's worn brakes and bald tires don't help stop the rig; a battered one drags.
             CarCondition trailerWear = towed.condition();
             brakes *= 0.4 + 0.6 * trailerWear.braking() * trailerWear.grip();
             top *= 0.5 + 0.5 * trailerWear.drag();
         }
         boolean anchored = machine != null && machine.anchored();
-        boolean engine = getControllingPassenger() != null && hasFuel() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
+        boolean engine = getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
         if (anchored) {
             // A crane on its outriggers stays where it is.
             speed = approach(speed, 0, 0.05);
@@ -1891,7 +2072,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 if (speed > 0.001) {
                     speed = approach(speed, 0, brakes * grip);
                 } else if (engine) {
-                    speed = Math.max(-type.reverseSpeed * speedScale, speed - accel * 0.8 * grip);
+                    speed = Math.max(-reverseSpeed() * speedScale, speed - accel * 0.8 * grip);
                 }
             } else {
                 speed = approach(speed * 0.992, 0, 0.003 * Math.max(grip, 0.3));
@@ -1915,12 +2096,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         float steerTarget = (inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F);
         steering += (steerTarget - steering) * 0.3F;
         double pace = Math.abs(speed);
-        double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / type.topSpeed));
-        float turn = (float) (steering * type.turnRate * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
+        double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / topSpeed()));
+        float turn = (float) (steering * turnRate() * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
         if (type.isTracked()) {
             // On tracks it turns on the spot, one forward and one back.
-            turn = engine && onGround() ? (float) (steering * type.turnRate * tuned.turning() * (speed < -0.01 ? -1.0 : 1.0)) : 0.0F;
+            turn = engine && onGround() ? (float) (steering * turnRate() * tuned.turning() * (speed < -0.01 ? -1.0 : 1.0)) : 0.0F;
         }
         // A car bent on one side pulls that way, and the driver has to hold it straight.
         turn += (float) (wear.damage().pull() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.0));
@@ -2037,7 +2218,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!isOffRoad()) {
             return 1.0;
         }
-        return upgrades().offRoad(type.offRoad ? 1.0 : CarsConfig.get(CarsConfig.OFF_ROAD_SPEED));
+        return offRoadSpeed();
     }
 
     /** On asphalt. */
@@ -2122,14 +2303,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             com.reiko.cars.advancement.CarAdvancements.drove(player, this, moved);
         }
         double load = trailer() != null ? 1.4 : towed() != null ? 1.3 : 1.0;
-        if (driver != null && fuel > 0 && !isBrokenDown() && keyedIn()) {
+        if (driver != null && fuel > 0 && canRun() && !isBrokenDown() && keyedIn()) {
             haul(driver, moved);
             // An electric car draws next to nothing standing still.
-            double burn = moved * type.fuelPerBlock * load * CarsConfig.get(CarsConfig.FUEL_USE) * condition.fuelUse() * upgrades().fuelUse()
-                    + (type.isElectric() ? 0.0 : CarsConfig.get(CarsConfig.IDLE_FUEL_USE));
+            double burn = moved * fuelPerBlock() * load * CarsConfig.get(CarsConfig.FUEL_USE) * condition.fuelUse() * upgrades().fuelUse()
+                    + (isElectric() ? 0.0 : CarsConfig.get(CarsConfig.IDLE_FUEL_USE));
             setFuel(fuel - burn);
             if (fuel <= 0 && driver instanceof Player player) {
-                player.displayClientMessage(Component.translatable(type.isElectric() ? "car.reikocars.battery_flat" : "car.reikocars.out_of_fuel"),
+                player.displayClientMessage(Component.translatable(isElectric() ? "car.reikocars.battery_flat" : "car.reikocars.out_of_fuel"),
                         true);
                 if (player instanceof net.minecraft.server.level.ServerPlayer driven) {
                     com.reiko.cars.advancement.CarAdvancements.award(driven, "out_of_fuel");
@@ -2137,14 +2318,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         }
         if (driver != null && moved > 0.0) {
-            double tires = isOnRoad() ? 0.75 : isOffRoad() ? (type.offRoad ? 1.5 : 2.5) : 1.0;
-            com.reiko.cars.tuning.Upgrades tuned = upgrades();
-            CarCondition worn = condition.afterDriving(moved, tires * tuned.tireWear(), load, CarsConfig.get(CarsConfig.WEAR));
-            if (tuned.engineWear() != 1.0) {
+            double tires = isOnRoad() ? 0.75 : isOffRoad() ? (offRoad() ? 1.5 : 2.5) : 1.0;
+            CarCondition worn = condition.afterDriving(moved, tires * tireWear(), load, CarsConfig.get(CarsConfig.WEAR));
+            double engineWear = engineWear();
+            if (engineWear != 1.0) {
                 // A tuned engine wears faster.
-                worn = worn.with(Part.ENGINE, (float) (condition.engine() - (condition.engine() - worn.engine()) * tuned.engineWear()));
+                worn = worn.with(Part.ENGINE, (float) (condition.engine() - (condition.engine() - worn.engine()) * engineWear));
             }
-            setCondition(type.isElectric() ? worn.with(Part.OIL, 1.0F) : worn); // no oil in an electric motor
+            setCondition(isElectric() ? worn.with(Part.OIL, 1.0F) : worn); // no oil in an electric motor
         }
         com.reiko.cars.wash.Dirt.tick(this, moved, driver != null);
         com.reiko.cars.weather.CarWeather.tick(this, moved);
@@ -2154,6 +2335,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (moved > 0.3) {
             runOver(driver, moved);
         }
+        afterDriving(moved);
     }
 
     /** Blocks driven with a loaded trailer since the last Trucker pay (not saved). */
@@ -2240,14 +2422,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         Vec3 delta = position().subtract(xo, yo, zo);
         measuredSpeed = delta.dot(forward());
         wheelAngleO = wheelAngle;
-        wheelAngle += (float) (measuredSpeed / type.wheelRadius());
+        wheelAngle += (float) (measuredSpeed / wheelRadius());
         steerAngleO = steerAngle;
         float target;
         if (isControlledByLocalInstance()) {
             target = steering * 0.5F;
         } else {
             // Other players' cars: guess the steering from how fast the car is turning.
-            target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / type.turnRate * 0.5F, -0.5F, 0.5F);
+            target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / turnRate() * 0.5F, -0.5F, 0.5F);
         }
         steerAngle += (target - steerAngle) * 0.4F;
         leanO = lean;
@@ -2259,11 +2441,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
 
         engineSmoke();
+        afterClientTick();
         com.reiko.cars.weather.TireSpray.tick(this, measuredSpeed);
-        if (isEngineRunning() && tickCount % 3 == 0 && !type.isElectric()) {
-            if (!type.exhaustStacks().isEmpty()) {
+        if (isEngineRunning() && tickCount % 3 == 0 && hasExhaustSmoke()) {
+            if (!exhaustStacks().isEmpty()) {
                 // Out of the tops of its exhaust stacks (the semi's behind the cab, the tractor's on the hood).
-                for (Vec3 local : type.exhaustStacks()) {
+                for (Vec3 local : exhaustStacks()) {
                     Vec3 stack = local.yRot(-getYRot() * Mth.DEG_TO_RAD);
                     level().addParticle(ParticleTypes.SMOKE, getX() + stack.x, getY() + stack.y, getZ() + stack.z, 0.0, 0.06, 0.0);
                 }
@@ -2291,7 +2474,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (tickCount % (dead ? 8 : bad ? 2 : 5) != 0) {
             return;
         }
-        if (type.isElectric()) {
+        if (isElectric()) {
             // A worn electric motor sparks rather than smokes.
             double along = type.isBike() ? 0.3 : type.length * 0.3;
             Vec3 at = forward().scale(along);
@@ -2312,7 +2495,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Someone's driving, there's fuel and nothing's worn out. */
     public boolean isEngineRunning() {
-        return getControllingPassenger() != null && hasFuel() && !isBrokenDown() && keyedIn();
+        return getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn();
     }
 
     /** Speed along the heading in blocks per tick, as seen on this client. */
@@ -2463,7 +2646,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!level().isClientSide && reason.shouldDestroy() && type.storageRows > 0) {
+        if (!level().isClientSide && reason.shouldDestroy() && storageRows() > 0) {
             Containers.dropContents(level(), this, bed);
         }
         if (!level().isClientSide && reason.shouldDestroy()) {
@@ -2600,7 +2783,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             shopPrices.forEach((item, cents) -> prices.putLong(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString(), cents));
             tag.put("ShopPrices", prices);
         }
-        if (type.storageRows > 0) {
+        if (storageRows() > 0) {
             tag.put("Bed", bed.createTag(registryAccess()));
         }
         tag.putInt("Radio", radioState());
@@ -2666,7 +2849,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         radioDisc.setItem(0, tag.contains("RadioDisc") ? ItemStack.parse(registryAccess(), tag.get("RadioDisc")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
         entityData.set(DATA_RADIO_START, tag.getLong("RadioStart")); // after the disc, which would otherwise restart it
-        if (type.storageRows > 0 && tag.contains("Bed", Tag.TAG_LIST)) {
+        if (storageRows() > 0 && tag.contains("Bed", Tag.TAG_LIST)) {
             bed.fromTag(tag.getList("Bed", Tag.TAG_COMPOUND), registryAccess());
         }
         condition = tag.contains("Condition") ? CarCondition.CODEC.parse(NbtOps.INSTANCE, tag.get("Condition")).result().orElse(CarCondition.NEW)

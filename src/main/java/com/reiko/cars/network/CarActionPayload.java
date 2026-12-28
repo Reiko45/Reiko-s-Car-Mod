@@ -20,6 +20,9 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int HAZARDS = 6;
     /** Open the radio. */
     public static final int RADIO = 7;
+    /** A custom car's nitrous, for as long as its key's held. */
+    public static final int NITROUS_ON = 8;
+    public static final int NITROUS_OFF = 9;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

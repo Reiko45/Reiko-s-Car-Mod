@@ -28,17 +28,17 @@ public final class CarTank implements IFluidHandler {
     /** Room left, in buckets of light fuel. */
     @Override
     public int getTankCapacity(int tank) {
-        return car.carType().tankBuckets * 1000;
+        return (int) Math.round(car.baseTank() / car.fuelType().bucketEnergy * 1000.0);
     }
 
     @Override
     public boolean isFluidValid(int tank, FluidStack stack) {
-        return CarFuel.runs(car.carType(), stack);
+        return CarFuel.runs(car, stack);
     }
 
     @Override
     public int fill(FluidStack resource, FluidAction action) {
-        if (!CarFuel.runs(car.carType(), resource) || car.level().isClientSide) {
+        if (!CarFuel.runs(car, resource) || car.level().isClientSide) {
             return 0;
         }
         int amount = Math.min(resource.getAmount(), CarFuel.millibucketsThatFit(resource, car.fuelRoom()));
