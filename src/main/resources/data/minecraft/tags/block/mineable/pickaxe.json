@@ -38,6 +38,10 @@
     "reikocars:garage_button",
     "reikocars:scrap_heap",
     "reikocars:crushed_car",
-    "reikocars:corrugated_fence"
+    "reikocars:corrugated_fence",
+    "reikocars:paint_booth",
+    "reikocars:booth_floor",
+    "reikocars:booth_wall",
+    "reikocars:booth_light"
   ]
 }

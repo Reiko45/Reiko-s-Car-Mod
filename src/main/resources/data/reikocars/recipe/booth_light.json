@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "tag": "c:glass_panes"
+    },
+    "G": {
+      "tag": "c:dusts/glowstone"
+    },
+    "W": {
+      "item": "reikocars:booth_wall"
+    }
+  },
+  "pattern": [
+    "P",
+    "G",
+    "W"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:booth_light"
+  }
+}

@@ -87,6 +87,8 @@ public final class DevShowcase {
     private static final BlockPos PUMP = new BlockPos(4, -60, 6);
     private static final BlockPos PUMP2 = new BlockPos(8, -60, 6);
     private static boolean worldRequested;
+    /** Whether the player's hand's in the pictures. */
+    private static boolean showHand;
     private static int tick = -1;
     private static final List<Step> STEPS = new ArrayList<>();
 
@@ -239,7 +241,7 @@ public final class DevShowcase {
         }
         tick++;
         if (CLEAN) {
-            minecraft.gameRenderer.setRenderHand(false);
+            minecraft.gameRenderer.setRenderHand(showHand);
             minecraft.getToasts().clear();
             if (tick == 1) {
                 minecraft.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
@@ -1473,7 +1475,128 @@ public final class DevShowcase {
         return com.reiko.cars.paint.Paint.finish(paint).id();
     }
 
+    /** A booth 9 by 11 inside, open to the south, with its console in a corner; {@code floor} is where its middle is. */
+    private static void booth(ServerLevel level, BlockPos floor) {
+        BlockState wall = ModBlocks.BOOTH_WALL.get().defaultBlockState();
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -6; z <= 5; z++) {
+                for (int y = 0; y <= 5; y++) {
+                    boolean side = Math.abs(x) == 4 || z == -6;
+                    BlockPos at = floor.offset(x, y, z);
+                    boolean lamp = Math.floorMod(z, 3) == 1;
+                    if (y == 5) {
+                        level.setBlockAndUpdate(at, lamp && Math.abs(x) == 2 ? ModBlocks.BOOTH_LIGHT.get().defaultBlockState()
+                                .setValue(com.reiko.cars.paint.BoothLightBlock.FACING, Direction.DOWN) : wall);
+                    } else if (side && z == -6 && Math.abs(x) < 4) {
+                        level.setBlockAndUpdate(at, wall);
+                    } else if (side) {
+                        level.setBlockAndUpdate(at, lamp && (y == 2 || y == 3) ? ModBlocks.BOOTH_LIGHT.get().defaultBlockState()
+                                .setValue(com.reiko.cars.paint.BoothLightBlock.FACING, x < 0 ? Direction.EAST : Direction.WEST) : wall);
+                    } else if (y == 0) {
+                        level.setBlockAndUpdate(at, ModBlocks.BOOTH_FLOOR.get().defaultBlockState());
+                    }
+                }
+            }
+        }
+        BlockState console = ModBlocks.PAINT_BOOTH.get().defaultBlockState().setValue(com.reiko.cars.paint.PaintBoothBlock.FACING, Direction.WEST);
+        level.setBlockAndUpdate(floor.offset(3, 0, -4), console);
+        level.setBlockAndUpdate(floor.offset(3, 1, -4), console.setValue(com.reiko.cars.paint.PaintBoothBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    /** The booth itself: what it looks like, its screen, a car being painted in it, and painting by hand: -Pshowcase=paint:booth. */
+    private static void boothScript() {
+        BlockPos floor = new BlockPos(0, -60, 0);
+        BlockPos console = floor.offset(3, 0, -4);
+        int shift = com.reiko.cars.paint.Paint.of(0x14A08C, com.reiko.cars.paint.PaintFinish.SHIFT, DyeColor.PURPLE);
+        int candy = com.reiko.cars.paint.Paint.of(0xE0701C, com.reiko.cars.paint.PaintFinish.CANDY, null);
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(3000);
+                booth(level, floor);
+                custom(level, CarType.SPORT_FRAME, com.reiko.cars.custom.Examples.of(CarType.SPORT_FRAME), 0.5, 0.5, 0.0F).setOwner(player);
+                booth(level, floor.offset(30, 0, 0));
+                CarEntity sedan = ModEntities.car(CarType.SEDAN).create(level);
+                sedan.moveTo(30.5, -59.8, 0.5, 0.0F, 0.0F);
+                level.addFreshEntity(sedan);
+                sedan.setOwner(player);
+            });
+        });
+        at(70, mc -> aim(mc, 0.5, -58.6, 0.0, 3.6, 1.2, 8.5));
+        at(90, mc -> shot(mc, "booth_outside"));
+        at(92, mc -> aim(mc, 3.4, -58.8, -3.6, -2.6, 0.5, 0.6));
+        at(110, mc -> shot(mc, "booth_console"));
+        java.util.function.BiConsumer<Integer, Consumer<com.reiko.cars.client.paint.PaintBoothScreen>> onScreen = (time, action) -> at(time, mc -> {
+            if (mc.screen instanceof com.reiko.cars.client.paint.PaintBoothScreen screen) {
+                action.accept(screen);
+            }
+        });
+        at(112, mc -> server(mc, player -> com.reiko.cars.paint.PaintBoothMenu.open(player, (com.reiko.cars.paint.PaintBoothBlockEntity) player.serverLevel().getBlockEntity(console))));
+        at(130, mc -> shot(mc, "booth_screen"));
+        // Chrome, then color-shift, then only the hood.
+        onScreen.accept(132, screen -> click(screen, 210 + 2 * 24 + 8, 28 + 23 + 8));
+        at(140, mc -> shot(mc, "booth_screen_chrome"));
+        onScreen.accept(141, screen -> click(screen, 210 + 3 * 24 + 8, 28 + 23 + 8));
+        onScreen.accept(142, screen -> click(screen, 210 + 2 * 15 + 3, 140 + 9 + 3));
+        onScreen.accept(143, screen -> click(screen, 261 + 5 * 9 + 3, 159 + 9 + 3));
+        at(150, mc -> shot(mc, "booth_screen_shift"));
+        onScreen.accept(152, screen -> click(screen, 210 + 3 + 3 * 15, 140 + 9 + 3));
+        onScreen.accept(153, screen -> click(screen, 210 + 1 * 24 + 8, 28 + 23 + 8));
+        onScreen.accept(154, screen -> click(screen, 8 + 39 * 2 + 8, 144));
+        at(162, mc -> shot(mc, "booth_screen_wheels"));
+        at(170, mc -> {
+            mc.player.closeContainer();
+            aim(mc, 0.5, -59.0, 0.3, 3.0, 1.3, 4.6);
+        });
+        at(175, mc -> server(mc, player -> ((com.reiko.cars.paint.PaintBoothBlockEntity) player.serverLevel().getBlockEntity(console)).start(player, shift,
+                com.reiko.cars.paint.PaintScope.WHOLE)));
+        at(215, mc -> shot(mc, "booth_spraying_1"));
+        at(250, mc -> shot(mc, "booth_spraying_2"));
+        at(330, mc -> shot(mc, "booth_done"));
+        at(332, mc -> {
+            server(mc, player -> {
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.reiko.cars.paint.SprayGunItem.filled(new ItemStack(ModItems.SPRAY_GUN.get()), candy));
+            });
+            mc.options.hideGui = false;
+            showHand = true;
+            aim(mc, 0.9, -59.6, 1.4, 1.9, 0.9, 2.2);
+        });
+        at(350, mc -> shot(mc, "booth_gun"));
+        at(352, mc -> mc.options.keyUse.setDown(true));
+        at(356, mc -> mc.options.keyUse.setDown(false));
+        at(360, mc -> shot(mc, "booth_gun_spray"));
+        at(362, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            aim(mc, 0.5, -58.6, 14.0, 1.0, 0.0, -6.0);
+        });
+        at(372, mc -> shot(mc, "booth_gun_held"));
+        at(374, mc -> {
+            showHand = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            aim(mc, 30.5, -59.0, 0.3, 3.0, 1.3, 4.6);
+        });
+        at(395, mc -> server(mc, player -> com.reiko.cars.paint.PaintBoothMenu.open(player,
+                (com.reiko.cars.paint.PaintBoothBlockEntity) player.serverLevel().getBlockEntity(console.offset(30, 0, 0)))));
+        at(410, mc -> shot(mc, "booth_screen_regular"));
+        at(415, Minecraft::stop);
+    }
+
+    /** Clicks {@code screen} at (x, y) of its panel, which is 336 by 214. */
+    private static void click(net.minecraft.client.gui.screens.Screen screen, int x, int y) {
+        double left = (screen.width - 336) / 2.0;
+        double top = (screen.height - 214) / 2.0;
+        screen.mouseClicked(left + x, top + y, 0);
+        screen.mouseReleased(left + x, top + y, 0);
+    }
+
     private static void paintScript(List<String> what) {
+        if (what.contains("booth")) {
+            boothScript();
+            return;
+        }
         int count = PAINTS.length;
         int[] rows = {what.contains("day") ? 0 : -1, what.contains("roof") ? 1 : -1, what.contains("colors") ? 2 : -1, what.contains("regular") ? 3 : -1};
         java.util.function.IntFunction<Vec3> place = i -> new Vec3((i % count - 4) * 8.0, -60.0, new double[] {0.0, 26.0, -22.0, -44.0}[i / count]);

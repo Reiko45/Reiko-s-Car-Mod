@@ -29,6 +29,7 @@ import java.util.UUID;
  * {@code job_tow}...). For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
  * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
  * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
+ * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For
  * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores).
  */
 @EventBusSubscriber(modid = ReikoCars.MODID)

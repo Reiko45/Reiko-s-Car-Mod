@@ -1,6 +1,9 @@
 package com.reiko.cars.paint;
 
 import com.reiko.cars.registry.ModDataComponents;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -110,5 +113,22 @@ public final class Paint {
         DyeColor second = second(paint);
         return second == null ? name : name.append(CommonComponents.SPACE).append(Component.translatable("paint.reikocars.second",
                 Component.translatable("color.minecraft." + second.getName())));
+    }
+
+    /** A paint in a line of text: a dab of its color, and its finish. */
+    public static Component swatch(int paint) {
+        return Component.literal("\u2588\u2588 ").withColor(rgb(paint)).append(describe(paint).copy().withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(" " + hex(paint)).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static String hex(int paint) {
+        return String.format(Locale.ROOT, "#%06X", rgb(paint));
+    }
+
+    /** Adds {@code stack}'s finish to its tooltip, if it has one that's worth telling. */
+    public static void addTo(List<Component> tooltip, ItemStack stack) {
+        if (stack.has(ModDataComponents.PAINT_COAT.get())) {
+            tooltip.add(swatch(on(stack, 0)));
+        }
     }
 }

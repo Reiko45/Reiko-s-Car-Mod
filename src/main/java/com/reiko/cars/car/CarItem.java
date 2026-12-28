@@ -229,6 +229,7 @@ public class CarItem extends Item {
         if (stack.has(ModDataComponents.LOCK.get())) {
             tooltip.add(Component.translatable("item.reikocars.car.keyed").withStyle(ChatFormatting.DARK_GRAY));
         }
+        Paint.addTo(tooltip, stack);
         String plate = stack.get(ModDataComponents.PLATE.get());
         if (plate != null && !plate.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.car.plate", plate).withStyle(ChatFormatting.GRAY));

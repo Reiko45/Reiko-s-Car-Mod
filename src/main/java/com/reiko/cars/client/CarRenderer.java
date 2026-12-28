@@ -127,14 +127,15 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         int overlay = OverlayTexture.NO_OVERLAY;
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
+        int paint = trying == null ? car.color() : trying;
         PaintShine shine = model.shine;
         glass.measure(shine);
         shine.begin(poseStack.last(), light);
-        model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, car.color());
+        model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, paint);
         boolean shines = near && PaintShine.isOn();
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
-            if (shines && model.wears(coat, car.color())) {
-                model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, car.color());
+            if (shines && model.wears(coat, paint)) {
+                model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, paint);
             }
         }
         model.renderLivery(poseStack, painted -> bent(wrecked, buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
@@ -238,6 +239,36 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     /** {@code consumer}, bent by the crash damage (and whatever else {@code mode} does: see {@link CarWreck}) if the car has any. */
     private com.mojang.blaze3d.vertex.VertexConsumer bent(boolean wrecked, com.mojang.blaze3d.vertex.VertexConsumer consumer, int mode) {
         return wrecked ? wreck.bend(consumer, mode) : consumer;
+    }
+
+    /** The paint to draw a car in instead of its own, while a screen shows what it'd look like; or null. */
+    @org.jetbrains.annotations.Nullable
+    private static Integer trying;
+
+    /**
+     * Draws {@code car} on a screen in {@code paint}: about (cx, cy), {@code width} from end to end, turned to {@code yaw} degrees and seen
+     * a little from above.
+     */
+    public static void preview(net.minecraft.client.gui.GuiGraphics graphics, CarEntity car, int paint, float cx, float cy, float width, float yaw) {
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 150.0F);
+        float scale = width / Math.max(2.4F, Math.max(car.carType().length * 0.94F, car.carType().height * 1.9F));
+        pose.scale(scale, scale, -scale);
+        pose.mulPose(Axis.ZP.rotation((float) Math.PI));
+        pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
+        pose.translate(0.0F, -car.carType().height * 0.5F, 0.0F);
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        trying = paint;
+        try {
+            net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(car).render(car, yaw, 1.0F, pose, graphics.bufferSource(),
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            graphics.flush();
+        } finally {
+            trying = null;
+        }
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+        pose.popPose();
     }
 
     /** How near (in blocks) a vehicle's small parts are drawn: past this they're about a pixel on the screen. */

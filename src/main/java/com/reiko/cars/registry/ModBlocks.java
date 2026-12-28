@@ -10,6 +10,7 @@ import com.reiko.cars.parking.ParkingMeterBlock;
 import com.reiko.cars.toll.TollBoothBlock;
 import com.reiko.cars.toll.TollGateBlock;
 import com.reiko.cars.workbench.CarWorkbenchBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -84,6 +85,36 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+
+    /** A Paint Booth's console, two blocks tall, and what the booth round it is built from: only the floor's a must. */
+    public static final DeferredBlock<com.reiko.cars.paint.PaintBoothBlock> PAINT_BOOTH = BLOCKS.register("paint_booth",
+            () -> new com.reiko.cars.paint.PaintBoothBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 4)));
+    public static final DeferredBlock<com.reiko.cars.paint.BoothFloorBlock> BOOTH_FLOOR = BLOCKS.register("booth_floor",
+            () -> new com.reiko.cars.paint.BoothFloorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+    public static final DeferredBlock<Block> BOOTH_WALL = BLOCKS.registerSimpleBlock("booth_wall", BlockBehaviour.Properties.of()
+            .mapColor(MapColor.SNOW)
+            .strength(2.0F, 6.0F)
+            .requiresCorrectToolForDrops()
+            .sound(SoundType.METAL));
+    public static final DeferredBlock<com.reiko.cars.paint.BoothLightBlock> BOOTH_LIGHT = BLOCKS.register("booth_light",
+            () -> new com.reiko.cars.paint.BoothLightBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 15)));
 
     /** Where cars are serviced and repaired: by their drivers with their own parts, or by the bench's owner for money. */
     public static final DeferredBlock<RepairBenchBlock> REPAIR_BENCH = BLOCKS.register("repair_bench", () -> new RepairBenchBlock(

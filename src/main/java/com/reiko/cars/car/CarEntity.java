@@ -1598,6 +1598,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 return InteractionResult.sidedSuccess(level().isClientSide);
             }
         }
+        if (held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
+            return com.reiko.cars.paint.SprayGunItem.useOn(this, player, held);
+        }
         if (type.isFireTruck() && FluidUtil.getFluidContained(held).filter(fluid -> fluid.is(net.minecraft.tags.FluidTags.WATER)).isPresent()) {
             // A bucket (or any container) of water goes in the water tank.
             if (!level().isClientSide) {

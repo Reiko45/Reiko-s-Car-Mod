@@ -245,6 +245,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
+        event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
         event.register(ModMenus.FARE.get(), FareScreen::new);
@@ -334,6 +335,11 @@ public final class ReikoCarsClient {
                 return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color), rust);
             }, ModItems.customPart(part));
         }
+        // What's in a spray gun's cup.
+        event.register((stack, tintIndex) -> {
+            com.reiko.cars.paint.SprayGunItem.Load load = com.reiko.cars.paint.SprayGunItem.load(stack);
+            return tintIndex == 1 ? load == null ? 0xFF3A3E44 : FastColor.ARGB32.opaque(com.reiko.cars.paint.Paint.rgb(load.paint())) : -1;
+        }, ModItems.SPRAY_GUN.get());
         // A key's fob in its car's paint.
         event.register((stack, tintIndex) -> {
             com.reiko.cars.key.CarKey key = stack.get(com.reiko.cars.registry.ModDataComponents.CAR_KEY.get());

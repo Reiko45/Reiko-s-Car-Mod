@@ -5,6 +5,7 @@ import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarDamage;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.paint.SprayGunItem;
 import com.reiko.cars.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.List;
@@ -406,13 +407,19 @@ public final class Assembly {
 
     /**
      * Paints {@code slot}'s part (the frame, if it's null), or {@code all} of the car, with what's in {@code held}: a dye, which gives it
-     * another color and leaves its finish as it is, or a Spray Gun, which gives it both.
+     * another color and leaves its finish as it is, or a Spray Gun, which gives it both, one part at a time.
      */
     public static boolean paint(Player player, Workpiece car, ItemStack held, @Nullable PartSlot slot, boolean all) {
-        if (!(held.getItem() instanceof DyeItem dye) || !mayWork(player, car)) {
+        SprayGunItem.Load sprayed = SprayGunItem.load(held);
+        if (!(held.getItem() instanceof DyeItem) && (all || !(held.getItem() instanceof SprayGunItem)) || !mayWork(player, car)) {
             return false;
         }
-        int rgb = Paint.rgb(dye.getDyeColor());
+        if (held.getItem() instanceof SprayGunItem && sprayed == null) {
+            say(player, Component.translatable("item.reikocars.spray_gun.empty_now"));
+            return false;
+        }
+        int rgb = held.getItem() instanceof DyeItem dye ? Paint.rgb(dye.getDyeColor()) : 0;
+        java.util.function.IntUnaryOperator over = sprayed == null ? paint -> Paint.recolored(paint, rgb) : paint -> sprayed.paint();
         Build before = car.build();
         Build after = before;
         if (all) {
@@ -427,10 +434,10 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
                 return false;
             }
-            after = before.with(slot, fitted.withColor(Paint.recolored(fitted.color(), rgb)));
+            after = before.with(slot, fitted.withColor(over.applyAsInt(fitted.color())));
         }
         boolean frame = slot == null && car.rust(null) == Rust.CLEAN;
-        int base = Paint.recolored(car.baseColor(), rgb);
+        int base = over.applyAsInt(car.baseColor());
         if (after.equals(before) && (!frame || car.baseColor() == base)) {
             if (slot == null && car.rustLeft() > 0) {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
@@ -442,9 +449,17 @@ public final class Assembly {
         if (frame) {
             car.setBaseColor(base);
         }
-        held.consume(1, player);
-        Vec3 at = car.middle();
-        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        Vec3 at = slot == null ? car.middle() : car.partPosition(slot);
+        if (sprayed != null) {
+            SprayGunItem.spend(held, player, 1);
+            SprayGunItem.puff(car.workLevel(), at, sprayed.paint());
+            if (player instanceof net.minecraft.server.level.ServerPlayer painter) {
+                com.reiko.cars.paint.PaintBoothBlockEntity.sprayed(painter, Paint.finish(sprayed.paint()));
+            }
+        } else {
+            held.consume(1, player);
+            car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
         return true;
     }
 

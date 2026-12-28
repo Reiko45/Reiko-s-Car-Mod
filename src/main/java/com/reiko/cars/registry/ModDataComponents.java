@@ -109,6 +109,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> PAINT_COAT = COMPONENTS.registerComponentType("paint_coat",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
 
+    /** What's in a spray gun. An empty one has none. */
+    public static final Supplier<DataComponentType<com.reiko.cars.paint.SprayGunItem.Load>> SPRAY = COMPONENTS.registerComponentType("spray",
+            builder -> builder.persistent(com.reiko.cars.paint.SprayGunItem.Load.CODEC).networkSynchronized(com.reiko.cars.paint.SprayGunItem.Load.STREAM_CODEC));
+
     /** Whether a picked-up custom car's a wreck, or was one. Missing means neither. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Past>> PAST = COMPONENTS.registerComponentType("past",
             builder -> builder.persistent(com.reiko.cars.custom.Past.CODEC).networkSynchronized(com.reiko.cars.custom.Past.STREAM_CODEC));

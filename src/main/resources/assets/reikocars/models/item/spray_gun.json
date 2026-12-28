@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "reikocars:item/spray_gun",
+    "layer1": "reikocars:item/spray_gun_cup"
+  }
+}

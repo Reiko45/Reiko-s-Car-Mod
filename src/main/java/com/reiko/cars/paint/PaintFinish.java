@@ -16,23 +16,23 @@ import net.minecraft.world.item.Item;
  * <p>Saved by its place in this list, in every paint there is (see {@link Paint}): new ones go at the end, and there's room for 16.
  */
 public enum PaintFinish {
-    STANDARD(0, 0, null),
+    STANDARD(0, 0.0, null),
     /** A thick clear coat, that mirrors the sky. */
-    GLOSS(1, 4, null),
+    GLOSS(1, 0.5, null),
     /** Flat, with no shine at all. */
-    MATTE(1, 3, null),
+    MATTE(1, 0.5, null),
     /** Fine metal in it: bright where it faces you, dark where it turns away. */
-    METALLIC(2, 5, null),
+    METALLIC(2, 1.0, null),
     /** Big flakes that glitter. */
-    FLAKE(2, 8, null),
+    FLAKE(2, 1.0, null),
     /** See-through color over silver: deep, and darker at the edges. */
-    CANDY(2, 9, null),
+    CANDY(2, 1.25, null),
     /** A second color lies over it like a sheen, where it turns away. */
-    PEARL(1, 10, DyeColor.WHITE),
+    PEARL(1, 1.25, DyeColor.WHITE),
     /** A mirror, in any color. */
-    CHROME(2, 14, null),
+    CHROME(2, 2.0, null),
     /** Turns from one color to another as you walk round it. */
-    SHIFT(1, 16, DyeColor.PURPLE);
+    SHIFT(2, 2.5, DyeColor.PURPLE);
 
     public static final List<PaintFinish> ALL = List.of(values());
 

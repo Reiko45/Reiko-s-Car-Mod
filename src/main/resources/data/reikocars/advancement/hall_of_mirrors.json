@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:fresh_paint",
+  "display": {
+    "icon": {
+      "id": "reikocars:bumper_rear_chrome"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hall_of_mirrors.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hall_of_mirrors.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all_chrome": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "all_chrome"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "all_chrome"
+    ]
+  ]
+}

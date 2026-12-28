@@ -123,6 +123,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
+    public static final DeferredItem<BlockItem> PAINT_BOOTH = ITEMS.registerSimpleBlockItem(ModBlocks.PAINT_BOOTH);
+    public static final DeferredItem<BlockItem> BOOTH_FLOOR = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_FLOOR);
+    public static final DeferredItem<BlockItem> BOOTH_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_WALL);
+    public static final DeferredItem<BlockItem> BOOTH_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_LIGHT);
+    public static final DeferredItem<com.reiko.cars.paint.SprayGunItem> SPRAY_GUN = ITEMS.register("spray_gun",
+            () -> new com.reiko.cars.paint.SprayGunItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);

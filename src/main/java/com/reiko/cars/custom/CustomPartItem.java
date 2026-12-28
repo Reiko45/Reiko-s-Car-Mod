@@ -120,6 +120,7 @@ public final class CustomPartItem extends Item {
         } else {
             PartText.stats(part, grade(stack), rust(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
+        Paint.addTo(tooltip, stack);
         Integer setting = stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
