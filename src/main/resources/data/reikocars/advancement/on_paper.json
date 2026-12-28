@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:blueprint"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_paper.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_paper.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blueprint": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "blueprint"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blueprint"
+    ]
+  ]
+}

@@ -146,9 +146,9 @@ public final class Engines {
         for (PartSlot slot : slots(engine.part())) {
             Fitted fitted = engine.inside().get(slot);
             if (fitted == null && slot != PartSlot.COVERS) {
-                out.add(new BuildStats.Problem(slot, BuildStats.Reason.MISSING));
+                out.add(new BuildStats.Problem(null, slot, BuildStats.Reason.MISSING));
             } else if (fitted != null && !fitted.isTight()) {
-                out.add(new BuildStats.Problem(slot, BuildStats.Reason.LOOSE));
+                out.add(new BuildStats.Problem(null, slot, BuildStats.Reason.LOOSE));
             }
         }
         return out;

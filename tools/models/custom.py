@@ -30,14 +30,15 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_engine")
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
-BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights")
+BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow")  # numbered in this order in the files
 UPPER = ("up_paint", "up_trim", "up_lights")
 
 
 class Part(kit.Model):
     fixed = UPPER
+    bend = None  # what its corners go through once it's painted (custom_dims.py's bends)
 
     def __init__(self, id):
         super().__init__(id, id)
@@ -94,6 +95,25 @@ class Part(kit.Model):
             x, y = places[i]
             self.sheet[y:y + b.shape[0], x:x + b.shape[1]] = b
         self.faces = [(bone, detail, p, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
+        if self.bend is not None:
+            self.faces = [(bone, detail, *piece) for bone, detail, p, n, uv in self.faces for piece in self._bent(p, n, uv)]
+
+    def _bent(self, p, n, uv, deep=0):
+        """A face bent into shape: in as many flat pieces as it takes to look round."""
+        at = self.bend(np.concatenate([p, [(p[0] + p[1]) / 2, (p[3] + p[2]) / 2, (p[1] + p[2]) / 2, (p[0] + p[3]) / 2]]))
+        a, b = (max(np.linalg.norm(at[i] - (at[c] + at[d]) / 2) for i, c, d in e) for e in (((4, 0, 1), (5, 3, 2)), ((6, 1, 2), (7, 0, 3))))
+        if max(a, b) < 0.05 or deep > 7:
+            new = np.cross(at[2] - at[0], at[3] - at[1])
+            L = np.linalg.norm(new)
+            if L < 1e-9:
+                return []
+            return [(at[:4], new / L * (1 if np.cross(p[2] - p[0], p[3] - p[1]) @ n > 0 else -1), uv)]
+        mid = lambda v, i, j: (v[i] + v[j]) / 2
+        if a >= b:
+            cut = lambda v: (np.array([v[0], mid(v, 0, 1), mid(v, 3, 2), v[3]]), np.array([mid(v, 0, 1), v[1], v[2], mid(v, 3, 2)]))
+        else:
+            cut = lambda v: (np.array([v[0], v[1], mid(v, 1, 2), mid(v, 0, 3)]), np.array([mid(v, 0, 3), mid(v, 1, 2), v[2], v[3]]))
+        return [piece for q, t in zip(cut(p), cut(uv)) for piece in self._bent(q, n, t, deep + 1)]
 
     @staticmethod
     def _same(block, blocks, byshape):
@@ -125,7 +145,8 @@ class Part(kit.Model):
 
     def write(self, path):
         """The mesh: for each bone its name's number, whether it's small detail, and its faces: four corners in 1/128 pixels
-        and texels (in 1/8s), and the way it faces."""
+        and texels (in 1/8s), and the way it faces. A bumper's ends with where its license plate goes: how high, how far back, how
+        wide and how tall."""
         os.makedirs(os.path.dirname(path), exist_ok=True)
         kit.compact(Image.fromarray(self.sheet)).save(path + ".png", optimize=True)
         groups = {}
@@ -138,6 +159,10 @@ class Part(kit.Model):
                 out.append(struct.pack(">12h", *np.clip(np.round(p * 128), -32768, 32767).astype(int).ravel()))
                 out.append(struct.pack(">3b", *np.round(n * 127).astype(int)))
                 out.append(struct.pack(">8H", *np.clip(np.round(uv * 8), 0, 65535).astype(int).ravel()))
+        for y, z, w, h in [p for p in self.plates if p][:1]:
+            if self.bend is not None:
+                _, y, z = self.bend(np.array([[0, y, z]], float))[0]
+            out.append(struct.pack(">4h", *(int(round(v * 128)) for v in (y, z, w, h))))
         open(path + ".mesh", "wb").write(b"".join(out))
 
 
@@ -151,19 +176,21 @@ def books():
 
 
 def variants(kind):
-    """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, frame or wheel; or,
-    for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself."""
+    """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
+    or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself."""
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
         return {"one": None} | {k: f for k, f in custom_engine.FAMILIES.items() if fits(f)}
-    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS, "size": D.SIZES, "frame": D.FRAMES,
-            "wheel": {str(r): r for r in D.WHEELS}}[kind]
+    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
+            "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
+            "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS}}[kind]
 
 
 def make(id, kind, fn, variant, **k):
     m = Part(id)
     arg = variants(kind)[variant]
+    m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
     shapes.SNUG = True
     try:
         fn(m) if arg is None else fn(m, arg)
@@ -196,9 +223,12 @@ def together(pieces):
 
 def assemble(frame, parts, known, rays=12, skip=()):
     """A whole car's pieces for `together`: `parts` is {slot: part}, with one for every wheel at rim, tire and brakes."""
+    import custom_extras
+    import custom_kits
     import custom_mech
     f = D.FRAMES[frame]
     at, out = D.places(f), []
+    at["exhaust_tips"] = [p + (False, False) for p in custom_extras.places(f).get(parts.get("exhaust"), ())]
     parts = dict(parts, frame="frame")
     for k in ("rim", "tire", "brakes"):
         if k in parts:
@@ -222,8 +252,10 @@ def assemble(frame, parts, known, rays=12, skip=()):
             if slot == "differential" and parts.get("drivetrain") == "drive_front":
                 slot = "front_differential"
             spots = at.get(slot, ())
+        wide = custom_kits.WIDE.get(str(parts.get("fenders"))[8:], 0) if slot[-3:] in ("_fl", "_fr", "_rl", "_rr") and slot[:4] != "door" else 0
         for v, x, y, z, m, t in spots:
             v = v or "one"
+            x += wide * np.sign(x) * (abs(x) > 4)
             if (id, v) not in cache:
                 cache[id, v] = make(id, *known[id], v, rays=rays).picture()
             mesh = cache[id, v]
@@ -240,6 +272,7 @@ def assemble(frame, parts, known, rays=12, skip=()):
 
 def sizes():
     """frames.json: what the game needs to know of all this."""
+    import custom_extras
     import custom_mech
     frames = {}
     for f in D.FRAMES.values():
@@ -248,7 +281,8 @@ def sizes():
             "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": s.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
             "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": s.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
-            "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()}}
+            "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
+            "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()}}
     data = {"frames": frames, "engines": {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
         k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items() if "electric" not in k}}
     text = json.dumps(data)

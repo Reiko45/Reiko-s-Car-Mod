@@ -1,6 +1,9 @@
 package com.reiko.cars.client;
 
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.custom.CustomCarCard;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Examples;
 import com.reiko.cars.network.SaleActionPayload;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.sale.DealershipMenu;
@@ -10,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -23,12 +27,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A dealership's screen. Customers: Buy (browse the lot's cars for sale and buy one) and Trade in (sell their own car
  * on the lot to the dealer). The owner: Lot (price the cars they've parked there) and Trade-ins (what they'll pay for
- * each kind of car).
+ * each kind of car, and for custom ones the share of their worth). A custom car gets a card at the side.
  */
 public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     private static final int WIDTH = 194;
     private static final int TABS_ROW = 16;
     private static final int TOP = 32;
+    /** The Trade-ins tab's last page, after the kinds of car: custom ones. */
+    private static final int CUSTOM = CarType.PRESETS.length;
 
     /** Setting an offer reopens the screen: on the Trade-ins tab, at the same kind of car, if it's the same dealership. */
     @Nullable
@@ -60,6 +66,7 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     @Override
     protected void init() {
         super.init();
+        leftPos = CustomCarCard.makeRoom(width, imageWidth, leftPos);
         if (menu.isManager()) {
             tabs = addTabs(8, TABS_ROW, new String[] {"gui.reikocars.tab_lot", "gui.reikocars.tab_offers"}, new int[] {58, 70},
                     i -> selectTab(i == 0 ? DealershipMenu.TAB_LOT : DealershipMenu.TAB_OFFERS));
@@ -103,8 +110,26 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
             offerType = reopenType;
         }
         reopenOffersAt = null;
-        offerBox.setValue(plain(menu.offer(CarType.PRESETS[offerType])));
+        offerBox.setValue(shownOffer());
         selectTab(tab);
+    }
+
+    /** What's offered now for the kind of car the Trade-ins tab is on. */
+    private String shownOffer() {
+        return offerType == CUSTOM ? Integer.toString(menu.customPercent()) : plain(menu.offer(CarType.PRESETS[offerType]));
+    }
+
+    /** The custom car that's picked, or null if it isn't one. */
+    @Nullable
+    private CustomCar customCar() {
+        return tab != DealershipMenu.TAB_OFFERS && menu.carType() != null && menu.carType().isCustom() ? CustomCarCard.find(menu.carId()) : null;
+    }
+
+    /** What's covered beside the screen, for JEI to keep out of. */
+    @Nullable
+    public Rect2i cardArea() {
+        CustomCar custom = customCar();
+        return custom == null ? null : CustomCarCard.area(custom, leftPos, topPos, imageWidth);
     }
 
     private static String plain(long cents) {
@@ -118,7 +143,8 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     private void sendOffer() {
         reopenOffersAt = menu.pos();
         reopenType = offerType;
-        send(SaleActionPayload.text(menu.containerId, SaleActionPayload.SET_OFFER, offerBox.getValue(), offerType));
+        send(offerType == CUSTOM ? SaleActionPayload.text(menu.containerId, SaleActionPayload.SET_CUSTOM_OFFER, offerBox.getValue(), 0)
+                : SaleActionPayload.text(menu.containerId, SaleActionPayload.SET_OFFER, offerBox.getValue(), offerType));
     }
 
     private void pick(int button) {
@@ -126,8 +152,8 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     }
 
     private void pickType(int step) {
-        offerType = Math.floorMod(offerType + step, CarType.PRESETS.length);
-        offerBox.setValue(plain(menu.offer(CarType.PRESETS[offerType])));
+        offerType = Math.floorMod(offerType + step, CUSTOM + 1);
+        offerBox.setValue(shownOffer());
     }
 
     private void selectTab(int selected) {
@@ -186,6 +212,10 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         drawPanel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        CustomCar custom = customCar();
+        if (custom != null) {
+            CustomCarCard.draw(graphics, custom, leftPos, topPos, imageWidth);
+        }
     }
 
     private static ItemStack carStack(CarType type, int color) {
@@ -226,7 +256,8 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
         if (menu.carCount() > 1) {
             name = Component.translatable("gui.reikocars.vehicle_of", name, menu.carIndex() + 1, menu.carCount());
         }
-        graphics.renderFakeItem(carStack(type, menu.carColor()), 8, TOP - 4);
+        CustomCar custom = customCar();
+        graphics.renderFakeItem(custom != null ? custom.toItem() : carStack(type, menu.carColor()), 8, TOP - 4);
         int right = imageWidth - 8 - (previous.visible ? 30 : 0);
         graphics.drawString(font, fit(name, right - 28), 28, TOP, LABEL_COLOR, false);
         graphics.drawString(font, CarSaleScreen.conditionLine(menu.carCondition(), menu.carFuel(), menu.carDirt()), 28, TOP + 12, MUTED_COLOR, false);
@@ -258,12 +289,14 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
     }
 
     private void renderOffers(GuiGraphics graphics) {
-        CarType type = CarType.PRESETS[offerType];
-        Component name = Component.translatable("entity.reikocars." + type.id());
-        graphics.renderFakeItem(carStack(type, type.defaultColor), (imageWidth - 16) / 2 - font.width(name) / 2 - 10, TOP);
+        boolean custom = offerType == CUSTOM;
+        CarType type = custom ? CarType.HOT_ROD_FRAME : CarType.PRESETS[offerType];
+        Component name = Component.translatable(custom ? "gui.reikocars.custom_cars" : "entity.reikocars." + type.id());
+        graphics.renderFakeItem(custom ? Examples.stack(type) : carStack(type, type.defaultColor), (imageWidth - 16) / 2 - font.width(name) / 2 - 10, TOP);
         graphics.drawString(font, name, (imageWidth - 16) / 2 - font.width(name) / 2 + 10, TOP + 4, LABEL_COLOR, false);
-        graphics.drawString(font, Component.translatable("gui.reikocars.pays_up_to"), 8, TOP + 28, LABEL_COLOR, false);
-        var hint = font.split(Component.translatable("gui.reikocars.offers_hint", Math.round(SaleService.WORN_OUT_SHARE * 100)), imageWidth - 16);
+        graphics.drawString(font, Component.translatable(custom ? "gui.reikocars.pays_percent" : "gui.reikocars.pays_up_to"), 8, TOP + 28, LABEL_COLOR, false);
+        var hint = font.split(custom ? Component.translatable("gui.reikocars.custom_offers_hint")
+                : Component.translatable("gui.reikocars.offers_hint", Math.round(SaleService.WORN_OUT_SHARE * 100)), imageWidth - 16);
         for (int i = 0; i < Math.min(3, hint.size()); i++) {
             graphics.drawString(font, hint.get(i), 8, TOP + 46 + i * 10, MUTED_COLOR, false);
         }
@@ -278,6 +311,12 @@ public final class DealershipScreen extends ShopScreenBase<DealershipMenu> {
                 }
                 buying.append(Component.translatable("entity.reikocars." + each.id())).append(" " + format(offer));
             }
+        }
+        if (menu.customPercent() > 0) {
+            if (count++ > 0) {
+                buying.append(", ");
+            }
+            buying.append(Component.translatable("gui.reikocars.custom_cars_at", menu.customPercent()));
         }
         Component list = count == 0 ? Component.translatable("gui.reikocars.buying_nothing")
                 : Component.translatable("gui.reikocars.buying", buying);

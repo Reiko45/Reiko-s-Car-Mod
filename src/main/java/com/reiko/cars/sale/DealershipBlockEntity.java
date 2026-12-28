@@ -13,10 +13,15 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A car dealership's office: its owner, what it offers for trade-ins of each kind of car (in cents; 0 for kinds it
- * isn't buying), and its books: cars sold and what they fetched, trade-ins bought and what they cost.
+ * isn't buying) and for custom ones (as a share of what they're worth, since no two are), and its books: cars sold and
+ * what they fetched, trade-ins bought and what they cost.
  */
 public final class DealershipBlockEntity extends BlockEntity {
+    /** The most it can pay for custom cars, in percent of what they're worth. */
+    public static final int MOST_PERCENT = 500;
+
     private final long[] offers = new long[CarType.values().length];
+    private int customPercent;
     @Nullable
     private UUID owner;
     private String ownerName = "";
@@ -71,6 +76,16 @@ public final class DealershipBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** What it pays for custom cars, in percent of what each is {@link com.reiko.cars.custom.Worth worth}: 0 if it isn't buying them. */
+    public int customPercent() {
+        return customPercent;
+    }
+
+    public void setCustomPercent(int percent) {
+        customPercent = Math.clamp(percent, 0, MOST_PERCENT);
+        setChanged();
+    }
+
     public void recordSale(long price) {
         earned += price;
         sold++;
@@ -113,6 +128,7 @@ public final class DealershipBlockEntity extends BlockEntity {
             }
         }
         tag.put("Offers", saved);
+        tag.putInt("CustomPercent", customPercent);
         tag.putLong("Earned", earned);
         tag.putInt("Sold", sold);
         tag.putLong("Spent", spent);
@@ -128,6 +144,7 @@ public final class DealershipBlockEntity extends BlockEntity {
         for (CarType type : CarType.PRESETS) {
             offers[type.ordinal()] = saved.getLong(type.id());
         }
+        customPercent = Math.clamp(tag.getInt("CustomPercent"), 0, MOST_PERCENT);
         earned = tag.getLong("Earned");
         sold = tag.getInt("Sold");
         spent = tag.getLong("Spent");

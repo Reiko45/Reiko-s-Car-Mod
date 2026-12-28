@@ -142,6 +142,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue LOOSE_PARTS;
     public static final ModConfigSpec.BooleanValue OVERHEATING;
     public static final ModConfigSpec.BooleanValue CAR_BATTERIES;
+    public static final ModConfigSpec.DoubleValue PARTS_VALUE;
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
@@ -646,6 +647,9 @@ public final class CarsConfig {
         CAR_BATTERIES = builder
                 .comment("Whether a custom car's battery runs down with no alternator (or too small a one) to charge it.")
                 .define("batteries", true);
+        PARTS_VALUE = builder
+                .comment("What custom cars' parts are worth when a dealership's offered one, against the usual (which is about what they cost to make).")
+                .defineInRange("partsValue", 1.0, 0.0, 1000.0);
         ENGINE_FAILURES = builder
                 .comment("Whether an engine making more power than what's in it can take may break. (It wears out fast either way.)")
                 .define("engineFailures", true);

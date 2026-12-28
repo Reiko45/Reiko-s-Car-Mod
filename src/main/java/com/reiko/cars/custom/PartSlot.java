@@ -64,6 +64,8 @@ public enum PartSlot {
     SPOILER(PartKind.SPOILER, false),
     MIRRORS(PartKind.MIRRORS, false),
     ROOF_EXTRA(PartKind.ROOF_EXTRA, false),
+    UNDERGLOW(PartKind.UNDERGLOW, false),
+    EXHAUST_TIPS(PartKind.EXHAUST_TIPS, false),
     // Places in an engine, not on a car: see Engines.
     CRANKSHAFT(PartKind.CRANKSHAFT, false),
     RODS(PartKind.RODS, false),
@@ -96,6 +98,7 @@ public enum PartSlot {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** (On a frame, {@link FrameKind#slotName} is what to ask: a three-wheeler's one back wheel isn't on its left.) */
     public Component displayName() {
         return Component.translatable("part_slot.reikocars." + id());
     }
@@ -132,6 +135,7 @@ public enum PartSlot {
             case ROOF, MIRRORS -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
+            case EXHAUST_TIPS -> List.of(EXHAUST);
             default -> List.of();
         };
     }

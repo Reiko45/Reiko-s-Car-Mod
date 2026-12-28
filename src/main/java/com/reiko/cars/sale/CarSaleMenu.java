@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public final class CarSaleMenu extends AbstractContainerMenu {
     @Nullable
     private final CarEntity car; // null on the client
+    private final int carId;
     private final boolean selling;
     private final String nameKey;
     private final String ownerName;
@@ -34,14 +35,15 @@ public final class CarSaleMenu extends AbstractContainerMenu {
     private final LoanService.Terms terms;
 
     public CarSaleMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, null, buf.readBoolean(), buf.readUtf(128), buf.readUtf(64), buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readInt(),
+        this(containerId, null, buf.readVarInt(), buf.readBoolean(), buf.readUtf(128), buf.readUtf(64), buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readInt(),
                 buf.readVarInt(), readTerms(buf));
     }
 
-    private CarSaleMenu(int containerId, @Nullable CarEntity car, boolean selling, String nameKey, String ownerName, long price,
+    private CarSaleMenu(int containerId, @Nullable CarEntity car, int carId, boolean selling, String nameKey, String ownerName, long price,
                         int condition, int fuel, int color, int dirt, @Nullable LoanService.Terms terms) {
         super(ModMenus.CAR_SALE.get(), containerId);
         this.car = car;
+        this.carId = carId;
         this.selling = selling;
         this.nameKey = nameKey;
         this.ownerName = ownerName;
@@ -69,6 +71,7 @@ public final class CarSaleMenu extends AbstractContainerMenu {
         boolean selling = car.isOwner(player);
         Component title = Component.translatable(selling ? "container.reikocars.sell_car" : "container.reikocars.buy_car", car.kindName());
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, player, car), title), buf -> {
+            buf.writeVarInt(car.getId());
             buf.writeBoolean(selling);
             buf.writeUtf(car.nameKey(), 128);
             buf.writeUtf(car.ownerName(), 64);
@@ -90,7 +93,7 @@ public final class CarSaleMenu extends AbstractContainerMenu {
     }
 
     public static CarSaleMenu create(int containerId, ServerPlayer player, CarEntity car) {
-        return new CarSaleMenu(containerId, car, car.isOwner(player), car.nameKey(), car.ownerName(), car.salePrice(),
+        return new CarSaleMenu(containerId, car, car.getId(), car.isOwner(player), car.nameKey(), car.ownerName(), car.salePrice(),
                 Math.round(car.condition().overall(car::hasPart) * 1000), Math.round(car.fuelFraction() * 1000), car.color(),
                 Math.round(car.dirt() * 100), termsFor(car, car.isOwner(player)));
     }
@@ -104,6 +107,11 @@ public final class CarSaleMenu extends AbstractContainerMenu {
     @Nullable
     public CarEntity car() {
         return car;
+    }
+
+    /** The car, by its entity's id. */
+    public int carId() {
+        return carId;
     }
 
     /** The owner's side: setting the price. */

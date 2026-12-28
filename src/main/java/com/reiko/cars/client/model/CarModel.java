@@ -261,6 +261,10 @@ public class CarModel {
         }
     }
 
+    public void renderGlow(com.reiko.cars.car.CarEntity car, float partialTick, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers,
+                           net.minecraft.resources.ResourceLocation texture, int light, int overlay) {
+    }
+
     public boolean hasBeacons() {
         return beaconA != null || beaconB != null;
     }
@@ -276,6 +280,11 @@ public class CarModel {
     /** The paintwork in the car's own paint, {@code color} (ARGB): a custom car's parts each have theirs. */
     public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         renderBody(poseStack, consumer, light, overlay, color);
+    }
+
+    /** What's painted over that, from a texture of its own: only on a custom car (the others' stripes and numbers are drawn on top). */
+    public void renderLivery(PoseStack poseStack, java.util.function.Function<net.minecraft.resources.ResourceLocation, VertexConsumer> textured, int light,
+            int overlay) {
     }
 
     /** The paintwork, tinted {@code color} (ARGB). */

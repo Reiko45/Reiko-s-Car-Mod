@@ -42,6 +42,9 @@ ADVANCEMENTS = [
     ('hold_on_tight', 'some_assembly', 'reikocars:nitrous_single', 'Hold On Tight', 'Use nitrous', 'nitrous', 0, 'task', 0),
     ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
      'part_fell_off', 0, 'task', 0),
+    ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
+    ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
+     'task', 0),
 
     # The law
     ('licensed', 'root', 'reikocars:drivers_license', 'Licensed to Drive', 'Pass the driving test at a DMV', 'license', 0, 'task', 0),

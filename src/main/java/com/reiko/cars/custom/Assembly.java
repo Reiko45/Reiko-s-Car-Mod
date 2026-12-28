@@ -45,16 +45,16 @@ public final class Assembly {
             return Component.translatable("custom.reikocars.no_place", part.displayName());
         }
         if (build.has(slot)) {
-            return Component.translatable("custom.reikocars.taken", slot.displayName(), build.part(slot).displayName());
+            return Component.translatable("custom.reikocars.taken", frame.slotName(slot), build.part(slot).displayName());
         }
         for (PartSlot need : slot.needs()) {
             if (!build.has(need)) {
-                return Component.translatable("custom.reikocars.needs_first", need.displayName());
+                return Component.translatable("custom.reikocars.needs_first", frame.slotName(need));
             }
         }
         PartSlot way = inTheWay(frame, build, slot);
         if (way != null) {
-            return Component.translatable("custom.reikocars.in_the_way", way.displayName());
+            return Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
         }
         switch (slot) {
             case ENGINE -> {
@@ -72,7 +72,7 @@ public final class Assembly {
                 }
             }
             case ROOF -> {
-                if (build.has(PartSlot.WINDSHIELD, "windshield_low") && !part.isOpenRoof()) {
+                if (build.part(PartSlot.WINDSHIELD).isLowWindshield() && !part.isOpenRoof()) {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
             }
@@ -122,11 +122,11 @@ public final class Assembly {
     public static Component stuck(FrameKind frame, Build build, PartSlot slot) {
         for (PartSlot other : slot.holds()) {
             if (build.has(other)) {
-                return Component.translatable("custom.reikocars.take_off_first", other.displayName());
+                return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
             }
         }
         PartSlot way = inTheWay(frame, build, slot);
-        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", way.displayName());
+        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
     }
 
     /**

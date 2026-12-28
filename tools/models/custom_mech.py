@@ -565,7 +565,9 @@ def drive_shaft(m, f, r, mat):
     if f.rear_engine:
         joint(m, 0, f.size.r, f.axles[1] - 1.8)
         return
-    a, b = f.engine + 12.4, f.axles[1] - 2.4
+    a, b = f.engine + 12.4, f.diff - 2.4
+    if f.single:
+        chain(m, f)
     if b - a > 24:  # in two halves, with a bearing between
         mid = (a + b) / 2
         shaft(m, (0, y, a), (0, y - 0.6, mid), r, mat)
@@ -573,6 +575,17 @@ def drive_shaft(m, f, r, mat):
         m.box("trim", -1.6, y - 1.8, mid - 0.6, 1.6, y + 0.4, mid + 0.6, M.black, name="centre_bearing")
     elif b > a + 1:
         shaft(m, (0, y, a), (0, f.size.r, b), r, mat)
+
+
+def chain(m, f):
+    """From the differential back to the one wheel behind it."""
+    y, a, b = f.size.r, f.diff, f.axles[1]
+    links = M.on(M.flat((92, 94, 100), 0.10), M.slats((132, 134, 140), (52, 53, 57), 0.5, 0.25, vertical=True))
+    for x, z, r in ((2.9, a, 1.0), (2.9, b, 2.1)):
+        P.tube(m, "trim", (x - 0.16, y, z), (x + 0.16, y, z), r, M.brushed((196, 199, 206)), 12, "sprocket", "sprocket%s" % r)
+    for k in (-1, 1):
+        m.rod("trim", (2.9, y + k * 1.0, a), (2.9, y + k * 2.1, b), (0.2, 0.3), links, "chain")
+    m.box("trim", 2.5, y + 2.5, a + 1.4, 3.6, y + 2.8, b + 1.0, M.flat((38, 39, 43), 0.05), rot=(-7, 0, 0), name="chain_guard")
 
 
 def drive_front(m, f):
@@ -798,11 +811,11 @@ def knuckle(m, s, mat=None):
 
 
 def top(s):
-    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6}[s.id]
+    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6}[s.id]
 
 
 def shock(m, s, spring, body, h, r=0.95, turns=5, adjust=None, foot=-1.0):
-    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0}[s.id]
+    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1}[s.id]
     for q in (-1, 1):
         m.rod("trim", (q * x, foot, 0), (q * xt, h, 0), 0.42, body, "shock", square=False)
         lean = (x - xt) * q * ((h - 0.3) - (foot + 1.0)) / (h - foot)
@@ -961,9 +974,9 @@ PARTS |= {
     "exhaust_stacks": ("frame", exhaust_stacks), "exhaust_titanium": ("frame", exhaust_titanium),
     "steering_manual": ("size", lambda m, s: steering(m, s, IRON, M.iron, box=True)), "steering_power": ("size", lambda m, s: steering(m, s, ALU, M.iron, True)),
     "steering_quick": ("size", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
-    "suspension_leaf": ("size", suspension_leaf), "suspension_stock": ("size", suspension_stock), "suspension_lowered": ("size", suspension_lowered),
-    "suspension_coilover": ("size", suspension_coilover), "suspension_air": ("size", suspension_air), "suspension_lift": ("size", suspension_lift),
-    "suspension_heavy": ("size", suspension_heavy),
-    "sway_bar_steel": ("size", lambda m, s: sway_bar(m, s, 0.32, M.black, M.rubber)), "sway_bar_race": ("size", lambda m, s: sway_bar(m, s, 0.45, M.flat((206, 40, 36), 0.04), M.brushed((200, 203, 210)))),
+    "suspension_leaf": ("axle", suspension_leaf), "suspension_stock": ("axle", suspension_stock), "suspension_lowered": ("axle", suspension_lowered),
+    "suspension_coilover": ("axle", suspension_coilover), "suspension_air": ("axle", suspension_air), "suspension_lift": ("axle", suspension_lift),
+    "suspension_heavy": ("axle", suspension_heavy),
+    "sway_bar_steel": ("axle", lambda m, s: sway_bar(m, s, 0.32, M.black, M.rubber)), "sway_bar_race": ("axle", lambda m, s: sway_bar(m, s, 0.45, M.flat((206, 40, 36), 0.04), M.brushed((200, 203, 210)))),
     "brake_drum": one(brake_drum), "brake_disc": one(brake_disc), "brake_sport": one(brake_sport), "brake_ceramic": one(brake_ceramic),
 }

@@ -12,6 +12,7 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.tuning.Livery;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
@@ -40,7 +41,7 @@ public final class CustomCarIcons {
     /** How many to draw in one frame, at most. */
     private static final int AT_ONCE = 3;
 
-    private record Key(CarType type, Build build, int color, int size) {
+    private record Key(CarType type, Build build, int color, Livery livery, int size) {
     }
 
     private static final Map<Key, ResourceLocation> ICONS = new LinkedHashMap<>(64, 0.75F, true);
@@ -52,8 +53,8 @@ public final class CustomCarIcons {
 
     /** The picture of a car like this, or null if it isn't drawn yet: it will be by the next frame or so. */
     @Nullable
-    static ResourceLocation of(CarType type, Build build, int color) {
-        Key key = new Key(type, build, color, (int) Math.max(16, 16 * Minecraft.getInstance().getWindow().getGuiScale()));
+    static ResourceLocation of(CarType type, Build build, int color, Livery livery) {
+        Key key = new Key(type, build, color, livery, (int) Math.max(16, 16 * Minecraft.getInstance().getWindow().getGuiScale()));
         ResourceLocation icon = ICONS.get(key);
         if (icon == null && WANTED.size() < 100 && !WANTED.contains(key)) {
             WANTED.add(key);
@@ -102,7 +103,7 @@ public final class CustomCarIcons {
         PoseStack pose = new PoseStack();
         pose.translate(0.5F, 0.5F, 0.0F);
         pose(pose, FrameKind.of(key.type), 0.97F, 38.0F);
-        CustomLook.of(key.type, key.build).draw(pose, buffers, key.build, key.color, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
+        CustomLook.of(key.type, key.build).draw(pose, buffers, key.build, key.color, key.livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
         buffers.endBatch();
         NativeImage image = new NativeImage(big, big, false);
         RenderSystem.bindTexture(target.getColorTextureId());

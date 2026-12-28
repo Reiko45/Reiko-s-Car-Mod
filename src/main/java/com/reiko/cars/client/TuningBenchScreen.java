@@ -1,5 +1,8 @@
 package com.reiko.cars.client;
 
+import com.reiko.cars.client.custom.CustomCarCard;
+import com.reiko.cars.client.custom.PartPreview;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.network.TuningActionPayload;
 import com.reiko.cars.tuning.Livery;
 import com.reiko.cars.tuning.TuningBenchMenu;
@@ -13,8 +16,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -23,8 +28,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The Tuning Bench screen. Tune: the car beside the bench kit by kit, how far it's tuned, a Fit button that fits a kit
  * from the player's inventory for nothing, and a button with the bench's price for one from its stock; picked kits
- * add up to a bill paid by card (with PIN) or cash. Livery: a race number and stripes, free. The owner also gets
- * Stock and Prices tabs.
+ * add up to a bill paid by card (with PIN) or cash. Livery: a race number and stripes, free; for a custom car, flames
+ * and a second color too, each in a few styles, on a picture of the car as it'd look. The owner also gets Stock and
+ * Prices tabs.
  */
 public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
     private static final int WIDTH = 194;
@@ -63,7 +69,24 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
     private Button stripesBack;
     private Button stripesOn;
     private Button applyLivery;
-    private int stripes;
+    /** The livery picked, but for the number, which is in its box. */
+    private Livery picked = Livery.PLAIN;
+    // and for a custom car: the stripes, the flames and the second color, one of which the palette's for
+    private static final int LIVERY_ROWS = 3;
+    private static final int STRIPES_ROW = 0;
+    private static final int FLAMES_ROW = 1;
+    private static final int PICTURE_ROW = TOP + 12;
+    private static final int PICTURE_HEIGHT = 72;
+    private static final int LIVERY_ROW = PICTURE_ROW + PICTURE_HEIGHT + 22;
+    private static final int PALETTE_ROW = LIVERY_ROW + LIVERY_ROWS * 16 + 3;
+    private static final int STYLE_X = 96;
+    private final Button[] liveryRows = new Button[LIVERY_ROWS];
+    private final Button[] styleBack = new Button[LIVERY_ROWS];
+    private final Button[] styleOn = new Button[LIVERY_ROWS];
+    private int liveryRow;
+    private float turned = 35.0F;
+    private boolean turning;
+    private boolean turnedByHand;
 
     public TuningBenchScreen(TuningBenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, 273);
@@ -139,12 +162,21 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
         numberBox = addRenderableWidget(new EditBox(font, leftPos + 110, topPos + TOP + 22, 30, 16, Component.translatable("gui.reikocars.race_number")));
         numberBox.setFilter(text -> text.matches("[0-9]{0,2}"));
         numberBox.setMaxLength(2);
-        stripesBack = addRenderableWidget(Button.builder(Component.literal("<"), button -> stripes = Math.floorMod(stripes - 1, DyeColor.values().length + 1))
+        stripesBack = addRenderableWidget(Button.builder(Component.literal("<"), button -> pickColor(Math.floorMod(picked.stripes() - 1, Livery.COLORS)))
                 .bounds(leftPos + 110, topPos + TOP + 45, 12, 14).build());
-        stripesOn = addRenderableWidget(Button.builder(Component.literal(">"), button -> stripes = Math.floorMod(stripes + 1, DyeColor.values().length + 1))
+        stripesOn = addRenderableWidget(Button.builder(Component.literal(">"), button -> pickColor(Math.floorMod(picked.stripes() + 1, Livery.COLORS)))
                 .bounds(leftPos + imageWidth - 20, topPos + TOP + 45, 12, 14).build());
         applyLivery = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.apply_livery"), button -> applyLivery())
                 .bounds(leftPos + 8, topPos + TOP + 70, WIDTH - 16, 20).build());
+        for (int i = 0; i < LIVERY_ROWS; i++) {
+            int row = i;
+            int y = topPos + LIVERY_ROW + i * 16;
+            liveryRows[i] = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.livery_row." + i), button -> liveryRow = row)
+                    .bounds(leftPos + 8, y, 66, 15).build());
+            styleBack[i] = addRenderableWidget(Button.builder(Component.literal("<"), button -> pickStyle(row, -1)).bounds(leftPos + STYLE_X, y, 12, 15).build());
+            styleOn[i] = addRenderableWidget(Button.builder(Component.literal(">"), button -> pickStyle(row, 1))
+                    .bounds(leftPos + imageWidth - 20, y, 12, 15).build());
+        }
         resetLivery();
 
         if (menu.isManager() && menu.pos().equals(reopenPricesAt)) {
@@ -178,12 +210,93 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
     private void resetLivery() {
         Livery livery = menu.livery();
         numberBox.setValue(livery.number() == 0 ? "" : Integer.toString(livery.number()));
-        stripes = livery.stripes();
+        picked = livery;
+    }
+
+    /** What's picked, with the number in the box. */
+    private Livery pickedLivery() {
+        int number = numberBox.getValue().isEmpty() ? 0 : Integer.parseInt(numberBox.getValue());
+        return new Livery(number, picked.stripes(), picked.stripeStyle(), picked.flames(), picked.flameStyle(), picked.second(), picked.secondStyle());
     }
 
     private void applyLivery() {
-        int number = numberBox.getValue().isEmpty() ? 0 : Integer.parseInt(numberBox.getValue());
-        send(TuningActionPayload.simple(menu.containerId, TuningActionPayload.LIVERY, new Livery(number, stripes).pack()));
+        send(TuningActionPayload.simple(menu.containerId, TuningActionPayload.LIVERY, pickedLivery().pack()));
+    }
+
+    private boolean isCustom() {
+        return menu.carType() != null && menu.carType().isCustom();
+    }
+
+    /** What {@code row} is painted in now. */
+    private int color(int row) {
+        return row == STRIPES_ROW ? picked.stripes() : row == FLAMES_ROW ? picked.flames() : picked.second();
+    }
+
+    private Livery.Style style(int row) {
+        return row == STRIPES_ROW ? picked.stripeStyle() : row == FLAMES_ROW ? picked.flameStyle() : picked.secondStyle();
+    }
+
+    /** Paints the row that's picked (an ordinary car has only the stripes) in {@code color}. */
+    private void pickColor(int color) {
+        int row = isCustom() ? liveryRow : STRIPES_ROW;
+        picked = new Livery(picked.number(), row == STRIPES_ROW ? color : picked.stripes(), picked.stripeStyle(),
+                row == FLAMES_ROW ? color : picked.flames(), picked.flameStyle(), row > FLAMES_ROW ? color : picked.second(), picked.secondStyle());
+    }
+
+    private void pickStyle(int row, int step) {
+        liveryRow = row;
+        if (color(row) == 0) {
+            pickColor(row == FLAMES_ROW ? Livery.FIRE : Livery.color(DyeColor.WHITE)); // there's no choosing how to paint nothing
+            return;
+        }
+        picked = new Livery(picked.number(), picked.stripes(), row == STRIPES_ROW ? step(picked.stripeStyle(), step) : picked.stripeStyle(),
+                picked.flames(), row == FLAMES_ROW ? step(picked.flameStyle(), step) : picked.flameStyle(),
+                picked.second(), row > FLAMES_ROW ? step(picked.secondStyle(), step) : picked.secondStyle());
+    }
+
+    private static <T extends Enum<T>> T step(T style, int step) {
+        T[] all = style.getDeclaringClass().getEnumConstants();
+        return all[Math.floorMod(style.ordinal() + step, all.length)];
+    }
+
+    /** How many colors the palette has for the row that's picked, none and all. */
+    private int colors() {
+        return liveryRow == FLAMES_ROW ? Livery.FIRE + 1 : Livery.COLORS;
+    }
+
+    /** Which color of the palette is at a point of the window, or -1. */
+    private int colorAt(double mouseX, double mouseY) {
+        int column = (int) Math.floor((mouseX - leftPos - 8) / 20.0);
+        int row = (int) Math.floor((mouseY - topPos - PALETTE_ROW) / 11.0);
+        int color = row * 9 + column;
+        return tab == TuningBenchMenu.TAB_LIVERY && isCustom() && column >= 0 && column < 9 && row >= 0 && color < colors() ? color : -1;
+    }
+
+    private boolean onPicture(double mouseX, double mouseY) {
+        return tab == TuningBenchMenu.TAB_LIVERY && isCustom() && mouseX >= leftPos + 8 && mouseX < leftPos + imageWidth - 8
+                && mouseY >= topPos + PICTURE_ROW && mouseY < topPos + PICTURE_ROW + PICTURE_HEIGHT;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int color = colorAt(mouseX, mouseY);
+        if (color >= 0) {
+            pickColor(color);
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            return true;
+        }
+        turning = onPicture(mouseX, mouseY);
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (turning) {
+            turnedByHand = true;
+            turned += (float) dragX * 1.5F;
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     private void choose(TuningKit kit) {
@@ -274,8 +387,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             boolean fits = hasCar && menu.mayTune() && kit.suits(menu.carType()) && kit.fit(upgrades) != null;
             int carried = TuningService.carried(minecraft.player, kit);
             fitButtons[i].active = fits && carried > 0;
-            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && menu.carType().isCustom() ? "gui.reikocars.kit_custom"
-                    : hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
+            fitButtons[i].setTooltip(Tooltip.create(!fits ? Component.translatable(hasCar && !kit.suits(menu.carType()) ? "gui.reikocars.kit_unsuited"
                     : hasCar && kit.fit(upgrades) == null ? "gui.reikocars.kit_maxed"
                     : "gui.reikocars.fit_nothing") : Component.translatable("gui.reikocars.kit_fit_tooltip", kit.displayName(), carried)));
             boolean can = benchCan(kit);
@@ -293,8 +405,9 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
                     menu.stock(kit))));
         }
         boolean free = menu.isOwner();
-        pinBox.visible = cardButton.visible = cashButton.visible = tune && !free;
-        freeButton.visible = tune && free;
+        boolean kits = tune && !isCustom();
+        pinBox.visible = cardButton.visible = cashButton.visible = kits && !free;
+        freeButton.visible = kits && free;
         long total = total();
         if (total != shownTotal) {
             shownTotal = total;
@@ -304,8 +417,15 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
         cardButton.active = any && !chosenCard().isEmpty() && pinBox.getValue().length() == 4;
         cashButton.active = any && cashOnHand() >= total + salesTax(total);
         freeButton.active = any;
-        numberBox.visible = stripesBack.visible = stripesOn.visible = applyLivery.visible = livery;
+        boolean custom = isCustom();
+        numberBox.visible = applyLivery.visible = livery;
+        stripesBack.visible = stripesOn.visible = livery && !custom;
+        numberBox.setY(topPos + (custom ? PICTURE_ROW + PICTURE_HEIGHT + 3 : TOP + 22));
+        applyLivery.setY(topPos + (custom ? PALETTE_ROW + 25 : TOP + 70));
         applyLivery.active = hasCar && menu.mayTune();
+        for (int i = 0; i < LIVERY_ROWS; i++) {
+            liveryRows[i].visible = styleBack[i].visible = styleOn[i].visible = livery && custom;
+        }
     }
 
     @Override
@@ -321,7 +441,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             for (int row = 0; row < shown().size(); row++) {
                 drawSlot(graphics, leftPos + 8, topPos + kitsRow() + row * ROW_HEIGHT);
             }
-            if (!menu.isOwner()) {
+            if (!menu.isOwner() && !isCustom()) {
                 graphics.fill(leftPos + 6, topPos + totalRow() - 4, leftPos + imageWidth - 6, topPos + totalRow() - 3, 0xFF8B8B8B);
             }
         } else if (tab == TuningBenchMenu.TAB_STOCK) {
@@ -341,7 +461,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             drawSelectedTab(graphics, tabs[tab]);
         }
         switch (tab) {
-            case TuningBenchMenu.TAB_LIVERY -> renderLivery(graphics);
+            case TuningBenchMenu.TAB_LIVERY -> renderLivery(graphics, mouseX, mouseY);
             case TuningBenchMenu.TAB_STOCK -> renderStock(graphics);
             case TuningBenchMenu.TAB_PRICES -> renderPrices(graphics);
             default -> renderTune(graphics);
@@ -361,13 +481,17 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
         }
         int right = imageWidth - 8 - (previousButton.visible ? 30 : 0);
         if (!menu.mayTune()) {
-            name = Component.translatable(menu.carType().isCustom() ? "gui.reikocars.tuned_by_parts" : "gui.reikocars.not_yours_to_tune", name);
+            name = Component.translatable("gui.reikocars.not_yours_to_tune", name);
         }
         graphics.drawString(font, fit(name, right - 8), 8, TOP, menu.mayTune() ? LABEL_COLOR : BAD, false);
     }
 
     private void renderTune(GuiGraphics graphics) {
         carLine(graphics);
+        if (isCustom()) {
+            graphics.drawWordWrap(font, Component.translatable("gui.reikocars.tuned_by_parts"), 8, TOP + 16, imageWidth - 16, MUTED_COLOR);
+            return;
+        }
         Upgrades upgrades = menu.upgrades();
         java.util.List<TuningKit> shown = shown();
         for (TuningKit kit : shown) {
@@ -404,12 +528,16 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
         drawFeedback(graphics, 8, feedbackRow(), imageWidth - 16, 2);
     }
 
-    private void renderLivery(GuiGraphics graphics) {
+    private void renderLivery(GuiGraphics graphics, int mouseX, int mouseY) {
         carLine(graphics);
+        if (isCustom()) {
+            renderCustomLivery(graphics, mouseX, mouseY);
+            return;
+        }
         graphics.drawString(font, Component.translatable("gui.reikocars.race_number"), 8, TOP + 26, LABEL_COLOR, false);
         graphics.drawString(font, Component.translatable("gui.reikocars.race_number_hint"), 146, TOP + 26, MUTED_COLOR, false);
         graphics.drawString(font, Component.translatable("gui.reikocars.stripes"), 8, TOP + 48, LABEL_COLOR, false);
-        DyeColor color = stripes == 0 ? null : DyeColor.byId(stripes - 1);
+        DyeColor color = picked.stripeColor();
         Component name = color == null ? Component.translatable("gui.reikocars.stripes_none")
                 : Component.translatable("color.minecraft." + color.getName());
         int mid = (126 + imageWidth - 20) / 2;
@@ -424,6 +552,65 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             graphics.drawString(font, lines.get(i), 8, TOP + 98 + i * 10, MUTED_COLOR, false);
         }
         drawFeedback(graphics, 8, TOP + 146, imageWidth - 16, 3);
+    }
+
+    /** A custom car's: its picture as it'd be, then the number, the three things to paint on it, and the colors to paint them. */
+    private void renderCustomLivery(GuiGraphics graphics, int mouseX, int mouseY) {
+        int right = imageWidth - 8;
+        graphics.fill(8, PICTURE_ROW, right, PICTURE_ROW + PICTURE_HEIGHT, 0xFF2B2F36);
+        CustomCar car = CustomCarCard.find(menu.carId());
+        if (car != null) {
+            if (!turnedByHand) {
+                turned += minecraft.getTimer().getRealtimeDeltaTicks() * 0.8F;
+            }
+            graphics.enableScissor(leftPos + 8, topPos + PICTURE_ROW, leftPos + right, topPos + PICTURE_ROW + PICTURE_HEIGHT);
+            PartPreview.draw(graphics, car.carType(), car.build(), car.color(), pickedLivery(), (8 + right) / 2.0F, PICTURE_ROW + PICTURE_HEIGHT * 0.55F,
+                    124.0F, turned);
+            graphics.disableScissor();
+        }
+        int y = PICTURE_ROW + PICTURE_HEIGHT + 7;
+        graphics.drawString(font, Component.translatable("gui.reikocars.race_number"), 8, y, LABEL_COLOR, false);
+        graphics.drawString(font, Component.translatable("gui.reikocars.race_number_hint"), 146, y, MUTED_COLOR, false);
+        for (int i = 0; i < LIVERY_ROWS; i++) {
+            y = LIVERY_ROW + i * 16;
+            if (i == liveryRow) {
+                drawSelectedTab(graphics, liveryRows[i]);
+            }
+            swatch(graphics, 77, y + 1, 15, 13, color(i));
+            Component style = color(i) == 0 ? Livery.colorName(0) : style(i).displayName();
+            graphics.drawString(font, style, (STYLE_X + 12 + right - 12 - font.width(style)) / 2, y + 4, color(i) == 0 ? MUTED_COLOR : LABEL_COLOR, false);
+        }
+        int over = colorAt(mouseX, mouseY);
+        for (int i = 0; i < colors(); i++) {
+            int x = 8 + i % 9 * 20;
+            y = PALETTE_ROW + i / 9 * 11;
+            if (i == color(liveryRow) || i == over) {
+                graphics.fill(x - 1, y - 1, x + 19, y + 11, i == over ? 0xFFFFFFFF : 0xFF101010);
+            }
+            swatch(graphics, x, y, 18, 10, i);
+        }
+        if (over >= 0) {
+            graphics.renderTooltip(font, Livery.colorName(over), mouseX - leftPos, mouseY - topPos);
+        }
+        drawFeedback(graphics, 8, PALETTE_ROW + 49, imageWidth - 16, 3);
+    }
+
+    /** A swatch of one of a livery's colors: a dye's, the flames' yellow to red, or a cross for none. */
+    private static void swatch(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + height, 0xFF373737);
+        DyeColor dye = Livery.dye(color);
+        if (dye != null) {
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF000000 | dye.getTextureDiffuseColor());
+        } else if (color == Livery.FIRE) {
+            graphics.fillGradient(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFFFD028, 0xFFD62414);
+        } else {
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFC6C6C6);
+            for (int i = 0; i < height - 4; i++) {
+                int across = x + (width - height) / 2 + 2 + i;
+                graphics.fill(across, y + 2 + i, across + 1, y + 3 + i, 0xFFB3261E);
+                graphics.fill(across, y + height - 3 - i, across + 1, y + height - 2 - i, 0xFFB3261E);
+            }
+        }
     }
 
     private void renderStock(GuiGraphics graphics) {

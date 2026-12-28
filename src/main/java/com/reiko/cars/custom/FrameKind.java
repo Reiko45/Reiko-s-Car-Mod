@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
 
 /**
  * One of the frames a custom car is built on: how big it is, and where on it everything goes. Measured in model pixels (16 to a
@@ -55,7 +56,11 @@ public final class FrameKind {
     /** Each seat's hips. */
     public final List<float[]> seats;
     public final int doors;
+    /** Whether it has one back wheel, in the middle. That one's fitted in the rear left slots, and there are no rear right ones. */
+    public final boolean single;
     private final Map<String, List<Place>> places = new HashMap<>();
+    /** Where each exhaust's pipes end, for what goes on the ends of them. */
+    private final Map<String, List<Place>> tips = new HashMap<>();
 
     static {
         JsonObject json = CustomParts.json("frames").getAsJsonObject();
@@ -97,16 +102,20 @@ public final class FrameKind {
         json.getAsJsonArray("seats").forEach(seat -> seats.add(floats(seat)));
         this.seats = List.copyOf(seats);
         this.doors = json.get("doors").getAsInt();
-        json.getAsJsonObject("places").entrySet().forEach(entry -> {
-            List<Place> list = new ArrayList<>();
-            for (JsonElement element : entry.getValue().getAsJsonArray()) {
-                JsonArray at = element.getAsJsonArray();
-                String model = at.get(0).getAsString();
-                list.add(new Place(model.isEmpty() ? "one" : model, at.get(1).getAsFloat(), at.get(2).getAsFloat(), at.get(3).getAsFloat(),
-                        at.get(4).getAsInt() != 0, at.get(5).getAsInt() != 0));
-            }
-            places.put(entry.getKey(), List.copyOf(list));
-        });
+        json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
+        json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
+        this.single = places("rim_rr").isEmpty();
+    }
+
+    private static List<Place> list(JsonElement json) {
+        List<Place> list = new ArrayList<>();
+        for (JsonElement element : json.getAsJsonArray()) {
+            JsonArray at = element.getAsJsonArray();
+            String model = at.get(0).getAsString();
+            list.add(new Place(model.isEmpty() ? "one" : model, at.get(1).getAsFloat(), at.get(2).getAsFloat(), at.get(3).getAsFloat(),
+                    at.get(4).getAsInt() != 0, at.get(5).getAsInt() != 0));
+        }
+        return List.copyOf(list);
     }
 
     private static float[] floats(JsonElement json) {
@@ -135,9 +144,22 @@ public final class FrameKind {
         return places.getOrDefault(name, List.of());
     }
 
-    /** Whether it has {@code slot} at all: a two-door frame has no back doors, and what goes in an engine doesn't go on a frame. */
+    /** The ends of {@code exhaust}'s pipes: their places' models say which way they point, "back" or "up". */
+    List<Place> pipes(CustomPart exhaust) {
+        return tips.getOrDefault(exhaust.id(), List.of());
+    }
+
+    /**
+     * Whether it has {@code slot} at all: a two-door frame has no back doors, and a three-wheeler has one back wheel;
+     * and what goes in an engine doesn't go on a frame.
+     */
     public boolean has(PartSlot slot) {
-        return slot.kind == PartKind.DOOR ? !places(slot.id()).isEmpty() : !slot.isInside();
+        return !slot.isInside() && (slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty());
+    }
+
+    /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */
+    public Component slotName(PartSlot slot) {
+        return single && slot.corner() == 2 ? Component.translatable("part_slot.reikocars." + slot.kind.id() + "_rear") : slot.displayName();
     }
 
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */

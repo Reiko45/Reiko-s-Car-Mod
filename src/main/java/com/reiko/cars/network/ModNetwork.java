@@ -53,6 +53,7 @@ public final class ModNetwork {
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
+        registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
@@ -272,8 +273,8 @@ public final class ModNetwork {
                 yield set;
             }
             case TuningActionPayload.LIVERY -> {
-                com.reiko.cars.tuning.Livery livery = com.reiko.cars.tuning.Livery.unpack(payload.value());
-                yield com.reiko.cars.tuning.TuningService.setLivery(player, menu.bench(), menu.target(), livery.number(), livery.stripeColor());
+                yield com.reiko.cars.tuning.TuningService.setLivery(player, menu.bench(), menu.target(),
+                        com.reiko.cars.tuning.Livery.unpack(payload.value()));
             }
             default -> null;
         };
@@ -476,6 +477,13 @@ public final class ModNetwork {
                 }
                 yield set;
             }
+            case SaleActionPayload.SET_CUSTOM_OFFER -> {
+                ShopActionResult set = SaleService.setCustomPercent(player, menu.lot(), payload.text());
+                if (set.success()) {
+                    DealershipMenu.open(player, menu.lot());
+                }
+                yield set;
+            }
             default -> ShopActionResult.fail(Component.literal("?"));
         };
         menu.refresh();
@@ -627,6 +635,16 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
                 && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
             com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
+        }
+    }
+
+    private static void handleBlueprint(BlueprintPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            if (payload.draw()) {
+                com.reiko.cars.custom.BlueprintItem.draw(player, payload.hand(), payload.text());
+            } else {
+                com.reiko.cars.custom.BlueprintItem.rename(player, payload.hand(), payload.text());
+            }
         }
     }
 

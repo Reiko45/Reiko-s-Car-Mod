@@ -18,9 +18,10 @@ public final class BuildStats {
     public static final double FASTEST = 1.75;
 
     /** Something between the car and the road: a part it lacks, one that's loose, or one that doesn't go with the rest. */
-    public record Problem(PartSlot slot, Reason reason) {
+    public record Problem(@Nullable FrameKind frame, PartSlot slot, Reason reason) { // (no frame: it's in an engine)
         public Component text() {
-            return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT), slot.displayName());
+            return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT),
+                    frame == null ? slot.displayName() : frame.slotName(slot));
         }
     }
 
@@ -131,13 +132,13 @@ public final class BuildStats {
         double rough = sums.rough;
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = build.part(tire);
-            if (part != null) {
-                tireGrip += part.stat("grip", 1.0F) / 4.0;
-                wet += part.stat("wet") / 4.0;
-                snow += part.stat("snow") / 4.0;
+            if (part != null && frame.has(tire)) {
+                tireGrip += part.stat("grip", 1.0F) / frame.type.wheels;
+                wet += part.stat("wet") / frame.type.wheels;
+                snow += part.stat("snow") / frame.type.wheels;
             }
         }
-        this.grip = tireGrip * (1.0 + sums.grip);
+        this.grip = tireGrip * (1.0 + sums.grip) * (frame.single ? 0.94 : 1.0); // three tires hold on a little less than four
         this.wet = wet;
         this.snow = snow;
         int gearing = Dial.GEARING.get(build);
@@ -156,7 +157,7 @@ public final class BuildStats {
         this.acceleration = Math.min(pull, 0.034 * traction * Math.max(0.3, grip));
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
-            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (i < 2 ? 0.3 : 0.2);
+            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (i < 2 || frame.single ? 0.3 : 0.2);
         }
         this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, 0.3) * Math.max(0.3, grip);
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
@@ -180,7 +181,8 @@ public final class BuildStats {
         this.heat = hot / cooling;
         this.battery = good(build, PartSlot.BATTERY, "charge");
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
-                + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0);
+                + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
+                + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0);
         this.charging = good(build, PartSlot.ALTERNATOR, "charge") * 2.2 - draw;
         this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
 
@@ -198,7 +200,8 @@ public final class BuildStats {
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
                 * (float) Math.sqrt(electric ? 1.0 : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
-        this.loudness = electric ? 1.0F : build.has(PartSlot.EXHAUST) ? stat(build, PartSlot.EXHAUST, "loud") : 1.9F;
+        this.loudness = electric ? 1.0F : build.has(PartSlot.EXHAUST) ? stat(build, PartSlot.EXHAUST, "loud") * (1.0F + stat(build, PartSlot.EXHAUST_TIPS, "loud"))
+                : 1.9F;
         this.problems = problems(frame, build);
         this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
                 : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
@@ -271,19 +274,19 @@ public final class BuildStats {
                 case IGNITION -> !electric && !diesel;
                 default -> false;
             };
-            if (!needed) {
+            if (!needed || !frame.has(slot)) {
                 continue;
             }
             if (fitted == null) {
-                out.add(new Problem(slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
+                out.add(new Problem(frame, slot, slot == PartSlot.FUEL_TANK && electric ? Reason.NEEDS_PACK : Reason.MISSING));
             } else if (engine != null && slot == PartSlot.FUEL_TANK && fitted.part().isPack() != electric) {
-                out.add(new Problem(slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
+                out.add(new Problem(frame, slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
             } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().is("transmission_single") != electric) {
-                out.add(new Problem(slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
+                out.add(new Problem(frame, slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
             } else if (slot.core && !fitted.isTight()) {
-                out.add(new Problem(slot, Reason.LOOSE));
+                out.add(new Problem(frame, slot, Reason.LOOSE));
             } else if (slot == PartSlot.ENGINE) {
-                Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot(), Reason.UNFINISHED)));
+                Engines.problems(fitted).forEach(problem -> out.add(new Problem(null, problem.slot(), Reason.UNFINISHED)));
             }
         }
         return List.copyOf(out);

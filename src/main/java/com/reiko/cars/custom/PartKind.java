@@ -46,6 +46,8 @@ public enum PartKind {
     SEATS(Group.INTERIOR, 4, false),
     STEERING_WHEEL(Group.INTERIOR, 1, false),
     DASHBOARD(Group.INTERIOR, 2, false),
+    UNDERGLOW(Group.EXTERIOR, 2, false),
+    EXHAUST_TIPS(Group.EXTERIOR, 1, false),
     // What an engine's built from, on a stand. (Its block's an ENGINE, like the ones that come in one piece.)
     CRANKSHAFT(Group.ENGINE, 4, true),
     RODS(Group.ENGINE, 2, true),

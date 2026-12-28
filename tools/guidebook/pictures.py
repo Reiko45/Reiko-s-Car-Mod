@@ -68,10 +68,15 @@ CROPS = {
     'crane_seat': ('419_crane_seat', 250, 20, 610, 380),
     'custom_stages': ('custom_stage_2', 210, 100, 590, 480),  # -Pshowcase=custom, and build and partsbench, all with -Pclean
     'custom_lineup': ('custom_lineup', 60, 110, 710, 370),
+    'custom_styles': ('styles_lineup', 225, 60, 795, 440),  # -Pshowcase=styles:lineup,flames
+    'custom_flames': ('styles_flames_3', 326, 190, 616, 480),
     'custom_ghost': ('build_01_engine_ghost', 310, 70, 770, 330),
     'custom_bolts': ('build_03_tightening', 310, 70, 770, 330),
     'custom_paint': ('build_12_painted_door', 190, 60, 745, 395),
     'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
+    'custom_livery': ('trade_03_livery_flames', 238, 0, 612, 374),  # -Pshowcase=trade
+    'blueprint': ('trade_11_parts', 122, 32, 730, 448),
+    'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
     'parts_bench': ('bench_02_frames', 160, 28, 694, 448),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),

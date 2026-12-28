@@ -33,7 +33,7 @@ public final class EngineStandRenderer implements BlockEntityRenderer<EngineStan
         float size = (float) spot.pixel() * 16.0F;
         pose.scale(size, size, size);
         pose.translate(0.0F, -spot.axis() / 16.0F, 0.0F);
-        CustomLook.of(engine).draw(pose, buffers, engine.inside(), engine.color(), light, overlay, distance, false);
+        CustomLook.of(engine).draw(pose, buffers, engine.inside(), engine.color(), com.reiko.cars.tuning.Livery.PLAIN, light, overlay, distance, false);
         pose.popPose();
     }
 

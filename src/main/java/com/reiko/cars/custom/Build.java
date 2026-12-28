@@ -102,14 +102,19 @@ public final class Build {
         return change(own -> own.remove(slot));
     }
 
-    /** With every part's bolts tight. */
+    /** With every part's bolts tight, those in the engine too. */
     public Build tightened() {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.withBolts(slot.kind.bolts)));
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().tightened()).withBolts(slot.kind.bolts)));
     }
 
-    /** With everything painted {@code color}, but for the engine, which has a color of its own. */
+    /** With no bolts done up at all: as good as a list of parts. */
+    Build untightened() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().untightened()).withBolts(0)));
+    }
+
+    /** With everything painted {@code color}, but for the engine, which has a color of its own, and underglow, which keeps its light's. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE ? fitted : fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE || slot == PartSlot.UNDERGLOW ? fitted : fitted.withColor(color)));
     }
 
     private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {

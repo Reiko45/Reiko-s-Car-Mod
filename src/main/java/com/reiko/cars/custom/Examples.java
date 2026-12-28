@@ -53,6 +53,12 @@ public final class Examples {
         add(CarType.HAULER_FRAME, 0x2A4F7A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy "
                 + "front_boxy grille_billet lights_quad bumper_front_plow hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed "
                 + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range");
+        add(CarType.TRIKE_FRAME, 0xD9480F, "engine_flat4 front_oval grille_closed lights_led bumper_front_sport hood_louvered fenders_cycle door_tube "
+                + "windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_tube mirror_race exhaust_straight tips_megaphone rim_ten_spoke "
+                + "tire_sport seat_race wheel_sport drive_rear_carbon suspension_coilover underglow_chase#FF8A1E");
+        add(CarType.ROADSTER_FRAME, 0x1F4D36, "engine_i6 front_oval grille_waterfall lights_round bumper_front_chrome hood_louvered fenders_pontoon door_retro "
+                + "windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome exhaust_dual tips_fishtail rim_wire "
+                + "tire_whitewall seat_leather wheel_wood dash_wood");
         add(CarType.VAN_FRAME, 0x4FA39A, "engine_electric transmission_single pack_large front_round grille_split lights_round bumper_front_split hood_flat "
                 + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
                 + "rim_hubcap");
@@ -62,7 +68,16 @@ public final class Examples {
     }
 
     private static void add(CarType type, int color, String parts) {
-        List<CustomPart> own = parts(parts);
+        // (One with a color of its own has it after a #.)
+        EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
+        List<CustomPart> own = new ArrayList<>();
+        for (String name : parts.split(" ")) {
+            String[] id = name.split("#");
+            own.add(CustomParts.get(id[0]));
+            if (id.length > 1) {
+                colors.put(own.getLast().kind(), Integer.parseInt(id[1], 16));
+            }
+        }
         List<CustomPart> all = new ArrayList<>();
         for (CustomPart part : parts(ORDINARY)) {
             if (own.stream().noneMatch(other -> other.kind() == part.kind())) {
@@ -84,7 +99,7 @@ public final class Examples {
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
                 if (frame.has(slot)) {
-                    build.put(slot, Fitted.tight(part).withColor(color));
+                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), color)));
                 }
             }
         }

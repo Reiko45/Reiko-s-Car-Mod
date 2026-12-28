@@ -31,6 +31,17 @@ def materials(text):
     return out
 
 
+def value(text):
+    """What a part made of these is worth in dollars, as junk, stock, sport and race: com.reiko.cars.custom.PartRecipe says what the
+    grades take."""
+    cost = [(int(n), P.VALUES[what]) for n, what in (item.split() for item in text.split(", "))]
+    every = sum(n for n, _ in cost)
+    stock = sum(n * each for n, each in cost)
+    sport = stock + (1 + every // 16) * P.VALUES["gold_gear"]
+    race = sport + (1 + every // 20) * P.VALUES["diamond_gear"]
+    return [round(v, 2) for v in (sum((n + 1) // 2 * each for n, each in cost), stock, sport, race)]
+
+
 def clear(folder):
     folder = os.path.join(RES, folder)
     for f in os.listdir(folder) if os.path.isdir(folder) else ():
@@ -57,7 +68,7 @@ def main():
         names["entity.reikocars." + id] = P.CAR_NAMES[id]
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
-        table.append({"id": id, "kind": P.kind(id), "mass": mass, "stats": stats})
+        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats})
         write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
@@ -70,9 +81,12 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
+    # All of a kind together, whatever order the table has them in: that's how the bench lists them.
+    kinds = list(dict.fromkeys(part["kind"] for part in table))
+    table.sort(key=lambda part: kinds.index(part["kind"]))
     path = os.path.join(RES, "data/reikocars/custom/parts.json")
     with open(path, "w") as f:
-        frames = json.dumps({id: mass for id, (_, mass, _, _) in P.FRAMES.items()})
+        frames = json.dumps({id: {"mass": mass, "value": value(cost)[1]} for id, (_, mass, cost, _) in P.FRAMES.items()})
         f.write('{"frames": ' + frames + ',\n"parts": [\n' + ",\n".join(json.dumps(p) for p in table) + "\n]}\n")
     # The names go in the language file, in place of the ones written there before.
     text = open(LANG).read()

@@ -25,6 +25,7 @@ import com.reiko.cars.workbench.CarPart;
 import com.reiko.cars.workbench.CarWorkbenchBlock;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import com.reiko.economy.bank.Purse;
 import com.reiko.economy.core.CardService;
@@ -204,6 +205,12 @@ public final class DevShowcase {
             creativeScript();
         } else if (MODE.equals("build")) {
             buildScript();
+        } else if (MODE.equals("trade")) {
+            tradeScript();
+        } else if (MODE.startsWith("liveries")) {
+            liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("styles")) {
+            stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
             enginesScript();
         } else if (MODE.equals("dyno")) {
@@ -1239,6 +1246,198 @@ public final class DevShowcase {
         return build;
     }
 
+    // ---- selling, painting and drawing a custom car: ./gradlew runClient -Pshowcase=trade ----
+
+    private static com.reiko.cars.custom.Blueprint cruiserPlan() {
+        return new com.reiko.cars.custom.Blueprint("Sunday Cruiser", "Dee", CarType.CRUISER_FRAME, com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME),
+                com.reiko.cars.custom.Examples.color(CarType.CRUISER_FRAME), livery(CarType.CRUISER_FRAME));
+    }
+
+    private static void tradeScript() {
+        at(20, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                level.setBlockAndUpdate(TUNER, ModBlocks.TUNING_BENCH.get().defaultBlockState()
+                        .setValue(com.reiko.cars.tuning.TuningBenchBlock.FACING, Direction.SOUTH));
+                level.setBlockAndUpdate(DESK, ModBlocks.DEALERSHIP.get().defaultBlockState()
+                        .setValue(com.reiko.cars.sale.DealershipBlock.FACING, Direction.NORTH));
+                level.setBlockAndUpdate(BENCH, ModBlocks.PARTS_BENCH.get().defaultBlockState().setValue(com.reiko.cars.custom.PartsBenchBlock.FACING, Direction.NORTH));
+                ServerPlayer dee = extraPlayer(level.getServer(), "Dee");
+                EconomyService.INSTANCE.deposit(level.getServer(), dee.getUUID(), 5_000_000, "showcase");
+                desk(player).setOwner(dee);
+                desk(player).setCustomPercent(85);
+                var painted = custom(level, CarType.HOT_ROD_FRAME, com.reiko.cars.custom.Examples.of(CarType.HOT_ROD_FRAME), 20.0, 6.0, -90.0F);
+                painted.setOwner(player);
+                var worn = custom(level, CarType.PICKUP_FRAME, com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME), 2.0, 10.0, 160.0F);
+                worn.setOwner(player);
+                worn.setCondition(new CarCondition(0.6F, 0.9F, 0.5F, 0.7F, 0.8F));
+                worn.setDirt(0.5F);
+                var started = custom(level, CarType.CRUISER_FRAME, stage(CarType.CRUISER_FRAME, 1), -8.0, 3.0, 0.0F);
+                started.setOwner(player);
+                player.getInventory().clearContent();
+                player.setGameMode(GameType.SURVIVAL);
+                give(player, net.minecraft.world.item.Items.IRON_INGOT, 100);
+                give(player, net.minecraft.world.item.Items.GLASS_PANE, 24);
+                give(player, ModItems.customPart(com.reiko.cars.custom.CustomParts.get("rim_wire")), 3);
+                give(player, ModItems.customPart(com.reiko.cars.custom.CustomParts.get("hood_dome")), 1);
+                Purse.give(player, 50_000);
+            });
+        });
+        // Flames on the hot rod.
+        at(50, mc -> server(mc, player -> {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            player.teleportTo(player.serverLevel(), 20.5, -60.0, 2.5, 180.0F, 30.0F);
+            com.reiko.cars.tuning.TuningBenchMenu.open(player, tuner(player));
+        }));
+        at(65, mc -> shot(mc, "trade_01_tune_custom"));
+        at(66, mc -> clickAt(mc, 74, 22));
+        at(68, mc -> hoverOn(mc, 2, 2));
+        at(74, mc -> shot(mc, "trade_02_livery_plain"));
+        at(75, mc -> clickAt(mc, 180, 32 + 12 + 72 + 22 + 16 + 6)); // another style of flames, and some
+        at(76, mc -> clickAt(mc, 30, 32 + 12 + 72 + 22 + 32 + 6)); // then the second color
+        at(77, mc -> clickAt(mc, 30, 32 + 12 + 72 + 22 + 48 + 3 + 5));
+        at(78, mc -> hoverOn(mc, 2, 2));
+        at(90, mc -> shot(mc, "trade_03_livery_flames"));
+        at(92, mc -> mc.player.closeContainer());
+        // Trading in the worn pickup.
+        at(94, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), 4.5, -60.0, 1.5, 0.0F, 30.0F);
+            com.reiko.cars.sale.DealershipMenu.open(player, desk(player));
+        }));
+        at(104, mc -> clickAt(mc, 103, 22));
+        at(118, mc -> shot(mc, "trade_04_trade_in"));
+        at(120, mc -> mc.player.closeContainer());
+        at(122, mc -> server(mc, player -> {
+            desk(player).setOwner(player);
+            com.reiko.cars.sale.DealershipMenu.open(player, desk(player));
+        }));
+        at(132, mc -> shot(mc, "trade_05_lot"));
+        at(133, mc -> clickAt(mc, 103, 22));
+        at(136, mc -> {
+            clickAt(mc, 12, 37); // back from the first is the last
+            hoverOn(mc, 2, 2);
+        });
+        at(146, mc -> shot(mc, "trade_06_custom_offer"));
+        at(148, mc -> mc.player.closeContainer());
+        at(150, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), 20.5, -60.0, 2.5, 0.0F, 30.0F);
+            com.reiko.cars.sale.CarSaleMenu.open(player, car(player.serverLevel(), CarType.HOT_ROD_FRAME));
+        }));
+        at(165, mc -> shot(mc, "trade_07_for_sale"));
+        at(167, mc -> mc.player.closeContainer());
+        // Blueprints: a blank one, a friend's code, and one being built to.
+        at(170, mc -> {
+            server(mc, player -> player.teleportTo(player.serverLevel(), -5.0, -60.0, 0.5, 60.0F, 20.0F));
+            hold(mc, new ItemStack(ModItems.BLUEPRINT.get(), 3));
+        });
+        at(180, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+        at(190, mc -> shot(mc, "trade_08_blank"));
+        at(191, mc -> {
+            mc.keyboardHandler.setClipboard(cruiserPlan().code().substring(0, 200));
+            pressButton(mc, "gui.reikocars.blueprint.paste");
+        });
+        at(194, mc -> shot(mc, "trade_08_cut_short"));
+        at(195, mc -> {
+            mc.keyboardHandler.setClipboard("Try this! " + cruiserPlan().code());
+            pressButton(mc, "gui.reikocars.blueprint.paste");
+        });
+        at(205, mc -> shot(mc, "trade_09_pasted"));
+        at(207, mc -> pressButton(mc, "gui.reikocars.blueprint.draw"));
+        at(215, mc -> shot(mc, "trade_10_drawn"));
+        at(217, mc -> hold(mc, com.reiko.cars.custom.BlueprintItem.stack(cruiserPlan())));
+        at(225, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+        at(227, mc -> hover(mc, 2.0, 2.0)); // so no tooltip's in the way: opening a screen puts the mouse in its middle
+        at(236, mc -> shot(mc, "trade_11_parts"));
+        at(238, mc -> pressButton(mc, "gui.reikocars.blueprint.copy"));
+        at(242, mc -> pressButton(mc, "gui.reikocars.blueprint.materials"));
+        at(255, mc -> shot(mc, "trade_12_materials"));
+        at(257, mc -> mc.setScreen(null));
+        // The Parts Bench's page for it.
+        at(260, mc -> server(mc, player -> {
+            player.teleportTo(player.serverLevel(), BENCH.getX() + 0.5, -60.0, BENCH.getZ() - 1.5, 0.0F, 30.0F);
+            player.openMenu(player.serverLevel().getBlockState(BENCH).getMenuProvider(player.serverLevel(), BENCH));
+        }));
+        at(275, mc -> pressButton(mc, "gui.reikocars.parts_bench.blueprint"));
+        at(276, mc -> hover(mc, 2.0, 2.0));
+        at(290, mc -> shot(mc, "trade_13_bench"));
+        at(295, mc -> mc.stop());
+    }
+
+    /** Presses the open screen's button that says {@code key}. */
+    private static void pressButton(Minecraft minecraft, String key) {
+        String label = net.minecraft.network.chat.Component.translatable(key).getString();
+        for (var child : minecraft.screen == null ? List.<net.minecraft.client.gui.components.events.GuiEventListener>of() : List.copyOf(minecraft.screen.children())) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.visible && button.getMessage().getString().equals(label)) {
+                button.onPress();
+                return;
+            }
+        }
+        ReikoCars.LOGGER.warn("Showcase: there's no {} button", label);
+    }
+
+    // ---- every way to paint a custom car: ./gradlew runClient -Pshowcase=liveries (or liveries:sport_frame,van_frame) ----
+
+    private static com.reiko.cars.tuning.Livery livery(CarType type) {
+        com.reiko.cars.tuning.Livery plain = com.reiko.cars.tuning.Livery.PLAIN;
+        int fire = com.reiko.cars.tuning.Livery.FIRE;
+        return switch (type) {
+            case HOT_ROD_FRAME -> plain.withFlames(fire, com.reiko.cars.tuning.Livery.Flames.NOSE);
+            case SPORT_FRAME -> com.reiko.cars.tuning.Livery.of(27, DyeColor.WHITE);
+            case CRUISER_FRAME -> plain.withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.SWEEP);
+            case COMPACT_FRAME -> com.reiko.cars.tuning.Livery.of(8, null).withStripes(DyeColor.ORANGE, com.reiko.cars.tuning.Livery.Stripes.OFFSET);
+            case MIDSIZE_FRAME -> com.reiko.cars.tuning.Livery.of(12, null).withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.ROOF);
+            case PICKUP_FRAME -> plain.withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.WHITE), com.reiko.cars.tuning.Livery.Flames.WHEELS);
+            case VAN_FRAME -> com.reiko.cars.tuning.Livery.of(5, null).withSecond(DyeColor.PURPLE, com.reiko.cars.tuning.Livery.TwoTone.SLANT);
+            case BUGGY_FRAME -> com.reiko.cars.tuning.Livery.of(64, null).withStripes(DyeColor.BLACK, com.reiko.cars.tuning.Livery.Stripes.SINGLE);
+            case LIMO_FRAME -> plain.withStripes(DyeColor.YELLOW, com.reiko.cars.tuning.Livery.Stripes.SIDE)
+                    .withSecond(DyeColor.RED, com.reiko.cars.tuning.Livery.TwoTone.LOWER);
+            case MICRO_FRAME -> com.reiko.cars.tuning.Livery.of(3, null).withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.MAGENTA),
+                    com.reiko.cars.tuning.Livery.Flames.NOSE);
+            case OFF_ROAD_FRAME -> plain.withFlames(fire, com.reiko.cars.tuning.Livery.Flames.LONG);
+            default -> plain.withFlames(com.reiko.cars.tuning.Livery.color(DyeColor.LIGHT_BLUE), com.reiko.cars.tuning.Livery.Flames.LONG)
+                    .withSecond(DyeColor.WHITE, com.reiko.cars.tuning.Livery.TwoTone.ROOF);
+        };
+    }
+
+    private static void liveriesScript(List<String> only) {
+        List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && (only.isEmpty() || only.contains(type.id()))).toList();
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                for (int i = 0; i < types.size(); i++) {
+                    CarType type = types.get(i);
+                    custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), (i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0, 0.0F).setLivery(livery(type));
+                }
+            });
+        });
+        int t = 60;
+        for (int view = 0; view < 3; view++) {
+            for (int i = 0; i < types.size(); i++) {
+                CarType type = types.get(i);
+                double x = (i % 4 - 1.5) * 16.0;
+                double z = (i / 4 - 1) * 18.0;
+                double far = Math.max(2.4, type.length * 0.8);
+                int angle = view;
+                at(t, mc -> {
+                    switch (angle) {
+                        case 0 -> aim(mc, x, -60.0 + type.height * 0.45, z, far * 0.7, far * 0.4, far * 0.75);
+                        case 1 -> aim(mc, x, -60.0 + type.height * 0.45, z, -far * 0.7, far * 0.4, -far * 0.75);
+                        default -> aim(mc, x, -60.0 + type.height * 0.45, z, -far, 0.3, 0.0);
+                    }
+                });
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "livery_" + type.id() + "_" + angle));
+                t += FLEET_SPAN;
+            }
+        }
+        at(t + 5, Minecraft::stop);
+    }
+
     private static void customScript(List<String> only) {
         List<CarType> types = new ArrayList<>();
         for (CarType type : CarType.values()) {
@@ -1318,6 +1517,123 @@ public final class DevShowcase {
         at(t + 32, mc -> mc.stop());
     }
 
+    // ---- widebody kits, exhaust tips, roof loads and underglow, by day and by night, and flames out of the back:
+    // ./gradlew runClient -Pshowcase=styles:trophy,rainbow,night,flames ----
+
+    /** A custom car of the styles showcase: the example for {@code type} in {@code color}, with {@code parts} on it instead. */
+    private record Styled(String name, CarType type, int color, String parts) {
+        com.reiko.cars.custom.Build build() {
+            com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(type).painted(color);
+            com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(type);
+            for (String word : parts.split(" ")) {
+                if (word.startsWith("-")) {
+                    build = build.without(com.reiko.cars.custom.PartSlot.valueOf(word.substring(1).toUpperCase(java.util.Locale.ROOT)));
+                    continue;
+                }
+                String[] id = word.split("#");
+                com.reiko.cars.custom.CustomPart part = com.reiko.cars.custom.CustomParts.get(id[0]);
+                for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.PartSlot.of(part.kind())) {
+                    if (frame.has(slot)) {
+                        build = build.with(slot, com.reiko.cars.custom.Fitted.tight(part).withColor(id.length > 1 ? Integer.parseInt(id[1], 16) : color));
+                    }
+                }
+            }
+            return build;
+        }
+    }
+
+    private static final List<Styled> STYLED = List.of(
+            new Styled("trike", CarType.TRIKE_FRAME, 0xD9480F, "underglow_chase#F9801D"),
+            new Styled("roadster", CarType.ROADSTER_FRAME, 0x1F4D36, "tips_fishtail"),
+            new Styled("riveted", CarType.COMPACT_FRAME, 0xE8E4DA, "fenders_riveted bumper_front_riveted skirts_riveted bumper_rear_riveted tips_titanium rim_deep_dish "
+                    + "tire_sport spoiler_ducktail roof_hard roofext_ski underglow_neon#3AB3DA"),
+            new Styled("boxed", CarType.MIDSIZE_FRAME, 0xA31D22, "fenders_boxed bumper_front_boxed skirts_boxed bumper_rear_boxed tips_twin rim_mesh rear_notchback "
+                    + "door_plain roof_hard tire_sport spoiler_wing underglow_pulse#B02E26"),
+            new Styled("attack", CarType.SPORT_FRAME, 0x2348C9, "fenders_attack bumper_front_attack skirts_attack bumper_rear_attack tips_cannon underglow_rev#8932B8"),
+            new Styled("trophy", CarType.PICKUP_FRAME, 0xF2B21B, "fenders_trophy bumper_front_trophy skirts_trophy bumper_rear_trophy exhaust_dual tips_shotgun rim_beadlock "
+                    + "suspension_lift roofext_lightbar underglow_neon#80C71F"),
+            new Styled("rainbow", CarType.CRUISER_FRAME, 0x5B2A86, "fenders_riveted tips_dragon exhaust_dual underglow_rainbow"),
+            new Styled("camper", CarType.OFF_ROAD_FRAME, 0x3F6B57, "roofext_tent underglow_neon#FED83D"),
+            new Styled("safari", CarType.PICKUP_FRAME, 0xB99B6B, "roofext_safari skirts_trophy fenders_trophy bumper_rear_trophy"),
+            new Styled("bikes", CarType.MIDSIZE_FRAME, 0x3C6E9E, "roofext_bikes"),
+            new Styled("kayak", CarType.VAN_FRAME, 0xD96C3F, "roofext_kayak"),
+            new Styled("tree", CarType.MICRO_FRAME, 0x9E2B25, "roof_hard roofext_tree tips_chrome"),
+            new Styled("taxi", CarType.LIMO_FRAME, 0xF2B21B, "roofext_taxi roof_hard tips_square"),
+            new Styled("hauler", CarType.HAULER_FRAME, 0x7A1F2B, "tips_flame fenders_boxed roofext_ladder underglow_neon#C74EBD"));
+
+    private static void stylesScript(List<String> only) {
+        List<Styled> cars = STYLED.stream().filter(car -> only.isEmpty() || only.contains(car.name) || only.contains("all")).toList();
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
+        com.reiko.cars.custom.CustomCar[] flamer = new com.reiko.cars.custom.CustomCar[1];
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < cars.size(); i++) {
+                    double[] at = place.apply(i);
+                    com.reiko.cars.custom.CustomCar car = custom(player.serverLevel(), cars.get(i).type, cars.get(i).build(), at[0], at[1], 0.0F);
+                    car.setColor(cars.get(i).color);
+                    car.setPlate("RKO 427");
+                }
+            });
+        });
+        int t = 70;
+        for (String view : only.isEmpty() || only.contains("night") ? List.of("1front", "2rear", "3night", "4nightrear") : List.of("1front", "2rear")) {
+            boolean night = view.contains("night");
+            if (view.equals("3night")) {
+                at(t, mc -> server(mc, player -> player.serverLevel().setDayTime(18000)));
+                t += 20;
+            }
+            for (int i = 0; i < cars.size(); i++) {
+                Styled car = cars.get(i);
+                double[] at = place.apply(i);
+                double far = Math.max(2.4, car.type.length * (night ? 0.95 : 0.85));
+                double side = view.endsWith("rear") ? -1.0 : 1.0;
+                at(t, mc -> aim(mc, at[0], -60.0 + car.type.height * (night ? 0.3 : 0.45), at[1], far * 0.66, far * (night ? 0.45 : 0.34), side * far * 0.78));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "styles_" + car.name + "_" + view));
+                t += FLEET_SPAN;
+            }
+        }
+        if (only.isEmpty() || only.contains("lineup")) {
+            List<String> row = List.of("rainbow", "riveted", "boxed", "trophy", "trike", "camper"); // three in front, three behind
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setDayTime(13100);
+                for (Styled car : STYLED) {
+                    int i = row.indexOf(car.name);
+                    if (i >= 0) {
+                        custom(player.serverLevel(), car.type, car.build(), (i % 3 - 1) * 3.6 + i / 3 * 2.4, 82.0 + i / 3 * 5.0, 158.0F).setColor(car.color);
+                    }
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 0.9, -59.6, 83.2, 0.4, 3.9, -6.6));
+            at(t + 40, mc -> shot(mc, "styles_lineup"));
+            t += 42;
+        }
+        if (only.isEmpty() || only.contains("flames")) {
+            // Down a long straight, flat out, then off the gas.
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setDayTime(13500);
+                Styled car = new Styled("flames", CarType.SPORT_FRAME, 0x24262B, "fenders_attack skirts_attack bumper_rear_attack tips_flame exhaust_dual underglow_rev#F9801D");
+                flamer[0] = custom(player.serverLevel(), car.type, car.build(), 60.0, 0.0, 0.0F);
+                flamer[0].setColor(car.color);
+                flamer[0].setOwner(player);
+                player.startRiding(flamer[0], true);
+            }));
+            at(t + 20, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            at(t + 25, mc -> mc.options.keyUp.setDown(true));
+            at(t + 100, mc -> shot(mc, "styles_flames_1"));
+            at(t + 101, mc -> mc.options.keyUp.setDown(false));
+            for (int i = 0; i < 5; i++) {
+                int shot = i + 2;
+                at(t + 103 + i * 3, mc -> shot(mc, "styles_flames_" + shot));
+            }
+            t += 130;
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
     // ---- the mod's creative tabs, and which others share their page: ./gradlew runClient -Pshowcase=creative ----
 
     private static void creativeScript() {
@@ -1395,13 +1711,25 @@ public final class DevShowcase {
         at(106, mc -> showPart(mc, "tire_mud", com.reiko.cars.custom.PartKind.Group.WHEELS, com.reiko.cars.custom.Grade.STOCK));
         at(118, mc -> shot(mc, "bench_06_tire"));
         at(119, mc -> showPart(mc, "seat_race", com.reiko.cars.custom.PartKind.Group.INTERIOR, com.reiko.cars.custom.Grade.STOCK));
-        at(130, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 + 50.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 40.0));
+        at(121, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 + 50.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 40.0));
         at(135, mc -> shot(mc, "bench_07_seat"));
         at(140, mc -> jeiShow(true, part("engine_v8")));
         at(155, mc -> shot(mc, "bench_08_jei"));
         at(156, mc -> jeiShow(true, com.reiko.cars.custom.CustomPartItem.withGrade(part("engine_v8"), com.reiko.cars.custom.Grade.RACE)));
         at(168, mc -> shot(mc, "bench_09_jei_race"));
-        at(170, mc -> mc.stop());
+        at(170, mc -> jeiShow(true, part("underglow_rainbow")));
+        at(182, mc -> shot(mc, "bench_10_jei_underglow"));
+        at(183, mc -> mc.setScreen(null));
+        at(186, mc -> press(mc, mc.options.keyUse, true));
+        at(188, mc -> press(mc, mc.options.keyUse, false));
+        List<String> styles = List.of("fenders_attack", "tips_dragon", "underglow_neon");
+        for (int i = 0; i < styles.size(); i++) {
+            String id = styles.get(i);
+            at(194 + i * 14, mc -> showPart(mc, id, com.reiko.cars.custom.PartKind.Group.EXTERIOR, com.reiko.cars.custom.Grade.STOCK));
+            at(195 + i * 14, mc -> hover(mc, 4.0, 4.0));
+            at(206 + i * 14, mc -> shot(mc, "bench_11_" + id));
+        }
+        at(240, mc -> mc.stop());
     }
 
     private static int partRecipe(Minecraft minecraft, String part) {
@@ -1628,9 +1956,9 @@ public final class DevShowcase {
                     .with(com.reiko.cars.custom.PartSlot.ENGINE, com.reiko.cars.custom.Examples.engines().getFirst())
                     .with(com.reiko.cars.custom.PartSlot.BOOST, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("turbo_single")))
                     .with(com.reiko.cars.custom.PartSlot.TRANSMISSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("transmission_sequential")))
-                    .with(com.reiko.cars.custom.PartSlot.PUMP, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pump_high_flow")))
-                    .with(com.reiko.cars.custom.PartSlot.SUSPENSION_FRONT, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")))
-                    .with(com.reiko.cars.custom.PartSlot.SUSPENSION_REAR, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")));
+                    .with(com.reiko.cars.custom.PartSlot.FUEL_PUMP, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pump_high_flow")))
+                    .with(com.reiko.cars.custom.PartSlot.FRONT_SUSPENSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")))
+                    .with(com.reiko.cars.custom.PartSlot.REAR_SUSPENSION, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("suspension_coilover")));
             cars[0] = custom(level, CarType.CRUISER_FRAME, build, 0.2, 0.4 - CarType.CRUISER_FRAME.length * 0.3, 180.0F);
             cars[0].setOwner(player);
         }));

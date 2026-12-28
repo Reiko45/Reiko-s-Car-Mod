@@ -41,6 +41,9 @@ public final class ModItems {
             new java.util.LinkedHashMap<>();
     public static final DeferredItem<com.reiko.cars.custom.WrenchItem> CAR_WRENCH = ITEMS.register("car_wrench",
             () -> new com.reiko.cars.custom.WrenchItem(new Item.Properties().stacksTo(1)));
+    /** A custom car on paper, to share and to build from; or a blank one. */
+    public static final DeferredItem<com.reiko.cars.custom.BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
+            () -> new com.reiko.cars.custom.BlueprintItem(new Item.Properties().stacksTo(16)));
 
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {

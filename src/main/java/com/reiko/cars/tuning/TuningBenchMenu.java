@@ -45,9 +45,11 @@ public final class TuningBenchMenu extends AbstractContainerMenu {
     private static final int INDEX = 2;
     private static final int COUNT = 3;
     private static final int UPGRADES = 4;
+    /** The livery, and the car's entity id, take two slots each: a slot carries 16 bits. */
     private static final int LIVERY = 5;
-    private static final int MAY_TUNE = 6;
-    private static final int STOCK = 7;
+    private static final int CAR = 7;
+    private static final int MAY_TUNE = 9;
+    private static final int STOCK = 10;
     private static final int SLOTS = STOCK + KITS;
 
     @Nullable
@@ -179,11 +181,21 @@ public final class TuningBenchMenu extends AbstractContainerMenu {
         data.set(INDEX, target == null ? 0 : cars.indexOf(target));
         data.set(COUNT, cars.size());
         data.set(UPGRADES, target == null ? 0 : target.upgrades().pack());
-        data.set(LIVERY, target == null ? 0 : target.livery().pack());
-        data.set(MAY_TUNE, target != null && !target.carType().isCustom() && TuningService.mayTune(viewer, target) ? 1 : 0);
+        setInt(LIVERY, target == null ? 0 : target.livery().pack());
+        setInt(CAR, target == null ? 0 : target.getId());
+        data.set(MAY_TUNE, target != null && TuningService.mayTune(viewer, target) ? 1 : 0);
         for (TuningKit kit : TuningKit.values()) {
             data.set(STOCK + kit.ordinal(), Math.min(Short.MAX_VALUE, bench.count(kit)));
         }
+    }
+
+    private void setInt(int slot, int value) {
+        data.set(slot, value >>> 16);
+        data.set(slot + 1, value & 0xFFFF);
+    }
+
+    private int getInt(int slot) {
+        return (data.get(slot) & 0xFFFF) << 16 | data.get(slot + 1) & 0xFFFF;
     }
 
     @Override
@@ -270,10 +282,15 @@ public final class TuningBenchMenu extends AbstractContainerMenu {
     }
 
     public Livery livery() {
-        return Livery.unpack(data.get(LIVERY) & 0xFFFF);
+        return Livery.unpack(getInt(LIVERY));
     }
 
-    /** Whether the viewer may have the car tuned (theirs, or nobody's). */
+    /** The car itself, by its entity's id. */
+    public int carId() {
+        return getInt(CAR);
+    }
+
+    /** Whether the viewer may have the car tuned and painted (theirs, or nobody's). */
     public boolean mayTune() {
         return data.get(MAY_TUNE) != 0;
     }

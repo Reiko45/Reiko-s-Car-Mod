@@ -66,6 +66,11 @@ public interface Workpiece {
     /** What it's called. */
     Component workName();
 
+    /** What {@code slot} is called on it. */
+    default Component slotName(PartSlot slot) {
+        return slot.displayName();
+    }
+
     /** The middle of what's in {@code slot}, in the world; or its own middle, if there's nothing there. */
     default Vec3 partPosition(PartSlot slot) {
         CustomPart part = build().part(slot);

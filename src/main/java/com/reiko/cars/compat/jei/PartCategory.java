@@ -7,6 +7,7 @@ import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.tuning.Livery;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -99,7 +100,7 @@ final class PartCategory implements IRecipeCategory<PartJob> {
         if (part != null) {
             PartPreview.draw(graphics, part, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, HEIGHT - 8, yaw);
         } else if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
-            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, yaw);
+            PartPreview.draw(graphics, car.carType(), Build.EMPTY, Fitted.PRIMER, Livery.PLAIN, cx, HEIGHT / 2.0F, PREVIEW_RIGHT - PREVIEW_LEFT - 2, yaw);
         }
     }
 }

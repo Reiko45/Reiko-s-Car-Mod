@@ -119,6 +119,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.DYNO.get());
                 output.accept(ModItems.DYNO_ROLLERS.get());
                 output.accept(ModItems.CAR_WRENCH.get());
+                output.accept(ModItems.BLUEPRINT.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(ModItems.car(type));

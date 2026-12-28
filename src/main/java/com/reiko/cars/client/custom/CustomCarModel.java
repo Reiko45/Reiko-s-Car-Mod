@@ -3,8 +3,10 @@ package com.reiko.cars.client.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
@@ -12,6 +14,13 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import java.util.Arrays;
+import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -23,11 +32,13 @@ import org.joml.Vector3f;
 final class CustomCarModel extends CarModel {
     /** How near (in blocks) what's under the hood and under the floor is drawn, when the hood's shut. */
     private static final double BURIED_DISTANCE = 22.0;
-    private static final int PASSES = PartMesh.SIGNAL_RIGHT + 1;
+    private static final int PASSES = PartMesh.GLOW + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
     private static final int BURIED = 2;
+    /** Underglow that's switched off: pale glass. */
+    private static final int OFF = 0x8A9096;
 
     private final Layout layout;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
@@ -38,6 +49,8 @@ final class CustomCarModel extends CarModel {
     private final Faces stands = new Faces();
     /** Each slot's paint, and the frame's (the last). */
     private final int[] colors = new int[PartSlot.values().length + 1];
+    @Nullable
+    private LiverySkin livery;
     private boolean near;
     private boolean nearer;
     private boolean onStands;
@@ -47,7 +60,7 @@ final class CustomCarModel extends CarModel {
     private boolean[] driven;
 
     /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
-    private static final class Faces {
+    static final class Faces {
         float[] at = new float[0];
         short[] paint = new short[0];
         int count;
@@ -138,7 +151,7 @@ final class CustomCarModel extends CarModel {
     }
 
     /** One corner, from the layout's pixels (y up) to the model's blocks (y down); about its own zero if it's a wheel's. */
-    private static void vertex(float[] face, int corner, float x, float y, float z, float u, float v, float nx, float ny, float nz, boolean own) {
+    static void vertex(float[] face, int corner, float x, float y, float z, float u, float v, float nx, float ny, float nz, boolean own) {
         int f = corner * 8;
         face[f] = -x / 16.0F;
         face[f + 1] = (own ? 0.0F : 1.5F) - y / 16.0F;
@@ -161,14 +174,15 @@ final class CustomCarModel extends CarModel {
         };
     }
 
-    /** Sets it up for one car this frame: its paint, and how much of it can be seen from {@code distance} blocks. */
-    void prepare(Build build, int frameColor, double distance, boolean onStands) {
+    /** Sets it up for one car this frame: its paint and livery, and how much of it can be seen from {@code distance} blocks. */
+    void prepare(Build build, int frameColor, @Nullable LiverySkin livery, double distance, boolean onStands) {
         Fitted engine = build.get(PartSlot.ENGINE);
         for (PartSlot slot : PartSlot.values()) {
             Fitted fitted = slot.isInside() && engine != null ? engine.inside().get(slot) : build.get(slot);
             colors[slot.ordinal()] = 0xFF000000 | (fitted == null ? Fitted.PRIMER : fitted.color());
         }
         colors[colors.length - 1] = 0xFF000000 | frameColor;
+        this.livery = livery;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
         this.near = distance < 48.0;
@@ -194,6 +208,17 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         pass(PartMesh.BODY, poseStack, consumer, light, overlay, colors, 0);
+    }
+
+    @Override
+    public void renderLivery(PoseStack poseStack, Function<ResourceLocation, VertexConsumer> textured, int light, int overlay) {
+        if (livery != null) {
+            VertexConsumer consumer = textured.apply(livery.texture);
+            write(livery.faces[ALWAYS], poseStack.last(), consumer, light, overlay, null, -1);
+            if (near) {
+                write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, null, -1);
+            }
+        }
     }
 
     @Override
@@ -241,6 +266,25 @@ final class CustomCarModel extends CarModel {
     }
 
     @Override
+    public void renderGlow(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int light, int overlay) {
+        if (layout.build.has(PartSlot.UNDERGLOW) && near) {
+            boolean on = ((CustomCar) car).isGlowing();
+            renderGlow(on ? Underglow.of((CustomCar) car, partialTick) : null, poseStack,
+                    buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
+                    on ? LightTexture.FULL_BRIGHT : light, overlay);
+        }
+    }
+
+    /** The underglow's own lamps: each face the color {@code glow} has there, or if that's null, off. */
+    void renderGlow(@Nullable Underglow glow, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        for (Faces faces : body[PartMesh.GLOW]) {
+            // (Asked halfway between two opposite corners, back in the layout's pixels.)
+            write(faces, poseStack.last(), consumer, light, overlay, face -> 0xFF000000 | (glow == null ? OFF
+                    : glow.lamp(-(faces.at[face * 32] + faces.at[face * 32 + 16]) * 8.0F, (faces.at[face * 32 + 2] + faces.at[face * 32 + 18]) * 8.0F)));
+        }
+    }
+
+    @Override
     public float frontSign() {
         return -1.0F;
     }
@@ -262,13 +306,18 @@ final class CustomCarModel extends CarModel {
 
     /** Writes {@code faces} out, in each one's part's paint from {@code paints}, or all in {@code color} if that's null. */
     private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
+        write(faces, pose, consumer, light, overlay, face -> paints == null ? color : paints[faces.paint[face]]);
+    }
+
+    /** The same, each face in the color {@code colors} has for it. */
+    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, IntUnaryOperator colors) {
         Matrix4f matrix = pose.pose();
         Matrix3f normals = pose.normal();
         Vector3f point = new Vector3f();
         Vector3f normal = new Vector3f();
         float[] at = faces.at;
         for (int face = 0; face < faces.count; face++) {
-            int argb = paints == null ? color : paints[faces.paint[face]];
+            int argb = colors.applyAsInt(face);
             int f = face * 32;
             normals.transform(at[f + 5], at[f + 6], at[f + 7], normal);
             for (int corner = 0; corner < 4; corner++, f += 8) {
