@@ -21,9 +21,22 @@ public final class CustomCarItem extends CarItem {
         return stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY);
     }
 
+    /** How rusty the frame is (see {@link Rust}). */
+    public static int rust(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN);
+    }
+
+    public static Past past(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW);
+    }
+
     @Override
     public Component getName(ItemStack stack) {
-        return build(stack).isEmpty() ? super.getName(stack) : Component.translatable("entity.reikocars." + carType().id());
+        if (build(stack).isEmpty()) {
+            return super.getName(stack);
+        }
+        Component name = Component.translatable("entity.reikocars." + carType().id());
+        return past(stack) == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
     }
 
     @Override
@@ -44,6 +57,13 @@ public final class CustomCarItem extends CarItem {
             } else {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
+        }
+        int rusty = build.rusty() + (rust(stack) > Rust.CLEAN ? 1 : 0);
+        if (rusty > 0) {
+            tooltip.add(Component.translatable("custom.reikocars.rusty_parts", rusty).withStyle(ChatFormatting.GOLD));
+        }
+        if (past(stack) == Past.RESTORED) {
+            tooltip.add(Component.translatable("custom.reikocars.was_wreck").withStyle(ChatFormatting.GREEN));
         }
         addConditionLines(tooltip, conditionOf(stack), part -> part != CarCondition.Part.OIL || !stats.fuel.isElectric());
         String plate = stack.get(ModDataComponents.PLATE.get());

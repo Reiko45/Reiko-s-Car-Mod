@@ -42,6 +42,34 @@ public final class CustomPartItem extends Item {
         return stack;
     }
 
+    /** How rusty it is (see {@link Rust}). */
+    public static int rust(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN);
+    }
+
+    /** How rusty the rustiest of it is: it, or what's in it if it's an engine. */
+    static int worstRust(ItemStack stack) {
+        return Math.max(rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY).worstRust());
+    }
+
+    /** With no rust on it, nor on anything in it. */
+    static ItemStack scrubbed(ItemStack stack) {
+        Build inside = stack.get(ModDataComponents.BUILD.get());
+        if (inside != null) {
+            stack.set(ModDataComponents.BUILD.get(), inside.clean());
+        }
+        return withRust(stack, Rust.CLEAN);
+    }
+
+    public static ItemStack withRust(ItemStack stack, int rust) {
+        if (rust <= Rust.CLEAN) {
+            stack.remove(ModDataComponents.RUST.get());
+        } else {
+            stack.set(ModDataComponents.RUST.get(), Rust.clamp(rust));
+        }
+        return stack;
+    }
+
     public static int color(ItemStack stack) {
         CustomPart part = of(stack);
         return DyedItemColor.getOrDefault(stack, part == null ? Fitted.PRIMER : part.factoryColor()) & 0xFFFFFF;
@@ -49,7 +77,7 @@ public final class CustomPartItem extends Item {
 
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
-        return new Fitted(of(stack), grade(stack), bolts, color(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
+        return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
                 stack.getOrDefault(ModDataComponents.SETTING.get(), 0));
     }
 
@@ -60,8 +88,8 @@ public final class CustomPartItem extends Item {
 
     /** {@code fitted}, taken off, as an item. */
     public static ItemStack stack(Fitted fitted) {
-        ItemStack stack = withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade());
-        if (fitted.color() != fitted.part().factoryColor()) {
+        ItemStack stack = withRust(withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade()), fitted.rust());
+        if (fitted.color() != fitted.part().factoryColor() && stack.is(net.minecraft.tags.ItemTags.DYEABLE)) { // (a bare one stacks with others like it)
             stack.set(DataComponents.DYED_COLOR, new DyedItemColor(fitted.color(), false));
         }
         if (!fitted.inside().isEmpty()) {
@@ -77,7 +105,11 @@ public final class CustomPartItem extends Item {
     public Component getName(ItemStack stack) {
         Grade grade = grade(stack);
         Component name = stack.has(ModDataComponents.BUILD.get()) ? Engines.name(fitted(stack, 0)) : super.getName(stack);
-        return grade == Grade.STOCK ? name : Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
+        if (grade != Grade.STOCK) {
+            name = Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
+        }
+        int rust = rust(stack);
+        return rust == Rust.CLEAN ? name : Component.translatable("item.reikocars.graded", Rust.describe(part.kind(), rust), name);
     }
 
     @Override
@@ -86,11 +118,14 @@ public final class CustomPartItem extends Item {
         if (part.isBlock()) {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
-            PartText.stats(part, grade(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            PartText.stats(part, grade(stack), rust(stack)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         Integer setting = stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
+        }
+        if (rust(stack) > Rust.CLEAN) {
+            tooltip.add(Component.translatable(part.kind().isMetal() ? "item.reikocars.part.rusty" : "item.reikocars.part.grimy").withStyle(ChatFormatting.GOLD));
         }
         Float condition = stack.get(ModDataComponents.PART_CONDITION.get());
         if (condition != null) {

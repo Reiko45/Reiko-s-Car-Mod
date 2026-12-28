@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "reikocars:roadside_wreck",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 5,
+    "salt": 1957002
+  }
+}

@@ -71,8 +71,13 @@ public final class PartText {
 
     /** One line for each thing worth knowing about {@code part}, made to {@code grade}. */
     public static List<Component> stats(CustomPart part, Grade grade) {
+        return stats(part, grade, Rust.CLEAN);
+    }
+
+    /** The same, as {@code rust}y as it is. */
+    public static List<Component> stats(CustomPart part, Grade grade, int rust) {
         List<Component> out = new ArrayList<>();
-        float good = part.kind().graded ? grade.quality : 1.0F;
+        float good = (part.kind().graded ? grade.quality : 1.0F) * Rust.quality(rust);
         if (part.stat("hp") > 0) {
             line(out, "hp", Math.round(part.stat("hp") * good));
             if (part.stat("size") > 0) {

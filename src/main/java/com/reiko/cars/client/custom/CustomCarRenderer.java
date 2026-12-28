@@ -27,13 +27,16 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     public void render(CarEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         CustomCar car = (CustomCar) entity;
         boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving();
-        CustomLook look = CustomLook.of(car.carType(), car.build());
-        CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), onStands);
-        if (car.isOnDyno()) {
-            look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
+        double distance = Math.sqrt(entityRenderDispatcher.distanceToSqr(car));
+        CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
+        if (look != null) {
+            CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), distance, onStands);
+            if (car.isOnDyno()) {
+                look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
+            }
+            renderer.render(car, entityYaw, partialTick, poseStack, buffers, light);
         }
-        renderer.render(car, entityYaw, partialTick, poseStack, buffers, light);
-        Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(car)));
+        Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
     }
 
     /** Its own light drives the shadow out from under it in the dark. */

@@ -95,7 +95,7 @@ public final class Assembly {
 
     /** What has to come off before {@code slot} can be reached, or null. An engine behind the seats isn't under the hood. */
     @Nullable
-    private static PartSlot inTheWay(FrameKind frame, Build build, PartSlot slot) {
+    static PartSlot inTheWay(FrameKind frame, Build build, PartSlot slot) {
         for (PartSlot way : slot.blockedBy()) {
             if (build.has(way) && !(way == PartSlot.HOOD && (frame.rearEngine || build.has(PartSlot.HOOD, "hood_cutout")))) {
                 return way;
@@ -183,6 +183,7 @@ public final class Assembly {
             }
             case CustomCarActionPayload.PAINT -> paint(player, car, held, slot, false);
             case CustomCarActionPayload.PAINT_ALL -> paint(player, car, held, null, true);
+            case CustomCarActionPayload.BRUSH -> brush(player, car, held, slot);
             default -> {
             }
         }
@@ -219,6 +220,7 @@ public final class Assembly {
             say(player, no);
             return false;
         }
+        car.claim(player);
         car.setBuild(car.build().with(slot, fitted));
         car.settle(slot, held);
         held.consume(1, player);
@@ -310,6 +312,7 @@ public final class Assembly {
         if (fitted == null || fitted.isTight() || !mayWork(player, car)) {
             return false;
         }
+        car.claim(player);
         Fitted turned = fitted.withBolts(player.hasInfiniteMaterials() ? slot.kind.bolts : fitted.bolts() + 1);
         car.setBuild(car.build().with(slot, turned));
         sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.3F + 0.08F * turned.bolts());
@@ -332,11 +335,25 @@ public final class Assembly {
             return false;
         }
         if (fitted.bolts() > 0 && !player.hasInfiniteMaterials()) {
+            if (player.getRandom().nextFloat() < Rust.seized(fitted.rust())) {
+                sound(car, slot, SoundEvents.CHAIN_HIT, 0.9F, 0.5F);
+                say(player, Component.translatable("custom.reikocars.seized"));
+                return true;
+            }
             car.setBuild(car.build().with(slot, fitted.withBolts(fitted.bolts() - 1)));
             sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.0F + 0.08F * fitted.bolts());
             return true;
         }
+        if (car instanceof CustomCar wreck && wreck.past() == Past.WRECK && player instanceof net.minecraft.server.level.ServerPlayer picker) {
+            com.reiko.cars.advancement.CarAdvancements.award(picker, "strip");
+        }
+        boolean crumbled = fitted.part().kind().isMetal() && fitted.inside().isEmpty() && !player.hasInfiniteMaterials() && player.getRandom().nextFloat() < Rust.crumbles(fitted.rust());
         for (ItemStack stack : car.takeOff(slot)) {
+            if (crumbled && CustomPartItem.of(stack) == fitted.part()) {
+                stack = new ItemStack(com.reiko.cars.registry.ModItems.SCRAP_METAL.get());
+                say(player, Component.translatable("custom.reikocars.crumbled", fitted.part().displayName()));
+                sound(car, slot, SoundEvents.ITEM_BREAK, 0.8F, 0.7F);
+            }
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }
@@ -402,18 +419,57 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.no_paint"));
                 return false;
             }
+            if (fitted.rust() > Rust.CLEAN) {
+                say(player, Component.translatable("custom.reikocars.paint_flakes"));
+                return false;
+            }
             after = before.with(slot, fitted.withColor(color));
         }
-        if (after.equals(before) && (slot != null || car.baseColor() == color)) {
+        boolean frame = slot == null && car.rust(null) == Rust.CLEAN;
+        if (after.equals(before) && (!frame || car.baseColor() == color)) {
+            if (slot == null && car.rustLeft() > 0) {
+                say(player, Component.translatable("custom.reikocars.paint_flakes"));
+            }
             return false; // it's that color already
         }
+        car.claim(player);
         car.setBuild(after);
-        if (slot == null) {
+        if (frame) {
             car.setBaseColor(color);
         }
         held.consume(1, player);
         Vec3 at = car.middle();
         car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        return true;
+    }
+
+    /** One stroke of the wire brush in {@code held} on what's in {@code slot}, or on what it's all built on if that's null. */
+    public static boolean brush(Player player, Workpiece car, ItemStack held, @Nullable PartSlot slot) {
+        if (!(held.getItem() instanceof WireBrushItem) || car.rust(slot) == Rust.CLEAN || !mayWork(player, car)) {
+            return false;
+        }
+        Component no = car.hidden(slot);
+        if (no != null) {
+            say(player, no);
+            return false;
+        }
+        car.claim(player);
+        Vec3 at = slot == null ? car.middle() : car.partPosition(slot);
+        boolean metal = slot == null || slot.kind.isMetal();
+        boolean came = car.brush(slot, player.hasInfiniteMaterials());
+        car.workLevel().playSound(null, at.x, at.y, at.z, metal ? SoundEvents.BRUSH_GRAVEL : SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 0.9F,
+                metal ? 1.5F : 1.1F);
+        if (car.workLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.55F, 0.3F, 0.16F), 0.8F), at.x, at.y + 0.1, at.z,
+                    came ? 14 : 5, 0.25, 0.15, 0.25, 0.0);
+        }
+        held.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if (came && car.rust(slot) == Rust.CLEAN) {
+            car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 0.8F, 1.5F);
+            if (car.rustLeft() == 0) {
+                say(player, Component.translatable("custom.reikocars.no_rust_left"));
+            }
+        }
         return true;
     }
 

@@ -326,6 +326,27 @@ public final class ModBlocks {
                     .noOcclusion()
                     .pushReaction(PushReaction.DESTROY)));
 
+    // ---- junkyards ----
+
+    private static BlockBehaviour.Properties junk(MapColor color) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .strength(1.5F, 6.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
+    /** Breaks up into scrap metal, and now and then a part that's still good for something. */
+    public static final DeferredBlock<com.reiko.cars.junkyard.JunkBlock> SCRAP_HEAP = BLOCKS.register("scrap_heap",
+            () -> new com.reiko.cars.junkyard.JunkBlock(com.reiko.cars.junkyard.JunkBlock.HEAP, junk(MapColor.TERRACOTTA_ORANGE).sound(SoundType.CHAIN)));
+    public static final DeferredBlock<com.reiko.cars.junkyard.JunkBlock> TIRE_STACK = BLOCKS.register("tire_stack",
+            () -> new com.reiko.cars.junkyard.JunkBlock(com.reiko.cars.junkyard.JunkBlock.TIRES, junk(MapColor.COLOR_BLACK).strength(0.8F).sound(SoundType.WOOL)));
+    public static final DeferredBlock<com.reiko.cars.junkyard.CrushedCarBlock> CRUSHED_CAR = BLOCKS.register("crushed_car",
+            () -> new com.reiko.cars.junkyard.CrushedCarBlock(junk(MapColor.TERRACOTTA_RED).strength(2.5F, 6.0F)));
+    /** Sheets of corrugated iron, rusting, on wooden rails: it joins up as glass panes do. */
+    public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> CORRUGATED_FENCE = BLOCKS.register("corrugated_fence",
+            () -> new net.minecraft.world.level.block.IronBarsBlock(junk(MapColor.METAL)));
+
     private ModBlocks() {
     }
 }

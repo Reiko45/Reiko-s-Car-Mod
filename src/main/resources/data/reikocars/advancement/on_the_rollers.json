@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:dyno"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_the_rollers.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_the_rollers.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dyno": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dyno"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dyno"
+    ]
+  ]
+}

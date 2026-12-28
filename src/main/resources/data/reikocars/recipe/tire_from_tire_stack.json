@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "reikocars:tire_stack"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "reikocars:tire"
+  }
+}

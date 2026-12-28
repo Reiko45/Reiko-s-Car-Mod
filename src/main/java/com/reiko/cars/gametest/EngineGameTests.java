@@ -29,6 +29,7 @@ import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.custom.Worth;
 import com.reiko.cars.dyno.DynoBlockEntity;
@@ -288,6 +289,50 @@ public final class EngineGameTests {
         Tag saved = Build.CODEC.encodeStart(NbtOps.INSTANCE, old).getOrThrow();
         check(helper, !saved.toString().contains("inside") && !saved.toString().contains("setting"), "nothing new is written for it: " + saved);
         check(helper, Build.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(old), "and it reads back");
+        helper.succeed();
+    }
+
+    /** A rusty engine off a wreck opens up into rusty parts, and a wire brush cleans them one by one, or all at once on the car. */
+    @GameTest(template = EMPTY)
+    public static void rustyEnginesBrushUp(GameTestHelper helper) {
+        for (int rust = Rust.CLEAN; rust <= Rust.ROTTEN; rust++) {
+            Fitted one = Fitted.tight(part("engine_v8")).withRust(rust);
+            Fitted many = Engines.opened(one);
+            check(helper, many.rust() == rust && many.worstRust() == rust && many.inside().rusty() == (rust == Rust.CLEAN ? 0 : many.inside().size()),
+                    "what's in it is as rusty as it was, at " + rust);
+            near(helper, power(many, Build.EMPTY).horsepower, power(one, Build.EMPTY).horsepower, "and it makes the same at " + rust);
+        }
+        Fitted rusty = Engines.opened(Fitted.tight(part("engine_v8")).withRust(Rust.RUSTY));
+        Build on = Build.EMPTY.with(PartSlot.ENGINE, rusty);
+        Tag saved = Build.CODEC.encodeStart(NbtOps.INSTANCE, on).getOrThrow();
+        check(helper, Build.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(on), "it's saved, rust and all");
+
+        ServerPlayer player = join(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        run(helper, () -> leave(helper, player), () -> {
+            EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
+            player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
+            stand.put(CustomPartItem.stack(Fitted.tight(part("engine_v8")).withRust(Rust.RUSTY)));
+            int all = stand.rustLeft();
+            check(helper, all == Engines.slots(part("block_v8")).size() + 1, "all of it is rusty: " + all);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WIRE_BRUSH.get()));
+            check(helper, !Assembly.brush(player, stand, player.getMainHandItem(), PartSlot.CRANKSHAFT), "the crank can't be got at");
+            for (PartSlot slot : new PartSlot[] {PartSlot.COVERS, null}) {
+                for (int i = 0; i < 2 * Rust.STROKES; i++) {
+                    check(helper, Assembly.brush(player, stand, player.getMainHandItem(), slot), "a stroke at " + slot);
+                }
+                check(helper, stand.rust(slot) == Rust.CLEAN && --all == stand.rustLeft(), slot + " is clean, and nothing else: " + stand.rustLeft());
+            }
+
+            CustomCar car = (CustomCar) CarGameTests.car(helper, CarType.MIDSIZE_FRAME);
+            car.setBuild(Examples.of(CarType.MIDSIZE_FRAME).with(PartSlot.ENGINE, stand.engine()).without(PartSlot.HOOD));
+            check(helper, car.rust(PartSlot.ENGINE) == Rust.RUSTY && car.rustLeft() == 1, "a clean block with rust in it still needs brushing");
+            while (car.rust(PartSlot.ENGINE) > Rust.CLEAN && !player.getMainHandItem().isEmpty()) {
+                check(helper, Assembly.brush(player, car, player.getMainHandItem(), PartSlot.ENGINE), "a stroke at the engine");
+            }
+            check(helper, car.rustLeft() == 0 && car.build().get(PartSlot.ENGINE).inside().size() == rusty.inside().size(), "and then it's clean all through");
+        });
+        leave(helper, player);
         helper.succeed();
     }
 

@@ -1,0 +1,8 @@
+{
+  "type": "reikocars:wreck_site",
+  "site": "junkyard",
+  "biomes": "#reikocars:has_structure/junkyard",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

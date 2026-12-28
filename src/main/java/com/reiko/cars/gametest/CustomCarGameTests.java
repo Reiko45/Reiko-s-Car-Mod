@@ -55,7 +55,7 @@ public final class CustomCarGameTests {
     private CustomCarGameTests() {
     }
 
-    private static CustomCar car(GameTestHelper helper, CarType type) {
+    static CustomCar car(GameTestHelper helper, CarType type) {
         return (CustomCar) CarGameTests.car(helper, type);
     }
 
@@ -106,7 +106,14 @@ public final class CustomCarGameTests {
                                 + Assembly.refusal(car.frame(), car.build(), stuck, wanted.part(stuck)).getString());
                     }
                 }
-                check(helper, car.build().equals(wanted), type.id() + " is what was built");
+                Build asItems = wanted; // (what's not painted has no color of its own once it's an item)
+                for (PartSlot slot : wanted.slots()) {
+                    ItemStack stack = CustomPartItem.stack(wanted.get(slot));
+                    asItems = asItems.with(slot, CustomPartItem.fitted(stack, wanted.get(slot).bolts()));
+                    check(helper, CustomPartItem.color(stack) == wanted.get(slot).color() || !Assembly.takesPaint(car.layout(), slot),
+                            stack.getHoverName().getString() + " keeps its paint off the car");
+                }
+                check(helper, car.build().equals(asItems), type.id() + " is what was built");
                 check(helper, car.stats().problems.isEmpty() && car.canRun(), type.id() + " runs: " + car.stats().problems);
                 check(helper, car.seatCount() >= 2, type.id() + " has seats");
                 // And off again, down to the frame.

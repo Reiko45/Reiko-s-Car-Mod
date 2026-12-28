@@ -26,6 +26,9 @@ lifts vehicles and blocks, with what's inside them, and sets them down where you
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
 and seats from over 200 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color.
 
+**Junkyards**, old barns and lone wrecks at the roadside turn up as you explore: strip the wrecks for parts, or brush the
+rust off one, find what it's missing and bring it back to life.
+
 Dealerships sell cars **on finance**, paid off a day at a time from the bank, and a car whose payments stop is
 **repossessed** to an **impound lot**, where tow trucks also bring cars left at expired parking meters. **Rental
 desks** hire out cars by the day; a rented car goes back to its lot by itself when the time's up.
@@ -62,7 +65,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Thirty-four **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Thirty-nine **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -850,6 +853,40 @@ With JEI, every part has a **Parts Bench** page for each grade, and its **+** bu
 parts cost is in `data/reikocars/recipe/parts/`, so a data pack can change it, and how easily loose parts fall off, and
 whether engines overheat and batteries run down, is in the server config (see [Settings](#settings)).
 
+### Junkyards and wrecks
+
+Three places turn up in new parts of the world (chunks nobody had been to before 1.45.0), on fairly level ground:
+
+- **Junkyards**, in open country and woods: a fence of corrugated iron, a gate with its sign, a wall of crushed cars, heaps of
+  scrap and up to ten wrecks. In the office there's a Parts Bench and a chest. Mind the dog, or bring it a bone. A
+  Cartographer (Apprentice and up) sells a **Junkyard Map** to one nobody's been to, for 6 emeralds, and those whose area
+  has been loaded are on the [GPS](#gps).
+- **Old barns**, out in the country: one car, under the dust, all but whole and only a bit rusty, and often something good. There's a
+  chest in the loft.
+- **Lone wrecks:** on what's left of a road, in the weeds, or against the tree that stopped them.
+
+A wreck is a custom car on any of the 14 frames, with some of its parts gone, worn out or off another car, and always at least
+three things to put right before it'll drive. It's nobody's, so anyone can take parts off it. Whoever first works on it (fits a
+part, does up a bolt, brushes it or paints it) has it for their own.
+
+- **Rust** comes in three levels: Weathered, Rusty and Rusted-Out. It makes a part do its job worse (4%, 10% and 20%), seizes its
+  bolts, so they don't always turn, and keeps paint from sticking. A rusted-out part crumbles to scrap one time in four when
+  it's taken off. What isn't metal only gets dirty, which does no harm. Nothing you make rusts.
+- **The Wire Brush** takes it off. Hold it and right-click a part of the car (or its frame) and keep holding: three strokes to a
+  level. What's behind another part can't be reached until that's off. A part that's off the car can be crafted with a brush,
+  which cleans it in one go.
+- **Restoring:** with no rust left, nothing it needs missing, and its engine, oil, tires, brakes and body all at least half good, it
+  isn't a wreck any more.
+- **Scrap Metal** comes from scrap heaps (with a part among it now and then), crushed cars and rusted-out parts, and any metal
+  part worth an iron ingot or more melts down for one in a blast furnace. It smelts into iron.
+- **For building:** Crushed Cars (4 scrap), Corrugated Fence (6 scrap makes 16), Tire Stacks (4 tires), and Scrap Heaps with
+  Silk Touch.
+
+To turn all three off, set `customCars.wreckSites` to `false`. A data pack can change how often they turn up
+(`data/reikocars/worldgen/structure_set/`), the biomes (`data/reikocars/tags/worldgen/biome/has_structure/`) and what's in
+the chests (`data/reikocars/loot_table/chests/`), and `/locate structure reikocars:junkyard` (or `old_barn`, or
+`roadside_wreck`) finds the nearest.
+
 ## Gas and diesel pumps
 
 There are two pumps, which work the same way:
@@ -1039,7 +1076,7 @@ slides wide in hard turns:
 Press **N** (in a car or on foot) to open the GPS and pick somewhere to go:
 
 - **Places:** the gas stations, charging stations, mechanics (Repair Benches), car washes, dealerships, car rentals,
-  tuning shops, parking, DMVs, insurance offices, impound lots, race tracks and bus stops (with their routes) in this
+  tuning shops, parking, DMVs, insurance offices, impound lots, race tracks, junkyards and bus stops (with their routes) in this
   dimension, nearest first. A gas
   station's pumps are one place, with its cheapest gasoline and diesel a bucket (and **Out of fuel** if they're dry);
   a car wash shows its prices, and a charging station its price per 1,000 MJ. Type in the search box to narrow it
@@ -1310,7 +1347,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 36 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 39 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1350,6 +1387,9 @@ before it (or the one before that) is done.
 | Masterpiece (challenge) | Finish a class S custom car; 100 experience | Built, Not Bought |
 | Hold On Tight | Use nitrous | Some Assembly Required |
 | Was That Important? | Have a part with loose bolts fall off while you're driving | Some Assembly Required |
+| Pick-a-Part | Take a part off a wreck | Some Assembly Required |
+| Back From the Dead (goal) | Restore a wreck; 50 experience | Pick-a-Part |
+| Best in Show (challenge) | Take a restored wreck to class A or better; 100 experience | Back From the Dead |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -1359,7 +1399,8 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `blueprint`, `flames`) with an optional `min`, so a datapack can add its own.
+`rust_bucket`, `class_points`, `nitrous`, `part_fell_off`, `blueprint`, `flames`, `strip`, `restored`, `restored_points`) with an
+optional `min`, so a datapack can add its own.
 
 ## Recipes
 
@@ -1662,6 +1703,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.overheating` | `true` | Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of |
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
+| `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose
@@ -1688,7 +1730,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1704,6 +1746,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
+./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
+./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
 ./gradlew runClient -Pshowcase=trade      # painting a livery on a custom car, trading one in, selling one, drawing a blueprint, its code and its shopping list
 ./gradlew runClient -Pshowcase=liveries   # a livery on every custom frame, from three sides (or liveries:sport_frame,van_frame)
 ./gradlew runClient -Pshowcase=creative   # the mod's two creative tabs
@@ -1814,7 +1858,8 @@ The car's front faces north (−Z), and the driver's side is **−X** in Blockbe
 of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
-benches and the offices) and `roadside.py` (the toll booth and gate, the car wash and the garage button); `doors.py`
+benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button) and `junk.py` (crushed
+cars, scrap heaps, tire stacks and corrugated fence); `doors.py`
 draws the garage doors' textures. What's drawn in code has to match them: a pump is two blocks tall and faces north, its
 screen's face at z = 3, 19 to 26 pixels up, and its sign's face at z = 3, 28 to 32 up, because that's where the lit
 price and the fuel's name are drawn.
@@ -1840,7 +1885,7 @@ python3 tools/custom/icons.py engine_v8                 redraw their inventory i
 `custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
-puts together, one texture to a car.
+puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 
 ## Project layout
 
@@ -1850,7 +1895,8 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); and rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks)
+├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)
 ├── radio/                the car radio: its settings (CarRadio), the stations, and its menu

@@ -60,6 +60,19 @@ public interface Workpiece {
 
     void setBaseColor(int color);
 
+    /** How rusty what's in {@code slot} is (see {@link Rust}), or what it's all built on if that's null. */
+    int rust(@Nullable PartSlot slot);
+
+    /** How many of its parts are rusty or grimy, what it's built on among them. */
+    int rustLeft();
+
+    /** Why a brush can't get at what's in {@code slot}, or null if it can. */
+    @Nullable
+    Component hidden(@Nullable PartSlot slot);
+
+    /** One stroke of a wire brush on what's in {@code slot}, or on what it's all built on. Enough of them take off a level of rust: true if that did. */
+    boolean brush(@Nullable PartSlot slot, boolean atOnce);
+
     /** What's still between it and working. */
     List<BuildStats.Problem> problems();
 
@@ -80,6 +93,10 @@ public interface Workpiece {
 
     /** Its own middle. */
     Vec3 middle();
+
+    /** Told on the server when somebody puts some work into it (taking things off it doesn't count). */
+    default void claim(Player player) {
+    }
 
     /** Told on the server when somebody's done up the last of a part's bolts. */
     default void worked(Player player) {

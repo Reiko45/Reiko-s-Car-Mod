@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:on_the_rollers",
+  "display": {
+    "icon": {
+      "id": "reikocars:supercharger_roots"
+    },
+    "title": {
+      "translate": "advancements.reikocars.four_digits.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.four_digits.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dyno_power": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dyno_power",
+        "min": 1000
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dyno_power"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

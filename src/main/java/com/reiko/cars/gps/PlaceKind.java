@@ -22,7 +22,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-/** The kinds of place the GPS can take you to: the mod's businesses and offices. */
+/** The kinds of place the GPS can take you to: the mod's businesses and offices, and junkyards. */
 public enum PlaceKind {
     GAS(0xFFE53935, () -> ModBlocks.GAS_PUMP),
     CHARGER(0xFF29B6F6, () -> ModBlocks.CHARGING_STATION),
@@ -36,7 +36,9 @@ public enum PlaceKind {
     INSURANCE(0xFF4DB6AC, () -> ModBlocks.INSURANCE_OFFICE),
     IMPOUND(0xFFA1887F, () -> ModBlocks.IMPOUND_OFFICE),
     RACE(0xFFFFEE58, () -> ModBlocks.RACE_CONTROL),
-    BUS_STOP(0xFF42A5F5, () -> ModBlocks.BUS_STOP_SIGN);
+    BUS_STOP(0xFF42A5F5, () -> ModBlocks.BUS_STOP_SIGN),
+    /** (Not a block's: found by {@link PlacesRegistry#scan} where the world put one.) */
+    JUNKYARD(0xFFB0703A, () -> ModBlocks.CRUSHED_CAR);
 
     /** Its color in the GPS's lists. */
     public final int color;

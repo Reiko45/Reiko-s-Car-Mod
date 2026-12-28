@@ -67,7 +67,7 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
     public Blueprint {
         name = tidy(name);
         author = tidy(author);
-        build = build.tightened();
+        build = build.tightened().clean(); // (of the car as it should be)
         color &= 0xFFFFFF;
     }
 

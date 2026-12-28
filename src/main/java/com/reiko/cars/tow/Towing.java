@@ -142,7 +142,8 @@ public final class Towing {
     static void towedIn(ServerPlayer driver, CarEntity car) {
         Vec3 from = car.towedFrom();
         car.setTowedFrom(null);
-        if (from == null || car.towPaid() || car.condition().brokenPart() == null || driver.getUUID().equals(car.owner())
+        boolean junk = car.owner() == null && car instanceof com.reiko.cars.custom.CustomCar found && found.past() == com.reiko.cars.custom.Past.WRECK; // (nobody's waiting for it)
+        if (from == null || junk || car.towPaid() || car.condition().brokenPart() == null || driver.getUUID().equals(car.owner())
                 || horizontal(from, car.position()) < CarJobs.MIN_TOW_BLOCKS || RepairService.benchNear(car) == null) {
             return;
         }

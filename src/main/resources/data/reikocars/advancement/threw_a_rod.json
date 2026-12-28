@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:rods_stock"
+    },
+    "title": {
+      "translate": "advancements.reikocars.threw_a_rod.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.threw_a_rod.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blown_engine": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "blown_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blown_engine"
+    ]
+  ]
+}

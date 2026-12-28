@@ -101,6 +101,14 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Grade>> GRADE = COMPONENTS.registerComponentType("grade",
             builder -> builder.persistent(com.reiko.cars.custom.Grade.CODEC).networkSynchronized(com.reiko.cars.custom.Grade.STREAM_CODEC));
 
+    /** How rusty a part off a wreck is, or a picked-up wreck's frame, 1 to 3. Missing means clean. */
+    public static final Supplier<DataComponentType<Integer>> RUST = COMPONENTS.registerComponentType("rust",
+            builder -> builder.persistent(Codec.intRange(0, com.reiko.cars.custom.Rust.ROTTEN)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Whether a picked-up custom car's a wreck, or was one. Missing means neither. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Past>> PAST = COMPONENTS.registerComponentType("past",
+            builder -> builder.persistent(com.reiko.cars.custom.Past.CODEC).networkSynchronized(com.reiko.cars.custom.Past.STREAM_CODEC));
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

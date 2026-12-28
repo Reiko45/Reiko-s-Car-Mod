@@ -2,6 +2,7 @@ package com.reiko.cars.registry;
 
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.custom.BlueprintCopyRecipe;
+import com.reiko.cars.custom.BrushingRecipe;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import java.util.function.Supplier;
@@ -27,6 +28,9 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<PartRecipe>> PART_FABRICATION_SERIALIZER = SERIALIZERS.register("part_fabrication",
             PartRecipe.Serializer::new);
 
+    /** A rusty part brushed clean in a crafting grid. */
+    public static final Supplier<RecipeSerializer<BrushingRecipe>> BRUSHING_SERIALIZER = SERIALIZERS.register("brushing",
+            () -> new SimpleCraftingRecipeSerializer<>(BrushingRecipe::new));
     /** A blueprint and blank ones, crafted into copies. */
     public static final Supplier<RecipeSerializer<BlueprintCopyRecipe>> BLUEPRINT_COPYING_SERIALIZER = SERIALIZERS.register("blueprint_copying",
             () -> new SimpleCraftingRecipeSerializer<>(BlueprintCopyRecipe::new));

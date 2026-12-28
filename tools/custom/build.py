@@ -52,6 +52,17 @@ def painted(id):
     return os.path.exists(os.path.join(RES, "assets/reikocars/textures/item/part/%s_paint.png" % id))
 
 
+# What each material's worth in iron ingots, for what a part's scrap is worth.
+IRON = {"iron": 1, "iron_block": 9, "nugget": 1 / 9, "bars": 6 / 16, "chain": 11 / 9, "piston": 1, "bucket": 3, "iron_gear": 4, "tire": 0}
+
+
+def scrappable(id, cost):
+    """Whether it can go in a blast furnace for a piece of scrap: only what takes more iron than that to make, even as junk."""
+    if P.kind(id) in ("tire", "seats", "steering_wheel", "dashboard", "windshield", "underglow"):
+        return False
+    return sum((int(item.split()[0]) + 1) // 2 * IRON.get(item.split()[1], 0) for item in cost.split(", ")) >= 1
+
+
 def item_model(id):
     layers = ("%s_paint" % id, "%s_rest" % id) if painted(id) else (id,)
     return {"parent": "minecraft:item/generated", "textures": {"layer%d" % i: "reikocars:item/part/" + t for i, t in enumerate(layers)}}
@@ -81,6 +92,7 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
+    write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.
     kinds = list(dict.fromkeys(part["kind"] for part in table))
     table.sort(key=lambda part: kinds.index(part["kind"]))

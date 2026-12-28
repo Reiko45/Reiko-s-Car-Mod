@@ -1,0 +1,60 @@
+{
+  "name": "Junkyards and Wrecks",
+  "icon": "reikocars:crushed_car",
+  "category": "reikocars:custom",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Out in the country there are $(l)junkyards$(): a fence of rusty iron, a wall of crushed cars, and rows of wrecks nobody wants. Help yourself. Mind the dog, or bring it a bone.$(br2)A Cartographer sells a $(thing)Junkyard Map$() to one, and any you've been to is on your $(l:driving/gps)GPS$(/l). In the office there's a chest, and a Parts Bench."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/junkyard.png"
+      ],
+      "border": true,
+      "text": "Come in. Pick your own."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Strip them:$() with a wrench, take off whatever you like. It's the cheap way to a first car. Rusty $(l)bolts$() are seized, so keep at them, and a rusted-out part may $(l)crumble$() to scrap.$(br2)Tires, brakes and engines are as worn as the car was: a new one's worth making."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Rust$() makes a part do its job worse, and paint won't stick to it. Hold a $(item)Wire Brush$() and keep $(k:key.use) down on a part to brush it clean. What's behind another part can't be reached until that's off. A loose part can be brushed on a crafting table.$(br2)Glass, seats and tires don't rust; they only get filthy."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/junkyard_brush.png"
+      ],
+      "border": true,
+      "text": "Clean, a part at a time. The panel counts what's left."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wire_brush"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Restore one:$() work on a wreck and it's yours. Tow it home, or pick it up. Then brush off all the rust, find what's missing, change what's worn out and fill it up. When nothing's left to do, it's a $(l)restored$() car, and says so.$(br2)Until then, wreck or not, it drives as soon as it has all it needs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Old barns$() stand alone in the fields. There's one car in each, under the dust: nearly whole, not very rusty, and often something good. Look in the loft too.$(br2)Lone $(l)wrecks$() lie by old roads, in the weeds, and up against the tree that stopped them."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/junkyard_barn.png"
+      ],
+      "border": true,
+      "text": "Forty years under the dust."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Scrap:$() break scrap heaps and crushed cars for $(item)Scrap Metal$(). Now and then a heap has a part in it that somebody missed. Parts you don't want can be melted down for it in a $(item)Blast Furnace$(). Scrap smelts into iron.$(br2)Crushed cars, tire stacks and corrugated fence can be made too, for a yard of your own."
+    }
+  ]
+}

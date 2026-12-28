@@ -41,6 +41,9 @@ public final class ReikoCars {
         ModSounds.SOUNDS.register(modBus);
         com.reiko.cars.advancement.CarAdvancements.TRIGGERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        com.reiko.cars.registry.ModWorldgen.STRUCTURES.register(modBus);
+        com.reiko.cars.registry.ModWorldgen.PIECES.register(modBus);
+        com.reiko.cars.registry.ModWorldgen.LOOT_FUNCTIONS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, CarsConfig.SPEC);
     }
 

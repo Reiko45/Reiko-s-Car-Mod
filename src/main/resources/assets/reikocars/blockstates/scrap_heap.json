@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/scrap_heap"
+    },
+    "facing=east": {
+      "model": "reikocars:block/scrap_heap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/scrap_heap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/scrap_heap",
+      "y": 270
+    }
+  }
+}

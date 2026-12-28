@@ -88,7 +88,7 @@ public final class EnginePower {
         double tuned = (1.0 + 0.012 * spark - 0.001 * spark * spark) * (1.0 + 0.015 * mixture - 0.0075 * mixture * mixture);
 
         // ---- what's in it ----
-        double quality = part == null ? 0.0 : engine.grade().quality;
+        double quality = part == null ? 0.0 : engine.quality();
         double makes = 1.0;
         double shift = 1.0;
         double squeeze = 0.0;
@@ -107,10 +107,10 @@ public final class EnginePower {
             wears = 0.0;
             for (int i = 0; i < slots.length; i++) {
                 Fitted in = inside.get(slots[i]);
-                quality += in == null ? 0.0 : in.grade().quality * shares[i];
+                quality += in == null ? 0.0 : in.quality() * shares[i];
                 sum += shares[i];
             }
-            quality += engine.grade().quality * (1.0 - sum);
+            quality += engine.quality() * (1.0 - sum);
             double breathes = 1.0;
             for (Fitted in : inside.fitted()) {
                 float power = in.part().stat("power");
@@ -259,6 +259,6 @@ public final class EnginePower {
             case "supercharger_centrifugal" -> 9.0;
             default -> 8.0;
         };
-        return psi * blower.grade().quality * (1.0 + 0.1 * blower.setting());
+        return psi * blower.quality() * (1.0 + 0.1 * blower.setting());
     }
 }

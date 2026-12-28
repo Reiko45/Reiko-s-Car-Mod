@@ -39,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Every place the GPS knows of, in every dimension, even where the chunks aren't loaded: the gas pumps, chargers,
- * mechanics, car washes and offices. A chunk's places are read from it each time it loads (and again when a block's
+ * mechanics, car washes, offices and junkyards. A chunk's places are read from it each time it loads (and again when a block's
  * placed or broken in it, or the GPS is opened near it), so the list catches up with whatever's been built or knocked
  * down.
  */
@@ -110,6 +110,10 @@ public final class PlacesRegistry extends SavedData {
                     found.add(place);
                 }
             }
+        }
+        BlockPos junkyard = com.reiko.cars.junkyard.WreckSite.junkyardIn(chunk);
+        if (junkyard != null) {
+            found.add(new Place(junkyard, PlaceKind.JUNKYARD, "", 0, -1, true));
         }
         found.sort(Comparator.comparingLong(place -> place.pos().asLong()));
         ResourceKey<Level> dimension = chunk.getLevel().dimension();

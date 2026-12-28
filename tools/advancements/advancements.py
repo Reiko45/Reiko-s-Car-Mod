@@ -39,12 +39,24 @@ ADVANCEMENTS = [
     ('rust_bucket', 'built_not_bought', 'reikocars:engine_i3', 'Rust Bucket', "Finish a class F custom car. It runs, and that's all it does", 'rust_bucket', 0,
      'task', 0),
     ('masterpiece', 'built_not_bought', 'reikocars:engine_v12', 'Masterpiece', 'Finish a class S custom car', 'class_points', 175, 'challenge', 100),
+    ('block_party', 'some_assembly', 'reikocars:engine_stand', 'Block Party', 'Put an engine together on an Engine Stand', 'engine_builder', 0, 'goal', 0),
+    ('threw_a_rod', 'block_party', 'reikocars:rods_stock', 'Threw a Rod', 'Ask more of an engine than what\'s in it can take, and blow it up', 'blown_engine', 0,
+     'task', 0),
+    ('on_the_rollers', 'some_assembly', 'reikocars:dyno', 'On the Rollers', 'Measure a custom car on a dyno', 'dyno', 0, 'task', 0),
+    ('four_digits', 'on_the_rollers', 'reikocars:supercharger_roots', 'Four Digits', 'Make 1,000 horsepower on a dyno', 'dyno_power', 1000, 'challenge', 100),
     ('hold_on_tight', 'some_assembly', 'reikocars:nitrous_single', 'Hold On Tight', 'Use nitrous', 'nitrous', 0, 'task', 0),
     ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
      'part_fell_off', 0, 'task', 0),
     ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
     ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
      'task', 0),
+
+    # Wrecks
+    ('pick_a_part', 'some_assembly', 'reikocars:crushed_car', 'Pick-a-Part', 'Take a part off a wreck', 'strip', 0, 'task', 0),
+    ('back_from_the_dead', 'pick_a_part', 'reikocars:wire_brush', 'Back From the Dead', 'Restore a wreck: no rust, nothing missing and nothing worn out',
+     'restored', 0, 'goal', 50),
+    ('concours', 'back_from_the_dead', 'reikocars:bumper_front_chrome', 'Best in Show', 'Take a restored wreck to class A or better', 'restored_points', 140,
+     'challenge', 100),
 
     # The law
     ('licensed', 'root', 'reikocars:drivers_license', 'Licensed to Drive', 'Pass the driving test at a DMV', 'license', 0, 'task', 0),

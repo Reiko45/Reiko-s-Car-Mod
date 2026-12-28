@@ -49,6 +49,8 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     private float shownBefore;
     private boolean shownOnce;
 
+    private final Rust.Brushing brushing = new Rust.Brushing();
+
     @Nullable
     private Layout layout;
     @Nullable
@@ -277,6 +279,38 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
             engine = engine.withColor(color);
             changed();
         }
+    }
+
+    @Override
+    public int rust(@Nullable PartSlot slot) {
+        Fitted fitted = slot == null ? engine : build().get(slot);
+        return fitted == null ? Rust.CLEAN : fitted.rust();
+    }
+
+    @Override
+    public int rustLeft() {
+        return build().rusty() + (rust(null) > Rust.CLEAN ? 1 : 0);
+    }
+
+    @Override
+    @Nullable
+    public Component hidden(@Nullable PartSlot slot) {
+        return slot == null ? null : stuck(slot);
+    }
+
+    @Override
+    public boolean brush(@Nullable PartSlot slot, boolean atOnce) {
+        if (engine == null || !atOnce && !brushing.stroke(slot)) {
+            return false;
+        }
+        int left = atOnce ? Rust.CLEAN : rust(slot) - 1;
+        if (slot == null) {
+            engine = engine.withRust(left);
+            changed();
+        } else {
+            setBuild(build().with(slot, build().get(slot).withRust(left)));
+        }
+        return true;
     }
 
     @Override

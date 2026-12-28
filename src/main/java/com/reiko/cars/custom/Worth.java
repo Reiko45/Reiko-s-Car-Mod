@@ -23,15 +23,21 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static final double WORN_OUT = 0.4;
     /** What a car that won't run is worth against its parts: somebody has to finish it, or take it to bits. */
     public static final double UNFINISHED = 0.6;
+    /** What one that was a wreck once and has been restored is worth, against a new one like it: there's a story to it. */
+    public static final double RESTORED = 1.15;
 
     public static Worth of(CustomCar car) {
-        return of(car.carType(), car.build(), car.condition(), car.dirt());
+        return of(car.carType(), car.build(), car.frameRust(), car.past() == Past.RESTORED, car.condition(), car.dirt());
     }
 
     public static Worth of(CarType frame, Build build, CarCondition condition, float dirt) {
+        return of(frame, build, Rust.CLEAN, false, condition, dirt);
+    }
+
+    public static Worth of(CarType frame, Build build, int frameRust, boolean restored, CarCondition condition, float dirt) {
         double each = 100.0 * CarsConfig.get(CarsConfig.PARTS_VALUE);
         Map<PartKind.Group, Double> parts = new EnumMap<>(PartKind.Group.class);
-        double bare = CustomParts.frameValue(frame.id()) * each;
+        double bare = CustomParts.frameValue(frame.id()) * Rust.worth(frameRust) * each;
         parts.put(PartKind.Group.FRAMES, bare);
         double worn = bare * left(condition.body());
         for (PartSlot slot : build.slots()) {
@@ -43,16 +49,16 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
             }
         }
         double total = parts.values().stream().mapToDouble(Double::doubleValue).sum();
-        double built = worn * share(new BuildStats(FrameKind.of(frame), build));
+        double built = worn * share(new BuildStats(FrameKind.of(frame), build)) * (restored ? RESTORED : 1.0);
         double dirty = built * Dirt.tradeInShare(dirt);
         Map<PartKind.Group, Long> rounded = new EnumMap<>(PartKind.Group.class);
         parts.forEach((group, value) -> rounded.put(group, Math.round(value)));
         return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built));
     }
 
-    /** What one part is worth new, in dollars. */
+    /** What one part is worth, in dollars, before any wear: less if it's rusty. */
     public static double part(Fitted fitted) {
-        return fitted.part().value(fitted.grade());
+        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust());
     }
 
     private static double left(float shape) {

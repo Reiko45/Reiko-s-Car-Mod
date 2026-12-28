@@ -6,6 +6,7 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.custom.Rust;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,11 +62,11 @@ final class LiverySkin {
         List<Patch> trim = new ArrayList<>();
         for (Piece piece : layout.pieces) {
             if (piece.slot != null && piece.wheel < 0 && piece.slot.kind.group == PartKind.Group.EXTERIOR) {
-                CustomLook.Sheet sheet = sheets.of(piece.mesh, layout.build.get(piece.slot));
+                boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN; // paint won't stick to it
                 for (int face = 0; face < piece.mesh.faces; face++) {
-                    boolean painted = piece.mesh.bone(face) == PartMesh.BODY;
+                    boolean painted = piece.mesh.bone(face) == PartMesh.BODY && !rusty;
                     if ((painted || livery.number() > 0 && Math.abs(piece.normalX(face)) > 0.6F) && (layout.covered || !piece.mesh.isUpper(face))) {
-                        Patch patch = patch(layout, piece, face, sheet);
+                        Patch patch = patch(layout, piece, face, sheets.of(piece.mesh, piece.fitted, CustomLook.finish(Rust.CLEAN, piece, piece.mesh.bone(face))));
                         if (patch != null) {
                             (painted ? patches : trim).add(patch);
                         }

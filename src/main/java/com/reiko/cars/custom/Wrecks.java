@@ -1,0 +1,319 @@
+package com.reiko.cars.custom;
+
+import com.mojang.serialization.Codec;
+import com.reiko.cars.car.CarCondition;
+import com.reiko.cars.car.CarDamage;
+import com.reiko.cars.car.CarItem;
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.registry.ModEntities;
+import com.reiko.cars.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.ToDoubleFunction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Makes wrecks: custom cars that somebody else built, long ago, and that have been left out in the weather since. What's been taken
+ * off one, how rusty the rest is and how worn it runs is all down to chance, by where it's found.
+ */
+public final class Wrecks {
+    /** Where a wreck's found, which says how much of it's likely to be left. */
+    public enum Kind implements StringRepresentable {
+        /** In a junkyard: any car, with some of its best parts gone. */
+        JUNKYARD(0.35F, 0.75F, 0.45F, 1.0F),
+        /** At the side of a road, or where one was: picked over, and rusted through. */
+        ROADSIDE(0.2F, 0.55F, 0.65F, 1.0F),
+        /** Under the dust in a shut barn: something worth having, all but whole and only a bit rusty. */
+        BARN(0.86F, 0.98F, 0.1F, 0.45F);
+
+        public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
+
+        /** How much of it's left, and how old it looks, each 0 to 1, from the least to the most. */
+        final float leastLeft;
+        final float mostLeft;
+        final float newest;
+        final float oldest;
+
+        Kind(float leastLeft, float mostLeft, float newest, float oldest) {
+            this.leastLeft = leastLeft;
+            this.mostLeft = mostLeft;
+            this.newest = newest;
+            this.oldest = oldest;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        /** The one of that name, or a lone wreck if there isn't one. */
+        public static Kind byName(String name) {
+            for (Kind kind : values()) {
+                if (kind.getSerializedName().equals(name)) {
+                    return kind;
+                }
+            }
+            return ROADSIDE;
+        }
+    }
+
+    /** One wreck: everything a car needs to be put down as it. */
+    public record Wreck(CarType type, Build build, int frameRust, int color, CarCondition condition, float dirt, float fuel) {
+    }
+
+    /** How often the parts that aren't as common as the rest turn up (1 for those that aren't here). Nobody leaves the good stuff behind. */
+    private static final Map<String, Float> ODDS = Map.ofEntries(
+            odds("engine_i4", 2.0F), odds("engine_v8", 1.5F), odds("engine_rotary", 0.4F), odds("engine_big_v8", 0.35F), odds("engine_v12", 0.08F),
+            odds("intake_stock", 3.0F), odds("intake_carburetors", 2.0F), odds("intake_stacks", 0.3F),
+            odds("supercharger_roots", 0.4F), odds("supercharger_centrifugal", 0.4F),
+            odds("ignition_distributor", 3.0F), odds("ignition_race", 0.1F), odds("alternator_stock", 5.0F),
+            odds("radiator_standard", 2.0F), odds("radiator_race", 0.1F), odds("battery_standard", 4.0F), odds("battery_lithium", 0.1F),
+            odds("tank_standard", 3.0F), odds("tank_race", 0.1F), odds("pump_mechanical", 3.0F), odds("pump_high_flow", 0.1F),
+            odds("transmission_auto3", 2.0F), odds("transmission_manual4", 3.0F), odds("transmission_auto8", 0.3F), odds("transmission_manual6", 0.3F),
+            odds("transmission_sequential", 0.05F), odds("transmission_cvt", 0.4F), odds("drive_rear", 3.0F), odds("drive_rear_carbon", 0.05F),
+            odds("drive_all", 0.5F), odds("diff_open", 5.0F), odds("diff_locking", 0.3F), odds("exhaust_stock", 4.0F), odds("exhaust_titanium", 0.05F),
+            odds("exhaust_stacks", 0.4F), odds("steering_manual", 3.0F), odds("steering_quick", 0.2F), odds("suspension_leaf", 3.0F),
+            odds("suspension_stock", 3.0F), odds("suspension_coilover", 0.2F), odds("suspension_air", 0.2F), odds("suspension_lift", 0.5F),
+            odds("sway_bar_steel", 8.0F), odds("brake_drum", 4.0F), odds("brake_disc", 2.0F), odds("brake_sport", 0.2F), odds("brake_ceramic", 0.04F),
+            odds("rim_steel", 4.0F), odds("rim_hubcap", 4.0F), odds("rim_wire", 1.5F), odds("rim_forged", 0.05F), odds("rim_turbofan", 0.3F),
+            odds("rim_deep_dish", 0.5F), odds("tire_worn", 12.0F), odds("tire_slick", 0.1F), odds("front_race", 0.1F), odds("front_wedge", 0.5F),
+            odds("lights_round", 3.0F), odds("lights_square", 2.0F), odds("lights_led", 0.05F), odds("lights_slant", 0.4F),
+            odds("bumper_front_chrome", 4.0F), odds("bumper_front_split", 2.0F), odds("bumper_front_plow", 0.2F), odds("bumper_front_sport", 0.3F),
+            odds("hood_flat", 4.0F), odds("hood_carbon", 0.04F), odds("fenders_smooth", 3.0F), odds("fenders_pontoon", 2.0F),
+            odds("windshield_clear", 5.0F), odds("windshield_race", 0.1F), odds("door_plain", 4.0F), odds("door_armored", 0.2F), odds("roof_hard", 4.0F),
+            odds("roof_carbon", 0.04F), odds("roof_glass", 0.2F), odds("skirts_plain", 3.0F), odds("cage_full", 0.3F),
+            odds("bumper_rear_chrome", 4.0F), odds("bumper_rear_split", 2.0F), odds("bumper_rear_sport", 0.3F), odds("spoiler_gt", 0.1F),
+            odds("mirror_chrome", 3.0F), odds("mirror_camera", 0.03F), odds("roofext_rack", 2.0F), odds("roofext_horns", 0.5F),
+            odds("seat_cloth", 4.0F), odds("seat_race", 0.1F), odds("wheel_standard", 4.0F), odds("wheel_yoke", 0.05F),
+            odds("dash_basic", 4.0F), odds("dash_digital", 0.15F), odds("dash_race", 0.1F),
+            odds("tips_chrome", 4.0F), odds("tips_slash", 2.0F), odds("tips_titanium", 0.05F), odds("tips_carbon", 0.05F), odds("tips_cannon", 0.2F),
+            odds("tips_flame", 0.1F), odds("tips_dragon", 0.03F), odds("fenders_attack", 0.05F), odds("fenders_trophy", 0.15F), odds("fenders_riveted", 0.2F),
+            odds("fenders_boxed", 0.3F), odds("bumper_front_attack", 0.05F), odds("bumper_front_trophy", 0.15F), odds("bumper_front_riveted", 0.2F),
+            odds("bumper_front_boxed", 0.3F), odds("skirts_attack", 0.05F), odds("skirts_trophy", 0.15F), odds("skirts_riveted", 0.2F),
+            odds("skirts_boxed", 0.3F), odds("bumper_rear_attack", 0.05F), odds("bumper_rear_trophy", 0.15F), odds("bumper_rear_riveted", 0.2F),
+            odds("bumper_rear_boxed", 0.3F));
+
+    /** Paint that's seen forty summers, and paint that's been indoors. */
+    private static final int[] FADED = {0x7E3B2F, 0x6D8574, 0x8B9AA0, 0xC4B58E, 0x4A6580, 0x737650, 0x9C7538, 0x55565A, 0xB9B7AF, 0x3F5A4A, 0x7F5744, 0x84A29F};
+    private static final int[] KEPT = {0x8E1F22, 0x1F3D5C, 0x23262A, 0x2F5D46, 0xC7B37C, 0x5B1F38, 0x9FB7BE, 0xB5562A};
+    /** What nobody leaves a barn find without, or it'd be no more than a parts car. */
+    private static final List<PartSlot> KEEPERS = List.of(PartSlot.ENGINE, PartSlot.TRANSMISSION, PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION,
+            PartSlot.FRONT_END, PartSlot.REAR_BODY, PartSlot.WINDSHIELD);
+    /** What can be missing without anything else having to be, to make sure there's always something to look for. */
+    private static final List<PartSlot> LOOSE_ENDS = List.of(PartSlot.BATTERY, PartSlot.DIFFERENTIAL, PartSlot.FUEL_PUMP, PartSlot.STEERING_WHEEL,
+            PartSlot.SEATS, PartSlot.IGNITION);
+    /** The fewest things a wreck needs before it'll drive. */
+    private static final int LEAST_PROBLEMS = 3;
+
+    private Wrecks() {
+    }
+
+    private static Map.Entry<String, Float> odds(String part, float odds) {
+        return Map.entry(part, odds);
+    }
+
+    // ---- making one up ----
+
+    /** A wreck of some car or other, as they're found in a place of {@code kind}. */
+    public static Wreck random(Kind kind, RandomSource random) {
+        List<CarType> frames = java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).toList();
+        CarType type = pick(frames, frame -> switch (frame) {
+            case SPORT_FRAME, HOT_ROD_FRAME, ROADSTER_FRAME -> kind == Kind.BARN ? 2.5 : 0.35;
+            case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
+            case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
+            case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
+            default -> 1.0;
+        }, random);
+        return of(type, kind, random);
+    }
+
+    /** A wreck of a car on frame {@code type}. */
+    public static Wreck of(CarType type, Kind kind, RandomSource random) {
+        FrameKind frame = FrameKind.of(type);
+        float left = Mth.lerp(random.nextFloat(), kind.leastLeft, kind.mostLeft);
+        float age = Mth.lerp(random.nextFloat(), kind.newest, kind.oldest);
+        int[] colors = kind == Kind.BARN ? KEPT : FADED;
+        int color = colors[random.nextInt(colors.length)];
+        Build build = Build.EMPTY;
+        // Whoever built it put the same rims on every corner, and the same doors on both sides.
+        Map<PartKind, CustomPart> usual = new java.util.EnumMap<>(PartKind.class);
+        for (PartSlot slot : PartSlot.values()) {
+            if (!frame.has(slot) || random.nextFloat() >= chance(slot, left, kind)) {
+                continue;
+            }
+            CustomPart part = usual.get(slot.kind);
+            boolean odd = part != null && kind != Kind.BARN && random.nextFloat() < 0.12F; // off some other car
+            if (part == null || odd) {
+                part = part(frame, build, slot, random);
+            }
+            if (part == null || Assembly.refusal(frame, build, slot, part) != null) {
+                continue;
+            }
+            usual.putIfAbsent(slot.kind, part);
+            build = build.with(slot, weathered(part, age, kind == Kind.BARN, random).withColor(odd ? FADED[random.nextInt(FADED.length)] : color));
+        }
+        // There's always something to find for it.
+        List<PartSlot> ends = new ArrayList<>(LOOSE_ENDS);
+        while (new BuildStats(frame, build).problems.size() < LEAST_PROBLEMS && !ends.isEmpty()) {
+            build = build.without(ends.remove(random.nextInt(ends.size())));
+        }
+        int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
+        float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);
+        return new Wreck(type, build, rust, color, condition(kind, random), dirt, random.nextFloat() * 0.12F);
+    }
+
+    /** The chance that what goes in {@code slot} is still there, on a car with {@code left} (0 to 1) of it left. */
+    private static float chance(PartSlot slot, float left, Kind kind) {
+        if (kind == Kind.BARN && KEEPERS.contains(slot)) {
+            return 1.0F;
+        }
+        float even = switch (slot.kind) {
+            // What few cars have in the first place.
+            case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL -> 0.0F;
+            case BOOST -> 0.06F;
+            case NITROUS -> 0.02F;
+            case CAGE -> 0.06F;
+            case SPOILER -> 0.14F;
+            case ROOF_EXTRA -> 0.12F;
+            // What's too much trouble to take, or what nobody wants.
+            case SUSPENSION, FRONT, REAR -> 0.94F;
+            case STEERING, DASHBOARD, ROOF -> 0.86F;
+            case ENGINE, TANK, TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, DOOR, FENDERS -> 0.78F;
+            case INTAKE, IGNITION, ALTERNATOR, EXHAUST, PUMP, BRAKE, SWAY_BAR, RIM, HOOD, WINDSHIELD -> 0.68F;
+            // What goes first.
+            case BATTERY -> 0.35F;
+            case SKIRTS, MIRRORS, EXHAUST_TIPS -> 0.45F;
+            default -> 0.6F;
+        };
+        return switch (slot.kind) {
+            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA -> even;
+            default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
+        };
+    }
+
+    /** A part to go in {@code slot}, out of those that can. */
+    @Nullable
+    private static CustomPart part(FrameKind frame, Build build, PartSlot slot, RandomSource random) {
+        List<CustomPart> fits = CustomParts.of(slot.kind).stream().filter(part -> isOld(part) && Assembly.refusal(frame, build, slot, part) == null).toList();
+        return fits.isEmpty() ? null : pick(fits, Wrecks::oddsOf, random);
+    }
+
+    private static double oddsOf(CustomPart part) {
+        return ODDS.getOrDefault(part.id(), 1.0F);
+    }
+
+    /** Whether it's of a sort they had back then: not electric. */
+    private static boolean isOld(CustomPart part) {
+        return switch (part.kind()) {
+            case ENGINE -> part.id().startsWith("engine_") && part.stat("fuel") != 2.0F;
+            case TANK -> !part.isPack();
+            case TRANSMISSION -> !part.is("transmission_single");
+            case UNDERGLOW -> false;
+            default -> true;
+        };
+    }
+
+    private static <T> T pick(List<T> from, ToDoubleFunction<T> odds, RandomSource random) {
+        double at = random.nextDouble() * from.stream().mapToDouble(odds).sum();
+        for (T one : from) {
+            at -= odds.applyAsDouble(one);
+            if (at < 0.0) {
+                return one;
+            }
+        }
+        return from.getLast();
+    }
+
+    /** {@code part}, still bolted down, after what's left of it to go by {@code age} (0 to 1). */
+    private static Fitted weathered(CustomPart part, float age, boolean kept, RandomSource random) {
+        float grade = random.nextFloat();
+        Grade made = kept ? grade < 0.12F ? Grade.JUNK : grade < 0.75F ? Grade.STOCK : grade < 0.96F ? Grade.SPORT : Grade.RACE
+                : grade < 0.62F ? Grade.JUNK : grade < 0.93F ? Grade.STOCK : grade < 0.99F ? Grade.SPORT : Grade.RACE;
+        return new Fitted(part, made, part.kind().bolts, Fitted.PRIMER, rust(age, 0.6F, random));
+    }
+
+    private static int rust(float age, float spread, RandomSource random) {
+        return Rust.clamp(Math.round(age * 2.8F + (float) random.nextGaussian() * spread));
+    }
+
+    /** Nothing left in the sump, tires gone hard, brakes stuck; and knocked about. */
+    private static CarCondition condition(Kind kind, RandomSource random) {
+        if (kind == Kind.BARN) {
+            CarDamage damage = CarDamage.NONE.withWindow(random.nextInt(CarDamage.WINDOWS), random.nextBoolean() ? CarDamage.CRACKED : CarDamage.WHOLE);
+            return new CarCondition(0.0F, between(random, 0.35F, 0.7F), between(random, 0.05F, 0.3F), between(random, 0.2F, 0.5F), between(random, 0.6F, 0.9F), damage);
+        }
+        float body = between(random, 0.15F, 0.6F);
+        float[] dents = new float[4];
+        for (int i = 0; i < dents.length; i++) {
+            dents[i] = random.nextFloat() < 0.6F ? random.nextFloat() * (1.1F - body) : 0.0F;
+        }
+        int windows = 0;
+        int lights = 0;
+        for (int i = 0; i < CarDamage.WINDOWS; i++) {
+            float glass = random.nextFloat();
+            windows |= (glass < 0.4F ? CarDamage.WHOLE : glass < 0.7F ? CarDamage.CRACKED : CarDamage.SHATTERED) << (i * 2);
+        }
+        for (int i = 0; i < CarDamage.LIGHTS; i++) {
+            lights |= (random.nextFloat() < 0.5F ? 1 : 0) << i;
+        }
+        return new CarCondition(0.0F, between(random, 0.02F, 0.45F), between(random, 0.0F, 0.25F), between(random, 0.02F, 0.45F), body,
+                new CarDamage(dents[0], dents[1], dents[2], dents[3], windows, lights));
+    }
+
+    private static float between(RandomSource random, float least, float most) {
+        return Mth.lerp(random.nextFloat(), least, most);
+    }
+
+    // ---- and putting it somewhere ----
+
+    /** The car, at {@code at}, not yet in the world. It's nobody's. */
+    @Nullable
+    public static CustomCar create(Level level, Wreck wreck, Vec3 at, float yaw) {
+        if (!(ModEntities.car(wreck.type).create(level) instanceof CustomCar car)) {
+            return null;
+        }
+        car.moveTo(at.x, at.y, at.z, yaw, 0.0F);
+        car.setBuild(wreck.build);
+        car.setFrameRust(wreck.frameRust);
+        car.setPast(Past.WRECK);
+        car.setColor(wreck.color);
+        car.setCondition(wreck.condition);
+        car.setDirt(wreck.dirt);
+        car.setCharge(0.0F);
+        car.setFuel(car.tankCapacity() * wreck.fuel);
+        return car;
+    }
+
+    /** It as an item. */
+    public static ItemStack stack(Wreck wreck) {
+        ItemStack stack = CarItem.withFuel(new ItemStack(ModItems.car(wreck.type)), new BuildStats(FrameKind.of(wreck.type), wreck.build).tank * wreck.fuel);
+        stack.set(ModDataComponents.BUILD.get(), wreck.build);
+        stack.set(ModDataComponents.RUST.get(), wreck.frameRust);
+        stack.set(ModDataComponents.PAST.get(), Past.WRECK);
+        stack.set(ModDataComponents.CHARGE.get(), 0.0F);
+        stack.set(ModDataComponents.DIRT.get(), wreck.dirt);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(wreck.color, false));
+        return CarItem.withCondition(stack, wreck.condition);
+    }
+
+    /** One part that's come off a wreck, as it might turn up in a scrap heap. */
+    public static ItemStack part(RandomSource random) {
+        List<CustomPart> parts = CustomParts.ALL.stream().filter(Wrecks::isOld).toList();
+        // (Every kind's as likely as any other, whatever number of parts there are of it.)
+        List<PartKind> kinds = parts.stream().map(CustomPart::kind).distinct().filter(kind -> kind != PartKind.NITROUS && kind != PartKind.BOOST).toList();
+        PartKind kind = kinds.get(random.nextInt(kinds.size()));
+        CustomPart part = pick(parts.stream().filter(one -> one.kind() == kind).toList(), Wrecks::oddsOf, random);
+        return CustomPartItem.stack(weathered(part, between(random, 0.3F, 0.9F), false, random).withColor(FADED[random.nextInt(FADED.length)]));
+    }
+}

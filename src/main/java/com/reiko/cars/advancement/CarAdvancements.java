@@ -27,7 +27,9 @@ import java.util.UUID;
  * {@code race_win}, {@code pave} (blocks of road laid in one go), {@code garage}, {@code job} (any car job), and
  * {@code job_} plus the job's action ({@code job_taxi_ride}, {@code job_bus_stop}, {@code job_parcel_delivered},
  * {@code job_tow}...). For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
- * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous} and {@code part_fell_off}.
+ * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
+ * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
+ * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores).
  */
 @EventBusSubscriber(modid = ReikoCars.MODID)
 public final class CarAdvancements {

@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.45.0
+
+- **Junkyards** turn up as you explore, with rows of rusty wrecks to strip for parts, a wall of crushed cars, scrap heaps, an
+  office with a Parts Bench and a chest, and a dog. **Old barns** hide one car each, all but whole, under the dust, and
+  **lone wrecks** lie by old roads and in the weeds. (Only in chunks nobody's been to yet.)
+- **Wrecks** are custom cars that have been left out for years: parts missing, worn out or off another car. Anyone can strip
+  one; whoever first puts work into it owns it.
+- **Rust:** a wreck's parts look rusty and do their job worse, their bolts seize, paint won't stick to them, and the worst of
+  them crumble as they come off. New parts never rust.
+- New items: the **Wire Brush**, which takes rust off on the car or at a crafting table, and **Scrap Metal**, which smelts into
+  iron. Unwanted metal parts melt down for scrap in a blast furnace.
+- **Restore a wreck** (no rust, nothing missing, nothing worn out) and it's a wreck no more. A dealership pays a little extra for
+  one that's been restored, and less for rust.
+- New blocks: Crushed Car, Scrap Heap, Tire Stack and Corrugated Fence.
+- Cartographers sell a **Junkyard Map**, and junkyards are on the GPS.
+- Three advancements (Pick-a-Part, Back From the Dead and Best in Show), a page in the Car Manual, JEI pages, and a
+  `customCars.wreckSites` setting.
+- A car nobody's seen before no longer makes the game stutter as much when it comes into sight.
+
 ## 1.44.0
 
 - **Dealerships buy custom cars.** A dealer sets what share of a car's worth to pay, on the last page of the Trade-ins tab.

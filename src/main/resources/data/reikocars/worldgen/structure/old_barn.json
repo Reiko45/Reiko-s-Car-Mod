@@ -1,0 +1,8 @@
+{
+  "type": "reikocars:wreck_site",
+  "site": "barn",
+  "biomes": "#reikocars:has_structure/old_barn",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

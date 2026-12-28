@@ -21,6 +21,8 @@ public record CustomCarActionPayload(int carId, int action, int slot) implements
     /** Paint the part, or the whole car, with the dye in hand. */
     public static final int PAINT = 3;
     public static final int PAINT_ALL = 4;
+    /** Brush the rust off the part, or off the frame. */
+    public static final int BRUSH = 5;
 
     public static final Type<CustomCarActionPayload> TYPE = new Type<>(ReikoCars.id("custom_car_action"));
     public static final StreamCodec<ByteBuf, CustomCarActionPayload> STREAM_CODEC = StreamCodec.composite(

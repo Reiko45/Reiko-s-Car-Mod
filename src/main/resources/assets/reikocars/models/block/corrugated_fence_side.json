@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/corrugated_fence_side",
+    "particle": "reikocars:block/corrugated_fence_side"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/corrugated_fence_side.obj",
+  "render_type": "minecraft:cutout"
+}

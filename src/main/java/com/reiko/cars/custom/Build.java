@@ -112,9 +112,34 @@ public final class Build {
         return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().untightened()).withBolts(0)));
     }
 
-    /** With everything painted {@code color}, but for the engine, which has a color of its own, and underglow, which keeps its light's. */
+    /** With everything painted {@code color}, but for what's too rusty to take it, the engine, which has a color of its own, and underglow, which keeps its light's. */
     public Build painted(int color) {
-        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE || slot == PartSlot.UNDERGLOW ? fitted : fitted.withColor(color)));
+        return change(own -> own.replaceAll((slot, fitted) -> slot == PartSlot.ENGINE || slot == PartSlot.UNDERGLOW || fitted.rust() > Rust.CLEAN ? fitted
+                : fitted.withColor(color)));
+    }
+
+    /** With no rust on any of it, nor in its engine. */
+    public Build clean() {
+        return scrubbed(Rust.CLEAN);
+    }
+
+    /** With no more rust than {@code most} on any of it, or in its engine. */
+    Build scrubbed(int most) {
+        return worstRust() <= most ? this : change(own -> own.replaceAll((slot, fitted) -> fitted.scrubbed(most)));
+    }
+
+    /** How rusty the rustiest of it is. */
+    int worstRust() {
+        int worst = Rust.CLEAN;
+        for (Fitted fitted : parts.values()) {
+            worst = Math.max(worst, fitted.worstRust());
+        }
+        return worst;
+    }
+
+    /** How many of its parts are rusty, or grimy (or have something in them that is). */
+    public int rusty() {
+        return (int) parts.values().stream().filter(fitted -> fitted.worstRust() > Rust.CLEAN).count();
     }
 
     private Build change(Consumer<EnumMap<PartSlot, Fitted>> change) {

@@ -326,11 +326,12 @@ public final class ReikoCarsClient {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
             boolean glows = part.kind() == com.reiko.cars.custom.PartKind.UNDERGLOW;
             event.register((stack, tintIndex) -> {
+                int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
-                    return -1;
+                    return rust;
                 }
                 int color = com.reiko.cars.custom.CustomPartItem.color(stack);
-                return FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color);
+                return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color), rust);
             }, ModItems.customPart(part));
         }
         // A key's fob in its car's paint.

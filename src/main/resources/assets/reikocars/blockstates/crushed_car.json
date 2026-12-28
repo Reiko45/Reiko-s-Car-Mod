@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,look=0": {
+      "model": "reikocars:block/crushed_car_red"
+    },
+    "facing=north,look=1": {
+      "model": "reikocars:block/crushed_car_blue"
+    },
+    "facing=north,look=2": {
+      "model": "reikocars:block/crushed_car_cream"
+    },
+    "facing=north,look=3": {
+      "model": "reikocars:block/crushed_car_green"
+    },
+    "facing=east,look=0": {
+      "model": "reikocars:block/crushed_car_red",
+      "y": 90
+    },
+    "facing=east,look=1": {
+      "model": "reikocars:block/crushed_car_blue",
+      "y": 90
+    },
+    "facing=east,look=2": {
+      "model": "reikocars:block/crushed_car_cream",
+      "y": 90
+    },
+    "facing=east,look=3": {
+      "model": "reikocars:block/crushed_car_green",
+      "y": 90
+    },
+    "facing=south,look=0": {
+      "model": "reikocars:block/crushed_car_red",
+      "y": 180
+    },
+    "facing=south,look=1": {
+      "model": "reikocars:block/crushed_car_blue",
+      "y": 180
+    },
+    "facing=south,look=2": {
+      "model": "reikocars:block/crushed_car_cream",
+      "y": 180
+    },
+    "facing=south,look=3": {
+      "model": "reikocars:block/crushed_car_green",
+      "y": 180
+    },
+    "facing=west,look=0": {
+      "model": "reikocars:block/crushed_car_red",
+      "y": 270
+    },
+    "facing=west,look=1": {
+      "model": "reikocars:block/crushed_car_blue",
+      "y": 270
+    },
+    "facing=west,look=2": {
+      "model": "reikocars:block/crushed_car_cream",
+      "y": 270
+    },
+    "facing=west,look=3": {
+      "model": "reikocars:block/crushed_car_green",
+      "y": 270
+    }
+  }
+}

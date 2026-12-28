@@ -45,10 +45,11 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
         }
         CarType type = item.carType();
         Build build = CustomCarItem.build(stack);
+        int rust = CustomCarItem.rust(stack);
         int color = CarItem.colorOf(stack, type);
         Livery livery = stack.getOrDefault(ModDataComponents.LIVERY.get(), Livery.PLAIN);
         if (context == ItemDisplayContext.GUI) {
-            ResourceLocation icon = CustomCarIcons.of(type, build, color, livery);
+            ResourceLocation icon = CustomCarIcons.of(type, build, rust, color, livery);
             if (icon != null) {
                 VertexConsumer consumer = buffers.getBuffer(RenderType.text(icon));
                 PoseStack.Pose last = pose.last();
@@ -65,7 +66,7 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
         float scale = 1.0F / type.length;
         pose.scale(scale, scale, scale);
         pose.translate(0.0F, -type.height * 0.5F, -(frame.nose + frame.tail) / 32.0F);
-        CustomLook.of(type, build).draw(pose, buffers, build, color, livery, light, overlay,
+        CustomLook.of(type, build, rust).draw(pose, buffers, build, color, livery, light, overlay,
                 context.firstPerson() || context == ItemDisplayContext.FIXED ? 30.0 : 60.0, false);
         pose.popPose();
     }

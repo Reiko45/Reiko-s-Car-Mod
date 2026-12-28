@@ -172,7 +172,15 @@ public final class Engines {
             return engine;
         }
         CustomPart block = CustomParts.byId("block_" + family(engine.part()));
-        return block == null ? engine : stock(block, engine.grade()).withBolts(engine.bolts());
+        if (block == null) {
+            return engine;
+        }
+        Fitted opened = stock(block, engine.grade()).withBolts(engine.bolts()).withRust(engine.rust());
+        Build inside = opened.inside();
+        for (PartSlot slot : opened.inside().slots()) {
+            inside = inside.with(slot, inside.get(slot).withRust(engine.rust()));
+        }
+        return opened.withInside(inside);
     }
 
     /** Whether there's anything to get at in it: an electric motor's sealed. */
@@ -198,7 +206,7 @@ public final class Engines {
             }
             inside = inside.with(slot, new Fitted(part, grade, slot.kind.bolts, part.factoryColor()));
         }
-        return new Fitted(block, grade, PartKind.ENGINE.bolts, block.factoryColor(), inside, 0);
+        return new Fitted(block, grade, PartKind.ENGINE.bolts, block.factoryColor(), Rust.CLEAN, inside, 0);
     }
 
     /** What an engine with these parts in it is called: an engine once it's finished, and its block until then. */

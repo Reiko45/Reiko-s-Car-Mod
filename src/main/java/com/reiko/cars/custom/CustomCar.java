@@ -48,6 +48,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private static final EntityDataAccessor<Float> DATA_CHARGE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_NITROUS = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_BOOSTING = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BOOLEAN);
+    /** How rusty its frame is (see {@link Rust}), and whether it's a wreck or was one ({@link Past}). */
+    private static final EntityDataAccessor<Byte> DATA_FRAME_RUST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_PAST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     /** How fast it's turning on a dyno, as a share of its top speed; below 0 off one. */
     private static final EntityDataAccessor<Float> DATA_DYNO = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
 
@@ -74,6 +77,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** Blocks driven in the last tick, on the server. */
     private double moved;
     private int rattleCooldown;
+    private final Rust.Brushing brushing = new Rust.Brushing();
     // On a client, for exhaust tips that spit flames: how fast it was going, how long it's been pulling, and the flames left to come.
     private double paceBefore;
     private int pulling;
@@ -93,6 +97,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_CHARGE, 0.0F);
         builder.define(DATA_NITROUS, 0.0F);
         builder.define(DATA_BOOSTING, false);
+        builder.define(DATA_FRAME_RUST, (byte) Rust.CLEAN);
+        builder.define(DATA_PAST, (byte) Past.NEW.ordinal());
         builder.define(DATA_DYNO, -1.0F);
     }
 
@@ -242,12 +248,111 @@ public final class CustomCar extends CarEntity implements Workpiece {
     public void worked(Player player) {
         BuildStats stats = stats();
         if (stats.canRun() && player instanceof ServerPlayer builder) {
-            com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+            switch (past()) {
+                case NEW -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                case WRECK -> {
+                } // that's for when it's all done: see checkRestored
+                case RESTORED -> com.reiko.cars.advancement.CarAdvancements.reach(builder, "restored_points", stats.score);
+            }
             com.reiko.cars.advancement.CarAdvancements.reach(builder, "class_points", stats.score);
             if (stats.letter().equals("F")) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
             }
             player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
+        }
+    }
+
+    // ---- rust, and bringing a wreck back ----
+
+    /** How rusty its frame is, 0 to 3 (see {@link Rust}). */
+    public int frameRust() {
+        return entityData.get(DATA_FRAME_RUST);
+    }
+
+    public void setFrameRust(int rust) {
+        entityData.set(DATA_FRAME_RUST, (byte) Rust.clamp(rust));
+    }
+
+    @Override
+    public int rust(@Nullable PartSlot slot) {
+        if (slot == null) {
+            return frameRust();
+        }
+        Fitted fitted = build().get(slot);
+        return fitted == null ? Rust.CLEAN : fitted.worstRust();
+    }
+
+    @Override
+    public int rustLeft() {
+        return build().rusty() + (frameRust() > Rust.CLEAN ? 1 : 0);
+    }
+
+    @Override
+    @Nullable
+    public Component hidden(@Nullable PartSlot slot) {
+        PartSlot way = slot == null ? null : Assembly.inTheWay(frame(), build(), slot);
+        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", way.displayName());
+    }
+
+    @Override
+    public boolean brush(@Nullable PartSlot slot, boolean atOnce) {
+        if (!atOnce && !brushing.stroke(slot)) {
+            return false;
+        }
+        int left = atOnce ? Rust.CLEAN : rust(slot) - 1;
+        if (slot == null) {
+            setFrameRust(left);
+        } else {
+            setBuild(build().with(slot, build().get(slot).scrubbed(left)));
+        }
+        return true;
+    }
+
+    /** Whoever first puts some work into a wreck has it for their own. */
+    @Override
+    public void claim(Player player) {
+        if (owner() == null && past() == Past.WRECK) {
+            setOwner(player);
+            player.displayClientMessage(Component.translatable("custom.reikocars.claimed", kindName()), false);
+        }
+    }
+
+    /** Whether it's a wreck, or was one. */
+    public Past past() {
+        return Past.byIndex(entityData.get(DATA_PAST));
+    }
+
+    public void setPast(Past past) {
+        entityData.set(DATA_PAST, (byte) past.ordinal());
+    }
+
+    /** The part of a wreck that's most in need of mending, or null if nothing's below half. */
+    @Nullable
+    public Part worn() {
+        Part worst = null;
+        for (Part part : Part.WEAR) {
+            float left = condition().get(part);
+            if (hasPart(part) && left < 0.5F && (worst == null || left < condition().get(worst))) {
+                worst = part;
+            }
+        }
+        return worst;
+    }
+
+    /** Once a second: a wreck with no rust left, nothing missing and nothing worn out isn't a wreck any more. */
+    private void checkRestored() {
+        if (past() != Past.WRECK || rustLeft() > 0 || !stats().canRun() || worn() != null) {
+            return;
+        }
+        setPast(Past.RESTORED);
+        level().playSound(null, getX(), getY() + 0.6, getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 1.0F, 0.8F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.9, getZ(), 40, carType().width * 0.6, 0.5, carType().width * 0.6, 0.0);
+            if (owner() != null && server.getServer().getPlayerList().getPlayer(owner()) instanceof ServerPlayer restorer) {
+                restorer.displayClientMessage(Component.translatable("custom.reikocars.restored"), false);
+                com.reiko.cars.advancement.CarAdvancements.award(restorer, "restored");
+                com.reiko.cars.advancement.CarAdvancements.reach(restorer, "restored_points", stats().score);
+            }
         }
     }
 
@@ -558,7 +663,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** An empty frame's called what its item is; with anything on it, it's somebody's custom car. */
     @Override
     public Component kindName() {
-        return build().isEmpty() ? Component.translatable("item.reikocars." + carType().id()) : super.kindName();
+        return build().isEmpty() ? Component.translatable("item.reikocars." + carType().id())
+                : past() == Past.WRECK ? Component.translatable("custom.reikocars.wreck", super.kindName()) : super.kindName();
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return past() == Past.WRECK ? kindName() : super.getTypeName();
     }
 
     /** Whether it's moving too fast to work on. */
@@ -633,6 +744,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         if (boosting) {
             setNitrous(nitrous - 1.0F / stats.nitrous);
+        }
+        if (tickCount % 20 == 0) {
+            checkRestored();
         }
         warmUp(stats, running, boosting, blocks);
         if (running && !isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES) && stats.battery > 0.0) {
@@ -858,7 +972,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
-        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem) {
+        if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
         if (held.getItem() instanceof BlueprintItem) {
@@ -925,11 +1039,19 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (!build().isEmpty()) {
             stack.set(ModDataComponents.BUILD.get(), build());
         }
+        if (frameRust() > Rust.CLEAN) {
+            stack.set(ModDataComponents.RUST.get(), frameRust());
+        }
+        if (past() != Past.NEW) {
+            stack.set(ModDataComponents.PAST.get(), past());
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
     public void setUpFrom(ItemStack stack) {
         setBuild(stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY));
+        setFrameRust(stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN));
+        setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
         if (build().has(PartSlot.BATTERY)) {
             setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
         }
@@ -945,6 +1067,12 @@ public final class CustomCar extends CarEntity implements Workpiece {
         tag.putFloat("Heat", heat);
         tag.putFloat("Charge", charge);
         tag.putFloat("Nitrous", nitrous);
+        if (frameRust() > Rust.CLEAN) {
+            tag.putInt("FrameRust", frameRust());
+        }
+        if (past() != Past.NEW) {
+            tag.putString("Past", past().getSerializedName());
+        }
     }
 
     @Override
@@ -958,5 +1086,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         entityData.set(DATA_HEAT, heat);
         setCharge(tag.getFloat("Charge"));
         setNitrous(tag.getFloat("Nitrous"));
+        setFrameRust(tag.getInt("FrameRust"));
+        setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
     }
 }
