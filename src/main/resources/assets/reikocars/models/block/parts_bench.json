@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/parts_bench",
+    "particle": "reikocars:block/parts_bench"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.37,
+        -2.88,
+        0.0
+      ],
+      "scale": [
+        0.41,
+        0.41,
+        0.41
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.01,
+        1.77,
+        -0.23
+      ],
+      "scale": [
+        0.158,
+        0.158,
+        0.158
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.01,
+        -2.82,
+        -0.53
+      ],
+      "scale": [
+        0.362,
+        0.362,
+        0.362
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.24,
+        2.27,
+        -1.85
+      ],
+      "scale": [
+        0.237,
+        0.237,
+        0.237
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.26,
+        -1.98,
+        -0.27
+      ],
+      "scale": [
+        0.253,
+        0.253,
+        0.253
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.26,
+        -1.98,
+        0.27
+      ],
+      "scale": [
+        0.253,
+        0.253,
+        0.253
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/parts_bench.obj",
+  "render_type": "minecraft:cutout"
+}

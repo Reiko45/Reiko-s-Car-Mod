@@ -108,6 +108,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> IMPOUND_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.IMPOUND_OFFICE);
     public static final DeferredItem<BlockItem> RENTAL_DESK = ITEMS.registerSimpleBlockItem(ModBlocks.RENTAL_DESK);
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
+    public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);

@@ -198,6 +198,8 @@ public final class DevShowcase {
             galleryScript(MODE.contains(":") ? MODE.substring(MODE.indexOf(':') + 1) : "");
         } else if (MODE.startsWith("blocks")) {
             blocksScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.equals("partsbench")) {
+            partsBenchScript();
         } else if (MODE.equals("build")) {
             buildScript();
         } else if (MODE.startsWith("custom")) {
@@ -1295,6 +1297,67 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(t + 25, mc -> shot(mc, "custom_slots"));
         at(t + 32, mc -> mc.stop());
+    }
+
+    // ---- the Parts Bench: ./gradlew runClient -Pshowcase=partsbench ----
+
+    private static void partsBenchScript() {
+        at(20, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.getInventory().clearContent();
+            player.setGameMode(GameType.SURVIVAL);
+            player.getAbilities().mayfly = true;
+            player.onUpdateAbilities();
+            level.setBlockAndUpdate(BENCH, ModBlocks.PARTS_BENCH.get().defaultBlockState().setValue(com.reiko.cars.custom.PartsBenchBlock.FACING, Direction.NORTH));
+            give(player, net.minecraft.world.item.Items.IRON_INGOT, 128);
+            give(player, net.minecraft.world.item.Items.REDSTONE, 40);
+            give(player, net.minecraft.world.item.Items.PISTON, 9);
+            give(player, net.minecraft.world.item.Items.GLASS_PANE, 24);
+            give(player, BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("buildcraftreborn", "gear_iron")), 40);
+            give(player, BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("buildcraftreborn", "gear_gold")), 6);
+        }));
+        at(25, mc -> aim(mc, 2.5, -59.2, 3.5, 1.2, 1.0, -2.2));
+        at(40, mc -> shot(mc, "bench_01_block"));
+        at(41, mc -> press(mc, mc.options.keyUse, true));
+        at(43, mc -> press(mc, mc.options.keyUse, false));
+        at(60, mc -> shot(mc, "bench_02_frames"));
+        at(61, mc -> showPart(mc, "engine_v8", com.reiko.cars.custom.PartKind.Group.MECHANICAL, com.reiko.cars.custom.Grade.STOCK));
+        at(75, mc -> shot(mc, "bench_03_v8"));
+        at(76, mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, com.reiko.cars.custom.PartsBenchMenu.button(
+                partRecipe(mc, "engine_v8"), com.reiko.cars.custom.Grade.STOCK, false)));
+        at(77, mc -> showPart(mc, "transmission_manual5", com.reiko.cars.custom.PartKind.Group.MECHANICAL, com.reiko.cars.custom.Grade.RACE));
+        at(90, mc -> shot(mc, "bench_04_race_gearbox"));
+        at(91, mc -> showPart(mc, "front_shark", com.reiko.cars.custom.PartKind.Group.EXTERIOR, com.reiko.cars.custom.Grade.STOCK));
+        at(105, mc -> shot(mc, "bench_05_front"));
+        at(106, mc -> showPart(mc, "tire_mud", com.reiko.cars.custom.PartKind.Group.WHEELS, com.reiko.cars.custom.Grade.STOCK));
+        at(118, mc -> shot(mc, "bench_06_tire"));
+        at(119, mc -> showPart(mc, "seat_race", com.reiko.cars.custom.PartKind.Group.INTERIOR, com.reiko.cars.custom.Grade.STOCK));
+        at(130, mc -> hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 + 50.0, mc.getWindow().getGuiScaledHeight() / 2.0 - 40.0));
+        at(135, mc -> shot(mc, "bench_07_seat"));
+        at(140, mc -> jeiShow(true, part("engine_v8")));
+        at(155, mc -> shot(mc, "bench_08_jei"));
+        at(156, mc -> jeiShow(true, com.reiko.cars.custom.CustomPartItem.withGrade(part("engine_v8"), com.reiko.cars.custom.Grade.RACE)));
+        at(168, mc -> shot(mc, "bench_09_jei_race"));
+        at(170, mc -> mc.stop());
+    }
+
+    private static int partRecipe(Minecraft minecraft, String part) {
+        List<net.minecraft.world.item.crafting.RecipeHolder<com.reiko.cars.custom.PartRecipe>> all =
+                com.reiko.cars.custom.PartRecipe.sorted(minecraft.level.getRecipeManager());
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).id().getPath().endsWith("/" + part)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static void showPart(Minecraft minecraft, String part, com.reiko.cars.custom.PartKind.Group page, com.reiko.cars.custom.Grade grade) {
+        com.reiko.cars.client.custom.PartsBenchScreen.choose(ReikoCars.id("parts/" + part), page, grade);
+        if (minecraft.screen != null) {
+            minecraft.screen.resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+        }
     }
 
     // ---- building a custom car by hand, through the player's own keys: ./gradlew runClient -Pshowcase=build ----

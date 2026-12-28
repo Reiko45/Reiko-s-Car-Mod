@@ -1,21 +1,30 @@
 package com.reiko.cars.compat.jei;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarWorkbenchScreen;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,11 +33,14 @@ import org.jetbrains.annotations.Nullable;
  * recipe page for building cars, with the workbench as the place to make them; makes the arrow in the workbench's
  * screen open that page; and lets JEI's "+" button put a car's parts into the workbench.
  *
- * <p>The car parts themselves are ordinary crafting-table recipes, which JEI shows on its own.
+ * <p>A "Parts Bench" page does the same for custom cars' frames and parts, one for each grade they come in.
+ *
+ * <p>The other cars' parts are ordinary crafting-table recipes, which JEI shows on its own.
  */
 @JeiPlugin
 public final class ReikoCarsJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<CarAssemblyRecipe>> CAR_ASSEMBLY = RecipeType.createRecipeHolderType(ReikoCars.id("car_assembly"));
+    static final RecipeType<PartJob> PARTS = new RecipeType<>(ReikoCars.id("part_fabrication"), PartJob.class);
 
     @Nullable
     private static IJeiRuntime runtime;
@@ -41,6 +53,37 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new CarAssemblyCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new PartCategory(registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    /** A junk engine and a race one are different things to look up, and so are a frame and a car that's been built on it. */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (CustomPart part : CustomParts.ALL) {
+            if (part.kind().graded) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
+            }
+        }
+        for (CarType type : CarType.values()) {
+            if (type.isCustom()) {
+                registration.registerSubtypeInterpreter(ModItems.car(type), new Subtype(ModDataComponents.BUILD.get()));
+            }
+        }
+    }
+
+    /** Tells items apart by one of their components. */
+    private record Subtype(DataComponentType<?> component) implements ISubtypeInterpreter<ItemStack> {
+        @Nullable
+        @Override
+        public Object getSubtypeData(ItemStack stack, UidContext context) {
+            return stack.get(component);
+        }
+
+        @Override
+        public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+            Object value = stack.get(component);
+            return value == null ? "" : value.toString();
+        }
     }
 
     @Override
@@ -48,12 +91,14 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         var level = Minecraft.getInstance().level;
         if (level != null) {
             registration.addRecipes(CAR_ASSEMBLY, CarWorkbenchMenu.sortedRecipes(level.getRecipeManager()));
+            registration.addRecipes(PARTS, PartJob.all(level.getRecipeManager()));
         }
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(ModItems.CAR_WORKBENCH.get(), CAR_ASSEMBLY);
+        registration.addRecipeCatalyst(ModItems.PARTS_BENCH.get(), PARTS);
     }
 
     @Override
@@ -65,6 +110,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         registration.addRecipeTransferHandler(new WorkbenchTransferHandler(registration.getTransferHelper()), CAR_ASSEMBLY);
+        registration.addRecipeTransferHandler(new PartsBenchTransferHandler(), PARTS);
     }
 
     @Override

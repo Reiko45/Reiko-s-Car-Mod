@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "tag": "c:dyes/red"
+    }
+  },
+  "pattern": [
+    "  I",
+    " R ",
+    "I  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:car_wrench"
+  }
+}

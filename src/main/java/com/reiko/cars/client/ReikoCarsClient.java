@@ -236,6 +236,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.PUMP.get(), PumpScreen::new);
         event.register(ModMenus.CHARGER.get(), ChargerScreen::new);
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
+        event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
         event.register(ModMenus.FARE.get(), FareScreen::new);

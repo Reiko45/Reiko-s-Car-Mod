@@ -1,6 +1,7 @@
 package com.reiko.cars.registry;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,12 @@ public final class ModRecipes {
             () -> RecipeType.simple(ReikoCars.id("car_assembly")));
     public static final Supplier<RecipeSerializer<CarAssemblyRecipe>> CAR_ASSEMBLY_SERIALIZER = SERIALIZERS.register("car_assembly",
             CarAssemblyRecipe.Serializer::new);
+
+    /** Custom cars' frames and parts, made at the Parts Bench. */
+    public static final Supplier<RecipeType<PartRecipe>> PART_FABRICATION = TYPES.register("part_fabrication",
+            () -> RecipeType.simple(ReikoCars.id("part_fabrication")));
+    public static final Supplier<RecipeSerializer<PartRecipe>> PART_FABRICATION_SERIALIZER = SERIALIZERS.register("part_fabrication",
+            PartRecipe.Serializer::new);
 
     private ModRecipes() {
     }

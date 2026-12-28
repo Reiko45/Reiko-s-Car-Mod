@@ -50,6 +50,14 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .noOcclusion())); // a bench on legs, open underneath: don't hide the faces behind it
+    /** Where the parts of a custom car are made. */
+    public static final DeferredBlock<com.reiko.cars.custom.PartsBenchBlock> PARTS_BENCH = BLOCKS.register("parts_bench",
+            () -> new com.reiko.cars.custom.PartsBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
 
     /** Where cars are serviced and repaired: by their drivers with their own parts, or by the bench's owner for money. */
     public static final DeferredBlock<RepairBenchBlock> REPAIR_BENCH = BLOCKS.register("repair_bench", () -> new RepairBenchBlock(

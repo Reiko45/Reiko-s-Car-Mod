@@ -380,6 +380,76 @@ def tuning_bench():
     return m
 
 
+def parts_bench():
+    """Where a custom car's parts are made: a drill press, a grinder and a half-made piston on a steel bench."""
+    m = Block("parts_bench", "Parts Bench")
+    R, D = M.coat((38, 92, 116), 0.8), M.flat((30, 31, 34), 0.05)
+    YL, GN = M.flat((240, 190, 30), 0.04), M.coat((62, 122, 84), 0.7)
+    ST, BR = M.brushed((176, 180, 186)), M.flat((190, 150, 74), 0.08)
+    # the bench: a cupboard, a stack of drawers, bar stock on the shelf between them
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.box(T, sx * 7.2 - 0.6, 0.0, sz * 4.6 - 0.6, sx * 7.2 + 0.6, 10.2, sz * 4.6 + 0.6, D, name="leg")
+    m.box(T, -7.0, 1.6, -4.4, 7.0, 2.3, 5.0, D, name="shelf", split=20)
+    cab(m, 1.4, 6.7, 2.2, 10.0, -4.4, 4.8, 0.6, R, top=False, name="drawers")
+    for i in range(3):
+        y = 2.6 + i * 2.45
+        m.box(T, 1.8, y, -4.75, 6.3, y + 2.1, -4.3, R, name="drawer")
+        m.box(T, 2.8, y + 1.35, -5.1, 5.3, y + 1.7, -4.7, M.chrome, name="drawer_handle")
+    for i, (x, y, r, mat) in enumerate(((-5.6, 3.0, 0.7, ST), (-4.1, 3.0, 0.7, BR), (-2.6, 2.9, 0.6, ST), (-4.9, 4.2, 0.6, BR), (-3.4, 4.1, 0.55, ST))):
+        P.tube(m, T, (x, y, -3.6), (x, y, 4.4), r, mat, 10, "bar_stock")
+        P.roundel(m, T, (x, y, -3.62), 2, -1, r * 0.9, mat, "bar_end")
+    m.box(T, -6.6, 6.6, 0.4, 0.9, 7.1, 4.8, D, name="half_shelf")
+    for i, c in enumerate(((206, 60, 44), (44, 100, 180), (240, 180, 40))):
+        x = -6.2 + i * 2.3
+        m.box(T, x, 7.1, 1.0, x + 2.0, 9.0, 4.4, M.flat(c, 0.04), name="bin")
+        m.box(T, x + 0.25, 8.6, 1.25, x + 1.75, 9.05, 4.15, M.iron, name="bolts")
+    cab(m, -7.8, 7.8, 10.0, 11.0, -5.2, 5.6, 0.6, M.flat((96, 100, 106), 0.05), top=M.brushed((150, 154, 160)), name="top", bottom=True)
+    # the drill press
+    x, z = 4.6, 2.2
+    cab(m, x - 2.2, x + 2.2, 11.0, 11.6, z - 3.4, z + 2.2, 0.5, GN, name="press_foot")
+    P.tube(m, T, (x, 11.6, z + 0.9), (x, 21.6, z + 0.9), 0.62, M.chrome, 12, "press_column")
+    m.box(T, x - 1.9, 14.0, z - 3.3, x + 1.9, 14.5, z + 0.2, M.iron, name="press_table")
+    m.box(T, x - 0.9, 13.3, z - 0.4, x + 0.9, 14.6, z + 1.8, GN, name="press_table_arm")
+    cab(m, x - 1.5, x + 1.5, 17.6, 20.6, z - 3.0, z + 2.6, 0.6, GN, name="press_head", bottom=True)
+    cab(m, x - 1.3, x + 1.3, 20.6, 21.8, z - 2.8, z + 2.4, 0.9, D, name="press_belt_cover")
+    m.box(T, x - 0.9, 18.4, z - 3.3, x + 0.9, 19.8, z - 2.9, YL, name="press_badge")
+    P.tube(m, T, (x, 17.6, z - 1.7), (x, 16.6, z - 1.7), 0.75, M.chrome, 12, "press_quill")
+    P.tube(m, T, (x, 16.6, z - 1.7), (x, 15.7, z - 1.7), 0.55, M.iron, 10, "press_chuck")
+    P.tube(m, T, (x, 15.7, z - 1.7), (x, 14.6, z - 1.7), 0.16, M.chrome, 6, "press_bit")
+    m.rod(T, (x + 1.4, 18.6, z - 1.2), (x + 2.2, 18.6, z - 1.2), 0.5, M.chrome, "press_hub")
+    for i in range(3):
+        a = math.radians(20 + i * 120)
+        end = (x + 2.6, 18.6 + 2.2 * math.sin(a), z - 1.2 + 2.2 * math.cos(a))
+        m.rod(T, (x + 2.0, 18.6, z - 1.2), end, 0.22, M.chrome, "press_spoke")
+        m.box(T, end[0] - 0.4, end[1] - 0.4, end[2] - 0.4, end[0] + 0.4, end[1] + 0.4, end[2] + 0.4, M.black, name="press_knob")
+    # a gear being drilled
+    m.ring(T, (x, 14.5, z - 1.7), 0.4, 1.3, 0.5, 14, ST, 1, "gear_blank", "gear_blank", only=["up", "out"])
+    # the grinder
+    x, y, z = -5.0, 13.2, 1.4
+    m.box(T, x - 1.0, 11.0, z - 1.0, x + 1.0, 12.4, z + 1.0, D, name="grinder_foot")
+    P.tube(m, T, (x - 1.5, y, z), (x + 1.5, y, z), 1.25, R, 14, "grinder_motor")
+    for s in (-1, 1):
+        a, b = sorted((x + s * 1.6, x + s * 2.4))
+        P.tube(m, T, (a, y, z), (b, y, z), 1.7, M.flat((150, 146, 138) if s > 0 else (112, 66, 52), 0.12), 14, "grinder_wheel")
+        P.roundel(m, T, ((b if s > 0 else a) + s * 0.03, y, z), 0, s, 1.6, M.flat((150, 146, 138) if s > 0 else (112, 66, 52), 0.12), "grinder_side")
+        P.roundel(m, T, ((b if s > 0 else a) + s * 0.08, y, z), 0, s, 0.5, M.chrome, "grinder_nut")
+        m.box(T, a - 0.1, y - 0.9, z - 2.5, b + 0.1, y - 0.6, z - 1.7, M.iron, name="grinder_rest")
+        m.box(T, a - 0.15, y + 1.3, z - 0.8, b + 0.15, y + 1.9, z + 1.2, D, name="grinder_guard")
+    m.box(T, x - 0.4, y - 0.3, z - 1.4, x + 0.4, y + 0.3, z - 1.15, M.flat((206, 40, 40), 0.02), name="grinder_switch")
+    # a piston and its rod, a pair of spanners, a drawing
+    P.tube(m, T, (0.4, 11.0, -1.4), (0.4, 13.0, -1.4), 1.2, M.brushed((196, 200, 206)), 14, "piston")
+    P.roundel(m, T, (0.4, 13.02, -1.4), 1, 1, 1.15, M.brushed((206, 210, 216)), "piston_crown")
+    for y in (12.2, 12.6):
+        P.tube(m, T, (0.4, y, -1.4), (0.4, y + 0.16, -1.4), 1.24, D, 14, "piston_ring")
+    m.panel(T, [(-3.6, 11.05, -4.8), (-0.9, 11.05, -4.9), (-0.8, 11.05, -2.6), (-3.5, 11.05, -2.4)], plan(), out=(0, 1, 0), along=(1, 0, 0), name="blueprint", grow=0.0, ao=0.4)
+    wrench(m, -6.6, 11.02, -3.8, 3.0, 84)
+    wrench(m, 2.4, 11.02, -3.9, 3.4, 78)
+    m.box(T, -7.4, 19.0, 6.2, 7.4, 20.5, 6.6, HAZ, name="hazard_strip", split=20)
+    board(m, "PARTS", (240, 240, 238), (26, 27, 31), (206, 208, 212))
+    return m
+
+
 def dyno(F, rgba):
     """Power and torque curves."""
     i, j = F.a / F.w, 1 - F.b / F.h
@@ -669,5 +739,5 @@ def bulb(c, at):
 
 
 MODELS = {"gas_pump": lambda: pump("gas_pump", "Gas Pump", (198, 40, 40)), "diesel_pump": lambda: pump("diesel_pump", "Diesel Pump", (46, 125, 50))}
-for f in (charging_station, car_workbench, repair_bench, tuning_bench, dealership, rental_desk, dmv_office, impound_office, insurance_office, race_control):
+for f in (charging_station, car_workbench, repair_bench, tuning_bench, parts_bench, dealership, rental_desk, dmv_office, impound_office, insurance_office, race_control):
     MODELS[f.__name__] = f

@@ -113,6 +113,7 @@ public final class ModCreativeTabs {
             .withTabsBefore(ReikoCars.id("cars"))
             .icon(() -> new ItemStack(ModItems.customPart(CustomParts.get("engine_v8"))))
             .displayItems((parameters, output) -> {
+                output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.CAR_WRENCH.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
