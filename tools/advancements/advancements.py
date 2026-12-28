@@ -39,6 +39,9 @@ ADVANCEMENTS = [
     ('rust_bucket', 'built_not_bought', 'reikocars:engine_i3', 'Rust Bucket', "Finish a class F custom car. It runs, and that's all it does", 'rust_bucket', 0,
      'task', 0),
     ('masterpiece', 'built_not_bought', 'reikocars:engine_v12', 'Masterpiece', 'Finish a class S custom car', 'class_points', 175, 'challenge', 100),
+    ('on_two_wheels', 'built_not_bought', 'reikocars:chopper_frame', 'On Two Wheels', 'Build a custom motorcycle from the frame up', 'built_bike', 0, 'goal', 0),
+    ('front_wheel_optional', 'on_two_wheels', 'reikocars:tire_bike_knobby', 'Front Wheel Optional', 'Pull away so hard on a custom motorcycle that its front wheel '
+     'leaves the ground', 'wheelie', 0, 'task', 0),
     ('block_party', 'some_assembly', 'reikocars:engine_stand', 'Block Party', 'Put an engine together on an Engine Stand', 'engine_builder', 0, 'goal', 0),
     ('threw_a_rod', 'block_party', 'reikocars:rods_stock', 'Threw a Rod', 'Ask more of an engine than what\'s in it can take, and blow it up', 'blown_engine', 0,
      'task', 0),

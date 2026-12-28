@@ -1988,6 +1988,59 @@ public final class DevShowcase {
             t = bikeRide(t, "superbike", CarType.SUPERBIKE_FRAME, 90.0, 70, ridden);
             t = bikeRide(t, "motocross", CarType.MOTOCROSS_FRAME, 120.0, 80, ridden);
         }
+        if (only.isEmpty() || only.contains("wrecks")) {
+            at(t, mc -> server(mc, player -> {
+                net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(5L);
+                com.reiko.cars.custom.Wrecks.Kind[] kinds = com.reiko.cars.custom.Wrecks.Kind.values();
+                for (int i = 0; i < 6; i++) {
+                    com.reiko.cars.custom.CustomCar wreck = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), com.reiko.cars.custom.Wrecks.of(
+                            frames.get(i), kinds[i % kinds.length], random), new net.minecraft.world.phys.Vec3(i * 2.0 - 5.0, -60.0, 110.0), 215.0F);
+                    player.serverLevel().addFreshEntity(wreck);
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 0.0, -59.6, 110.0, 0.0, 2.2, -5.6));
+            at(t + 30, mc -> shot(mc, "bikes_wrecks"));
+            t += 32;
+        }
+        if (only.isEmpty() || only.contains("hand")) {
+            // Put together through the player's own hands: a tank held over a chopper that hasn't one, then its bolts.
+            com.reiko.cars.custom.PartSlot tank = com.reiko.cars.custom.PartSlot.FUEL_TANK;
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.setGameMode(GameType.SURVIVAL);
+                    player.getAbilities().mayfly = true;
+                    player.onUpdateAbilities();
+                    ridden[0] = custom(player.serverLevel(), CarType.CHOPPER_FRAME, stage(CarType.CHOPPER_FRAME, 2).without(tank), 0.0, 140.0, 0.0F);
+                });
+                hold(mc, part("tank_peanut"));
+            });
+            at(t + 12, mc -> aimAt(mc, ridden[0], tank, "tank_peanut", 1.5, 0.7, 0.9));
+            at(t + 25, mc -> shot(mc, "bikes_hand_1ghost"));
+            at(t + 26, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 28, mc -> press(mc, mc.options.keyUse, false));
+            at(t + 32, mc -> hold(mc, new ItemStack(ModItems.CAR_WRENCH.get())));
+            at(t + 34, mc -> aimAt(mc, ridden[0], tank, "tank_peanut", 1.5, 0.7, 0.9));
+            at(t + 40, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 52, mc -> shot(mc, "bikes_hand_2bolts"));
+            at(t + 90, mc -> press(mc, mc.options.keyUse, false));
+            t += 95;
+        }
+        if (only.isEmpty() || only.contains("paper")) {
+            CarType type = CarType.SUPERBIKE_FRAME;
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                hold(mc, com.reiko.cars.custom.BlueprintItem.stack(new com.reiko.cars.custom.Blueprint("Track Day", "Dee", type,
+                        com.reiko.cars.custom.Examples.of(type), com.reiko.cars.custom.Examples.color(type), com.reiko.cars.tuning.Livery.of(46, DyeColor.WHITE))));
+            });
+            at(t + 8, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+            at(t + 20, mc -> shot(mc, "bikes_blueprint"));
+            at(t + 21, mc -> mc.setScreen(null));
+            t += 24;
+        }
         if (only.isEmpty() || only.contains("bench")) {
             BlockPos bench = new BlockPos(0, -60, 40);
             at(t, mc -> {
@@ -1995,6 +2048,7 @@ public final class DevShowcase {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 server(mc, player -> {
                     player.stopRiding();
+                    player.serverLevel().setDayTime(5000);
                     player.serverLevel().setBlockAndUpdate(bench, ModBlocks.PARTS_BENCH.get().defaultBlockState());
                     player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 64));
                 });
@@ -2006,7 +2060,10 @@ public final class DevShowcase {
             for (String id : List.of("chopper_frame", "engine_big_vtwin", "fork_springer", "swingarm_race", "mirror_bike_teardrop", "fairing_race", "brakelight_cat_eye", "bags_top_box")) {
                 com.reiko.cars.custom.PartKind.Group page = id.endsWith("_frame") ? com.reiko.cars.custom.PartKind.Group.FRAMES
                         : com.reiko.cars.custom.CustomParts.get(id).group();
-                at(t, mc -> showPart(mc, id, page, com.reiko.cars.custom.Grade.STOCK));
+                at(t, mc -> {
+                    hover(mc, 4.0, 4.0);
+                    showPart(mc, id, page, com.reiko.cars.custom.Grade.STOCK);
+                });
                 at(t + 12, mc -> shot(mc, "bikes_bench_" + id));
                 t += 14;
             }

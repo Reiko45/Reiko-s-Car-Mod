@@ -628,6 +628,12 @@ public final class ModNetwork {
                     custom.holdNitrous(payload.action() == CarActionPayload.NITROUS_ON);
                 }
             }
+            case CarActionPayload.WHEELIE -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar && car.carType().isBike() && car.isEngineRunning()
+                        && car.getControllingPassenger() == player) {
+                    com.reiko.cars.advancement.CarAdvancements.award(player, "wheelie");
+                }
+            }
             default -> {
             }
         }

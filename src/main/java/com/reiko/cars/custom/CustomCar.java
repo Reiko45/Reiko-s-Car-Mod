@@ -58,6 +58,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
+    /** How far up its front wheel comes (degrees) for it to be called a wheelie. */
+    private static final float WHEELIE = 9.0F;
     public static final float OVERHEATED = 112.0F;
     /** What nitrous adds to its top speed and its acceleration. */
     private static final double NITROUS_SPEED = 1.15;
@@ -88,6 +90,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private double gainedFrom;
     private float wheelie;
     private float wheelieBefore;
+    private boolean toldOfWheelie;
     /** Ticks until it's let go of a dyno that's stopped turning it. */
     private int dynoTicks;
 
@@ -255,7 +258,12 @@ public final class CustomCar extends CarEntity implements Workpiece {
         BuildStats stats = stats();
         if (stats.canRun() && player instanceof ServerPlayer builder) {
             switch (past()) {
-                case NEW -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                case NEW -> {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
+                    if (carType().isBike()) {
+                        com.reiko.cars.advancement.CarAdvancements.award(builder, "built_bike");
+                    }
+                }
                 case WRECK -> {
                 } // that's for when it's all done: see checkRestored
                 case RESTORED -> com.reiko.cars.advancement.CarAdvancements.reach(builder, "restored_points", stats.score);
@@ -951,6 +959,10 @@ public final class CustomCar extends CarEntity implements Workpiece {
         wheelie += (target - wheelie) * (target > wheelie ? 0.22F : 0.14F);
         if (target == 0.0F && wheelie < 0.05F) {
             wheelie = 0.0F;
+        }
+        if (wheelie > WHEELIE && !toldOfWheelie && isControlledByLocalInstance()) {
+            toldOfWheelie = true; // (only a client can see how smoothly it's going)
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.CarActionPayload(com.reiko.cars.network.CarActionPayload.WHEELIE));
         }
     }
 
