@@ -148,6 +148,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
+    public static final ModConfigSpec.BooleanValue PLOWS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -666,6 +667,9 @@ public final class CarsConfig {
         TRAILER_SPILLS = builder
                 .comment("Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground.")
                 .define("trailerSpills", true);
+        PLOWS = builder
+                .comment("Whether a snow plow on a custom truck clears snow, and piles it up beside the road.")
+                .define("plows", true);
         builder.pop();
 
         SPEC = builder.build();

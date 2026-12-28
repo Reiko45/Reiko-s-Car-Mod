@@ -25,7 +25,7 @@ import org.joml.Matrix4f;
  * see-through ribbon along the jet's arc, widening as it goes. The truck draws them, so it's drawn whenever anyone near
  * it has a hose out, even if the truck itself is off screen.
  */
-final class FireHoseLines {
+public final class FireHoseLines {
     private static final int SEGMENTS = 24;
     private static final float THICKNESS = 0.045F;
 
@@ -114,7 +114,11 @@ final class FireHoseLines {
         net.minecraft.world.item.Item inMain = player.getMainHandItem().getItem();
         boolean main = inMain instanceof FireHoseItem || inMain instanceof com.reiko.cars.wash.PressureWasherItem;
         InteractionHand held = main ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        HumanoidArm arm = held == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        return hand(player, held == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite(), partialTick);
+    }
+
+    /** Roughly where the hand on {@code arm} is. */
+    public static Vec3 hand(Player player, HumanoidArm arm, float partialTick) {
         float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
         Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
@@ -122,7 +126,7 @@ final class FireHoseLines {
         return player.getPosition(partialTick).add(0.0, player.isCrouching() ? 0.75 : 0.95, 0.0).add(right.scale(side)).add(forward.scale(0.3));
     }
 
-    static int light(Level level, Vec3 at) {
+    public static int light(Level level, Vec3 at) {
         return LevelRenderer.getLightColor(level, BlockPos.containing(at));
     }
 
@@ -135,16 +139,20 @@ final class FireHoseLines {
 
     /** A hose of colour {@code rgb} sagging from {@code from} to {@code to}, in a pose whose origin is {@code origin}. */
     static void hose(PoseStack poseStack, MultiBufferSource buffers, Vec3 origin, Vec3 from, Vec3 to, int lightFrom, int lightTo, float[] rgb) {
+        hose(poseStack, buffers, origin, from, to, lightFrom, lightTo, rgb, (float) Math.min(1.5, 0.12 * to.distanceTo(from)), THICKNESS);
+    }
+
+    /** The same for any rope: hanging {@code sag} blocks down in the middle, and {@code thick} to each side of there. */
+    public static void hose(PoseStack poseStack, MultiBufferSource buffers, Vec3 origin, Vec3 from, Vec3 to, int lightFrom, int lightTo, float[] rgb, float sag, float thick) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.leash());
         Matrix4f pose = poseStack.last().pose();
         Vec3 start = from.subtract(origin);
         Vec3 span = to.subtract(from);
         double flat = Math.sqrt(span.x * span.x + span.z * span.z);
-        float sag = (float) Math.min(1.5, 0.12 * span.length());
-        float sideX = flat < 1.0E-4 ? THICKNESS : (float) (-span.z / flat * THICKNESS);
-        float sideZ = flat < 1.0E-4 ? 0.0F : (float) (span.x / flat * THICKNESS);
+        float sideX = flat < 1.0E-4 ? thick : (float) (-span.z / flat * thick);
+        float sideZ = flat < 1.0E-4 ? 0.0F : (float) (span.x / flat * thick);
         for (int i = 0; i <= SEGMENTS; i++) {
-            vertexPair(consumer, pose, start, span, sag, i, lightFrom, lightTo, 0.0F, THICKNESS, 0.0F, rgb);
+            vertexPair(consumer, pose, start, span, sag, i, lightFrom, lightTo, 0.0F, thick, 0.0F, rgb);
         }
         for (int i = SEGMENTS; i >= 0; i--) {
             vertexPair(consumer, pose, start, span, sag, i, lightFrom, lightTo, sideX, 0.0F, sideZ, rgb);

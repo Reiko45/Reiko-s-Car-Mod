@@ -279,6 +279,23 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         return 1.0;
     }
 
+    /** What it weighs, load and all, in kilos. */
+    public double mass() {
+        return 60.0 * type.length * type.width * type.height;
+    }
+
+    /**
+     * A winch moves it by {@code way}, and turns it {@code turn} degrees: on the server, while it stands on its own. It stops at
+     * whatever's in its way.
+     */
+    public void tug(Vec3 way, float turn) {
+        if (isPassenger() || blockedAt(new Pose(position().add(way), getYRot() + turn))) {
+            return;
+        }
+        setYRot(getYRot() + turn);
+        move(MoverType.SELF, way);
+    }
+
     /** How much of what the tractor's brakes could do is left with this pushing it. */
     public double braking() {
         return 0.4 + 0.6 * condition().braking() * condition().grip();

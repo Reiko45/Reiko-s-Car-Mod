@@ -5,6 +5,7 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.PartSlot;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -31,12 +32,42 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
         if (look != null) {
             CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), distance, onStands);
+            look.move(new Moving(car, partialTick));
             if (car.isOnDyno()) {
                 look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
             }
             renderer.render(car, entityYaw, partialTick, poseStack, buffers, light);
         }
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
+        AddOnLines.draw(car, partialTick, poseStack, buffers);
+    }
+
+    /** How a truck's add-ons are: its plow up or down, its hook and its strap on it unless they're in use, and its light bar lit. */
+    private record Moving(CustomCar car, float partialTick) implements CustomCarModel.Moves {
+        /** How far a plow goes up, in pixels, and how far it leans back up there, in degrees. */
+        private static final float PLOW_UP = 6.0F;
+        private static final float PLOW_BACK = 5.0F;
+
+        @Override
+        public boolean pose(CustomCarModel.Mover mover, PoseStack pose) {
+            return switch (mover.slot()) {
+                case WINCH -> car.winchHook().isStowed();
+                case TOW_GEAR -> car.trailer() == null && (car.towed() == null || !car.hasGear("strap"));
+                case PLOW -> {
+                    float up = car.plowUp(partialTick);
+                    pose.translate(0.0F, -PLOW_UP * up / 16.0F, 0.0F);
+                    pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-PLOW_BACK * up));
+                    yield true;
+                }
+                default -> true;
+            };
+        }
+
+        /** (An amber one goes on and off.) */
+        @Override
+        public boolean isLit(PartSlot slot) {
+            return slot == PartSlot.LIGHT_BAR && car.isBarLit() && (car.build().part(slot).stat("amber") <= 0.0F || (car.tickCount / 7) % 2 == 0);
+        }
     }
 
     /** Its own light drives the shadow out from under it in the dark. */

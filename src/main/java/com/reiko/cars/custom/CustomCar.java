@@ -1,5 +1,8 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.addon.Plow;
+import com.reiko.cars.addon.Winch;
+import com.reiko.cars.addon.WinchHook;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarEntity;
@@ -8,6 +11,7 @@ import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
+import com.reiko.cars.tow.Towing;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Upgrades;
 import com.reiko.cars.weather.RoadWeather;
@@ -53,6 +57,20 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private static final EntityDataAccessor<Byte> DATA_PAST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     /** How fast it's turning on a dyno, as a share of its top speed; below 0 off one. */
     private static final EntityDataAccessor<Float> DATA_DYNO = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
+    /** What its add-ons are doing: {@link #PLOW_DOWN}, {@link #BAR_LIT} and {@link #REELING}. And where its winch's hook is. */
+    private static final EntityDataAccessor<Byte> DATA_ADD_ONS = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<WinchHook> DATA_WINCH_HOOK = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.WINCH_HOOK);
+
+    private static final int PLOW_DOWN = 1;
+    private static final int BAR_LIT = 2;
+    private static final int REELING = 4;
+    /** Add-ons leave this much in the battery, so it still starts. */
+    private static final float KEEPS = 0.1F;
+    /** How fast add-ons use a battery up: one that draws 1 takes this much of it a tick. */
+    private static final double DRAWS = 0.1 / 20.0;
+    /** How far behind the truck a towed car's nose is on a strap, and its front axle on a crane, in pixels. */
+    private static final float STRAP = 26.0F;
+    private static final float HOIST = 12.8F;
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -84,6 +102,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private int flames;
     /** Ticks until it's let go of a dyno that's stopped turning it. */
     private int dynoTicks;
+    private final Winch winch = new Winch(this);
+    private final Plow plow = new Plow(this);
+    /** On a client: how far up its plow is, 0 to 1, now and a tick ago. */
+    private float plowUp = -1.0F;
+    private float plowUpO;
 
     public CustomCar(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level, type);
@@ -100,6 +123,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_FRAME_RUST, (byte) Rust.CLEAN);
         builder.define(DATA_PAST, (byte) Past.NEW.ordinal());
         builder.define(DATA_DYNO, -1.0F);
+        builder.define(DATA_ADD_ONS, (byte) 0);
+        builder.define(DATA_WINCH_HOOK, WinchHook.STOWED);
     }
 
     // ---- what's on it ----
@@ -128,6 +153,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (!build.has(PartSlot.NITROUS)) {
             setNitrous(0.0F);
         }
+        dropAddOns(build);
         for (int slot = storageRows() * 9; slot < bed().getContainerSize(); slot++) {
             ItemStack spilled = bed().removeItemNoUpdate(slot);
             if (!spilled.isEmpty()) {
@@ -206,7 +232,16 @@ public final class CustomCar extends CarEntity implements Workpiece {
     @Override
     @Nullable
     public Component stuck(PartSlot slot) {
-        return slot == PartSlot.SEATS && isVehicle() ? Component.translatable("custom.reikocars.everyone_out") : Assembly.stuck(frame(), build(), slot);
+        if (slot == PartSlot.SEATS && isVehicle()) {
+            return Component.translatable("custom.reikocars.everyone_out");
+        }
+        if (slot == PartSlot.TOW_GEAR && (towed() != null || trailer() != null)) {
+            return Component.translatable("custom.reikocars.still_towing", (towed() != null ? towed() : trailer()).getDisplayName());
+        }
+        if (slot == PartSlot.WINCH && !winchHook().isStowed()) {
+            return Component.translatable("custom.reikocars.still_hooked");
+        }
+        return Assembly.stuck(frame(), build(), slot);
     }
 
     @Override
@@ -752,6 +787,178 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return !isOnDyno() || stats().drives(wheel);
     }
 
+    // ---- what's bolted on to it: its winch, its plow, what it tows with and its light bar ----
+
+    public Winch winch() {
+        return winch;
+    }
+
+    public WinchHook winchHook() {
+        return entityData.get(DATA_WINCH_HOOK);
+    }
+
+    public void setWinchHook(WinchHook hook) {
+        entityData.set(DATA_WINCH_HOOK, hook);
+    }
+
+    private boolean addOn(int flag) {
+        return (entityData.get(DATA_ADD_ONS) & flag) != 0;
+    }
+
+    private void setAddOn(int flag, boolean on) {
+        byte flags = entityData.get(DATA_ADD_ONS);
+        entityData.set(DATA_ADD_ONS, (byte) (on ? flags | flag : flags & ~flag));
+    }
+
+    /** Whether its winch is winding in. */
+    public boolean isReeling() {
+        return addOn(REELING);
+    }
+
+    public void setReeling(boolean reeling) {
+        setAddOn(REELING, reeling);
+    }
+
+    public boolean isPlowDown() {
+        return addOn(PLOW_DOWN);
+    }
+
+    /** Lets its plow down, or lifts it. */
+    public void movePlow() {
+        setAddOn(PLOW_DOWN, !isPlowDown());
+        Vec3 at = partPosition(PartSlot.PLOW);
+        level().playSound(null, at.x, at.y, at.z, com.reiko.cars.registry.ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 0.5F, isPlowDown() ? 0.9F : 1.2F);
+        if (isPlowDown()) {
+            level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.15F, 0.7F);
+        }
+    }
+
+    /** How far up its plow is: 0 with its blade on the road, 1 all the way up. */
+    public float plowUp(float partialTick) {
+        return plowUp < 0.0F ? isPlowDown() ? 0.0F : 1.0F : Mth.lerp(partialTick, plowUpO, plowUp);
+    }
+
+    @Override
+    protected double workPace() {
+        return isPlowDown() ? Plow.PACE : 1.0;
+    }
+
+    /** Whether its light bar's switched on, and has something to burn on. */
+    public boolean isBarLit() {
+        return addOn(BAR_LIT) && build().has(PartSlot.LIGHT_BAR) && (build().part(PartSlot.LIGHT_BAR).stat("current") <= 0.0F || hasCurrent());
+    }
+
+    /** Switches its light bar on or off. */
+    public void switchLightBar(ServerPlayer player) {
+        CustomPart bar = build().part(PartSlot.LIGHT_BAR);
+        if (bar == null) {
+            return;
+        }
+        boolean on = !isBarLit();
+        if (on && bar.stat("current") > 0.0F && !hasCurrent()) {
+            player.displayClientMessage(Component.translatable("custom.reikocars.bar_flat"), true);
+            return;
+        }
+        setAddOn(BAR_LIT, on);
+        Vec3 at = partPosition(PartSlot.LIGHT_BAR);
+        level().playSound(null, at.x, at.y, at.z, bar.stat("current") > 0.0F ? SoundEvents.LEVER_CLICK : SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.6F, on ? 1.5F : 1.2F);
+    }
+
+    @Override
+    protected double longBeam() {
+        return isBarLit() ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
+    }
+
+    @Override
+    protected boolean flashesAmber() {
+        return isBarLit() && build().part(PartSlot.LIGHT_BAR).stat("amber") > 0.0F;
+    }
+
+    /** Whether there's enough in its battery to run what's bolted on to it, and start it afterwards. */
+    public boolean hasCurrent() {
+        return isElectric() ? fuelFraction() > 0.02F : build().has(PartSlot.BATTERY) && (charge() > KEEPS || !CarsConfig.get(CarsConfig.CAR_BATTERIES));
+    }
+
+    /** Runs something that draws {@code current} for a tick, on the server; false if there's not enough for it. */
+    public boolean draw(double current) {
+        if (!hasCurrent()) {
+            return false;
+        }
+        if (isElectric()) {
+            setFuel(fuel() - tankCapacity() * current * DRAWS * 0.02); // a battery pack's a good many batteries
+        } else if (CarsConfig.get(CarsConfig.CAR_BATTERIES)) {
+            setCharge(charge - (float) (current * DRAWS));
+        }
+        return true;
+    }
+
+    /** Somebody's bare hand on what's in {@code slot}: works it, or does the {@code other} thing it does. */
+    void useAddOn(ServerPlayer player, PartSlot slot, boolean other) {
+        if (!build().has(slot)) {
+            return;
+        }
+        if (!canBeUsedBy(player)) {
+            player.displayClientMessage(Component.translatable("car.reikocars.not_yours", ownerName()), true);
+            return;
+        }
+        switch (slot) {
+            case WINCH -> winch.use(player, other);
+            case PLOW -> movePlow();
+            case LIGHT_BAR -> switchLightBar(player);
+            default -> {
+            }
+        }
+    }
+
+    /** What's gone from {@code build} stops what it was doing. */
+    private void dropAddOns(Build build) {
+        if (!build.has(PartSlot.WINCH) && !winchHook().isStowed()) {
+            winch.stow();
+        }
+        if (!build.has(PartSlot.PLOW)) {
+            setAddOn(PLOW_DOWN, false);
+        }
+        if (!build.has(PartSlot.LIGHT_BAR)) {
+            setAddOn(BAR_LIT, false);
+        }
+        if (towed() != null && towRig() == null) {
+            towed().stopRiding();
+        }
+        if (trailer() != null && !canTow(trailer().trailerType())) {
+            trailer().stopRiding();
+        }
+    }
+
+    /** A crane lifts a car by its front wheels, as a wrecker does; on a strap it rolls along behind, all four on the road. */
+    @Override
+    @Nullable
+    public Towing.Rig towRig() {
+        double tail = frame().tail / 16.0;
+        return hasGear("hoist") ? new Towing.Rig(tail + HOIST / 16.0, Towing.WRECKER.rise(), false, false)
+                : hasGear("strap") ? new Towing.Rig(tail + STRAP / 16.0, 0.0, false, true) : null;
+    }
+
+    /** (A car up to half as heavy again as itself, as long as it has four wheels and isn't a bus.) */
+    @Override
+    public boolean picksUp(CarEntity car) {
+        CarType kind = car.carType();
+        return !kind.isBike() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
+    }
+
+    @Override
+    public void tick() {
+        winch.tick();
+        super.tick();
+    }
+
+    /** It's drawn for as long as its rope is in sight, too. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling();
+        Vec3 hook = winchHook().isStowed() ? null : winch.hookPoint(1.0F);
+        return hook == null ? box : box.minmax(new net.minecraft.world.phys.AABB(hook, hook).inflate(0.5));
+    }
+
     // ---- driving it, on the server ----
 
     @Override
@@ -780,6 +987,15 @@ public final class CustomCar extends CarEntity implements Workpiece {
             checkRestored();
         }
         warmUp(stats, running, boosting, blocks);
+        if (isPlowDown() && driver() != null) {
+            plow.tick(driver());
+        }
+        if (addOn(BAR_LIT) && build().has(PartSlot.LIGHT_BAR)) {
+            float current = build().part(PartSlot.LIGHT_BAR).stat("current");
+            if (current > 0.0F && !draw(current)) {
+                setAddOn(BAR_LIT, false);
+            }
+        }
         if (running && !isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES) && stats.battery > 0.0) {
             setCharge(charge + (float) (0.008 * stats.charging / stats.battery));
             if (charge <= 0.0F) {
@@ -937,6 +1153,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** Steam from under the hood of an engine that's too hot, and flames out of the back on nitrous. */
     @Override
     protected void afterClientTick() {
+        float up = isPlowDown() ? 0.0F : 1.0F;
+        plowUpO = plowUp < 0.0F ? up : plowUp;
+        plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
         if (heat() > HOT + 4.0F && tickCount % (heat() > OVERHEATED ? 2 : 5) == 0) {
             Vec3 at = partPosition(PartSlot.ENGINE);
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,
@@ -1104,6 +1323,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (past() != Past.NEW) {
             tag.putString("Past", past().getSerializedName());
         }
+        tag.putBoolean("PlowDown", isPlowDown());
+        tag.putBoolean("BarLit", addOn(BAR_LIT));
     }
 
     @Override
@@ -1119,5 +1340,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         setNitrous(tag.getFloat("Nitrous"));
         setFrameRust(tag.getInt("FrameRust"));
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
+        setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
+        setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
     }
 }

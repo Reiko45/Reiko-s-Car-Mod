@@ -76,14 +76,27 @@ public final class HandTools {
      * of the {@code of} parts in line it is.
      */
     private record Target(Workpiece car, int action, @Nullable PartSlot slot, @Nullable CustomPart part, @Nullable Component no, int pick, int of) {
+        /** Whether it's working an add-on, with nothing in hand. */
+        boolean byHand() {
+            return action == CustomCarActionPayload.USE || action == CustomCarActionPayload.USE_OTHER;
+        }
+
         /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight, or there's no rust on it. */
         boolean idle() {
             return action == CustomCarActionPayload.BRUSH && car.rust(slot) == Rust.CLEAN || action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
         }
     }
 
+    /** What a bare hand works. */
+    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR);
+
     @Nullable
     private static Target target;
+    /** Where the winch's hook they're carrying would go, if they are. */
+    @Nullable
+    private static WinchHands.Aim aim;
+    @Nullable
+    private static CustomCar hookOf;
     /** How many parts deeper than the nearest the scroll wheel's gone, and what the nearest was then. */
     private static int deeper;
     @Nullable
@@ -101,6 +114,8 @@ public final class HandTools {
             justFitted = false;
         }
         target = minecraft.player == null || minecraft.level == null ? null : find(minecraft, minecraft.player);
+        hookOf = minecraft.player == null || minecraft.level == null ? null : WinchHands.truck(minecraft.player);
+        aim = hookOf == null ? null : WinchHands.aim(minecraft.player, hookOf);
     }
 
     @Nullable
@@ -109,7 +124,7 @@ public final class HandTools {
         CustomPart part = CustomPartItem.of(held);
         boolean wrench = WrenchItem.isWrench(held);
         boolean brush = held.getItem() instanceof WireBrushItem;
-        if (part == null && !wrench && !brush && !(held.getItem() instanceof DyeItem) || player.isPassenger() || player.isSpectator()) {
+        if (part == null && !wrench && !brush && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -119,6 +134,9 @@ public final class HandTools {
         BlockHitResult wall = minecraft.level.clip(new ClipContext(eye, eye.add(way.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (wall.getType() != HitResult.Type.MISS) {
             reach = wall.getLocation().distanceTo(eye) + 0.05;
+        }
+        if (held.isEmpty()) {
+            return withBareHands(minecraft, player, eye, way, reach);
         }
         Workpiece car = null;
         List<Hit> hits = List.of();
@@ -210,6 +228,37 @@ public final class HandTools {
         return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
     }
 
+    /** With nothing in hand: a truck's winch, plow or light bar, if that's the nearest thing on it they're pointing at. */
+    @Nullable
+    private static Target withBareHands(Minecraft minecraft, LocalPlayer player, Vec3 eye, Vec3 way, double reach) {
+        for (CustomCar truck : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
+            if (BY_HAND.stream().noneMatch(truck.build()::has)) {
+                continue;
+            }
+            List<Hit> on = PartPicker.along(truck, truck.layout(), eye, way, reach);
+            if (!on.isEmpty() && BY_HAND.contains(on.getFirst().slot())) {
+                return new Target(truck, player.isShiftKeyDown() ? CustomCarActionPayload.USE_OTHER : CustomCarActionPayload.USE, on.getFirst().slot(), null, null, 0, 1);
+            }
+        }
+        return null;
+    }
+
+    /** What the use key does to what {@code at} is on. */
+    private static List<Component> byHand(CustomCar truck, PartSlot slot) {
+        return switch (slot) {
+            case WINCH -> {
+                com.reiko.cars.addon.Winch winch = truck.winch();
+                if (!winch.isHooked()) {
+                    yield List.of(Component.translatable(truck.winchHook().isStowed() ? "custom.reikocars.panel.winch_take" : "custom.reikocars.panel.winch_stow"));
+                }
+                yield List.of(Component.translatable(winch.isHandCranked() ? "custom.reikocars.panel.winch_crank" : truck.isReeling() ? "custom.reikocars.panel.winch_stop"
+                        : "custom.reikocars.panel.winch_reel"), Component.translatable("custom.reikocars.panel.winch_unhook"));
+            }
+            case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
+            default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
+        };
+    }
+
     /** What a wire brush is on: the first rusty thing in line that it can get at, or close to where they're looking. */
     private static Target toBrush(Workpiece car, List<Hit> hits) {
         java.util.function.Predicate<PartSlot> ready = slot -> car.rust(slot) > Rust.CLEAN && car.hidden(slot) == null;
@@ -254,6 +303,11 @@ public final class HandTools {
             return;
         }
         Target at = find(minecraft, minecraft.player);
+        if ((at == null || !at.byHand()) && WinchHands.use(minecraft)) {
+            event.setCanceled(true);
+            event.setSwingHand(true);
+            return;
+        }
         if (at == null) {
             onRamp(event, minecraft, minecraft.player);
             return;
@@ -342,7 +396,7 @@ public final class HandTools {
         if (at.action == CustomCarActionPayload.PAINT || at.action == CustomCarActionPayload.PAINT_ALL) {
             return Minecraft.getInstance().player.getMainHandItem().getItem() instanceof DyeItem dye ? dye.getDyeColor().getTextureDiffuseColor() : -1;
         }
-        return at.action == CustomCarActionPayload.LOOSEN ? 0xFFFFFFFF : at.idle() ? 0xFF9AA3AD : LOOSE;
+        return at.action == CustomCarActionPayload.LOOSEN || at.byHand() ? 0xFFFFFFFF : at.idle() ? 0xFF9AA3AD : LOOSE;
     }
 
     private static void write(Workpiece car, Layout layout, Piece piece, Vec3 eye, PoseStack.Pose pose, VertexConsumer consumer, int color) {
@@ -385,7 +439,26 @@ public final class HandTools {
     public static void drawPanel(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Target at = target;
         Minecraft minecraft = Minecraft.getInstance();
-        if (at == null || at.car.isGone() || minecraft.options.hideGui || minecraft.screen != null) {
+        if (minecraft.options.hideGui || minecraft.screen != null) {
+            return;
+        }
+        if (hookOf != null && (at == null || !at.byHand())) {
+            drawHook(graphics, minecraft.font, hookOf, aim);
+            return;
+        }
+        if (at == null || at.car.isGone()) {
+            return;
+        }
+        if (at.byHand()) {
+            if (at.car instanceof CustomCar truck && truck.build().has(at.slot)) {
+                List<Line> lines = new ArrayList<>();
+                add(lines, minecraft.font, 150, CustomPartItem.stack(truck.build().get(at.slot)).getHoverName(), 0xFFFFFFFF);
+                List<Component> keys = byHand(truck, at.slot);
+                for (int i = 0; i < keys.size(); i++) {
+                    add(lines, minecraft.font, 150, keys.get(i), i == 0 ? GOOD : 0xFFA8B0BA);
+                }
+                drawLines(graphics, minecraft.font, lines, 0xFFFFFFFF);
+            }
             return;
         }
         Font font = minecraft.font;
@@ -501,6 +574,30 @@ public final class HandTools {
         line = lines(graphics, font, under, x + 6, line);
         graphics.fill(x + 6, line + 1, x + width + 5, line + 2, 0x40FFFFFF);
         lines(graphics, font, car, x + 6, line + 5);
+    }
+
+    /** With a winch's hook in hand: how much rope is out, and what it'd go on. */
+    private static void drawHook(GuiGraphics graphics, Font font, CustomCar truck, @Nullable WinchHands.Aim aim) {
+        List<Line> lines = new ArrayList<>();
+        int out = (int) Math.ceil(truck.winch().mouth().distanceTo(Minecraft.getInstance().player.position()));
+        int reach = (int) Math.round(truck.winch().reach());
+        add(lines, font, 150, Component.translatable("custom.reikocars.panel.hook", Math.min(out, reach), reach), out > reach - 2 ? LOOSE : 0xFFFFFFFF);
+        if (aim == null) {
+            add(lines, font, 150, Component.translatable("custom.reikocars.panel.hook_where"), 0xFFA8B0BA);
+        } else {
+            add(lines, font, 150, aim.no() != null ? aim.no() : Component.translatable("custom.reikocars.panel.hook_on", aim.what()), aim.no() != null ? BAD : GOOD);
+        }
+        drawLines(graphics, font, lines, aim == null ? 0xFFA8B0BA : aim.no() != null ? BAD : GOOD);
+    }
+
+    /** Just some lines beside the crosshair, with a stripe of {@code color} down the side. */
+    private static void drawLines(GuiGraphics graphics, Font font, List<Line> lines, int color) {
+        int x = graphics.guiWidth() / 2 + 14;
+        int height = lines.size() * 10 + 3;
+        int y = graphics.guiHeight() / 2 - 14;
+        graphics.fill(x, y, x + widest(font, lines) + 10, y + height + 4, 0xB0101216);
+        graphics.fill(x, y, x + 2, y + height + 4, color);
+        lines(graphics, font, lines, x + 6, y + 4);
     }
 
     /** What's between a wreck and being a car again, besides what's missing. */

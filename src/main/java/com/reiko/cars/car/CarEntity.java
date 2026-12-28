@@ -1807,13 +1807,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         if (passenger instanceof TrailerEntity trailer) {
-            return canTow(trailer.trailerType()) && trailer() == null;
+            return canTow(trailer.trailerType()) && trailer() == null && towed() == null;
         }
         if (passenger instanceof CarEntity car) {
             if (type.isCrane()) {
                 return machine != null && !machine.carrying();
             }
-            return towRig() != null && towed() == null && picksUp(car);
+            return towRig() != null && towed() == null && trailer() == null && picksUp(car);
         }
         return riders().size() < seatCount();
     }
@@ -1984,7 +1984,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 setInput(false, false, false, false, false);
             }
             drive();
-            Vec3 shift = pivotShift.add(hauledAlong());
+            Vec3 shift = pivotShift.add(tugged());
             Vec3 before = position();
             Vec3 intended = getDeltaMovement().add(shift);
             boolean endsWereClear = !endsBlocked();
@@ -2022,23 +2022,23 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How a winch is moving it this tick, on whichever side works out where it goes; null if none is. */
     @Nullable
-    private Vec3 hauledBy;
-    private float hauledTurn;
+    private Vec3 tuggedBy;
+    private float tugTurn;
 
     /** A winch moves it by {@code way}, and turns it {@code turn} degrees, as it next moves: told every tick, for as long as it pulls. */
-    public void haul(Vec3 way, float turn) {
-        hauledBy = way;
-        hauledTurn = turn;
+    public void tug(Vec3 way, float turn) {
+        tuggedBy = way;
+        tugTurn = turn;
     }
 
     /** What it's moved by that way, once. One that's pulled up something steep hangs on the rope: it doesn't fall meanwhile. */
-    private Vec3 hauledAlong() {
-        Vec3 way = hauledBy;
+    private Vec3 tugged() {
+        Vec3 way = tuggedBy;
         if (way == null) {
             return Vec3.ZERO;
         }
-        hauledBy = null;
-        setYRot(getYRot() + hauledTurn);
+        tuggedBy = null;
+        setYRot(getYRot() + tugTurn);
         if (way.y > 0.0) {
             setDeltaMovement(getDeltaMovement().multiply(1.0, 0.0, 1.0));
         }
@@ -2069,7 +2069,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      */
     private boolean restingNow() {
         boolean still = !level().isClientSide && getControllingPassenger() == null && Math.abs(speed) < 1.0E-4 && onGround() && !isInWater()
-                && !isInLava() && hauledBy == null && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
+                && !isInLava() && tuggedBy == null && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
         restTicks = still ? restTicks + 1 : 0;
         return still && restTicks % 20 != 0;
     }

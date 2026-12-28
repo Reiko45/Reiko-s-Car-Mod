@@ -382,6 +382,15 @@ public final class CarHud implements LayeredDraw.Layer {
             hints.add(custom.nitrous() > 0.0F ? new Hint(Component.translatable("hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
                     custom.isBoosting() ? 0xFF42A5F5 : 0xC0FFFFFF) : new Hint(Component.translatable("hud.reikocars.nitrous_empty"), 0xC0FFFFFF));
         }
+        if (driving && car instanceof com.reiko.cars.custom.CustomCar truck) {
+            if (truck.winch().isHooked() && !truck.winch().isHandCranked()) {
+                hints.add(new Hint(Component.translatable(truck.isReeling() ? "hud.reikocars.winch_stop" : "hud.reikocars.winch",
+                        ReikoCarsClient.WINCH.getTranslatedKeyMessage()), truck.isReeling() ? 0xFFFFD54F : 0xFFFFFFFF));
+            }
+            if (truck.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR)) {
+                hints.add(new Hint(Component.translatable("hud.reikocars.light_bar", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), truck.isBarLit() ? 0xFFFFF176 : 0xC0FFFFFF));
+            }
+        }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {
             int sirenColor = car.sirenOn() ? ((minecraft.level.getGameTime() / 4) % 2 == 0 ? 0xFFFF5252 : 0xFF448AFF) : 0xC0FFFFFF;

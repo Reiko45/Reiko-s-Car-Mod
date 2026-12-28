@@ -175,7 +175,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     /** Its number called {@code name}, better or worse for how well it's made and how rusty it is. */
-    float good(String name) {
+    public float good(String name) {
         return part.stat(name) * quality();
     }
 

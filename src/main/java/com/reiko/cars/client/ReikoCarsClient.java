@@ -103,6 +103,8 @@ public final class ReikoCarsClient {
             InputConstants.Type.KEYSYM, InputConstants.KEY_R, "key.categories.reikocars");
     public static final KeyMapping NITROUS = new KeyMapping("key.reikocars.nitrous", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, "key.categories.reikocars");
+    public static final KeyMapping WINCH = new KeyMapping("key.reikocars.winch", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, InputConstants.KEY_V, "key.categories.reikocars");
 
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
@@ -285,6 +287,7 @@ public final class ReikoCarsClient {
         event.register(RADIO);
         event.register(GpsClient.KEY);
         event.register(NITROUS);
+        event.register(WINCH);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
@@ -380,6 +383,7 @@ public final class ReikoCarsClient {
             SIGNAL_RIGHT.consumeClick();
             HAZARDS.consumeClick();
             RADIO.consumeClick();
+            WINCH.consumeClick();
             return;
         }
         if (car.getControllingPassenger() == player) {
@@ -415,6 +419,9 @@ public final class ReikoCarsClient {
         }
         while (RADIO.consumeClick()) {
             PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.RADIO));
+        }
+        while (WINCH.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.WINCH));
         }
         tickTock(minecraft, car);
     }

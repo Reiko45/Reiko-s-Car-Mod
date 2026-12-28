@@ -12,7 +12,7 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int TOGGLE_LOCK = 1;
     /** Hitch or unhitch a trailer, or drive on or off a car hauler. */
     public static final int HITCH = 2;
-    /** A police car's or ambulance's lights and siren, on or off. */
+    /** A police car's or ambulance's lights and siren, or a custom truck's light bar, on or off. */
     public static final int SIREN = 3;
     /** The turn signals, left or right, and the hazards: on, or off if they already were. */
     public static final int SIGNAL_LEFT = 4;
@@ -23,6 +23,8 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     /** A custom car's nitrous, for as long as its key's held. */
     public static final int NITROUS_ON = 8;
     public static final int NITROUS_OFF = 9;
+    /** Start or stop a custom truck's winch. */
+    public static final int WINCH = 10;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

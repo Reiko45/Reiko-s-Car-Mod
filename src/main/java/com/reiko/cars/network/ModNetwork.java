@@ -53,6 +53,7 @@ public final class ModNetwork {
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
+        registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
@@ -600,6 +601,15 @@ public final class ModNetwork {
         ShopFeedback.send(player, result);
     }
 
+    private static void handleWinchHook(WinchHookPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.level().getEntity(payload.truckId()) instanceof com.reiko.cars.custom.CustomCar truck) {
+            net.minecraft.world.entity.Entity vehicle = payload.onBlock() ? null : player.level().getEntity(payload.vehicleId());
+            if (payload.onBlock() || vehicle != null) {
+                truck.winch().hook(player, vehicle, payload.block(), payload.at());
+            }
+        }
+    }
+
     private static void handleCar(CarActionPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !(player.getVehicle() instanceof CarEntity car)) {
             return;
@@ -624,6 +634,11 @@ public final class ModNetwork {
             case CarActionPayload.NITROUS_ON, CarActionPayload.NITROUS_OFF -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
                     custom.holdNitrous(payload.action() == CarActionPayload.NITROUS_ON);
+                }
+            }
+            case CarActionPayload.WINCH -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    custom.winch().key(player);
                 }
             }
             default -> {

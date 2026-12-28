@@ -286,6 +286,11 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
                 Component.translatable("part_kind.reikocars." + (stats.weakest == null ? PartKind.AXLE : stats.weakest.kind).id() + ".one"));
     }
 
+    @Override
+    public double mass() {
+        return stats().mass + load();
+    }
+
     /** As hard as it's heavy; and more than it bears drags on its axles. */
     @Override
     public double pull() {

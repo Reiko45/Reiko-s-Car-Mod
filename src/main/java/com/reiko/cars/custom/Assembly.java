@@ -76,6 +76,24 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
             }
+            case LIGHT_BAR -> {
+                if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {
+                    return Component.translatable("custom.reikocars.light_bar_low");
+                }
+            }
+            case TOW_GEAR -> {
+                if (part.stat("fifth") > 0.0F && frame.places("fifth_wheel").isEmpty()) {
+                    return Component.translatable("custom.reikocars.no_place", part.displayName());
+                }
+                if (build.has(PartSlot.REAR_BODY) && !makesRoom(build.part(PartSlot.REAR_BODY), part)) {
+                    return Component.translatable("custom.reikocars.gear_needs_bed", part.displayName(), build.part(PartSlot.REAR_BODY).displayName());
+                }
+            }
+            case REAR_BODY -> {
+                if (build.has(PartSlot.TOW_GEAR) && !makesRoom(part, build.part(PartSlot.TOW_GEAR))) {
+                    return Component.translatable("custom.reikocars.gear_needs_bed", build.part(PartSlot.TOW_GEAR).displayName(), part.displayName());
+                }
+            }
             case ROOF_EXTRA -> {
                 if (!build.isCovered()) {
                     return Component.translatable("custom.reikocars.no_roof");
@@ -91,6 +109,11 @@ public final class Assembly {
             }
         }
         return null;
+    }
+
+    /** Whether {@code gear} for towing fits with {@code rear}: a crane and a fifth wheel stand in an open bed. */
+    private static boolean makesRoom(CustomPart rear, CustomPart gear) {
+        return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_tube");
     }
 
     /** What has to come off before {@code slot} can be reached, or null. An engine behind the seats isn't under the hood. */
@@ -184,6 +207,11 @@ public final class Assembly {
             case CustomCarActionPayload.PAINT -> paint(player, car, held, slot, false);
             case CustomCarActionPayload.PAINT_ALL -> paint(player, car, held, null, true);
             case CustomCarActionPayload.BRUSH -> brush(player, car, held, slot);
+            case CustomCarActionPayload.USE, CustomCarActionPayload.USE_OTHER -> {
+                if (car instanceof CustomCar truck && slot != null && player instanceof net.minecraft.server.level.ServerPlayer hand) {
+                    truck.useAddOn(hand, slot, action == CustomCarActionPayload.USE_OTHER);
+                }
+            }
             default -> {
             }
         }

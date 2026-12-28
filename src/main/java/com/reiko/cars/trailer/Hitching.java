@@ -1,7 +1,9 @@
 package com.reiko.cars.trailer;
 
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomTrailer;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.mail.MailService;
 import com.reiko.cars.toll.TollService;
 import com.reiko.cars.tow.Towing;
@@ -147,11 +149,15 @@ public final class Hitching {
             if (car.trailer() != null) {
                 return Action.UNHITCH;
             }
-            if (hitchable(car, driver) != null) {
+            if (car.towed() == null && hitchable(car, driver) != null) {
                 return Action.HITCH;
             }
         }
-        return haulerFor(car, driver) != null ? Action.LOAD : null;
+        if (car.towRig() != null && (car.towed() != null || Towing.towable(car, driver) != null)) {
+            return car.towed() != null ? Action.DROP : Action.TOW;
+        }
+        return haulerFor(car, driver) != null ? Action.LOAD : car instanceof CustomCar truck && truck.build().has(PartSlot.PLOW)
+                ? truck.isPlowDown() ? Action.BLADE_UP : Action.BLADE_DOWN : null;
     }
 
     /**
@@ -255,7 +261,7 @@ public final class Hitching {
             }
         }
         if (car.carType().isTractor() || (car.canTowTrailers() && !(car.getVehicle() instanceof TrailerEntity)
-                && (car.trailer() != null || hitchable(car, player) != null))) {
+                && (car.trailer() != null || car.towed() == null && hitchable(car, player) != null))) {
             TrailerEntity hitched = car.trailer();
             if (hitched != null) {
                 hitched.stopRiding();
@@ -280,6 +286,19 @@ public final class Hitching {
                 com.reiko.cars.advancement.CarAdvancements.award(player, "semi");
             }
             return;
+        }
+        if (car instanceof CustomCar truck && !(car.getVehicle() instanceof TrailerEntity)) {
+            // With something to tow cars with, a car on it or behind it comes first; and its plow last of all.
+            boolean plow = truck.build().has(PartSlot.PLOW);
+            boolean loads = haulerFor(car, player) != null;
+            if (truck.towRig() != null && (truck.towed() != null || Towing.towable(truck, player) != null || !plow && !loads)) {
+                Towing.use(player, truck);
+                return;
+            }
+            if (plow && !loads) {
+                truck.movePlow();
+                return;
+            }
         }
         load(player, car);
     }
