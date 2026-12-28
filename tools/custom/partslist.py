@@ -45,6 +45,30 @@ And the parts inside one (com.reiko.cars.custom.EnginePower):
   flat     how evenly it pulls: where its torque peaks, as a share of where its power does (0.68 is ordinary)
   lope     how lumpy it idles, 0 to 1                     oils    how fast it wears (1)
   spin     getting away from a standstill, as a share     rotary  1 if it only goes in a rotary; diesel 1 for diesels only
+
+And a trailer's (com.reiko.cars.custom.trailer.TrailerStats):
+
+  hitch    a coupler or jack: 0 for a tow ball's trailers, 1 for a fifth wheel's
+  bear     the kilograms a coupler, an axle or a deck takes
+  smooth   how much of the bumps an axle or a cushion keeps from the trailer, 0 to 1
+  sway     how much steadier it follows                   reach   how much further off a jack lets it hitch up, in blocks
+  stop     how much of its own weight its brakes stop
+  rows     rows of storage on a trailer as long as the tandem; longer ones have more
+  shut     1 for sides with a roof on them                stock   1 for sides animals can be shut in with
+  tank     buckets, on a trailer as long as the tandem    heap    1 for sides taller than a load, that a tarp goes over the top of
+  ramp     1 for a gate that vehicles and animals can walk or drive up; it's for open trailers, or with shut 1 for closed ones
+  shift    1 for a winch that pulls aboard what can't drive
+  power    a generator's: what it puts in the battery of what's towing
+
+And what's bolted on a truck (com.reiko.cars.addon):
+
+  haul     what a winch pulls: 1 is a small car, on the flat
+  reach    how much rope's on it, in blocks               reel    how fast it winds, in blocks a tick
+  current  what it takes out of the battery
+  clear    how wide a plow clears, in blocks              throw   how far it throws the snow
+  deep     how deep a drift it goes through without slowing, in blocks
+  ball, strap, lift, fifth   1 for tow gear that tows trailers on a ball, cars on a strap, cars lifted, trailers on a fifth wheel
+  beam     how far off a light bar lights the road, in blocks             amber   1 if it's a warning light
 """
 
 MATERIALS = {
@@ -87,8 +111,20 @@ FRAMES = {
     "roadster_frame": ("Classic Roadster Frame", 225, "16 iron, 2 planks, 4 iron_gear", "A long nose, a short tail and curves all over. Two seats, and room for any engine."),
 }
 
+# The trailers' frames, the same.
+TRAILERS = {
+    "small_trailer_frame": ("Small Trailer Frame", 110, "10 iron, 1 iron_gear", "One axle, and as long as a bed. Goes on a tow ball."),
+    "tandem_trailer_frame": ("Tandem Trailer Frame", 210, "16 iron, 2 iron_gear", "Room for a car, on one axle or two. Goes on a tow ball."),
+    "long_trailer_frame": ("Deck-Over Trailer Frame", 420, "3 iron_block, 3 iron_gear", "Long and wide, with its bed over the wheels. Two axles or three. Goes on a tow ball."),
+    "gooseneck_trailer_frame": ("Gooseneck Trailer Frame", 560, "4 iron_block, 3 iron_gear", "Reaches over a truck's bed to a fifth wheel. Two axles or three, with four wheels each."),
+    "semi_trailer_frame": ("Semi Trailer Frame", 780, "5 iron_block, 4 iron_gear", "Nine blocks long, for a semi's fifth wheel, or a heavy hauler's. Two axles or three."),
+    "lowboy_trailer_frame": ("Lowboy Trailer Frame", 980, "6 iron_block, 4 iron_gear", "Dips almost to the ground between neck and wheels, for the biggest machines there are."),
+}
+
 # What a car built on each is called.
 CAR_NAMES = {
+    "small_trailer_frame": "Custom Small Trailer", "tandem_trailer_frame": "Custom Tandem Trailer", "long_trailer_frame": "Custom Deck-Over Trailer",
+    "gooseneck_trailer_frame": "Custom Gooseneck", "semi_trailer_frame": "Custom Semi Trailer", "lowboy_trailer_frame": "Custom Lowboy",
     "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
     "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
     "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van",
@@ -463,6 +499,93 @@ PARTS |= {
     "covers_chrome": ("Chrome Valve Covers", 4, "2 iron, 1 nugget", dict(), "To see your face in."),
     "covers_tall": ("Tall Valve Covers", 5, "3 iron, 1 bars", dict(paint=0x9A2226), "Two breathers each. Takes paint."),
     "covers_coil": ("Coil-Pack Covers", 3, "1 iron, 1 coal, 1 redstone", dict(), "Black plastic and a neat row of coils."),
+    # ---- trailers ----
+    "coupler_latch": ("Latch Coupler", 6, "2 iron", dict(hitch=0, bear=2600), "Pressed steel with a lever on top."),
+    "coupler_cast": ("Collar Coupler", 9, "4 iron", dict(hitch=0, bear=4500, sway=.05), "Forged and plated. Drops on the ball and locks itself."),
+    "coupler_pintle": ("Pintle Ring", 14, "5 iron", dict(hitch=0, bear=9000, sway=-.05), "A ring as thick as your wrist. It rattles, and nothing breaks it."),
+    "coupler_spread": ("Weight-Spreading Coupler", 34, "8 iron, 2 chain", dict(hitch=0, bear=6000, sway=.25), "Two spring bars lay the load on both ends of the truck, and keep it from swaying."),
+    "coupler_kingpin": ("Kingpin", 40, "8 iron, 1 iron_gear", dict(hitch=1, bear=16000), "What goes in a fifth wheel's jaws."),
+    "coupler_cushion": ("Cushioned Kingpin", 52, "9 iron, 1 iron_gear, 4 slime", dict(hitch=1, bear=14000, smooth=.25, sway=.1), "The same on rubber, so the load doesn't feel the road."),
+    "jack_crank": ("Tongue Jack", 9, "3 iron, 1 iron_gear", dict(hitch=0), "Wind it down, wind it up."),
+    "jack_wheel": ("Jockey Wheel", 8, "3 iron, 1 kelp", dict(hitch=0, reach=.75), "A jack with a wheel under it, so you can nudge the trailer onto the ball."),
+    "jack_electric": ("Electric Tongue Jack", 16, "4 iron, 1 iron_gear, 3 redstone", dict(hitch=0, reach=1.5), "Up and down at the push of a button, with a lamp on it."),
+    "jack_legs": ("Landing Legs", 60, "10 iron, 2 iron_gear", dict(hitch=1), "A pair, geared together, with a crank on the side."),
+    "jack_hydraulic": ("Hydraulic Legs", 74, "10 iron, 2 iron_gear, 2 piston", dict(hitch=1, reach=1.5), "Two rams that lift the nose to wherever the truck is."),
+    "axle_beam": ("Beam Axle", 28, "5 iron", dict(bear=1300), "Bolted straight up to the frame. It feels every pebble."),
+    "axle_leaf": ("Leaf-Spring Axle", 44, "8 iron", dict(bear=2200, smooth=.35), "Four leaves a side. What most trailers have."),
+    "axle_coil": ("Coil-Spring Axle", 46, "8 iron, 1 iron_gear", dict(bear=1900, smooth=.6), "Coils, arms and a pair of shocks. Soft, for loads that spook."),
+    "axle_torsion": ("Torsion Axle", 40, "7 iron, 4 slime", dict(bear=2000, smooth=.55, sway=.08), "Rubber cords in a square tube. Quiet, and it follows well."),
+    "axle_heavy": ("Heavy Axle", 96, "2 iron_block", dict(bear=5200, smooth=.2, sway=.03), "Six leaves a side on a beam you could moor a ship to."),
+    "axle_air": ("Air-Ride Axle", 78, "12 iron, 4 slime, 1 gold_gear", dict(bear=4400, smooth=.85, sway=.1), "Rides on two bags of air. For semis, and for anything that breaks."),
+    "tbrake_drum": ("Electric Trailer Brakes", 18, "4 iron, 2 copper, 2 redstone", dict(stop=.7), "A magnet in a drum at every wheel."),
+    "tbrake_disc": ("Trailer Disc Brakes", 20, "6 iron, 2 redstone", dict(stop=.9), "Hydraulic, and they work backwards too."),
+    "tbrake_air": ("Air Brakes", 34, "8 iron, 1 gold_gear", dict(stop=1.05), "Hiss."),
+    "tfender_round": ("Round Trailer Fenders", 8, "4 iron", dict(), "Rolled steel, painted."),
+    "tfender_square": ("Tread Plate Fenders", 14, "6 iron", dict(), "Boxed, to stand on, with a marker light."),
+    "tfender_teardrop": ("Teardrop Fenders", 10, "5 iron, 2 nugget", dict(), "Polished, and drawn out behind like a drop of water."),
+    "tfender_flaps": ("Chrome Mud Flaps", 6, "2 iron, 4 kelp", dict(), "Big rubber flaps with something shiny on them."),
+    "deck_planks": ("Oak Deck", 90, "12 planks, 1 iron", dict(bear=5000), "Rough boards and a lot of screws."),
+    "deck_dark": ("Tarred Hardwood Deck", 130, "16 planks, 2 iron, 2 coal", dict(bear=9000), "Dark, heavy boards with steel strips let into them."),
+    "deck_tread": ("Tread Plate Deck", 150, "14 iron", dict(bear=8000), "Loud when it rains."),
+    "deck_steel": ("Smooth Steel Deck", 190, "18 iron", dict(bear=14000), "Painted plate with chain slots down the sides."),
+    "deck_aluminum": ("Aluminum Deck", 60, "10 iron, 4 quartz", dict(bear=6000), "Planks that lock together. Light, and never rusts."),
+    "deck_mesh": ("Mesh Deck", 45, "8 bars, 2 iron", dict(bear=2600), "Mud, leaves and small change fall straight through."),
+    "deck_runways": ("Car Runways", 70, "8 iron", dict(bear=4500), "Two tracks, with a strap for every wheel."),
+    "deck_rubber": ("Rubber Mat Deck", 110, "8 planks, 6 kelp, 1 slime", dict(bear=5000, smooth=.1), "Easy on hooves and on paint."),
+    "side_rail": ("Pipe Rails", 24, "6 iron", dict(rows=1), "Knee high. Keeps things more or less aboard."),
+    "side_stake": ("Stake Sides", 50, "10 planks, 2 iron", dict(rows=2), "Boards on stakes, as farms have always had."),
+    "side_steel": ("Folding Steel Sides", 70, "10 iron", dict(rows=2), "Ribbed panels that latch to their posts."),
+    "side_mesh": ("Mesh Sides", 46, "10 bars, 2 iron", dict(rows=2, stock=1), "For branches, leaves and sheep."),
+    "side_grain": ("Grain Sides", 130, "16 iron", dict(rows=4, heap=1), "Tall, and smooth inside."),
+    "side_box": ("Box Body", 180, "20 iron", dict(rows=4, shut=1), "Four walls, a roof and a side door."),
+    "side_reefer": ("Refrigerated Body", 240, "20 iron, 6 wool, 4 redstone, 1 iron_gear", dict(rows=3, shut=1, cold=1), "Thick walls and a cooler on its nose."),
+    "side_curtain": ("Curtain-Side Body", 120, "10 iron, 10 wool, 1 white", dict(rows=4, shut=1), "A roof on posts, and curtains pulled tight on straps."),
+    "side_stock": ("Stock Sides", 120, "14 iron", dict(stock=1), "Slats to breathe through and a roof for the shade. For animals."),
+    "side_tank": ("Tank Body", 210, "18 iron, 2 bucket", dict(tank=32), "On saddles, with a hatch, a ladder and two valves."),
+    "side_logs": ("Log Bunks", 90, "12 iron, 2 chain", dict(rows=3, logs=1), "Steel stakes, and a rack to keep the load out of the cab."),
+    "gate_drop": ("Tailgate", 20, "5 iron", dict(), "Drops flat on two hinges."),
+    "gate_ramp": ("Mesh Ramp Gate", 38, "6 bars, 3 iron", dict(ramp=1), "As wide as the trailer, on a spring."),
+    "gate_ramps": ("Twin Ramps", 46, "8 iron", dict(ramp=1), "Two of them, stood on end behind the load."),
+    "gate_bar": ("Pipe Gate", 14, "3 iron", dict(), "On two pins. Animals respect it."),
+    "gate_doors": ("Barn Doors", 48, "8 iron", dict(shut=1), "Two, with bars that turn to lock them."),
+    "gate_roller": ("Roller Door", 36, "7 iron, 1 iron_gear", dict(shut=1), "Rolls up under the roof."),
+    "gate_ramp_door": ("Ramp Door", 64, "9 iron, 2 chain, 1 iron_gear", dict(shut=1, ramp=1), "The whole back folds down, and a car drives in."),
+    "top_canvas": ("Canvas Top", 26, "8 wool, 4 bars", dict(), "Hoops and canvas, wagon-train style."),
+    "top_tarp": ("Tarp", 14, "6 wool, 2 string, 2 bars", dict(), "Tied down at every corner."),
+    "top_rack": ("Ladder Rack", 34, "8 bars", dict(rows=1), "With a ladder and pipes on it already, and room for more."),
+    "tongue_toolbox": ("Trailer Toolbox", 24, "5 iron, 1 chest", dict(rows=1), "Tread plate, and two latches. A row of storage."),
+    "tongue_spare": ("Trailer Spare", 20, "2 iron, 1 tire", dict(spare=1), "Bolted to a post. It goes on by itself when a trailer tire wears out."),
+    "tongue_winch": ("Loading Winch", 26, "5 iron, 1 iron_gear, 2 string", dict(shift=1), "Pulls aboard what won't drive aboard."),
+    "tongue_propane": ("Propane Bottles", 30, "5 iron, 1 copper", dict(), "Two of them, on a tray. Please don't."),
+    "tongue_generator": ("Generator", 48, "8 iron, 1 iron_gear, 4 copper, 3 redstone", dict(power=.25), "Keeps the battery of whatever's towing it full."),
+    "tongue_headboard": ("Headboard", 30, "6 iron, 2 bars", dict(), "Stops what comes forward, with a window to look back through."),
+    "tlight_square": ("Square Trailer Lights", 3, "1 iron, 1 red, 1 redstone", dict(), "The ones every trailer comes with."),
+    "tlight_round": ("Round Trailer Lights", 4, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Three a side, in chrome rings."),
+    "tlight_led": ("LED Trailer Lights", 3, "1 iron, 1 glass, 1 quartz, 2 redstone", dict(), "A strip right across, and one down each side."),
+    "tlight_truck": ("Truck Trailer Lights", 6, "2 iron, 1 glass, 1 red, 1 yellow, 2 redstone", dict(), "Everything the law asks for, twice."),
+    "tlight_beehive": ("Beehive Lights", 4, "1 iron, 2 glass, 1 red, 1 gold, 1 redstone", dict(), "Little ribbed glass domes on stalks."),
+    # ---- what goes on a truck ----
+    "winch_hand": ("Hand-Cranked Winch", 14, "4 iron, 1 iron_gear, 3 string", dict(haul=.8, reach=12, reel=.03, current=0), "A drum, a ratchet and a long handle. Bring lunch."),
+    "winch_electric": ("Electric Winch", 34, "7 iron, 2 iron_gear, 3 redstone", dict(haul=1.6, reach=20, reel=.07, current=.05), "Twenty blocks of steel rope, and a motor to wind it."),
+    "winch_rope": ("Synthetic-Rope Winch", 22, "6 iron, 1 gold_gear, 6 string, 3 redstone", dict(haul=1.7, reach=30, reel=.10, current=.05), "Lighter, longer and quicker, and the rope floats."),
+    "winch_hydraulic": ("Hydraulic Winch", 52, "10 iron, 3 iron_gear, 2 piston", dict(haul=3, reach=24, reel=.08, current=.01), "Runs off the engine instead of the battery, all day long."),
+    "winch_recovery": ("Recovery Winch", 110, "2 iron_block, 1 gold_gear, 4 iron_gear, 4 redstone", dict(haul=6, reach=32, reel=.06, current=.10), "Off a tank wagon. Pulls machines out of holes."),
+    "plow_timber": ("Timber Plow", 60, "10 planks, 4 iron", dict(clear=2, throw=1, deep=.4), "Planks off a barn, shod with scrap. It moves snow, mostly."),
+    "plow_straight": ("Snow Plow", 130, "14 iron, 1 piston", dict(clear=3, throw=2, deep=.7), "A blade set to throw it all to the right."),
+    "plow_v": ("V-Plow", 170, "18 iron, 2 piston", dict(clear=3, throw=2, deep=1.6, both=1), "To a point: straight through a drift, and half of it to each side."),
+    "plow_box": ("Box Plow", 180, "20 iron, 4 kelp, 1 piston", dict(clear=3, throw=0, deep=.9, keep=1), "With ends on it, so nothing gets away. The snow ends up in the truck as snowballs."),
+    "plow_highway": ("Highway Plow", 260, "3 iron_block, 2 piston, 2 yellow", dict(clear=3, throw=5, deep=1.2), "Off a county truck. It rolls the snow like surf and throws it over the hedge."),
+    "tow_ball": ("Receiver Hitch", 22, "6 iron", dict(ball=1), "A tow ball for any truck, whatever its bumper."),
+    "tow_hook": ("Tow Hook and Strap", 24, "6 iron, 6 string", dict(strap=1), "Hook a car up behind you and pull it home on its own wheels."),
+    "tow_crane": ("Hand-Cranked Tow Crane", 120, "12 iron, 2 iron_gear, 3 chain", dict(lift=1), "How it was done in 1930. Lifts a car by its front axle."),
+    "tow_boom": ("Tow Boom", 170, "2 iron_block, 3 iron_gear, 2 piston, 2 chain", dict(lift=1, ball=1), "A wheel lift, a boom and two beacons: a wrecker, for the back of any truck."),
+    "tow_fifth": ("Fifth-Wheel Hitch", 90, "12 iron, 1 iron_gear", dict(fifth=1), "A plate for a kingpin. Pickups pull goosenecks with it, and heavy haulers semi trailers too."),
+    "lightbar_led": ("LED Light Bar", 6, "3 iron, 2 glass, 4 quartz, 2 redstone", dict(beam=28, current=.01), "Twelve lamps in a stick. Lights the road twice as far."),
+    "lightbar_curved": ("Curved Light Bar", 8, "3 iron, 3 glass, 6 quartz, 2 redstone", dict(beam=32, current=.015), "Bent to follow the roof, and brighter still."),
+    "lightbar_round": ("Rally Lamps", 12, "4 iron, 4 glass, 2 glowstone, 1 redstone", dict(beam=24, current=.02), "Four round ones on a tube. The moths will talk."),
+    "lightbar_spots": ("Searchlights", 11, "4 iron, 2 glass, 2 glowstone, 1 iron_gear", dict(beam=36, current=.02), "Two, on swivels. They see a long way and not much to the sides."),
+    "lightbar_beacon": ("Amber Warning Light", 5, "2 iron, 2 glass, 1 yellow, 2 redstone", dict(amber=1, current=.005), "For road crews, plow drivers, and anyone who'd like to look busy."),
+    "lightbar_lanterns": ("Barn Lanterns", 8, "3 iron, 3 glass, 2 planks, 2 glowstone", dict(beam=14, current=0), "Three on a beam. They won't blind anybody."),
 }
 
 KINDS = {
@@ -484,6 +607,10 @@ KINDS = {
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
     "tips": ("exhaust_tips", "Exhaust Tips"), "underglow": ("underglow", "Underglow"),
+    "coupler": ("coupler", "Couplers"), "jack": ("jack", "Jacks and Legs"), "axle": ("axle", "Axles"), "tbrake": ("trailer_brakes", "Trailer Brakes"),
+    "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),
+    "top": ("trailer_top", "Trailer Tops"), "tongue": ("tongue", "Tongue Extras"), "tlight": ("trailer_lights", "Trailer Lights"),
+    "winch": ("winch", "Winches"), "plow": ("plow", "Snow Plows"), "tow": ("tow_gear", "Tow Gear"), "lightbar": ("light_bar", "Working Light Bars"),
 }
 
 

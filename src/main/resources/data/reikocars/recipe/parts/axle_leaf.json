@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "reikocars:axle_leaf"
+  }
+}

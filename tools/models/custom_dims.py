@@ -306,7 +306,8 @@ def places(f):
         at = (q * s.track, s.r, f.axles[i], False, q > 0)
         out["brakes_" + name] = [("",) + at]
         out["rim_" + name] = out["tire_" + name] = [(str(f.wheels[i]),) + at]
-    return out
+    import custom_addons
+    return out | custom_addons.places(f)
 
 
 def on_engine(engine, slot, part, blown):

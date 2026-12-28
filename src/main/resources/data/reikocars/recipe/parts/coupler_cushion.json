@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 9
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:coupler_cushion"
+  }
+}

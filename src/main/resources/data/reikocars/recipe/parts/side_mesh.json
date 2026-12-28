@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 10
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:side_mesh"
+  }
+}

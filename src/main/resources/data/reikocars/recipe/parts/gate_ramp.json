@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:gate_ramp"
+  }
+}

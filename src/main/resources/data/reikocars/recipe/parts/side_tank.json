@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 18
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:side_tank"
+  }
+}

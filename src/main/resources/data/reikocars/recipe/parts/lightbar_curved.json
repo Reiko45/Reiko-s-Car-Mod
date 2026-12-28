@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 3
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 6
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:lightbar_curved"
+  }
+}

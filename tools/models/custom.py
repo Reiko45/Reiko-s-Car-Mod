@@ -7,8 +7,9 @@
 Each part is described in custom_*.py: a function of the module it goes on (a front, a cabin, a rear, a size of car, a whole
 frame) that returns a Model. A part has these bones: `body` (the paintwork, tinted), `trim`, `lights`, `signal_l` and
 `signal_r`, as a whole vehicle has, and `up_paint`, `up_trim` and `up_lights` for what's only there under a roof (window
-glass, rear pillars). It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which
-the game puts together into one model and one texture for each car (client/custom/CustomLook.java).
+glass, rear pillars); and `move` and `move_paint` for the piece of it that moves in use (a ramp, a jack's leg, a plow's blade).
+It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which the game puts together
+into one model and one texture for each car (client/custom/CustomLook.java).
 """
 import argparse
 import importlib
@@ -30,9 +31,9 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine")
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
-BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow")  # numbered in this order in the files
+BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint")  # numbered in this order in the files
 UPPER = ("up_paint", "up_trim", "up_lights")
 
 
@@ -182,6 +183,9 @@ def variants(kind):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
         return {"one": None} | {k: f for k, f in custom_engine.FAMILIES.items() if fits(f)}
+    if kind in ("trailer", "tball", "tfifth", "taxles"):
+        import custom_trailers
+        return {"trailer": custom_trailers.TRAILERS, "tball": custom_trailers.TBALL, "tfifth": custom_trailers.TFIFTH, "taxles": custom_trailers.TAXLES}[kind]
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS}}[kind]
@@ -270,8 +274,30 @@ def assemble(frame, parts, known, rays=12, skip=()):
     return out
 
 
+def assemble_trailer(id, parts, known, rays=12):
+    """The same for a trailer: `parts` is {slot: part}, with "axles", "rims" and "tires" for all it has room for."""
+    import custom_trailers as T
+    t = T.TRAILERS[id]
+    at, out, cache = T.places(t), [], {}
+    parts = dict(parts, frame="trailer_frame")
+    n = parts.pop("count", len(t.axles))
+    for k, slots in (("axles", ("axle_1", "axle_2", "axle_3")), ("rims", ("rim_fl", "rim_fr", "rim_rl", "rim_rr", "rim_3l", "rim_3r")), ("tires", ("tire_fl", "tire_fr", "tire_rl", "tire_rr", "tire_3l", "tire_3r"))):
+        if k in parts:
+            v = parts.pop(k)
+            parts |= {s: v for i, s in enumerate(slots) if s in at and i // (len(slots) // 3) < n}
+    for slot, part in parts.items():
+        for v, x, y, z, m, a in at[slot]:
+            v = v + "_%d" % n if slot == "trailer_fenders" else v or "one"
+            if (part, v) not in cache:
+                cache[part, v] = make(part, *known[part], v, rays=rays).picture()
+            out.append((cache[part, v], (x, y, z), m, a))
+    return out
+
+
 def sizes():
-    """frames.json: what the game needs to know of all this."""
+    """frames.json: what the game needs to know of all this; and trailers.json (custom_trailers.py)."""
+    import custom_trailers
+    custom_trailers.sizes()
     import custom_extras
     import custom_mech
     frames = {}

@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:planks",
+      "count": 10
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:plow_timber"
+  }
+}

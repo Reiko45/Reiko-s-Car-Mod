@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_bars",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:top_canvas"
+  }
+}

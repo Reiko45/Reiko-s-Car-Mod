@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "reikocars:side_grain"
+  }
+}

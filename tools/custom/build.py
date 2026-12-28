@@ -72,7 +72,7 @@ def main():
     table = []
     names = {}
     clear("data/reikocars/recipe/parts")
-    for id, (name, mass, cost, line) in P.FRAMES.items():
+    for id, (name, mass, cost, line) in (P.FRAMES | P.TRAILERS).items():
         write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         write("assets/reikocars/models/item/%s.json" % id, {"parent": "reikocars:item/custom_car"})
         names["item.reikocars." + id] = name
@@ -98,15 +98,15 @@ def main():
     table.sort(key=lambda part: kinds.index(part["kind"]))
     path = os.path.join(RES, "data/reikocars/custom/parts.json")
     with open(path, "w") as f:
-        frames = json.dumps({id: {"mass": mass, "value": value(cost)[1]} for id, (_, mass, cost, _) in P.FRAMES.items()})
+        frames = json.dumps({id: {"mass": mass, "value": value(cost)[1]} for id, (_, mass, cost, _) in (P.FRAMES | P.TRAILERS).items()})
         f.write('{"frames": ' + frames + ',\n"parts": [\n' + ",\n".join(json.dumps(p) for p in table) + "\n]}\n")
     # The names go in the language file, in place of the ones written there before.
     text = open(LANG).read()
     lang = json.loads(text)
-    old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about|\.built)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES)))
+    old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about|\.built)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES) + list(P.TRAILERS)))
     lang = {k: v for k, v in lang.items() if not old.match(k)} | names
     open(LANG, "w").write(json.dumps(lang, indent=2) + "\n")
-    print(len(table), "parts,", len(P.FRAMES), "frames")
+    print(len(table), "parts,", len(P.FRAMES), "frames,", len(P.TRAILERS), "trailer frames")
 
 
 if __name__ == "__main__":

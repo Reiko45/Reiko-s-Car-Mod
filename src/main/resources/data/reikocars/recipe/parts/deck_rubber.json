@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:planks",
+      "count": 8
+    },
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 6
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:deck_rubber"
+  }
+}

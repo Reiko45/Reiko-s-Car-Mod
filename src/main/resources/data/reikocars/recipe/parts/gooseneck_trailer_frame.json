@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:gooseneck_trailer_frame"
+  }
+}
