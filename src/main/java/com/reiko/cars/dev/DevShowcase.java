@@ -188,6 +188,8 @@ public final class DevShowcase {
             damageScript();
         } else if (MODE.equals("paver")) {
             paverScript();
+        } else if (MODE.equals("machines")) {
+            machinesScript();
         } else if (MODE.equals("advancements")) {
             advancementsScript();
         } else if (MODE.startsWith("driver")) {
@@ -387,6 +389,18 @@ public final class DevShowcase {
             menu.clickMenuButton(minecraft.player, index);
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
         }
+    }
+
+    /** Where {@code type} is in the open workbench's list. */
+    private static int workbenchIndex(Minecraft minecraft, CarType type) {
+        if (minecraft.player.containerMenu instanceof CarWorkbenchMenu menu) {
+            for (int index = 0; index < menu.recipes().size(); index++) {
+                if (menu.recipes().get(index).value().result().is(ModItems.car(type))) {
+                    return index;
+                }
+            }
+        }
+        return 0;
     }
 
     /** Puts the mouse over a point of the open screen, in GUI coordinates, so its tooltip shows. */
@@ -4665,6 +4679,229 @@ public final class DevShowcase {
         }
         paver.setPos(at.x, y, at.z);
         com.reiko.cars.road.RoadPaver.tick(paver);
+    }
+
+    // ---- the construction machines at work: ./gradlew runClient -Pshowcase=machines ----
+
+    /** The site's vehicles: the excavator and its truck, the bulldozer, the loader and its truck, the crane and what it lifts. */
+    private static final CarEntity[] SITE = new CarEntity[7];
+    private static final double SITE_Y = PAVER_GROUND + 1.0;
+    /** Whoever's working them, so the player's camera is free. */
+    private static ServerPlayer crew;
+
+    /** A stand-in player, logged in as the game tests do it. */
+    private static ServerPlayer standIn(ServerLevel level, String id, String name) {
+        MinecraftServer server = level.getServer();
+        com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(java.util.UUID.fromString(id), name);
+        net.minecraft.server.network.CommonListenerCookie cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+        ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
+        net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        try {
+            server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        } catch (UnsupportedOperationException e) {
+            // BuildCraft's login packet: the stand-in's in by then.
+        }
+        player.setGameMode(GameType.CREATIVE);
+        return player;
+    }
+
+    private static CarEntity onSite(ServerLevel level, CarType type, ServerPlayer owner, double x, double z, float yaw) {
+        CarEntity car = spawned(level, type, x, z, yaw, 0.9);
+        car.moveTo(x, SITE_Y, z, yaw, 0.0F);
+        car.setOwner(owner);
+        return car;
+    }
+
+    /** The crew gets in one and starts it working. */
+    private static void start(int time, int which) {
+        at(time, mc -> server(mc, player -> {
+            crew.stopRiding();
+            crew.moveTo(SITE[which].getX(), SITE[which].getY(), SITE[which].getZ());
+            crew.startRiding(SITE[which], true);
+        }));
+        at(time + 12, mc -> server(mc, player -> SITE[which].machine().toggle(crew)));
+    }
+
+    /** From {@code from} to {@code to}, the crew looks at a place, holding {@code buttons}, driving on if {@code ahead}. */
+    private static void operate(int from, int to, int which, double x, double y, double z, int buttons, boolean ahead) {
+        for (int t = from; t < to; t++) {
+            at(t, mc -> server(mc, player -> {
+                CarEntity car = SITE[which];
+                if (ahead && !car.machine().blocked()) {
+                    net.minecraft.world.phys.Vec3 next = car.position().add(car.forward().scale(0.14));
+                    double ground = com.reiko.cars.construction.Earthworks.groundUnder(car.level(), next.add(0.0, 1.2, 0.0), 6);
+                    car.setPos(next.x, Double.isNaN(ground) ? next.y : ground, next.z);
+                }
+                crew.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new net.minecraft.world.phys.Vec3(x, y, z));
+                car.machine().press(crew, buttons);
+            }));
+        }
+    }
+
+    private static void machinesScript() {
+        final int dig = com.reiko.cars.construction.Machine.PRIMARY;
+        final int tip = com.reiko.cars.construction.Machine.SECONDARY;
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(4000);
+                level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+                player.setGameMode(GameType.CREATIVE);
+                for (int x = -34; x <= 62; x++) {
+                    for (int z = -26; z <= 34; z++) {
+                        for (int y = -62; y <= PAVER_GROUND; y++) {
+                            level.setBlock(new BlockPos(x, y, z), (y == PAVER_GROUND ? Blocks.GRASS_BLOCK : y < PAVER_GROUND - 2 ? Blocks.STONE : Blocks.DIRT)
+                                    .defaultBlockState(), 2);
+                        }
+                    }
+                }
+                // For the bulldozer: a bank across its way, and a ditch behind that. For the loader: a pile of gravel.
+                for (int x = -26; x <= -9; x++) {
+                    for (int z = -5; z <= 3; z++) {
+                        int high = Math.min(3, Math.min(z + 6, 4 - z));
+                        for (int y = 1; y <= high; y++) {
+                            level.setBlock(new BlockPos(x, PAVER_GROUND + y, z), (y == high ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
+                        }
+                    }
+                    for (int z = 11; z <= 13; z++) {
+                        level.setBlock(new BlockPos(x, PAVER_GROUND, z), Blocks.AIR.defaultBlockState(), 2);
+                        level.setBlock(new BlockPos(x, PAVER_GROUND - 1, z), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+                for (int x = 18; x <= 27; x++) {
+                    for (int z = 2; z <= 10; z++) {
+                        int high = (int) Math.round(3.4 - Math.hypot((x - 22) * 0.55, (z - 6) * 0.7));
+                        for (int y = 1; y <= high; y++) {
+                            level.setBlock(new BlockPos(x, PAVER_GROUND + y, z), Blocks.GRAVEL.defaultBlockState(), 2);
+                        }
+                    }
+                }
+                level.setBlock(new BlockPos(48, PAVER_GROUND + 1, 8), Blocks.BARREL.defaultBlockState(), 3);
+                crew = standIn(level, "5e1e5f2a-7a5e-4c1d-9a11-0d0d0d0d0d02", "Site_Foreman");
+                SITE[0] = onSite(level, CarType.EXCAVATOR, player, 0.5, 0.5, 0.0F);
+                SITE[1] = onSite(level, CarType.DUMP_TRUCK, player, 7.5, 1.5, 0.0F);
+                SITE[2] = onSite(level, CarType.BULLDOZER, player, -17.5, -14.5, 0.0F);
+                SITE[3] = onSite(level, CarType.WHEEL_LOADER, player, 22.5, -6.5, 0.0F);
+                SITE[4] = onSite(level, CarType.DUMP_TRUCK, player, 32.5, -6.5, 0.0F);
+                SITE[5] = onSite(level, CarType.CRANE, player, 42.5, -4.5, 0.0F);
+                SITE[6] = onSite(level, CarType.SEDAN, player, 42.5, 8.5, 90.0F);
+                player.teleportTo(level, -8.0, SITE_Y + 4.0, 10.0, 220.0F, 20.0F);
+            });
+        });
+        // ---- the excavator: digging, and into the truck
+        at(70, mc -> aim(mc, 1.5, SITE_Y + 1.6, 3.0, -7.5, 3.0, 6.5));
+        start(70, 0);
+        operate(84, 100, 0, 0.5, SITE_Y, 7.0, 0, false);
+        at(99, mc -> shot(mc, "400_excavator_ready"));
+        operate(100, 160, 0, 0.5, SITE_Y, 7.0, dig, false);
+        for (int i = 0; i < 4; i++) {
+            String name = "401_excavator_bite" + i;
+            at(112 + i * 5, mc -> shot(mc, name));
+        }
+        operate(160, 200, 0, 2.5, SITE_Y, 6.0, dig, false);
+        operate(200, 240, 0, -1.5, SITE_Y, 6.0, dig, false);
+        at(236, mc -> shot(mc, "402_excavator_full"));
+        operate(240, 275, 0, 7.5, SITE_Y + 1.8, 0.0, 0, false);
+        operate(275, 312, 0, 7.5, SITE_Y + 1.8, 0.0, tip, false);
+        at(250, mc -> aim(mc, 4.0, SITE_Y + 2.0, 1.5, 3.0, 4.5, 9.5));
+        at(289, mc -> shot(mc, "403_excavator_tipping"));
+        at(300, mc -> aim(mc, 7.5, SITE_Y + 2.0, 0.0, 5.0, 5.5, -6.0));
+        at(311, mc -> shot(mc, "404_truck_loaded"));
+        // ---- the bulldozer: through a bank, and over a ditch
+        at(314, mc -> aim(mc, -17.5, SITE_Y + 1.5, -5.0, -8.0, 5.0, 4.0));
+        start(314, 2);
+        operate(330, 640, 2, -17.5, SITE_Y, 30.0, 0, true);
+        at(420, mc -> shot(mc, "405_bulldozer_bank"));
+        at(424, mc -> aim(mc, -17.5, SITE_Y + 1.0, 5.0, 6.0, 5.0, 9.0));
+        at(500, mc -> shot(mc, "406_bulldozer_out"));
+        at(502, mc -> aim(mc, -17.5, SITE_Y + 0.5, 12.0, 9.0, 5.0, 5.0));
+        at(560, mc -> shot(mc, "407_bulldozer_ditch"));
+        at(562, mc -> aim(mc, -17.5, SITE_Y, 8.0, 5.0, 7.0, -21.0));
+        at(638, mc -> shot(mc, "408_bulldozer_done"));
+        // ---- the wheel loader: into the gravel, up, and into a truck
+        at(640, mc -> aim(mc, 22.5, SITE_Y + 1.3, 0.5, -6.5, 2.6, 3.0));
+        start(640, 3);
+        operate(656, 730, 3, 22.5, SITE_Y, 30.0, 0, true);
+        at(690, mc -> shot(mc, "409_loader_scooping"));
+        at(729, mc -> shot(mc, "410_loader_full"));
+        operate(730, 733, 3, 22.5, SITE_Y, 30.0, tip, false);
+        operate(733, 775, 3, 22.5, SITE_Y, 30.0, 0, false);
+        at(733, mc -> {
+            // Back out of the pile, to where the truck's waiting.
+            aim(mc, 22.0, SITE_Y + 2.4, -13.5, -4.5, 4.2, 6.0);
+            server(mc, player -> {
+                SITE[3].moveTo(22.5, SITE_Y, -17.5, 0.0F, 0.0F);
+                SITE[4].moveTo(21.5, SITE_Y, -12.4, 270.0F, 0.0F);
+            });
+        });
+        at(774, mc -> shot(mc, "411_loader_up"));
+        operate(775, 810, 3, 22.5, SITE_Y, 30.0, dig, false);
+        at(796, mc -> shot(mc, "412_loader_tipping"));
+        // ---- the crane: a car, then a barrel
+        at(812, mc -> aim(mc, 41.0, SITE_Y + 5.0, 1.0, -18.0, 3.0, 11.0));
+        start(812, 5);
+        operate(826, 910, 5, 42.5, SITE_Y + 1.3, 8.5, 0, false);
+        at(850, mc -> shot(mc, "413_crane_setting_up"));
+        operate(910, 960, 5, 42.5, SITE_Y + 1.3, 8.5, dig, false);
+        operate(960, 1000, 5, 34.5, SITE_Y, 2.5, 0, false);
+        at(975, mc -> shot(mc, "414_crane_car"));
+        operate(1000, 1050, 5, 34.5, SITE_Y, 2.5, tip, false);
+        at(1049, mc -> shot(mc, "415_crane_car_down"));
+        operate(1050, 1100, 5, 48.5, SITE_Y + 0.9, 8.5, 0, false);
+        operate(1100, 1130, 5, 48.5, SITE_Y + 0.9, 8.5, dig, false);
+        operate(1130, 1160, 5, 46.5, SITE_Y, 12.5, 0, false);
+        at(1130, mc -> aim(mc, 44.5, SITE_Y + 4.0, 4.0, -8.0, 2.0, 17.0));
+        at(1155, mc -> shot(mc, "416_crane_barrel"));
+        // ---- the player works the excavator with the mouse, from the seat and from behind
+        at(1162, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                crew.stopRiding();
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+                player.startRiding(SITE[0], true);
+            });
+        });
+        at(1180, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            turnHead(mc, -20.0F, 24.0F);
+            mc.options.keyAttack.setDown(true);
+        });
+        at(1210, mc -> shot(mc, "417_excavator_seat"));
+        at(1212, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            turnHead(mc, 40.0F, 34.0F);
+        });
+        at(1240, mc -> shot(mc, "418_excavator_behind"));
+        at(1242, mc -> {
+            mc.options.keyAttack.setDown(false);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.stopRiding();
+                player.startRiding(SITE[5], true);
+            });
+        });
+        at(1246, mc -> turnHead(mc, -70.0F, 14.0F));
+        at(1290, mc -> shot(mc, "419_crane_seat"));
+        // The Car Workbench's preview of each.
+        at(1294, mc -> server(mc, player -> {
+            player.stopRiding();
+            player.teleportTo(3.0, -60.0, 6.0);
+            player.serverLevel().setBlockAndUpdate(BENCH, ModBlocks.CAR_WORKBENCH.get().defaultBlockState());
+        }));
+        at(1310, mc -> server(mc, player -> player.openMenu(
+                player.serverLevel().getBlockState(BENCH).getMenuProvider(player.serverLevel(), BENCH))));
+        CarType[] machines = {CarType.EXCAVATOR, CarType.BULLDOZER, CarType.WHEEL_LOADER, CarType.CRANE};
+        for (int i = 0; i < machines.length; i++) {
+            CarType type = machines[i];
+            int tick = 1320 + 24 * i;
+            at(tick, mc -> clickCar(mc, workbenchIndex(mc, type)));
+            at(tick + 20, mc -> shot(mc, "420_workbench_" + type.id()));
+        }
+        at(1420, mc -> mc.stop());
     }
 
     // ---- garages: ./gradlew runClient -Pshowcase=garages ----

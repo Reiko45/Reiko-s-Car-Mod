@@ -65,7 +65,12 @@ public final class WorkVehicles {
                     mixOne(car);
                 }
             }
-            case DUMP_TRUCK -> tipTick(car, now);
+            case DUMP_TRUCK -> {
+                tipTick(car, now);
+                if ((now + car.getId()) % 10 == 0) {
+                    com.reiko.cars.construction.Earthworks.showHeap(car);
+                }
+            }
             case FIRE_TRUCK -> com.reiko.cars.fire.FireTrucks.serverTick(car, now);
             case ROAD_PAVER -> com.reiko.cars.road.RoadPaver.tick(car);
             default -> {

@@ -1,0 +1,25 @@
+{
+  "name": "Crane",
+  "icon": "reikocars:crane",
+  "category": "reikocars:vehicles/machines",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:crane",
+      "scale": 0.439,
+      "rotate": true,
+      "text": "$(l)1$() seat · $(l)25 mph$() · 14 buckets of diesel"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:crane_chassis",
+      "recipe2": "reikocars:crane_body"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:crane_interior",
+      "text": "Lifts vehicles, and blocks with what's in them, 17 blocks out and about 20 up.$(br2)Then at the Car Workbench, with $(item)Diesel Engine$() and four Tires."
+    }
+  ]
+}

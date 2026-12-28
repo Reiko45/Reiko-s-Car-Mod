@@ -3,6 +3,7 @@ package com.reiko.cars.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.construction.Crane;
 import com.reiko.cars.construction.Earthworks;
@@ -23,79 +24,85 @@ final class MachineLoads {
     private MachineLoads() {
     }
 
-    /** The heap in a digger's bucket, drawn with what's mostly in it. {@code poseStack} is the model's own. */
+    /** The heap in a digger's bucket or a dump truck's bed, drawn with what's mostly in it. {@code poseStack} is the model's own. */
     static void drawHeap(CarEntity car, CarModel model, PoseStack poseStack, MultiBufferSource buffers, int light) {
-        int capacity = Earthworks.capacity(car.carType());
+        boolean truck = car.carType() == CarType.DUMP_TRUCK;
+        int capacity = truck ? car.carType().storageRows * 9 * 64 : Earthworks.capacity(car.carType());
         BlockState block = car.machineLoadBlock();
         if (capacity <= 0 || car.machineLoad() <= 0 || block.isAir()) {
             return;
         }
         float full = Mth.clamp((float) car.machineLoad() / capacity, 0.05F, 1.0F);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
         TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(block);
         int tint = Minecraft.getInstance().getBlockColors().getColor(block, car.level(), car.blockPosition(), 0);
-        int color = tint == -1 ? 0xFFFFFFFF : 0xFF000000 | tint;
+        Heap heap = new Heap(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), sprite,
+                tint == -1 ? 0xFFFFFFFF : 0xFF000000 | tint, light);
         // Each part's own space, in pixels: -z the way it points, y down.
         switch (car.carType()) {
             case EXCAVATOR -> model.onMachinePart("bucket", poseStack,
-                    () -> heap(poseStack, consumer, sprite, color, light, 8.6F, -15.5F, -1.5F, -7.0F, 1.0F + 7.5F * Math.min(1.0F, full * 1.6F), 6.0F * full, 1.0F));
+                    () -> heap.draw(8.6F, -15.5F, -1.5F, -7.0F, 1.0F + 7.5F * Math.min(1.0F, full * 1.6F), 6.0F * full, 1.0F));
             case WHEEL_LOADER -> model.onMachinePart("bucket", poseStack,
-                    () -> heap(poseStack, consumer, sprite, color, light, 27.0F, -20.0F, -5.0F, 5.0F, 1.0F + 7.0F * Math.min(1.0F, full * 1.6F), 6.0F * full, -1.0F));
+                    () -> heap.draw(27.0F, -20.0F, -5.0F, 5.0F, 1.0F + 7.0F * Math.min(1.0F, full * 1.6F), 6.0F * full, -1.0F));
             case BULLDOZER -> {
                 float size = 0.45F + 0.55F * full;
                 model.onMachinePart("blade", poseStack,
-                        () -> heap(poseStack, consumer, sprite, color, light, 29.0F * size, -50.0F - 17.0F * size, -47.0F, 10.0F, 5.0F * size, 11.0F * size, -1.0F));
+                        () -> heap.draw(29.0F * size, -50.0F - 17.0F * size, -47.0F, 10.0F, 5.0F * size, 11.0F * size, -1.0F));
+            }
+            case DUMP_TRUCK -> {
+                // A bucketful shows, though the bed holds many: it fills fast at first.
+                float deep = Mth.sqrt(full);
+                model.onBed(poseStack, () -> heap.draw(15.6F, -61.0F, -1.0F, -1.7F, 1.0F + 13.0F * deep, 10.0F * deep, -1.0F));
             }
             default -> {
             }
         }
     }
 
-    /**
-     * A heap: a rounded mound {@code half} wide each side, from {@code front} to {@code back}, on a floor at {@code floor},
-     * its edge {@code rim} above that and its top {@code peak} higher still. {@code up} is -1 where up is -y.
-     */
-    private static void heap(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite, int color, int light, float half, float front, float back,
-            float floor, float rim, float peak, float up) {
-        final int across = 6;
-        final int along = 4;
-        PoseStack.Pose pose = poseStack.last();
-        for (int i = -1; i <= across; i++) {
-            for (int j = -1; j <= along; j++) {
-                corner(pose, consumer, sprite, color, light, half, front, back, floor, rim, peak, up, i, j, across, along);
-                corner(pose, consumer, sprite, color, light, half, front, back, floor, rim, peak, up, i + 1, j, across, along);
-                corner(pose, consumer, sprite, color, light, half, front, back, floor, rim, peak, up, i + 1, j + 1, across, along);
-                corner(pose, consumer, sprite, color, light, half, front, back, floor, rim, peak, up, i, j + 1, across, along);
+    /** A rounded mound of a block, lying in some part of a vehicle. */
+    private record Heap(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite, int color, int light) {
+        /** The size of its facets, in pixels, or a little more. */
+        private static final float FACET = 8.0F;
+
+        /**
+         * {@code half} wide each side, from {@code front} to {@code back}, on a floor at {@code floor}, its edge {@code rim}
+         * above that and its top {@code peak} higher still. {@code up} is -1 where up is -y.
+         */
+        void draw(float half, float front, float back, float floor, float rim, float peak, float up) {
+            int across = Math.max(3, Mth.ceil(half * 2.0F / FACET));
+            int along = Math.max(3, Mth.ceil((back - front) / FACET));
+            PoseStack.Pose pose = poseStack.last();
+            for (int i = -1; i <= across; i++) {
+                for (int j = -1; j <= along; j++) {
+                    // Each facet is a piece of the block's texture, a different piece from its neighbours'.
+                    float u = Mth.positiveModulo(i, 2) * 0.5F;
+                    float v = Mth.positiveModulo(j, 2) * 0.5F;
+                    for (int k = 0; k < 4; k++) {
+                        int di = k == 1 || k == 2 ? 1 : 0;
+                        int dj = k >= 2 ? 1 : 0;
+                        corner(pose, half, front, back, floor, rim, peak, up, i + di, j + dj, across, along, u + di * 0.5F, v + dj * 0.5F);
+                    }
+                }
             }
         }
-    }
 
-    /** A point of the heap's surface, {@code i} of {@code across} and {@code j} of {@code along}; one step beyond, it's the foot of its side. */
-    private static void corner(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, int color, int light, float half, float front, float back,
-            float floor, float rim, float peak, float up, int i, int j, int across, int along) {
-        boolean foot = i < 0 || j < 0 || i > across || j > along;
-        float u = Mth.clamp((float) i / across, 0.0F, 1.0F);
-        float v = Mth.clamp((float) j / along, 0.0F, 1.0F);
-        float x = (u * 2.0F - 1.0F) * half;
-        float z = Mth.lerp(v, front, back);
-        float bump = 0.75F + 0.25F * Mth.sin(i * 2.3F + j * 4.1F); // not too smooth
-        float high = foot ? 0.0F : rim + peak * Mth.sin(u * Mth.PI) * Mth.sin((0.12F + v * 0.76F) * Mth.PI) * bump;
-        float y = floor + up * high;
-        float nx = foot ? (i < 0 ? -1.0F : i > across ? 1.0F : 0.0F) : (u - 0.5F) * 0.8F;
-        float nz = foot ? (j < 0 ? -1.0F : j > along ? 1.0F : 0.0F) : (v - 0.5F) * 0.8F;
-        float ny = foot ? 0.0F : up;
-        float length = Math.max(0.001F, Mth.sqrt(nx * nx + ny * ny + nz * nz));
-        // A block's texture over every 16 pixels, brought round again where it runs out.
-        float tu = wave((x + half + (foot ? high : 0.0F)) / 16.0F);
-        float tv = wave((z - front + (foot ? 5.0F : 0.0F)) / 16.0F);
-        consumer.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F).setColor(color).setUv(sprite.getU(tu), sprite.getV(tv))
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx / length, ny / length, nz / length);
-    }
-
-    /** 0 to 1 and back again, so neighbouring corners never jump from one side of the texture to the other. */
-    private static float wave(float t) {
-        float at = Mth.positiveModulo(t, 2.0F);
-        return at > 1.0F ? 2.0F - at : at;
+        /** A point of the surface, {@code i} of {@code across} and {@code j} of {@code along}; one step beyond, it's the foot of its side. */
+        private void corner(PoseStack.Pose pose, float half, float front, float back, float floor, float rim, float peak, float up, int i, int j,
+                int across, int along, float tu, float tv) {
+            boolean foot = i < 0 || j < 0 || i > across || j > along;
+            float u = Mth.clamp((float) i / across, 0.0F, 1.0F);
+            float v = Mth.clamp((float) j / along, 0.0F, 1.0F);
+            float x = (u * 2.0F - 1.0F) * half;
+            float z = Mth.lerp(v, front, back);
+            float bump = 0.75F + 0.25F * Mth.sin(i * 2.3F + j * 4.1F); // not too smooth
+            float high = foot ? 0.0F : rim + peak * Mth.sin(u * Mth.PI) * Mth.sin((0.12F + v * 0.76F) * Mth.PI) * bump;
+            float y = floor + up * high;
+            float nx = foot ? (i < 0 ? -1.0F : i > across ? 1.0F : 0.0F) : (u - 0.5F) * 0.8F;
+            float nz = foot ? (j < 0 ? -1.0F : j > along ? 1.0F : 0.0F) : (v - 0.5F) * 0.8F;
+            float ny = foot ? 0.0F : up;
+            float length = Math.max(0.001F, Mth.sqrt(nx * nx + ny * ny + nz * nz));
+            consumer.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F).setColor(color).setUv(sprite.getU(tu), sprite.getV(tv))
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx / length, ny / length, nz / length);
+        }
     }
 
     /** What's on the crane's hook: the block hung there, and the slings round it. {@code poseStack} is at the crane, square to the world. */

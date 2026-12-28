@@ -1,0 +1,32 @@
+{
+  "name": "The Excavator",
+  "icon": "reikocars:excavator",
+  "category": "reikocars:construction",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Press $(k:key.reikocars.hitch) and the arm unfolds: the cab turns to face where you look, and the bucket goes there. The blocks it would dig are outlined, in red if it can't.$(li)Hold $(k:key.attack) to $(l)dig$(): three blocks by three a bite, or three wide and three high into a bank. Stone takes more bites.$(li)Hold $(k:key.use) to $(l)tip$() the bucket out where you're looking."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/excavator.png"
+      ],
+      "border": true,
+      "text": "Look at a truck's bed and tip the bucket out into it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It reaches about $(l)8 blocks$() out, 6 down and 7 up, all the way round, and its bucket holds $(l)64 blocks$(). A dump truck beside it takes many buckets.$(br2)It creeps along while it works, so a trench can be dug backing up. Fold the arm away ($(k:key.reikocars.hitch)) to drive at full speed."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/excavator_seat.png"
+      ],
+      "border": true,
+      "text": "From the seat. The gauge under the fuel is the bucket."
+    }
+  ]
+}

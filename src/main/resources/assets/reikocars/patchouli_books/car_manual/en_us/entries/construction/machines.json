@@ -1,0 +1,33 @@
+{
+  "name": "Construction Machines",
+  "icon": "reikocars:excavator",
+  "category": "reikocars:construction",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Four machines that move earth and lift things:$(li)the $(l:construction/excavator)Excavator$(/l) digs and loads trucks$(li)the $(l:construction/bulldozer)Bulldozer$(/l) levels the ground$(li)the $(l:construction/wheel_loader)Wheel Loader$(/l) scoops up loose earth$(li)the $(l:construction/crane)Crane$(/l) lifts vehicles and blocks$(br2)They run on diesel, and go anywhere: rough ground doesn't slow them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Working one:$() get in and press $(k:key.reikocars.hitch) to start work, and again to stop. While it works, the $(l)mouse buttons$() run the machine instead of your hands: hold $(k:key.attack) or $(k:key.use). What each does shows above the dashboard, with how full the bucket is."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What they dig:$() earth, stone and ores, dropped as a diamond pickaxe would. Not chests or anything with things inside, nor obsidian, bedrock, or the mod's own blocks (but asphalt, yes). They dig only where you may: claims and spawn protection hold.$(br2)Each block dug burns a little diesel."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Trucks:$() the excavator and the wheel loader tip into a $(l)Dump Truck$(), a pickup's bed or a Road Paver's hopper, and into chests. Drive the truck away and press $(k:key.reikocars.hitch) to dump its load.$(br2)Tipped on the ground, earth and stone pile up in a heap, block by block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:crawler_track"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The excavator and the bulldozer run on $(item)Crawler Track$()s: they never need tires, and turn on the spot."
+    }
+  ],
+  "priority": true
+}

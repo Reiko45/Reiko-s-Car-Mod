@@ -1,0 +1,32 @@
+{
+  "name": "The Bulldozer",
+  "icon": "reikocars:bulldozer",
+  "category": "reikocars:construction",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Press $(k:key.reikocars.hitch) to lower the blade, and drive. It levels the ground to the height it started at: what's higher is cut away and pushed along, and dips up to 4 blocks deep are $(l)filled in$() from what it's pushing. It cuts a strip wide enough to drive through, four blocks high, trees and all."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bulldozer.png"
+      ],
+      "border": true,
+      "text": "Out the far side of a bank, cut level."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Ramps:$() hold $(k:key.attack) to cut a ramp down as you drive, or $(k:key.use) to build one up, about one block in three. Let go, and it carries on level from there.$(br2)$(l)Its blade$() pushes up to $(l)256 blocks$(). Past that, the rest rolls off the ends in a ridge each side. Raise the blade to leave the pile in a heap in front."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bulldozer_ditch.png"
+      ],
+      "border": true,
+      "text": "Filling a ditch with what it cut from the bank."
+    }
+  ]
+}

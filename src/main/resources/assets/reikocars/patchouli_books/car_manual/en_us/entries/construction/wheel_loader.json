@@ -1,0 +1,32 @@
+{
+  "name": "The Wheel Loader",
+  "icon": "reikocars:wheel_loader",
+  "category": "reikocars:construction",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Press $(k:key.reikocars.hitch) to lower the bucket, and drive into earth, sand, gravel, clay or snow: whatever a shovel digs, and anything lying on the ground, goes in. The bucket holds $(l)128 blocks$(). Hold $(k:key.attack) to cut a ramp down.$(br2)It doesn't dig stone; that's for the excavator and the bulldozer."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wheel_loader.png"
+      ],
+      "border": true,
+      "text": "Lift the bucket, drive up to a truck and tip it in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click $(k:key.use) to $(l)lift$() the bucket, high enough to clear a dump truck's side, and again to let it down. With it up, hold $(k:key.attack) to $(l)tip$() it out: into a truck, a chest, or a heap.$(br2)It's quick on the road, so it's the one to carry earth a short way without a truck."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/loader_scooping.png"
+      ],
+      "border": true,
+      "text": "Driving into a pile of gravel, bucket down."
+    }
+  ]
+}

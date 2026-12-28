@@ -1,0 +1,32 @@
+{
+  "name": "The Crane",
+  "icon": "reikocars:crane",
+  "category": "reikocars:construction",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Stop on the ground and press $(k:key.reikocars.hitch): its outriggers go down and the boom goes up. It can't drive again until you fold it away.$(br2)The hook hangs over whatever you look at. Hold $(k:key.attack) on a vehicle or a block to $(l)pick it up$(), look at where it should go, and hold $(k:key.use) to $(l)set it down$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crane.png"
+      ],
+      "border": true,
+      "text": "A car on the hook, swinging round to where you look."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It reaches $(l)17 blocks$() out and about 20 up.$(li)$(l)Vehicles:$() any you have the key for, with nobody in it.$(li)$(l)Blocks$() keep what's inside: a chest its things, a furnace its fire, a barrel its goods. Not doors, beds, spawners, or this mod's shops and pumps."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crane_seat.png"
+      ],
+      "border": true,
+      "text": "The outline shows where a block will go."
+    }
+  ]
+}

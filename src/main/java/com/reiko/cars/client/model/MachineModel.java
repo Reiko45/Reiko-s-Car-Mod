@@ -137,6 +137,7 @@ final class MachineModel {
         if (machine == null) {
             return;
         }
+        machine.ready();
         turn = bends ? -car.steerAngle(partialTick) : machine.cabSwing() == 0.0F && !cabTurns ? 0.0F : machine.swing(partialTick) * Mth.DEG_TO_RAD;
         if (parts.containsKey("track_l_top")) {
             track("track_l", machine.track(true, partialTick) * 16.0F, (float) car.carType().wheelRadius() * 16.0F);

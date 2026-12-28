@@ -1,0 +1,25 @@
+{
+  "name": "Bulldozer",
+  "icon": "reikocars:bulldozer",
+  "category": "reikocars:vehicles/machines",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:bulldozer",
+      "scale": 0.586,
+      "rotate": true,
+      "text": "$(l)1$() seat · $(l)13 mph$() · 12 buckets of diesel"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:bulldozer_chassis",
+      "recipe2": "reikocars:bulldozer_body"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:bulldozer_interior",
+      "text": "Levels the ground and fills dips as it drives; pushes 256 blocks.$(br2)Then at the Car Workbench, with $(item)Diesel Engine$() and four $(item)Crawler Track$()s."
+    }
+  ]
+}

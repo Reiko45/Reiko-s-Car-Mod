@@ -32,6 +32,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -260,6 +261,40 @@ public final class Crane extends Machine {
         reachingForBlock = null;
     }
 
+    /** The block it would pick up, or where the one on its hook would go. */
+    @Nullable
+    @Override
+    public Target target(Player driver) {
+        Aim at = aim(driver, RANGE);
+        if (!working() || curl < 0.98F || at.block() == null || vehicle() != null) {
+            return null;
+        }
+        BlockPos pos = at.block();
+        boolean ready;
+        if (carrying()) {
+            pos = BlockPos.containing(spot(at, null));
+            ready = car.level().getBlockState(pos).canBeReplaced();
+        } else {
+            ready = liftsBlock(car.level(), pos, car.level().getBlockState(pos), driver);
+        }
+        Vec3 hold = Vec3.atBottomCenterOf(pos).add(0.0, 1.0 + BLOCK_SLINGS, 0.0);
+        Vector3f there = armTo(hold);
+        return new Target(pos, Shapes.block(), ready && inWorld(there.x, there.y, there.z).distanceTo(hold) < 0.6);
+    }
+
+    /** Where what's on the hook goes down: what the driver's looking at, or in front of it if that's the side of something. */
+    private static Vec3 spot(Aim aim, @Nullable CarEntity hung) {
+        Vec3 spot = aim.at();
+        if (aim.block() != null && aim.face().getAxis().isHorizontal()) {
+            spot = spot.add(Vec3.atLowerCornerOf(aim.face().getNormal()).scale(hung != null ? hung.carType().width / 2.0 + 0.3 : 0.5));
+        }
+        if (hung == null) {
+            BlockPos column = BlockPos.containing(spot);
+            spot = new Vec3(column.getX() + 0.5, spot.y, column.getZ() + 0.5); // blocks go down square on the grid
+        }
+        return spot;
+    }
+
     /** Takes the block at {@code pos} up off the ground, with what's in it. */
     private void take(ServerLevel level, ServerPlayer driver, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
@@ -295,16 +330,7 @@ public final class Crane extends Machine {
             lowering = null;
         }
         if (lowering == null) {
-            Vec3 spot = aim.at();
-            if (aim.block() != null && aim.face().getAxis().isHorizontal()) {
-                // The side of something: on top of the ground in front of it.
-                spot = spot.add(Vec3.atLowerCornerOf(aim.face().getNormal()).scale(hung != null ? hung.carType().width / 2.0 + 0.3 : 0.5));
-            }
-            if (hung == null) {
-                BlockPos column = BlockPos.containing(spot);
-                spot = new Vec3(column.getX() + 0.5, spot.y, column.getZ() + 0.5); // blocks go down square on the grid
-            }
-            Vector3f over = armTo(spot.add(0.0, below + 1.6, 0.0));
+            Vector3f over = armTo(spot(aim, hung).add(0.0, below + 1.6, 0.0));
             car.setArmTarget(over);
             if (!clicked(SECONDARY) && !(held(SECONDARY) && settled(0.3))) {
                 return;

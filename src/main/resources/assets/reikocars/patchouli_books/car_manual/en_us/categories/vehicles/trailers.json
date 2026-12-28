@@ -2,6 +2,6 @@
   "name": "Trailers",
   "description": "The semi's trailers, campers and livestock trailers.",
   "icon": "reikocars:box_trailer",
-  "sortnum": 5,
+  "sortnum": 6,
   "parent": "reikocars:vehicles"
 }

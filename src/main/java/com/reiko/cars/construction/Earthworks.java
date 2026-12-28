@@ -185,6 +185,17 @@ public final class Earthworks {
         return look.isAir() && !load.isEmpty() ? Blocks.COBBLESTONE.defaultBlockState() : look;
     }
 
+    /** Tells everyone how much earth and stone is heaped in a dump truck's bed. Whatever else it carries doesn't show. */
+    public static void showHeap(CarEntity truck) {
+        SimpleContainer earth = new SimpleContainer(truck.bed().getContainerSize());
+        for (int slot = 0; slot < earth.getContainerSize(); slot++) {
+            if (fill(truck.bed().getItem(slot))) {
+                earth.setItem(slot, truck.bed().getItem(slot));
+            }
+        }
+        truck.setMachineLoad(count(earth), look(earth));
+    }
+
     /** Whether it's earth or stone: something to fill a hole or make a heap with, rather than a lamp or a sapling. */
     public static boolean fill(ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem item)) {

@@ -1,0 +1,7 @@
+{
+  "name": "Construction",
+  "description": "The excavator, the bulldozer, the wheel loader and the crane.",
+  "icon": "reikocars:excavator",
+  "sortnum": 4,
+  "parent": "reikocars:vehicles"
+}

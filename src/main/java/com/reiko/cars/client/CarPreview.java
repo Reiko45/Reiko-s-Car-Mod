@@ -51,7 +51,15 @@ public final class CarPreview {
      */
     public static void draw(GuiGraphics graphics, CarType type, float cx, float cy, float scale, float yaw, Fitted fitted) {
         CarModel model = model(type);
-        scale *= Math.min(1.0F, 1.8F / type.height); // shrink the tall ones (pickup, off-roader) to fit the same space
+        // An excavator's arm goes up over its cab, and a machine's front end reaches past its wheels: turn it about its middle.
+        float height = type == CarType.EXCAVATOR ? 4.4F : type.height;
+        float ahead = switch (type) {
+            case EXCAVATOR -> 1.7F;
+            case CRANE -> 0.9F;
+            case WHEEL_LOADER -> 0.8F;
+            default -> 0.0F;
+        };
+        scale *= Math.min(1.0F, 1.8F / height); // shrink the tall ones (pickup, off-roader) to fit the same space
         ResourceLocation texture = ReikoCars.id("textures/entity/car/" + type.id() + ".png");
         PoseStack pose = graphics.pose();
         pose.pushPose();
@@ -59,8 +67,9 @@ public final class CarPreview {
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
-        pose.translate(0.0F, -type.height / 2.0F, 0.0F);
+        pose.translate(0.0F, -height / 2.0F, 0.0F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+        pose.translate(0.0F, 0.0F, ahead);
         // the same flip the car renderer uses
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);

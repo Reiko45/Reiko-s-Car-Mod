@@ -123,7 +123,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });
         }
-        if (car.machine() != null) {
+        if (car.machineLoad() > 0) {
             MachineLoads.drawHeap(car, model, poseStack, buffers, light);
         }
         if (wipers != null) {

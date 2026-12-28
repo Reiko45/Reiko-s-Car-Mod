@@ -58,6 +58,14 @@ CROPS = {
     'paver_bridge': ('393_bridge_railings', 150, 0, 630, 480),
     'paver_crossing': ('390_road_diagonal', 140, 0, 760, 480),
     'paver_bend': ('394_road_bend', 230, 50, 640, 460),
+    'excavator': ('403_excavator_tipping', 270, 80, 600, 410),  # -Pshowcase=machines
+    'excavator_seat': ('417_excavator_seat', 440, 66, 854, 480),
+    'bulldozer': ('406_bulldozer_out', 190, 110, 510, 430),
+    'bulldozer_ditch': ('407_bulldozer_ditch', 60, 90, 440, 470),
+    'loader_scooping': ('409_loader_scooping', 210, 90, 600, 480),
+    'wheel_loader': ('412_loader_tipping', 250, 130, 560, 440),
+    'crane': ('414_crane_car', 290, 40, 620, 370),
+    'crane_seat': ('419_crane_seat', 250, 20, 610, 380),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }

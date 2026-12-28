@@ -11,8 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -178,6 +181,26 @@ public final class Excavator extends Machine {
         }
         bites.sort(Comparator.comparingDouble(pos -> pos.distSqr(middle) - (down ? 0.0 : pos.getY() * 0.01)));
         return bites;
+    }
+
+    /** The blocks the next bite takes. */
+    @Nullable
+    @Override
+    public Target target(Player driver) {
+        Aim at = aim(driver, 14.0);
+        if (!working() || at.block() == null) {
+            return null;
+        }
+        VoxelShape shape = Shapes.empty();
+        for (BlockPos pos : bites(at.block(), at.face())) {
+            BlockState state = car.level().getBlockState(pos);
+            if (Earthworks.solid(state) && !Earthworks.leaves(car.level(), pos, state)) {
+                BlockPos off = pos.subtract(at.block());
+                shape = Shapes.or(shape, Shapes.block().move(off.getX(), off.getY(), off.getZ()));
+            }
+        }
+        return shape.isEmpty() ? new Target(at.block(), Shapes.block(), false)
+                : new Target(at.block(), shape, !Earthworks.full(car) && within(armTo(at.at()), at.at()));
     }
 
     /** Its arm, this frame: where it's going, and the bucket's scoop as it bites. */

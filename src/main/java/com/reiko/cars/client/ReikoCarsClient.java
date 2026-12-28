@@ -109,6 +109,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
+        NeoForge.EVENT_BUS.addListener(MachineControls::outline);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::pullCameraBack);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::leanRider);

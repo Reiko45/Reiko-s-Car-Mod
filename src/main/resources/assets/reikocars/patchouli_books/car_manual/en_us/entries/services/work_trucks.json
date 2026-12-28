@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Garbage truck:$() back its hopper up to $(item)Trash Can$()s and press $(k:key.reikocars.hitch) to empty them.$(br2)$(l)Dump truck:$() load its bed (sneak + right-click), then $(k:key.reikocars.hitch) tips it out.$(br2)$(l)Cement mixer:$() its drum sets concrete powder into concrete while the engine runs; $(k:key.reikocars.hitch) pours it."
+      "text": "$(l)Garbage truck:$() back its hopper up to $(item)Trash Can$()s and press $(k:key.reikocars.hitch) to empty them.$(br2)$(l)Dump truck:$() load its bed (sneak + right-click, or with an $(l:construction/excavator)Excavator$(/l)), then $(k:key.reikocars.hitch) tips it out.$(br2)$(l)Cement mixer:$() its drum sets concrete powder into concrete while the engine runs; $(k:key.reikocars.hitch) pours it."
     },
     {
       "type": "patchouli:crafting",

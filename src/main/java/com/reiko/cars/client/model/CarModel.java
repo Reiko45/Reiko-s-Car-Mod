@@ -213,6 +213,16 @@ public final class CarModel {
         }
     }
 
+    /** Draws something in the dump truck's bed, tipped up with it. */
+    public void onBed(PoseStack poseStack, Runnable draw) {
+        if (bed != null) {
+            poseStack.pushPose();
+            bed.translateAndRotate(poseStack);
+            draw.run();
+            poseStack.popPose();
+        }
+    }
+
     /** Draws something of the cab's: turned with it, on a machine whose cab turns. */
     public void inCab(PoseStack poseStack, Runnable draw) {
         if (machine != null && machine.cabTurns()) {

@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.41.0
+
+- Four construction machines that do real work, all diesel, built at the Car Workbench:
+  - **Excavator:** its cab turns and its arm reaches where you look. It digs three blocks by three a bite, and tips its
+    64-block bucket into a truck, a chest or a heap.
+  - **Bulldozer:** levels the ground as it drives, pushes what it cuts along and fills dips with it, and makes ramps up
+    and down.
+  - **Wheel loader:** scoops up earth, sand, gravel and snow, lifts its 128-block bucket and tips it into a truck.
+  - **Crane:** puts its outriggers down and lifts vehicles, or blocks with what's inside them, 17 blocks out and about 20
+    up, and sets them down where you look.
+- **G** starts and stops their work, and the mouse buttons run them. The dashboard shows what each button does and how
+  full the bucket is, and the blocks they'd dig or lift are outlined.
+- They dig in the driver's name, so spawn protection and land claims hold, and leave chests and other blocks with things
+  in them alone.
+- New item: the Crawler Track, which the excavator and the bulldozer run on instead of tires.
+- Earth and stone in a dump truck's bed now show.
+- Two advancements, Breaking Ground and Heavy Lifting; a Construction chapter in the Car Manual; and a `construction`
+  section in the server config.
+
 ## 1.40.0
 
 - Every model is new, with rounded shapes and far more detail, and textures four times as fine: all 34 cars,

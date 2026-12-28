@@ -125,11 +125,7 @@ public abstract class Machine {
         if (!placed) {
             // Just loaded or come into view: the arm's already where it's headed.
             placed = true;
-            Vector3f at = car.armTarget();
-            swing = at.x;
-            reach = at.y;
-            height = at.z;
-            curl = curlTarget();
+            arrive();
         }
         swingO = swing;
         reachO = reach;
@@ -156,6 +152,15 @@ public abstract class Machine {
         height += ease(to.z - height, pace[2]);
         curl += ease(curlTarget() - curl, pace[3]);
         moved();
+    }
+
+    /** Puts the arm where it's headed at once. */
+    private void arrive() {
+        Vector3f at = car.armTarget();
+        swing = swingO = at.x;
+        reach = reachO = at.y;
+        height = heightO = at.z;
+        curl = curlO = curlTarget();
     }
 
     /** After the arm's moved, on both sides. */
@@ -305,6 +310,13 @@ public abstract class Machine {
                 && Math.abs(to.z - height) < blocks;
     }
 
+    /** Before it's drawn: one that's never been in a world (the Car Manual's 3D view) has its arm folded away. */
+    public final void ready() {
+        if (!placed) {
+            arrive();
+        }
+    }
+
     public float swing(float partialTick) {
         return Mth.lerp(partialTick, swingO, swing);
     }
@@ -334,6 +346,19 @@ public abstract class Machine {
     /** The furthest its arm might be from its middle, in blocks, so it's still drawn when only that's in view. */
     public double drawnWithin() {
         return 6.0;
+    }
+
+    /**
+     * What the driver's pointing the machine at, for their game to outline: {@code shape} is measured from {@code from},
+     * and {@code ready} is whether the machine can get there and do it.
+     */
+    public record Target(BlockPos from, net.minecraft.world.phys.shapes.VoxelShape shape, boolean ready) {
+    }
+
+    /** What {@code driver} is pointing it at, if there's something to outline. */
+    @Nullable
+    public Target target(net.minecraft.world.entity.player.Player driver) {
+        return null;
     }
 
     // ---- tipping out ----

@@ -19,6 +19,10 @@ There are **electric cars** too, charged at **charging stations** that BuildCraf
 that sell the charge for cash or card the same way. And a **fire truck**: a fire hose that sprays from its water
 tank, a ladder that raises up the back, and **fire hydrants** to fill it from BuildCraft pumps.
 
+**Construction machines** do real work: an **excavator** digs where you look and loads trucks, a **bulldozer** levels
+hills and fills dips as it drives, a **wheel loader** scoops up loose earth and tips it into a truck, and a **crane**
+lifts vehicles and blocks, with what's inside them, and sets them down where you like.
+
 Dealerships sell cars **on finance**, paid off a day at a time from the bank, and a car whose payments stop is
 **repossessed** to an **impound lot**, where tow trucks also bring cars left at expired parking meters. **Rental
 desks** hire out cars by the day; a rented car goes back to its lot by itself when the time's up.
@@ -55,7 +59,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Twenty-six **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Twenty-eight **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -78,7 +82,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 The mod's guide book, shown by **Patchouli**. It has a chapter for each part of the mod: getting started, driving,
 every vehicle (each turning in 3D, with its seats, top speed, tank and recipes), fuel and charging, repairs and
-washing, towing, roads, garages, money and business, public services, and tuning and racing, with screenshots of each.
+washing, towing, roads, construction, garages, money and business, public services, and tuning and racing, with screenshots of each.
 
 - **Getting one:** every player is given one the first time they join a world (once: not again after dying or
   losing it). Make another from a **book** and an **iron ingot**, or open it from the **Guide** button at the top of
@@ -116,6 +120,10 @@ washing, towing, roads, garages, money and business, public services, and tuning
 | Cement Mixer | 2 | 30 mph | 16 buckets of diesel | 18-slot drum that sets concrete powder into concrete, and pours it |
 | Fire Truck | 4 | 38 mph | 14 buckets of diesel | Lights and siren, a 10-bucket water tank for the fire hose, a ladder up the back, 18 slots of compartments (see [Fire trucks](#fire-trucks)) |
 | Road Paver | 1 | 18 mph | 10 buckets of diesel | Lays a road behind it as it's driven (see [The road paver](#the-road-paver)); 27-slot hopper |
+| Excavator | 1 | 11 mph | 10 buckets of diesel | Digs where its driver looks and loads trucks (see [Construction machines](#construction-machines)); 64-block bucket |
+| Bulldozer | 1 | 13 mph | 12 buckets of diesel | Levels the ground and fills dips as it drives; pushes 256 blocks |
+| Wheel Loader | 1 | 25 mph | 12 buckets of diesel | Scoops up loose earth and tips it into trucks; 128-block bucket |
+| Crane | 1 | 25 mph | 14 buckets of diesel | Lifts vehicles, and blocks with what's in them, 17 blocks out and about 20 up |
 | Sport Bike | 2 | 65 mph | 4 buckets | The fastest thing on the road (see [Motorcycles](#motorcycles)) |
 | Cruiser | 2 | 45 mph | 5 buckets | 9-slot saddlebags (sneak + use) |
 | Dirt Bike | 1 | 42 mph | 3 buckets | Keeps full speed on grass, sand and snow |
@@ -127,8 +135,8 @@ washing, towing, roads, garages, money and business, public services, and tuning
 | Electric Moped | 2 | 31 mph | 30,000 MJ battery | Room for two; quiet, and goes a long way on a charge |
 
 Tank sizes are in buckets of the car's own fuel: BuildCraft's **light fuel** for the gasoline cars, **dense fuel**
-for the diesel ones (the semi, delivery van, city bus, heavy-duty pickup, farm tractor, tow trucks and the big work
-vehicles). A sedan goes about 600
+for the diesel ones (the semi, delivery van, city bus, heavy-duty pickup, farm tractor, tow trucks, the big work
+vehicles and the construction machines). A sedan goes about 600
 blocks on a bucket; a semi about 250, or 180 pulling a trailer; the bus about 300. The electric cars' batteries are in
 BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric Sedan about 3,500.
 
@@ -136,7 +144,7 @@ BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric 
 (see [Car keys](#car-keys)). The movement keys drive and steer, **jump**
 is the handbrake and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
 trailer, loads a car onto a car hauler, picks up or drops a car in a tow truck, stops the mail van for the mail, or
-does a work vehicle's job. **K** works a police car's, ambulance's or fire truck's lights and siren. The **left and right arrow
+does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren. The **left and right arrow
 keys** work the turn signals and the **down arrow** the hazards (see [Turn signals, hazards and alarms](#turn-signals-hazards-and-alarms)).
 **R** opens the [radio](#car-radio) and **N** the [GPS](#gps). In a city bus, **G** opens the doors at a
 [bus stop](#bus-stops), and its passengers press **G** to ring for the next stop. While you're
@@ -146,7 +154,7 @@ fit beside the hotbar, at a big GUI scale, it moves to the top right, under your
 - **Fuel:** cars burn fuel for every block they cover, and a little while idling with someone at the wheel. The cars
   run on **gasoline**: BuildCraft's Light Fuel (and the Mixed Light and Gaseous Fuels), or other mods' gasoline,
   ethanol, kerosene and LPG. The semi, delivery van, city bus, heavy-duty pickup, farm tractor, tow trucks, ambulance,
-  garbage truck, dump truck, cement mixer and fire truck run on **diesel**:
+  garbage truck, dump truck, cement mixer, fire truck, road paver and construction machines run on **diesel**:
   BuildCraft's Dense Fuel and Mixed Heavy Fuels, or other mods' diesel and biodiesel. Neither takes the other's fuel, and nothing runs on crude oil. How far a bucket goes
   comes from BuildCraft's own fuel values. The `reikocars:gasoline` and `reikocars:diesel` fluid tags decide which
   fuel is which, so a data pack can move fluids between them. A car's tooltip says what it runs on.
@@ -162,8 +170,8 @@ fit beside the hotbar, at a big GUI scale, it moves to the top right, under your
   that follow the car and tidy themselves away), so it works with any shaders and mobs won't spawn where it falls. A
   server can turn it off with `driving.realHeadlights`, leaving the lights to just glow.
 - **Off-road:** grass, dirt, sand, snow and the like (the `reikocars:off_road` block tag) slow every car but the
-  off-roader, the heavy-duty pickup, the farm tractor, the dump truck, the electric pickup and the dirt bike. Ice is
-  slippery.
+  off-roader, the heavy-duty pickup, the farm tractor, the dump truck, the electric pickup, the dirt bike and the
+  construction machines. Ice is slippery.
 - **Running things over** hurts mobs and knocks them aside, more the faster you go. Players only get hurt with PvP
   on, and never your own pets.
 - Cars climb a full block, so curbs, slabs and stairs don't stop them. Cars can't be blown up or burned.
@@ -647,8 +655,8 @@ counts as a load for the Trucker's pay; a camper doesn't.
 ## Building a car
 
 Cars and trailers are put together at a **Car Workbench**. Each car has three parts of its own (a **chassis**, a
-**body** and an **interior**), and they all take four **Tires** and an engine: a **Car Engine**, or a **Diesel
-Engine** for the semi. A trailer takes the Trailer Chassis, its own body and four tires.
+**body** and an **interior**), and they all take four **Tires** (an excavator or a bulldozer, four **Crawler Tracks**)
+and an engine: a **Car Engine**, or a **Diesel Engine** for the semi. A trailer takes the Trailer Chassis, its own body and four tires.
 
 1. Craft the parts (see [Recipes](#recipes)) and place a Car Workbench.
 2. Right-click the workbench. The buttons along the top are the cars it can build. Hover over one to see which parts
@@ -936,12 +944,53 @@ driver's side.
   a treat with the arrows and buys one at a time by **Card** with PIN or **Cash**, plus sales tax, paid to the owner.
   The horn (**H**) plays the ice cream jingle. **Vanilla, Chocolate and Strawberry Ice Cream** are quick snacks to
   stock it with.
-- **Dump truck:** load the **bed** (sneak + right-click) and press **G**: the bed tips up and everything in it slides
-  out behind the truck, then it comes back down.
+- **Dump truck:** load the **bed** (sneak + right-click, or with an [excavator or a wheel
+  loader](#construction-machines)) and press **G**: the bed tips up and everything in it slides
+  out behind the truck, then it comes back down. Earth and stone in it show, heaped in the bed.
 - **Cement mixer:** fill the **drum** (sneak + right-click) with concrete powder. While the engine runs (someone at
   the wheel, with fuel), the drum turns and sets a block of powder into concrete every half second. **G** pours
   everything in the drum out of the chute at the back.
-- **Fire truck:** see below.
+- **Fire truck** and **construction machines:** see below.
+
+## Construction machines
+
+Four diesel machines that move earth and lift things. Get in and press **G** to start work, and again to stop. While
+one's working, the **mouse buttons** run it instead of your hands; the dashboard says what each does, and how full the
+bucket is.
+
+| Machine | Left button (hold) | Right button |
+| --- | --- | --- |
+| **Excavator** | dig where you're looking | hold to tip the bucket out where you're looking |
+| **Bulldozer** | cut a ramp down as you drive | hold to build a ramp up as you drive |
+| **Wheel loader** | bucket down: cut a ramp down; bucket up: tip it out | click to lift the bucket, and to let it down |
+| **Crane** | lower the hook on what you're looking at, and lift it | hold to set it down where you're looking |
+
+- **Excavator:** the cab turns to face where you look and the bucket goes there, about 8 blocks out, 6 down and 7 up,
+  all the way round. The blocks the next bite takes are outlined: three by three into the ground, or three wide and
+  three high into a bank; the outline's red where it can't reach. Dirt takes a bite, stone a few. Look at a truck's bed,
+  a chest or the ground and tip the bucket out. It creeps along while it works.
+- **Bulldozer:** with its blade down it levels the ground to the height it started at, in a strip wide enough to drive
+  through and four blocks high, trees and all. What it cuts is pushed along in front, and **fills dips** up to four
+  blocks deep. Holding a button ramps down or up, about a block in three; let go and it carries on level from there.
+  With 256 blocks in front of it, the rest rolls off the ends of the blade in a ridge each side. Raising the blade
+  leaves the pile in a heap.
+- **Wheel loader:** drive it into earth, sand, gravel, clay or snow (whatever a shovel digs) and it scoops up what's in
+  its way, and any items lying there. Lift the bucket, drive up to a truck's side and tip it in. It doesn't dig stone.
+- **Crane:** stop first; its outriggers go down and hold it where it is until you fold it away. The hook hangs over
+  whatever you look at, up to 17 blocks out and about 20 up. It lifts any vehicle you can use with nobody in it, and any
+  single block, **with what's inside**: a chest keeps its things, a furnace its fire. It won't lift doors, beds,
+  spawners, water or lava, or this mod's and the economy mod's own shops, pumps and machines.
+
+**What they dig:** earth, stone and ores, dropped as a diamond pickaxe would leave them (grass comes up as dirt, and
+gravel always as gravel). They leave anything with a block entity (chests, furnaces and the like), anything harder than
+`construction.maxHardness` (obsidian, ancient debris), the unbreakable, whatever's in the `reikocars:machines_leave`
+block tag, and the mod's own blocks except asphalt. They dig and place in the driver's name, so spawn protection and land
+claims stop them as they'd stop you. The crane leaves what's in the `reikocars:crane_cant_lift` block tag.
+
+**Loading:** the excavator and the wheel loader tip into the bed of a dump truck or a pickup, or a road paver's hopper
+(yours, or one you've the key to), into a chest or anything else that takes items, or onto the ground, where earth and
+stone pile up in a heap, block by block. Each block dug burns a little diesel: about 2,400 blocks to a bucket. The
+excavator and the bulldozer run on **Crawler Tracks**, which never wear out, and turn on the spot.
 
 ## Fire trucks
 
@@ -1090,7 +1139,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 26 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 28 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1122,13 +1171,15 @@ before it (or the one before that) is done.
 | Special Delivery | Deliver a parcel from a mail van | On the Job |
 | On the Hook | Tow someone's broken-down car to a Repair Bench | On the Job |
 | Road Crew | Lay 100 blocks of road with a Road Paver in one go | On the Job |
+| Breaking Ground | Dig with an excavator, a bulldozer or a wheel loader | On the Job |
+| Heavy Lifting | Pick something up with a crane | Breaking Ground |
 
 A road trip is the blocks driven since getting in, until getting out (or logging out). Fleet Owner counts the cars
 that are yours, wherever they're parked (not rentals); cars you already own count when you log in. The advancements are
 in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`; each waits on the mod's trigger,
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
-`job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`) with an optional `min`, so a datapack can add its own.
+`job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`) with an optional `min`, so a datapack can add its own.
 
 ## Recipes
 
@@ -1136,6 +1187,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 | --- | --- |
 | Car Workbench | iron ingots on top, iron gear, crafting table, iron gear across the middle, iron legs |
 | Tire ×4 | dried kelp in the corners, black dye on the sides, center empty |
+| Crawler Track ×4 | iron ingots along the top and bottom, a chain between iron gears across the middle |
 | Car Engine | iron ingots, iron gears, pistons around a BuildCraft **Combustion Engine** |
 | Gas Pump | iron ingots, glass pane, BuildCraft **Tank**, iron gear |
 | Diesel Pump | as the Gas Pump, with green dye either side of the iron gear |
@@ -1257,6 +1309,17 @@ every interior is a clock on top over leather, redstone, leather, with iron ingo
 | **Interior** bottom middle | iron bars | white bed | hopper | packed ice | gravel | water bucket | bell |
 
 The police car and ice cream truck take a Car Engine; the rest take a Diesel Engine.
+
+The construction machines' parts. Every chassis is iron rails (`I I`) around a middle; every interior is a clock over
+leather, redstone, leather, with iron ingots either side of something below:
+
+| Part | Excavator | Bulldozer | Wheel Loader | Crane |
+| --- | --- | --- | --- | --- |
+| **Chassis** middle, between iron blocks | iron shovel | dirt | bucket | chain |
+| **Body** | two glass panes and a piston over iron, yellow dye, a piston, and iron, a bucket, iron | two glass panes over iron, yellow dye, a piston, and three iron blocks | three glass panes over iron, yellow dye, a piston, and three buckets | two iron and a chain over a glass pane, yellow dye, a chain, and two iron and a tripwire hook |
+| **Interior** bottom middle | lever | dirt | gravel | chain |
+
+They all take a Diesel Engine. The excavator and the bulldozer take 4 Crawler Tracks, the others 4 Tires.
 
 The motorcycles' parts:
 
@@ -1404,6 +1467,16 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `roadPaver.polePrice` | `0.25` | What it pays for a Street Pole |
 | `roadPaver.lampPrice` | `1.00` | What it pays for a Street Lamp |
 | `roadPaver.railingPrice` | `0.10` | What it pays for a block of wall for a bridge's railing |
+| `construction.digSpeed` | `1.0` | How fast the excavator, bulldozer and wheel loader dig, against the usual speed |
+| `construction.maxHardness` | `10.0` | The hardest block they dig (stone is 1.5, a block of iron 5, ancient debris 30, obsidian 50) |
+| `construction.digFuel` | `150.0` | MJ used for each block dug |
+| `construction.rampSlope` | `0.34` | How steep their ramps are, in blocks down or up for each block along |
+| `construction.excavatorBucket` | `64` | Blocks the excavator's bucket holds |
+| `construction.loaderBucket` | `128` | Blocks the wheel loader's bucket holds |
+| `construction.bulldozerBlade` | `256` | Blocks the bulldozer pushes before they spill off the ends of its blade |
+| `construction.bulldozerSpeed` | `3.5` | How fast the bulldozer goes with its blade down, in blocks a second |
+| `construction.fillDepth` | `4` | How deep a dip the bulldozer fills; it drives down into anything deeper |
+| `construction.craneLiftsBlocks` | `true` | Whether the crane lifts blocks as well as vehicles |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and (with Xaero's Minimap) choose
@@ -1430,7 +1503,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -1441,6 +1514,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=repair     # the Repair Bench, paying for repairs, its owner's tabs, a worn car's dashboard and smoke, a worn trailer
 ./gradlew runClient -Pshowcase=damage     # crashed cars: crumpled fronts, caved-in sides, cracked and shattered glass, smashed lamps, one headlight at night, the repair bench
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
+./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=advancements # an advancement's toast, and the mod's advancement tab
 ./gradlew runClient -Pshowcase=tow        # the tow trucks loaded and towing, posting a parcel, the mail van's round, the inbox
 ./gradlew runClient -Pshowcase=keys       # no key, cutting one, its tooltip, driving with it, locking it from a distance
@@ -1517,6 +1591,12 @@ The work vehicles have a few optional bones as well: `beacon_a` and `beacon_b` (
 `bed` (the dump truck's, pivoting at its hinge at the back) and `drum_mount` holding `drum` (the mixer's, turning about
 its own length).
 
+The construction machines (`machines.py`) have a bone for each part of an arm, blade, bucket or boom, its hydraulic
+cylinders (`cyl_a` and its rod `rod_a`, and so on), the crane's outriggers and the tracks. `MachineModel.java` poses them
+every frame from the sizes in `construction/ArmGeometry.java`, which the game digs and lifts with too, so change those
+together. An `_paint` copy of a bone is its paintwork, tinted the machine's color. Each bone's pivot is its pin, and it's
+built pointing straight ahead from there.
+
 The tow trucks' decks and wheel-lift are part of `trim`, so a towed car must sit where the code puts it: the
 flatbed's deck top 20 pixels up, running from 4 pixels ahead of the middle to 59 behind, and the wrecker's forks 61
 pixels behind the middle (see `tow/Towing.java`). The wrecker's boom is a child bone tilted up from its pivot.
@@ -1560,6 +1640,7 @@ src/main/java/com/reiko/cars/
 ├── ReikoCars.java        mod entry point
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
+├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)
 ├── radio/                the car radio: its settings (CarRadio), the stations, and its menu
@@ -1596,10 +1677,10 @@ src/main/java/com/reiko/cars/
 ├── compat/jei/           the JEI plugin (only loaded when JEI is installed)
 ├── compat/patchouli/     the Car Manual's book, through Patchouli's API (only touched when Patchouli is installed)
 ├── guide/                the Car Manual: giving it on first join, and opening it (Guide)
-├── network/              packets: the GPS's places and cars, a bus stop's name and routes, a garage's settings and paying to park, pump, repair bench, mailbox, parking meter, toll, car wash, insurance, impound, rental, DMV, ice cream and road sign actions, horn, lock, hitch, siren, signals, hazards and radio, the driver's wear reports, tanker load and unload
+├── network/              packets: the GPS's places and cars, a bus stop's name and routes, a garage's settings and paying to park, pump, repair bench, mailbox, parking meter, toll, car wash, insurance, impound, rental, DMV, ice cream and road sign actions, horn, lock, hitch, siren, signals, hazards and radio, a construction machine's buttons, the driver's wear reports, tanker load and unload
 ├── registry/             blocks, items, entities, menus, recipes, sounds, data components, capabilities, creative tab
 ├── config/               server settings
-├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
+├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the construction machines' mouse buttons, outlines and loads (MachineControls, MachineLoads), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
 ├── gametest/             in-game tests
 └── dev/                  the showcases and the multiplayer play test (dev only, not in the jar)
 blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
@@ -1609,6 +1690,7 @@ tools/garage/             draws the garage remote and writes the garage doors' b
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
+tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)
 src/xaeroStubs/java/       compile-time stand-ins for the few classes of Xaero's Minimap the GPS uses (not in the jar)
 ```
 

@@ -1,0 +1,25 @@
+{
+  "name": "Excavator",
+  "icon": "reikocars:excavator",
+  "category": "reikocars:vehicles/machines",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:excavator",
+      "scale": 0.331,
+      "rotate": true,
+      "text": "$(l)1$() seat · $(l)11 mph$() · 10 buckets of diesel"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:excavator_chassis",
+      "recipe2": "reikocars:excavator_body"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:excavator_interior",
+      "text": "Digs where its driver looks and loads trucks; 64-block bucket.$(br2)Then at the Car Workbench, with $(item)Diesel Engine$() and four $(item)Crawler Track$()s."
+    }
+  ]
+}

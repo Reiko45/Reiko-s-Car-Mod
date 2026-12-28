@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Every car takes a $(thing)chassis$(), a $(thing)body$(), an $(thing)interior$(), an engine and four tires; a motorcycle two tires. Diesel trucks take a $(item)Diesel Engine$(), motorcycles a $(item)Motorcycle Engine$() and electric cars an $(item)Electric Motor$(). A trailer takes the $(item)Trailer Chassis$(), its own body and four tires.$(br2)Parts left in the workbench go back to you when you close it. With $(thing)JEI$(), each vehicle has a recipe page too."
+      "text": "Every car takes a $(thing)chassis$(), a $(thing)body$(), an $(thing)interior$(), an engine and four tires; a motorcycle two tires; an excavator or a bulldozer four $(item)Crawler Track$()s. Diesel trucks take a $(item)Diesel Engine$(), motorcycles a $(item)Motorcycle Engine$() and electric cars an $(item)Electric Motor$(). A trailer takes the $(item)Trailer Chassis$(), its own body and four tires.$(br2)Parts left in the workbench go back to you when you close it. With $(thing)JEI$(), each vehicle has a recipe page too."
     },
     {
       "type": "patchouli:crafting",

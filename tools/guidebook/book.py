@@ -46,6 +46,9 @@ def K(key):
     return f'$(k:{key if "." in key else "key.reikocars." + key})'
 
 
+ATTACK, USE = K('key.attack'), K('key.use')
+
+
 def L(entry, text):
     return f'$(l:{entry}){text}$(/l)'
 
@@ -127,16 +130,18 @@ category('vehicles/cars', 'Cars and Pickups', 'Everyday cars, SUVs and pickups.'
 category('vehicles/electric', 'Electric Vehicles', 'Cars that run on BuildCraft MJ.', 'reikocars:city_ev', 1, 'vehicles')
 category('vehicles/motorcycles', 'Motorcycles', 'Two wheels: they lean into turns.', 'reikocars:sport_bike', 2, 'vehicles')
 category('vehicles/trucks', 'Work Vehicles', 'Diesel trucks, tow trucks, vans, the tractor and the road paver.', 'reikocars:semi_truck', 3, 'vehicles')
-category('vehicles/service', 'Public Service', 'The taxi, bus, police car, ambulance and fire truck.', 'reikocars:city_bus', 4, 'vehicles')
-category('vehicles/trailers', 'Trailers', 'The semi\'s trailers, campers and livestock trailers.', 'reikocars:box_trailer', 5, 'vehicles')
+category('vehicles/machines', 'Construction', 'The excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 4, 'vehicles')
+category('vehicles/service', 'Public Service', 'The taxi, bus, police car, ambulance and fire truck.', 'reikocars:city_bus', 5, 'vehicles')
+category('vehicles/trailers', 'Trailers', 'The semi\'s trailers, campers and livestock trailers.', 'reikocars:box_trailer', 6, 'vehicles')
 category('fuel', 'Fuel and Charging', 'Gasoline, diesel and electricity: where they come from and how to sell them.', 'reikocars:gas_pump', 3)
 category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Bench, tow broken cars, wash dirty ones.', 'reikocars:repair_bench', 4)
 category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 5)
 category('roads', 'Roads and Traffic', 'Asphalt, markings, the road paver, traffic lights, cameras, parking meters and tolls.', 'reikocars:traffic_light', 6)
-category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, and parking garages.', 'reikocars:garage_door', 7)
-category('business', 'Money and Business', 'Selling cars, dealerships, loans, rentals, impound lots, insurance, the DMV and jobs.', 'reikocars:dealership', 8)
-category('services', 'Public Services', 'Bus routes, mail, emergency vehicles and the work trucks.', 'reikocars:bus_stop_sign', 9)
-category('tuning', 'Tuning and Racing', 'Upgrade kits, liveries, and race tracks.', 'reikocars:tuning_bench', 10)
+category('construction', 'Construction', 'Working the excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 7)
+category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, and parking garages.', 'reikocars:garage_door', 8)
+category('business', 'Money and Business', 'Selling cars, dealerships, loans, rentals, impound lots, insurance, the DMV and jobs.', 'reikocars:dealership', 9)
+category('services', 'Public Services', 'Bus routes, mail, emergency vehicles and the work trucks.', 'reikocars:bus_stop_sign', 10)
+category('tuning', 'Tuning and Racing', 'Upgrade kits, liveries, and race tracks.', 'reikocars:tuning_bench', 11)
 
 def off_roaders():
     """The vehicles that keep their speed off-road (CarType's off-road column), by name."""
@@ -188,7 +193,7 @@ entry('getting_started', 'workbench', 'The Car Workbench', 'reikocars:car_workbe
     craft('car_workbench'),
     image('workbench', 'Slots laid out like the car from above; parts not fitted yet show as blue ghosts.'),
     text('Every car takes a $(thing)chassis$(), a $(thing)body$(), an $(thing)interior$(), an engine and four tires; a motorcycle '
-         'two tires. Diesel trucks take a $(item)Diesel Engine$(), motorcycles a $(item)Motorcycle Engine$() and electric cars an '
+         'two tires; an excavator or a bulldozer four $(item)Crawler Track$()s. Diesel trucks take a $(item)Diesel Engine$(), motorcycles a $(item)Motorcycle Engine$() and electric cars an '
          '$(item)Electric Motor$(). A trailer takes the $(item)Trailer Chassis$(), its own body and four tires.$(br2)'
          'Parts left in the workbench go back to you when you close it. With $(thing)JEI$(), each vehicle has a recipe page too.'),
     craft('diesel_engine', 'motorcycle_engine'),
@@ -196,7 +201,7 @@ entry('getting_started', 'workbench', 'The Car Workbench', 'reikocars:car_workbe
 ], sort=2)
 
 entry('getting_started', 'advancements', 'Advancements', 'minecraft:knowledge_book', [
-    text('The mod has its own tab of $(thing)advancements$() (press ' + K('key.advancements') + '): 26 of them, starting with your first '
+    text('The mod has its own tab of $(thing)advancements$() (press ' + K('key.advancements') + '): 28 of them, starting with your first '
          'drive. Its branches: road trips, fuel, owning cars, the law, looking after a car (from a wash to a dent, a repair, a '
          'tuning kit and a race), trailers, and the driving jobs.'),
     image('advancement_toast', 'Five cars to your name: a goal reached.'),
@@ -457,6 +462,71 @@ entry('roads', 'tolls', 'Toll Gates', 'reikocars:toll_gate', [
     craft('toll_gate', 'toll_booth'),
 ], sort=4)
 
+# -- Construction --
+
+entry('construction', 'machines', 'Construction Machines', 'reikocars:excavator', [
+    text('Four machines that move earth and lift things:$(li)the ' + L('construction/excavator', 'Excavator') + ' digs and loads '
+         'trucks$(li)the ' + L('construction/bulldozer', 'Bulldozer') + ' levels the ground$(li)the '
+         + L('construction/wheel_loader', 'Wheel Loader') + ' scoops up loose earth$(li)the ' + L('construction/crane', 'Crane')
+         + ' lifts vehicles and blocks$(br2)They run on diesel, and go anywhere: rough ground doesn\'t slow them.'),
+    text('$(l)Working one:$() get in and press ' + K('hitch') + ' to start work, and again to stop. While it works, the $(l)mouse '
+         'buttons$() run the machine instead of your hands: hold ' + ATTACK + ' or ' + USE + '. What each does shows above the '
+         'dashboard, with how full the bucket is.'),
+    text('$(l)What they dig:$() earth, stone and ores, dropped as a diamond pickaxe would. Not chests or anything with things inside, '
+         'nor obsidian, bedrock, or the mod\'s own blocks (but asphalt, yes). They dig only where you may: claims and spawn '
+         'protection hold.$(br2)Each block dug burns a little diesel.'),
+    text('$(l)Trucks:$() the excavator and the wheel loader tip into a $(l)Dump Truck$(), a pickup\'s bed or a Road Paver\'s hopper, '
+         'and into chests. Drive the truck away and press ' + K('hitch') + ' to dump its load.$(br2)Tipped on the ground, earth and '
+         'stone pile up in a heap, block by block.'),
+    craft('crawler_track'),
+    text('The excavator and the bulldozer run on $(item)Crawler Track$()s: they never need tires, and turn on the spot.'),
+], sort=0, priority=True)
+
+entry('construction', 'excavator', 'The Excavator', 'reikocars:excavator', [
+    text('Press ' + K('hitch') + ' and the arm unfolds: the cab turns to face where you look, and the bucket goes there. The blocks it '
+         'would dig are outlined, in red if it can\'t.$(li)Hold ' + ATTACK + ' to $(l)dig$(): three blocks by three a bite, or '
+         'three wide and three high into a bank. Stone takes more bites.$(li)Hold ' + USE + ' to $(l)tip$() the bucket out where '
+         'you\'re looking.'),
+    image('excavator', 'Look at a truck\'s bed and tip the bucket out into it.'),
+    text('It reaches about $(l)8 blocks$() out, 6 down and 7 up, all the way round, and its bucket holds $(l)64 blocks$(). A dump '
+         'truck beside it takes many buckets.$(br2)It creeps along while it works, so a trench can be dug backing up. Fold the '
+         'arm away (' + K('hitch') + ') to drive at full speed.'),
+    image('excavator_seat', 'From the seat. The gauge under the fuel is the bucket.'),
+], sort=1)
+
+entry('construction', 'bulldozer', 'The Bulldozer', 'reikocars:bulldozer', [
+    text('Press ' + K('hitch') + ' to lower the blade, and drive. It levels the ground to the height it started at: what\'s higher is '
+         'cut away and pushed along, and dips up to 4 blocks deep are $(l)filled in$() from what it\'s pushing. It cuts a strip '
+         'wide enough to drive through, four blocks high, trees and all.'),
+    image('bulldozer', 'Out the far side of a bank, cut level.'),
+    text('$(l)Ramps:$() hold ' + ATTACK + ' to cut a ramp down as you drive, or ' + USE + ' to build one up, about one block in three. '
+         'Let go, and it carries on level from there.$(br2)$(l)Its blade$() pushes up to $(l)256 blocks$(). Past that, the rest rolls '
+         'off the ends in a ridge each side. Raise the blade to leave the pile in a heap in front.'),
+    image('bulldozer_ditch', 'Filling a ditch with what it cut from the bank.'),
+], sort=2)
+
+entry('construction', 'wheel_loader', 'The Wheel Loader', 'reikocars:wheel_loader', [
+    text('Press ' + K('hitch') + ' to lower the bucket, and drive into earth, sand, gravel, clay or snow: whatever a shovel digs, and '
+         'anything lying on the ground, goes in. The bucket holds $(l)128 blocks$(). Hold ' + ATTACK + ' to cut a ramp down.$(br2)It '
+         'doesn\'t dig stone; that\'s for the excavator and the bulldozer.'),
+    image('wheel_loader', 'Lift the bucket, drive up to a truck and tip it in.'),
+    text('Click ' + USE + ' to $(l)lift$() the bucket, high enough to clear a dump truck\'s side, and again to let it down. With it '
+         'up, hold ' + ATTACK + ' to $(l)tip$() it out: into a truck, a chest, or a heap.$(br2)It\'s quick on the road, so it\'s the '
+         'one to carry earth a short way without a truck.'),
+    image('loader_scooping', 'Driving into a pile of gravel, bucket down.'),
+], sort=3)
+
+entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
+    text('Stop on the ground and press ' + K('hitch') + ': its outriggers go down and the boom goes up. It can\'t drive again until '
+         'you fold it away.$(br2)The hook hangs over whatever you look at. Hold ' + ATTACK + ' on a vehicle or a block to $(l)pick it '
+         'up$(), look at where it should go, and hold ' + USE + ' to $(l)set it down$().'),
+    image('crane', 'A car on the hook, swinging round to where you look.'),
+    text('It reaches $(l)17 blocks$() out and about 20 up.$(li)$(l)Vehicles:$() any you have the key for, with nobody in it.$(li)'
+         '$(l)Blocks$() keep what\'s inside: a chest its things, a furnace its fire, a barrel its goods. Not doors, beds, '
+         'spawners, or this mod\'s shops and pumps.'),
+    image('crane_seat', 'The outline shows where a block will go.'),
+], sort=4)
+
 # -- Garages --
 
 entry('garages', 'doors', 'Garage Doors', 'reikocars:garage_door', [
@@ -598,7 +668,7 @@ entry('services', 'fire', 'Fire Trucks', 'reikocars:fire_truck', [
 
 entry('services', 'work_trucks', 'Work Trucks', 'reikocars:garbage_truck', [
     text('$(l)Garbage truck:$() back its hopper up to $(item)Trash Can$()s and press ' + K('hitch') + ' to empty them.$(br2)'
-         '$(l)Dump truck:$() load its bed (sneak + right-click), then ' + K('hitch') + ' tips it out.$(br2)'
+         '$(l)Dump truck:$() load its bed (sneak + right-click, or with an ' + L('construction/excavator', 'Excavator') + '), then ' + K('hitch') + ' tips it out.$(br2)'
          '$(l)Cement mixer:$() its drum sets concrete powder into concrete while the engine runs; ' + K('hitch') + ' pours it.'),
     craft('trash_can'),
     text('$(l)Ice cream truck:$() a shop on wheels. Stock its freezer (sneak + right-click), price each kind at the serving hatch, '
@@ -673,6 +743,10 @@ def plain(md):
     return md.replace('**', '').strip()
 
 
+# How long a construction machine is with its arm or blade in front, for its 3D view: it turns about its middle.
+ARMS = {'excavator': 9.6, 'bulldozer': 5.6, 'wheel_loader': 8.2, 'crane': 8.4}
+
+
 def scaled(width, height, length):
     size = max(1.0, width, height)
     default = 100.0 / size * 0.8
@@ -710,6 +784,7 @@ GROUPS = {
     'vehicles/motorcycles': ['sport_bike', 'cruiser', 'dirt_bike', 'scooter'],
     'vehicles/trucks': ['semi_truck', 'delivery_van', 'farm_tractor', 'flatbed', 'wrecker', 'garbage_truck', 'dump_truck', 'cement_mixer',
                         'ice_cream_truck', 'mail_van', 'road_paver'],
+    'vehicles/machines': ['excavator', 'bulldozer', 'wheel_loader', 'crane'],
     'vehicles/service': ['taxi', 'city_bus', 'police_car', 'ambulance', 'fire_truck'],
 }
 TRAILERS = {
@@ -732,7 +807,12 @@ SHORT = {  # shorter notes, to fit under the 3D view; the README has the full on
     'Ambulance': 'Siren; heals whoever rides in the back',
     'Fire Truck': 'Siren, water tank, fire hose and a ladder',
     'Road Paver': 'Lays a road as it\'s driven; 27-slot hopper',
+    'Excavator': 'Digs where you look and loads trucks',
+    'Bulldozer': 'Levels the ground and fills dips as it drives',
+    'Wheel Loader': 'Scoops up loose earth and tips it into trucks',
+    'Crane': 'Lifts vehicles, and blocks with what\'s in them',
 }
+TRACKED = ('excavator', 'bulldozer')
 ENGINE = {}
 for f in os.listdir(f'{RES}/data/reikocars/recipe'):
     d = json.load(open(f'{RES}/data/reikocars/recipe/{f}'))
@@ -749,7 +829,7 @@ for cat, cars in GROUPS.items():
         title = name(car)
         seats, speed, tank, notes = TABLE[title]
         w, h, l = DIMS[car]
-        scale, offset = scaled(w, h, l)
+        scale, offset = scaled(w, h, ARMS.get(car, l))
         engine, wheels = ENGINE[car]
         stats = f'$(l){seats}$() seat{"s" if seats != "1" else ""} · $(l){speed}$() · {tank}'
         note = SHORT.get(title) or plain(notes)
@@ -765,7 +845,7 @@ for cat, cars in GROUPS.items():
         else:
             pages.append(craft(chassis, None, None, None if fits(output(chassis)) else 'Chassis'))
             pages.append(craft(body, None, None, None if fits(output(body)) else 'Body'))
-        tires = 'two Tires' if wheels == 2 else 'four Tires'
+        tires = 'two Tires' if wheels == 2 else f'four {I("crawler_track")}s' if car in TRACKED else 'four Tires'
         pages.append(craft(interior, None, later + f'Then at the Car Workbench, with {I(engine)} and {tires}.',
                            None if fits(output(interior)) else 'Interior'))
         entry(cat, car, title, f'reikocars:{car}', pages, sort=n)

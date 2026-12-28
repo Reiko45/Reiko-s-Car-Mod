@@ -1,0 +1,25 @@
+{
+  "name": "Wheel Loader",
+  "icon": "reikocars:wheel_loader",
+  "category": "reikocars:vehicles/machines",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:wheel_loader",
+      "scale": 0.425,
+      "rotate": true,
+      "text": "$(l)1$() seat · $(l)25 mph$() · 12 buckets of diesel"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wheel_loader_chassis",
+      "recipe2": "reikocars:wheel_loader_body"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wheel_loader_interior",
+      "text": "Scoops up loose earth and tips it into trucks; 128-block bucket.$(br2)Then at the Car Workbench, with $(item)Diesel Engine$() and four Tires."
+    }
+  ]
+}
