@@ -107,6 +107,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerHud);
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
+        modBus.addListener(ReikoCarsClient::registerItemRenderers);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -203,6 +205,11 @@ public final class ReikoCarsClient {
         for (CarType type : CarType.PRESETS) {
             event.registerEntityRenderer(ModEntities.car(type), context -> new CarRenderer(context, type, layer(type)));
         }
+        for (CarType type : CarType.values()) {
+            if (type.isCustom()) {
+                event.registerEntityRenderer(ModEntities.car(type), context -> new com.reiko.cars.client.custom.CustomCarRenderer(context, type));
+            }
+        }
         for (TrailerType type : TrailerType.values()) {
             event.registerEntityRenderer(ModEntities.trailer(type), context -> new TrailerRenderer(context, type, layer(type)));
         }
@@ -267,6 +274,14 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
     }
 
+    private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (CarType type : CarType.values()) {
+            if (type.isCustom()) {
+                event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
+            }
+        }
+    }
+
     /** Layer 0 of a car item's icon is its paintwork, tinted the car's colour. */
     private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         for (CarType type : CarType.PRESETS) {
@@ -276,6 +291,11 @@ public final class ReikoCarsClient {
         for (TrailerType type : TrailerType.values()) {
             event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(TrailerItem.colorOf(stack, type)) : -1,
                     ModItems.trailer(type));
+        }
+        // A custom car's parts in their own paint.
+        for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+            event.register((stack, tintIndex) -> tintIndex == 0 && stack.is(net.minecraft.tags.ItemTags.DYEABLE)
+                    ? FastColor.ARGB32.opaque(com.reiko.cars.custom.CustomPartItem.color(stack)) : -1, ModItems.customPart(part));
         }
         // A key's fob in its car's paint.
         event.register((stack, tintIndex) -> {

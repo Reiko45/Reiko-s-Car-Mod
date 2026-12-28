@@ -8,7 +8,6 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.model.CarModel;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Arrays;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -67,6 +66,7 @@ final class CarWreck {
     private CarGlass shards;
     /** The car's texture with its glass taken out, for a shattered window's frame. */
     private CarGlass paneless;
+    private ResourceLocation frameTexture;
     private boolean failed;
 
     // The car being drawn.
@@ -373,6 +373,17 @@ final class CarWreck {
 
     // ---- the textures ----
 
+    /** Lets its textures go: nothing's drawn with it again. */
+    void close() {
+        CarTextures.release(scrapes);
+        if (frameTexture != null) {
+            CarTextures.release(new ResourceLocation[] {frameTexture});
+        }
+        scrapes = null;
+        frameTexture = null;
+        failed = true;
+    }
+
     private boolean load() {
         if (scrapes != null) {
             return true;
@@ -380,7 +391,7 @@ final class CarWreck {
         if (failed) {
             return false;
         }
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(source); NativeImage image = NativeImage.read(in)) {
+        try (NativeImage image = CarTextures.readForLayer(source)) {
             int w = image.getWidth();
             int h = image.getHeight();
             long noiseSeed = source.hashCode() * 31L + 7;
@@ -442,6 +453,7 @@ final class CarWreck {
             }
             ResourceLocation frameId = ReikoCars.id("dynamic/paneless/" + name);
             Minecraft.getInstance().getTextureManager().register(frameId, new DynamicTexture(frame));
+            frameTexture = frameId;
             paneless = new CarGlass(source, frameId);
             loadPanes();
             return true;

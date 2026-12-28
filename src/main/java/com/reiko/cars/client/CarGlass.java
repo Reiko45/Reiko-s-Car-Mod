@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -196,7 +195,7 @@ public final class CarGlass {
         }
         width = 1;
         height = 1;
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(texture); NativeImage image = NativeImage.read(in)) {
+        try (NativeImage image = CarTextures.read(texture)) {
             int w = image.getWidth();
             int h = image.getHeight();
             int[] sums = new int[(w + 1) * (h + 1)];

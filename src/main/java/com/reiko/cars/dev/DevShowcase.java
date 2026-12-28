@@ -198,6 +198,8 @@ public final class DevShowcase {
             galleryScript(MODE.contains(":") ? MODE.substring(MODE.indexOf(':') + 1) : "");
         } else if (MODE.startsWith("blocks")) {
             blocksScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("custom")) {
+            customScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("fleet")) {
             fleetScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else {
@@ -1194,6 +1196,100 @@ public final class DevShowcase {
             }
         }
         at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- a finished custom car on every frame, and one going together: ./gradlew runClient -Pshowcase=custom:sport_frame,stages ----
+
+    private static com.reiko.cars.custom.CustomCar custom(ServerLevel level, CarType type, com.reiko.cars.custom.Build build, double x, double z, float yaw) {
+        com.reiko.cars.custom.CustomCar car = (com.reiko.cars.custom.CustomCar) ModEntities.car(type).create(level);
+        car.moveTo(x, -60.0, z, yaw, 0.0F);
+        car.setBuild(build);
+        car.setColor(com.reiko.cars.custom.Examples.color(type));
+        car.setFuel(car.tankCapacity() * 0.6);
+        level.addFreshEntity(car);
+        return car;
+    }
+
+    /** The first {@code groups} groups of parts of the car for {@code type}. */
+    private static com.reiko.cars.custom.Build stage(CarType type, int groups) {
+        com.reiko.cars.custom.Build whole = com.reiko.cars.custom.Examples.of(type);
+        com.reiko.cars.custom.Build build = com.reiko.cars.custom.Build.EMPTY;
+        for (com.reiko.cars.custom.PartSlot slot : whole.slots()) {
+            if (switch (slot.kind.group) {
+                case MECHANICAL -> groups >= 1;
+                case WHEELS, INTERIOR -> groups >= 2;
+                default -> groups >= 3;
+            }) {
+                build = build.with(slot, whole.get(slot));
+            }
+        }
+        return build;
+    }
+
+    private static void customScript(List<String> only) {
+        List<CarType> types = new ArrayList<>();
+        for (CarType type : CarType.values()) {
+            if (type.isCustom() && (only.isEmpty() || only.contains(type.id()))) {
+                types.add(type);
+            }
+        }
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < types.size(); i++) {
+                    double[] at = place.apply(i);
+                    com.reiko.cars.custom.CustomCar car = custom(level, types.get(i), com.reiko.cars.custom.Examples.of(types.get(i)), at[0], at[1], 0.0F);
+                    car.setOwner(player);
+                    car.setPlate("RKO 427");
+                }
+                if (only.isEmpty() || only.contains("stages")) {
+                    for (int i = 0; i < 4; i++) {
+                        custom(level, CarType.CRUISER_FRAME, stage(CarType.CRUISER_FRAME, i), -6.0 + i * 4.0, 60.0, 0.0F);
+                    }
+                }
+            });
+        });
+        int t = 70;
+        for (String view : List.of("1front", "2rear")) {
+            for (int i = 0; i < types.size(); i++) {
+                CarType type = types.get(i);
+                double[] at = place.apply(i);
+                double far = Math.max(2.4, type.length * 0.85);
+                double side = view.equals("2rear") ? -1.0 : 1.0;
+                at(t, mc -> aim(mc, at[0], -60.0 + type.height * 0.45, at[1], far * 0.66, far * 0.34, side * far * 0.78));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "custom_" + type.id() + "_" + view));
+                t += FLEET_SPAN;
+            }
+        }
+        if (only.isEmpty() || only.contains("stages")) {
+            at(t, mc -> aim(mc, 0.0, -59.3, 60.0, 3.0, 4.2, 9.0));
+            at(t + 10, mc -> shot(mc, "custom_stages"));
+            t += 12;
+            for (int i = 0; i < 4; i++) {
+                int stage = i;
+                at(t, mc -> aim(mc, -6.0 + stage * 4.0, -59.5, 60.0, 0.6, 2.4, 3.2));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "custom_stage_" + stage));
+                t += FLEET_SPAN;
+            }
+        }
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                player.setGameMode(GameType.SURVIVAL);
+                for (int i = 0; i < types.size() && i < 27; i++) {
+                    player.getInventory().setItem(9 + i, com.reiko.cars.custom.Examples.stack(types.get(i)));
+                    player.getInventory().setItem(21 + i, new ItemStack(ModItems.car(types.get(i))));
+                }
+            });
+        });
+        at(t + 5, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        at(t + 25, mc -> shot(mc, "custom_slots"));
+        at(t + 32, mc -> mc.stop());
     }
 
     // ---- every block with a model, front and back, at night, and in a slot: ./gradlew runClient -Pshowcase=blocks:gas_pump,mailbox ----

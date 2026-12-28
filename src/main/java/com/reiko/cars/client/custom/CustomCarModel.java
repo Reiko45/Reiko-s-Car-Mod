@@ -1,0 +1,274 @@
+package com.reiko.cars.client.custom;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.reiko.cars.client.model.CarModel;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.Layout;
+import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.custom.PartSlot;
+import java.util.Arrays;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * A custom car, put together from its parts' shapes: every face worked out once, in a model's usual space (upside down, the
+ * ground at 1.5 blocks), and written straight out each frame. Each part's paint is its own.
+ */
+final class CustomCarModel extends CarModel {
+    /** How near (in blocks) what's under the hood and under the floor is drawn, when the hood's shut. */
+    private static final double BURIED_DISTANCE = 22.0;
+    private static final int PASSES = PartMesh.SIGNAL_RIGHT + 1;
+    /** Always drawn; only close to; and only closer still. */
+    private static final int ALWAYS = 0;
+    private static final int DETAIL = 1;
+    private static final int BURIED = 2;
+
+    private final Layout layout;
+    /** The faces that don't move, by what they're drawn as and how near they're drawn. */
+    private final Faces[][] body = new Faces[PASSES][3];
+    /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
+    private final Faces[][][] wheels = new Faces[4][2][2];
+    /** The jack stands under the corners without a wheel. */
+    private final Faces stands = new Faces();
+    /** Each slot's paint, and the frame's (the last). */
+    private final int[] colors = new int[PartSlot.values().length + 1];
+    private boolean near;
+    private boolean nearer;
+    private boolean onStands;
+    private float roll;
+    private float steer;
+
+    /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
+    private static final class Faces {
+        float[] at = new float[0];
+        short[] paint = new short[0];
+        int count;
+
+        void add(float[] corners, int slot) {
+            if (count == paint.length) {
+                paint = Arrays.copyOf(paint, Math.max(64, count * 2));
+                at = Arrays.copyOf(at, paint.length * 32);
+            }
+            System.arraycopy(corners, 0, at, count * 32, 32);
+            paint[count++] = (short) slot;
+        }
+
+        void trim() {
+            paint = Arrays.copyOf(paint, count);
+            at = Arrays.copyOf(at, count * 32);
+        }
+    }
+
+    CustomCarModel(Layout layout, CustomLook.Sheets sheets) {
+        this.layout = layout;
+        for (Faces[] pass : body) {
+            Arrays.setAll(pass, i -> new Faces());
+        }
+        for (Faces[][] wheel : wheels) {
+            for (Faces[] part : wheel) {
+                Arrays.setAll(part, i -> new Faces());
+            }
+        }
+        for (Piece piece : layout.pieces) {
+            add(piece, sheets);
+        }
+        for (int corner = 0; corner < 4; corner++) {
+            if (layout.needsStand(corner)) {
+                addStand(layout.stand(corner), sheets);
+            }
+        }
+        for (Faces[] pass : body) {
+            for (Faces faces : pass) {
+                faces.trim();
+            }
+        }
+        Arrays.fill(colors, 0xFF000000 | Fitted.PRIMER);
+    }
+
+    private void add(Piece piece, CustomLook.Sheets sheets) {
+        PartMesh mesh = piece.mesh;
+        float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
+        int slot = piece.slot == null ? colors.length - 1 : piece.slot.ordinal();
+        boolean buried = piece.slot != null && isBuried(layout, piece.slot);
+        float[] corner = new float[3];
+        float[] face = new float[32];
+        CustomLook.Sheet sheet = sheets.of(mesh, piece.slot == null ? null : layout.build.get(piece.slot));
+        for (int i = 0; i < mesh.faces; i++) {
+            if (mesh.isUpper(i) && !layout.covered) {
+                continue;
+            }
+            for (int c = 0; c < 4; c++) {
+                layout.corner(piece, i, c, corner);
+                vertex(face, c, corner[0] - hub[0], corner[1] - hub[1], corner[2] - hub[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
+                        sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0);
+            }
+            int bone = mesh.bone(i);
+            if (piece.wheel >= 0) {
+                wheels[piece.wheel][piece.rolls ? 0 : 1][bone == PartMesh.BODY ? 0 : 1].add(face, slot);
+            } else {
+                body[bone][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS].add(face, slot);
+            }
+        }
+    }
+
+    private void addStand(float[] head, CustomLook.Sheets sheets) {
+        PartMesh mesh = PartMesh.of("jack_stand", "one");
+        CustomLook.Sheet sheet = sheets.of(mesh, null);
+        float[] face = new float[32];
+        // As tall as it has to be: only its stem stretches, from the ground to the frame.
+        float tall = -mesh.min[1];
+        for (int i = 0; i < mesh.faces; i++) {
+            for (int c = 0; c < 4; c++) {
+                float y = mesh.corners[i * 12 + c * 3 + 1];
+                float up = y < -tall * 0.5F ? y + tall : head[1] + y;
+                vertex(face, c, head[0] + mesh.corners[i * 12 + c * 3], Math.max(0.0F, up), head[2] + mesh.corners[i * 12 + c * 3 + 2],
+                        sheet.u(mesh.uvs[i * 8 + c * 2]), sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), mesh.normals[i * 3], mesh.normals[i * 3 + 1],
+                        mesh.normals[i * 3 + 2], false);
+            }
+            stands.add(face, colors.length - 1);
+        }
+    }
+
+    /** One corner, from the layout's pixels (y up) to the model's blocks (y down); about its own zero if it's a wheel's. */
+    private static void vertex(float[] face, int corner, float x, float y, float z, float u, float v, float nx, float ny, float nz, boolean own) {
+        int f = corner * 8;
+        face[f] = -x / 16.0F;
+        face[f + 1] = (own ? 0.0F : 1.5F) - y / 16.0F;
+        face[f + 2] = z / 16.0F;
+        face[f + 3] = u;
+        face[f + 4] = v;
+        face[f + 5] = -nx;
+        face[f + 6] = -ny;
+        face[f + 7] = nz;
+    }
+
+    /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
+    private static boolean isBuried(Layout layout, PartSlot slot) {
+        return switch (slot) {
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
+                    && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
+            case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
+                    && layout.build.has(PartSlot.SEATS);
+            default -> false;
+        };
+    }
+
+    /** Sets it up for one car this frame: its paint, and how much of it can be seen from {@code distance} blocks. */
+    void prepare(Build build, int frameColor, double distance, boolean onStands) {
+        for (PartSlot slot : PartSlot.values()) {
+            Fitted fitted = build.get(slot);
+            colors[slot.ordinal()] = 0xFF000000 | (fitted == null ? Fitted.PRIMER : fitted.color());
+        }
+        colors[colors.length - 1] = 0xFF000000 | frameColor;
+        this.nearer = distance < BURIED_DISTANCE;
+        this.onStands = onStands;
+        this.near = distance < 48.0;
+    }
+
+    @Override
+    public void showDetail(boolean near) {
+        this.near = near;
+    }
+
+    @Override
+    public void pose(float roll, float steer) {
+        this.roll = roll;
+        this.steer = steer;
+    }
+
+    @Override
+    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        pass(PartMesh.BODY, poseStack, consumer, light, overlay, colors, 0);
+    }
+
+    @Override
+    public void renderBody(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        pass(PartMesh.BODY, poseStack, consumer, light, overlay, null, color);
+    }
+
+    @Override
+    public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
+        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, -1);
+        for (int wheel = 0; wheel < 4; wheel++) {
+            float[] hub = layout.hub(wheel);
+            poseStack.pushPose();
+            poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
+            if (wheel < 2) {
+                poseStack.mulPose(Axis.YP.rotation(-steer));
+            }
+            write(wheels[wheel][1][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
+            write(wheels[wheel][1][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
+            poseStack.mulPose(Axis.XP.rotation(roll));
+            write(wheels[wheel][0][0], poseStack.last(), wheelConsumer, light, overlay, colors, 0);
+            write(wheels[wheel][0][1], poseStack.last(), wheelConsumer, light, overlay, null, -1);
+            poseStack.popPose();
+        }
+        if (onStands) {
+            write(stands, poseStack.last(), wheelConsumer, light, overlay, null, -1);
+        }
+    }
+
+    @Override
+    public void renderTrimOnly(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        pass(PartMesh.TRIM, poseStack, consumer, light, overlay, null, color);
+    }
+
+    @Override
+    public void renderLights(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        pass(PartMesh.LIGHTS, poseStack, consumer, light, overlay, null, color);
+    }
+
+    @Override
+    public void renderSignal(boolean left, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        pass(left ? PartMesh.SIGNAL_LEFT : PartMesh.SIGNAL_RIGHT, poseStack, consumer, light, overlay, null, -1);
+    }
+
+    @Override
+    public float frontSign() {
+        return -1.0F;
+    }
+
+    @Override
+    public float leftSign() {
+        return 1.0F;
+    }
+
+    private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
+        write(body[bone][ALWAYS], poseStack.last(), consumer, light, overlay, paints, color);
+        if (near) {
+            write(body[bone][DETAIL], poseStack.last(), consumer, light, overlay, paints, color);
+        }
+        if (nearer) {
+            write(body[bone][BURIED], poseStack.last(), consumer, light, overlay, paints, color);
+        }
+    }
+
+    /** Writes {@code faces} out, in each one's part's paint from {@code paints}, or all in {@code color} if that's null. */
+    private static void write(Faces faces, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int[] paints, int color) {
+        Matrix4f matrix = pose.pose();
+        Matrix3f normals = pose.normal();
+        Vector3f point = new Vector3f();
+        Vector3f normal = new Vector3f();
+        float[] at = faces.at;
+        for (int face = 0; face < faces.count; face++) {
+            int argb = paints == null ? color : paints[faces.paint[face]];
+            int f = face * 32;
+            normals.transform(at[f + 5], at[f + 6], at[f + 7], normal);
+            for (int corner = 0; corner < 4; corner++, f += 8) {
+                matrix.transformPosition(at[f], at[f + 1], at[f + 2], point);
+                consumer.addVertex(point.x, point.y, point.z, argb, at[f + 3], at[f + 4], overlay, light, normal.x, normal.y, normal.z);
+            }
+        }
+    }
+
+    /** Whether {@code kind} is drawn on the wheels, which roll and steer. */
+    static boolean isWheel(PartKind kind) {
+        return kind == PartKind.BRAKE || kind == PartKind.RIM || kind == PartKind.TIRE;
+    }
+}

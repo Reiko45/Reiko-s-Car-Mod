@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Arrays;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -104,6 +103,13 @@ final class CarGrime {
 
     // ---- the grime textures ----
 
+    /** Lets its textures go: nothing's drawn with it again. */
+    void close() {
+        CarTextures.release(stages);
+        stages = null;
+        failed = true;
+    }
+
     private boolean load() {
         if (stages != null) {
             return true;
@@ -111,7 +117,7 @@ final class CarGrime {
         if (failed) {
             return false;
         }
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(source); NativeImage image = NativeImage.read(in)) {
+        try (NativeImage image = CarTextures.readForLayer(source)) {
             int w = image.getWidth();
             int h = image.getHeight();
             float[] coverage = new float[w * h];

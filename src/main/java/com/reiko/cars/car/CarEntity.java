@@ -2096,7 +2096,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         float steerTarget = (inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F);
         steering += (steerTarget - steering) * 0.3F;
         double pace = Math.abs(speed);
-        double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / topSpeed()));
+        double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
         float turn = (float) (steering * turnRate() * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
         if (type.isTracked()) {

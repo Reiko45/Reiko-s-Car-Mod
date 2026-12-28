@@ -7,9 +7,9 @@ import org.jetbrains.annotations.Nullable;
  * (y up from the ground, z back from the middle, the front facing -z). Written by tools/models/mounts.py; a vehicle
  * missing here (the tractor, the dirt bike) has no plates to write on.
  */
-final class PlateMounts {
+public final class PlateMounts {
     /** A plate: the height of its middle, the z of the face it's read from, and its width and height. */
-    record Mount(float y, float z, float width, float height) {
+    public record Mount(float y, float z, float width, float height) {
     }
 
     private PlateMounts() {

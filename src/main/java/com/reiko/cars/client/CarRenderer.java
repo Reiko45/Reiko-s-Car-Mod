@@ -39,6 +39,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     private final Font font;
     @org.jetbrains.annotations.Nullable
     private final PlateMounts.Mount[] plates;
+    /** Whether the plates are to be drawn whole, rather than their letters on panels the model has. */
+    private boolean platePanels;
     @org.jetbrains.annotations.Nullable
     private final LiveryMounts.Mounts livery;
     private static final ResourceLocation WHITE = ReikoCars.id("textures/misc/white.png");
@@ -56,6 +58,30 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
         this.shadowRadius = type.width * 0.55F;
+    }
+
+    /** One that draws {@code model}, a custom car put together from its parts, with {@code plates} on its bumpers. */
+    public CarRenderer(EntityRendererProvider.Context context, CarType type, CarModel model, ResourceLocation texture, PlateMounts.Mount[] plates) {
+        super(context);
+        this.model = model;
+        this.texture = texture;
+        this.glass = new CarGlass(texture);
+        this.grime = new CarGrime(texture, glass);
+        this.snowCover = new CarGrime(texture, glass, true);
+        this.wreck = new CarWreck(texture, glass, model, type);
+        this.wipers = new Wipers(model, glass, texture);
+        this.font = context.getFont();
+        this.plates = plates;
+        this.platePanels = true;
+        this.livery = null;
+        this.shadowRadius = 0.0F; // the renderer it's drawn by has one
+    }
+
+    /** Lets go of the textures it made for the car's dirt, snow and scrapes: a custom car that's changed won't need these again. */
+    public void close() {
+        grime.close();
+        snowCover.close();
+        wreck.close();
     }
 
     @Override
@@ -98,7 +124,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         int overlay = OverlayTexture.NO_OVERLAY;
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         // Crash damage (see CarWreck): every pass bends the model the same way, all but the wheels.
-        model.renderBody(poseStack, bent(wrecked, buffers.getBuffer(solid), CarWreck.SOLID), light, overlay, 0xFF000000 | car.color());
+        model.renderPaint(poseStack, bent(wrecked, buffers.getBuffer(solid), CarWreck.SOLID), light, overlay, 0xFF000000 | car.color());
         glass.draw(buffers, solid, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay));
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
@@ -245,6 +271,15 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             }
             if (!back) {
                 poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            }
+            if (platePanels) {
+                com.mojang.blaze3d.vertex.VertexConsumer panel = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+                float w = mount.width() / 32.0F;
+                float h = mount.height() / 32.0F;
+                quad(panel, poseStack.last(), -w - 0.016F, -h - 0.016F, 0.0F, w + 0.016F, -h - 0.016F, 0.0F, w + 0.016F, h + 0.016F, 0.0F,
+                        -w - 0.016F, h + 0.016F, 0.0F, 0xFF2B2E33, light, 0.0F, 0.0F, 1.0F);
+                quad(panel, poseStack.last(), -w, -h, 0.004F, w, -h, 0.004F, w, h, 0.004F, -w, h, 0.004F, 0xFFEDEFE9, light, 0.0F, 0.0F, 1.0F);
+                poseStack.translate(0.0F, 0.0F, 0.006F);
             }
             writePlate(poseStack, buffers, number, mount.width(), mount.height(), light);
             poseStack.popPose();

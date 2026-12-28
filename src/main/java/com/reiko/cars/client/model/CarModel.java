@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>A motorcycle has no right-hand wheels: {@code wheel_fl} is its front wheel and {@code wheel_rl} its back one.
  * Its front wheel sits inside a {@code fork} bone, with the forks and handlebars, and the whole fork steers.
  */
-public final class CarModel {
+public class CarModel {
     private final ModelPart body;
     private final ModelPart trim;
     @Nullable
@@ -106,6 +106,27 @@ public final class CarModel {
             steered.add(wheels[0]);
             steered.add(wheels[1]);
         }
+    }
+
+    /** For one that isn't made of bones at all, and draws everything itself: a custom car's (see {@code client.custom.CustomCarModel}). */
+    protected CarModel() {
+        this.details = List.of();
+        this.machine = null;
+        this.body = null;
+        this.trim = null;
+        this.lights = null;
+        this.fork = null;
+        this.wheels = new ModelPart[0];
+        this.twins = new ModelPart[0];
+        this.signalLeft = null;
+        this.signalRight = null;
+        this.beaconA = null;
+        this.beaconB = null;
+        this.bed = null;
+        this.drumMount = null;
+        this.drum = null;
+        this.ladder = null;
+        this.screed = null;
     }
 
     /** The {@code detail} parts anywhere in a model: what's too small to see from far away. */
@@ -250,6 +271,11 @@ public final class CarModel {
         if (beacon != null) {
             inCab(poseStack, () -> beacon.render(poseStack, consumer, light, overlay));
         }
+    }
+
+    /** The paintwork in the car's own paint, {@code color} (ARGB): a custom car's parts each have theirs. */
+    public void renderPaint(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        renderBody(poseStack, consumer, light, overlay, color);
     }
 
     /** The paintwork, tinted {@code color} (ARGB). */
