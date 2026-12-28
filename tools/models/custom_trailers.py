@@ -1094,10 +1094,10 @@ def side_curtain(m, t):
 
 def side_stock(m, t):
     """Slats to breathe through and a roof for the shade: for animals."""
-    y0, y1 = t.floor, t.floor + min(28.0, t.tall - 3.0)
+    y0, y1 = t.floor, t.floor + 35.0  # room for a horse's head
     x = t.W - 0.3
     ps = lengths(t.z0 + 0.7, t.z1 - 0.7, 14.0)
-    rows = [(0.0, 7.6), (9.4, 13.0), (14.8, 18.4)]
+    rows = [(0.0, 7.6), (9.4, 13.0), (14.8, 18.4), (20.2, 23.8)]
     for q in (-1, 1):
         for z in ps:
             m.box("body", q * x - 0.5, y0, z - 0.7, q * x + 0.5, y1 - 0.8, z + 0.7, EDGED, name="stock_post")
@@ -1114,7 +1114,8 @@ def side_stock(m, t):
     for z in (t.z0, t.z1):
         m.panel("body", [(xx, yy, z) for xx, yy in arc], PAINT, out=(0, 0, 1 if z > 0 else -1), name="stock_gable")
     m.box("body", -x, y0, t.z0, x, y0 + 13.0, t.z0 + 0.6, ribbed(4.0), name="stock_front", split=17)
-    m.box("body", -x, y0 + 14.8, t.z0, x, y0 + 18.4, t.z0 + 0.6, PAINT, name="stock_front", split=17)
+    for a, b in ((14.8, 18.4), (20.2, 23.8)):
+        m.box("body", -x, y0 + a, t.z0, x, y0 + b, t.z0 + 0.6, PAINT, name="stock_front", split=17)
     for a in (-x * 0.5, 0, x * 0.5):
         m.box("body", a - 0.6, y0, t.z0 - 0.3, a + 0.6, y1, t.z0 + 0.3, EDGED, name="stock_post")
 

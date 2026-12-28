@@ -44,9 +44,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int WIDTH = 298;
-    private static final int HEIGHT = 208;
+    private static final int HEIGHT = 222;
     private static final int LIST_X = 8;
-    private static final int LIST_Y = 37;
+    /** The groups' tabs, in two rows. */
+    private static final int TABS_Y = 18;
+    private static final int TAB_ROW = 14;
+    private static final int LIST_Y = TABS_Y + 2 * TAB_ROW + 5;
     private static final int LIST_BOTTOM = HEIGHT - 9;
     private static final int COLUMNS = 5;
     private static final int CELL = 20;
@@ -119,13 +122,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void init() {
         super.init();
-        String[] names = new String[PartKind.Group.values().length];
-        int[] widths = new int[names.length];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = "part_group.reikocars." + PartKind.Group.values()[i].name().toLowerCase(java.util.Locale.ROOT);
-            widths[i] = font.width(Component.translatable(names[i])) + 6;
-        }
-        tabs = addTabs(8, 18, names, widths, i -> openPage(PartKind.Group.values()[i]));
+        PartKind.Group[] groups = PartKind.Group.values();
+        tabs = new Button[groups.length];
+        int across = (groups.length + 1) / 2;
+        addTabRow(groups, 0, across, TABS_Y);
+        addTabRow(groups, across, groups.length, TABS_Y + TAB_ROW);
         for (Grade each : Grade.values()) {
             int width = RIGHT_WIDTH / 4;
             grades[each.ordinal()] = addRenderableWidget(Button.builder(each.displayName(), button -> grade = each)
@@ -161,6 +162,23 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         scroll = Mth.clamp(scroll, 0.0F, maxScroll());
         refresh();
+    }
+
+    /** The tabs of {@code groups} from {@code from} up to {@code to}, side by side, filling the screen's width. */
+    private void addTabRow(PartKind.Group[] groups, int from, int to, int y) {
+        int text = 0;
+        for (int i = from; i < to; i++) {
+            text += font.width(groups[i].displayName());
+        }
+        int count = to - from;
+        int spare = WIDTH - 2 * LIST_X + 1 - text;
+        int x = LIST_X;
+        for (int i = from; i < to; i++) {
+            PartKind.Group each = groups[i];
+            int width = font.width(each.displayName()) + spare * (i - from + 1) / count - spare * (i - from) / count;
+            tabs[i] = addRenderableWidget(Button.builder(each.displayName(), button -> openPage(each)).bounds(leftPos + x, topPos + y, width - 1, 13).build());
+            x += width;
+        }
     }
 
     private void openPlan() {

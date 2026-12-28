@@ -91,6 +91,10 @@ public final class Headlights {
                 want[LONG + i] = beam(level, far * LONG_BEAM[i]);
                 brightness[LONG + i] = 15;
             }
+            if ((dark || gloomy) && far > 0.0 && want[0] == null) {
+                want[0] = beam(level, REACH[0]); // with the headlights off, a light bar lights the road up close too
+                brightness[0] = BRIGHTNESS[0];
+            }
         }
         move(level, want, brightness);
     }

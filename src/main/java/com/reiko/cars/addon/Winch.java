@@ -10,6 +10,7 @@ import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.trailer.TrailerEntity;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +58,9 @@ public final class Winch {
     /** What's left of a turn of the handle, on the server. */
     private int turning;
     private double pulled;
+    /** Who set it going last. */
+    @Nullable
+    private UUID winder;
     // Where it pulls something from: whether that's getting anywhere, or has to be lifted over what's in its way.
     @Nullable
     private Vec3 before;
@@ -203,6 +207,7 @@ public final class Winch {
     }
 
     private void wind(ServerPlayer player) {
+        winder = player.getUUID();
         if (isHandCranked()) {
             turning = TURN;
             truck.setReeling(true);
@@ -392,7 +397,9 @@ public final class Winch {
         if (server && !itself) {
             pulled += step;
             if (pulled >= RESCUE && pulled - step < RESCUE) {
-                around().forEach(player -> CarAdvancements.award(player, "winched"));
+                if (winder != null && truck.level().getServer().getPlayerList().getPlayer(winder) instanceof ServerPlayer player) {
+                    CarAdvancements.award(player, "winched");
+                }
             }
         }
         if (!(moves instanceof CarEntity car ? car.isControlledByLocalInstance() : server)) {

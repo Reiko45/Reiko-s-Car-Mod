@@ -218,6 +218,10 @@ public final class DevShowcase {
             liveriesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("paint")) {
             paintScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("day", "roof", "regular"));
+        } else if (MODE.startsWith("trailers")) {
+            trailersScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("addons")) {
+            addOnsScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
@@ -1882,6 +1886,391 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.stop());
     }
 
+    // ---- trailers built by hand: ./gradlew runClient -Pshowcase=trailers[:name,...], or :stages, :road, :loaded ----
+
+    private static com.reiko.cars.custom.CustomTrailer trailer(ServerLevel level, TrailerType type, com.reiko.cars.custom.Build build, int color, double x, double z, float yaw) {
+        com.reiko.cars.custom.CustomTrailer trailer = (com.reiko.cars.custom.CustomTrailer) ModEntities.trailer(type).create(level);
+        trailer.moveTo(x, -60.0, z, yaw, 0.0F);
+        trailer.setBuild(build);
+        trailer.setColor(color);
+        level.addFreshEntity(trailer);
+        return trailer;
+    }
+
+    private static com.reiko.cars.custom.CustomTrailer trailer(ServerLevel level, String example, double x, double z, float yaw) {
+        com.reiko.cars.custom.ExampleTrailers.Example one = com.reiko.cars.custom.ExampleTrailers.get(example);
+        return trailer(level, one.type(), one.build(), one.color(), x, z, yaw);
+    }
+
+    /** {@code truck} with the example trailer {@code example} hitched to it. */
+    private static com.reiko.cars.custom.CustomTrailer hitched(ServerLevel level, String example, CarEntity truck) {
+        TrailerType type = com.reiko.cars.custom.ExampleTrailers.get(example).type();
+        net.minecraft.world.phys.Vec3 at = truck.hitchPoint(type).subtract(truck.forward().scale(type.couplerForward()));
+        com.reiko.cars.custom.CustomTrailer trailer = trailer(level, example, at.x, at.z, truck.getYRot());
+        trailer.startRiding(truck, true);
+        return trailer;
+    }
+
+    /** {@code type}'s example car, all in {@code color}, with {@code more} on it in place of what it has of the same sort. */
+    private static com.reiko.cars.custom.Build with(CarType type, String more, int color) {
+        return new Styled("", type, color, more).build();
+    }
+
+    private static void trailersScript(List<String> only) {
+        List<com.reiko.cars.custom.ExampleTrailers.Example> all = com.reiko.cars.custom.ExampleTrailers.ALL.stream()
+                .filter(example -> only.isEmpty() || only.contains(example.id())).toList();
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 5 - 2) * 14.0, (i / 5 - 1) * 20.0};
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < all.size(); i++) {
+                    trailer(player.serverLevel(), all.get(i).id(), place.apply(i)[0], place.apply(i)[1], 0.0F);
+                }
+            });
+        });
+        int t = 70;
+        for (boolean rear : new boolean[] {false, true}) {
+            for (int i = 0; i < all.size(); i++) {
+                com.reiko.cars.custom.ExampleTrailers.Example one = all.get(i);
+                double[] at = place.apply(i);
+                double far = Math.max(3.4, one.type().length * 0.92);
+                at(t, mc -> aim(mc, at[0], -59.0, at[1], far * 0.72, far * 0.36, (rear ? -1.0 : 1.0) * far * 0.74));
+                at(t + FLEET_SPAN - 1, mc -> shot(mc, "trailer_" + one.id() + (rear ? "_2rear" : "_1front")));
+                t += FLEET_SPAN;
+            }
+        }
+        if (only.isEmpty() || only.contains("stages")) {
+            // One going together: on its stands, on its wheels, with its deck, and done.
+            com.reiko.cars.custom.Build whole = com.reiko.cars.custom.ExampleTrailers.get("horses").build();
+            at(t, mc -> server(mc, player -> {
+                com.reiko.cars.custom.Build build = com.reiko.cars.custom.Build.EMPTY;
+                for (int stage = 0; stage < 4; stage++) {
+                    for (com.reiko.cars.custom.PartSlot slot : whole.slots()) {
+                        int from = switch (slot.kind) {
+                            case AXLE, COUPLER, JACK -> 1;
+                            case RIM, TIRE, DECK, TRAILER_BRAKES -> 2;
+                            default -> 3;
+                        };
+                        if (from == stage) {
+                            build = build.with(slot, whole.get(slot));
+                        }
+                    }
+                    trailer(player.serverLevel(), TrailerType.TANDEM_TRAILER_FRAME, build, 0x8C2F39, 90.0 + stage * 3.4, 0.0, 0.0F);
+                }
+            }));
+            at(t + 10, mc -> aim(mc, 94.0, -59.7, 0.0, -2.4, 4.6, 8.4));
+            at(t + 40, mc -> shot(mc, "trailer_stages"));
+            t += 42;
+        }
+        if (only.isEmpty() || only.contains("loaded")) {
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                var car = trailer(level, "car", 130.0, 0.0, 0.0F);
+                CarEntity classic = custom(level, CarType.ROADSTER_FRAME, com.reiko.cars.custom.Examples.of(CarType.ROADSTER_FRAME), 130.0, 0.0, 0.0F);
+                classic.startRiding(car, true);
+                var equipment = trailer(level, "equipment", 136.0, 0.0, 0.0F);
+                CarEntity digger = ModEntities.car(CarType.EXCAVATOR).create(level);
+                digger.moveTo(136.0, -60.0, 0.0, 0.0F, 0.0F);
+                level.addFreshEntity(digger);
+                digger.startRiding(equipment, true);
+                var utility = trailer(level, "utility", 142.0, 0.0, 0.0F);
+                for (int i = 0; i < utility.cargoRows() * 9; i++) {
+                    utility.cargo().setItem(i, new ItemStack(net.minecraft.world.item.Items.HAY_BLOCK, 64));
+                }
+                var logs = trailer(level, "logs", 148.0, 0.0, 0.0F);
+                for (int i = 0; i < logs.cargoRows() * 9; i++) {
+                    logs.cargo().setItem(i, new ItemStack(net.minecraft.world.item.Items.SPRUCE_LOG, 64));
+                }
+                var grain = trailer(level, "grain", 154.0, 0.0, 0.0F);
+                grain.setBuild(grain.build().without(com.reiko.cars.custom.PartSlot.TRAILER_TOP));
+                for (int i = 0; i < grain.cargoRows() * 9; i++) {
+                    grain.cargo().setItem(i, new ItemStack(net.minecraft.world.item.Items.WHEAT_SEEDS, 64));
+                }
+                var horses = trailer(level, "horses", 160.0, 0.0, 0.0F);
+                loadAnimals(level, horses, 160.0, 8.0, net.minecraft.world.entity.EntityType.HORSE, net.minecraft.world.entity.EntityType.HORSE,
+                        net.minecraft.world.entity.EntityType.COW);
+                int i = 0;
+                for (String gate : List.of("utility", "car", "camp", "box", "reefer", "gooseneck", "lowboy")) {
+                    trailer(level, gate, 130.0 + i++ * 6.0, 30.0, 180.0F).swingGate(true);
+                }
+            }));
+            t += 40;
+            double[][] views = {{130.0, 3.6, 2.6, -4.4}, {136.0, 5.0, 3.0, -6.0}, {142.0, 2.6, 2.4, 2.8}, {148.0, 6.0, 3.6, -6.4}, {154.0, 5.6, 5.0, -6.0}, {160.0, 4.0, 2.2, -4.0}};
+            String[] names = {"car", "digger", "hay", "logs", "grain", "horses"};
+            for (int i = 0; i < views.length; i++) {
+                double[] view = views[i];
+                String name = names[i];
+                at(t, mc -> aim(mc, view[0], -58.8, 0.0, view[1], view[2], view[3]));
+                at(t + 11, mc -> shot(mc, "trailer_loaded_" + name));
+                t += 12;
+            }
+            for (int i = 0; i < 7; i++) {
+                double x = 130.0 + i * 6.0;
+                int n = i;
+                double far = n < 3 ? 1.0 : 1.7;
+                at(t, mc -> aim(mc, x, -59.4, 30.0 + 1.6 * far, 2.6 * far, 1.7 * far, 5.0 * far));
+                at(t + 11, mc -> shot(mc, "trailer_gate_" + n));
+                t += 12;
+            }
+        }
+        if (only.isEmpty() || only.contains("road")) {
+            CarEntity[] rigs = new CarEntity[4];
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                com.reiko.cars.custom.Build pickup = com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME);
+                rigs[0] = custom(level, CarType.PICKUP_FRAME, pickup, 200.0, 0.0, 0.0F);
+                hitched(level, "horses", rigs[0]);
+                rigs[1] = custom(level, CarType.PICKUP_FRAME, with(CarType.PICKUP_FRAME, "tow_fifth", 0x24262B), 208.0, 0.0, 0.0F);
+                hitched(level, "gooseneck", rigs[1]);
+                rigs[2] = custom(level, CarType.HAULER_FRAME, with(CarType.HAULER_FRAME, "tow_fifth", 0x24262B), 216.0, 0.0, 0.0F);
+                hitched(level, "lowboy", rigs[2]);
+                rigs[3] = ModEntities.car(CarType.SEMI_TRUCK).create(level);
+                rigs[3].moveTo(224.0, -60.0, 0.0, 0.0F, 0.0F);
+                level.addFreshEntity(rigs[3]);
+                hitched(level, "reefer", rigs[3]);
+                rigs[0].setOwner(player);
+                rigs[0].setFuel(rigs[0].tankCapacity());
+            }));
+            t += 40;
+            String[] names = {"horses", "gooseneck", "lowboy", "reefer"};
+            double[] sizes = {8.0, 11.0, 14.0, 14.0};
+            for (int i = 0; i < 4; i++) {
+                double x = 200.0 + i * 8.0;
+                double far = sizes[i];
+                String name = names[i];
+                at(t, mc -> aim(mc, x, -59.0, -far * 0.33, far * 0.75, far * 0.4, far * 0.5));
+                at(t + 11, mc -> shot(mc, "trailer_road_" + name + "_1"));
+                at(t + 12, mc -> aim(mc, x, -59.2, -far * 0.2, 3.4, 1.4, 0.4));
+                at(t + 23, mc -> shot(mc, "trailer_road_" + name + "_2hitch"));
+                t += 24;
+            }
+            // And off round a bend.
+            at(t, mc -> server(mc, player -> player.startRiding(rigs[0], true)));
+            at(t + 15, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                mc.options.keyUp.setDown(true);
+            });
+            at(t + 70, mc -> mc.options.keyLeft.setDown(true));
+            at(t + 95, mc -> shot(mc, "trailer_road_driving"));
+            at(t + 96, mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.keyLeft.setDown(false);
+            });
+            t += 100;
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- winches, plows, tow gear and light bars: ./gradlew runClient -Pshowcase=addons[:looks,winch,plow,tow,night] ----
+
+    /** Trucks with something of everything on them: frame, paint and what's added. */
+    private static final List<Styled> EQUIPPED = List.of(new Styled("recovery", CarType.OFF_ROAD_FRAME, 0x4C5B3C, "winch_recovery lightbar_led tow_hook"),
+            new Styled("plow_v", CarType.PICKUP_FRAME, 0xD9A321, "plow_v lightbar_beacon tow_ball rear_bed"),
+            new Styled("wrecker", CarType.HAULER_FRAME, 0xE8E6DF, "tow_boom winch_hydraulic lightbar_beacon"),
+            new Styled("crane", CarType.PICKUP_FRAME, 0x2A4F7A, "tow_crane winch_electric lightbar_round"),
+            new Styled("highway", CarType.HAULER_FRAME, 0xD9601A, "plow_highway lightbar_beacon tow_fifth"),
+            new Styled("box", CarType.PICKUP_FRAME, 0x9C3B2E, "plow_box lightbar_spots tow_fifth"),
+            new Styled("timber", CarType.OFF_ROAD_FRAME, 0x6E4B2F, "plow_timber lightbar_lanterns winch_hand"),
+            new Styled("straight", CarType.VAN_FRAME, 0x4FA39A, "plow_straight lightbar_curved winch_rope tow_hook"));
+
+    private static void addOnsScript(List<String> only) {
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 14.0, (i / 4) * 16.0};
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < EQUIPPED.size(); i++) {
+                    Styled truck = EQUIPPED.get(i);
+                    com.reiko.cars.custom.CustomCar car = custom(player.serverLevel(), truck.type, truck.build(),
+                            place.apply(i)[0], place.apply(i)[1], 0.0F);
+                    car.setColor(truck.color);
+                    if (i % 2 == 0) {
+                        car.movePlow();
+                    }
+                }
+            });
+        });
+        int t = 70;
+        if (only.isEmpty() || only.contains("looks") || only.contains("night")) {
+            for (String view : List.of("1front", "2rear", "3night")) {
+                if (view.equals("3night")) {
+                    at(t, mc -> server(mc, player -> {
+                        player.serverLevel().setDayTime(18000);
+                        for (com.reiko.cars.custom.CustomCar car : player.serverLevel().getEntitiesOfClass(com.reiko.cars.custom.CustomCar.class, player.getBoundingBox().inflate(80.0))) {
+                            car.switchLightBar(player);
+                        }
+                    }));
+                    t += 20;
+                }
+                if (!only.isEmpty() && !only.contains("looks") && !view.equals("3night")) {
+                    continue;
+                }
+                for (int i = 0; i < EQUIPPED.size(); i++) {
+                    Styled truck = EQUIPPED.get(i);
+                    double[] at = place.apply(i);
+                    double far = truck.type.length * 0.95;
+                    double side = view.equals("2rear") ? -1.0 : 1.0;
+                    at(t, mc -> aim(mc, at[0], -59.0, at[1] + side * 0.4, far * 0.6, far * 0.36, side * far * 0.82));
+                    at(t + FLEET_SPAN + 4, mc -> shot(mc, "addon_" + truck.name + "_" + view));
+                    t += FLEET_SPAN + 5;
+                }
+            }
+        }
+        if (only.isEmpty() || only.contains("winch")) {
+            com.reiko.cars.custom.CustomCar[] truck = new com.reiko.cars.custom.CustomCar[1];
+            CarEntity[] stuck = new CarEntity[1];
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                // A car in a ditch: two down, with straight sides.
+                for (int x = 97; x <= 103; x++) {
+                    for (int z = 8; z <= 16; z++) {
+                        for (int y = -61; y >= -62; y--) {
+                            level.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                }
+                truck[0] = custom(level, CarType.PICKUP_FRAME, with(CarType.PICKUP_FRAME, "winch_electric lightbar_round", 0x24262B), 100.0, 0.0, 0.0F);
+                stuck[0] = ModEntities.car(CarType.SEDAN).create(level);
+                stuck[0].moveTo(100.0, -62.0, 13.0, 0.0F, 0.0F);
+                level.addFreshEntity(stuck[0]);
+                player.teleportTo(level, 101.5, -60.0, 6.5, 120.0F, 20.0F);
+                truck[0].setOwner(player);
+            }));
+            at(t + 20, mc -> server(mc, player -> truck[0].winch().use(player, false)));
+            at(t + 25, mc -> {
+                mc.options.hideGui = false;
+                look(mc, 102.6, -60.0, 6.6, 40.0F, 38.0F);
+            });
+            at(t + 45, mc -> shot(mc, "addon_winch_1inhand"));
+            at(t + 46, mc -> server(mc, player -> {
+                truck[0].winch().hook(player, stuck[0], BlockPos.ZERO, stuck[0].position().add(0.0, 0.5, -1.6));
+                truck[0].winch().use(player, false);
+            }));
+            at(t + 48, mc -> aim(mc, 100.0, -60.0, 6.5, 6.0, 3.6, -1.6));
+            for (int i = 0; i < 5; i++) {
+                int n = i;
+                at(t + 75 + i * 28, mc -> shot(mc, "addon_winch_" + (n + 2)));
+            }
+            t += 200;
+            at(t, mc -> mc.options.hideGui = true);
+        }
+        if (only.isEmpty() || only.contains("plow")) {
+            com.reiko.cars.custom.CustomCar[] plow = new com.reiko.cars.custom.CustomCar[1];
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(3000);
+                for (int x = 140; x <= 170; x++) {
+                    for (int z = 4; z <= 60; z++) {
+                        level.setBlock(new BlockPos(x, -60, z), Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4), 2);
+                    }
+                }
+                plow[0] = custom(level, CarType.PICKUP_FRAME, with(CarType.PICKUP_FRAME, "plow_straight lightbar_beacon", 0xD9A321), 156.5, 0.0, 0.0F);
+                plow[0].setColor(0xD9A321);
+                plow[0].setOwner(player);
+                plow[0].setFuel(plow[0].tankCapacity());
+                plow[0].movePlow();
+                plow[0].switchLightBar(player);
+                player.startRiding(plow[0], true);
+            }));
+            at(t + 20, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                mc.player.setXRot(-24.0F); // from in front, that's looking down on it
+                mc.options.keyUp.setDown(true);
+            });
+            at(t + 75, mc -> shot(mc, "addon_plow_1"));
+            at(t + 76, mc -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                mc.player.setXRot(24.0F);
+            });
+            at(t + 95, mc -> shot(mc, "addon_plow_2"));
+            at(t + 96, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.player.setXRot(14.0F);
+            });
+            at(t + 100, mc -> shot(mc, "addon_plow_3cab"));
+            at(t + 101, mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.hideGui = true;
+                server(mc, ServerPlayer::stopRiding);
+            });
+            at(t + 110, mc -> aim(mc, plow[0].getX(), -60.0, plow[0].getZ() - 5.0, 7.0, 6.0, -8.0));
+            at(t + 125, mc -> shot(mc, "addon_plow_4road"));
+            t += 127;
+        }
+        if (only.isEmpty() || only.contains("tow")) {
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                int i = 0;
+                for (String gear : List.of("tow_hook", "tow_crane", "tow_boom")) {
+                    CarType type = i == 2 ? CarType.HAULER_FRAME : CarType.PICKUP_FRAME;
+                    com.reiko.cars.custom.CustomCar truck = custom(level, type, with(type, gear, 0xD9A321), 200.0 + 9.0 * i, 0.0, 0.0F);
+                    net.minecraft.world.phys.Vec3 at = com.reiko.cars.tow.Towing.pickupPoint(truck);
+                    CarEntity towed = ModEntities.car(i == 0 ? CarType.HATCHBACK : CarType.SEDAN).create(level);
+                    towed.moveTo(at.x, -60.0, at.z - towed.carType().length / 2.0 - 0.2, 0.0F, 0.0F);
+                    level.addFreshEntity(towed);
+                    towed.startRiding(truck, true);
+                    i++;
+                }
+            }));
+            for (int i = 0; i < 3; i++) {
+                double x = 200.0 + 9.0 * i;
+                int n = i;
+                at(t + 30 + i * 24, mc -> aim(mc, x, -59.0, -2.6, 5.4, 2.4, 1.4));
+                at(t + 41 + i * 24, mc -> shot(mc, "addon_tow_" + n + "_1"));
+                at(t + 42 + i * 24, mc -> aim(mc, x, -59.4, -2.6, 2.8, 1.2, -0.3));
+                at(t + 53 + i * 24, mc -> shot(mc, "addon_tow_" + n + "_2near"));
+            }
+            t += 104;
+        }
+        if (only.isEmpty() || only.contains("hands")) {
+            // What it says when they're looked at: with empty hands, with a part, and with the wrench.
+            com.reiko.cars.custom.CustomCar[] truck = new com.reiko.cars.custom.CustomCar[2];
+            com.reiko.cars.custom.CustomTrailer[] behind = new com.reiko.cars.custom.CustomTrailer[1];
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                truck[0] = custom(level, CarType.PICKUP_FRAME, with(CarType.PICKUP_FRAME, "winch_electric plow_straight tow_ball lightbar_led", 0x2F6FB3), 260.0, 0.0, 0.0F);
+                truck[1] = custom(level, CarType.PICKUP_FRAME, with(CarType.PICKUP_FRAME, "hood_cowl", 0xB33A2F), 270.0, 0.0, 0.0F);
+                behind[0] = trailer(level, "horses", 280.0, 0.0, 0.0F);
+                truck[0].setOwner(player);
+                truck[1].setOwner(player);
+                behind[0].setOwner(player);
+            }));
+            at(t + 1, mc -> {
+                mc.options.hideGui = false;
+                hold(mc, ItemStack.EMPTY);
+            });
+            record Look(String name, int on, com.reiko.cars.custom.PartSlot slot, String part, String held, double dx, double dy, double dz) {
+            }
+            List<Look> looks = List.of(
+                    new Look("1bar", 0, com.reiko.cars.custom.PartSlot.LIGHT_BAR, "lightbar_led", "", 0.8, 0.5, 2.2),
+                    new Look("2plow", 0, com.reiko.cars.custom.PartSlot.PLOW, "plow_straight", "", 0.7, 1.2, 2.0),
+                    new Look("3winch", 1, com.reiko.cars.custom.PartSlot.WINCH, "winch_electric", "winch_electric", 0.9, 0.9, 1.8),
+                    new Look("4ball", 1, com.reiko.cars.custom.PartSlot.TOW_GEAR, "tow_ball", "tow_ball", 0.8, 1.1, -1.8),
+                    new Look("5box", 1, com.reiko.cars.custom.PartSlot.PLOW, "plow_box", "plow_box", 1.3, 1.4, 2.6),
+                    new Look("6axle", 2, com.reiko.cars.custom.PartSlot.GATE, "gate_ramp", "wrench", 2.0, 0.4, 0.4));
+            for (int i = 0; i < looks.size(); i++) {
+                Look look = looks.get(i);
+                at(t + 20 + i * 24, mc -> {
+                    hold(mc, look.held.isEmpty() ? ItemStack.EMPTY : look.held.equals("wrench") ? new ItemStack(ModItems.CAR_WRENCH.get()) : part(look.held));
+                    aimAt(mc, look.on < 2 ? truck[look.on] : behind[0], look.slot, look.part, look.dx, look.dy, look.dz);
+                });
+                at(t + 40 + i * 24, mc -> shot(mc, "addon_hands_" + look.name));
+            }
+            t += 44 + looks.size() * 24;
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
     // ---- the junkyards, barns and lone wrecks of an ordinary world, wherever it's put them: ./gradlew runClient -Pshowcase=junkyard[:seed] ----
 
     private static void junkyardScript() {
@@ -2168,7 +2557,14 @@ public final class DevShowcase {
             at(238 + i * 14, mc -> showPart(mc, id, com.reiko.cars.custom.PartKind.Group.ENGINE, com.reiko.cars.custom.Grade.STOCK));
             at(250 + i * 14, mc -> shot(mc, "bench_12_" + id));
         }
-        at(282, mc -> mc.stop());
+        List<String> trucks = List.of("tandem_trailer_frame", "axle_air", "side_stock", "tongue_winch", "plow_v", "winch_hydraulic", "tow_boom", "lightbar_beacon");
+        for (int i = 0; i < trucks.size(); i++) {
+            String id = trucks.get(i);
+            com.reiko.cars.custom.PartKind.Group page = i < 4 ? com.reiko.cars.custom.PartKind.Group.TRAILER : com.reiko.cars.custom.PartKind.Group.ADDONS;
+            at(280 + i * 14, mc -> showPart(mc, id, page, com.reiko.cars.custom.Grade.STOCK));
+            at(292 + i * 14, mc -> shot(mc, "bench_13_" + id));
+        }
+        at(292 + trucks.size() * 14, mc -> mc.stop());
     }
 
     private static int partRecipe(Minecraft minecraft, String part) {

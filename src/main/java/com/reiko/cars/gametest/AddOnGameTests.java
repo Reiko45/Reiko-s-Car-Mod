@@ -89,7 +89,6 @@ public final class AddOnGameTests {
         Vec3 stood = truck.position();
         float charge = truck.charge();
         run(helper, done, () -> {
-            helper.getLevel().addNewPlayer(player); // (joining the way tests do stops short of that)
             hook(helper, player, truck, car);
             check(helper, truck.winch().isHooked() && truck.winch().target() == car, "it's on the car");
             check(helper, truck.winchHook().at().z > 0.0 == (car.getYRot() == 0.0F && truck.getZ() < car.getZ()), "by the near end");

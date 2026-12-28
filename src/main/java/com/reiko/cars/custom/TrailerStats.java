@@ -14,6 +14,9 @@ public final class TrailerStats {
     public static final double SLOT_WEIGHT = 32.0;
     public static final double BUCKET_WEIGHT = 55.0;
 
+    /** How high stock sides are, in pixels: with room for a horse's head. */
+    private static final float STOCK = 35.0F;
+
     /** Kilograms, with nothing in it. */
     public final double mass;
     /** Kilograms it can carry, and the part that would give first. */
@@ -97,7 +100,7 @@ public final class TrailerStats {
         this.winch = build.has(PartSlot.TONGUE) && build.part(PartSlot.TONGUE).stat("shift") > 0.0F;
         this.spare = build.has(PartSlot.TONGUE, "tongue_spare");
         this.power = good(build, PartSlot.TONGUE, "tops_up");
-        this.height = (sides == null ? frame.floor : shut ? frame.floor + frame.tall - 1.4F : sides.is("side_stock") ? frame.floor + Math.min(28.0F, frame.tall - 3.0F)
+        this.height = (sides == null ? frame.floor : shut ? frame.floor + frame.tall - 1.4F : sides.is("side_stock") ? frame.floor + STOCK
                 : sides.stat("tank") > 0.0F ? frame.floor + 2.0F * Math.min(frame.width - 2.2F, 13.6F) + 1.4F : frame.floor) / 16.0F;
         this.problems = problems(frame, build);
     }

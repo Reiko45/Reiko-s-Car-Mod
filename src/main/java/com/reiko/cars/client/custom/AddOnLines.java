@@ -21,7 +21,7 @@ final class AddOnLines {
     private static final float[] SYNTHETIC = {0.94F, 0.45F, 0.10F};
     private static final float[] HOOK = {0.16F, 0.16F, 0.18F};
     private static final float[] STRAP = {0.93F, 0.72F, 0.10F};
-    private static final float THIN = 0.022F;
+    private static final float THIN = 0.032F;
     private static final double HOOK_LONG = 0.28;
 
     private AddOnLines() {
