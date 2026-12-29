@@ -482,6 +482,42 @@ def hauler(m, f):
     bed_mounts(m, f, x, up, 6, mat)
 
 
+def monster(m, f):
+    """A truck's frame hung in a cage of tubes, with the axles a long way down on bars as long as a leg."""
+    mat = coated((40, 41, 46), 0.07)
+    cage = coated((214, 190, 40), 0.05)
+    x, y, up = ladder(m, f, mat, hw=1.0, hh=1.3)
+    s, hub = f.size, f.hub
+    bed_mounts(m, f, x, up, 4, mat)
+    za, zb = f.axles
+    low, xl = 0.6, 7.4
+    # The cage under it: a tube each side, up at both ends, and crossed between.
+    pts = [(xl - 1.0, up - 2.0, f.nose + 2.2), (xl, low + 1.4, za - 3.0), (xl, low, za + 9.0), (xl, low, zb - 9.0), (xl, low + 1.4, zb + 3.0), (xl - 1.0, up - 1.4, f.tail - 2.4)]
+    for q in (-1, 1):
+        for a, b in zip(pts, pts[1:]):
+            tube(m, (q * a[0], a[1], a[2]), (q * b[0], b[1], b[2]), 0.62, cage)
+        zs = np.linspace(za + 9.0, zb - 9.0, 5)
+        for i, z in enumerate(zs):
+            tube(m, (q * xl, low, z), (q * (x + 0.4), y - 1.0, z), 0.42, cage)
+            if i:
+                tube(m, (q * xl, low if i % 2 else y - 1.0, zs[i - 1]), (q * xl, y - 1.0 if i % 2 else low, z), 0.34, cage)
+        for z, d in ((za, 1), (zb, -1)):  # what the shocks hang from
+            for e in (-1, 1):
+                tube(m, (q * (x + 0.6), up - 0.6, z + e * 4.4), (q * 9.0, 11.4, z + e * 1.6), 0.5, cage)
+            m.box("trim", q * 9.0 - 1.1, 11.0, z - 3.0, q * 9.0 + 1.1, 11.6, z + 3.0, cage, name="shock_hoop")
+            for e in (-1.9, 1.9):
+                bolt(m, q * 9.0, 11.7, z + e)
+            m.box("trim", q * xl - 0.8, low - 1.0, z + d * 9.0 - 0.9, q * xl + 0.8, low + 0.9, z + d * 9.0 + 0.9, mat, name="link_bracket")
+    for z in (za + 9.0, (za + zb) / 2, zb - 9.0):
+        tube(m, (-xl, low, z), (xl, low, z), 0.55, cage)
+    m.box("trim", -5.0, low - 0.9, za + 11.0, 5.0, low - 0.5, zb - 11.0, M.tread_plate(), name="belly_plate", split=13)
+    # Nitrogen bottles for the shocks, and a tow eye each end: they don't always drive home.
+    for q in (-1, 1):
+        P.tube(m, "trim", (q * 4.4, low + 1.6, -3.0), (q * 4.4, low + 1.6, 4.0), 1.0, M.flat((60, 120, 200), 0.04), 10, "bottle", "nbottle")
+        P.tube(m, "trim", (q * 4.4, low + 1.6, 4.0), (q * 4.4, low + 1.6, 4.8), 0.4, M.steel, 6, "bottle_neck", "nneck")
+    P.tow_hook(m, 0, up - 1.6, f.nose + 0.8, M.flat((206, 34, 34), 0.03))
+
+
 def van(m, f):
     mat = coated((70, 74, 82), 0.07, holes=6.0)
     x, y, up = ladder(m, f, mat, x=6.8, rungs=7)
@@ -600,7 +636,7 @@ def cinder_blocks(m):
 
 
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
-          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster}
+          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster}
 
 
 def frame(m, f):

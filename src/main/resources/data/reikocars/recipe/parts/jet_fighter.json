@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/diamond",
+      "count": 2
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "reikocars:jet_fighter"
+  }
+}

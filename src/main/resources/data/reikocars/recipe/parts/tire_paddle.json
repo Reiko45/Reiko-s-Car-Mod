@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "reikocars:tire",
+      "count": 3
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:tire_paddle"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 12
+    },
+    {
+      "tag": "c:dyes/red",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:track_spiked"
+  }
+}

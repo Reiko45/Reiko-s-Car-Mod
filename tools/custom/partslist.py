@@ -75,6 +75,17 @@ And what's bolted on a truck (com.reiko.cars.addon):
   deep     how deep a drift it goes through without slowing, in blocks
   ball, strap, lift, fifth   1 for tow gear that tows trailers on a ball, cars on a strap, cars lifted, trailers on a fifth wheel
   beam     how far off a light bar lights the road, in blocks             amber   1 if it's a warning light
+
+And what makes it a wild one (com.reiko.cars.wild):
+
+  crush    how hard it presses on a car it drives over, 0 to 1: for tires, on a monster truck's frame alone; and for tracks
+  slow     top speed lost to dragging a track round, as a share
+  float    the kilograms a hull keeps up      swim    the speed something pushes it through the water at, in blocks a tick
+  helm     how well it steers there (1)       paddles  what a tire does as a paddle, as a share of its own speed
+  thrust   what a jet adds to its speed each tick, in blocks a tick                         fastest  and the most it gets it up to
+  spool    ticks it takes to wind up          thirst  fuel burned, against an ordinary engine flat out
+  blast    how far off the hot end's felt, in blocks      after   1 for an afterburner
+  axis     how high a jet's middle is over its feet, in pixels      nozzle  how wide its end is      pair    how far out each of two is
 """
 
 import bikeslist
@@ -112,6 +123,7 @@ FRAMES = {
     "buggy_frame": ("Tube Buggy Frame", 170, "14 iron, 6 bars, 2 iron_gear", "Bent tube and not much else, with its engine behind the seats."),
     "limo_frame": ("Stretch Limo Frame", 520, "34 iron, 6 iron_gear", "Eight seats, in four rows. Give it plenty of engine."),
     "pickup_frame": ("Pickup Frame", 340, "22 iron, 4 iron_gear", "A ladder frame with a cab for two and room for a bed. Tows small trailers."),
+    "monster_frame": ("Monster Truck Frame", 640, "2 iron_block, 18 iron, 6 iron_gear", "A truck's frame hung in a cage of tubes, on axles made for tires as tall as you are."),
     "off_road_frame": ("Off-Road Frame", 360, "24 iron, 5 iron_gear", "Stands tall on big wheels, with four seats. Tows small trailers."),
     "hauler_frame": ("Heavy Hauler Frame", 520, "4 iron_block, 8 iron, 6 iron_gear", "Doubled rails and a tow hitch. Pulls any small trailer without slowing much."),
     "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
@@ -135,7 +147,7 @@ CAR_NAMES = {
     "gooseneck_trailer_frame": "Custom Gooseneck", "semi_trailer_frame": "Custom Semi Trailer", "lowboy_trailer_frame": "Custom Lowboy",
     "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
     "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
-    "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van",
+    "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van", "monster_frame": "Custom Monster Truck",
     "trike_frame": "Custom Three-Wheeler", "roadster_frame": "Custom Roadster",
 }
 
@@ -222,6 +234,7 @@ PARTS = {
     "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4, reach=3, sink=2.2), "Rides on bags of air: let it down or pump it up as you drive."),
     "suspension_hydraulic": ("Hydraulics", 58, "10 iron, 4 copper, 1 piston, 2 gold_gear, 4 redstone", dict(turn=-.05, carry=.05, up=4, down=4, reach=7, sink=2.5, hops=1), "Pumps and chrome rams. Raise it, drop it, lean it over, or bounce it off the ground."),
     "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
+    "suspension_monster": ("Monster Suspension", 120, "16 iron, 2 iron_gear, 4 slime", dict(lift=1.0, turn=-.06, rough=.4, carry=.05, drag=.03), "Four shocks a corner on bars as long as a leg. It's for landing, not for riding."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
     "sway_bar_race": ("Race Sway Bars", 8, "4 iron, 1 gold_gear", dict(turn=.09), "Thicker, and adjustable."),
@@ -234,6 +247,7 @@ PARTS = {
     "rim_hubcap": ("Hubcap Wheel", 10, "3 iron, 1 nugget", dict(), "A steel wheel in its Sunday best."),
     "rim_wire": ("Wire Wheel", 8, "2 iron, 4 nugget", dict(), "Dozens of thin bright spokes."),
     "rim_turbofan": ("Turbofan Wheel", 8, "3 iron, 1 white", dict(cool=.01), "Flat white blades that fan the brakes."),
+    "rim_monster": ("Planetary Wheel", 26, "7 iron, 1 iron_gear, 2 nugget", dict(rough=.02), "The last of the gears are in the hub, and the tire's bolted on. It isn't going anywhere."),
     "rim_beadlock": ("Beadlock Wheel", 12, "4 iron, 2 nugget", dict(rough=.015), "A ring of bolts holds the tire on."),
     "rim_five_spoke": ("Five-Spoke Wheel", 7, "3 iron, 1 copper", dict(), "Five straight spokes."),
     "rim_ten_spoke": ("Ten-Spoke Wheel", 6, "3 iron, 1 copper", dict(), "Ten thin spokes."),
@@ -247,6 +261,8 @@ PARTS = {
     "tire_sport": ("Sport Tire", 8, "1 tire, 1 slime", dict(grip=1.12, snow=-.12), "Sticky on a dry road."),
     "tire_slick": ("Racing Slick", 8, "1 tire, 2 slime", dict(grip=1.26, wet=-.35, snow=-.25, rough=-.05), "No tread at all. Glorious until it rains."),
     "tire_all_terrain": ("All-Terrain Tire", 10, "2 tire", dict(grip=.98, wet=.05, snow=.08, rough=.09), "Road one day, dirt the next."),
+    "tire_monster": ("Monster Tire", 34, "4 tire, 2 slime", dict(grip=.92, wet=.06, snow=.12, rough=.22, crush=.35, paddles=.10), "Off a machine for spreading muck. On a monster truck's frame, cars are something it drives over."),
+    "tire_paddle": ("Paddle Tire", 16, "3 tire, 1 slime", dict(grip=.80, wet=-.04, snow=.24, rough=.26, paddles=.22), "Smooth, but for the scoops. Throws sand, snow and water behind it, and the car the other way."),
     "tire_mud": ("Mud Tire", 12, "2 tire, 1 slime", dict(grip=.88, wet=.04, snow=.1, rough=.16), "Great big lugs. They hum on asphalt."),
     "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02), "Metal studs that bite into ice."),
 }
@@ -594,6 +610,27 @@ PARTS |= {
     "lightbar_round": ("Rally Lamps", 12, "4 iron, 4 glass, 2 glowstone, 1 redstone", dict(beam=24, current=.02), "Four round ones on a tube. The moths will talk."),
     "lightbar_spots": ("Searchlights", 11, "4 iron, 2 glass, 2 glowstone, 1 iron_gear", dict(beam=36, current=.02), "Two, on swivels. They see a long way and not much to the sides."),
     "lightbar_beacon": ("Amber Warning Light", 5, "2 iron, 2 glass, 1 yellow, 2 redstone", dict(amber=1, current=.005), "For road crews, plow drivers, and anyone who'd like to look busy."),
+    "rollers_tank": ("Tank Track Frame", 340, "2 iron_block, 12 iron, 5 iron_gear", dict(drag=.05, armor=.05), "One side of a tank: a sprocket, an idler and big road wheels on arms. Takes the place of both wheels on its side."),
+    "rollers_sport": ("Sprung Track Frame", 230, "16 iron, 4 iron_gear, 4 slime", dict(drag=.03, turn=.10, rough=.1), "Lots of little wheels, each on a shock of its own. Lighter, and quicker to turn."),
+    "rollers_half": ("Half-Track Frame", 170, "12 iron, 3 iron_gear", dict(drag=.03), "For the back wheel on its side only. The front ones stay, and steer."),
+    "track_rubber": ("Rubber Track", 110, "5 tire, 2 slime", dict(grip=1.05, wet=.08, snow=.14, rough=.4, slow=.22), "One endless band. Easy on the road, and on the ears."),
+    "track_steel": ("Steel Tank Track", 260, "2 iron_block, 8 iron, 4 nugget", dict(grip=.92, wet=.04, snow=.08, rough=.5, slow=.40, crush=.8, armor=.04), "Cast shoes pinned end to end. Drives over cars, and doesn't notice."),
+    "track_snow": ("Snowcat Track", 120, "4 tire, 8 iron", dict(grip=.88, wet=.06, snow=.42, rough=.45, slow=.28, paddles=.12), "Wide belts with an aluminum bar across every one. Made for the top of a mountain."),
+    "track_spiked": ("Spiked War Track", 290, "3 iron_block, 12 nugget, 1 red", dict(grip=.98, wet=.05, snow=.30, rough=.5, slow=.44, crush=1.0, armor=.06), "Steel, and then more steel, pointing outward."),
+    "hull_boat": ("Boat Hull", 130, "16 iron, 2 slime, 1 white", dict(float=2300, drag=.06), "A tub under the whole car, with a bow on the front. Remember the drain plugs."),
+    "hull_pontoons": ("Pontoons", 170, "18 iron, 1 iron_gear", dict(float=2900, drag=.10, turn=-.04), "A pair of aluminum floats off a party barge."),
+    "hull_collar": ("Inflatable Collar", 45, "8 leather, 4 slime, 4 string", dict(float=1750, drag=.08, armor=.05), "All the way round, with a rope to hang on to. Keep it away from cacti."),
+    "hull_drums": ("Oil Drum Raft", 230, "14 iron, 8 planks, 6 string", dict(float=3400, drag=.16, turn=-.06), "Oil drums, planks, and all the rope there was. Floats anything."),
+    "waterdrive_prop": ("Propeller", 30, "3 copper, 3 iron, 1 iron_gear", dict(swim=.40, helm=1.0), "One bronze screw off the back of the gearbox, and a rudder."),
+    "waterdrive_twin": ("Twin Propellers", 52, "8 iron, 2 iron_gear, 1 yellow", dict(swim=.50, helm=1.25), "Two of them in rings, turning opposite ways."),
+    "waterdrive_jet": ("Water Jet", 60, "8 iron, 1 gold_gear, 1 iron_gear", dict(swim=.66, helm=1.5), "Sucks the water in underneath and throws it out at the back. Nothing sticks out to catch on the bottom."),
+    "waterdrive_paddle": ("Paddle Wheel", 95, "10 planks, 6 iron, 1 iron_gear", dict(swim=.32, helm=.8), "A riverboat's. It gets there, and everybody sees it get there."),
+    "waterdrive_outboard": ("Outboard Motor", 48, "7 iron, 2 iron_gear, 1 red", dict(swim=.46, helm=1.3), "Clamp it on, and pull the cord."),
+    "jet_pulse": ("Pulse Jet", 40, "10 iron, 1 blaze, 2 redstone", dict(thrust=.016, fastest=1.5, spool=12, thirst=3.0, blast=4, axis=3.4, nozzle=1.35, loud=1.0, drag=.02), "A pipe with a flap at the front of it. Nothing else to go wrong, and nothing at all to stop it being heard."),
+    "jet_turbojet": ("Turbojet", 130, "1 iron_block, 8 iron, 2 gold_gear, 2 blaze", dict(thrust=.024, fastest=1.8, spool=50, thirst=3.6, blast=6, axis=4.6, nozzle=1.9, loud=1.0, drag=.04), "Off a trainer that didn't need it any more."),
+    "jet_twin": ("Twin Turbojets", 170, "1 iron_block, 12 iron, 3 gold_gear, 3 blaze", dict(thrust=.031, fastest=1.95, spool=40, thirst=4.6, blast=6, axis=3.6, nozzle=1.2, pair=2.9, loud=1.05, drag=.05), "Two little ones, in pods. If one's good, then."),
+    "jet_turbofan": ("Airliner Turbofan", 330, "3 iron_block, 3 gold_gear, 1 diamond_gear, 2 blaze", dict(thrust=.036, fastest=1.9, spool=90, thirst=2.8, blast=7, axis=6.2, nozzle=2.0, loud=.85, drag=.10), "The mouth's as wide as the roof. Slow to wind up, easy on fuel, and loose hats go in it."),
+    "jet_fighter": ("Afterburning Fighter Jet", 260, "2 iron_block, 4 gold_gear, 2 diamond_gear, 6 blaze", dict(thrust=.055, fastest=2.4, spool=60, thirst=8.0, blast=10, axis=5.0, nozzle=2.7, loud=1.25, after=1, drag=.05), "Somebody signed for it. Nobody will say who."),
     "lightbar_lanterns": ("Barn Lanterns", 8, "3 iron, 3 glass, 2 planks, 2 glowstone", dict(beam=14, current=0), "Three on a beam. They won't blind anybody."),
 }
 
@@ -620,6 +657,8 @@ KINDS = {
     "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),
     "top": ("trailer_top", "Trailer Tops"), "tongue": ("tongue", "Tongue Extras"), "tlight": ("trailer_lights", "Trailer Lights"),
     "winch": ("winch", "Winches"), "plow": ("plow", "Snow Plows"), "tow": ("tow_gear", "Tow Gear"), "lightbar": ("light_bar", "Working Light Bars"),
+    "rollers": ("rollers", "Track Frames"), "track": ("track", "Tracks"), "hull": ("hull", "Hulls and Floats"), "waterdrive": ("water_drive", "Propellers and Water Jets"),
+    "jet": ("jet", "Jet Engines"),
 }
 
 

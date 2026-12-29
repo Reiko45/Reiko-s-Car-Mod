@@ -547,8 +547,8 @@ def shaft(m, a, b, r, mat):
 
 def half_shafts(m, f, axle, w=None):
     """From the middle out to each wheel."""
-    s = f.size
-    y, z = s.r, f.axles[axle]
+    s = f.on
+    y, z = f.hub, f.axles[axle]
     for q in (-1, 1):
         m.rod("trim", (q * 1.6, y, z), (q * (s.track - 1.6), y, z), 0.42, M.steel, "axle", square=False)
         for x in (2.4, s.track - 2.4):
@@ -563,7 +563,7 @@ def gearbox_end(f):
 def drive_shaft(m, f, r, mat):
     y = heights(f) + 2.6
     if f.rear_engine:
-        joint(m, 0, f.size.r, f.axles[1] - 1.8)
+        joint(m, 0, f.hub, f.axles[1] - 1.8)
         return
     a, b = f.engine + 12.4, f.diff - 2.4
     if f.single:
@@ -571,15 +571,15 @@ def drive_shaft(m, f, r, mat):
     if b - a > 24:  # in two halves, with a bearing between
         mid = (a + b) / 2
         shaft(m, (0, y, a), (0, y - 0.6, mid), r, mat)
-        shaft(m, (0, y - 0.6, mid), (0, f.size.r, b), r, mat)
+        shaft(m, (0, y - 0.6, mid), (0, f.hub, b), r, mat)
         m.box("trim", -1.6, y - 1.8, mid - 0.6, 1.6, y + 0.4, mid + 0.6, M.black, name="centre_bearing")
     elif b > a + 1:
-        shaft(m, (0, y, a), (0, f.size.r, b), r, mat)
+        shaft(m, (0, y, a), (0, f.hub, b), r, mat)
 
 
 def chain(m, f):
     """From the differential back to the one wheel behind it."""
-    y, a, b = f.size.r, f.diff, f.axles[1]
+    y, a, b = f.hub, f.diff, f.axles[1]
     links = M.on(M.flat((92, 94, 100), 0.10), M.slats((132, 134, 140), (52, 53, 57), 0.5, 0.25, vertical=True))
     for x, z, r in ((2.9, a, 1.0), (2.9, b, 2.1)):
         P.tube(m, "trim", (x - 0.16, y, z), (x + 0.16, y, z), r, M.brushed((196, 199, 206)), 12, "sprocket", "sprocket%s" % r)
@@ -590,7 +590,7 @@ def chain(m, f):
 
 def drive_front(m, f):
     half_shafts(m, f, 0)
-    y, z = f.size.r, f.axles[0]
+    y, z = f.hub, f.axles[0]
     m.box("trim", -2.0, y - 1.4, z - 1.4, 2.0, y + 1.2, z + 1.4, ALU, name="transaxle")
     P.tube(m, "trim", (-2.2, y, z), (2.2, y, z), 1.7, ALU, 10, "transaxle", "transaxle")
 
@@ -610,7 +610,7 @@ def transfer(m, f, mat, lever=False):
     P.tube(m, "trim", (2.2, y - 0.6, z - 2.2), (2.2, y - 0.6, z + 1.8), 1.2, mat, 8, "transfer_case", "tcase")
     a = f.axles[0] + 2.0
     if z - 2.4 > a + 2:
-        shaft(m, (2.4, y - 0.8, z - 2.6), (1.6, f.size.r, a), 0.5, M.steel)
+        shaft(m, (2.4, y - 0.8, z - 2.6), (1.6, f.hub, a), 0.5, M.steel)
     if lever:
         m.rod("trim", (2.0, y + 1.2, z), (2.4, y + 5.6, z + 0.8), 0.2, M.chrome, "transfer_lever")
         m.box("trim", 1.9, y + 5.2, z + 0.4, 2.9, y + 6.2, z + 1.4, M.flat((206, 34, 36), 0.03), name="transfer_lever")
@@ -620,16 +620,16 @@ def drive_all(m, f):
     drive_shaft(m, f, 0.62, M.steel)
     transfer(m, f, ALU)
     half_shafts(m, f, 0)
-    y, z = f.size.r, f.axles[0]
+    y, z = f.hub, f.axles[0]
     P.tube(m, "trim", (0.4, y, z - 1.3), (0.4, y, z + 1.6), 1.5, ALU, 8, "front_differential", "fdiff")
 
 
 def drive_four(m, f):
     """The truck's kind: a solid front axle, and a lever for the transfer case."""
-    s = f.size
+    s = f.on
     drive_shaft(m, f, 0.75, M.iron)
     transfer(m, f, IRON, True)
-    y, z = f.size.r, f.axles[0]
+    y, z = f.hub, f.axles[0]
     P.tube(m, "trim", (-(s.track - 2.0), y, z), (s.track - 2.0, y, z), 0.8, IRON, 8, "axle_housing", None)
     P.lathe(m, "trim", (1.6, y, z), [(-1.8, 0.9), (-0.9, 1.9), (0.9, 1.9), (1.7, 1.0)], 10, IRON, "axle_housing")
     P.roundel(m, "trim", (1.6, y, z - 1.8), 2, -1, 1.0, IRON, "axle_housing")
@@ -811,11 +811,11 @@ def knuckle(m, s, mat=None):
 
 
 def top(s):
-    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6}[s.id]
+    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6, "x": 13.0}[s.id]
 
 
 def shock(m, s, spring, body, h, r=0.95, turns=5, adjust=None, foot=-1.0):
-    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1}[s.id]
+    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1, "x": 8.8}[s.id]
     for q in (-1, 1):
         m.rod("trim", (q * x, foot, 0), (q * xt, h, 0), 0.42, body, "shock", square=False)
         lean = (x - xt) * q * ((h - 0.3) - (foot + 1.0)) / (h - foot)
@@ -884,6 +884,27 @@ def suspension_lift(m, s):
             m.rod("trim", (q * (s.track - 3.8), -0.4, d * 1.6), (q * (s.track - 5.2), top(s) + 1.4, d * 0.9), 0.5, M.flat((236, 238, 240), 0.04), "shock", square=False)
             m.rod("trim", (q * (s.track - 4.4), top(s) * 0.45, d * 1.3), (q * (s.track - 5.2), top(s) + 1.4, d * 0.9), 0.62, red, "shock_boot", square=False)
         coil(m, q * (s.track - 6.0), 0.8, top(s) + 0.6, 0, 1.1, M.flat((44, 128, 72), 0.04), 6)
+
+
+def suspension_monster(m, s):
+    """An axle on four long bars, and four shocks a corner as long as they'll go: for landing on, not for riding on."""
+    k = 1.7 if s.r > 10 else 1.0
+    h = top(s) + (0.0 if k > 1 else 1.6)
+    paint, blue = M.flat((216, 218, 224), 0.05), M.flat((36, 98, 206), 0.04)
+    solid_axle(m, s, 0.95 * k, M.flat((52, 54, 60), 0.06))
+    P.tube(m, "trim", (0, 0, -1.6 * k), (0, 0, 1.6 * k), 1.9 * k, M.flat((52, 54, 60), 0.06), 10, "axle_center", None)
+    for q in (-1, 1):
+        x, xt = s.track - (7.0 if k > 1 else 4.0), 9.0 if k > 1 else s.track - 5.2
+        P.tube(m, "trim", (q * (s.track - 3.2 * k), 0, 0), (q * (s.track - 1.6 * k), 0, 0), 1.7 * k, paint, 10, "axle_planet", None)
+        for d in (-1, 1):
+            # the bars, from under and over the axle to the frame's middle
+            m.rod("trim", (q * (x - 0.6), -0.9 * k, d * 0.8), (q * 7.4, 0.4 + (2.2 if k > 1 else 0.0), d * 8.8), 0.40 * k ** 0.5, paint, "link", square=False)
+            for e in (0.55, 1.5):
+                a, b = (q * x, 0.6, d * e * 1.1 * k), (q * xt, h, d * e * 0.9 * k)
+                m.rod("trim", a, b, 0.24 * k, M.chrome, "shock_rod", square=False)
+                c = [a[i] + (b[i] - a[i]) * 0.44 for i in range(3)]
+                m.rod("trim", c, b, 0.46 * k, blue, "shock", square=False)
+        m.rod("trim", (q * (x - 0.8), 0.2, 0), (q * (xt - 0.6), h * 0.72, 0), 0.16, M.flat((226, 60, 40), 0.05), "limit_strap")
 
 
 def suspension_air(m, s):
@@ -993,10 +1014,11 @@ PARTS |= {
     "diff_open": one(differential, IRON, IRON), "diff_limited": one(differential, CAST, M.flat((176, 34, 36), 0.05)), "diff_locking": one(differential, ALU, M.brushed((200, 203, 210)), True),
     "exhaust_stock": ("frame", exhaust_stock), "exhaust_dual": ("frame", exhaust_dual), "exhaust_straight": ("frame", exhaust_straight), "exhaust_side": ("frame", exhaust_side),
     "exhaust_stacks": ("frame", exhaust_stacks), "exhaust_titanium": ("frame", exhaust_titanium),
-    "steering_manual": ("size", lambda m, s: steering(m, s, IRON, M.iron, box=True)), "steering_power": ("size", lambda m, s: steering(m, s, ALU, M.iron, True)),
-    "steering_quick": ("size", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
+    "steering_manual": ("steer", lambda m, s: steering(m, s, IRON, M.iron, box=True)), "steering_power": ("steer", lambda m, s: steering(m, s, ALU, M.iron, True)),
+    "steering_quick": ("steer", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
     "suspension_leaf": ("axle", suspension_leaf), "suspension_stock": ("axle", suspension_stock), "suspension_lowered": ("axle", suspension_lowered),
     "suspension_coilover": ("axle", suspension_coilover), "suspension_air": ("axle", suspension_air), "suspension_lift": ("axle", suspension_lift),
+    "suspension_monster": ("axle", suspension_monster),
     "suspension_heavy": ("axle", suspension_heavy), "suspension_hydraulic": ("axle", suspension_hydraulic),
     "sway_bar_steel": ("axle", lambda m, s: sway_bar(m, s, 0.32, M.black, M.rubber)), "sway_bar_race": ("axle", lambda m, s: sway_bar(m, s, 0.45, M.flat((206, 40, 36), 0.04), M.brushed((200, 203, 210)))),
     "brake_drum": one(brake_drum), "brake_disc": one(brake_disc), "brake_sport": one(brake_sport), "brake_ceramic": one(brake_ceramic),

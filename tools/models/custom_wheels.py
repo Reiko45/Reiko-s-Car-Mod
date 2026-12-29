@@ -9,6 +9,13 @@ import parts as P
 from kit import S, grain, noise, smooth
 
 RIM = 0.66  # of the tire's radius
+
+
+def rim(r):
+    """How big a rim is in a tire of radius `r`: a monster truck's are nearly all tire."""
+    return r * (0.46 if r > 10 else RIM)
+
+
 ZERO = np.zeros(3)
 PAINT = (236, 236, 238)
 
@@ -65,10 +72,15 @@ def treadface(kind, half):
     return f
 
 
+def round_(r):
+    """How many flats a tire's made of."""
+    return 16 if r < 6.5 else 20 if r < 10 else 26
+
+
 def tire(kind, letters=None, band=None, wide=1.0, lugs=0.0, square=0.3, bald=False):
     def f(m, r):
-        R, h = r * RIM, D.TREAD[r] * wide / 2
-        n = 16 if r < 6.5 else 20
+        R, h = rim(r), D.TREAD[r] * wide / 2
+        n, q = round_(r), max(1.0, r / 7)
         m.ring("trim", ZERO, r - 1.1, r, h - square, n, {"*": M.rubber, "up": treadface("road" if kind == "mud" else kind, h - square)}, 0, "tire_tread", "tread")
         w = wall(r, R, letters, band, bald)
         P.disc(m, "trim", ZERO, -h, r - 0.12, w, R - 0.1, "wall", "tire_wall")
@@ -77,23 +89,57 @@ def tire(kind, letters=None, band=None, wide=1.0, lugs=0.0, square=0.3, bald=Fal
             for i in range(n):
                 with m.placed((-360.0 * (i + 0.5) / n, 0, 0)):
                     s = 1 if i % 2 else -1
-                    m.box("trim", s * h * 0.42 - h * 0.52, r - 0.1, -0.6, s * h * 0.42 + h * 0.52, r + lugs, 0.6, M.flat((33, 33, 35), 0.08), name="tire_lug", share="lug%d" % s)
-                    m.box("trim", s * h - 0.18, r - 1.1, -0.45, s * h + 0.18, r + lugs, 0.45, M.flat((33, 33, 35), 0.08), name="tire_lug", share="sidelug%d" % s)
+                    m.box("trim", s * h * 0.42 - h * 0.52, r - 0.1, -0.6 * q, s * h * 0.42 + h * 0.52, r + lugs * q, 0.6 * q, M.flat((33, 33, 35), 0.08), name="tire_lug", share="lug%d" % s)
+                    m.box("trim", s * h - 0.18, r - 1.1 * q, -0.45 * q, s * h + 0.18, r + lugs * q, 0.45 * q, M.flat((33, 33, 35), 0.08), name="tire_lug", share="sidelug%d" % s)
     return "wheel", f
+
+
+LUG = M.flat((33, 33, 35), 0.08)
+
+
+def tire_monster(m, r):
+    """Off a machine for spreading muck: tall bars in a V, right round onto the shoulders."""
+    h, q = D.TREAD[r] * 1.06 / 2, max(0.9, r / 7)
+    n = {5: 10, 6: 12, 7: 12}.get(r, 16)
+    m.ring("trim", ZERO, r - 1.3, r - 0.35 * q, h - 0.3, round_(r), {"*": M.rubber}, 0, "tire_tread", "tread")
+    w = wall(r - 0.2, rim(r), (226, 224, 214))
+    P.disc(m, "trim", ZERO, -h, r - 0.45 * q, w, rim(r) - 0.1, "wall", "tire_wall")
+    P.roundel(m, "trim", (h, 0, 0), 0, 1, r - 0.45 * q, w, "tire_wall")
+    for i in range(n):
+        for s in (-1, 1):
+            with m.placed((-360.0 * (i + (0.25 if s > 0 else 0.0)) / n, 0, 0)):
+                # A bar from the middle out and back, and its end turned down over the shoulder.
+                m.box("trim", s * h * 0.5 - h * 0.56, r - 0.6 * q, -0.55 * q, s * h * 0.5 + h * 0.56, r + 0.42 * q, 0.55 * q, LUG, rot=(0, s * 30, 0), pivot=(s * h * 0.5, r, 0), name="tire_bar", share="bar%d" % s)
+                m.box("trim", s * h - 0.24, r - 1.7 * q, -0.2 * q, s * h + 0.24, r + 0.2 * q, 0.95 * q, LUG, name="tire_shoulder", share="shoulder%d" % s)
+
+
+def tire_paddle(m, r):
+    """Smooth, but for scoops right across it."""
+    h, q = D.TREAD[r] * 1.08 / 2, max(0.9, r / 7)
+    n = {5: 9, 6: 10, 7: 10}.get(r, 12)
+    m.ring("trim", ZERO, r - 1.3, r - 0.5 * q, h - 0.3, round_(r), {"*": M.rubber, "up": treadface("slick", h - 0.3)}, 0, "tire_tread", "tread")
+    w = wall(r - 0.3, rim(r), None, (0.42, 0.54, (214, 172, 60)))
+    P.disc(m, "trim", ZERO, -h, r - 0.6 * q, w, rim(r) - 0.1, "wall", "tire_wall")
+    P.roundel(m, "trim", (h, 0, 0), 0, 1, r - 0.6 * q, w, "tire_wall")
+    for i in range(n):
+        with m.placed((-360.0 * i / n, 0, 0)):
+            for s in (-1, 1):  # cupped: its middle's further back than its ends
+                m.box("trim", s * h * 0.48 - h * 0.5, r - 0.8 * q, -0.26 * q, s * h * 0.48 + h * 0.5, r + 0.5 * q, 0.26 * q, LUG, rot=(0, -s * 16, 0), pivot=(s * h * 0.48, r, 0), name="tire_paddle", share="paddle%d" % s)
+            m.box("trim", -0.5 * q, r - 0.7 * q, -0.1 * q, 0.5 * q, r + 0.2 * q, 1.2 * q, LUG, name="paddle_root", share="root")
 
 
 # ---------------------------------------------------------------- rims
 
 def barrel(m, r, deep, bone="body", mat=None, lip=None):
-    R, h = r * RIM, D.TREAD[r] / 2
-    n = 12 if r < 6.5 else 16
+    R, h = rim(r), D.TREAD[r] / 2
+    n = 12 if r < 6.5 else 16  # (a monster's rim is no bigger round than that)
     m.ring(bone, ZERO, R - 0.35, R + 0.05, h - 0.05, n, mat or M.brushed(PAINT, 0.05, edged=False), 0, "rim", "barrel")
     if lip:
         m.ring("trim", (-h - 0.05, 0, 0), R - 0.3, R + 0.25, 0.14, n, lip, 0, "rim_lip", "lip")
 
 
 def lugs(m, r, x, n=5, mat=None, size=0.18):
-    R = r * RIM
+    R = rim(r)
     for i in range(n):
         t = 2 * math.pi * (i + 0.5) / n
         a, b, e = 0.36 * R * math.cos(t), 0.36 * R * math.sin(t), size * r / 5
@@ -101,7 +147,7 @@ def lugs(m, r, x, n=5, mat=None, size=0.18):
 
 
 def hub(m, r, x, mat, out=0.3, size=0.2):
-    q = size * r * RIM
+    q = size * rim(r)
     m.box("trim", x - out, -q, -q, x + 0.2, q, q, mat, name="center_cap", share="hub")
     m.box("trim", x - out - 0.02, -q * 0.7, -q * 0.7, x + 0.1, q * 0.7, q * 0.7, mat, rot=(45, 0, 0), pivot=(x - out, 0, 0), name="center_cap", share="hub2")
 
@@ -110,7 +156,7 @@ def spoked(style, deep, cap, lip=None, two=True, lug=None, n=5, metal=PAINT, bon
     """A cast wheel: its face cut out to a pattern, with a second behind for thickness."""
     def f(m, r):
         k = (r / 5) ** 0.7
-        R, x = r * RIM, -D.TREAD[r] / 2 + deep * k
+        R, x = rim(r), -D.TREAD[r] / 2 + deep * k
         barrel(m, r, deep, bone, None if bone == "body" else M.chrome, lip)
         fc, bh = P._spokes(style, ZERO, R, metal)
         P.disc(m, bone, ZERO, x, R, fc, 0, "face", "rim_face")
@@ -124,7 +170,7 @@ def spoked(style, deep, cap, lip=None, two=True, lug=None, n=5, metal=PAINT, bon
 def hubcap(m, r):
     """A painted steel wheel behind a chrome cap."""
     x = -D.TREAD[r] / 2 + 0.4 * (r / 5) ** 0.7
-    R = r * RIM
+    R = rim(r)
     barrel(m, r, 0.4, lip=M.chrome)
     P.disc(m, "body", ZERO, x, R, P._spokes("steel", ZERO, R, PAINT)[0], 0, "face", "rim_face")
 
@@ -140,7 +186,7 @@ def hubcap(m, r):
 
 def wire(m, r):
     """Laced spokes, and a knock-off nut."""
-    R, h = r * RIM, D.TREAD[r] / 2
+    R, h = rim(r), D.TREAD[r] / 2
     barrel(m, r, 0.4, "trim", M.chrome, M.chrome)
 
     def lace(phase, count=18):
@@ -162,7 +208,7 @@ def wire(m, r):
 
 def turbofan(m, r):
     """A flat, vaned cover, as on racing cars of the eighties."""
-    R, h = r * RIM, D.TREAD[r] / 2
+    R, h = rim(r), D.TREAD[r] / 2
     barrel(m, r, 0.1, lip=M.brushed((206, 209, 216)))
 
     def fan(F, rgba):
@@ -178,7 +224,7 @@ def turbofan(m, r):
 
 def beadlock(m, r):
     """A ring bolted round the edge to grip the tire."""
-    R, h = r * RIM, D.TREAD[r] / 2
+    R, h = rim(r), D.TREAD[r] / 2
     spoked("steel", 0.9, M.black, None, False, n=6)[1](m, r)
     n = 12 if r < 6.5 else 16
     m.ring("trim", (-h - 0.15, 0, 0), R - 0.35, R + 0.5, 0.22, n, M.flat((52, 54, 60), 0.05), 0, "beadlock_ring", "bead")
@@ -188,13 +234,44 @@ def beadlock(m, r):
         m.box("trim", -h - 0.52, a - 0.2, b - 0.2, -h - 0.3, a + 0.2, b + 0.2, M.flat((214, 216, 222), 0.02, edged=False), name="beadlock_bolt", share="beadbolt")
 
 
+def monster(m, r):
+    """A dish of steel with a ring of holes, a planetary hub sticking out of it, and a beadlock right round."""
+    R, h, q = rim(r), D.TREAD[r] / 2, max(0.72, r / 9)
+    x = -h + 1.5 * q
+    barrel(m, r, 1.5)
+
+    def dish(F, rgba):
+        rr, th = P.polar(F, ZERO)
+        M.brushed(PAINT, 0.05, edged=False)(F, rgba)
+        seg = 2 * math.pi / 8
+        a = (th + seg / 2) % seg - seg / 2
+        d = np.hypot(rr * np.cos(a) - R * 0.70, rr * np.sin(a))
+        rgba[(d < R * 0.19), :3] *= 0.62
+        rgba[(d < R * 0.145), :3] = (18, 18, 20)
+        rgba[np.abs(rr - R * 0.93) < 0.14, :3] *= 0.72
+    P.disc(m, "body", ZERO, x, R, dish, 0, "face", "rim_face")
+    for a, b, k, mat in ((x + 0.1, x - 0.9 * q, 0.46, M.flat((46, 48, 54), 0.05)), (x - 0.9 * q, x - 1.5 * q, 0.36, M.flat((196, 199, 206), 0.03)), (x - 1.5 * q, x - 1.75 * q, 0.2, M.flat((206, 40, 38), 0.03))):
+        P.tube(m, "trim", (a, 0, 0), (b, 0, 0), R * k, mat, 10, "planetary_hub", "phub%s" % k)
+    for i in range(8):
+        t = 2 * math.pi * i / 8
+        e = 0.17 * q
+        m.box("trim", x - 1.15 * q, R * 0.41 * math.cos(t) - e, R * 0.41 * math.sin(t) - e, x - 0.8 * q, R * 0.41 * math.cos(t) + e, R * 0.41 * math.sin(t) + e, M.flat((214, 216, 222), 0.02, edged=False), name="lug_nut", share="nut")
+    n = 12 if r < 6.5 else 16
+    m.ring("body", (-h - 0.15, 0, 0), R - 0.45 * q, R + 0.5 * q, 0.24, n, M.brushed(PAINT, 0.05), 0, "beadlock_ring", "bead")
+    for i in range(n):
+        t = 2 * math.pi * (i + 0.5) / n
+        a, b, e = R * math.cos(t), R * math.sin(t), 0.2 * q
+        m.box("trim", -h - 0.55, a - e, b - e, -h - 0.3, a + e, b + e, M.flat((52, 54, 60), 0.04, edged=False), name="beadlock_bolt", share="beadbolt")
+
+
 PARTS = {
     "tire_worn": tire("bald", bald=True), "tire_standard": tire("road"), "tire_whitewall": tire("road", band=(0.22, 0.62, (228, 226, 218))),
     "tire_sport": tire("sport", letters=(214, 216, 220), wide=1.04, square=0.22), "tire_slick": tire("slick", letters=(236, 190, 40), wide=1.12, square=0.15),
     "tire_all_terrain": tire("terrain", letters=(206, 208, 212), wide=1.04, lugs=0.18), "tire_mud": tire("mud", wide=1.08, lugs=0.45),
-    "tire_winter": tire("snow", wide=0.94),
+    "tire_winter": tire("snow", wide=0.94), "tire_monster": ("wheel", tire_monster), "tire_paddle": ("wheel", tire_paddle),
     "rim_steel": spoked("steel", 0.5, M.flat((60, 62, 68), 0.05), None, False),
     "rim_hubcap": ("wheel", hubcap), "rim_wire": ("wheel", wire), "rim_turbofan": ("wheel", turbofan), "rim_beadlock": ("wheel", beadlock),
+    "rim_monster": ("wheel", monster),
     "rim_five_spoke": spoked("five", 0.6, M.flat((40, 41, 45), 0.03)),
     "rim_ten_spoke": spoked("ten", 0.5, M.flat((40, 41, 45), 0.03)),
     "rim_mesh": spoked("mesh", 0.6, M.gold, M.chrome),

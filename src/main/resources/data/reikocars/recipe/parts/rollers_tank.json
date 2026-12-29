@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 12
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "reikocars:rollers_tank"
+  }
+}

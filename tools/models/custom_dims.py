@@ -27,8 +27,10 @@ SIZES = {s.id: s for s in (
     Size("l", 14.6, 5.0, 11.0, 17.6, 30.4, 32.0, 13.7, 11.9, 6.0, 7.2, 12.6, 4.2, 7.0, 10.0, 5.0),
     Size("c", 11.8, 2.8, 7.4, 11.8, 21.8, 23.2, 10.9, 8.6, 5.0, 5.7, 10.2, 3.2, 3.4, 5.4, 3.0),
 )}
-# What goes on an axle or a tail is made for each size, and once more, narrow, for a three-wheeler's back end.
-AXLES = dict(SIZES, t=SIZES["n"])
+# A monster truck's axles: a truck's body goes on them, but they're wider than it, on wheels it stands over the top of.
+MONSTER = Size("x", 14.6, 5.0, 11.0, 17.6, 30.4, 32.0, 13.7, 11.9, 14.0, 15.4, 20.4, 9.6, 7.0, 10.0, 5.0)
+# What goes on an axle or a tail is made for each size, and once more, narrow, for a three-wheeler's back end; and once for a monster.
+AXLES = dict(SIZES, t=SIZES["n"], x=MONSTER)
 
 
 # ---------------------------------------------------------------- bends: (n, 3) points of a module, about its own zero, to where they end up
@@ -176,14 +178,18 @@ REARS = {r.id: r for r in (
 
 
 class FrameSize:
-    """A frame: its three modules, its wheels' sizes (front, back), and what fits its engine bay (1 small to 4 huge)."""
+    """A frame: its three modules, its wheels' sizes (front, back), and what fits its engine bay (1 small to 4 huge). `axle` is the
+    size its axles are, if that isn't its body's."""
 
-    def __init__(self, id, title, front, cabin, rear, wheels, bay, lift=0.0, rear_engine=False, open_cabin=False):
+    def __init__(self, id, title, front, cabin, rear, wheels, bay, lift=0.0, rear_engine=False, open_cabin=False, axle=None):
         self.id, self.title = id, title
         self.front, self.cabin, self.rear = FRONTS[front], CABINS[cabin], REARS[rear]
         self.wheels, self.bay, self.lift, self.rear_engine, self.open_cabin = wheels, bay, lift, rear_engine, open_cabin
         self.size = self.front.size
         assert self.size is self.cabin.size is self.rear.size
+        self.on = AXLES[axle or self.size.id]
+        # How high its axles are to what's made for its body, which rides `lift` higher than that.
+        self.hub = self.on.r - (lift if axle else 0.0)
         self.len = self.front.len + self.cabin.len + self.rear.len
         self.cowl = round(-self.len / 2 + self.front.len, 2)
         self.bulk = round(self.cowl + self.cabin.len, 2)
@@ -224,9 +230,10 @@ FRAMES = {f.id: f for f in (
     FrameSize("van_frame", "Van Frame", "l15", "l18", "l38", (6, 6), 3),
     FrameSize("trike_frame", "Three-Wheeler Frame", "n14", "n19", "t19", (5, 6), 2),
     FrameSize("roadster_frame", "Classic Roadster Frame", "c23", "c19", "c16", (5, 5), 4),
+    FrameSize("monster_frame", "Monster Truck Frame", "l19", "l18", "l22", (14, 14), 4, lift=16.0, axle="x"),
 )}
-WHEELS = (5, 6, 7)  # radii
-TREAD = {5: 3.6, 6: 4.4, 7: 5.0}
+WHEELS = (5, 6, 7, 14)  # radii
+TREAD = {5: 3.6, 6: 4.4, 7: 5.0, 14: 9.6}
 
 
 def line(s, z, w=None, deck=None, belt=True, sill=None):
@@ -289,12 +296,13 @@ def places(f):
         out["fuel_tank"] = [("", 0, s.r + 2.2, f.bulk + 1.8, False, False)]
     out["battery_pack"] = [("", 0, s.floor + 0.05, f.cowl + c.rows[0] - 0.6, False, False)]
     out["fuel_pump"] = [("", -5.4, s.rail + 1.4, f.bulk + 1.0, False, False)]
-    out["differential"] = [("", 0, s.r, f.diff, False, False)]
-    out["front_differential"] = [("", 0, s.r, a, False, False)]
-    out["steering"] = [(s.id, 0, s.r, a, False, False)]
-    back = "t" if f.single else s.id
-    out["front_suspension"], out["rear_suspension"] = [(s.id, 0, s.r, a, False, False)], [(back, 0, s.r, b, False, False)]
-    out["sway_bars"] = [(s.id, 0, s.r, a, False, False), (back, 0, s.r, b, False, True)]
+    on = f.on
+    out["differential"] = [("", 0, on.r, f.diff, False, False)]
+    out["front_differential"] = [("", 0, on.r, a, False, False)]
+    out["steering"] = [(on.id, 0, on.r, a, False, False)]
+    back = "t" if f.single else on.id
+    out["front_suspension"], out["rear_suspension"] = [(on.id, 0, on.r, a, False, False)], [(back, 0, on.r, b, False, False)]
+    out["sway_bars"] = [(on.id, 0, on.r, a, False, False), (back, 0, on.r, b, False, True)]
     for name, q, i in CORNERS:
         if i and f.single:
             # Its one back wheel is the "left" one, with a rim showing on both sides.
@@ -303,11 +311,12 @@ def places(f):
                 out["tire_rl"] = [(str(f.wheels[i]), 0, s.r, b, False, False)]
                 out["rim_rl"] = [(str(f.wheels[i]), 0, s.r, b, False, t) for t in (False, True)]
             continue
-        at = (q * s.track, s.r, f.axles[i], False, q > 0)
+        at = (q * on.track, on.r, f.axles[i], False, q > 0)
         out["brakes_" + name] = [("",) + at]
         out["rim_" + name] = out["tire_" + name] = [(str(f.wheels[i]),) + at]
     import custom_addons
-    return out | custom_addons.places(f)
+    import custom_wild
+    return out | custom_addons.places(f) | custom_wild.places(f)
 
 
 def on_engine(engine, slot, part, blown):

@@ -32,7 +32,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons", "custom_wild",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint")  # numbered in this order in the files
@@ -190,8 +190,11 @@ def variants(kind):
     if kind in ("trailer", "tball", "tfifth", "taxles"):
         import custom_trailers
         return {"trailer": custom_trailers.TRAILERS, "tball": custom_trailers.TBALL, "tfifth": custom_trailers.TFIFTH, "taxles": custom_trailers.TAXLES}[kind]
+    if kind in ("bogie", "hull", "link") or kind.startswith("roller_"):
+        import custom_wild
+        return custom_wild.rollers(kind[7:]) if kind.startswith("roller_") else {"bogie": custom_wild.BOGIES, "hull": custom_wild.HULLS, "link": custom_wild.LINKS}[kind]
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
-            "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
+            "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k != "t"}, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
             "bike_pipes": B.FRAMES | B.GAS}[kind]
@@ -232,8 +235,9 @@ def together(pieces):
     return out
 
 
-def assemble(frame, parts, known, rays=12, skip=()):
-    """A whole car's pieces for `together`: `parts` is {slot: part}, with one for every wheel at rim, tire and brakes."""
+def assemble(frame, parts, known, rays=12, skip=(), up=lambda slot: 0.0):
+    """A whole car's pieces for `together`: `parts` is {slot: part}, with one for every wheel at rim, tire and brakes. `up` is how much
+    higher than it's made what's in a slot is."""
     import custom_extras
     import custom_kits
     import custom_mech
@@ -277,7 +281,7 @@ def assemble(frame, parts, known, rays=12, skip=()):
                 for n in ("pos", "nrm", "uv", "tint", "bone"):
                     setattr(new, n, [getattr(mesh, n)[i] for i in keep])
                 mesh = cache[id, v] = new
-            out.append((mesh, (x, y, z), m, t))
+            out.append((mesh, (x, y + up(slot), z), m, t))
     return out
 
 
@@ -321,15 +325,18 @@ def sizes():
     custom_trailers.sizes()
     import custom_extras
     import custom_mech
+    import custom_wild
     frames = {}
     for f in D.FRAMES.values():
         s, c, r = f.size, f.cabin, f.rear
         frames[f.id] = {
-            "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": s.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
-            "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": s.track,
+            "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": f.on.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
+            "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()}}
+        if custom_wild.loops(f):
+            frames[f.id]["tracks"] = custom_wild.loops(f)
     import bike_bits
     import bike_engines
     for f in B.FRAMES.values():
