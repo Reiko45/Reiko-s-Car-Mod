@@ -233,6 +233,11 @@ public final class Assembly {
                     truck.useAddOn(hand, slot, action == CustomCarActionPayload.USE_OTHER);
                 }
             }
+            case CustomCarActionPayload.HOOD -> {
+                if (car instanceof Restomod mods && WrenchItem.isWrench(held) && mayWork(player, car)) {
+                    mods.setHoodUp(!mods.isHoodUp());
+                }
+            }
             default -> {
             }
         }
@@ -247,6 +252,15 @@ public final class Assembly {
         return no == null;
     }
 
+    /** The same, and whether they can get at {@code slot}: to put a part on or take one off, if it {@code moves}, or only to turn its bolts. */
+    private static boolean mayWork(Player player, Workpiece car, PartSlot slot, boolean moves) {
+        Component no = car.outOfReach(player, slot, moves);
+        if (no != null) {
+            say(player, no);
+        }
+        return no == null && mayWork(player, car);
+    }
+
     private static void say(Player player, Component message) {
         player.displayClientMessage(message, true);
     }
@@ -259,7 +273,7 @@ public final class Assembly {
     /** Puts the part in {@code held} on it, using it up: finger tight, or done up tight in creative. */
     public static boolean fit(Player player, Workpiece car, ItemStack held, PartSlot slot) {
         CustomPart part = CustomPartItem.of(held);
-        if (part == null || !mayWork(player, car)) {
+        if (part == null || !mayWork(player, car, slot, true)) {
             return false;
         }
         boolean creative = player.hasInfiniteMaterials();
@@ -364,11 +378,11 @@ public final class Assembly {
     /** Turns one of {@code slot}'s bolts. */
     public static boolean tighten(Player player, Workpiece car, PartSlot slot) {
         Fitted fitted = car.build().get(slot);
-        if (fitted == null || fitted.isTight() || !mayWork(player, car)) {
+        if (fitted == null || fitted.isTight() || !mayWork(player, car, slot, false)) {
             return false;
         }
         car.claim(player);
-        Fitted turned = fitted.withBolts(player.hasInfiniteMaterials() ? slot.kind.bolts : fitted.bolts() + 1);
+        Fitted turned = fitted.withBolts(player.hasInfiniteMaterials() ? slot.kind.bolts : Math.min(slot.kind.bolts, fitted.bolts() + car.turns()));
         car.setBuild(car.build().with(slot, turned));
         sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.3F + 0.08F * turned.bolts());
         if (turned.isTight()) {
@@ -381,7 +395,7 @@ public final class Assembly {
     /** Undoes one of {@code slot}'s bolts; with none left to undo, takes the part off. */
     public static boolean loosen(Player player, Workpiece car, PartSlot slot) {
         Fitted fitted = car.build().get(slot);
-        if (fitted == null || !mayWork(player, car)) {
+        if (fitted == null || !mayWork(player, car, slot, fitted.bolts() == 0 || player.hasInfiniteMaterials())) {
             return false;
         }
         Component no = car.stuck(slot);
@@ -395,7 +409,7 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.seized"));
                 return true;
             }
-            car.setBuild(car.build().with(slot, fitted.withBolts(fitted.bolts() - 1)));
+            car.setBuild(car.build().with(slot, fitted.withBolts(Math.max(0, fitted.bolts() - car.turns()))));
             sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.0F + 0.08F * fitted.bolts());
             return true;
         }

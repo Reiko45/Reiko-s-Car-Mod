@@ -608,12 +608,8 @@ public final class CustomLook {
     void drawTrailer(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, CustomCarModel.Moves moves,
             float turned, boolean lit, boolean left, boolean right, int light) {
         int overlay = OverlayTexture.NO_OVERLAY;
-        model.prepare(build, frameColor, null, distance, onStands);
-        model.move(moves);
-        model.pose(turned, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        coated(pose, buffers, solid, frameColor, distance < COATS_DISTANCE, light, overlay, () -> {
-        });
+        drawParts(pose, buffers, build, frameColor, distance, onStands, moves, turned, 0.0F, light);
         if (lit) {
             model.renderLights(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
         } else {
@@ -625,6 +621,20 @@ public final class CustomLook {
         if (right) {
             model.renderSignal(false, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
         }
+    }
+
+    /** Draws parts on their own, in the same pose: what's been changed on a ready-made car. {@code steer} is how far round its front wheels are. */
+    void drawParts(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, float turned, float steer, int light) {
+        drawParts(pose, buffers, build, frameColor, distance, onStands, CustomCarModel.Moves.STILL, turned, steer, light);
+    }
+
+    private void drawParts(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, CustomCarModel.Moves moves,
+            float turned, float steer, int light) {
+        model.prepare(build, frameColor, null, distance, onStands);
+        model.move(moves);
+        model.pose(turned, steer);
+        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, () -> {
+        });
     }
 
     /** The paint with its finish over it, then {@code livery}, and then the trim and the wheels: all but the lights. */

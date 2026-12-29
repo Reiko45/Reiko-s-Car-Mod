@@ -2,6 +2,9 @@ package com.reiko.cars.car;
 
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.Restomod;
+import com.reiko.cars.custom.RestomodStats;
 import com.reiko.cars.fare.CarFares;
 import com.reiko.cars.fare.FareSettingsMenu;
 import com.reiko.cars.key.CarKeys;
@@ -159,6 +162,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<String> DATA_NEXT_STOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     /** The foot of the car lift that's holding it up, if one is (see {@link com.reiko.cars.lift.CarLiftBlockEntity}). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** What's in a ready-made car's places for parts, if it's {@link #CHANGED}; and whether it is, and whether its hood's up. */
+    private static final EntityDataAccessor<Build> DATA_RESTOMOD = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.BUILD);
+    private static final EntityDataAccessor<Byte> DATA_SHOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    private static final int CHANGED = 1;
+    private static final int HOOD_UP = 2;
     /** Wear smaller than this isn't sent to clients straight away (warning levels always are). */
     private static final float CONDITION_SYNC_STEP = 0.005F;
     /** The fewest ticks between a driver's wear reports, so a client can't flood the server. */
@@ -260,6 +268,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Nullable
     private final com.reiko.cars.construction.Machine machine;
 
+    /** What can be changed on it by hand, on a ready-made car; null if nothing can. */
+    @Nullable
+    private final Restomod restomod;
+
     public CarEntity(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level);
         this.type = type;
@@ -271,6 +283,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         };
         this.entityData.set(DATA_COLOR, type.defaultColor);
+        com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.restomod(type);
+        this.restomod = frame == null ? null : new Restomod(this, frame);
         this.machine = com.reiko.cars.construction.Machine.of(type, this);
         if (machine != null) {
             machine.load(new CompoundTag()); // its arm folded away
@@ -319,6 +333,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_BUS, 0);
         builder.define(DATA_NEXT_STOP, "");
         builder.define(DATA_LIFT, Optional.empty());
+        builder.define(DATA_RESTOMOD, Build.EMPTY);
+        builder.define(DATA_SHOP, (byte) 0);
     }
 
     public CarType carType() {
@@ -330,21 +346,67 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return headlights;
     }
 
-    // ---- what it can do: its type's, except for a car built by hand, which is worked out from its parts ----
+    // ---- other parts in a ready-made car ----
+
+    /** What can be changed on it by hand, or null if it isn't a ready-made car anything can be changed on. */
+    @Nullable
+    public Restomod restomod() {
+        return restomod;
+    }
+
+    /** Whether there's anything on it, or missing, that isn't how it came. */
+    public boolean isRestomod() {
+        return (entityData.get(DATA_SHOP) & CHANGED) != 0;
+    }
+
+    /** What's on it then: see {@link Restomod#build}. */
+    public Build restomodBuild() {
+        return entityData.get(DATA_RESTOMOD);
+    }
+
+    /** Has what's in {@code build} in its places for parts, or null for what it came with. */
+    public void setRestomodBuild(@Nullable Build build) {
+        entityData.set(DATA_RESTOMOD, build == null ? Build.EMPTY : build);
+        shop(CHANGED, build != null && restomod != null);
+    }
+
+    public boolean isHoodUp() {
+        return (entityData.get(DATA_SHOP) & HOOD_UP) != 0;
+    }
+
+    public void setHoodUp(boolean up) {
+        shop(HOOD_UP, up);
+    }
+
+    private void shop(int flag, boolean on) {
+        byte flags = entityData.get(DATA_SHOP);
+        entityData.set(DATA_SHOP, (byte) (on ? flags | flag : flags & ~flag));
+    }
+
+    /** What it can do with other parts in it, or null if it's as it came. */
+    @Nullable
+    private RestomodStats mods() {
+        return isRestomod() ? restomod.stats() : null;
+    }
+
+    // ---- what it can do: its type's, except for a car built by hand, which is worked out from its parts, or one with other parts in it ----
 
     /** Top speed on a road, in blocks a tick. */
     public double topSpeed() {
-        return type.topSpeed;
+        RestomodStats mods = mods();
+        return mods == null ? type.topSpeed : mods.topSpeed;
     }
 
     /** Speed gained each tick from a standstill. */
     public double acceleration() {
-        return type.acceleration;
+        RestomodStats mods = mods();
+        return mods == null ? type.acceleration : mods.acceleration;
     }
 
     /** Speed the brakes take off each tick. */
     public double braking() {
-        return type.braking;
+        RestomodStats mods = mods();
+        return mods == null ? type.braking : mods.braking;
     }
 
     public double reverseSpeed() {
@@ -353,21 +415,25 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Degrees a tick at full lock. */
     public double turnRate() {
-        return type.turnRate;
+        RestomodStats mods = mods();
+        return mods == null ? type.turnRate : mods.turnRate;
     }
 
     /** MJ burned for each block driven. */
     public double fuelPerBlock() {
-        return type.fuelPerBlock;
+        RestomodStats mods = mods();
+        return mods == null ? type.fuelPerBlock : mods.fuelPerBlock;
     }
 
     /** What its tank (or battery) holds before any tuning, in MJ. */
     public double baseTank() {
-        return type.tankCapacity();
+        RestomodStats mods = mods();
+        return mods == null ? type.tankCapacity() : mods.tank;
     }
 
     public FuelType fuelType() {
-        return type.fuel();
+        RestomodStats mods = mods();
+        return mods == null ? type.fuel() : mods.fuel;
     }
 
     public boolean isElectric() {
@@ -376,22 +442,27 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether it keeps its speed (and spares its tires) off the road. */
     public boolean offRoad() {
-        return type.offRoad;
+        RestomodStats mods = mods();
+        return mods == null ? type.offRoad : mods.offRoad(type.offRoad ? 1.0 : 0.0) >= 0.5;
     }
 
     /** What share of its speed it keeps off the road. */
     protected double offRoadSpeed() {
-        return upgrades().offRoad(offRoad() ? 1.0 : CarsConfig.get(CarsConfig.OFF_ROAD_SPEED));
+        RestomodStats mods = mods();
+        double share = upgrades().offRoad(type.offRoad ? 1.0 : CarsConfig.get(CarsConfig.OFF_ROAD_SPEED));
+        return mods == null ? share : mods.offRoad(share);
     }
 
     /** The kind of tires it's on, for the weather. */
     public com.reiko.cars.tuning.Upgrades.Tires tireKind() {
-        return upgrades().tires();
+        RestomodStats mods = mods();
+        return mods == null || mods.tires == null ? upgrades().tires() : mods.tires;
     }
 
     /** What the tires grip with on a dry road, against ordinary ones. */
     protected double tireGrip() {
-        return 1.0;
+        RestomodStats mods = mods();
+        return mods == null ? 1.0 : com.reiko.cars.custom.CustomCar.weather(this, mods.wet, mods.snow);
     }
 
     public int seatCount() {
@@ -400,7 +471,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Where seat {@code index}'s passenger is attached: see {@link CarType#seatOffset}. */
     public Vec3 seatOffset(int index) {
-        return type.seatOffset(index);
+        Vec3 seat = type.seatOffset(index);
+        return !isRestomod() ? seat : seat.add(0.0, restomod.layout().rise((float) (-seat.z * 16.0)) / 16.0, 0.0);
     }
 
     public int storageRows() {
@@ -421,7 +493,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** What it weighs, in kilograms, near enough: by its size, and twice that for a machine. */
     public double mass() {
-        return 117.0 * type.length * type.width * type.height * (type.isMachine() ? 2.0 : 1.0);
+        RestomodStats mods = mods();
+        return mods == null ? type.mass() : mods.mass;
     }
 
     /** Whether it can pull any trailer at all. */
@@ -435,11 +508,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How much of its speed it keeps pulling a trailer, and how much of its acceleration. */
     protected double towedSpeed() {
-        return 0.9;
+        RestomodStats mods = mods();
+        return mods == null ? 0.9 : 0.9 + 0.1 * mods.carry;
     }
 
     protected double towedAcceleration() {
-        return 0.7;
+        RestomodStats mods = mods();
+        return mods == null ? 0.7 : 0.7 + 0.3 * mods.carry;
     }
 
     /** Where a trailer hitches: see {@link CarType#hitchOffset}. */
@@ -463,7 +538,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public float enginePitch() {
-        return type.enginePitch();
+        RestomodStats mods = mods();
+        return mods == null ? type.enginePitch() : type.enginePitch() * mods.pitch;
     }
 
     /** How loud its engine is, against an ordinary car's. */
@@ -482,27 +558,32 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether it can be driven at all: false for a car built by hand until everything it needs is on it and tight. */
     public boolean canRun() {
-        return true;
+        RestomodStats mods = mods();
+        return mods == null ? true : mods.canRun();
     }
 
     /** What to tell a driver whose car can't run. */
     protected Component cantRunMessage() {
-        return Component.empty();
+        RestomodStats mods = mods();
+        return mods == null || mods.canRun() ? Component.empty() : com.reiko.cars.custom.BuildStats.message(mods.problems);
     }
 
     /** How fast its tires wear, against a stock car's. */
     protected double tireWear() {
-        return upgrades().tireWear();
+        RestomodStats mods = mods();
+        return mods == null ? upgrades().tireWear() : upgrades().tireWear() * mods.tireWear;
     }
 
     /** How fast its engine wears, against a stock car's. */
     protected double engineWear() {
-        return upgrades().engineWear();
+        RestomodStats mods = mods();
+        return mods == null ? upgrades().engineWear() : upgrades().engineWear() * mods.engineWear;
     }
 
     /** How fast it goes through its oil, against an ordinary car. */
     protected double oilWear() {
-        return 1.0;
+        RestomodStats mods = mods();
+        return mods == null ? 1.0 : mods.oilWear;
     }
 
     /** How much of a crash's damage gets through to it: less with a roll cage and strong bumpers. */
@@ -516,10 +597,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** The rest of a car's tick on the server, once it's burned its fuel and worn its parts driving {@code moved} blocks. */
     protected void afterDriving(double moved) {
+        if (restomod != null) {
+            restomod.afterDriving(moved);
+        }
     }
 
     /** The rest of a car's tick on a client. */
     protected void afterClientTick() {
+        if (restomod != null) {
+            restomod.animate();
+        }
     }
 
     /** Whether its driver's shifting its gears for themselves: then the pedals are gas and brake, and reverse is a gear. */
@@ -2638,7 +2725,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** It, as something parts go on by hand; or null, if none do. */
     @Nullable
     public com.reiko.cars.custom.Workpiece workpiece() {
-        return null;
+        return restomod;
     }
 
     /** The foot of the car lift that's got hold of it, or null. */
@@ -2857,6 +2944,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!upgrades().isStock()) {
             stack.set(ModDataComponents.UPGRADES.get(), upgrades()); // and its tuning
         }
+        if (isRestomod()) {
+            stack.set(ModDataComponents.BUILD.get(), restomodBuild()); // and whatever's been swapped
+        }
         if (!livery().isPlain()) {
             stack.set(ModDataComponents.LIVERY.get(), livery());
         }
@@ -2883,6 +2973,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (liftedBy() != null) {
             tag.put("Lift", net.minecraft.nbt.NbtUtils.writeBlockPos(liftedBy()));
         }
+        if (isRestomod()) {
+            Build.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, restomodBuild()).ifSuccess(build -> tag.put("Restomod", build));
+        }
+        tag.putBoolean("HoodUp", isHoodUp());
         tag.putDouble("Fuel", fuel);
         if (type.isPaver()) {
             com.reiko.cars.road.PaverSettings.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, paverSettings)
@@ -2977,7 +3071,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (machine != null) {
             machine.load(tag.getCompound("Machine"));
         }
-        setFuel(tag.getDouble("Fuel"));
+        setRestomodBuild(tag.contains("Restomod") ? Build.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Restomod")).resultOrPartial().orElse(null) : null);
+        setHoodUp(tag.getBoolean("HoodUp"));
+        setFuel(tag.getDouble("Fuel")); // (once it's known what tank it has)
         entityData.set(DATA_FUEL, (float) fuel);
         if (tag.contains("Color", Tag.TAG_INT)) {
             setColor(tag.getInt("Color"));

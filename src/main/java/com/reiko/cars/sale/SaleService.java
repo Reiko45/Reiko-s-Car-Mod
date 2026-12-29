@@ -97,7 +97,15 @@ public final class SaleService {
             return 0;
         }
         double condition = car.condition().overall(car::hasPart);
-        return Math.round(base * (WORN_OUT_SHARE + (1.0 - WORN_OUT_SHARE) * condition) * com.reiko.cars.wash.Dirt.tradeInShare(car.dirt()));
+        double swapped = 0.0;
+        double left = 1.0;
+        if (car.isRestomod()) {
+            // What's better in it is worth what it'd be on a custom car; what's gone from it is gone.
+            swapped = Worth.swapped(car.restomod());
+            swapped = Math.max(base * -0.9, swapped > 0.0 ? swapped * lot.customPercent() / 100.0 : swapped);
+            left = car.restomod().stats().canRun() ? 1.0 : Worth.UNFINISHED;
+        }
+        return Math.round((base * (WORN_OUT_SHARE + (1.0 - WORN_OUT_SHARE) * condition) + swapped) * left * com.reiko.cars.wash.Dirt.tradeInShare(car.dirt()));
     }
 
     /** The dealership whose lot {@code car} is on, owned by {@code owner}, if any. */

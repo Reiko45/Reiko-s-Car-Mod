@@ -133,6 +133,9 @@ public final class TuningService {
             return ShopActionResult.fail(kit == TuningKit.BATTERY ? "tuning.reikocars.unsuited_battery" : "tuning.reikocars.unsuited",
                     kit.displayName(), car.kindName());
         }
+        if (car.isRestomod() && !car.restomod().takes(kit)) {
+            return ShopActionResult.fail("tuning.reikocars.not_stock", kit.displayName(), car.kindName());
+        }
         Upgrades now = car.upgrades();
         Upgrades next = kit.fit(now);
         if (next == null) {
@@ -174,6 +177,9 @@ public final class TuningService {
             if (!kit.suits(car.carType())) {
                 return ShopActionResult.fail(kit == TuningKit.BATTERY ? "tuning.reikocars.unsuited_battery" : "tuning.reikocars.unsuited",
                         kit.displayName(), car.kindName());
+            }
+            if (car.isRestomod() && !car.restomod().takes(kit)) {
+                return ShopActionResult.fail("tuning.reikocars.not_stock", kit.displayName(), car.kindName());
             }
             Upgrades fitted = kit.fit(next);
             if (fitted == null) {

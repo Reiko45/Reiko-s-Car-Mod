@@ -26,6 +26,8 @@ public record CustomCarActionPayload(int carId, int action, int slot) implements
     /** Work what's bolted on to the truck with bare hands (its winch, its plow, its light bar), or the other thing that does: unhook the winch. */
     public static final int USE = 6;
     public static final int USE_OTHER = 7;
+    /** Lift the hood of a ready-made car, or let it down. */
+    public static final int HOOD = 20;
 
     public static final Type<CustomCarActionPayload> TYPE = new Type<>(ReikoCars.id("custom_car_action"));
     public static final StreamCodec<ByteBuf, CustomCarActionPayload> STREAM_CODEC = StreamCodec.composite(

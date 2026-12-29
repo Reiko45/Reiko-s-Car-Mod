@@ -137,15 +137,15 @@ public final class Layout {
         } else {
             this.frontAxle = frame.frontWheel - frame.radius;
             this.rearAxle = frame.rearWheel - frame.radius;
-            this.frontBody = frontAxle + frame.lift + fork;
+            this.frontBody = frontAxle + frame.lift + fork - asBuilt(frame, build, PartSlot.FRONT_SUSPENSION);
             this.reach = 0.0F;
             this.inBits = false;
         }
-        this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
+        this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION) - asBuilt(frame, build, PartSlot.REAR_SUSPENSION);
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
         for (Place place : frame.places("frame")) {
-            pieces.add(piece(null, null, frame.bike ? "bike_frame" : "frame", place, Rides.BODY, 0, 0, 0));
+            pieces.add(piece(null, null, frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
@@ -207,6 +207,11 @@ public final class Layout {
         return fitted == null ? 0.0F : fitted.part().stat("lift") + fitted.setting() * Dial.HEIGHT_STEP;
     }
 
+    /** What of a suspension's lift is there already, in a ready-made car's own shape: what it came with has it as high as it's drawn. */
+    private static float asBuilt(FrameKind frame, Build build, PartSlot slot) {
+        return build.has(slot) ? lift(frame.stock, slot) : 0.0F;
+    }
+
     /** Where {@code part} goes (or would go) in {@code slot}: nothing if this frame has no such place. */
     public List<Piece> pieces(PartSlot slot, CustomPart part) {
         return pieces(slot, new Fitted(part, Grade.STOCK, 0, part.factoryColor()));
@@ -223,7 +228,7 @@ public final class Layout {
             onTrailer(out, slot, fitted);
             return out;
         }
-        if (frame == null || !frame.takes(slot, part)) {
+        if (frame == null || !frame.takes(slot, part) || frame.drawn && frame.isFactory(build, slot)) {
             return out;
         }
         if (frame.bike) {

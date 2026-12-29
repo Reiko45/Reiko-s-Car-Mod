@@ -219,6 +219,12 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return PartPicker.Spot.of(this);
     }
 
+    /** (Up on a lift, there's room to swing a wrench.) */
+    @Override
+    public int turns() {
+        return isOnLift() ? 2 : 1;
+    }
+
     @Override
     public Vec3 middle() {
         return position().add(0.0, 0.5, 0.0);
@@ -546,12 +552,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         for (PartSlot slot : PartSlot.TIRES) {
             CustomPart tire = build().part(slot);
             if (tire != null) {
-                count[(switch (tire.id()) {
-                    case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
-                    case "tire_winter" -> Upgrades.Tires.WINTER;
-                    case "tire_mud", "tire_all_terrain", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
-                    default -> Upgrades.Tires.STOCK;
-                }).ordinal()]++;
+                count[kindOf(tire).ordinal()]++;
             }
         }
         for (Upgrades.Tires kind : Upgrades.Tires.values()) {
@@ -562,16 +563,30 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return Upgrades.Tires.STOCK;
     }
 
+    /** What {@code tire} is for. */
+    static Upgrades.Tires kindOf(CustomPart tire) {
+        return switch (tire.id()) {
+            case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
+            case "tire_winter" -> Upgrades.Tires.WINTER;
+            case "tire_mud", "tire_all_terrain", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
+            default -> Upgrades.Tires.STOCK;
+        };
+    }
+
+    /** What tires that gain {@code wet} and {@code snow} on ordinary ones hold with where {@code car} is, in the weather there is, as a share. */
+    public static double weather(CarEntity car, double wet, double snow) {
+        return Math.max(0.3, switch (RoadWeather.at(car)) {
+            case WET, STORM -> 1.0 + wet;
+            case SNOW, ICE -> 1.0 + snow * (snow > 0.0 ? 0.35 : 1.0);
+            default -> 1.0;
+        });
+    }
+
     /** (What the tires grip with on a dry road is in its braking, turning and acceleration already.) */
     @Override
     protected double tireGrip() {
         BuildStats stats = stats();
-        double wet = switch (RoadWeather.at(this)) {
-            case WET, STORM -> 1.0 + stats.wet;
-            case SNOW, ICE -> 1.0 + stats.snow * (stats.snow > 0.0 ? 0.35 : 1.0);
-            default -> 1.0;
-        };
-        return Math.max(0.3, wet) * Math.max(0.1, stance.footing()) * (1.0 + stats.downforce * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
+        return weather(this, stats.wet, stats.snow) * Math.max(0.1, stance.footing()) * (1.0 + stats.downforce * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
     }
 
     private static double sqr(double n) {
@@ -774,8 +789,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (problems.isEmpty()) {
             return Component.translatable("custom.reikocars.flat_battery");
         }
-        return problems.size() == 1 ? problems.getFirst().text()
-                : Component.translatable("custom.reikocars.problem.and_more", problems.getFirst().text(), problems.size() - 1);
+        return BuildStats.message(problems);
     }
 
     /** An empty frame's called what its item is; with anything on it, it's somebody's custom car. */
@@ -1343,36 +1357,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return true;
     }
 
-    /** Something in the engine lets go: in one that's been built by hand, its weakest part is scrap; one in one piece is finished. */
+    /** Something in the engine lets go. */
     public void blowEngine() {
-        Fitted engine = build().get(PartSlot.ENGINE);
-        if (engine == null) {
-            return;
-        }
-        Vec3 at = partPosition(PartSlot.ENGINE);
-        PartSlot weakest = stats().engine.weakest;
-        CarCondition worn = condition();
-        Component what;
-        if (engine.part().isBlock() && weakest != null) {
-            what = Component.translatable("custom.reikocars.blew_part", engine.inside().part(weakest).displayName());
-            setBuild(build().with(PartSlot.ENGINE, engine.withInside(engine.inside().without(weakest))));
-            setCondition(worn.with(Part.ENGINE, worn.engine() * 0.6F).with(Part.OIL, worn.oil() * 0.4F));
-        } else {
-            what = Component.translatable("custom.reikocars.blew");
-            setCondition(worn.with(Part.ENGINE, 0.0F).with(Part.OIL, worn.oil() * 0.4F));
-        }
-        level().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7F, 1.6F);
-        level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
-        if (level() instanceof net.minecraft.server.level.ServerLevel server) {
-            server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 40, 0.35, 0.3, 0.35, 0.03);
-            server.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 14, 0.25, 0.2, 0.25, 0.04);
-            for (ServerPlayer player : server.players()) {
-                if (player.distanceToSqr(this) < 16.0 * 16.0 && (player.getVehicle() == this || canManage(player))) {
-                    player.displayClientMessage(what, true);
-                }
-            }
-        }
-        com.reiko.cars.advancement.CarAdvancements.award(driver(), "blown_engine");
+        Engines.blow(this, this, stats().engine);
     }
 
     @Nullable

@@ -10,11 +10,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One of the frames a custom car is built on: how big it is, and where on it everything goes. Measured in model pixels (16 to a
  * block): x to the car's right, y up from the ground, z to its back. Read from {@code data/reikocars/custom/frames.json}, which
  * {@code tools/models/custom.py --sizes} writes with the models.
+ *
+ * <p>Or what's under the skin of a ready-made car, and can be swapped: its engine, its suspension and its wheels. Those are in
+ * {@code restomods.json}, which {@code tools/models/restomods.py} writes; see {@link Restomod}.
  */
 public final class FrameKind {
     /**
@@ -33,6 +37,8 @@ public final class FrameKind {
 
     private static final Map<CarType, FrameKind> ALL = new EnumMap<>(CarType.class);
     private static final Map<String, EngineSize> ENGINES = new HashMap<>();
+    /** What can be changed on each ready-made car: as it's worked on, then for drawing it with its hood up, and with it shut. */
+    private static final Map<CarType, FrameKind[]> RESTOMODS = new EnumMap<>(CarType.class);
     /** What an engine hangs from on an Engine Hoist: nowhere for anything but the engine, and what's bolted to it. */
     public static final FrameKind HOIST;
 
@@ -55,6 +61,8 @@ public final class FrameKind {
     public final float nose;
     public final float tail;
     public final float cowl;
+    /** Where a ready-made car's hood starts: the nose in front of that stays put. */
+    public final float lip;
     public final float bulkhead;
     public final float frontAxle;
     public final float rearAxle;
@@ -76,6 +84,10 @@ public final class FrameKind {
     public final float rake;
     final float[] neck;
     final float[] pivot;
+    /** What a ready-made car had in its places when it was new, all tight; nothing for a frame. */
+    public final Build stock;
+    /** Whether it's only for drawing what's been changed on a ready-made car: the rest's in the car's own model. */
+    final boolean drawn;
     /** Every place it has for a part, each after what it needs. */
     public final List<PartSlot> slots;
     private final Map<PartSlot, List<PartSlot>> needs = new EnumMap<>(PartSlot.class);
@@ -97,6 +109,18 @@ public final class FrameKind {
         HOIST = new FrameKind(CarType.MIDSIZE_FRAME, 1000, true, com.google.gson.JsonParser.parseString("""
                 {"bay": 9, "wheels": [5, 5], "nose": -10, "tail": 10, "axles": [-10, 10], "width": 10, "belt": 20, "roof": 20, "floor": 0, "hood": [20, 20, 1],
                  "seats": [], "tips": {}, "places": {"engine": [["", 0, 0, 0, 0, 0]], "transmission": [["", 0, 0, 0, 0, 0]]}}""").getAsJsonObject());
+        CustomParts.json("restomods").getAsJsonObject().entrySet().forEach(entry -> {
+            CarType type = CarType.valueOf(entry.getKey().toUpperCase(java.util.Locale.ROOT));
+            JsonObject open = entry.getValue().getAsJsonObject();
+            open.addProperty("drawn", true);
+            JsonObject shut = open.deepCopy();
+            shut.getAsJsonObject("places").remove("frame");
+            JsonObject whole = shut.deepCopy();
+            whole.remove("drawn");
+            shut.getAsJsonObject("places").remove("engine");
+            RESTOMODS.put(type, new FrameKind[] {new FrameKind(type, 2000 + type.ordinal(), true, whole), new FrameKind(type, 3000 + type.ordinal(), true, open),
+                    new FrameKind(type, 4000 + type.ordinal(), true, shut)});
+        });
     }
 
     private FrameKind(CarType type, int number, boolean bare, JsonObject json) {
@@ -115,6 +139,7 @@ public final class FrameKind {
         this.tail = json.get("tail").getAsFloat();
         // (A motorcycle's paint goes by where its steering head is, and the back of its tank.)
         this.cowl = number(json, bike ? "head" : "cowl", 0.0F);
+        this.lip = number(json, "lip", nose);
         this.bulkhead = number(json, "bulkhead", 2.0F);
         float[] axles = floats(json.get("axles"));
         this.frontAxle = axles[0];
@@ -136,6 +161,14 @@ public final class FrameKind {
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
         this.single = places("rim_rr").isEmpty();
+        this.drawn = json.has("drawn");
+        Build stock = Build.EMPTY;
+        if (json.has("stock")) {
+            for (Map.Entry<String, JsonElement> part : json.getAsJsonObject("stock").entrySet()) {
+                stock = stock.with(PartSlot.valueOf(part.getKey().toUpperCase(java.util.Locale.ROOT)), Fitted.tight(CustomParts.get(part.getValue().getAsString())));
+            }
+        }
+        this.stock = stock;
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
             if (has(slot)) {
@@ -182,6 +215,36 @@ public final class FrameKind {
             throw new IllegalArgumentException(type + " isn't a frame");
         }
         return kind;
+    }
+
+    /** What can be changed on a ready-made car of {@code type}, and where it goes; null if nothing can. */
+    @Nullable
+    public static FrameKind restomod(CarType type) {
+        FrameKind[] kinds = RESTOMODS.get(type);
+        return kinds == null ? null : kinds[0];
+    }
+
+    /** The same, for drawing what its own model hasn't got: with what's under its hood, or without. */
+    public static FrameKind restomod(CarType type, boolean underHood) {
+        return RESTOMODS.get(type)[underHood ? 1 : 2];
+    }
+
+    /**
+     * Whether what's in {@code slot} of a ready-made car is still what it came with, and looks it: the car's own model has it, then. (A
+     * wheel's its rim and its tire together.) What's under its hood its model hasn't got.
+     */
+    public boolean isFactory(Build build, PartSlot slot) {
+        return switch (slot.kind) {
+            case RIM, TIRE -> isAsNew(build, slot) && isAsNew(build, slot.wheelmate());
+            case SUSPENSION -> isAsNew(build, slot);
+            default -> false;
+        };
+    }
+
+    private boolean isAsNew(Build build, PartSlot slot) {
+        Fitted fitted = build.get(slot);
+        Fitted was = stock.get(slot);
+        return fitted != null && was != null && fitted.part() == was.part() && fitted.color() == was.color() && fitted.rust() == Rust.CLEAN && fitted.grade() != Grade.JUNK;
     }
 
     public static EngineSize engine(CustomPart engine) {

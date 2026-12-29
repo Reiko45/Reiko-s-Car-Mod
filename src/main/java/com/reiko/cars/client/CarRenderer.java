@@ -105,12 +105,14 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         boolean near = near(entityRenderDispatcher, car);
         model.showDetail(near);
         boolean wrecked = wreck.setup(car);
+        float hood = com.reiko.cars.client.custom.RestomodLook.setUp(car, model, trying == null ? car.color() : trying, partialTick, poseStack, buffers,
+                inGui() ? 0.0 : Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), light);
         if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {
             model.inCab(poseStack, () -> drawPlates(car, poseStack, buffers, light, wrecked)); // it's on its counterweight
         } else {
             drawPlates(car, poseStack, buffers, light, wrecked);
         }
-        drawLivery(car, poseStack, buffers, light, wrecked);
+        drawLivery(car, poseStack, buffers, light, wrecked, hood);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
         if (wrecked) {
@@ -342,7 +344,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
      * The car's livery, in the same pose as the plates: stripes along the top of the bodywork, and its race number on a
      * white roundel on each door. On a crashed car they're bent with the panels they're painted on.
      */
-    private void drawLivery(CarEntity car, PoseStack poseStack, MultiBufferSource buffers, int light, boolean wrecked) {
+    private void drawLivery(CarEntity car, PoseStack poseStack, MultiBufferSource buffers, int light, boolean wrecked, float hood) {
         com.reiko.cars.tuning.Livery paint = car.livery();
         if (livery == null || paint.isPlain()) {
             return;
@@ -354,6 +356,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             int color = 0xFF000000 | stripes.getTextureDiffuseColor();
             float[] runs = livery.stripes();
             for (int i = 0; i + 5 < runs.length; i += 6) {
+                float middle = (runs[i] + runs[i + 3]) / 2.0F;
+                com.reiko.cars.custom.FrameKind frame = hood <= 0.0F ? null : car.restomod().frame();
+                boolean open = frame != null && middle < frame.cowl && middle > frame.lip - 0.5F; // (it's painted on the hood, and goes up with it)
                 int pieces = wrecked ? Mth.ceil((runs[i + 3] - runs[i]) / 3.0F) : 1;
                 for (int k = 0; k < pieces; k++) {
                     float from = (float) k / pieces;
@@ -363,6 +368,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                         Vector3f b = onBody(side * 1.5F, Mth.lerp(to, runs[i + 1], runs[i + 4]), Mth.lerp(to, runs[i], runs[i + 3]), wrecked);
                         Vector3f c = onBody(side * 3.5F, Mth.lerp(to, runs[i + 2], runs[i + 5]), Mth.lerp(to, runs[i], runs[i + 3]), wrecked);
                         Vector3f d = onBody(side * 3.5F, Mth.lerp(from, runs[i + 2], runs[i + 5]), Mth.lerp(from, runs[i], runs[i + 3]), wrecked);
+                        for (Vector3f corner : open ? new Vector3f[] {a, b, c, d} : new Vector3f[0]) {
+                            corner.sub(0.0F, frame.belt / 16.0F, frame.cowl / 16.0F).rotateX(hood).add(0.0F, frame.belt / 16.0F, frame.cowl / 16.0F);
+                        }
                         quad(consumer, pose, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z, color, light, 0.0F, 1.0F, 0.0F);
                     }
                 }

@@ -58,6 +58,18 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     }
 
     /**
+     * What the parts that have been swapped on a ready-made car add to what it's worth, or take off it (one that's been stripped is worth
+     * that much less), in cents.
+     */
+    public static double swapped(Restomod car) {
+        return CarsConfig.get(CarsConfig.PARTS_VALUE) * 100.0 * (parts(car.build(), car.car.condition()) - parts(car.frame().stock, car.car.condition()));
+    }
+
+    private static double parts(Build build, CarCondition condition) {
+        return build.slots().stream().mapToDouble(slot -> build.get(slot).parts().stream().mapToDouble(Worth::part).sum() * left(shape(slot, condition))).sum();
+    }
+
+    /**
      * What one part is worth, in dollars, before any wear: less if it's rusty, and more if it's been made well by hand, or has a finish
      * on it that costs something.
      */

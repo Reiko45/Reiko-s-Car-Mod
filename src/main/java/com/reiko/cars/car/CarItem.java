@@ -150,6 +150,9 @@ public class CarItem extends Item {
             if (car instanceof com.reiko.cars.custom.CustomCar custom) {
                 custom.setUpFrom(stack); // its parts, the fuel tank among them
             }
+            if (car.restomod() != null) {
+                car.setRestomodBuild(stack.get(ModDataComponents.BUILD.get()));
+            }
             car.setFuel(fuelOf(stack));
             car.setWater(stack.getOrDefault(ModDataComponents.WATER.get(), 0));
             car.setCondition(conditionOf(stack));
@@ -180,14 +183,19 @@ public class CarItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         double tankSize = stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK).tankSize();
-        int percent = (int) Math.round(fuelOf(stack) / (type.tankCapacity() * tankSize) * 100.0);
-        tooltip.add((type.isElectric() ? Component.translatable("item.reikocars.car.battery", percent)
-                : Component.translatable("item.reikocars.car.fuel", type.fuel().displayName(), percent)).withStyle(ChatFormatting.GRAY));
+        com.reiko.cars.custom.FrameKind places = com.reiko.cars.custom.FrameKind.restomod(type);
+        com.reiko.cars.custom.Build swapped = places == null ? null : stack.get(ModDataComponents.BUILD.get());
+        com.reiko.cars.custom.RestomodStats mods = swapped == null ? null : new com.reiko.cars.custom.RestomodStats(places, swapped);
+        FuelType fuel = mods == null ? type.fuel() : mods.fuel;
+        double tank = (mods == null ? type.tankCapacity() : mods.tank) * tankSize;
+        int percent = (int) Math.round(fuelOf(stack) / tank * 100.0);
+        tooltip.add((fuel.isElectric() ? Component.translatable("item.reikocars.car.battery", percent)
+                : Component.translatable("item.reikocars.car.fuel", fuel.displayName(), percent)).withStyle(ChatFormatting.GRAY));
         if (type.isFireTruck()) {
             tooltip.add(Component.translatable("item.reikocars.car.water", stack.getOrDefault(ModDataComponents.WATER.get(), 0) / 1000,
                     com.reiko.cars.fire.FireTrucks.tankCapacity() / 1000).withStyle(ChatFormatting.GRAY));
         }
-        addConditionLines(tooltip, conditionOf(stack), part -> part != CarCondition.Part.OIL || !type.isElectric());
+        addConditionLines(tooltip, conditionOf(stack), part -> part != CarCondition.Part.OIL || !fuel.isElectric());
         float dirt = stack.getOrDefault(ModDataComponents.DIRT.get(), 0.0F);
         if (dirt >= 0.1F) {
             tooltip.add(com.reiko.cars.wash.Dirt.describe(dirt));
@@ -196,13 +204,20 @@ public class CarItem extends Item {
             }
         }
         CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();
-        long speed = Math.round(type.topSpeed * CarsConfig.get(CarsConfig.SPEED) * unit.perBlockPerTick);
-        tooltip.add((type.isElectric()
+        long speed = Math.round((mods == null ? type.topSpeed : mods.topSpeed) * CarsConfig.get(CarsConfig.SPEED) * unit.perBlockPerTick);
+        tooltip.add((fuel.isElectric()
                 ? Component.translatable("item.reikocars.car.stats_ev", type.seatsText(), speed, Component.translatable(unit.translationKey),
-                        Math.round(type.tankCapacity() * tankSize / 1000.0))
+                        Math.round(tank / 1000.0))
                 : Component.translatable("item.reikocars.car.stats", type.seatsText(), speed, Component.translatable(unit.translationKey),
-                        Math.round(type.tankBuckets * tankSize))).withStyle(ChatFormatting.DARK_GRAY));
-        if (type.isElectric()) {
+                        Math.round(tank / fuel.bucketEnergy))).withStyle(ChatFormatting.DARK_GRAY));
+        if (mods != null) {
+            tooltip.add(Component.translatable("item.reikocars.car.restomod").withStyle(ChatFormatting.AQUA));
+            com.reiko.cars.custom.Restomod.changes(places, swapped).forEach(line -> tooltip.add(Component.literal("  ").append(line).withStyle(ChatFormatting.DARK_AQUA)));
+            if (!mods.canRun()) {
+                tooltip.add(Component.literal("  ").append(com.reiko.cars.custom.BuildStats.message(mods.problems)).withStyle(ChatFormatting.GOLD));
+            }
+        }
+        if (fuel.isElectric()) {
             tooltip.add(Component.translatable("item.reikocars.car.electric").withStyle(ChatFormatting.DARK_GRAY));
         }
         if (type.isFireTruck()) {
