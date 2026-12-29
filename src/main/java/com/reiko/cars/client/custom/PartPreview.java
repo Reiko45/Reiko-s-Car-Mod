@@ -4,16 +4,18 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.interior.Dressed;
+import com.reiko.cars.client.interior.Needles;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.FrameKind;
-import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Showing;
+import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.util.HashMap;
@@ -24,11 +26,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.jetbrains.annotations.Nullable;
 
 /** Draws a custom car's frame or a part on a screen, turning, as it is on a middling sort of car: for the Parts Bench and JEI. */
 public final class PartPreview {
     /** One of {@link #at} for each corner: where it is about the part's middle, in units of its size, y up. */
-    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size) {
+    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles) {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
@@ -62,11 +65,20 @@ public final class PartPreview {
         float z = max[2] - min[2];
         // As big as it gets, turning: wide enough lying down, tall enough standing up.
         float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
-        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size);
+        Needles needles = new Needles();
+        if (slot == PartSlot.DASHBOARD || slot == PartSlot.GAUGES) {
+            pieces.forEach(piece -> needles.add(layout, piece));
+        }
+        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size, needles);
     }
 
     /** Draws {@code part} about (cx, cy), no more than {@code width} by {@code height}, turned to {@code yaw} degrees. */
     public static void draw(GuiGraphics graphics, CustomPart part, float cx, float cy, float width, float height, float yaw) {
+        draw(graphics, part, part.factoryColor(), part.cover(), cx, cy, width, height, yaw);
+    }
+
+    /** The same, painted {@code color} and covered in {@code cover} (or null, for one that isn't upholstered). */
+    public static void draw(GuiGraphics graphics, CustomPart part, int color, @Nullable Upholstery cover, float cx, float cy, float width, float height, float yaw) {
         Shape shape = shape(part);
         PoseStack pose = graphics.pose();
         pose.pushPose();
@@ -78,20 +90,20 @@ public final class PartPreview {
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
         Lighting.setupForEntityInInventory();
-        mesh(shape, part, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        mesh(shape, color, cover, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();
     }
 
-    private static void mesh(Shape shape, CustomPart part, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static void mesh(Shape shape, int paint, @Nullable Upholstery cover, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float[] at = new float[3];
         for (Piece piece : shape.pieces) {
             PartMesh mesh = piece.mesh;
-            VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(ReikoCars.id(mesh.picture())));
+            VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(Dressed.texture(mesh, cover)));
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
-                int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | part.factoryColor() : -1;
+                int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | paint : -1;
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
                     consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)
@@ -100,6 +112,12 @@ public final class PartPreview {
                             .setNormal(last, piece.normalX(face), piece.normalY(face), piece.normalZ(face));
                 }
             }
+        }
+        if (!shape.needles.isEmpty()) {
+            pose.pushPose();
+            pose.mulPose(CustomCarModel.TO_PIXELS);
+            shape.needles.draw(pose.last(), buffers, Needles.Reading.STILL, light, overlay);
+            pose.popPose();
         }
     }
 
@@ -147,7 +165,7 @@ public final class PartPreview {
         }
         pose.scale(scale, scale, scale);
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
-        mesh(shape, part, pose, buffers, light, overlay);
+        mesh(shape, part.factoryColor(), part.cover(), pose, buffers, light, overlay);
         pose.popPose();
         return along;
     }

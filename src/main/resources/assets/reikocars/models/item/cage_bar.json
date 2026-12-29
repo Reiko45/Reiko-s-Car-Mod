@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/cage_bar"
+    "layer0": "reikocars:item/part/cage_bar_paint",
+    "layer1": "reikocars:item/part/cage_bar_rest"
   }
 }

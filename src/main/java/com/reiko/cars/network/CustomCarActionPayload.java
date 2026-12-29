@@ -26,6 +26,9 @@ public record CustomCarActionPayload(int carId, int action, int slot) implements
     /** Work what's bolted on to the truck with bare hands (its winch, its plow, its light bar), or the other thing that does: unhook the winch. */
     public static final int USE = 6;
     public static final int USE_OTHER = 7;
+    /** Cover the part in the upholstery in hand, or everything on it that can be. */
+    public static final int COVER = 50;
+    public static final int COVER_ALL = 51;
     /** Open the part, or shut it: a door, a convertible's top, headlights that hide or an active wing. */
     public static final int OPEN = 40;
     /** Lift the hood of a ready-made car, or let it down. */

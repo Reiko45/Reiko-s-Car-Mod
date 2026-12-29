@@ -32,7 +32,8 @@ raise, drop, lean and **bounce** a car on hydraulics while you drive.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
-it's made of, a **sound system** fills the trunk, your own **badge** goes on the grille, and a **wrap** you've drawn pixel by pixel goes over all of it. Then slide it sideways: **drifting** scores points.
+it's made of, a **sound system** fills the trunk, your own **badge** goes on the grille, and a **wrap** you've drawn pixel by pixel goes over all of it. Inside, sew **upholstery** in your own
+colors, pick a shifter and hang something from the mirror. Then slide it sideways: **drifting** scores points.
 
 Then **wire it up**: run your own wires from a **switch panel** through a **fuse box** to train horns, a smoke screen, strobes, a bubble
 machine, power doors or whatever else it has, and put a **backup camera** on the back, with a live picture on the dash.
@@ -913,7 +914,7 @@ diamond gears).
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
 | Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof |
 | Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps, Rig Steps |
-| Roll Cages | Roll Bar, Full Roll Cage |
+| Roll Cages | Roll Bar, Half Cage, Full Roll Cage, Rally Cage, Padded Show Cage |
 | Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights |
 | Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper, Bus Rear Bumper, Light Bar and Mud Flaps |
@@ -921,9 +922,12 @@ diamond gears).
 | Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors, West Coast Mirrors, Bus Mirrors |
 | Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign, Wind Deflector, Roof Air Conditioner, Chrome Trumpet Horns, Rooftop Train Horns |
 | Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
-| Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats, Air-Ride Seats, Bus Bench Seats, Coach Seats |
+| Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats, Air-Ride Seats, Bus Bench Seats, Coach Seats, Sport Bucket Seats, Rally Bucket Seats, Low-Back Bucket Seats, Bomber Seats, Captain's Chairs |
 | Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke, Rig Steering Wheel, Bus Steering Wheel |
 | Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard, Rig Dashboard, Bus Driver's Desk |
+| Shifters | Floor Shifter, Eight-Ball Shifter, Pistol Grip Shifter, Gated Shifter, Skull Shifter, Column Shifter, Truck Shifter, Short-Throw Shifter, Sword Shifter |
+| Gauges | Triple Gauge Pod, Monster Tach, Under-Dash Gauges, Pillar Pods, LED Display, Nixie Speedometer, Brass Clock and Compass |
+| Mirror Hangers | Fuzzy Dice, Spruce Air Freshener, Dream Catcher, Mirror Ball, Little Skull, Tiny Lantern, Creeper Plush, Bee Plush, Lucky Horseshoe, Parade Beads, Pearl in a Net, Axolotl Plush |
 | Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
 | Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
 | Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
@@ -1507,6 +1511,32 @@ press **O** from your seat, and it stays open until you shut it or drive off.
   and stands on end under hard braking, which stops the car sooner. **;** (the semicolon) keeps it up, or lets it look after itself again.
 
 The keys are all key bindings. In somebody else's car, or a locked one, only those with a key can open things from outside.
+
+### Inside a custom car
+
+Everything inside with cloth or leather on it can be covered again in **upholstery** you sew yourself: seats, door panels, the
+dashboard's top, the steering wheel, the roof's lining, a shifter's boot and the Padded Show Cage. A motorcycle's saddle and backrest too.
+
+1. Right-click a **Sewing Machine**. Pick a **fabric** (cloth, leather, suede, velvet, metal-flake vinyl, plaid, shaggy fur or scales),
+   a **pattern** (plain, tuck and roll, ribbed, diamonds, buttons, biscuits, honeycomb or stripes) and three colors: the **main** one, the
+   **middle** of the seats, and the **thread**. Any colors there are, with no dye used up.
+2. It's shown on the parts of the nearest custom car, up to 12 blocks away. Drag to turn the part, scroll for the next, and right-click it to
+   copy what it's covered in.
+3. **Sew** one roll or eight, out of the wool or leather and string you're carrying. (Metal-flake vinyl takes a gold nugget as well, and
+   scales a slime ball.)
+4. Hold the roll and right-click a part, in the open or through an open door or window. Sneak and right-click does the whole inside. It
+   takes **one roll a part**, and none for what's in that already.
+
+- A **dye** on a covered part that has no paint of its own, such as a seat, changes its main color.
+- New covers hide filthy old seats: they're clean under it. The cover stays on when the part's taken out, and blueprints copy it.
+- **Shifters** move with the gears: round the H in a manual, back and forth in a sequential box, from park to drive in an automatic. The
+  **Short-Throw Shifter** changes gear a little quicker when you [shift for yourself](#shifting-for-yourself). The Column Shifter goes on the
+  steering column.
+- **Gauges** and every dashboard's own dials work: speed, revs, boost, fuel, oil, water, volts and nitrous, as they are at that moment. They
+  go dark with the engine off. The brass ones tell the time of day and which way you're headed.
+- **Mirror hangers** swing as you pull away, brake and turn. They need a windshield with a mirror, so not a low one or Aero Screens, and
+  neither do Pillar Pods go up those. Dice, the air freshener and beads can be dyed.
+- **Roll cages** keep a color of their own when the whole car's painted: dye the cage by itself. More tubes take more of a crash.
 
 ### Sound systems
 
@@ -2275,6 +2305,8 @@ before it (or the one before that) is done.
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
+| Fresh Threads | Cover something inside a custom car in upholstery you sewed | Some Assembly Required |
+| Matching Set (goal) | Have everything inside a custom car covered in the same upholstery | Fresh Threads |
 | Badge of Honor | Put a badge of your own design on a car | Reiko's Cars |
 | That's a Wrap | Put a wrap on a car | Reiko's Cars |
 | Hitch It Yourself (goal) | Build a trailer from the frame up, ready for the road | Some Assembly Required |
@@ -2354,6 +2386,7 @@ optional `min`, so a datapack can add its own.
 | Body Filler | clay ball, two bone meal and an iron nugget, in any order |
 | Sanding Block | any planks, paper, any sand, one above another |
 | Touch-Up Paint | any dye, two iron nuggets and a glass bottle, in any order |
+| Sewing Machine | string, iron ingot, iron gear on top, planks, loom, planks across the middle, iron ingot legs |
 | Angle Grinder | redstone and iron ingot on top, iron ingot, diamond, flint across the middle, iron ingot below |
 | Welder | iron ingot, lightning rod, iron ingot on top, copper ingot, redstone block, copper ingot across the middle, iron ingots below |
 | Welding Rod ×8 | a copper ingot over two iron nuggets |
@@ -2703,7 +2736,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2731,6 +2764,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
+./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, hulls, ready, bikes, worn, open, hands, hero)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
@@ -2851,7 +2885,7 @@ of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence), `garage.py` (the car lift and the engine hoist, in the pieces that move), `tuning.py` (the engine stand, the dyno and its rollers) and
+cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `tuning.py` (the engine stand, the dyno and its rollers) and
 `machining.py` (the lathe and the milling machine); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
@@ -2884,7 +2918,10 @@ plows, tow gear and light bars. `custom_rigs.py` draws the semis' and buses' own
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
 own and where everything goes to `data/reikocars/custom/restomods.json`, with the parts the car comes with. Run it after changing one of those cars.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
-puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
+puts together, one texture to a car. Beside the texture of anything upholstered is a `.cover.png` that says where its cloth is and how it lies;
+`tools/models/covers.py` draws the fabrics and patterns on that for the icons, and `client/interior/Tailor.java` does the same sums in the
+game (change both). Where gauges' needles go is in a `.dials.json`. `custom_seats.py`, `custom_shifters.py`, `custom_gauges.py` and
+`custom_charms.py` draw what's inside, and `tools/custom/rolls.py` the rolls' icons. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 
 ## Project layout
 
@@ -2897,6 +2934,7 @@ src/main/java/com/reiko/cars/
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly); and restomods: what can be changed on a ready-made car (Restomod) and what that does to it (RestomodStats)
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
 ├── wrap/                 players' own wraps: the drawing (Wrap, its code, packed by Squeeze), its five sides (View), drawing one (Sketch, Pattern, Motif, Picture), and the item that puts them on; client/wrap has the designer and how one's laid over a car's faces (WrapMap, WrapSkin, WrapLook)
+├── interior/             upholstery: what it's made of (Fabric), its patterns (Stitch), one made up (Upholstery), rolls of it, and the Sewing Machine. Putting it on is custom/Assembly; drawing it, needles, shifters and hangers are client/interior
 ├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints)
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow

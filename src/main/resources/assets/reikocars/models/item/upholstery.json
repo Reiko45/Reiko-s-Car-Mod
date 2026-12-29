@@ -1,0 +1,53 @@
+{
+  "parent": "reikocars:item/upholstery_plain",
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:stitch": 0.0
+      },
+      "model": "reikocars:item/upholstery_plain"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.125
+      },
+      "model": "reikocars:item/upholstery_pleats"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.25
+      },
+      "model": "reikocars:item/upholstery_ribs"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.375
+      },
+      "model": "reikocars:item/upholstery_diamonds"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.5
+      },
+      "model": "reikocars:item/upholstery_buttons"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.625
+      },
+      "model": "reikocars:item/upholstery_biscuits"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.75
+      },
+      "model": "reikocars:item/upholstery_hexes"
+    },
+    {
+      "predicate": {
+        "reikocars:stitch": 0.875
+      },
+      "model": "reikocars:item/upholstery_stripes"
+    }
+  ]
+}

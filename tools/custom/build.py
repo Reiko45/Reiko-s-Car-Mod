@@ -59,9 +59,15 @@ IRON = {"iron": 1, "iron_block": 9, "nugget": 1 / 9, "bars": 6 / 16, "chain": 11
 def scrappable(id, cost):
     """Whether it can go in a blast furnace for a piece of scrap: only what takes more iron than that to make, even as junk."""
     if P.kind(id) in ("tire", "seats", "steering_wheel", "dashboard", "windshield", "underglow", "deck", "trailer_top", "speakers", "subwoofer", "amplifier",
-                      "fuse_box", "switch_panel", "backup_camera"):
+                      "fuse_box", "switch_panel", "backup_camera", "shifter", "gauges", "charm"):
         return False
     return sum((int(item.split()[0]) + 1) // 2 * IRON.get(item.split()[1], 0) for item in cost.split(", ")) >= 1
+
+
+def covered(id):
+    """Whether any of it is upholstered."""
+    folder = os.path.join(RES, "assets/reikocars/custom", id)
+    return os.path.isdir(folder) and any(f.endswith(".cover.png") for f in os.listdir(folder))
 
 
 def item_model(id):
@@ -80,7 +86,7 @@ def main():
         names["entity.reikocars." + id] = P.CAR_NAMES[id]
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
-        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats})
+        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) else {}))
         write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one

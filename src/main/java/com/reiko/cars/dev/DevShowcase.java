@@ -250,6 +250,8 @@ public final class DevShowcase {
             DevShowcaseBadges.script();
         } else if (MODE.startsWith("wraps")) {
             DevShowcaseWraps.script();
+        } else if (MODE.startsWith("interior")) {
+            DevShowcaseInterior.script();
         } else if (MODE.startsWith("sound")) {
             DevShowcaseSound.script();
         } else if (MODE.startsWith("suspension")) {

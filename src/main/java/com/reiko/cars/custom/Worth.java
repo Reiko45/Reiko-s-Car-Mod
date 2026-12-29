@@ -24,6 +24,8 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static final double WORN_OUT = 0.4;
     /** What a body section that's been let in is worth, in dollars. */
     private static final double SECTION = 9.0;
+    /** What upholstery somebody's sewn for it adds to a part, in dollars. */
+    private static final double COVER = 14.0;
     /** What a car that won't run is worth against its parts: somebody has to finish it, or take it to bits. */
     public static final double UNFINISHED = 0.6;
     /** What one that was a wreck once and has been restored is worth, against a new one like it: there's a story to it. */
@@ -86,7 +88,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
      */
     public static double part(Fitted fitted) {
         double paint = fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
-        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint;
+        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint + (fitted.cover() == null ? 0.0 : COVER);
     }
 
     /** What its welds do to a car's worth: a good job adds something, and one nobody'd trust their neck to takes some off. */

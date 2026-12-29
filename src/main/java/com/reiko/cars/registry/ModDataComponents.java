@@ -162,6 +162,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.wrap.Wrap>> WRAP = COMPONENTS.registerComponentType("wrap",
             builder -> builder.persistent(com.reiko.cars.wrap.Wrap.CODEC).networkSynchronized(com.reiko.cars.wrap.Wrap.STREAM_CODEC).cacheEncoding());
 
+    /** What a part's covered in, when that isn't what it came in; or what a roll of upholstery is. */
+    public static final Supplier<DataComponentType<com.reiko.cars.interior.Upholstery>> UPHOLSTERY = COMPONENTS.registerComponentType("upholstery",
+            builder -> builder.persistent(com.reiko.cars.interior.Upholstery.CODEC).networkSynchronized(com.reiko.cars.interior.Upholstery.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

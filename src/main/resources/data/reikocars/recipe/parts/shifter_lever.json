@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:leathers",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:shifter_lever"
+  }
+}

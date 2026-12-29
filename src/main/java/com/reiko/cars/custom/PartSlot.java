@@ -134,7 +134,12 @@ public enum PartSlot {
     SMOKE_MAKER(PartKind.SMOKE_MAKER, false),
     GADGET_LIGHTS(PartKind.GADGET_LIGHTS, false),
     DOOR_OPENERS(PartKind.DOOR_OPENERS, false),
-    BACKUP_CAMERA(PartKind.BACKUP_CAMERA, false);
+    BACKUP_CAMERA(PartKind.BACKUP_CAMERA, false),
+    // What's nice to have inside: see the interior package.
+    SHIFTER(PartKind.SHIFTER, false),
+    GAUGES(PartKind.GAUGES, false),
+    /** Something hanging from the mirror. */
+    CHARM(PartKind.CHARM, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -217,7 +222,9 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM -> List.of(WINDSHIELD);
+            case SHIFTER -> List.of(TRANSMISSION);
+            case GAUGES -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
             case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
@@ -245,7 +252,7 @@ public enum PartSlot {
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
         return !core && switch (kind) {
-            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA -> false;
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM -> false;
             default -> true;
         };
     }

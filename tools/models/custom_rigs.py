@@ -11,6 +11,7 @@ import mats as M
 import parts as P
 from body import Body, inside
 from cars import end_seams, side_seams, top_seams
+from covers import INSERT, MAIN, hide
 from custom_cabin import LINING, SEAL, Side, card, edges, full, glazed, handle, house, lower as door_skin, molding, pillar, poly, posts, scuttle, upper
 from custom_front import HOLE, SATIN, arch, badge, back, bulb, hood_y, housing, joint, lamps, lid, pins, sect, shell, side, seams, surround, wheel_y, wrap
 from custom_mech import ALU, CAST, HOSE, IRON, cable, coated, gearbox, headers, heights, inline, knuckle, low, motor, names, pipe, pulleys, shifter, solid_axle, stack_at, top, vee
@@ -532,7 +533,7 @@ def hinge_line(d):
 LEAVES = {"body": "leaf_paint", "trim": "leaf_trim", "up_paint": "up_leaf_paint", "up_trim": "up_leaf_trim"}
 
 
-def door_leaf(m, d, first):
+def folded(m, d, first):
     """One of them, or a whole door of the same sort."""
     s = d.size
     door_skin(m, d)
@@ -557,10 +558,10 @@ def door_school(m, d):
     if d.front:
         z = hinge_line(d)
         if pillar(c, s.eave) + 2.4 > z:  # under a windshield that leans back as far as that there's only room for one
-            return door_leaf(m, d, True)
-        door_leaf(m, D.Door(d.id, c, d.z0, z, True), True)
+            return folded(m, d, True)
+        folded(m, D.Door(d.id, c, d.z0, z, True), True)
         n = len(m.cubes)
-        door_leaf(m, D.Door(d.id, c, z, d.z1, False), False)
+        folded(m, D.Door(d.id, c, z, d.z1, False), False)
         for face in m.cubes[n:]:
             face.bone = m.bone(LEAVES[face.bone.name])
         return
@@ -601,7 +602,7 @@ def door_coach(m, d):
         if not d.arches:
             b.patch("trim", d.z0 + 0.8, d.z1 - 0.8, s.sill + 2.6, s.belt - 0.9, black, 0.08, sides=(-1,), name="door_glass_frame")
             b.patch("trim", d.z0 + 1.2, d.z1 - 1.2, s.sill + 3.0, s.belt - 1.2, M.glass((64, 82, 96), 210), 0.15, sides=(-1,), name="door_glass")
-        card(m, d, M.leather((70, 74, 84)))
+        card(m, d)
         m.rod("trim", (-s.W - 0.5, s.mid - 1.0, d.z1 - 1.0), (-s.W - 0.5, s.belt - 1.0, d.z1 - 1.0), 0.2, M.chrome, "handle", square=False)
         return
     h = house(m, c)
@@ -624,7 +625,7 @@ def door_coach(m, d):
     m.decor.append(sh)
     b.patch("trim", d.z0 + 0.3, d.z1 - 0.3, y1 + 0.3, y1 + 0.8, M.chrome, 0.2, sides=(-1,), step=13, name="coach_strip")
     b.patch("trim", d.z0 + 0.3, d.z1 - 0.3, s.belt - 1.0, s.belt - 0.6, M.chrome, 0.2, sides=(-1,), step=13, name="coach_strip")
-    card(m, d, M.leather((70, 74, 84)))
+    card(m, d)
 
 
 # ---------------------------------------------------------------- side steps
@@ -1742,10 +1743,10 @@ def tire_drive(m, r):
 
 def seat_air_ride(m):
     """High-backed, with an armrest each side, riding on a bellows of its own."""
-    hide = M.leather((66, 58, 54), piping=(150, 118, 84))
-    P.seat(m, 0, 0, 0, 8.2, depth=7.0, high=13.6, mat=hide, insert=M.leather((124, 90, 62), seam=1.25), rake=13, side=-1, posts=False)
+    skin = hide(MAIN, puff=0.08, tops=True)
+    P.seat(m, 0, 0, 0, 8.2, depth=7.0, high=13.6, mat=skin, insert=hide(INSERT, puff=0.08), rake=13, side=-1, posts=False)
     for q in (-1, 1):
-        m.box("trim", q * 4.6 - 0.55, 3.1, -3.4, q * 4.6 + 0.55, 4.0, 2.2, hide, rot=(-4, 0, 0), name="armrest")
+        m.box("trim", q * 4.6 - 0.55, 3.1, -3.4, q * 4.6 + 0.55, 4.0, 2.2, skin, rot=(-4, 0, 0), name="armrest")
         m.box("trim", q * 4.4 - 0.25, 1.6, 1.4, q * 4.4 + 0.25, 3.3, 2.0, M.steel, name="armrest")
     for i in range(3):
         m.box("trim", -2.4 + i * 0.12, -3.2 + i * 0.8, -2.6, 2.4 - i * 0.12, -2.5 + i * 0.8, 1.6, M.rubber, name="seat_bellows")
@@ -1754,9 +1755,10 @@ def seat_air_ride(m):
 
 def seat_bus(m):
     """Green vinyl on bent tube, taped up where somebody picked at it."""
-    vinyl = M.on(M.leather((62, 92, 66)), M.dots((206, 208, 204), [(0.78, 0.30)], 0.5))
-    m.box("trim", -4.1, -1.7, -4.2, 4.1, 0.0, 2.4, M.leather((62, 92, 66), seam=4.1), name="bus_seat")
-    m.box("trim", -4.1, -0.8, 1.9, 4.1, 9.6, 3.6, {"*": M.leather((62, 92, 66)), "north": vinyl}, rot=(9, 0, 0), pivot=(0, 0, 2.6), name="bus_seat_back")
+    skin, tape = hide(MAIN, tops=True), M.flat((186, 189, 186), 0.05)
+    m.box("trim", -4.1, -1.7, -4.2, 4.1, 0.0, 2.4, {"*": skin, "up": hide(MAIN, tops=True, seam=[("a", 0.0)])}, name="bus_seat")
+    m.box("trim", -4.1, -0.8, 1.9, 4.1, 9.6, 3.6, {"*": skin, "north": hide(INSERT, puff=0.06)}, rot=(9, 0, 0), pivot=(0, 0, 2.6), name="bus_seat_back")
+    m.box("trim", 1.0, 5.4, 1.8, 3.0, 6.3, 1.95, tape, rot=(9, 0, 0), pivot=(0, 0, 2.6), name="tape")
     for q in (-1, 1):
         for z in (-3.4, 1.8):
             m.rod("trim", (q * 3.6, -4.6, z), (q * 3.6, -1.7, z), 0.22, M.steel, "seat_leg", square=False)
@@ -1765,14 +1767,10 @@ def seat_bus(m):
 
 def seat_coach(m):
     """Deep, soft and patterned, with a white cloth over the headrest, a footrest, and a net for your book."""
-    def pattern(F, rgba):
-        M.cloth((48, 58, 104), (42, 50, 92), 0.5)(F, rgba)
-        i, j = np.floor(F.a / 0.75).astype(int), np.floor(F.b / 0.75).astype(int)
-        on = (i * 7 + j * 13) % 11
-        rgba[on == 0, :3], rgba[on == 5, :3], rgba[on == 8, :3] = (206, 66, 58), (226, 178, 60), (62, 150, 170)
-    P.seat(m, 0, 0, 0, 7.8, depth=6.8, high=13.2, mat=M.cloth((48, 58, 104), (42, 50, 92), 0.5), insert=pattern, rake=14, head=False, belt=False)
+    pattern, white = hide(INSERT, puff=0.06), M.cloth((236, 236, 232), (222, 222, 218), 0.5)
+    P.seat(m, 0, 0, 0, 7.8, depth=6.8, high=13.2, mat=hide(MAIN, puff=0.08), insert=pattern, rake=14, head=False, belt=False)
     with m.placed((14, 0, 0), (0, -0.6, 1.8)):
-        m.box("trim", -3.0, 10.6, 0.6, 3.0, 14.0, 2.7, {"*": pattern, "north": M.cloth((236, 236, 232), (222, 222, 218), 0.5), "up": M.cloth((236, 236, 232), (222, 222, 218), 0.5)}, name="headrest")
+        m.box("trim", -3.0, 10.6, 0.6, 3.0, 14.0, 2.7, {"*": hide(MAIN), "north": white, "up": white}, name="headrest")
         m.box("trim", -2.8, 3.0, 2.6, 2.8, 6.0, 2.9, M.mesh((30, 32, 40), (92, 96, 108), 0.75), name="seat_net")
     m.box("trim", 3.9, 2.4, -3.0, 4.7, 3.2, 2.0, M.black, name="armrest")
     m.rod("trim", (-3.0, -3.8, 4.2), (3.0, -3.8, 4.2), 0.28, M.steel, "footrest", square=False)
@@ -1789,13 +1787,14 @@ def wheel_rig(m):
 
 def wheel_bus(m):
     """Big, thin and black, with the horn in the middle, set like a tabletop."""
-    P.steering(m, 0, 0, 0, 4.3, tilt=54, mat=M.black, spokes=(20, 160, 270), hub=M.flat((206, 178, 60), 0.05))
+    P.steering(m, 0, 0, 0, 4.3, tilt=54, mat=hide(MAIN), spokes=(20, 160, 270), hub=M.flat((206, 178, 60), 0.05))
 
 
 def dash_rig(m, s):
     """Wrapped round the driver: walnut, a wall of chrome-ringed dials, rows of switches, and two big knobs for the brakes."""
-    from custom_inside import dial, driver, slab
-    x, y = slab(m, s, M.leather((58, 44, 38)), M.leather((44, 34, 30)))
+    from custom_gauges import BLACK, IVORY, dial
+    from custom_inside import driver, slab
+    x, y = slab(m, s, hide(MAIN), hide(MAIN, tops=True, tone=0.85))
     d = driver(s)
     walnut = M.wood((116, 66, 34))
     k = min(1.0, s.W / 15)
@@ -1803,15 +1802,14 @@ def dash_rig(m, s):
     a = max(a, -x + 0.3)
     m.box("trim", a, y - 4.0, 4.1, b, y + 0.1, 4.5, walnut, name="wood_panel", split=15)
     m.box("trim", b - 0.2, y - 5.0, 4.0, b + 3.4 * k, y - 0.2, 4.9, walnut, rot=(0, 24, 0), pivot=(b, y, 4.3), name="wood_panel")
-    for dx in (-1.9, 1.9):
-        P.tube(m, "trim", (d + dx * k, y - 1.5, 4.4), (d + dx * k, y - 1.5, 4.8), 1.45 * k, M.chrome, 12, "dial", "bigdial")
-        P.roundel(m, "lights", (d + dx * k, y - 1.5, 4.85), 2, 1, 1.2 * k, dial, "dial")
+    for dx, what in ((-1.9, "speed"), (1.9, "rpm")):
+        dial(m, what, (d + dx * k, y - 1.5, 4.85), 1.25 * k, IVORY, rim=M.chrome, red=0.82 if what == "rpm" else 2)
     n = int((b - d - 3.8 * k) / (1.55 * k))
     for i in range(n):
         for j in (0, 1):
             cx, cy = d + (4.4 + i * 1.55) * k, y - 0.9 - j * 1.6 * k
-            P.tube(m, "trim", (cx, cy, 4.4), (cx, cy, 4.65), 0.68 * k, M.chrome, 8, "dial", "smalldial")
-            P.roundel(m, "lights", (cx, cy, 4.7), 2, 1, 0.52 * k, dial, "dial")
+            what = ("oil", "fuel", "temp", "volts", "boost", "time", "compass", "nitrous")[(i * 2 + j) % 8]
+            dial(m, what, (cx, cy, 4.75), 0.54 * k, IVORY, rim=M.chrome, red=0.8 if what == "temp" else 2, needle=(28, 40, 84) if what == "time" else None)
     for i in range(int((b - a - 1.0) / 0.9)):
         m.box("trim", a + 0.8 + i * 0.9 - 0.14, y - 3.7, 4.45, a + 0.8 + i * 0.9 + 0.14, y - 3.1, 4.95, M.chrome, rot=(16, 0, 0), name="toggle", share="toggle")
     for dx, c in ((0.9, (236, 190, 40)), (2.4, (206, 40, 36))):
@@ -1821,14 +1819,14 @@ def dash_rig(m, s):
 
 def dash_bus(m, s):
     """A steel console with a speedometer, a door lever, a panel of lit switches, and a box for the fares."""
-    from custom_inside import dial, driver, slab
+    from custom_gauges import BLACK, IVORY, dial
+    from custom_inside import driver, slab
     grey = M.flat((92, 96, 104), 0.05)
-    x, y = slab(m, s, grey, M.flat((70, 73, 80), 0.05), z1=3.6)
+    x, y = slab(m, s, grey, hide(MAIN, tops=True), z1=3.6)
     d = driver(s)
     k = min(1.0, s.W / 15)
     m.box("trim", max(d - 4.6 * k, -x + 0.2), y - 3.2, 3.4, d + 4.6 * k, y + 1.2, 4.3, grey, rot=(-10, 0, 0), name="console")
-    P.tube(m, "trim", (d, y - 0.8, 4.3), (d, y - 0.8, 4.7), 1.7 * k, M.black, 12, "dial", "busdial")
-    P.roundel(m, "lights", (d, y - 0.8, 4.76), 2, 1, 1.45 * k, dial, "dial")
+    dial(m, "speed", (d, y - 0.8, 4.76), 1.5 * k, BLACK, rim=M.black, red=2, big=True)
     for i in range(6):
         for j in (0, 1):
             q = -1 if i < 3 else 1

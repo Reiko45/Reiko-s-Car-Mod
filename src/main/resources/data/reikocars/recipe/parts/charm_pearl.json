@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ender_pearls",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:charm_pearl"
+  }
+}

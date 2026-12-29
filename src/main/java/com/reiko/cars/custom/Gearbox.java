@@ -50,6 +50,8 @@ public final class Gearbox {
     /** Ticks without power while the box works the clutch by itself, in an ordinary one and in a sequential. */
     private static final int SHIFT_TICKS = 4;
     private static final int QUICK_TICKS = 2;
+    /** And in an ordinary one with a short shifter. */
+    private static final int SHORT_TICKS = 3;
     /** Turning the starter. */
     private static final int CRANK_TICKS = 12;
     /** How hard it pulls at its best against a box that shifts itself, and how much more than that in a low gear. */
@@ -71,6 +73,8 @@ public final class Gearbox {
     private boolean sequential;
     /** How likely a gear is not to go in, clutch or no clutch: worn out and badly made ones only. */
     private double balky;
+    /** Whether it has a short shifter on it. */
+    private boolean quick;
 
     private int stick = NEUTRAL;
     private double revs;
@@ -96,6 +100,12 @@ public final class Gearbox {
 
     /** Fits a box with {@code gears} gears (0: it's not one to shift by hand). */
     public void fit(int gears, boolean sequential, double balky) {
+        fit(gears, sequential, balky, false);
+    }
+
+    /** The same, with a stick that hasn't as far to go if it's {@code quick}. */
+    public void fit(int gears, boolean sequential, double balky, boolean quick) {
+        this.quick = quick;
         if (gears != this.gears) {
             stick = NEUTRAL;
         }
@@ -255,7 +265,7 @@ public final class Gearbox {
             return;
         }
         stick = to;
-        cut = sequential ? QUICK_TICKS : mode == Mode.STICK ? SHIFT_TICKS : 0;
+        cut = sequential ? QUICK_TICKS : mode == Mode.STICK ? quick ? SHORT_TICKS : SHIFT_TICKS : 0;
         bite = 0.0;
         tell(Event.SHIFTED);
     }

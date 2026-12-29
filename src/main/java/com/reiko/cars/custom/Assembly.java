@@ -105,6 +105,16 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.gullwing_roof");
                 }
             }
+            case CHARM, GAUGES -> {
+                if (needsMirror(part) && (!build.has(PartSlot.WINDSHIELD) || build.part(PartSlot.WINDSHIELD).isLowWindshield())) {
+                    return Component.translatable(slot == PartSlot.CHARM ? "custom.reikocars.charm_low" : "custom.reikocars.pillar_low", part.displayName());
+                }
+            }
+            case SHIFTER -> {
+                if (part.stat("column") > 0.0F && !build.has(PartSlot.STEERING_WHEEL)) {
+                    return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.STEERING_WHEEL));
+                }
+            }
             case LIGHT_BAR -> {
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {
                     return Component.translatable("custom.reikocars.light_bar_low");
@@ -196,6 +206,11 @@ public final class Assembly {
         return null;
     }
 
+    /** Whether it goes on the windshield's own mirror, or up its pillar: a low or a bubble one has neither. */
+    private static boolean needsMirror(CustomPart part) {
+        return part.kind() == PartKind.CHARM || part.stat("pillar") > 0.0F;
+    }
+
     /** Whether {@code gear} for towing fits with {@code rear}: a crane and a fifth wheel stand in an open bed. */
     private static boolean makesRoom(CustomPart rear, CustomPart gear) {
         return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_tube")
@@ -261,6 +276,12 @@ public final class Assembly {
         if (slot == PartSlot.ROOF && build.has(PartSlot.GADGET_LIGHTS, "glight_beacon") || slot == PartSlot.WINDSHIELD && build.has(PartSlot.GADGET_LIGHTS, "glight_search")) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GADGET_LIGHTS));
         }
+        if (slot == PartSlot.WINDSHIELD && build.has(PartSlot.GAUGES) && needsMirror(build.part(PartSlot.GAUGES))) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GAUGES));
+        }
+        if (slot == PartSlot.STEERING_WHEEL && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") > 0.0F) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.SHIFTER));
+        }
         return reachable(frame, build, slot);
     }
 
@@ -320,6 +341,12 @@ public final class Assembly {
             case CustomCarActionPayload.PAINT -> paint(player, car, held, slot, false);
             case CustomCarActionPayload.PAINT_ALL -> paint(player, car, held, null, true);
             case CustomCarActionPayload.BRUSH -> brush(player, car, held, slot);
+            case CustomCarActionPayload.COVER -> {
+                if (slot != null) {
+                    cover(player, car, held, List.of(slot));
+                }
+            }
+            case CustomCarActionPayload.COVER_ALL -> cover(player, car, held, covered(car.build()));
             case CustomCarActionPayload.USE, CustomCarActionPayload.USE_OTHER -> {
                 if (car instanceof CustomCar truck && slot != null && player instanceof net.minecraft.server.level.ServerPlayer hand) {
                     truck.useAddOn(hand, slot, action == CustomCarActionPayload.USE_OTHER);
@@ -590,6 +617,9 @@ public final class Assembly {
             after = before.recolored(rgb);
         } else if (slot != null) {
             Fitted fitted = before.get(slot);
+            if (fitted != null && !takesPaint(car.layout(), slot) && fitted.part().isCovered() && sprayed == null) {
+                return dye(player, car, held, slot, rgb);
+            }
             if (fitted == null || !takesPaint(car.layout(), slot)) {
                 say(player, Component.translatable("custom.reikocars.no_paint"));
                 return false;
@@ -624,6 +654,97 @@ public final class Assembly {
             held.consume(1, player);
             car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
+        return true;
+    }
+
+    /** What of {@code build} is upholstered, and can be covered again: its seats first. */
+    public static List<PartSlot> covered(Build build) {
+        List<PartSlot> out = new ArrayList<>();
+        for (PartSlot slot : build.slots()) {
+            if (build.part(slot).isCovered()) {
+                out.add(slot == PartSlot.SEATS ? 0 : out.size(), slot);
+            }
+        }
+        return out;
+    }
+
+    /** What of {@code build} would change if all of it were covered in {@code cover}: a roll goes to each. */
+    public static List<PartSlot> toCover(Build build, com.reiko.cars.interior.Upholstery cover) {
+        List<PartSlot> out = covered(build);
+        out.removeIf(slot -> covered(build.get(slot), cover).equals(build.get(slot)));
+        return out;
+    }
+
+    /** What's under the new cover: scrubbed, if it's something that only gets grimy. */
+    private static Fitted covered(Fitted fitted, com.reiko.cars.interior.Upholstery cover) {
+        return (fitted.part().kind().isMetal() ? fitted : fitted.scrubbed(Rust.CLEAN)).withCover(cover);
+    }
+
+    /** Covers what's in each of {@code slots} in the upholstery in {@code held}, a roll to each, for as long as that lasts. */
+    public static boolean cover(Player player, Workpiece car, ItemStack held, List<PartSlot> slots) {
+        if (!(held.getItem() instanceof com.reiko.cars.interior.UpholsteryItem) || !mayWork(player, car)) {
+            return false;
+        }
+        com.reiko.cars.interior.Upholstery cover = com.reiko.cars.interior.UpholsteryItem.of(held);
+        Build before = car.build();
+        Build after = before;
+        int rolls = player.hasInfiniteMaterials() ? Integer.MAX_VALUE : held.getCount();
+        int used = 0;
+        int left = 0;
+        PartSlot last = null;
+        for (PartSlot slot : slots) {
+            Fitted fitted = before.get(slot);
+            if (fitted == null || !fitted.part().isCovered()) {
+                if (slots.size() == 1) {
+                    say(player, Component.translatable("custom.reikocars.no_cover"));
+                }
+                continue;
+            }
+            Fitted done = covered(fitted, cover);
+            if (done.equals(fitted)) {
+                continue; // it's got that on
+            }
+            if (used == rolls) {
+                left++;
+                continue;
+            }
+            after = after.with(slot, done);
+            used++;
+            last = slot;
+        }
+        if (used == 0) {
+            return false;
+        }
+        car.claim(player);
+        car.setBuild(after);
+        held.consume(used, player);
+        Vec3 at = slots.size() == 1 ? car.partPosition(last) : car.middle();
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8F, 1.1F);
+        if (left > 0) {
+            say(player, Component.translatable(left == 1 ? "custom.reikocars.rolls_short_one" : "custom.reikocars.rolls_short", left));
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer trimmer) {
+            com.reiko.cars.advancement.CarAdvancements.award(trimmer, "reupholstered");
+            if (car.build().has(PartSlot.SEATS) && covered(car.build()).size() >= 5 && covered(car.build()).stream().allMatch(slot -> cover.equals(car.build().get(slot).covering()))) {
+                com.reiko.cars.advancement.CarAdvancements.award(trimmer, "matching_interior");
+            }
+        }
+        return true;
+    }
+
+    /** Dyes most of what covers {@code slot}'s part, in the car. */
+    private static boolean dye(Player player, Workpiece car, ItemStack held, PartSlot slot, int rgb) {
+        Fitted fitted = car.build().get(slot);
+        Fitted dyed = fitted.withCover(fitted.covering().dyed(rgb));
+        if (dyed.equals(fitted)) {
+            return false;
+        }
+        car.claim(player);
+        car.setBuild(car.build().with(slot, dyed));
+        held.consume(1, player);
+        Vec3 at = car.partPosition(slot);
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
         return true;
     }
 

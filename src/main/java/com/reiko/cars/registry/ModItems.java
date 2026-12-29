@@ -36,6 +36,10 @@ public final class ModItems {
         }
     }
 
+    /** Upholstery off a Sewing Machine, to cover the inside of a custom car in. */
+    public static final DeferredItem<com.reiko.cars.interior.UpholsteryItem> UPHOLSTERY = ITEMS.register("upholstery",
+            () -> new com.reiko.cars.interior.UpholsteryItem(new Item.Properties()));
+
     /** Every part a custom car can be built from, and the wrench that bolts them on. */
     private static final Map<com.reiko.cars.custom.CustomPart, DeferredItem<com.reiko.cars.custom.CustomPartItem>> CUSTOM_PARTS =
             new java.util.LinkedHashMap<>();
@@ -131,6 +135,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> RENTAL_DESK = ITEMS.registerSimpleBlockItem(ModBlocks.RENTAL_DESK);
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
     public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
+    public static final DeferredItem<BlockItem> SEWING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.SEWING_MACHINE);
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
     public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
             new Item.Properties().stacksTo(1));

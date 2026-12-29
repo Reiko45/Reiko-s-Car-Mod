@@ -106,7 +106,11 @@ public enum PartKind {
     SMOKE_MAKER(Group.WIRING, 3, false),
     GADGET_LIGHTS(Group.WIRING, 2, false),
     DOOR_OPENERS(Group.WIRING, 2, false),
-    BACKUP_CAMERA(Group.WIRING, 2, false);
+    BACKUP_CAMERA(Group.WIRING, 2, false),
+    // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
+    SHIFTER(Group.INTERIOR, 2, false),
+    GAUGES(Group.INTERIOR, 2, false),
+    CHARM(Group.INTERIOR, 0, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -149,7 +153,8 @@ public enum PartKind {
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
-                && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA;
+                && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
+                && this != SHIFTER && this != GAUGES && this != CHARM;
     }
 
     static PartKind byId(String id) {

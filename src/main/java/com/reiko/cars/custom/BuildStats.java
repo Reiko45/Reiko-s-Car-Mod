@@ -88,6 +88,8 @@ public final class BuildStats {
     public final boolean sequential;
     /** How likely a gear is not to go in, done right: a worn out or badly made box's, 0 to 1. */
     public final double balky;
+    /** Whether its shifter's a short one, which saves a moment at every change. */
+    public final boolean quick;
     /** What the suspension at each end does while it's driven, if anything. */
     public final Stance.End front;
     public final Stance.End back;
@@ -204,6 +206,7 @@ public final class BuildStats {
         this.ratios = box == null ? 1 : this.gears > 0 ? this.gears : (int) box.part().stat("ratios", 1.0F);
         this.sequential = box != null && box.part().stat("sequential") > 0.0F;
         this.balky = box == null || sequential ? 0.0 : (box.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * box.rust();
+        this.quick = build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("quick") > 0.0F;
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
             // (On two wheels, it's the front one that stops you.)

@@ -1,0 +1,52 @@
+{
+  "name": "Custom Interiors",
+  "icon": "reikocars:sewing_machine",
+  "category": "reikocars:custom",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sew your own $(l)upholstery$() at a $(item)Sewing Machine$(). Pick a fabric, a pattern and three colors: the main one, the middle of the seats, and the thread. It's shown on the nearest custom car's own seats, doors and dashboard.$(br2)A roll takes the wool or leather and the string you're carrying. Any color, and no dye."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:sewing_machine"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/interior_sewing.png"
+      ],
+      "border": true,
+      "text": "Drag the part to turn it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Putting it on:$() hold a roll, look at a seat, a door, the dashboard, the wheel or the roof, and click $(k:key.use). Hold $(k:key.sneak) to do the whole inside at once. It takes one roll a part. Motorcycles' saddles can be covered too.$(br2)A dye on a covered seat changes its main color."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/interior_covers.png"
+      ],
+      "border": true,
+      "text": "Tan leather, and dice to go with it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Shifters$() move with the gears. A short throw changes gear a little quicker.$(br2)$(l)Gauges$() show what the car's really doing: revs, boost, oil, water, volts. A clock tells the time, and a compass the way.$(br2)$(l)Mirror hangers$() swing as you drive. They need a windshield with a mirror, so not a low one."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/interior_gauges.png"
+      ],
+      "border": true,
+      "text": "The Monster Tach."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Roll cages$() take some of a crash, more the more tubes there are. Painting the whole car leaves the cage alone: hold a dye and click on the cage to give it a color of its own."
+    }
+  ]
+}

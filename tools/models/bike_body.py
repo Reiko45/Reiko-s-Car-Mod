@@ -7,6 +7,7 @@ import bike_dims as D
 import mats as M
 import parts as P
 from bike_frames import path
+from covers import INSERT, MAIN, hide
 from custom_frames import coated, tube
 
 BLACK, IRON, ALU, GOLD = M.flat((34, 35, 38), 0.05), M.flat((78, 80, 86), 0.08), M.brushed((186, 189, 196), 0.07), M.brushed((214, 170, 74), 0.06)
@@ -164,7 +165,11 @@ def pack(big):
 
 # ---------------------------------------------------------------- seats
 
-def pad(m, f, z0, z1, rows, mat=HIDE, low=0.0, name="seat", bone="trim"):
+# A saddle can be covered in anything; so can what somebody leans on.
+COVER = hide(MAIN, puff=0.05)
+
+
+def pad(m, f, z0, z1, rows, mat=COVER, low=0.0, name="seat", bone="trim"):
     """A cushion on the seat's pan: `rows` are (how far along it, half its width, how thick)."""
     secs = []
     for t, w, h in rows:
@@ -197,7 +202,7 @@ def saddle_spring(m, f):
     k *= 1.0
     shell(m, "trim", [(z - 3.8, [(0.5 * k, y), (0.8 * k, y + 0.4), (0.5 * k, y + 0.8), (0, y + 0.9)]), (z - 1.6, [(1.2 * k, y - 0.1), (1.7 * k, y + 0.4), (1.2 * k, y + 0.9), (0, y + 0.9)]),
                       (z + 0.8, [(2.9 * k, y - 0.1), (3.7 * k, y + 0.5), (3.0 * k, y + 1.1), (0, y + 0.7)]), (z + 2.8, [(3.0 * k, y + 0.2), (3.7 * k, y + 1.1), (2.9 * k, y + 1.9), (0, y + 1.6)]),
-                      (z + 3.6, [(2.2 * k, y + 0.8), (2.6 * k, y + 1.4), (2.0 * k, y + 2.0), (0, y + 1.9)])], TAN, closed=True, name="seat")
+                      (z + 3.6, [(2.2 * k, y + 0.8), (2.6 * k, y + 1.4), (2.0 * k, y + 2.0), (0, y + 1.9)])], COVER, closed=True, name="seat")
     for s in (-1, 1):
         for i in range(4):
             m.box("trim", s * (1.4 + i * 0.62) * k - 0.14, y + 1.2 + i * 0.1, z + 2.9 - i * 0.12, s * (1.4 + i * 0.62) * k + 0.14, y + 1.5 + i * 0.1, z + 3.2 - i * 0.12, M.chrome, name="stud", share="stud")
@@ -214,7 +219,7 @@ def saddle_solo(m, f):
 def saddle_king_queen(m, f):
     """A deep seat in front, a throne behind, and button tufting all over."""
     k = width(f)
-    tuft = M.leather((92, 34, 30), seam=1.25)
+    tuft = hide(INSERT, puff=0.06)
     z = f.hips[0][1]
     z1 = max(f.s1, z + 4.4)
     pan(m, f, f.s0, f.s1, 2.4 * k)
@@ -229,7 +234,7 @@ def saddle_king_queen(m, f):
 def saddle_banana(m, f):
     """Long, narrow and ribbed, straight off a kid's bicycle."""
     k = width(f)
-    ribs = M.on(M.leather((230, 226, 214)), M.slats((236, 232, 220), (176, 170, 156), 1.0, 0.75))
+    ribs = hide(INSERT)
     pan(m, f, f.s0, f.s1, 1.9 * k)
     pad(m, f, f.s0 - 0.6, f.s1 + 0.6, [(0, 1.0 * k, 1.0), (0.25, 2.0 * k, 1.3), (0.6, 2.4 * k, 1.5), (0.85, 2.4 * k, 2.3), (1, 1.9 * k, 3.0)], ribs)
 
@@ -240,7 +245,7 @@ def saddle_cafe(m, f):
     z1 = f.s1 + 0.6
     hump = max(f.hips[0][1] + 1.9, z1 - 5.0)
     pan(m, f, f.s0, f.s1, 2.1 * k)
-    pad(m, f, f.s0 - 0.4, hump + 0.3, [(0, 1.4 * k, 1.0), (0.4, 2.3 * k, 1.2), (1, 2.5 * k, 1.4)], M.leather((126, 78, 42), seam=1.0))
+    pad(m, f, f.s0 - 0.4, hump + 0.3, [(0, 1.4 * k, 1.0), (0.4, 2.3 * k, 1.2), (1, 2.5 * k, 1.4)], hide(INSERT))
     y0, y1 = f.pan(hump), f.pan(z1)
     shell(m, "body", [(hump, [(2.0 * k, y0 - 0.3), (2.6 * k, y0 + 0.8), (2.2 * k, y0 + 2.4), (0, y0 + 3.0)]), (hump + (z1 - hump) * 0.5, [(2.0 * k, y0 - 0.2), (2.6 * k, y0 + 1.0), (2.0 * k, y0 + 2.6), (0, y0 + 3.2)]),
                       (z1 + 0.8, [(1.2 * k, y1 + 0.4), (1.5 * k, y1 + 0.9), (1.2 * k, y1 + 1.6), (0, y1 + 1.9)])], closed=True, name="seat_hump")
@@ -251,9 +256,9 @@ def saddle_sport(m, f):
     k = width(f)
     z = f.hips[0][1]
     step = z + 2.4
-    grip = M.leather((52, 53, 58))
+    grip = hide(INSERT)
     pan(m, f, f.s0, f.s1, 2.0 * k)
-    pad(m, f, f.s0 - 0.6, step, [(0, 1.5 * k, 0.9), (0.45, 2.3 * k, 1.1), (0.8, 2.7 * k, 1.2), (1, 2.4 * k, 2.2)], HIDE)
+    pad(m, f, f.s0 - 0.6, step, [(0, 1.5 * k, 0.9), (0.45, 2.3 * k, 1.1), (0.8, 2.7 * k, 1.2), (1, 2.4 * k, 2.2)])
     if f.s1 - step > 2.0:
         pad(m, f, step + 0.2, f.s1 + 0.4, [(0, 1.9 * k, 2.0), (0.5, 2.0 * k, 1.8), (1, 1.4 * k, 1.5)], grip)
 
@@ -261,7 +266,7 @@ def saddle_sport(m, f):
 def saddle_motocross(m, f):
     """As narrow as it can be, all the way up the tank."""
     k = width(f)
-    c = M.leather((36, 60, 140))
+    c = hide(INSERT)
     pan(m, f, f.s0, f.s1, 1.5 * k)
     pad(m, f, f.s0 - 2.0, f.s1 + 0.4, [(0, 1.1 * k, 1.9), (0.3, 1.7 * k, 1.6), (0.7, 1.9 * k, 1.8), (1, 1.5 * k, 1.5)], c)
     pad(m, f, f.s0 + 1.0, f.s1 - 0.8, [(0, 1.1 * k, 0.5), (1, 1.2 * k, 0.5)], M.slats((52, 53, 58), (34, 35, 38), 0.5, 0.3), low=1.42, name="gripper")
@@ -272,7 +277,7 @@ def saddle_touring(m, f):
     k = width(f)
     z = f.hips[0][1]
     step = z + 2.4
-    seam = M.leather((46, 47, 52), seam=1.5)
+    seam = hide(INSERT, puff=0.06)
     z1 = max(f.s1, step + 2.0)
     pan(m, f, f.s0, f.s1, 2.6 * k)
     pad(m, f, f.s0 - 0.4, step, [(0, 1.4 * k, 1.1), (0.35, 2.6 * k, 1.5), (0.68, 3.9 * k, 1.8), (1, 4.0 * k, 3.4)], seam)
@@ -824,7 +829,7 @@ def sissy_short(m, f):
     x, y, z, zs = posts(f)
     top = f.pan(f.s1) + 6.4
     path(m, [(-x, y, z), (-x * 0.9, f.pan(f.s1) + 1.0, zs), (-1.6, top, zs + 1.0), (1.6, top, zs + 1.0), (x * 0.9, f.pan(f.s1) + 1.0, zs), (x, y, z)], 0.32, M.chrome, name="sissy_bar")
-    m.box("trim", -1.7, top - 4.0, zs - 0.6, 1.7, top - 0.6, zs + 0.5, HIDE, rot=(8, 0, 0), name="sissy_pad")
+    m.box("trim", -1.7, top - 4.0, zs - 0.6, 1.7, top - 0.6, zs + 0.5, hide(INSERT, puff=0.08), rot=(8, 0, 0), name="sissy_pad")
 
 
 def sissy_tall(m, f):
@@ -837,7 +842,7 @@ def sissy_tall(m, f):
         m.rod("trim", (s * 0.9, f.pan(f.s1) + 2.0, zs + 0.3), (s * 0.9, top - 3.4, zs + 2.8), 0.26, M.on(M.chrome, M.slats((226, 228, 233), (120, 122, 130), 0.5, 0.3, vertical=True)), "sissy_twist")
     for h in (2.0, 6.0, 10.0):
         m.rod("trim", (-1.9, f.pan(f.s1) + h, zs + h * 0.21), (1.9, f.pan(f.s1) + h, zs + h * 0.21), 0.24, M.chrome, "sissy_cross")
-    m.box("trim", -1.6, f.pan(f.s1) + 2.4, zs - 0.6, 1.6, f.pan(f.s1) + 6.4, zs + 0.5, HIDE, rot=(11, 0, 0), name="sissy_pad")
+    m.box("trim", -1.6, f.pan(f.s1) + 2.4, zs - 0.6, 1.6, f.pan(f.s1) + 6.4, zs + 0.5, hide(INSERT, puff=0.08), rot=(11, 0, 0), name="sissy_pad")
 
 
 def sissy_sword(m, f):

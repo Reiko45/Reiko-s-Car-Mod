@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../models"))
+import covers  # noqa: E402
 import icons as I  # noqa: E402  (the vehicles' icons: the same size, outline and contrast)
 import view  # noqa: E402
 
@@ -41,7 +42,7 @@ PIPES = {"pipes_stock": ("cafe_frame", "engine_parallel_twin"), "pipes_dual": ("
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
          "door": (-104, 6), "hinges": (-60, 14), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
-         "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-140, 22), "wheel": (-160, 24),
+         "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-36, 20), "wheel": (-160, 24),
          "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14),
          "block": (-46, 30), "crank": (-52, 24), "rods": (-24, 14), "pistons": (-38, 26), "gasket": (-52, 44), "heads": (-46, 34), "cam": (-52, 26), "valves": (-24, 12),
          "timing": (-28, 10), "flywheel": (-140, 10), "covers": (-46, 38), "seals": (-40, 34), "ports": (-34, 12), "rotors": (-28, 14),
@@ -50,7 +51,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
          "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16),
-         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8)}
+         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -97,6 +98,8 @@ def load(id, size=None):
     path = folder + "/" + (size or next(s for s in SIZES if s in names))
     m = view.Mesh()
     m.tex = np.array(Image.open(path + ".png").convert("RGBA"))
+    if os.path.exists(path + ".cover.png"):  # in what it comes in
+        m.tex = covers.dress(m.tex, np.array(Image.open(path + ".cover.png").convert("RGB")), *P.cover(id))
     data = open(path + ".mesh", "rb").read()
     w, h, groups = struct.unpack_from(">HHB", data)
     at = 5
@@ -115,6 +118,21 @@ def load(id, size=None):
             m.uv.append(uv)
             m.tint.append(BONES[bone] == "body" or BONES[bone].endswith("_paint") or BONES[bone] == "glow" and P.PARTS.get(id, (0, 0, 0, {}))[3].get("lit") == 1)
             m.bone.append(BONES[bone])
+    if os.path.exists(path + ".dials.json"):
+        import custom_gauges
+        shown = {"speed": 88, "speed0": 8, "speed1": 8, "speed2": 0, "rpm": 0.62, "temp": 0.45, "fuel": 0.8, "time": 0.2, "compass": 0.9}
+        lit = [(q, d["color"]) for d in json.load(open(path + ".dials.json")) for q in custom_gauges.strokes(d, shown.get(d["what"], 0.55) if d["kind"] == "digits" or d["what"] != "speed" else 0.5)]
+        h = m.tex.shape[0]
+        m.tex = np.concatenate([m.tex, np.zeros((1, m.tex.shape[1], 4), np.uint8)])
+        colors = sorted({c for _, c in lit})
+        for k, c in enumerate(colors):
+            m.tex[h, k] = (c >> 16, c >> 8 & 255, c & 255, 255)
+        for q, c in lit:
+            m.pos.append(np.array(q) + (0, 0, 0.08))
+            m.nrm.append(np.array((0, 0, 1.0)))
+            m.uv.append(np.array([[colors.index(c) + 0.5, h + 0.5]] * 4))
+            m.tint.append(False)
+            m.bone.append("lights")
     m.pos, m.nrm, m.uv, m.tint = np.array(m.pos), np.array(m.nrm), np.array(m.uv), np.array(m.tint)
     return m
 

@@ -122,6 +122,31 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                     pose.mulPose(mover.part().is("waterdrive_paddle") ? Axis.XP.rotation(turned) : Axis.ZP.rotation(turned));
                     yield true;
                 }
+                case SHIFTER -> {
+                    com.reiko.cars.client.interior.Cabin cabin = com.reiko.cars.client.interior.Cabin.of(car, partialTick);
+                    if (cabin != null) {
+                        if (mover.part().stat("column") > 0.0F) {
+                            // On the steering column: up and down, and toward the driver.
+                            pose.mulPose(Axis.ZP.rotationDegrees(cabin.push(partialTick)));
+                            pose.mulPose(Axis.YP.rotationDegrees(cabin.over(partialTick)));
+                        } else {
+                            pose.mulPose(Axis.ZP.rotationDegrees(cabin.over(partialTick)));
+                            pose.mulPose(Axis.XP.rotationDegrees(cabin.push(partialTick)));
+                        }
+                    }
+                    yield true;
+                }
+                case CHARM -> {
+                    com.reiko.cars.client.interior.Cabin cabin = com.reiko.cars.client.interior.Cabin.of(car, partialTick);
+                    if (cabin != null) {
+                        pose.mulPose(Axis.ZP.rotationDegrees(cabin.side(partialTick)));
+                        pose.mulPose(Axis.XP.rotationDegrees(cabin.back(partialTick)));
+                        if (mover.part().is("charm_disco")) {
+                            pose.mulPose(Axis.YP.rotationDegrees((car.tickCount + partialTick) * 2.0F % 360.0F));
+                        }
+                    }
+                    yield true;
+                }
                 default -> true;
             };
         }

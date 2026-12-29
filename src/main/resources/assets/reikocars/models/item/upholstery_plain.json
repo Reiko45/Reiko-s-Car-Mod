@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/upholstery/core",
+    "layer1": "reikocars:item/upholstery/main_plain",
+    "layer2": "reikocars:item/upholstery/insert_plain",
+    "layer3": "reikocars:item/upholstery/thread_plain"
+  }
+}

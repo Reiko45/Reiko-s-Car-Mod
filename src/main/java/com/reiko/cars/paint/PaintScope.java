@@ -76,7 +76,8 @@ public record PaintScope(int code) {
         boolean wheels = slot.kind.group == PartKind.Group.WHEELS;
         boolean mechanical = slot.kind.group == PartKind.Group.MECHANICAL && !(bike && slot == PartSlot.FUEL_TANK); // (that's most of a motorcycle's body)
         return slot != PartSlot.UNDERGLOW && slot != PartSlot.SPEAKERS && slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER
-                && slot.kind.group != PartKind.Group.WIRING && switch (group) {
+                && slot.kind.group != PartKind.Group.WIRING
+                && !com.reiko.cars.custom.Build.isOwnColor(slot, bike) && switch (group) {
             case WHOLE -> slot != PartSlot.ENGINE;
             case BODY -> !wheels && !mechanical;
             case WHEELS -> wheels;

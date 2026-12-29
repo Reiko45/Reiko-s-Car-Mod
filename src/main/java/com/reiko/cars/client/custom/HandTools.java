@@ -30,6 +30,7 @@ import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.WireBrushItem;
 import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.custom.WrenchItem;
+import com.reiko.cars.interior.UpholsteryItem;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.network.EngineStandActionPayload;
 import com.reiko.cars.paint.Paint;
@@ -86,9 +87,11 @@ public final class HandTools {
             return action == CustomCarActionPayload.USE || action == CustomCarActionPayload.USE_OTHER;
         }
 
-        /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight, or there's no rust on it. */
+        /** Whether there's nothing to do, though nothing's stopping it: its bolts are all tight, or there's no rust on it, or it's covered in that already. */
         boolean idle() {
-            return action == CustomCarActionPayload.BRUSH && car.rust(slot) == Rust.CLEAN || action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
+            return action == CustomCarActionPayload.COVER && (no != null || UpholsteryItem.of(Minecraft.getInstance().player.getMainHandItem()).equals(car.build().get(slot).covering())
+                    && (slot.kind.isMetal() || car.rust(slot) == Rust.CLEAN)) || action == CustomCarActionPayload.COVER_ALL && toCover(car).isEmpty()
+                    || action == CustomCarActionPayload.BRUSH && car.rust(slot) == Rust.CLEAN || action == CustomCarActionPayload.TIGHTEN && (slot == null || !car.build().has(slot) || car.build().get(slot).isTight());
         }
     }
 
@@ -140,7 +143,8 @@ public final class HandTools {
         boolean brush = held.getItem() instanceof WireBrushItem;
         boolean gun = held.getItem() instanceof SprayGunItem;
         boolean strippers = held.is(com.reiko.cars.registry.ModItems.WIRE_STRIPPERS.get());
-        if (part == null && !wrench && !brush && !gun && !strippers && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
+        boolean roll = held.getItem() instanceof UpholsteryItem;
+        if (part == null && !wrench && !brush && !gun && !strippers && !roll && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -231,11 +235,14 @@ public final class HandTools {
             return toBrush(car, hits);
         }
         boolean sneaking = player.isShiftKeyDown();
+        if (roll) {
+            return toCover(car, hits, sneaking);
+        }
         if (!wrench) {
             boolean all = sneaking && !gun;
             PartSlot slot = all ? null : hits.getFirst().slot();
             Component no = gun && SprayGunItem.load(held) == null ? Component.translatable("item.reikocars.spray_gun.empty_now")
-                    : slot == null || Assembly.takesPaint(car.layout(), slot) ? null : Component.translatable("custom.reikocars.no_paint");
+                    : slot == null || Assembly.takesPaint(car.layout(), slot) || !gun && car.build().part(slot).isCovered() ? null : Component.translatable("custom.reikocars.no_paint");
             return new Target(car, all ? CustomCarActionPayload.PAINT_ALL : CustomCarActionPayload.PAINT, slot, null, no, 0, 1);
         }
         List<PartSlot> inLine = hits.stream().map(Hit::slot).filter(java.util.Objects::nonNull).toList();
@@ -370,6 +377,36 @@ public final class HandTools {
         return new Target(car, CustomCarActionPayload.BRUSH, slot, null, car.rust(slot) == Rust.CLEAN ? null : car.hidden(slot), 0, 1);
     }
 
+    /** What a roll of upholstery is on: the first thing in line that can be covered, however far in it is; or all there is. */
+    @Nullable
+    private static Target toCover(Workpiece car, List<Hit> hits, boolean all) {
+        if (all) {
+            boolean any = !Assembly.covered(car.build()).isEmpty();
+            return new Target(car, CustomCarActionPayload.COVER_ALL, null, null, any ? null : Component.translatable("custom.reikocars.nothing_to_cover"), 0, 1);
+        }
+        for (Hit hit : hits) {
+            if (hit.slot() != null && car.build().has(hit.slot()) && car.build().part(hit.slot()).isCovered()) {
+                return new Target(car, CustomCarActionPayload.COVER, hit.slot(), null, null, 0, 1);
+            }
+        }
+        PartSlot close = near(car, hits.getFirst().at(), slot -> car.build().part(slot).isCovered());
+        if (close != null) {
+            return new Target(car, CustomCarActionPayload.COVER, close, null, null, 0, 1);
+        }
+        PartSlot slot = hits.getFirst().slot();
+        return slot == null ? null : new Target(car, CustomCarActionPayload.COVER, slot, null, Component.translatable("custom.reikocars.no_cover"), 0, 1);
+    }
+
+    /** What of {@code car} the roll in hand would change. */
+    private static List<PartSlot> toCover(Workpiece car) {
+        return Assembly.toCover(car.build(), UpholsteryItem.of(Minecraft.getInstance().player.getMainHandItem()));
+    }
+
+    /** Whether {@code slot}'s part is one of those the roll in hand goes on, all at once. */
+    private static boolean inAll(Target at, @Nullable PartSlot slot) {
+        return at.action == CustomCarActionPayload.COVER_ALL && slot != null && at.car.build().has(slot) && at.car.build().part(slot).isCovered();
+    }
+
     /** The part nearest to {@code at} that {@code wanted} says yes to, if one's close; or null. */
     @Nullable
     private static PartSlot near(Workpiece car, float[] at, java.util.function.Predicate<PartSlot> wanted) {
@@ -484,7 +521,7 @@ public final class HandTools {
         outline.setColor(color >> 16 & 255, color >> 8 & 255, color & 255, 255);
         boolean any = false;
         for (Piece piece : layout.pieces) {
-            if (at.action == CustomCarActionPayload.PAINT_ALL || piece.slot == at.slot) {
+            if (at.action == CustomCarActionPayload.PAINT_ALL || (at.action == CustomCarActionPayload.COVER_ALL ? inAll(at, piece.slot) : piece.slot == at.slot)) {
                 write(at.car, layout, piece, eye, pose, outline.getBuffer(RenderType.outline(ReikoCars.id(piece.mesh.picture()))), -1);
                 any = true;
             }
@@ -502,6 +539,9 @@ public final class HandTools {
             ItemStack held = Minecraft.getInstance().player.getMainHandItem();
             SprayGunItem.Load sprayed = SprayGunItem.load(held);
             return sprayed != null ? 0xFF000000 | Paint.rgb(sprayed.paint()) : held.getItem() instanceof DyeItem dye ? dye.getDyeColor().getTextureDiffuseColor() : -1;
+        }
+        if (at.action == CustomCarActionPayload.COVER || at.action == CustomCarActionPayload.COVER_ALL) {
+            return 0xFF000000 | UpholsteryItem.of(Minecraft.getInstance().player.getMainHandItem()).main() | 0x303030; // (black wouldn't show)
         }
         return at.action == CustomCarActionPayload.LOOSEN || at.byHand() ? 0xFFFFFFFF : at.idle() ? 0xFF9AA3AD : LOOSE;
     }
@@ -596,6 +636,14 @@ public final class HandTools {
             if (at.no == null) {
                 add(top, font, widest, Component.translatable(((Restomod) at.car).isHoodUp() ? "restomod.reikocars.shut_hood" : "restomod.reikocars.open_hood"), GOOD);
             }
+        } else if (at.action == CustomCarActionPayload.COVER_ALL) {
+            add(top, font, widest, at.car.workName(), 0xFFFFFFFF);
+            if (at.idle() && at.no == null) {
+                add(top, font, widest, Component.translatable("custom.reikocars.panel.covered"), 0xFFA8B0BA);
+            } else if (at.no == null) {
+                int rolls = toCover(at.car).size();
+                add(top, font, widest, Component.translatable(rolls == 1 ? "custom.reikocars.panel.cover_last" : "custom.reikocars.panel.cover_all_now", rolls), GOOD);
+            }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
             boolean whole = all || at.car instanceof EngineStandBlockEntity;
@@ -641,6 +689,14 @@ public final class HandTools {
                     } else if (at.no == null) {
                         add(under, font, widest, Component.translatable("custom.reikocars.panel.brush"), GOOD);
                     }
+                }
+                case CustomCarActionPayload.COVER -> {
+                    if (at.idle() && at.no == null) {
+                        add(under, font, widest, Component.translatable("custom.reikocars.panel.covered"), 0xFFA8B0BA);
+                    } else if (at.no == null) {
+                        add(under, font, widest, Component.translatable("custom.reikocars.panel.cover"), GOOD);
+                    }
+                    add(under, font, widest, Component.translatable("custom.reikocars.panel.cover_all"), 0xFFA8B0BA);
                 }
                 case CustomCarActionPayload.PAINT -> {
                     if (at.no == null && at.car.rust(at.slot) > Rust.CLEAN) {
@@ -758,7 +814,7 @@ public final class HandTools {
 
     /** What holds a part with no bolts of its own. */
     private static Component held(PartSlot slot) {
-        return Component.translatable(slot == PartSlot.GASKETS ? "custom.reikocars.held_by_heads" : "custom.reikocars.held_by_rim");
+        return Component.translatable(slot == PartSlot.GASKETS ? "custom.reikocars.held_by_heads" : slot == PartSlot.CHARM ? "custom.reikocars.held_by_mirror" : "custom.reikocars.held_by_rim");
     }
 
     private static String bolts(Fitted fitted, int bolts) {

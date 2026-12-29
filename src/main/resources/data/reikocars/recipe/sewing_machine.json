@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:strings"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "L": {
+      "item": "minecraft:loom"
+    }
+  },
+  "pattern": [
+    "SIG",
+    "PLP",
+    "I I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:sewing_machine"
+  }
+}

@@ -142,6 +142,9 @@ CROPS = {
     'wiring_smoke': ('wiring_32_smoke', 210, 120, 850, 420),
     'wiring_lights': ('wiring_33_lights', 60, 120, 660, 390),
     'wiring_camera': ('wiring_06_camera_1_c', 12, 53, 324, 237),
+    'interior_covers': ('interior_pose_2_front_0', 142, 20, 602, 480),  # -Pshowcase=interior:poses,machine,gauges
+    'interior_sewing': ('interior_machine_3_changed', 91, 0, 763, 480),
+    'interior_gauges': ('interior_gauges_b', 330, 180, 680, 480),
     'badge_screen': ('badges_04_viper', 90, 0, 766, 480),
     'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
     'wrap_screen': ('wraps_61_designer', 82, 0, 854, 480),  # -Pshowcase=wraps:hero

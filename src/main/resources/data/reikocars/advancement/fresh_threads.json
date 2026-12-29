@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:sewing_machine"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fresh_threads.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fresh_threads.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "reupholstered": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "reupholstered"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "reupholstered"
+    ]
+  ]
+}
