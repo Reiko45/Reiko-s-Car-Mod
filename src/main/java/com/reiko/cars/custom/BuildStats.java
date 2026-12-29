@@ -65,6 +65,8 @@ public final class BuildStats {
     /** Grip gained in the wet, and on snow and ice, as shares; and pressed onto the road at speed. */
     public final double wet;
     public final double snow;
+    /** And how much better it holds on to ice, for the studs in its tires. */
+    public final double studs;
     public final double downforce;
     /** How well it does off the road: 0 as badly as any car, 1 as fast as on it. */
     public final double rough;
@@ -171,6 +173,7 @@ public final class BuildStats {
         double tireGrip = 0.0;
         double wet = 0.0;
         double snow = stat(build, PartSlot.DRIVETRAIN, "snow");
+        double studs = 0.0;
         double rough = sums.rough;
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = Tracks.underneath(build, tire.corner());
@@ -178,11 +181,13 @@ public final class BuildStats {
                 tireGrip += part.stat("grip", 1.0F) / frame.wheels;
                 wet += part.stat("wet") / frame.wheels;
                 snow += part.stat("snow") / frame.wheels;
+                studs += part.stat("studs") / frame.wheels;
             }
         }
         this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
         this.wet = wet;
         this.snow = snow;
+        this.studs = studs;
         // (A motorcycle's sprocket's geared one way or the other to begin with.)
         double gearing = Dial.GEARING.get(build) + stat(build, PartSlot.DIFFERENTIAL, "ratio");
         double front = Dial.FRONT_HEIGHT.get(build);
@@ -245,7 +250,8 @@ public final class BuildStats {
         this.battery = good(build, PartSlot.BATTERY, "charge");
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
-                + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0);
+                + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0)
+                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current");
         this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
         this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;

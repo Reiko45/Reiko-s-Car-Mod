@@ -26,7 +26,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)$(item)Winter Tires$(), fitted at a $(l:tuning/tuning)Tuning Bench$(/l), win back most of the grip on snow and ice and half of it in the rain. Headlights come on by themselves in bad weather."
+      "text": "Snow on the ground, and snow on the windows: see $(l:driving/seasons)Seasons and Ice$(/l) and $(l:driving/windows)Clear Windows$(/l).$(br2)Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)$(item)Winter Tires$(), fitted at a $(l:tuning/tuning)Tuning Bench$(/l), win back most of the grip on snow and ice and half of it in the rain. Headlights come on by themselves in bad weather."
     }
   ]
 }

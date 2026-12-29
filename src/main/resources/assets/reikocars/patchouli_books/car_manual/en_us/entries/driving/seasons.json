@@ -1,0 +1,45 @@
+{
+  "name": "Seasons and Ice",
+  "icon": "reikocars:tire_chains",
+  "category": "reikocars:driving",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The year goes round: a week each of $(l)spring$(), $(l)summer$(), $(l)fall$() and $(l)winter$(). The line over the dashboard says which it is, and how warm it is outside.$(br2)In winter it snows on the plains and the woods, where it would rain otherwise. It melts again in spring. Snow you put down yourself stays."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/winter_drive.png"
+      ],
+      "border": true,
+      "text": "Winter on the plains, and a car that's dressed for it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Tires$() mind the cold. Below freezing, ordinary ones lose a tenth of their grip, and sport tires twice that. Winter and snow tires keep all of theirs, but go soft on a hot day.$(br2)$(l)Bridges$() freeze first. On a cold night, or in the wet, there are patches of $(l)black ice$() on them that you can't see. The dashboard warns you: slow down before you're on it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Tire Chains$() bite into snow and ice like nothing else. Right-click a car by its front or its back to put a pair on that end. One pair is best on the wheels that drive it, and two are best of all.$(br2)Sneak and right-click with an empty hand to take them off.",
+      "title": "Tire Chains"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/chains.png"
+      ],
+      "border": true,
+      "text": "Two pairs, and nothing stops it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Keep it $(l)under 35 mph$(): faster, and they snap. On a bare road they wear out, grip less, and rattle. A pair lasts about 1,200 blocks on the road, and eight times that on snow.$(br2)They go on every car with tires, but not on a motorcycle."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:tire_chains"
+    }
+  ]
+}

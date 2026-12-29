@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(k:key.reikocars.siren) lights and siren (police, ambulance, fire)$(br)$(k:key.reikocars.signal_left) and $(k:key.reikocars.signal_right) turn signals$(br)$(k:key.reikocars.hazards) hazards$(br)$(k:key.reikocars.radio) radio$(br)$(k:key.reikocars.gps) GPS$(br2)All of these can be changed under Controls, in the Reiko's Car Mod section."
+      "text": "$(k:key.reikocars.siren) lights and siren (police, ambulance, fire)$(br)$(k:key.reikocars.signal_left) and $(k:key.reikocars.signal_right) turn signals$(br)$(k:key.reikocars.hazards) hazards$(br)$(k:key.reikocars.radio) radio$(br)$(k:key.reikocars.gps) GPS$(br2)$(k:key.reikocars.wipers) wipers: tap to set them, hold for the washers$(br)$(k:key.reikocars.climate) heater and air conditioning$(br2)All of these can be changed under Controls, in the Reiko's Car Mod section."
     },
     {
       "type": "patchouli:image",

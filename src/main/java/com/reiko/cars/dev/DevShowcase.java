@@ -234,6 +234,8 @@ public final class DevShowcase {
             WeldingShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("offroad")) {
             OffRoadShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("weather")) {
+            WeatherShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {

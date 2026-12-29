@@ -40,6 +40,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     private final CarWreck wreck;
     @org.jetbrains.annotations.Nullable
     private final Wipers wipers;
+    /** Fog, frost and mud on its windows. */
+    private final GlassFilm film;
     private final Font font;
     @org.jetbrains.annotations.Nullable
     private final PlateMounts.Mount[] plates;
@@ -61,6 +63,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.snowCover = new CarGrime(texture, glass, true);
         this.wreck = new CarWreck(texture, glass, model, type, type.length);
         this.wipers = type.isBike() || type.isMachine() ? null : new Wipers(model, glass, texture);
+        this.film = new GlassFilm(texture, glass, wipers);
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
@@ -80,6 +83,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.snowCover = new CarGrime(texture, glass, true);
         this.wreck = new CarWreck(texture, glass, model, type, length);
         this.wipers = new Wipers(model, glass, texture);
+        this.film = new GlassFilm(texture, glass, wipers);
         this.font = context.getFont();
         this.plates = spots.plates();
         this.badgeSpots = spots;
@@ -93,6 +97,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         grime.close();
         snowCover.close();
         wreck.close();
+        film.close();
     }
 
     @Override
@@ -198,6 +203,12 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
         if (car.machineLoad() > 0) {
             MachineLoads.drawHeap(car, model, poseStack, buffers, light);
+        }
+        if (near) {
+            ChainLook.draw(car, model, poseStack, buffers, light);
+        }
+        if (near && !(wrecked && wreck.damage().roof() > 0.02F)) {
+            film.draw(car, new org.joml.Matrix4f(poseStack.last().pose()), buffers, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), CarWreck.SINK, light, overlay));
         }
         if (wipers != null && !(wrecked && wreck.damage().roof() > 0.02F)) { // (they'd hang in the air where the windshield was)
             wipers.render(car, partialTick, poseStack, buffers, light);

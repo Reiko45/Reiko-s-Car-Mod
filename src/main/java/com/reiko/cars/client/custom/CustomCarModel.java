@@ -760,6 +760,19 @@ final class CustomCarModel extends CarModel {
         return layout.hub(wheel);
     }
 
+    /** (Only the tire: a wheel can stick out of it, or be sunk well into it.) */
+    @Nullable
+    @Override
+    public float[] tire(int wheel) {
+        for (Piece piece : layout.pieces) {
+            if (piece.wheel == wheel && piece.slot != null && piece.slot.kind == PartKind.TIRE) {
+                float half = Math.max(piece.mesh.max[0], -piece.mesh.min[0]) / 16.0F;
+                return new float[] {piece.mesh.max[1] / 16.0F, -half, half};
+            }
+        }
+        return null;
+    }
+
     @Override
     public void atHubs(PoseStack poseStack, boolean level, AtHub draw) {
         onWheels(poseStack, (wheel, turning) -> {

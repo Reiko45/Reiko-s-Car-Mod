@@ -541,6 +541,17 @@ public final class Layout {
                     }
                 }
             }
+            // On the face of the dashboard, or on top of it; or out in the wind, hung in the passenger's window.
+            case CLIMATE -> {
+                if (part.is("climate_fan")) {
+                    float up = build.has(PartSlot.DASHBOARD, "dash_race") ? -0.5F : 0.0F;
+                    for (Place place : frame.places("climate_fan")) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, up * 3.0F));
+                    }
+                } else {
+                    all(out, slot, fitted, part.id(), part.stat("dry") > 0.0F ? "climate_swamp" : slot.id(), Rides.BODY);
+                }
+            }
             // On the front edge (or whichever) of every door there is, and made for that.
             case DOOR_HINGES -> {
                 for (PartSlot door : PartSlot.DOORS) {

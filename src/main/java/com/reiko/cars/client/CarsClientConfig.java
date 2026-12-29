@@ -20,6 +20,8 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue DRAWN_WRAPS;
     public static final ModConfigSpec.BooleanValue SHOW_DRIFT_SCORE;
     public static final ModConfigSpec.BooleanValue SHOW_OFF_ROAD_PANEL;
+    public static final ModConfigSpec.IntValue WINDOW_FOG;
+    public static final ModConfigSpec.BooleanValue SHOW_TEMPERATURE;
     public static final ModConfigSpec.IntValue SKID_MARK_SECONDS;
     public static final ModConfigSpec.BooleanValue DRIFT_CAMERA;
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_PICTURE;
@@ -63,6 +65,10 @@ public final class CarsClientConfig {
         SHOW_OFF_ROAD_PANEL = builder.comment("Show the off-road panel, bottom left, while you're driving in low range, with a locker on, with soft tires or stuck in",
                         "something: what each wheel's holding on to, the air in the tires, and how far the car's tipped or sunk.")
                 .define("showOffRoadPanel", true);
+        WINDOW_FOG = builder.comment("How thick the fog, frost and mud on cars' windows look, in percent: 100 is normal, and 0 doesn't draw any.")
+                .defineInRange("windowFog", 100, 0, 100);
+        SHOW_TEMPERATURE = builder.comment("Show how warm it is outside, the season and what the wipers and the heater are set to, by the dashboard.")
+                .define("showTemperature", true);
         SKID_MARK_SECONDS = builder.comment("How long the marks sliding tires leave on the road stay there, in seconds; 0 for none at all.")
                 .defineInRange("skidMarkSeconds", 90, 0, 600);
         BACKUP_CAMERA_PICTURE = builder.comment("Show a live picture of what's behind a custom car on its backup camera's screen. The world's drawn again for that,",
@@ -124,6 +130,15 @@ public final class CarsClientConfig {
 
     public static boolean showDriftScore() {
         return !SPEC.isLoaded() || SHOW_DRIFT_SCORE.get();
+    }
+
+    /** 0 to 1. */
+    public static float windowFog() {
+        return SPEC.isLoaded() ? WINDOW_FOG.get() / 100.0F : 1.0F;
+    }
+
+    public static boolean showTemperature() {
+        return !SPEC.isLoaded() || SHOW_TEMPERATURE.get();
     }
 
     public static int skidMarkSeconds() {

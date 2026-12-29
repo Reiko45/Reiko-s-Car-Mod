@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:snowed_in",
+  "display": {
+    "icon": {
+      "id": "minecraft:chain"
+    },
+    "title": {
+      "translate": "advancements.reikocars.weakest_link.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.weakest_link.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "chains_snapped": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "chains_snapped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chains_snapped"
+    ]
+  ]
+}

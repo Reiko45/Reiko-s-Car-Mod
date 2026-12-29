@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Heat:$() a powerful engine needs a big $(l)radiator$(). If the gauge on the dashboard turns red, ease off: past boiling, the engine wears out fast.$(br2)$(l)Battery:$() it runs the engine's electrics, and the $(l)alternator$() charges it. If it goes flat, rub $(item)Redstone Dust$() on the car."
+      "text": "$(l)Heat:$() a powerful engine needs a big $(l)radiator$(). If the gauge on the dashboard turns red, ease off: past boiling, the engine wears out fast. The desert makes it worse: see $(l:custom/climate)Heat and Cold$(/l).$(br2)$(l)Battery:$() it runs the engine's electrics, and the $(l)alternator$() charges it. If it goes flat, rub $(item)Redstone Dust$() on the car."
     },
     {
       "type": "patchouli:text",

@@ -125,7 +125,7 @@ def entry(cat, eid, title, icon, pages, sort=0, priority=False):
 
 
 category('getting_started', 'Getting Started', 'What the mod is, building your first car, the Car Workbench, and the advancements.', 'reikocars:car_workbench', 0)
-category('driving', 'Driving', 'The controls, keys, drifting, going off the road, turn signals, the radio, the GPS and the weather.', 'reikocars:car_key', 1)
+category('driving', 'Driving', 'The controls, keys, drifting, going off the road, turn signals, the radio, the GPS, the weather and the seasons.', 'reikocars:car_key', 1)
 category('vehicles', 'Vehicles', 'Every car, truck, motorcycle and trailer, and how to build each one.', 'reikocars:sedan', 2)
 category('vehicles/cars', 'Cars and Pickups', 'Everyday cars, SUVs and pickups.', 'reikocars:sedan', 0, 'vehicles')
 category('vehicles/electric', 'Electric Vehicles', 'Cars that run on BuildCraft MJ.', 'reikocars:city_ev', 1, 'vehicles')
@@ -221,6 +221,7 @@ entry('driving', 'controls', 'Controls', 'reikocars:car_key', [
          f'$(br2){K("horn")} horn$(br){K("lock")} lock or unlock$(br){K("hitch")} hitch, load, tow, or a work vehicle\'s job'),
     text(f'{K("siren")} lights and siren (police, ambulance, fire)$(br){K("signal_left")} and {K("signal_right")} turn signals$(br)'
          f'{K("hazards")} hazards$(br){K("radio")} radio$(br){K("gps")} GPS$(br2)'
+         f'{K("wipers")} wipers: tap to set them, hold for the washers$(br){K("climate")} heater and air conditioning$(br2)'
          'All of these can be changed under Controls, in the Reiko\'s Car Mod section.'),
     image('dashboard', 'The dashboard shows your speed, fuel, the road and any warning lights.'),
     text('$(l)Owning a car:$() whoever puts it down owns it. New cars start locked. A dye paints one. '
@@ -273,9 +274,41 @@ entry('driving', 'weather', 'Weather', 'minecraft:snowball', [
          'The dashboard shows WET, STORM, SNOW or ICE.'),
     image('rain', 'Wipers sweep the windshield in rain and snow; water sprays up behind the wheels.'),
     image('snow_on_cars', 'Snow covers parked cars, and blows off once they\'re driven.'),
-    text('Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)$(item)Winter Tires$(), fitted at a ' + L('tuning/tuning', 'Tuning Bench') + ', win back most of the grip on snow and ice '
+    text('Snow on the ground, and snow on the windows: see ' + L('driving/seasons', 'Seasons and Ice') + ' and ' + L('driving/windows', 'Clear Windows') + '.$(br2)'
+         'Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)'
+         '$(item)Winter Tires$(), fitted at a ' + L('tuning/tuning', 'Tuning Bench') + ', win back most of the grip on snow and ice '
          'and half of it in the rain. Headlights come on by themselves in bad weather.'),
 ], sort=5)
+
+entry('driving', 'seasons', 'Seasons and Ice', 'reikocars:tire_chains', [
+    text('The year goes round: a week each of $(l)spring$(), $(l)summer$(), $(l)fall$() and $(l)winter$(). The line over the dashboard says which it is, and '
+         'how warm it is outside.$(br2)In winter it snows on the plains and the woods, where it would rain otherwise. It melts again in spring. '
+         'Snow you put down yourself stays.'),
+    image('winter_drive', 'Winter on the plains, and a car that\'s dressed for it.'),
+    text('$(l)Tires$() mind the cold. Below freezing, ordinary ones lose a tenth of their grip, and sport tires twice that. Winter and snow tires keep '
+         'all of theirs, but go soft on a hot day.$(br2)$(l)Bridges$() freeze first. On a cold night, or in the wet, there are patches of $(l)black ice$() '
+         'on them that you can\'t see. The dashboard warns you: slow down before you\'re on it.'),
+    text('$(l)Tire Chains$() bite into snow and ice like nothing else. Right-click a car by its front or its back to put a pair on that end. One pair is '
+         'best on the wheels that drive it, and two are best of all.$(br2)Sneak and right-click with an empty hand to take them off.', 'Tire Chains'),
+    image('chains', 'Two pairs, and nothing stops it.'),
+    text('Keep it $(l)under 35 mph$(): faster, and they snap. On a bare road they wear out, grip less, and rattle. A pair lasts about 1,200 blocks on '
+         'the road, and eight times that on snow.$(br2)They go on every car with tires, but not on a motorcycle.'),
+    craft('tire_chains'),
+], sort=6)
+
+entry('driving', 'windows', 'Clear Windows', 'reikocars:ice_scraper', [
+    text('$(l)Fog:$() people breathing in a cold or wet car fog its windows up. The $(l)heater$() clears them, once the engine\'s warm, and the $(l)air '
+         'conditioning$() dries them faster.$(br2)Press ' + K('climate') + ' to go through off, warm and cold. With neither, it\'s a wipe with your sleeve.'),
+    image('window_fog', 'It clears from the bottom, over the vents.'),
+    text('$(l)Frost:$() a car left outside in the cold freezes over. Scrape it with an $(l)Ice Scraper$(), or sit with the heater on till it melts. '
+         'Ordinary wipers stay frozen to the glass until then.$(br2)Parked under a roof, it doesn\'t frost at all.'),
+    image('window_frost', 'Three goes with a scraper.'),
+    text('$(l)Mud:$() driving through dirt covers the windshield. Hold ' + K('wipers') + ' for the washers, and the wipers clean what they reach.$(br2)'
+         'A tap of ' + K('wipers') + ' sets the wipers: when it rains, off, slow or fast. The washers run dry in the end: right-click the car with '
+         '$(l)Washer Fluid$(). A car wash fills them too.'),
+    image('window_mud', 'Two clean fans, and the rest can wait for the car wash.'),
+    craft('ice_scraper', 'washer_fluid'),
+], sort=7)
 
 entry('driving', 'drifting', 'Drifting', 'reikocars:muscle_car', [
     text('Get up to speed, steer, and tap the handbrake ($(k:jump)): the back swings out. Let it go, keep your foot on the gas, and steer to '
@@ -292,7 +325,7 @@ entry('driving', 'drifting', 'Drifting', 'reikocars:muscle_car', [
     text('$(l)Dirt$() is looser than road, and throws up dust. Wet and snowy roads are looser still.$(br2)$(l)Clutch kick:$() in a custom car you shift '
          'yourself with the clutch, hold the clutch and the gas in a turn, then let the clutch out.$(br2)It\'s hard on tires. Nothing drifts with '
          'a trailer on.'),
-], sort=6)
+], sort=8)
 
 entry('driving', 'off_road', 'Off the Road', 'reikocars:deep_mud', [
     text('Cars sink into $(l)mud$(). With a run-up most get across the ordinary kind. $(item)Deep Mud$(), in holes in swamps and jungles, stops '
@@ -321,7 +354,7 @@ entry('driving', 'off_road', 'Off the Road', 'reikocars:deep_mud', [
     image('rocks', 'Each wheel finds its own way.'),
     text('$(li)$(l)Wheels:$() green holds on, red slips$(li)$(l)Gold:$() locked$(li)$(l)4L:$() low range (4H and 2H: high)$(li)$(l)psi:$() air in the tires$(li)How far it '
          'leans, and how deep it\'s in$(br2)It shows while there\'s anything to say.', 'The Panel'),
-], sort=7)
+], sort=9)
 
 # -- Fuel --
 
@@ -706,7 +739,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
          'front is light and good in snow, rear gets away harder, and all four pull hardest but weigh the most.'),
     text('$(l)Heat:$() a powerful engine needs a big $(l)radiator$(). If the gauge on the dashboard turns red, ease off: past boiling, '
-         'the engine wears out fast.$(br2)$(l)Battery:$() it runs the engine\'s electrics, and the $(l)alternator$() charges it. If '
+         'the engine wears out fast. The desert makes it worse: see ' + L('custom/climate', 'Heat and Cold') + '.$(br2)$(l)Battery:$() it runs the engine\'s electrics, and the $(l)alternator$() charges it. If '
          'it goes flat, rub $(item)Redstone Dust$() on the car.'),
     text(f'$(l)Nitrous:$() hold {K("nitrous")} for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the '
          'bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank '
@@ -1662,6 +1695,26 @@ entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
          'can\'t be driven. New $(l)body panels$() at the ' + L('care/repair_bench', 'Repair Bench') + ' push its roof back up.'),
     image('wild_flat', 'It\'ll buff out.'),
 ], sort=19)
+
+entry('custom', 'climate', 'Heat and Cold', 'reikocars:radiator_desert', [
+    text('The hotter it is outside, the hotter an engine runs. By day in the $(l)desert$(), a big one that\'s worked hard boils, and its $(l)coolant$() '
+         'boils away with it. The less there is, the worse it gets.$(br2)Ease off, drive by night, or fit a bigger radiator. The $(l)Desert Radiator$() '
+         'shrugs off half the heat.'),
+    image('desert_boiling', 'The desert, at noon, on an ordinary radiator.'),
+    text('Let it cool, then right-click the car with $(l)Coolant$(), or a bucket of water. Take the cap off a hot one and it scalds you.$(br2)Water does the '
+         'job, but it $(l)freezes$() in the cold, and that splits a hose. Coolant doesn\'t.$(br2)An old trick: turn the $(l)heater$() up. It takes some of the '
+         'heat out of the engine, and gives it to you.', 'Coolant'),
+    craft('coolant'),
+    text('$(li)$(l)Under-Dash Heater:$() warm air$(li)$(l)Air Conditioner:$() warm or cold. Cold works the engine harder$(li)$(l)Climate Control:$() sees to '
+         'it all by itself$(li)$(l)Dash Fan:$() no heat, but a little help with the fog$(li)$(l)Window Swamp Cooler:$() cold air for nothing, where it\'s '
+         'dry', 'Under the Dash'),
+    image('climate_parts', 'A digital one, at the end of the dash.'),
+    text('Sitting in a hot car makes you hungry sooner. Something to cool it helps, and so does having no roof.$(br2)$(l)Wipers$() come in five sorts. '
+         'Winter ones break the ice off the glass; heavy-duty ones, three to a windshield, clear it quickest. They want a full windshield.', 'Comfort'),
+    text('$(li)$(l)Snow Tires$() are best on snow$(li)$(l)Studded Winter Tires$() are best on ice$(li)$(l)Tire Chains$() beat both, slowly: see '
+         + L('driving/seasons', 'Seasons and Ice') + '$(br2)Three finished cars in the creative tab show how it goes together: a snow wagon, a desert '
+         'cruiser and an ice road truck.', 'For the Snow'),
+], sort=21)
 
 entry('custom', 'crawlers', 'Rock Crawlers', 'reikocars:tire_crawler', [
     text('For mud and rocks, start with an $(l)off-road frame$(), and give it:$(li)$(l)Crawler Four-Wheel Drive$(): very low gears$(li)$(l)Air Lockers$(): '

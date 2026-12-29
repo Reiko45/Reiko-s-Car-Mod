@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:boiling_point",
+  "display": {
+    "icon": {
+      "id": "reikocars:radiator_desert"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hot_stuff.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hot_stuff.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "heater_trick": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "heater_trick"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "heater_trick"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

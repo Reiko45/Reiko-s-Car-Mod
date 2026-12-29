@@ -49,7 +49,7 @@ public final class CarWeather {
                 snow = Math.min(1.0F, snow + SNOWFALL);
             } else if (snow > 0.0F) {
                 boolean rain = level.isRainingAt(top) || level.isRainingAt(top.above());
-                boolean cold = level.getBiome(top).value().getPrecipitationAt(top) == Biome.Precipitation.SNOW;
+                boolean cold = car.climate().air() < 1.0F || level.getBiome(top).value().getPrecipitationAt(top) == Biome.Precipitation.SNOW;
                 snow = Math.max(0.0F, snow - (rain ? RAIN_MELT : cold ? COLD_MELT : WARM_MELT));
             }
             double perHour = CarsConfig.get(CarsConfig.LIGHTNING_PER_HOUR);

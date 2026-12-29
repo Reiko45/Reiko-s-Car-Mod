@@ -130,6 +130,13 @@ CROPS = {
     'mud_out': ('offroad_mud_160', 255, 104, 625, 434),
     'rocks': ('offroad_rocks_110', 262, 104, 632, 434),
     'crawler': ('offroad_climb_125', 215, 120, 585, 434),
+    'winter_drive': ('weather_winter_drive', 270, 100, 640, 432),  # -Pshowcase=weather, with -Pclean
+    'chains': ('weather_chains_pickup_frame', 290, 60, 620, 330),
+    'window_fog': ('weather_fog_heater', 200, 10, 660, 470),
+    'window_frost': ('weather_frost_near', 250, 110, 620, 470),
+    'window_mud': ('weather_mud_washed', 200, 10, 660, 470),
+    'desert_boiling': ('weather_desert_boiling', 215, 125, 595, 420),
+    'climate_parts': ('weather_unit_cruiser_frame_climate_auto', 340, 160, 660, 480),
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
     'rods_bucket': ('close_t_bucket_1side', 290, 90, 800, 470),  # -Pshowcase=hotrods
     'rods_low': ('rods_02_front_6', 215, 130, 560, 400),

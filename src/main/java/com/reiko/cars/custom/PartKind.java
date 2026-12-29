@@ -113,7 +113,10 @@ public enum PartKind {
     CHARM(Group.INTERIOR, 0, false),
     /** A rack of pumps and batteries, to throw a car on hydraulics higher: see {@link Stance}. */
     HYDRAULIC_PUMPS(Group.MECHANICAL, 4, false),
-    ORNAMENT(Group.EXTERIOR, 1, false);
+    ORNAMENT(Group.EXTERIOR, 1, false),
+    // For the weather: see the climate package.
+    CLIMATE(Group.INTERIOR, 2, false),
+    WIPERS(Group.EXTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -157,7 +160,7 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM;
+                && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS;
     }
 
     static PartKind byId(String id) {

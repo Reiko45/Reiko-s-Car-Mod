@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:early_start",
+  "display": {
+    "icon": {
+      "id": "reikocars:climate_heater"
+    },
+    "title": {
+      "translate": "advancements.reikocars.clear_view.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.clear_view.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "windows_cleared": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "windows_cleared"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "windows_cleared"
+    ]
+  ]
+}

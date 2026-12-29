@@ -22,7 +22,9 @@ public record Tread(double mud, double sand, double snow, double rock, double ru
     }
 
     public static Tread of(CarEntity car) {
-        return car instanceof CustomCar custom ? of(custom) : of(car.carType(), car.tireKind());
+        Tread tread = car instanceof CustomCar custom ? of(custom) : of(car.carType(), car.tireKind());
+        double chains = com.reiko.cars.climate.Chains.share(car);
+        return chains <= 0.0 ? tread : new Tread(tread.mud + 0.3 * chains, tread.sand, tread.snow + 0.5 * chains, tread.rock, tread.rubber);
     }
 
     private static Tread of(CarType type, Upgrades.Tires fitted) {

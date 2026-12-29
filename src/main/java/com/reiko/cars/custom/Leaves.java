@@ -120,6 +120,15 @@ final class Leaves {
                         whole.put(piece, back != null && layout.middle(piece)[2] > folds.get(door) ? back : doors.get(door));
                     }
                 }
+                case CLIMATE -> { // (what hangs in a window goes with its door)
+                    if (piece.fitted.part().stat("dry") > 0.0F) {
+                        Leaf back = backs.get(PartSlot.DOOR_FR);
+                        Leaf door = back != null && layout.middle(piece)[2] > folds.get(PartSlot.DOOR_FR) ? back : doors.get(PartSlot.DOOR_FR);
+                        if (door != null) {
+                            whole.put(piece, door);
+                        }
+                    }
+                }
                 case SUBWOOFER -> subwoofer(piece);
                 case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR -> {
                     Leaf engine = engine();

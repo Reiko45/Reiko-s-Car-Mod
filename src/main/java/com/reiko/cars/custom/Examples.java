@@ -40,6 +40,7 @@ public final class Examples {
     private static final List<Wild> WIRED = new ArrayList<>();
     private static final List<Wild> RODS = new ArrayList<>();
     private static final Map<String, Stripes> STRIPES = readStripes();
+    private static final List<Wild> WEATHERED = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -179,6 +180,15 @@ public final class Examples {
         wild("mud_truck", CarType.PICKUP_FRAME, 0x2C5E8F, "engine_big_v8 transmission_heavy radiator_large intake_cold_air exhaust_stacks drive_four diff_welded suspension_lift "
                 + "front_retro grille_billet lights_quad bumper_front_steel hood_scoop fenders_flared door_two_tone windshield_visor roof_hard cage_bar rear_bed "
                 + "taillights_block bumper_rear_steel skirts_rock mirror_truck roofext_lightbar rim_beadlock tire_mud winch_electric");
+        weathered("snow_wagon", CarType.MIDSIZE_FRAME, 0x2F6DA8, "engine_i6 radiator_large battery_heavy drive_all front_boxy grille_bars lights_quad bumper_front_steel hood_flat "
+                + "fenders_clad door_wood windshield_clear roof_ribbed rear_wagon taillights_tall bumper_rear_steel skirts_plain mirror_door roofext_ski rim_steel tire_snow "
+                + "seat_lowback climate_heater wiper_winter trim=plaid/plain/8C2F2A/2C3440/E8DEC8");
+        weathered("desert_cruiser", CarType.CRUISER_FRAME, 0xD9B27C, "engine_v8 radiator_desert front_shark grille_waterfall lights_quad bumper_front_chrome hood_louvered "
+                + "fenders_smooth door_two_tone windshield_visor roof_hard rear_notchback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap "
+                + "tire_all_terrain seat_tuck transmission_auto3 shifter_column climate_swamp wiper_chrome trim=cloth/pleats/B8703A/E9D7B0/F6ECD2");
+        weathered("ice_road_truck", CarType.LONG_NOSE_FRAME, 0x7D8A96, RIG + "engine_long_v8 drive_four exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_moose "
+                + "hood_butterfly fenders_sweep door_rig windshield_split roof_hard cab_markers rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig "
+                + "mirror_west_coast rim_spoke_hub tank_saddle_square seat_air_ride wheel_rig dash_rig shifter_truck climate_auto wiper_heavy tire_snow");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -233,6 +243,10 @@ public final class Examples {
         RODS.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
     }
 
+    private static void weathered(String id, CarType type, int color, String parts) {
+        WEATHERED.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
         WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
     }
@@ -263,6 +277,15 @@ public final class Examples {
 
     public static Wild wired(String id) {
         return WIRED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One for the snow, one for the desert, and one for whatever it's doing out there. */
+    public static List<Wild> weathered() {
+        return List.copyOf(WEATHERED);
+    }
+
+    public static Wild weathered(String id) {
+        return WEATHERED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars on tracks, cars that swim, one with a jet on its back, and two that would sooner not have a road. */

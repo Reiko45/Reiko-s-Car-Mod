@@ -158,6 +158,9 @@ public final class PartText {
             share(out, "grip_more", part.stat("grip"));
         }
         share(out, "snow", part.stat("snow"));
+        if (part.stat("studs") > 0) {
+            line(out, "studs");
+        }
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         offRoad(out, part);
         if (part.stat("lift") != 0) {
@@ -226,11 +229,40 @@ public final class PartText {
         wild(out, part, good);
         sound(out, part);
         wired(out, part);
+        weather(out, part);
         if (part.stat("up") > 0) {
             line(out, "adjusts");
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** What it does about the weather: see {@code com.reiko.cars.climate}. */
+    private static void weather(List<Component> out, CustomPart part) {
+        if (part.kind() == PartKind.CLIMATE) {
+            if (part.stat("fan") > 0) {
+                line(out, "blows");
+            } else {
+                if (part.stat("warm") > 0) {
+                    line(out, "warms");
+                }
+                if (part.stat("cold") > 0) {
+                    line(out, part.stat("dry") > 0 ? "cools_dry" : "cools");
+                }
+            }
+            if (part.stat("auto") > 0) {
+                line(out, "climate_auto");
+            }
+            line(out, "climate_key", Component.keybind("key.reikocars.climate"));
+        } else if (part.kind() == PartKind.WIPERS) {
+            share(out, "wipes", part.stat("sweep", 1.0F) - 1.0F);
+            if (part.stat("ice") > 0) {
+                line(out, "breaks_ice");
+            }
+            line(out, "wipers_key", Component.keybind("key.reikocars.wipers"));
+        } else if (part.stat("hot") > 0) {
+            line(out, "hot_days", Math.round(part.stat("hot") * 100));
+        }
     }
 
     /** What it does where there isn't a road: see {@code com.reiko.cars.offroad}. */

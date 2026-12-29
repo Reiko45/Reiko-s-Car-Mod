@@ -2,7 +2,7 @@
   "name": "Off the Road",
   "icon": "reikocars:deep_mud",
   "category": "reikocars:driving",
-  "sortnum": 7,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:text",

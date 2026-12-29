@@ -111,6 +111,15 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue LIGHTNING_DAMAGE;
     public static final ModConfigSpec.BooleanValue WEATHER_HEADLIGHTS;
     public static final ModConfigSpec.BooleanValue SNOW_ON_CARS;
+    /** The year, and the winters it brings; what the temperature does to cars; and what else the weather has for them. */
+    public static final ModConfigSpec.EnumValue<com.reiko.cars.climate.Season.Rule> SEASONS;
+    public static final ModConfigSpec.IntValue SEASON_DAYS;
+    public static final ModConfigSpec.BooleanValue WINTER_SNOW;
+    public static final ModConfigSpec.DoubleValue TEMPERATURE;
+    public static final ModConfigSpec.BooleanValue COOLANT;
+    public static final ModConfigSpec.BooleanValue FOGGY_WINDOWS;
+    public static final ModConfigSpec.BooleanValue BLACK_ICE;
+    public static final ModConfigSpec.DoubleValue CHAIN_WEAR;
     public static final ModConfigSpec.DoubleValue DIRT_RATE;
     public static final ModConfigSpec.DoubleValue FILTHY_BODY_WEAR;
     public static final ModConfigSpec.DoubleValue DIRTY_TRADE_IN_CUT;
@@ -566,6 +575,33 @@ public final class CarsConfig {
         SNOW_ON_CARS = builder
                 .comment("Whether snow builds up on cars parked in falling snow (it blows off once they're driven).")
                 .define("snowOnCars", true);
+        SEASONS = builder
+                .comment("The seasons: CHANGING goes round the year; SPRING, SUMMER, AUTUMN or WINTER is always that one; and OFF has none, so",
+                        "it's as warm as the biome is all year. They change how warm it is, for cars, and what falls in winter: see below.")
+                .defineEnum("seasons", com.reiko.cars.climate.Season.Rule.CHANGING);
+        SEASON_DAYS = builder
+                .comment("How many of Minecraft's days (20 minutes each) a season lasts. A world starts on the first day of spring.")
+                .defineInRange("seasonDays", 7, 1, 1000);
+        WINTER_SNOW = builder
+                .comment("Whether it snows in winter where it'd rain otherwise, all but in the warmest places. That snow's gone again in spring; snow",
+                        "that was there anyway stays. Turn this off, or the seasons, if another mod has seasons of its own.")
+                .define("winterSnow", true);
+        TEMPERATURE = builder
+                .comment("How much the temperature matters to cars: the desert's heat makes custom cars' engines run hotter, and tires that aren't for",
+                        "the cold go hard in it. 1 is normal, 0 turns it off.")
+                .defineInRange("temperature", 1.0, 0.0, 2.0);
+        COOLANT = builder
+                .comment("Whether custom cars' radiators boil dry when they overheat, and freeze with nothing but water in them.")
+                .define("coolant", true);
+        FOGGY_WINDOWS = builder
+                .comment("Whether cars' windows fog up, frost over and get muddy, till they're cleared.")
+                .define("foggyWindows", true);
+        BLACK_ICE = builder
+                .comment("Whether there's black ice on bridges (a road with air under it) when it's freezing, at night or in the wet.")
+                .define("blackIce", true);
+        CHAIN_WEAR = builder
+                .comment("How fast tire chains wear out: 1 is normal, about 1,200 blocks on a bare road and 10,000 on snow. 0 and they never wear or snap.")
+                .defineInRange("chainWear", 1.0, 0.0, 10.0);
         builder.pop();
 
         builder.push("carWash");
@@ -762,6 +798,10 @@ public final class CarsConfig {
     /** A setting's value, or its default before the server config has loaded (in menus, or on a client not yet in a world). */
     public static double get(ModConfigSpec.DoubleValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static com.reiko.cars.climate.Season.Rule seasons() {
+        return SPEC.isLoaded() ? SEASONS.get() : SEASONS.getDefault();
     }
 
     public static boolean get(ModConfigSpec.BooleanValue value) {

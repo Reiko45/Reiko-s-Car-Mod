@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_year_round.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_year_round.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "seasons": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "seasons",
+        "min": 4
+      }
+    }
+  },
+  "requirements": [
+    [
+      "seasons"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -43,6 +43,7 @@ public final class RestomodStats {
     public final double grip;
     public final double wet;
     public final double snow;
+    public final double studs;
     /** How much better or worse it does off the road than it did: 1 would make any car as fast there as on it. */
     public final double rough;
     /** What its tires are for, or null if most of them are what it came with. */
@@ -84,6 +85,7 @@ public final class RestomodStats {
         double held = 0.0;
         double wet = 0.0;
         double snow = 0.0;
+        double studs = 0.0;
         double rough = 0.0;
         for (PartSlot slot : PartSlot.TIRES) {
             CustomPart tire = build.part(slot);
@@ -92,6 +94,7 @@ public final class RestomodStats {
             held += old.stat("grip", 1.0F) / 4.0;
             wet += (stat(tire, "wet") - stat(old, "wet")) / 4.0;
             snow += (stat(tire, "snow") - stat(old, "snow")) / 4.0;
+            studs += (stat(tire, "studs") - stat(old, "studs")) / 4.0;
         }
         double turn = 0.0;
         double high = 0.0;
@@ -114,6 +117,7 @@ public final class RestomodStats {
         this.grip = hold / held * (1.0 + springs);
         this.wet = wet;
         this.snow = snow;
+        this.studs = studs;
         this.rough = rough + 0.02 * high;
         this.tires = tires(build, stock);
         this.carry = Mth.clamp(carry + (in == null ? 0.0 : stat(in.part(), "carry") - stat(stock.part(PartSlot.ENGINE), "carry")) + 0.15 * (power - 1.0), -1.0, 1.0);

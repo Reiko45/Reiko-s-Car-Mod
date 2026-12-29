@@ -38,6 +38,26 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Engines have a spark plug or a glow plug for every cylinder now, a belt that can be missing, a filler cap and a filter you can see.
 - For other mods: `CarServicedEvent` is posted whenever somebody finishes a job on a custom car.
 
+## 1.64.0
+
+- **Seasons.** A week each of spring, summer, fall and winter, with a temperature that goes up and down with them, the biome, the time of day
+  and the weather. In winter it snows on the plains and in the woods, and it's gone again in spring.
+  - **Tires mind the cold:** ordinary ones slip in it. There's a new **Snow Tire** for custom cars, and studs that bite into ice.
+  - **Tire Chains** go on any car, a pair to an axle. Nothing grips snow and ice better, under 35 mph. Faster, and they snap.
+  - **Black ice** on bridges, on freezing nights and in the wet. The dashboard warns you.
+- **Windows fog up, frost over and get muddy**, seen from the seat and from outside. Clear them with the heater, the air conditioning, the washers,
+  an **Ice Scraper** or your sleeve.
+  - **Wipers** have settings now, and **washers**: tap or hold the **up arrow**. They leave two clean fans in the mud. **`** is the heater and the
+    air conditioning.
+  - Custom cars get four kinds of wipers and five things to put under the dash, from a Dash Fan to Climate Control and a Window Swamp Cooler.
+- **The desert overheats engines.** Custom cars' radiators have **coolant** in them, which boils away when they do. Top it up when it's cooled
+  down, or fit a **Desert Radiator**. Plain water freezes in winter.
+- 11 new parts, four items (Tire Chains, Ice Scraper, Coolant and Washer Fluid), and three finished cars in the creative menu: a snow wagon,
+  a desert cruiser and an ice road truck.
+- Seven advancements, from Unchained Melody to All Year Round, three entries in the Car Manual, and new settings: `weather.seasons`,
+  `seasonDays`, `winterSnow`, `temperature`, `coolant`, `foggyWindows`, `blackIce` and `chainWear`, and for each player `windowFog` and
+  `showTemperature`.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

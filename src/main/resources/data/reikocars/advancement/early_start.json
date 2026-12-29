@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:ice_scraper"
+    },
+    "title": {
+      "translate": "advancements.reikocars.early_start.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.early_start.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "scraped": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "scraped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "scraped"
+    ]
+  ]
+}

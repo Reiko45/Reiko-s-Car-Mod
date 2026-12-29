@@ -81,6 +81,10 @@ pot of entry fees.
 Rain, snow and **thunderstorms** make the roads slippery: **windshield wipers** sweep the rain off, spray flies off the
 tires, snow piles up on parked cars, lightning strikes now and then, and **Winter Tires** grip on snow and ice.
 
+The year has **seasons**. In winter it snows on the plains, bridges ice over, and cold tires slip: put on **snow tires** or **tire
+chains**. Windows **fog up** and **frost over**, till the heater, the wipers or an **ice scraper** clears them, and by day in the desert a big
+engine **boils its radiator dry**.
+
 Cars get **dirty** off-road, in mud and in the rain, and it shows. A drive-through **Car Wash** with spinning
 brushes, a coin-op **Wash Bay** with a pressure washer, or a bucket of water gets them clean again; left filthy, a car
 rusts and dealers pay less for it.
@@ -195,6 +199,8 @@ does a work vehicle's job (a construction machine's is then worked with the mous
 or a custom truck's [light bar](#truck-add-ons), and **I** its winch. **=** locks its differentials, **-** is low range, and **[** and **]**
 let its tires down and pump them up, if it has what that takes (see [Off the road](#off-the-road)). The **left and right arrow
 keys** work the turn signals and the **down arrow** the hazards (see [Turn signals, hazards and alarms](#turn-signals-hazards-and-alarms)).
+The **up arrow** sets the wipers, or held down, works the washers, and **`** (the key under Escape) is the heater and the air conditioning
+(see [Clear windows](#clear-windows)).
 **R** opens the [radio](#car-radio) and **N** the [GPS](#gps). In a city bus, **G** opens the doors at a
 [bus stop](#bus-stops), and its passengers press **G** to ring for the next stop. While you're
 in a car, a dashboard in the bottom right shows your speed and a fuel gauge. (If the screen's too narrow for it to
@@ -826,7 +832,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 22 frames and 533 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 22 frames and 544 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), and 29 to [wire up](#wiring-and-gadgets).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -892,7 +898,7 @@ diamond gears).
 | Turbos and Superchargers | Single Turbo, Twin Turbos, Roots Supercharger, Centrifugal Supercharger |
 | Ignitions | Distributor, Coil Packs, Race Ignition |
 | Alternators | Alternator, High-Output Alternator |
-| Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator |
+| Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator, Desert Radiator |
 | Batteries | Car Battery, Heavy-Duty Battery, Lithium Battery |
 | Nitrous | Nitrous Kit, Twin Nitrous Kit |
 | Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack, Saddle Tanks, Square Saddle Tanks |
@@ -908,7 +914,7 @@ diamond gears).
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake, Air Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel, Knock-Off Wire Wheel, Laced Wire Wheel, Gold Wire Wheel, Old Wire Wheel, Moon Disc Wheel, Artillery Wheel, Smoothie Wheel |
-| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire, Pinstripe Whitewall Tire, Redline Tire, Cheater Slick, Balloon Tire |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire, Pinstripe Whitewall Tire, Redline Tire, Cheater Slick, Balloon Tire, Snow Tire |
 | Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End, Long-Nose Front End, Aero Rig Front End, Bus Front End, Coach Front End, Deuce Front End, Track-Nose Front End, Brass Radiator Front End, Boulevard Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille, Big Rig Grille, Punched Grille, Shutter Grille, Deuce Grille, Tube Grille, Toothy Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights, Chrome Pod Headlights, Swept Headlights, Stacked Headlights, Bullet Headlights, Frenched Headlights, Brass Lamps |
@@ -946,6 +952,8 @@ diamond gears).
 | Gadget Lights | Magnetic Beacon, Spotlight, Rock Lights, Hideaway Strobes |
 | Door Openers | Door Poppers, Power Door Motors |
 | Backup Cameras | Parking Sensors, Old Tube Backup Camera, Backup Camera, Night Vision Camera |
+| Heaters and Air Conditioning | Under-Dash Heater, Air Conditioner, Climate Control, Dash Fan, Window Swamp Cooler |
+| Wipers | Chrome Wipers, Single-Arm Wiper, Winter Wipers, Heavy-Duty Wipers |
 
 - **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
@@ -953,6 +961,7 @@ diamond gears).
   engine back.
 - **Heat:** an engine that makes more than its **radiator** gets rid of runs hot (the dashboard has a gauge) and, past
   boiling, wears out fast. Ease off, or fit a bigger radiator, a vented hood, or no hood.
+  The desert makes it worse, and a boiling radiator runs dry: see [Heat and coolant](#heat-and-coolant).
 - **Battery:** it runs the engine's electrics and the **alternator** charges it. If it's flat, rub **redstone dust** on
   the car.
 - **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
@@ -2004,6 +2013,57 @@ slides wide in hard turns:
   there.
 - **Headlights** come on by themselves in rain, snow and storms, lighting the road by day as well as at night.
 
+### Seasons
+
+A year is four seasons of a week each (seven of Minecraft's days, `weather.seasonDays`), and a world starts on the first day of
+**spring**. Over the dashboard is how warm it is outside, and the season: warmer in **summer**, colder in **fall**, and in **winter** a day on the
+plains is just above freezing and a night is below it. Biomes, the time of day, rain and how high up you are all count too, so a desert is
+hot whatever the month, and a glacier never is.
+
+- **Winter snow:** in winter it snows where it'd rain otherwise, all but in the warmest places, and it lies on the ground. It melts again
+  in spring. Snow you've put down yourself stays, and so does what was there all along. Ponds don't freeze.
+- **Tires** go hard in the cold. Below freezing, ordinary ones lose about a tenth of their grip and sport tires twice that. Winter and snow
+  tires keep all of it, but go soft on a hot day.
+- **Black ice:** on a freezing night, or in the wet, there are patches of ice on **bridges** (a road with nothing under it) that you can't see.
+  The dashboard warns you of them, "Ice on the bridge ahead!", when there's still time to slow down.
+- **Tire Chains** bite into snow and ice like nothing else. Right-click a car by its front or its back with a pair to put it on that axle, and
+  sneak and right-click with an empty hand to take one off. One pair does most on the wheels that drive the car. Keep it under **35 mph**:
+  faster, and they snap. On a bare road they grip worse, rattle and wear: a pair lasts about 1,200 blocks there, and eight times that on snow.
+- **Snow Tires** are a custom car's best tires in snow, and **Studded Winter Tires** the best on ice, though **Spiked War Tracks**
+  hold on better still.
+
+If another mod has seasons of its own, turn these off with `weather.seasons`, or only the snow with `weather.winterSnow`.
+
+### Clear windows
+
+You see all of this from the seat, and so does anyone outside:
+
+- **Fog:** people breathing in a cold or a wet car fog its windows up. The **heater** clears the windshield from the bottom, once the engine's
+  warm. The **air conditioning** dries it quicker, cold engine or not. **`** goes through off, warm and cold. Cars with the top down don't fog.
+- **Frost:** a car left out in the cold freezes over in a few minutes, unless it's under a roof. Scrape it off with an **Ice Scraper** (three or
+  four goes; it does the snow on the roof too), or sit with the heater on. Until then its wipers are frozen to the glass.
+- **Mud:** driving through mud and dirt covers the windshield too. Hold the **up arrow** for the **washers**, and the wipers clean what they
+  reach, in two clean fans. A tap of it sets the wipers: when it rains, off, slow or fast. **Washer Fluid** fills the washers, and so does a
+  car wash.
+- **Every car** with a windshield has wipers, and the ready-made ones have a heater and air conditioning. A **custom car** has what you put in it:
+  an **Under-Dash Heater**, an **Air Conditioner**, **Climate Control**, which sees to it all by itself, a **Dash Fan**, or a **Window Swamp Cooler**
+  that hangs on the passenger's door. With none, it's a wipe with your sleeve. Four kinds of wipers go on instead of the ordinary ones:
+  **Winter Wipers** don't freeze, and break ice off the glass; **Heavy-Duty** ones, three to a windshield, clear it quickest.
+- **It's hot in there:** sitting in a car in the desert makes you hungry sooner, unless something cools it.
+
+### Heat and coolant
+
+The hotter it is outside, the hotter a custom car's engine runs. In the desert by day, a big engine on an ordinary radiator boils if it's worked
+hard, and its **coolant** boils away. The less there is, the hotter it runs, until it's dry.
+
+- **Let it cool**, then right-click the car with **Coolant** or a bucket of water. Take the cap off a boiling one, and it scalds you.
+- **Water** does, but it freezes in the cold, and splits a hose. Coolant's good down to -35°F.
+- **An old trick:** turn the heater up. It takes some of the heat out of the engine and gives it to you. The air conditioning does the opposite.
+- The **Desert Radiator** shrugs off half the heat, and cools a big engine besides. Driving by night helps too.
+- Engines cooled by air, and electric ones, have no coolant to lose.
+
+A **snow wagon**, a **desert cruiser** and an **ice road truck** are among the finished cars in the creative menu.
+
 ## GPS
 
 Press **N** (in a car or on foot) to open the GPS and pick somewhere to go:
@@ -2338,7 +2398,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 120 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 127 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2357,6 +2417,13 @@ before it (or the one before that) is done.
 | Aired Down | Drive 100 blocks off the road on soft tires | Stick in the Mud |
 | Off the Rim | Turn too hard on tires that are nearly flat | Aired Down |
 | Rock Crawler (goal) | Crawl up a ledge a block and a half tall; 50 experience | Out Again |
+| Unchained Melody | Put chains on a car's tires | Reiko's Cars |
+| The Weakest Link | Drive too fast on tire chains, and snap them | Unchained Melody |
+| Early Start | Scrape the frost off a car's windows | Reiko's Cars |
+| Now I Can See | From the driver's seat, clear windows you couldn't see out of | Early Start |
+| Boiling Point | Overheat an engine in the heat of the desert | Reiko's Cars |
+| An Old Desert Trick (goal) | Cool a boiling engine by turning the heater up in the heat; 50 experience | Boiling Point |
+| All Year Round (goal) | Drive in spring, summer, fall and winter; 50 experience | Reiko's Cars |
 | Fill 'Er Up | Fill up a car at a gas or diesel pump | Reiko's Cars |
 | Plugged In | Charge an electric car at a charging station | Fill 'Er Up |
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
@@ -2574,6 +2641,10 @@ optional `min`, so a datapack can add its own.
 | Traction Board ×4 | three iron nuggets on top, a wooden slab, orange dye, a wooden slab across the middle, three iron nuggets below |
 | Tire Gauge | an iron ingot, an iron nugget and a glass pane (shapeless) |
 | Foot Pump | two iron ingots, a piston and leather (shapeless) |
+| Tire Chains | a chain in each corner and an iron nugget between each two |
+| Ice Scraper | a glass pane, a stick and wool, from corner to corner |
+| Coolant ×4 | a water bucket, sugar, a slimeball, green dye and four glass bottles (shapeless) |
+| Washer Fluid ×4 | a water bucket, sugar, light blue dye and four glass bottles (shapeless) |
 | Air Compressor | piston, iron gear, redstone on top, iron ingot, bucket, iron ingot across the middle, iron nugget, red dye, iron nugget below |
 | Car Wash | blue dye, any sign, blue dye on top, white wool, iron gear, white wool across the middle, iron ingot, water bucket, iron ingot below |
 | Wash Bay | yellow dye, any sign, yellow dye on top, iron ingot, a BuildCraft **iron fluid pipe**, iron ingot across the middle, iron ingot, water bucket, iron ingot below |
@@ -2787,6 +2858,14 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `weather.lightningBodyDamage` | `0.08` | Body condition a strike takes off |
 | `weather.headlightsInBadWeather` | `true` | Headlights light the road in rain, snow and storms by day too |
 | `weather.snowOnCars` | `true` | Snow builds up on cars parked in falling snow |
+| `weather.seasons` | `CHANGING` | The seasons: `CHANGING` goes round the year, `SPRING`, `SUMMER`, `AUTUMN` or `WINTER` is always that one, and `OFF` has none |
+| `weather.seasonDays` | `7` | How many of Minecraft's days a season lasts |
+| `weather.winterSnow` | `true` | In winter it snows where it'd rain otherwise, all but in the warmest places |
+| `weather.temperature` | `1.0` | How much heat and cold matter to engines and tires (0 and they don't) |
+| `weather.coolant` | `true` | Custom cars' radiators boil dry when they overheat, and freeze with only water in them |
+| `weather.foggyWindows` | `true` | Windows fog up, frost over and get muddy |
+| `weather.blackIce` | `true` | Black ice on bridges when it's freezing |
+| `weather.chainWear` | `1.0` | How fast tire chains wear out (0 and they never wear or snap) |
 | `carWash.dirtRate` | `1.0` | How fast cars get dirty (0 keeps them clean) |
 | `carWash.filthyBodyWearPerDay` | `0.03` | Body condition a filthy car loses a Minecraft day to rust (0 turns it off) |
 | `carWash.dirtyTradeInCut` | `0.15` | How much less dealerships pay for a filthy car than a clean one |
@@ -2861,8 +2940,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`) or the way the view swings round
-in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
+(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
+in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
@@ -2888,7 +2967,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2924,6 +3003,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
 ./gradlew runClient -Pshowcase=offroad    # getting stuck and unstuck in mud, over rocks, up a ledge, and what it all takes (or offroad:mud,rocks,climb,rigs,parts,kit,bench,seat for some of it; offroad:holes looks for mud holes in a real swamp and a real jungle)
+./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
@@ -3071,6 +3151,8 @@ plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowride
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
+`custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
+there is (`client/Wipers.java`), so a windshield's model has none.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
 own and where everything goes to `data/reikocars/custom/restomods.json`, with the parts the car comes with. Run it after changing one of those cars.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
@@ -3126,6 +3208,8 @@ src/main/java/com/reiko/cars/
 ├── bus/                  bus stops: the Bus Stop Sign and the Bus Shelter (and its bench seat), their block entity, menu and naming (BusStopService), every stop's routes (BusStopRegistry), a bus's route (BusLine), and BusService (waiting, the doors, the bell, villagers)
 ├── garage/               garage doors: the panels (GarageDoorBlock and its block entity, which on a door's anchor panel keeps the door), joining them into doors and opening them (GarageDoors), their settings, remotes (GarageRemoteItem, RemoteLinks), the wall button, the owner's screen's menu, and parking garages (ParkingService, ParkingMenu)
 ├── gps/                  the GPS: the places it knows of (PlacesRegistry, PlaceKind), where every car is (CarLocator), GpsService (gas stations and their prices, your cars) and GpsMath
+├── climate/              the year (Season, Seasons, and WinterSnow, which remembers where it fell), how warm it is (Air), and what that does to a car (CarClimate): what's on its windows (Glass), its heater (ClimateUnit), its Coolant and its tire Chains, and doing something about it by hand (WeatherWork)
+├── mixin/                the few places the game asks whether it's rain or snow that's coming down, so that it's snow in winter
 ├── weather/              the road's grip in rain, storms, snow and ice (RoadWeather), snow on cars and lightning (CarWeather), and spray off the tires (TireSpray)
 ├── wash/                 dirt (Dirt), washing by hand (HandWash), the Car Wash arch and the Wash Bay with their block entities and menus, CarWashService and WashBayService (paying, washing, spraying), and the Pressure Washer
 ├── tuning/               upgrades (Upgrades) and the tuning kits, the Tuning Bench block, block entity and menu, TuningService, and liveries (Livery)
@@ -3147,7 +3231,7 @@ src/main/java/com/reiko/cars/
 ├── network/              packets: the GPS's places and cars, a bus stop's name and routes, a garage's settings and paying to park, pump, repair bench, mailbox, parking meter, toll, car wash, insurance, impound, rental, DMV, ice cream and road sign actions, horn, lock, hitch, siren, signals, hazards and radio, a construction machine's buttons, the driver's wear reports, tanker load and unload
 ├── registry/             blocks, items, entities, menus, recipes, sounds, data components, capabilities, creative tab
 ├── config/               server settings
-├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the construction machines' mouse buttons, outlines and loads (MachineControls, MachineLoads), a drift's smoke, skid marks, screech and score (drift/), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
+├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, the wipers and raindrops on the windshield, Wipers, what else is on the windows, GlassFilm, and tire chains, ChainLook), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the construction machines' mouse buttons, outlines and loads (MachineControls, MachineLoads), a drift's smoke, skid marks, screech and score (drift/), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
 ├── gametest/             in-game tests
 └── dev/                  the showcases and the multiplayer play test (dev only, not in the jar)
 blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
@@ -3159,6 +3243,7 @@ tools/wiring/             draws the wire, the fuse, the strippers and the soap b
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
+tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)
