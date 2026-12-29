@@ -36,6 +36,24 @@ def quilt(size=1.5):
     return f
 
 
+def tufted(c, button=(196, 146, 92), wide=1.75, high=2.25):
+    """Padded vinyl, buttoned down in diamonds: what every long-haul bunk is done out in."""
+    c, button = M.col(c), M.col(button)
+
+    def f(F, rgba):
+        a, b = F.a / wide, F.b / high
+        u, v = np.mod((a + b) / 2, 1.0), np.mod((a - b) / 2, 1.0)
+        puff = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)) * 2  # (none along the stitches, one in the middle)
+        rgba[..., :3] = c * (0.72 + 0.36 * np.sqrt(puff))[..., None] * (1 + 0.04 * (grain(F.P, 5) - 0.5))[..., None]
+        na, nb = np.round(a), np.round(b)
+        rgba[((na + nb) % 2 == 0) & (np.abs(a - na) * wide < 0.25) & (np.abs(b - nb) * high < 0.25), :3] = button
+    return f
+
+
+TUFT = tufted((150, 104, 66))
+CARPET = M.flat((74, 66, 60), 0.12)
+
+
 def punched(c=(206, 209, 216), hole=(18, 19, 21), w=1.5, h=0.75):
     """Sheet with rows of slots punched in it, each row half a slot along from the last."""
     c, hole = M.col(c), M.col(hole)
@@ -997,8 +1015,16 @@ def rear_coach(m, r):
 
 # ---------------------------------------------------------------- sleepers: behind the cab, as long as there's room for
 
+HEADLINER = M.cloth((206, 200, 186), (196, 189, 174))
+# How high the top of each mattress is: the lower one, and the upper one over the cab's roof. (The same as in CustomCar's beds.)
+BED = 25.0
+UPPER = 3.0
+
+
 class Bunk:
     """A box to sleep in: z0 to z1, half as wide as w, and as high as `tops` ([(z, y)]) says."""
+
+    IN = 0.45  # how thick its walls are
 
     def __init__(self, m, r, tops, w=None, edge=1.3, z0=1.2, y0=None, mat=None, bone="body"):
         s = r.size
@@ -1011,13 +1037,46 @@ class Bunk:
         if n == 2:
             zs = [z0, (z0 + self.z1) / 2, self.z1]
         self.secs = [(z, self.outline(z)) for z in zs]
-        m.loft(bone, self.secs, self.mat, name="sleeper", tol=0.3, back=LINING)
+        m.loft(bone, self.secs, self.mat, name="sleeper", tol=0.3)
+        self.line()
         self.cap(z0, -1, LINING if z0 < 2 else self.mat)
         self.cap(self.z1, 1, self.mat)
         m.box("trim", -self.w + 0.6, self.y0 - 0.5, z0 + 0.2, self.w - 0.6, self.y0, self.z1 - 0.2, M.iron, name="sleeper_floor", split=15)
         for q in (-1, 1):  # what it stands on
             for z in (z0 + 2.0, self.z1 - 2.0):
                 m.box("trim", q * 5.4 - 0.9, deck_y(s) - 0.2, z - 0.9, q * 5.4 + 0.9, max(self.y0, deck_y(s) + 0.6), z + 0.9, M.rubber, name="sleeper_mount")
+
+    def line(self):
+        """What it's like inside: carpet as high as the bed, buttoned vinyl over it, a cupboard, and a lamp to read by."""
+        m, s, i, rise = self.m, self.s, self.IN, BED - 1.8
+        secs = []
+        for z in [k for k, _ in self.secs]:
+            w, e, t = self.w - i, self.edge, self.top(z) - i
+            secs.append((min(max(z, self.z0 + i), self.z1 - i), [(w, self.y0), (w, rise), (w, t - e), (w - e, t), (0, t)]))
+        mats = [CARPET, TUFT, HEADLINER, HEADLINER]
+        for (z0, p), (z1, q) in zip(secs, secs[1:]):
+            for j, mat in enumerate(mats):
+                for k in (-1, 1):
+                    quad = [(k * p[j][0], p[j][1], z0), (k * p[j + 1][0], p[j + 1][1], z0), (k * q[j + 1][0], q[j + 1][1], z1), (k * q[j][0], q[j][1], z1)]
+                    m.surface("trim", quad, mat, name="sleeper_lining", tol=0.3, out=(-k, 0, 0) if j < 2 else (-k * 0.5, -1, 0))
+        for (z, p), d in ((secs[0], 1), (secs[-1], -1)):
+            for (y0, y1), mat in (((self.y0, rise), CARPET), ((rise, p[2][1]), TUFT)):
+                m.panel("trim", [(-p[0][0], y0, z), (p[0][0], y0, z), (p[0][0], y1, z), (-p[0][0], y1, z)], mat, out=(0, 0, d), name="sleeper_lining")
+            m.panel("trim", [(-p[2][0], p[2][1], z), (p[2][0], p[2][1], z), (p[3][0], p[3][1], z), (-p[3][0], p[3][1], z)], TUFT, out=(0, 0, d), name="sleeper_lining")
+        w, z = self.w - i, self.z0 + i
+        y = min(self.top(z), s.roof) - 1.2
+        g = w * 0.86
+        for k in (-1, 1):  # a cupboard over the seats, with two doors
+            x0, x1 = sorted((k * 0.1, k * g))
+            m.box("trim", x0, y - 5.4, z, x1, y, z + 2.4, M.wood((132, 92, 58)), name="cupboard")
+            m.box("trim", *sorted((k * 0.8, k * 1.4))[:1], y - 3.4, z + 2.4, sorted((k * 0.8, k * 1.4))[1], y - 2.0, z + 2.7, M.chrome, name="cupboard_handle")
+        m.box("trim", -w, BED + 6.6, self.z1 - 5.2, -w + 0.7, BED + 7.6, self.z1 - 3.6, M.chrome, name="reading_lamp")
+        m.box("lights", -w + 0.2, BED + 6.0, self.z1 - 5.0, -w + 1.0, BED + 6.6, self.z1 - 3.8, M.lens((255, 226, 170), core=(255, 246, 220)), name="reading_lamp")
+        # what somebody in bed sees is kept
+        for top in (BED, s.roof + UPPER):
+            if top + 6 < self.top(self.z1):
+                m.eyes += [np.array((x, top + 5.0, self.z1 - 4.0), float) for x in (-w + 4.0, 0.0, w - 4.0)]
+        m.eyes.append(np.array((0.0, BED + 10.0, self.z0 + 4.0), float))
 
     def top(self, z):
         return float(np.interp(z, [t[0] for t in self.tops], [t[1] for t in self.tops]))
@@ -1049,6 +1108,12 @@ class Bunk:
     def window(self, z0, z1, y0, y1, sides=(-1, 1), glass=None, lit=False):
         self.side(z0, z1, y0, y1, glass or M.glass((58, 72, 84), 226), 0.10, "lights" if lit else "trim", "sleeper_window", sides)
         self.frame(z0, z1, y0, y1, sides=sides)
+        for q in sides:  # and from the inside
+            x = q * (self.w - self.IN - 0.06)
+            self.m.panel("trim", [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], M.glass((92, 118, 138), 226), out=(-q, 0, 0), name="sleeper_window")
+            pts = [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                self.m.rod("trim", a, b, 0.22, M.rubber, "sleeper_frame")
 
     def lamps(self, y, n=4, mat=None, z0=None, z1=None, size=0.42):
         z0, z1 = self.z0 + 1.2 if z0 is None else z0, self.z1 - 1.2 if z1 is None else z1
@@ -1068,11 +1133,6 @@ class Bunk:
 
     def visor(self, z, y, name="sleeper_visor"):
         self.m.box("trim", -self.w * 0.9, y - 0.2, z - 0.4, self.w * 0.9, y + 0.2, z + 0.2, M.chrome, name=name, split=15)
-
-
-# How high the top of each mattress is: the lower one, and the upper one over the cab's roof. (The same as in CustomCar's beds.)
-BED = 25.0
-UPPER = 3.0
 
 
 def low_bed(b, upper=False, sides=(-1, 1)):
@@ -1096,7 +1156,7 @@ def sleeper_flat(m, r):
     b.window(z - 2.6, z + 2.6, s.belt + 4.0, s.eave - 4.2)
     b.side(b.z0 + 0.5, b.z1 - 0.5, s.mid + 1.0, s.mid + 1.5, M.chrome)
     b.lamps(b.y0 + 1.0, 4)
-    m.box("trim", -s.W * 0.5, s.belt + 3.0, b.z1 - 0.1, s.W * 0.5, s.eave - 5.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
+    m.box("trim", -s.W * 0.5, s.belt + 3.0, b.z1 - 0.55, s.W * 0.5, s.eave - 5.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
     m.box("body", -s.W + 1.0, s.eave - 1.6, b.z1 - 0.1, s.W - 1.0, s.eave - 1.1, b.z1 + 0.2, M.paint_edged, name="sleeper_rib", split=15)
 
 
@@ -1111,7 +1171,7 @@ def sleeper_mid(m, r):
     m.box("trim", -3.4, b.top(b.z1 - 5) + 0.1, b.z1 - 7.4, 3.4, b.top(b.z1 - 5) + 1.0, b.z1 - 3.2, M.flat((226, 227, 230), 0.04), name="roof_vent")
     for q in (-1, 1):  # marker lamps where the roof steps up
         bullet(m, q * s.W * 0.55, s.roof + 6.0, 6.2, 0.5, "lights", base="trim", L=1.8)
-    m.box("trim", -s.W * 0.42, s.belt + 3.0, b.z1 - 0.1, s.W * 0.42, s.eave - 4.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
+    m.box("trim", -s.W * 0.42, s.belt + 3.0, b.z1 - 0.55, s.W * 0.42, s.eave - 4.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
 
 
 def sleeper_high(m, r):
@@ -1134,7 +1194,7 @@ def sleeper_high(m, r):
         m.panel("trim", [(x0, ya, za), (x1, ya, za), (x1, yb, zb), (x0, yb, zb)], M.glass((58, 72, 84), 226), out=(0, 0.6, -1), name="sleeper_window")
         bullet(m, q * s.W * 0.80, H - 1.6, 9.0, 0.55, "lights", base="trim", L=2.0)
         bullet(m, q * s.W * 0.30, H - 0.6, 10.2, 0.55, "lights", base="trim", L=2.0)
-    m.box("trim", -s.W * 0.42, s.belt + 3.0, b.z1 - 0.1, s.W * 0.42, s.eave - 3.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
+    m.box("trim", -s.W * 0.42, s.belt + 3.0, b.z1 - 0.55, s.W * 0.42, s.eave - 3.0, b.z1 + 0.14, M.glass((58, 72, 84), 226), name="sleeper_window", split=15)
 
 
 def sleeper_aero(m, r):

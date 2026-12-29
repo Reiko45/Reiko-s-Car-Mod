@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,
+  chrome **stacks** up past the roof, texas-size bumpers, butterfly hoods, bowtie visors, saddle tanks, air cleaners, marker lights and
+  headache racks. With a fifth-wheel hitch, they pull semi-trailers.
+  - **Sleep in a sleeper.** Six of them, from a bunk and a reading lamp to a studio with its own front door. The tall ones sleep two.
+  - **Long-haul engines:** a 15-liter six, a 16-liter V8, a two-stroke that howls, and three electric motors on one shaft. The diesels
+    can be built on the Engine Stand too. A 13-speed, and springs and tires for the long haul.
+- **Buses, built by hand.** A **School Bus** and a **Coach**, which seat 14 and 16 and run routes for fares.
+  - Their **doors fold open** for whoever's getting on, by the driver's key or by themselves at a stop. A **stop arm** swings out and warning
+    lights flash.
+  - A **destination sign** over the windshield shows the route and the next stop, or the bus's name.
+- **79 new parts**, and most of them fit any custom car: put stacks and a big rig's grille on a pickup, or a destination sign on a
+  limo. **Train Horns** go on the roof, and carry a long way.
+- Four advancements (Eighteen Wheels, Home Is the Road, The Next Town Over and All Aboard) and two entries in the Car Manual.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on

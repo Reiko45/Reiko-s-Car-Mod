@@ -24,7 +24,7 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 500 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
@@ -44,6 +44,10 @@ fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 **Custom trailers** do too, from **6 frames** (a little one-axle one to a semi's lowboy) and 64 parts: axles, decks, sides, gates
 and tops for cargo, cars, animals, grain, logs or fuel. And the custom trucks that pull them take **working add-ons**: a winch
 that pulls a car out of a ditch, a snow plow, tow gear and light bars.
+
+**Big rigs and buses** are built by hand too, on five long frames: hang a **sleeper cab** behind the seats and spend the night in it, run
+**chrome stacks** up past the roof, drop in a 16-liter diesel, and haul a semi-trailer. A bus's doors **fold open** for whoever's waiting, its
+**stop arm** swings out, and the sign over the windshield says where it's going.
 
 And then there are the **wild builds**: a **monster truck** that drives over other cars and flattens them, **tank tracks**, half-tracks
 and snowcats, cars with a **hull** and a propeller that drive into the water and keep going, and a **jet engine** bolted to the back.
@@ -745,7 +749,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 15 frames and 349 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 20 frames and 428 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), and 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -792,6 +796,11 @@ are 15 frames and 349 parts, 8 more frames and 177 more parts for [motorcycles](
 | Three-Wheeler Frame | 2 | 2 | Two wheels in front, one behind on a chain, and two seats. Light and quick to turn. |
 | Classic Roadster Frame | 2 | 4 | A long nose, a short tail and curves all over. Two seats, and room for any engine. |
 | Monster Truck Frame | 2 | 4 | A truck's frame hung in a cage of tubes, on axles made for tires as tall as you are. |
+| Day Cab Rig Frame | 2 | 5 | [A big rig](#big-rigs-and-buses) for short trips: a cab, and a deck for a fifth wheel. |
+| Long-Nose Rig Frame | 2 | 5 | A long hood, a cab, room for a sleeper, and two pairs of back wheels. |
+| Cabover Rig Frame | 2 | 5 | You sit on top of the engine, with a sleeper behind you. |
+| School Bus Frame | 14 | 5 | A nose in front and rows of seats behind. |
+| Coach Frame | 16 | 5 | Flat in front, with its engine in the back. |
 
 The mechanical parts, all but the tanks and nitrous, come in four **grades**: **Junk** (half the materials; weak, heavy
 and soon worn out), **Stock**, **Sport** (12% better, for gold gears) and **Race** (25% better and lighter, for gold and
@@ -799,7 +808,7 @@ diamond gears).
 
 | Parts | |
 | --- | --- |
-| Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors |
+| Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors, Big-Bore Diesel Six, Long-Haul Diesel V8, Two-Stroke Diesel V8, Triple-Motor Rig Drive, Big-Bore Six Block, Long-Haul V8 Block, Two-Stroke V8 Block |
 | Intakes | Stock Air Filter, Cold Air Intake, Twin Carburetors, Velocity Stacks |
 | Turbos and Superchargers | Single Turbo, Twin Turbos, Roots Supercharger, Centrifugal Supercharger |
 | Ignitions | Distributor, Coil Packs, Race Ignition |
@@ -807,47 +816,47 @@ diamond gears).
 | Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator |
 | Batteries | Car Battery, Heavy-Duty Battery, Lithium Battery |
 | Nitrous | Nitrous Kit, Twin Nitrous Kit |
-| Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack |
+| Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack, Saddle Tanks, Square Saddle Tanks |
 | Fuel Pumps | Mechanical Fuel Pump, Electric Fuel Pump, High-Flow Fuel Pump |
-| Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive |
+| Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive, 13-Speed Road Gearbox, Bus Automatic |
 | Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
 | Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
-| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies |
+| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies, Mitre-Cut Stacks, Turnout Stacks, Single Stack, Quad Stacks |
 | Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs, Monster Suspension |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
-| Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
-| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel |
-| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire, Monster Tire, Paddle Tire |
-| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
-| Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
-| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights |
-| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper |
-| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood |
-| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders |
-| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens |
-| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door |
+| Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake, Air Brake |
+| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire |
+| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End, Long-Nose Front End, Aero Rig Front End, Bus Front End, Coach Front End |
+| Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille, Big Rig Grille, Punched Grille, Shutter Grille |
+| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights, Chrome Pod Headlights, Swept Headlights, Stacked Headlights |
+| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper, Texas Square Bumper, Moose Bumper, Bus Front Bumper |
+| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders |
+| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens, Bowtie Visor Windshield, Panorama Windshield |
+| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door |
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
 | Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof |
-| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps |
+| Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps, Rig Steps |
 | Roll Cages | Roll Bar, Full Roll Cage |
-| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear |
-| Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights |
-| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper |
+| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear |
+| Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights |
+| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper, Bus Rear Bumper, Light Bar and Mud Flaps |
 | Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing, Active Wing |
-| Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors |
-| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign |
+| Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors, West Coast Mirrors, Bus Mirrors |
+| Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign, Wind Deflector, Roof Air Conditioner, Chrome Trumpet Horns, Train Horns |
 | Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
-| Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats |
-| Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke |
-| Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard |
+| Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats, Air-Ride Seats, Bus Bench Seats, Coach Seats |
+| Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke, Rig Steering Wheel, Bus Steering Wheel |
+| Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard, Rig Dashboard, Bus Driver's Desk |
 | Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
 | Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
 | Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
 
-- **Engines** come in sizes 1 to 4 and have to fit the frame's bay. Diesels burn diesel. A **turbo** or a
+- **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
 - The **fuel pump** and the **transmission** only pass on so many horsepower: the panel says if one is holding the
   engine back.
@@ -1102,6 +1111,47 @@ apostrophe) at the wheel, with the engine running, lights one and shuts it off; 
 - **Stand clear of it.** What comes out blows mobs and players over and sets them on fire, and melts snow. `customCars.jetBlast`
   turns that off.
 
+### Big rigs and buses
+
+Five frames are a lot longer than the others, with bays that take the biggest engines there are: the **Day Cab**, **Long-Nose** and
+**Cabover** rigs, and the **School Bus** and the **Coach**. They go together like any custom car, and take the same doors, hoods, wheels and
+seats. Their own parts are on the bench's usual tabs, and most of them (stacks, visors, grilles, marker lights, highway tires) fit the
+smaller frames as well.
+
+**Big rigs**
+
+- **Hauling:** a rig needs a **Fifth-Wheel Hitch** (on the Truck Add-Ons tab), on its bare frame, on a **Bare Rig Deck** or on a flatbed. Back it up under a
+  [semi-trailer](#semis-and-trailers), one of the three or [your own](#custom-trailers), and press **G**. Long-Haul Air Ride, a 13-speed and a
+  big diesel all pull harder.
+- **Sleepers** go behind the cab, on the frames with room for one (not the day cab): six of them, from the 36-Inch Flat-Top to the **Studio
+  Sleeper**, which has its own front door. Right-click one at night to **sleep in it**, with the rig parked, as in a
+  [camper](#campers-and-livestock-trailers). You wake up beside it and that's your spawn point. The tall ones sleep two. They hold cargo as well: a row, two or three.
+- There's no room for a bed or a flatbed behind a sleeper. A **Headache Rack**, plain or lighted, goes in the same place and leaves room for a flatbed.
+- **Saddle Tanks**, round or square, hang one on each side under the doors.
+- **Stacks:** Mitre-Cut, Turnout, Single and Quad. They stand clear of whatever's behind the cab, and take a muffler like other exhausts.
+
+| Engine | Horsepower | |
+| --- | --- | --- |
+| Big-Bore Diesel Six | 565 | Turn a corner in top gear |
+| Long-Haul Diesel V8 | 640 | The most of the diesels |
+| Two-Stroke Screamer | 440 | An old one, that sounds twice as fast as it's going |
+| Triple-Motor Rig Drive | 680 | Electric |
+
+The first three can be built on the [Engine Stand](#building-an-engine) too, from a block.
+
+**Buses**
+
+- **Doors:** passengers get on at the right, by the front door. The driver opens and shuts it with **O**, and it opens by itself for whoever
+  gets on or off, and at a [bus stop](#bus-stops) on the bus's route. **Folding Doors** fold, and Coach Doors swing.
+- A **Stop Arm** swings out whenever the door's open, and **School Bus Warning Lights** flash.
+- A **Destination Sign** over the windshield says the route's number and the next stop. Off a route, it says whatever you name the bus with a
+  name tag.
+- Buses run [routes](#bus-stops) for fares, as the City Bus does.
+- The School Bus and Coach rears only go on buses.
+
+**On the roof** there's also a Wind Deflector, an air conditioner, **Chrome Trumpet Horns**, and **Train Horns**, which are heard 128 blocks away.
+An Oversize Load Sign's beacons flash while it's towing.
+
 ### Cutting and welding
 
 A custom car's shape isn't fixed. With an **Angle Grinder** and a **Welder** you can chop its roof lower, make it longer, or weld the
@@ -1118,7 +1168,7 @@ the **pillars** that hold up its roof, and right around its **middle**, just beh
 - **Two halves:** with the middle cut and nothing let into it, right-click with the grinder pulls the car apart. Each half keeps the
   parts, bolts and paint on it. Put a front half within 5 blocks of a back half, of the same frame or any other, and right-click one with the welder:
   they're one car, on the front half's frame. What there'd be two of is left on the ground. The back half brings its own wheels, track, height and
-  body, so there are 225 different pairs. Now and then a junkyard has half a car, too.
+  body, so there are 400 different pairs. Now and then a junkyard has half a car, too.
 - **Welding:** a car won't start until every cut is welded. Hold right-click on one with the welder, with **Welding Rods** on you: each
   bit takes one. The bar beside the crosshair shows how hot it is. Too cold and nothing happens, too hot and it burns a hole. Let go for a
   moment now and then to keep it in the blue. Welds are **Poor**, **Fair**, **Good** or **Perfect**, and can be gone over
@@ -1978,7 +2028,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 84 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 88 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2058,6 +2108,10 @@ before it (or the one before that) is done.
 | It Floats! | Drive a custom car into the water, and keep going | Some Assembly Required |
 | Light It Up | Light the jet on a custom car | Some Assembly Required |
 | Hold My Drink | Do 70 mph with a jet behind you | Light It Up |
+| Eighteen Wheels (goal) | Hitch a semi-trailer to a big rig you put together; 50 experience | Some Assembly Required |
+| Home Is the Road | Spend the night in a sleeper | Eighteen Wheels |
+| The Next Town Over | Blow a train horn from behind the wheel | Eighteen Wheels |
+| All Aboard (goal) | Open the doors at a bus stop, in a bus you put together | Some Assembly Required |
 | Chop Shop | Cut the roof off a custom car and weld it back on lower | Some Assembly Required |
 | Stretch Goals (goal) | Stretch a custom car by all of 225 centimeters | Chop Shop |
 | Stack of Dimes (goal) | Close a whole cut with nothing but perfect welds; 50 experience | Chop Shop |
@@ -2072,7 +2126,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
@@ -2442,7 +2496,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2610,10 +2664,10 @@ python3 tools/custom/build.py                           write what parts do and 
 python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
 ```
 
-`custom_dims.py` has the 15 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+`custom_dims.py` has the 20 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
-plows, tow gear and light bars. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
+plows, tow gear and light bars. `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
 own and where everything goes to `data/reikocars/custom/restomods.json`, with the parts the car comes with. Run it after changing one of those cars.

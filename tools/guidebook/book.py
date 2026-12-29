@@ -552,7 +552,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)15 frames$() and over 400 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
+         'you put in it.$(br2)There are $(l)20 frames$() and over 500 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
@@ -610,7 +610,7 @@ entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
 ], sort=2)
 
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
-    text('$(l)Engine:$() 13 to choose from, in four sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
+    text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
          'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat.'),
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
@@ -630,7 +630,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
 
 entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
     text(f'An engine from the bench comes in one piece, and it\'s fine. One you build yourself, on an {I("engine_stand")}, can be a lot '
-         'more: 11 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the '
+         'more: 14 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the '
          + L('custom/parts_bench', 'Parts Bench') + ', on the engine page. A rotary and a diesel take a few parts of their own.'),
     craft('engine_stand'),
     text(f'$(li)Click {USE} on the stand with a block to put it on.$(li)Hold a part and look at the engine: it goes in where the green ghost '
@@ -1424,6 +1424,33 @@ entry('custom', 'tow_gear', 'Tow Gear and Lights', 'reikocars:tow_hook', [
          'flatten it with the engine off. $(l)Barn lanterns$() don\'t. The $(l)amber$() one flashes.'),
     image('addon_lights', 'Rally lamps.'),
 ], sort=18)
+
+# -- Big rigs and buses --
+
+entry('custom', 'rigs', 'Big Rigs', 'reikocars:long_nose_frame', [
+    text('Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together '
+         'like any ' + L('custom/building', 'custom car') + ', with parts of any sort, and take the biggest engines there are.'),
+    image('rigs_three', 'A cabover, a long-nose and a day cab.'),
+    text('To pull a ' + L('trailers/semis', 'semi-trailer') + ', give it a $(l)Fifth-Wheel Hitch$(), from the ' + L('custom/tow_gear', 'Truck Add-Ons') + ' tab. It stands '
+         'on a $(l)Bare Rig Deck$() or a flatbed. Back up under the trailer and press ' + K('hitch') + '.$(br2)Long-haul springs, a 13-speed and a big '
+         'diesel all pull harder.$(li)$(l)Saddle Tanks$() hang under the doors.'),
+    text('$(l)Sleepers$() go behind the cab of the long-nose and the cabover. Park, and at night ' + USE + ' on one to get into bed, as in a camper. You wake up '
+         'beside it, and that\'s where you\'ll respawn.$(br2)There are six, from a bunk and a lamp to a $(l)Studio$() with its own front door. The tall ones sleep '
+         'two, and all of them hold cargo.'),
+    image('rigs_bunk', 'Home, for tonight.'),
+    text('$(l)Chrome:$() stacks up past the roof, cut off at a slant or curved back at the top; a visor, a bumper down to the road, marker lights and air '
+         'cleaners like milk churns. Most of it fits a pickup as well.$(br2)$(l)Horns:$() trumpets on the roof carry four times as far as a car\'s. Train '
+         'Horns carry eight.'),
+], sort=22)
+
+entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
+    text('A $(l)School Bus Frame$() seats 14 and has its engine out in front. A $(l)Coach Frame$() seats 16, flat-nosed, with its engine in the back. Give either a '
+         'big diesel and a Bus Automatic.$(br2)They run ' + L('services/bus_stops', 'routes') + ' for fares, as a City Bus does.'),
+    image('rigs_buses', 'Mind the doors.'),
+    text('Everyone gets on by the $(l)front door$(), on the right. From the driver\'s seat ' + K('door') + ' opens and shuts it. It opens by itself at a bus stop on your '
+         'route.$(li)A $(l)Stop Arm$() swings out while it\'s open, and warning lights flash$(li)A $(l)Destination Sign$() shows your route and the next stop. Off a '
+         'route, it shows the name you gave the bus with a name tag'),
+], sort=23)
 
 # -- Monster trucks, tracks, hulls and jets --
 

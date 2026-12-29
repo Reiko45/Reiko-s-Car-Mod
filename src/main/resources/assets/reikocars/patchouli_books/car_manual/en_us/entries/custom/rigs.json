@@ -1,0 +1,40 @@
+{
+  "name": "Big Rigs",
+  "icon": "reikocars:long_nose_frame",
+  "category": "reikocars:custom",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together like any $(l:custom/building)custom car$(/l), with parts of any sort, and take the biggest engines there are."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/rigs_three.png"
+      ],
+      "border": true,
+      "text": "A cabover, a long-nose and a day cab."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "To pull a $(l:trailers/semis)semi-trailer$(/l), give it a $(l)Fifth-Wheel Hitch$(), from the $(l:custom/tow_gear)Truck Add-Ons$(/l) tab. It stands on a $(l)Bare Rig Deck$() or a flatbed. Back up under the trailer and press $(k:key.reikocars.hitch).$(br2)Long-haul springs, a 13-speed and a big diesel all pull harder.$(li)$(l)Saddle Tanks$() hang under the doors."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sleepers$() go behind the cab of the long-nose and the cabover. Park, and at night $(k:key.use) on one to get into bed, as in a camper. You wake up beside it, and that's where you'll respawn.$(br2)There are six, from a bunk and a lamp to a $(l)Studio$() with its own front door. The tall ones sleep two, and all of them hold cargo."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/rigs_bunk.png"
+      ],
+      "border": true,
+      "text": "Home, for tonight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Chrome:$() stacks up past the roof, cut off at a slant or curved back at the top; a visor, a bumper down to the road, marker lights and air cleaners like milk churns. Most of it fits a pickup as well.$(br2)$(l)Horns:$() trumpets on the roof carry four times as far as a car's. Train Horns carry eight."
+    }
+  ]
+}

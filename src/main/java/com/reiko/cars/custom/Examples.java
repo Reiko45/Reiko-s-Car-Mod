@@ -74,18 +74,18 @@ public final class Examples {
                 + "drive_four diff_locking tank_long_range suspension_monster brake_sport steering_quick front_boxy grille_billet lights_quad bumper_front_tube hood_cutout fenders_wide "
                 + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_bar roofext_lightbar rim_monster "
                 + "tire_monster seat_race wheel_sport dash_race");
-        add(CarType.DAY_CAB_FRAME, 0xB3261E, RIG + "engine_big_six exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_chrome hood_butterfly fenders_sweep door_rig "
+        add(CarType.DAY_CAB_FRAME, 0xB3261E, RIG + "engine_big_six exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_steel hood_butterfly fenders_sweep door_rig "
                 + "windshield_visor roof_hard cab_markers roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_spoke_hub "
                 + "tank_saddle_square");
         add(CarType.LONG_NOSE_FRAME, 0x24408E, RIG + "engine_long_v8 exhaust_mitre_stacks front_rig grille_rig lights_pod bumper_front_texas hood_cleaners fenders_sweep door_rig "
-                + "windshield_bowtie roof_hard cab_markers roofext_trumpets rear_deck sleeper_show taillights_rig bumper_rear_chrome skirts_rig mirror_west_coast rim_ten_hole "
+                + "windshield_bowtie roof_hard cab_markers roofext_trumpets rear_deck sleeper_show taillights_rig bumper_rear_chrome skirts_rig mirror_west_coast rim_ten_hole#D4D8DE "
                 + "tank_saddle seat_leather wheel_wood dash_wood");
         add(CarType.CABOVER_FRAME, 0xD98A1F, RIG + "engine_screamer exhaust_single_stack front_boxy grille_punched lights_square bumper_front_moose door_rig windshield_split roof_hard "
-                + "cab_strip roofext_deflector rear_deck sleeper_flat taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole tank_saddle_square");
+                + "cab_strip roofext_deflector rear_deck sleeper_flat taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole#D4D8DE tank_saddle_square");
         add(CarType.SCHOOL_BUS_FRAME, 0xF2A900, BUS + "engine_diesel_i6 front_bus grille_bars lights_round bumper_front_bus hood_flat fenders_smooth door_school windshield_split "
                 + "roof_ribbed cab_warning stoparm_lit rear_school taillights_bus bumper_rear_bus skirts_plain mirror_bus rim_bus seat_tuck");
         add(CarType.COACH_FRAME, 0x2C7A7B, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard cab_sign "
-                + "roofext_ac rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole seat_leather");
+                + "roofext_ac rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole#D4D8DE seat_leather");
         wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
                 + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
                 + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");

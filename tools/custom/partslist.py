@@ -164,7 +164,7 @@ FRAMES = {
     "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
     "trike_frame": ("Three-Wheeler Frame", 150, "9 iron, 2 iron_gear, 1 chain", "Two wheels in front, one behind on a chain, and two seats. Light and quick to turn."),
     "roadster_frame": ("Classic Roadster Frame", 225, "16 iron, 2 planks, 4 iron_gear", "A long nose, a short tail and curves all over. Two seats, and room for any engine."),
-    "day_cab_frame": ("Day Cab Rig Frame", 1150, "6 iron_block, 14 iron, 8 iron_gear", "A tractor for short trips: a cab for two, a deck for a fifth wheel, and two pairs of back wheels."),
+    "day_cab_frame": ("Day Cab Rig Frame", 1150, "6 iron_block, 14 iron, 8 iron_gear", "A tractor for short trips: a cab for two, and a deck for a fifth wheel."),
     "long_nose_frame": ("Long-Nose Rig Frame", 1550, "9 iron_block, 12 iron, 10 iron_gear", "The one with the hood out in front of it. Two back axles, and room for a big sleeper."),
     "cabover_frame": ("Cabover Rig Frame", 1400, "8 iron_block, 12 iron, 10 iron_gear", "Its cab sits right on top of the engine, so it has no hood. Two back axles, and room for a sleeper."),
     "school_bus_frame": ("School Bus Frame", 1250, "6 iron_block, 20 iron, 8 iron_gear", "Seven rows of seats behind a truck's nose. Give it a diesel."),

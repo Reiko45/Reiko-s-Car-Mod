@@ -238,6 +238,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("rigs")) {
+            DevShowcaseRigs.script();
         } else if (MODE.startsWith("badges")) {
             DevShowcaseBadges.script();
         } else if (MODE.startsWith("sound")) {
@@ -685,7 +687,7 @@ public final class DevShowcase {
     }
 
     /** A trailer standing behind {@code tractor}, its kingpin on the fifth wheel, turned {@code angle} degrees. */
-    private static TrailerEntity behind(ServerLevel level, TrailerType type, CarEntity tractor, float angle) {
+    static TrailerEntity behind(ServerLevel level, TrailerType type, CarEntity tractor, float angle) {
         float yaw = tractor.getYRot() + angle;
         float radians = yaw * net.minecraft.util.Mth.DEG_TO_RAD;
         net.minecraft.world.phys.Vec3 hitch = tractor.hitchPoint();

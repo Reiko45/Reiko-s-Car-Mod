@@ -1,0 +1,24 @@
+{
+  "name": "Buses",
+  "icon": "reikocars:school_bus_frame",
+  "category": "reikocars:custom",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)School Bus Frame$() seats 14 and has its engine out in front. A $(l)Coach Frame$() seats 16, flat-nosed, with its engine in the back. Give either a big diesel and a Bus Automatic.$(br2)They run $(l:services/bus_stops)routes$(/l) for fares, as a City Bus does."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/rigs_buses.png"
+      ],
+      "border": true,
+      "text": "Mind the doors."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Everyone gets on by the $(l)front door$(), on the right. From the driver's seat $(k:key.reikocars.door) opens and shuts it. It opens by itself at a bus stop on your route.$(li)A $(l)Stop Arm$() swings out while it's open, and warning lights flash$(li)A $(l)Destination Sign$() shows your route and the next stop. Off a route, it shows the name you gave the bus with a name tag"
+    }
+  ]
+}
