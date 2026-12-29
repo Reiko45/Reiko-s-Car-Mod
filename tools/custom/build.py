@@ -60,7 +60,7 @@ def scrappable(id, cost):
     """Whether it can go in a blast furnace for a piece of scrap: only what takes more iron than that to make, even as junk."""
     if P.kind(id) in ("tire", "seats", "steering_wheel", "dashboard", "windshield", "underglow", "deck", "trailer_top", "speakers", "subwoofer", "amplifier",
                       "fuse_box", "switch_panel", "backup_camera", "shifter", "gauges", "charm", "hydraulic_pumps", "ornament", "climate", "wipers", "radar", "graphics", "pack_manager", "charge_port",
-                      "bed", "cupboards", "nook", "menu_board", "awning"):
+                      "bed", "cupboards", "nook", "menu_board", "awning", "engine_computer"):
         return False
     return sum((int(item.split()[0]) + 1) // 2 * IRON.get(item.split()[1], 0) for item in cost.split(", ")) >= 1
 
@@ -94,6 +94,10 @@ def main():
             write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
             model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
             names["item.reikocars." + id + ".built"] = P.PARTS[id.replace("block_", "engine_")][0]
+        elif id in P.gearlist.BUILT:  # and so do a gearbox, a driveline and an axle
+            write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
+            model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
+            names["item.reikocars." + id + ".built"] = P.gearlist.BUILT[id]
         write("assets/reikocars/models/item/%s.json" % id, model)
         names["item.reikocars." + id] = name
         names["item.reikocars." + id + ".about"] = line
@@ -109,12 +113,15 @@ def main():
     with open(path, "w") as f:
         frames = json.dumps({id: {"mass": mass, "value": value(cost)[1]} for id, (_, mass, cost, _) in (P.FRAMES | P.TRAILERS).items()})
         f.write('{"frames": ' + frames + ',\n"parts": [\n' + ",\n".join(json.dumps(p) for p in table) + "\n]}\n")
-    # The names go in the language file, in place of the ones written there before.
+    # The names go in the language file, in place of the ones written there before, and new ones at the end of it.
     text = open(LANG).read()
     lang = json.loads(text)
     old = re.compile(r"(item|entity)\.reikocars\.(%s)(\.about|\.built)?$|part_kind\.reikocars\." % "|".join(list(P.PARTS) + list(P.FRAMES) + list(P.TRAILERS)))
-    lang = {k: v for k, v in lang.items() if not old.match(k)} | names
-    open(LANG, "w").write(json.dumps(lang, indent=2) + "\n")
+    lang = {k: names.get(k, v) for k, v in lang.items() if k in names or not old.match(k)} | names
+    # (Every line that says what it did is left just as it was written.)
+    before = {json.loads(k): v for k, v in re.findall(r'^  ("(?:[^"\\\\]|\\\\.)*"): (".*"),?$', text, re.M)}
+    lines = ("  %s: %s" % (json.dumps(k), before[k] if k in before and json.loads(before[k]) == v else json.dumps(v)) for k, v in lang.items())
+    open(LANG, "w").write("{\n" + ",\n".join(lines) + "\n}\n")
     print(len(table), "parts,", len(P.FRAMES), "frames,", len(P.TRAILERS), "trailer frames")
 
 

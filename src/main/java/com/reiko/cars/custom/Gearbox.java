@@ -8,7 +8,10 @@ import java.util.function.DoubleUnaryOperator;
  *
  * <p>The clutch joins the engine to the wheels. With it out, they turn together: too slow for the engine and it stalls, too fast and it's
  * over-revved. With it in, or out of gear, the engine spins as it likes. Going from one gear to the next takes the clutch, or the
- * gears grind and it's in neither (a missed shift). A sequential box needs the clutch only to set off and to stop.
+ * gears grind and it's in neither (a missed shift). A sequential box needs the clutch only to set off and to stop, and so does one with dog rings.
+ *
+ * <p>One that's been built up by hand ({@link com.reiko.cars.gears.GearTrain}) has gears of its own, as far apart as they were cut, and maybe not all of them: the stick goes
+ * straight past a gear that isn't there. Its clutch can take hold sooner than most, or not hold what the engine makes.
  *
  * <p>Revs are shares of the engine's redline. (Nothing of the game's in here, so it can be tried out by itself.)
  */
@@ -24,7 +27,9 @@ public final class Gearbox {
 
     /** What's just happened, for the server to make a noise about, and see to what it does to the engine. */
     public enum Event {
-        SHIFTED, GROUND, REFUSED, STALLED, CRANKED, OVER_REVVED, SPUN
+        SHIFTED, GROUND, REFUSED, STALLED, CRANKED, OVER_REVVED, SPUN,
+        /** The clutch was dropped with the revs up, and the tires held on: something else has to take it. */
+        DROPPED
     }
 
     /** What the driver's feet are doing. */
@@ -37,6 +42,25 @@ public final class Gearbox {
      * tires let go, and how much of the engine's power there is at any revs.
      */
     public record Car(double pull, double brakes, double top, double grip, double topGear, double traction, double idle, double eager, DoubleUnaryOperator power) {
+    }
+
+    /**
+     * What sort of box it is.
+     *
+     * @param balky  how likely a gear is not to go in, clutch or no clutch: worn out and badly made ones only
+     * @param quick  whether the stick hasn't as far to go
+     * @param steps  how fast each gear is against the tallest (0 for one that's missing), with reverse on the end; or null for gears that step up evenly
+     * @param dogs   whether its gears go in without the clutch, once it's moving
+     * @param grabs  how suddenly the clutch takes hold, 0 to 1
+     * @param slips  how much of what the engine makes the clutch won't hold, 0 to 1
+     * @param launch the revs it's held at for a start, as a share of the redline; 0 if nothing sees to that
+     */
+    public record Box(int gears, boolean sequential, double balky, boolean quick, double[] steps, boolean dogs, double grabs, double slips, double launch) {
+        public static final Box NONE = new Box(0, false, 0.0, false);
+
+        public Box(int gears, boolean sequential, double balky, boolean quick) {
+            this(gears, sequential, balky, quick, null, false, 0.0, 0.0, 0.0);
+        }
     }
 
     /** Where the stick is: gears are even, with neutral between each two of them. */
@@ -69,12 +93,8 @@ public final class Gearbox {
     public static final double WRECKS = 1.40;
 
     private Mode mode = Mode.AUTOMATIC;
+    private Box box = Box.NONE;
     private int gears;
-    private boolean sequential;
-    /** How likely a gear is not to go in, clutch or no clutch: worn out and badly made ones only. */
-    private double balky;
-    /** Whether it has a short shifter on it. */
-    private boolean quick;
 
     private int stick = NEUTRAL;
     private double revs;
@@ -105,13 +125,37 @@ public final class Gearbox {
 
     /** The same, with a stick that hasn't as far to go if it's {@code quick}. */
     public void fit(int gears, boolean sequential, double balky, boolean quick) {
-        this.quick = quick;
-        if (gears != this.gears) {
-            stick = NEUTRAL;
+        fit(new Box(gears, sequential, balky, quick));
+    }
+
+    public void fit(Box box) {
+        if (box == this.box) {
+            return;
         }
-        this.gears = gears;
-        this.sequential = sequential;
-        this.balky = balky;
+        if (box.gears != gears || gear() > 0 && !has(box, gear())) {
+            stick = NEUTRAL; // (or it was in a gear that isn't there any more)
+        }
+        this.box = box;
+        this.gears = box.gears;
+    }
+
+    private static boolean has(Box box, int gear) {
+        return gear <= box.gears && (box.steps == null || gear < 1 || box.steps[gear - 1] > 0.0);
+    }
+
+    /** Whether there's any such gear in it: one that was built by hand may have been left without. */
+    public boolean has(int gear) {
+        return has(box, gear);
+    }
+
+    /** The next gear there is above {@code gear}, or below it; 0 if there isn't one. */
+    private int next(int gear, int way) {
+        for (int next = gear + way; next >= 1 && next <= gears; next += way) {
+            if (has(next)) {
+                return next;
+            }
+        }
+        return 0;
     }
 
     /** How the driver wants to shift. Changing it over on the move leaves it in the gear it'd be in anyway. */
@@ -124,9 +168,9 @@ public final class Gearbox {
         if (byHand() != was) {
             reset();
             if (byHand() && speed > 0.03) {
-                int gear = 1;
-                while (gear < gears && speed / speedIn(gear, topGear) > 0.85) {
-                    gear++;
+                int gear = Math.max(1, next(0, 1));
+                while (next(gear, 1) > 0 && speed / speedIn(gear, topGear) > 0.85) {
+                    gear = next(gear, 1);
                 }
                 stick = gear * 2;
                 revs = speed / speedIn(gear, topGear);
@@ -159,7 +203,7 @@ public final class Gearbox {
     }
 
     public boolean isSequential() {
-        return sequential;
+        return box.sequential;
     }
 
     /** The gear it's in: -1 for reverse, 0 for none. */
@@ -224,9 +268,12 @@ public final class Gearbox {
 
     // ---- its gears ----
 
-    /** How fast it goes at the redline in {@code gear}, going {@code topGear} in top. Close ratios: they step up evenly. */
+    /** How fast it goes at the redline in {@code gear}, going {@code topGear} in top. Close ratios, stepping up evenly; or whatever they've been cut to. */
     public double speedIn(int gear, double topGear) {
-        double first = sequential ? 0.36 : gears <= 4 ? 0.36 : gears == 5 ? 0.30 : 0.26;
+        if (box.steps != null) {
+            return topGear * Math.max(0.01, box.steps[gear < 0 ? gears : gear - 1]);
+        }
+        double first = box.sequential ? 0.36 : gears <= 4 ? 0.36 : gears == 5 ? 0.30 : 0.26;
         return topGear * (gear < 0 ? first * 0.8 : Math.pow(first, gears <= 1 ? 0.0 : (double) (gears - gear) / (gears - 1)));
     }
 
@@ -247,17 +294,25 @@ public final class Gearbox {
         } else {
             to = stick == FIRST ? NEUTRAL : stopped ? Math.min(stick, FIRST) : stick - 2;
         }
+        if (gear(to) > 0 && !has(gear(to))) { // straight past one that isn't there
+            int past = next(gear(to), up ? 1 : -1);
+            if (past == 0 && up) {
+                return;
+            }
+            to = past == 0 ? NEUTRAL : past * 2;
+        }
         if (to < REVERSE || to > gears * 2 || to == stick) {
             return;
         }
         int gear = gear(to);
+        boolean clutchless = (box.sequential || box.dogs) && !stopped;
         boolean backwards = gear < 0 && speed > 0.04 || gear > 0 && speed < -0.04;
         if (mode == Mode.STICK) {
             if (backwards || gear > 0 && speed / speedIn(gear, topGear) > 1.02) {
                 tell(Event.REFUSED); // it won't let you
                 return;
             }
-        } else if (gear != 0 && (backwards || !(pedal >= PEDAL || stopped && stalled || sequential && !stopped) || luck < balky)) {
+        } else if (gear != 0 && (backwards || !(pedal >= PEDAL || stopped && stalled || clutchless) || luck < box.balky)) {
             // Not without the clutch. It's come out of the gear it was in, and not gone into the next.
             stick = stick % 2 != 0 ? stick : (stick + to) / 2;
             bite = 0.0;
@@ -265,7 +320,7 @@ public final class Gearbox {
             return;
         }
         stick = to;
-        cut = sequential ? QUICK_TICKS : mode == Mode.STICK ? quick ? SHORT_TICKS : SHIFT_TICKS : 0;
+        cut = box.sequential || box.dogs && (mode == Mode.STICK || pedal < PEDAL) ? QUICK_TICKS : mode == Mode.STICK ? box.quick ? SHORT_TICKS : SHIFT_TICKS : 0;
         bite = 0.0;
         tell(Event.SHIFTED);
     }
@@ -276,11 +331,11 @@ public final class Gearbox {
      */
     private double keen(Car car) {
         int shifts = 0;
-        while (shifts < gears - 1 && speedIn(shifts + 1, car.topGear) < car.top * 0.9) {
-            shifts++;
+        for (int gear = 1; gear < gears; gear++) {
+            shifts += has(gear) && speedIn(gear, car.topGear) < car.top * 0.9 ? 1 : 0;
         }
         double takes = 1.2 * car.top / Math.max(car.pull, 1.0E-4);
-        double lost = 3.0 + shifts * (sequential ? 4.5 : 7.0);
+        double lost = 3.0 + shifts * (box.sequential ? 4.5 : box.dogs ? 5.0 : 7.0);
         return KEEN * takes / Math.max(takes - lost, takes * 0.5);
     }
 
@@ -298,11 +353,12 @@ public final class Gearbox {
         double way = gear < 0 ? -1.0 : 1.0;
         boolean rolling = Math.abs(speed) > 1.0E-4;
         boolean pulls = feet.gas && on && isJoined() && revs < 1.0 && wheels < 1.0;
-        kicked = pulls && bite <= 1.0 / BITE + 1.0E-6 && revs > DUMP && revs - wheels > 0.2;
+        boolean taking = bite <= (box.grabs > 0.5 ? 0.5 : 1.0 / BITE) + 1.0E-6; // (it's just begun to)
+        kicked = pulls && taking && revs > DUMP && revs - wheels > 0.2;
         if (pulls) {
-            if (bite <= 1.0 / BITE + 1.0E-6 && Math.abs(speed) < 0.05 && revs > DUMP && car.traction < 2.0) {
-                spinning = 14;
-                tell(Event.SPUN);
+            if (taking && Math.abs(speed) < 0.05 && revs > DUMP) {
+                spinning = car.traction < 2.0 ? 14 : 0;
+                tell(spinning > 0 ? Event.SPUN : Event.DROPPED);
             }
             double low = 1.0 + LOW * (1.0 - inGear / car.topGear);
             double keen = keen(car);
@@ -340,12 +396,13 @@ public final class Gearbox {
             in = pedal > 0 || cut > 0;
         } else {
             pedal = 0;
-            in = cut > 0 || !feet.gas && wheels < idle * 1.2;
+            // (With launch control, both pedals down holds it at its revs until the brake comes up.)
+            in = cut > 0 || !feet.gas && wheels < idle * 1.2 || box.launch > 0.0 && gear > 0 && feet.gas && feet.brake && wheels < 0.05;
         }
         if (cut > 0) {
             cut--;
         }
-        bite = in || gear == 0 ? 0.0 : Math.min(1.0, bite + 1.0 / (sequential && Math.abs(wheels) > SLIP ? 2 : BITE));
+        bite = in || gear == 0 ? 0.0 : Math.min(1.0, bite + 1.0 / (box.grabs > 0.5 || box.sequential && Math.abs(wheels) > SLIP ? 2 : BITE));
     }
 
     /** Turns the engine over: by itself, by the wheels, or not at all. */
@@ -372,8 +429,9 @@ public final class Gearbox {
             overRevving = false;
             lugging = 0;
             revs = gas ? revs + 0.065 * car.eager : Math.max(car.idle, revs - 0.035 * car.eager);
-            if (revs >= 1.0) {
-                revs = 0.95;
+            double limit = box.launch > 0.0 && gear > 0 && wheels < 0.05 ? box.launch : 1.0;
+            if (revs >= limit) {
+                revs = limit < 1.0 ? Math.max(limit - 0.03, revs - 0.1) : 0.95;
             }
             revs = Math.max(revs, Math.min(car.idle, revs + 0.03));
             return;
@@ -382,6 +440,9 @@ public final class Gearbox {
         double slip = mode == Mode.STICK ? EASY_SLIP : SLIP;
         boolean slips = gas && wheels < slip && (Math.abs(gear) <= 2 || mode == Mode.STICK);
         double to = Math.max(wheels, slips ? slip : 0.0);
+        if (gas && box.slips > 0.0 && wheels > 0.25) { // it makes more than the clutch holds: the revs get away from the wheels
+            to = Math.max(to, Math.min(0.98, wheels + 0.9 * Math.max(0.0, car.power.applyAsDouble(revs) - 1.0 + box.slips)));
+        }
         if (revs > to) {
             revs = Math.max(to, revs - (slips ? 0.022 : 0.03 + 0.25 * bite));
         } else {
@@ -413,19 +474,19 @@ public final class Gearbox {
 
     /** All there is to tell about it, in one number; 0 if it's shifting itself. */
     public int pack() {
-        return !byHand() ? 0 : 1 | stick << 1 | (isClutchIn() ? 1 << 5 : 0) | (gasDown ? 1 << 6 : 0) | (stalled ? 1 << 7 : 0)
-                | (mode == Mode.CLUTCH ? 1 << 8 : 0);
+        return !byHand() ? 0 : 1 | stick << 1 | (isClutchIn() ? 1 << 7 : 0) | (gasDown ? 1 << 8 : 0) | (stalled ? 1 << 9 : 0)
+                | (mode == Mode.CLUTCH ? 1 << 10 : 0);
     }
 
     /** Takes on what somebody else's driver says it's doing. */
     public void unpack(int packed) {
         boolean was = inHand;
         inHand = (packed & 1) != 0;
-        mode = !inHand ? Mode.AUTOMATIC : (packed & 1 << 8) != 0 ? Mode.CLUTCH : Mode.STICK;
-        stick = inHand ? Math.min(packed >> 1 & 15, Math.max(NEUTRAL, gears * 2)) : NEUTRAL;
-        pedal = (packed & 1 << 5) != 0 ? PEDAL : 0;
-        gasDown = (packed & 1 << 6) != 0;
-        stalled = (packed & 1 << 7) != 0;
+        mode = !inHand ? Mode.AUTOMATIC : (packed & 1 << 10) != 0 ? Mode.CLUTCH : Mode.STICK;
+        stick = inHand ? Math.min(packed >> 1 & 63, Math.max(NEUTRAL, gears * 2)) : NEUTRAL;
+        pedal = (packed & 1 << 7) != 0 ? PEDAL : 0;
+        gasDown = (packed & 1 << 8) != 0;
+        stalled = (packed & 1 << 9) != 0;
         if (inHand && !was) {
             revs = 0.12;
         }

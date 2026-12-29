@@ -550,9 +550,9 @@ final class CustomCarModel extends CarModel {
 
     /** Sets it up for one car this frame: its paint and livery, and how much of it can be seen from {@code distance} blocks. */
     void prepare(Build build, int frameColor, @Nullable LiverySkin livery, double distance, boolean onStands) {
-        Fitted engine = build.get(PartSlot.ENGINE);
         for (PartSlot slot : PartSlot.values()) {
-            Fitted fitted = slot.isInside() && engine != null ? engine.inside().get(slot) : build.get(slot);
+            Fitted home = slot.isInside() ? build.get(com.reiko.cars.gears.Cases.home(slot)) : null; // (null on an Engine Stand, where it's all there is)
+            Fitted fitted = home != null ? home.inside().get(slot) : build.get(slot);
             colors[slot.ordinal()] = fitted == null ? Fitted.PRIMER : fitted.rust() > Rust.CLEAN ? Paint.rgb(fitted.color()) : fitted.color(); // (rust has no shine)
         }
         colors[colors.length - 1] = frameRust > Rust.CLEAN ? Paint.rgb(frameColor) : frameColor;

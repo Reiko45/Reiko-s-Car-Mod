@@ -405,7 +405,7 @@ public final class ReikoCarsClient {
         });
     }
 
-    /** A blueprint with a car on it looks different from a blank one, and an engine block that's been built up like the engine it makes. */
+    /** A blueprint with a car on it looks different from a blank one, and an engine block (or a gearbox's case) that's been built up like what it makes. */
     private static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
@@ -419,7 +419,7 @@ public final class ReikoCarsClient {
                 ItemProperties.register(tool, ReikoCars.id("working"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
             }
             for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
-                if (part.isBlock()) {
+                if (part.takesParts()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
                             (stack, level, entity, seed) -> com.reiko.cars.custom.CustomPartItem.isBuilt(stack) ? 1.0F : 0.0F);
                 }

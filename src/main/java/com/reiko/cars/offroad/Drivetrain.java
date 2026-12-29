@@ -3,7 +3,7 @@ package com.reiko.cars.offroad;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
-import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.drift.Drifting;
 import com.reiko.cars.drift.Slide;
@@ -91,7 +91,7 @@ public record Drivetrain(Diff front, Diff rear, double low) {
         if (stats.wild.tracked) {
             return new Drivetrain(Diff.WELDED, Diff.WELDED, 1.0);
         }
-        CustomPart diff = build.part(PartSlot.DIFFERENTIAL);
+        Fitted diff = build.get(PartSlot.DIFFERENTIAL);
         Diff in = diff == null ? Diff.OPEN : switch ((int) diff.stat("slip")) {
             case 1 -> Diff.LIMITED;
             case 2 -> Diff.LOCKING;
@@ -102,7 +102,7 @@ public record Drivetrain(Diff front, Diff rear, double low) {
         boolean rear = stats.drives(2);
         // There's one in the slot: it goes at the back, if the back's driven, and most leave the front with a plain one.
         Diff other = diff != null && diff.stat("both") > 0.0F ? in : Diff.OPEN;
-        CustomPart drive = build.part(PartSlot.DRIVETRAIN);
+        Fitted drive = build.get(PartSlot.DRIVETRAIN);
         return new Drivetrain(!front ? Diff.NONE : rear ? other : in, rear ? in : Diff.NONE, drive == null ? 1.0 : Math.max(1.0, drive.stat("low")));
     }
 }

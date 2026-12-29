@@ -203,7 +203,7 @@ public final class HandTools {
             }
         }
         for (EngineStandBlockEntity stand : EngineStandBlockEntity.IN_SIGHT) {
-            if (stand.getLevel() != minecraft.level || stand.isGone() || part != null && part.kind() == PartKind.ENGINE
+            if (stand.getLevel() != minecraft.level || stand.isGone() || part != null && (part.kind() == PartKind.ENGINE || part.isCase())
                     || stand.middle().distanceToSqr(eye) > (full + 2.0) * (full + 2.0)) {
                 continue;
             }
@@ -669,6 +669,7 @@ public final class HandTools {
                 add(top, font, widest, at.no, BAD);
             } else {
                 add(top, font, widest, Component.translatable("custom.reikocars.panel.fit", at.car.slotName(at.slot)), GOOD);
+                teeth(at, CustomPartItem.fitted(held, 0)).forEach(line -> add(top, font, widest, line, 0xFFA8B0BA));
             }
         } else if (at.action == CustomCarActionPayload.HOOD) {
             add(top, font, widest, at.car.workName(), 0xFFFFFFFF);
@@ -697,6 +698,7 @@ public final class HandTools {
         } else if (fitted != null) {
             add(top, font, widest, CustomPartItem.stack(fitted).getHoverName(), 0xFFFFFFFF);
             add(top, font, widest, at.car.slotName(at.slot), 0xFFA8B0BA);
+            teeth(at, fitted).forEach(line -> add(top, font, widest, line, 0xFFA8B0BA));
             if (fitted.craft().isSigned()) {
                 add(top, font, widest, fitted.craft().signature(), 0xFFF2D25C);
             }
@@ -769,8 +771,9 @@ public final class HandTools {
             add(car, font, widest, Component.translatable("custom.reikocars.speed", Math.round(mods.car.topSpeed() * mods.car.upgrades().topSpeed()
                     * com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.SPEED) * unit.perBlockPerTick), Component.translatable(unit.translationKey)), 0xFFA8B0BA);
         } else if (problems.isEmpty() && at.car instanceof EngineStandBlockEntity stand) {
-            add(car, font, widest, Component.translatable("custom.reikocars.panel.engine_ready"), GOOD);
-            PartText.power(new EnginePower(stand.engine(), Build.EMPTY)).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
+            boolean gears = stand.engine().part().isCase();
+            add(car, font, widest, Component.translatable(gears ? "custom.reikocars.panel.case_ready" : "custom.reikocars.panel.engine_ready"), GOOD);
+            (gears ? PartText.geared(stand.engine()) : PartText.power(new EnginePower(stand.engine(), Build.EMPTY))).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
         } else if (problems.isEmpty() && at.car instanceof CustomTrailer trailer) {
             add(car, font, widest, Component.translatable("custom_trailer.reikocars.ready"), GOOD);
             trailer.stats().lines().stream().skip(1).limit(3).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
@@ -808,6 +811,14 @@ public final class HandTools {
         line = lines(graphics, font, under, x + 6, line);
         graphics.fill(x + 6, line + 1, x + width + 5, line + 2, 0x40FFFFFF);
         lines(graphics, font, car, x + 6, line + 5);
+    }
+
+    /** How a gear's cut, for the place it's in or would go in; or how worn it is, for a clutch. */
+    private static List<Component> teeth(Target at, Fitted fitted) {
+        if (!(at.car instanceof EngineStandBlockEntity stand) || stand.engine() == null || at.slot == null) {
+            return List.of();
+        }
+        return PartText.cut(fitted.part(), com.reiko.cars.gears.Teeth.isGear(fitted.part()) ? com.reiko.cars.gears.Teeth.in(stand.engine().part(), at.slot, fitted) : fitted.setting());
     }
 
     /** With a winch's hook in hand: how much rope is out, and what it'd go on. */

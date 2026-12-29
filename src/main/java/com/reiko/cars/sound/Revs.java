@@ -9,9 +9,13 @@ package com.reiko.cars.sound;
 public final class Revs {
     /**
      * What it's in: the revs a minute it ticks over at and the most it turns; how many gears there are (1 for a belt that's always in
-     * the right one); how fast it goes at the redline in top gear, in blocks a tick; and how eagerly it picks up, 1 for an ordinary engine.
+     * the right one); how fast it goes at the redline in top gear, in blocks a tick; how eagerly it picks up, 1 for an ordinary engine; and
+     * how fast each of its gears is against that, or null for gears that step up evenly (see {@link com.reiko.cars.custom.Gearbox.Box}).
      */
-    public record Car(double idle, double redline, int gears, double topGear, double eager) {
+    public record Car(double idle, double redline, int gears, double topGear, double eager, double[] steps) {
+        public Car(double idle, double redline, int gears, double topGear, double eager) {
+            this(idle, redline, gears, topGear, eager, null);
+        }
     }
 
     /** Coming to a stop, it's going too slowly for the lowest gear; and pulling away, the clutch or the converter slips. */
@@ -53,11 +57,11 @@ public final class Revs {
         } else {
             if (settling > 0) {
                 settling--;
-            } else if (gear < car.gears && share(car, gear, speed) > 0.52 + 0.40 * pedal) {
-                gear++;
+            } else if (gear != next(car, gear, 1) && share(car, gear, speed) > 0.52 + 0.40 * pedal) {
+                gear = next(car, gear, 1);
                 settling = SETTLE;
-            } else if (gear > 1 && share(car, gear - 1, speed) < 0.34 + 0.36 * pedal) {
-                gear--;
+            } else if (gear != next(car, gear, -1) && share(car, next(car, gear, -1), speed) < 0.34 + 0.36 * pedal) {
+                gear = next(car, gear, -1);
                 settling = SETTLE;
             }
             to = Math.max(car.idle * 1.1, car.redline * Math.max(share(car, gear, speed), pedal > 0.8 && gear == 1 ? SLIP : 0.0));
@@ -85,8 +89,21 @@ public final class Revs {
         }
     }
 
+    /** The next gear it's got above {@code gear}, or below it; or {@code gear} itself, if there isn't one. */
+    private static int next(Car car, int gear, int way) {
+        for (int next = gear + way; next >= 1 && next <= car.gears; next += way) {
+            if (car.steps == null || car.steps[next - 1] > 0.0) {
+                return next;
+            }
+        }
+        return gear;
+    }
+
     /** Going from one ratio to the next, evenly, from a bit over three times as short as top. */
     private static double share(Car car, int gear, double speed) {
+        if (car.steps != null) {
+            return speed / (car.topGear * Math.max(0.01, car.steps[gear - 1]));
+        }
         double first = car.gears <= 3 ? 0.40 : car.gears == 4 ? 0.34 : car.gears == 5 ? 0.30 : 0.24;
         return speed / (car.topGear * Math.pow(first, (double) (car.gears - gear) / (car.gears - 1)));
     }

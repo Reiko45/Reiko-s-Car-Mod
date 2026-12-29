@@ -41,8 +41,8 @@ public final class Assembly {
     @Nullable
     public static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
-        if (part.kind().group == PartKind.Group.ENGINE) {
-            return Component.translatable("custom.reikocars.goes_in_engine", part.displayName());
+        if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
+            return Component.translatable(part.kind().group == PartKind.Group.GEARS ? "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -78,16 +78,27 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.engine_unfinished", left.getFirst().text());
                 }
             }
+            case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> {
+                List<BuildStats.Problem> left = Engines.problems(fitted);
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+            }
+            case ENGINE_COMPUTER -> {
+                if (build.has(PartSlot.ENGINE) && Engines.isMotor(build.part(PartSlot.ENGINE))) {
+                    return Component.translatable("custom.reikocars.not_electric", part.displayName());
+                }
+            }
             case HYBRID_PACK, ASSIST_MOTOR -> {
                 if (Engines.isMotor(build.part(PartSlot.ENGINE))) {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
                 }
                 if (part.stat("across") > 0.0F) {
                     CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-                    if (!drive.is("drive_front") && !drive.id().startsWith("drive_rear")) {
+                    if (!drive.isFrontDrive() && !drive.isRearDrive()) {
                         return Component.translatable("custom.reikocars.drives_all", part.displayName(), drive.displayName());
                     }
-                    if (frame.places(part.id() + (drive.is("drive_front") ? "_rear" : "_front")).isEmpty()) {
+                    if (frame.places(part.id() + (drive.isFrontDrive() ? "_rear" : "_front")).isEmpty()) {
                         return Component.translatable("custom.reikocars.no_place", part.displayName());
                     }
                 }

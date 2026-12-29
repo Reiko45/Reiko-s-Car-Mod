@@ -53,7 +53,13 @@ public enum Dial {
     @Nullable
     private Fitted on(Build build) {
         Fitted fitted = build.get(slot);
-        return fitted == null || fitted.part().stat("up") <= 0.0F ? null : fitted;
+        return fitted == null || fitted.part().stat("up") <= 0.0F || isManaged(build) ? null : fitted;
+    }
+
+    /** Whether it's an engine computer that sees to it, which has a laptop to set it from: see {@link com.reiko.cars.tune.Managed}. */
+    public boolean isManaged(Build build) {
+        CustomPart computer = build.part(PartSlot.ENGINE_COMPUTER);
+        return computer != null && (this == TIMING || this == MIXTURE || this == BOOST && computer.stat("boosts") > 0.0F);
     }
 
     /** Whether {@code build} has something on it to adjust. */

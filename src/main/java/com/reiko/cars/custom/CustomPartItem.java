@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.tune.EngineTune;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -97,10 +98,11 @@ public final class CustomPartItem extends Item {
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
-                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()));
+                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()),
+                stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW));
     }
 
-    /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
+    /** Whether {@code stack} is an engine built up from its block (or a gearbox, a driveline or an axle from its case), with nothing missing or loose. */
     public static boolean isBuilt(ItemStack stack) {
         return stack.has(ModDataComponents.BUILD.get()) && of(stack) != null && Engines.isFinished(fitted(stack, 0));
     }
@@ -119,6 +121,9 @@ public final class CustomPartItem extends Item {
         }
         if (fitted.cover() != null) {
             stack.set(ModDataComponents.UPHOLSTERY.get(), fitted.cover());
+        }
+        if (!fitted.tune().equals(EngineTune.NEW)) {
+            stack.set(ModDataComponents.TUNE.get(), fitted.tune());
         }
         return withCraft(stack, fitted.craft());
     }
@@ -145,7 +150,7 @@ public final class CustomPartItem extends Item {
         if (craft.level() != Workmanship.SOUND) {
             tooltip.add(Component.translatable("craft.reikocars.better", craft.level().displayName(), craft.level().percent()).withStyle(craft.level().style));
         }
-        if (part.isBlock()) {
+        if (part.takesParts()) {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
             PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
@@ -163,11 +168,16 @@ public final class CustomPartItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.part.can_cover").withStyle(ChatFormatting.DARK_GRAY));
         }
         Integer setting = stack.get(ModDataComponents.SETTING.get());
-        if (setting != null) {
+        if (part.group() == PartKind.Group.GEARS) {
+            PartText.cut(part, setting == null ? 0 : setting).forEach(tooltip::add);
+        } else if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }
         if (rust(stack) > Rust.CLEAN) {
             tooltip.add(Component.translatable(part.kind().isMetal() ? "item.reikocars.part.rusty" : "item.reikocars.part.grimy").withStyle(ChatFormatting.GOLD));
+        }
+        if (part.isComputer()) {
+            PartText.tuned(stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), part).forEach(tooltip::add);
         }
         Float condition = stack.get(ModDataComponents.PART_CONDITION.get());
         if (condition != null) {
@@ -183,8 +193,9 @@ public final class CustomPartItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable(part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
-        if (part.isBlock() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE) {
-            tooltip.add(Component.translatable("item.reikocars.part.on_stand").withStyle(ChatFormatting.DARK_GRAY));
+        if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.group() == PartKind.Group.GEARS) {
+            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : "item.reikocars.part.on_stand")
+                    .withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 }

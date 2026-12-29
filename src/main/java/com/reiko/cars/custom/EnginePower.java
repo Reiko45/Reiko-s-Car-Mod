@@ -1,5 +1,7 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.tune.Managed;
+import com.reiko.cars.tune.Table;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,6 +16,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>An electric motor's the same with other parts: thicker windings and a tougher rotor make more, a lighter rotor turns faster, and
  * it's the current that has to be less than its windings, its inverter and its cooling can take.
+ *
+ * <p>With an engine computer in the car it's the maps in that which say when the spark comes and how much fuel there is, at every speed it turns
+ * at ({@link Managed}), and not one setting for all of them. Then where it knocks and how hard it's pressed are what they are at the worst of its revs.
  */
 public final class EnginePower {
     /** Torque in Nm is this much horsepower, over the revs a minute. */
@@ -67,7 +72,30 @@ public final class EnginePower {
     /** How well it brakes, for an electric motor, against an ordinary one. */
     public final double regen;
 
+    /** The computer that runs it, or null if nothing's been put in the way of what it came with. */
+    @Nullable
+    public final Managed managed;
+    /** The revs its own parts are good for, whatever a computer lets it turn to; and those it's hardest on itself at. */
+    public final double safeRevs;
+    public final double worstRpm;
+
+    /** What could go: how far past what it takes that is, the part, why, and the revs it's at. {@code part} is null for an engine in one piece. */
+    public record Risk(double over, @Nullable PartSlot part, Cause cause, double rpm) {
+    }
+
+    /** Why an engine goes. */
+    public enum Cause {
+        /** More pressure than it's built for; the mixture going off by itself; too little fuel; or turning too fast. */
+        PRESSURE, KNOCK, LEAN, REVS
+    }
+
     private final boolean electric;
+    private final double squeezed;
+    private final double coolSpark;
+    @Nullable
+    private final PartSlot flies;
+    @Nullable
+    private final PartSlot burnsThrough;
     /** Its curve, without its boost and its bolt-ons: where the torque peaks, how fast it falls away, and where the power would peak. */
     private final double flat;
     private final double fall;
@@ -88,9 +116,10 @@ public final class EnginePower {
 
         // ---- what's bolted to it ----
         Fitted blower = electric ? null : build.get(PartSlot.BOOST);
-        int spark = electric || diesel ? 0 : Dial.TIMING.get(build);
-        int mixture = electric ? 0 : Dial.MIXTURE.get(build);
-        this.boost = blower == null ? 0.0 : blower.good("power") * (1.0 + 0.1 * blower.setting());
+        this.managed = Managed.of(engine, build);
+        int spark = electric || diesel || managed != null ? 0 : Dial.TIMING.get(build);
+        int mixture = electric || managed != null ? 0 : Dial.MIXTURE.get(build);
+        this.boost = blower == null ? 0.0 : blower.good("power") * turnedUp(blower, managed);
         this.blows = blower == null ? 0 : blower.part().is("supercharger_roots") ? 1 : blower.part().is("supercharger_centrifugal") ? 2 : 3;
         this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST) + good(build, PartSlot.MUFFLER)
                 + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("power") : 0.0)
@@ -106,6 +135,8 @@ public final class EnginePower {
         double revs = STOCK_REVS;
         double strong = Math.max(STOCK_STRONG, STOCK_STRONG * quality);
         PartSlot weak = null;
+        PartSlot fast = null;
+        PartSlot thin = null;
         double burns = 1.0;
         double wears = part == null ? 1.0 : engine.wear();
         double lumps = 0.0;
@@ -186,42 +217,85 @@ public final class EnginePower {
                 }
             }
             strong = weak == null ? STOCK_STRONG : strong;
+            fast = rotary ? PartSlot.GASKETS : 1.22 + stat(inside, PartSlot.RODS, "revs") < STOCK_REVS + 0.06 + stat(inside, PartSlot.VALVETRAIN, "revs") ? PartSlot.RODS : PartSlot.VALVETRAIN;
+            thin = inside.has(PartSlot.GASKETS) && inside.has(PartSlot.PISTONS) && inside.get(PartSlot.GASKETS).good("seals") < inside.get(PartSlot.PISTONS).good("strong")
+                    ? PartSlot.GASKETS : PartSlot.PISTONS;
             Fitted pistons = inside.get(PartSlot.PISTONS);
             Fitted crank = inside.get(PartSlot.CRANKSHAFT);
             wears = (pistons == null ? 1.0 : pistons.wear() * 0.6) + (crank == null ? 0.4 : crank.wear() * 0.4);
             wears *= stat(inside, PartSlot.OIL_PAN, "oils") > 0.0 ? stat(inside, PartSlot.OIL_PAN, "oils") : 1.0;
         }
 
-        // ---- the pressure of it all ----
-        this.compression = part == null || electric ? 0.0 : (diesel ? 17.0 : 9.5) + squeeze;
-        this.knock = part == null || electric || diesel ? 0.0
-                : Math.max(0.0, 0.45 + 0.8 * boost + 0.09 * squeeze + 0.035 * spark - 0.05 * mixture - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0));
-        double knocking = Math.max(0.0, knock - 1.0);
-        double pressure = (1.0 + boost) * (1.0 + 0.035 * squeeze) * (1.0 + 0.01 * spark) * (1.0 + knocking);
-        // (An electric motor in one piece never minds: nobody can turn it up.)
-        this.strain = part == null || electric && !built ? 0.0 : electric ? amps / strong : pressure / strong;
-        this.goodFor = part == null || electric ? 0.0 : Math.max(0.0, strong * (1.0 + boost) / pressure - 1.0) * PSI;
-        this.weakest = weak;
-
         // ---- its curve ----
         double rpm = part == null ? 1.0 : part.stat("rpm", 6000.0F);
         this.flat = flat;
         this.fall = 1.0 / ((1.0 - flat) * (3.0 - flat));
         this.peak = rpm * shift;
-        this.redline = part == null ? 0.0 : electric && !built ? rpm : rpm * revs;
+        this.safeRevs = part == null ? 0.0 : electric && !built ? rpm : rpm * revs;
+        this.redline = safeRevs * (managed == null ? 1.0 : managed.limit());
         this.corner = corner;
         this.regen = electric ? Math.max(0.2, brakes) : 0.0;
-        this.idle = part == null || electric ? 0.0 : (diesel ? 650.0 : 800.0) + 250.0 * lumps;
-        this.peakRpm = Math.min(peak, redline);
-        double whole = part == null ? 0.0 : part.stat("hp") * quality * makes * tuned * (1.0 - 0.6 * knocking);
-        this.most = whole;
-        this.horsepower = part == null ? 0.0 : power(peakRpm);
-        this.lope = lumps;
+        this.lope = managed == null ? lumps : Math.max(lumps, managed.lope());
+        this.idle = part == null || electric ? 0.0 : (diesel ? 650.0 : 800.0) + 250.0 * lope;
+        this.weakest = weak;
+        this.flies = fast;
+        this.burnsThrough = thin;
 
-        this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture);
-        this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
-        this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * knocking);
+        // ---- the pressure of it all ----
+        this.compression = part == null || electric ? 0.0 : (diesel ? 17.0 : 9.5) + squeeze;
+        this.squeezed = squeeze;
+        this.coolSpark = part == null || electric || diesel ? Double.NaN : 0.45 + 0.09 * squeeze - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0);
+        double whole = part == null ? 0.0 : part.stat("hp") * quality * makes;
+        if (managed == null) {
+            this.knock = Double.isNaN(coolSpark) ? 0.0 : Math.max(0.0, coolSpark + 0.8 * boost + 0.035 * spark - 0.05 * mixture);
+            double knocking = Math.max(0.0, knock - 1.0);
+            double pressure = (1.0 + boost) * (1.0 + 0.035 * squeeze) * (1.0 + 0.01 * spark) * (1.0 + knocking);
+            // (An electric motor in one piece never minds: nobody can turn it up.)
+            this.strain = part == null || electric && !built ? 0.0 : electric ? amps / strong : pressure / strong;
+            this.goodFor = part == null || electric ? 0.0 : Math.max(0.0, strong * (1.0 + boost) / pressure - 1.0) * PSI;
+            this.most = whole * tuned * (1.0 - 0.6 * knocking);
+            this.worstRpm = Math.min(peak, redline);
+            this.peakRpm = Math.min(peak, redline);
+            this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture);
+            this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
+        } else {
+            // At every speed it turns at with the pedal down: the worst of them is what it's judged by.
+            this.most = whole;
+            double knocks = 0.0;
+            double presses = 0.0;
+            double at = redline;
+            double best = 0.0;
+            double bestAt = redline;
+            double hot = 0.0;
+            for (int i = 6; i <= 40; i++) {
+                double turning = redline * i / 40.0;
+                knocks = Math.max(knocks, knockAt(turning));
+                if (pressureAt(turning) > presses) {
+                    presses = pressureAt(turning);
+                    at = turning;
+                }
+                if (power(turning) > best) {
+                    best = power(turning);
+                    bestAt = turning;
+                }
+                hot += (1.0 - 0.05 * richAt(turning)) * (1.0 + 0.01 * earlyAt(turning)) * (1.0 + Math.max(0.0, knockAt(turning) - 1.0)) / 35.0;
+            }
+            this.knock = knocks;
+            this.strain = presses / strong;
+            this.goodFor = Math.max(0.0, strong * (1.0 + boost) / presses - 1.0) * PSI;
+            this.worstRpm = at;
+            this.peakRpm = bestAt;
+            this.burn = burns * (1.0 - 0.015 * squeeze) * managed.burns();
+            this.heat = Math.max(0.5, hot) * managed.runsHot();
+        }
+        this.horsepower = part == null ? 0.0 : power(peakRpm);
+        this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * Math.max(0.0, knock - 1.0) + 10.0 * Math.max(0.0, redline / Math.max(1.0, safeRevs) - 1.0));
         this.spread = !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+    }
+
+    /** What a blower's set to, against how it came: by the dial on it, or by a computer that sees to that. */
+    private static double turnedUp(Fitted blower, @Nullable Managed managed) {
+        return managed != null && managed.setsBoost() ? 1.0 + managed.tune.boost() / 100.0 : 1.0 + 0.1 * blower.setting();
     }
 
     private static double good(Build build, PartSlot slot) {
@@ -243,7 +317,88 @@ public final class EnginePower {
         if (electric) {
             return most * Math.min(1.0, r / corner); // all its torque from nothing, then all its power
         }
-        return most * shape(r, flat, fall);
+        return most * shape(r, flat, fall) * (managed == null ? 1.0 : tunedAt(rpm));
+    }
+
+    // ---- with a computer running it, at each speed it turns ----
+
+    /** How much of its boost is up at {@code rpm} with the pedal down, as a row of the maps. */
+    public double loadAt(double rpm) {
+        return Managed.load(boost <= 0.0 ? 0.0 : blown(rpm / peak));
+    }
+
+    /** How far up the maps {@code rpm} is, as a share of the revs it's good for. */
+    public double mapAt(double rpm) {
+        return safeRevs <= 0.0 ? 0.0 : rpm / safeRevs;
+    }
+
+    /** Steps richer than the factory had it at {@code rpm}, with the pedal down. */
+    public double richAt(double rpm) {
+        return managed == null ? 0.0 : managed.fuel(mapAt(rpm), loadAt(rpm));
+    }
+
+    private double knockAt(double rpm, double early) {
+        return Double.isNaN(coolSpark) ? 0.0 : Math.max(0.0, coolSpark + 0.8 * boost * blown(rpm / peak) + 0.035 * early - 0.05 * richAt(rpm) + (managed == null ? 0.0 : managed.knocks(mapAt(rpm), loadAt(rpm))));
+    }
+
+    /** Degrees earlier than the factory had it at {@code rpm}, less what the computer's taken back if it's one that does. */
+    public double earlyAt(double rpm) {
+        if (managed == null) {
+            return 0.0;
+        }
+        double early = managed.spark(mapAt(rpm), loadAt(rpm));
+        return managed.saved(early, knockAt(rpm, early));
+    }
+
+    /** How near to knocking it is at {@code rpm}: over 1, it is. */
+    public double knockAt(double rpm) {
+        return managed == null ? knock : knockAt(rpm, earlyAt(rpm));
+    }
+
+    /** What presses on everything in it at {@code rpm}, against an ordinary engine with no boost. */
+    private double pressureAt(double rpm) {
+        return (1.0 + boost * blown(rpm / peak)) * (1.0 + 0.035 * squeezed) * (1.0 + 0.01 * Math.max(-10.0, earlyAt(rpm))) * (1.0 + Math.max(0.0, knockAt(rpm) - 1.0));
+    }
+
+    /** What the maps make of it at {@code rpm}, against what the factory's do. Past what its valves can follow, less and less. */
+    private double tunedAt(double rpm) {
+        double revs = mapAt(rpm);
+        return managed.makes(revs, loadAt(rpm), earlyAt(rpm), richAt(rpm)) * (1.0 - 0.6 * Math.min(1.0, Math.max(0.0, knockAt(rpm) - 1.0))) * Math.max(0.3, 1.0 - 1.5 * Math.max(0.0, revs - 1.0));
+    }
+
+    /** The boost there is at {@code rpm}, as a share of what's asked for. */
+    public double boostAt(double rpm) {
+        return boost <= 0.0 ? 0.0 : blown(rpm / peak);
+    }
+
+    /**
+     * What's likeliest to go in it, worked hard, or null if it takes all it's given. Without a computer that's only ever its weakest part, for the pressure. With
+     * one, it's also the pistons or the gaskets that knocking hammers to bits, a piston melted for want of fuel, or whatever flies apart past its redline.
+     */
+    @Nullable
+    public Risk risk() {
+        Risk worst = isOverstrained() ? new Risk(strain - BREAKS, weakest, Cause.PRESSURE, worstRpm) : null;
+        if (managed == null) {
+            return worst;
+        }
+        if (worst != null) {
+            double rich = richAt(worstRpm);
+            Cause cause = rich < -2.0 && boost > 0.0 ? Cause.LEAN : knockAt(worstRpm) > 1.05 ? Cause.KNOCK : Cause.PRESSURE;
+            worst = new Risk(worst.over, weakest == null ? null : cause == Cause.LEAN ? PartSlot.PISTONS : cause == Cause.KNOCK ? burnsThrough : weakest, cause, worstRpm);
+        }
+        for (int i = 6; i <= 40; i++) {
+            double rpm = redline * i / 40.0;
+            double hammers = (knockAt(rpm) - 1.18) * 0.8;
+            double melts = !Double.isNaN(coolSpark) && loadAt(rpm) > Table.FULL ? (-richAt(rpm) - 4.0) * 0.06 * (loadAt(rpm) - Table.FULL) : 0.0;
+            if (hammers > 0.0 && (worst == null || hammers > worst.over)) {
+                worst = new Risk(hammers, burnsThrough, richAt(rpm) < -3.0 ? Cause.LEAN : Cause.KNOCK, rpm);
+            }
+            if (melts > 0.0 && (worst == null || melts > worst.over)) {
+                worst = new Risk(melts, burnsThrough == null ? null : PartSlot.PISTONS, Cause.LEAN, rpm);
+            }
+        }
+        double flying = (redline / Math.max(1.0, safeRevs) - 1.03) * 2.5;
+        return flying > 0.0 && (worst == null || flying > worst.over) ? new Risk(flying, flies, Cause.REVS, redline) : worst;
     }
 
     /** Its power turning at {@code r} of the revs that peaks at, against what the engine itself makes there. */
@@ -300,7 +455,7 @@ public final class EnginePower {
     }
 
     /** What the turbo or supercharger on {@code build} is set to blow, in psi. */
-    static double psi(Build build) {
+    public static double psi(Build build) {
         Fitted blower = build.get(PartSlot.BOOST);
         if (blower == null) {
             return 0.0;
@@ -311,6 +466,6 @@ public final class EnginePower {
             case "supercharger_centrifugal" -> 9.0;
             default -> 8.0;
         };
-        return psi * blower.quality() * (1.0 + 0.1 * blower.setting());
+        return psi * blower.quality() * turnedUp(blower, Managed.of(build.get(PartSlot.ENGINE), build));
     }
 }

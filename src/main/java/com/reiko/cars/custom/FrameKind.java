@@ -502,7 +502,7 @@ public final class FrameKind {
             return bodywork.has(slot);
         }
         return switch (slot.kind.group) {
-            case ENGINE, TRAILER -> false;
+            case ENGINE, TRAILER, GEARS -> false;
             case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
             case EMERGENCY -> !places(slot == PartSlot.WATER_GUN ? "fire_pump" : slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();

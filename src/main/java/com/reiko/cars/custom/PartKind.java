@@ -144,7 +144,25 @@ public enum PartKind {
     NOOK(Group.CAMPER, 4, false),
     COUNTER(Group.CAMPER, 4, false),
     MENU_BOARD(Group.CAMPER, 2, false),
-    AWNING(Group.CAMPER, 2, false);
+    AWNING(Group.CAMPER, 2, false),
+    // What a gearbox, a driveline and an axle are built from, on the same stand an engine is: see the gears package. (Their cases are a
+    // TRANSMISSION, a DRIVETRAIN and a DIFFERENTIAL, like the ones that come in one piece.)
+    GEAR_BEARINGS(Group.GEARS, 2, true),
+    GEAR_SHAFTS(Group.GEARS, 2, true),
+    GEAR_PAIR(Group.GEARS, 1, true),
+    SYNCHROS(Group.GEARS, 1, true),
+    GEAR_COVER(Group.GEARS, 4, false),
+    CLUTCH(Group.GEARS, 1, true),
+    PRESSURE_PLATE(Group.GEARS, 3, true),
+    PROP_SHAFT(Group.GEARS, 4, true),
+    JOINTS(Group.GEARS, 2, true),
+    TRANSFER_CASE(Group.GEARS, 4, true),
+    CARRIER(Group.GEARS, 2, true),
+    RING_PINION(Group.GEARS, 4, true),
+    AXLE_SHAFTS(Group.GEARS, 2, true),
+    DIFF_COVER(Group.GEARS, 4, false),
+    /** What runs an engine by the maps in it: see the tune package. */
+    ENGINE_COMPUTER(Group.WIRING, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -152,7 +170,9 @@ public enum PartKind {
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
-        EMERGENCY;
+        EMERGENCY,
+        /** What gets an engine's power to the wheels, when it's built up by hand. */
+        GEARS;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -191,7 +211,7 @@ public enum PartKind {
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER;
     }
 
     static PartKind byId(String id) {

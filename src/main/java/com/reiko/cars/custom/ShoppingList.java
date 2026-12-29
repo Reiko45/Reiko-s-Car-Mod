@@ -120,7 +120,7 @@ public record ShoppingList(List<Line> lines) {
     /** {@code stack}, and if it's an engine built by hand, what's in it. */
     private static Stream<ItemStack> opened(ItemStack stack) {
         CustomPart part = CustomPartItem.of(stack);
-        return part == null || !part.isBlock() ? Stream.of(stack)
+        return part == null || !part.takesParts() ? Stream.of(stack)
                 : Stream.concat(Stream.of(stack), CustomPartItem.fitted(stack, 0).inside().fitted().stream().map(CustomPartItem::stack));
     }
 
