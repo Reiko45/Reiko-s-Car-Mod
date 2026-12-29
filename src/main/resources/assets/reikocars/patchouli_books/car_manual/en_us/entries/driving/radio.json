@@ -18,7 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A custom car can have proper speakers, and a trunk full of bass: see $(l:custom/sound_systems)Sound Systems$(/l)."
+      "text": "A custom car can have proper speakers, and a trunk full of bass: see $(l:custom/sound_systems)Sound Systems$(/l). Its $(l:custom/dash_screen)dash screen$(/l) holds a dozen songs."
     }
   ]
 }

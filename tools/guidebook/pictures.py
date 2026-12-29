@@ -165,6 +165,13 @@ CROPS = {
     'wiring_smoke': ('wiring_32_smoke', 210, 120, 850, 420),
     'wiring_lights': ('wiring_33_lights', 60, 120, 660, 390),
     'wiring_camera': ('wiring_06_camera_1_c', 12, 53, 324, 237),
+    'security_fob': ('security_01_fob', 160, 30, 694, 440),  # -Pshowcase=dash:guide,big
+    'security_lock': ('security_02_lock', 192, 76, 660, 420),
+    'security_wires': ('security_03_wires', 92, 50, 472, 430),
+    'dash_cabin': ('dash_20_cabin', 150, 90, 700, 480),
+    'dash_map': ('dash_20_map', 82, 14, 772, 434),
+    'dash_phone': ('dash_02_big_talk', 82, 14, 772, 434),
+    'dash_cam': ('dash_05_cam_playing', 82, 14, 772, 434),
     'electric_pack': ('electric_02_pack_1', 195, 90, 575, 470),  # -Pshowcase=electric:packs,motors,screen and electric:charger,gauges
     'electric_motor': ('electric_04_motor_1', 150, 130, 530, 400),
     'electric_charger': ('electric_05_cable_home', 185, 55, 725, 405),

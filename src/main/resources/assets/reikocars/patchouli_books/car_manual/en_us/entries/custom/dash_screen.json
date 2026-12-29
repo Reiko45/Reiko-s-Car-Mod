@@ -1,0 +1,56 @@
+{
+  "name": "The Dash Screen",
+  "icon": "reikocars:screen_touch",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "For a custom car: $(l)Clip-On$() (just plugs in), $(l)Touchscreen$() or $(l)Tower$() (wire those to the ignition). It has a map, a phone, music, the dashcam and the backup camera.$(br2)Look at it and click $(k:key.use) to tap it, or press $(k:key.reikocars.dash_screen) for a bigger one. When you see the car from outside, it's in the corner."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_cabin.png"
+      ],
+      "border": true,
+      "text": "In the dash, where you can see it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The map$() draws itself as you drive, and remembers. Tap anywhere to go there, or to save it as a $(l)waypoint$() with a name. The star has your waypoints, your cars and what's nearby. It finds a way $(l)along the roads$() and says where to turn. Miss one, and it thinks again.$(br2)Go off its roads and it only points."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_map.png"
+      ],
+      "border": true,
+      "text": "In 130 feet, turn right."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The phone$() calls other cars with a dash screen, up to four in a call. $(k:key.reikocars.dash_screen) answers. While you're talking, your $(l)chat$() goes to the call: start with $(l)!$() for everybody. The bubble has things to say at a tap, and the pin sends them where you are.$(br2)The bell turns it to $(l)do not disturb$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_phone.png"
+      ],
+      "border": true,
+      "text": "Hands on the wheel, please."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Music:$() the radio's stations, and up to twelve songs of your own. Hold a music disc, or put it in the radio, and tap $(l)Copy a disc$(). You keep the disc.$(br2)$(l)Dashcam:$() keeps the last half minute, and saves it when you crash, or when you tap $(l)Keep$(). They're moving pictures, in your game's $(l)dashcam$() folder."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_cam.png"
+      ],
+      "border": true,
+      "text": "It wasn't the wall's fault."
+    }
+  ]
+}

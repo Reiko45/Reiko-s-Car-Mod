@@ -239,7 +239,7 @@ entry('driving', 'keys', 'Car Keys', 'reikocars:car_key', [
     craft('blank_key'),
     text('A key lets whoever carries it start and drive the car, get in when it\'s locked, open its trunk and lock or unlock it. '
          'Right-click with a key to lock its car from up to 32 blocks away.$(br2)$(l)Lost one?$() Sneak and right-click the car twice '
-         'with one of its keys: only that key fits from then on. Trailers take keys too.'),
+         'with one of its keys: only that key fits from then on. Trailers take keys too.$(br2)Its other buttons, and alarms: ' + L('custom/security', 'Alarms and Locks') + '.'),
 ], sort=1)
 
 entry('driving', 'signals', 'Signals and Alarms', 'minecraft:redstone_torch', [
@@ -255,7 +255,7 @@ entry('driving', 'radio', 'Car Radio', 'minecraft:jukebox', [
          '$(li)$(l)88.1 Neon FM$(): synthwave$(li)$(l)94.5 Chill FM$(): lo-fi beats$(li)$(l)101.3 Dusty Roads$(): country guitar$(br2)'
          'The stations play round the clock, so every car on one hears the same moment of the same song.'),
     image('radio', 'DISC plays the music disc in the slot, on repeat. People outside hear it too.'),
-    text('A custom car can have proper speakers, and a trunk full of bass: see ' + L('custom/sound_systems', 'Sound Systems') + '.'),
+    text('A custom car can have proper speakers, and a trunk full of bass: see ' + L('custom/sound_systems', 'Sound Systems') + '. Its ' + L('custom/dash_screen', 'dash screen') + ' holds a dozen songs.'),
 ], sort=3)
 
 entry('driving', 'gps', 'GPS', 'minecraft:compass', [
@@ -265,7 +265,7 @@ entry('driving', 'gps', 'GPS', 'minecraft:compass', [
     image('gps_places', 'The Places list, with prices.'),
     image('gps_driving', 'An arrow at the top points the way, with the distance and time to go.'),
     text('$(l)With Xaero\'s Minimap$(), the destination shows as a $(thing)GPS$() waypoint on the minimap and World Map, your cars '
-         'show on the minimap, and a $(l)Waypoints$() tab lists your waypoints to head for.'),
+         'show on the minimap, and a $(l)Waypoints$() tab lists your waypoints to head for.$(br2)A custom car can have a map in its dash: see ' + L('custom/dash_screen', 'The Dash Screen') + '.'),
 ], sort=4)
 
 entry('driving', 'weather', 'Weather', 'minecraft:snowball', [
@@ -1069,6 +1069,41 @@ entry('custom', 'gadgets', 'Gadgets and Cameras', 'reikocars:horn_train', [
          'stop at the red one. It beeps faster the closer you get.$(br2)The $(l)Old Tube$() warms up first, $(l)Night Vision$() sees in the dark, and $(l)Parking '
          'Sensors$() only have lamps.'),
     image('wiring_camera', 'Mind the cow.'),
+], sort=7)
+entry('custom', 'security', 'Alarms and Locks', 'reikocars:alarm_siren', [
+    text('These are on the Parts Bench\'s $(l)Security$() tab.$(br2)$(l)Alarms$() arm when you lock up. A $(l)Two-Way Alarm$() feels a tow truck, pages you, and '
+         'works your key from 96 blocks. A $(l)Talking Alarm$() asks people to step away first.$(br2)'
+         f'Sneak and click {USE} on the air with your $(item)Car Key$() for all its buttons.'),
+    image('security_fob', 'Lock, panic, start, find. And who\'s been at it.'),
+    text('$(l)Remote starters$() run the engine for four or ten minutes, so the windows are clear when you get there.$(br2)$(l)Immobilizers:$() a $(l)hidden '
+         'switch$() (pick where, on your key), a $(l)chip$() that knows its own key, or a $(l)tracker$() that says where the car is, and cuts its engine from '
+         'any distance.$(br2)A $(l)Dashcam$() remembers who touched it. The Two-Way one sees all round.'),
+    craft('lock_picks', t='Locked out? It always works on your own.'),
+    text(f'$(l)Picking a lock:$() click {USE} on the car with a $(item)Lock Pick Set$(). One pin at a time is stiff. Push that one, and let go when it clicks: too '
+         'far, and it slips. $(l)Deadbolts$() have seven pins, and some click early to fool you.$(br2)Any slip can set the alarm off.'),
+    image('security_lock', 'Feel for the stiff one.'),
+    text(f'$(l)Hotwiring:$() at the wheel with no key, click {USE} with $(item)Wire Strippers$(). Touch wires together and see what each does. Twist the live one '
+         'to the ignition\'s, then the starter\'s to that. Every car\'s colors are different.$(br2)$(l)Other people\'s cars$() can only be broken into if the '
+         'server allows it. Yours always can.'),
+    image('security_wires', 'Red to... no. Not red.'),
+], sort=7)
+entry('custom', 'dash_screen', 'The Dash Screen', 'reikocars:screen_touch', [
+    text('For a custom car: $(l)Clip-On$() (just plugs in), $(l)Touchscreen$() or $(l)Tower$() (wire those to the ignition). It has a map, a phone, music, '
+         f'the dashcam and the backup camera.$(br2)Look at it and click {USE} to tap it, or press {K("dash_screen")} for a bigger one. When you see the car from '
+         'outside, it\'s in the corner.'),
+    image('dash_cabin', 'In the dash, where you can see it.'),
+    text('$(l)The map$() draws itself as you drive, and remembers. Tap anywhere to go there, or to save it as a $(l)waypoint$() with a name. The star has your '
+         'waypoints, your cars and what\'s nearby. It finds a way $(l)along the roads$() and says where to turn. Miss one, and it thinks again.$(br2)Go off its '
+         'roads and it only points.'),
+    image('dash_map', 'In 130 feet, turn right.'),
+    text(f'$(l)The phone$() calls other cars with a dash screen, up to four in a call. {K("dash_screen")} answers. While you\'re talking, your $(l)chat$() goes to '
+         'the call: start with $(l)!$() for everybody. The bubble has things to say at a tap, and the pin sends them where you are.$(br2)The bell turns it to '
+         '$(l)do not disturb$().'),
+    image('dash_phone', 'Hands on the wheel, please.'),
+    text('$(l)Music:$() the radio\'s stations, and up to twelve songs of your own. Hold a music disc, or put it in the radio, and tap $(l)Copy a disc$(). You keep '
+         'the disc.$(br2)$(l)Dashcam:$() keeps the last half minute, and saves it when you crash, or when you tap $(l)Keep$(). They\'re moving pictures, in your '
+         'game\'s $(l)dashcam$() folder.'),
+    image('dash_cam', 'It wasn\'t the wall\'s fault.'),
 ], sort=7)
 entry('custom', 'badges', 'Your Own Badge', 'reikocars:badge', [
     text(f'Start a make of your own: draw a $(item)Badge$(), and put it on your cars. Custom ones, motorcycles, and the ready-made ones '
