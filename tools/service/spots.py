@@ -112,7 +112,7 @@ def main():
         # (Where the leads end is where the plugs are.)
         ps = []
         for x, y, z in e.plugs:
-            way = (0, 0, -1) if id == "engine_mower" else (math.copysign(1, x), 0, 0) if e.side or id == "engine_thumper" else (0, 1, 0)
+            way = (0, 0, -1) if id == "engine_mower" else (math.copysign(1, x), 0, 0) if e.side or id in ("engine_thumper", "engine_flat_four", "engine_sand_v8") else (0, 1, 0)
             ps.append(((x, y, z), way))
         if "oil_filter" in q:
             filt = min((end for _, ends in q["oil_filter"] for end in ends), key=lambda p: p[2])

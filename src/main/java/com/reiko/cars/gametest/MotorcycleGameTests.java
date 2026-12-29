@@ -74,7 +74,7 @@ public final class MotorcycleGameTests {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);
-            check(helper, frame.bike == type.isBike(), type.id() + " knows what it is");
+            check(helper, frame.bike == type.isLittle() && frame.isMotorcycle() == type.isBike(), type.id() + " knows what it is");
             for (CustomPart part : CustomParts.ALL) {
                 for (PartSlot slot : PartSlot.of(part.kind())) {
                     if (part.isBike() != frame.bike && !slot.isInside()) {

@@ -132,7 +132,7 @@ public final class BodyShopGameTests {
                 custom.setBuild(Examples.of(type));
             }
             Panels panels = Panels.of(car);
-            check(helper, panels != null || type.isBike() || type.isMachine() || type == CarType.ROAD_PAVER, type.id() + " has panels");
+            check(helper, panels != null || type.isLittle() || type.isMachine() || type == CarType.ROAD_PAVER, type.id() + " has panels");
             if (panels == null) {
                 car.discard();
                 continue;

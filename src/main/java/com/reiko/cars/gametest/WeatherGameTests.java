@@ -132,6 +132,9 @@ public final class WeatherGameTests {
             car.setFuel(car.tankCapacity());
             car.tickCount++;
             car.tick();
+            if (car instanceof CustomCar custom) {
+                custom.setService(com.reiko.cars.service.Service.NEW); // (nothing goes wrong with it meanwhile, but for the weather)
+            }
         }
     }
 

@@ -113,7 +113,7 @@ ENGINES = {e.id: e for e in (
     Engine("engine_fan_twin", 8.2, 3.2, 2.3, 2, [(x, 4.6, -1.9) for x in row(2, 2.8)], [(x, 4.6, 1.7) for x in row(2, 2.8)], (2.4, 0.2), plugs=[(x, 7.6, -1.6) for x in row(2, 2.8)]),
     Engine("engine_sled_twin", 7.8, 3.4, 2.5, 3, [(x, 4.8, -2.1) for x in row(2, 3.0)], [(x, 4.6, 1.8) for x in row(2, 3.0)], (2.4, 0.2), plugs=[(x, 7.7, 0) for x in row(2, 3.0)]),
     Engine("engine_flat_four", 8.8, 5.4, 3.3, 4, [(x, 1.9, -2.2) for x in (-4.6, 4.6)], [(x, 6.6, 1.4) for x in (-3.6, 3.6)], (2.8, 0.0), plugs=[(x, 3.6, z) for x in (-5.0, 5.0) for z in (-1.4, 1.4)]),
-    Engine("engine_sand_v8", 9.6, 4.8, 4.8, 5, [(x, 5.0, z) for x in (-3.9, 3.9) for z in (-3.4, -0.4)], [(x, 9.0, 1.6) for x in (-1.2, 1.2)], (3.0, 0.0), plugs=[(x, 6.6, z) for x in (-4.6, 4.6) for z in (-3.0, 0.0, 3.0)]),
+    Engine("engine_sand_v8", 9.6, 4.8, 4.8, 5, [(x, 5.0, z) for x in (-3.9, 3.9) for z in (-3.4, -0.4)], [(x, 9.0, 1.6) for x in (-1.2, 1.2)], (3.0, 0.0), plugs=[(x, 6.6, z) for x in (-4.6, 4.6) for z in (-3.3, -1.1, 1.1, 3.3)]),
 )}
 GAS = {k: e for k, e in ENGINES.items() if e.ports}
 

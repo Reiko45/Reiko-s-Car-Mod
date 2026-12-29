@@ -196,7 +196,7 @@ public final class BadgeGameTests {
                 player.moveTo(car.position());
                 for (BadgePlace place : BadgePlace.ALL) {
                     player.setItemInHand(MAIN, BadgeItem.stack(badge));
-                    boolean takes = !type.isMachine() && !type.isPaver() && !(type.isBike() && place == BadgePlace.WHEELS);
+                    boolean takes = !type.isMachine() && !type.isPaver() && !((type.isBike() || type.isSled()) && place == BadgePlace.WHEELS);
                     check(helper, BadgeItem.use(player, car, place, false, MAIN) == takes && (car.badges().on(place) != null) == takes, type.id() + "'s " + place);
                 }
                 car.discard();

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/whip_led"
+    "layer0": "reikocars:item/part/whip_led_paint",
+    "layer1": "reikocars:item/part/whip_led_rest"
   }
 }

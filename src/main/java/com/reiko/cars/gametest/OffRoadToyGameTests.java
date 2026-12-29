@@ -126,8 +126,9 @@ public final class OffRoadToyGameTests {
             }
             check(helper, frames().stream().anyMatch(type -> takes(type, part)), part.id() + " goes on something");
             String said = String.join(" ", PartText.stats(part, Grade.STOCK).stream().map(Component::getString).toList());
-            check(helper, !said.contains("reikocars"), part.id() + " can be read about: " + said);
-            check(helper, Showing.of(part).layout().pieces.stream().anyMatch(piece -> piece.fitted != null && piece.fitted.part() == part), part.id() + " can be shown on something");
+            check(helper, !said.replace("key.reikocars", "").contains("reikocars"), part.id() + " can be read about: " + said);
+            Showing on = Showing.of(part);
+            check(helper, on.layout().pieces(on.slot(), part).stream().anyMatch(piece -> piece.mesh.faces > 0), part.id() + " can be shown on something");
             List<PartRecipe> makes = recipes.stream().filter(recipe -> CustomPartItem.of(recipe.result(Grade.STOCK)) == part).toList();
             check(helper, !makes.isEmpty() && makes.stream().allMatch(recipe -> recipe.page(PartRecipe.Side.TOYS) != null), part.id() + " is on the toys' side of the bench");
             if (part.isToyOnly()) {
@@ -197,7 +198,7 @@ public final class OffRoadToyGameTests {
         check(helper, quad.rough > 0.5 && kart.rough < 0.3, "a quad's for dirt, and a kart isn't: " + quad.rough + " " + kart.rough);
         check(helper, stats(CarType.UTILITY_QUAD_FRAME).storageRows > 0, "racks carry things");
         // An electric one, as with a motorcycle.
-        Build electric = with(race, "engine_hub_motor", "pack_bike", "gearbox_single");
+        Build electric = with(race, "engine_hub_motor", "pack_quad", "gearbox_single");
         for (PartSlot slot : List.of(PartSlot.INTAKE, PartSlot.IGNITION, PartSlot.EXHAUST, PartSlot.ALTERNATOR, PartSlot.BATTERY, PartSlot.FUEL_PUMP)) {
             electric = electric.without(slot);
         }
@@ -228,13 +229,13 @@ public final class OffRoadToyGameTests {
         helper.succeed();
     }
 
-    /** Room for as many as there are seats, and no windows to look after. */
+    /** Room for as many as there are seats. */
     @GameTest(template = EMPTY)
     public static void toysCarryRiders(GameTestHelper helper) {
         for (CarType type : frames()) {
             CustomCar car = CustomCarGameTests.car(helper, type);
             car.setBuild(Examples.of(type));
-            check(helper, !car.hasPart(CarCondition.Part.GLASS) && !car.hasWipers(), type.id() + " has no windows to look after");
+            check(helper, car.hasPart(CarCondition.Part.GLASS) == car.build().has(PartSlot.WINDSHIELD) && !car.hasWipers(), type.id() + " has a screen, if anything, and nothing to wipe it");
             switch (type) {
                 case BEACH_BUGGY_FRAME -> check(helper, car.seatCount() == 4, "four in a beach buggy: " + car.seatCount());
                 case UTILITY_QUAD_FRAME -> {

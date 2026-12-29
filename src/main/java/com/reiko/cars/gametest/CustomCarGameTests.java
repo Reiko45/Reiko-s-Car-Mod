@@ -117,7 +117,7 @@ public final class CustomCarGameTests {
                 }
                 check(helper, car.build().equals(asItems), type.id() + " is what was built");
                 check(helper, car.stats().problems.isEmpty() && car.canRun(), type.id() + " runs: " + car.stats().problems);
-                check(helper, car.seatCount() >= (type.isBike() ? 1 : 2), type.id() + " has seats");
+                check(helper, car.seatCount() >= (type.isLittle() ? 1 : 2), type.id() + " has seats");
                 // And off again, down to the frame.
                 for (int round = 0; round < 12 && !car.build().isEmpty(); round++) {
                     for (PartSlot slot : List.copyOf(car.build().slots())) {
@@ -474,7 +474,7 @@ public final class CustomCarGameTests {
                     }
                     if (part.kind() == PartKind.TRACK) {
                         // (It takes the shape of whatever it goes round.)
-                        for (String under : List.of("rollers_tank", "rollers_sport", "rollers_half")) {
+                        for (String under : type.isSled() ? List.of("skid_trail", "skid_race", "skid_long") : List.of("rollers_tank", "rollers_sport", "rollers_half")) {
                             PartSlot rollers = com.reiko.cars.wild.Tracks.rollers(com.reiko.cars.wild.Tracks.side(slot));
                             List<Layout.Piece> links = Layout.of(frame, whole.with(rollers, Fitted.tight(CustomParts.get(under)))).pieces(slot, part);
                             if (links.size() < 10 || links.stream().anyMatch(piece -> piece.mesh.faces == 0)) {

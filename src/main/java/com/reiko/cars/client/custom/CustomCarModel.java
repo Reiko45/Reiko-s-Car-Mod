@@ -62,7 +62,9 @@ final class CustomCarModel extends CarModel {
     private static final int HOME = SHOP + 1;
     /** What those lamps light: the room in the back, and what's in it. */
     private static final int ROOM = HOME + 1;
-    private static final int PASSES = ROOM + 1;
+    /** A lighted whip, waving over the dunes on a buggy or the like. */
+    private static final int WHIP = ROOM + 1;
+    private static final int PASSES = WHIP + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -120,6 +122,7 @@ final class CustomCarModel extends CarModel {
     private final float[] wheelUp = new float[4];
 
     private boolean litUp;
+    private boolean whip;
     private boolean flashes;
     /** What {@link Flashers} are on it; while it's being put together, each of their faces. */
     private List<float[]> flashing = new java.util.ArrayList<>();
@@ -402,7 +405,7 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
-                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : SOUND
+                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : piece.slot == PartSlot.SPOILER ? WHIP : SOUND
                         : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
@@ -412,6 +415,7 @@ final class CustomCarModel extends CarModel {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     litUp |= as == SOUND;
+                    whip |= as == WHIP;
                     flashes |= as == FLASH || as == FLASH + 1;
                     if (as == BEACON) {
                         flashing.add(new float[] {slot, (face[0] + face[16]) * -8.0F, (3.0F - face[1] - face[17]) * 8.0F, (face[2] + face[18]) * 8.0F, -face[5], face[7]});
@@ -967,6 +971,12 @@ final class CustomCarModel extends CarModel {
             float bright = com.reiko.cars.client.Boom.light((CustomCar) car, partialTick);
             renderSound(bright, poseStack, buffers.getBuffer(bright > 0.0F ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
                     bright > 0.0F ? LightTexture.FULL_BRIGHT : light, overlay);
+        }
+        if (whip) { // (which is there to be seen from far off)
+            boolean on = car.isEngineRunning();
+            int color = Fitted.glow(layout.build.get(PartSlot.SPOILER).color());
+            pass(WHIP, poseStack, buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
+                    on ? LightTexture.FULL_BRIGHT : light, overlay, on ? FastColor.ARGB32.opaque(color) : UNLIT_LAMP);
         }
         if (homely && near) {
             com.reiko.cars.home.Home home = ((CustomCar) car).home();

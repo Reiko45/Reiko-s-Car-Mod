@@ -379,7 +379,30 @@ def pack(big):
 
 
 ENGINES = {"engine_kart": engine_kart, "engine_fan_twin": engine_fan_twin, "engine_sled_twin": engine_sled_twin, "engine_flat_four": engine_flat_four, "engine_sand_v8": engine_sand_v8}
+def radiator_buggy(m):
+    """As wide as the cage it's hung in, with two fans to pull air through it when there's no wind to push."""
+    core = M.mesh((22, 23, 26), (92, 95, 101), 0.75)
+    m.box("trim", -5.0, -2.7, -0.45, 5.0, 2.7, 0.45, {"*": ALU, "north": core, "south": core}, rot=(-10, 0, 0), name="radiator")
+    for s in (-1, 1):
+        m.box("trim", s * 5.4 - 0.5, -2.8, -0.55, s * 5.4 + 0.5, 2.8, 0.55, ALU, rot=(-10, 0, 0), pivot=(0, 0, 0), name="radiator_tank")
+        P.tube(m, "trim", (s * 2.5, 0, 0.45), (s * 2.5, 0, 1.0), 2.2, BLACK, 14, "fan_shroud", "bigfan")
+        P.roundel(m, "trim", (s * 2.5, 0, 1.03), 2, 1, 1.8, M.slats((70, 72, 78), (14, 14, 16), 0.5, 0.25), "fan")
+        m.rod("trim", (s * 4.6, -2.6, 0.4), (s * 3.4, -4.4, 1.2), (0.36, 0.36), HOSE, "radiator_hose")
+    P.tube(m, "trim", (5.4, 2.7, 0), (5.4, 3.3, 0), 0.5, STEEL, 8, "radiator_cap")
+
+
+def pump_buggy(m):
+    """Two of them in line, and a filter you can see into."""
+    blue = M.flat((36, 96, 200), 0.04)
+    for x in (-1.0, 0.8):
+        P.tube(m, "trim", (x, -0.9, 0), (x, 0.8, 0), 0.72, ALU, 10, "fuel_pump", "pump_can")
+        P.tube(m, "trim", (x, -0.2, 0), (x, 0.2, 0), 0.8, blue, 10, "fuel_pump", "pump_band")
+    m.rod("trim", (-1.0, 0.9, 0), (0.8, 0.9, 0), (0.24, 0.24), STEEL, "fuel_rail")
+    path(m, [(-1.0, -0.9, 0), (-0.4, -1.8, 0.3), (0.5, -2.8, -0.4)], 0.22, M.on(STEEL, M.slats((172, 175, 181), (96, 98, 104), 0.3, 0.15)), name="fuel_line")
+
+
 PARTS = {n: ("one", lambda m, fn=fn, n=n: fn(m, B.ENGINES[n])) for n, fn in ENGINES.items()}
+PARTS |= {"radiator_buggy": ("one", radiator_buggy), "pump_buggy": ("one", pump_buggy)}
 PARTS |= {"gearbox_cvt": ("one", cvt), "gearbox_clutch": ("one", clutch), "gearbox_transaxle": ("one", transaxle), "toy_headers": ("toy_headers", headers)}
 PIPES = {"pipes_quiet": pipes_quiet, "pipes_slip_on": pipes_slip_on, "pipes_twin": pipes_twin, "pipes_tuned": pipes_tuned, "pipes_stinger": pipes_stinger, "pipes_zoomies": pipes_zoomies}
 PARTS |= {k: ("toy", fn) for k, fn in PIPES.items()}
