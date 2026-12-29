@@ -1,0 +1,53 @@
+{
+  "name": "Hybrids and Charging",
+  "icon": "reikocars:home_charger",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)hybrid$() has an engine, and an electric motor with a little pack of its own. It moves off without a sound, the engine helps when it's needed, and stops at the lights.$(br2)Press $(k:key.reikocars.drive_mode) for $(l)Auto$(), $(l)Electric$(), $(l)Sport$() or $(l)Charge$().$(br2)A $(l)starter-generator$() on the belt only helps the engine along."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/electric_gauges.png"
+      ],
+      "border": true,
+      "text": "What's going in and out, and the little pack."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lift off the gas$() and the motors slow the car and charge it. $(k:key.reikocars.regen_more) and $(k:key.reikocars.regen_less) set how hard, up to $(l)One Pedal$(), which stops it by itself.$(br2)A $(l)range extender$() is an engine that only makes electricity. It starts by itself when an electric car's pack is low. Fill it with gasoline.$(br2)A $(l)solar roof$() makes a little all day."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:home_charger",
+      "recipe2": "reikocars:fast_charger"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)At home:$() put a charger on a wall near where you park. Click $(k:key.use) on it for the plug, then on the car. Click the charger to unplug it. Sneak and click for its screen.$(br2)It works with every electric car, and with hybrids that have a $(l)plug-in pack$() and a $(l)charge port$(). Better ports charge faster."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/electric_charger.png"
+      ],
+      "border": true,
+      "text": "The cable reaches six blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Power from BuildCraft $(l)engines$(), pipes and cables is free, and is used first. The rest comes off the grid, on its owner's bank account, at $(l)half price at night$().$(br2)It can wait for the night by itself, and stop at whatever you say."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/electric_screen.png"
+      ],
+      "border": true,
+      "text": "Its owner's side of it."
+    }
+  ]
+}

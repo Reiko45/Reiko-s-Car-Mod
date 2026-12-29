@@ -3,6 +3,27 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.64.0
+
+- **Battery packs you build up yourself.** A case with room for four, eight or twelve **modules**, of six kinds: heavy old lead-acid, nickel out of a
+  taxi, plain iron-phosphate, lithium, race modules that give everything at once, and solid-state. A **pack manager** looks after them, and a **cooler**
+  lets them charge fast. How far it goes, how much power it can give and how fast it fills all come from what's in it.
+- **Electric motors, built on the Engine Stand.** Three housings, and windings, a rotor, an inverter and cooling to go in them, 16 parts in all.
+- **Hybrids.** Any car with an engine can have electric motors as well: on the belt, behind the engine, on the other axle or in the wheels, with a little
+  pack of their own. It pulls away without a sound, the engine starts when it's needed, both push when you're in a hurry, and it stops again at the lights.
+  Press **M** for Auto, Electric, Sport or Charge.
+- **Range extenders:** a little engine, or a turbine, that keeps an electric car's pack from going flat and never turns a wheel.
+- **Braking that charges the car.** Lift off the gas and the motors slow it, from hardly at all to **One Pedal**, which brings it to a stop: **Page Up** and
+  **Page Down** choose. What it gets back goes in the pack, the brake pads last longer, and a gauge shows it going in and out.
+- **Home chargers** for your own wall. Take the plug off the hook, walk to the car with it and plug it in: the cable's there to trip over. It uses your own
+  power first, from BuildCraft engines, pipes and cables, and buys the rest on your bank account, for half as much at night. It can wait for the night by
+  itself, stop at whatever you say, and tells you when it's done. Any electric car can use one, and so can plug-in hybrids. There's a **Fast Home Charger** too.
+- **Charge ports** that glow while they charge, and a **solar roof** that makes a little all day.
+- 45 new parts with a page of their own on the Parts Bench, and three finished cars in the creative menu: the Silent Runner, the Plug-In Wagon and the Long Way
+  Round.
+- Six advancements, two entries in the Car Manual, and new settings: `charging.homeChargerSpeed`, `charging.homePowerPer1000MJ` and `charging.homePowerAtNight`.
+- A dyno has a **Motor Current** dial for electric motors built by hand. Electric cars from before drive as they did.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

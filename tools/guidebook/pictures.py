@@ -142,6 +142,11 @@ CROPS = {
     'wiring_smoke': ('wiring_32_smoke', 210, 120, 850, 420),
     'wiring_lights': ('wiring_33_lights', 60, 120, 660, 390),
     'wiring_camera': ('wiring_06_camera_1_c', 12, 53, 324, 237),
+    'electric_pack': ('electric_02_pack_1', 195, 90, 575, 470),  # -Pshowcase=electric:packs,motors,screen and electric:charger,gauges
+    'electric_motor': ('electric_04_motor_1', 150, 130, 530, 400),
+    'electric_charger': ('electric_05_cable_home', 185, 55, 725, 405),
+    'electric_screen': ('electric_06_screen', 222, 68, 626, 408),
+    'electric_gauges': ('electric_07_plug_in_wagon_go', 634, 312, 854, 478),
     'interior_covers': ('interior_pose_2_front_0', 142, 20, 602, 480),  # -Pshowcase=interior:poses,machine,gauges
     'interior_sewing': ('interior_machine_3_changed', 91, 0, 763, 480),
     'interior_gauges': ('interior_gauges_b', 330, 180, 680, 480),

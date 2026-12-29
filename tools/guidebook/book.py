@@ -350,7 +350,7 @@ entry('fuel', 'charging', 'Electric Cars', 'reikocars:charging_station', [
     craft('charging_station'),
     text('A charging station stores 500,000 MJ, fed by BuildCraft engines or kinesis pipes on either half (or other mods\' cables). '
          'Park within 6 blocks, right-click it and pay by card or cash for as much charge as you want. A full charge costs far less '
-         'than a tank of gasoline.'),
+         'than a tank of gasoline.$(br2)Or charge it at home: see ' + L('custom/hybrids', 'Hybrids and Charging') + '.'),
 ], sort=2)
 
 # -- Care --
@@ -672,7 +672,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
          'it goes flat, rub $(item)Redstone Dust$() on the car.'),
     text(f'$(l)Nitrous:$() hold {K("nitrous")} for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the '
          'bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank '
-         'goes, and a single-speed drive. Charge it at a ' + L('fuel/charging', 'Charging Station') + '.'),
+         'goes, and a single-speed drive. Or have ' + L('custom/hybrids', 'both') + '. More in ' + L('custom/electric', 'Packs and Motors') + '.'),
     image('custom_nitrous', 'On the nitrous, with the gauges for heat, battery and the bottle.'),
     text('$(l)Front and back$() are set up separately: springs, brakes, rims and tires can all be different. Soft springs and mud '
          'tires go further off the road; stiff ones and slicks turn sharper on it.$(br2)Everything has a $(l)weight$(), and a '
@@ -742,6 +742,39 @@ entry('custom', 'restomods', 'Restomods', 'reikocars:muscle_car', [
     text('The rest of it stays what it was: a quick minivan is still a minivan. How much faster it goes depends on how much more power it '
          'has than it came with.$(br2)Kits from a ' + L('tuning/tuning', 'Tuning Bench') + ' only go on parts the car came with, and come off with '
          'them. Put its own parts back, and it\'s as it was.'),
+], sort=5)
+
+entry('custom', 'electric', 'Packs and Motors', 'reikocars:pack_skateboard', [
+    text('An electric car takes a motor, a single-speed drive, and a $(l)battery pack$() where the tank goes. The sealed packs just work.$(br2)Or build one: fit a '
+         '$(l)battery case$(), and fill it with $(l)modules$() by hand, one at a time. It won\'t run without a $(l)pack manager$(). It\'s all on the Electric page of the '
+         + L('custom/parts_bench', 'Parts Bench') + '.'),
+    image('electric_pack', 'One of each. That needs a smart manager.'),
+    text('$(l)Modules:$()$(li)$(l)Lead-acid:$() cheap and very heavy$(li)$(l)Nickel:$() light$(li)$(l)Iron-phosphate:$() charges fast for its price$(li)$(l)Lithium:$() goes '
+         'far$(li)$(l)Race:$() all the power there is, not for long$(li)$(l)Solid-state:$() the best at nearly everything$(br2)More of them go further, and give more '
+         'horsepower too.'),
+    text('$(l)Managers:$() with a basic one, the worst module holds the rest back. A smart one lets you mix them. A race one gets a quarter more out of them.$(br2)$(l)Coolers:$() '
+         'a pack that\'s kept cold charges up to two and a half times as fast.$(br2)If the pack\'s too weak for the motor, the panel says so.'),
+    image('electric_motor', 'Copper, magnets and a tin of electronics.'),
+    text('$(l)Motors$() can be built on an ' + L('custom/engines', 'Engine Stand') + ': a housing, windings, a rotor and an inverter, and cooling if you want it.$(br2)Hairpin windings '
+         'make the most power. A carbon rotor spins faster. A carbide inverter goes further, and brakes harder.$(br2)The ' + L('custom/dyno', 'Dyno') + ' can give it more $(l)current$(), '
+         'as far as it\'ll stand.'),
+], sort=5)
+
+entry('custom', 'hybrids', 'Hybrids and Charging', 'reikocars:home_charger', [
+    text('A $(l)hybrid$() has an engine, and an electric motor with a little pack of its own. It moves off without a sound, the engine helps when it\'s needed, and '
+         f'stops at the lights.$(br2)Press {K("drive_mode")} for $(l)Auto$(), $(l)Electric$(), $(l)Sport$() or $(l)Charge$().$(br2)A $(l)starter-generator$() on the belt only helps '
+         'the engine along.'),
+    image('electric_gauges', 'What\'s going in and out, and the little pack.'),
+    text(f'$(l)Lift off the gas$() and the motors slow the car and charge it. {K("regen_more")} and {K("regen_less")} set how hard, up to $(l)One Pedal$(), which stops it by '
+         'itself.$(br2)A $(l)range extender$() is an engine that only makes electricity. It starts by itself when an electric car\'s pack is low. Fill it with gasoline.$(br2)A '
+         '$(l)solar roof$() makes a little all day.'),
+    craft('home_charger', 'fast_charger'),
+    text(f'$(l)At home:$() put a charger on a wall near where you park. Click {USE} on it for the plug, then on the car. Click the charger to unplug it. Sneak and click for '
+         'its screen.$(br2)It works with every electric car, and with hybrids that have a $(l)plug-in pack$() and a $(l)charge port$(). Better ports charge faster.'),
+    image('electric_charger', 'The cable reaches six blocks.'),
+    text('Power from BuildCraft $(l)engines$(), pipes and cables is free, and is used first. The rest comes off the grid, on its owner\'s bank account, at '
+         '$(l)half price at night$().$(br2)It can wait for the night by itself, and stop at whatever you say.'),
+    image('electric_screen', 'Its owner\'s side of it.'),
 ], sort=5)
 
 entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [

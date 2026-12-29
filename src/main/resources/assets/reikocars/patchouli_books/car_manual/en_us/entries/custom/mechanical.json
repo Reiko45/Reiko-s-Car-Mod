@@ -18,7 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Nitrous:$() hold $(k:key.reikocars.nitrous) for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank goes, and a single-speed drive. Charge it at a $(l:fuel/charging)Charging Station$(/l)."
+      "text": "$(l)Nitrous:$() hold $(k:key.reikocars.nitrous) for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank goes, and a single-speed drive. Or have $(l:custom/hybrids)both$(/l). More in $(l:custom/electric)Packs and Motors$(/l)."
     },
     {
       "type": "patchouli:image",

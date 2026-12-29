@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A charging station stores 500,000 MJ, fed by BuildCraft engines or kinesis pipes on either half (or other mods' cables). Park within 6 blocks, right-click it and pay by card or cash for as much charge as you want. A full charge costs far less than a tank of gasoline."
+      "text": "A charging station stores 500,000 MJ, fed by BuildCraft engines or kinesis pipes on either half (or other mods' cables). Park within 6 blocks, right-click it and pay by card or cash for as much charge as you want. A full charge costs far less than a tank of gasoline.$(br2)Or charge it at home: see $(l:custom/hybrids)Hybrids and Charging$(/l)."
     }
   ]
 }
