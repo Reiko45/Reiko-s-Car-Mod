@@ -243,6 +243,8 @@ public final class Wrecks {
             case PLOW, DOOR_HINGES -> 0.02F;
             case JET, HULL, WATER_DRIVE -> 0.012F;
             case ROLLERS, TRACK -> 0.0F;
+            case HORN, GADGET_LIGHTS -> 0.04F;
+            case FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA -> 0.02F;
             // What's too much trouble to take, or what nobody wants.
             case SUSPENSION, FRONT, REAR -> 0.94F;
             case STEERING, DASHBOARD, ROOF, PEGS, KICKSTAND -> 0.86F;
@@ -254,7 +256,8 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM -> even;
+            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
+                    HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

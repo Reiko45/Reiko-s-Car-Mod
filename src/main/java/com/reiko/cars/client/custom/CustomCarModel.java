@@ -137,8 +137,8 @@ final class CustomCarModel extends CarModel {
         /** Turns {@code pose}, whose zero is {@code mover}'s hinge, to how it is; false if it isn't there at all. */
         boolean pose(Mover mover, PoseStack pose);
 
-        /** Whether what's in {@code slot} is lit up. */
-        default boolean isLit(PartSlot slot) {
+        /** Whether {@code lamp}, which is one, is lit up. */
+        default boolean isLit(Mover lamp) {
             return false;
         }
 
@@ -560,10 +560,16 @@ final class CustomCarModel extends CarModel {
         return leaf.what != Leaf.Opens.LIGHT_L && leaf.what != Leaf.Opens.LIGHT_R || moves.open(leaf.what) > 0.25F;
     }
 
+    /** Whether {@code mover} is what lights up of a lamp, rather than something that moves. */
+    private static boolean isLamp(Mover mover) {
+        return mover.slot == PartSlot.LIGHT_BAR || mover.slot == PartSlot.GADGET_LIGHTS;
+    }
+
     /** Draws the moving pieces: their paint, or the rest of them; or only what's lit up of them. */
     private void drawMovers(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, boolean paint, boolean lit) {
         for (Mover mover : movers) {
-            if (mover.slot == PartSlot.LIGHT_BAR && moves.isLit(mover.slot) != lit || mover.slot != PartSlot.LIGHT_BAR && lit) {
+            boolean lamp = isLamp(mover);
+            if (lamp ? moves.isLit(mover) != lit : lit) {
                 continue;
             }
             Faces faces = paint ? mover.paint : mover.rest;
@@ -573,10 +579,12 @@ final class CustomCarModel extends CarModel {
             poseStack.pushPose();
             poseStack.translate(-mover.hinge[0] / 16.0F, 1.5F - mover.hinge[1] / 16.0F, mover.hinge[2] / 16.0F);
             if (moves.pose(mover, poseStack)) {
-                if (paint) {
+                if (paint && lit) {
+                    write(faces, poseStack.last(), consumer, light, overlay, 0xFF000000 | Fitted.glow(colors[mover.slot.ordinal()]));
+                } else if (paint) {
                     paint(faces, shine, poseStack.last(), consumer, light, overlay);
                 } else {
-                    write(faces, poseStack.last(), consumer, light, overlay, mover.slot == PartSlot.LIGHT_BAR && !lit ? UNLIT : -1);
+                    write(faces, poseStack.last(), consumer, light, overlay, lamp && !lit ? UNLIT : -1);
                 }
             }
             poseStack.popPose();
@@ -848,8 +856,10 @@ final class CustomCarModel extends CarModel {
 
     @Override
     public void renderGlow(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int light, int overlay) {
-        if (moves.isLit(PartSlot.LIGHT_BAR)) {
-            drawMovers(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay, false, true);
+        if (movers.stream().anyMatch(mover -> isLamp(mover) && moves.isLit(mover))) {
+            VertexConsumer lamps = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
+            drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, false, true);
+            drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, true, true);
         }
         if (sign != null && near) {
             String says = ((CustomCar) car).signText();

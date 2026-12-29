@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:smoke_screen"
+    },
+    "title": {
+      "translate": "advancements.reikocars.vanishing_act.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.vanishing_act.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "smoke_screen": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "smoke_screen"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "smoke_screen"
+    ]
+  ]
+}

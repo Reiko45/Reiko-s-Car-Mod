@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:fuse"
+    },
+    "title": {
+      "translate": "advancements.reikocars.thats_what_its_for.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.thats_what_its_for.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blew_fuse": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "blew_fuse"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blew_fuse"
+    ]
+  ]
+}

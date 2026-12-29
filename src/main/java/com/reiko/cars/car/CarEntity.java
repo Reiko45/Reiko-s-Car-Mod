@@ -39,6 +39,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -1955,6 +1956,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return 2.0F;
     }
 
+    /** What it sounds instead of an ordinary horn, if it has something else. */
+    @Nullable
+    protected SoundEvent otherHorn() {
+        return null;
+    }
+
     /** The horn, sent from the driver's key. */
     public void honk() {
         if (hornCooldown <= 0) {
@@ -1964,8 +1971,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 return;
             }
             hornCooldown = HORN_COOLDOWN;
-            level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN.get(), SoundSource.NEUTRAL, hornVolume(),
-                    hornPitch());
+            SoundEvent other = otherHorn();
+            level().playSound(null, getX(), getY(), getZ(), other == null ? ModSounds.HORN.get() : other, SoundSource.NEUTRAL, hornVolume(),
+                    other == null ? hornPitch() : 1.0F);
         }
     }
 

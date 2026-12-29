@@ -179,6 +179,47 @@ public final class OpenState implements Leaf.Openings {
         }
     }
 
+    /** Whether any of its doors is open. */
+    public boolean anyDoor() {
+        return (car.openFlags() & 15) != 0;
+    }
+
+    /**
+     * Something wired to a switch opens {@code what}, or shuts it: doors, a top, headlights that hide or a wing. (The current for it is the
+     * circuit's to find.) Nothing happens if it's going too fast for that.
+     */
+    public void motor(Opens what, boolean open) {
+        if (!has(what)) {
+            return;
+        }
+        switch (what) {
+            case TOP -> {
+                CustomPart top = car.build().part(PartSlot.ROOF);
+                if (isOpen(what) != open && !(top.isConvertible() && car.roadSpeed() > SLOW)) {
+                    set(what, open);
+                    noise(PartSlot.ROOF, top.isConvertible() ? ModSounds.TOP_MOTOR.get() : ModSounds.SERVO.get(), 0.7F, open ? 1.0F : 1.05F);
+                }
+            }
+            case LIGHT_L, LIGHT_R -> {
+                lights = open;
+                ran = car.isEngineRunning();
+                moveLights(open);
+            }
+            case WING -> {
+                car.setOpenFlags(open ? car.openFlags() | WING_HELD : car.openFlags() & ~WING_HELD);
+                moveWing(open || pace > WING_UP);
+            }
+            case DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR -> {
+                if (isOpen(what) != open && !(open && car.roadSpeed() > SLOW)) {
+                    set(what, open);
+                    noise(PartSlot.DOORS.get(what.ordinal()), open ? ModSounds.DOOR_POP.get() : ModSounds.DOOR_SHUT.get(), 0.7F, 1.0F);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
     private boolean isBus() {
         return car.carType().isBusFrame();
     }

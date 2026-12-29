@@ -168,7 +168,7 @@ final class Bodywork {
             return form.half() == Half.WHOLE && !com.reiko.cars.wild.Tracks.joined(front, 0.0F, rear, 0.0F).isEmpty();
         }
         if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER
-                || slot == PartSlot.SLEEPER) {
+                || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA) {
             return behind && rear.has(slot);
         }
         if (slot == PartSlot.CAB_LIGHTS) {

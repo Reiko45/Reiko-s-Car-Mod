@@ -23,6 +23,7 @@ import com.reiko.cars.wild.Crushing;
 import com.reiko.cars.wild.JetRun;
 import com.reiko.cars.wild.Ride;
 import com.reiko.cars.wild.Tracks;
+import com.reiko.cars.wiring.Device;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -97,6 +98,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What's open on it (see {@link OpenState}). */
     private static final EntityDataAccessor<Integer> DATA_OPEN = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
+    /** How it's wired up; which of its switches (and whatever else turns a circuit on) are on, a bit for each; and what has current to it now. */
+    private static final EntityDataAccessor<com.reiko.cars.wiring.Wiring> DATA_WIRING = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.WIRING);
+    private static final EntityDataAccessor<Integer> DATA_SOURCES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_POWERED = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
@@ -145,6 +151,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private float plowUpO;
 
     private final OpenState open = new OpenState(this);
+    private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
+    /** On its driver's client: what had current a tick ago. */
+    private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
     /** On a client: how fast its engine's turning, for the sound of it. */
     private final com.reiko.cars.sound.Revs revs = new com.reiko.cars.sound.Revs();
@@ -193,6 +202,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_JET, (byte) 0);
         builder.define(DATA_OPEN, 0);
         builder.define(DATA_SOUND, (byte) 0);
+        builder.define(DATA_WIRING, com.reiko.cars.wiring.Wiring.NONE);
+        builder.define(DATA_SOURCES, 0);
+        builder.define(DATA_POWERED, 0);
     }
 
     // ---- what's on it ----
@@ -1081,20 +1093,19 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         };
     }
 
-    @Override
-    public void honk() {
-        super.honk();
-        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
-        if (roof != null && roof.stat("horn") > 1.0F && getControllingPassenger() instanceof ServerPlayer driver) {
-            com.reiko.cars.advancement.CarAdvancements.award(driver, "train_horn");
-        }
-    }
-
     /** (A locomotive's can be heard from the next town.) */
     @Override
     protected float hornVolume() {
         CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
         return roof == null || roof.stat("horn") <= 0.0F ? super.hornVolume() : roof.stat("horn") > 1.0F ? 8.0F : 4.0F;
+    }
+
+    /** (Trumpets on the roof blow by themselves, on air: they need no wiring.) */
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent otherHorn() {
+        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
+        return roof == null || roof.stat("horn") <= 0.0F ? null : roof.stat("horn") > 1.0F ? ModSounds.HORN_TRAIN_BLAST.get() : ModSounds.HORN_AIR_BLAST.get();
     }
 
     @Override
@@ -1297,7 +1308,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** Whether its light bar's switched on, and has something to burn on. */
     public boolean isBarLit() {
-        return addOn(BAR_LIT) && build().has(PartSlot.LIGHT_BAR) && (build().part(PartSlot.LIGHT_BAR).stat("current") <= 0.0F || hasCurrent());
+        return (addOn(BAR_LIT) || isPowered(Device.LIGHT_BAR)) && build().has(PartSlot.LIGHT_BAR) && (build().part(PartSlot.LIGHT_BAR).stat("current") <= 0.0F || hasCurrent());
     }
 
     /** Switches its light bar on or off. */
@@ -1319,12 +1330,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected double longBeam() {
-        return isBarLit() ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
+        double bar = isBarLit() ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
+        return isPowered(Device.LIGHTS) ? Math.max(bar, build().part(PartSlot.GADGET_LIGHTS).stat("beam")) : bar;
     }
 
     @Override
     protected boolean flashesAmber() {
-        return isBarLit() && build().part(PartSlot.LIGHT_BAR).stat("amber") > 0.0F;
+        return isBarLit() && build().part(PartSlot.LIGHT_BAR).stat("amber") > 0.0F
+                || isPowered(Device.LIGHTS) && build().part(PartSlot.GADGET_LIGHTS).stat("beam") <= 0.0F;
     }
 
     /** Whether there's enough in its battery to run what's bolted on to it, and start it afterwards. */
@@ -1363,6 +1376,131 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             default -> {
             }
         }
+    }
+
+    // ---- what it's wired up to do: see the wiring package ----
+
+    public com.reiko.cars.wiring.Wiring wiring() {
+        return entityData.get(DATA_WIRING);
+    }
+
+    public void setWiring(com.reiko.cars.wiring.Wiring wiring) {
+        entityData.set(DATA_WIRING, wiring);
+    }
+
+    /** Its switches, and what current gets where, on the server. */
+    public com.reiko.cars.wiring.CarWiring electrics() {
+        return electrics;
+    }
+
+    /** Whether {@code source} is on: a switch, or the brakes, say. */
+    public boolean isOn(com.reiko.cars.wiring.Source source) {
+        return (entityData.get(DATA_SOURCES) & source.bit()) != 0;
+    }
+
+    public void setSources(int on) {
+        entityData.set(DATA_SOURCES, on);
+    }
+
+    /** Whether there's current to {@code device} right now, through one of its circuits. (What's no longer on it has none.) */
+    public boolean isPowered(Device device) {
+        return (entityData.get(DATA_POWERED) & device.bit()) != 0 && (device.slot == null || build().has(device.slot));
+    }
+
+    public void setPowered(int devices) {
+        entityData.set(DATA_POWERED, devices);
+    }
+
+    /** Whether {@code device}, which moves, is out: open, up or on. */
+    public boolean isOut(Device device) {
+        return switch (device) {
+            case HAZARDS -> signal() == com.reiko.cars.car.CarSignals.HAZARDS;
+            case DOORS_LEFT -> open.isOpen(Leaf.Opens.DOOR_FL) || open.isOpen(Leaf.Opens.DOOR_RL);
+            case DOORS_RIGHT -> open.isOpen(Leaf.Opens.DOOR_FR) || open.isOpen(Leaf.Opens.DOOR_RR);
+            case TRUNK -> isShowing();
+            case TOP -> open.isOpen(Leaf.Opens.TOP);
+            case POP_UPS -> open.isOpen(Leaf.Opens.LIGHT_L);
+            case WING -> open.isWingHeld();
+            case VALVE -> isValveOpen();
+            case PLOW -> isPlowDown();
+            default -> false;
+        };
+    }
+
+    /** Current gets to {@code device}, or stops, and it goes the way that has it, if it can right now. On the server. */
+    public void work(Device device, boolean out) {
+        switch (device) {
+            case HAZARDS -> setSignal(out ? com.reiko.cars.car.CarSignals.HAZARDS : com.reiko.cars.car.CarSignals.OFF);
+            case DOORS_LEFT, DOORS_RIGHT -> {
+                if (out || build().part(PartSlot.DOOR_OPENERS).stat("shuts") > 0.0F) {
+                    boolean left = device == Device.DOORS_LEFT;
+                    open.motor(left ? Leaf.Opens.DOOR_FL : Leaf.Opens.DOOR_FR, out);
+                    open.motor(left ? Leaf.Opens.DOOR_RL : Leaf.Opens.DOOR_RR, out);
+                }
+            }
+            case TRUNK -> {
+                if (out != isShowing() && !(out && (isMoving() || isPassenger() || isOnDyno()))) {
+                    show(out);
+                }
+            }
+            case TOP -> open.motor(Leaf.Opens.TOP, out);
+            case POP_UPS -> open.motor(Leaf.Opens.LIGHT_L, out);
+            case WING -> open.motor(Leaf.Opens.WING, out);
+            case VALVE -> {
+                setSounds(VALVE_OPEN, out);
+                Vec3 at = partPosition(PartSlot.MUFFLER);
+                level().playSound(null, at.x, at.y, at.z, SoundEvents.COPPER_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 0.5F, out ? 1.6F : 1.2F);
+            }
+            case PLOW -> movePlow();
+            case HOP_FRONT, HOP_BACK -> {
+                if (out && canHop()) {
+                    entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | (device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK) | Math.round(Stance.HOP * 16.0F) << 8);
+                    hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, Stance.HOP);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Hops that come of a switch: its driver's client is the one that moves it, so that has to see them for itself. */
+    private void hopByWire() {
+        int now = entityData.get(DATA_POWERED);
+        int came = now & ~poweredBefore;
+        poweredBefore = now;
+        for (Device device : new Device[] {Device.HOP_FRONT, Device.HOP_BACK}) {
+            if ((came & device.bit()) != 0 && canHop()) {
+                stance.hop(device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK, Stance.HOP);
+                hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, Stance.HOP);
+            }
+        }
+    }
+
+    /** The button on the wheel. With other horns wired to that, it's them it sounds, and not the one it came with. */
+    @Override
+    public void honk() {
+        if (!wiring().runs(this, Device.HORN, com.reiko.cars.wiring.Source.HORN_BUTTON) || !build().has(PartSlot.HORN) || !hasCurrent()) {
+            soundOwnHorn();
+        }
+    }
+
+    /** The one it came with, or what's on its roof. */
+    public void soundOwnHorn() {
+        super.honk();
+        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
+        if (roof != null && roof.stat("horn") > 1.0F && getControllingPassenger() instanceof ServerPlayer driver) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "train_horn");
+        }
+    }
+
+    @Override
+    public boolean toggleLock(ServerPlayer player) {
+        boolean before = isLocked();
+        boolean done = super.toggleLock(player);
+        if (done && isLocked() != before) {
+            electrics.fob(before);
+        }
+        return done;
     }
 
     // ---- shifting it yourself ----
@@ -1949,6 +2087,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     protected void afterDriving(double blocks) {
         moved = blocks;
         open.tick(blocks);
+        electrics.tick();
         followGears(blocks);
         swing(false);
         if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
@@ -2151,6 +2290,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!own) {
             followGears(displaySpeed());
         }
+        if (own) {
+            hopByWire();
+        }
         swing(own);
         scrape();
         runWild();
@@ -2253,6 +2395,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!build().has(PartSlot.UNDERGLOW)) {
             return false;
         }
+        if (wiring().runs(this, Device.UNDERGLOW)) {
+            return isPowered(Device.UNDERGLOW); // (on a switch, it's that that says)
+        }
         if (isEngineRunning()) {
             return true;
         }
@@ -2348,6 +2493,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (past() != Past.NEW) {
             stack.set(ModDataComponents.PAST.get(), past());
         }
+        if (!wiring().isNone()) {
+            stack.set(ModDataComponents.WIRING.get(), wiring());
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
@@ -2355,6 +2503,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setBuild(stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY));
         setFrameRust(stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN));
         setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
+        setWiring(stack.getOrDefault(ModDataComponents.WIRING.get(), com.reiko.cars.wiring.Wiring.NONE));
         if (build().has(PartSlot.BATTERY)) {
             setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
         }
@@ -2387,6 +2536,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (openFlags() != 0) {
             tag.putInt("Open", openFlags());
         }
+        if (!wiring().isNone()) {
+            com.reiko.cars.wiring.Wiring.CODEC.encodeStart(NbtOps.INSTANCE, wiring()).result().ifPresent(saved -> tag.put("Wiring", saved));
+        }
+        if (electrics.thrown() != 0) {
+            tag.putInt("Switches", electrics.thrown());
+        }
     }
 
     @Override
@@ -2407,5 +2562,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));
         entityData.set(DATA_STANCE, tag.getInt("Stance"));
         setOpenFlags(tag.getInt("Open"));
+        setWiring(tag.contains("Wiring") ? com.reiko.cars.wiring.Wiring.CODEC.parse(NbtOps.INSTANCE, tag.get("Wiring")).resultOrPartial().orElse(com.reiko.cars.wiring.Wiring.NONE)
+                : com.reiko.cars.wiring.Wiring.NONE);
+        electrics.setThrown(tag.getInt("Switches"));
     }
 }

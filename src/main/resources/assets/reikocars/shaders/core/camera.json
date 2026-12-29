@@ -1,0 +1,13 @@
+{
+  "vertex": "reikocars:camera",
+  "fragment": "reikocars:camera",
+  "samplers": [
+    { "name": "Sampler0" }
+  ],
+  "uniforms": [
+    { "name": "Mode", "type": "float", "count": 1, "values": [ 2.0 ] },
+    { "name": "Clock", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "Warm", "type": "float", "count": 1, "values": [ 1.0 ] },
+    { "name": "Size", "type": "float", "count": 2, "values": [ 400.0, 224.0 ] }
+  ]
+}

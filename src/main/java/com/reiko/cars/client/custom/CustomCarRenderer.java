@@ -56,6 +56,9 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             if (car.build().has(PartSlot.JET)) {
                 JetFlame.draw(car, partialTick, poseStack, buffers);
             }
+            com.reiko.cars.client.wiring.PanelView.draw(car, partialTick, poseStack, buffers, light, distance);
+            com.reiko.cars.client.wiring.CameraView.drawOnDash(car, partialTick, poseStack, buffers, light, distance);
+            com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);
             poseStack.popPose();
         }
         poseStack.popPose();
@@ -129,8 +132,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
 
         /** (An amber one goes on and off.) */
         @Override
-        public boolean isLit(PartSlot slot) {
-            return slot == PartSlot.LIGHT_BAR && car.isBarLit() && (car.build().part(slot).stat("amber") <= 0.0F || (car.tickCount / 7) % 2 == 0);
+        public boolean isLit(CustomCarModel.Mover lamp) {
+            if (lamp.slot() == PartSlot.GADGET_LIGHTS) {
+                return com.reiko.cars.client.wiring.GadgetGlare.isLit(car, lamp.part(), lamp.hinge()[0], lamp.hinge()[2]);
+            }
+            return car.isBarLit() && (car.build().part(PartSlot.LIGHT_BAR).stat("amber") <= 0.0F || (car.tickCount / 7) % 2 == 0);
         }
     }
 

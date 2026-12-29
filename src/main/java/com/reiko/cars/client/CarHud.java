@@ -377,9 +377,16 @@ public final class CarHud implements LayeredDraw.Layer {
     private record Hint(Component text, int color) {
     }
 
+    private static boolean isShowingSwitches(CarEntity car) {
+        return car instanceof com.reiko.cars.custom.CustomCar custom && com.reiko.cars.wiring.Wiring.switches(custom) > 0 && com.reiko.cars.client.wiring.WiringClient.isHandy();
+    }
+
     /** The lines over the dashboard, nearest it first. */
     private static List<Hint> hints(Minecraft minecraft, CarEntity car) {
         List<Hint> hints = new java.util.ArrayList<>();
+        if (isShowingSwitches(car)) {
+            return hints; // (they'd be in each other's way)
+        }
         boolean driving = car.getControllingPassenger() == minecraft.player;
         if (car.carType().runsRoutes()) {
             int route = car.busRoute();
@@ -432,6 +439,10 @@ public final class CarHud implements LayeredDraw.Layer {
                 hints.add(new Hint(Component.translatable(!truck.isJetLit() ? "hud.reikocars.jet" : truck.jet().spool(1.0F) < 0.98F ? "hud.reikocars.jet_winding"
                         : "hud.reikocars.jet_lit", ReikoCarsClient.JET.getTranslatedKeyMessage(), minecraft.options.keyUp.getTranslatedKeyMessage(),
                         Math.round(truck.jet().spool(1.0F) * 100.0F)), truck.isJetLit() ? 0xFFFFA040 : 0xC0FFFFFF));
+            }
+            if (com.reiko.cars.wiring.Wiring.switches(truck) > 0) {
+                hints.add(new Hint(Component.translatable("hud.reikocars.wired_switches", com.reiko.cars.client.wiring.WiringClient.SWITCHES.getTranslatedKeyMessage(),
+                        com.reiko.cars.wiring.Wiring.switches(truck) % 10), 0xC0FFFFFF));
             }
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
@@ -509,6 +520,9 @@ public final class CarHud implements LayeredDraw.Layer {
 
     /** How far up the action bar goes to clear the lines over the dashboard, when the dashboard sits beside the hotbar. */
     public static int actionBarRaise(Minecraft minecraft, CarEntity car) {
+        if (isShowingSwitches(car)) {
+            return com.reiko.cars.wiring.Wiring.switches((com.reiko.cars.custom.CustomCar) car) > 5 ? 62 : 36;
+        }
         int lines = hints(minecraft, car).size();
         return lines <= 1 ? 14 : 3 + 11 * lines;
     }

@@ -1,0 +1,46 @@
+{
+  "name": "Wiring It Up",
+  "icon": "reikocars:fuse_blade",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Fit a $(l)fuse box$() and a $(l)switch panel$() under the dash. Then click $(k:key.use) on the car with $(item)Wire Strippers$() in hand, or on the fuse box from the front seats.$(br2)On the left is what turns things on, on the right what they work, and the fuse box is in the middle. Pick a circuit, click one of each, and put in a fuse. Or drag the wires."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wiring_screen.png"
+      ],
+      "border": true,
+      "text": "Wire It For Me does it all at once."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wire",
+      "recipe2": "reikocars:wire_strippers"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fuse",
+      "recipe2": "reikocars:heavy_wire"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Switches:$() click $(k:key.use) on them, or hold $(k:key.reikocars.switches) and press a number.$(br2)Things the car does turn circuits on too: the brakes, reverse, the horn button, an open door, or its key.$(br2)Right-click a switch on the screen to label it, or make it $(l)spring back$(): then it's only on while you hold it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wiring_panel.png"
+      ],
+      "border": true,
+      "text": "Your own wires, in your own colors."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Amps:$() add up what a circuit draws. More than its fuse, and that $(l)blows$(). More than its wire, with a fuse in that lets it, and the wire smokes and $(l)burns through$(). Thin wire takes 15, heavy wire 40.$(br2)A copper ingot fits where a fuse goes, and never blows. Don't.$(br2)A $(l)Relay Box$() has breakers: click to reset them."
+    }
+  ]
+}

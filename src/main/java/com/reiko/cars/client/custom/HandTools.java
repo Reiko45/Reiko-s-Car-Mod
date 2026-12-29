@@ -93,7 +93,8 @@ public final class HandTools {
     }
 
     /** What a bare hand works. */
-    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.SLEEPER);
+    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.SLEEPER,
+            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL);
 
     /** (There's nothing to do to a headache rack.) */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
@@ -138,7 +139,8 @@ public final class HandTools {
         boolean wrench = WrenchItem.isWrench(held);
         boolean brush = held.getItem() instanceof WireBrushItem;
         boolean gun = held.getItem() instanceof SprayGunItem;
-        if (part == null && !wrench && !brush && !gun && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
+        boolean strippers = held.is(com.reiko.cars.registry.ModItems.WIRE_STRIPPERS.get());
+        if (part == null && !wrench && !brush && !gun && !strippers && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -151,6 +153,9 @@ public final class HandTools {
         }
         if (held.isEmpty()) {
             return withBareHands(minecraft, player, eye, way, reach);
+        }
+        if (strippers) {
+            return withStrippers(minecraft, eye, way, reach);
         }
         Workpiece car = null;
         List<Hit> hits = List.of();
@@ -274,6 +279,22 @@ public final class HandTools {
         return null;
     }
 
+    /** With wire strippers: anywhere on a car that's got something to wire up is as good as its fuse box. */
+    @Nullable
+    private static Target withStrippers(Minecraft minecraft, Vec3 eye, Vec3 way, double reach) {
+        Target best = null;
+        double nearest = Double.MAX_VALUE;
+        for (CustomCar car : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
+            PartSlot slot = car.build().has(PartSlot.FUSE_BOX) ? PartSlot.FUSE_BOX : PartSlot.SWITCH_PANEL;
+            List<Hit> on = car.build().has(slot) ? PartPicker.along(car, car.layout(), eye, way, reach) : List.of();
+            if (!on.isEmpty() && on.getFirst().distance() < nearest) {
+                nearest = on.getFirst().distance();
+                best = new Target(car, CustomCarActionPayload.USE, slot, null, null, 0, 1);
+            }
+        }
+        return best;
+    }
+
     /** What opens, on a custom car they're standing by and looking at, if that's the nearest thing on it; or null. */
     @Nullable
     static Hit opens(Minecraft minecraft) {
@@ -328,6 +349,7 @@ public final class HandTools {
                 yield List.of(Component.translatable(winch.isHandCranked() ? "custom.reikocars.panel.winch_crank" : truck.isReeling() ? "custom.reikocars.panel.winch_stop"
                         : "custom.reikocars.panel.winch_reel"), Component.translatable("custom.reikocars.panel.winch_unhook"));
             }
+            case FUSE_BOX, SWITCH_PANEL -> List.of(Component.translatable("custom.reikocars.panel.wiring"));
             case SUBWOOFER -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
             case SLEEPER -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
@@ -392,6 +414,10 @@ public final class HandTools {
         boolean fitting = at.action == CustomCarActionPayload.FIT;
         event.setSwingHand(!at.idle() && !(fitting && justFitted));
         if (at.idle() || fitting && (justFitted || at.slot == null)) {
+            return;
+        }
+        if (at.byHand() && (at.slot == PartSlot.FUSE_BOX || at.slot == PartSlot.SWITCH_PANEL)) {
+            com.reiko.cars.client.wiring.WiringScreen.open((CustomCar) at.car);
             return;
         }
         justFitted = fitting;

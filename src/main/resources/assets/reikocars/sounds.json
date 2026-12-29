@@ -464,5 +464,166 @@
       }
     ],
     "subtitle": "subtitles.reikocars.welder.halves_meet"
+  },
+  "car.horn_twin": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_twin",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_twin"
+  },
+  "car.horn_air": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_air",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_air"
+  },
+  "car.horn_train": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_train",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_train"
+  },
+  "car.horn_aooga": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_aooga",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_aooga"
+  },
+  "car.horn_musical": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_musical",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_musical"
+  },
+  "car.backup_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:backup_beep",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.backup_beep"
+  },
+  "car.sensor_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:sensor_beep",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "car.smoke_hiss": {
+    "sounds": [
+      {
+        "name": "reikocars:smoke_hiss",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.smoke_hiss"
+  },
+  "car.bubble_pops": {
+    "sounds": [
+      {
+        "name": "reikocars:bubble_pops",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.bubble_pops"
+  },
+  "car.switch_click": {
+    "sounds": [
+      {
+        "name": "reikocars:switch_click",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.switch_click"
+  },
+  "car.switch_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:switch_beep",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.switch_beep"
+  },
+  "car.fuse_blow": {
+    "sounds": [
+      {
+        "name": "reikocars:fuse_blow",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.fuse_blow"
+  },
+  "car.fuse_in": {
+    "sounds": [
+      {
+        "name": "reikocars:fuse_in",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.fuse_in"
+  },
+  "car.breaker_trip": {
+    "sounds": [
+      {
+        "name": "reikocars:breaker_trip",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.breaker_trip"
+  },
+  "car.wire_join": {
+    "sounds": [
+      {
+        "name": "reikocars:wire_join",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.wire_join"
+  },
+  "car.door_pop": {
+    "sounds": [
+      {
+        "name": "reikocars:door_pop",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.door_pop"
+  },
+  "car.horn_air_blast": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_air_blast",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_air_blast"
+  },
+  "car.horn_train_blast": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_train_blast",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_train_blast"
   }
 }

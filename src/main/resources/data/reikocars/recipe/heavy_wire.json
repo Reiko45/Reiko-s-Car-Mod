@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "c:leathers"
+    },
+    "W": {
+      "item": "reikocars:wire"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "WLW",
+    "WWW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "reikocars:heavy_wire"
+  }
+}

@@ -9,6 +9,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import com.reiko.cars.wild.Tracks;
+import com.reiko.cars.wiring.Circuit;
+import com.reiko.cars.wiring.Device;
+import com.reiko.cars.wiring.Source;
+import com.reiko.cars.wiring.Wiring;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -29,6 +33,7 @@ public final class Examples {
     private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
     private static final List<Wild> WILD = new ArrayList<>();
+    private static final List<Wild> WIRED = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -104,6 +109,31 @@ public final class Examples {
         wild("jet_car", CarType.SPORT_FRAME, 0x2A3FBF, "engine_v12 transmission_sequential pump_high_flow radiator_race exhaust_titanium diff_locking brake_ceramic "
                 + "tank_race front_wedge grille_closed lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon "
                 + "rear_fastback taillights_bar bumper_rear_sport skirts_sport mirror_race rim_forged tire_slick seat_race wheel_yoke dash_race jet_fighter");
+        wired("spy_car", CarType.SPORT_FRAME, 0x2B3138, "engine_v12 transmission_sequential pump_high_flow radiator_race exhaust_dual diff_locking brake_ceramic "
+                        + "alternator_high battery_heavy front_wedge grille_closed lights_shutter bumper_front_smooth hood_vented fenders_wide door_sculpted "
+                        + "windshield_tinted roof_hard rear_notchback taillights_bar bumper_rear_sport skirts_sport spoiler_active mirror_camera rim_mesh tire_sport "
+                        + "seat_leather wheel_sport dash_digital hinges_scissor muffler_valved underglow_neon#2A6BFF opener_motors fuse_relay switches_cockpit horn_twin "
+                        + "smoke_screen glight_strobe camera_night",
+                List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 7, Device.SMOKE),
+                        circuit(Source.SWITCH_2, 3, Device.LIGHTS), circuit(Source.SWITCH_3, 13, Device.DOORS_LEFT), circuit(Source.SWITCH_4, 10, Device.DOORS_RIGHT),
+                        circuit(Source.SWITCH_5, 1, Device.POP_UPS), circuit(Source.SWITCH_6, 4, Device.WING), circuit(Source.SWITCH_7, 9, Device.UNDERGLOW),
+                        circuit(Source.SWITCH_8, 5, Device.VALVE), circuit(Source.KEY_FOB, 0, Device.HAZARDS).withFlash(true)),
+                "Lose Them");
+        wired("party_van", CarType.VAN_FRAME, 0xE05A9C, "engine_v6 alternator_high battery_heavy radiator_large front_round grille_split lights_round bumper_front_chrome "
+                        + "hood_flat fenders_smooth door_two_tone windshield_split roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards "
+                        + "mirror_chrome rim_deep_dish tire_whitewall seat_tuck wheel_wood dash_wood underglow_rainbow speaker_lit#FFD54F sub_jukebox amp_tube "
+                        + "opener_motors fuse_relay switches_touch horn_musical smoke_bubbles glight_beacon camera_color",
+                List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 4, Device.HORN), circuit(Source.SWITCH_1, 3, Device.SMOKE),
+                        circuit(Source.SWITCH_2, 1, Device.LIGHTS), circuit(Source.SWITCH_3, 13, Device.DOORS_LEFT, Device.DOORS_RIGHT), circuit(Source.SWITCH_4, 10, Device.TRUNK),
+                        circuit(Source.SWITCH_5, 9, Device.TOP), circuit(Source.SWITCH_6, 6, Device.UNDERGLOW), circuit(Source.SWITCH_7, 4, Device.HAZARDS).withFlash(true)),
+                "Bubbles", "Beacon", "Doors", "Boom");
+        wired("trail_rig", CarType.HAULER_FRAME, 0x4F6B3A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four diff_locking exhaust_stacks "
+                        + "suspension_lift battery_heavy alternator_high front_boxy grille_billet lights_rally bumper_front_plow hood_louvered fenders_clad door_armored "
+                        + "windshield_visor roof_hard rear_bed taillights_trailer bumper_rear_steel skirts_rock mirror_truck cage_bar rim_beadlock tire_mud "
+                        + "seat_cloth lightbar_led winch_electric fuse_blade switches_rocker horn_train smoke_fog glight_rock#FF8A1E camera_color",
+                List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS),
+                        circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
+                "Rocks", "Roof", "Fog");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -136,14 +166,41 @@ public final class Examples {
     }
 
     /** One more, for what a frame can be made into. */
-    public record Wild(String id, CarType type, int color, Build build) {
+    public record Wild(String id, CarType type, int color, Build build, Wiring wiring) {
         public ItemStack stack() {
-            return Examples.stack(type, build, color);
+            ItemStack stack = Examples.stack(type, build, color);
+            if (!wiring.isNone()) {
+                stack.set(ModDataComponents.WIRING.get(), wiring);
+            }
+            return stack;
         }
     }
 
     private static void wild(String id, CarType type, int color, String parts) {
-        WILD.add(new Wild(id, type, color, build(type, color, parts)));
+        WILD.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
+        WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
+    }
+
+    /** A circuit with the wire and the fuse it needs: nothing here draws more than a train horn. */
+    private static Circuit circuit(Source source, int color, Device... devices) {
+        int bits = 0;
+        for (Device device : devices) {
+            bits |= device.bit();
+        }
+        boolean heavy = java.util.Arrays.stream(devices).anyMatch(device -> device == Device.HORN || device == Device.SMOKE || device == Device.TOP || device.slot == PartSlot.DOOR_OPENERS);
+        return new Circuit(source, bits, color, heavy, heavy ? 30 : 10, Circuit.State.OK, false);
+    }
+
+    /** Cars with a switch for everything, all wired up. */
+    public static List<Wild> wired() {
+        return List.copyOf(WIRED);
+    }
+
+    public static Wild wired(String id) {
+        return WIRED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars on tracks, cars that swim, and one with a jet on its back. */

@@ -141,7 +141,7 @@ def dash_digital(m, s):
     m.box("lights", d - 3.0, y - 0.4, 3.9, d + 3.0, y + 1.5, 4.15, {"*": M.black, "south": P.gauges("screen")}, rot=(-6, 0, 0), name="gauges")
     m.box("lights", d + 3.4, y - 0.4, 3.9, x * 0.45 - 0.3, y + 1.5, 4.15, {"*": M.black, "south": P.screen("map")}, rot=(-6, 0, 0), name="screen")
     m.box("lights", -x + 0.4, y - 1.6, 4.1, x - 0.4, y - 1.4, 4.3, M.flat((70, 160, 255), 0.02, edged=False), name="ambient_light", split=15)
-    m.box("trim", -1.6, y - 6.0, 3.4, 1.6, y - 2.0, 6.0, M.leather((52, 54, 60)), name="console")
+    m.box("trim", -1.6, y - 4.1, 3.4, 1.6, y - 2.0, 4.9, M.leather((52, 54, 60)), name="console")  # (no lower: a switch panel hangs there)
 
 
 def dash_race(m, s):

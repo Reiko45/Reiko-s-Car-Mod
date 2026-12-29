@@ -48,7 +48,10 @@ final class Underglow {
 
     /** At {@code time} ticks, in a car going {@code pace} of its top speed. */
     Underglow(Layout layout, Build build, float time, float pace) {
-        Fitted fitted = build.get(PartSlot.UNDERGLOW);
+        this(layout, build.get(PartSlot.UNDERGLOW), time, pace);
+    }
+
+    private Underglow(Layout layout, Fitted fitted, float time, float pace) {
         int light = Fitted.glow(fitted.color());
         this.layout = layout;
         this.mode = (int) fitted.part().stat("glow");
@@ -110,9 +113,19 @@ final class Underglow {
 
     /** Lights up the ground under and around {@code car}, if its underglow's on. {@code pose} is at the car's place, not turned. */
     static void drawOnGround(CustomCar car, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, double distance) {
-        if (distance > GROUND_DISTANCE || !car.build().has(PartSlot.UNDERGLOW) || !car.isGlowing()) {
+        if (distance > GROUND_DISTANCE) {
             return;
         }
+        if (car.build().has(PartSlot.UNDERGLOW) && car.isGlowing()) {
+            drawOnGround(of(car, partialTick), car, yaw, partialTick, pose, buffers, distance);
+        }
+        // Rock lights do the same, from under the sills.
+        if (car.isPowered(com.reiko.cars.wiring.Device.LIGHTS) && car.build().has(PartSlot.GADGET_LIGHTS, "glight_rock")) {
+            drawOnGround(new Underglow(car.layout(), car.build().get(PartSlot.GADGET_LIGHTS), 0.0F, 0.0F), car, yaw, partialTick, pose, buffers, distance);
+        }
+    }
+
+    private static void drawOnGround(Underglow glow, CustomCar car, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, double distance) {
         Level level = car.level();
         double cx = Mth.lerp(partialTick, car.xOld, car.getX());
         double cy = Mth.lerp(partialTick, car.yOld, car.getY());
@@ -120,7 +133,6 @@ final class Underglow {
         // It's there in the daytime too, but the sun, or a lamp, all but drowns it.
         float light = Math.max(car.daylight(), 0.8F * level.getBrightness(LightLayer.BLOCK, car.blockPosition().above()) / 15.0F);
         float strength = (1.0F - 0.72F * light) * 0.62F * (float) Math.min(1.0, (GROUND_DISTANCE - distance) / 8.0);
-        Underglow glow = of(car, partialTick);
         float sin = Mth.sin(yaw * Mth.DEG_TO_RAD);
         float cos = Mth.cos(yaw * Mth.DEG_TO_RAD);
         double reach = Math.hypot(car.frame().width + REACH, Math.max(car.frame().tail, -car.frame().nose) + REACH) / 16.0;

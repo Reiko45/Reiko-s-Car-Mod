@@ -125,6 +125,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Past>> PAST = COMPONENTS.registerComponentType("past",
             builder -> builder.persistent(com.reiko.cars.custom.Past.CODEC).networkSynchronized(com.reiko.cars.custom.Past.STREAM_CODEC));
 
+    /** How a picked-up custom car's wired up. Missing means it isn't. */
+    public static final Supplier<DataComponentType<com.reiko.cars.wiring.Wiring>> WIRING = COMPONENTS.registerComponentType("wiring",
+            builder -> builder.persistent(com.reiko.cars.wiring.Wiring.CODEC).networkSynchronized(com.reiko.cars.wiring.Wiring.STREAM_CODEC).cacheEncoding());
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

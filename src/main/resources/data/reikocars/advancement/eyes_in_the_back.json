@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:camera_color"
+    },
+    "title": {
+      "translate": "advancements.reikocars.eyes_in_the_back.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.eyes_in_the_back.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "backup_camera": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "backup_camera"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "backup_camera"
+    ]
+  ]
+}

@@ -129,6 +129,11 @@ CROPS = {
     'moving_doors': ('moving_12_three', 100, 170, 480, 370, 474, 170, 854, 370),  # -Pshowcase=moving:poses,keys, and badges:screen,hero
     'moving_top': ('moving_13_top_13', 285, 120, 665, 470),
     'moving_wink': ('moving_19_wink_3', 300, 170, 600, 410),
+    'wiring_screen': ('wiring_30_screen', 315, 5, 840, 345),  # -Pshowcase=wiring:guide,camera
+    'wiring_panel': ('wiring_31_panel', 390, 150, 720, 480),
+    'wiring_smoke': ('wiring_32_smoke', 210, 120, 850, 420),
+    'wiring_lights': ('wiring_33_lights', 60, 120, 660, 390),
+    'wiring_camera': ('wiring_06_camera_1_c', 12, 53, 324, 237),
     'badge_screen': ('badges_04_viper', 90, 0, 766, 480),
     'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
     'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop

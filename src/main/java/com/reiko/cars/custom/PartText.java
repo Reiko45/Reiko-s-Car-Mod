@@ -218,6 +218,7 @@ public final class PartText {
         }
         wild(out, part, good);
         sound(out, part);
+        wired(out, part);
         if (part.stat("up") > 0) {
             line(out, "adjusts");
         }
@@ -260,6 +261,41 @@ public final class PartText {
             }
             if (part.stat("lit") > 0) {
                 line(out, part.isLight() ? "lit" : "lit_own");
+            }
+        }
+    }
+
+    /** What a fuse box, a switch panel, or something to wire to them does. */
+    private static void wired(List<Component> out, CustomPart part) {
+        if (part.group() != PartKind.Group.WIRING) {
+            return;
+        }
+        if (part.stat("circuits") > 0) {
+            line(out, "circuits", (int) part.stat("circuits"));
+            line(out, part.stat("breakers") > 0 ? "breakers" : "fuses");
+        }
+        if (part.stat("switches") > 0) {
+            line(out, "switches", (int) part.stat("switches"));
+        }
+        if (part.stat("amps") > 0) {
+            line(out, "draws", (int) part.stat("amps"));
+        }
+        if (part.stat("beam") > 0) {
+            line(out, "beam", (int) part.stat("beam"));
+        }
+        if (part.stat("hides") > 0) {
+            line(out, "hides");
+        }
+        if (part.kind() == PartKind.HORN && !part.is("horn_beeper")) {
+            line(out, "scares", Math.round(part.stat("loud") * 4.0F));
+        }
+        if (part.kind() == PartKind.DOOR_OPENERS) {
+            line(out, part.stat("shuts") > 0 ? "opens_shuts" : "opens_only");
+        }
+        if (part.kind() == PartKind.BACKUP_CAMERA) {
+            line(out, "sees_" + (int) part.stat("sees"));
+            if (part.stat("beeps") > 0) {
+                line(out, "beeps");
             }
         }
     }

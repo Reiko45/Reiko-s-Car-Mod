@@ -16,6 +16,9 @@ public final class ModParticles {
     /** Off a tire that's sliding or spinning: it comes up thick and white, spreads out and hangs there. */
     public static final Supplier<SimpleParticleType> TIRE_SMOKE = PARTICLES.register("tire_smoke", () -> new SimpleParticleType(false));
 
+    /** Out of a bubble machine: it drifts about, and pops. */
+    public static final Supplier<SimpleParticleType> SOAP_BUBBLE = PARTICLES.register("soap_bubble", () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 }

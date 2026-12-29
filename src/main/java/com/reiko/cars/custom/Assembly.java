@@ -113,6 +113,14 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.CAB_LIGHTS));
                 }
             }
+            case GADGET_LIGHTS -> {
+                if (part.is("glight_beacon") && !build.isCovered()) {
+                    return Component.translatable("custom.reikocars.no_roof");
+                }
+                if (part.is("glight_search") && !build.has(PartSlot.WINDSHIELD)) {
+                    return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.WINDSHIELD));
+                }
+            }
             case TOW_GEAR -> {
                 if (part.stat("fifth") > 0.0F && frame.places("fifth_wheel").isEmpty()) {
                     return Component.translatable("custom.reikocars.no_place", part.displayName());
@@ -249,6 +257,9 @@ public final class Assembly {
         }
         if (slot == PartSlot.ROOF && build.has(PartSlot.DOOR_HINGES) && build.part(PartSlot.DOOR_HINGES).stat("swing") == Leaves.GULLWING) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.DOOR_HINGES));
+        }
+        if (slot == PartSlot.ROOF && build.has(PartSlot.GADGET_LIGHTS, "glight_beacon") || slot == PartSlot.WINDSHIELD && build.has(PartSlot.GADGET_LIGHTS, "glight_search")) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GADGET_LIGHTS));
         }
         return reachable(frame, build, slot);
     }

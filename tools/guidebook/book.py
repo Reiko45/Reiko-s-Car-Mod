@@ -847,6 +847,34 @@ entry('custom', 'moving', 'Doors, Tops and Wings', 'reikocars:hinges_scissor', [
          f'stands on end when you brake hard. {K("wing")} keeps it up.'),
     image('moving_wink', 'Evening.'),
 ], sort=7)
+entry('custom', 'wiring', 'Wiring It Up', 'reikocars:fuse_blade', [
+    text(f'Fit a $(l)fuse box$() and a $(l)switch panel$() under the dash. Then click {USE} on the car with $(item)Wire Strippers$() in hand, or on the fuse box from '
+         'the front seats.$(br2)On the left is what turns things on, on the right what they work, and the fuse box is in the middle. Pick a circuit, click '
+         'one of each, and put in a fuse. Or drag the wires.'),
+    image('wiring_screen', 'Wire It For Me does it all at once.'),
+    craft('wire', 'wire_strippers'),
+    craft('fuse', 'heavy_wire'),
+    text(f'$(l)Switches:$() click {USE} on them, or hold {K("switches")} and press a number.$(br2)Things the car does turn circuits on too: the brakes, reverse, the horn '
+         'button, an open door, or its key.$(br2)Right-click a switch on the screen to label it, or make it $(l)spring back$(): then it\'s only on while you '
+         'hold it.'),
+    image('wiring_panel', 'Your own wires, in your own colors.'),
+    text('$(l)Amps:$() add up what a circuit draws. More than its fuse, and that $(l)blows$(). More than its wire, with a fuse in that lets it, and the wire '
+         'smokes and $(l)burns through$(). Thin wire takes 15, heavy wire 40.$(br2)A copper ingot fits where a fuse goes, and never blows. Don\'t.$(br2)A '
+         '$(l)Relay Box$() has breakers: click to reset them.'),
+], sort=7)
+entry('custom', 'gadgets', 'Gadgets and Cameras', 'reikocars:horn_train', [
+    text('What to put on the ends of the wires:$(li)$(l)Horns:$() aooga, musical, air or train. On the horn button they take over from the car\'s own. Loud ones clear '
+         'the road$(li)$(l)Smoke:$() any color, fog, bubbles, or a $(l)Smoke Screen$() that loses mobs behind you$(li)$(l)Lights:$() a beacon, a spotlight, rock '
+         'lights or strobes$(li)$(l)Door openers:$() poppers, or motors that shut them too'),
+    image('wiring_smoke', 'Dye the machine for the color.'),
+    text('$(l)Already in the car:$() a switch can also work the roof, pop-up lights, an active wing, a valved muffler, a light bar, underglow, a plow, the '
+         'trunk show and hydraulics.$(br2)Set a circuit to $(l)blink$() for lights that flash.$(br2)Dye Rock Lights and a Smoke Machine any color.'),
+    image('wiring_lights', 'Rock lights, and a spotlight.'),
+    text('$(l)Backup cameras:$() wire one to $(l)Reverse$(). The picture\'s live, on the dash and at the side of your screen. Lines bend the way you\'ll go: '
+         'stop at the red one. It beeps faster the closer you get.$(br2)The $(l)Old Tube$() warms up first, $(l)Night Vision$() sees in the dark, and $(l)Parking '
+         'Sensors$() only have lamps.'),
+    image('wiring_camera', 'Mind the cow.'),
+], sort=7)
 entry('custom', 'badges', 'Your Own Badge', 'reikocars:badge', [
     text(f'Start a make of your own: draw a $(item)Badge$(), and put it on your cars. Custom ones, motorcycles, and the ready-made ones '
          f'too.$(br2)Click {USE} in the air with blank badges to draw on them. Pick a shape, an emblem, a few letters, or draw it all '
