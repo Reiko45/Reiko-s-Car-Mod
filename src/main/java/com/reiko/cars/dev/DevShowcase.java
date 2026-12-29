@@ -3247,7 +3247,7 @@ public final class DevShowcase {
         at(513, mc -> mc.stop());
     }
 
-    // ---- drifting: ./gradlew runClient -Pshowcase=drift[:drive,hold,side,grass,doughnuts,custom,bike,seat,crash] ----
+    // ---- drifting: ./gradlew runClient -Pshowcase=drift[:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash] ----
 
     private static CarEntity drifter;
 
@@ -3368,6 +3368,31 @@ public final class DevShowcase {
             at(t, mc -> drifter(mc, CarType.SPORT_BIKE, 0.5, -45.0, 0.0F));
             at(t + 8, mc -> turnHead(mc, 0.0F, 14.0F));
             t = driven(t + 10, "bike", "w:36 a_:8 aw:40 :10", 60, 80) + 10;
+        }
+        if (which.contains("types")) {
+            // All sorts, for the numbers in the log.
+            for (CarType type : new CarType[] {CarType.SEDAN, CarType.CITY_BUS, CarType.SEMI_TRUCK, CarType.FARM_TRACTOR, CarType.DIRT_BIKE}) {
+                at(t, mc -> drifter(mc, type, 0.5, -45.0, 0.0F));
+                at(t + 8, mc -> turnHead(mc, 0.0F, 16.0F));
+                t = driven(t + 10, type.id(), "w:60 a_:8 aw:30 :30", 85) + 10;
+            }
+        }
+        if (which.contains("rain") || which.contains("snow")) {
+            for (boolean snow : which.contains("rain") && which.contains("snow") ? new boolean[] {false, true} : new boolean[] {which.contains("snow")}) {
+                at(t, mc -> {
+                    drifter(mc, CarType.SPORTS_CAR, 0.5, -45.0, 0.0F);
+                    server(mc, player -> {
+                        player.serverLevel().setWeatherParameters(0, 12000, !snow, false);
+                        for (int x = -45; snow && x <= 75; x++) {
+                            for (int z = -60; z <= 90; z++) {
+                                player.serverLevel().setBlock(new BlockPos(x, -60, z), Blocks.SNOW.defaultBlockState(), 2);
+                            }
+                        }
+                    });
+                });
+                at(t + 8, mc -> turnHead(mc, 0.0F, 16.0F));
+                t = driven(t + 10, snow ? "snow" : "rain", "w:60 a_:8 aw:40 dw:30 :40", 90, 130) + 10;
+            }
         }
         if (which.contains("seat")) {
             // From the driver's seat.

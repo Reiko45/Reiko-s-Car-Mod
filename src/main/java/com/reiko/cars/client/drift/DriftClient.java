@@ -19,11 +19,13 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -164,7 +166,8 @@ public final class DriftClient {
             Vec3 ground = hit.getLocation();
             BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
             BlockState on = minecraft.level.getBlockState(BlockPos.containing(ground.x, ground.y + 0.05, ground.z));
-            Ground kind = road == RoadWeather.Condition.SNOW || road == RoadWeather.Condition.ICE || on.is(net.minecraft.world.level.block.Blocks.SNOW) ? Ground.SLICK
+            boolean snowy = on.is(Blocks.SNOW);
+            Ground kind = road == RoadWeather.Condition.SNOW || road == RoadWeather.Condition.ICE || snowy ? Ground.SLICK
                     : state.is(CarEntity.OFF_ROAD) ? Ground.SOFT : Ground.HARD;
             float width = width(car, hub);
             if (kind != Ground.SLICK) {
@@ -173,7 +176,7 @@ public final class DriftClient {
             if (kind == Ground.HARD) {
                 smoke(minecraft, car, random, ground, wheel, width, hard * (wet ? 0.3F : 1.0F), burning);
             } else {
-                dirt(minecraft, car, random, ground, state, hard, burning, !wet && kind == Ground.SOFT);
+                dirt(minecraft, car, random, ground, snowy ? on : state, hard, burning, !wet && (kind == Ground.SOFT || snowy));
             }
         }
         if (any) {
@@ -211,6 +214,9 @@ public final class DriftClient {
 
     /** The color of the dust off {@code ground}. */
     private static int dust(Minecraft minecraft, BlockState ground, BlockPos at) {
+        if (ground.is(Blocks.SNOW)) {
+            return 0xFFFFFF;
+        }
         int color = ground.is(BlockTags.DIRT) ? 0x8E7252 : ground.getMapColor(minecraft.level, at).col;
         // (Paler than what it's off, as dust is.)
         return ((color >> 16 & 255) * 3 + 200) / 4 << 16 | ((color >> 8 & 255) * 3 + 192) / 4 << 8 | ((color & 255) * 3 + 178) / 4;
@@ -219,7 +225,8 @@ public final class DriftClient {
     private static void dirt(Minecraft minecraft, CarEntity car, RandomSource random, Vec3 at, BlockState ground, float hard, boolean burning, boolean dry) {
         Vec3 way = car.position().subtract(car.xo, car.yo, car.zo);
         Vec3 back = car.forward().scale(burning ? -0.16 : -0.06);
-        BlockParticleOption bits = new BlockParticleOption(ParticleTypes.BLOCK, ground);
+        boolean snow = ground.is(Blocks.SNOW);
+        ParticleOptions bits = snow ? ParticleTypes.SNOWFLAKE : new BlockParticleOption(ParticleTypes.BLOCK, ground);
         for (int i = 0; i < 1 + (int) (hard * 4.0F); i++) {
             minecraft.level.addParticle(bits, at.x + (random.nextDouble() - 0.5) * 0.4, at.y + 0.1, at.z + (random.nextDouble() - 0.5) * 0.4, way.x * 0.4 + back.x,
                     0.12 + random.nextDouble() * 0.12, way.z * 0.4 + back.z);
