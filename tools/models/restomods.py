@@ -262,7 +262,7 @@ def sizes():
         out[id] = {
             "bay": b.room, "wheels": [b.r, b.r], "own_wheels": [q(b.own), q(b.rear_own)], "nose": q(b.nose), "tail": q(b.tail), "cowl": q(b.cowl), "axles": [q(b.za), q(b.zb)], "width": q(b.width),
             "belt": q(b.hinge), "roof": q(b.roof), "floor": q(b.size.floor), "track": q(b.track), "hood": [q(b.deck(b.lip + 1.5)), q(b.hinge), q(b.cowl - b.lip)], "lip": q(b.lip),
-            "seats": [], "tips": {}, "places": places, "stock": stock}
+            "seats": [], "section": [], "posts": [], "tips": {}, "places": places, "stock": stock}
         print("%-16s bay %.1f..%.1f hood %.1f..%.1f inner %.1f engine %.1f at %.1f, room over it %.1f" % (id, b.nose, b.cowl, b.deck(b.lip), b.hinge, b.inner, b.sump, b.engine_z, b.deck(b.engine_z) - b.sump))
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/restomods.json")
     open(path, "w").write(json.dumps(out).replace('}, "', '},\n"') + "\n")
