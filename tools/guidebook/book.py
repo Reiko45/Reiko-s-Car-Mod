@@ -684,7 +684,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
+         'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ', ' + L('custom/toys', 'quads, karts and buggies') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
@@ -1649,6 +1649,52 @@ entry('custom', 'bike_frames', 'Motorcycle Frames', 'reikocars:superbike_frame',
 ] + [
     entity(frame, scaled(*DIMS[frame])[0] * 1.35, f'$(l){len(FRAMES[frame]["seats"])}$() seat{"s" * (len(FRAMES[frame]["seats"]) > 1)} · engine bay '
            f'$(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1]) for frame, about in BIKE_TEXT.items()
+], sort=13)
+
+entry('custom', 'toys', 'Off-Road Toys', 'reikocars:quad_frame', [
+    text('$(l)Quads$(), $(l)go-karts$(), $(l)dune buggies$() and ' + L('custom/snowmobiles', 'snowmobiles') + ' go together as a ' + L('custom/bikes', 'custom motorcycle') +
+         f' does.$(br2)Press $(l)Off-Road Toys$() at the top of the {I("parts_bench")}: $(l)9 frames$(), and parts of their own. A motorcycle\'s engines, gearboxes, bars, '
+         'gauges and mirrors go on them too.'),
+    image('toys_sand', 'A sand rail, and what comes out behind.'),
+    text('$(l)In front:$() a pair of $(l)arms$(), or a kart\'s spindles, holds the brakes, wheels and tires. The $(l)steering column$() holds the bars or the wheel.$(br2)'
+         '$(l)Behind:$() a $(l)swingarm$(), trailing arms or a live axle, and a chain, a shaft or $(l)four-wheel drive$().$(br2)Noses, tails, fenders and seats '
+         'each go on one sort. Their tooltips say which.'),
+    image('toys_quads', 'A quad, a rail, a beach buggy and a hauler.'),
+    text('$(l)Quads$() climb, and lift their front wheels. With a $(l)Utility Quad Tail$() they pull a ' + L('custom/trailers', 'trailer') + '.$(br2)$(l)Karts$() turn quicker than '
+         'anything, on a road. On grass they slide.$(br2)$(l)Buggies$() carry their engine behind. $(l)Sand Scoop Tires$() dig in where others spin. For a Sand V8, '
+         'fit the Twin Buggy Fuel Pumps and the Twin-Fan Buggy Radiator.'),
+    image('toys_karts', 'An inch off the ground, or a foot.'),
+], sort=13)
+
+entry('custom', 'snowmobiles', 'Snowmobiles', 'reikocars:sled_frame', [
+    text('A snowmobile has $(l)skis$() with $(l)runners$() under them where front wheels would be, and one $(l)skid frame$() and one $(l)snow track$() behind. '
+         'The rest is an ' + L('custom/toys', 'off-road toy') + '\'s.$(br2)A trail sled seats two. A mountain sled is longer in the track, for deeper snow.'),
+    image('toys_snow', 'It doesn\'t sink.'),
+    text('$(l)On snow and ice$() it goes flat out, and stays on top however deep it is.$(li)On grass it does half that$(li)On roads and stone, a third$(br2)Powder skis, '
+         'a long skid frame and a $(l)Powder Paddle Track$() float best. $(l)Carbide$() and $(l)ice$() runners steer best on ice.'),
+    text('$(l)On water:$() get to it at over 22 mph, stay on the gas, and it $(l)skims$() right across. Under 15 mph it goes down.$(br2)The dashboard shows how fast you '
+         'are. Don\'t stop to look at the fish.'),
+    image('toys_lake', 'Don\'t let off.'),
+], sort=13)
+
+TOY_TEXT = {
+    'quad_frame': 'Four fat tires and a saddle',
+    'utility_quad_frame': 'Racks, a seat for a friend, and a hitch',
+    'kart_frame': 'An inch off the ground, with no springs',
+    'yard_kart_frame': 'For any small engine',
+    'crosskart_frame': 'A kart with a cage and long legs',
+    'sandrail_frame': 'All tube, with a big engine behind',
+    'beach_buggy_frame': 'Short, round, and for four',
+    'sled_frame': 'Two skis and a track, for two',
+    'mountain_sled_frame': 'Narrow and light, for deep snow',
+}
+
+entry('custom', 'toy_frames', 'Off-Road Frames', 'reikocars:sandrail_frame', [
+    text('What a frame is decides what goes on it. $(l)Quads$() and $(l)sleds$() are ridden astride, with bars. In $(l)karts$() and $(l)buggies$() you sit down '
+         'inside, behind a wheel.$(br2)The biggest engine bay\'s the sand rail\'s.'),
+] + [
+    entity(frame, scaled(*DIMS[frame])[0] * 1.2, f'$(l){len(FRAMES[frame]["seats"])}$() seat{"s" * (len(FRAMES[frame]["seats"]) > 1)} · engine bay '
+           f'$(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1]) for frame, about in TOY_TEXT.items()
 ], sort=13)
 
 # -- Custom trailers and what trucks work with --

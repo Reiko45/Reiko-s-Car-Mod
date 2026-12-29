@@ -127,7 +127,7 @@ public final class Examples {
         add(CarType.SANDRAIL_FRAME, 0xF07A1E, "arms_beam swing_trailing_long engine_sand_v8 pump_buggy battery_bike_lithium gearbox_transaxle final_shaft tank_spun#C9CED6 pegs_race_pedals pipes_zoomies "
                 + "rim_quad_beadlock#C9CED6 tire_quad_sand brake_quad_race bucket_suspension wheel_kart nose_buggy_beach panel_buggy_tub tail_buggy_cage lamp_toy_slit brakelight_led "
                 + "wing_buggy radiator_buggy whip_flag");
-        add(CarType.BEACH_BUGGY_FRAME, Paint.of(0xE2611C, PaintFinish.METALLIC, null), "arms_beam swing_trailing engine_flat_four gearbox_transaxle final_shaft pegs_pedals pipes_stinger rim_quad_dish#D9DDE4 "
+        add(CarType.BEACH_BUGGY_FRAME, Paint.of(0x14A19A, PaintFinish.METALLIC, null), "arms_beam swing_trailing engine_flat_four gearbox_transaxle final_shaft pegs_pedals pipes_stinger rim_quad_dish#D9DDE4 "
                 + "tire_quad_trail brake_quad_drum bucket_plush wheel_dish nose_buggy_beach panel_buggy_tub mudguard_beach tail_buggy_beach canopy_surrey screen_tall lamp_toy_bug "
                 + "brakelight_round clocks_twin");
         add(CarType.SLED_FRAME, 0x1F4FA0, "engine_fan_twin gearbox_cvt final_chaincase ski_trail runner_carbide pegs_boards bars_street skid_trail snowtrack_trail "

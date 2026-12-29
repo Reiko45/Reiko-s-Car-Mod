@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.72.0
+
+- **Off-road toys: quads, go-karts, dune buggies and snowmobiles**, built part by part. The Parts Bench has a third side for them, **Off-Road Toys**, with
+  **9 frames** and **136 parts**, and a motorcycle's engines, gearboxes, bars and gauges go on them too.
+  - **Quads:** a sport one, and a utility one with racks, a seat for a friend and a tow ball for a trailer.
+  - **Go-karts:** a racing kart, a yard kart, and an off-road kart with a cage. Nothing turns quicker.
+  - **Dune buggies:** a sand rail with the engine out behind and paddles on its tires, and a beach buggy for four.
+  - **Snowmobiles:** a trail sled and a mountain sled, on skis and one track. They stay on top of deep snow, crawl on bare ground, and **skim across
+    open water** if they get there fast enough and stay on the gas.
+  - New engines (a kart engine, two snowmobile twins, a flat four and a 460 hp sand V8), belt drives, a transaxle, whip flags and lighted whips,
+    surrey tops, coolers, ski runners and more.
+  - Nine finished ones in the creative menu, three advancements and three entries in the Car Manual.
+- **Drivers of these hold on:** their hands go to the bars or the wheel, and turn with the bars.
+
 ## 1.71.0
 
 - **Works with Reiko's Terrain and Weather** (1.30.0 or newer). With both installed there's one calendar, one temperature and one lot of snow,

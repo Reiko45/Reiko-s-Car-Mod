@@ -1,0 +1,44 @@
+{
+  "name": "Off-Road Toys",
+  "icon": "reikocars:quad_frame",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Quads$(), $(l)go-karts$(), $(l)dune buggies$() and $(l:custom/snowmobiles)snowmobiles$(/l) go together as a $(l:custom/bikes)custom motorcycle$(/l) does.$(br2)Press $(l)Off-Road Toys$() at the top of the $(item)Parts Bench$(): $(l)9 frames$(), and parts of their own. A motorcycle's engines, gearboxes, bars, gauges and mirrors go on them too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/toys_sand.png"
+      ],
+      "border": true,
+      "text": "A sand rail, and what comes out behind."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In front:$() a pair of $(l)arms$(), or a kart's spindles, holds the brakes, wheels and tires. The $(l)steering column$() holds the bars or the wheel.$(br2)$(l)Behind:$() a $(l)swingarm$(), trailing arms or a live axle, and a chain, a shaft or $(l)four-wheel drive$().$(br2)Noses, tails, fenders and seats each go on one sort. Their tooltips say which."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/toys_quads.png"
+      ],
+      "border": true,
+      "text": "A quad, a rail, a beach buggy and a hauler."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Quads$() climb, and lift their front wheels. With a $(l)Utility Quad Tail$() they pull a $(l:custom/trailers)trailer$(/l).$(br2)$(l)Karts$() turn quicker than anything, on a road. On grass they slide.$(br2)$(l)Buggies$() carry their engine behind. $(l)Sand Scoop Tires$() dig in where others spin. For a Sand V8, fit the Twin Buggy Fuel Pumps and the Twin-Fan Buggy Radiator."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/toys_karts.png"
+      ],
+      "border": true,
+      "text": "An inch off the ground, or a foot."
+    }
+  ]
+}

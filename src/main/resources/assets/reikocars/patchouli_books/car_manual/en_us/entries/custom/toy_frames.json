@@ -1,0 +1,75 @@
+{
+  "name": "Off-Road Frames",
+  "icon": "reikocars:sandrail_frame",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "What a frame is decides what goes on it. $(l)Quads$() and $(l)sleds$() are ridden astride, with bars. In $(l)karts$() and $(l)buggies$() you sit down inside, behind a wheel.$(br2)The biggest engine bay's the sand rail's."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:quad_frame",
+      "scale": 0.939,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 3$()$(br)Four fat tires and a saddle"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:utility_quad_frame",
+      "scale": 0.867,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Racks, a seat for a friend, and a hitch"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:kart_frame",
+      "scale": 0.765,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 2$()$(br)An inch off the ground, with no springs"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:yard_kart_frame",
+      "scale": 0.788,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 2$()$(br)For any small engine"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:crosskart_frame",
+      "scale": 0.892,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)A kart with a cage and long legs"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:sandrail_frame",
+      "scale": 0.64,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 5$()$(br)All tube, with a big engine behind"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:beach_buggy_frame",
+      "scale": 0.734,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 4$()$(br)Short, round, and for four"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:sled_frame",
+      "scale": 0.753,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 3$()$(br)Two skis and a track, for two"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:mountain_sled_frame",
+      "scale": 0.706,
+      "rotate": true,
+      "text": "$(l)1$() seat · engine bay $(l)size 4$()$(br)Narrow and light, for deep snow"
+    }
+  ]
+}

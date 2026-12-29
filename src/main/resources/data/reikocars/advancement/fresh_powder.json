@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:sled_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fresh_powder.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fresh_powder.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_sled": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_sled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_sled"
+    ]
+  ]
+}

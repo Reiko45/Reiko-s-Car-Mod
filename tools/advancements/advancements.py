@@ -72,6 +72,11 @@ ADVANCEMENTS = [
     ('on_two_wheels', 'built_not_bought', 'reikocars:chopper_frame', 'On Two Wheels', 'Build a custom motorcycle from the frame up', 'built_bike', 0, 'goal', 0),
     ('front_wheel_optional', 'on_two_wheels', 'reikocars:tire_bike_knobby', 'Front Wheel Optional', 'Pull away so hard on a custom motorcycle that its front wheel '
      'leaves the ground', 'wheelie', 0, 'task', 0),
+    ('go_play_outside', 'built_not_bought', 'reikocars:quad_frame', 'Go Play Outside', 'Build a quad, a go-kart or a dune buggy from the frame up', 'built_toy', 0,
+     'goal', 0),
+    ('fresh_powder', 'built_not_bought', 'reikocars:sled_frame', 'Fresh Powder', 'Build a snowmobile from the frame up', 'built_sled', 0, 'goal', 0),
+    ('skipping_stone', 'fresh_powder', 'reikocars:ski_powder', 'Skipping Stone', 'Cross 12 blocks of open water on a snowmobile without going down', 'sled_on_water', 0,
+     'challenge', 50),
     ('fenders_optional', 'built_not_bought', 'reikocars:highboy_frame', 'Fenders Optional', 'Build a hot rod or a lowrider: a custom car on a Highboy, Hot Rod or Lowrider Frame',
      'built_rod', 0, 'goal', 0),
     ('block_party', 'some_assembly', 'reikocars:engine_stand', 'Block Party', 'Put an engine together on an Engine Stand', 'engine_builder', 0, 'goal', 0),

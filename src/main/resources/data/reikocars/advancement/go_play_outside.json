@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:quad_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.go_play_outside.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.go_play_outside.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_toy": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_toy"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_toy"
+    ]
+  ]
+}

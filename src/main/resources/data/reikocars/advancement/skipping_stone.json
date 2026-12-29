@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:fresh_powder",
+  "display": {
+    "icon": {
+      "id": "reikocars:ski_powder"
+    },
+    "title": {
+      "translate": "advancements.reikocars.skipping_stone.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.skipping_stone.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sled_on_water": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sled_on_water"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sled_on_water"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Snowmobiles",
+  "icon": "reikocars:sled_frame",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A snowmobile has $(l)skis$() with $(l)runners$() under them where front wheels would be, and one $(l)skid frame$() and one $(l)snow track$() behind. The rest is an $(l:custom/toys)off-road toy$(/l)'s.$(br2)A trail sled seats two. A mountain sled is longer in the track, for deeper snow."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/toys_snow.png"
+      ],
+      "border": true,
+      "text": "It doesn't sink."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)On snow and ice$() it goes flat out, and stays on top however deep it is.$(li)On grass it does half that$(li)On roads and stone, a third$(br2)Powder skis, a long skid frame and a $(l)Powder Paddle Track$() float best. $(l)Carbide$() and $(l)ice$() runners steer best on ice."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)On water:$() get to it at over 22 mph, stay on the gas, and it $(l)skims$() right across. Under 15 mph it goes down.$(br2)The dashboard shows how fast you are. Don't stop to look at the fish."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/toys_lake.png"
+      ],
+      "border": true,
+      "text": "Don't let off."
+    }
+  ]
+}

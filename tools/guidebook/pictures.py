@@ -79,6 +79,11 @@ CROPS = {
     'bike_mixes': ('bikes_clown_1front', 240, 0, 700, 380),
     'bike_livery': ('bikes_livery_chopper_frame_1front', 140, 0, 560, 380),
     'bike_wrecks': ('bikes_wrecks', 33, 100, 423, 310, 423, 100, 813, 310),
+    'toys_sand': ('toys_hero_4dune_5', 170, 0, 530, 300),  # -Pshowcase=toys:hero
+    'toys_quads': ('toys_hero_1sand', 165, 90, 785, 340),
+    'toys_karts': ('toys_hero_2karts', 150, 65, 650, 360),
+    'toys_snow': ('toys_hero_5snow_4', 200, 80, 660, 360),
+    'toys_lake': ('toys_hero_6lake_3', 290, 110, 710, 370),
     'trailer_stages': ('trailer_stages', 180, 130, 720, 400),  # -Pshowcase=trailers:horses,stages,loaded, and addons, with -Pclean
     'trailer_load': ('trailer_loaded_car', 250, 110, 650, 414),
     'trailer_animals': ('trailer_loaded_horses', 280, 110, 620, 370),

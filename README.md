@@ -45,6 +45,9 @@ cars can be changed too: open the hood of a minivan, drop in a V8, and put it on
 bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
 fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 
+**Off-road toys** are built that way as well: **quads**, **go-karts**, **dune buggies** and **snowmobiles**, from 9 frames and 136 parts. Climb dunes on
+scoop tires, take a kart round a track with an inch under it, and ride a snowmobile over deep snow, or if you're quick, over a lake.
+
 **Custom trailers** do too, from **6 frames** (a little one-axle one to a semi's lowboy) and 64 parts: axles, decks, sides, gates
 and tops for cargo, cars, animals, grain, logs or fuel. And the custom trucks that pull them take **working add-ons**: a winch
 that pulls a car out of a ditch, a snow plow, tow gear and light bars.
@@ -1080,6 +1083,78 @@ part on a car, but every bike part goes on every bike frame, so put ape hangers 
   [liveries](#liveries), which follow the shape of the tank and the fairing, blueprints, the [Dyno](#the-dyno) (one block of
   rollers is enough), selling, hand-made parts from the machine shop, and rust: some of the wrecks in junkyards, barns and ditches are
   bikes. Bike engines come in one piece, though, and don't go on an Engine Stand.
+
+### Off-road toys
+
+**Quads, go-karts, dune buggies and snowmobiles** go together the way a motorcycle does, from the same Parts Bench (press **Off-Road Toys** at
+the top). They have **9 frames** and 136 parts of their own, and take a motorcycle's engine, intake, gearbox, sprocket, battery, bars, gauges, mirrors
+and taillights as well.
+
+| Frame | Seats | Engine bay | |
+| --- | --- | --- | --- |
+| Sport Quad Frame | 1 | 3 | Four fat tires, one saddle, and nothing to hold you on but your hands. |
+| Utility Quad Frame | 2 | 4 | The one that does the chores: racks at both ends, and with the right tail, a tow ball. |
+| Racing Kart Frame | 1 | 2 | A few tubes, an inch off the ground. You sit beside the engine. |
+| Yard Kart Frame | 1 | 2 | Off somebody's grandfather's workbench. Any small engine goes on the back. |
+| Off-Road Kart Frame | 2 | 4 | A go-kart that grew a cage and long legs. |
+| Sand Rail Frame | 2 | 5 | All tube, all engine, and that's behind you. Made for going up dunes. |
+| Beach Buggy Frame | 4 | 4 | The floor of an old economy car, cut short. Seats four, wet or dry. |
+| Trail Sled Frame | 2 | 3 | Skis in front and a track behind. For two, on snow. |
+| Mountain Sled Frame | 1 | 4 | Narrow, light and long in the track, for snow over your head. |
+
+| Parts | |
+| --- | --- |
+| Off-Road Engines | Kart Racing Engine, Fan-Cooled Twin, Snowmobile Twin, Buggy Flat Four, Sand V8 |
+| Off-Road Gearboxes | CVT Drive, Centrifugal Clutch, Buggy Transaxle |
+| Off-Road Exhausts | Quiet Trail Exhaust, Slip-On Exhaust, Twin Trail Pipes, Tuned Pipe, Stinger Exhaust, Zoomie Pipes |
+| Off-Road Radiators | Twin-Fan Buggy Radiator |
+| Off-Road Fuel Pumps | Twin Buggy Fuel Pumps |
+| Off-Road Tanks and Battery Packs | Plastic Fuel Tank, Spun Aluminum Tank, Desert Race Tank, Off-Road Battery Pack, Large Off-Road Battery Pack |
+| Chains, Shafts and Chaincases | Off-Road Chain Drive, Gold Kart Chain, Off-Road Shaft Drive, Off-Road Four-Wheel Drive, Chaincase, Belt Track Drive |
+| Arms and Axles | Off-Road Front Arms, Sport Front Arms, Long-Travel Front Arms, Guarded Front Arms, Beam Front Axle, Kart Spindles, Race Kart Spindles, Quad Swingarm, Race Quad Swingarm, Independent Rear Arms, Trailing Arms, Long-Travel Trailing Arms, Live Kart Axle, Race Kart Axle |
+| Steering Columns | Steering Column, Billet Steering Column, Power-Assisted Column |
+| Off-Road Brakes | Off-Road Drum Brake, Off-Road Disc Brake, Race Off-Road Brake |
+| Off-Road Wheels and Skis | Off-Road Steel Wheel, Quad Beadlock Wheel, Cast Off-Road Wheel, Turbine Off-Road Wheel, Deep-Dish Wheel, Carbon Off-Road Wheel, Steel Ski, Trail Ski, Powder Ski, Race Ski |
+| Off-Road Tires and Runners | Trail Balloon Tire, Off-Road Race Tire, Mud Lug Tire, Sand Scoop Tire, Kart Slick, Turf Tire, Studded Off-Road Tire, Worn-Out Off-Road Tire, Steel Runner, Carbide Runner, Ice Racing Runner |
+| Skid Frames | Trail Skid Frame, Race Skid Frame, Long-Travel Skid Frame |
+| Snow Tracks | Trail Snow Track, Powder Paddle Track, Studded Snow Track, Worn-Out Snow Track |
+| Off-Road Seats | Quad Saddle, Gripper Saddle, Two-Up Touring Saddle, Kart Bucket Seat, Suspension Seat, Padded Buggy Seat |
+| Bars and Wheels | Kart Steering Wheel, Buggy Steering Wheel, Metal-Flake Wheel |
+| Boards and Pedals | Nerf Bars, Running Boards, Toothed Boards, Kart Pedals, Race Pedals |
+| Noses and Hoods | Sport Quad Nose, Utility Quad Nose, Race Kart Nose, Tin Kart Nose, Sheet Metal Nose, Beach Buggy Nose, Trail Sled Hood, Race Sled Hood, Retro Sled Hood |
+| Off-Road Fenders | Sport Quad Fenders, Wide Quad Fenders, Buggy Cycle Fenders, Beach Buggy Fenders |
+| Side Panels | Quad Shrouds, Kart Side Pods, Kart Side Bars, Buggy Side Panels, Beach Buggy Tub, Sport Sled Panels, Retro Sled Panels |
+| Tails | Sport Quad Tail, Utility Quad Tail, Kart Rear Bumper, Kart Rear Bar, Engine Cage, Beach Buggy Tail, Sled Tail and Flap, Short Sled Tail |
+| Buggy Roofs | Buggy Roof Panel, Fringed Surrey Top |
+| Screens | Low Smoked Screen, Tall Windscreen, Wraparound Screen |
+| Racks and Boxes | Cargo Racks, Cargo Box, Cooler, Jerrycan Rack |
+| Whips and Wings | Whip Flag, Lighted Whip, Buggy Wing |
+| Bumpers and Guards | Tube Bumpers, Brush Guard, Belly Plate |
+| Trail Lights | Round Trail Lights, Slit Trail Lights, Bug-Eye Lights, Trail Light Bar |
+
+- **What goes on what:** wheels, engines, tanks and lights go on all of them. Noses, tails, fenders, side panels and seats are each for one sort: a
+  part's tooltip says which. No car part goes on them, and none of theirs goes on a car or a motorcycle.
+- **They need** arms or an axle at each end, a steering column, bars or a wheel, a seat, an engine with an intake, a gearbox, a chain or a shaft, a
+  tank, a pump, a battery, an ignition, and four wheels with tires. Karts have a **live axle** and no springs. An **Off-Road Four-Wheel Drive** turns the
+  front wheels too.
+- **Quads** pull away hard, climb, and lift their front wheels if there's enough engine. A **Utility Quad Tail** has a tow ball, for any
+  [trailer](#custom-trailers) that goes on one. **Cargo Racks** and a **Cooler** hold a row of things, a **Cargo Box** two, and a **Jerrycan Rack** two
+  more buckets of fuel.
+- **Karts** turn quicker than anything else there is, and slide about on grass. Keep them on the road.
+- **Buggies** put the engine out behind. **Sand Scoop Tires** throw a rooster tail of sand and dig in where others spin. A big V8 wants the **Twin Buggy
+  Fuel Pumps** and the **Twin-Fan Buggy Radiator**.
+- **Whips** stand up so people see you coming over the dune. The **Lighted Whip** is lit while the engine runs, in any color you dye it.
+
+**Snowmobiles** have a pair of **skis** with **runners** under them in place of front wheels, and one **skid frame** and **snow track** in place of back ones.
+
+- **On snow and ice** they go as fast as they can and don't sink, however deep it is. Powder skis, a long skid frame and a **Powder Paddle Track** float best.
+- **On grass** they do half that, and on roads and stone about a third: there's nothing for the skis to slide on.
+- **On open water** a sled that gets there at over 22 mph **skims across**, as long as you stay on the gas. Under 15 mph, it sinks.
+- **They stop** with one brake, on the track. **Carbide** and **Ice Racing Runners** steer better on ice, and studs in the track pull better.
+
+Everything else custom cars do works on these too: grades, dyes, the [Paint Booth](#the-paint-booth), [liveries](#liveries), [wraps](#your-own-wrap),
+[badges](#your-own-badge), blueprints, the [Dyno](#the-dyno), selling, servicing and hand-made parts.
+There's one of each ready-made in the creative menu, and some turn up as wrecks.
 
 ### Custom trailers
 
