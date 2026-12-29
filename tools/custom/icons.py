@@ -55,7 +55,10 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6),
          "pack_tray": (-38, 32), "pack_skateboard": (-38, 36), "pack_floor": (-38, 36), "module": (-38, 30), "bms": (-142, 30), "cooler": (-34, 24), "port": (-62, 10),
          "assist": (-52, 16), "hybrid": (-38, 32), "generator": (-34, 24), "windings": (-40, 20), "rotor": (-44, 18), "inverter": (-38, 28), "jacket": (-44, 18),
-         "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10)}
+         "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10),
+         "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
+         "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
+         "diffcover": (150, 16), "ecu": (152, 14)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -66,10 +69,19 @@ BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "cover
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
 BUILT_ELECTRIC = ("windings_round", "rotor_magnet", "inverter_silicon", "jacket_water")
 
+# And what's on a gearbox's, a driveline's and an axle's.
+BUILT_CASES = {"gearcase": ("gearcover_stamped", "clutch_organic", "pressureplate_stock", "gearshafts_forged"), "driveline": ("propshaft_steel", "joints_cross"),
+               "axlehousing": ("axleshafts_forged", "diffcover_stamped")}
+
 
 def built(id):
-    """A block with an engine's worth of parts on it."""
+    """A block with an engine's worth of parts on it; or a case, with what shows of what's in it."""
     import custom
+    kind = id.split("_")[0]
+    if kind in BUILT_CASES:
+        size = "x%d" % P.PARTS[id][3].get("speeds", 0)
+        parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())
+        return custom.together([(load(id), (0, 0, 0))] + [(load(k, size if os.path.exists(RES + "custom/%s/%s.mesh" % (k, size)) else "one"), (0, 0, 0)) for k in parts])
     family = id[6:]
     pieces = [load(id)]
     for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") else BUILT:
@@ -246,7 +258,7 @@ def pictures(id, whole=False):
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])
     if whole:
-        return drawn(m, id + "_built", VIEWS["block"])
+        return drawn(m, id + "_built", VIEWS[id.split("_")[0]])
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
@@ -256,6 +268,9 @@ def pictures(id, whole=False):
         if id != "tlight_led":
             tail &= m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
+    if id.startswith(("joints_", "axleshafts_")):  # and these: one of the two
+        side = m.pos[..., 2 if id.startswith("joints_") else 0].mean(1) < 0
+        m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     views = BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
     at = next((views[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in views), FRONT)
     return drawn(m, id, at)
@@ -281,7 +296,7 @@ if __name__ == "__main__":
     i, n = (int(x) for x in part.split("/"))
     os.makedirs(OUT, exist_ok=True)
     shown = []
-    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_")][i - 1::n]:
+    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_") or id in P.gearlist.BUILT][i - 1::n]:
         pics = pictures(id, whole)
         id += "_built" if whole else ""
         flat = Image.new("RGBA", (I.N, I.N))

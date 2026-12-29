@@ -78,7 +78,10 @@ public final class Engines {
     /** Which of its models {@code part} has in {@code block}: what only goes in one sort of engine only has the one. */
     static String model(CustomPart block, CustomPart part) {
         if (block.isCase()) {
-            return part.kind() == PartKind.GEAR_SHAFTS || part.kind() == PartKind.GEAR_COVER ? "x" + (int) block.stat("speeds") : "one";
+            return switch (part.kind()) {
+                case GEAR_BEARINGS, GEAR_SHAFTS, SYNCHROS, GEAR_COVER -> "x" + (int) block.stat("speeds"); // as long as the case
+                default -> "one";
+            };
         }
         return part.stat("rotary") > 0.0F && part.kind() != PartKind.GASKETS ? "one" : family(block);
     }

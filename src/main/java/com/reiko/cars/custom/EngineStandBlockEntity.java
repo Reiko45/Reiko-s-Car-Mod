@@ -206,7 +206,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
         // Its back at the plate, whatever its length; and its crank in line with the pivot.
         double ahead = (size == null ? 0.0 : size.half() * pixel) - BACK;
         Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(facing.getStepX() * ahead, HEIGHT, facing.getStepZ() * ahead);
-        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, AXIS);
+        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, about ? 0.0F : AXIS);
     }
 
     /** How high the crank is in an engine's own shape, in its pixels. */

@@ -398,10 +398,12 @@ public final class Layout {
             }
             case DRIVETRAIN -> {
                 all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
-                Fitted shaft = fitted.inside().get(PartSlot.PROP_SHAFT);
-                if (shaft != null && !part.isFrontDrive()) { // (the front ones' own are too short to tell apart)
-                    for (Place place : frame.places(slot.id())) {
-                        out.add(new Piece(slot, PartSlot.PROP_SHAFT, shaft, PartMesh.of(shaft.part().id(), place.model()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                for (PartSlot in : List.of(PartSlot.PROP_SHAFT, PartSlot.TRANSFER_CASE)) {
+                    Fitted fits = fitted.inside().get(in);
+                    if (fits != null && !part.isFrontDrive()) { // (the front ones' shafts are too short to tell apart)
+                        for (Place place : frame.places(slot.id())) {
+                            out.add(new Piece(slot, in, fits, PartMesh.of(fits.part().id(), place.model()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                        }
                     }
                 }
             }
