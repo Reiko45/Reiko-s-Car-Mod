@@ -130,6 +130,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ENGINE_HOIST.get());
                 output.accept(ModItems.DYNO.get());
                 output.accept(ModItems.DYNO_ROLLERS.get());
+                output.accept(ModItems.HOP_STICK.get());
                 output.accept(ModItems.LATHE.get());
                 output.accept(ModItems.MILLING_MACHINE.get());
                 output.accept(ModItems.SEWING_MACHINE.get());

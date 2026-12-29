@@ -1,4 +1,4 @@
-"""The striping brush: its flat picture, its model, its recipe and its words: python3 tools/rods/assets.py [folder for a look]
+"""The striping brush's flat picture, model, recipe and words, and the hop stick's all but its shape (tools/models/hop.py): python3 tools/rods/assets.py [folder for a look]
 
 The icon is 16 across, drawn below a letter to a pixel, held tools hand end down on the left. What's on its hair is a second layer, in grays,
 which the game tints with the color it's dipped in.
@@ -97,6 +97,17 @@ WORDS = [
     ("gui.reikocars.stripe.not_a_code", "What you copied isn't a pinstripe code"),
     ("gui.reikocars.stripe.pasted", "Those lines are on %s now"),
     ("gui.reikocars.stripe.cleared", "Every line is off %s"),
+    ("block.reikocars.hop_stick", "Hop Stick"),
+    ("block.reikocars.hop_stick.about", "Stand it beside a car on hydraulics to see how high it hops"),
+    ("hop.reikocars.in", "%s in"),
+    ("hop.reikocars.cm", "%s cm"),
+    ("hop.reikocars.height", "%s in (%s cm)"),
+    ("hop.reikocars.record", "New record: %s!"),
+    ("hop.reikocars.own_best", "Your best yet: %s"),
+    ("hop.reikocars.empty", "Hop a car on hydraulics beside it, and it shows how high the wheels got"),
+    ("hop.reikocars.wiped", "Wiped clean"),
+    ("hop.reikocars.list", "The highest hops here"),
+    ("hop.reikocars.list.line", "%s. %s: %s, in a %s"),
 ]
 
 
@@ -114,6 +125,23 @@ def write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         f.write(json.dumps(data, indent=2) + "\n")
+
+
+def hop_stick():
+    turns = {"north": 0, "east": 90, "south": 180, "west": 270}
+    write(os.path.join(ASSETS, "blockstates/hop_stick.json"), {"variants": {f"facing={way},part={part}": {
+        "model": "reikocars:block/hop_stick" + (f"_{part}" if part else ""), **({"y": turn} if turn else {})} for way, turn in turns.items() for part in range(4)}})
+    write(os.path.join(RES, "data/reikocars/loot_table/blocks/hop_stick.json"), {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [
+        {"type": "minecraft:item", "name": "reikocars:hop_stick"}], "conditions": [
+            {"condition": "minecraft:block_state_property", "block": "reikocars:hop_stick", "properties": {"part": "0"}}, {"condition": "minecraft:survives_explosion"}]}],
+        "random_sequence": "reikocars:blocks/hop_stick"})
+    write(os.path.join(RES, "data/reikocars/recipe/hop_stick.json"), {"type": "minecraft:crafting_shaped", "category": "misc", "key": {
+        "L": {"item": "minecraft:redstone_lamp"}, "Y": {"tag": "c:dyes/yellow"}, "P": {"tag": "minecraft:planks"}, "I": {"tag": "c:ingots/iron"}}, "pattern": [" L ", "YPY", "III"],
+        "result": {"count": 1, "id": "reikocars:hop_stick"}})
+    path = os.path.join(RES, "data/minecraft/tags/block/mineable/pickaxe.json")
+    raw = open(path).read()
+    if '"reikocars:hop_stick"' not in raw:
+        open(path, "w").write(raw.replace('    "reikocars:speed_sign",\n', '    "reikocars:speed_sign",\n    "reikocars:hop_stick",\n', 1))
 
 
 def words(after="gui.reikocars.wrap.pattern.stars"):
@@ -140,6 +168,7 @@ if __name__ == "__main__":
     write(os.path.join(RES, "data/reikocars/recipe/striping_brush.json"), {"type": "minecraft:crafting_shaped", "category": "equipment", "key": {
         "C": {"tag": "c:ingots/copper"}, "H": {"tag": "c:strings"}, "S": {"tag": "c:rods/wooden"}}, "pattern": ["  H", " C ", "S  "],
         "result": {"count": 1, "id": "reikocars:striping_brush"}})
+    hop_stick()
     words()
     if look:
         a, b = (np.asarray(picture(ICONS[n]).convert("RGBA")).astype(float) for n in ("striping_brush", "striping_brush_paint"))

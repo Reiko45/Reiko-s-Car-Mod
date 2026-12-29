@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Hot rods and lowriders: ./gradlew runClient -Pshowcase=hotrods (or hotrods:cars, stripes). */
+/** Hot rods and lowriders: ./gradlew runClient -Pshowcase=hotrods (or hotrods:cars, stripes, close, shake, hop; and outsides, see there). */
 final class DevShowcaseHotRods {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -178,6 +178,128 @@ final class DevShowcaseHotRods {
         return t + 26;
     }
 
+    /** Looks on from (x, y, z) while the player's at the wheel; from the player's own eyes again with {@code on} false. */
+    private static void lookOn(Minecraft mc, boolean on, double tx, double ty, double tz, double dx, double dy, double dz) {
+        if (!on) {
+            mc.setCameraEntity(mc.player);
+            return;
+        }
+        net.minecraft.world.entity.decoration.ArmorStand stand = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, tx + dx, ty + dy - 1.7775, tz + dz);
+        stand.setInvisible(true);
+        stand.setNoGravity(true);
+        float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
+        float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        stand.moveTo(tx + dx, ty + dy - 1.7775, tz + dz, yaw, pitch);
+        stand.yHeadRot = stand.yHeadRotO = yaw;
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        mc.setCameraEntity(stand);
+    }
+
+    /** The hop stick: three on the board, a hop with a frame every few ticks, and up close. */
+    private static int hop(int t) {
+        t = row(t, 5000, new One[] {One.of(CarType.LOWRIDER_FRAME)}, 5.0);
+        BlockPos foot = new BlockPos(-2, -60, -2);
+        at(t + 2, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < com.reiko.cars.hop.HopStickBlock.TALL; i++) {
+                level.setBlock(foot.above(i), com.reiko.cars.registry.ModBlocks.HOP_STICK.get().defaultBlockState().setValue(com.reiko.cars.hop.HopStickBlock.PART, i), 18);
+            }
+            CustomCar car = CARS.getFirst();
+            car.setBuild(car.build().with(com.reiko.cars.custom.PartSlot.PUMPS, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pumps_quad"))));
+            player.getInventory().setItem(4, new ItemStack(ModItems.HOP_STICK.get()));
+            player.startRiding(car, true);
+        }));
+        at(t + 6, mc -> lookOn(mc, true, -0.6, -58.6, -1.0, -2.6, 0.9, -4.6));
+        for (int tick = 40; tick < 190; tick++) {
+            at(t + tick, mc -> {
+                CustomCar car = com.reiko.cars.client.custom.DriverControls.driving(mc);
+                if (car != null && car.canHop()) {
+                    DevShowcase.press(mc, com.reiko.cars.client.custom.DriverControls.BOUNCE, true);
+                    com.reiko.cars.client.custom.DriverControls.BOUNCE.setDown(false);
+                }
+            });
+        }
+        for (int i = 0; i < 8; i++) {
+            int n = i;
+            at(t + 160 + i * 4, mc -> {
+                shot(mc, "hop_01_" + n);
+                if (mc.level.getBlockEntity(foot) instanceof com.reiko.cars.hop.HopStickBlockEntity stick) {
+                    ReikoCars.LOGGER.info("Hop: slider {}, last {}, best {}, wheel {}", stick.slider(1.0F), stick.last(), stick.best().size(), CARS.getFirst().stance().wheelUp(0, 1.0F));
+                }
+            });
+        }
+        at(t + 230, mc -> {
+            server(mc, net.minecraft.world.entity.Entity::stopRiding);
+            lookOn(mc, false, 0, 0, 0, 0, 0, 0);
+        });
+        at(t + 236, mc -> aim(mc, -1.5, -58.0, -1.5, 0.3, 0.2, -3.3));
+        at(t + 246, mc -> shot(mc, "hop_02_whole"));
+        at(t + 247, mc -> aim(mc, -1.5, -56.45, -1.5, 0.2, 0.0, -1.2));
+        at(t + 255, mc -> shot(mc, "hop_03_board"));
+        at(t + 256, mc -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        at(t + 260, mc -> shot(mc, "hop_04_item"));
+        at(t + 261, mc -> mc.setScreen(null));
+        return t + 262;
+    }
+
+    /** An engine in the open, ticking over and then blipped: how far it leans every tick, and a picture at each end of that. */
+    private static int shake(int t) {
+        t = row(t, 5000, new One[] {One.rod("t_bucket")}, 5.0);
+        float[] most = {-9.0F, 9.0F};
+        at(t + 2, mc -> {
+            aim(mc, 0.0, -59.3, -1.1, -1.5, 0.55, -1.9);
+            lookOn(mc, true, 0.0, -59.3, -1.0, -0.5, 0.6, -2.4);
+            server(mc, player -> player.startRiding(CARS.getFirst(), true));
+        });
+        for (int tick = 30; tick < 110; tick++) {
+            int n = tick;
+            at(t + tick, mc -> {
+                net.minecraft.world.entity.Entity there = mc.level.getEntity(CARS.getFirst().getId());
+                if (there instanceof CustomCar car) {
+                    if (n == 70 || n == 85) {
+                        server(mc, player -> CARS.getFirst().setRevving(player, n == 70));
+                    }
+                    float lean = car.engineRock().lean(1.0F);
+                    if (n % 4 == 0) {
+                        ReikoCars.LOGGER.info("Shake {}: {} at {} rpm, running {}", n, String.format("%.2f", lean), Math.round(car.revs().rpm()), car.isEngineRunning());
+                    }
+                    if (lean > most[0]) {
+                        most[0] = lean;
+                        shot(mc, "shake_right");
+                    } else if (lean < most[1]) {
+                        most[1] = lean;
+                        shot(mc, "shake_left");
+                    }
+                }
+            });
+        }
+        at(t + 111, mc -> {
+            server(mc, net.minecraft.world.entity.Entity::stopRiding);
+            lookOn(mc, false, 0, 0, 0, 0, 0, 0);
+        });
+        return t + 112;
+    }
+
+    /** Each one's pinstripes from close by: a side, the hood and the back. */
+    private static int close(int t) {
+        String[] ids = {"deuce_coupe", "t_bucket", "rat_rod", "lead_sled", "lowrider"};
+        for (String id : ids) {
+            t = row(t, 5000, new One[] {id.equals("lowrider") ? One.of(CarType.LOWRIDER_FRAME) : One.rod(id)}, 5.0);
+            boolean big = id.startsWith("l");
+            at(t + 12, mc -> aim(mc, 0.0, -59.4, big ? -1.4 : -0.6, -2.0, 0.5, -0.9));
+            at(t + 20, mc -> shot(mc, "close_" + id + "_1side"));
+            at(t + 21, mc -> aim(mc, 0.0, -59.2, big ? -1.3 : -0.7, -0.6, 1.5, -1.5));
+            at(t + 27, mc -> shot(mc, "close_" + id + "_2top"));
+            at(t + 28, mc -> aim(mc, 0.0, -59.3, big ? 2.6 : 2.2, 0.7, 1.0, 1.5));
+            at(t + 34, mc -> shot(mc, "close_" + id + "_3back"));
+            t += 36;
+        }
+        return t;
+    }
+
     /** Writes the outside of each ready-made one to run/stripes, for tools/rods/stripes.py to draw its pinstripes on. */
     private static void outsides(Minecraft mc) {
         java.nio.file.Path folder = mc.gameDirectory.toPath().resolve("stripes");
@@ -203,6 +325,15 @@ final class DevShowcaseHotRods {
         }
         if (only.isEmpty() || only.contains("stripes")) {
             t = stripes(t);
+        }
+        if (only.isEmpty() || only.contains("close")) {
+            t = close(t);
+        }
+        if (only.isEmpty() || only.contains("shake")) {
+            t = shake(t);
+        }
+        if (only.isEmpty() || only.contains("hop")) {
+            t = hop(t);
         }
         if (only.contains("outsides")) {
             at(t, DevShowcaseHotRods::outsides);

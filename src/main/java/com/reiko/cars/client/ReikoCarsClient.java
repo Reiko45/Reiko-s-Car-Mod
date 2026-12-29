@@ -263,6 +263,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TOLL_GATE.get(), TollGateRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SPEED_SIGN.get(), SpeedSignRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.HOP_STICK.get(), HopStickRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TRAFFIC_CONE.get(), TrafficConeRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.RACE_FLAG.get(), RaceFlagRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CAR_WASH.get(), CarWashRenderer::new);

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "Y": {
+      "tag": "c:dyes/yellow"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    " L ",
+    "YPY",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:hop_stick"
+  }
+}

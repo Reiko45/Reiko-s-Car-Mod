@@ -242,6 +242,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STOP_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.STOP_SIGN);
     public static final DeferredItem<BlockItem> BUS_STOP_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.BUS_STOP_SIGN);
     public static final DeferredItem<BlockItem> BUS_SHELTER = ITEMS.registerSimpleBlockItem(ModBlocks.BUS_SHELTER);
+    public static final DeferredItem<BlockItem> HOP_STICK = ITEMS.registerSimpleBlockItem(ModBlocks.HOP_STICK);
     public static final DeferredItem<BlockItem> SPEED_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.SPEED_SIGN);
     public static final DeferredItem<BlockItem> STREET_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.STREET_LAMP);
     /** Paints lines, crosswalks and arrows on asphalt. */

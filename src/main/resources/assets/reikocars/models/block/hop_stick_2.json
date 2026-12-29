@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/hop_stick_2",
+    "particle": "reikocars:block/hop_stick_2"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/hop_stick_2.obj",
+  "render_type": "minecraft:cutout"
+}

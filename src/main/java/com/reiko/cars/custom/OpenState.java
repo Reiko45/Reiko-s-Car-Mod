@@ -83,7 +83,7 @@ public final class OpenState implements Leaf.Openings {
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
             case TRUNK -> build.has(PartSlot.SUBWOOFER) || build.has(PartSlot.PUMPS);
-            case CONES -> false; // (they go with the music: see CustomCarRenderer)
+            case CONES, ENGINE -> false; // (they go with the music, and with the revs: see CustomCarRenderer)
             case STOP_ARM -> build.has(PartSlot.STOP_ARM);
         };
     }
@@ -116,6 +116,9 @@ public final class OpenState implements Leaf.Openings {
     }
 
     public float of(Opens what, float partialTick) {
+        if (what == Opens.ENGINE) {
+            return car.engineRock().lean(partialTick);
+        }
         return Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
     }
 

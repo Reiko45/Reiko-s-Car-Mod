@@ -375,6 +375,9 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<com.reiko.cars.traffic.SpeedSignBlock> SPEED_SIGN = BLOCKS.register("speed_sign",
             () -> new com.reiko.cars.traffic.SpeedSignBlock(streetMetal().strength(2.5F, 1200.0F).pushReaction(PushReaction.BLOCK)));
+    /** Stood beside a car on hydraulics to see how high it hops. */
+    public static final DeferredBlock<com.reiko.cars.hop.HopStickBlock> HOP_STICK = BLOCKS.register("hop_stick",
+            () -> new com.reiko.cars.hop.HopStickBlock(streetMetal().pushReaction(PushReaction.BLOCK)));
 
     // ---- garages ----
 

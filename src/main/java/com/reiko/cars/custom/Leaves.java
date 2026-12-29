@@ -41,6 +41,8 @@ final class Leaves {
     private Leaf lid;
     /** The front edge of a lid that stands up when it's open, or a long way ahead of everything: what comes up out of the trunk comes up behind it. */
     private float stands = -Float.MAX_VALUE;
+    @Nullable
+    private Leaf engine;
     /** Where a folding top's folds are: its front edge, and how far it is from one to the next. */
     private float foldFrom;
     private float fold = 1.0F;
@@ -119,6 +121,12 @@ final class Leaves {
                     }
                 }
                 case SUBWOOFER -> subwoofer(piece);
+                case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR -> {
+                    Leaf engine = engine();
+                    if (engine != null) {
+                        whole.put(piece, engine);
+                    }
+                }
                 case STOP_ARM -> { // made flat against the side, hinged at its front
                     float[] hinge = layout.point(piece, 0.0F, 0.0F, 0.0F);
                     first.put(piece, new Leaf[] {new Leaf(Opens.STOP_ARM, null, false,
@@ -154,6 +162,23 @@ final class Leaves {
             return second.get(piece);
         }
         return whole.get(piece);
+    }
+
+    /** An engine with all that's bolted to it, which leans about its crankshaft; null if there isn't one, or it's electric and never does. */
+    @Nullable
+    private Leaf engine() {
+        if (engine == null) {
+            Piece block = layout.pieces.stream().filter(piece -> piece.slot == PartSlot.ENGINE).findFirst().orElse(null);
+            if (block == null || block.fitted == null || block.fitted.part().stat("fuel") == 2.0F) {
+                return null;
+            }
+            float[] crank = layout.point(block, 0.0F, 2.0F, 0.0F);
+            engine = new Leaf(Opens.ENGINE, null, false, (lean, pose) -> {
+                pose.translate(0.0F, -0.12F * Math.abs(lean), 0.0F);
+                Leaf.turn(pose, crank, -EngineRock.DEGREES * lean, 0.0F, 0.0F, 1.0F);
+            });
+        }
+        return engine;
     }
 
     boolean opens(Piece piece) {

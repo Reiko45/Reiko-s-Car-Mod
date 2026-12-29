@@ -24,6 +24,7 @@
     "reikocars:traffic_light",
     "reikocars:stop_sign",
     "reikocars:speed_sign",
+    "reikocars:hop_stick",
     "reikocars:street_lamp",
     "reikocars:charging_station",
     "reikocars:fire_hydrant",
