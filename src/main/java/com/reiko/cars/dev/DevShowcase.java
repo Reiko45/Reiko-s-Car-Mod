@@ -229,7 +229,7 @@ public final class DevShowcase {
         } else if (MODE.equals("engines")) {
             enginesScript();
         } else if (MODE.startsWith("workshop")) {
-            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist", "hoods", "restomod", "hands"));
+            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist", "hoods", "restomod", "hands", "drive"));
         } else if (MODE.equals("dyno")) {
             dynoScript();
         } else if (MODE.startsWith("suspension")) {
@@ -3157,6 +3157,7 @@ public final class DevShowcase {
                 case "hoods" -> hoodsScene(time);
                 case "restomod" -> restomodScene(time);
                 case "hands" -> handsScene(time);
+                case "drive" -> restomodDrive(time);
                 default -> time;
             };
         }
@@ -3319,6 +3320,32 @@ public final class DevShowcase {
         at(t + 102, mc -> aim(mc, 30.8, -57.6, 180.9, 1.4, -1.4, 2.4));
         at(t + 200, mc -> shot(mc, "restomod_07_lift"));
         return t + 201;
+    }
+
+    /** A minivan on mud tires with a V8 in it, out for a drive: from behind, and from the wheel. */
+    private static int restomodDrive(int start) {
+        at(start, mc -> aim(mc, 0.5, -59.0, 300.5, 2.0, 1.0, 5.0));
+        int t = start + 10;
+        at(t, mc -> server(mc, player -> {
+            CarEntity car = swappedCar(player.serverLevel(), CarType.MINIVAN, 0.5, 300.5, 0.0F, true, "engine", "engine_v8", "intake", "intake_stacks", "boost", "supercharger_roots",
+                    "rims", "rim_beadlock", "tires", "tire_mud", "springs", "suspension_lift");
+            car.setOwner(player);
+            player.getInventory().add(com.reiko.cars.key.CarKeys.keyFor(car));
+            player.startRiding(car, true);
+        }));
+        at(t + 10, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        at(t + 25, mc -> shot(mc, "drive_01_hood_up"));
+        at(t + 26, mc -> press(mc, mc.options.keyUp, true));
+        at(t + 60, mc -> press(mc, mc.options.keyLeft, true));
+        at(t + 70, mc -> shot(mc, "drive_02_turning"));
+        at(t + 71, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        at(t + 80, mc -> shot(mc, "drive_03_from_the_wheel"));
+        at(t + 81, mc -> {
+            press(mc, mc.options.keyUp, false);
+            press(mc, mc.options.keyLeft, false);
+            server(mc, player -> player.stopRiding());
+        });
+        return t + 90;
     }
 
     /** Working on ready-made cars by hand: what's looked at, and what the panel beside it says. */
