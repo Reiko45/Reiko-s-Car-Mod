@@ -45,6 +45,10 @@ final class WeldingShowcase {
     private static final List<Shape> SHAPES = List.of(
             new Shape("plain", CarType.MIDSIZE_FRAME, 0x2A5CAA, 0, 0, null),
             new Shape("plain_sport", CarType.SPORT_FRAME, 0xF2B21B, 0, 0, null),
+            new Shape("plain_roadster", CarType.ROADSTER_FRAME, 0x1F4D36, 0, 0, null),
+            new Shape("plain_rod", CarType.HOT_ROD_FRAME, 0xA31D22, 0, 0, null),
+            new Shape("plain_compact", CarType.COMPACT_FRAME, 0x2348C9, 0, 0, null),
+            new Shape("plain_micro", CarType.MICRO_FRAME, 0xE8E4DA, 0, 0, null),
             new Shape("chop_mid", CarType.MIDSIZE_FRAME, 0x2A5CAA, 5, 0, null),
             new Shape("chop_rod", CarType.HOT_ROD_FRAME, 0xA31D22, 4, 0, null),
             new Shape("chop_truck", CarType.PICKUP_FRAME, 0x3F6B57, 5, 0, null),
@@ -62,7 +66,7 @@ final class WeldingShowcase {
             new Shape("half_rear", CarType.PICKUP_FRAME, 0x3F6B57, 0, 0, null, Half.REAR));
 
     static void script(List<String> only) {
-        if (only.isEmpty() || only.contains("shapes") || only.contains("liveries") || SHAPES.stream().anyMatch(shape -> only.contains(shape.name))) {
+        if (only.isEmpty() || only.contains("shapes") || only.contains("liveries") || !only.contains("riders") && SHAPES.stream().anyMatch(shape -> only.contains(shape.name))) {
             shapes(only);
         }
         if (only.contains("wild")) {
@@ -340,7 +344,8 @@ final class WeldingShowcase {
     /** Someone at the wheel under a lowered roof, from outside and through their own eyes. */
     private static void riders(List<String> only) {
         int t = 20;
-        for (String name : List.of("plain", "chop_mid", "chop_rod", "chop_truck", "chop_sport", "plain_sport", "chop_van")) {
+        for (String name : List.of("plain", "chop_mid", "chop_rod", "chop_truck", "chop_sport", "plain_sport", "chop_van", "plain_roadster", "plain_rod", "plain_compact",
+                "plain_micro")) {
             if (only.size() > 1 && !only.contains(name)) {
                 continue;
             }
@@ -351,23 +356,26 @@ final class WeldingShowcase {
                 server(mc, player -> {
                     player.serverLevel().setDayTime(5000);
                     player.getInventory().clearContent();
-                    CustomCar car = custom(player.serverLevel(), shape.type, shape.build(), x, 0.0, 0.0F);
+                    // (With a roof on, whatever it usually has.)
+                    Build build = shape.type == CarType.ROADSTER_FRAME ? shape.build().with(PartSlot.ROOF, Fitted.tight(CustomParts.get("roof_hard"))) : shape.build();
+                    CustomCar car = custom(player.serverLevel(), shape.type, build, x, 0.0, 0.0F);
                     car.setColor(shape.color);
                     player.startRiding(car, true);
                 });
             });
-            for (int i = 0; i < 3; i++) {
-                float turn = new float[] {-90.0F, 150.0F, 0.0F}[i];
+            for (int i = 0; i < 4; i++) {
+                float turn = new float[] {-90.0F, 150.0F, 0.0F, 140.0F}[i];
+                float down = i == 3 ? 38.0F : 6.0F;
                 CameraType camera = i == 2 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
                 at(t + 12 + i * 8, mc -> {
                     mc.options.setCameraType(camera);
                     mc.player.setYRot(turn);
-                    mc.player.setXRot(6.0F);
+                    mc.player.setXRot(down);
                 });
-                String view = List.of("side", "front", "own").get(i);
+                String view = List.of("side", "front", "own", "above").get(i);
                 at(t + 19 + i * 8, mc -> shot(mc, "weld_rider_" + name + "_" + view));
             }
-            t += 40;
+            t += 48;
         }
         at(t + 5, mc -> mc.stop());
     }

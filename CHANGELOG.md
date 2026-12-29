@@ -16,6 +16,8 @@ JEI, Patchouli and Xaero's Minimap are optional.
   picked up, its tooltip lists them, and dealerships pay for them. With its own parts back in, it's what it was.
 - Four advancements (Look Out Below, Heart Transplant, They Didn't Come With That and Sleeper), two entries in the Car Manual, and two
   settings: `customCars.restomods` and `customCars.shopTools`.
+- Fixed: under a closed roof, the driver's head went through the top of custom cars on the lowest frames, the sport and the roadster. They
+  lean back in their seat now.
 
 ## 1.56.0
 

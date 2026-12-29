@@ -701,6 +701,11 @@ public class CustomCar extends CarEntity implements Workpiece {
         return seat == null || frame().isHalf() ? 0 : seat.stat("solo") > 0.0F ? 1 : frame().seats.size();
     }
 
+    /** Everyone's hips, and how far they're laid back: with nothing over their heads, there's no need for that. */
+    private List<float[]> hips() {
+        return layout().covered ? frame().seats : frame().upright;
+    }
+
     /** How far a seated player's eyes are above their hips, in pixels. */
     private static final float EYES = Bodywork.EYES;
 
@@ -709,7 +714,7 @@ public class CustomCar extends CarEntity implements Workpiece {
      * less than nothing if that's their right arm.
      */
     public float elbowRoom(int index) {
-        List<float[]> seats = frame().seats;
+        List<float[]> seats = hips();
         float x = seats.isEmpty() ? 0.0F : seats.get(Mth.clamp(index, 0, seats.size() - 1))[0];
         // A player's drawn at 15/16 of the size they're made; their arms start 5 pixels out, and are 3 more across from there.
         float room = Mth.clamp(((frame().width - 0.6F - Math.abs(x)) / 0.9375F - 5.0F) / 3.0F, 0.3F, 1.0F);
@@ -722,7 +727,7 @@ public class CustomCar extends CarEntity implements Workpiece {
         if (back == 0.0F) {
             return 1.0F;
         }
-        List<float[]> seats = frame().seats;
+        List<float[]> seats = hips();
         float hips = seats.get(Mth.clamp(index, 0, seats.size() - 1))[2];
         float ahead = frame().cowl + 1.0F;
         for (float[] seat : seats) {
@@ -738,9 +743,9 @@ public class CustomCar extends CarEntity implements Workpiece {
     /** How far under a seated player's eyes their neck is, in blocks: that's what they lie back from, with their head level. */
     public static final float TO_NECK = (Bodywork.EYES - Bodywork.NECK) / 16.0F;
 
-    /** How far back whoever's in seat {@code index} is lying, in degrees: only under a roof that's been lowered. */
+    /** How far back whoever's in seat {@code index} is lying, in degrees: only under a low roof, or one that's been lowered. */
     public float laidBack(int index) {
-        List<float[]> seats = frame().seats;
+        List<float[]> seats = hips();
         if (seats.isEmpty()) {
             return 0.0F;
         }
@@ -750,7 +755,7 @@ public class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public Vec3 seatOffset(int index) {
-        List<float[]> seats = frame().seats;
+        List<float[]> seats = hips();
         if (seats.isEmpty()) {
             return Vec3.ZERO; // (only half a car)
         }

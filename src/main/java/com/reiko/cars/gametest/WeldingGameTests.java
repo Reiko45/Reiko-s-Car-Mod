@@ -515,6 +515,32 @@ public final class WeldingGameTests {
         helper.succeed();
     }
 
+    /** Nobody's head goes through a closed roof, on a frame as it comes or with its roof lowered; under the open sky they sit up straight. */
+    @GameTest(template = EMPTY)
+    public static void headsStayUnderTheRoof(GameTestHelper helper) {
+        for (CarType type : frames()) {
+            FrameKind plain = FrameKind.of(type);
+            for (int chop : new int[] {0, 3}) {
+                FrameKind frame = chop == 0 ? plain : plain.shaped(shape(chop, 0, Half.WHOLE, null));
+                for (float[] hips : frame.seats) {
+                    double back = Math.toRadians(hips.length > 3 ? hips[3] : 0.0F);
+                    double top = hips[1] + 12.7 * Math.cos(back) + 7.6; // their neck, and their head on it
+                    check(helper, top <= frame.roof + 0.05, type.id() + " chopped " + chop + ": a head at " + top + " under a roof at " + frame.roof);
+                    check(helper, hips[1] >= frame.floor, type.id() + " chopped " + chop + ": sitting at " + hips[1] + " on a floor at " + frame.floor);
+                }
+            }
+            for (String roof : List.of("roof_hard", "roof_open")) {
+                Build build = Examples.of(type).without(PartSlot.ROOF_EXTRA).with(PartSlot.ROOF, Fitted.tight(CustomParts.get(roof)));
+                CustomCar car = (CustomCar) com.reiko.cars.registry.ModEntities.car(type).create(helper.getLevel());
+                car.setBuild(build);
+                boolean low = plain.seats.getFirst()[3] > 0.0F;
+                check(helper, car.laidBack(0) > 0.0F == (low && roof.equals("roof_hard")), type.id() + " with " + roof + ": laid back " + car.laidBack(0));
+                car.discard();
+            }
+        }
+        helper.succeed();
+    }
+
     private static double worth(CarType type, Build build, int rust) {
         return Worth.of(type, build, rust, false, CarCondition.NEW, 0.0F).total();
     }

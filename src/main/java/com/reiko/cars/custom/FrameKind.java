@@ -80,8 +80,12 @@ public final class FrameKind {
     public final float deck;
     /** The hood's height at the nose, its height at the cowl, and its length. */
     private final float[] hood;
-    /** Each seat's hips: x, y, z, and under a roof that's been lowered, how many degrees it's laid back. */
+    /** Whoever's in each seat's hips: x, y, z, and under a low roof, how many degrees they're laid back. */
     public final List<float[]> seats;
+    /** The same, with nothing over them: sitting up straight, on a frame that hasn't been cut. */
+    final List<float[]> upright;
+    /** Its seats laid back, by which they are and how far. */
+    final Map<String, PartMesh> reclined = new java.util.concurrent.ConcurrentHashMap<>();
     public final int doors;
     /** Whether it has one back wheel, in the middle. That one's fitted in the rear left slots, and there are no rear right ones. */
     public final boolean single;
@@ -200,7 +204,8 @@ public final class FrameKind {
         this.pivot = bike ? floats(json.get("pivot")) : new float[2];
         List<float[]> seats = new ArrayList<>();
         json.getAsJsonArray("seats").forEach(seat -> seats.add(floats(seat)));
-        this.seats = List.copyOf(seats);
+        this.upright = List.copyOf(seats);
+        this.seats = bike ? upright : upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
         this.doors = (int) number(json, "doors", 0.0F);
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
@@ -282,6 +287,7 @@ public final class FrameKind {
         names.addAll(rear.mufflers.keySet());
         names.forEach(name -> mufflers.put(name, work.places("mufflers", front.mufflers.getOrDefault(name, List.of()), rear.mufflers.getOrDefault(name, List.of()))));
         this.seats = work.seats();
+        this.upright = seats;
         this.tracks = isHalf() ? Map.of() : com.reiko.cars.wild.Tracks.joined(front, work.frontShift, rear, work.rearShift);
         this.slots = order();
     }

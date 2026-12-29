@@ -273,12 +273,12 @@ final class Bodywork {
     static final float NECK = 12.7F;
 
     /**
-     * How someone fits under a roof that's lower than it was: how far their seat's sunk into the floor, how far it's slid forward,
-     * and for what that doesn't do, how many degrees it's laid back. (Their head stays level.)
+     * How someone fits under a roof that's low, or lower than it was: how far their seat's sunk into the floor, how far it's slid
+     * forward, and for what that doesn't do, how many degrees it's laid back. (Their head stays level.)
      */
     private static float[] slouch(FrameKind kind, int chop, float[] hips) {
         float need = chop - (kind.roof - hips[1] - HEAD);
-        if (chop == 0 || need <= 0.0F) {
+        if (need <= 0.0F) {
             return new float[3];
         }
         float sink = Math.clamp(hips[1] - kind.floor - 1.4F, 0.0F, need * 0.45F);
@@ -286,9 +286,20 @@ final class Bodywork {
         // Far enough forward for the back of their head to miss the back window; but not over the wheel, or the row in front.
         float back = NECK * (float) Math.sin(lean);
         float over = hips[2] + back + 5.0F - kind.bulkhead;
-        boolean behind = kind.seats.stream().anyMatch(seat -> seat[2] < hips[2] - 1.0F);
+        boolean behind = kind.upright.stream().anyMatch(seat -> seat[2] < hips[2] - 1.0F);
         float slide = Math.clamp(over, Math.min(2.5F, back * 0.6F), behind ? 3.0F : 6.0F);
         return new float[] {sink, slide, (float) Math.toDegrees(lean)};
+    }
+
+    /** Someone's hips on a frame that hasn't been cut, {@code at} if they'd sit up straight: x, y, z, and how far they're laid back, in degrees. */
+    static float[] seated(FrameKind kind, float[] at) {
+        float[] slouch = slouch(kind, 0, at);
+        return new float[] {at[0], at[1] - slouch[0], at[2] - slouch[1], slouch[2]};
+    }
+
+    /** The seats of a frame that hasn't been cut, where everyone's hips are. */
+    static List<Piece> seated(FrameKind kind, List<Piece> seats) {
+        return seats.stream().map(piece -> placed(piece, seated(kind, new float[] {piece.at(0), piece.at(1), piece.at(2)}), kind.reclined)).toList();
     }
 
     /** Someone's hips on one of the frames, {@code at}, where they are now: x, y, z, and how far they're laid back, in degrees. */
@@ -306,7 +317,7 @@ final class Bodywork {
     List<float[]> seats() {
         List<float[]> out = new ArrayList<>();
         for (boolean side : new boolean[] {true, false}) {
-            for (float[] seat : (side ? front : rear).seats) {
+            for (float[] seat : (side ? front : rear).upright) {
                 if (kept(side, seat[2])) {
                     out.add(seat(side, seat));
                 }
@@ -342,7 +353,7 @@ final class Bodywork {
     /** The row nearest the cut, ahead of it or behind. */
     private static float last(FrameKind kind, boolean ahead) {
         float out = ahead ? -Float.MAX_VALUE : Float.MAX_VALUE;
-        for (float[] seat : kind.seats) {
+        for (float[] seat : kind.upright) {
             if (seat[2] < kind.cut == ahead) {
                 out = ahead ? Math.max(out, seat[2]) : Math.min(out, seat[2]);
             }
@@ -470,7 +481,7 @@ final class Bodywork {
             for (Piece piece : side ? ahead : behind) {
                 if (kept(side, piece.at(2))) {
                     float[] to = seat(side, new float[] {piece.at(0), piece.at(1), piece.at(2)});
-                    out.add(to[3] == 0.0F ? piece.moved(to[0] - piece.at(0), to[1] - piece.at(1), to[2] - piece.at(2)) : laidBack(piece, to));
+                    out.add(placed(piece, to, bent));
                 }
             }
             if (side && form.half() == Half.WHOLE) {
@@ -484,8 +495,12 @@ final class Bodywork {
     }
 
     /** A seat with whoever's in it at {@code hips}, and its back as far over as theirs. What they sit on stays as it was. */
-    private Piece laidBack(Piece seat, float[] hips) {
-        return seat.with(bent.computeIfAbsent(seat.mesh + "@" + seat.where() + "~" + hips[3], key -> {
+    private static Piece placed(Piece seat, float[] hips, Map<String, PartMesh> made) {
+        return hips[3] == 0.0F ? seat.moved(hips[0] - seat.at(0), hips[1] - seat.at(1), hips[2] - seat.at(2)) : laidBack(seat, hips, made);
+    }
+
+    private static Piece laidBack(Piece seat, float[] hips, Map<String, PartMesh> meshes) {
+        return seat.with(meshes.computeIfAbsent(seat.mesh + "@" + seat.where() + "~" + hips[3], key -> {
             PartMesh mesh = seat.mesh;
             PartMesh.Maker made = new PartMesh.Maker(mesh);
             for (int face = 0; face < mesh.faces; face++) {

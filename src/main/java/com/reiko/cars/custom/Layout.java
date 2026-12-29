@@ -243,7 +243,8 @@ public final class Layout {
             }
         }
         for (PartSlot slot : build.slots()) {
-            pieces.addAll(pieces(slot, build.get(slot)));
+            List<Piece> on = pieces(slot, build.get(slot));
+            pieces.addAll(slot == PartSlot.SEATS && halves == null && covered && !frame.bike ? Bodywork.seated(frame, on) : on);
         }
         this.pieces = List.copyOf(pieces);
         this.leaves = new Leaves(this);
