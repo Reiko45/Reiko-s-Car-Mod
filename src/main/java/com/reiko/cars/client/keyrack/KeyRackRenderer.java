@@ -57,7 +57,7 @@ public final class KeyRackRenderer implements BlockEntityRenderer<KeyRackBlockEn
             Component name = rack.keys().get(looked).getHoverName();
             pose.pushPose();
             pose.translate(0.0F, 0.56F, -0.3F);
-            pose.scale(0.0095F, -0.0095F, 0.0095F);
+            pose.scale(0.0095F, -0.0095F, -0.0095F); // (what's behind the letters goes behind them)
             font.drawInBatch(name, -font.width(name) / 2.0F, 0.0F, 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0xB0101010, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }

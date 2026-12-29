@@ -62,7 +62,7 @@ public final class LogbookScreen extends Screen {
     /** A block of lines on the right-hand page, and how high it is. */
     private List<Entry> entries = List.of();
 
-    private record Entry(List<FormattedCharSequence> text, FormattedCharSequence under, int color, int height) {
+    private record Entry(List<FormattedCharSequence> text, List<FormattedCharSequence> under, int color, int height) {
     }
 
     private LogbookScreen(LogbookPayload shown, @Nullable CollectionScreen from) {
@@ -103,11 +103,16 @@ public final class LogbookScreen extends Screen {
         }
         if (page == Page.HISTORY) {
             int foot = top + Pages.BOTTOM - 11;
-            int each = (Pages.PAGE - 4) / 5;
-            for (int i = 0; i <= Topic.values().length; i++) {
+            int count = Topic.values().length + 1;
+            int[] ends = new int[count + 1]; // (each is as wide as its word needs, for all of them to fill the page)
+            for (int i = 0; i < count; i++) {
+                ends[i + 1] = ends[i] + font.width(topic(i)) + 8;
+            }
+            for (int i = 0; i < count; i++) {
                 Topic topic = i == 0 ? null : Topic.values()[i - 1];
-                Component name = topic == null ? Component.translatable("gui.reikocars.logbook.topic.all") : topic.title();
-                Pages.Ink button = addRenderableWidget(new Pages.Ink(x + i * (each + 1), foot, each, 11, name, true, () -> only == topic, () -> {
+                int from = Math.round((float) ends[i] / ends[count] * (Pages.PAGE + 1));
+                int to = Math.round((float) ends[i + 1] / ends[count] * (Pages.PAGE + 1)) - 1;
+                Pages.Ink button = addRenderableWidget(new Pages.Ink(x + from, foot, to - from, 11, topic(i), true, () -> only == topic, () -> {
                     only = topic;
                     scroll = 0.0F;
                     write();
@@ -127,6 +132,11 @@ public final class LogbookScreen extends Screen {
                     PacketDistributor.sendToServer(new CollectionActionPayload(Action.LIST, from.rack(), -1, shown.front().car(), ""))));
         }
         write();
+    }
+
+    /** What the {@code index}th of the buttons at the foot of the page says. */
+    private static Component topic(int index) {
+        return index == 0 ? Component.translatable("gui.reikocars.logbook.topic.all") : Topic.values()[index - 1].title();
     }
 
     private void turnTo(Page to) {
@@ -208,8 +218,18 @@ public final class LogbookScreen extends Screen {
     }
 
     private void add(Component text, Component under, int color, int wide) {
-        List<FormattedCharSequence> split = font.split(text, wide);
-        entries.add(new Entry(split, Pages.fit(font, under, (int) (wide / SMALL)), color, split.size() * 9 + 11));
+        List<FormattedCharSequence> split = font.split(text, wide).stream().map(LogbookScreen::inked).toList();
+        List<FormattedCharSequence> small = font.split(under, (int) (wide / SMALL));
+        entries.add(new Entry(split, small, color, split.size() * 9 + small.size() * 8 + 3));
+    }
+
+    /** {@code line} with whatever's written in gray or white (for a tooltip, on black) in ink instead. */
+    private static FormattedCharSequence inked(FormattedCharSequence line) {
+        return sink -> line.accept((index, style, letter) -> {
+            net.minecraft.network.chat.TextColor color = style.getColor();
+            boolean pale = color != null && letter != '\u2588' && (color.getValue() >> 16 & 255) > 150 && (color.getValue() >> 8 & 255) > 150 && (color.getValue() & 255) > 150;
+            return sink.accept(index, pale ? style.withColor((net.minecraft.network.chat.TextColor) null) : style, letter);
+        });
     }
 
     /** What happened. */
@@ -344,7 +364,10 @@ public final class LogbookScreen extends Screen {
                     graphics.drawString(font, line, x, at, entry.color, false);
                     at += 9;
                 }
-                Pages.small(graphics, font, entry.under, x, at, SMALL, Pages.FADED);
+                for (FormattedCharSequence line : entry.under) {
+                    Pages.small(graphics, font, line, x, at, SMALL, Pages.FADED);
+                    at += 8;
+                }
                 graphics.fill(x, y + entry.height - 2, x + Pages.PAGE - 7, y + entry.height - 1, Pages.RULE);
             }
             y += entry.height;

@@ -215,8 +215,9 @@ final class Pages {
                 graphics.fill(x0, y0, x1, y1, active ? 0xFF7A6A50 : 0xFFC4B695);
                 graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, !active ? SHADE : hot ? 0xFFFFF9EA : 0xFFE5D7B6);
             }
-            FormattedCharSequence text = fit(font, getMessage(), getWidth() - 4);
-            graphics.drawString(font, text, x0 + (getWidth() - font.width(text)) / 2, y0 + (getHeight() - 8) / 2, on && tab ? 0xFFF7EBCF : active ? INK : 0xFFA2947A, false);
+            float scale = Mth.clamp((getWidth() - 4.0F) / Math.max(1, font.width(getMessage())), 0.7F, 1.0F); // (a long word's written smaller)
+            FormattedCharSequence text = fit(font, getMessage(), (int) Math.ceil((getWidth() - 4) / scale));
+            small(graphics, font, text, x0 + (getWidth() - font.width(text) * scale) / 2.0F, y0 + (getHeight() - 8.0F * scale) / 2.0F, scale, on && tab ? 0xFFF7EBCF : active ? INK : 0xFFA2947A);
             if (hot && isFocused()) {
                 graphics.renderOutline(x0 - 1, y0 - 1, getWidth() + 2, getHeight() + 2, 0xFF5C3720);
             }

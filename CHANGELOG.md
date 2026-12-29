@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.64.0
+
+- **The Logbook.** Every car, custom or ready-made, now keeps one: how many **miles** it's done, everybody who's **owned** it and what they paid,
+  who's **driven** it and how far, and its **history**, line by line: services, repairs, parts, paint, dyno runs, crashes, races, drifts, plates
+  and whatever its owner writes in it. Right-click a car with a Logbook to read it; right-click the air for a list of all your cars, with where
+  each one is.
+  - It stays with the car when it's sold, or picked up and put down again, and anybody can read it on a car that's for sale.
+  - There's an **odometer** under the speed on the dashboard (`showOdometer` in each player's settings).
+  - Cars from before this version start theirs now, with whoever has them as the first owner.
+- **The Storage Lift** parks cars over each other: four posts and a deck. Drive on, get out, right-click a post, and park another underneath. Put
+  a second and a third on the same posts, and it holds **four cars** in the space of one. It runs on a redstone signal too.
+- **The Key Rack** has a dozen hooks for car keys, which hang there in their cars' colors. It remembers who took what, lists where every car is,
+  flashes its lights to find it, and brings it down off a Storage Lift.
+- Five advancements (For the Record, High Mileage, Top Shelf, Layer Cake and Off the Hook) and two entries in the Car Manual.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

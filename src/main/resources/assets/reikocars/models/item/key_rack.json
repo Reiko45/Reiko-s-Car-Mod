@@ -1,3 +1,22 @@
 {
-  "parent": "reikocars:block/key_rack"
+  "parent": "reikocars:block/key_rack",
+  "display": {
+    "gui": {
+      "rotation": [
+        14,
+        158,
+        0
+      ],
+      "translation": [
+        -2.8,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
 }

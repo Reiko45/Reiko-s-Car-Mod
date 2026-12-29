@@ -40,6 +40,7 @@ LOGBOOK = """
 TEXTS = {
     "block.reikocars.storage_lift": "Storage Lift",
     "block.reikocars.key_rack": "Key Rack",
+    "entity.reikocars.storage_deck": "Storage Lift",
     "item.reikocars.logbook": "Logbook",
     "item.reikocars.logbook.hint": "Right-click a car to read what's written about it",
     "item.reikocars.logbook.hint2": "Right-click the air for all your cars",
@@ -74,10 +75,10 @@ TEXTS = {
     "gui.reikocars.logbook.owners": "Owners",
     "gui.reikocars.logbook.drivers": "Drivers",
     "gui.reikocars.logbook.topic.all": "All",
-    "gui.reikocars.logbook.topic.owners": "Own",
+    "gui.reikocars.logbook.topic.owners": "Owners",
     "gui.reikocars.logbook.topic.work": "Work",
     "gui.reikocars.logbook.topic.road": "Road",
-    "gui.reikocars.logbook.topic.notes": "Note",
+    "gui.reikocars.logbook.topic.notes": "Notes",
     "gui.reikocars.logbook.topic.all.hint": "Everything that's written in it",
     "gui.reikocars.logbook.topic.owners.hint": "Whose it's been, and its plates",
     "gui.reikocars.logbook.topic.work.hint": "Services, parts, paint and repairs",
@@ -96,7 +97,7 @@ TEXTS = {
     "gui.reikocars.logbook.unit.km": "km",
     "gui.reikocars.logbook.when": "Day %s, at %s",
     "gui.reikocars.logbook.when_who": "Day %s, at %s, by %s",
-    "gui.reikocars.logbook.owner": "%1$s on day %2$s. Had it for %3$s",
+    "gui.reikocars.logbook.owner": "%1$s on day %2$s. %3$s in their hands.",
     "gui.reikocars.logbook.how.built": "Built it",
     "gui.reikocars.logbook.how.new": "Had it new",
     "gui.reikocars.logbook.how.found": "Found it",
@@ -127,6 +128,7 @@ TEXTS = {
     "gui.reikocars.collection.has_key": "%s has its key",
     "gui.reikocars.collection.away": "Not out in the world",
     "gui.reikocars.collection.away.hint": "It's been picked up, or it's a trailer, or its locks have been changed since this key was cut.",
+    "gui.reikocars.collection.here": "right here",
     "gui.reikocars.collection.near": "%s blocks away",
     "gui.reikocars.collection.at": "at %s, %s, %s, %s blocks away",
     "gui.reikocars.collection.dimension": "in the %s",
@@ -254,7 +256,7 @@ def said():
 def main():
     Image.fromarray(icon(LOGBOOK)).save(ASSETS + "/textures/item/logbook.png", optimize=True)
     write(ASSETS + "/models/item/logbook.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "reikocars:item/logbook"}})
-    write(ASSETS + "/models/item/key_rack.json", {"parent": "reikocars:block/key_rack"})
+    write(ASSETS + "/models/item/key_rack.json", {"parent": "reikocars:block/key_rack", "display": {"gui": {"rotation": [14, 158, 0], "translation": [-2.8, 0, 0], "scale": [1.0, 1.0, 1.0]}}})
     turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     write(ASSETS + "/blockstates/key_rack.json", {"variants": {"facing=" + f: {"model": "reikocars:block/key_rack"} | ({"y": y} if y else {}) for f, y in turns}})
     # A post's slot, to the north of its model, faces the deck: to the right of the way in for the near posts, and to the left for the others.

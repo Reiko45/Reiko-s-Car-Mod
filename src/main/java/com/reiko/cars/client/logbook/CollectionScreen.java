@@ -288,7 +288,7 @@ public final class CollectionScreen extends Screen {
         boolean here = minecraft.level.dimension().equals(entry.pos().dimension());
         int away = here ? (int) Math.sqrt(minecraft.player.distanceToSqr(Vec3.atCenterOf(pos))) : -1;
         Component spot = !here ? Component.translatable("gui.reikocars.collection.dimension", Pages.dimension(entry.pos().dimension()))
-                : away < 64 ? Component.translatable("gui.reikocars.collection.near", away)
+                : away < 2 ? Component.translatable("gui.reikocars.collection.here") : away < 64 ? Component.translatable("gui.reikocars.collection.near", away)
                 : Component.translatable("gui.reikocars.collection.at", pos.getX(), pos.getY(), pos.getZ(), away);
         return switch (entry.place()) {
             case PARKED -> Component.translatable("gui.reikocars.collection.parked", spot);
