@@ -1070,10 +1070,21 @@ class Bunk:
         self.m.box("trim", -self.w * 0.9, y - 0.2, z - 0.4, self.w * 0.9, y + 0.2, z + 0.2, M.chrome, name=name, split=15)
 
 
-def low_bed(b):
-    """The lockers under the bed, on both sides."""
-    s = b.s
-    b.door(b.z0 + 1.2, b.z1 - 1.2, b.y0 + 1.8, b.y0 + 8.0, (-1, 1))
+# How high the top of each mattress is: the lower one, and the upper one over the cab's roof. (The same as in CustomCar's beds.)
+BED = 25.0
+UPPER = 3.0
+
+
+def low_bed(b, upper=False, sides=(-1, 1)):
+    """The lockers under the bed, on both sides; and the bed across the back, with another over it if it's tall enough."""
+    s, m = b.s, b.m
+    b.door(b.z0 + 1.2, b.z1 - 1.2, b.y0 + 1.8, b.y0 + 8.0, sides)
+    w = b.w - 0.8
+    for top in (BED, s.roof + UPPER) if upper else (BED,):
+        m.box("trim", -w, top - 3.0, b.z1 - 7.8, w, top - 1.6, b.z1 - 0.4, M.wood((120, 84, 52)), name="bunk", split=16)
+        m.box("trim", -w, top - 1.6, b.z1 - 7.6, w, top, b.z1 - 0.5, M.flat((226, 222, 212), 0.03), name="mattress", split=16)
+        m.box("trim", -w + 0.6, top, b.z1 - 7.0, -w + 5.2, top + 1.0, b.z1 - 1.1, M.flat((240, 240, 238), 0.03), name="pillow")
+        m.box("trim", -w + 9.0, top - 1.2, b.z1 - 7.7, w + 0.1, top + 0.4, b.z1 - 0.45, M.cloth((150, 40, 44), (44, 46, 60)), name="blanket", split=16)
 
 
 def sleeper_flat(m, r):
@@ -1108,7 +1119,7 @@ def sleeper_high(m, r):
     s = r.size
     H = s.roof + 15.0
     b = Bunk(m, r, [(0, s.roof + 0.4), (1.4, s.roof + 1.6), (9.5, H - 1.4), (12.0, H), (99, H)], edge=2.2)
-    low_bed(b)
+    low_bed(b, True)
     z = (b.z0 + b.z1) / 2
     b.window(b.z0 + 2.0, b.z1 - 2.4, s.belt + 4.6, s.eave - 4.0)
     b.window(max(b.z0 + 8.2, z), b.z1 - 1.8, s.roof + 4.6, H - 4.4)
@@ -1173,6 +1184,7 @@ def sleeper_studio(m, r):
     s = r.size
     H = s.roof + 13.0
     b = Bunk(m, r, [(0, s.roof + 0.4), (1.2, s.roof + 3.0), (5.0, H), (99, H)], edge=1.6)
+    low_bed(b, True, (-1,))
     # the door, on the right, with its step
     za, zb = b.z0 + 1.4, b.z0 + 7.4
     sh = M.Shade("zy", -70, 0, 70, 90, facing=0.45)

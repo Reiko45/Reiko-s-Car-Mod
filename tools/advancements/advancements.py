@@ -95,6 +95,12 @@ ADVANCEMENTS = [
     ('light_it_up', 'some_assembly', 'reikocars:jet_turbojet', 'Light It Up', 'Light the jet on a custom car', 'jet_car', 0, 'task', 0),
     ('hold_my_drink', 'light_it_up', 'reikocars:jet_fighter', 'Hold My Drink', 'Do 70 mph with a jet behind you', 'jet_fast', 0, 'challenge', 100),
 
+    # Semis and buses
+    ('eighteen_wheels', 'some_assembly', 'reikocars:long_nose_frame', 'Eighteen Wheels', 'Hitch a semi-trailer to a big rig you put together', 'own_rig', 0, 'goal', 50),
+    ('home_is_the_road', 'eighteen_wheels', 'reikocars:sleeper_studio', 'Home Is the Road', 'Spend the night in a sleeper', 'sleeper_cab', 0, 'task', 0),
+    ('next_town_over', 'eighteen_wheels', 'reikocars:roofext_train_horns', 'The Next Town Over', 'Blow a train horn from behind the wheel', 'train_horn', 0, 'task', 0),
+    ('all_aboard', 'some_assembly', 'reikocars:school_bus_frame', 'All Aboard', 'Open the doors at a bus stop, in a bus you put together', 'own_bus', 0, 'goal', 0),
+
     # Cutting and welding
     ('chop_shop', 'some_assembly', 'reikocars:angle_grinder', 'Chop Shop', 'Cut the roof off a custom car and weld it back on lower', 'chopped', 0, 'task', 0),
     ('stretch_goals', 'chop_shop', 'reikocars:body_section', 'Stretch Goals', 'Stretch a custom car by all of 225 centimeters', 'stretched', 36, 'goal', 0),

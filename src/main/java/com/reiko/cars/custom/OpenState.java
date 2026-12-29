@@ -46,6 +46,9 @@ public final class OpenState implements Leaf.Openings {
     private boolean ran;
     private boolean dark;
     private boolean shown;
+    /** Ticks for which its door's still held open at a stop. */
+    private int holding;
+    private static final int AT_A_STOP = 80;
     /** How fast it's going, with the bumps smoothed out. */
     private double pace;
 
@@ -55,6 +58,10 @@ public final class OpenState implements Leaf.Openings {
     private boolean seen;
     /** Ticks for which each door's held open for somebody. */
     private final int[] passing = new int[4];
+    /** Ticks for which its stop arm stays out, and its warning lights go on flashing. */
+    private int boarding;
+    private int lingering;
+    private static final int LINGERS = 40;
     private final java.util.Map<Entity, Opens> seated = new java.util.HashMap<>();
     private int winks;
     private int winking;
@@ -70,12 +77,14 @@ public final class OpenState implements Leaf.Openings {
     public boolean has(Opens what) {
         Build build = car.build();
         return !car.carType().isBike() && switch (what) {
-            case DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR -> build.has(PartSlot.DOORS.get(what.ordinal()));
+            case DOOR_FL, DOOR_FR -> build.has(PartSlot.DOORS.get(what.ordinal()));
+            case DOOR_RL, DOOR_RR -> build.has(PartSlot.DOORS.get(what.ordinal())) && !car.frame().rearType.isBusFrame(); // (that's a bus's whole side)
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
             case TRUNK -> build.has(PartSlot.SUBWOOFER);
             case CONES -> false; // (they go with the music: see CustomCarRenderer)
+            case STOP_ARM -> build.has(PartSlot.STOP_ARM);
         };
     }
 
@@ -92,7 +101,7 @@ public final class OpenState implements Leaf.Openings {
 
     /** Whether it's open, or on its way there. */
     public boolean isOpen(Opens what) {
-        return (what == Opens.TRUNK ? car.isShowing() : (car.openFlags() & 1 << what.ordinal()) != 0) && has(what);
+        return (what == Opens.TRUNK ? car.isShowing() : what == Opens.STOP_ARM ? isBoarding() : (car.openFlags() & 1 << what.ordinal()) != 0) && has(what);
     }
 
     private void set(Opens what, boolean open) {
@@ -133,9 +142,10 @@ public final class OpenState implements Leaf.Openings {
         }
     }
 
-    /** The door by {@code player}'s own seat. */
+    /** The door by {@code player}'s own seat; or for a bus's driver, the one everyone else gets on by. */
     public void door(ServerPlayer player) {
-        Opens door = door(car.seatOf(player));
+        int seat = car.seatOf(player);
+        Opens door = seat == 0 && isBus() && has(Opens.DOOR_FR) ? Opens.DOOR_FR : door(seat);
         if (door != null) {
             swing(player, door);
         }
@@ -166,6 +176,39 @@ public final class OpenState implements Leaf.Openings {
         CustomPart hinges = car.build().part(PartSlot.DOOR_HINGES);
         if (open && hinges != null && hinges.stat("swing") < Leaves.COACH) {
             com.reiko.cars.advancement.CarAdvancements.award(player, "doors_up");
+        }
+    }
+
+    private boolean isBus() {
+        return car.carType().isBusFrame();
+    }
+
+    /** Whether people are getting on or off, or could: a door's open that they'd do it by. On a client, for a little while after, too. */
+    public boolean isBoarding() {
+        if (car.level().isClientSide && boarding > 0) {
+            return true;
+        }
+        for (int door = 0; door < 4; door++) {
+            if (isWayOn(door) && (isOpen(Opens.ALL[door]) || car.level().isClientSide && passing[door] > 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** On a bus, only the one door counts: the driver's getting in by the other is nobody's business. */
+    private boolean isWayOn(int door) {
+        return !isBus() || door == Opens.DOOR_FR.ordinal();
+    }
+
+    /** Holds a bus's door open for whoever's getting on and off at a stop. */
+    void letOn() {
+        if (has(Opens.DOOR_FR)) {
+            if (!isOpen(Opens.DOOR_FR)) {
+                set(Opens.DOOR_FR, true);
+                noise(PartSlot.DOOR_FR, ModSounds.DOOR_OPEN.get(), 0.7F, 0.9F);
+            }
+            holding = AT_A_STOP;
         }
     }
 
@@ -269,6 +312,10 @@ public final class OpenState implements Leaf.Openings {
 
     /** A tick in which it's gone {@code blocks}. */
     void tick(double blocks) {
+        if (holding > 0 && --holding == 0 && isOpen(Opens.DOOR_FR)) {
+            set(Opens.DOOR_FR, false);
+            noise(PartSlot.DOOR_FR, ModSounds.DOOR_SHUT.get(), 0.7F, 0.9F);
+        }
         if (blocks > SLOW) {
             for (int door = 0; door < 4; door++) { // the wind shuts them
                 if (isOpen(Opens.ALL[door])) {
@@ -362,6 +409,15 @@ public final class OpenState implements Leaf.Openings {
             winking = seen ? 16 : 0;
         }
         winking = Math.max(0, winking - 1);
+        boolean was = boarding > 0;
+        boarding = 0;
+        boolean on = isBoarding();
+        boarding = on ? LINGERS : was ? lingering - 1 : 0;
+        lingering = boarding;
+        if (seen && was != boarding > 0 && has(Opens.STOP_ARM)) {
+            Vec3 at = car.partPosition(PartSlot.STOP_ARM);
+            car.level().playLocalSound(at.x, at.y, at.z, ModSounds.SERVO.get(), SoundSource.NEUTRAL, 0.5F, was ? 0.8F : 0.9F, false);
+        }
         for (Opens what : Opens.ALL) {
             int i = what.ordinal();
             boolean open = isOpen(what);
@@ -391,6 +447,7 @@ public final class OpenState implements Leaf.Openings {
             case WING -> 0.07F;
             case FLAP -> 0.2F;
             case TRUNK -> 0.028F;
+            case STOP_ARM -> 0.06F;
             default -> 0.1F;
         };
     }
@@ -436,13 +493,16 @@ public final class OpenState implements Leaf.Openings {
         car.level().playLocalSound(at.x, at.y, at.z, sound, SoundSource.NEUTRAL, 0.5F, 1.0F, false);
     }
 
-    /** The door by seat {@code seat}: those behind the front row share the back ones, if it has them. */
+    /** The door by seat {@code seat}: those behind the front row share the back ones, if it has them; everyone but a bus's driver gets on by the one door. */
     @Nullable
     private Opens door(int seat) {
         if (seat < 0) {
             return null;
         }
         int side = seat % 2;
+        if (seat > 0 && isBus()) {
+            return Opens.DOOR_FR;
+        }
         if (seat >= 2 && car.frame().has(PartSlot.DOOR_RL)) {
             return side == 0 ? Opens.DOOR_RL : Opens.DOOR_RR;
         }

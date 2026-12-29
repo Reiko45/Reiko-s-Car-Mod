@@ -88,7 +88,7 @@ import org.jetbrains.annotations.Nullable;
  * brakes and tires make the rig slower to stop, a battered trailer slows it down, and one with a part worn out can't
  * be towed: the rig breaks down until it's unhitched or the trailer is repaired.
  */
-public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
+public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, BedsAboard {
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(TrailerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_LOCKED = SynchedEntityData.defineId(TrailerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(TrailerEntity.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -767,7 +767,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
             entityData.set(DATA_DEPLOYED, parkedTicks >= CAMP_DELAY);
             stove.tick(!isPassenger());
             entityData.set(DATA_STOVE_LIT, stove.lit() && !isPassenger());
-            CamperLife.tickSleepers(this, sleepers);
+            CamperLife.tickSleepers(this);
         } else if (hasRamp()) {
             if (rampTicks > 0) {
                 rampTicks--;
@@ -844,9 +844,49 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed {
         return entityData.get(DATA_STOVE_LIT);
     }
 
-    /** Who's asleep in a camper. Server side. */
+    @Override
     public Map<Player, CamperLife.Sleeper> sleepers() {
         return sleepers;
+    }
+
+    @Override
+    public int beds() {
+        return CampLayout.beds(type).size();
+    }
+
+    @Override
+    public Vec3 bedSpot(int bed) {
+        return toWorld(CampLayout.beds(type).get(bed).head());
+    }
+
+    @Override
+    public Vec3 feetWay(int bed) {
+        return CampLayout.beds(type).get(bed).feetBack() ? forward().scale(-1.0) : right();
+    }
+
+    @Override
+    public Vec3 bedDoor() {
+        return toWorld(CampLayout.door(type));
+    }
+
+    @Override
+    public float doorYaw() {
+        return getYRot() + 90.0F;
+    }
+
+    @Override
+    public boolean isRolling() {
+        return isPassenger();
+    }
+
+    @Override
+    public String noBed(boolean rolling) {
+        return rolling ? "trailer.reikocars.camper.park_to_sleep" : "trailer.reikocars.camper.beds_full";
+    }
+
+    @Override
+    public String nightIn() {
+        return "camper";
     }
 
     /** Sits {@code player} in camp chair {@code chair}, if the camp is set up. */

@@ -2815,6 +2815,10 @@
   "custom.reikocars.show_moving": "Park it first, then show it off.",
   "custom.reikocars.show_flat": "The battery's flat. No show tonight.",
   "custom.reikocars.panel.show": "Right-click: show it off",
+  "custom.reikocars.panel.sleep": "Right-click: go to bed",
+  "custom.reikocars.sleeper.rolling": "Bring it to a stop first: nobody sleeps on the move.",
+  "custom.reikocars.sleeper.full": "Both bunks are taken.",
+  "custom.reikocars.sleeper.taken": "Somebody's in bed already.",
   "custom.reikocars.panel.show_end": "Right-click: put it all away",
   "gui.reikocars.radio_less_bass": "Less Bass",
   "gui.reikocars.radio_more_bass": "More Bass",
@@ -4882,5 +4886,13 @@
   "advancements.reikocars.breaking_ground.title": "Breaking Ground",
   "advancements.reikocars.breaking_ground.description": "Dig with an excavator, a bulldozer or a wheel loader",
   "advancements.reikocars.heavy_lifting.title": "Heavy Lifting",
-  "advancements.reikocars.heavy_lifting.description": "Pick something up with a crane"
+  "advancements.reikocars.heavy_lifting.description": "Pick something up with a crane",
+  "advancements.reikocars.eighteen_wheels.title": "Eighteen Wheels",
+  "advancements.reikocars.eighteen_wheels.description": "Hitch a semi-trailer to a big rig you put together",
+  "advancements.reikocars.home_is_the_road.title": "Home Is the Road",
+  "advancements.reikocars.home_is_the_road.description": "Spend the night in a sleeper",
+  "advancements.reikocars.next_town_over.title": "The Next Town Over",
+  "advancements.reikocars.next_town_over.description": "Blow a train horn from behind the wheel",
+  "advancements.reikocars.all_aboard.title": "All Aboard",
+  "advancements.reikocars.all_aboard.description": "Open the doors at a bus stop, in a bus you put together"
 }

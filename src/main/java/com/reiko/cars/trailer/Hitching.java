@@ -284,6 +284,9 @@ public final class Hitching {
             com.reiko.cars.advancement.CarAdvancements.award(player, "hitch");
             if (car.carType().isTractor() && trailer.trailerType().isSemiTrailer()) {
                 com.reiko.cars.advancement.CarAdvancements.award(player, "semi");
+                if (car.carType().isRigFrame()) {
+                    com.reiko.cars.advancement.CarAdvancements.award(player, "own_rig");
+                }
             }
             return;
         }

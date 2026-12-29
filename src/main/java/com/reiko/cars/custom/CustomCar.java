@@ -52,7 +52,7 @@ import org.jetbrains.annotations.Nullable;
  * and how it looks from where they go ({@link Layout}). Besides what every car has, it has an engine temperature, a battery
  * that starts it, and maybe a bottle of nitrous.
  */
-public class CustomCar extends CarEntity implements Workpiece {
+public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.trailer.BedsAboard {
     private static final EntityDataAccessor<Build> DATA_BUILD = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.BUILD);
     /** The engine's temperature, in degrees C. */
     private static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
@@ -1060,6 +1060,10 @@ public class CustomCar extends CarEntity implements Workpiece {
         if (build().has(PartSlot.ROOF_EXTRA, "roofext_horns")) {
             return 0.55F;
         }
+        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
+        if (roof != null && roof.stat("horn") > 0.0F) {
+            return roof.stat("horn") > 1.0F ? 0.5F : 0.6F;
+        }
         return switch (carType()) {
             case MICRO_FRAME -> 1.4F;
             case TRIKE_FRAME -> 1.3F;
@@ -1075,6 +1079,22 @@ public class CustomCar extends CarEntity implements Workpiece {
             case MINI_BIKE_FRAME -> 1.7F;
             default -> carType().isBike() ? 1.3F : 1.0F;
         };
+    }
+
+    @Override
+    public void honk() {
+        super.honk();
+        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
+        if (roof != null && roof.stat("horn") > 1.0F && getControllingPassenger() instanceof ServerPlayer driver) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "train_horn");
+        }
+    }
+
+    /** (A locomotive's can be heard from the next town.) */
+    @Override
+    protected float hornVolume() {
+        CustomPart roof = build().part(PartSlot.ROOF_EXTRA);
+        return roof == null || roof.stat("horn") <= 0.0F ? super.hornVolume() : roof.stat("horn") > 1.0F ? 8.0F : 4.0F;
     }
 
     @Override
@@ -1339,6 +1359,7 @@ public class CustomCar extends CarEntity implements Workpiece {
             case PLOW -> movePlow();
             case LIGHT_BAR -> switchLightBar(player);
             case SUBWOOFER -> setShowing(player, !isShowing());
+            case SLEEPER -> com.reiko.cars.trailer.CamperLife.sleep(player, this);
             default -> {
             }
         }
@@ -1484,6 +1505,97 @@ public class CustomCar extends CarEntity implements Workpiece {
         afloat.look();
         jet.tick();
         super.tick();
+        if (!level().isClientSide) {
+            com.reiko.cars.trailer.CamperLife.tickSleepers(this);
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide) {
+            com.reiko.cars.trailer.CamperLife.wakeAll(this);
+        }
+        super.remove(reason);
+    }
+
+    // ---- what's made for semis and buses: somewhere to sleep, and lights that say look out ----
+
+    /** How high the top of a sleeper's mattress is, and the upper one over the cab's roof, if it has one. (The same as BED and UPPER in custom_rigs.py.) */
+    private static final float BED = 25.0F;
+    private static final float UPPER_BED = 3.0F;
+
+    private final java.util.Map<Player, com.reiko.cars.trailer.CamperLife.Sleeper> sleepers = new java.util.HashMap<>();
+
+    @Override
+    public java.util.Map<Player, com.reiko.cars.trailer.CamperLife.Sleeper> sleepers() {
+        return sleepers;
+    }
+
+    @Override
+    public int beds() {
+        CustomPart sleeper = build().part(PartSlot.SLEEPER);
+        return sleeper == null ? 0 : (int) sleeper.stat("bunk");
+    }
+
+    /** (They lie across the back of it, heads to the left.) */
+    @Override
+    public Vec3 bedSpot(int bed) {
+        FrameKind frame = frame();
+        float z = frame.bulkhead + frame.sleeper - 4.0F;
+        return PartPicker.toWorld(this, new float[] {4.0F - frame.width, (bed == 0 ? BED : frame.roof + UPPER_BED) + 0.6F + layout().rise(z), z});
+    }
+
+    @Override
+    public Vec3 feetWay(int bed) {
+        return forward().cross(new Vec3(0.0, 1.0, 0.0));
+    }
+
+    @Override
+    public Vec3 bedDoor() {
+        return position().add(feetWay(0).scale((frame().width + 11.0F) / 16.0)).add(forward().scale(-frame().bulkhead / 16.0));
+    }
+
+    @Override
+    public float doorYaw() {
+        return getYRot() + 90.0F;
+    }
+
+    @Override
+    public boolean isRolling() {
+        return !standingStill();
+    }
+
+    @Override
+    public String noBed(boolean rolling) {
+        return rolling ? "custom.reikocars.sleeper.rolling" : beds() > 1 ? "custom.reikocars.sleeper.full" : "custom.reikocars.sleeper.taken";
+    }
+
+    @Override
+    public String nightIn() {
+        return "sleeper_cab";
+    }
+
+    @Override
+    public void openForRiders() {
+        open.letOn();
+    }
+
+    @Override
+    public boolean warnsNow() {
+        return build().slots().stream().anyMatch(slot -> {
+            CustomPart part = build().part(slot);
+            return part.stat("warns") > 0.0F && open.isBoarding() || part.stat("beacons") > 0.0F && (trailer() != null || towed() != null);
+        });
+    }
+
+    /** What the sign over its windshield says, if it has one: its next stop, or its name; or null for what it said when it was new. */
+    @Nullable
+    public String signText() {
+        String next = nextStopName();
+        if (busRoute() > 0) {
+            return (busRoute() + " " + (next.equals("?") ? "" : next)).trim();
+        }
+        return getCustomName() == null ? null : getCustomName().getString();
     }
 
     // ---- its wilder parts: monstrous wheels, tracks, a hull and a jet ----

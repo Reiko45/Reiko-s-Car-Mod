@@ -30,7 +30,8 @@ import java.util.UUID;
  * {@code doughnuts}. For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
  * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
  * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
- * custom motorcycles: {@code built_bike} and {@code wheelie}. For
+ * custom motorcycles: {@code built_bike} and {@code wheelie}. For custom semis and buses: {@code own_rig} (hitched a semi-trailer to
+ * one), {@code sleeper_cab} (slept in one), {@code own_bus} (stopped at a bus stop) and {@code train_horn}. For
  * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For
  * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores). For parts
  * made by hand: {@code machined} (finished one), {@code masterpiece}, {@code machinist} (a rank, 1 to 3) and {@code own_work}

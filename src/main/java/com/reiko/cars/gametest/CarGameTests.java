@@ -794,7 +794,7 @@ public final class CarGameTests {
         helper.runAtTickTime(3, () -> run(helper, done, () -> {
             com.reiko.cars.trailer.CamperLife.sleep(sleeper, camper);
             check(helper, !sleeper.isSleeping(), "no sleeping in the day");
-            Vec3 door = com.reiko.cars.trailer.CamperLife.door(camper);
+            Vec3 door = camper.bedDoor();
             check(helper, sleeper.getRespawnPosition() != null && sleeper.getRespawnPosition().equals(net.minecraft.core.BlockPos.containing(door.x,
                     camper.getY() + 0.1, door.z)) && sleeper.isRespawnForced(), "but trying sets your spawn, outside the door");
             com.reiko.cars.trailer.CamperLife.sleep(partner, hitched);
@@ -810,9 +810,9 @@ public final class CarGameTests {
             check(helper, com.reiko.cars.trailer.CamperLife.camperOf(sleeper) == camper, "asleep in the camper");
         }));
         helper.runAtTickTime(10, () -> run(helper, done, () -> {
-            Vec3 bed = com.reiko.cars.trailer.CamperLife.bedSpot(camper, 0);
+            Vec3 bed = camper.bedSpot(0);
             helper.assertTrue(sleeper.position().distanceTo(bed) < 0.01, "lying on the mattress: " + sleeper.position() + " vs " + bed);
-            helper.assertTrue(partner.position().distanceTo(com.reiko.cars.trailer.CamperLife.bedSpot(camper, 1)) < 0.01, "side by side");
+            helper.assertTrue(partner.position().distanceTo(camper.bedSpot(1)) < 0.01, "side by side");
             check(helper, net.neoforged.neoforge.event.EventHooks.canEntityContinueSleeping(sleeper, net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_HERE),
                     "a camper's bed counts as a bed");
             check(helper, !net.neoforged.neoforge.event.EventHooks.canEntityContinueSleeping(sleeper, net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW),
@@ -820,7 +820,7 @@ public final class CarGameTests {
             sleeper.stopSleepInBed(false, true); // morning
         }));
         helper.runAtTickTime(12, () -> run(helper, done, () -> {
-            Vec3 door = com.reiko.cars.trailer.CamperLife.door(camper);
+            Vec3 door = camper.bedDoor();
             helper.assertTrue(flatDistance(sleeper.position(), door) < 0.01 && Math.abs(sleeper.getY() - camper.getY()) < 0.01,
                     "up and out of the door: " + sleeper.position());
             check(helper, partner.isSleeping(), "the other sleeps on");

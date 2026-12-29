@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:long_nose_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.eighteen_wheels.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.eighteen_wheels.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_rig": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_rig"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_rig"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

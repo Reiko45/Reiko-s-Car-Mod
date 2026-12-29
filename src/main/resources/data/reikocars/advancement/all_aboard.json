@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:school_bus_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_aboard.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_aboard.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_bus": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_bus"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_bus"
+    ]
+  ]
+}

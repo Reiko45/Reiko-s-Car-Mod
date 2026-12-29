@@ -209,6 +209,10 @@ public final class BusService {
         GlobalPos here = GlobalPos.of(level.dimension(), stop.getBlockPos());
         long now = level.getGameTime();
         level.playSound(null, bus.getX(), bus.getY() + 1.0, bus.getZ(), ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 0.8F, 1.6F);
+        bus.openForRiders();
+        if (bus.carType().isBusFrame()) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "own_bus");
+        }
         int off = letOff(level, bus, here, now, driver);
         int on = letOn(level, bus, stop);
         BusStopRegistry.Stop onRoute = null;

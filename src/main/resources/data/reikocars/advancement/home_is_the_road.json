@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:eighteen_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:sleeper_studio"
+    },
+    "title": {
+      "translate": "advancements.reikocars.home_is_the_road.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.home_is_the_road.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sleeper_cab": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sleeper_cab"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sleeper_cab"
+    ]
+  ]
+}

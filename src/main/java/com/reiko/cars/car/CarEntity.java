@@ -1941,6 +1941,20 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return bed;
     }
 
+    /** Holds its door open for a moment for whoever's getting on and off, if it has one that opens. */
+    public void openForRiders() {
+    }
+
+    /** Whether the lamps on it that warn whoever's behind are flashing: a bus's with its doors open, or a wide load's. */
+    public boolean warnsNow() {
+        return false;
+    }
+
+    /** How loud its horn is: at 2, it's heard for 32 blocks. */
+    protected float hornVolume() {
+        return 2.0F;
+    }
+
     /** The horn, sent from the driver's key. */
     public void honk() {
         if (hornCooldown <= 0) {
@@ -1950,7 +1964,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 return;
             }
             hornCooldown = HORN_COOLDOWN;
-            level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN.get(), SoundSource.NEUTRAL, 2.0F,
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN.get(), SoundSource.NEUTRAL, hornVolume(),
                     hornPitch());
         }
     }

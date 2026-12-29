@@ -696,7 +696,11 @@ public final class CustomLook {
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         coated(pose, buffers, solid, frameColor, true, light, overlay,
                 () -> model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
-        glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
+        glass.draw(buffers, solid, consumer -> {
+            model.renderLights(pose, consumer, light, overlay);
+            model.renderBeacons(true, pose, consumer, light, overlay);
+            model.renderBeacons(false, pose, consumer, light, overlay);
+        });
         if (model.isLitUp()) {
             model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
         }
