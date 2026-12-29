@@ -94,7 +94,7 @@ public final class DriftClient {
         }
         double slip = car.slipAngle();
         float target = 0.0F;
-        if (CarsClientConfig.driftCamera() && Math.abs(slip) > 6.0 && Math.abs(slip) < 110.0 && car.groundSpeed() > 0.2 && !car.carType().isTracked()) {
+        if (CarsClientConfig.driftCamera() && Math.abs(slip) > 6.0 && Math.abs(slip) < 110.0 && car.groundSpeed() > 0.2) {
             target = (float) Mth.clamp(slip, -60.0, 60.0) * (minecraft.options.getCameraType().isFirstPerson() ? 0.4F : 0.7F);
         }
         float before = round;
@@ -107,7 +107,7 @@ public final class DriftClient {
 
     /** How hard {@code car}'s tires are slipping, 0 to 1. */
     static float slip(CarEntity car) {
-        if (!car.onGround() && car.isControlledByLocalInstance() || !car.isVehicle()) {
+        if (!car.onGround() && car.isControlledByLocalInstance() || !car.isVehicle() || !car.isOnTires()) {
             return 0.0F;
         }
         if (car.isBurningRubber()) {

@@ -167,7 +167,7 @@ final class Bodywork {
         if (slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK) { // (they're as long as a whole car)
             return form.half() == Half.WHOLE && !com.reiko.cars.wild.Tracks.joined(front, 0.0F, rear, 0.0F).isEmpty();
         }
-        if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET) {
+        if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER) {
             return behind && rear.has(slot);
         }
         return ahead && front.has(slot) || behind && rear.has(slot);
@@ -203,6 +203,9 @@ final class Bodywork {
         if (form.half() == Half.WHOLE) {
             if (name.startsWith("rollers_")) {
                 return behind;
+            }
+            if (name.equals("mufflers")) {
+                return shifted(behind, rearShift);
             }
             if (name.equals("engine")) {
                 return shifted(engineAhead() ? ahead : behind, engineShift());
@@ -362,6 +365,10 @@ final class Bodywork {
                 (tankAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, tankShift())));
                 return out;
             }
+            if (slot == PartSlot.MUFFLER) { // (its pipes come to it from the front, wherever that's got to)
+                behind.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, rearShift)));
+                return out;
+            }
             if (slot == PartSlot.ROOF_EXTRA) {
                 for (Piece piece : ahead) {
                     float[] at = overhead(0.0F, front.roof, piece.at(2));
@@ -374,12 +381,29 @@ final class Bodywork {
         if (slot == PartSlot.SEATS) {
             return seats(ahead, behind);
         }
+        boolean door = slot != null && (slot.kind == PartKind.DOOR || slot == PartSlot.DOOR_HINGES);
+        // What's let into a door for another row of seats is part of the car: only the door that was there opens.
+        boolean apart = door && form.half() == Half.WHOLE && form.stretch() >= ROW;
         for (boolean side : new boolean[] {true, false}) {
             for (Piece piece : side ? ahead : behind) {
+                if (slot == PartSlot.EXHAUST && form.half() == Half.WHOLE && piece.mesh.part.endsWith("_can")) { // (as a muffler is)
+                    if (!side) {
+                        out.add(piece.moved(0.0F, 0.0F, rearShift));
+                    }
+                    continue;
+                }
                 if (bends) {
-                    PartMesh mesh = bent.computeIfAbsent(piece.mesh + "@" + piece.where() + (side ? "<" : ">"), key -> bend(piece, side));
+                    boolean first = slot == PartSlot.DOOR_HINGES ? piece.mesh.model.endsWith("f") : slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_FR;
+                    PartMesh mesh = bent(piece, side, apart ? Pull.NONE : Pull.WITH);
                     if (mesh.faces > 0) {
-                        out.add(piece.with(mesh));
+                        Piece made = piece.with(mesh);
+                        out.add(apart && side != first ? made.still() : made);
+                    }
+                    if (apart && !side) {
+                        PartMesh between = bent(piece, false, Pull.ONLY);
+                        if (between.faces > 0) {
+                            out.add(piece.with(between).still());
+                        }
                     }
                     continue;
                 }
@@ -391,6 +415,44 @@ final class Bodywork {
                     out.add(piece.moved(to[0] - at[0], to[1] - foot, to[2] - at[2]));
                 }
             }
+        }
+        return slot == PartSlot.ROOF && !out.isEmpty() ? folded(out) : out;
+    }
+
+    /** Whether what's between the halves is made along with a part's own shape on the back one, or without it, or is all there is. */
+    private enum Pull {
+        WITH, NONE, ONLY
+    }
+
+    private PartMesh bent(Piece piece, boolean ahead, Pull pull) {
+        return bent.computeIfAbsent(piece.mesh + "@" + piece.where() + (ahead ? "<" : ">") + pull.ordinal(), key -> bend(piece, ahead, pull));
+    }
+
+    /** A canvas top that's another length folds in other places, and no face can be on both sides of a fold. */
+    private List<Piece> folded(List<Piece> top) {
+        float[] folds = Leaves.folds(top);
+        if (folds == null || form.stretch() == 0 && front == rear) {
+            return top;
+        }
+        List<Piece> out = new ArrayList<>();
+        for (Piece piece : top) {
+            out.add(piece.with(bent.computeIfAbsent(piece.mesh + "/" + folds[0] + "," + folds[1], key -> {
+                PartMesh mesh = piece.mesh;
+                PartMesh.Maker made = new PartMesh.Maker(mesh);
+                for (int face = 0; face < mesh.faces; face++) {
+                    List<Corner> rest = new ArrayList<>(4);
+                    for (int i = 0; i < 4; i++) {
+                        rest.add(new Corner(mesh.corners[face * 12 + i * 3], mesh.corners[face * 12 + i * 3 + 1], mesh.corners[face * 12 + i * 3 + 2], mesh.uvs[face * 8 + i * 2],
+                                mesh.uvs[face * 8 + i * 2 + 1]));
+                    }
+                    for (int fold = 1; fold < folds[2] && mesh.leaf(face) == 1 && !rest.isEmpty(); fold++) {
+                        put(made, piece, face, side(rest, 2, folds[0] + folds[1] * fold, true));
+                        rest = side(rest, 2, folds[0] + folds[1] * fold, false);
+                    }
+                    put(made, piece, face, rest);
+                }
+                return made.make(null);
+            })));
         }
         return out;
     }
@@ -429,7 +491,7 @@ final class Bodywork {
     }
 
     /** {@code piece}'s shape on the car, as far as it's on the half that's {@code ahead} or the other one, bent to fit. */
-    private PartMesh bend(Piece piece, boolean ahead) {
+    private PartMesh bend(Piece piece, boolean ahead, Pull pull) {
         PartMesh.Maker out = new PartMesh.Maker(piece.mesh);
         FrameKind kind = ahead ? front : rear;
         if (ahead ? form.half() == Half.REAR : form.half() == Half.FRONT) {
@@ -456,8 +518,11 @@ final class Bodywork {
                 float[] at = piece.raw(piece.mesh.corners[face * 12 + corner * 3], piece.mesh.corners[face * 12 + corner * 3 + 1], piece.mesh.corners[face * 12 + corner * 3 + 2]);
                 whole.add(new Corner(at[0], at[1], at[2], piece.mesh.uvs[face * 8 + corner * 2], piece.mesh.uvs[face * 8 + corner * 2 + 1]));
             }
-            if (!ahead && form.half() == Half.WHOLE && form.stretch() > 0) {
+            if (!ahead && form.half() == Half.WHOLE && form.stretch() > 0 && pull != Pull.NONE) {
                 pull(out, piece, face, whole);
+            }
+            if (pull == Pull.ONLY) {
+                continue;
             }
             List<List<Corner>> parts = new ArrayList<>();
             List<Corner> rest = side(whole, 2, kind.cut, ahead);
@@ -487,7 +552,7 @@ final class Bodywork {
                 add(out, piece, face, part, ahead);
             }
         }
-        if (!ahead && form.stretch() >= ROW && piece.slot != null && piece.slot.kind == PartKind.DOOR) {
+        if (!ahead && form.stretch() >= ROW && pull != Pull.NONE && piece.slot != null && piece.slot.kind == PartKind.DOOR) {
             pillars(out, piece);
         }
         float[] plate = piece.mesh.plate;
@@ -563,7 +628,15 @@ final class Bodywork {
             at[i] = new float[] {corner.x, corner.y, corner.z};
             bend(ahead, at[i]);
         }
-        // As few four-cornered faces as it takes; a last corner that's left over is there twice.
+        put(out, piece, face, part, at);
+    }
+
+    private static void put(PartMesh.Maker out, Piece piece, int face, List<Corner> part) {
+        put(out, piece, face, part, part.stream().map(corner -> new float[] {corner.x, corner.y, corner.z}).toArray(float[][]::new));
+    }
+
+    /** One face, or as few four-cornered ones as it takes, with its corners {@code at} those places; a last corner that's left over is there twice. */
+    private static void put(PartMesh.Maker out, Piece piece, int face, List<Corner> part, float[][] at) {
         for (int i = 1; i + 1 < at.length; i += 2) {
             int last = Math.min(i + 2, at.length - 1);
             int[] corners = {0, i, i + 1, last};

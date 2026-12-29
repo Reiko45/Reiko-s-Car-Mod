@@ -9,13 +9,17 @@ import static com.reiko.cars.dev.DevShowcase.shot;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
-import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Form;
 import com.reiko.cars.custom.Metalwork.Half;
 import com.reiko.cars.custom.Metalwork.Seam;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartPicker;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.tuning.Livery;
 import com.reiko.cars.welding.Seams;
@@ -59,6 +63,12 @@ final class WeldingShowcase {
     static void script(List<String> only) {
         if (only.isEmpty() || only.contains("shapes") || only.contains("liveries") || SHAPES.stream().anyMatch(shape -> only.contains(shape.name))) {
             shapes(only);
+        }
+        if (only.contains("wild")) {
+            changed(WILD);
+        }
+        if (only.contains("open")) {
+            changed(OPEN);
         }
         if (only.contains("riders")) {
             riders();
@@ -388,5 +398,112 @@ final class WeldingShowcase {
             }
         }
         at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- what else goes on them, and what opens ----
+
+    /** A cut car with some other parts on it. */
+    private record Changed(String name, CarType type, int color, int chop, int stretch, CarType rear, String parts) {
+        Build build() {
+            FrameKind frame = FrameKind.of(type).shaped(work());
+            Build build = Examples.of(type).painted(color).withWork(work());
+            for (String id : parts.split(" ")) {
+                CustomPart part = CustomParts.get(id);
+                for (PartSlot slot : PartSlot.of(part.kind())) {
+                    if (frame.takes(slot, part)) {
+                        build = build.with(slot, Fitted.tight(part).withColor(color));
+                    }
+                }
+            }
+            for (int corner = 0; corner < 4; corner++) {
+                if (com.reiko.cars.wild.Tracks.covers(build, corner)) {
+                    build = build.without(PartSlot.RIMS.get(corner)).without(PartSlot.TIRES.get(corner));
+                }
+            }
+            return build;
+        }
+
+        private Metalwork work() {
+            return new Metalwork(new Form(chop, chop, stretch, Half.WHOLE, rear), 0L, 0L);
+        }
+    }
+
+    private static final List<Changed> WILD = List.of(
+            new Changed("tank_long", CarType.MIDSIZE_FRAME, 0x4B5320, 0, 24, null, "rollers_tank track_steel"),
+            new Changed("tank_mix", CarType.MICRO_FRAME, 0xD9480F, 0, 0, CarType.PICKUP_FRAME, "rollers_sport track_rubber"),
+            new Changed("half_rod", CarType.HOT_ROD_FRAME, 0xA31D22, 4, 0, null, "rollers_half track_snow"),
+            new Changed("boat_van", CarType.VAN_FRAME, 0xE8E4DA, 5, 12, null, "hull_boat waterdrive_prop"),
+            new Changed("float_mix", CarType.CRUISER_FRAME, 0x2A5CAA, 0, 0, CarType.MICRO_FRAME, "hull_pontoons waterdrive_twin"),
+            new Changed("jet_wagon", CarType.MIDSIZE_FRAME, 0x202226, 5, 12, null, "rear_wagon jet_turbofan"),
+            new Changed("monster_front", CarType.MONSTER_FRAME, 0x4FA61E, 0, 0, CarType.LIMO_FRAME, "rim_forged tire_street"),
+            new Changed("monster_rear", CarType.PICKUP_FRAME, 0x7A1F2B, 5, 0, CarType.MONSTER_FRAME, "rim_forged tire_street"),
+            new Changed("monster_long", CarType.MONSTER_FRAME, 0xF2B21B, 5, 24, null, "roof_hard"),
+            new Changed("raft_long", CarType.SPORT_FRAME, 0x2348C9, 3, 36, null, "hull_drums waterdrive_paddle"),
+            new Changed("tank_chop", CarType.SPORT_FRAME, 0x80C71F, 3, 8, CarType.MIDSIZE_FRAME, "rollers_tank track_spiked"),
+            new Changed("collar_micro", CarType.MICRO_FRAME, 0xF9801D, 3, 0, null, "hull_collar waterdrive_outboard"));
+
+    private static final List<Changed> OPEN = List.of(
+            new Changed("two_long", CarType.MICRO_FRAME, 0xE8E4DA, 0, 36, null, "door_plain"),
+            new Changed("four_long", CarType.MIDSIZE_FRAME, 0x2A5CAA, 5, 24, null, "rear_notchback sub_quad amp_rack speaker_component"),
+            new Changed("scissor", CarType.SPORT_FRAME, 0xF2B21B, 3, 0, null, "hinges_scissor rear_fastback roof_hard sub_twin amp_mono"),
+            new Changed("gull_mix", CarType.SPORT_FRAME, 0x2348C9, 3, 4, CarType.MIDSIZE_FRAME, "hinges_gullwing roof_hard"),
+            new Changed("fold_long", CarType.CRUISER_FRAME, 0x7A1F2B, 0, 24, null, "roof_folding rear_round"),
+            new Changed("fold_chop", CarType.ROADSTER_FRAME, 0x1F4D36, 3, 0, null, "roof_folding"),
+            new Changed("hatch_long", CarType.COMPACT_FRAME, 0x5B2A86, 4, 12, null, "rear_fastback sub_wall amp_four roof_sunroof"),
+            new Changed("wagon_mix", CarType.CRUISER_FRAME, 0xD96C3F, 4, 0, CarType.COMPACT_FRAME, "rear_wagon sub_tube"),
+            new Changed("flip_long", CarType.SPORT_FRAME, 0x202226, 0, 12, null, "roof_flip rear_notchback"),
+            new Changed("coach_short", CarType.MICRO_FRAME, 0x80C71F, 3, 4, null, "hinges_coach lights_popup spoiler_active rear_notchback"),
+            new Changed("van_long", CarType.VAN_FRAME, 0x3F6B57, 5, 12, null, "rear_panel sub_jukebox"),
+            new Changed("fold_mix", CarType.MIDSIZE_FRAME, 0xA31D22, 2, 0, CarType.SPORT_FRAME, "roof_folding hinges_butterfly"));
+
+    private static void changed(List<Changed> cars) {
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
+        List<CustomCar> made = new java.util.ArrayList<>();
+        boolean opens = cars == OPEN;
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < cars.size(); i++) {
+                    double[] at = place.apply(i);
+                    made.add(custom(player.serverLevel(), cars.get(i).type, cars.get(i).build(), at[0], at[1], 0.0F));
+                }
+            });
+        });
+        int t = 70;
+        for (String view : opens ? List.of("0shut", "1front", "2rear") : List.of("1front", "2rear")) {
+            if (view.equals("1front") && opens) {
+                at(t, mc -> server(mc, player -> made.forEach(car -> {
+                    for (com.reiko.cars.custom.Leaf.Opens one : com.reiko.cars.custom.Leaf.Opens.ALL) {
+                        if (one != com.reiko.cars.custom.Leaf.Opens.CONES) {
+                            car.openings().show(one, true);
+                        }
+                    }
+                })));
+                // Halfway: the tops while they fold.
+                for (int i = 0; i < cars.size(); i++) {
+                    if (cars.get(i).parts.contains("roof_f")) {
+                        int n = i;
+                        at(t + 16 + i, mc -> look(mc, cars.get(n), place.apply(n), 1.0, 0.0));
+                        at(t + 17 + i, mc -> shot(mc, "weld_" + cars.get(n).name + "_half"));
+                    }
+                }
+                t += 90;
+            }
+            for (int i = 0; i < cars.size(); i++) {
+                int n = i;
+                at(t, mc -> look(mc, cars.get(n), place.apply(n), view.endsWith("rear") ? -1.0 : 1.0, opens ? 0.5 : 0.0));
+                at(t + 5, mc -> shot(mc, "weld_" + cars.get(n).name + "_" + view));
+                t += 6;
+            }
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    private static void look(net.minecraft.client.Minecraft mc, Changed car, double[] at, double side, double up) {
+        double far = Math.max(2.6, (car.type.length + car.stretch / 16.0) * 0.85);
+        aim(mc, at[0], -60.0 + car.type.height * 0.45, at[1], far * 0.78, far * (0.28 + up * 0.5), side * far * 0.62);
     }
 }

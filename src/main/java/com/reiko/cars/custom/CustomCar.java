@@ -1496,6 +1496,7 @@ public class CustomCar extends CarEntity implements Workpiece {
     protected void go() {
         boolean engine = isEngineRunning();
         if (afloat.isAfloat()) {
+            endSlide();
             speed = afloat.pace(speed, inputForward, inputBack, inputBrake, engine);
             steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.2F;
             setYRot(getYRot() - (float) afloat.turn(speed, steering, engine));
@@ -1523,6 +1524,12 @@ public class CustomCar extends CarEntity implements Workpiece {
             speed += push;
             setDeltaMovement(getDeltaMovement().add(forward().scale(push)));
         }
+    }
+
+    /** (A half-track's back end is on tracks, and that's what would do the sliding.) */
+    @Override
+    public boolean isOnTires() {
+        return super.isOnTires() && !com.reiko.cars.wild.Tracks.any(build());
     }
 
     @Override

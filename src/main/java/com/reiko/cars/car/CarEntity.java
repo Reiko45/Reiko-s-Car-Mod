@@ -2501,10 +2501,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Too heavy (in kilograms) to spin its wheels. */
     private static final double HEAVY = 4500.0;
 
+    /** Whether it's tires that it has on the ground, to slide and smoke: not tracks, and it isn't in the water. */
+    public boolean isOnTires() {
+        return !type.isTracked() && !isInWater();
+    }
+
     /** Whether its tires can let go at all: not pulling or carrying anything, nor as a machine. */
-    private boolean canSlide() {
-        return machine == null && !type.isTracked() && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed() && !isInWater()
+    public boolean canSlide() {
+        return isOnTires() && machine == null && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed()
                 && CarsConfig.get(CarsConfig.DRIFTING);
+    }
+
+    /** Whatever its tires were doing, they aren't now. */
+    protected void endSlide() {
+        slide.grip();
+        burning = false;
     }
 
     /**
@@ -2612,9 +2623,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Math.abs(sideSpeed) < 0.03 ? Math.abs(measuredSpeed) : Math.hypot(measuredSpeed, sideSpeed);
     }
 
-    /** How far its nose is round from the way it's going, in degrees: positive to the left of it. As seen on this client; 0 at a crawl. */
+    /** How far its nose is round from the way it's going, in degrees: positive to the left of it. As seen on this client; 0 at a crawl, and afloat. */
     public double slipAngle() {
-        return groundSpeed() < 0.1 ? 0.0 : Mth.wrapDegrees(Mth.atan2(-sideSpeed, measuredSpeed) * Mth.RAD_TO_DEG);
+        return groundSpeed() < 0.1 || !isOnTires() ? 0.0 : Mth.wrapDegrees(Mth.atan2(-sideSpeed, measuredSpeed) * Mth.RAD_TO_DEG);
     }
 
     /** Turns the view of this client's player, who's in it, by {@code degrees} as they next ride along. */
@@ -2974,7 +2985,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / turnRate() * 0.5F, -0.5F, 0.5F);
         }
         double slip = slipAngle();
-        if (Math.abs(slip) > 8.0 && Math.abs(slip) < 100.0 && !type.isTracked() && !burns) {
+        if (Math.abs(slip) > 8.0 && Math.abs(slip) < 100.0 && !burns) {
             target = (float) Mth.clamp(-slip * Mth.DEG_TO_RAD * 0.85 + target * 0.3, -0.65, 0.65); // sideways: turned the way it's going
         }
         steerAngle += (target - steerAngle) * 0.4F;

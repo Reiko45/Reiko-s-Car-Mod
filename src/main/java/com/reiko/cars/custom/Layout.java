@@ -59,6 +59,8 @@ public final class Layout {
         /** The side (0 left, 1 right) of the tank track it's part of, or -1; and how big round it is there, in pixels, if it's a wheel in one. */
         public final int track;
         public final float turns;
+        /** On a car that's been made longer: a bit of a door that stays where it is when that opens. */
+        boolean still;
 
         private Piece(@Nullable PartSlot slot, @Nullable PartSlot own, @Nullable Fitted fitted, PartMesh mesh, float x, float y, float z,
                 Place place, Rides rides, int wheel, boolean rolls) {
@@ -109,7 +111,15 @@ public final class Layout {
 
         /** The same part made into {@code mesh}, which is already where it goes, the right way round. */
         Piece with(PartMesh mesh) {
-            return new Piece(this, mesh, 0.0F, 0.0F, 0.0F, true);
+            Piece out = new Piece(this, mesh, 0.0F, 0.0F, 0.0F, true);
+            out.still = still;
+            return out;
+        }
+
+        /** The same, that doesn't move with the door it was part of. */
+        Piece still() {
+            still = true;
+            return this;
         }
 
         private Piece(Piece like, PartMesh mesh, float x, float y, float z, boolean straight) {

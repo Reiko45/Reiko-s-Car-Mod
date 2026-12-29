@@ -66,6 +66,8 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Monster trucks and cars on tracks climb a block and a half, and lean with the ground.
 - Five advancements (Flattened, Making Room, It Floats!, Light It Up and Hold My Drink), four entries in the Car Manual, and three
   settings: `customCars.crushing`, `customCars.crushAnyonesCars` and `customCars.jetBlast`.
+- Fixed: picking an engine block, a crankshaft or anything else that goes in an engine on the Parts Bench, looking one up in JEI, or
+  putting its blank in a Milling Machine, closed the game (since 1.50.0). Door hinges show on the bench now, on their doors.
 
 ## 1.53.0
 

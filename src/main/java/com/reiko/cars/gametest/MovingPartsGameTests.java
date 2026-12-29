@@ -55,7 +55,7 @@ public final class MovingPartsGameTests {
     }
 
     /** Ready for the road. */
-    private static CustomCar ready(CustomCar car, Build build) {
+    static CustomCar ready(CustomCar car, Build build) {
         car.setBuild(build);
         car.setFuel(car.tankCapacity());
         car.setCharge(1.0F);

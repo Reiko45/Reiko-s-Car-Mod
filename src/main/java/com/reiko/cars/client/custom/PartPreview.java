@@ -8,15 +8,12 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
-import com.reiko.cars.custom.CustomParts;
-import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
-import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
-import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.custom.Showing;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.util.HashMap;
@@ -41,25 +38,8 @@ public final class PartPreview {
 
     private static Shape shape(CustomPart part) {
         return SHAPES.computeIfAbsent(part, key -> {
-            if (key.kind().group == PartKind.Group.TRAILER) {
-                return shape(key, PartSlot.of(key.kind()).getFirst(), Layout.of(trailerFor(key), Build.EMPTY));
-            }
-            FrameKind frame = FrameKind.of(key.isBike() ? CarType.CAFE_FRAME : key.kind().group == PartKind.Group.ADDONS || key.kind().group == PartKind.Group.WILD ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
-            PartSlot slot = PartSlot.of(key.kind()).stream().filter(each -> frame.takes(each, key)).findFirst().orElseThrow();
-            // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
-            Build under = Build.EMPTY;
-            for (PartSlot need : frame.needs(slot)) {
-                String with = switch (need) {
-                    case ENGINE -> key.isBike() ? "engine_parallel_twin" : "engine_v8";
-                    case EXHAUST -> "exhaust_stock";
-                    case STEERING_WHEEL -> key.isBike() ? "bars_street" : null;
-                    case REAR_BODY -> key.isBike() ? "tail_classic" : null;
-                    case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
-                    default -> null;
-                };
-                under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
-            }
-            return shape(key, slot, Layout.of(frame, under));
+            Showing on = Showing.of(key);
+            return shape(key, on.slot(), on.layout());
         });
     }
 
@@ -83,12 +63,6 @@ public final class PartPreview {
         // As big as it gets, turning: wide enough lying down, tall enough standing up.
         float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
         return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size);
-    }
-
-    /** A trailer to see {@code part} on: a short one if it's any use there. */
-    private static TrailerFrame trailerFor(CustomPart part) {
-        TrailerFrame tandem = TrailerFrame.of(TrailerType.TANDEM_TRAILER_FRAME);
-        return tandem.goesOn(part) ? tandem : TrailerFrame.of(TrailerType.GOOSENECK_TRAILER_FRAME);
     }
 
     /** Draws {@code part} about (cx, cy), no more than {@code width} by {@code height}, turned to {@code yaw} degrees. */

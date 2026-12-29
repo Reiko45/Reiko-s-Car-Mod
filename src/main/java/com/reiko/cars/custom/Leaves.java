@@ -46,22 +46,28 @@ final class Leaves {
         if (layout.frame == null || layout.frame.bike) {
             return;
         }
-        for (Piece piece : layout.pieces) {
-            if (piece.slot != null && piece.slot.kind == PartKind.DOOR) {
-                Leaf door = door(piece);
-                doors.put(piece.slot, door);
-                whole.put(piece, door);
+        for (PartSlot slot : PartSlot.DOORS) {
+            // (One on a car that's been cut through is in two pieces, and there may be some that doesn't move with it.)
+            List<Piece> bits = layout.pieces.stream().filter(piece -> piece.slot == slot).toList();
+            List<Piece> moving = bits.stream().filter(piece -> !piece.still).toList();
+            Leaf door = moving.isEmpty() ? null : door(moving);
+            if (door != null) {
+                doors.put(slot, door);
+            }
+            for (Piece piece : bits) {
+                Leaf on = piece.still ? null : door;
+                if (on != null) {
+                    whole.put(piece, on);
+                }
                 if (layout.folds()) {
                     float down = layout.frame.roof - layout.frame.belt;
-                    windows.put(piece, new Leaf(Opens.TOP, door, true, (open, pose) -> pose.translate(0.0F, -down * Leaf.ease(open, 0.0F, WINDOWS), 0.0F)));
+                    windows.put(piece, new Leaf(Opens.TOP, on, true, (open, pose) -> pose.translate(0.0F, -down * Leaf.ease(open, 0.0F, WINDOWS), 0.0F)));
                 }
             }
         }
-        for (Piece piece : layout.pieces) { // (first: things are on it)
-            if (piece.slot == PartSlot.REAR_BODY) {
-                trunk(piece);
-            }
-        }
+        // (First: things are on it.)
+        layout.pieces.stream().filter(piece -> piece.slot == PartSlot.REAR_BODY && bounds(List.of(piece), 1, 2) != null).findFirst().ifPresent(this::trunk);
+        top(layout.pieces.stream().filter(piece -> piece.slot == PartSlot.ROOF).toList());
         for (Piece piece : layout.pieces) {
             if (piece.slot == null || piece.fitted == null) {
                 continue;
@@ -76,12 +82,11 @@ final class Leaves {
                 case DOOR_HINGES -> {
                     boolean right = layout.middle(piece)[0] > 0.0F;
                     Leaf door = doors.get(piece.mesh.model.endsWith("f") ? right ? PartSlot.DOOR_FR : PartSlot.DOOR_FL : right ? PartSlot.DOOR_RR : PartSlot.DOOR_RL);
-                    if (door != null) {
+                    if (door != null && !piece.still) {
                         first.put(piece, new Leaf[] {door});
                     }
                 }
                 case HEADLIGHTS -> lights(piece);
-                case ROOF -> top(piece);
                 case SPOILER -> {
                     boolean up = layout.build.part(PartSlot.REAR_BODY) != null && layout.build.part(PartSlot.REAR_BODY).stat("opens") >= DOORS
                             || layout.build.has(PartSlot.REAR_BODY, "rear_wagon"); // on the roof, not on the lid
@@ -149,26 +154,24 @@ final class Leaves {
     private static final float SWINGS = 64.0F;
     private static final float LIFTS = 76.0F;
 
-    private Leaf door(Piece piece) {
+    private Leaf door(List<Piece> bits) {
         // Its edges: how far out it is at the bottom and at the top, and its front and back.
-        float[] at = new float[3];
-        float front = Float.MAX_VALUE;
-        float back = -Float.MAX_VALUE;
-        float top = -Float.MAX_VALUE;
-        float out = 0.0F;
-        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
-            layout.corner(piece, corner / 4, corner % 4, at);
-            top = Math.max(top, at[1]);
-            out = Math.max(out, Math.abs(at[0]));
-            // (Its skin, not the frame of its window, which leans back.)
-            front = Math.min(front, at[2]);
-            back = Math.max(back, at[2]);
-        }
+        Piece piece = bits.getFirst();
+        float[][] box = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
+        bits.forEach(bit -> spread(box, bit, face -> true));
+        // (Its skin, not the frame of its window, which leans back.)
+        float front = box[0][2];
+        float back = box[1][2];
+        float top = box[1][1];
+        float out = Math.max(-box[0][0], box[1][0]);
         float eave = 0.0F;
-        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
-            layout.corner(piece, corner / 4, corner % 4, at);
-            if (at[1] > top - 0.6F) {
-                eave = Math.max(eave, Math.abs(at[0]));
+        float[] at = new float[3];
+        for (Piece bit : bits) {
+            for (int corner = 0; corner < bit.mesh.faces * 4; corner++) {
+                layout.corner(bit, corner / 4, corner % 4, at);
+                if (at[1] > top - 0.6F) {
+                    eave = Math.max(eave, Math.abs(at[0]));
+                }
             }
         }
         float side = piece.slot == PartSlot.DOOR_FL || piece.slot == PartSlot.DOOR_RL ? -1.0F : 1.0F;
@@ -217,22 +220,33 @@ final class Leaves {
     /** The faces of {@code piece} on its leaf bone {@code leaf} that are there on this car: their smallest and largest x, y and z on it, or null if there are none. */
     @Nullable
     private float[][] bounds(Piece piece, int leaf) {
+        return bounds(List.of(piece), leaf, leaf);
+    }
+
+    /** The same of all of {@code pieces}, on any of its leaf bones {@code from} to {@code to}. */
+    @Nullable
+    private float[][] bounds(List<Piece> pieces, int from, int to) {
         float[][] out = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
+        for (Piece piece : pieces) {
+            spread(out, piece, face -> piece.mesh.leaf(face) >= from && piece.mesh.leaf(face) <= to && !layout.hides(piece, face));
+        }
+        return out[0][0] == Float.MAX_VALUE ? null : out;
+    }
+
+    /** Makes {@code box} hold all of {@code piece}'s faces that are {@code wanted}. */
+    private void spread(float[][] box, Piece piece, java.util.function.IntPredicate wanted) {
         float[] at = new float[3];
-        boolean any = false;
         for (int face = 0; face < piece.mesh.faces; face++) {
-            if (piece.mesh.leaf(face) == leaf && !layout.hides(piece, face)) {
-                any = true;
+            if (wanted.test(face)) {
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, at);
                     for (int axis = 0; axis < 3; axis++) {
-                        out[0][axis] = Math.min(out[0][axis], at[axis]);
-                        out[1][axis] = Math.max(out[1][axis], at[axis]);
+                        box[0][axis] = Math.min(box[0][axis], at[axis]);
+                        box[1][axis] = Math.max(box[1][axis], at[axis]);
                     }
                 }
             }
         }
-        return any ? out : null;
     }
 
     /** The corner of {@code piece}'s first leaf that's furthest back. */
@@ -273,18 +287,20 @@ final class Leaves {
     /** The windows are down by this far through a top's going down, and it starts to fold only then. */
     private static final float WINDOWS = 0.2F;
 
-    private void top(Piece piece) {
-        float[][] box = bounds(piece, 1);
+    /** ({@code bits} is one piece, or on a car that's been cut through, the front and the back of it.) */
+    private void top(List<Piece> bits) {
+        float[][] box = bounds(bits, 1, 1);
         if (box == null) {
             return;
         }
+        Piece piece = bits.getFirst();
         FrameKind frame = layout.frame;
         float slides = piece.fitted.part().stat("slides");
         if (slides > 0.0F) { // a sunroof: up at the back, and away over the roof
             float pane = box[1][2] - box[0][2];
             float back = Math.clamp(frame.bulkhead + 1.0F - box[1][2], 0.0F, pane * 0.86F); // (no further than there's roof for)
             float tilt = 3.0F + 7.0F * (1.0F - back / (pane * 0.86F));
-            first.put(piece, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> {
+            open(bits, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> {
                 pose.translate(0.0F, 0.55F * Leaf.ease(open, 0.0F, 0.3F), back * Leaf.ease(open, 0.2F, 1.0F));
                 Leaf.turn(pose, new float[] {0.0F, box[1][1], box[1][2]}, tilt * Leaf.ease(open, 0.0F, 0.3F), 1.0F, 0.0F, 0.0F);
             })});
@@ -294,11 +310,14 @@ final class Leaves {
         if (piece.fitted.part().stat("flips") > 0.0F) { // right over, to lie on its back behind
             float over = (box[1][1] + belt + 1.0F) / 2.0F; // (the same sum as roof_flip's in custom_moving.py)
             float[] arm = {0.0F, over, frame.bulkhead + 1.0F};
-            first.put(piece, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> Leaf.turn(pose, arm, 180.0F * Leaf.ease(open, WINDOWS, 1.0F), 1.0F, 0.0F, 0.0F))});
+            open(bits, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> Leaf.turn(pose, arm, 180.0F * Leaf.ease(open, WINDOWS, 1.0F), 1.0F, 0.0F, 0.0F))});
             return;
         }
         // Canvas on bows: it goes up in folds, one behind another, and down behind the seats with its back crumpled under it.
-        int folds = folds(piece.mesh);
+        float[] made = folds(bits);
+        int folds = (int) made[2];
+        foldFrom = made[0];
+        fold = made[1];
         float[] zero = layout.point(piece, 0.0F, 0.0F, 0.0F);
         float length = fold;
         float height = box[1][1];
@@ -321,35 +340,52 @@ final class Leaves {
                 pose.translate(0.0F, y, z).rotateX(behind % 2 == 0 ? angle : -angle).translate(0.0F, -eave, -(from + length));
             });
         }
-        first.put(piece, sections);
-        float[][] window = bounds(piece, 2);
+        open(bits, sections);
+        float[][] window = bounds(bits, 2, 2);
         if (window != null) {
             float tall = window[1][1] - belt;
             float back = window[1][2];
-            second.put(piece, new Leaf(Opens.TOP, null, false, (open, pose) -> {
+            Leaf crumples = new Leaf(Opens.TOP, null, false, (open, pose) -> {
                 float t = Leaf.ease(open, 0.5F, 1.0F);
                 float squash = 1.0F - 0.88F * t;
                 pose.translate(0.0F, belt, back).scale(1.0F, squash, 1.0F - 0.35F * t).translate(0.0F, -belt, -back);
-            }));
+            });
+            bits.forEach(bit -> second.put(bit, crumples));
         }
     }
 
-    /** How many folds a top has: as many as it takes for each to be about 5.5 pixels long, and an even number. (The same sum as {@code folds} in custom_moving.py.) */
-    private int folds(PartMesh mesh) {
+    private void open(List<Piece> bits, Leaf[] sections) {
+        bits.forEach(bit -> first.put(bit, sections));
+    }
+
+    /**
+     * How a canvas top folds: where the first one starts, how far it is from each to the next, and how many there are: as many as it takes
+     * for each to be about 5.5 pixels long, and an even number (the same sum as {@code folds} in custom_moving.py). Null if it isn't one.
+     */
+    @Nullable
+    static float[] folds(List<Piece> top) {
+        CustomPart part = top.getFirst().fitted == null ? null : top.getFirst().fitted.part();
+        if (part == null || part.stat("slides") > 0.0F || part.stat("flips") > 0.0F) {
+            return null;
+        }
         float from = Float.MAX_VALUE;
         float to = -Float.MAX_VALUE;
-        for (int face = 0; face < mesh.faces; face++) {
-            if (mesh.leaf(face) == 1) {
-                for (int i = 0; i < 4; i++) {
-                    from = Math.min(from, mesh.corners[face * 12 + i * 3 + 2]);
-                    to = Math.max(to, mesh.corners[face * 12 + i * 3 + 2]);
+        for (Piece piece : top) {
+            PartMesh mesh = piece.mesh;
+            for (int face = 0; face < mesh.faces; face++) {
+                if (mesh.leaf(face) == 1) {
+                    for (int i = 0; i < 4; i++) {
+                        from = Math.min(from, mesh.corners[face * 12 + i * 3 + 2]);
+                        to = Math.max(to, mesh.corners[face * 12 + i * 3 + 2]);
+                    }
                 }
             }
         }
+        if (from > to) {
+            return null;
+        }
         int folds = 2 * Math.max(1, Math.round((to - from) / 11.0F));
-        foldFrom = from;
-        fold = (to - from) / folds;
-        return folds;
+        return new float[] {from, (to - from) / folds, folds};
     }
 
     // ---- trunks ----

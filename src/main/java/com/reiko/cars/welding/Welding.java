@@ -58,11 +58,16 @@ public final class Welding {
         return no != null ? no : car.isVehicle() ? Component.translatable("custom.reikocars.weld.everyone_out") : null;
     }
 
+    /** What there's no half of: it goes from one end of a car to the other. In the order it comes off. */
+    private static final PartSlot[] LONG = {PartSlot.ROOF_EXTRA, PartSlot.TRACK_LEFT, PartSlot.TRACK_RIGHT, PartSlot.ROLLERS_LEFT, PartSlot.ROLLERS_RIGHT};
+
     /** Why {@code car}, which is cut right through, can't be pulled apart; or null if it can. */
     @Nullable
     static Component cantPart(CustomCar car) {
         Build build = car.build();
         return build.has(PartSlot.ROOF_EXTRA) ? Component.translatable("custom.reikocars.weld.take_off", build.part(PartSlot.ROOF_EXTRA).displayName())
+                : build.has(PartSlot.ROLLERS_LEFT) || build.has(PartSlot.ROLLERS_RIGHT) ? Component.translatable("custom.reikocars.weld.take_off",
+                        build.part(build.has(PartSlot.ROLLERS_LEFT) ? PartSlot.ROLLERS_LEFT : PartSlot.ROLLERS_RIGHT).displayName())
                 : isPack(build) ? Component.translatable("custom.reikocars.weld.take_off", build.part(PartSlot.FUEL_TANK).displayName())
                 : isBusy(car) ? Component.translatable("custom.reikocars.weld.unhitch")
                 : !car.bed().isEmpty() ? Component.translatable("custom.reikocars.weld.empty_trunk") : null;
@@ -113,7 +118,10 @@ public final class Welding {
     /** One half of a car on frame {@code type} that has {@code build} on it, with what goes with that half. */
     public static Build half(CarType type, Build build, Half half) {
         FrameKind kind = FrameKind.of(type);
-        Build whole = build.without(PartSlot.ROOF_EXTRA).withWork(Metalwork.NONE);
+        Build whole = build.withWork(Metalwork.NONE);
+        for (PartSlot slot : LONG) {
+            whole = whole.without(slot);
+        }
         Set<PartSlot> ahead = on(kind, whole, Half.FRONT);
         Set<PartSlot> there = half == Half.FRONT ? ahead : on(kind, whole, Half.REAR);
         Build out = whole;
@@ -490,8 +498,10 @@ public final class Welding {
         }
         java.util.List<net.minecraft.world.entity.Entity> aboard = java.util.List.copyOf(car.getPassengers());
         car.ejectPassengers();
-        if (car.build().has(PartSlot.ROOF_EXTRA)) {
-            Assembly.fallOff(car, PartSlot.ROOF_EXTRA);
+        for (PartSlot slot : LONG) {
+            if (car.build().has(slot)) {
+                Assembly.fallOff(car, slot);
+            }
         }
         Containers.dropContents(level, car, car.bed());
         car.bed().clearContent();

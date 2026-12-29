@@ -440,6 +440,17 @@ public final class CustomCarGameTests {
         helper.succeed();
     }
 
+    /** Every part can be picked on the Parts Bench and looked up in JEI, with something there to see. (An engine's insides crashed the game once.) */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void everyPartCanBeShownByItself(GameTestHelper helper) {
+        for (CustomPart part : CustomParts.ALL) {
+            com.reiko.cars.custom.Showing on = com.reiko.cars.custom.Showing.of(part);
+            List<Layout.Piece> pieces = on.layout().pieces(on.slot(), part);
+            check(helper, pieces.stream().anyMatch(piece -> piece.mesh.faces > 0), part.id() + " shows by itself in " + on.slot().id());
+        }
+        helper.succeed();
+    }
+
     /** Every part there is has a shape for every frame it goes on, so nothing's ever fitted and not there to be seen. */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void everyPartHasAShapeOnEveryFrame(GameTestHelper helper) {

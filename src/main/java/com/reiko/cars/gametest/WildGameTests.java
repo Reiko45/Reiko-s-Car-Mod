@@ -254,6 +254,13 @@ public final class WildGameTests {
         for (int i = 2; i < 40; i++) {
             helper.runAtTickTime(i, () -> tank.setInput(false, false, true, false, false));
         }
+        check(helper, !tank.canSlide() && !tank.isOnTires(), "tracks don't drift");
+        CustomCar half = MovingPartsGameTests.ready(CustomCarGameTests.car(helper, Examples.wild("half_track").type()), Examples.wild("half_track").build());
+        CustomCar truck = MovingPartsGameTests.ready(CustomCarGameTests.car(helper, CarType.MONSTER_FRAME), Examples.of(CarType.MONSTER_FRAME));
+        check(helper, !half.canSlide(), "nor does half of one");
+        check(helper, truck.canSlide(), "a monster truck does");
+        half.discard();
+        truck.discard();
         Vec3 stood = tank.position();
         helper.runAtTickTime(40, () -> {
             run(helper, () -> leave(helper, driver), () -> {
