@@ -166,7 +166,7 @@ final class Underglow {
     }
 
     /** The top of the ground in {@code at}'s column, near {@code y}; or NaN if there's a wall there, or a drop. */
-    private static double ground(Level level, BlockPos.MutableBlockPos at, double y) {
+    static double ground(Level level, BlockPos.MutableBlockPos at, double y) {
         int from = Mth.floor(y + 0.55);
         for (int by = from; by >= Mth.floor(y - 1.2); by--) {
             VoxelShape shape = level.getBlockState(at.setY(by)).getCollisionShape(level, at);

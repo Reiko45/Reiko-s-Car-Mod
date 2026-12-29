@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "D": {
+      "tag": "c:dyes/red"
+    },
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "L": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "BDB",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:fire_kit"
+  }
+}

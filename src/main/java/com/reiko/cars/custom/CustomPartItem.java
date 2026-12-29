@@ -83,6 +83,11 @@ public final class CustomPartItem extends Item {
         return stack;
     }
 
+    /** Whether its color is really two, one for its left side and one for its right: see {@link com.reiko.cars.emergency.LampColors}. */
+    public static boolean isTwoColored(CustomPart part) {
+        return part.kind() == PartKind.LIGHT_BAR && part.stat("emergency") > 0.0F;
+    }
+
     /** Its paint (see {@link Paint}). */
     public static int color(ItemStack stack) {
         CustomPart part = of(stack);
@@ -103,7 +108,7 @@ public final class CustomPartItem extends Item {
     /** {@code fitted}, taken off, as an item. */
     public static ItemStack stack(Fitted fitted) {
         ItemStack stack = withRust(withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade()), fitted.rust());
-        if (fitted.color() != fitted.part().factoryColor() && stack.is(net.minecraft.tags.ItemTags.DYEABLE)) { // (a bare one stacks with others like it)
+        if (fitted.color() != fitted.part().factoryColor() && (stack.is(net.minecraft.tags.ItemTags.DYEABLE) || isTwoColored(fitted.part()))) { // (a bare one stacks with others like it)
             Paint.put(stack, fitted.color());
         }
         if (!fitted.inside().isEmpty()) {
@@ -145,7 +150,11 @@ public final class CustomPartItem extends Item {
         } else {
             PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
-        Paint.addTo(tooltip, stack);
+        if (isTwoColored(part)) {
+            tooltip.add(com.reiko.cars.emergency.LampColors.swatch(Paint.rgb(color(stack))));
+        } else {
+            Paint.addTo(tooltip, stack);
+        }
         com.reiko.cars.interior.Upholstery cover = stack.get(ModDataComponents.UPHOLSTERY.get());
         if (cover != null && part.isCovered()) {
             tooltip.add(Component.translatable("item.reikocars.part.covered", cover.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));

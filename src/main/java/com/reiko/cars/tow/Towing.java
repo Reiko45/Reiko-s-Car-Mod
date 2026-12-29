@@ -46,12 +46,24 @@ public final class Towing {
 
     /**
      * What a truck picks cars up with: how far behind its middle the car's end is held, how far that raises its front wheels, and
-     * whether it's carried on a deck, or only pulled on a strap, all four of its wheels on the road.
+     * whether it's carried on a deck, or only pulled on a strap, all four of its wheels on the road. A deck's {@code top} is how high
+     * it is, its {@code head} how far back it starts, and its {@code middle} where a car stands on it.
      */
-    public record Rig(double back, double rise, boolean deck, boolean strap) {
+    public record Rig(double back, double rise, boolean deck, boolean strap, double top, double head, double middle) {
+        public Rig(double back, double rise, boolean deck, boolean strap) {
+            this(back, rise, deck, strap, 0.0, 0.0, 0.0);
+        }
+
+        /** How far behind the truck's middle that of a car {@code length} long is, on its deck: further back for a long one, so it clears the winch. */
+        double middle(double length) {
+            return Math.max(middle, head + length / 2.0);
+        }
     }
 
-    public static final Rig FLATBED = new Rig(DECK_TAIL, 0.0, true, false);
+    /** How far behind its deck's tail a car starts up it, in blocks: how long the ramp is. */
+    private static final double RAMP = 1.75;
+
+    public static final Rig FLATBED = new Rig(DECK_TAIL, 0.0, true, false, DECK_TOP, -DECK_HEAD, DECK_MIDDLE);
     public static final Rig WRECKER = new Rig(LIFT_BACK, LIFT_RISE, false, false);
 
     private Towing() {
@@ -142,6 +154,12 @@ public final class Towing {
         car.setTowedBadlyParked(badlyParked);
         sound(truck, true);
         driver.displayClientMessage(Component.translatable("tow.reikocars.towing", car.getDisplayName()), true);
+        if (truck.winchesUp()) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "rolled_up");
+        }
+        if (car.towRig() != null) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "towed_tow_truck");
+        }
     }
 
     /**
@@ -191,9 +209,18 @@ public final class Towing {
         return true;
     }
 
+    /** How much of the way up a wheel is that's {@code back} behind the middle of the truck, if its ramp ends at {@code top}. */
+    private static double climbed(double top, double back) {
+        return Mth.clamp((top + RAMP - back) / RAMP, 0.0, 1.0);
+    }
+
     private static void sound(CarEntity truck, boolean up) {
         Vec3 at = pickupPoint(truck);
         truck.level().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, up ? 0.8F : 1.0F);
+        if (truck.towRig() != null && truck.winchesUp()) {
+            truck.level().playSound(null, at.x, at.y, at.z, com.reiko.cars.registry.ModSounds.DECK_MOVE.get(), SoundSource.NEUTRAL, 1.0F, up ? 1.0F : 1.1F);
+            return;
+        }
         truck.level().playSound(null, at.x, at.y, at.z, up ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
                 SoundSource.NEUTRAL, 0.6F, 0.7F);
     }
@@ -209,11 +236,16 @@ public final class Towing {
             return; // it's just come off: see CustomCar.setBuild
         }
         if (rig.deck) {
-            double middle = Math.max(DECK_MIDDLE, -DECK_HEAD + car.length() / 2.0);
+            // Winched up from behind it, if this one does it slowly enough to see.
+            double axle = frontAxle(car.carType());
+            double top = Math.max(rig.back, rig.middle(car.length()) + axle); // (the very back of a long one may hang over)
+            double middle = Mth.lerp(truck.winchedUp(), rig.back + RAMP + car.length() / 2.0, rig.middle(car.length()));
+            double front = rig.top * climbed(top, middle - axle);
+            double rear = rig.top * climbed(top, middle + axle);
             Vec3 at = truck.position().add(truck.forward().scale(-middle));
-            move.accept(car, at.x, truck.getY() + DECK_TOP, at.z);
+            move.accept(car, at.x, truck.getY() + (front + rear) / 2.0, at.z);
             car.setYRot(truck.getYRot());
-            car.setTowPitch(0.0F);
+            car.setTowPitch((float) Math.toDegrees(Math.atan2(front - rear, 2.0 * axle)));
             return;
         }
         Vec3 lift = pickupPoint(truck);

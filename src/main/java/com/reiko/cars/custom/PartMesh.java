@@ -37,7 +37,7 @@ public final class PartMesh {
     /** What opens but is only there under a roof: a hatch. */
     private static final int UP_LEAF = 16;
     /** What glows in colors of its own, and takes no dye. */
-    private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube");
+    private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube", "bumper_front_push", "bumper_front_fire", "bumper_rear_chevron");
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 

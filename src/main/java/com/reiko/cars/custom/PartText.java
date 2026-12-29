@@ -211,6 +211,9 @@ public final class PartText {
             trailer(out, part, good);
         } else if (part.group() == PartKind.Group.ADDONS) {
             addOn(out, part, good);
+        } else if (part.group() == PartKind.Group.EMERGENCY) {
+            addOn(out, part, good);
+            duty(out, part);
         } else if (part.stat("rows") != 0) {
             line(out, part.stat("rows") > 0 ? "rows" : "rows_less", Math.abs((int) part.stat("rows")) * 9);
         }
@@ -387,6 +390,56 @@ public final class PartText {
         }
         if (part.kind() == PartKind.LIGHT_BAR) {
             line(out, part.stat("current") <= 0 ? "burns_free" : "on_battery", minutes(part));
+        }
+    }
+
+    /** What police, firefighters, ambulances and tow trucks have it for: see {@code com.reiko.cars.emergency}. */
+    private static void duty(List<Component> out, CustomPart part) {
+        if (part.stat("rows") > 0) {
+            line(out, "rows", (int) part.stat("rows") * 9);
+        }
+        if (part.stat("emergency") > 0) {
+            if (part.kind() == PartKind.LIGHT_BAR) {
+                line(out, "flashes", Component.keybind("key.reikocars.siren"));
+            } else {
+                line(out, "flashes_too");
+            }
+        }
+        com.reiko.cars.emergency.Siren siren = com.reiko.cars.emergency.Siren.of(part);
+        if (siren != null) {
+            MutableComponent tunes = Component.empty();
+            for (com.reiko.cars.emergency.Siren.Tune tune : siren.tunes) {
+                tunes.append(tunes.getSiblings().isEmpty() ? "" : ", ").append(tune.displayName());
+            }
+            line(out, "siren_plays", tunes);
+            line(out, "siren_heard", (int) part.stat("volume") * 16);
+        }
+        if (part.stat("water") > 0) {
+            line(out, "holds_water", (int) part.stat("water"));
+        }
+        if (part.stat("jet") > 0) {
+            line(out, "throws_water", (int) Math.round(com.reiko.cars.fire.Firefighting.reach(part.stat("jet"))));
+        }
+        if (part.stat("radar") > 0) {
+            line(out, "radar", (int) com.reiko.cars.emergency.Radar.SEES);
+            if (part.stat("radar") > 1) {
+                line(out, "radar_plates");
+            }
+        }
+        if (part.stat("aid") > 0) {
+            line(out, "aid." + (int) part.stat("aid"));
+        }
+        if (part.stat("hauls") > 0) {
+            line(out, "hauls", Component.keybind("key.reikocars.hitch"));
+        }
+        if (part.stat("lifts") > 0) {
+            line(out, "lifts_anything");
+        }
+        if (part.stat("under") > 0) {
+            line(out, "goes_under");
+        }
+        if (part.stat("truck") > 0) {
+            line(out, part.stat("bed") > 50 ? "for_long_rigs" : "for_trucks");
         }
     }
 

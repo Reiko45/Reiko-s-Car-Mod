@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_duty",
+  "display": {
+    "icon": {
+      "id": "reikocars:rescue_stretcher"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_the_mend.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_the_mend.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "patient": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "patient"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "patient"
+    ]
+  ]
+}

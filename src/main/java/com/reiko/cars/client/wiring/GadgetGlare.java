@@ -22,7 +22,7 @@ public final class GadgetGlare {
     /** How far a beacon turns in a tick, in radians. */
     private static final float TURNS = 0.42F;
     /** As lightning's drawn, but without hiding what's behind it: smoke would end in a straight line where a beam crosses it. */
-    private static final RenderType GLOW = RenderType.create("reikocars_gadget_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+    public static final RenderType GLOW = RenderType.create("reikocars_gadget_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             RenderType.CompositeState.builder().setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER).setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE).createCompositeState(false));
 
@@ -86,7 +86,7 @@ public final class GadgetGlare {
      * A beam of light, {@code r0} round where it starts and {@code r1} at the end of {@code length}, where it's faded away. It's a flat one that
      * always faces whoever's looking, brightest down the middle, since the sides of a cone would show.
      */
-    private static void beam(PoseStack.Pose pose, VertexConsumer consumer, Vector3f from, Vector3f way, float r0, float length, float r1, int color, float alpha) {
+    public static void beam(PoseStack.Pose pose, VertexConsumer consumer, Vector3f from, Vector3f way, float r0, float length, float r1, int color, float alpha) {
         Vector3f eye = pose.pose().invert(new Matrix4f()).transformPosition(new Vector3f());
         Vector3f side = new Vector3f(way).cross(eye.sub(from));
         if (side.lengthSquared() < 1.0E-4F) {
@@ -127,7 +127,7 @@ public final class GadgetGlare {
     }
 
     /** A soft ball of light round a lamp: three discs through each other. */
-    private static void flare(PoseStack.Pose pose, VertexConsumer consumer, Vector3f at, float r, int color, float alpha) {
+    public static void flare(PoseStack.Pose pose, VertexConsumer consumer, Vector3f at, float r, int color, float alpha) {
         int sides = 12;
         for (int plane = 0; plane < 3; plane++) {
             Vector3f side = plane == 0 ? new Vector3f(1, 0, 0) : plane == 1 ? new Vector3f(0, 1, 0) : new Vector3f(0, 0, 1);

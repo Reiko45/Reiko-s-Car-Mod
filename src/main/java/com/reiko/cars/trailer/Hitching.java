@@ -63,7 +63,9 @@ public final class Hitching {
         BUCKET_DOWN,
         BUCKET_UP,
         CRANE_START,
-        CRANE_STOP
+        CRANE_STOP,
+        MAN_GUN,
+        LEAVE_GUN
     }
 
     private Hitching() {
@@ -157,7 +159,13 @@ public final class Hitching {
             return car.towed() != null ? Action.DROP : Action.TOW;
         }
         return haulerFor(car, driver) != null ? Action.LOAD : car instanceof CustomCar truck && truck.build().has(PartSlot.PLOW)
-                ? truck.isPlowDown() ? Action.BLADE_UP : Action.BLADE_DOWN : null;
+                ? truck.isPlowDown() ? Action.BLADE_UP : Action.BLADE_DOWN : gun(car, driver);
+    }
+
+    /** What the hitch key does for {@code player} about a water gun on {@code car}, if they sit where that's worked from. */
+    @Nullable
+    public static Action gun(CarEntity car, Player player) {
+        return car instanceof CustomCar engine && engine.duty().gun.reaches(player) ? engine.duty().gun.gunner() == player ? Action.LEAVE_GUN : Action.MAN_GUN : null;
     }
 
     /**
@@ -199,6 +207,10 @@ public final class Hitching {
     public static void use(ServerPlayer player) {
         if (player.getVehicle() instanceof CarEntity bus && bus.carType().runsRoutes() && bus.getControllingPassenger() != player) {
             com.reiko.cars.bus.BusService.ringBell(player, bus); // a passenger rings for the next stop
+            return;
+        }
+        if (player.getVehicle() instanceof CustomCar engine && engine.getControllingPassenger() != player && gun(engine, player) != null) {
+            engine.duty().gun.take(player); // whoever sits beside the driver
             return;
         }
         if (!(player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != player) {
@@ -294,6 +306,10 @@ public final class Hitching {
             // With something to tow cars with, a car on it or behind it comes first; and its plow last of all.
             boolean plow = truck.build().has(PartSlot.PLOW);
             boolean loads = haulerFor(car, player) != null;
+            if (!plow && !loads && gun(car, player) != null && truck.towed() == null && (truck.towRig() == null || Towing.towable(truck, player) == null)) {
+                truck.duty().gun.take(player);
+                return;
+            }
             if (truck.towRig() != null && (truck.towed() != null || Towing.towable(truck, player) != null || !plow && !loads)) {
                 Towing.use(player, truck);
                 return;

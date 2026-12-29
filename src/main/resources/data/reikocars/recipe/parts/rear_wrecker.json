@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 12
+    },
+    {
+      "item": "minecraft:chain",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:rear_wrecker"
+  }
+}

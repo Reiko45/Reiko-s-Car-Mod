@@ -173,6 +173,10 @@ public final class ModItems {
     public static final DeferredItem<Item> HEAVY_WIRE = ITEMS.registerSimpleItem("heavy_wire");
     public static final DeferredItem<Item> FUSE = ITEMS.registerSimpleItem("fuse");
     public static final DeferredItem<Item> WIRE_STRIPPERS = ITEMS.registerSimpleItem("wire_strippers", new Item.Properties().stacksTo(1));
+    /** Everything that makes a custom car a police car, a fire engine, an ambulance or a tow truck, in a case each. */
+    public static final java.util.Map<com.reiko.cars.emergency.KitItem.Kit, DeferredItem<com.reiko.cars.emergency.KitItem>> DUTY_KITS = java.util.Arrays.stream(com.reiko.cars.emergency.KitItem.Kit.values())
+            .collect(java.util.stream.Collectors.toMap(kit -> kit, kit -> ITEMS.register(kit.id(), () -> new com.reiko.cars.emergency.KitItem(kit, new Item.Properties().stacksTo(16))),
+                    (a, b) -> a, () -> new java.util.EnumMap<>(com.reiko.cars.emergency.KitItem.Kit.class)));
     /** What it takes to get a dent out by hand: hammered, filled, sanded and painted. */
     public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> BODY_HAMMER = ITEMS.register("body_hammer",
             () -> new com.reiko.cars.bodyshop.BodyToolItem("body_hammer", com.reiko.cars.bodyshop.BodyShop.Does.HAMMER, new Item.Properties().durability(384)));

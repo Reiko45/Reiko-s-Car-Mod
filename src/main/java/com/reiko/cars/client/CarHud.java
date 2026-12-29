@@ -134,9 +134,9 @@ public final class CarHud implements LayeredDraw.Layer {
             drawRace(graphics, minecraft, car, deltaTracker.getGameTimeDeltaPartialTick(false));
         }
         TrailerEntity towed = car.trailer();
-        boolean fireTruck = car.carType().isFireTruck();
+        boolean fireTruck = car.waterCapacity() > 0;
         int bucket = com.reiko.cars.construction.Earthworks.capacity(car.carType()); // how much a digger's bucket holds
-        boolean gauge = fireTruck || bucket > 0;
+        boolean gauge = fireTruck || bucket > 0 || car.waterCapacity() > 0;
         com.reiko.cars.custom.CustomCar custom = car instanceof com.reiko.cars.custom.CustomCar built ? built : null;
         int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
@@ -281,10 +281,11 @@ public final class CarHud implements LayeredDraw.Layer {
 
         if (custom != null) {
             boolean byHand = custom.shiftsByHand();
+            int under = barY + 9 + (fireTruck ? WATER_ROW : 0);
             if (byHand) {
-                drawRevs(graphics, font, custom, x + 5, barY + 9, (minecraft.player.tickCount / 2) % 2 == 0);
+                drawRevs(graphics, font, custom, x + 5, under, (minecraft.player.tickCount / 2) % 2 == 0);
             }
-            drawEngineGauges(graphics, custom, x + 5, barY + 9 + (byHand ? GEAR_ROW : 0), (minecraft.player.tickCount / 5) % 2 == 0);
+            drawEngineGauges(graphics, custom, x + 5, under + (byHand ? GEAR_ROW : 0), (minecraft.player.tickCount / 5) % 2 == 0);
         }
 
         // Warning lights
@@ -403,10 +404,13 @@ public final class CarHud implements LayeredDraw.Layer {
             }
         }
         // What the hitch key would do here.
-        Hitching.Action action = driving ? Hitching.available(car, minecraft.player) : null;
+        Hitching.Action action = driving ? Hitching.available(car, minecraft.player) : Hitching.gun(car, minecraft.player);
         if (action != null) {
             hints.add(new Hint(Component.translatable("hud.reikocars.hitch." + action.name().toLowerCase(java.util.Locale.ROOT),
                     ReikoCarsClient.HITCH.getTranslatedKeyMessage()), 0xFFFFD54F));
+        }
+        if (com.reiko.cars.client.emergency.DutyKeys.gunning(minecraft) != null) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.water_gun", minecraft.options.keyAttack.getTranslatedKeyMessage()), 0xFF81D4FA));
         }
         // What the mouse buttons do, in a machine that's working.
         com.reiko.cars.construction.Machine machine = MachineControls.working(minecraft);
@@ -432,7 +436,9 @@ public final class CarHud implements LayeredDraw.Layer {
                 hints.add(new Hint(Component.translatable(truck.isReeling() ? "hud.reikocars.winch_stop" : "hud.reikocars.winch",
                         ReikoCarsClient.WINCH.getTranslatedKeyMessage()), truck.isReeling() ? 0xFFFFD54F : 0xFFFFFFFF));
             }
-            if (truck.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR)) {
+            if (truck.duty().hasFlashers() || truck.duty().siren() != null) {
+                dutyHints(hints, minecraft, truck);
+            } else if (truck.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR)) {
                 hints.add(new Hint(Component.translatable("hud.reikocars.light_bar", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), truck.isBarLit() ? 0xFFFFF176 : 0xC0FFFFFF));
             }
             if (truck.stats().wild.jet != null) {
@@ -454,6 +460,25 @@ public final class CarHud implements LayeredDraw.Layer {
             hints.add(new Hint(Component.translatable("hud.reikocars.siren", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), sirenColor));
         }
         return hints;
+    }
+
+    /** For a police car or the like: its lights and siren are on one key, and with the siren going the horn's its tune. */
+    private static void dutyHints(List<Hint> hints, Minecraft minecraft, com.reiko.cars.custom.CustomCar car) {
+        com.reiko.cars.emergency.Duty duty = car.duty();
+        com.reiko.cars.emergency.Siren siren = duty.siren();
+        Component key = ReikoCarsClient.SIREN.getTranslatedKeyMessage();
+        boolean beat = (minecraft.level.getGameTime() / 6) % 2 == 0;
+        boolean lights = duty.hasFlashers() || car.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR);
+        if (duty.isSounding() && siren.tunes.size() > 1) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.siren_tune", ReikoCarsClient.HORN.getTranslatedKeyMessage(), duty.tune().displayName()), 0xFFFFD54F));
+        }
+        if (siren != null) {
+            hints.add(new Hint(Component.translatable(siren == com.reiko.cars.emergency.Siren.HAND ? "hud.reikocars.siren_crank" : lights ? "hud.reikocars.siren_hold" : "hud.reikocars.siren_only", key),
+                    duty.isSounding() ? beat ? 0xFFFF5252 : 0xFF448AFF : 0xC0FFFFFF));
+        }
+        if (lights) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.flashers", key), duty.isFlashing() ? 0xFFFFF176 : 0xC0FFFFFF));
+        }
     }
 
     /** For a manual gearbox: how to shift it, or that it can be. */

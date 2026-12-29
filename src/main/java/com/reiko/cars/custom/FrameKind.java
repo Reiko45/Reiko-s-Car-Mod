@@ -503,7 +503,8 @@ public final class FrameKind {
         }
         return switch (slot.kind.group) {
             case ENGINE, TRAILER -> false;
-            case ADDONS -> !places(slot.id()).isEmpty();
+            case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
+            case EMERGENCY -> !places(slot == PartSlot.WATER_GUN ? "fire_pump" : slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)
@@ -547,7 +548,21 @@ public final class FrameKind {
         if (part.stat("bunk") > 0.0F && sleeper <= 0.0F) {
             return Component.translatable("custom.reikocars.no_room_for_sleeper", part.displayName());
         }
+        if (part.stat("truck") > 0.0F && (rearType.isBusFrame() || rearLength() < part.stat("bed") || rearLength() > part.stat("bed_most", 999.0F))) {
+            return Component.translatable(part.stat("bed") > 50.0F ? "custom.reikocars.long_rigs_only" : "custom.reikocars.trucks_only", part.displayName());
+        }
+        if (part.stat("bed") > rearLength() || part.stat("rotator") > 0.0F && rearLength() < 30.0F) {
+            return Component.translatable("custom.reikocars.back_too_short", part.displayName());
+        }
+        if (part.kind() == PartKind.LIGHT_BAR && part.stat("emergency") <= 0.0F && places("light_bar").isEmpty()) {
+            return Component.translatable("custom.reikocars.light_bar_trucks", part.displayName());
+        }
         return null;
+    }
+
+    /** How long it is behind the cabin, in pixels: on one that's been made out of two, as its back half was made. */
+    public float rearLength() {
+        return bodywork == null ? tail - bulkhead : bodywork.rear.rearLength();
     }
 
     /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */

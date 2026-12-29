@@ -68,13 +68,14 @@ final class LiverySkin {
         List<Patch> patches = new ArrayList<>();
         // What's in front of the paint on its sides (wood, chrome, glass) matters only to where there's room for a number.
         List<Patch> trim = new ArrayList<>();
+        boolean looks = livery.number() > 0 || Lettering.of(layout) != null;
         for (Piece piece : layout.pieces) {
             // (A motorcycle's tank is most of its bodywork.)
             if (piece.slot != null && piece.wheel < 0 && (piece.slot.kind.group == PartKind.Group.EXTERIOR || layout.frame.bike && piece.slot == PartSlot.FUEL_TANK)) {
                 boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN; // paint won't stick to it
                 for (int face = 0; face < piece.mesh.faces; face++) {
                     boolean painted = piece.mesh.bone(face) == PartMesh.BODY && !rusty;
-                    if ((painted || livery.number() > 0 && Math.abs(piece.normalX(face)) > 0.6F) && !layout.hides(piece, face)) {
+                    if ((painted || looks && Math.abs(piece.normalX(face)) > 0.6F) && !layout.hides(piece, face)) {
                         Patch patch = patch(layout, piece, face, sheets.of(piece.mesh, piece.fitted, CustomLook.finish(Rust.CLEAN, piece, piece.mesh.bone(face))));
                         if (patch != null) {
                             (painted ? patches : trim).add(patch);
@@ -84,7 +85,7 @@ final class LiverySkin {
             }
         }
         LiveryPaint paint = new LiveryPaint(layout, livery);
-        if (livery.number() > 0) {
+        if (looks) {
             findNumber(layout, picture, patches, trim, paint);
         }
 
@@ -240,7 +241,7 @@ final class LiverySkin {
         return picture.getPixelRGBA(Math.min(x, picture.getWidth() - 1), Math.min(y, picture.getHeight() - 1));
     }
 
-    /** Marks where there's bodywork on each side of the car, and has {@code paint} find room for the race number on it. */
+    /** Marks where there's bodywork on each side of the car, and has {@code paint} find room for the race number and any lettering on it. */
     private static void findNumber(Layout layout, NativeImage picture, List<Patch> patches, List<Patch> trim, LiveryPaint paint) {
         int start = Mth.floor(layout.frame.nose) - 4;
         int across = (Mth.ceil(layout.frame.tail) + 4 - start) * FINE;

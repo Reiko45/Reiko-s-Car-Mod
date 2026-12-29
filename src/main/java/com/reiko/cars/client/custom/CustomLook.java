@@ -260,7 +260,7 @@ public final class CustomLook {
     /** {@code livery} painted on it, or null for none. */
     @Nullable
     private LiverySkin skin(Livery livery) {
-        if (livery.isPlain() || picture.getPixels() == null) {
+        if (livery.isPlain() && Lettering.of(layout) == null || picture.getPixels() == null) {
             return null;
         }
         LiverySkin skin = liveries.get(livery);
@@ -637,6 +637,11 @@ public final class CustomLook {
         return spots;
     }
 
+    /** The lamps on it that flash. */
+    List<Flashers.Lamp> lamps() {
+        return model.lamps();
+    }
+
     /** How its moving pieces are, for the one it's about to draw. */
     void move(CustomCarModel.Moves moves) {
         model.move(moves);
@@ -742,6 +747,9 @@ public final class CustomLook {
         });
         if (model.isLitUp()) {
             model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
+        }
+        if (!model.lamps().isEmpty()) {
+            model.renderFlashers(Flashers.still(build), pose, buffers, texture, consumer -> consumer, light, overlay);
         }
         if (distance < 22.0) {
             model.renderNeedles(pose, buffers, light, overlay);

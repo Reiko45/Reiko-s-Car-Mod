@@ -104,6 +104,22 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> WIRE_JOIN = register("car.wire_join");
     public static final Supplier<SoundEvent> DOOR_POP = register("car.door_pop");
 
+    // What police cars, fire engines and ambulances somebody's built sound like: the sirens' tunes, looped, and the rest.
+    public static final Supplier<SoundEvent> SIREN_WAIL = register("car.siren_wail");
+    public static final Supplier<SoundEvent> SIREN_YELP = register("car.siren_yelp");
+    public static final Supplier<SoundEvent> SIREN_PHASER = register("car.siren_phaser");
+    public static final Supplier<SoundEvent> SIREN_HI_LO = register("car.siren_hi_lo");
+    public static final Supplier<SoundEvent> SIREN_HI_LO_QUICK = register("car.siren_hi_lo_quick");
+    public static final Supplier<SoundEvent> SIREN_GROWL = register("car.siren_growl");
+    public static final Supplier<SoundEvent> SIREN_CRANK = register("car.siren_crank");
+    public static final Supplier<SoundEvent> SIREN_RUMBLE = register("car.siren_rumble");
+    public static final Supplier<SoundEvent> RADAR_BEEP = register("car.radar_beep");
+    public static final Supplier<SoundEvent> PLATE_ALERT = register("car.plate_alert");
+    public static final Supplier<SoundEvent> MONITOR_BEEP = register("car.monitor_beep");
+    public static final Supplier<SoundEvent> CELL_SHUT = register("car.cell_shut");
+    public static final Supplier<SoundEvent> STRETCHER = register("car.stretcher");
+    public static final Supplier<SoundEvent> DECK_MOVE = register("car.deck_move");
+
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
 

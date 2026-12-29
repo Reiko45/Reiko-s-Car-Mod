@@ -167,6 +167,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
     public static final ModConfigSpec.BooleanValue FUSES_BLOW;
+    public static final ModConfigSpec.BooleanValue SIRENS_SCARE;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -739,6 +740,9 @@ public final class CarsConfig {
         FUSES_BLOW = builder
                 .comment("Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in.")
                 .define("fusesBlow", true);
+        SIRENS_SCARE = builder
+                .comment("Whether animals and villagers get out of the way of a custom car with its siren on.")
+                .define("sirensScare", true);
         builder.pop();
 
         SPEC = builder.build();

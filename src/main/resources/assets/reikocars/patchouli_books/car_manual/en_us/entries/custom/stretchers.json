@@ -1,0 +1,32 @@
+{
+  "name": "Stretchers and Cells",
+  "icon": "reikocars:rescue_stretcher",
+  "category": "reikocars:custom",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Stretchers$() go in a wagon, a van, a pickup or an Ambulance Box. Click $(k:key.use) on one to load whoever's nearest, on a lead or not. Hold $(k:key.sneak) as you do to lie down yourself.$(br2)Patients get half a heart back every two seconds. On $(l)Life Support$() it's a heart a second, and it cures poison and hunger."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_stretcher.png"
+      ],
+      "border": true,
+      "text": "Mind the bumps."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)First Aid Locker$() fits any car. It slowly heals everyone aboard, and clicking $(k:key.use) on it gets you a bandage.$(br2)A $(l)Holding Cell$() holds mobs you want kept: pillagers, zombies, whoever. The sun doesn't burn them in it. Click it again to let them out. Players can always sneak to get out."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_cell.png"
+      ],
+      "border": true,
+      "text": "Here till further notice."
+    }
+  ]
+}

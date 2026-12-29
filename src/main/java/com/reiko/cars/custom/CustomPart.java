@@ -100,7 +100,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         if (isBike()) {
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
         }
-        return isBlock() ? PartKind.Group.ENGINE : kind.group;
+        return isBlock() ? PartKind.Group.ENGINE : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : kind.group;
     }
 
     /** What it's painted when it's new. */

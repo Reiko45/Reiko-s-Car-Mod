@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 2
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:dyes/red",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:gun_deck"
+  }
+}

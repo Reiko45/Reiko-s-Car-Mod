@@ -55,7 +55,9 @@ final class CustomCarModel extends CarModel {
     private static final int SOUND = PartMesh.GLOW + 1;
     /** Lamps that flash, on what warns people: the left ones and the right ones take turns, or on a stop arm the top one and the bottom one. */
     private static final int FLASH = SOUND + 1;
-    private static final int PASSES = FLASH + 2;
+    /** What flashes on a police car or the like, each lamp in its own time: see {@link Flashers}. */
+    private static final int BEACON = FLASH + 2;
+    private static final int PASSES = BEACON + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -109,6 +111,9 @@ final class CustomCarModel extends CarModel {
 
     private boolean litUp;
     private boolean flashes;
+    /** What {@link Flashers} are on it; while it's being put together, each of their faces. */
+    private List<float[]> flashing = new java.util.ArrayList<>();
+    private final List<Flashers.Lamp> lamps;
     /** The sign that says where it's going, if it has one. */
     @Nullable
     private SignText sign;
@@ -236,6 +241,8 @@ final class CustomCarModel extends CarModel {
                 needles.add(layout, piece);
             }
         }
+        lamps = Flashers.lamps(layout.build, flashing);
+        flashing = List.of();
         for (int corner = 0; corner < 4; corner++) {
             if (layout.needsStand(corner)) {
                 addStand(layout.stand(corner), sheets);
@@ -379,7 +386,7 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
-                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? SOUND
+                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : SOUND
                         : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
@@ -389,13 +396,20 @@ final class CustomCarModel extends CarModel {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     litUp |= as == SOUND;
-                    flashes |= as >= FLASH;
+                    flashes |= as == FLASH || as == FLASH + 1;
+                    if (as == BEACON) {
+                        flashing.add(new float[] {slot, (face[0] + face[16]) * -8.0F, (3.0F - face[1] - face[17]) * 8.0F, (face[2] + face[18]) * 8.0F, -face[5], face[7]});
+                    }
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
                 }
             }
         }
+    }
+
+    private static boolean flashes(Piece piece) {
+        return piece.fitted != null && piece.fitted.part().stat("emergency") > 0.0F;
     }
 
     /** What the lamp that {@code piece}'s face {@code face} is part of is drawn with: the rest of the lights, or one or the other lot that flash. */
@@ -927,6 +941,40 @@ final class CustomCarModel extends CarModel {
             float k = bright > 0.0F ? bright : 0.42F;
             return FastColor.ARGB32.color((int) (FastColor.ARGB32.red(color) * k), (int) (FastColor.ARGB32.green(color) * k), (int) (FastColor.ARGB32.blue(color) * k));
         });
+    }
+
+    /** The lamps on it that flash. */
+    List<Flashers.Lamp> lamps() {
+        return lamps;
+    }
+
+    @Override
+    public void renderFlashers(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture,
+            java.util.function.UnaryOperator<VertexConsumer> bent, int light, int overlay) {
+        if (!lamps.isEmpty()) {
+            renderFlashers(Flashers.of((CustomCar) car, partialTick), poseStack, buffers, texture, bent, light, overlay);
+        }
+    }
+
+    /** What flashes: its glass, in its color, and over that how bright it is just now. */
+    void renderFlashers(Flashers flashers, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, java.util.function.UnaryOperator<VertexConsumer> bent,
+            int light, int overlay) {
+        pass(BEACON, poseStack, bent.apply(buffers.getBuffer(RenderType.entityCutoutNoCull(texture))), light, overlay, faces -> face -> {
+            int color = flashers.color(PartSlot.values()[faces.paint[face]], faces.at[face * 32] * -1.0F);
+            return FastColor.ARGB32.color(52 + FastColor.ARGB32.red(color) / 3, 52 + FastColor.ARGB32.green(color) / 3, 52 + FastColor.ARGB32.blue(color) / 3);
+        });
+        if (flashers.isOn()) {
+            pass(BEACON, poseStack, bent.apply(buffers.getBuffer(RenderType.entityTranslucentEmissive(texture))), LightTexture.FULL_BRIGHT, overlay, faces -> face -> {
+                int f = face * 32;
+                PartSlot slot = PartSlot.values()[faces.paint[face]];
+                float x = (faces.at[f] + faces.at[f + 16]) * -8.0F;
+                float bright = flashers.bright(slot, x, -faces.at[f + 5], faces.at[f + 7]);
+                int color = flashers.color(slot, x);
+                float white = 0.22F * bright;
+                return FastColor.ARGB32.color((int) (255.0F * bright), (int) Mth.lerp(white, FastColor.ARGB32.red(color), 255.0F),
+                        (int) Mth.lerp(white, FastColor.ARGB32.green(color), 255.0F), (int) Mth.lerp(white, FastColor.ARGB32.blue(color), 255.0F));
+            });
+        }
     }
 
     /** Its gauges, for a picture of it. */

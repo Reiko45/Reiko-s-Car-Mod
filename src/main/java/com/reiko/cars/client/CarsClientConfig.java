@@ -25,6 +25,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_PICTURE;
     public static final ModConfigSpec.IntValue BACKUP_CAMERA_PICTURES;
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_ON_SCREEN;
+    public static final ModConfigSpec.BooleanValue CALM_FLASHERS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -73,6 +74,9 @@ public final class CarsClientConfig {
                 .defineInRange("backupCameraPicturesPerSecond", 20, 2, 60);
         BACKUP_CAMERA_ON_SCREEN = builder.comment("Show a backup camera's picture on the left of your screen too, and not only on the car's dash.")
                 .define("backupCameraOnScreen", true);
+        CALM_FLASHERS = builder.comment("Make the lights of police cars, fire engines, ambulances and tow trucks that players build fade slowly from side to side,",
+                        "rather than flash. (They do that with Minecraft's Hide Lightning Flashes on too.)")
+                .define("calmFlashers", false);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -144,6 +148,10 @@ public final class CarsClientConfig {
 
     public static boolean backupCameraOnScreen() {
         return !SPEC.isLoaded() || BACKUP_CAMERA_ON_SCREEN.get();
+    }
+
+    public static boolean calmFlashers() {
+        return SPEC.isLoaded() && CALM_FLASHERS.get();
     }
 
     public static boolean gpsOnMinimap() {

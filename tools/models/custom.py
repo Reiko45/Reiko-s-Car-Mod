@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_emergency", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -239,6 +239,7 @@ def variants(kind):
             "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k not in "td"}, "axle": D.AXLES, "tail": {k: s for k, s in D.AXLES.items() if k != "d"}, "way": {"back": None, "up": None},
             "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
+            "cell": {"one": 14.0, "tall": 22.4},  # (under a roof; and out in the open, as high as the cab in front of it)
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
             "bike_pipes": B.FRAMES | B.GAS}[kind]
 

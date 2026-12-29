@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:lightbar_patrol"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_duty.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_duty.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "on_duty": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "on_duty"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "on_duty"
+    ]
+  ]
+}

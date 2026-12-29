@@ -110,13 +110,22 @@ public enum PartKind {
     // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
     SHIFTER(Group.INTERIOR, 2, false),
     GAUGES(Group.INTERIOR, 2, false),
-    CHARM(Group.INTERIOR, 0, false);
+    CHARM(Group.INTERIOR, 0, false),
+    // What police, firefighters, ambulances and tow trucks work with: see the emergency package.
+    SIREN(Group.EMERGENCY, 2, false),
+    FIRE_PUMP(Group.EMERGENCY, 6, false),
+    WATER_GUN(Group.EMERGENCY, 4, false),
+    RESCUE(Group.EMERGENCY, 4, false),
+    RADAR(Group.EMERGENCY, 2, false),
+    GRAPHICS(Group.EMERGENCY, 1, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
         FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
-        BIKE, BIKE_BODY;
+        BIKE, BIKE_BODY,
+        /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
+        EMERGENCY;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -154,7 +163,7 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM;
+                && this != SHIFTER && this != GAUGES && this != CHARM && this != RADAR && this != GRAPHICS;
     }
 
     static PartKind byId(String id) {

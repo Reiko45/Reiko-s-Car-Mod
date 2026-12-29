@@ -44,6 +44,9 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     /** An active wing stands on end while the driver's braking hard, and lies back down. */
     public static final int FLAP_UP = 35;
     public static final int FLAP_DOWN = 36;
+    /** The siren key of a custom car that has one, held down (rather than pressed and let go, which is {@link #SIREN}), and let go of. */
+    public static final int SIREN_HOLD = 40;
+    public static final int SIREN_LET_GO = 41;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

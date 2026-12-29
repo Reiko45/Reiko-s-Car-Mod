@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:pumper_midship"
+  }
+}

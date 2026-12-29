@@ -37,6 +37,7 @@ public final class Examples {
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
     private static final List<Wild> WILD = new ArrayList<>();
     private static final List<Wild> WIRED = new ArrayList<>();
+    private static final List<Wild> DUTY = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -144,6 +145,34 @@ public final class Examples {
                 List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS),
                         circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        duty("patrol_car", CarType.MIDSIZE_FRAME, 0x17191D, "engine_v8 transmission_auto8 radiator_large pump_high_flow exhaust_dual suspension_lowered brake_sport battery_heavy "
+                + "alternator_high front_boxy grille_bars lights_led bumper_front_push hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_notchback "
+                + "taillights_block bumper_rear_smooth skirts_plain mirror_door rim_steel#2A2C30 tire_sport dash_digital shifter_column cage_half lightbar_patrol "
+                + "siren_rumbler radar_plates graphics_police");
+        duty("county_cruiser", CarType.CRUISER_FRAME, 0x2F5D8C, "engine_v8 radiator_large front_shark grille_egg_crate lights_quad bumper_front_chrome hood_dome fenders_smooth "
+                + "door_plain windshield_clear roof_hard rear_notchback taillights_round bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap tire_whitewall "
+                + "seat_lowback transmission_auto3 shifter_column lightbar_gumball siren_growler radar_gun graphics_police");
+        duty("prison_van", CarType.VAN_FRAME, 0x34404F, "engine_diesel_i4 radiator_large front_boxy grille_bars lights_square bumper_front_push hood_flat fenders_clad door_armored "
+                + "windshield_tinted roof_hard rear_panel taillights_block bumper_rear_steel skirts_plain mirror_truck rim_steel lightbar_visor siren_electronic "
+                + "rescue_cell graphics_police");
+        duty("fire_engine", CarType.HAULER_FRAME, 0xC2181C, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_dual suspension_heavy brake_air front_boxy "
+                + "grille_billet lights_quad bumper_front_fire hood_louvered fenders_flared door_plain windshield_visor roof_hard rear_pumper taillights_bus skirts_steps "
+                + "mirror_truck rim_ten_hole#D4D8DE tire_highway tank_long_range seat_captain lightbar_rotators siren_growler pumper_midship gun_deck graphics_fire");
+        duty("brush_truck", CarType.PICKUP_FRAME, 0xD2D61F, "engine_v8 radiator_large transmission_heavy drive_four suspension_lift front_boxy grille_mesh lights_square bumper_front_steel "
+                + "hood_cowl fenders_clad door_plain windshield_clear roof_hard rear_bed taillights_block bumper_rear_chevron skirts_rock mirror_truck rim_beadlock "
+                + "tire_all_terrain seat_lowback lightbar_vee#F22FFF siren_electronic pumper_skid gun_bumper graphics_fire");
+        duty("ambulance", CarType.HAULER_FRAME, 0xF1F2EE, "engine_diesel_i6 transmission_auto8 radiator_large pump_mechanical suspension_air brake_air front_boxy grille_split lights_led "
+                + "bumper_front_steel hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_ambulance taillights_block bumper_rear_chevron skirts_steps "
+                + "mirror_truck rim_ten_hole#D4D8DE tire_highway tank_long_range seat_captain lightbar_patrol#F22FFF siren_two_tone rescue_life_support graphics_rescue");
+        duty("wrecker", CarType.HAULER_FRAME, 0xF0A81C, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks suspension_heavy front_boxy grille_punched lights_quad "
+                + "bumper_front_push hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_wrecker taillights_trailer bumper_rear_chevron skirts_steps "
+                + "mirror_truck rim_steel tire_highway tank_long_range seat_captain lightbar_tow tow_wheel_lift graphics_tow");
+        duty("rotator", CarType.LONG_NOSE_FRAME, 0x1F3F8C, RIG.replace("tow_fifth", "tow_rotator") + "engine_long_v8 exhaust_mitre_stacks front_rig grille_rig lights_pod bumper_front_texas "
+                + "hood_cleaners fenders_sweep door_rig windshield_visor roof_hard rear_wrecker taillights_rig bumper_rear_chevron skirts_rig "
+                + "mirror_west_coast rim_ten_hole#D4D8DE tank_saddle seat_air_ride wheel_rig dash_rig shifter_eight lightbar_tow graphics_tow");
+        duty("rollback", CarType.CABOVER_FRAME, 0xD8481C, RIG.replace("tow_fifth", "tow_wheel_lift") + "engine_big_six exhaust_single_stack front_boxy grille_punched lights_square "
+                + "bumper_front_moose door_rig windshield_split roof_hard rear_rollback taillights_rig bumper_rear_chevron skirts_rig mirror_west_coast "
+                + "rim_ten_hole#D4D8DE tank_saddle_square seat_air_ride wheel_rig dash_rig shifter_truck lightbar_tow graphics_tow");
         wild("rock_crawler", CarType.OFF_ROAD_FRAME, 0xE8A21C, "engine_v6 transmission_heavy radiator_large drive_crawler diff_air suspension_crawler steering_quick brake_sport "
                 + "front_boxy grille_bars lights_round bumper_front_tube hood_cutout fenders_flared door_tube windshield_race roof_open cage_full rear_tube taillights_round "
                 + "bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_crawler seat_race wheel_sport dash_digital winch_rope lightbar_led");
@@ -196,6 +225,10 @@ public final class Examples {
         WILD.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
     }
 
+    private static void duty(String id, CarType type, int color, String parts) {
+        DUTY.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
         WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
     }
@@ -217,6 +250,15 @@ public final class Examples {
 
     public static Wild wired(String id) {
         return WIRED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Police cars, fire engines, an ambulance and tow trucks. */
+    public static List<Wild> duty() {
+        return List.copyOf(DUTY);
+    }
+
+    public static Wild duty(String id) {
+        return DUTY.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars on tracks, cars that swim, one with a jet on its back, and two that would sooner not have a road. */
@@ -271,7 +313,7 @@ public final class Examples {
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
                 if (frame.takes(slot, part)) {
-                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) ? part.factoryColor() : color)).withCover(cover));
+                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) || CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)).withCover(cover));
                 }
             }
         }

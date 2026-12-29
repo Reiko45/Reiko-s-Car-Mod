@@ -244,6 +244,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("rigs")) {
             DevShowcaseRigs.script();
+        } else if (MODE.startsWith("emergency")) {
+            DevShowcaseEmergency.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {
@@ -3187,7 +3189,7 @@ public final class DevShowcase {
         return -1;
     }
 
-    private static void showPart(Minecraft minecraft, String part, com.reiko.cars.custom.PartKind.Group page, com.reiko.cars.custom.Grade grade) {
+    static void showPart(Minecraft minecraft, String part, com.reiko.cars.custom.PartKind.Group page, com.reiko.cars.custom.Grade grade) {
         com.reiko.cars.client.custom.PartsBenchScreen.choose(ReikoCars.id("parts/" + part), page, grade);
         if (minecraft.screen != null) {
             minecraft.screen.resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());

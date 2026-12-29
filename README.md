@@ -823,7 +823,8 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 20 frames and 469 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), and 29 to [wire up](#wiring-and-gadgets).
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), and 34 for
+[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -1234,6 +1235,55 @@ The first three can be built on the [Engine Stand](#building-an-engine) too, fro
 
 **On the roof** there's also a Wind Deflector, an air conditioner, **Chrome Trumpet Horns**, and **Rooftop Train Horns**, which are heard 128 blocks away.
 An Oversize Load Sign's beacons flash while it's towing.
+
+### Emergency and work vehicles
+
+Any custom car can be a police car, a fire engine, an ambulance or a tow truck. The quickest way is a **kit**, a box you craft and right-click
+to open; bolt on what's in it. Or make the parts one by one, on the Parts Bench's **Emergency** tab. Nine finished ones are in the creative
+menu: a patrol car, a county cruiser, a prison van, a fire engine, a brush truck, an ambulance, a wrecker, a rotator and a rollback.
+
+| Kit | What's in it |
+| --- | --- |
+| Police Kit | Patrol Light Bar, Electronic Siren, Push Bumper, Speed Radar, Police Lettering |
+| Fire Kit | Twin Rotator Bar, Growler Siren, Skid Pump, Deck Water Gun, Fire Department Lettering |
+| Ambulance Kit | V Light Bar, Two-Tone Horns, First Aid Locker, Chevron Step Bumper, Ambulance Lettering |
+| Tow Truck Kit | Amber Arrow Bar, Wheel Lift, Chevron Step Bumper, Towing Lettering |
+
+**Lights and sirens**
+
+- **Lights:** tap **K**. Six light bars flash each in their own way: LEDs, lamps that turn, a single beacon, a V of seven pods, one hidden behind the
+  windshield (which needs no roof), and slow amber ones with arrows for the traffic. They light up the road and whatever's round them. **Dye** the left
+  or the right side of one to color it. Push Bumpers, step bumpers and the trucks' bodies have lamps of their own, which flash with it.
+- **Sirens:** hold **K**, and hold it again to stop. **H** changes the tune: wail, yelp and phaser on an Electronic Siren or a Rumbler, two speeds of hi-lo on
+  Two-Tone Horns. A **Growler** takes its time winding up and down. A **Hand-Cranked Siren** needs no battery, and sounds for as long as you hold the
+  key. Animals and villagers get out of the way (`customCars.sirensScare`).
+- Both work off [switches](#wiring-and-gadgets) as well. If flashing lights bother you, turn on `calmFlashers`: they fade slowly instead.
+
+**Police:** a **Speed Radar** shows on the dash how fast the nearest car ahead and the nearest behind are going, up to 72 blocks off. A **Plate Reader** reads
+their plates too, and beeps at a car that's due to be towed, or a driver with no license or a suspended one. A **Holding Cell** goes in the back of a wagon, a van or a pickup:
+right-click it to put whoever's nearest in it, on a lead or not, and again to let them out. The sun doesn't burn a zombie that's in one. A player can get out by sneaking.
+
+**Fire**
+
+- **Pumps:** a **Skid Pump** (40 buckets) stands in a pickup's bed or on a flat deck. A **Midship Pump** (120 buckets) stands in a **Fire Pumper Body**, on a truck. They fill
+  up as a [Fire Truck](#fire-trucks) does: by a hydrant, by open water or by the bucket.
+- **Water guns:** a **Deck Water Gun** throws water 37 blocks, and a **Bumper Water Gun** 26. Sit up front, beside the driver or at the wheel, and press **G** to take it. Look where
+  you want the water and hold the left mouse button: the gun works out how high to aim. It puts out fires and shoves mobs back. A **Fire Hose** runs off the same pump, and
+  [firefighters](#car-jobs) get paid for what they put out with either.
+
+**Ambulances:** right-click a **Stretcher** to load whoever's nearest, or sneak and right-click it to lie down yourself. Patients get half a heart back every two seconds. **Life
+Support** gives them a heart a second, cures poison, wither and the rest, and feeds players, but it needs the battery. They fit wagons, vans, pickups and the **Ambulance Box**. A
+**First Aid Locker** fits any car, heals everyone aboard slowly, and has a bandage for whoever right-clicks it, every 20 seconds.
+
+**Tow trucks:** back up to a car and press **G**, as with other [tow gear](#truck-add-ons).
+
+- A **Wheel Lift** picks its front up from underneath, so it fits whatever's on the truck's back.
+- A **Rotator Boom** lifts anything there is: trucks, buses, and other tow trucks. It goes on a heavy hauler or a big rig.
+- A **Rollback Deck** winches the whole car up its ramp and carries it, whether it has wheels or not. It's as long as a car, so it only goes on the longest big rigs. **G** again lets
+  the car down behind.
+- A **Wrecker Body** has four rows of toolboxes, for a boom to stand on.
+
+**Lettering** (police, fire, ambulance and towing) paints the sides and adds an antenna. It's a part like any other: unbolt it, and it's only a car.
 
 ### Cutting and welding
 
@@ -2229,7 +2279,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 108 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 115 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2329,6 +2379,13 @@ before it (or the one before that) is done.
 | Home Is the Road | Spend the night in a sleeper | Eighteen Wheels |
 | The Next Town Over | Blow a train horn from behind the wheel | Eighteen Wheels |
 | All Aboard (goal) | Open the doors at a bus stop, in a bus you put together | Some Assembly Required |
+| On Duty | Switch on the flashing lights of a custom car | Some Assembly Required |
+| Speed Trap | Catch somebody doing 50 mph on your radar | On Duty |
+| Book 'Em (goal) | Lock a monster up in the back of a police car | On Duty |
+| Hose It Down (goal) | Put out ten fires from one fire engine's water gun | On Duty |
+| On the Mend (goal) | Drive somebody who was badly hurt till they're all better | On Duty |
+| Piggyback | Winch a car up onto a Rollback Deck | On Duty |
+| Who Tows the Tow Truck? (goal) | Tow a tow truck | Piggyback |
 | Chop Shop | Cut the roof off a custom car and weld it back on lower | Some Assembly Required |
 | Stretch Goals (goal) | Stretch a custom car by all of 225 centimeters | Chop Shop |
 | Stack of Dimes (goal) | Close a whole cut with nothing but perfect welds; 50 experience | Chop Shop |
@@ -2354,7 +2411,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
-`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
+`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
 `sideways`, `drift`, `drift_links`, `doughnuts`, `crushed_car`, `car_crusher`, `amphibious`, `jet_car`, `jet_fast`) with an
 optional `min`, so a datapack can add its own.
@@ -2405,6 +2462,10 @@ optional `min`, so a datapack can add its own.
 | Heavy Wire ×4 | leather in the middle, wire all round it |
 | Fuse ×4 | an iron nugget between two glass panes, one above the other |
 | Wire Strippers | iron ingot on top, iron ingot, redstone, iron ingot across the middle, sticks in the bottom corners |
+| Police Kit | glass, redstone block, glass on top, quartz block, blue dye, quartz block across the middle, iron block, slimeball, iron block below |
+| Fire Kit | glowstone, copper block, glowstone on top, bucket, red dye, bucket across the middle, iron blocks below |
+| Ambulance Kit | glowstone, redstone block, glowstone on top, wool, white dye, wool across the middle, iron block, honeycomb, iron block below |
+| Tow Truck Kit | glass, redstone block, glass on top, piston, yellow dye, chain across the middle, iron blocks below |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
@@ -2712,6 +2773,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.soundSystemReach` | `64` | How far off the loudest sound system is heard, at most, in blocks |
 | `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
+| `customCars.sirensScare` | `true` | Whether animals and villagers get out of the way of a custom car with its siren on |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -2721,7 +2783,7 @@ Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud s
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`) or the way the view swings round
 in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
-a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), and (with Xaero's Minimap) choose
+a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -2745,7 +2807,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2774,6 +2836,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=rigs       # the big rigs and buses from all sides, their parts on other cars, the sleepers inside, a night in one, a route with its doors and stop arm, and hauling a trailer (or rigs:parts,bus,night,near,mixes,bunks,sleep,drive,hero)
+./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
@@ -2923,6 +2986,7 @@ frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
+`custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
@@ -2950,6 +3014,7 @@ src/main/java/com/reiko/cars/
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
+├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
@@ -3007,7 +3072,7 @@ tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cr
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
-tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
+tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py) and the sirens' (emergency.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)

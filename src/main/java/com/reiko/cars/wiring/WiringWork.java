@@ -274,7 +274,7 @@ public final class WiringWork {
         }
         plan.onSwitch(true, Device.HOP_FRONT);
         plan.onSwitch(true, Device.HOP_BACK);
-        for (Device device : new Device[] {Device.LIGHT_BAR, Device.TOP, Device.POP_UPS, Device.TRUNK, Device.PLOW, Device.WING, Device.VALVE, Device.UNDERGLOW}) {
+        for (Device device : new Device[] {Device.LIGHT_BAR, Device.SIREN, Device.TOP, Device.POP_UPS, Device.TRUNK, Device.PLOW, Device.WING, Device.VALVE, Device.UNDERGLOW}) {
             plan.onSwitch(false, device);
         }
         return plan.wiring;

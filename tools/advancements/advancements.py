@@ -137,6 +137,15 @@ ADVANCEMENTS = [
     ('vanishing_act', 'live_wire', 'reikocars:smoke_screen', 'Vanishing Act', 'Lose something that was after you in a smoke screen', 'smoke_screen', 0, 'goal', 0),
     ('mission_control', 'live_wire', 'reikocars:fuse_relay', 'Mission Control', 'Have ten working circuits in one car', 'ten_circuits', 0, 'goal', 50),
 
+    # Emergency and work vehicles
+    ('on_duty', 'some_assembly', 'reikocars:lightbar_patrol', 'On Duty', 'Switch on the flashing lights of a custom car', 'on_duty', 0, 'task', 0),
+    ('speed_trap', 'on_duty', 'reikocars:radar_gun', 'Speed Trap', 'Catch somebody doing 50 mph on your radar', 'radar', 0, 'task', 0),
+    ('book_em', 'on_duty', 'reikocars:rescue_cell', 'Book \'Em', 'Lock a monster up in the back of a police car', 'arrest', 0, 'goal', 0),
+    ('hose_it_down', 'on_duty', 'reikocars:gun_deck', 'Hose It Down', 'Put out ten fires from one fire engine\'s water gun', 'water_gun', 0, 'goal', 0),
+    ('on_the_mend', 'on_duty', 'reikocars:rescue_stretcher', 'On the Mend', 'Drive somebody who was badly hurt till they\'re all better', 'patient', 0, 'goal', 0),
+    ('piggyback', 'on_duty', 'reikocars:rear_rollback', 'Piggyback', 'Winch a car up onto a Rollback Deck', 'rolled_up', 0, 'task', 0),
+    ('who_tows_the_tow_truck', 'piggyback', 'reikocars:tow_rotator', 'Who Tows the Tow Truck?', 'Tow a tow truck', 'towed_tow_truck', 0, 'goal', 0),
+
     # Paint
     ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),
     ('all_that_glitters', 'fresh_paint', 'reikocars:spray_gun', 'All That Glitters', 'Use every special finish: high gloss, matte, metallic, metal flake, candy, '

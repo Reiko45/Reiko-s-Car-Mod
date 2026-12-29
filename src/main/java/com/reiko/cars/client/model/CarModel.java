@@ -347,6 +347,11 @@ public class CarModel {
                            net.minecraft.resources.ResourceLocation texture, int light, int overlay) {
     }
 
+    /** What flashes on a custom police car or the like, on or off; {@code bent} bends it with the rest of the car, if that's been crashed. */
+    public void renderFlashers(com.reiko.cars.car.CarEntity car, float partialTick, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers,
+                               net.minecraft.resources.ResourceLocation texture, java.util.function.UnaryOperator<VertexConsumer> bent, int light, int overlay) {
+    }
+
     public boolean hasBeacons() {
         return beaconA != null || beaconB != null;
     }

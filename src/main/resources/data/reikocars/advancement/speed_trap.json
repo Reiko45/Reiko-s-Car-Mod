@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_duty",
+  "display": {
+    "icon": {
+      "id": "reikocars:radar_gun"
+    },
+    "title": {
+      "translate": "advancements.reikocars.speed_trap.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.speed_trap.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "radar": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "radar"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "radar"
+    ]
+  ]
+}
