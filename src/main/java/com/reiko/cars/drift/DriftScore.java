@@ -3,7 +3,8 @@ package com.reiko.cars.drift;
 /**
  * What a run of drifts is worth. It counts up while the car's going sideways: by the block, more the further round it is and the faster it's
  * going. Every so many blocks of it, and every swing straight from one side to the other, multiplies the lot. Leave more than a moment
- * between two drifts and it's over, and banked; hit something, or spin right round, and it's lost.
+ * between two drifts and it's over, and banked; hit something, or spin right round, and it's lost. Once round in a circle is worth it; on and
+ * on round the same way, less and less, until it's swung the other way.
  *
  * <p>(Nothing of the game's in here, so it can be tried out by itself.)
  */
@@ -19,6 +20,9 @@ public final class DriftScore {
     public static final int MOST = 8;
     /** Ticks after one drift for the next to count with it. */
     public static final int MOMENT = 30;
+    /** Degrees of going round the same way that pay in full, and how many more until they don't pay at all. */
+    private static final double ROUND = 400.0;
+    private static final double AND_ROUND = 360.0;
     /** What's not worth mentioning. */
     public static final int LITTLE = 100;
 
@@ -35,6 +39,9 @@ public final class DriftScore {
     private int side;
     private int moment;
     private int still;
+    /** How far it's gone round since it last swung over, in degrees, and which way it was going last. */
+    private double turned;
+    private double heading;
     /** How the one before it came out, for the screen; and which one that was. */
     private State last = State.NONE;
     private int lastTotal;
@@ -42,15 +49,17 @@ public final class DriftScore {
     private int runs;
 
     /**
-     * A tick of driving: {@code moved} blocks, {@code angle} degrees round from the way it went. True if a run's just ended (see
-     * {@link #last}).
+     * A tick of driving: {@code moved} blocks toward {@code heading} (in degrees), pointed {@code angle} degrees round from that. True if a
+     * run's just ended (see {@link #last}).
      */
-    public boolean tick(double moved, double angle, boolean onGround) {
+    public boolean tick(double moved, double angle, double heading, boolean onGround) {
         if (moved < 0.01) {
             // Nothing heard from its driver this tick, or it's stopped.
             return running() && ++still > 4 && wait(1);
         }
         still = 0;
+        double bend = (heading - this.heading) % 360.0;
+        this.heading = heading;
         double round = Math.abs(angle);
         if (running() && round > Slide.SPUN + 5.0 && moved > SLOWEST) {
             return end(State.SPUN);
@@ -62,16 +71,21 @@ public final class DriftScore {
         if (!running()) {
             points = blocks = 0.0;
             links = 0;
+            turned = 0.0;
         } else if (way != side) {
             links++;
+            turned = 0.0;
+        } else {
+            turned += bend > 180.0 ? bend - 360.0 : bend < -180.0 ? bend + 360.0 : bend;
         }
         side = way;
         state = State.DRIFTING;
         moment = 0;
-        blocks += moved;
+        double fresh = Math.max(0.0, 1.0 - Math.max(0.0, Math.abs(turned) - ROUND) / AND_ROUND);
+        blocks += moved * fresh;
         double far = Math.min(1.0, (round - LEAST) / (BEST - LEAST));
         double fast = Math.max(0.5, Math.min(1.6, moved / 0.7));
-        points += moved * A_BLOCK * (0.3 + far) * fast;
+        points += moved * A_BLOCK * (0.3 + far) * fast * fresh;
         return false;
     }
 

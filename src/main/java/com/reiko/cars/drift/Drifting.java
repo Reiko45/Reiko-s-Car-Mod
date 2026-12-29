@@ -45,7 +45,7 @@ public final class Drifting {
         double angle = moved < 0.01 ? 0.0 : Mth.atan2(-way.dot(car.left()), way.dot(car.forward())) * Mth.RAD_TO_DEG;
         doughnuts(car, driver, moved);
         boolean spinning = (car.tires() & CarEntity.TIRES_SPINNING) != 0;
-        if (score.tick(moved, spinning && car.turnedStanding != 0.0 ? 0.0 : angle, car.onGround() || grounded(car))) {
+        if (score.tick(moved, spinning && car.turnedStanding != 0.0 ? 0.0 : angle, Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG, car.onGround() || grounded(car))) {
             ended(car, driver, score);
         } else if (score.state() == DriftScore.State.DRIFTING) {
             driver.awardStat(Stats.CUSTOM.get(ModStats.DRIFT_DISTANCE.get()), (int) Math.round(moved * 100.0));
@@ -95,6 +95,7 @@ public final class Drifting {
             driver.getStats().setValue(driver, stat, total);
             score.best();
         }
+        CarAdvancements.award(driver, "sideways");
         CarAdvancements.reach(driver, "drift", total);
         CarAdvancements.reach(driver, "drift_links", score.links());
     }

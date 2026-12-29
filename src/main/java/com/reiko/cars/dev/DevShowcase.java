@@ -3247,7 +3247,7 @@ public final class DevShowcase {
         at(513, mc -> mc.stop());
     }
 
-    // ---- drifting: ./gradlew runClient -Pshowcase=drift[:drive,hold,grass,doughnuts,custom,bike,seat,crash] ----
+    // ---- drifting: ./gradlew runClient -Pshowcase=drift[:drive,hold,side,grass,doughnuts,custom,bike,seat,crash] ----
 
     private static CarEntity drifter;
 
@@ -3339,6 +3339,15 @@ public final class DevShowcase {
             at(t, mc -> drifter(mc, CarType.MUSCLE_CAR, 0.5, -10.0, 0.0F));
             at(t + 8, mc -> turnHead(mc, 0.0F, 42.0F));
             t = driven(t + 10, "hold", "w:42 a_:8 aw:110 a_:30 :20", 60, 100, 150, 185) + 10;
+        }
+        if (which.contains("side")) {
+            // Held in a long one, seen from in front and from beside it.
+            at(t, mc -> drifter(mc, CarType.MUSCLE_CAR, 0.5, -10.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 10.0F));
+            at(t + 90, mc -> turnHead(mc, mc.player.getYRot() - 80.0F, 10.0F));
+            at(t + 112, mc -> turnHead(mc, mc.player.getYRot() - 30.0F, 6.0F));
+            at(t + 132, mc -> turnHead(mc, mc.player.getYRot() + 190.0F, 16.0F));
+            t = driven(t + 10, "side", "w:42 a_:8 aw:110 :20", 95, 110, 140) + 10;
         }
         if (which.contains("grass")) {
             at(t, mc -> drifter(mc, CarType.OFF_ROADER, -95.0, -45.0, 0.0F));
