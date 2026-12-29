@@ -242,7 +242,7 @@ def port_fast(m):
     m.box("trim", -0.2, -1.45, -3.7, -0.04, 1.7, -1.35, BLACK, name="port_door")
 
 
-RING = 1.25  # the ring of light's middle, round the port: ChargeGlow draws it
+RING = 1.25  # the ring of light's middle, round the port: HomeChargerRenderer draws it
 
 
 def port_ring(m):

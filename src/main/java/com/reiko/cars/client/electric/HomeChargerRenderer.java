@@ -1,9 +1,12 @@
 package com.reiko.cars.client.electric;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.FireHoseLines;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.electric.HomeCharger;
 import com.reiko.cars.electric.HomeChargerBlock;
 import com.reiko.cars.electric.HomeChargerBlockEntity;
@@ -13,17 +16,24 @@ import java.util.function.Function;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 /** What a home charger says on its front, and its cable, to the hand that has the plug or to the car that's on the end of it. */
 public final class HomeChargerRenderer implements BlockEntityRenderer<HomeChargerBlockEntity> {
     private static final float[] RUBBER = {0.13F, 0.14F, 0.16F};
-    private static final float[] PLUG = {0.05F, 0.05F, 0.06F};
+    private static final ResourceLocation PLUG = ResourceLocation.withDefaultNamespace("textures/block/black_concrete.png");
+    /** How far round a ring port its light is, in pixels: RING in tools/models/custom_electric.py. */
+    private static final double RING = 1.25;
     private final Font font;
 
     public HomeChargerRenderer(BlockEntityRendererProvider.Context context) {
@@ -67,7 +77,10 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
             FireHoseLines.cable(pose, buffers, charger.getLevel(), origin, around(plugged, at, from, to, into), RUBBER, charger.isFast() ? 0.034F : 0.022F);
             Vec3 grip = to.add(into).add(0.0, -0.03, 0.0);
             int there = FireHoseLines.light(charger.getLevel(), grip);
-            FireHoseLines.hose(pose, buffers, origin, grip, to, there, there, PLUG, 0.0F, charger.isFast() ? 0.085F : 0.06F);
+            plug(pose, buffers, to.subtract(origin), into.normalize(), there, charger.isFast());
+            if (plugged instanceof CustomCar custom && custom.build().has(PartSlot.CHARGE_PORT, "port_ring")) {
+                ring(pose, buffers, to.subtract(origin), into.normalize(), charger, partialTick);
+            }
             return;
         }
         int near = FireHoseLines.light(charger.getLevel(), from);
@@ -76,7 +89,74 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
         // It hangs lower, the more of it there is to spare.
         float sag = (float) (0.12 + 0.55 * Math.max(0.0, 1.0 - reach / (HomeCharger.reach() + 1.0)));
         FireHoseLines.hose(pose, buffers, origin, from, to, near, far, RUBBER, sag, charger.isFast() ? 0.034F : 0.022F);
-        FireHoseLines.hose(pose, buffers, origin, to, to.add(into), far, far, PLUG, 0.0F, charger.isFast() ? 0.085F : 0.06F);
+        plug(pose, buffers, to.add(into).subtract(origin), into.normalize().scale(-1.0), far, charger.isFast());
+    }
+
+    /** The plug itself, its nose at {@code at}, and its cable's end {@code back} of there: a fat collar, and a grip that droops. */
+    private static void plug(PoseStack pose, MultiBufferSource buffers, Vec3 at, Vec3 back, int light, boolean fast) {
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entitySolid(PLUG));
+        double r = fast ? 0.066 : 0.052;
+        Vec3 collar = at.add(back.scale(0.085));
+        tube(pose, consumer, at, collar, r, r, light);
+        tube(pose, consumer, collar, at.add(back.scale(0.21)).add(0.0, -0.035, 0.0), r * 0.8, r * 0.5, light);
+    }
+
+    /** An eight-sided tube from {@code from}, {@code r0} round, to {@code to}, {@code r1} round, with a lid on each end. */
+    private static void tube(PoseStack pose, VertexConsumer consumer, Vec3 from, Vec3 to, double r0, double r1, int light) {
+        Vec3 along = to.subtract(from).normalize();
+        Vec3 across = along.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+        Vec3 up = across.cross(along);
+        for (int i = 0; i < 8; i++) {
+            Vec3 a = across.scale(Math.cos(i * Math.PI / 4.0)).add(up.scale(Math.sin(i * Math.PI / 4.0)));
+            Vec3 b = across.scale(Math.cos((i + 1) * Math.PI / 4.0)).add(up.scale(Math.sin((i + 1) * Math.PI / 4.0)));
+            Vec3 normal = a.add(b).normalize();
+            corner(pose, consumer, from.add(a.scale(r0)), i / 8.0F, 0.0F, normal, light);
+            corner(pose, consumer, from.add(b.scale(r0)), (i + 1) / 8.0F, 0.0F, normal, light);
+            corner(pose, consumer, to.add(b.scale(r1)), (i + 1) / 8.0F, 1.0F, normal, light);
+            corner(pose, consumer, to.add(a.scale(r1)), i / 8.0F, 1.0F, normal, light);
+            if (i % 2 == 0) { // two eighths of each lid
+                Vec3 c = across.scale(Math.cos((i + 2) * Math.PI / 4.0)).add(up.scale(Math.sin((i + 2) * Math.PI / 4.0)));
+                lid(pose, consumer, from, b, a, c, r0, along.scale(-1.0), light);
+                lid(pose, consumer, to, b, c, a, r1, along, light);
+            }
+        }
+    }
+
+    private static void lid(PoseStack pose, VertexConsumer consumer, Vec3 middle, Vec3 between, Vec3 first, Vec3 last, double r, Vec3 normal, int light) {
+        corner(pose, consumer, middle, 0.5F, 0.5F, normal, light);
+        corner(pose, consumer, middle.add(last.scale(r)), 1.0F, 0.0F, normal, light);
+        corner(pose, consumer, middle.add(between.scale(r)), 1.0F, 1.0F, normal, light);
+        corner(pose, consumer, middle.add(first.scale(r)), 0.0F, 1.0F, normal, light);
+    }
+
+    private static void corner(PoseStack pose, VertexConsumer consumer, Vec3 at, float u, float v, Vec3 normal, int light) {
+        consumer.addVertex(pose.last(), (float) at.x, (float) at.y, (float) at.z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                .setNormal(pose.last(), (float) normal.x, (float) normal.y, (float) normal.z);
+    }
+
+    /** The light round a ring port: it breathes while it's charging, fills up as the pack does, and stays on when that's done. */
+    private static void ring(PoseStack pose, MultiBufferSource buffers, Vec3 at, Vec3 out, HomeChargerBlockEntity charger, float partialTick) {
+        int[] rgb = switch (charger.status()) {
+            case CHARGING -> new int[] {92, 236, 150};
+            case DONE -> new int[] {92, 200, 255};
+            case WAITING, IDLE -> new int[] {255, 214, 92};
+            default -> new int[] {255, 72, 60};
+        };
+        float breath = charger.status() == HomeChargerBlockEntity.Status.CHARGING
+                ? 0.72F + 0.28F * Mth.sin((charger.getLevel().getGameTime() % 720 + partialTick) * Mth.TWO_PI / 48.0F) : 1.0F;
+        VertexConsumer consumer = buffers.getBuffer(RenderType.debugQuads());
+        Matrix4f matrix = pose.last().pose();
+        Vec3 across = out.cross(new Vec3(0.0, 1.0, 0.0));
+        int steps = 24;
+        for (int i = 0; i < steps; i++) {
+            float alpha = (i * 100 < charger.percent() * steps ? 1.0F : 0.22F) * breath;
+            for (int corner = 0; corner < 4; corner++) {
+                double angle = Mth.TWO_PI * (i + (corner == 1 || corner == 2 ? 1 : 0)) / steps;
+                double far = (corner < 2 ? RING - 0.16 : RING + 0.16) / 16.0;
+                Vec3 spot = at.add(out.scale(0.26 / 16.0)).add(across.scale(Math.sin(angle) * far)).add(0.0, Math.cos(angle) * far, 0.0);
+                consumer.addVertex(matrix, (float) spot.x, (float) spot.y, (float) spot.z).setColor(rgb[0] / 255.0F, rgb[1] / 255.0F, rgb[2] / 255.0F, alpha);
+            }
+        }
     }
 
     /** The way its cable lies: down to the ground, round whichever corners of the car are in the way, and up to where it goes in. */

@@ -34,7 +34,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
-/** Electric and hybrid builds: ./gradlew runClient -Pshowcase=electric (or electric:bare, packs, cars, ports, motors, charger, screen, gauges, bench). */
+/** Electric and hybrid builds: ./gradlew runClient -Pshowcase=electric (or electric:bare, packs, cars, motors, charger, ports, dyno, screen, gauges, bench). */
 final class DevShowcaseElectric {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final BlockPos HOME = new BlockPos(-3, -59, 5);
@@ -86,9 +86,12 @@ final class DevShowcaseElectric {
                 CARS.forEach(CustomCar::discard);
                 CARS.clear();
                 for (int x = -20; x <= 20; x++) {
-                    for (int z = -12; z <= 16; z++) {
+                    for (int z = -30; z <= 18; z++) {
                         level.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState());
                     }
+                }
+                for (BlockPos pos : BlockPos.betweenClosed(-7, -60, 5, 7, -56, 6)) { // the garage's wall
+                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                 }
                 for (int i = 0; i < types.length; i++) {
                     CustomCar car = custom(level, types[i], builds[i], (i - (types.length - 1) / 2.0) * apart, 0.5, 180.0F);
@@ -274,10 +277,94 @@ final class DevShowcaseElectric {
         return t + 92;
     }
 
+    /** Where each sort is plugged in, with and without. */
+    private static int ports(int t, boolean all) {
+        t = garage(t, 5000, true);
+        for (int i = 0; i < 2; i++) {
+            int n = i;
+            at(t + 10 + i * 24, mc -> {
+                CustomCar car = mc.level.getEntitiesOfClass(CustomCar.class, new net.minecraft.world.phys.AABB(-40, -70, -60, 40, -40, 60)).stream()
+                        .filter(any -> any.carType() == (n == 0 ? CarType.MIDSIZE_FRAME : CarType.SPORT_FRAME)).findFirst().orElseThrow();
+                net.minecraft.world.phys.Vec3 at = car.plugPoint();
+                aim(mc, at.x, at.y, at.z, at.x > car.getX() ? 0.9 : -0.9, 0.35, -0.55);
+            });
+            at(t + 18 + i * 24, mc -> shot(mc, "electric_09_port_" + n));
+            at(t + 19 + i * 24, mc -> mc.options.fov().set(30));
+            at(t + 20 + i * 24, mc -> {
+                shot(mc, "electric_09_port_" + n + "_near");
+                mc.options.fov().set(70);
+            });
+            at(t + 21 + i * 24, mc -> server(mc, player -> {
+                HomeChargerBlockEntity charger = (HomeChargerBlockEntity) player.serverLevel().getBlockEntity(n == 0 ? HOME : FAST);
+                player.serverLevel().getBlockState(charger.getBlockPos()).useWithoutItem(player.serverLevel(), player,
+                        new net.minecraft.world.phys.BlockHitResult(charger.getBlockPos().getCenter(), Direction.NORTH, charger.getBlockPos(), false));
+            }));
+            at(t + 32 + i * 24, mc -> shot(mc, "electric_09_port_" + n + "_out"));
+        }
+        t += 60;
+        if (!all) {
+            return t;
+        }
+        // And on all sorts of wings.
+        String[] fenders = {"-fenders", "fenders_wide", "fenders_boxed", "fenders_attack", "fenders_clad", "fenders_smooth"};
+        CarType[] types = {CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME, CarType.CRUISER_FRAME, CarType.PICKUP_FRAME, CarType.CABOVER_FRAME, CarType.COACH_FRAME};
+        String[] ports = {"port_home", "port_fast", "port_ring", "port_fast", "port_ring", "port_home"};
+        Build[] builds = new Build[types.length];
+        for (int i = 0; i < types.length; i++) {
+            builds[i] = with(Examples.of(types[i]), fenders[i], ports[i]);
+        }
+        t = row(t, 5000, types, builds, 7.0);
+        at(t, mc -> mc.options.fov().set(45));
+        for (int i = 0; i < types.length; i++) {
+            int n = i;
+            at(t + 14 + i * 12, mc -> {
+                CustomCar car = mc.level.getEntitiesOfClass(CustomCar.class, new net.minecraft.world.phys.AABB(-40, -70, -60, 40, -40, 60)).stream()
+                        .filter(any -> any.carType() == types[n]).findFirst().orElseThrow();
+                net.minecraft.world.phys.Vec3 at = car.plugPoint();
+                aim(mc, at.x, at.y, at.z, at.x > car.getX() ? 1.5 : -1.5, 0.4, -0.8);
+            });
+            at(t + 24 + i * 12, mc -> shot(mc, "electric_09_wing_" + n));
+        }
+        return t + 100;
+    }
+
+    /** One built by hand, on the rollers. */
+    private static int dyno(int t) {
+        BlockPos console = new BlockPos(3, -60, 3);
+        t = row(t, 5000, new CarType[0], new Build[0], 1.0);
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int x = -2; x <= 1; x++) {
+                level.setBlockAndUpdate(new BlockPos(x, -60, 0), ModBlocks.DYNO_ROLLERS.get().defaultBlockState());
+            }
+            net.minecraft.world.level.block.state.BlockState state = ModBlocks.DYNO.get().defaultBlockState().setValue(com.reiko.cars.dyno.DynoBlock.FACING, Direction.SOUTH);
+            level.setBlock(console, state, 3);
+            ModBlocks.DYNO.get().setPlacedBy(level, console, state, player, new net.minecraft.world.item.ItemStack(ModBlocks.DYNO.get()));
+            CustomCar car = custom(level, CarType.SPORT_FRAME, com.reiko.cars.custom.Dial.CURRENT.set(Examples.electric("silent_runner").build(), 2), 0.2,
+                    0.4 - CarType.SPORT_FRAME.length * 0.3, 180.0F);
+            car.setOwner(player);
+            CARS.add(car);
+        }));
+        at(t + 16, mc -> aim(mc, 3.5, -58.6, 3.8, 0.3, 0.3, 1.7));
+        at(t + 24, mc -> {
+            mc.options.hideGui = false;
+            press(mc, mc.options.keyUse, true);
+        });
+        at(t + 26, mc -> press(mc, mc.options.keyUse, false));
+        at(t + 36, mc -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.DynoActionPayload(com.reiko.cars.network.DynoActionPayload.RUN, 0)));
+        at(t + 245, mc -> shot(mc, "electric_10_dyno"));
+        at(t + 246, mc -> mc.setScreen(null));
+        return t + 248;
+    }
+
     private static int screen(int t) {
         t = garage(t, 5000, false);
-        at(t, mc -> aim(mc, -2.5, -58.5, 5.6, 0.4, 0.1, -2.0));
-        at(t + 1, mc -> server(mc, player -> player.setGameMode(GameType.SURVIVAL)));
+        at(t, mc -> aim(mc, -2.5, -58.45, 5.6, 0.5, 0.3, -1.9));
+        at(t + 1, mc -> server(mc, player -> {
+            player.setGameMode(GameType.SURVIVAL);
+            player.getAbilities().mayfly = player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        }));
         at(t + 10, mc -> {
             mc.options.hideGui = false;
             press(mc, mc.options.keyUse, true);
@@ -405,6 +492,12 @@ final class DevShowcaseElectric {
         }
         if (only.isEmpty() || only.contains("charger")) {
             t = charger(t);
+        }
+        if (only.isEmpty() || only.contains("ports") || only.contains("port")) {
+            t = ports(t, !only.contains("port"));
+        }
+        if (only.isEmpty() || only.contains("dyno")) {
+            t = dyno(t);
         }
         if (only.isEmpty() || only.contains("screen")) {
             t = screen(t);

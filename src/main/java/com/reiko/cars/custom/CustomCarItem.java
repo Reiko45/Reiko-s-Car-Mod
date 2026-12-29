@@ -53,6 +53,11 @@ public final class CustomCarItem extends CarItem {
                 int percent = (int) Math.round(fuelOf(stack) / Math.max(1.0, stats.tank) * 100.0);
                 tooltip.add((stats.fuel.isElectric() ? Component.translatable("item.reikocars.car.battery", percent)
                         : Component.translatable("item.reikocars.car.fuel", stats.fuel.displayName(), percent)).withStyle(ChatFormatting.GRAY));
+                if (stats.hybrid != null) { // the other one: a hybrid's pack, or a range extender's tank
+                    int other = Math.round(stack.getOrDefault(ModDataComponents.RESERVE.get(), 1.0F) * 100.0F);
+                    tooltip.add((stats.hybrid.isExtended() ? Component.translatable("item.reikocars.car.fuel", com.reiko.cars.car.FuelType.GASOLINE.displayName(), other)
+                            : Component.translatable("item.reikocars.car.pack", other)).withStyle(ChatFormatting.GRAY));
+                }
             } else {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }

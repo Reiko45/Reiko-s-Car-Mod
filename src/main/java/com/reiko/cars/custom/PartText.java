@@ -140,7 +140,7 @@ public final class PartText {
             line(out, "shots", Math.round(part.stat("shots") / 20.0F));
         }
         if (part.stat("tank") > 0 && part.group() != PartKind.Group.TRAILER) {
-            line(out, part.isPack() ? "pack" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
+            line(out, part.isPack() ? "pack" : part.stat("tank") == 1.0F ? "tank_one" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
         }
         if (part.stat("rating") > 0) {
             line(out, part.kind() == PartKind.PUMP ? "feeds" : "takes", Math.round(part.stat("rating") * good));

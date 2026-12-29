@@ -690,7 +690,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public Vec3 plugPoint() {
-        return build().has(PartSlot.CHARGE_PORT) ? partPosition(PartSlot.CHARGE_PORT) : super.plugPoint();
+        float[] face = build().has(PartSlot.CHARGE_PORT) ? layout().zero(PartSlot.CHARGE_PORT) : null;
+        return face == null ? super.plugPoint() : PartPicker.toWorld(this, face);
     }
 
     // ---- what the parts make of it ----
