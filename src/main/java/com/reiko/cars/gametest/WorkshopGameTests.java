@@ -252,7 +252,7 @@ public final class WorkshopGameTests {
             hoist.hold(player);
         });
         helper.runAfterDelay(30, () -> run(helper, done, () -> {
-            check(helper, hoist.holder() == player && Math.abs(hoist.getX() - to.x) < 0.2 && Math.abs(hoist.getZ() - to.z - 1.2) < 0.2 && Math.abs(hoist.getYRot() % 360.0F) < 1.0F,
+            check(helper, hoist.holder() == player && Math.abs(hoist.getX() - to.x) < 0.2 && Math.abs(hoist.getZ() - to.z - 1.5) < 0.2 && Math.abs(hoist.getYRot() % 360.0F) < 1.0F,
                     "round in front of them: " + hoist.position().subtract(to) + " " + hoist.getYRot());
             player.moveTo(to.x, to.y + 20.0, to.z);
         }));

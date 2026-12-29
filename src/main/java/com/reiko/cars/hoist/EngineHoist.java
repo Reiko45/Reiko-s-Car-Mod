@@ -72,7 +72,7 @@ public final class EngineHoist extends VehicleEntity {
     private static final float BOOM_SPEED = 1.3F;
     private static final float TURN_SPEED = 5.0F;
     /** How far in front of whoever's got its handle its middle is, and how far away they lose hold of it, in blocks. */
-    private static final double AHEAD = 1.2;
+    private static final double AHEAD = 1.5;
     private static final double LOSE_HOLD = 3.6;
     /** How near its hook has to be to what it's for, in blocks. */
     private static final double NEAR = 1.5;

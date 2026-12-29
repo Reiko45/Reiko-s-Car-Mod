@@ -228,6 +228,8 @@ public final class DevShowcase {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
             enginesScript();
+        } else if (MODE.startsWith("workshop")) {
+            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist"));
         } else if (MODE.equals("dyno")) {
             dynoScript();
         } else if (MODE.startsWith("suspension")) {
@@ -3104,6 +3106,128 @@ public final class DevShowcase {
         });
         at(565, mc -> shot(mc, "dyno_09_heights"));
         at(570, mc -> mc.stop());
+    }
+
+    // ---- the car lift, the engine hoist and ready-made cars with other engines in them: ./gradlew runClient -Pshowcase=workshop[:lift,hoist,...] ----
+
+    /** A workshop's floor and back wall, its middle at (x, z). */
+    private static void shop(ServerLevel level, int x, int z) {
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -5; dz <= 8; dz++) {
+                level.setBlock(new BlockPos(x + dx, -61, z + dz), ((dx + dz) % 2 == 0 ? net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE : net.minecraft.world.level.block.Blocks.SMOOTH_STONE).defaultBlockState(), 2);
+            }
+            for (int y = 0; y < 5; y++) {
+                level.setBlock(new BlockPos(x + dx, -60 + y, z - 6), (y == 1 ? net.minecraft.world.level.block.Blocks.RED_CONCRETE : net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static com.reiko.cars.lift.CarLiftBlockEntity lift(ServerLevel level, int x, int z) {
+        BlockPos pos = new BlockPos(x - 2, -60, z);
+        ModBlocks.CAR_LIFT.get().putUp(level, pos, Direction.EAST);
+        return (com.reiko.cars.lift.CarLiftBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private static com.reiko.cars.hoist.EngineHoist hoist(ServerLevel level, double x, double z, float yaw) {
+        com.reiko.cars.hoist.EngineHoist hoist = com.reiko.cars.registry.ModEntities.ENGINE_HOIST.get().create(level);
+        hoist.moveTo(x, -60.0, z, yaw, 0.0F);
+        level.addFreshEntity(hoist);
+        return hoist;
+    }
+
+    private static CarEntity parked(ServerLevel level, CarType type, double x, double z, float yaw) {
+        CarEntity car = com.reiko.cars.registry.ModEntities.car(type).create(level);
+        car.moveTo(x, -60.0, z, yaw, 0.0F);
+        car.setFuel(car.tankCapacity());
+        level.addFreshEntity(car);
+        return car;
+    }
+
+    private static void workshopScript(List<String> only) {
+        at(10, mc -> server(mc, player -> {
+            player.serverLevel().setDayTime(5000);
+            player.getInventory().clearContent();
+        }));
+        int time = 20;
+        for (String what : only) {
+            time = switch (what) {
+                case "lift" -> liftScene(time);
+                case "hoist" -> hoistScene(time);
+                default -> time;
+            };
+        }
+        at(time + 5, mc -> mc.stop());
+    }
+
+    private static int liftScene(int t) {
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[4];
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < 4; i++) {
+                shop(level, i * 40, 0);
+                lifts[i] = lift(level, i * 40, 0);
+            }
+            parked(level, CarType.SEDAN, 0.6, 0.3, 172.0F);
+            custom(level, CarType.PICKUP_FRAME, com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME), 40.5, 0.5, 180.0F);
+            parked(level, CarType.HEAVY_PICKUP, 80.5, 0.5, 180.0F);
+            parked(level, CarType.SPORTS_CAR, 120.5, 0.5, 0.0F);
+        }));
+        at(t + 10, mc -> aim(mc, 0.5, -58.9, 0.5, 4.2, 1.6, 5.6));
+        at(t + 30, mc -> shot(mc, "lift_01_down"));
+        at(t + 31, mc -> server(mc, player -> {
+            for (var lift : lifts) {
+                lift.press(player);
+            }
+        }));
+        at(t + 38, mc -> shot(mc, "lift_02_arms"));
+        at(t + 60, mc -> shot(mc, "lift_03_going_up"));
+        at(t + 130, mc -> shot(mc, "lift_04_up"));
+        at(t + 131, mc -> aim(mc, 0.5, -58.0, 0.8, 1.6, -1.2, 2.6));
+        at(t + 145, mc -> shot(mc, "lift_05_under"));
+        at(t + 146, mc -> aim(mc, 40.5, -58.0, 0.5, 5.0, 0.6, 5.6));
+        at(t + 160, mc -> shot(mc, "lift_06_pickup_frame"));
+        at(t + 161, mc -> aim(mc, 40.5, -58.0, 0.5, -1.2, -1.4, 2.8));
+        at(t + 175, mc -> shot(mc, "lift_07_pickup_under"));
+        at(t + 176, mc -> aim(mc, 80.5, -58.0, 0.5, 4.4, 0.0, 5.0));
+        at(t + 190, mc -> shot(mc, "lift_08_heavy"));
+        at(t + 191, mc -> aim(mc, 120.5, -58.4, 0.5, 4.0, 0.2, 4.6));
+        at(t + 205, mc -> shot(mc, "lift_09_sports"));
+        return t + 206;
+    }
+
+    private static int hoistScene(int t) {
+        var cars = new com.reiko.cars.custom.CustomCar[2];
+        var hoists = new com.reiko.cars.hoist.EngineHoist[3];
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            shop(level, 0, 60);
+            com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME);
+            for (com.reiko.cars.custom.PartSlot slot : List.of(com.reiko.cars.custom.PartSlot.HOOD, com.reiko.cars.custom.PartSlot.EXHAUST_TIPS, com.reiko.cars.custom.PartSlot.EXHAUST,
+                    com.reiko.cars.custom.PartSlot.DIFFERENTIAL, com.reiko.cars.custom.PartSlot.DRIVETRAIN)) {
+                build = build.without(slot);
+            }
+            cars[0] = custom(level, CarType.CRUISER_FRAME, build, 0.5, 59.0, 0.0F);
+            hoists[0] = hoist(level, 0.5, 62.4, 180.0F);
+            hoists[1] = hoist(level, 5.5, 62.0, 150.0F);
+        }));
+        at(t + 10, mc -> aim(mc, 0.6, -59.0, 61.4, 2.9, 1.0, 2.6));
+        at(t + 25, mc -> shot(mc, "hoist_01_ready"));
+        at(t + 26, mc -> server(mc, player -> hoists[0].work(player)));
+        at(t + 60, mc -> shot(mc, "hoist_02_down"));
+        at(t + 130, mc -> shot(mc, "hoist_03_out"));
+        at(t + 131, mc -> look(mc, 0.5, -60.0, 64.0, 180.0F, 12.0F));
+        at(t + 133, mc -> server(mc, player -> {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            hoists[0].hold(player);
+        }));
+        at(t + 150, mc -> shot(mc, "hoist_04_in_hand"));
+        at(t + 151, mc -> press(mc, mc.options.keyDown, true));
+        at(t + 170, mc -> press(mc, mc.options.keyDown, false));
+        at(t + 171, mc -> shot(mc, "hoist_05_rolling"));
+        at(t + 172, mc -> aim(mc, 5.5, -59.2, 61.8, 1.6, 0.7, 2.2));
+        at(t + 185, mc -> shot(mc, "hoist_06_empty"));
+        return t + 186;
     }
 
     // ---- air suspension and hydraulics, from outside and at the wheel: ./gradlew runClient -Pshowcase=suspension ----
