@@ -1219,3 +1219,12 @@ CAR_NAMES |= bikeslist.CAR_NAMES
 PARTS |= bikeslist.PARTS
 KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()}
 KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")}
+
+# And quads, karts, buggies and snowmobiles, which share some of a motorcycle's parts.
+import toyslist
+
+FRAMES |= toyslist.FRAMES
+CAR_NAMES |= toyslist.CAR_NAMES
+PARTS = toyslist.share(PARTS) | toyslist.PARTS
+KINDS |= {k: (kind, None) for k, kind in toyslist.KINDS.items()}
+KIND_NAMES |= {"toy_" + k: name for k, name in toyslist.KIND_NAMES.items()}

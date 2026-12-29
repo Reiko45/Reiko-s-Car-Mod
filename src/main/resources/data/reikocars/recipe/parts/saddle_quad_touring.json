@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:leathers",
+      "count": 5
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:saddle_quad_touring"
+  }
+}

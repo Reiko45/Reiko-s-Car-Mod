@@ -112,8 +112,8 @@ class Skid:
         self.hub, self.top, self.back = self.drive[1], self.drive[1] + self.drive[2], zb
 
     def loop(self):
-        return {"x": 0.0, "width": 2 * LINK[0], "hub": self.hub, "top": round(self.top, 3), "lift": 0.0, "size": "s", "pitch": LINK[2], "hull": [list(h) for h in self.hull],
-                "wheels": [[role, z, y, r] for role, z, y, r in self.wheels]}
+        return {"x": 0.0, "width": 2 * LINK[0], "hub": self.hub, "top": round(self.top, 3), "lift": 0.0, "size": "s", "pitch": LINK[2], "hull": [[round(q, 3) for q in h] for h in self.hull],
+                "wheels": [[role, round(z, 3), y, round(r, 3)] for role, z, y, r in self.wheels]}
 
 
 SKIDS = {id: Skid(t) for id, t in STYLES["sled"].items()}

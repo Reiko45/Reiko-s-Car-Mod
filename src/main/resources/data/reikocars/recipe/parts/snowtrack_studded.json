@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "reikocars:tire",
+      "count": 3
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "reikocars:snowtrack_studded"
+  }
+}

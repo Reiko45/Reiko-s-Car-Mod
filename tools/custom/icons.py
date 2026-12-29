@@ -25,7 +25,8 @@ OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30", "l38x", "b61", "l22"]
+SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30", "l38x", "b61", "l22",
+         "quad_frame", "sled_frame", "beach_buggy_frame", "kart_frame", "q46r", "ski", "s"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -39,6 +40,16 @@ PIPES = {"pipes_stock": ("cafe_frame", "engine_parallel_twin"), "pipes_dual": ("
          "pipes_fishtail": ("tourer_frame", "engine_vtwin"), "pipes_shorty": ("bobber_frame", "engine_vtwin"), "pipes_race": ("superbike_frame", "engine_inline_four"),
          "pipes_underseat": ("superbike_frame", "engine_inline_four"), "pipes_scrambler": ("adventure_frame", "engine_parallel_twin"),
          "pipes_chamber": ("motocross_frame", "engine_two_stroke")}
+# The same for off-road toys, which have as many shapes.
+TOY_SIZES = {"arms_beam": "beach_buggy_frame", "arms_spindle": "kart_frame", "swing_trailing": "sandrail_frame", "swing_live": "kart_frame", "swing_independent": "utility_quad_frame",
+             "stem": "quad_frame", "bucket": "kart_frame", "nose_buggy_sheet": "sandrail_frame", "nose_quad_utility": "utility_quad_frame", "tail_quad_utility": "utility_quad_frame",
+             "tail_buggy_cage": "sandrail_frame", "mudguard_quad_wide": "utility_quad_frame", "mudguard_buggy": "crosskart_frame", "panel_buggy_sheet": "sandrail_frame", "saddle_quad_touring": "utility_quad_frame",
+             "pegs_pedals": "kart_frame", "pegs_race": "kart_frame", "canopy_sheet": "sandrail_frame", "wing": "sandrail_frame", "carrier": "utility_quad_frame", "guard_brush": "utility_quad_frame",
+             "tire_quad_sand": "s66", "tire_quad_slick": "k28", "tire_quad_turf": "y32r", "rim_quad_dish": "s66", "rim_quad": "q46r", "brake_quad": "q46f", "final_shaft": "crosskart_frame", "final_4x4": "utility_quad_frame",
+             "nose_sled_race": "mountain_sled_frame", "tail_sled_short": "mountain_sled_frame", "tank_desert": "sandrail_frame", "pack_quad_large": "sandrail_frame", "screen_tall": "utility_quad_frame",
+             "screen_wrap": "sled_frame"}
+TOY_PIPES = {"pipes_quiet": ("utility_quad_frame", "engine_thumper"), "pipes_slip_on": ("quad_frame", "engine_thumper"), "pipes_twin": ("utility_quad_frame", "engine_parallel_twin"),
+             "pipes_tuned": ("sled_frame", "engine_sled_twin"), "pipes_stinger": ("beach_buggy_frame", "engine_flat_four"), "pipes_zoomies": ("sandrail_frame", "engine_sand_v8")}
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
          "door": (-104, 6), "hinges": (-60, 14), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
@@ -61,6 +72,9 @@ BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "ba
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
               "belt": (-76, 12), "sprocket": (-68, 8), "stator": (-66, 12), "tank": (-60, 22), "pack": (-60, 22), "intake": (-60, 18), "ignition": (-70, 14),
               "engine": (-62, 14), "turbo": (-60, 16), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "mirror": (-152, 14)}
+TOY_VIEWS = BIKE_VIEWS | {"arms": (-34, 22), "swing": (-138, 26), "stem": (-40, 24), "final": (-62, 22), "nose": (-40, 20), "bucket": (-44, 20), "wheel": (-158, 26), "canopy": (-46, 26), "screen": (-40, 16),
+             "carrier": (-46, 26), "whip": (-50, 10), "wing": (-140, 24), "ski": (-52, 18), "runner": (-52, 14), "skid": (-52, 20), "snowtrack": (-40, 30), "mudguard": (-50, 26), "tail": (-138, 22),
+             "panel": (-62, 16), "guard": (-46, 24), "pegs": (-50, 32), "saddle": (-128, 26), "tank": (-50, 24), "pack": (-50, 24), "lamp": (-30, 10), "brake": (-66, 8), "gearbox": (-60, 20)}
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
@@ -89,6 +103,16 @@ def pipes(id):
     return custom.together([(load(id, frame), back[1:4]), (load(id, engine), front[1:4])])
 
 
+def toy_pipes(id):
+    """An off-road toy's, the same way."""
+    import custom
+    sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../models"))
+    import toy_bits
+    frame, engine = TOY_PIPES[id]
+    toy = toy_bits.D.TOYS[frame]
+    return custom.together([(load(i, v), (x, y, z), a, b, lean) for i, v, x, y, z, a, b, lean in toy_bits.pieces(toy, [engine, id]) if i in (id, "toy_headers")])
+
+
 def dressed(id):
     """A switch panel with its switches in, a fuse box with its fuses, or wipers with their arms on: the game draws those on."""
     import custom
@@ -102,7 +126,8 @@ def dressed(id):
 def load(id, size=None):
     folder = RES + "custom/" + id
     names = [f[:-5] for f in os.listdir(folder) if f.endswith(".mesh")]
-    size = size or next((BIKE_SIZES[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if BIKE_SIZES.get(k) in names), None)
+    sizes = TOY_SIZES if P.PARTS.get(id, (0, 0, 0, {}))[3].get("toy") == 1 else BIKE_SIZES
+    size = size or next((sizes[k] for k in (id, "_".join(id.split("_")[:2]), id.split("_")[0]) if sizes.get(k) in names), None)
     path = folder + "/" + (size or next(s for s in SIZES if s in names))
     m = view.Mesh()
     m.tex = np.array(Image.open(path + ".png").convert("RGBA"))
@@ -241,7 +266,7 @@ def pictures(id, whole=False):
         return lettering(id)
     if id.startswith("underglow"):
         return underglow(id)
-    m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_")) else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])
@@ -250,13 +275,16 @@ def pictures(id, whole=False):
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
+    if id.startswith("arms_spindle"):  # and one end of a kart's front axle
+        side = m.pos[..., 0].mean(1) < 0
+        m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     if id.startswith("tlight_"):  # those along the sides would be specks too: what's on the tail, or half of it
         z = m.pos[..., 2].mean(1)
         tail = z > z.max() - 2.5
         if id != "tlight_led":
             tail &= m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
-    views = BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
+    views = TOY_VIEWS if P.PARTS[id][3].get("toy") == 1 else BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
     at = next((views[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in views), FRONT)
     return drawn(m, id, at)
 

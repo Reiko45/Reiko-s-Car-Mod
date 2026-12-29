@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 20
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 5
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 5
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:engine_sand_v8"
+  }
+}

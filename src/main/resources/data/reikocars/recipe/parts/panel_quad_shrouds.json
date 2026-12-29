@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:slime_balls",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:panel_quad_shrouds"
+  }
+}

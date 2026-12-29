@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "reikocars:tire",
+      "count": 1
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:tire_quad_studded"
+  }
+}

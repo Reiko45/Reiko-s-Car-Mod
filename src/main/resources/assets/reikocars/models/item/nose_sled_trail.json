@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/nose_sled_trail_paint",
+    "layer1": "reikocars:item/part/nose_sled_trail_rest"
+  }
+}

@@ -479,6 +479,19 @@ def sizes():
             "neck": [round(q, 3) for q in f.on_fork(f.neck, B.OFF)], "pivot": [round(q, 3) for q in f.pivot], "belt": round(f.sy, 3), "roof": round(f.hips[0][0] + 12.0, 3), "floor": round(f.gear[0], 3),
             "seats": [[0, round(y, 3), round(z, 3)] for y, z in f.hips], "places": {k: spots(ps) for k, ps in bike_bits.places(f).items()},
             "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")}}
+    import toy_bits
+    import toy_dims
+    import toy_engines
+    for t in toy_dims.TOYS.values():
+        skid = toy_dims.SKIDS.get(t.id)
+        frames[t.id] = {
+            "toy": t.style, "bay": t.bay, "wheels": [t.rf, skid.hub if skid else t.rr], "axles": [t.a, t.b], "track": t.track, "rear_track": t.rtrack, "nose": t.nose, "tail": t.tail,
+            "width": round(t.track + (t.front.w / 2 if t.front else 1.6), 3), "rail": t.rail, "rake": t.rake, "head": round(t.stem[1], 3), "neck": [*(round(q, 3) for q in t.stem), 0 if t.astride else t.seats[0][0]],
+            "pivot": list(t.gear), "turned": t.turned, "belt": round(t.sy if t.astride else t.stem[0], 3), "roof": round(max(t.top if t.style == "buggy" else 0, t.hips[0][1] + 12.0), 3), "floor": t.floor,
+            "seats": [[round(q, 3) for q in hips] for hips in t.hips], "places": {k: spots(ps) for k, ps in toy_bits.places(t).items()},
+            "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in toy_bits.pipe_ends(t, k)]) for k in toy_engines.PIPES}}
+        if skid:
+            frames[t.id]["tracks"] = {"skid": skid.loop()}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
         k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()}}
     text = json.dumps(data)

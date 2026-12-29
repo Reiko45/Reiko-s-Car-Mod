@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 16
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:sandrail_frame"
+  }
+}

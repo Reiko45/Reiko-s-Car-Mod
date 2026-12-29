@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:snowtrack_worn"
+  }
+}
