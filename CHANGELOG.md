@@ -69,6 +69,11 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Fixed: picking an engine block, a crankshaft or anything else that goes in an engine on the Parts Bench, looking one up in JEI, or
   putting its blank in a Milling Machine, closed the game (since 1.50.0). Door hinges show on the bench now, on their doors.
 
+## 1.53.1
+
+- Fixed: when a Convertible Top or a Flip-Over Roof came down, the doors' windows went right through the doors and out through the bottom of
+  the car. They go down into the doors now.
+
 ## 1.53.0
 
 - **Doors, tops, headlights and wings that move**, on custom cars:

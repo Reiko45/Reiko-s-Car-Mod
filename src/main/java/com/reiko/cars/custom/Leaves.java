@@ -8,6 +8,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 /**
  * What opens on a car with these parts, and which of its faces go with it. Where things are hinged is worked out from where they
@@ -60,8 +61,10 @@ final class Leaves {
                     whole.put(piece, on);
                 }
                 if (layout.folds()) {
-                    float down = layout.frame.roof - layout.frame.belt;
-                    windows.put(piece, new Leaf(Opens.TOP, on, true, (open, pose) -> pose.translate(0.0F, -down * Leaf.ease(open, 0.0F, WINDOWS), 0.0F)));
+                    Leaf window = window(piece, on);
+                    if (window != null) {
+                        windows.put(piece, window);
+                    }
                 }
             }
         }
@@ -212,6 +215,51 @@ final class Leaves {
                 float[] edge = {side * (out - 0.5F), belt, behind ? back - 0.4F : front + 0.4F};
                 yield (open, pose) -> Leaf.turn(pose, edge, (behind ? -side : side) * SWINGS * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F);
             }
+        });
+    }
+
+    /**
+     * A door's window, going down into it. There's seldom as much door under the glass as there is glass, so it doesn't slide all the way
+     * down in one piece, out through the bottom of the car: what would be inside the door isn't there. Its top edge comes down along the
+     * slope it stands at, as far as the top of the door. (A front one also has a corner that's further down, inside the door for good.)
+     * Null if there's no glass in it.
+     */
+    @Nullable
+    private Leaf window(Piece piece, Leaf door) {
+        float[] at = new float[3];
+        float front = Float.MAX_VALUE;
+        float back = -Float.MAX_VALUE;
+        float high = -Float.MAX_VALUE;
+        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+            layout.corner(piece, corner / 4, corner % 4, at);
+            front = Math.min(front, at[2]);
+            back = Math.max(back, at[2]);
+            high = piece.mesh.isUpper(corner / 4) ? Math.max(high, at[1]) : high;
+        }
+        float sill = layout.frame.belt + layout.rise((front + back) / 2.0F) - 1.0F;
+        if (high <= sill) {
+            return null;
+        }
+        // How far out it can come for each bit it comes down, with none of it any further out than the door is.
+        float out = 0.0F;
+        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+            layout.corner(piece, corner / 4, corner % 4, at);
+            if (at[1] < sill + 1.0F) {
+                out = Math.max(out, Math.abs(at[0]));
+            }
+        }
+        float slope = 1.0F;
+        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+            layout.corner(piece, corner / 4, corner % 4, at);
+            if (piece.mesh.isUpper(corner / 4) && at[1] >= sill + 1.0F) {
+                slope = Math.min(slope, (out - Math.abs(at[0])) / (at[1] - sill));
+            }
+        }
+        float lean = (piece.slot == PartSlot.DOOR_FL || piece.slot == PartSlot.DOOR_RL ? -1.0F : 1.0F) * Math.max(slope, 0.0F);
+        return new Leaf(Opens.TOP, door, WINDOWS, (open, pose) -> {
+            float t = Leaf.ease(open, 0.0F, WINDOWS);
+            // (x moves out by as much as the slope does, for as far as each bit of it's come down.)
+            pose.translate(0.0F, sill, 0.0F).mul(new Matrix4f().m10(lean * t).m11(1.0F - t)).translate(0.0F, -sill, 0.0F);
         });
     }
 
