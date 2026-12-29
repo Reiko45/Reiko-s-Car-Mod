@@ -93,7 +93,7 @@ public final class FireTrucks {
         ItemStack held = player.getItemInHand(hand);
         FluidActionResult result = FluidUtil.tryEmptyContainer(held, new WaterTank(truck), Integer.MAX_VALUE, player, true);
         if (result.isSuccess()) {
-            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result.getResult()));
+            player.setItemInHand(hand, com.reiko.cars.expedition.JerryCanItem.poured(held, player, result.getResult()));
             player.displayClientMessage(Component.translatable("fire.reikocars.water_level", truck.water() / 1000, truck.waterCapacity() / 1000), true);
         } else {
             player.displayClientMessage(Component.translatable(truck.water() >= truck.waterCapacity() ? "fire.reikocars.tank_full"

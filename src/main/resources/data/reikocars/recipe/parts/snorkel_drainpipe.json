@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 2
+    },
+    {
+      "item": "minecraft:brick",
+      "count": 3
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:snorkel_drainpipe"
+  }
+}

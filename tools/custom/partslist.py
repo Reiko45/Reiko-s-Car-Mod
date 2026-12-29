@@ -180,6 +180,7 @@ And what's electric, or half so (com.reiko.cars.electric):
 
 import bikeslist
 import emergencylist
+import expeditionlist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -645,7 +646,6 @@ PARTS |= {
     "roofext_bikes": ("Bicycle Rack", 24, "8 iron, 1 leather", dict(drag=.05), "Two bicycles, standing up. Mind the garage door."),
     "roofext_kayak": ("Kayak", 26, "3 iron, 3 slime, 2 string", dict(drag=.04), "On cradles, with its paddle beside it."),
     "roofext_safari": ("Expedition Rack", 48, "6 bars, 2 chest, 1 tire, 2 glowstone", dict(rows=2, drag=.07), "Fuel cans, a spare, a chest, sand ladders and an awning. Two rows more storage."),
-    "roofext_tent": ("Rooftop Tent", 42, "3 iron, 6 wool, 3 planks", dict(rows=1, drag=.09), "Camp anywhere you can park. A row more storage."),
     "roofext_luggage": ("Classic Luggage Rack", 22, "3 iron, 3 planks, 3 leather", dict(rows=1, drag=.03), "Chrome rails and varnished slats, with a steamer trunk strapped on. A row more storage."),
     "roofext_ladder": ("Ladder Rack", 28, "7 iron, 2 copper", dict(rows=1, drag=.05), "A tradesman's ladder and pipes, with a flag on the end. A row more storage."),
     "roofext_tree": ("Spruce Tree", 30, "2 iron, 4 planks, 2 string", dict(drag=.08), "Netted, tied on, and dropping needles all the way home."),
@@ -1210,6 +1210,8 @@ def kind(id):
 
 PARTS |= emergencylist.PARTS
 KINDS |= emergencylist.KINDS
+PARTS |= expeditionlist.PARTS
+KINDS |= expeditionlist.KINDS
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"}  # the Parts Bench lists blocks on their own
 

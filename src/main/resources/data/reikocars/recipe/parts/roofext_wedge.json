@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 10
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 2
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_wedge"
+  }
+}

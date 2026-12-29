@@ -51,6 +51,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ICE_SCRAPER.get());
                 output.accept(ModItems.COOLANT.get());
                 output.accept(ModItems.WASHER_FLUID.get());
+                output.accept(ModItems.JERRY_CAN.get());
                 output.accept(ModItems.AIR_COMPRESSOR.get());
                 output.accept(ModItems.TRACTION_BOARD.get());
                 output.accept(ModItems.DEEP_MUD.get());

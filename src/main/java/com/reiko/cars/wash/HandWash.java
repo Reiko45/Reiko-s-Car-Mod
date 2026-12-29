@@ -47,7 +47,7 @@ public final class HandWash {
         if (!result.isSuccess() || sink.filled <= 0) {
             return InteractionResult.PASS;
         }
-        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result.getResult()));
+        player.setItemInHand(hand, com.reiko.cars.expedition.JerryCanItem.poured(held, player, result.getResult()));
         car.setDirt(car.dirt() - Dirt.BUCKET_WASH * sink.filled / BUCKET);
         if (car.dirt() <= 0.0F && player instanceof net.minecraft.server.level.ServerPlayer washer) {
             com.reiko.cars.advancement.CarAdvancements.award(washer, "wash");

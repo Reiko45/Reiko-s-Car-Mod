@@ -25,11 +25,25 @@ public interface BedsAboard {
         return 1.0F;
     }
 
+    /** The same for the bed numbered {@code bed}, for something with more than one sort. */
+    default float bedLength(int bed) {
+        return bedLength();
+    }
+
     /** On the ground outside its door: where sleepers get up, and their spawn point. */
     Vec3 bedDoor();
 
+    /** The same for whoever's in bed {@code bed}, if they don't all get out by one door. */
+    default Vec3 bedDoor(int bed) {
+        return bedDoor();
+    }
+
     /** The way someone who's just got out of that door is looking, in degrees. */
     float doorYaw();
+
+    default float doorYaw(int bed) {
+        return doorYaw();
+    }
 
     /** Whether it's on the move, or could be: nobody goes to bed in it then, and whoever's asleep wakes up. */
     boolean isRolling();
@@ -40,6 +54,15 @@ public interface BedsAboard {
     /** What to say to somebody who can't sleep in it: it's {@code rolling}, or else all its beds are taken. */
     String noBed(boolean rolling);
 
+    /** The same for somebody who wanted bed {@code bed}, or one after it. */
+    default String noBed(boolean rolling, int bed) {
+        return noBed(rolling);
+    }
+
     /** The advancement for a night in it. */
     String nightIn();
+
+    default String nightIn(int bed) {
+        return nightIn();
+    }
 }

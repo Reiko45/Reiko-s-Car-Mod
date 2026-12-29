@@ -512,6 +512,7 @@ public final class FrameKind {
                 default -> !places(slot.id()).isEmpty();
             };
             // (If there's room behind for it with some rear body or other on.)
+            case EXPEDITION -> !places(slot.id()).isEmpty();
             case CAMPER -> !places(slot.id()).isEmpty() || !places(slot.id() + "_box").isEmpty();
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)

@@ -249,7 +249,7 @@ public final class Home {
     }
 
     public void mind(boolean minded) {
-        set(MINDED, minded && has(PartSlot.KITCHEN));
+        set(MINDED, minded && kitchen.burners() > 0);
     }
 
     /** Opens the workbench: a crafting table's screen, for as long as they stay near it. */
@@ -421,7 +421,7 @@ public final class Home {
 
     /** On the server, a tick in which it's gone {@code blocks}. */
     public void tick(double blocks) {
-        if (!Room.isLivedIn(car.build())) {
+        if (!Room.isLivedIn(car.build()) && kitchen.burners() == 0) {
             return;
         }
         set(COOKING, kitchen.tick(isMinded()));
@@ -458,11 +458,11 @@ public final class Home {
 
     /** Something's just come off the stove. */
     void cooked(ItemStack what) {
-        noise(PartSlot.KITCHEN, SoundEvents.NOTE_BLOCK_BELL.value(), 0.35F, 1.9F);
+        noise(kitchen.slot(), SoundEvents.NOTE_BLOCK_BELL.value(), 0.35F, 1.9F);
         if (car.level() instanceof ServerLevel level) {
             ServerPlayer owner = car.owner() == null ? null : level.getServer().getPlayerList().getPlayer(car.owner());
             if (owner != null && owner.level() == level && owner.distanceToSqr(car) < 256.0) {
-                CarAdvancements.award(owner, "home_cooking");
+                CarAdvancements.award(owner, kitchen.slot() == PartSlot.DRAWERS ? "tailgate_cooking" : "home_cooking");
             }
         }
     }
@@ -504,13 +504,23 @@ public final class Home {
             return;
         }
         puff = 7 + car.getRandom().nextInt(9);
+        Vec3 hob = isCooking() && kitchen.slot() == PartSlot.DRAWERS ? drawerTop() : null;
+        if (hob != null) {
+            car.level().addParticle(ParticleTypes.SMOKE, hob.x, hob.y, hob.z, 0.0, 0.03, 0.0);
+        }
         for (Vec3 at : spots("vent")) {
             car.level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y, at.z, 0.0, 0.035, 0.0);
         }
         if (isCooking() && car.getRandom().nextInt(3) == 0) {
-            Vec3 at = car.partPosition(PartSlot.KITCHEN);
+            Vec3 at = car.partPosition(kitchen.slot());
             car.level().playLocalSound(at.x, at.y, at.z, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.9F, 0.9F + car.getRandom().nextFloat() * 0.2F, false);
         }
+    }
+
+    /** Over the rings in a drawer that's out. */
+    private Vec3 drawerTop() {
+        float[] middle = car.layout().middle(PartSlot.DRAWERS, car.build().part(PartSlot.DRAWERS));
+        return middle == null ? null : PartPicker.toWorld(car, new float[] {middle[0], middle[1] + 6.0F, car.frame().tail + 8.0F});
     }
 
     static void say(Player player, Component message) {

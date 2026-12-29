@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 14
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 6
+    },
+    {
+      "tag": "c:strings",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_family"
+  }
+}

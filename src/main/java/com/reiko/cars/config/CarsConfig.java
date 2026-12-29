@@ -21,6 +21,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue MUD_DEPTH;
     public static final ModConfigSpec.BooleanValue TIRE_PRESSURE;
     public static final ModConfigSpec.BooleanValue ROCK_CRAWLING;
+    /** Whether a custom car's engine drowns in water that's over its intake. */
+    public static final ModConfigSpec.BooleanValue DEEP_WATER;
     public static final ModConfigSpec.DoubleValue ROAD_SPEED;
     public static final ModConfigSpec.DoubleValue RUN_OVER_DAMAGE;
     public static final ModConfigSpec.BooleanValue LOCK_NEW_CARS;
@@ -234,6 +236,9 @@ public final class CarsConfig {
         ROCK_CRAWLING = builder
                 .comment("Whether cars in low range climb ledges slowly, and taller ones than a block if they're built for it. If not, low range is only slow.")
                 .define("rockCrawling", true);
+        DEEP_WATER = builder
+                .comment("Whether a custom car's engine stalls, and has to dry out, once the water it's driving through is over what it breathes from: the hood, or the top of its snorkel.")
+                .define("deepWater", true);
         OFF_ROAD_SPEED = builder
                 .comment("Top speed on grass, dirt, sand, snow and the other blocks in the reikocars:off_road tag, as a fraction",
                         "of full speed. The off-roader ignores this. Set to 1.0 to drive everywhere at full speed.")

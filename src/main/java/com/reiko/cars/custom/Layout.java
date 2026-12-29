@@ -358,6 +358,10 @@ public final class Layout {
         if (frame == null || !frame.takes(slot, part) || frame.drawn && frame.isFactory(build, slot)) {
             return out;
         }
+        if (slot == PartSlot.ROOF_EXTRA && Tents.isTent(part)) {
+            Tents.pieces(out, frame, build, fitted);
+            return out;
+        }
         if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK) {
             return joined(slot, fitted);
         }
@@ -505,6 +509,14 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
                 }
             }
+            // Behind the seats, or under the floor, or along the edge of the roof.
+            case WATER_TANK -> {
+                boolean high = part.stat("shower") > 0.0F && build.has(PartSlot.ROOF, "roof_high");
+                for (Place place : frame.places(waterTank(build, part))) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, high ? 5.6F : 0.0F, 0));
+                }
+            }
+            case DRAWERS -> all(out, slot, fitted, part.id(), build.has(PartSlot.REAR_BODY, "rear_flatbed") ? "drawers_flat" : slot.id(), Rides.BODY);
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> {
                 for (Place place : Room.places(frame, build, slot.id())) {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
@@ -638,6 +650,35 @@ public final class Layout {
     private String packCase() {
         CustomPart pack = build.part(PartSlot.FUEL_TANK);
         return pack == null || pack.stat("modules") <= 0.0F ? "pack_tray" : pack.id();
+    }
+
+    /** What the places for {@code tank} are called on a car with these parts: some hang under it, one's along its roof, and the rest stand behind the seats. */
+    static String waterTank(Build build, CustomPart tank) {
+        return tank.stat("shower") > 0.0F ? "water_tank" : tank.is("water_tank_under") ? "water_tank_under"
+                : build.has(PartSlot.REAR_BODY, "rear_flatbed") ? "water_tank_flat" : "water_tank_in";
+    }
+
+    /** What its rack of cans swings out on, and where the ones in it stand: the middle of each one's foot, x, y and z, and 1 for one that's edge on. */
+    @Nullable
+    public Leaf rackLeaf() {
+        return leaves.rack;
+    }
+
+    public List<float[]> canSpots() {
+        CustomPart rack = frame == null ? null : build.part(PartSlot.CAN_RACK);
+        return rack == null ? List.of() : frame.places("can_spots_" + rack.id().substring("cans_".length())).stream()
+                .map(at -> new float[] {at.x(), at.y() + rise(at.z()), at.z(), at.turned() ? 1.0F : 0.0F}).toList();
+    }
+
+    /** Where a shower comes out of the pipe on its roof, or null. */
+    @Nullable
+    public float[] shower() {
+        CustomPart tank = frame == null ? null : build.part(PartSlot.WATER_TANK);
+        if (tank == null || tank.stat("shower") <= 0.0F || frame.places("shower").isEmpty()) {
+            return null;
+        }
+        Place at = frame.places("shower").getFirst();
+        return new float[] {at.x(), at.y() + rise(at.z()) + (build.has(PartSlot.ROOF, "roof_high") ? 5.6F : 0.0F), at.z()};
     }
 
     /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */
@@ -809,7 +850,7 @@ public final class Layout {
         }
     }
 
-    private static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
+    static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
         int wheel = slot == null ? -1 : slot.corner();
         return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);

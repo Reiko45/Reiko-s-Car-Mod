@@ -43,6 +43,7 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TUNING_BENCH.get(),
                 (bench, side) -> bench.pipeInput());
 
+        event.registerItem(Capabilities.FluidHandler.ITEM, (can, context) -> com.reiko.cars.expedition.JerryCanItem.handler(can), ModItems.JERRY_CAN.get());
         for (CarType type : CarType.values()) {
             event.registerEntity(Capabilities.FluidHandler.ENTITY, ModEntities.car(type), (car, context) -> new CarTank(car));
         }

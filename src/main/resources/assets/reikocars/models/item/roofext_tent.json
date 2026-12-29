@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/roofext_tent"
+    "layer0": "reikocars:item/part/roofext_tent_paint",
+    "layer1": "reikocars:item/part/roofext_tent_rest"
   }
 }

@@ -54,9 +54,19 @@ public final class Kitchen {
         return items;
     }
 
+    /** Where it is: in the back, or in a drawer over the tailgate. */
+    PartSlot slot() {
+        return car.build().has(PartSlot.KITCHEN) || !car.build().has(PartSlot.DRAWERS) ? PartSlot.KITCHEN : PartSlot.DRAWERS;
+    }
+
     @Nullable
     private CustomPart part() {
-        return car.build().part(PartSlot.KITCHEN);
+        return car.build().part(slot());
+    }
+
+    /** Whether anybody can get at it, and it can be lit: one in a drawer has to be pulled out. */
+    public boolean isOut() {
+        return slot() == PartSlot.KITCHEN || car.trip().isDrawn();
     }
 
     private static float stat(@Nullable CustomPart kitchen, String stat) {
@@ -93,7 +103,7 @@ public final class Kitchen {
     /** One tick; {@code minded}: whether it's to help itself from the cupboards. Says whether anything's cooking. */
     boolean tick(boolean minded) {
         int burners = burners();
-        if (burners == 0) {
+        if (burners == 0 || !isOut()) {
             lit = 0.0F;
             return false;
         }

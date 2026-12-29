@@ -144,7 +144,12 @@ public enum PartKind {
     NOOK(Group.CAMPER, 4, false),
     COUNTER(Group.CAMPER, 4, false),
     MENU_BOARD(Group.CAMPER, 2, false),
-    AWNING(Group.CAMPER, 2, false);
+    AWNING(Group.CAMPER, 2, false),
+    // What a car takes on a long trip: see the expedition package. (Its tents are things for the roof like any other.)
+    SNORKEL(Group.EXPEDITION, 3, false),
+    CAN_RACK(Group.EXPEDITION, 4, false),
+    WATER_TANK(Group.EXPEDITION, 4, false),
+    DRAWERS(Group.EXPEDITION, 4, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -152,7 +157,9 @@ public enum PartKind {
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
-        EMERGENCY;
+        EMERGENCY,
+        /** What's for long trips, and tents for the roof. */
+        EXPEDITION;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -191,7 +198,8 @@ public enum PartKind {
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING
+                && this != SNORKEL && this != WATER_TANK && this != DRAWERS;
     }
 
     static PartKind byId(String id) {

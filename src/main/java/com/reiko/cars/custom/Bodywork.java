@@ -205,10 +205,11 @@ final class Bodywork {
             return form.half() == Half.WHOLE && !com.reiko.cars.wild.Tracks.joined(front, 0.0F, rear, 0.0F).isEmpty();
         }
         if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER
-                || slot.kind == PartKind.HYDRAULIC_PUMPS || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA || slot.isHome()) {
+                || slot.kind == PartKind.HYDRAULIC_PUMPS || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA || slot.isHome()
+                || slot == PartSlot.CAN_RACK || slot == PartSlot.DRAWERS) {
             return behind && rear.has(slot);
         }
-        if (slot == PartSlot.CAB_LIGHTS || slot == PartSlot.ORNAMENT || slot.kind.group == PartKind.Group.ELECTRIC) {
+        if (slot == PartSlot.CAB_LIGHTS || slot == PartSlot.ORNAMENT || slot == PartSlot.SNORKEL || slot.kind.group == PartKind.Group.ELECTRIC) {
             return ahead && front.has(slot);
         }
         return ahead && front.has(slot) || behind && rear.has(slot);
@@ -260,7 +261,7 @@ final class Bodywork {
             if (name.equals("charge_port")) {
                 return socket(ahead, behind);
             }
-            if (name.equals("roof_extra")) {
+            if (name.equals("roof_extra") || name.equals("tent")) {
                 List<Place> out = new ArrayList<>();
                 for (Place place : ahead) {
                     float[] at = overhead(place.x(), place.y(), place.z());
@@ -435,7 +436,7 @@ final class Bodywork {
     private static boolean bends(@Nullable PartSlot slot) {
         return slot == null || slot.kind.group == PartKind.Group.EXTERIOR && slot != PartSlot.ROOF_EXTRA && slot != PartSlot.MIRRORS && slot != PartSlot.SPOILER && slot != PartSlot.STOP_ARM
                 || slot == PartSlot.ROLL_CAGE || slot == PartSlot.EXHAUST || slot == PartSlot.DRIVETRAIN || slot == PartSlot.UNDERGLOW
-                || slot == PartSlot.HULL || slot.isHome();
+                || slot == PartSlot.HULL || slot.isHome() || slot == PartSlot.SNORKEL;
     }
 
     /** What there is of a part that would be {@code ahead} on the front half's frame, and {@code behind} on the back one's. */

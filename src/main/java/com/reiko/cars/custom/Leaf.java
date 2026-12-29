@@ -29,7 +29,9 @@ public final class Leaf {
         /** Not so much open as gone: an engine's belt, once it's snapped; and its plugs, which in a car can come out one by one, so they're drawn one by one there. */
         BELT, PLUGS,
         /** What shuts a counter, up while it's open for business; and an awning, out while it's camped. See the home package. */
-        HATCH, AWNING;
+        HATCH, AWNING,
+        /** A tent on the roof, once it's pitched; and what slides out over the tailgate. See the expedition package. */
+        TENT, DRAWERS;
 
         public static final Opens[] ALL = values();
 

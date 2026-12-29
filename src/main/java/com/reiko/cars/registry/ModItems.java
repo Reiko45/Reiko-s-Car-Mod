@@ -166,6 +166,9 @@ public final class ModItems {
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> WASHER_FLUID = ITEMS.register("washer_fluid",
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
+    /** Four buckets of fuel or water for a long trip. */
+    public static final DeferredItem<com.reiko.cars.expedition.JerryCanItem> JERRY_CAN = ITEMS.register("jerry_can",
+            () -> new com.reiko.cars.expedition.JerryCanItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);

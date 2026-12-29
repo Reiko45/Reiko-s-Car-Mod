@@ -567,13 +567,14 @@ def places(f):
     import custom_addons
     import custom_emergency
     import custom_electric
+    import custom_expedition
     import custom_campers
     import custom_sound
     import custom_weather
     import custom_wild
     import custom_rods
     import custom_wiring
-    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_electric.places(f)
+    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_electric.places(f) | custom_expedition.places(f)
 
 
 def on_engine(engine, slot, part, blown):
