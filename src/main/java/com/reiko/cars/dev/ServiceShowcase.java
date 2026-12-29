@@ -255,12 +255,38 @@ final class ServiceShowcase {
         spawn(22, CarType.PICKUP_FRAME, "engine_v8", Service.NEW.withFault(Fault.SENSOR, true).withCoil(1, true).withPlug(6, new Plug(Plug.Kind.STOCK, 0.0F)), CarCondition.NEW);
         at(26, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(40.0)).forEach(player::startRiding)));
         at(60, mc -> mc.options.keyUp.setDown(true));
+        at(61, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.hideGui = true;
+        });
+        at(62, mc -> {
+            mc.player.setYRot(mc.player.getYRot() + 60.0F);
+            mc.player.setXRot(14.0F);
+        });
+        snap(72, "service_drive_0off");
+        snap(88, "service_drive_0off_more");
+        at(90, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            mc.player.setYRot(mc.player.getVehicle().getYRot());
+            mc.player.setXRot(0.0F);
+        });
+        // (The light's blinking, a cylinder's missing: one of the two has it lit.)
         snap(130, "service_drive_1seat");
-        at(131, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        snap(138, "service_drive_1seat_blink");
+        at(139, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.hideGui = true;
+            mc.player.setYRot(mc.player.getYRot() + 75.0F);
+            mc.player.setXRot(14.0F);
+        });
         snap(150, "service_drive_2smoke");
         at(151, mc -> {
             mc.options.keyUp.setDown(false);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            mc.player.setYRot(mc.player.getVehicle().getYRot());
+            mc.player.setXRot(0.0F);
         });
         hold(151, ModItems.SCAN_TOOL.get(), 1);
         press(166, 168);

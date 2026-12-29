@@ -33,6 +33,8 @@ public final class ServiceClient {
     /** How hard the car we're in shakes. */
     private static float shaking;
     private static float shakingO;
+    /** How much of the car's speed its smoke leaves the pipe with: it's pulled along behind. */
+    private static final double DRAGGED = 0.8;
     /** Whether the use key's still down from doing something: when the last new part's gone out of their hand, that's not to take it off again, nor get them in the car. */
     private static boolean busy;
 
@@ -99,17 +101,17 @@ public final class ServiceClient {
     private static void smoke(Minecraft minecraft, CustomCar car) {
         RandomSource random = car.getRandom();
         double pedal = car.revs().pedal();
-        if (minecraft.options.particles().get() == ParticleStatus.MINIMAL || random.nextDouble() > 0.25 + 0.6 * pedal) {
+        if (minecraft.options.particles().get() == ParticleStatus.MINIMAL || random.nextDouble() > 0.35 + 0.65 * pedal) {
             return;
         }
         boolean black = car.symptoms().rich;
         for (float[] end : car.layout().pipes()) {
             Vec3 at = PartPicker.toWorld(car, end);
             Vec3 way = end[3] > 0.0F ? new Vec3(0.0, 0.07, 0.0) : car.getForward().scale(-0.06);
-            Particle puff = minecraft.particleEngine.createParticle(ModParticles.TIRE_SMOKE.get(), at.x, at.y, at.z, way.x + car.getDeltaMovement().x * 0.5, way.y + 0.012,
-                    way.z + car.getDeltaMovement().z * 0.5);
+            Particle puff = minecraft.particleEngine.createParticle(ModParticles.TIRE_SMOKE.get(), at.x, at.y, at.z, way.x + car.getDeltaMovement().x * DRAGGED, way.y + 0.012,
+                    way.z + car.getDeltaMovement().z * DRAGGED);
             if (puff instanceof TireSmokeParticle smoke) {
-                smoke.like(0.07F, 0.65F + 0.4F * (float) pedal, black ? 0.42F : 0.3F, 34, 0.012F, 2.0);
+                smoke.like(0.12F, 0.8F + 0.6F * (float) pedal, black ? 0.62F : 0.45F, 40, 0.014F, 2.0);
                 float shade = (black ? 0.07F : 0.86F) + random.nextFloat() * 0.07F;
                 smoke.setColor(shade, shade, shade);
             }
