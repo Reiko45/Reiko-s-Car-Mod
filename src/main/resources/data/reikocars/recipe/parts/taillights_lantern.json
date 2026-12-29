@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 1
+    },
+    {
+      "tag": "c:dyes/red",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:taillights_lantern"
+  }
+}

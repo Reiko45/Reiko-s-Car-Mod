@@ -160,7 +160,7 @@ public final class SoundGameTests {
                 }
             }
         }
-        check(helper, seen.size() == 12, "twelve backs: " + seen);
+        check(helper, seen.size() == 14, "fourteen backs: " + seen);
         helper.succeed();
     }
 

@@ -139,7 +139,10 @@ public enum PartSlot {
     SHIFTER(PartKind.SHIFTER, false),
     GAUGES(PartKind.GAUGES, false),
     /** Something hanging from the mirror. */
-    CHARM(PartKind.CHARM, false);
+    CHARM(PartKind.CHARM, false),
+    // A lowrider's: more pumps for its hydraulics, in the trunk; and something to stand on the end of its hood.
+    PUMPS(PartKind.HYDRAULIC_PUMPS, false),
+    ORNAMENT(PartKind.ORNAMENT, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -221,13 +224,13 @@ public enum PartSlot {
             case DRIVETRAIN -> List.of(TRANSMISSION);
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
-            case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
+            case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM -> List.of(WINDSHIELD);
             case SHIFTER -> List.of(TRANSMISSION);
             case GAUGES -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
@@ -252,7 +255,7 @@ public enum PartSlot {
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
         return !core && switch (kind) {
-            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM -> false;
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS -> false;
             default -> true;
         };
     }

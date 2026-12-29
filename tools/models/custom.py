@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -211,7 +211,8 @@ def books():
     for b in BOOKS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), b + ".py")):
             out.update(importlib.import_module(b).PARTS)
-    return out
+    opened = importlib.import_module("custom_rods").opened  # (what a set of fenders is where the wheels are out in the open)
+    return {id: (kind, opened(id, fn)) if id.startswith("fenders_") else (kind, fn) for id, (kind, fn) in out.items()}
 
 
 def variants(kind):

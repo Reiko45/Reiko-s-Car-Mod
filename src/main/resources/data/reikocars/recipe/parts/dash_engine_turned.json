@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 1
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:dash_engine_turned"
+  }
+}

@@ -23,7 +23,7 @@ STEEL = M.brushed((188, 191, 198))
 WALL = {False: (9.4, 3.2), True: (13.0, 4.0)}  # how long the speaker wall is, lying down, and how thick
 
 # half its width, how tall it is and how deep, in each size of car
-BOX = {"n": (5.9, 4.0, 4.0), "c": (5.7, 4.0, 4.0), "m": (7.3, 4.2, 4.2), "s": (7.4, 4.0, 4.0), "l": (8.8, 6.0, 5.0), "h": (10.4, 7.6, 6.0), "b": (10.8, 7.6, 6.0)}
+BOX = {"n": (5.9, 4.0, 4.0), "c": (5.7, 4.0, 4.0), "k": (5.6, 4.0, 4.0), "m": (7.3, 4.2, 4.2), "s": (7.4, 4.0, 4.0), "l": (8.8, 6.0, 5.0), "h": (10.4, 7.6, 6.0), "b": (10.8, 7.6, 6.0)}
 
 
 # ---------------------------------------------------------------- drivers
@@ -513,7 +513,7 @@ def wall(f, rear):
     return y, f.bulk + max(1.7 if rear in ("rear_bed", "rear_flatbed") else 0.8, r.len - long - 1.2)
 
 
-REARS = ("rear_notchback", "rear_fastback", "rear_wagon", "rear_panel", "rear_round", "rear_boat", "rear_bed", "rear_flatbed", "rear_tube")
+REARS = ("rear_notchback", "rear_fastback", "rear_wagon", "rear_panel", "rear_round", "rear_boat", "rear_bed", "rear_flatbed", "rear_tube", "rear_coupe", "rear_turtle")
 # And which sizes of frame have a rear body of their own: big rigs, and buses.
 OWN = {"h": ("rear_deck",), "b": ("rear_school", "rear_coach")}
 

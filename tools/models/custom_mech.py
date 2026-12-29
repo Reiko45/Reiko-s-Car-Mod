@@ -210,7 +210,7 @@ def engine_electric_dual(m):
 ENGINES = {"engine_i3": (6.2, 2.4, 3.0, 4.4), "engine_i4": (6.2, 2.6, 3.8, 4.4), "engine_flat4": (5.0, 5.4, 3.1, 1.6), "engine_i6": (6.2, 2.6, 5.2, 4.4),
            "engine_v6": (4.9, 5.0, 3.1, 3.6), "engine_v8": (4.9, 5.0, 3.9, 3.6), "engine_big_v8": (5.4, 5.4, 4.4, 3.8), "engine_v12": (5.0, 4.6, 5.8, 4.2),
            "engine_rotary": (5.6, 2.9, 2.8, 2.3), "engine_diesel_i4": (6.8, 2.9, 4.0, 5.0), "engine_diesel_i6": (7.2, 3.1, 5.5, 5.4),
-           "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6),
+           "engine_flathead": (4.4, 4.7, 3.9, 2.7), "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6),
            "engine_big_six": (8.0, 3.4, 7.2, 6.2), "engine_long_v8": (6.3, 5.8, 5.4, 4.4), "engine_screamer": (8.0, 5.2, 5.1, 4.2), "engine_electric_rig": (8.2, 2.9, 5.6, 2.6)}
 
 
@@ -943,11 +943,11 @@ def knuckle(m, s, mat=None):
 
 
 def top(s):
-    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6, "x": 13.0, "h": 6.0, "b": 5.4}[s.id]
+    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6, "k": 5.2, "x": 13.0, "h": 6.0, "b": 5.4}[s.id]
 
 
 def shock(m, s, spring, body, h, r=0.95, turns=5, adjust=None, foot=-1.0):
-    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1, "x": 8.8, "h": 8.8, "b": 9.6}[s.id]
+    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1, "k": 6.9, "x": 8.8, "h": 8.8, "b": 9.6}[s.id]
     for q in (-1, 1):
         m.rod("trim", (q * x, foot, 0), (q * xt, h, 0), 0.42, body, "shock", square=False)
         lean = (x - xt) * q * ((h - 0.3) - (foot + 1.0)) / (h - foot)

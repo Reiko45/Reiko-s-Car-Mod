@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 3
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:rim_wire_gold"
+  }
+}

@@ -338,6 +338,74 @@ def hot_rod(m, f):
     lines(m, -5.4, y + 1.4, f.cowl, f.bulk - 4, -6.4)
 
 
+def highboy(m, f):
+    """An old Ford's two rails, boxed, smoothed and painted: they show under the body, all the way along."""
+    s, mat, bare = f.size, M.paint_edged, M.brushed((186, 189, 196), 0.06)
+    y = s.rail + 0.9
+    za, zb = f.axles
+    path = [(f.nose + 0.4, y + 2.7, 4.4), (za + 0.8, y + 2.7, 4.6), (za + 5.6, y + 0.4, 5.8), (f.cowl, y, 8.4), (f.bulk - 1.0, y, 8.8), (zb - 4.6, y + 1.2, 8.0), (zb - 1.4, y + 5.0, 6.8), (f.tail - 1.6, y + 4.4, 6.4)]
+    rails(m, path, 0.62, 1.15, mat, "body")
+    # the swage down the side of each rail that a '32's has
+    for q in (-1, 1):
+        for a, b in zip(path[2:5], path[3:6]):
+            m.rod("body", (q * (a[2] + 0.62), a[1] + 0.1, a[0]), (q * (b[2] + 0.62), b[1] + 0.1, b[0]), (0.34, 0.12), M.dark_paint, "rail_swage")
+    # what the front spring sits under, with its two big bolts
+    m.box("body", -4.4, y + 2.6, za - 1.2, 4.4, y + 4.1, za + 1.2, mat, name="cross_member")
+    for q in (-1, 1):
+        bolt(m, q * 1.0, y + 4.2, za, 1, 0.4, M.chrome)
+    for z, h, x in ((f.cowl + 9.6, 0.0, 8.4), (zb, 5.6, 6.6), (f.tail - 2.0, 4.4, 6.2)):
+        tube(m, (-x, y + h, z), (x, y + h, z), 0.6, mat, "body", "cross_member")
+    for q in (-1, 1):  # the K in the middle, drilled
+        m.rod("trim", (q * 7.6, y, f.cowl + 1.0), (q * 1.8, y, f.cowl + 8.6), (0.8, 0.35), coated((92, 95, 100), holes=2.4), "k_member")
+        m.rod("trim", (q * 1.8, y, f.cowl + 8.6), (q * 8.0, y, f.bulk - 2.0), (0.8, 0.35), coated((92, 95, 100), holes=2.4), "k_member")
+        for z in (f.cowl + 1.2, f.cowl + 9.0, f.bulk - 1.4):  # rubber blocks for the body to sit on
+            m.box("trim", q * 8.6 - 0.7, y + 1.1, z - 0.7, q * 8.6 + 0.7, s.sill + 0.5, z + 0.7, M.rubber, name="body_mount")
+    pan(m, s.W - 2.0, s.floor, f.cowl + 0.4, f.bulk + 0.4, coated((74, 77, 83), ribs=3.4), th=2.0, sills=False)
+    firewall(m, s.W - 1.7, s.floor, s.belt, f.cowl + 0.4, bare)
+    mounts(m, f, 5.0, y + 0.6, mat)
+    horns(m, 4.4, y + 2.7, f.nose + 0.3, -1, 1.2, mat)
+    horns(m, 6.4, y + 4.4, f.tail - 1.0, 1, 1.2, mat)
+    for q in (-1, 1):  # the grille shell's saddle
+        m.box("trim", q * 3.8 - 0.4, y + 3.6, f.nose + 2.2, q * 3.8 + 0.4, y + 5.2, f.nose + 3.4, mat, name="rad_support")
+        m.rod("trim", (q * 4.2, f.front.nose - 0.9, f.nose + 3.4), (q * 6.4, s.belt - 1.6, f.cowl), 0.22, M.chrome, "hood_stay", square=False)
+    tower(m, 6.6, y + 5.2, zb, 3.2, mat, 1.2)
+    lines(m, -7.2, y + 1.2, f.cowl + 1.0, f.bulk - 4, -7.6)
+
+
+def lowrider(m, f):
+    """A perimeter frame wrapped in plate and painted to match the car, for what hydraulics do to one, with a bridge over the back axle."""
+    s, mat, plate = f.size, M.paint_edged, M.brushed((196, 199, 206), 0.05)
+    path = car_path(f, 6.4, wide=10.0)
+    rails(m, path, 1.05, 1.15, mat, "body")
+    for q in (-1, 1):  # the plates, welded on, with a polished edge
+        for a, b in zip(path[1:5], path[2:6]):
+            m.rod("trim", (q * a[2], a[1] - 1.2, a[0]), (q * b[2], b[1] - 1.2, b[0]), (0.16, 1.25), plate, "wrap_plate")
+        for z in (f.cowl - 1.4, f.bulk - 1.0):
+            m.box("body", q * 8.4 - 2.6, s.rail + 0.1, z - 2.0, q * 8.4 + 2.6, s.rail + 1.9, z + 2.0, mat, name="torque_box")
+            for dz in (-1.2, 1.2):
+                bolt(m, q * 9.6, s.rail + 2.0, z + dz, 1, 0.34, M.gold)
+                bolt(m, q * 7.4, s.rail + 2.0, z + dz, 1, 0.34, M.gold)
+    pan(m, s.W - 1.6, s.floor, f.cowl, f.bulk + 1.6, coated((88, 90, 97), ribs=3.6), th=2.8)
+    firewall(m, s.W - 1.6, s.floor, s.belt, f.cowl + 0.4, M.paint_edged)
+    up = s.r + 1.6
+    nose_hoop(m, s.W, up - 1, f.front.nose - 1.6, f.nose + 3.0, mat)
+    horns(m, 6.4, up, f.nose + 0.9, -1, 2.4, mat)
+    horns(m, 6.4, up + 0.4, f.tail - 0.9, 1, 2.4, mat)
+    cross(m, 6.4, up, f.nose + 6.0, M.chrome, 0.7)
+    cross(m, 10.0, s.rail + 0.9, f.cowl + 11.0, plate, 0.7, drop=0.4)
+    cross(m, 6.4, up + 0.4, f.axles[1] + 7.4, M.chrome, 0.6)
+    outriggers(m, 6.4, 10.6, up + 0.4, (f.tail - 6.0,), mat)
+    mounts(m, f, 6.4, s.rail + 1.6, mat)
+    for za, h in ((f.axles[0], 3.6), (f.axles[1], 4.2)):  # what the cylinders push against
+        tower(m, 7.8, s.r + 1.2, za, h, mat)
+        for q in (-1, 1):
+            m.ring("trim", (q * 6.9, s.r + 1.7 + h, za), 0.7, 1.5, 0.2, 10, M.chrome, 1, "cylinder_cup", "lowcup")
+    for q in (-1, 1):  # the bridge
+        m.rod("body", (q * 6.6, up + 1.4, f.axles[1] - 3.4), (q * 5.2, up + 4.4, f.axles[1] - 1.8), 0.5, mat, "bridge")
+    m.box("body", -5.4, up + 4.0, f.axles[1] - 2.4, 5.4, up + 4.9, f.axles[1] - 1.2, mat, name="bridge")
+    lines(m, -8.4, s.rail + 1.6, f.cowl + 1, f.bulk)
+
+
 def buggy(m, f):
     """A welded cage of tube: the frame, the roll bars and the bumpers in one, painted the car's colour."""
     s, mat = f.size, M.paint_edged
@@ -831,7 +899,7 @@ def cinder_blocks(m):
 
 
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
-          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster,
+          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster, "highboy_frame": highboy, "lowrider_frame": lowrider,
           "day_cab_frame": day_cab, "long_nose_frame": long_nose, "cabover_frame": cabover, "school_bus_frame": school_bus, "coach_frame": coach}
 
 

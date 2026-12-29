@@ -96,7 +96,7 @@ public final class HandTools {
     }
 
     /** What a bare hand works. */
-    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.SLEEPER,
+    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.PUMPS, PartSlot.SLEEPER,
             PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL);
 
     /** (There's nothing to do to a headache rack.) */
@@ -357,7 +357,7 @@ public final class HandTools {
                         : "custom.reikocars.panel.winch_reel"), Component.translatable("custom.reikocars.panel.winch_unhook"));
             }
             case FUSE_BOX, SWITCH_PANEL -> List.of(Component.translatable("custom.reikocars.panel.wiring"));
-            case SUBWOOFER -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
+            case SUBWOOFER, PUMPS -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
             case SLEEPER -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));

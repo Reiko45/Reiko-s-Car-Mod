@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/door_cut_paint",
+    "layer1": "reikocars:item/part/door_cut_rest"
+  }
+}

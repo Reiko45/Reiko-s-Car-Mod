@@ -48,6 +48,8 @@ public final class Stance {
     private float halfWidth = 10.0F;
     private float middle;
     private float hub = 5.0F;
+    /** How much harder than an ordinary pump what's in its trunk throws it. */
+    private float punch = 1.0F;
 
     /** Where it's been told to be: its front, its back, and how far its right side's over its middle. */
     private float toFront;
@@ -66,8 +68,13 @@ public final class Stance {
 
     // ---- what it's on ----
 
-    /** Fits it to {@code layout}'s frame, with what's at each end. */
     public void fit(FrameKind frame, End front, End back) {
+        fit(frame, front, back, 1.0F);
+    }
+
+    /** Fits it to {@code layout}'s frame, with what's at each end, and pumps that throw it {@code punch} times as hard. */
+    public void fit(FrameKind frame, End front, End back, float punch) {
+        this.punch = punch;
         this.front = front;
         this.back = back;
         halfLength = (frame.rearAxle - frame.frontAxle) / 2.0F;
@@ -168,12 +175,17 @@ public final class Stance {
 
     /** How hard the next hop throws it: harder each time, if {@code timed} just as it comes down. */
     public float nextHop(boolean timed) {
-        return timed && landed <= IN_TIME ? Math.min(HARDEST, thrown + HARDER) : HOP;
+        return timed && landed <= IN_TIME ? Math.min(hardest(), thrown + HARDER * punch) : HOP * punch;
+    }
+
+    /** The hardest its pumps can throw it. */
+    public float hardest() {
+        return HARDEST * punch;
     }
 
     /** Throws the ends or the side of it that {@code which} says up. */
     public void hop(int which, float power) {
-        power = Mth.clamp(power, 0.0F, HARDEST);
+        power = Mth.clamp(power, 0.0F, hardest());
         thrown = power;
         boolean side = (which & (LEFT | RIGHT)) == LEFT || (which & (LEFT | RIGHT)) == RIGHT;
         boolean end = (which & (FRONT | BACK)) == FRONT || (which & (FRONT | BACK)) == BACK;

@@ -87,7 +87,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** A windshield that's too low to hold a closed roof up. */
     public boolean isLowWindshield() {
-        return is("windshield_low") || is("windshield_aero");
+        return is("windshield_low") || is("windshield_aero") || is("windshield_duvall");
     }
 
     /** A bare engine block, to build an engine in; not one that comes in one piece. */

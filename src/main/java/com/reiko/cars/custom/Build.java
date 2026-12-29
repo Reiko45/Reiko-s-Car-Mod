@@ -169,7 +169,7 @@ public final class Build {
 
     /** Whether what's in {@code slot} is inside, and keeps the color it was given when the car's painted. (A motorcycle's guards are outside.) */
     public static boolean isOwnColor(PartSlot slot, boolean bike) {
-        return slot == PartSlot.ROLL_CAGE && !bike || slot == PartSlot.CHARM;
+        return slot == PartSlot.ROLL_CAGE && !bike || slot == PartSlot.CHARM || slot == PartSlot.PUMPS;
     }
 
     /** With everything off the Parts Bench: nobody's name on any of it, nor on what's in its engine. */

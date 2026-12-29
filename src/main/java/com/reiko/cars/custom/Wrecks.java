@@ -153,7 +153,7 @@ public final class Wrecks {
     public static Wreck random(Kind kind, RandomSource random) {
         List<CarType> frames = java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).toList();
         CarType type = pick(frames, frame -> switch (frame) {
-            case SPORT_FRAME, HOT_ROD_FRAME, ROADSTER_FRAME -> kind == Kind.BARN ? 2.5 : 0.35;
+            case SPORT_FRAME, HOT_ROD_FRAME, ROADSTER_FRAME, HIGHBOY_FRAME -> kind == Kind.BARN ? 2.5 : 0.35;
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
@@ -242,6 +242,7 @@ public final class Wrecks {
             case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL -> 0.0F;
             case BOOST, SPEAKERS -> 0.06F;
             case SUBWOOFER, AMPLIFIER -> 0.03F;
+            case HYDRAULIC_PUMPS -> 0.015F;
             case SHIFTER -> 0.22F;
             case GAUGES -> 0.06F;
             case CHARM -> 0.12F;
@@ -250,6 +251,7 @@ public final class Wrecks {
             case CAGE -> 0.06F;
             case SPOILER -> 0.14F;
             case ROOF_EXTRA, CAB_LIGHTS -> 0.12F;
+            case ORNAMENT -> 0.2F;
             case SLEEPER -> 0.4F;
             case STOP_ARM -> 0.5F;
             case WINCH, TOW_GEAR, LIGHT_BAR -> 0.05F;
@@ -270,7 +272,7 @@ public final class Wrecks {
         };
         return switch (slot.kind) {
             case SHIFTER, GAUGES, CHARM, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
-                    HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA -> even;
+                    HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

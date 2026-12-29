@@ -2,6 +2,8 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.paint.Paint;
+import com.reiko.cars.paint.PaintFinish;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.interior.Fabric;
@@ -16,9 +18,7 @@ import com.reiko.cars.wiring.Circuit;
 import com.reiko.cars.wiring.Device;
 import com.reiko.cars.wiring.Source;
 import com.reiko.cars.wiring.Wiring;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 
 /** One finished car for each frame, for the creative tab, the tests and the manual's pictures: ideas of what can be made. */
 public final class Examples {
@@ -37,6 +37,7 @@ public final class Examples {
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
     private static final List<Wild> WILD = new ArrayList<>();
     private static final List<Wild> WIRED = new ArrayList<>();
+    private static final List<Wild> RODS = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -101,6 +102,32 @@ public final class Examples {
         add(CarType.COACH_FRAME, 0x2C7A7B, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard cab_sign "
                 + "roofext_ac rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole#D4D8DE seat_coach wheel_bus dash_bus "
                 + "shifter_column charm_pearl");
+        add(CarType.HIGHBOY_FRAME, 0x2F6E8C, "engine_v8 intake_triple radiator_large transmission_auto3 exhaust_headers diff_quick_change suspension_dropped front_deuce "
+                + "grille_deuce lights_round bumper_front_nerf hood_center fenders_cycle door_plain windshield_clear roof_hard rear_coupe taillights_round bumper_rear_nerf "
+                + "mirror_peep rim_salt tire_redline seat_tuck wheel_banjo dash_engine_turned shifter_lever gauges_triple charm_horseshoe ornament_ram "
+                + "trim=leather/pleats/E6DCC4/E6DCC4/2F6E8C");
+        add(CarType.LOWRIDER_FRAME, Paint.of(0xA3123A, PaintFinish.CANDY, null), "engine_v8 radiator_large transmission_auto3 exhaust_dual battery_heavy alternator_high "
+                + "suspension_hydraulic pumps_show front_boulevard grille_tooth lights_quad bumper_front_bullet hood_peaked fenders_skirted door_two_tone windshield_clear roof_vinyl "
+                + "rear_notchback taillights_triple bumper_rear_continental mirror_chrome rim_wire_gold tire_thin_white seat_tuck wheel_chain dash_wood shifter_column "
+                + "charm_beads ornament_lady trim=velvet/buttons/7A1230/7A1230/E0B050");
+        rod("deuce_coupe", CarType.HIGHBOY_FRAME, 0xF2B51D, "engine_flathead intake_triple radiator_large transmission_auto3 exhaust_lakes diff_quick_change suspension_dropped front_deuce "
+                + "grille_deuce lights_bullet bumper_front_nerf hood_center fenders_sides door_plain windshield_clear roof_hard rear_coupe taillights_teardrop bumper_rear_nerf "
+                + "mirror_peep rim_wire_thirties#B3261E tire_thin_white seat_tuck wheel_banjo dash_engine_turned shifter_eight gauges_brass charm_dice ornament_rocket "
+                + "trim=leather/pleats/B3261E/B3261E/F2E6C8 chop=4");
+        rod("t_bucket", CarType.HIGHBOY_FRAME, Paint.of(0x6A1FB0, PaintFinish.CANDY, null), "engine_big_v8 supercharger_roots intake_scoop transmission_auto3 pump_high_flow radiator_race "
+                + "exhaust_headers suspension_dropped front_brass grille_waterfall lights_brass bumper_front_nerf door_cut windshield_low roof_open rear_bed "
+                + "taillights_lantern bumper_rear_nerf rim_artillery tire_cheater seat_tuck wheel_banjo dash_wood shifter_lever gauges_brass ornament_eagle "
+                + "trim=leather/buttons/F0E8D8/F0E8D8/6A1FB0");
+        rod("rat_rod", CarType.HIGHBOY_FRAME, Paint.of(0x4A4E45, PaintFinish.MATTE, null), "engine_diesel_i6 transmission_heavy radiator_large exhaust_stacks suspension_dropped front_deuce "
+                + "grille_egg_crate lights_round bumper_front_tube door_plain windshield_split roof_hard rear_turtle taillights_trailer bumper_rear_tube rim_steel#8E2A1E "
+                + "tire_balloon seat_bomber wheel_chain dash_basic shifter_sword gauges_under charm_skull ornament_skull chop=5");
+        rod("lakes_roadster", CarType.HIGHBOY_FRAME, 0xEFE7D2, "engine_flathead intake_stacks transmission_sequential radiator_race exhaust_lakes diff_quick_change suspension_dropped front_track "
+                + "grille_mesh lights_frenched bumper_front_pan hood_louvered fenders_bobbed door_cut windshield_duvall roof_open rear_boat taillights_round bumper_rear_pan "
+                + "rim_salt tire_redline seat_bomber wheel_wood dash_engine_turned shifter_lever gauges_tach trim=leather/ribs/8A4E26/8A4E26/EFE7D2");
+        rod("lead_sled", CarType.LOWRIDER_FRAME, Paint.of(0x14304F, PaintFinish.FLAKE, null), "engine_v8 intake_triple radiator_large transmission_auto3 exhaust_dual tips_fishtail "
+                + "suspension_air front_round grille_tube lights_frenched bumper_front_pan hood_peaked fenders_skirted door_shaved windshield_split roof_carson rear_coupe "
+                + "taillights_teardrop bumper_rear_pan skirts_plain rim_smoothie tire_whitewall seat_tuck wheel_wood dash_engine_turned shifter_column gauges_nixie charm_dice "
+                + "ornament_swan trim=leather/pleats/EADCC0/EADCC0/14304F chop=4");
         wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
                 + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
                 + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");
@@ -196,6 +223,10 @@ public final class Examples {
         WILD.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
     }
 
+    private static void rod(String id, CarType type, int color, String parts) {
+        RODS.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
         WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
     }
@@ -208,6 +239,15 @@ public final class Examples {
         }
         boolean heavy = java.util.Arrays.stream(devices).anyMatch(device -> device == Device.HORN || device == Device.SMOKE || device == Device.TOP || device.slot == PartSlot.DOOR_OPENERS);
         return new Circuit(source, bits, color, heavy, heavy ? 30 : 10, Circuit.State.OK, false);
+    }
+
+    /** Hot rods, and one that's been in the body shop for a year. */
+    public static List<Wild> rods() {
+        return List.copyOf(RODS);
+    }
+
+    public static Wild rod(String id) {
+        return RODS.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars with a switch for everything, all wired up. */
@@ -239,10 +279,15 @@ public final class Examples {
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
         Upholstery cover = null;
+        int chop = 0;
         for (String name : parts.split(" ")) {
             if (name.startsWith("trim=")) { // everything inside it, covered: fabric, pattern, and its three colors
                 String[] trim = name.substring(5).split("/");
                 cover = new Upholstery(Fabric.byId(trim[0]), Stitch.byId(trim[1]), Integer.parseInt(trim[2], 16), Integer.parseInt(trim[3], 16), Integer.parseInt(trim[4], 16));
+                continue;
+            }
+            if (name.startsWith("chop=")) { // this much out of its roof, front and back
+                chop = Integer.parseInt(name.substring(5));
                 continue;
             }
             String[] id = name.split("#");
@@ -283,7 +328,8 @@ public final class Examples {
                 build.remove(PartSlot.TIRES.get(corner));
             }
         }
-        return Build.of(build);
+        Build made = Build.of(build);
+        return chop == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop), 0L, 0L));
     }
 
     private static List<CustomPart> parts(String ids) {
@@ -326,7 +372,7 @@ public final class Examples {
     private static ItemStack stack(CarType type, Build build, int color) {
         ItemStack stack = CarItem.withFuel(new ItemStack(ModItems.car(type)), new BuildStats(FrameKind.of(type), build).tank);
         stack.set(ModDataComponents.BUILD.get(), build);
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, false));
+        Paint.put(stack, color);
         return stack;
     }
 }

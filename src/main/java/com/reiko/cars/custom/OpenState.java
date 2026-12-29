@@ -82,7 +82,7 @@ public final class OpenState implements Leaf.Openings {
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
-            case TRUNK -> build.has(PartSlot.SUBWOOFER);
+            case TRUNK -> build.has(PartSlot.SUBWOOFER) || build.has(PartSlot.PUMPS);
             case CONES -> false; // (they go with the music: see CustomCarRenderer)
             case STOP_ARM -> build.has(PartSlot.STOP_ARM);
         };

@@ -110,7 +110,10 @@ public enum PartKind {
     // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
     SHIFTER(Group.INTERIOR, 2, false),
     GAUGES(Group.INTERIOR, 2, false),
-    CHARM(Group.INTERIOR, 0, false);
+    CHARM(Group.INTERIOR, 0, false),
+    /** A rack of pumps and batteries, to throw a car on hydraulics higher: see {@link Stance}. */
+    HYDRAULIC_PUMPS(Group.MECHANICAL, 4, false),
+    ORNAMENT(Group.EXTERIOR, 1, false);
 
     /** The Parts Bench's pages. */
     public enum Group {

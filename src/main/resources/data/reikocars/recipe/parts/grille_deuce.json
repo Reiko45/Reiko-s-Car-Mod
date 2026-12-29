@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:iron_bars",
+      "count": 4
+    },
+    {
+      "tag": "c:nuggets/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:grille_deuce"
+  }
+}

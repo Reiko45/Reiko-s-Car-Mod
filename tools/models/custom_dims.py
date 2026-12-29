@@ -13,7 +13,8 @@ import numpy as np
 
 
 class Size:
-    """A width of car: N narrow, M medium, S low sports, C a roadster, L truck; H is a big rig, and B a bus."""
+    """A width of car: N narrow, M medium, S low sports, C a roadster, L truck; H is a big rig, and B a bus. K is an old one's: a slim,
+    upright body with its wheels out in the open on either side of it."""
 
     def __init__(self, id, W, sill, mid, belt, eave, roof, xb, xr, r, R, track, tread, floor, seat, rail):
         self.id, self.W, self.sill, self.mid = id, W, sill, mid
@@ -30,6 +31,7 @@ SIZES = {s.id: s for s in (
     Size("s", 13.2, 2.2, 7.4, 12.0, 22.8, 24.2, 12.2, 9.4, 5.0, 6.1, 11.4, 3.8, 3.4, 5.0, 3.0),
     Size("l", 14.6, 5.0, 11.0, 17.6, 30.4, 32.0, 13.7, 11.9, 6.0, 7.2, 12.6, 4.2, 7.0, 10.0, 5.0),
     Size("c", 11.8, 2.8, 7.4, 11.8, 21.8, 23.2, 10.9, 8.6, 5.0, 5.7, 10.2, 3.2, 3.4, 5.4, 3.0),
+    Size("k", 10.4, 4.2, 9.2, 14.8, 26.4, 28.0, 9.7, 8.5, 5.0, 6.1, 13.4, 3.4, 5.0, 7.6, 2.2),
     Size("h", 17.0, 12.0, 20.4, 30.0, 45.0, 47.0, 16.1, 14.9, 8.0, 9.6, 14.2, 5.2, 18.0, 21.4, 11.8),
     Size("b", 18.0, 6.4, 14.0, 23.4, 44.6, 47.4, 17.5, 16.7, 8.0, 9.3, 15.0, 5.2, 10.4, 15.2, 7.6),
 )}
@@ -64,6 +66,21 @@ def roadster(at):
         low = 1 - rise(s.sill, s.mid, y)
         wide = 1 - 0.24 * nose ** 1.4 - 0.035 * hump(z, 9.8, 10) - 0.20 * tail ** 1.3
         return np.stack([x * wide, y + h * up + low * (1.1 * nose + 1.4 * tail), p[:, 2]], 1)
+    return bend
+
+
+NOSE_K = 7.0  # half as wide as an open front's nose is
+
+
+def flare(len, join):
+    """An open front's hood and sides, made as narrow as its nose, widen back to the cowl. What's out past them (the lamps, the fenders
+    over the wheels) stays where it is."""
+    more = SIZES["k"].W - NOSE_K
+
+    def bend(p):
+        x, a = p[:, 0], np.abs(p[:, 0])
+        t = np.clip((p[:, 2] + len - join) / (len - join), 0, 1)
+        return np.stack([x + np.sign(x) * more * t * np.where(a < NOSE_K, a / NOSE_K, 1 - rise(NOSE_K, NOSE_K + 6.0, a)), p[:, 1], p[:, 2]], 1)
     return bend
 
 
@@ -103,17 +120,26 @@ BENDS = {("axle", "t"): narrow, ("axle", "d"): between, ("tail", "t"): slim(0.5)
 
 class Front:
     """Nose to cowl: `len` long, its axle `axle` ahead of the cowl; the hood drops from the belt to `nose` at the front. One whose
-    axle's behind the cowl is flat: a cabover's or a bus's, with no hood or fenders, and its wheels under whoever's in the cabin."""
+    axle's behind the cowl is flat: a cabover's or a bus's, with no hood or fenders, and its wheels under whoever's in the cabin.
+    An `open` one has a nose no wider than its grille, its lamps on a bar either side of that, and its wheels out in the open beside
+    it: its `size` is a narrow one, and its bend widens what's behind the nose to meet the cowl."""
 
-    def __init__(self, id, size, len, axle, nose, R=None, bend=None):
+    def __init__(self, id, size, len, axle, nose, R=None, bend=None, open=False):
         self.id, self.size, self.len, self.axle, self.nose, self.bend = id, SIZES[size], len, axle, nose, bend
         self.R = R or self.size.R
-        self.flat = axle < 0
+        self.flat, self.open = axle < 0, open
         self.join = len - 0.1 if self.flat else min(5.4, len - axle - self.R - 0.4)  # how long the front end is, back to where the fenders and hood start
         s = self.size
         # the openings in its face: the grille from the middle to gw, a headlight from l0 to l1, both from lo up to hi; the bumper's below
         self.lo, self.hi = round(s.sill + 3.9 + max(0, nose - s.sill - 7.8) * 0.12, 2), round(nose - 0.9, 2)
         self.gw, self.l0, self.l1 = round(s.W * 0.45, 2), round(s.W * 0.48, 2), round(s.W * 0.79, 2)
+        self.y0, self.y1 = self.lo, self.hi  # how low and high a lamp's opening is
+        if open:
+            self.size = s = copy.copy(s)
+            s.W, self.whole = NOSE_K, SIZES[size]
+            self.join, self.lo, self.gw = 3.4, round(s.sill + 1.8, 2), 5.0
+            self.l0, self.l1, self.y0, self.y1 = 7.5, 10.9, 8.5, 12.3
+            self.bend = flare(len, self.join)
 
     def deck(self, z):
         """How high the hood's edge is, z back from the cowl's zero."""
@@ -122,13 +148,14 @@ class Front:
 
 class CabinM:
     """Cowl to bulkhead. `head` is how far back the windshield leans; `wheel` how far behind the cowl the front wheels are, if they're
-    under it; and `coach` has a whole side of windows behind its front doors, that doesn't open."""
+    under it; and `coach` has a whole side of windows behind its front doors, that doesn't open. A `coupe` has two long doors, and
+    behind each a side that doesn't open either, with a window for whoever's in the back."""
 
-    def __init__(self, id, size, len, rows, bend=None, head=None, wheel=None, coach=False):
+    def __init__(self, id, size, len, rows, bend=None, head=None, wheel=None, coach=False, coupe=False):
         self.id, self.size, self.len, self.rows, self.bend = id, SIZES[size], len, rows, bend  # rows: how far behind the cowl each row's hips are
         s = self.size
         self.head = (head or (7.4 if size != "s" else 9.6), s.eave - 0.1)
-        self.wheel, self.coach = wheel, coach
+        self.wheel, self.coach, self.coupe = wheel, coach, coupe
         self.arches = [(s.r, wheel, s.R)] if wheel else []
         self.door0, self.door1 = 1.4, len - 2.4  # the doors' ends
 
@@ -139,17 +166,18 @@ class Door:
     def __init__(self, id, cabin, z0, z1, front):
         self.id, self.cabin, self.size, self.z0, self.z1, self.front = id, cabin, cabin.size, z0, z1, front
         self.bend = cabin.bend
+        self.fixed = (cabin.coach or cabin.coupe) and not front  # a wall, and not a door
         self.arches = [a for a in cabin.arches if a[1] + a[2] > z0 and a[1] - a[2] < z1]
 
 
 class Rear:
     """Bulkhead to tail. `deck` is how high the trunk is at the back; `glass` where a notchback's rear window's foot is. `single`
     has one wheel, in the middle, and so no arches in its sides; `tandem` is how far behind its first axle it has another; `sleeper`
-    how much room there is for one behind the cab."""
+    how much room there is for one behind the cab; and an `open` one's wheels are out past its sides, which have no arches either."""
 
-    def __init__(self, id, size, len, axle, deck, glass, R=None, box=False, bend=None, single=False, tandem=0.0, sleeper=0.0):
+    def __init__(self, id, size, len, axle, deck, glass, R=None, box=False, bend=None, single=False, tandem=0.0, sleeper=0.0, open=False):
         self.id, self.size, self.len, self.axle, self.deck, self.glass, self.bend, self.single = id, SIZES[size], len, axle, deck, glass, bend, single
-        self.R = R or self.size.R
+        self.R, self.open = R or self.size.R, open
         self.box, self.tandem, self.sleeper = box, tandem, sleeper
         self.axles = (axle, axle + tandem) if tandem else (axle,)
         self.arch0, self.arch1 = axle - self.R, self.axles[-1] + self.R  # where its wheels' room starts and ends
@@ -168,6 +196,8 @@ FRONTS = {f.id: f for f in (
     Front("l15", "l", 15.4, 5.6, 15.4),
     Front("l19", "l", 19.4, 9.6, 16.8),
     Front("c23", "c", 23.4, 14.4, 11.3, bend=roadster(0)),
+    Front("k22", "k", 22.0, 19.6, 14.0, open=True),
+    Front("s24", "s", 24.6, 12.4, 11.7),
     Front("h4", "h", 4.0, -12.4, 27.4),
     Front("h26", "h", 26.0, 11.8, 25.6),
     Front("h36", "h", 36.0, 20.6, 28.0),
@@ -183,6 +213,8 @@ CABINS = {c.id: c for c in (
     CabinM("l18", "l", 18.4, (10.4,)),
     CabinM("l29", "l", 29.0, (10.8, 23.4)),
     CabinM("c19", "c", 18.8, (11.4,), bend=roadster(0)),
+    CabinM("k18", "k", 18.4, (11.0,), head=4.6),
+    CabinM("s30", "s", 30.0, (13.0, 24.4), coupe=True),
     CabinM("h20", "h", 20.6, (12.0,), head=5.2),
     CabinM("h25", "h", 25.2, (13.0,), head=2.8, wheel=12.4),
     CabinM("b61", "b", 61.0, (12.0, 23.0, 34.0, 45.0, 56.0, 67.0, 78.0), head=4.4, coach=True),
@@ -190,7 +222,7 @@ CABINS = {c.id: c for c in (
 )}
 DOORS = {}
 for _c in CABINS.values():
-    _mid = 14.4 if len(_c.rows) > 1 else _c.door1
+    _mid = 19.0 if _c.coupe else 14.4 if len(_c.rows) > 1 else _c.door1
     DOORS[_c.id + "f"] = Door(_c.id + "f", _c, _c.door0, _mid, True)
     if len(_c.rows) > 1:
         DOORS[_c.id + "r"] = Door(_c.id + "r", _c, _mid + 0.1, _c.door1, False)
@@ -206,6 +238,8 @@ REARS = {r.id: r for r in (
     Rear("l38", "l", 38.0, 20.0, 17.8, 1.2, box=True),
     Rear("c16", "c", 16.6, 5.6, 11.8, 6.4, bend=roadster(18.8)),
     Rear("t19", "n", 19.0, 11.0, 13.4, 6.8, bend=boat_tail, single=True),
+    Rear("k16", "k", 16.4, 7.0, 14.0, 6.6, R=8.3, open=True),
+    Rear("s26", "s", 26.0, 8.4, 12.4, 8.6),
     Rear("h38", "h", 38.0, 19.4, 28.4, 1.2),
     Rear("h62", "h", 62.0, 33.4, 28.4, 1.2, tandem=17.4, sleeper=17.0),
     Rear("h68", "h", 68.0, 39.4, 28.4, 1.2, tandem=17.4, sleeper=23.0),
@@ -250,8 +284,8 @@ class FrameSize:
         self.id, self.title = id, title
         self.front, self.cabin, self.rear = FRONTS[front], CABINS[cabin], REARS[rear]
         self.wheels, self.bay, self.lift, self.rear_engine, self.open_cabin = wheels, bay, lift, rear_engine, open_cabin
-        self.size = self.front.size
-        assert self.size is self.cabin.size is self.rear.size
+        self.size = self.cabin.size
+        assert self.size is self.rear.size and self.size.id == self.front.size.id
         self.flat, self.dual, self.tandem = self.front.flat, dual, self.rear.tandem
         self.rig = self.size.id == "h"
         self.on = AXLES[axle or self.size.id]
@@ -301,6 +335,8 @@ FRAMES = {f.id: f for f in (
     FrameSize("trike_frame", "Three-Wheeler Frame", "n14", "n19", "t19", (5, 6), 2),
     FrameSize("roadster_frame", "Classic Roadster Frame", "c23", "c19", "c16", (5, 5), 4),
     FrameSize("monster_frame", "Monster Truck Frame", "l19", "l18", "l22", (14, 14), 4, lift=16.0, axle="x"),
+    FrameSize("highboy_frame", "Highboy Frame", "k22", "k18", "k16", (5, 7), 4),
+    FrameSize("lowrider_frame", "Lowrider Frame", "s24", "s30", "s26", (5, 5), 4),
     FrameSize("day_cab_frame", "Day Cab Frame", "h26", "h20", "h38", (8, 8), 5, dual=True),
     FrameSize("long_nose_frame", "Long-Nose Frame", "h36", "h20", "h68", (8, 8), 5, dual=True),
     FrameSize("cabover_frame", "Cabover Frame", "h4", "h25", "h62", (8, 8), 5, dual=True),
@@ -312,7 +348,7 @@ TREAD = {5: 3.6, 6: 4.4, 7: 5.0, 8: 5.2, 14: 9.6}
 DUAL = 5.7  # how much further in the inner one of a pair of wheels is
 # How far the tunnel down the middle of each frame's floor comes up (custom_frames.py's pan), for what stands on it. None: a flat floor.
 TUNNEL = {"micro_frame": 1.8, "compact_frame": 2.0, "midsize_frame": 2.2, "cruiser_frame": 2.8, "sport_frame": 2.6, "hot_rod_frame": 2.6, "limo_frame": 2.2,
-          "pickup_frame": 2.0, "off_road_frame": 2.0, "hauler_frame": 2.0, "van_frame": 2.0, "trike_frame": 1.8, "roadster_frame": 1.8, "monster_frame": 2.0,
+          "pickup_frame": 2.0, "off_road_frame": 2.0, "hauler_frame": 2.0, "van_frame": 2.0, "trike_frame": 1.8, "roadster_frame": 1.8, "monster_frame": 2.0, "highboy_frame": 2.0, "lowrider_frame": 2.8,
           "day_cab_frame": 2.0, "long_nose_frame": 2.0, "school_bus_frame": 2.0}
 
 
@@ -367,12 +403,12 @@ CORNERS = (("fl", -1, 0), ("fr", 1, 0), ("rl", -1, 1), ("rr", 1, 1))
 
 def sump(s):
     """How high the engine sits."""
-    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0, "c": 2.6, "h": 8.2, "b": 6.2}[s.id]
+    return {"n": 3.2, "m": 3.2, "s": 2.4, "l": 6.0, "c": 2.6, "k": 3.6, "h": 8.2, "b": 6.2}[s.id]
 
 
 def seat_x(s):
     """How far out from the middle each seat of a row is."""
-    return s.W * (0.52 if s.id == "b" else 0.46)
+    return s.W * (0.52 if s.id == "b" else 0.47 if s.id == "k" else 0.46)
 
 
 def places(f):
@@ -419,8 +455,10 @@ def places(f):
     if s.heavy:
         out["radiator"] = [("", 0, sump(s) + 7.0, f.tail - 2.6, False, True)] if f.rear_engine else [("", 0, sump(s) + 7.0 + (3.0 if f.rig else 0.0), f.nose + 3.0, False, False)]
     out["battery"] = [("", -s.W * 0.72, fr.lo - 0.4, f.nose + 3.2, False, False)]
-    if fr.bend is not None:  # the nose is too narrow for it: back by the firewall
+    if fr.bend is not None and not fr.open:  # the nose is too narrow for it: back by the firewall
         out["battery"] = [("", -s.W * 0.62, s.r + 2.0, f.cowl - 2.2, False, False)]
+    if fr.open:  # there's no room beside the engine at all: on the frame, under whoever's beside the driver
+        out["battery"] = [("", s.W * 0.52, s.sill - 1.6, f.cowl + 6.6, False, False)]
     out["nitrous"] = [("", 3.2, s.r + 3.2, f.bulk + 3.8, False, False)]
     out["fuel_tank"] = [("", 0, s.sill + 1.0, f.nose + 6.2 if f.rear_engine else f.tail - 3.6, False, False)]
     if s.heavy:  # on the outside of its frame, between the axles, one each side: or under the floor of what has one
@@ -453,8 +491,9 @@ def places(f):
     import custom_addons
     import custom_sound
     import custom_wild
+    import custom_rods
     import custom_wiring
-    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f)
+    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f)
 
 
 def on_engine(engine, slot, part, blown):

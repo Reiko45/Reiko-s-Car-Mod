@@ -100,7 +100,7 @@ public final class RadioPlayer {
 
     private static boolean wanted(CarEntity car) {
         int state = car.radioState();
-        if (!CarRadio.on(state) || !(car instanceof CustomCar custom && custom.isShowing()) && car.getPassengers().stream().noneMatch(e -> e instanceof net.minecraft.world.entity.player.Player)) {
+        if (!CarRadio.on(state) || !(car instanceof CustomCar custom && custom.playsToNobody()) && car.getPassengers().stream().noneMatch(e -> e instanceof net.minecraft.world.entity.player.Player)) {
             return false;
         }
         return CarRadio.source(state) != CarRadio.DISC || !car.radioDiscPlaying().isEmpty();

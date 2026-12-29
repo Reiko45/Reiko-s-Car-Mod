@@ -110,6 +110,12 @@ public final class Assembly {
                     return Component.translatable(slot == PartSlot.CHARM ? "custom.reikocars.charm_low" : "custom.reikocars.pillar_low", part.displayName());
                 }
             }
+            case PUMPS, SUBWOOFER -> {
+                PartSlot other = slot == PartSlot.PUMPS ? PartSlot.SUBWOOFER : PartSlot.PUMPS;
+                if (build.has(other) && !hasRoomForBoth(frame, build.part(PartSlot.REAR_BODY), slot == PartSlot.PUMPS ? build.part(other) : part)) {
+                    return Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(other).displayName());
+                }
+            }
             case SHIFTER -> {
                 if (part.stat("column") > 0.0F && !build.has(PartSlot.STEERING_WHEEL)) {
                     return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.STEERING_WHEEL));
@@ -209,6 +215,13 @@ public final class Assembly {
     /** Whether it goes on the windshield's own mirror, or up its pillar: a low or a bubble one has neither. */
     private static boolean needsMirror(CustomPart part) {
         return part.kind() == PartKind.CHARM || part.stat("pillar") > 0.0F;
+    }
+
+    /** Whether the trunk of {@code rear} is long enough for hydraulic pumps behind {@code sub}. */
+    private static boolean hasRoomForBoth(FrameKind frame, CustomPart rear, CustomPart sub) {
+        List<FrameKind.Place> pumps = frame.places("pumps_" + rear.id());
+        List<FrameKind.Place> bass = frame.places("subwoofer_" + rear.id());
+        return sub.stat("flat") <= 0.0F && !pumps.isEmpty() && !bass.isEmpty() && pumps.getFirst().z() - bass.getFirst().z() > 6.0F;
     }
 
     /** Whether {@code gear} for towing fits with {@code rear}: a crane and a fifth wheel stand in an open bed. */

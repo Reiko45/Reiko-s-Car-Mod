@@ -178,6 +178,11 @@ public enum CarType {
             seat(6, 0), seat(-6, 0)),
     ROADSTER_FRAME(2.1f, 1.55f, 3.85f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, 0), seat(-6, 0)),
+    // An open-wheeled hot rod, and a long low two-door.
+    HIGHBOY_FRAME(2.2f, 1.75f, 3.55f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, 0), seat(-6, 0)),
+    LOWRIDER_FRAME(2.3f, 1.65f, 5.0f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 3.1f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -3), seat(-6, -3), seat(6, 9), seat(-6, 9)),
     // The big ones: three tractors for semi trailers, and two buses.
     DAY_CAB_FRAME(2.5f, 3.1f, 5.45f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 3.5f, 6, 144, 0xA7ABB0, 21, false, 0, 4, DIESEL, noFifthWheel(),
             seat(8, -4), seat(-8, -4)),

@@ -178,6 +178,7 @@ public final class ModCreativeTabs {
                         output.accept(Examples.stack(type));
                     }
                 }
+                Examples.rods().forEach(each -> output.accept(each.stack()));
                 Examples.wild().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);

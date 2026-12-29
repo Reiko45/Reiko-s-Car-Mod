@@ -217,7 +217,8 @@ public final class WeldingGameTests {
                         "nothing comes off with it");
 
                 player.getInventory().clearContent();
-                Vec3 at = car.position().add(0.0, type.isHeavyFrame() ? 1.1 : 0.5, 0.0); // (a truck's sides start higher up)
+                // (A truck's sides start higher up; and a hot rod has none at all by its engine, so it's its door that's looked at.)
+                Vec3 at = car.position().add(0.0, type.isHeavyFrame() ? 1.1 : 0.5, 0.0).add(car.forward().scale(-0.4));
                 stand(player, at.add(3.0, 0.4, 0.0), at);
                 check(helper, use(player, ModItems.WELDER.get().getDefaultInstance()), type.id() + " goes together: " + job(player));
                 check(helper, rear.isRemoved() && car.build().equals(build), type.id() + " is what it was: " + car.build().work() + " after " + build.work());

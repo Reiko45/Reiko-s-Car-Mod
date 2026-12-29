@@ -93,6 +93,9 @@ public final class BuildStats {
     /** What the suspension at each end does while it's driven, if anything. */
     public final Stance.End front;
     public final Stance.End back;
+    /** What more pumps in its trunk do for hydraulics: how much harder they throw it, and how much more battery that takes. */
+    public final float punch;
+    public final float pumpThirst;
     /** How much harder it'd pull if its tires held on, and how much harder they'd let it, as shares of what it does. */
     public final double spare;
     private final boolean drivesFront;
@@ -202,6 +205,8 @@ public final class BuildStats {
         boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || Tracks.isHeldUp(build, slot.corner()));
         this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
         this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
+        this.punch = 1.0F + stat(build, PartSlot.PUMPS, "punch");
+        this.pumpThirst = build.has(PartSlot.PUMPS) ? stat(build, PartSlot.PUMPS, "thirst") : 1.0F;
         this.gears = box == null ? 0 : (int) box.part().stat("speeds");
         this.ratios = box == null ? 1 : this.gears > 0 ? this.gears : (int) box.part().stat("ratios", 1.0F);
         this.sequential = box != null && box.part().stat("sequential") > 0.0F;

@@ -1,5 +1,6 @@
 """Custom cars, from the nose back to the cowl: front ends, grilles, headlights, bumpers, hoods and fenders. Zero is the
 cowl, on the ground; every style of each goes with every style of the others, because they all keep to a Front's openings."""
+import copy
 import math
 
 import numpy as np
@@ -41,7 +42,7 @@ def shell(m, f, secs, grille=True, extra=None):
 
     def cut(F):
         x = np.abs(F.x)
-        hole = (F.y > f.lo) & (F.y < f.hi) & (x > f.l0) & (x < f.l1)
+        hole = (F.y > f.y0) & (F.y < f.y1) & (x > f.l0) & (x < f.l1)
         if grille:
             hole |= (F.y > f.lo) & (F.y < f.hi) & (x < f.gw)
         return ~hole if extra is None else ~hole & extra(F)
@@ -49,7 +50,9 @@ def shell(m, f, secs, grille=True, extra=None):
     for a, c in zip(p, p[1:]):
         if c[1] - a[1] > 0.05:
             m.panel("body", [(-a[0], a[1], z), (a[0], a[1], z), (c[0], c[1], z), (-c[0], c[1], z)], M.paint, out=(0, 0, -1), cut=cut, name="front_face")
-    for q in (-1, 1):
+    if f.open:
+        buckets(m, f)
+    for q in (-1, 1) if not f.open else ():
         a, c = sorted((q * f.l0, q * f.l1))
         m.box("trim", a, f.lo, z + 1.3, c, f.hi, z + 1.6, HOLE, name="headlight_bucket")
         for y in (f.lo, f.hi):
@@ -59,6 +62,16 @@ def shell(m, f, secs, grille=True, extra=None):
     # what the bumper bolts to
     m.box("trim", -s.W * 0.62, s.sill + 0.6, z - 0.25, s.W * 0.62, s.sill + 2.6, z + 0.4, M.iron, name="bumper_beam")
     return b
+
+
+def buckets(m, f):
+    """An open front's lamps stand either side of its nose, each in a painted shell on a bar."""
+    z, cy, r = -f.len, (f.y0 + f.y1) / 2, (f.y1 - f.y0) / 2 + 0.32
+    for q in (-1, 1):
+        cx = q * (f.l0 + f.l1) / 2
+        P.lathe(m, "body", (cx, cy, z), [(0.0, r), (0.9, r), (2.2, r * 0.78), (3.1, r * 0.38), (3.35, 0.05)], 12, M.paint, "headlight_bucket")
+        m.rod("trim", (cx, cy - r + 0.5, z + 1.4), (cx, cy - r - 1.0, z + 1.6), 0.42, M.chrome, "lamp_stand", square=False)
+        m.rod("trim", (cx, cy - r - 1.0, z + 1.6), (q * (f.size.W * 0.82), cy - r - 1.7, z + 2.0), 0.34, M.chrome, "lamp_bar", square=False)
 
 
 def front_round(m, f):
@@ -72,7 +85,7 @@ def front_boxy(m, f):
     h = f.deck(z + f.join)
     shell(m, f, [sect(z, s.W - 0.5, h - 0.15, s.sill, s.mid, 0.6, 0.5, 0.4, 0.2), sect(z + 0.6, s.W - 0.1, h, s.sill, s.mid, 0.9, 0.8, 0.8, 0.3), joint(f)])
     m.box("body", -s.W + 0.9, f.hi + 0.1, z - 0.5, s.W - 0.9, h - 0.3, z + 0.1, M.paint_edged, name="header_panel", split=15)
-    for q in (-1, 1):
+    for q in (-1, 1) if not f.open else ():
         a, c = sorted((q * (f.l1 + 0.35), q * (s.W - 0.7)))
         m.box("lights", a, f.lo + 0.2, z - 0.25, c, f.hi - 0.2, z + 0.2, M.amber, name="marker_lamp")
         P.signal(m, q, a, f.lo + 0.2, z - 0.25, c, f.hi - 0.2, z + 0.2)
@@ -83,7 +96,7 @@ def front_wedge(m, f):
     s, z = f.size, -f.len
     shell(m, f, [sect(z, s.W * 0.90, f.nose - 0.55, s.sill, f.lo, 0.5, 0.5, 0.6, 0.0), sect(z + f.join * 0.5, s.W * 0.965, (f.nose + f.deck(z + f.join)) / 2 - 0.35, s.sill, s.mid - 0.6, 0.8, 0.7, 0.8, 0.1), joint(f)])
     for q in (-1, 1):
-        x0, x1 = f.l0 - 0.4, s.W * 0.90 - 0.2
+        x0, x1 = min(f.l0 - 0.4, s.W * 0.56), s.W * 0.90 - 0.2
         m.panel("body", [(q * x0, f.nose - 0.3, z - 0.1), (q * x1, f.nose - 0.1, z - 0.1), (q * x1, f.deck(z + f.join) + 0.75, z + f.join), (q * x0, f.deck(z + f.join) + 0.75, z + f.join)], M.paint, out=(0, 1, 0), name="blade")
         m.panel("body", [(q * x0, f.nose - 0.9, z - 0.1), (q * x0, f.nose - 0.3, z - 0.1), (q * x0, f.deck(z + f.join) + 0.75, z + f.join), (q * x0, f.deck(z + f.join) - 0.2, z + f.join)], M.dark_paint, out=(-q, 0, 0), name="blade")
         m.panel("body", [(q * x1, f.nose - 0.9, z - 0.1), (q * x1, f.nose - 0.1, z - 0.1), (q * x1, f.deck(z + f.join) + 0.75, z + f.join), (q * x1, f.deck(z + f.join) - 0.6, z + f.join)], M.paint, out=(q, 0, 0), name="blade")
@@ -111,6 +124,8 @@ def front_retro(m, f):
         a, c = sorted((q * x, q * (x + 0.8)))
         m.box("body", a, f.lo - 1.2, z - 1.7, c, f.hi + 0.2, z + 0.4, M.paint_edged, name="grille_shell")
         m.panel("body", [(q * (x + 0.8), f.hi + 0.2, z - 1.7), (q * (x - 1.6), t, z - 1.7), (q * (x - 1.6), f.deck(z + f.join) + 0.6, z + f.join), (q * (x + 0.8), f.deck(z + f.join) + 0.1, z + f.join)], M.paint, out=(q, 1, 0), name="grille_shell")
+        if f.open:
+            continue
         cx, cy = q * (f.l0 + f.l1) / 2, (f.lo + f.hi) / 2
         R = max((f.l1 - f.l0), (f.hi - f.lo)) / 2 + 0.75
         m.ring("body", (cx, cy, z - 0.4), R - 0.5, R, 1.0, 12, M.paint, 2, "lamp_pod", "pod")
@@ -127,7 +142,7 @@ def front_bug(m, f):
     shell(m, f, [sect(z, s.W * 0.80, f.nose - 1.0 + 0.45, s.sill + 0.8, f.lo, 1.6, 1.2), sect(z + 1.3, s.W * 0.91, f.nose + 0.3, s.sill + 0.4, s.mid - 0.8, 2.2, 1.6), sect(z + 3.0, s.W * 0.97, f.deck(z + 3.0) + 0.25, s.sill + 0.1, s.mid - 0.3, 1.9, 1.4), joint(f)])
     # a rolled lip under each lamp
     for q in (-1, 1):
-        cx, cy, R = q * (f.l0 + f.l1) / 2, (f.lo + f.hi) / 2, (f.l1 - f.l0) / 2 + 0.6
+        cx, cy, R = q * (f.l0 + f.l1) / 2, (f.y0 + f.y1) / 2, (f.l1 - f.l0) / 2 + 0.6
         m.ring("body", (cx, cy, z - 0.1), R - 0.45, R + 0.1, 0.5, 12, M.paint, 2, "lamp_ring", "ring")
     end_seams(m, [[(-f.gw, f.hi + 0.3), (-f.gw * 0.8, f.lo - 1.0), (f.gw * 0.8, f.lo - 1.0), (f.gw, f.hi + 0.3)]], sides=-1)
 
@@ -146,7 +161,7 @@ def front_oval(m, f):
         m.surface("body", [at(i, 1.10, z + 0.15), at(i + 1, 1.10, z + 0.15), at(i + 1, 1.0, z - 1.7), at(i, 1.0, z - 1.7)], M.paint, out=d, name="mouth", tol=0.3)
         m.surface("trim", [at(i, 0.86, z - 0.1), at(i + 1, 0.86, z - 0.1), at(i + 1, 0.94, z - 1.75), at(i, 0.94, z - 1.75)], M.black, out=(-d[0], -d[1], 0), name="mouth", tol=0.3)
         m.rod("trim", at(i, 0.98, z - 1.75), at(i + 1, 0.98, z - 1.75), 0.26, M.chrome, "mouth_ring")
-    for q in (-1, 1):  # the lamps' pods
+    for q in (-1, 1) if not f.open else ():  # the lamps' pods
         cx, R = q * (f.l0 + f.l1) / 2, max(f.l1 - f.l0, f.hi - f.lo) / 2 + 0.45
         m.ring("trim", (cx, cy, z - 0.35), R - 0.35, R + 0.05, 0.4, 12, M.chrome, 2, "lamp_ring", "ovalring")
         P.lathe(m, "body", (cx, cy + 0.2, z), [(0.0, R), (f.join * 0.9, R * 0.5)], 12, M.paint, "lamp_pod")
@@ -266,6 +281,9 @@ def grille_billet(m, f):
 
 def lamps(fn):
     def f(m, fr):
+        if fr.open:
+            fr = copy.copy(fr)
+            fr.lo, fr.hi = fr.y0, fr.y1
         for q in (-1, 1):
             fn(m, fr, q, (fr.l0 + fr.l1) / 2, (fr.lo + fr.hi) / 2, (fr.l1 - fr.l0) / 2, (fr.hi - fr.lo) / 2, -fr.len)
     return f
@@ -626,6 +644,10 @@ def hood_carbon(m, f):
 def side(m, f, cut=True, mat=None, step=12.0):
     s = f.size
     z0 = -f.len + f.join
+    if f.open:  # its wheels are out past them
+        b = Body(m, [D.line(s, z, deck=f.deck(z)) for z in (z0, 0.0)])
+        b.skin(bands=(0, 1, 2, 3), step=step)
+        return b
     zs = [z0, -f.axle - f.R, -f.axle + f.R, 0.0]
     b = Body(m, [D.line(s, z, deck=f.deck(z)) for z in sorted({round(z, 2) for z in zs if z0 - 1e-6 <= z <= 0})], [(wheel_y(f), -f.axle, f.R)] if cut else ())
     b.skin(bands=(0, 1, 2, 3), step=step)
@@ -785,6 +807,11 @@ def rear_cycle(m, r):
     arch(m, r.axle, r.R, s.r, s.W - 0.3, 0.3, 0.35, M.chrome, "trim")
 
 
+def rear_cycle_open(m, r):
+    """The same guard the front ones have, over wheels out in the open."""
+    cycle(m, r.axle, r.R - 1.1, r.size.r, r.size.track, D.TREAD[7])
+
+
 def cladding(m, z, R, y, x):
     plastic = M.flat((46, 47, 51), 0.09)
     arch(m, z, R, y, x + 0.3, 1.5, 0.75, plastic, "trim", arc=200)
@@ -814,4 +841,4 @@ def behind(fn, single):
 
 
 SINGLE = {"cycle": (M.chrome, "trim"), "clad": (M.flat((46, 47, 51), 0.09), "trim")}
-PARTS |= {"fenders_%s_rear" % k[5:]: ("rear", behind(v, SINGLE.get(k[5:], ()))) for k, v in dict(globals()).items() if k.startswith("rear_") and callable(v)}
+PARTS |= {"fenders_%s_rear" % k[5:]: ("rear", behind(v, SINGLE.get(k[5:], ()))) for k, v in dict(globals()).items() if k.startswith("rear_") and callable(v) and k != "rear_cycle_open"}

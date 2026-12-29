@@ -30,7 +30,7 @@ public record Showing(PartSlot slot, Layout layout) {
                 case EXHAUST -> "exhaust_stock";
                 case STEERING_WHEEL -> part.isBike() ? "bars_street" : null;
                 case DASHBOARD -> part.kind().group == PartKind.Group.WIRING ? "dash_basic" : null;
-                case REAR_BODY -> part.isBike() ? "tail_classic" : part.kind() == PartKind.SUBWOOFER || part.kind() == PartKind.AMPLIFIER ? "rear_notchback" : null;
+                case REAR_BODY -> part.isBike() ? "tail_classic" : part.kind() == PartKind.SUBWOOFER || part.kind() == PartKind.AMPLIFIER || part.kind() == PartKind.HYDRAULIC_PUMPS ? "rear_notchback" : null;
                 case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
                 default -> null;
             };

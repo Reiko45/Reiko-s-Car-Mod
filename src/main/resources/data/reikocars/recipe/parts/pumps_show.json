@@ -1,0 +1,36 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 12
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 14
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 3
+    },
+    {
+      "item": "reikocars:battery_pack",
+      "count": 2
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 1
+    },
+    {
+      "tag": "c:gears/diamond",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:pumps_show"
+  }
+}

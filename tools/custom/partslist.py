@@ -63,6 +63,7 @@ What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
   speeds   gears a manual gearbox has     sequential   1 if it goes up and down one gear at a time, without the clutch
   reach    pixels a suspension raises the body, over how it's set                 sink   and how far it lets it down
   hops     1 if it does it quickly enough to throw the car off the ground
+  punch    how much harder a rack of pumps throws it, as a share                  thirst  battery it empties for each hop, against an ordinary one
 
 What a part's set to on the dyno (see com.reiko.cars.custom.Dial):
 
@@ -190,6 +191,8 @@ FRAMES = {
     "off_road_frame": ("Off-Road Frame", 360, "24 iron, 5 iron_gear", "Stands tall on big wheels, with four seats. Tows small trailers."),
     "hauler_frame": ("Heavy Hauler Frame", 520, "4 iron_block, 8 iron, 6 iron_gear", "Doubled rails and a tow hitch. Pulls any small trailer without slowing much."),
     "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
+    "highboy_frame": ("Highboy Frame", 235, "18 iron, 4 iron_gear, 1 gold", "Boxed rails off something from the thirties, with a narrow nose and all four wheels out in the open. Two seats, and room for any engine."),
+    "lowrider_frame": ("Lowrider Frame", 385, "24 iron, 5 iron_gear, 1 gold", "Two long doors, four seats, and a trunk you could sleep in. Long, wide, and as low as you let it."),
     "trike_frame": ("Three-Wheeler Frame", 150, "9 iron, 2 iron_gear, 1 chain", "Two wheels in front, one behind on a chain, and two seats. Light and quick to turn."),
     "roadster_frame": ("Classic Roadster Frame", 225, "16 iron, 2 planks, 4 iron_gear", "A long nose, a short tail and curves all over. Two seats, and room for any engine."),
     "day_cab_frame": ("Day Cab Rig Frame", 1150, "6 iron_block, 14 iron, 8 iron_gear", "A tractor for short trips: a cab for two, and a deck for a fifth wheel."),
@@ -216,6 +219,7 @@ CAR_NAMES = {
     "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
     "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
     "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van", "monster_frame": "Custom Monster Truck",
+    "highboy_frame": "Custom Highboy", "lowrider_frame": "Custom Lowrider",
     "trike_frame": "Custom Three-Wheeler", "roadster_frame": "Custom Roadster",
     "day_cab_frame": "Custom Day Cab", "long_nose_frame": "Custom Long-Nose Rig", "cabover_frame": "Custom Cabover", "school_bus_frame": "Custom School Bus",
     "coach_frame": "Custom Coach",
@@ -908,6 +912,74 @@ PARTS |= {
     "seat_coach": ("Coach Seats", 58, "8 wool, 5 iron, 1 white", dict(), "High backs, a net for your magazine, and a pattern no one would choose."),
 }
 
+# Hot rods and lowriders (tools/models/custom_rods.py).
+PARTS |= {
+    "engine_flathead": ("Flathead V8 Engine", 235, "24 iron, 5 iron_gear, 4 copper, 5 redstone, 4 piston", dict(hp=175, size=3, burn=1.15, heat=1.25, redline=.70, rpm=4000, litres=3.9, cylinders=8), "Its valves are down beside its pistons, and its heads are as flat as a griddle, and about as hot. It started all this."),
+    "intake_triple": ("Three Carburetors", 12, "7 iron, 3 iron_gear, 2 copper", dict(power=.12, high=2.6, heat=.05, roar=.7), "Three in a row, with a chrome hat on each. Setting one is easy. Setting three is a hobby."),
+    "intake_scoop": ("Bug Catcher Scoop", 14, "8 iron, 1 gold_gear, 1 copper", dict(power=.16, high=4.6, heat=.04, roar=1, drag=.02), "A great polished mouth with three brass flaps in it. Catches air. Also bugs."),
+    "exhaust_lakes": ("Lakes Pipes", 19, "9 iron, 2 nugget", dict(power=.05, loud=1.5, bare=1.7, free=.62, pipe=1.4, split=1, deep=.25, rasp=.3, short=1), "Chrome cones along the sills, capped for the street. They were for racing on dry lakes, and still are."),
+    "exhaust_headers": ("Open Headers", 12, "9 iron, 2 copper", dict(power=.09, loud=1.9, bare=1.95, free=1, pipe=.8, split=1, deep=.15, rasp=.7, short=1), "Four pipes a side, swept down into one open cone. There's no more to it than that, and no muffler either."),
+    "suspension_dropped": ("Dropped Axle", 42, "10 iron, 2 iron_gear, 4 nugget", dict(lift=-1.1, turn=-.01, carry=.04, rough=.02), "An axle with its middle bent down, drilled full of holes, on one spring laid across the car. At the back it's much the same."),
+    "diff_quick_change": ("Quick-Change Differential", 38, "7 iron, 3 iron_gear, 1 gold_gear", dict(traction=.05, up=9, down=9, slip=1), "Take off six nuts and swap two gears, and it's another car. The widest range of any on the dyno."),
+    "front_deuce": ("Deuce Front End", 21, "7 iron, 1 nugget", dict(drag=.02, cool=.03), "One tall painted grille shell, round at the shoulders. You've seen it on a hundred T-shirts."),
+    "front_track": ("Track-Nose Front End", 17, "7 iron, 1 leather", dict(drag=-.04), "Beaten out over a tree stump, with one round mouth and straps to hold it on."),
+    "front_brass": ("Brass Radiator Front End", 26, "4 iron, 4 copper, 1 gold", dict(drag=.05, cool=.06), "A square brass radiator with its cap on top. Polish it on Sundays."),
+    "front_boulevard": ("Boulevard Front End", 27, "8 iron, 3 nugget", dict(drag=.03), "Flat, wide and sharp at the corners, under one long chrome brow. Best seen going slowly."),
+    "grille_deuce": ("Deuce Grille", 4, "4 bars, 2 nugget", dict(cool=.05), "Thin upright bars, leaning out to a post down the middle."),
+    "grille_tube": ("Tube Grille", 5, "3 iron, 2 nugget", dict(cool=.03), "Fat chrome tubes from side to side, with a bullet in the middle."),
+    "grille_tooth": ("Toothy Grille", 7, "4 iron, 2 nugget", dict(cool=.01), "A big chrome grin. Brush twice a day."),
+    "lights_bullet": ("Bullet Headlights", 5, "2 iron, 1 glass, 1 glowstone", dict(), "Chrome bullets on stalks, each with an eyelid."),
+    "lights_frenched": ("Frenched Headlights", 5, "2 iron, 1 glass, 1 glowstone", dict(drag=-.01), "Sunk into the metal and leaded in smooth, so there's no edge to find."),
+    "lights_brass": ("Brass Lamps", 6, "4 copper, 1 glass, 1 glowstone, 1 gold", dict(), "Off a carriage, near enough, with a little chimney on each."),
+    "bumper_front_nerf": ("Front Nerf Bars", 6, "4 iron", dict(armor=.04), "Two bent loops and a bar between. For nudging."),
+    "bumper_front_bullet": ("Bullet Front Bumper", 19, "7 iron, 2 slime", dict(armor=.10), "A deep chrome blade with a pair of great cones on it, and a rubber tip on each, for manners."),
+    "bumper_front_pan": ("Front Roll Pan", 6, "3 iron", dict(armor=.01, drag=-.01), "No bumper at all: painted metal, rolled under."),
+    "bumper_rear_nerf": ("Rear Nerf Bars", 6, "4 iron", dict(armor=.03), "Two bent loops and a bar between."),
+    "bumper_rear_continental": ("Continental Kit", 34, "9 iron, 1 tire", dict(armor=.07, drag=.02), "A spare wheel, stood up outside in a cover to match the paint, on a bumper long enough to have lunch on."),
+    "bumper_rear_pan": ("Rear Roll Pan", 6, "3 iron", dict(armor=.01, drag=-.01), "Smooth and painted, with the plate let into it and a hole for each pipe."),
+    "hood_center": ("Center-Hinged Hood", 17, "5 iron, 3 nugget", dict(cool=.02), "Two halves on one long hinge, with a pair of handles each side."),
+    "hood_peaked": ("Peaked Hood", 18, "6 iron", dict(room=1.1), "Leaded smooth, but for one long ridge from end to end."),
+    "fenders_skirted": ("Skirted Fenders", 26, "9 iron, 2 nugget", dict(drag=-.02), "The back wheels are behind skirts, and there's a long chrome spear down each side."),
+    "fenders_bobbed": ("Bobbed Fenders", 11, "5 iron", dict(drag=.01), "Cut short, with the edges rolled. They keep off some of the rain."),
+    "fenders_sides": ("Louvered Hood Sides", 12, "5 iron", dict(cool=.05), "Rows of louvers down the sides, and nothing at all over the wheels."),
+    "windshield_duvall": ("Raked V Windshield", 9, "3 glass, 2 iron, 1 nugget", dict(drag=-.01), "Two leaning panes that meet in a point, framed in bright metal. Only for cars with no roof."),
+    "door_shaved": ("Shaved Door", 16, "4 iron, 1 glass, 1 redstone", dict(drag=-.01), "No handle, no lock, no trim. It opens with a button, and nobody's telling where."),
+    "door_cut": ("Cut-Down Door", 11, "3 iron, 2 leather", dict(), "No window: a low side with a padded roll along the top, for your elbow."),
+    "roof_carson": ("Padded Top", 17, "3 iron, 4 wool, 2 leather", dict(armor=.01), "Stuffed cream canvas on a steel frame. Sits low, and looks best on something lower."),
+    "rear_coupe": ("Coupe Rear", 45, "10 iron, 1 glass, 2 nugget", dict(rows=1, opens=1, drag=-.01), "A little upright window, and a round lid that rolls down to the bumper. A row of storage."),
+    "rear_turtle": ("Turtle-Deck Rear", 40, "10 iron, 1 glass, 1 nugget", dict(rows=1, opens=1), "A high round deck, right behind the seats, and under a roof, an oval window. A row of storage."),
+    "taillights_teardrop": ("Blue Dot Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone, 1 amethyst", dict(), "Red drops with a blue dot in each. At night they look purple, which used to be a crime."),
+    "taillights_triple": ("Triple Taillights", 5, "2 iron, 2 glass, 1 red, 1 redstone", dict(), "Three round ones a side, in a chrome frame. The middle ones are for backing up."),
+    "taillights_lantern": ("Lantern Taillights", 4, "2 copper, 1 glass, 1 red, 1 redstone, 1 gold", dict(), "A pair of little brass lanterns with red glass."),
+    "mirror_peep": ("Peep Mirrors", 1, "1 iron, 1 glass", dict(), "Small, round and clamped to the top of the door."),
+    "rim_wire_hundred": ("Knock-Off Wire Wheel", 9, "3 iron, 6 nugget", dict(), "Two cones of chrome spokes, and a two-eared nut you take off with a hammer."),
+    "rim_wire_lace": ("Laced Wire Wheel", 9, "3 iron, 6 nugget, 1 white", dict(), "The same, with the spokes and the barrel in any color you dye them."),
+    "rim_wire_gold": ("Gold Wire Wheel", 10, "2 iron, 3 gold, 4 nugget", dict(), "Gold spokes, gold lip, gold nut. Subtle, from space."),
+    "rim_wire_thirties": ("Old Wire Wheel", 8, "3 iron, 2 nugget", dict(), "Painted, with a bright cap. Every farm had four."),
+    "rim_salt": ("Moon Disc Wheel", 8, "4 iron", dict(drag=-.004), "One plain spun disc over all of it, for the salt flats."),
+    "rim_artillery": ("Artillery Wheel", 13, "1 iron, 4 planks, 1 gold", dict(), "Ten turned spokes in a steel rim, as cannons had, and then cars."),
+    "rim_smoothie": ("Smoothie Wheel", 9, "3 iron, 1 nugget", dict(), "Plain painted steel, a bright ring, and half a moon in the middle."),
+    "tire_thin_white": ("Pinstripe Whitewall Tire", 8, "1 tire, 1 white", dict(grip=.99), "One thin white line, for small wheels with a lot of spokes."),
+    "tire_redline": ("Redline Tire", 8, "1 tire, 1 slime, 1 red", dict(grip=1.08, snow=-.08, mud=.36, sand=.44), "A red line, for cars that go past in one."),
+    "tire_cheater": ("Cheater Slick", 9, "2 tire, 1 slime", dict(grip=1.2, wet=-.24, snow=-.2, rough=-.04, mud=.24, sand=.5, patch=1.1), "Just enough tread to be allowed on the road, with a shoulder like a pie crust."),
+    "tire_balloon": ("Balloon Tire", 10, "2 tire, 1 white", dict(grip=.92, wet=.02, rough=.05, mud=.52, sand=.6), "Tall, soft and nearly all white."),
+    "pumps_double": ("Two-Pump Rack", 46, "8 iron, 6 copper, 1 piston, 1 battery", dict(punch=.15, thirst=1.3), "Two hydraulic pumps and two more batteries, in the trunk. Hydraulics hop higher."),
+    "pumps_quad": ("Four-Pump Rack", 92, "14 iron, 12 copper, 2 piston, 2 battery, 1 gold", dict(punch=.32, thirst=1.7), "One for each corner, in chrome and gold. Hold on to your hat."),
+    "pumps_show": ("Competition Pump Rack", 88, "12 iron, 14 copper, 3 piston, 2 battery, 1 gold_gear, 1 diamond_gear, 2 glowstone", dict(punch=.5, thirst=2.2), "Built to win on a hop stick, and lit so the judges can see why. Eats batteries."),
+    "wheel_chain": ("Chain Steering Wheel", 4, "2 chain, 1 iron", dict(turn=-.01), "Tow chain, welded into a ring. It's cold in winter and it's cold in summer."),
+    "wheel_banjo": ("Banjo Steering Wheel", 3, "2 iron, 1 bone, 2 string", dict(), "A thin cream rim on bunches of wire. Don't try to play it."),
+    "dash_engine_turned": ("Engine-Turned Dashboard", 13, "5 iron, 2 glass, 1 redstone, 1 nugget", dict(), "Bright metal, swirled all over with a wire brush, and a dial for everything."),
+    "ornament_ram": ("Ram Ornament", 1, "2 iron, 2 nugget", dict(), "Head down, horns first."),
+    "ornament_lady": ("Winged Lady Ornament", 1, "2 iron, 1 feather", dict(), "Leaning into the wind. She's never once looked back."),
+    "ornament_rocket": ("Rocket Ornament", 1, "2 iron, 1 red", dict(), "What everybody thought cars would be by now."),
+    "ornament_swan": ("Swan Ornament", 1, "2 iron, 1 feather, 1 nugget", dict(), "Graceful. Bites."),
+    "ornament_eagle": ("Gold Eagle Ornament", 1, "2 gold, 1 feather", dict(), "Wings up, about to land on something."),
+    "ornament_dragon": ("Ender Dragon Ornament", 1, "2 iron, 1 pearl, 1 black", dict(), "Small, for a dragon. The eyes light up."),
+    "ornament_creeper": ("Creeper Ornament", 1, "2 iron, 1 lime", dict(), "It isn't lit. Probably."),
+    "ornament_skull": ("Skull Ornament", 1, "3 bone, 1 redstone", dict(), "With crossed bones behind it, and a glow in its eyes."),
+    "ornament_axolotl": ("Axolotl Ornament", 1, "2 iron, 1 pink", dict(), "Smiling into the wind."),
+}
+
 # What parts come covered in, till somebody sews them something else (see tools/models/covers.py): the fabric, the pattern on what's let into
 # them, and the colors of the rest, of that, and of the thread.
 COVERS = {
@@ -922,6 +994,8 @@ COVERS = {
     "door_coach": ("leather", "plain", 0x464A54, 0x565B68, 0x8A8E98),
     "wheel": ("leather", "plain", 0x26272B, 0x26272B, 0x8A8E98), "wheel_sport": ("suede", "plain", 0x2A2B30, 0x2A2B30, 0xD8322E),
     "dash": ("leather", "plain", 0x2E2F34, 0x2E2F34, 0x6A6E78), "dash_wood": ("leather", "plain", 0x4C3222, 0x74492C, 0xC8A06C),
+    "wheel_banjo": ("leather", "plain", 0x26272B, 0x26272B, 0x8A8E98), "dash_engine_turned": ("leather", "pleats", 0x7A1C1E, 0x7A1C1E, 0xE6E0D0),
+    "door_cut": ("leather", "pleats", 0x7E4E2A, 0x7E4E2A, 0xD8B27C), "roof_carson": ("leather", "pleats", 0x8A2A26, 0x8A2A26, 0xE6E0D0),
     "dash_digital": ("leather", "plain", 0x26272C, 0x2E3036, 0x4AA0FF), "shifter": ("leather", "plain", 0x2A2B2F, 0x2A2B2F, 0x8A8E98),
     "shifter_gated": ("leather", "plain", 0x7A2A24, 0x7A2A24, 0xE8D8C0), "shifter_pistol": ("leather", "plain", 0x3A2418, 0x3A2418, 0xB08A5A),
     "shifter_short": ("suede", "plain", 0x2A2B2F, 0x2A2B2F, 0xD8322E),
@@ -968,6 +1042,7 @@ KINDS = {
     "jet": ("jet", "Jet Engines"),
     "fuse": ("fuse_box", "Fuse Boxes"), "switches": ("switch_panel", "Switch Panels"), "horn": ("horn", "Horns"), "smoke": ("smoke_maker", "Smoke and Bubbles"),
     "glight": ("gadget_lights", "Gadget Lights"), "opener": ("door_openers", "Door Openers"), "camera": ("backup_camera", "Backup Cameras"),
+    "pumps": ("hydraulic_pumps", "Hydraulic Pumps"), "ornament": ("ornament", "Hood Ornaments"),
     "cab": ("cab_lights", "Cab Lights and Signs"), "sleeper": ("sleeper", "Sleepers and Headache Racks"), "stoparm": ("stop_arm", "Stop Arms"),
 }
 

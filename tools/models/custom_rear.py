@@ -43,14 +43,15 @@ def lower(m, r, z1=None, face=True, round_=0.0, bands=(0, 1, 2, 3), lift=0.0):
     """The sides, with their arch, and the back."""
     s, L = r.size, r.len if z1 is None else z1
     e = L >= r.len
-    zs = sorted({FRONT, 0.0} | {round(z, 2) for a in r.axles for z in (a - r.R, a + r.R)} | ({round(L - 1.6, 2)} if e else {L}))
+    zs = sorted({FRONT, 0.0} | {round(z, 2) for a in r.axles for z in (a - r.R, a + r.R) if FRONT < z} | ({round(L - 1.6, 2)} if e else {L}))
     secs = [D.line(s, z, deck=deck(r, z) + lift * max(0, z) / r.len) for z in zs if z <= L + 1e-6]
     if e:
         d = r.deck + lift
         secs.append(sect(L, s.W * 0.95 - round_, d - 0.2, s.sill + 0.5, s.mid, 1.0, 0.9))
-    b = Body(m, secs, [] if r.single else [(s.r, a, r.R) for a in r.axles])
+    whole = r.single or r.open  # with no wheels in its sides
+    b = Body(m, secs, [] if whole else [(s.r, a, r.R) for a in r.axles])
     b.skin(bands=bands)
-    if not r.single:
+    if not whole:
         for a in r.axles:
             P.well(m, s.W - (5.4 if not s.heavy else 12.0), s.W - 0.3, s.r, a, r.R + 0.1, low=s.sill + 0.4 if s.heavy else None)
     if e and face:
@@ -377,7 +378,7 @@ def rear_bed(m, r):
         if r.single:
             m.box("trim", -4.6 if q < 0 else 0, fl, lo, 0 if q < 0 else 4.6, h, hi, liner, name="wheel_box")
             continue
-        if h > fl + 0.2:
+        if h > fl + 0.2 and not r.open:
             m.box("trim", *sorted((q * (x - 2.6), q * x))[:1], fl, lo, sorted((q * (x - 2.6), q * x))[1], h, hi, liner, name="wheel_box", split=15)
     m.box("trim", -x, fl, z0 - 0.3, x, s.belt, z0, liner, name="bed_front", split=15)
     m.box("trim", -x, fl, L - 1.3, x, r.deck - 0.3, L - 0.9, liner, name="tailgate", split=15)
@@ -406,8 +407,9 @@ def rear_flatbed(m, r):
             z = z0 + 1.2 + i * (L - z0 - 2.4) / max(1, round(L / 6) - 1)
             m.box("trim", q * w - 0.15, y - 1.0, z - 0.5, q * w + 0.35, y + 0.1, z + 0.5, M.steel, name="stake_pocket")
         # mudguards
-        m.box("trim", q * (s.W - 2.6) - 2.0, y - 1.3, r.arch0 + 0.4, q * (s.W - 2.6) + 2.0, y - 0.9, r.arch1 - 0.4, M.black, name="mudguard", split=15)
-        m.box("trim", q * (s.W - 2.6) - 2.0, min(s.sill + 0.6, s.r - 2.0), r.arch1 - 0.6, q * (s.W - 2.6) + 2.0, y - 0.9, r.arch1 - 0.3, M.rubber, name="mud_flap")
+        x = s.W - 2.6 if not r.open else s.track + 0.6
+        m.box("trim", q * x - 2.0, y - 1.3, r.arch0 + 0.4, q * x + 2.0, y - 0.9, r.arch1 - 0.4, M.black, name="mudguard", split=15)
+        m.box("trim", q * x - 2.0, min(s.sill + 0.6, s.r - 2.0), r.arch1 - 0.6, q * x + 2.0, y - 0.9, r.arch1 - 0.3, M.rubber, name="mud_flap")
     top = s.eave - 1.6
     for x in np.linspace(-w + 1.0, w - 1.0, 5):
         m.box("body", x - 0.4, y, z0, x + 0.4, top, z0 + 0.8, M.paint_edged, name="headboard", share="hb")

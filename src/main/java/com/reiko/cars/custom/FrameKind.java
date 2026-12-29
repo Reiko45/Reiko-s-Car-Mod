@@ -462,7 +462,7 @@ public final class FrameKind {
     }
 
     /** Where the parts of the place called {@code name} go: a slot's id, or one of the few others in the file. */
-    List<Place> places(String name) {
+    public List<Place> places(String name) {
         return places.getOrDefault(name, List.of());
     }
 
@@ -510,7 +510,8 @@ public final class FrameKind {
             case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;
             // (A bus or a cabover is flat in front: it has no hood, and its fenders are part of its sides.)
             default -> switch (slot.kind) {
-                case DOOR, HOOD, FENDERS, CAB_LIGHTS, SLEEPER, STOP_ARM -> !places(slot.id()).isEmpty();
+                case HYDRAULIC_PUMPS -> !single;
+                case DOOR, HOOD, FENDERS, CAB_LIGHTS, SLEEPER, STOP_ARM, ORNAMENT -> !places(slot.id()).isEmpty();
                 default -> slot.corner() < 0 || !places(slot.id()).isEmpty();
             };
         };

@@ -344,7 +344,7 @@ class Model:
         cube.shape = shape
         return self.add(cube)
 
-    def loft(self, bone, sections, mats, cut=None, skip=(), join=True, sides=(1, -1), name="", tol=0.2, back=None, out=None):
+    def loft(self, bone, sections, mats, cut=None, skip=(), join=True, sides=(1, -1), name="", tol=0.2, back=None, out=None, grow=0.6 / S):
         """A skin over cross-sections: each is (z, [(x, y), ...]) for the right-hand half, all with as many points.
         `mats` is one material or one for each band between points (None leaves a band out)."""
         bands = len(sections[0][1]) - 1
@@ -358,12 +358,12 @@ class Model:
                 quad = np.array([(p[j][0], p[j][1], z0), (p[j + 1][0], p[j + 1][1], z0), (q[j + 1][0], q[j + 1][1], z1), (q[j][0], q[j][1], z1)], float)
                 if join and p[j + 1][0] == 0 and q[j + 1][0] == 0 and p[j][1] == p[j + 1][1] and q[j][1] == q[j + 1][1]:
                     quad[1, 0], quad[2, 0] = -quad[0, 0], -quad[3, 0]
-                    self.surface(bone, quad, mat, cut, name, tol, back, out)
+                    self.surface(bone, quad, mat, cut, name, tol, back, out, grow)
                     continue
                 for s in sides:
-                    self.surface(bone, quad * [s, 1, 1], mat, cut, name, tol, back, out)
+                    self.surface(bone, quad * [s, 1, 1], mat, cut, name, tol, back, out, grow)
 
-    def surface(self, bone, quad, mat, cut=None, name="", tol=0.2, back=None, out=None):
+    def surface(self, bone, quad, mat, cut=None, name="", tol=0.2, back=None, out=None, grow=0.6 / S):
         """A four-cornered piece: one panel if it's flat enough, or two."""
         quad = np.asarray(quad, float)
         n = np.cross(quad[2] - quad[0], quad[3] - quad[1])
@@ -372,10 +372,10 @@ class Model:
         n = unit(n)
         off = (quad - quad.mean(0)) @ n
         if np.abs(off).max() <= tol:
-            self.panel(bone, quad, mat, out, cut, name=name, back=back, grow=0.6 / S + np.abs(off).max())
+            self.panel(bone, quad, mat, out, cut, name=name, back=back, grow=grow + np.abs(off).max())
         else:
-            self.panel(bone, quad[[0, 1, 2]], mat, out, cut, name=name, back=back)
-            self.panel(bone, quad[[0, 2, 3]], mat, out, cut, name=name, back=back)
+            self.panel(bone, quad[[0, 1, 2]], mat, out, cut, name=name, back=back, grow=grow)
+            self.panel(bone, quad[[0, 2, 3]], mat, out, cut, name=name, back=back, grow=grow)
 
     def rod(self, bone, a, b, r, mat, name="", square=True, ends=True, share=None, roll=0.0):
         """A bar from a to b, 2r thick."""

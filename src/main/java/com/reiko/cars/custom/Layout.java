@@ -410,6 +410,17 @@ public final class Layout {
                     all(out, slot, fitted, part.id(), (part.stat("flat") > 0.0F ? "speaker_wall" : slot.id()) + "_" + rear.id(), Rides.BODY);
                 }
             }
+            case HYDRAULIC_PUMPS -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                if (rear != null) {
+                    all(out, slot, fitted, part.id(), slot.id() + "_" + rear.id(), Rides.BODY);
+                }
+            }
+            case ORNAMENT -> {
+                CustomPart nose = build.part(PartSlot.FRONT_END);
+                String own = nose == null ? "" : slot.id() + "_" + nose.id(); // (some front ends stand higher than others)
+                all(out, slot, fitted, part.id(), frame.places(own).isEmpty() ? slot.id() : own, Rides.BODY);
+            }
             case EXHAUST_TIPS -> {
                 if (build.has(PartSlot.EXHAUST)) {
                     for (Place place : frame.pipes(build.part(PartSlot.EXHAUST))) {

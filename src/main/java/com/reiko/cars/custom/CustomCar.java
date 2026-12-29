@@ -979,12 +979,17 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** Whether it's being shown off: its trunk open, its subwoofer up out of it, and its radio playing whether or not anyone's in it. */
     public boolean isShowing() {
-        return sounds(SHOWING) && build().has(PartSlot.SUBWOOFER);
+        return sounds(SHOWING) && hasSomethingToShow();
+    }
+
+    /** Whether there's anything in its trunk worth opening it for: a subwoofer, or a rack of pumps. */
+    private boolean hasSomethingToShow() {
+        return build().has(PartSlot.SUBWOOFER) || build().has(PartSlot.PUMPS);
     }
 
     @Override
     public boolean playsToNobody() {
-        return isShowing();
+        return isShowing() && build().has(PartSlot.SUBWOOFER);
     }
 
     /** Opens it up to be looked at and listened to, or puts it all away. Whether anything came of it. */
@@ -992,15 +997,16 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (on == isShowing()) {
             return false;
         }
-        Component no = !on ? null : !build().has(PartSlot.SUBWOOFER) ? Component.translatable("custom.reikocars.no_show")
+        boolean plays = build().has(PartSlot.SUBWOOFER);
+        Component no = !on ? null : !hasSomethingToShow() ? Component.translatable("custom.reikocars.no_show")
                 : isMoving() || isPassenger() || isOnDyno() ? Component.translatable("custom.reikocars.show_moving")
-                : !hasCurrent() ? Component.translatable("custom.reikocars.show_flat") : null;
+                : plays && !hasCurrent() ? Component.translatable("custom.reikocars.show_flat") : null;
         if (no != null) {
             player.displayClientMessage(no, true);
             return false;
         }
         show(on);
-        if (on) {
+        if (on && plays) {
             int radio = radioState();
             if (!CarRadio.on(radio)) {
                 setRadioState(CarRadio.pack(true, CarRadio.source(radio), Math.max(1, CarRadio.volume(radio)), CarRadio.bass(radio)));
@@ -1016,7 +1022,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     private void show(boolean on) {
         setSounds(SHOWING, on);
-        Vec3 at = partPosition(PartSlot.SUBWOOFER);
+        Vec3 at = partPosition(build().has(PartSlot.SUBWOOFER) ? PartSlot.SUBWOOFER : PartSlot.PUMPS);
         level().playSound(null, at.x, at.y, at.z, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.NEUTRAL, 0.5F, 0.7F);
         level().playSound(null, at.x, at.y, at.z, ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 0.35F, on ? 1.3F : 1.1F);
     }
@@ -1033,7 +1039,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** Runs its sound system for a tick, on the server, having gone {@code blocks} in it. */
     private void playSystem(double blocks) {
-        if (sounds(SHOWING) && (!build().has(PartSlot.SUBWOOFER) || blocks > 0.04 || isPassenger() || isOnDyno() || !CarRadio.on(radioState()))) {
+        if (sounds(SHOWING) && (!hasSomethingToShow() || blocks > 0.04 || isPassenger() || isOnDyno() || build().has(PartSlot.SUBWOOFER) && !CarRadio.on(radioState()))) {
             show(false);
         }
         SoundSystem sound = stats().sound;
@@ -1083,7 +1089,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case TRIKE_FRAME -> 1.3F;
             case BUGGY_FRAME, COMPACT_FRAME -> 1.2F;
             case SPORT_FRAME, ROADSTER_FRAME -> 1.12F;
-            case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME -> 0.9F;
+            case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> 0.9F;
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
             case HAULER_FRAME -> 0.7F;
             case MONSTER_FRAME -> 0.62F;
@@ -1373,7 +1379,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case WINCH -> winch.use(player, other);
             case PLOW -> movePlow();
             case LIGHT_BAR -> switchLightBar(player);
-            case SUBWOOFER -> setShowing(player, !isShowing());
+            case SUBWOOFER, PUMPS -> setShowing(player, !isShowing());
             case SLEEPER -> com.reiko.cars.trailer.CamperLife.sleep(player, this);
             default -> {
             }
@@ -1456,8 +1462,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case PLOW -> movePlow();
             case HOP_FRONT, HOP_BACK -> {
                 if (out && canHop()) {
-                    entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | (device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK) | Math.round(Stance.HOP * 16.0F) << 8);
-                    hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, Stance.HOP);
+                    entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | (device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK) | Math.round(stance.nextHop(false) * 16.0F) << 8);
+                    hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, stance.nextHop(false));
                 }
             }
             default -> {
@@ -1472,8 +1478,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         poweredBefore = now;
         for (Device device : new Device[] {Device.HOP_FRONT, Device.HOP_BACK}) {
             if ((came & device.bit()) != 0 && canHop()) {
-                stance.hop(device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK, Stance.HOP);
-                hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, Stance.HOP);
+                float power = stance.nextHop(false);
+                stance.hop(device == Device.HOP_FRONT ? Stance.FRONT : Stance.BACK, power);
+                hopNoise(getControllingPassenger() instanceof Player driver ? driver : null, power);
             }
         }
     }
@@ -2013,7 +2020,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         BuildStats stats = stats();
         if (stanceFor != stats) {
             stanceFor = stats;
-            stance.fit(frame(), stats.front, stats.back);
+            stance.fit(frame(), stats.front, stats.back, stats.punch);
         }
         return stance;
     }
@@ -2042,10 +2049,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         if (hop != 0 && stance.hops() && trailer() == null && towed() == null && !isHeld() && tickCount - lastHop >= 6) {
             lastHop = tickCount;
-            float power = Mth.clamp((hop >> 8) / 16.0F, 0.0F, Stance.HARDEST);
+            float power = Mth.clamp((hop >> 8) / 16.0F, 0.0F, stance.hardest());
             entityData.set(DATA_HOP, (entityData.get(DATA_HOP) >> 16) + 1 << 16 | hop & 255 | Math.round(power * 16.0F) << 8);
             hopNoise(player, power);
-            drain(0.02F);
+            drain(0.02F * stats().pumpThirst);
             if (power >= Stance.HARDEST) {
                 com.reiko.cars.advancement.CarAdvancements.award(player, "hop");
             }

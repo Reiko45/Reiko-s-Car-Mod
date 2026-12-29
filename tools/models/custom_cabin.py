@@ -253,7 +253,8 @@ def edges(m, d, extra=()):
     """The gaps round it, and creases."""
     s = d.size
     sh = M.Shade("zy", -70, 0, 70, 60, facing=0.45)
-    sh.seam([(d.z0 + 0.1, s.belt), (d.z0 + 0.1, s.sill + 1.8), (d.z1 - 0.1, s.sill + 1.8), (d.z1 - 0.1, s.belt)])
+    if not (d.fixed and d.cabin.coupe):  # (that's all one piece with what's behind it)
+        sh.seam([(d.z0 + 0.1, s.belt), (d.z0 + 0.1, s.sill + 1.8), (d.z1 - 0.1, s.sill + 1.8), (d.z1 - 0.1, s.belt)])
     for pts in extra:
         sh.line([(a, b + 0.5) for a, b in pts], (141, 141, 141), 0.5)
         sh.line(pts, (108, 108, 108), 0.5)
@@ -271,6 +272,12 @@ def card(m, d, mat=None, arm=None):
     if d.cabin.coach and not d.front:  # there's a wall there, not a door: a heater runs along the bottom of it
         m.box("trim", x, s.floor + 0.2, d.z0 + 0.6, x + 1.0, s.floor + 2.0, d.z1 - 0.6, M.on(M.steel, M.slats((150, 153, 160), (60, 62, 68), 0.75, 0.3)), name="heater", split=13)
         return
+    if d.fixed:  # a coupe's: an armrest let into the side for whoever's in the back, and an ashtray in it
+        if mat is None:
+            m.box("trim", x, y0 + 5.2, d.z0 + 1.0, x + 0.18, y1 - 0.5, d.z1 - 1.0, {"*": hide(MAIN, tone=0.8), "east": hide(INSERT, puff=0.08)}, name="door_insert", split=13)
+        m.box("trim", x, y0, d.z0 + 1.4, x + 1.5, y0 + 4.6, d.z1 - 0.6, arm or hide(MAIN), name="armrest", split=13)
+        m.box("trim", x + 0.4, y0 + 4.6, zc - 1.0, x + 1.2, y0 + 4.85, zc + 0.8, M.chrome, name="ashtray")
+        return
     if mat is None:  # upholstered: with a panel let into it, over the armrest
         m.box("trim", x, y0 + 3.5, d.z0 + 1.6, x + 0.18, y1 - 0.7, d.z1 - 1.6, {"*": hide(MAIN, tone=0.8), "east": hide(INSERT, puff=0.08)}, name="door_insert", split=13)
     m.box("trim", x, y0 + 4.2, zc - 3.4, x + 1.1, y0 + 5.0, zc + 2.8, arm or hide(MAIN), name="armrest")
@@ -279,7 +286,7 @@ def card(m, d, mat=None, arm=None):
 
 
 def handle(m, d, mat=None, y=None, L=2.6, front=False):
-    if d.cabin.coach and not d.front:
+    if d.fixed:
         return
     s = d.size
     y = s.belt - 2.4 if y is None else y
