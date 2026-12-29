@@ -19,6 +19,9 @@ public final class TrailerFrame {
     private static final Map<TrailerType, TrailerFrame> ALL = new EnumMap<>(TrailerType.class);
     /** How long the tandem's bed is: what parts say they hold is for one that long. */
     private static final float ORDINARY = 76.0F;
+    /** Of what a tractor's tools do (their stat {@code tool}): the first that needs a chassis to itself, and what's too tall for anything but a tractor's arms. */
+    static final float FIRST_ON_CHASSIS = 10.0F;
+    private static final float POSTS = 9.0F;
 
     public final TrailerType type;
     /** Whether it goes on a tow ball, rather than a fifth wheel. */
@@ -96,11 +99,21 @@ public final class TrailerFrame {
 
     /** Whether it has {@code slot} at all: a small one has room for only one axle. */
     public boolean has(PartSlot slot) {
-        return (slot.kind.group == PartKind.Group.TRAILER || slot.kind == PartKind.RIM || slot.kind == PartKind.TIRE) && !places(slot.id()).isEmpty();
+        return (slot.kind.group == PartKind.Group.TRAILER || slot.kind.group == PartKind.Group.IMPLEMENT || slot.kind == PartKind.RIM || slot.kind == PartKind.TIRE) && !places(slot.id()).isEmpty();
     }
 
     /** Whether {@code part} is the right sort: a tongue jack's no use on a semi trailer, and a motorcycle's wheels on none. */
     public boolean goesOn(CustomPart part) {
+        if (type.isImplement()) {
+            return part.isFarm() && switch (part.kind()) {
+                case COUPLER -> type.isCarried() == (part.stat("pins") == 1.0F);
+                case TOOL -> part.stat("tool") >= FIRST_ON_CHASSIS == (type == TrailerType.FIELD_CHASSIS_FRAME) && (part.stat("tool") != POSTS || type.isCarried());
+                default -> true;
+            };
+        }
+        if (part.isFarm()) {
+            return false;
+        }
         return !part.isBike() && (part.kind() != PartKind.COUPLER && part.kind() != PartKind.JACK || part.stat("hitch") > 0.0F != ball);
     }
 
@@ -173,11 +186,14 @@ public final class TrailerFrame {
                 on++;
             }
         }
-        return sum / on;
+        return on == 0 ? 0.0F : sum / on; // (one that's carried has none)
     }
 
     /** Whether a stand's needed under corner {@code corner}: at the front till it has a jack to stand on, and at the back till it has its wheels. */
     boolean needsStand(Build build, int corner) {
+        if (axles.length == 0) {
+            return false;
+        }
         if (corner < 2) {
             return !build.has(PartSlot.JACK);
         }
@@ -193,6 +209,11 @@ public final class TrailerFrame {
     /** Where the head of the stand under corner {@code corner} goes: x, y, z. */
     float[] stand(int corner) {
         float side = corner % 2 == 0 ? -1.0F : 1.0F;
+        if (type == TrailerType.DRAWN_BAR_FRAME) {
+            return new float[] {side * width * 0.5F, floor - 1.6F, corner < 2 ? -9.0F : 9.0F};
+        } else if (type.isImplement()) {
+            return new float[] {side * 9.0F, floor - 3.4F, corner < 2 ? front + 3.0F : back - 3.0F};
+        }
         boolean low = type == TrailerType.LOWBOY_TRAILER_FRAME;
         float z = corner < 2 ? front + 6.0F : Math.min(back, axles[0] - wheel - 3.0F);
         float under = floor - (ball ? type == TrailerType.LONG_TRAILER_FRAME ? 4.8F : 3.9F : low ? 5.4F : type == TrailerType.SEMI_TRAILER_FRAME ? 4.2F : 5.6F);

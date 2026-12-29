@@ -39,7 +39,9 @@ public final class BuildStats {
         /** What an engine built by hand still needs before it's one. */
         UNFINISHED,
         /** It's half a car, or it's been cut open and not welded up again: at the roof, or in the middle. */
-        HALF, ROOF_CUT, FRAME_CUT
+        HALF, ROOF_CUT, FRAME_CUT,
+        /** A tool that's turned by the tractor needs a tongue with a shaft along it; and a drive to all four wheels, a front axle that's driven. */
+        NEEDS_SHAFT, NEEDS_DRIVEN_AXLE
     }
 
     /** What it's all on. */
@@ -125,6 +127,8 @@ public final class BuildStats {
     public final SoundSystem sound;
     /** All of it in one number: about 100 for an ordinary finished car. */
     public final int score;
+    /** On a tractor or a combine: the horsepower it can put into what it's pulling through a field, with the weight and the tires it has. */
+    public final double drawbar;
     /** What its tracks, its hull, its monstrous wheels or its jet do for it. */
     public final WildStats wild;
     /** Its battery pack, or null if it has a fuel tank; and what an electric motor does for its engine, or an engine for its electric motor, or null. */
@@ -186,6 +190,9 @@ public final class BuildStats {
                 + (build.has(PartSlot.DOOR_FL) && build.has(PartSlot.DOOR_FR) ? 0.0 : 0.02);
         if (bike) { // most of it's the rider, sat out in the wind; a fairing's what helps
             bluff = 0.5;
+            open = 0.0;
+        } else if (frame.farm) { // as tall as it is, and as much out in the wind as it was made to be
+            bluff /= 1.6;
             open = 0.0;
         }
         double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
@@ -262,7 +269,7 @@ public final class BuildStats {
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
             // (On two wheels, it's the front one that stops you.)
-            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (bike ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
+            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (frame.farm ? 0.5 : bike ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
         }
         this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip);
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
@@ -299,16 +306,19 @@ public final class BuildStats {
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-        this.drivesFront = drive != null && !bike && (across || !drive.id().startsWith("drive_rear"));
-        this.drivesRear = drive != null && (across || !drive.is("drive_front"));
+        boolean combine = frame.type == com.reiko.cars.car.CarType.COMBINE_FRAME;
+        boolean four = drive != null && drive.stat("four") > 0.0F;
+        this.drivesFront = drive != null && !bike && (frame.farm ? combine || four : across || !drive.id().startsWith("drive_rear"));
+        this.drivesRear = drive != null && (frame.farm ? !combine || four : across || !drive.is("drive_front"));
+        this.drawbar = frame.farm ? wheelPower * holds(build, combine, four) : 0.0;
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
-        this.storageRows = Mth.clamp((int) sums.rows, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
+        this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
         this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
-        this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : hauler ? 0.35 : 0.0) + Math.min(0.3, helped / 1500.0), 0.0, 1.0);
+        this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : frame.farm ? 0.4 : hauler ? 0.35 : 0.0) + Math.min(0.3, helped / 1500.0), 0.0, 1.0);
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
                 * (float) Math.sqrt(electric ? spins : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
@@ -318,7 +328,7 @@ public final class BuildStats {
         this.sound = new SoundSystem(build);
         this.problems = problems(frame, build);
         this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
-                : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
+                : frame.farm ? (int) Math.round(45.0 * topSpeed / 0.5 + 55.0 * Math.pow(drawbar / 110.0, 0.6)) : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
     }
 
     /** Everything that adds up over the whole car. */
@@ -362,6 +372,19 @@ public final class BuildStats {
                 }
             }
         }
+    }
+
+    /** How much of its power a tractor gets into the ground: the tires that drive it, what's in its hubs, the weight on it, and whether its front wheels help. */
+    private static double holds(Build build, boolean combine, boolean four) {
+        double bite = 0.0;
+        double heavy = 0.0;
+        for (int i = 0; i < 4; i++) {
+            boolean drives = i < 2 == combine;
+            bite += drives ? (stat(build, PartSlot.TIRES.get(i), "bite") + stat(build, PartSlot.RIMS.get(i), "bite")) / 2.0 : 0.0;
+            heavy += stat(build, PartSlot.RIMS.get(i), "weight") * 0.5;
+        }
+        heavy += stat(build, PartSlot.FRONT_BUMPER, "weight") * 2.0;
+        return Mth.clamp(0.35 + 0.55 * bite + (four ? 0.2 : 0.0) + stat(build, PartSlot.REAR_SUSPENSION, "hubs") + Math.min(0.2, 0.05 * heavy) + stat(build, PartSlot.DIFFERENTIAL, "bites"), 0.1, 1.5);
     }
 
     private static Stance.End moves(Build build, PartSlot slot) {
@@ -422,6 +445,11 @@ public final class BuildStats {
                 Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot().displayName(), problem.slot(), Reason.UNFINISHED)));
             }
         }
+        CustomPart drive = build.part(PartSlot.DRIVETRAIN);
+        if (frame.farm && drive != null && drive.stat("four") > 0.0F && frame.type != com.reiko.cars.car.CarType.COMBINE_FRAME && build.has(PartSlot.FRONT_SUSPENSION)
+                && build.part(PartSlot.FRONT_SUSPENSION).stat("drives") <= 0.0F) {
+            out.add(new Problem(drive.displayName(), PartSlot.FRONT_SUSPENSION, Reason.NEEDS_DRIVEN_AXLE));
+        }
         return List.copyOf(out);
     }
 
@@ -452,6 +480,9 @@ public final class BuildStats {
                             Math.round(wheelPower)));
         } else {
             out.add(Component.translatable("custom.reikocars.weight", Math.round(mass)));
+        }
+        if (drawbar > 0.0 && score > 0) {
+            out.add(Component.translatable("custom.reikocars.drawbar", Math.round(drawbar)));
         }
         if (score > 0) {
             CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();

@@ -132,6 +132,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> STRETCHER = register("car.stretcher");
     public static final Supplier<SoundEvent> DECK_MOVE = register("car.deck_move");
 
+    // Tools working a field: earth turning over, seed running down, grass and corn being cut, hay being packed; and a bale coming down.
+    public static final Supplier<SoundEvent> FIELD_SOIL = register("farm.soil");
+    public static final Supplier<SoundEvent> FIELD_SOW = register("farm.sow");
+    public static final Supplier<SoundEvent> FIELD_MOW = register("farm.mow");
+    public static final Supplier<SoundEvent> FIELD_BALE = register("farm.bale");
+    public static final Supplier<SoundEvent> FIELD_HARVEST = register("farm.harvest");
+    public static final Supplier<SoundEvent> BALE_DROP = register("farm.bale_drop");
+
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
 

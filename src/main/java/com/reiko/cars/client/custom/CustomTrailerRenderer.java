@@ -65,7 +65,7 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
         // The ball's bar points into the truck, which may be turned from the trailer.
         float mount = tractor == null ? 0.0F : Mth.wrapDegrees(Mth.rotLerp(partialTick, tractor.yRotO, tractor.getYRot()) - entityYaw) * Mth.DEG_TO_RAD;
         double distance = Math.sqrt(entityRenderDispatcher.distanceToSqr(trailer));
-        look.drawTrailer(pose, buffers, trailer.build(), trailer.color(), distance, tractor == null, new Moving(frame, open, trailer.jackUp(partialTick), tractor != null, mount),
+        look.drawTrailer(pose, buffers, trailer.build(), trailer.color(), distance, tractor == null, new Moving(frame, open, trailer.jackUp(partialTick), tractor != null, mount, trailer, partialTick),
                 trailer.wheelAngle(partialTick), trailer.lightsOn(), tractor != null && CarSignals.lit(tractor, true), tractor != null && CarSignals.lit(tractor, false), light);
         if (trailer.full() > 0.0F && distance < LOAD_DISTANCE && trailer.showsLoad()) {
             drawLoad(trailer, frame, pose, buffers, light);
@@ -75,7 +75,12 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
     }
 
     /** How its moving pieces are: its gate {@code open} (0 to 1), its jack up (0 to 1), and the ball it's on turned by {@code mount}. */
-    private record Moving(TrailerFrame frame, float open, float jack, boolean hitched, float mount) implements CustomCarModel.Moves {
+    private record Moving(TrailerFrame frame, float open, float jack, boolean hitched, float mount, CustomTrailer trailer, float partialTick) implements CustomCarModel.Moves {
+        @Override
+        public float open(com.reiko.cars.custom.Leaf.Opens what) {
+            return what.isFarm() ? trailer.implement().of(what, partialTick) : 0.0F;
+        }
+
         @Override
         public boolean pose(CustomCarModel.Mover mover, PoseStack pose) {
             switch (mover.slot()) {

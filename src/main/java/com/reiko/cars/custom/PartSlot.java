@@ -186,7 +186,20 @@ public enum PartSlot {
     NOOK(PartKind.NOOK, false),
     COUNTER(PartKind.COUNTER, false),
     MENU_BOARD(PartKind.MENU_BOARD, false),
-    AWNING(PartKind.AWNING, false);
+    AWNING(PartKind.AWNING, false),
+    // Only on a tractor or a combine: what's slung under its middle, what that blows its clippings into, and a combine's insides.
+    BELLY(PartKind.BELLY, false),
+    BAGGER(PartKind.BAGGER, false),
+    THRESHER(PartKind.THRESHER, false),
+    GRAIN_TANK(PartKind.GRAIN_TANK, false),
+    AUGER(PartKind.AUGER, false),
+    STRAW_GEAR(PartKind.STRAW_GEAR, false),
+    GUIDANCE(PartKind.GUIDANCE, false),
+    // And only on what they pull and carry.
+    TOOL(PartKind.TOOL, true),
+    HOPPER(PartKind.HOPPER, false),
+    WINGS(PartKind.WINGS, false),
+    FINISHER(PartKind.FINISHER, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -257,6 +270,23 @@ public enum PartSlot {
         };
     }
 
+    /** What must be on a tractor or a combine before this can be. */
+    List<PartSlot> farmNeeds() {
+        return switch (this) {
+            case HEADLIGHTS, HOOD, SKIRTS, ORNAMENT -> List.of(FRONT_END);
+            case WINDSHIELD, ROOF, MIRRORS, TAILLIGHTS, FENDERS, FRONT_BUMPER, GUIDANCE, LIGHT_BAR -> List.of();
+            case DOOR_FL, DOOR_FR -> List.of(ROOF);
+            case TOW_GEAR -> List.of(REAR_SUSPENSION);
+            case PLOW -> List.of(FRONT_SUSPENSION);
+            case BELLY -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
+            case BAGGER -> List.of(BELLY);
+            case AUGER -> List.of(GRAIN_TANK);
+            case STRAW_GEAR -> List.of(THRESHER);
+            case DRIVETRAIN -> List.of(TRANSMISSION);
+            default -> needs();
+        };
+    }
+
     /** What must be on the car before this can be. (On a frame, {@link FrameKind#needs} is what to ask: a motorcycle's go together differently.) */
     public List<PartSlot> needs() {
         return switch (this) {
@@ -314,7 +344,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL -> false;
             default -> true;
         };
     }

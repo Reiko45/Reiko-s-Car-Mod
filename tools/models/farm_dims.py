@@ -112,7 +112,7 @@ def places(t):
             del out[k]
         out |= {k: whole for k in ("skirts", "thresher", "grain_tank", "auger", "straw_gear", "plow")}
     else:
-        out |= {k: whole for k in ("tow_gear", "belly", "bagger")}
+        out |= {k: whole for k in ("skirts", "tow_gear", "belly", "bagger")}
         out["plow"] = whole
         out["snow_plow"] = [("", 0, 0, t.end - 1.0, False, False)]  # (the ones trucks have)
         out["ornament"] = [("", 0, t.yn + 0.1, t.nose + 1.6, False, False)]

@@ -51,6 +51,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     private static final EntityDataAccessor<Build> DATA_BUILD = SynchedEntityData.defineId(CustomTrailer.class, ModDataSerializers.BUILD);
     /** What's on it, in kilograms, and how full it looks: 0 to 100. */
     private static final EntityDataAccessor<Integer> DATA_LOAD = SynchedEntityData.defineId(CustomTrailer.class, EntityDataSerializers.INT);
+    /** What a farm tool's doing: see {@link com.reiko.cars.farm.Implement}. */
+    private static final EntityDataAccessor<Integer> DATA_WORK = SynchedEntityData.defineId(CustomTrailer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> DATA_FULL = SynchedEntityData.defineId(CustomTrailer.class, EntityDataSerializers.BYTE);
 
     /** What a finished trailer weighs with something in it, which is what pulling one is worked out from. */
@@ -76,6 +78,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     private int rattle;
     private boolean warned;
     private final Rust.Brushing brushing = new Rust.Brushing();
+    private final com.reiko.cars.farm.Implement implement = new com.reiko.cars.farm.Implement(this);
     // On a client: how far it's swinging from side to side behind what's pulling it.
     private float sway;
     private float swayO;
@@ -93,6 +96,32 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         builder.define(DATA_BUILD, Build.EMPTY);
         builder.define(DATA_LOAD, 0);
         builder.define(DATA_FULL, (byte) 0);
+        builder.define(DATA_WORK, 0);
+    }
+
+    // ---- a farm tool's work ----
+
+    /** What it does behind a tractor, if it's a frame for that. */
+    public com.reiko.cars.farm.Implement implement() {
+        return implement;
+    }
+
+    public int workFlags() {
+        return entityData.get(DATA_WORK);
+    }
+
+    public void setWorkFlags(int flags) {
+        entityData.set(DATA_WORK, flags);
+    }
+
+    /** Tells everyone how much is in its tank. */
+    public void syncTank() {
+        syncFluid();
+    }
+
+    @Override
+    public Leaf.Openings openings() {
+        return trailerType().isImplement() ? what -> implement.of(what, 1.0F) : Leaf.Openings.SHUT;
     }
 
     // ---- what's on it ----
@@ -122,6 +151,9 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         }
         sizeTank();
         weigh();
+        if (trailerType().isImplement() && !build.has(PartSlot.TOOL)) {
+            implement.spill(this);
+        }
     }
 
     /** Makes its tank as big as the one that's on it. */
@@ -384,9 +416,19 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     @Override
     public void tick() {
         super.tick();
+        boolean farm = trailerType().isImplement();
         if (level().isClientSide) {
             animate();
+            if (farm) {
+                implement.clientTick();
+            }
             return;
+        }
+        if (farm) {
+            if (!isPassenger() && implement.isDown()) {
+                implement.unhitched();
+            }
+            implement.serverTick();
         }
         if (!isPassenger()) {
             rolled = 0.0;
@@ -523,6 +565,14 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         item.setDeltaMovement((random.nextDouble() - 0.5) * 0.3, 0.3, (random.nextDouble() - 0.5) * 0.3);
         level().addFreshEntity(item);
         tellDriver(Component.translatable("custom_trailer.reikocars.spilled", name));
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide && reason.shouldDestroy() && trailerType().isImplement()) {
+            implement.spill(this);
+        }
+        super.remove(reason);
     }
 
     /** (They did say, about the propane.) */
@@ -824,6 +874,9 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         super.addAdditionalSaveData(tag);
         Build.CODEC.encodeStart(NbtOps.INSTANCE, build()).result().ifPresent(saved -> tag.put("Build", saved));
         tag.putBoolean("GateOpen", gateOpen);
+        if (trailerType().isImplement()) {
+            implement.save(tag);
+        }
     }
 
     @Override
@@ -834,6 +887,9 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         sizeTank();
         super.readAdditionalSaveData(tag);
         gateOpen = tag.getBoolean("GateOpen");
+        if (trailerType().isImplement()) {
+            implement.load(tag);
+        }
         refreshDimensions();
         weigh();
     }

@@ -31,7 +31,13 @@ public enum TrailerType {
     LONG_TRAILER_FRAME(      Hitch.BALL,        6.75f,   2.125f,  1.075f,  0x2B2E33),
     GOOSENECK_TRAILER_FRAME( Hitch.FIFTH_WHEEL, 7.0f,    2.125f,  1.25f,   0x2B2E33),
     SEMI_TRAILER_FRAME(      Hitch.FIFTH_WHEEL, 9.0f,    2.125f,  1.3f,    0x2B2E33),
-    LOWBOY_TRAILER_FRAME(    Hitch.FIFTH_WHEEL, 10.625f, 2.125f,  0.98125f,  0x2B2E33);
+    LOWBOY_TRAILER_FRAME(    Hitch.FIFTH_WHEEL, 10.625f, 2.125f,  0.98125f,  0x2B2E33),
+
+    // And the ones for what a tractor works with: a bar it carries on its own hitch, one that's pulled, and a frame for bigger machines
+    // (see com.reiko.cars.farm).
+    THREE_POINT_BAR_FRAME(   Hitch.FARM,        1.5f,    2.4f,    1.4f,    0x2B2E33),
+    DRAWN_BAR_FRAME(         Hitch.FARM,        2.6f,    2.6f,    1.6f,    0x2B2E33),
+    FIELD_CHASSIS_FRAME(     Hitch.FARM,        2.9f,    2.3f,    2.0f,    0x2B2E33);
 
     /** The ones that come finished, from a Car Workbench. */
     public static final TrailerType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(TrailerType[]::new);
@@ -41,7 +47,9 @@ public enum TrailerType {
         /** A semi's fifth wheel: the trailer's kingpin sits on it. */
         FIFTH_WHEEL,
         /** A tow ball behind a pickup or SUV: the trailer's coupler sits on it. */
-        BALL
+        BALL,
+        /** The back of a farm tractor: its drawbar, or the arms of its three-point hitch. */
+        FARM
     }
 
     // The semi trailers' frame, in pixels: the kingpin's distance ahead of the middle and height, the axles' distance
@@ -52,6 +60,8 @@ public enum TrailerType {
     private static final int SEMI_WHEEL_RADIUS = 8;
     /** A tow ball's height, in pixels: every pickup and SUV's ball is at this height, so any bumper-pull fits any. */
     public static final int BALL_HEIGHT = 10;
+    /** And a tractor's drawbar's. */
+    public static final int DRAWBAR_HEIGHT = 8;
     /** The longest trailer's length: how far out to look for trailers whose body may reach something. */
     public static final float MAX_LENGTH = 10.625f;
 
@@ -112,6 +122,16 @@ public enum TrailerType {
         return custom;
     }
 
+    /** What a tractor works a field with: see {@link com.reiko.cars.farm}. */
+    public boolean isImplement() {
+        return hitch == Hitch.FARM;
+    }
+
+    /** One that a tractor carries, clear of the ground, on the arms of its hitch: it doesn't roll along behind. */
+    public boolean isCarried() {
+        return this == THREE_POINT_BAR_FRAME;
+    }
+
     /** A semi trailer, which hitches to a fifth wheel. */
     public boolean isSemiTrailer() {
         return hitch == Hitch.FIFTH_WHEEL;
@@ -124,7 +144,7 @@ public enum TrailerType {
 
     /** Freight: a trailer whose load pays the Trucker job (not a camper). */
     public boolean isFreight() {
-        return !camper;
+        return !camper && !isImplement();
     }
 
     /** How far the coupler (or kingpin) is ahead of the trailer's middle. */
@@ -138,7 +158,7 @@ public enum TrailerType {
 
     /** The coupler's height above the ground: the height of the fifth wheel or tow ball it sits on. */
     public double couplerHeight() {
-        return (hitch == Hitch.BALL ? BALL_HEIGHT : KINGPIN_HEIGHT) / 16.0;
+        return (hitch == Hitch.FARM ? DRAWBAR_HEIGHT : hitch == Hitch.BALL ? BALL_HEIGHT : KINGPIN_HEIGHT) / 16.0;
     }
 
     /** How far behind the trailer's middle its axles are (midway between the two): the point the trailer pivots on. */
@@ -155,13 +175,13 @@ public enum TrailerType {
         return switch (this) {
             case CAMPER, LIVESTOCK_TRAILER -> 6 / 16.0;
             case FIFTH_WHEEL_CAMPER -> 7 / 16.0;
-            default -> (custom ? com.reiko.cars.custom.TrailerFrame.of(this).wheel : SEMI_WHEEL_RADIUS) / 16.0;
+            default -> (custom ? Math.max(1.0F, com.reiko.cars.custom.TrailerFrame.of(this).wheel) : SEMI_WHEEL_RADIUS) / 16.0;
         };
     }
 
     /** The trailer can swing at most this far round from straight behind what's pulling it, in degrees. */
     public float maxArticulation() {
-        return hitch == Hitch.BALL ? 85.0F : 100.0F;
+        return isCarried() ? 0.0F : hitch == Hitch.FARM ? 75.0F : hitch == Hitch.BALL ? 85.0F : 100.0F;
     }
 
     /** The width (and depth) of each of the trailer's end parts, which cover its length beyond the hitbox. */

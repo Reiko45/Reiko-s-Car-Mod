@@ -660,6 +660,10 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         if (folded) {
             yaw = tractor.getYRot() + Math.copySign(type.maxArticulation(), relative);
         }
+        if (type.isCarried()) {
+            yaw = tractor.getYRot(); // held up by the tractor's own arms, it goes where they do
+            folded = false;
+        }
         yaw = getYRot() + Mth.wrapDegrees(yaw - getYRot()); // keep turning smoothly, never jumping by 360
         Vec3 direction = fromYaw(yaw);
         double couplerToAxle = type.couplerForward() + axleBack();

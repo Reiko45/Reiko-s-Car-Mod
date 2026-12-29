@@ -126,6 +126,7 @@ def imp_axle(m, t):
     if t.kind == "drawn":
         for q in (-1, 1):
             P.tube(m, "trim", (q * (x - 5.4), y, z), (q * (x + 0.4), y, z), 0.9, CAST, 8, "spindle", "spin")
+            m.box("trim", q * (x - 4.8) - 0.5, y - 0.4, z - 1.0, q * (x - 4.8) + 0.5, BAR + 1.6, z + 1.0, STEEL, name="wheel_slide")  # (inside the frame's leg, till that's lifted)
     else:
         m.box("body", -x + 2.6, y - 1.1, z - 1.1, x - 2.6, y + 1.1, z + 1.1, EDGED, name="axle", split=16)
         for q in (-1, 1):

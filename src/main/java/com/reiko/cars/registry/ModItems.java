@@ -56,6 +56,16 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
     public static final DeferredItem<BlockItem> TIRE_STACK = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_STACK);
     public static final DeferredItem<BlockItem> CORRUGATED_FENCE = ITEMS.registerSimpleBlockItem(ModBlocks.CORRUGATED_FENCE);
+    /** What comes off a field, loose or in bales. */
+    public static final DeferredItem<Item> GRASS_CLIPPINGS = ITEMS.registerSimpleItem("grass_clippings");
+    public static final DeferredItem<Item> LOOSE_HAY = ITEMS.registerSimpleItem("loose_hay");
+    public static final DeferredItem<Item> STRAW = ITEMS.registerSimpleItem("straw");
+    public static final DeferredItem<BlockItem> MEADOW_BALE = ITEMS.registerSimpleBlockItem(ModBlocks.MEADOW_BALE);
+    public static final DeferredItem<BlockItem> STRAW_BALE = ITEMS.registerSimpleBlockItem(ModBlocks.STRAW_BALE);
+    public static final DeferredItem<BlockItem> ROUND_HAY_BALE = ITEMS.registerSimpleBlockItem(ModBlocks.ROUND_HAY_BALE, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> ROUND_WHEAT_BALE = ITEMS.registerSimpleBlockItem(ModBlocks.ROUND_WHEAT_BALE, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> ROUND_STRAW_BALE = ITEMS.registerSimpleBlockItem(ModBlocks.ROUND_STRAW_BALE, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> MOWN_GRASS = ITEMS.registerSimpleBlockItem(ModBlocks.MOWN_GRASS);
     /** A custom car on paper, to share and to build from; or a blank one. */
     public static final DeferredItem<com.reiko.cars.custom.BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
             () -> new com.reiko.cars.custom.BlueprintItem(new Item.Properties().stacksTo(16)));

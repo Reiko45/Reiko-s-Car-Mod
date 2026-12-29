@@ -175,6 +175,11 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
     public static final ModConfigSpec.BooleanValue PLOWS;
+    public static final ModConfigSpec.BooleanValue FIELD_WORK;
+    public static final ModConfigSpec.BooleanValue TRAMPLES;
+    public static final ModConfigSpec.BooleanValue HAY_DRIES;
+    public static final ModConfigSpec.DoubleValue GRASS_REGROWS;
+    public static final ModConfigSpec.BooleanValue BALES_FEED;
     public static final ModConfigSpec.BooleanValue CRUSHING;
     public static final ModConfigSpec.BooleanValue CRUSH_ANYONES;
     public static final ModConfigSpec.BooleanValue JET_BLAST;
@@ -839,6 +844,24 @@ public final class CarsConfig {
         SIRENS_SCARE = builder
                 .comment("Whether animals and villagers get out of the way of a custom car with its siren on.")
                 .define("sirensScare", true);
+        builder.pop();
+
+        builder.push("farming");
+        FIELD_WORK = builder
+                .comment("Whether custom tractors, combines and what they pull work the ground: plow, sow, mow, bale, harvest and dig.")
+                .define("fieldWork", true);
+        TRAMPLES = builder
+                .comment("Whether a tractor's hardest, narrowest wheels (cleated steel ones, and rice tires) break some of the crops they run over.")
+                .define("trampling", true);
+        HAY_DRIES = builder
+                .comment("Whether cut grass left lying in the sun dries into hay by itself. (Raked up, it does at once.)")
+                .define("hayDries", true);
+        GRASS_REGROWS = builder
+                .comment("How long mown grass takes to grow again, in random ticks, on average: 1 is about a minute, 8 about nine.")
+                .defineInRange("grassRegrows", 8.0, 1.0, 10000.0);
+        BALES_FEED = builder
+                .comment("Whether animals near a round bale of hay or wheat eat from it, and have young, until there are 14 of them about.")
+                .define("balesFeedAnimals", true);
         builder.pop();
 
         SPEC = builder.build();

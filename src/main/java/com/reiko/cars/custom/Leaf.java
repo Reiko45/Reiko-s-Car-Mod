@@ -29,7 +29,13 @@ public final class Leaf {
         /** Not so much open as gone: an engine's belt, once it's snapped; and its plugs, which in a car can come out one by one, so they're drawn one by one there. */
         BELT, PLUGS,
         /** What shuts a counter, up while it's open for business; and an awning, out while it's camped. See the home package. */
-        HATCH, AWNING;
+        HATCH, AWNING,
+        /** On a tractor or a combine (see the farm package): how far up its hitch's arms are, what's in front of it, and what's slung under it. */
+        HITCH, FRONT_TOOL, DECK,
+        /** How far out a combine's auger is; how far round its reel is; and how far open the flap on a stack is. */
+        AUGER, REEL, RAIN_CAP,
+        /** On what a tractor pulls: how far up out of the ground it is, how far its wings are folded, how far round what turns on it is, and how far open its back is. */
+        IMPLEMENT, WINGS, WORKS, GAPE;
 
         public static final Opens[] ALL = values();
 
@@ -37,6 +43,11 @@ public final class Leaf {
         @Nullable
         public static Opens door(@Nullable PartSlot slot) {
             return slot == null || slot.kind != PartKind.DOOR ? null : ALL[slot.ordinal() - PartSlot.DOOR_FL.ordinal()];
+        }
+
+        /** Whether it's something on a farm: those go by what's being done with them, and not by a hand on them. */
+        public boolean isFarm() {
+            return ordinal() >= HITCH.ordinal() && ordinal() <= GAPE.ordinal();
         }
 
         public boolean isDoor() {

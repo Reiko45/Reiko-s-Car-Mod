@@ -144,7 +144,20 @@ public enum PartKind {
     NOOK(Group.CAMPER, 4, false),
     COUNTER(Group.CAMPER, 4, false),
     MENU_BOARD(Group.CAMPER, 2, false),
-    AWNING(Group.CAMPER, 2, false);
+    AWNING(Group.CAMPER, 2, false),
+    // What only a tractor or a combine has: see the farm package. (Its blade, its loader and a combine's header are PLOWs, and its hitch is TOW_GEAR.)
+    BELLY(Group.FARM_TOOLS, 4, false),
+    BAGGER(Group.FARM_TOOLS, 2, false),
+    THRESHER(Group.FARM_TOOLS, 6, true),
+    GRAIN_TANK(Group.FARM_TOOLS, 4, false),
+    AUGER(Group.FARM_TOOLS, 4, false),
+    STRAW_GEAR(Group.FARM_TOOLS, 3, false),
+    GUIDANCE(Group.FARM_TOOLS, 1, false),
+    // And what goes on the frames they pull and carry, that nothing else on wheels has.
+    TOOL(Group.IMPLEMENT, 6, true),
+    HOPPER(Group.IMPLEMENT, 4, false),
+    WINGS(Group.IMPLEMENT, 6, false),
+    FINISHER(Group.IMPLEMENT, 4, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -152,7 +165,9 @@ public enum PartKind {
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
-        EMERGENCY;
+        EMERGENCY,
+        /** What moves a tractor or a combine; what's round its driver; what it works with; and what goes on what it pulls. */
+        FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -185,13 +200,19 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + (this == PEGS || this == KICKSTAND ? "" : "bike_") + id());
     }
 
+    /** What a tractor's parts of this kind are called: "Noses", for its front ends. */
+    public Component farmName() {
+        return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
+    }
+
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING
+                && this != GUIDANCE && this != BAGGER;
     }
 
     static PartKind byId(String id) {

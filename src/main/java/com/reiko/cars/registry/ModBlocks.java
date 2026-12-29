@@ -463,6 +463,39 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> CORRUGATED_FENCE = BLOCKS.register("corrugated_fence",
             () -> new net.minecraft.world.level.block.IronBarsBlock(junk(MapColor.METAL)));
 
+    // ---- farming ----
+
+    /** What a mower, and a combine, leaves lying: grass, hay, straw or wheat, for a baler. */
+    public static final DeferredBlock<com.reiko.cars.farm.SwathBlock> SWATH = BLOCKS.register("swath",
+            () -> new com.reiko.cars.farm.SwathBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .strength(0.1F)
+                    .randomTicks()
+                    .noCollission()
+                    .noOcclusion()
+                    .ignitedByLava()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(PushReaction.DESTROY)));
+    /** Grass that's been mown: short, and in stripes if it was mown with a roller. */
+    public static final DeferredBlock<com.reiko.cars.farm.MownGrassBlock> MOWN_GRASS = BLOCKS.register("mown_grass",
+            () -> new com.reiko.cars.farm.MownGrassBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)));
+    public static final DeferredBlock<net.minecraft.world.level.block.HayBlock> STRAW_BALE = BLOCKS.register("straw_bale",
+            () -> new net.minecraft.world.level.block.HayBlock(bale(MapColor.SAND)));
+    public static final DeferredBlock<net.minecraft.world.level.block.HayBlock> MEADOW_BALE = BLOCKS.register("meadow_bale",
+            () -> new net.minecraft.world.level.block.HayBlock(bale(MapColor.TERRACOTTA_LIGHT_GREEN)));
+    /** Rolled up by a round baler: four square ones' worth. Animals eat what isn't straw. */
+    public static final DeferredBlock<com.reiko.cars.farm.RoundBaleBlock> ROUND_HAY_BALE = roundBale("round_hay_bale", MapColor.TERRACOTTA_LIGHT_GREEN, true);
+    public static final DeferredBlock<com.reiko.cars.farm.RoundBaleBlock> ROUND_WHEAT_BALE = roundBale("round_wheat_bale", MapColor.COLOR_YELLOW, true);
+    public static final DeferredBlock<com.reiko.cars.farm.RoundBaleBlock> ROUND_STRAW_BALE = roundBale("round_straw_bale", MapColor.SAND, false);
+
+    private static BlockBehaviour.Properties bale(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.5F).ignitedByLava().sound(SoundType.GRASS);
+    }
+
+    private static DeferredBlock<com.reiko.cars.farm.RoundBaleBlock> roundBale(String name, MapColor color, boolean food) {
+        return BLOCKS.register(name, () -> new com.reiko.cars.farm.RoundBaleBlock(bale(color).noOcclusion().randomTicks(), food));
+    }
+
     private static com.reiko.cars.machining.MachineBlock machine(com.reiko.cars.machining.Machine machine) {
         return new com.reiko.cars.machining.MachineBlock(machine, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_GREEN)

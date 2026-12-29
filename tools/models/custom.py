@@ -513,7 +513,7 @@ def sizes():
     for t in FD.TRACTORS.values():
         frames[t.id] = {
             "farm": True, "bay": t.bay, "wheels": [t.f.r, t.b.r], "wide": [t.f.w, t.b.w], "axles": [t.a, t.z], "nose": t.nose, "tail": t.tail if not t.combine else FD.BODY[1] + 6.0, "cowl": t.cowl, "bulkhead": t.cowl, "front": round(t.end, 3),
-            "width": round(t.wide, 3), "tight": t.tight, "belt": t.yc, "roof": t.roof, "floor": t.floor, "track": t.tf, "hood": [t.yn, t.yc, round(t.cowl - t.nose, 3)], "seats": [[0, t.hips[0], t.hips[1]]], "doors": 2,
+            "width": round(t.wide, 3), "tight": t.tight, "belt": t.yc, "roof": t.roof, "floor": t.floor, "track": t.tf, "rear_track": round(t.tr, 3), "hood": [t.yn, t.yc, round(t.cowl - t.nose, 3)], "seats": [[0, t.hips[0], t.hips[1]]], "doors": 2,
             "lift": 0.0, "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.places(t).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in FD.tips(t).items()}}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {

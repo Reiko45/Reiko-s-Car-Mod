@@ -72,13 +72,21 @@ public final class PartRecipe implements Recipe<RecipeInput> {
     /** Which of the bench's pages it's on. */
     public PartKind.Group group() {
         CustomPart part = CustomPartItem.of(result);
-        return part != null ? part.group() : result.getItem() instanceof TrailerItem ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
+        return part != null ? part.group() : result.getItem() instanceof TrailerItem trailer && !trailer.trailerType().isImplement() ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
     }
 
     /** Whether it's for a motorcycle, and not for a car. */
     public boolean isBike() {
         CustomPart part = CustomPartItem.of(result);
         return part == null ? result.getItem() instanceof CarItem frame && FrameKind.of(frame.carType()).bike : part.isBike();
+    }
+
+    /** Whose side of the bench it's on: 0 for cars (and trailers), 1 for motorcycles, 2 for tractors and what they pull. */
+    public int side() {
+        CustomPart part = CustomPartItem.of(result);
+        boolean farm = part != null ? part.isFarm() : result.getItem() instanceof CarItem frame ? frame.carType().isFarmFrame()
+                : result.getItem() instanceof TrailerItem trailer && trailer.trailerType().isImplement();
+        return farm ? 2 : isBike() ? 1 : 0;
     }
 
     public boolean isGraded() {
