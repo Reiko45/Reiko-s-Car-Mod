@@ -49,6 +49,11 @@ public final class SoundSystem {
         return fitted;
     }
 
+    /** Whether nobody could tell it from {@code other} with their eyes shut. */
+    public boolean soundsLike(SoundSystem other) {
+        return fitted == other.fitted && highs == other.highs && bass == other.bass;
+    }
+
     public boolean hasBass() {
         return bassWatts > 0.0;
     }

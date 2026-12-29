@@ -91,7 +91,7 @@ public final class HandTools {
     }
 
     /** What a bare hand works. */
-    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR);
+    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER);
 
     @Nullable
     private static Target target;
@@ -234,7 +234,7 @@ public final class HandTools {
         return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
     }
 
-    /** With nothing in hand: a truck's winch, plow or light bar, if that's the nearest thing on it they're pointing at. */
+    /** With nothing in hand: a truck's winch, plow or light bar, or a subwoofer, if that's the nearest thing on it they're pointing at. */
     @Nullable
     private static Target withBareHands(Minecraft minecraft, LocalPlayer player, Vec3 eye, Vec3 way, double reach) {
         for (CustomCar truck : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
@@ -260,6 +260,7 @@ public final class HandTools {
                 yield List.of(Component.translatable(winch.isHandCranked() ? "custom.reikocars.panel.winch_crank" : truck.isReeling() ? "custom.reikocars.panel.winch_stop"
                         : "custom.reikocars.panel.winch_reel"), Component.translatable("custom.reikocars.panel.winch_unhook"));
             }
+            case SUBWOOFER -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
         };

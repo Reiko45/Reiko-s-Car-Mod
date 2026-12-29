@@ -586,6 +586,7 @@ public final class ReikoCarsClient {
             event.setRoll(event.getRoll() + bike.lean((float) event.getPartialTick()) * 0.6F);
         }
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
+        Boom.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {
@@ -599,6 +600,7 @@ public final class ReikoCarsClient {
         }
         keepHosesGoing(minecraft);
         EngineSounds.tick(minecraft);
+        Boom.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }

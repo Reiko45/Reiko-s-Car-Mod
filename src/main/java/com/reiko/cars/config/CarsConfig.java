@@ -149,6 +149,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
     public static final ModConfigSpec.BooleanValue PLOWS;
+    public static final ModConfigSpec.IntValue SOUND_REACH;
+    public static final ModConfigSpec.BooleanValue BASS_ALARMS;
     public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
 
@@ -672,6 +674,12 @@ public final class CarsConfig {
         PLOWS = builder
                 .comment("Whether a snow plow on a custom truck clears snow, and piles it up beside the road.")
                 .define("plows", true);
+        SOUND_REACH = builder
+                .comment("How far off the loudest sound system in a custom car is heard, at most, in blocks. (A plain car radio's heard from 24.)")
+                .defineInRange("soundSystemReach", 64, 8, 128);
+        BASS_ALARMS = builder
+                .comment("Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds.")
+                .define("bassSetsOffAlarms", true);
         MACHINIST_PRACTICE = builder
                 .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
                 .defineInRange("machinistPractice", 1.0, 0.0, 100.0);

@@ -10,6 +10,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.radio.CarRadio;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.registry.ModSounds;
@@ -127,6 +128,10 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** On a client: how far up its plow is, 0 to 1, now and a tick ago. */
     private float plowUp = -1.0F;
     private float plowUpO;
+
+    /** On a client: how far open its trunk is, 0 to 1, now and a tick ago. */
+    private float trunk;
+    private float trunkO;
 
     private final Gearbox gearbox = new Gearbox();
     /** On a client: how fast its engine's turning, for the sound of it. */
@@ -817,6 +822,100 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
     }
 
+    // ---- its sound system ----
+
+    /** Whether it's being shown off: its trunk open, its subwoofer up out of it, and its radio playing whether or not anyone's in it. */
+    public boolean isShowing() {
+        return sounds(SHOWING) && build().has(PartSlot.SUBWOOFER);
+    }
+
+    @Override
+    public boolean playsToNobody() {
+        return isShowing();
+    }
+
+    /** Opens it up to be looked at and listened to, or puts it all away. Whether anything came of it. */
+    public boolean setShowing(ServerPlayer player, boolean on) {
+        if (on == isShowing()) {
+            return false;
+        }
+        Component no = !on ? null : !build().has(PartSlot.SUBWOOFER) ? Component.translatable("custom.reikocars.no_show")
+                : isMoving() || isPassenger() || isOnDyno() ? Component.translatable("custom.reikocars.show_moving")
+                : !hasCurrent() ? Component.translatable("custom.reikocars.show_flat") : null;
+        if (no != null) {
+            player.displayClientMessage(no, true);
+            return false;
+        }
+        show(on);
+        if (on) {
+            int radio = radioState();
+            if (!CarRadio.on(radio)) {
+                setRadioState(CarRadio.pack(true, CarRadio.source(radio), Math.max(1, CarRadio.volume(radio)), CarRadio.bass(radio)));
+                restartRadio();
+            }
+            com.reiko.cars.advancement.CarAdvancements.award(player, "show_off");
+            if (decibels() >= DEAFENING) {
+                com.reiko.cars.advancement.CarAdvancements.award(player, "loudest_system");
+            }
+        }
+        return true;
+    }
+
+    private void show(boolean on) {
+        setSounds(SHOWING, on);
+        Vec3 at = partPosition(PartSlot.SUBWOOFER);
+        level().playSound(null, at.x, at.y, at.z, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.NEUTRAL, 0.5F, 0.7F);
+        level().playSound(null, at.x, at.y, at.z, ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 0.35F, on ? 1.3F : 1.1F);
+    }
+
+    /** What a meter on the driver's seat would say now, with its radio turned to what it is. */
+    public int decibels() {
+        int radio = radioState();
+        return CarRadio.on(radio) ? stats().sound.decibels(CarRadio.volume(radio), CarRadio.bass(radio)) : 0;
+    }
+
+    /** How loud a sound system has to be to be talked about, and to shake other people's cars awake. */
+    private static final int DEAFENING = 140;
+    private static final int RATTLES = 128;
+
+    /** Runs its sound system for a tick, on the server, having gone {@code blocks} in it. */
+    private void playSystem(double blocks) {
+        if (sounds(SHOWING) && (!build().has(PartSlot.SUBWOOFER) || blocks > 0.04 || isPassenger() || isOnDyno() || !CarRadio.on(radioState()))) {
+            show(false);
+        }
+        SoundSystem sound = stats().sound;
+        if (!sound.isFitted() || !CarRadio.on(radioState()) || !isShowing() && !(getPassengers().stream().anyMatch(rider -> rider instanceof Player))) {
+            return;
+        }
+        double turned = CarRadio.volume(radioState()) / (double) CarRadio.MAX_VOLUME;
+        double current = sound.current * (0.1 + 0.9 * turned * turned) * (isElectric() ? 1.0 : 100.0 / Math.max(50.0, stats().battery));
+        if (current > 0.0 && !draw(current)) {
+            setRadioState(radioState() & ~0x100); // that's the battery all but gone: it keeps what it takes to start
+            if (sounds(SHOWING)) {
+                show(false);
+            }
+            tell(Component.translatable("custom.reikocars.show_flat"));
+            return;
+        }
+        if (tickCount % 20 == 0 && sound.hasBass() && turned > 0.0) {
+            level().gameEvent(net.minecraft.world.level.gameevent.GameEvent.NOTE_BLOCK_PLAY, position(), net.minecraft.world.level.gameevent.GameEvent.Context.of(this));
+            int loud = decibels();
+            if (loud >= RATTLES && CarsConfig.get(CarsConfig.BASS_ALARMS)) {
+                double reach = 3.0 + (loud - RATTLES) * 0.4;
+                for (CarEntity car : level().getEntitiesOfClass(CarEntity.class, getBoundingBox().inflate(reach), car -> car != this && car.isLocked())) {
+                    if (random.nextInt(6) == 0) {
+                        com.reiko.cars.car.CarSignals.rattleAlarm(car);
+                    }
+                }
+            }
+        }
+    }
+
+    /** On a client: how far open its trunk is, 0 to 1. */
+    public float trunkOpen(float partialTick) {
+        return Mth.lerp(partialTick, trunkO, trunk);
+    }
+
     @Override
     public float hornPitch() {
         if (build().has(PartSlot.ROOF_EXTRA, "roofext_horns")) {
@@ -1048,6 +1147,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             case WINCH -> winch.use(player, other);
             case PLOW -> movePlow();
             case LIGHT_BAR -> switchLightBar(player);
+            case SUBWOOFER -> setShowing(player, !isShowing());
             default -> {
             }
         }
@@ -1402,6 +1502,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
                 setAddOn(BAR_LIT, false);
             }
         }
+        playSystem(blocks);
         if (running && !isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES) && stats.battery > 0.0) {
             setCharge(charge + (float) (0.008 * stats.charging / stats.battery));
             if (charge <= 0.0F) {
@@ -1577,6 +1678,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }
         turnEngine();
+        trunkO = trunk;
+        trunk = Mth.approach(trunk, isShowing() ? 1.0F : 0.0F, 0.035F);
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
