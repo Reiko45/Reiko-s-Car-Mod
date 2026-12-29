@@ -24,11 +24,15 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 330 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive.
+
+No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
+back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
+it's made of, a **sound system** fills the trunk, and your own **badge** goes on the grille. Then slide it sideways: **drifting** scores points.
 
 A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
