@@ -34,7 +34,7 @@ public final class OffRoadKeys {
     }
 
     public static final KeyMapping LOCKERS = key("lock_diffs", InputConstants.KEY_EQUALS, AtTheWheel.LOCKERS);
-    public static final KeyMapping RANGE = key("low_range", InputConstants.KEY_BACKSLASH, AtTheWheel.RANGE);
+    public static final KeyMapping RANGE = key("low_range", InputConstants.KEY_MINUS, AtTheWheel.RANGE);
     public static final KeyMapping AIR_OUT = key("air_down", InputConstants.KEY_LBRACKET, AtTheWheel.AIR);
     public static final KeyMapping AIR_IN = key("air_up", InputConstants.KEY_RBRACKET, AtTheWheel.AIR);
     public static final List<KeyMapping> KEYS = List.of(LOCKERS, RANGE, AIR_OUT, AIR_IN);

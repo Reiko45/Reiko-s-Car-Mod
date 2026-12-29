@@ -24,7 +24,7 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 500 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 550 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
@@ -102,7 +102,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-More than ninety **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+More than a hundred **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -188,7 +188,7 @@ BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric 
 is the handbrake (pull it in a turn to [drift](#drifting)) and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
 trailer, loads a car onto a car hauler, picks up or drops a car in a tow truck, stops the mail van for the mail, or
 does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren,
-or a custom truck's [light bar](#truck-add-ons), and **I** its winch. **=** locks its differentials, **\\** is low range, and **[** and **]**
+or a custom truck's [light bar](#truck-add-ons), and **I** its winch. **=** locks its differentials, **-** is low range, and **[** and **]**
 let its tires down and pump them up, if it has what that takes (see [Off the road](#off-the-road)). The **left and right arrow
 keys** work the turn signals and the **down arrow** the hazards (see [Turn signals, hazards and alarms](#turn-signals-hazards-and-alarms)).
 **R** opens the [radio](#car-radio) and **N** the [GPS](#gps). In a city bus, **G** opens the doors at a
@@ -642,7 +642,7 @@ heavy a car is, how much rubber it stands on and what tread there is on that all
   on a Beadlock or a Planetary Wheel.
 - **Lock the differentials** with **=**: first the back one, then the front, then neither. An open one gives the most to whichever wheel's
   slipping; locked, both turn together. It turns wider like that.
-- **Low range** is **\\**, at a crawl. It's slow, and pulls as many times harder.
+- **Low range** is **-**, the key beside it, at a crawl. It's slow, and pulls as many times harder.
 - **Dig it out** with a shovel, or hold a **Traction Board** and right-click the car to push two in under the wheels its engine turns. You can lay them
   like any block, too, and drive over mud on them.
 - **Winch it**, or have somebody [tow](#tow-trucks) it.
@@ -822,7 +822,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 20 frames and 428 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 20 frames and 469 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), and 29 to [wire up](#wiring-and-gadgets).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -2229,7 +2229,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 88 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 108 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2260,6 +2260,10 @@ before it (or the one before that) is done.
 | Squeaky Clean | Wash a dirty car clean, at a car wash, a wash bay or with a bucket of water | Reiko's Cars |
 | Fender Bender | Dent a car in a crash | Squeaky Clean |
 | Good as New | Have a car fixed up at a Repair Bench | Fender Bender |
+| Panel Beater | Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint | Reiko's Cars |
+| Dead Flat (goal) | Hammer a dent out so well that it needs no filler | Panel Beater |
+| Show Quality (challenge) | Mend a side with nothing on it less than Flawless; 100 experience | Panel Beater |
+| Good From Afar | Paint over bodywork that is far from good | Panel Beater |
 | Tuned Up | Fit a kit to a car at a Tuning Bench | Good as New |
 | Checkered Flag (goal) | Win a race | Tuned Up |
 | Fresh Paint | Paint a car, or a part of one, at a Paint Booth or with a Spray Gun | Tuned Up |
@@ -2304,6 +2308,9 @@ before it (or the one before that) is done.
 | Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
+| Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
+| Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
+| Wake the Neighbors | Rev a custom car that's louder than anyone would like | Some Assembly Required |
 | Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
 | Fresh Threads | Cover something inside a custom car in upholstery you sewed | Some Assembly Required |
 | Matching Set (goal) | Have everything inside a custom car covered in the same upholstery | Fresh Threads |
@@ -2347,7 +2354,9 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
-`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`) with an
+`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
+`bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
+`sideways`, `drift`, `drift_links`, `doughnuts`, `crushed_car`, `car_crusher`, `amphibious`, `jet_car`, `jet_fast`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes

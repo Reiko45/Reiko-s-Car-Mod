@@ -603,7 +603,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)20 frames$() and over 500 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
+         'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'

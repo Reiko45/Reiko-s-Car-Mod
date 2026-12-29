@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
-## 1.58.0
+## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,
   chrome **stacks** up past the roof, texas-size bumpers, butterfly hoods, bowtie visors, saddle tanks, air cleaners, marker lights and
@@ -18,6 +18,82 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - **79 new parts**, and most of them fit any custom car: put stacks and a big rig's grille on a pickup, or a destination sign on a
   limo. **Train Horns** go on the roof, and carry a long way.
 - Four advancements (Eighteen Wheels, Home Is the Road, The Next Town Over and All Aboard) and two entries in the Car Manual.
+
+## 1.62.0
+
+- **Wire custom cars up yourself.** A **fuse box** and a **switch panel** go under the dash, and a wiring screen joins switches to whatever
+  they're to work, one wire at a time: horns, smoke, lights, doors, the roof, hydraulics and more. The brakes, reverse, the horn button, an
+  open door or the car's key can turn things on too.
+  - **Amps count.** Too much for the fuse and it blows; too big a fuse and the wire burns. There are breakers in the best box.
+  - Four fuse boxes (3 to 12 circuits) and five switch panels (3 to 10 switches), with switches that move, fuses you can see and your own
+    wires hanging between them. Right-click a switch, or hold **\\** and press its number.
+- **Gadgets** to put on the ends of it: six **horns**, from an aooga to a train's; colored **smoke**, ground fog, **bubbles**, and a **smoke
+  screen** that loses mobs behind you; a beacon, a spotlight, rock lights and hideaway strobes; and poppers or motors for the **doors**.
+- **Backup cameras**, with a live picture on the dash and at the side of your screen, lines that bend as you steer, and a beep. One's an old
+  television, one sees in the dark, and one's only a row of lamps.
+- 29 parts on a new tab of the Parts Bench, four items (Wire, Heavy Wire, Fuse and Wire Strippers), and three finished cars in the creative menu
+  with everything wired.
+- Seven advancements, from Live Wire to Mission Control, two entries in the Car Manual, and new settings: `customCars.fusesBlow`, and for each player
+  `backupCameraPicture`, `backupCameraPicturesPerSecond` and `backupCameraOnScreen`.
+- Fixed tire smoke that looked torn to pieces with Fabulous graphics.
+
+## 1.61.0
+
+- **Custom interiors** for custom cars, and motorcycles' saddles:
+  - A **Sewing Machine** makes **upholstery** in your own colors: eight fabrics (cloth, leather, suede, velvet, metal-flake vinyl, plaid,
+    shaggy fur and scales), eight patterns, and any three colors, shown on your own car's seats as you pick them.
+  - Right-click a seat, a door, a dashboard, a steering wheel or a roof with a roll to cover it. Sneak to do the whole inside.
+  - Five new **seats** (Sport, Rally and Low-Back Buckets, Bomber Seats and Captain's Chairs), and closer detail on the old ones.
+  - Three new **roll cages**: a Half Cage, a Rally Cage and a Padded Show Cage. Cages have a color of their own now.
+  - Nine **shifters**, from an eight ball to a diamond sword. They move with the gears.
+  - Seven sets of **gauges**, among them a Monster Tach, a Nixie Speedometer and a brass clock and compass. Their needles are live, and so
+    are the ones on every dashboard.
+  - Twelve things to **hang from the mirror**, such as fuzzy dice, a mirror ball and an axolotl. They swing as you drive.
+- Wrecks turn up with some of it in them, and the cars you can look up as examples have interiors to match.
+- Two advancements (Fresh Threads and Matching Set) and an entry in the Car Manual.
+
+## 1.60.0
+
+- **Mud that bogs you down.** Cars sink into mud, and stop in the new **Deep Mud**, up to their axles. Holes of it turn up in swamps and
+  jungles. Sand, deep snow and dirt in the rain give a little too. Get out by **rocking** it back and forth, with a **shovel**, with **Traction
+  Boards**, or on a winch.
+- **Tire pressure.** Let some air out with a **Tire Gauge** for more grip in mud, in sand and on rocks, and put it back with a **Foot Pump** or an
+  **Air Compressor** before you're on the road again. **Air Suspension** and the new **Air Lockers** do it from the wheel, with **[** and **]**. Go
+  too low, and a hard turn pulls a tire off its rim.
+- **Locking differentials** (**=**) and **low range** (**-**). The off-roader and the pickups that work for a living have them already. A
+  **Locking Differentials** kit at the Tuning Bench puts them in other cars.
+- **Rock crawling.** In low range cars climb slowly, one wheel at a time, and lean with the ground under each of them. With lockers
+  on they get up more than a block, and a custom car made for it gets up two.
+- Five new parts: **Crawler Four-Wheel Drive**, a **Welded Differential**, **Air Lockers**, **Crawler Suspension** and **Rock Crawling Tires**. Two finished
+  cars, a Rock Crawler and a Mud Truck, are in the creative menu.
+- An **off-road panel** shows what each wheel's holding on to, what's locked, the air in the tires, and how far the car's tipped and sunk.
+- Six advancements (Stick in the Mud, Out Again, Get on Board, Aired Down, Off the Rim and Rock Crawler), two entries in the Car Manual, and
+  settings: `driving.mudDepth`, `driving.tirePressure` and `driving.rockCrawling`, and `showOffRoadPanel` for each player.
+
+## 1.59.0
+
+- **Bodywork by hand.** Take a crashed car's dents out yourself, a spot at a time, and how it comes out is up to you:
+  - The **Body Hammer**: hold use to swing back, let go to hit. Too hard and the metal goes out past flat; too often and it stretches.
+  - **Body Filler** for what the hammer leaves. Put on thick, it cracks out in the next crash.
+  - The **Sanding Block**: sweep it to and fro until the filler's flat and smooth. Held still, it digs a hole.
+  - **Touch-Up Paint**, in the car's own color. A side comes out Rough, Fair, Good or Flawless, and ripples stay there to be seen.
+- With one of them in hand, rings show where a car wants work, and a cut through the panel shows how far it is from flat.
+- It works on ready-made and custom cars alike, wrecks from the junkyard too. Body Panels still do it all at once, at the Repair Bench.
+- **Dents look like dents.** They're deeper where the car was hit, the light catches them, and a crumpled bumper takes its plate with it. Running
+  into animals and mobs dents the front as well as wearing the body.
+- Four advancements (Panel Beater, Dead Flat, Show Quality and Good From Afar), an entry in the Car Manual, and two settings:
+  `wear.handBodywork` and `wear.fillerSeconds`.
+
+## 1.58.0
+
+- **Draw your own wraps.** A **Car Wrap** is vinyl for a whole car, with your own design on it. Draw it right on the car, turning it as you go, or
+  one side at a time with every pixel in view, and it stretches to fit any car, truck, bus or motorcycle.
+  - Pens, shapes, fill and a spray can; 16 **patterns**, 24 **emblems**, your own **words**, and **pictures** dropped on the window.
+  - 31 colors you can mix yourself, and six finishes, from matte to chrome.
+  - **Copy** it as a code to share with a friend, on any server, or craft it with blank wraps for more of them.
+  - It goes over the paint and under race numbers, badges, dirt and snow, bends with the car in a crash, and opens with the doors. Take it off
+    and you get it back.
+- An advancement (That's a Wrap), an entry in the Car Manual, and a setting for each player, `drawnWraps`, to hide everyone's wraps.
 
 ## 1.57.0
 

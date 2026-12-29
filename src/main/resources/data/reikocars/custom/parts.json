@@ -354,7 +354,7 @@
 {"id": "door_tube", "kind": "door", "mass": 5, "value": [1.5, 2.25, 32.25, 112.25], "stats": {}},
 {"id": "door_armored", "kind": "door", "mass": 46, "value": [18.15, 18.15, 48.15, 128.15], "stats": {"armor": 0.05}, "cover": ["leather", "plain", 3816256, 4606030, 8027784]},
 {"id": "door_retro", "kind": "door", "mass": 18, "value": [4.15, 8.15, 38.15, 118.15], "stats": {"swing": 4}, "cover": ["leather", "plain", 3816256, 4606030, 8027784]},
-{"id": "door_rig", "kind": "door", "mass": 26, "value": [6.15, 10.15, 40.15, 120.15], "stats": {}, "cover": ["leather", "plain", 3816256, 4606030, 8027784]},
+{"id": "door_rig", "kind": "door", "mass": 26, "value": [6.15, 10.15, 40.15, 120.15], "stats": {}, "cover": ["leather", "pleats", 6039590, 7615278, 12623992]},
 {"id": "door_school", "kind": "door", "mass": 24, "value": [13.15, 17.3, 47.3, 127.3], "stats": {"folding": 1}},
 {"id": "door_coach", "kind": "door", "mass": 28, "value": [6.15, 10.3, 40.3, 120.3], "stats": {}, "cover": ["leather", "plain", 4606548, 5659496, 9080472]},
 {"id": "hinges_scissor", "kind": "door_hinges", "mass": 9, "value": [16.5, 20.5, 50.5, 130.5], "stats": {"swing": 1}},

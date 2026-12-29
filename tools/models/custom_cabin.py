@@ -262,6 +262,8 @@ def edges(m, d, extra=()):
 
 def card(m, d, mat=None, arm=None):
     s = d.size
+    if d.cabin.coach and not d.front and arm is None:  # (a bus's long walls have no armrest to put a cover on, so they're all cover)
+        mat = None
     x, y0, y1 = -s.W + 2.6, max(s.floor + 0.6, max([y + R + 0.5 for y, _, R in d.arches] or [0])), s.belt - 0.1
     z0, z1 = d.z0 + 0.5, min(d.z1 - 0.5, d.z0 + 14)
     m.box("trim", x - 0.5, y0, d.z0 + 0.5, x, y1, d.z1 - 0.5, {"*": M.soft, "east": mat or hide(MAIN)}, name="door_card", split=13)
@@ -293,9 +295,9 @@ def limo(d):
     return (d.z0 + 9.0, d.z0 + 18.4, d.z1 - 9.0) if d.z1 - d.z0 > 24 else ()
 
 
-def full(m, d, seat=None, **k):
+def full(m, d, seat=None, arm=None, **k):
     upper(m, d, fixed=limo(d), **k)
-    card(m, d, seat)
+    card(m, d, seat, arm)
 
 
 def molding(m, d, y0, y1, mat, bone="trim", out=0.14, z0=None, z1=None):

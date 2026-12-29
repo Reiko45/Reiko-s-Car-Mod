@@ -504,7 +504,7 @@ def door_rig(m, d):
     s = d.size
     door_skin(m, d)
     edges(m, d, [[(d.z0, s.mid + 0.4), (d.z1, s.mid + 0.4)]])
-    full(m, d, M.leather((92, 40, 38), seam=1.5), bars=(d.z0 + (d.z1 - d.z0) * 0.42,) if d.front else ())
+    full(m, d, bars=(d.z0 + (d.z1 - d.z0) * 0.42,) if d.front else ())
     b = Side(m, d)
     k = s.W / 15
     y0, y1 = s.sill + 2.0, s.sill + 2.0 + 1.8 * k
@@ -566,7 +566,7 @@ def door_school(m, d):
             face.bone = m.bone(LEAVES[face.bone.name])
         return
     door_skin(m, d)
-    full(m, d, CREAM, frame=M.paint, wide=0.9)
+    full(m, d, CREAM, arm=M.black, frame=M.paint, wide=0.9)
     b = Side(m, d)
     n = max(1, round((d.z1 - d.z0) / 11.2))
     H = s.eave - s.belt
