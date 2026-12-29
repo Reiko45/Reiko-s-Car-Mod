@@ -172,6 +172,8 @@ public final class ReikoCarsClient {
         com.reiko.cars.logbook.LogbookItem.openList = com.reiko.cars.client.logbook.CollectionScreen::open;
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         com.reiko.cars.client.service.ServiceClient.register();
+        com.reiko.cars.tune.LaptopItem.openScreen = com.reiko.cars.client.tune.TuningScreen::open;
+        com.reiko.cars.gears.GearCutterBlock.openScreen = com.reiko.cars.client.gears.GearCutterScreen::open;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
 

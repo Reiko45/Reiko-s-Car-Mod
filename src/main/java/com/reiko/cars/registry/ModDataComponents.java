@@ -201,6 +201,9 @@ public final class ModDataComponents {
     /** What's in an engine computer. Missing means nothing's been put in it, nor wired to it. */
     public static final Supplier<DataComponentType<com.reiko.cars.tune.EngineTune>> TUNE = COMPONENTS.registerComponentType("tune",
             builder -> builder.persistent(com.reiko.cars.tune.EngineTune.CODEC).networkSynchronized(com.reiko.cars.tune.EngineTune.STREAM_CODEC).cacheEncoding());
+    /** The tunes kept on a Tuning Laptop, the latest first. Missing means none. */
+    public static final Supplier<DataComponentType<java.util.List<com.reiko.cars.tune.TuneFile>>> TUNE_FILES = COMPONENTS.registerComponentType("tune_files",
+            builder -> builder.persistent(com.reiko.cars.tune.TuneFile.CODEC.listOf(0, com.reiko.cars.tune.TuneFile.MOST)).networkSynchronized(com.reiko.cars.tune.TuneFile.LIST).cacheEncoding());
 
     private ModDataComponents() {
     }

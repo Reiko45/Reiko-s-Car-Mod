@@ -72,6 +72,8 @@ public final class ModNetwork {
         registrar.playToServer(StripeDipPayload.TYPE, StripeDipPayload.STREAM_CODEC, ModNetwork::handleStripeDip);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
+        registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
+        registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
         registrar.playToServer(SewPayload.TYPE, SewPayload.STREAM_CODEC, ModNetwork::handleSewing);
         registrar.playToServer(PaintBoothPayload.TYPE, PaintBoothPayload.STREAM_CODEC, ModNetwork::handlePaintBooth);
@@ -893,6 +895,18 @@ public final class ModNetwork {
     private static void handleDyno(DynoActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.dyno.DynoMenu menu) {
             menu.act(player, payload.action(), payload.value());
+        }
+    }
+
+    private static void handleGearCut(GearCutPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            com.reiko.cars.gears.GearCutting.cut(player, payload.pos(), payload.teeth());
+        }
+    }
+
+    private static void handleTune(TunePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.tune.Tuning.act(player, car, payload);
         }
     }
 

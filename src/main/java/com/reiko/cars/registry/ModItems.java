@@ -168,6 +168,12 @@ public final class ModItems {
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
+    public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
+    /** What an engine computer's set from, and what saves wiring one up by hand. */
+    public static final DeferredItem<com.reiko.cars.tune.LaptopItem> TUNING_LAPTOP = ITEMS.register("tuning_laptop",
+            () -> new com.reiko.cars.tune.LaptopItem(false, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.reiko.cars.tune.LaptopItem> PLUG_IN_HARNESS = ITEMS.register("plug_in_harness",
+            () -> new com.reiko.cars.tune.LaptopItem(true, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);
     public static final DeferredItem<BlockItem> MILLING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.MILLING_MACHINE);
     public static final DeferredItem<BlockItem> PAINT_BOOTH = ITEMS.registerSimpleBlockItem(ModBlocks.PAINT_BOOTH);
