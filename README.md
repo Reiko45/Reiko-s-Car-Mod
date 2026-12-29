@@ -1114,7 +1114,7 @@ the **pillars** that hold up its roof, and right around its **middle**, just beh
 - **Two halves:** with the middle cut and nothing let into it, right-click with the grinder pulls the car apart. Each half keeps the
   parts, bolts and paint on it. Put a front half within 5 blocks of a back half, of the same frame or any other, and right-click one with the welder:
   they're one car, on the front half's frame. What there'd be two of is left on the ground. The back half brings its own wheels, track, height and
-  body, so there are 196 different pairs. Now and then a junkyard has half a car, too.
+  body, so there are 225 different pairs. Now and then a junkyard has half a car, too.
 - **Welding:** a car won't start until every cut is welded. Hold right-click on one with the welder, with **Welding Rods** on you: each
   bit takes one. The bar beside the crosshair shows how hot it is. Too cold and nothing happens, too hot and it burns a hole. Let go for a
   moment now and then to keep it in the blue. Welds are **Poor**, **Fair**, **Good** or **Perfect**, and can be gone over

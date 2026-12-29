@@ -205,8 +205,6 @@ public final class MovingPartsGameTests {
     /** On its way down, no window or top goes out through the bottom of the car, whatever door or top it is. */
     @GameTest(template = EMPTY)
     public static void windowsAndTopsStayInTheCar(GameTestHelper helper) {
-        float[] at = new float[3];
-        float[] now = {0.0F};
         for (CarType type : CarType.values()) {
             FrameKind frame = type.isCustom() && !type.isBike() ? FrameKind.of(type) : null;
             if (frame == null || !frame.has(PartSlot.ROOF) || !frame.has(PartSlot.DOOR_FL)) {
@@ -224,44 +222,53 @@ public final class MovingPartsGameTests {
                     for (PartSlot slot : PartSlot.DOORS) {
                         build = frame.has(slot) ? build.with(slot, Fitted.tight(door)) : build;
                     }
-                    Layout layout = Layout.of(frame, build);
-                    // How low, and how far out, the doors are themselves.
-                    float bottom = Float.MAX_VALUE;
-                    float out = 0.0F;
-                    for (Layout.Piece piece : layout.pieces) {
-                        for (int corner = 0; piece.slot != null && piece.slot.kind == PartKind.DOOR && corner < piece.mesh.faces * 4; corner++) {
-                            layout.corner(piece, corner / 4, corner % 4, at);
-                            bottom = Math.min(bottom, at[1]);
-                            out = Math.max(out, Math.abs(at[0]));
-                        }
+                    staysIn(helper, frame, build, door.id() + " and " + top + " on " + type.id());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whether {@code build}'s windows and top stay inside the car as its top comes down. */
+    static void staysIn(GameTestHelper helper, FrameKind frame, Build build, String name) {
+        Layout layout = Layout.of(frame, build);
+        float[] at = new float[3];
+        float[] now = {0.0F};
+        // How low, and how far out, the doors are themselves.
+        float bottom = Float.MAX_VALUE;
+        float out = 0.0F;
+        float dip = layout.rise(0.0F); // (between two halves of different heights, a door's top edge goes from one to the other)
+        for (Layout.Piece piece : layout.pieces) {
+            for (int corner = 0; piece.slot != null && piece.slot.kind == PartKind.DOOR && corner < piece.mesh.faces * 4; corner++) {
+                layout.corner(piece, corner / 4, corner % 4, at);
+                bottom = Math.min(bottom, at[1]);
+                out = Math.max(out, Math.abs(at[0]));
+                dip = layout.frame == frame ? dip : Math.min(dip, layout.rise(at[2]));
+            }
+        }
+        for (int step = 0; step <= 40; step++) {
+            now[0] = step / 40.0F;
+            Leaf.Openings openings = what -> what == Opens.TOP ? now[0] : 0.0F;
+            for (Layout.Piece piece : layout.pieces) {
+                for (int face = 0; face < piece.mesh.faces; face++) {
+                    Leaf leaf = layout.leaf(piece, face);
+                    if (leaf == null || leaf.what != Opens.TOP) {
+                        continue;
                     }
-                    for (int step = 0; step <= 40; step++) {
-                        now[0] = step / 40.0F;
-                        Leaf.Openings openings = what -> what == Opens.TOP ? now[0] : 0.0F;
-                        for (Layout.Piece piece : layout.pieces) {
-                            for (int face = 0; face < piece.mesh.faces; face++) {
-                                Leaf leaf = layout.leaf(piece, face);
-                                if (leaf == null || leaf.what != Opens.TOP) {
-                                    continue;
-                                }
-                                Matrix4f pose = leaf.pose(openings);
-                                for (int i = 0; pose != null && i < 4; i++) {
-                                    layout.corner(piece, face, i, at);
-                                    Vector3f is = pose.transformPosition(new Vector3f(at));
-                                    String what = door.id() + " and " + top + " on " + type.id() + ", " + now[0] + " of the way: " + piece.fitted.part().id() + " at " + is;
-                                    check(helper, is.y > bottom + 1.0F, "out of the bottom: " + what + " with the door down to " + bottom);
-                                    if (piece.slot.kind == PartKind.DOOR) {
-                                        float edge = frame.belt + Math.min(layout.rise(at[2]), layout.rise(0.0F)) - 1.5F; // the door's top edge
-                                        check(helper, is.y > Math.min(at[1], edge) - 0.05F && Math.abs(is.x) < out + 0.05F, "out of its door: " + what);
-                                    }
-                                }
-                            }
+                    Matrix4f pose = leaf.pose(openings);
+                    for (int i = 0; pose != null && i < 4; i++) {
+                        layout.corner(piece, face, i, at);
+                        Vector3f is = pose.transformPosition(new Vector3f(at));
+                        String what = name + ", " + now[0] + " of the way: " + piece.fitted.part().id() + " at " + is;
+                        check(helper, is.y > bottom + 1.0F, "out of the bottom: " + what + " with the door down to " + bottom);
+                        if (piece.slot.kind == PartKind.DOOR) {
+                            float edge = layout.frame.belt + Math.min(layout.rise(at[2]), dip) - 1.5F; // the door's top edge
+                            check(helper, is.y > Math.min(at[1], edge) - 0.05F && Math.abs(is.x) < out + 0.05F, "out of its door: " + what);
                         }
                     }
                 }
             }
         }
-        helper.succeed();
     }
 
     @GameTest(template = YARD, timeoutTicks = 100)

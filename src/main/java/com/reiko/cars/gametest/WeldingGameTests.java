@@ -506,6 +506,9 @@ public final class WeldingGameTests {
                         check(helper, runs.stream().anyMatch(run -> run[0] <= here && run[1] >= here), name + " has a hole at " + here + " of " + from + " to " + to);
                     }
                     check(helper, id.equals("roof_folding") == top.size() > 1, name + " has " + top.size() + " folds");
+                    if (!id.equals("roof_sunroof")) {
+                        MovingPartsGameTests.staysIn(helper, FrameKind.of(type), build, name);
+                    }
                 }
             }
         }
