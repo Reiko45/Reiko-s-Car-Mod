@@ -37,6 +37,9 @@ public final class ModBlockEntities {
     /** An engine being built. */
     public static final Supplier<BlockEntityType<com.reiko.cars.custom.EngineStandBlockEntity>> ENGINE_STAND = BLOCK_ENTITIES.register(
             "engine_stand", () -> BlockEntityType.Builder.of(com.reiko.cars.custom.EngineStandBlockEntity::new, ModBlocks.ENGINE_STAND.get()).build(null));
+    /** A car lift: the foot of its main post has it. */
+    public static final Supplier<BlockEntityType<com.reiko.cars.lift.CarLiftBlockEntity>> CAR_LIFT = BLOCK_ENTITIES.register(
+            "car_lift", () -> BlockEntityType.Builder.of(com.reiko.cars.lift.CarLiftBlockEntity::new, ModBlocks.CAR_LIFT.get()).build(null));
     /** A Paint Booth's console: its bottom half has it. */
     public static final Supplier<BlockEntityType<com.reiko.cars.paint.PaintBoothBlockEntity>> PAINT_BOOTH = BLOCK_ENTITIES.register(
             "paint_booth", () -> BlockEntityType.Builder.of(com.reiko.cars.paint.PaintBoothBlockEntity::new, ModBlocks.PAINT_BOOTH.get()).build(null));

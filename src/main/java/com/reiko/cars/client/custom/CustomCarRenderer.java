@@ -31,7 +31,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     @Override
     public void render(CarEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         CustomCar car = (CustomCar) entity;
-        boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving();
+        boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving() && !car.isOnLift();
         double distance = Math.sqrt(entityRenderDispatcher.distanceToSqr(car));
         poseStack.pushPose();
         if (car.ride().isRiding()) {

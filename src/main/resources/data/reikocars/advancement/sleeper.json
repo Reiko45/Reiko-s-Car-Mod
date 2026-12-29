@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:not_from_the_factory",
+  "display": {
+    "icon": {
+      "id": "reikocars:minivan"
+    },
+    "title": {
+      "translate": "advancements.reikocars.sleeper.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.sleeper.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sleeper": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sleeper"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sleeper"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

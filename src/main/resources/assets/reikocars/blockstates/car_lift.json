@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=north,main=true,tier=0": {
+      "model": "reikocars:block/car_lift"
+    },
+    "facing=east,main=true,tier=0": {
+      "model": "reikocars:block/car_lift",
+      "y": 90
+    },
+    "facing=south,main=true,tier=0": {
+      "model": "reikocars:block/car_lift",
+      "y": 180
+    },
+    "facing=west,main=true,tier=0": {
+      "model": "reikocars:block/car_lift",
+      "y": 270
+    },
+    "facing=north,main=false,tier=0": {
+      "model": "reikocars:block/car_lift_far"
+    },
+    "facing=east,main=false,tier=0": {
+      "model": "reikocars:block/car_lift_far",
+      "y": 90
+    },
+    "facing=south,main=false,tier=0": {
+      "model": "reikocars:block/car_lift_far",
+      "y": 180
+    },
+    "facing=west,main=false,tier=0": {
+      "model": "reikocars:block/car_lift_far",
+      "y": 270
+    },
+    "facing=north,main=true,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=east,main=true,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=south,main=true,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=west,main=true,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=north,main=false,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=east,main=false,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=south,main=false,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=west,main=false,tier=1": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=north,main=true,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=east,main=true,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=south,main=true,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=west,main=true,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=north,main=false,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=east,main=false,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=south,main=false,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    },
+    "facing=west,main=false,tier=2": {
+      "model": "reikocars:block/car_lift_part"
+    }
+  }
+}

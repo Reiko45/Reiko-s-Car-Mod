@@ -128,6 +128,12 @@ CROPS = {
     'moving_wink': ('moving_19_wink_3', 300, 170, 600, 410),
     'badge_screen': ('badges_04_viper', 90, 0, 766, 480),
     'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
+    'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop
+    'engine_hoist': ('hoist_03_out', 340, 115, 620, 335),
+    'restomod_mixes': ('hands_07_stacks', 310, 90, 610, 340),
+    'restomod_hood': ('hands_01_hood', 255, 95, 660, 350),
+    'restomod_engine': ('restomod_02_v8_sedan', 300, 80, 560, 380),
+    'restomod_wheel': ('hands_05_tire', 230, 90, 750, 350),
     'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop
     'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
     'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),

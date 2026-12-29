@@ -315,6 +315,11 @@ public enum CarType {
         return tankBuckets * fuel.bucketEnergy;
     }
 
+    /** What it weighs, in kilograms, near enough: by its size, and twice that for a machine. */
+    public double mass() {
+        return 117.0 * length * width * height * (isMachine() ? 2.0 : 1.0);
+    }
+
     /** Whether its riders sit in the open, so people nearby hear its radio better: the convertible, the tractor, the bikes. */
     public boolean openTop() {
         return this == CONVERTIBLE || this == FARM_TRACTOR || isBike();

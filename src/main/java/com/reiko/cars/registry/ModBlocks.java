@@ -68,6 +68,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+    /** Two posts that raise a car between them, to work underneath it. */
+    public static final DeferredBlock<com.reiko.cars.lift.CarLiftBlock> CAR_LIFT = BLOCKS.register("car_lift",
+            () -> new com.reiko.cars.lift.CarLiftBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
     /** A dyno's console, two blocks tall, and the rollers a car's driven wheels stand on. */
     public static final DeferredBlock<com.reiko.cars.dyno.DynoBlock> DYNO = BLOCKS.register("dyno",
             () -> new com.reiko.cars.dyno.DynoBlock(BlockBehaviour.Properties.of()

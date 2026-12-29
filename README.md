@@ -30,6 +30,9 @@ what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive.
 
+A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
+cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
+
 **Custom motorcycles** go together the same way, from **8 frames** (chopper, bobber, touring bike, superbike, café racer, dirt
 bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
 fairings and knobbly tires, in any mix. They lean, and pull wheelies.
@@ -83,7 +86,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-More than sixty **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+More than eighty **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -544,7 +547,8 @@ car's owner can have it tuned.
 
 A car keeps its tuning and livery when it's picked up (and the fuel or charge in a bigger tank or battery); its
 tooltip lists them. The bench only shows the kits a car can take: a fuel tank for gasoline and diesel cars, a battery
-module for electric ones. A [custom car](#custom-cars) takes none: it's tuned by swapping its parts, and comes here for its paint.
+module for electric ones. A [custom car](#custom-cars) takes none: it's tuned by swapping its parts, and comes here for its paint. On a
+[restomod](#restomods), a kit only goes on parts the car came with.
 
 ## Racing
 
@@ -1156,6 +1160,54 @@ for junk ones and engines that come in one piece (their blocks and what goes in 
   parts are in it. Well-made parts are worth more, too. A blueprint copies the parts, but not the workmanship.
 - **One at a time:** only whoever started a blank can go on with it, but anyone can clear a machine that's been left with one on
   it. A blank that comes off in the middle of a step keeps the step as it is.
+
+### The Car Lift and the Engine Hoist
+
+A **Car Lift** raises a car two blocks, to work on what's under it. It has two posts, four blocks apart: put it down on clear, level
+ground, and the second post goes up to the right of the first (or to the left, if that's where there's room).
+
+- Drive in between the posts, straight, and get out. Right-click either post: the arms swing in under the car, and up it goes.
+  Right-click again to stop it, or to bring it down. A **redstone signal** raises it too, and a comparator reads how high it is.
+- It takes cars, pickups and vans, custom or not. Motorcycles, trailers, big trucks and construction machines don't fit. Only someone
+  who may work on a car can lift it, and nobody can get in while it's up.
+- Bolts turn **two at a time** on a car that's up, custom ones too.
+- It won't come down on anybody, and it stops under a ceiling. If it's broken, the car on it comes down.
+
+An **Engine Hoist** lifts a whole engine out, with its gearbox, intake, turbo and all still on it, or sets one in.
+
+- Right-click its handle to take hold of it, and it rolls along in front of you, slowly if there's an engine on it. Right-click
+  again to let go. Hit it to pick it up.
+- Roll its hook over the engine, with the hood off or open. Undo the engine's **bolts** first; whatever's bolted to the engine can stay
+  on. Then sneak and right-click, and it does the rest. The same sets an engine in, finger-tight.
+- Right-click it with an engine in your hand to hang that on the hook. Sneak and right-click with no car there to set down what's on it.
+  It works at an [Engine Stand](#building-an-engine) as well.
+
+A custom car's engine still goes in and out by hand, too: the hoist saves taking it apart.
+
+### Restomods
+
+Nineteen of the ready-made cars, pickups and vans can have a custom car's **engine**, **suspension**, **rims** and **tires** in
+place of their own: the sedan, taxi, police car, hatchback, minivan, muscle car, sports car, convertible, pickup, off-roader, heavy
+pickup, delivery van, mail van, ice cream truck and ambulance, and the electric city car, sedan, pickup and van.
+
+1. Right-click the hood with a **Mechanic's Wrench** to open it. The engine's in there, with its intake, ignition and alternator, and
+   room for a turbo or a supercharger.
+2. Undo the engine's bolts (sneak and hold right-click, as on a custom car), roll an **Engine Hoist** up and lift it out. Set another in
+   and do it up.
+3. For the suspension and the wheels, raise the car on a **Car Lift** first. On the ground you can only turn their bolts.
+
+- **What fits:** the hatchback and the City EV have room for an engine up to size 2; the sedans, the taxi, the minivan and the vans up to 3; and the
+  sports, muscle and police cars, the convertible, the pickups and the off-roader up to 4, which is anything. An engine that's too tall
+  for the hood comes up **through** it.
+- **How it drives** depends on how its parts compare with the ones it came with. Twice the power makes any car a good deal quicker, but a
+  minivan with a V8 is still a minivan. Weight, grip, ride height, fuel, wear and the engine's sound all go along with it. A stripped
+  car won't start until it's whole again.
+- **Another fuel:** a diesel wants diesel, and an electric motor wants charging. What was in the tank is lost.
+- **What comes off** is an ordinary part, for a custom car or a shelf. What a [Tuning Bench](#tuning) fitted to it comes off with it, and
+  goes back only on parts the car came with. With all its own parts back in, it's the car it was.
+- A dye on a swapped part paints that part. The car keeps its parts when it's picked up, its tooltip says what's been changed, and a
+  dealership pays more for good ones, or less for a car with some missing.
+- The hood comes down by itself when the car drives off. An engine that makes more than it can take may blow, as in a custom car.
 
 ### Building an engine
 
@@ -1922,7 +1974,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 67 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 84 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1969,6 +2021,10 @@ before it (or the one before that) is done.
 | Front Wheel Optional | Pull away so hard on a custom motorcycle that its front wheel leaves the ground | On Two Wheels |
 | Rust Bucket | Finish a class F custom car | Built, Not Bought |
 | Masterpiece (challenge) | Finish a class S custom car; 100 experience | Built, Not Bought |
+| Look Out Below | Raise a car on a Car Lift | Some Assembly Required |
+| Heart Transplant (goal) | Lift an engine out of a car with an Engine Hoist, and set one in | Look Out Below |
+| They Didn't Come With That (goal) | Get a ready-made car running with another engine in it | Heart Transplant |
+| Sleeper (challenge) | Put at least twice the power it came with in a minivan or a van; 100 experience | They Didn't Come With That |
 | Hold On Tight | Use nitrous | Some Assembly Required |
 | Row Your Own | Go up through every gear with your own foot on the clutch, and miss none | Some Assembly Required |
 | Money Shift | Shift into far too low a gear, far too fast | Row Your Own |
@@ -2015,7 +2071,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
-`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`) with an
+`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -2040,6 +2096,8 @@ optional `min`, so a datapack can add its own.
 | Semi Livestock Trailer Body | as the Livestock Trailer Body, with an iron ingot in the top middle |
 | Repair Bench | iron ingot, anvil, iron ingot on top, iron gear, chest, iron gear across the middle, iron legs |
 | Engine Stand | iron gear and iron ingot; red dye and iron ingot; iron ingot, iron block, iron ingot along the bottom |
+| Car Lift | iron block, blue dye, iron block on top, piston, iron gear, piston across the middle, iron block, redstone, iron block below |
+| Engine Hoist | red dye, iron ingot, chain on top, iron ingot, piston across the middle, iron ingot, iron gear, iron ingot along the bottom |
 | Lathe | iron gear, diamond, iron ingot on top, redstone block, green dye, iron ingot across the middle, iron blocks along the bottom |
 | Milling Machine | iron gear, redstone block, iron ingot on top, iron ingot, diamond, green dye across the middle, iron block, iron block, iron ingot along the bottom |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
@@ -2338,6 +2396,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
+| `customCars.restomods` | `true` | Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones (cars that have had it done keep them) |
+| `customCars.shopTools` | `true` | Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels |
 | `customCars.trailerWeight` | `true` | Whether a custom trailer's as hard to pull, and to stop, as it and what's on it are heavy |
 | `customCars.trailerSpills` | `true` | Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground |
 | `customCars.plows` | `true` | Whether a snow plow on a custom truck clears snow, and piles it up beside the road |
@@ -2378,7 +2438,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2401,6 +2461,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
+./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
 ./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,lights,wing,poses,keys)
@@ -2522,7 +2583,7 @@ of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence), `tuning.py` (the engine stand, the dyno and its rollers) and
+cars, scrap heaps, tire stacks and corrugated fence), `garage.py` (the car lift and the engine hoist, in the pieces that move), `tuning.py` (the engine stand, the dyno and its rollers) and
 `machining.py` (the lathe and the milling machine); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
@@ -2550,6 +2611,8 @@ frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
+`tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
+own and where everything goes to `data/reikocars/custom/restomods.json`, with the parts the car comes with. Run it after changing one of those cars.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 
@@ -2561,8 +2624,10 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly); and restomods: what can be changed on a ready-made car (Restomod) and what that does to it (RestomodStats)
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
+├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints)
+├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork

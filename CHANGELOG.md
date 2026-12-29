@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.57.0
+
+- **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on
+  what's underneath. Bolts turn twice as fast on a car that's up. A redstone signal works it too.
+- **An Engine Hoist**, on wheels. Roll it up to a car, undo the engine's bolts, and it swings the whole engine out with everything that's on
+  it, or sets one in. It works at an Engine Stand as well.
+- **Restomods.** The ready-made cars aren't sealed any more. Nineteen of them, from the sedan to the ice cream truck, have a **hood that
+  opens**, with an engine bay under it, and take any custom car's **engine**, **suspension**, **rims** and **tires**. Put a V8 in a minivan, a
+  motor in a muscle car, or a convertible on whitewalls. An engine that's too tall comes up through the hood.
+- A car with other parts in it drives, handles, sounds, weighs, drinks and wears by how they compare with its own. It keeps them when it's
+  picked up, its tooltip lists them, and dealerships pay for them. With its own parts back in, it's what it was.
+- Four advancements (Look Out Below, Heart Transplant, They Didn't Come With That and Sleeper), two entries in the Car Manual, and two
+  settings: `customCars.restomods` and `customCars.shopTools`.
+
 ## 1.56.0
 
 - **Sound systems** for custom cars, played by the radio:

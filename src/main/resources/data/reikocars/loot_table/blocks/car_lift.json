@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "reikocars:car_lift"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "reikocars:car_lift",
+          "properties": {
+            "main": "true",
+            "tier": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "reikocars:blocks/car_lift"
+}

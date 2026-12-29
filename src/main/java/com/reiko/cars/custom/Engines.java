@@ -1,9 +1,17 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.car.CarCondition;
+import com.reiko.cars.car.CarEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -216,5 +224,39 @@ public final class Engines {
         }
         return isFinished(engine) ? Component.translatable("item.reikocars." + engine.part().id() + ".built")
                 : Component.translatable("custom.reikocars.unfinished", engine.part().displayName());
+    }
+
+    /** Something in {@code car}'s engine lets go: in one that's been built by hand, its weakest part is scrap; one in one piece is finished. */
+    static void blow(CarEntity car, Workpiece on, EnginePower power) {
+        Fitted engine = on.build().get(PartSlot.ENGINE);
+        if (engine == null) {
+            return;
+        }
+        Vec3 at = on.partPosition(PartSlot.ENGINE);
+        PartSlot weakest = power.weakest;
+        CarCondition worn = car.condition();
+        Component what;
+        if (engine.part().isBlock() && weakest != null) {
+            what = Component.translatable("custom.reikocars.blew_part", engine.inside().part(weakest).displayName());
+            on.setBuild(on.build().with(PartSlot.ENGINE, engine.withInside(engine.inside().without(weakest))));
+            car.setCondition(worn.with(CarCondition.Part.ENGINE, worn.engine() * 0.6F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
+        } else {
+            what = Component.translatable("custom.reikocars.blew");
+            car.setCondition(worn.with(CarCondition.Part.ENGINE, 0.0F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
+        }
+        car.level().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7F, 1.6F);
+        car.level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
+        if (car.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 40, 0.35, 0.3, 0.35, 0.03);
+            server.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 14, 0.25, 0.2, 0.25, 0.04);
+            for (ServerPlayer player : server.players()) {
+                if (player.distanceToSqr(car) < 16.0 * 16.0 && (player.getVehicle() == car || car.canManage(player))) {
+                    player.displayClientMessage(what, true);
+                }
+            }
+        }
+        if (car.getControllingPassenger() instanceof ServerPlayer driver) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver, "blown_engine");
+        }
     }
 }

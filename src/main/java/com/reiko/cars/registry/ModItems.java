@@ -128,6 +128,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
     public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
+    public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
+            new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> CAR_LIFT = ITEMS.registerSimpleBlockItem(ModBlocks.CAR_LIFT);
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);

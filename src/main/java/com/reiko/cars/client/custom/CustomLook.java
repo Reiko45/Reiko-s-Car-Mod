@@ -131,13 +131,18 @@ public final class CustomLook {
 
     /** The look of a car on {@code type} with {@code build} on it, its frame as rusty as {@code frameRust} says. */
     public static CustomLook of(CarType type, Build build, int frameRust) {
+        return of(FrameKind.of(type), build, frameRust);
+    }
+
+    /** The look of whatever {@code frame} is, with {@code build} on it. */
+    public static CustomLook of(FrameKind frame, Build build, int frameRust) {
         // (Two frames can have equal builds: a look is only right for its own.)
         CustomLook look = OF.get(build);
-        if (look == null || look.gone || look.layout.frame == null || look.layout.frame.type != type || look.frameRust != frameRust) {
+        if (look == null || look.gone || look.layout.frame == null || look.layout.frame.number != frame.number || look.frameRust != frameRust) {
             List<Integer> key = new ArrayList<>();
-            key.add(type.ordinal() << 2 | frameRust);
+            key.add(frame.number << 2 | frameRust);
             add(key, build);
-            look = made(key, () -> Layout.of(FrameKind.of(type), build), frameRust);
+            look = made(key, () -> Layout.of(frame, build), frameRust);
             OF.put(build, look);
         }
         look.lastUsed = Util.getMillis();
@@ -614,12 +619,8 @@ public final class CustomLook {
     void drawTrailer(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, CustomCarModel.Moves moves,
             float turned, boolean lit, boolean left, boolean right, int light) {
         int overlay = OverlayTexture.NO_OVERLAY;
-        model.prepare(build, frameColor, null, distance, onStands);
-        model.move(moves);
-        model.pose(turned, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        coated(pose, buffers, solid, frameColor, distance < COATS_DISTANCE, light, overlay, () -> {
-        });
+        drawParts(pose, buffers, build, frameColor, distance, onStands, moves, turned, 0.0F, light);
         if (lit) {
             model.renderLights(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
         } else {
@@ -631,6 +632,20 @@ public final class CustomLook {
         if (right) {
             model.renderSignal(false, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay);
         }
+    }
+
+    /** Draws parts on their own, in the same pose: what's been changed on a ready-made car. {@code steer} is how far round its front wheels are. */
+    void drawParts(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, float turned, float steer, int light) {
+        drawParts(pose, buffers, build, frameColor, distance, onStands, CustomCarModel.Moves.STILL, turned, steer, light);
+    }
+
+    private void drawParts(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, double distance, boolean onStands, CustomCarModel.Moves moves,
+            float turned, float steer, int light) {
+        model.prepare(build, frameColor, null, distance, onStands);
+        model.move(moves);
+        model.pose(turned, steer);
+        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, () -> {
+        });
     }
 
     /** The paint with its finish over it, then {@code livery}, and then the trim and the wheels: all but the lights. */

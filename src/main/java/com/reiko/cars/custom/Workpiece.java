@@ -104,6 +104,26 @@ public interface Workpiece {
     /** Its own middle. */
     Vec3 middle();
 
+    /**
+     * Why {@code player} can't get at {@code slot} the way things are, whatever's in it, or null if they can: under a shut hood, say, or a
+     * car's wheels with the car standing on them. {@code moves} is whether a part's to go on or come off, not only have its bolts turned.
+     */
+    @Nullable
+    default Component outOfReach(Player player, PartSlot slot, boolean moves) {
+        return null;
+    }
+
+    /** How many bolts one go with a wrench turns. */
+    default int turns() {
+        return 1;
+    }
+
+    /** Why an engine can't be swung in or out of it right now, whatever's bolted to what; or null if it can: a hood that's shut. */
+    @Nullable
+    default Component closed() {
+        return null;
+    }
+
     /** Told on the server when somebody puts some work into it (taking things off it doesn't count). */
     default void claim(Player player) {
     }

@@ -8,9 +8,10 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import restomods  # noqa: E402
 import view  # noqa: E402
 
-BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "machining", "booth", "roadside", "junk")
+BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "machining", "booth", "garage", "roadside", "junk")
 
 
 def models():
@@ -51,7 +52,7 @@ if __name__ == "__main__":
     paint = paints()
     for id in ids[part - 1::parts]:
         t = time.time()
-        m = known[id]().finish(cull=not o.fast)
+        m = restomods.hinge(id, known[id]()).finish(cull=not o.fast)
         print("%-24s %4d cubes %5d faces  %dx%d  %.1fs" % (id, len(m.cubes), m.quads(), m.tw, m.th, time.time() - t), flush=True)
         if o.look:
             size = tuple(int(x) for x in o.size.split("x"))

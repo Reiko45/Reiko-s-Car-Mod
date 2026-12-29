@@ -713,9 +713,12 @@ public final class ModNetwork {
     }
 
     private static void handleCustomCar(CustomCarActionPayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()
-                && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.Workpiece car) {
-            com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && !player.isPassenger()) {
+            net.minecraft.world.entity.Entity on = player.level().getEntity(payload.carId());
+            com.reiko.cars.custom.Workpiece car = on instanceof CarEntity made ? made.workpiece() : on instanceof com.reiko.cars.custom.Workpiece piece ? piece : null;
+            if (car != null) {
+                com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
+            }
         }
     }
 

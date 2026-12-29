@@ -147,6 +147,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WRECK_SITES;
     public static final ModConfigSpec.DoubleValue PARTS_VALUE;
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
+    public static final ModConfigSpec.BooleanValue RESTOMODS;
+    public static final ModConfigSpec.BooleanValue SHOP_TOOLS;
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
     public static final ModConfigSpec.BooleanValue PLOWS;
@@ -673,6 +675,12 @@ public final class CarsConfig {
         ENGINE_FAILURES = builder
                 .comment("Whether an engine making more power than what's in it can take may break. (It wears out fast either way.)")
                 .define("engineFailures", true);
+        RESTOMODS = builder
+                .comment("Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones. (Cars that have had it done keep them.)")
+                .define("restomods", true);
+        SHOP_TOOLS = builder
+                .comment("Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels.")
+                .define("shopTools", true);
         TRAILER_WEIGHT = builder
                 .comment("Whether a custom trailer is as hard to pull, and to stop, as what's on it is heavy. (If not, they all pull like a finished one.)")
                 .define("trailerWeight", true);

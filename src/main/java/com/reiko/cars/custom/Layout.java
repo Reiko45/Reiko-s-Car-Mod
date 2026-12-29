@@ -240,8 +240,8 @@ public final class Layout {
             }
             this.frontAxle = front - frame.radius;
             this.rearAxle = rear - frame.rearRadius;
-            float ahead = Math.max(frame.frontWheel - frame.radius + frame.lift, over) + fork;
-            float behind = Math.max(frame.rearWheel - frame.rearRadius + frame.rearLift, over) + lift(build, PartSlot.REAR_SUSPENSION);
+            float ahead = Math.max(frame.frontWheel - frame.radius + frame.lift, over) + fork - asBuilt(frame, build, PartSlot.FRONT_SUSPENSION);
+            float behind = Math.max(frame.rearWheel - frame.rearRadius + frame.rearLift, over) + lift(build, PartSlot.REAR_SUSPENSION) - asBuilt(frame, build, PartSlot.REAR_SUSPENSION);
             this.frontBody = frame.form.half() == Metalwork.Half.REAR ? behind : ahead; // (half a car stands level)
             this.rearBody = frame.form.half() == Metalwork.Half.FRONT ? ahead : behind;
             this.reach = 0.0F;
@@ -253,7 +253,7 @@ public final class Layout {
             pieces.addAll(frame.bodywork.join(null, false, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
-                pieces.add(piece(null, null, frame.bike ? "bike_frame" : "frame", place, Rides.BODY, 0, 0, 0));
+                pieces.add(piece(null, null, frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
             }
         }
         for (PartSlot slot : build.slots()) {
@@ -326,6 +326,11 @@ public final class Layout {
         return pieces.stream().filter(piece -> piece.slot == slot).toList();
     }
 
+    /** What of a suspension's lift is there already, in a ready-made car's own shape: what it came with has it as high as it's drawn. */
+    private static float asBuilt(FrameKind frame, Build build, PartSlot slot) {
+        return build.has(slot) ? lift(frame.stock, slot) : 0.0F;
+    }
+
     /** Where {@code part} goes (or would go) in {@code slot}: nothing if this frame has no such place. */
     public List<Piece> pieces(PartSlot slot, CustomPart part) {
         return pieces(slot, new Fitted(part, Grade.STOCK, 0, part.factoryColor()));
@@ -342,7 +347,7 @@ public final class Layout {
             onTrailer(out, slot, fitted);
             return out;
         }
-        if (frame == null || !frame.takes(slot, part)) {
+        if (frame == null || !frame.takes(slot, part) || frame.drawn && frame.isFactory(build, slot)) {
             return out;
         }
         if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK) {
@@ -690,6 +695,17 @@ public final class Layout {
     /** What a motorcycle's bars turn about, on the line of the fork: its height and how far back it is. */
     public float[] neck() {
         return new float[] {frame.neck[0] + frontBody, frame.neck[1]};
+    }
+
+    /** Where an engine stands on it: x, y, z, and 1 if its front's to the back of the car; or null if it has no such place. */
+    @Nullable
+    public float[] engineMount() {
+        List<Place> places = frame == null ? List.of() : frame.places("engine");
+        if (places.isEmpty()) {
+            return null;
+        }
+        Place at = places.getFirst();
+        return new float[] {at.x(), at.y() + rise(at.z()), at.z(), at.turned() ? 1.0F : 0.0F};
     }
 
     /** Where a point of {@code piece}'s own is on the car: x, y, z. */

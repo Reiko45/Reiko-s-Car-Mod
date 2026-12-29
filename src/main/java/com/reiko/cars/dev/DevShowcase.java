@@ -232,6 +232,8 @@ public final class DevShowcase {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
             enginesScript();
+        } else if (MODE.startsWith("workshop")) {
+            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist", "hoods", "restomod", "hands", "drive"));
         } else if (MODE.equals("dyno")) {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
@@ -3447,6 +3449,302 @@ public final class DevShowcase {
         });
         at(565, mc -> shot(mc, "dyno_09_heights"));
         at(570, mc -> mc.stop());
+    }
+
+    // ---- the car lift, the engine hoist and ready-made cars with other engines in them: ./gradlew runClient -Pshowcase=workshop[:lift,hoist,...] ----
+
+    /** A workshop's floor and back wall, its middle at (x, z). */
+    private static void shop(ServerLevel level, int x, int z) {
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -5; dz <= 8; dz++) {
+                level.setBlock(new BlockPos(x + dx, -61, z + dz), ((dx + dz) % 2 == 0 ? net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE : net.minecraft.world.level.block.Blocks.SMOOTH_STONE).defaultBlockState(), 2);
+            }
+            for (int y = 0; y < 5; y++) {
+                level.setBlock(new BlockPos(x + dx, -60 + y, z - 6), (y == 1 ? net.minecraft.world.level.block.Blocks.RED_CONCRETE : net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static com.reiko.cars.lift.CarLiftBlockEntity lift(ServerLevel level, int x, int z) {
+        BlockPos pos = new BlockPos(x - 2, -60, z);
+        ModBlocks.CAR_LIFT.get().putUp(level, pos, Direction.EAST);
+        return (com.reiko.cars.lift.CarLiftBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private static com.reiko.cars.hoist.EngineHoist hoist(ServerLevel level, double x, double z, float yaw) {
+        com.reiko.cars.hoist.EngineHoist hoist = com.reiko.cars.registry.ModEntities.ENGINE_HOIST.get().create(level);
+        hoist.moveTo(x, -60.0, z, yaw, 0.0F);
+        level.addFreshEntity(hoist);
+        return hoist;
+    }
+
+    private static CarEntity parked(ServerLevel level, CarType type, double x, double z, float yaw) {
+        CarEntity car = com.reiko.cars.registry.ModEntities.car(type).create(level);
+        car.moveTo(x, -60.0, z, yaw, 0.0F);
+        car.setFuel(car.tankCapacity());
+        level.addFreshEntity(car);
+        return car;
+    }
+
+    private static void workshopScript(List<String> only) {
+        at(10, mc -> server(mc, player -> {
+            player.serverLevel().setDayTime(5000);
+            player.getInventory().clearContent();
+        }));
+        at(12, mc -> mc.options.hideGui = true);
+        int time = 20;
+        for (String what : only) {
+            time = switch (what) {
+                case "lift" -> liftScene(time);
+                case "hoist" -> hoistScene(time);
+                case "hoods" -> hoodsScene(time);
+                case "restomod" -> restomodScene(time);
+                case "hands" -> handsScene(time);
+                case "drive" -> restomodDrive(time);
+                default -> time;
+            };
+        }
+        at(time + 5, mc -> mc.stop());
+    }
+
+    private static int liftScene(int t) {
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[4];
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < 4; i++) {
+                shop(level, i * 40, 0);
+                lifts[i] = lift(level, i * 40, 0);
+            }
+            parked(level, CarType.SEDAN, 0.6, 0.3, 172.0F);
+            custom(level, CarType.PICKUP_FRAME, com.reiko.cars.custom.Examples.of(CarType.PICKUP_FRAME), 40.5, 0.5, 180.0F);
+            parked(level, CarType.HEAVY_PICKUP, 80.5, 0.5, 180.0F);
+            parked(level, CarType.SPORTS_CAR, 120.5, 0.5, 0.0F);
+        }));
+        at(t + 10, mc -> aim(mc, 0.5, -58.9, 0.5, 4.2, 1.6, 5.6));
+        at(t + 30, mc -> shot(mc, "lift_01_down"));
+        at(t + 31, mc -> server(mc, player -> {
+            for (var lift : lifts) {
+                lift.press(player);
+            }
+        }));
+        at(t + 38, mc -> shot(mc, "lift_02_arms"));
+        at(t + 60, mc -> shot(mc, "lift_03_going_up"));
+        at(t + 130, mc -> shot(mc, "lift_04_up"));
+        at(t + 131, mc -> aim(mc, 0.5, -58.0, 0.8, 1.6, -1.2, 2.6));
+        at(t + 145, mc -> shot(mc, "lift_05_under"));
+        at(t + 146, mc -> aim(mc, 40.5, -58.0, 0.5, 5.0, 0.6, 5.6));
+        at(t + 160, mc -> shot(mc, "lift_06_pickup_frame"));
+        at(t + 161, mc -> aim(mc, 40.5, -58.0, 0.5, -1.2, -1.4, 2.8));
+        at(t + 175, mc -> shot(mc, "lift_07_pickup_under"));
+        at(t + 176, mc -> aim(mc, 80.5, -58.0, 0.5, 4.4, 0.0, 5.0));
+        at(t + 190, mc -> shot(mc, "lift_08_heavy"));
+        at(t + 191, mc -> aim(mc, 120.5, -58.4, 0.5, 4.0, 0.2, 4.6));
+        at(t + 205, mc -> shot(mc, "lift_09_sports"));
+        return t + 206;
+    }
+
+    private static int hoistScene(int t) {
+        var cars = new com.reiko.cars.custom.CustomCar[2];
+        var hoists = new com.reiko.cars.hoist.EngineHoist[3];
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            shop(level, 0, 60);
+            com.reiko.cars.custom.Build build = com.reiko.cars.custom.Examples.of(CarType.CRUISER_FRAME);
+            for (com.reiko.cars.custom.PartSlot slot : List.of(com.reiko.cars.custom.PartSlot.HOOD, com.reiko.cars.custom.PartSlot.EXHAUST_TIPS, com.reiko.cars.custom.PartSlot.EXHAUST,
+                    com.reiko.cars.custom.PartSlot.DIFFERENTIAL, com.reiko.cars.custom.PartSlot.DRIVETRAIN)) {
+                build = build.without(slot);
+            }
+            cars[0] = custom(level, CarType.CRUISER_FRAME, build, 0.5, 59.0, 0.0F);
+            hoists[0] = hoist(level, 0.5, 62.4, 180.0F);
+            hoists[1] = hoist(level, 5.5, 62.0, 150.0F);
+        }));
+        at(t + 10, mc -> aim(mc, 0.6, -59.0, 61.4, 2.9, 1.0, 2.6));
+        at(t + 25, mc -> shot(mc, "hoist_01_ready"));
+        at(t + 26, mc -> server(mc, player -> hoists[0].work(player)));
+        at(t + 60, mc -> shot(mc, "hoist_02_down"));
+        at(t + 130, mc -> shot(mc, "hoist_03_out"));
+        at(t + 131, mc -> look(mc, 0.5, -60.0, 64.0, 180.0F, 12.0F));
+        at(t + 133, mc -> server(mc, player -> {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            hoists[0].hold(player);
+        }));
+        at(t + 150, mc -> shot(mc, "hoist_04_in_hand"));
+        at(t + 151, mc -> press(mc, mc.options.keyDown, true));
+        at(t + 170, mc -> press(mc, mc.options.keyDown, false));
+        at(t + 171, mc -> shot(mc, "hoist_05_rolling"));
+        at(t + 172, mc -> aim(mc, 5.5, -59.2, 61.8, 1.6, 0.7, 2.2));
+        at(t + 185, mc -> shot(mc, "hoist_06_empty"));
+        return t + 186;
+    }
+
+    private static final CarType[] READY_MADE = java.util.Arrays.stream(CarType.values()).filter(type -> com.reiko.cars.custom.FrameKind.restomod(type) != null).toArray(CarType[]::new);
+
+    /** Every ready-made car with its hood up. */
+    private static int hoodsScene(int t) {
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < READY_MADE.length; i++) {
+                if (i % 3 == 0) {
+                    shop(level, i * 5 + 5, 120);
+                }
+                CarEntity car = parked(level, READY_MADE[i], i * 5 + 0.5, 120.5, 0.0F);
+                car.setLivery(new com.reiko.cars.tuning.Livery(0, i % 2 == 0 ? 0 : 1 + net.minecraft.world.item.DyeColor.WHITE.getId()));
+                car.restomod().setHoodUp(true);
+            }
+        }));
+        int step = t + 5;
+        for (int i = 0; i < READY_MADE.length; i += 2) {
+            int from = i;
+            double x = Math.min(i + 0.5, READY_MADE.length - 1) * 5 + 0.5;
+            at(step, mc -> aim(mc, x, -59.3, 121.6, 0.3, 1.9, 3.3));
+            at(step + 14, mc -> shot(mc, "hoods_" + String.format("%02d", from / 2 + 1)));
+            step += 15;
+        }
+        return step;
+    }
+
+    /** {@code type}'s own parts, with others in place of some: each of {@code swaps} is a slot, a set of four wheels' ("rims", "tires"), or "springs", then what goes there. */
+    private static com.reiko.cars.custom.Build swapped(CarType type, String... swaps) {
+        com.reiko.cars.custom.Build build = com.reiko.cars.custom.FrameKind.restomod(type).stock;
+        for (int i = 0; i < swaps.length; i += 2) {
+            List<com.reiko.cars.custom.PartSlot> slots = switch (swaps[i]) {
+                case "rims" -> com.reiko.cars.custom.PartSlot.RIMS;
+                case "tires" -> com.reiko.cars.custom.PartSlot.TIRES;
+                case "springs" -> List.of(com.reiko.cars.custom.PartSlot.FRONT_SUSPENSION, com.reiko.cars.custom.PartSlot.REAR_SUSPENSION);
+                default -> List.of(com.reiko.cars.custom.PartSlot.valueOf(swaps[i].toUpperCase(java.util.Locale.ROOT)));
+            };
+            for (com.reiko.cars.custom.PartSlot slot : slots) {
+                build = swaps[i + 1].isEmpty() ? build.without(slot) : build.with(slot, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get(swaps[i + 1])));
+            }
+        }
+        return build;
+    }
+
+    private static CarEntity swappedCar(ServerLevel level, CarType type, double x, double z, float yaw, boolean hoodUp, String... swaps) {
+        CarEntity car = parked(level, type, x, z, yaw);
+        car.restomod().setBuild(swapped(type, swaps));
+        car.setFuel(car.tankCapacity());
+        car.restomod().setHoodUp(hoodUp);
+        return car;
+    }
+
+    /** Ready-made cars with other parts in them, and one in the middle of it. */
+    private static int restomodScene(int t) {
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[1];
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < 3; i++) {
+                shop(level, i * 15, 180);
+            }
+            swappedCar(level, CarType.SEDAN, -4.0, 180.5, 0.0F, true, "engine", "engine_v8", "intake", "intake_stock", "boost", "supercharger_roots", "rims", "rim_deep_dish", "tires", "tire_sport", "springs", "suspension_lowered")
+                    .setLivery(new com.reiko.cars.tuning.Livery(7, 1 + net.minecraft.world.item.DyeColor.WHITE.getId()));
+            swappedCar(level, CarType.MINIVAN, 0.5, 180.5, 0.0F, false, "engine", "engine_v8", "rims", "rim_beadlock", "tires", "tire_mud", "springs", "suspension_lift");
+            swappedCar(level, CarType.MUSCLE_CAR, 5.0, 180.5, 0.0F, false, "engine", "engine_big_v8", "intake", "intake_stock", "boost", "supercharger_roots", "rims", "rim_mesh", "tires", "tire_slick", "front_suspension", "suspension_lowered");
+            swappedCar(level, CarType.OFF_ROADER, 11.0, 180.5, 0.0F, true, "engine", "engine_electric_dual", "intake", "", "ignition", "", "alternator", "", "rims", "rim_steel", "tires", "tire_winter");
+            swappedCar(level, CarType.HATCHBACK, 15.5, 180.5, 0.0F, true, "engine", "", "intake", "", "ignition", "", "alternator", "", "rims", "", "tires", "", "front_suspension", "");
+            swappedCar(level, CarType.HEAVY_PICKUP, 20.0, 180.5, 0.0F, false, "rims", "rim_forged", "tires", "tire_all_terrain", "front_suspension", "suspension_stock", "rear_suspension", "suspension_stock");
+            lifts[0] = lift(level, 30, 180);
+            swappedCar(level, CarType.CONVERTIBLE, 30.5, 180.5, 0.0F, false, "rims", "rim_wire", "tires", "tire_whitewall", "springs", "suspension_coilover", "rim_fl", "", "tire_fl", "");
+        }));
+        at(t + 5, mc -> aim(mc, 0.5, -59.3, 181.5, 0.0, 1.6, 7.0));
+        at(t + 25, mc -> shot(mc, "restomod_01"));
+        at(t + 26, mc -> aim(mc, -4.0, -59.2, 181.6, 0.7, 1.7, 2.1));
+        at(t + 40, mc -> shot(mc, "restomod_02_v8_sedan"));
+        at(t + 41, mc -> aim(mc, 0.7, -59.0, 180.7, 2.3, 0.3, 3.4));
+        at(t + 55, mc -> shot(mc, "restomod_03_minivan"));
+        at(t + 56, mc -> aim(mc, 5.0, -59.3, 181.2, 1.7, 0.9, 2.9));
+        at(t + 70, mc -> shot(mc, "restomod_04_muscle"));
+        at(t + 71, mc -> aim(mc, 15.5, -59.3, 181.5, 0.0, 1.6, 7.0));
+        at(t + 85, mc -> shot(mc, "restomod_05"));
+        at(t + 86, mc -> aim(mc, 15.5, -59.4, 181.2, 1.9, 1.2, 2.6));
+        at(t + 100, mc -> shot(mc, "restomod_06_bare"));
+        at(t + 101, mc -> server(mc, player -> lifts[0].press(player)));
+        at(t + 102, mc -> aim(mc, 30.8, -57.6, 180.9, 1.4, -1.4, 2.4));
+        at(t + 200, mc -> shot(mc, "restomod_07_lift"));
+        return t + 201;
+    }
+
+    /** A minivan on mud tires with a V8 in it, out for a drive: from behind, and from the wheel. */
+    private static int restomodDrive(int start) {
+        at(start, mc -> aim(mc, 0.5, -59.0, 300.5, 2.0, 1.0, 5.0));
+        int t = start + 10;
+        at(t, mc -> server(mc, player -> {
+            CarEntity car = swappedCar(player.serverLevel(), CarType.MINIVAN, 0.5, 300.5, 0.0F, true, "engine", "engine_v8", "intake", "intake_stacks", "boost", "supercharger_roots",
+                    "rims", "rim_beadlock", "tires", "tire_mud", "springs", "suspension_lift");
+            car.setOwner(player);
+            player.getInventory().add(com.reiko.cars.key.CarKeys.keyFor(car));
+            player.startRiding(car, true);
+        }));
+        at(t + 10, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        at(t + 25, mc -> shot(mc, "drive_01_hood_up"));
+        at(t + 26, mc -> press(mc, mc.options.keyUp, true));
+        at(t + 60, mc -> press(mc, mc.options.keyLeft, true));
+        at(t + 70, mc -> shot(mc, "drive_02_turning"));
+        at(t + 71, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        at(t + 80, mc -> shot(mc, "drive_03_from_the_wheel"));
+        at(t + 81, mc -> {
+            press(mc, mc.options.keyUp, false);
+            press(mc, mc.options.keyLeft, false);
+            server(mc, player -> player.stopRiding());
+        });
+        return t + 90;
+    }
+
+    /** Working on ready-made cars by hand: what's looked at, and what the panel beside it says. */
+    private static int handsScene(int start) {
+        at(start, mc -> aim(mc, 0.6, -58.97, 240.9, 0.8, 0.59, 2.2)); // (there first, or what's put there is unloaded again)
+        int t = start + 10;
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[1];
+        var cars = new CarEntity[4];
+        var hoists = new com.reiko.cars.hoist.EngineHoist[1];
+        java.util.function.BiConsumer<Minecraft, String> hold = (mc, item) -> server(mc, player -> player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                item.isEmpty() ? new ItemStack(ModItems.CAR_WRENCH.get()) : com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get(item)))));
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            shop(level, 0, 240);
+            shop(level, 15, 240);
+            shop(level, 30, 240);
+            player.setGameMode(GameType.SURVIVAL);
+            cars[0] = parked(level, CarType.PICKUP_TRUCK, 0.5, 239.5, 0.0F);
+            cars[1] = swappedCar(level, CarType.PICKUP_TRUCK, 7.5, 239.5, 0.0F, true, "engine", "", "intake", "", "ignition", "", "alternator", "");
+            hoists[0] = hoist(level, 7.5, 243.0, 180.0F);
+            hoists[0].setLoad(com.reiko.cars.hoist.EngineSwap.of(com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("engine_v8")))));
+            lifts[0] = lift(level, 15, 240);
+            cars[2] = swappedCar(level, CarType.SPORTS_CAR, 15.5, 240.5, 0.0F, false, "rim_fl", "rim_deep_dish", "tire_fl", "");
+            cars[3] = swappedCar(level, CarType.SEDAN, 27.5, 240.5, 0.0F, false, "engine", "engine_v8", "intake", "intake_stacks", "boost", "supercharger_roots", "rims", "rim_mesh", "tires", "tire_slick");
+        }));
+        at(t + 2, mc -> {
+            mc.options.hideGui = false;
+            hold.accept(mc, "");
+        });
+        at(t + 4, mc -> aim(mc, 0.6, -58.97, 240.9, 0.8, 0.59, 2.2));
+        at(t + 24, mc -> shot(mc, "hands_01_hood"));
+        at(t + 25, mc -> server(mc, player -> {
+            cars[0].restomod().setHoodUp(true);
+        }));
+        at(t + 45, mc -> shot(mc, "hands_02_engine"));
+        at(t + 46, mc -> aim(mc, 7.6, -59.0, 241.0, 2.4, 0.62, 2.6));
+        at(t + 60, mc -> shot(mc, "hands_03_hoist"));
+        at(t + 61, mc -> server(mc, player -> {
+            hoists[0].work(player);
+        }));
+        at(t + 100, mc -> shot(mc, "hands_04_hoist_down"));
+        at(t + 101, mc -> server(mc, player -> lifts[0].press(player)));
+        at(t + 190, mc -> {
+            hold.accept(mc, "tire_slick");
+            aim(mc, 16.2, -57.6, 241.4, 2.2, -0.78, 1.2);
+        });
+        at(t + 205, mc -> shot(mc, "hands_05_tire"));
+        at(t + 206, mc -> hold.accept(mc, ""));
+        at(t + 220, mc -> shot(mc, "hands_06_wheel"));
+        at(t + 221, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 27.5, -59.3, 241.8, 1.6, 1.0, 2.6);
+        });
+        at(t + 235, mc -> shot(mc, "hands_07_stacks"));
+        at(t + 236, mc -> server(mc, player -> player.setGameMode(GameType.CREATIVE)));
+        return t + 237;
     }
 
     // ---- air suspension and hydraulics, from outside and at the wheel: ./gradlew runClient -Pshowcase=suspension ----

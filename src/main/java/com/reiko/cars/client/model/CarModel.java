@@ -71,6 +71,15 @@ public class CarModel {
     private final List<ModelPart> flies = new ArrayList<>();
     @Nullable
     private final ModelPart screed;
+    /** A ready-made car's hood, its paint and the rest of it, hinged at the back; and its axles, which can be swapped. Null if it has none. */
+    @Nullable
+    private final ModelPart hood;
+    @Nullable
+    private final ModelPart hoodTrim;
+    @Nullable
+    private final ModelPart frontAxle;
+    @Nullable
+    private final ModelPart rearAxle;
     private final List<ModelPart> details;
     /** What its paint's finish does to it. */
     public final PaintShine shine = new PaintShine();
@@ -99,6 +108,10 @@ public class CarModel {
         this.drum = drumMount != null && drumMount.hasChild("drum") ? drumMount.getChild("drum") : null;
         this.ladder = child(root, "ladder");
         this.screed = child(root, "screed");
+        this.hood = child(body, "hood");
+        this.hoodTrim = child(trim, "hood_trim");
+        this.frontAxle = child(trim, "axle_front");
+        this.rearAxle = child(trim, "axle_rear");
         for (ModelPart part = ladder; part != null && part.hasChild("ladder_fly" + (flies.size() + 1)); ) {
             part = part.getChild("ladder_fly" + (flies.size() + 1));
             flies.add(part);
@@ -130,6 +143,10 @@ public class CarModel {
         this.drum = null;
         this.ladder = null;
         this.screed = null;
+        this.hood = null;
+        this.hoodTrim = null;
+        this.frontAxle = null;
+        this.rearAxle = null;
     }
 
     /** The {@code detail} parts anywhere in a model: what's too small to see from far away. */
@@ -209,6 +226,31 @@ public class CarModel {
     public void poseScreed(float down) {
         if (screed != null) {
             screed.y = screed.getInitialPose().y + down;
+        }
+    }
+
+    /**
+     * Sets it up for a car that may have other parts in it. {@code up} is how far its hood's open, in radians; {@code own} says which of its
+     * wheels (0 front left, 1 front right, 2 rear left, 3 rear right) are still its own, and {@code frontOwn} and {@code rearOwn} whether its axles
+     * are: what isn't, isn't drawn. Its body's raised by {@code front} and {@code rear} pixels at each axle, and its wheels stay on the road.
+     */
+    public void fit(float up, java.util.function.IntPredicate own, boolean frontOwn, boolean rearOwn, float front, float rear) {
+        for (ModelPart part : new ModelPart[] {hood, hoodTrim}) {
+            if (part != null) {
+                part.xRot = -up;
+            }
+        }
+        for (int i = 0; i < wheels.length; i++) {
+            if (wheels[i] != null) {
+                wheels[i].visible = own.test(i);
+                wheels[i].y = wheels[i].getInitialPose().y + (i < 2 ? front : rear);
+            }
+        }
+        if (frontAxle != null) {
+            frontAxle.visible = frontOwn;
+        }
+        if (rearAxle != null) {
+            rearAxle.visible = rearOwn;
         }
     }
 

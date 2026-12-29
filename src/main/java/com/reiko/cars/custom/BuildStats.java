@@ -319,7 +319,7 @@ public final class BuildStats {
     }
 
     /** What keeps it from driving: every part it can't do without that's missing, loose or the wrong sort. */
-    private static List<Problem> problems(FrameKind frame, Build build) {
+    static List<Problem> problems(FrameKind frame, Build build) {
         List<Problem> out = new ArrayList<>();
         if (frame.isHalf()) {
             // Whatever else it wants for, it'll have when it's a car.
@@ -358,6 +358,12 @@ public final class BuildStats {
             }
         }
         return List.copyOf(out);
+    }
+
+    /** The first of {@code problems}, and how many more there are. */
+    public static Component message(List<Problem> problems) {
+        return problems.size() == 1 ? problems.getFirst().text()
+                : Component.translatable("custom.reikocars.problem.and_more", problems.getFirst().text(), problems.size() - 1);
     }
 
     public boolean canRun() {

@@ -3,6 +3,7 @@ package com.reiko.cars.client.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
@@ -24,6 +25,7 @@ import com.reiko.cars.custom.PartPicker.Spot;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.custom.Past;
+import com.reiko.cars.custom.Restomod;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.WireBrushItem;
 import com.reiko.cars.custom.Workpiece;
@@ -173,6 +175,16 @@ public final class HandTools {
                 hits = on;
             }
         }
+        Restomod.Aim at = null;
+        for (CarEntity other : minecraft.level.getEntitiesOfClass(CarEntity.class, new AABB(eye, eye).inflate(reach + 5.0), made -> made.restomod() != null)) {
+            Restomod.Aim on = other.restomod().aim(player, held, eye, way, reach);
+            if (on != null && on.distance() < best) {
+                best = on.distance();
+                car = other.restomod();
+                at = on;
+                hits = on.hits();
+            }
+        }
         for (EngineStandBlockEntity stand : EngineStandBlockEntity.IN_SIGHT) {
             if (stand.getLevel() != minecraft.level || stand.isGone() || part != null && part.kind() == PartKind.ENGINE
                     || stand.middle().distanceToSqr(eye) > (full + 2.0) * (full + 2.0)) {
@@ -195,10 +207,14 @@ public final class HandTools {
         if (car == null) {
             return null;
         }
+        if (car instanceof Restomod && at.action() == CustomCarActionPayload.HOOD) {
+            return new Target(car, CustomCarActionPayload.HOOD, null, null, car.mayNot(player), 0, 1);
+        }
         if (part != null) {
             Spot spot = car.spot();
             PartSlot slot = car.slotFor(part, spot.toModel(eye), spot.turn(way));
-            Component no = car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, CustomPartItem.fitted(held, 0));
+            Component far = slot == null ? null : car.outOfReach(player, slot, true);
+            Component no = far != null ? far : car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, CustomPartItem.fitted(held, 0));
             return new Target(car, CustomCarActionPayload.FIT, slot, part, no, 0, 1);
         }
         if (brush) {
@@ -221,7 +237,8 @@ public final class HandTools {
         if (sneaking && first != null) {
             int pick = Math.floorMod(deeper, inLine.size());
             PartSlot slot = inLine.get(pick);
-            return new Target(car, CustomCarActionPayload.LOOSEN, slot, null, car.stuck(slot), pick, inLine.size());
+            Component far = car.outOfReach(player, slot, car.build().get(slot).bolts() == 0 || player.hasInfiniteMaterials());
+            return new Target(car, CustomCarActionPayload.LOOSEN, slot, null, far != null ? far : car.stuck(slot), pick, inLine.size());
         }
         // Whatever's loose, however deep it is; or close to where they're looking.
         PartSlot loose = null;
@@ -231,8 +248,8 @@ public final class HandTools {
             }
         }
         if (loose == null) {
-            com.reiko.cars.custom.Build build = car.build();
-            loose = near(car, hits.getFirst().at(), slot -> !build.get(slot).isTight());
+            Workpiece on = car;
+            loose = near(car, hits.getFirst().at(), slot -> !on.build().get(slot).isTight() && on.outOfReach(player, slot, false) == null);
         }
         return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
     }
@@ -372,7 +389,7 @@ public final class HandTools {
         }
         justFitted = fitting;
         PacketDistributor.sendToServer(at.car instanceof EngineStandBlockEntity stand ? new EngineStandActionPayload(stand.getBlockPos(), at.action, at.slot)
-                : new CustomCarActionPayload(((Entity) at.car).getId(), at.action, at.slot));
+                : new CustomCarActionPayload(at.car instanceof Restomod mods ? mods.car.getId() : ((Entity) at.car).getId(), at.action, at.slot));
     }
 
     /** A trailer's ramp, let down behind it, is out of the way of its hitboxes: a click on it goes to the trailer all the same. */
@@ -425,6 +442,9 @@ public final class HandTools {
                 buffers.endBatch(type);
             }
             return;
+        }
+        if (at.action == CustomCarActionPayload.HOOD) {
+            return; // (it's the car's own)
         }
         OutlineBufferSource outline = minecraft.renderBuffers().outlineBufferSource();
         int color = outlineColor(at);
@@ -538,6 +558,11 @@ public final class HandTools {
             } else {
                 add(top, font, widest, Component.translatable("custom.reikocars.panel.fit", at.car.slotName(at.slot)), GOOD);
             }
+        } else if (at.action == CustomCarActionPayload.HOOD) {
+            add(top, font, widest, at.car.workName(), 0xFFFFFFFF);
+            if (at.no == null) {
+                add(top, font, widest, Component.translatable(((Restomod) at.car).isHoodUp() ? "restomod.reikocars.shut_hood" : "restomod.reikocars.open_hood"), GOOD);
+            }
         } else if (at.slot == null) {
             boolean all = at.action == CustomCarActionPayload.PAINT_ALL;
             boolean whole = all || at.car instanceof EngineStandBlockEntity;
@@ -609,6 +634,12 @@ public final class HandTools {
             BuildStats stats = whole.stats();
             add(car, font, widest, Component.translatable("custom.reikocars.panel.ready"), GOOD);
             add(car, font, widest, Component.translatable("custom.reikocars.class", stats.letter(), stats.score), 0xFFA8B0BA);
+        } else if (problems.isEmpty() && at.car instanceof Restomod mods) {
+            add(car, font, widest, Component.translatable("custom.reikocars.panel.ready"), GOOD);
+            com.reiko.cars.client.CarsClientConfig.SpeedUnit unit = com.reiko.cars.client.CarsClientConfig.speedUnit();
+            add(car, font, widest, Component.translatable("custom.reikocars.power", Math.round(mods.stats().horsepower), Math.round(mods.car.mass())), 0xFFA8B0BA);
+            add(car, font, widest, Component.translatable("custom.reikocars.speed", Math.round(mods.car.topSpeed() * mods.car.upgrades().topSpeed()
+                    * com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.SPEED) * unit.perBlockPerTick), Component.translatable(unit.translationKey)), 0xFFA8B0BA);
         } else if (problems.isEmpty() && at.car instanceof EngineStandBlockEntity stand) {
             add(car, font, widest, Component.translatable("custom.reikocars.panel.engine_ready"), GOOD);
             PartText.power(new EnginePower(stand.engine(), Build.EMPTY)).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "tag": "c:dyes/red"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    }
+  },
+  "pattern": [
+    "RIC",
+    "IP ",
+    "IGI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:engine_hoist"
+  }
+}

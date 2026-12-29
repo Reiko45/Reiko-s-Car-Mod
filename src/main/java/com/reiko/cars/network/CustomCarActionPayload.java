@@ -28,6 +28,8 @@ public record CustomCarActionPayload(int carId, int action, int slot) implements
     public static final int USE_OTHER = 7;
     /** Open the part, or shut it: a door, a convertible's top, headlights that hide or an active wing. */
     public static final int OPEN = 40;
+    /** Lift the hood of a ready-made car, or let it down. */
+    public static final int HOOD = 20;
 
     public static final Type<CustomCarActionPayload> TYPE = new Type<>(ReikoCars.id("custom_car_action"));
     public static final StreamCodec<ByteBuf, CustomCarActionPayload> STREAM_CODEC = StreamCodec.composite(
