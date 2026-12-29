@@ -118,10 +118,14 @@ def hop():
 
 LOUD = {"gear_shift": 0.7, "gear_grind": 0.75, "stall": 0.85, "over_rev": 0.8, "air_up": 0.5, "air_out": 0.6, "pump_up": 0.6, "hop": 0.85}
 
+
+def save(name, wave, loud):
+    wave = wave / np.abs(wave).max() * loud
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact",
+                    "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", OUT + name + ".ogg"], input=wave.astype("<f4").tobytes(), check=True)
+    print("%-12s %.2f s  %.3f rms" % (name, len(wave) / RATE, np.sqrt((wave ** 2).mean())))
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:] or LOUD:
-        wave = globals()[name]()
-        wave = wave / np.abs(wave).max() * LOUD[name]
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact",
-                        "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", OUT + name + ".ogg"], input=wave.astype("<f4").tobytes(), check=True)
-        print("%-12s %.2f s  %.3f rms" % (name, len(wave) / RATE, np.sqrt((wave ** 2).mean())))
+        save(name, globals()[name](), LOUD[name])

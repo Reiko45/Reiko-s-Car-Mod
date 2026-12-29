@@ -108,7 +108,15 @@ public enum PartSlot {
     WINCH(PartKind.WINCH, false),
     PLOW(PartKind.PLOW, false),
     TOW_GEAR(PartKind.TOW_GEAR, false),
-    LIGHT_BAR(PartKind.LIGHT_BAR, false);
+    LIGHT_BAR(PartKind.LIGHT_BAR, false),
+    // Tank tracks, in place of the wheels; what keeps it afloat, and pushes it along there; and a jet. See the wild package.
+    ROLLERS_LEFT(PartKind.ROLLERS, false),
+    ROLLERS_RIGHT(PartKind.ROLLERS, false),
+    TRACK_LEFT(PartKind.TRACK, false),
+    TRACK_RIGHT(PartKind.TRACK, false),
+    HULL(PartKind.HULL, false),
+    WATER_DRIVE(PartKind.WATER_DRIVE, false),
+    JET(PartKind.JET, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -195,6 +203,10 @@ public enum PartSlot {
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
             case EXHAUST_TIPS -> List.of(EXHAUST);
+            case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
+            case TRACK_LEFT -> List.of(ROLLERS_LEFT);
+            case TRACK_RIGHT -> List.of(ROLLERS_RIGHT);
+            case JET -> List.of(FUEL_TANK);
             default -> List.of();
         };
     }

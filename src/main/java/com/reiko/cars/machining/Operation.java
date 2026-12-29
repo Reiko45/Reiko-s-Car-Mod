@@ -94,6 +94,9 @@ public record Operation(String id, Machine machine, Look look) {
             case TIMING -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH));
             case FLYWHEEL -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
             case AXLE -> List.of(lathe("hubs", Look.TURN), mill("bearings", Look.BORE));
+            case ROLLERS -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH), mill("beams", Look.CURVE));
+            case WATER_DRIVE -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE));
+            case JET -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE), mill("ports", Look.PORT));
             case WINCH -> List.of(lathe("drum", Look.TURN), mill("gears", Look.TEETH), mill("case", Look.CURVE));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));

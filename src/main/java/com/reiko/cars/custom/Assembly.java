@@ -7,6 +7,7 @@ import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.SprayGunItem;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -97,6 +98,32 @@ public final class Assembly {
             case REAR_BODY -> {
                 if (build.has(PartSlot.TOW_GEAR) && !makesRoom(part, build.part(PartSlot.TOW_GEAR))) {
                     return Component.translatable("custom.reikocars.gear_needs_bed", build.part(PartSlot.TOW_GEAR).displayName(), part.displayName());
+                }
+            }
+            case RIM_FL, RIM_FR, RIM_RL, RIM_RR -> {
+                if (Tracks.covers(build, slot.corner())) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(Tracks.rollers(slot.corner() % 2)));
+                }
+            }
+            case ROLLERS_LEFT, ROLLERS_RIGHT -> {
+                int side = Tracks.side(slot);
+                CustomPart other = build.part(Tracks.rollers(1 - side));
+                if (other != null && other != part) {
+                    return Component.translatable("custom.reikocars.tracks_match", part.displayName(), other.displayName());
+                }
+                for (int corner = Tracks.isHalf(part) ? 2 + side : side; corner < 4; corner += 2) {
+                    if (build.has(PartSlot.RIMS.get(corner))) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.RIMS.get(corner)));
+                    }
+                }
+            }
+            case JET, SPOILER -> {
+                PartSlot other = slot == PartSlot.JET ? PartSlot.SPOILER : PartSlot.JET;
+                if (build.has(other)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                }
+                if (slot == PartSlot.JET && build.part(PartSlot.FUEL_TANK).isPack()) {
+                    return Component.translatable("custom.reikocars.jet_needs_tank", part.displayName());
                 }
             }
             case ROOF_EXTRA -> {

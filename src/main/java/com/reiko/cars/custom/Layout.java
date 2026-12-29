@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.custom.FrameKind.Place;
+import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;
@@ -25,6 +26,8 @@ public final class Layout {
         FORK,
         /** The swingarm and its springs, and the chain: one end's on the frame, and the other goes with the back wheel. */
         SWINGARM, CHAIN,
+        /** A tank track, which stands on the ground, whatever the body does over it. */
+        GROUND,
         /** What stands on the ground, and holds up the frame. */
         STAND
     }
@@ -53,9 +56,19 @@ public final class Layout {
         public final int wheel;
         /** Whether it rolls with that wheel (a brake only steers with it). */
         public final boolean rolls;
+        /** The side (0 left, 1 right) of the tank track it's part of, or -1; and how big round it is there, in pixels, if it's a wheel in one. */
+        public final int track;
+        public final float turns;
 
         private Piece(@Nullable PartSlot slot, @Nullable PartSlot own, @Nullable Fitted fitted, PartMesh mesh, float x, float y, float z,
                 Place place, Rides rides, int wheel, boolean rolls) {
+            this(slot, own, fitted, mesh, x, y, z, place, rides, wheel, rolls, -1, 0.0F);
+        }
+
+        private Piece(@Nullable PartSlot slot, @Nullable PartSlot own, @Nullable Fitted fitted, PartMesh mesh, float x, float y, float z,
+                Place place, Rides rides, int wheel, boolean rolls, int track, float turns) {
+            this.track = track;
+            this.turns = turns;
             this.slot = slot;
             this.own = own;
             this.fitted = fitted;
@@ -134,14 +147,27 @@ public final class Layout {
             this.frontBody = fork * (float) Math.cos(Math.toRadians(frame.rake));
             this.reach = fork * (float) Math.sin(Math.toRadians(frame.rake));
             this.inBits = frame.slots.stream().anyMatch(slot -> slot.core && !build.has(slot));
+            this.rearBody = frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
         } else {
-            this.frontAxle = frame.frontWheel - frame.radius;
-            this.rearAxle = frame.rearWheel - frame.radius;
-            this.frontBody = frontAxle + frame.lift + fork;
+            // A track has its axles where it needs them, and holds the body up clear of it.
+            float front = frame.frontWheel;
+            float rear = frame.rearWheel;
+            float over = 0.0F;
+            for (int side = 0; side < 2; side++) {
+                Tracks.Loop loop = Tracks.loop(frame, build, side);
+                if (loop != null) {
+                    front = loop.isHalf() ? front : loop.hub;
+                    rear = loop.hub;
+                    over = Math.max(over, loop.lift);
+                }
+            }
+            this.frontAxle = front - frame.radius;
+            this.rearAxle = rear - frame.radius;
+            this.frontBody = Math.max(frame.frontWheel - frame.radius + frame.lift, over) + fork;
+            this.rearBody = Math.max(frame.rearWheel - frame.radius + frame.lift, over) + lift(build, PartSlot.REAR_SUSPENSION);
             this.reach = 0.0F;
             this.inBits = false;
         }
-        this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
         for (Place place : frame.places("frame")) {
@@ -280,7 +306,7 @@ public final class Layout {
             }
             case SPOILER -> {
                 Place at = frame.places(slot.id()).getFirst();
-                if (build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel")) {
+                if (onRoof()) {
                     // Up at the back edge of the roof, there being no trunk.
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, frame.roof - at.y(), frame.tail - 1.8F - at.z()));
                 } else {
@@ -293,6 +319,46 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
                 }
             }
+            case ROLLERS -> {
+                int side = Tracks.side(slot);
+                Tracks.Loop loop = Tracks.loop(frame, part);
+                if (loop != null) {
+                    Place place = frame.places(slot.id()).getFirst();
+                    out.add(onTrack(slot, fitted, part.id(), place, side, 0.0F));
+                    for (Tracks.Wheel wheel : loop.wheels) {
+                        out.add(onTrack(slot, fitted, part.id() + "_wheel", new Place(wheel.role() + "_" + loop.size, side == 0 ? -loop.x : loop.x, wheel.y(), wheel.z(),
+                                side == 1, false), side, wheel.radius()));
+                    }
+                }
+            }
+            case TRACK -> {
+                int side = Tracks.side(slot);
+                Tracks.Loop loop = Tracks.loop(frame, build, side);
+                if (loop != null) {
+                    for (int i = 0; i < loop.links; i++) {
+                        Tracks.Link at = loop.at(i * loop.length / loop.links);
+                        out.add(onTrack(slot, fitted, part.id(), new Place(loop.size, side == 0 ? -loop.x : loop.x, at.y(), at.z(), false, false, at.tilt()), side, 0.0F));
+                    }
+                }
+            }
+            case WATER_DRIVE -> {
+                String where = part.is("waterdrive_twin") ? "twin_drive" : part.is("waterdrive_paddle") ? "paddle_drive" : slot.id();
+                all(out, slot, fitted, part.id(), where, Rides.BODY);
+            }
+            case JET -> {
+                Place at = frame.places(slot.id()).getFirst();
+                float up = part.stat("axis") + (onRoof() ? frame.roof - at.y() + 0.2F : 0.0F);
+                float back = onRoof() ? -3.0F : 0.0F;
+                float apart = part.stat("pair");
+                if (apart > 0.0F) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        Place place = new Place(at.model(), at.x() + side * apart, at.y() + up, at.z() + back, side > 0, false);
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                } else {
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, up, back));
+                }
+            }
             // These stand on the ground, or pull at a set height above it, however high the truck's body rides.
             case PLOW, TOW_GEAR -> {
                 for (Place place : frame.places(part.is("tow_fifth") ? "fifth_wheel" : slot.id())) {
@@ -302,6 +368,15 @@ public final class Layout {
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */
+    private boolean onRoof() {
+        return build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel");
+    }
+
+    private static Piece onTrack(PartSlot slot, Fitted fitted, String part, Place place, int side, float turns) {
+        return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x(), place.y(), place.z(), place, Rides.GROUND, -1, false, side, turns);
     }
 
     private void onTrailer(List<Piece> out, PartSlot slot, Fitted fitted) {
@@ -427,6 +502,7 @@ public final class Layout {
             // As much of what the frame does as it's near to it: all of it at the pivot, and none at the wheel.
             case CHAIN -> rise(out[2]) * along(out[2]);
             case SWINGARM -> rise(out[2]) * Math.max(along(out[2]), Math.clamp((out[1] - frame.rearWheel - 2.0F) / 4.0F, 0.0F, 1.0F));
+            case GROUND -> 0.0F;
             case STAND -> rise(out[2]) * Math.clamp((out[1] - 1.0F) / (frame.floor - 1.0F), 0.0F, 1.0F);
         };
         if (piece.rides == Rides.FRONT_AXLE) {
@@ -494,6 +570,10 @@ public final class Layout {
         if (trailer != null) {
             return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
         }
+        Tracks.Loop loop = frame.bike || !Tracks.covers(build, wheel) ? null : Tracks.loop(frame, build, wheel % 2);
+        if (loop != null) {
+            return new float[] {side(wheel) * loop.x, loop.hub, wheel < 2 ? frame.frontAxle : frame.rearAxle};
+        }
         return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
     }
 
@@ -529,7 +609,7 @@ public final class Layout {
         if (frame != null && frame.bike && wheel == 2 && inBits && !build.has(PartSlot.KICKSTAND)) {
             return true;
         }
-        return frame != null && frame.has(PartSlot.RIMS.get(wheel)) && (!build.has(PartSlot.RIMS.get(wheel)) || !build.has(PartSlot.TIRES.get(wheel)));
+        return frame != null && frame.has(PartSlot.RIMS.get(wheel)) && !Tracks.isHeldUp(build, wheel);
     }
 
     /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */

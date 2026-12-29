@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_monster"
+    },
+    "title": {
+      "translate": "advancements.reikocars.flattened.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.flattened.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crushed_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "crushed_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crushed_car"
+    ]
+  ]
+}

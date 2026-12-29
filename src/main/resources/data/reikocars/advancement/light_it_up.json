@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:jet_turbojet"
+    },
+    "title": {
+      "translate": "advancements.reikocars.light_it_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.light_it_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "jet_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "jet_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "jet_car"
+    ]
+  ]
+}

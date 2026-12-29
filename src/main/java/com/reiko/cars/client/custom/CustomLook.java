@@ -642,6 +642,11 @@ public final class CustomLook {
         }
     }
 
+    /** How far round its tracks have gone, for the car it's about to draw. */
+    void runTracks(float left, float right) {
+        model.runTracks(left, right);
+    }
+
     /** How the car it's about to draw is sitting on its suspension. */
     void sit(com.reiko.cars.custom.Stance stance, float partialTick) {
         model.sit(stance, partialTick);

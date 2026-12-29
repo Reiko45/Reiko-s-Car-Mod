@@ -149,6 +149,9 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
     public static final ModConfigSpec.BooleanValue TRAILER_SPILLS;
     public static final ModConfigSpec.BooleanValue PLOWS;
+    public static final ModConfigSpec.BooleanValue CRUSHING;
+    public static final ModConfigSpec.BooleanValue CRUSH_ANYONES;
+    public static final ModConfigSpec.BooleanValue JET_BLAST;
     public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
 
@@ -672,6 +675,15 @@ public final class CarsConfig {
         PLOWS = builder
                 .comment("Whether a snow plow on a custom truck clears snow, and piles it up beside the road.")
                 .define("plows", true);
+        CRUSHING = builder
+                .comment("Whether monster trucks, and tanks on steel tracks, drive over cars and flatten them. (If not, they run into them, as any car does.)")
+                .define("crushing", true);
+        CRUSH_ANYONES = builder
+                .comment("Whether they may flatten anybody's cars. If not, only their driver's own, and ones nobody owns.")
+                .define("crushAnyonesCars", false);
+        JET_BLAST = builder
+                .comment("Whether a car's jet throws back and burns what's right behind it, and melts snow there. (Players only where they may fight each other.)")
+                .define("jetBlast", true);
         MACHINIST_PRACTICE = builder
                 .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
                 .defineInRange("machinistPractice", 1.0, 0.0, 100.0);

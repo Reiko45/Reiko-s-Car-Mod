@@ -24,6 +24,7 @@ import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartRecipe;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.custom.Workpiece;
@@ -455,6 +456,17 @@ public final class CustomCarGameTests {
                     }
                     if (!frame.takes(slot, part)) {
                         check(helper, layout.pieces(slot, part).isEmpty(), type.id() + " has no " + slot.id() + " for a " + part.id());
+                        continue;
+                    }
+                    if (part.kind() == PartKind.TRACK) {
+                        // (It takes the shape of whatever it goes round.)
+                        for (String under : List.of("rollers_tank", "rollers_sport", "rollers_half")) {
+                            PartSlot rollers = com.reiko.cars.wild.Tracks.rollers(com.reiko.cars.wild.Tracks.side(slot));
+                            List<Layout.Piece> links = Layout.of(frame, whole.with(rollers, Fitted.tight(CustomParts.get(under)))).pieces(slot, part);
+                            if (links.size() < 10 || links.stream().anyMatch(piece -> piece.mesh.faces == 0)) {
+                                missing.add(part.id() + " round " + under + " on " + type.id());
+                            }
+                        }
                         continue;
                     }
                     List<Layout.Piece> pieces = layout.pieces(slot, part);

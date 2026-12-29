@@ -59,6 +59,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> AIR_OUT = register("car.air_out");
     public static final Supplier<SoundEvent> PUMP_UP = register("car.pump_up");
     public static final Supplier<SoundEvent> HOP = register("car.hop");
+    /** A car's roof folding up under something heavy. */
+    public static final Supplier<SoundEvent> CRUNCH = register("car.crunch");
+    /** Tank tracks, looped, faster with speed; and water rushing by a car that's afloat. */
+    public static final Supplier<SoundEvent> TRACKS = register("car.tracks");
+    public static final Supplier<SoundEvent> WASH = register("car.wash");
+    /** A jet lighting; its whine and its roar, each looped; and a pulse jet's buzz. */
+    public static final Supplier<SoundEvent> JET_LIGHT = register("car.jet_light");
+    public static final Supplier<SoundEvent> JET_WHINE = register("car.jet_whine");
+    public static final Supplier<SoundEvent> JET_ROAR = register("car.jet_roar");
+    public static final Supplier<SoundEvent> JET_PULSE = register("car.jet_pulse");
 
     private ModSounds() {
     }

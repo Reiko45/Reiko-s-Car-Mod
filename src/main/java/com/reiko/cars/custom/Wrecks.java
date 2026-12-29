@@ -145,6 +145,7 @@ public final class Wrecks {
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
+            case MONSTER_FRAME -> 0.08; // somebody's old one
             case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
             case SUPERBIKE_FRAME -> 0.15;
             case TOURER_FRAME, MOTOCROSS_FRAME, ADVENTURE_FRAME, MINI_BIKE_FRAME -> 0.35;
@@ -219,6 +220,8 @@ public final class Wrecks {
             case ROOF_EXTRA -> 0.12F;
             case WINCH, TOW_GEAR, LIGHT_BAR -> 0.05F;
             case PLOW -> 0.02F;
+            case JET, HULL, WATER_DRIVE -> 0.012F;
+            case ROLLERS, TRACK -> 0.0F;
             // What's too much trouble to take, or what nobody wants.
             case SUSPENSION, FRONT, REAR -> 0.94F;
             case STEERING, DASHBOARD, ROOF, PEGS, KICKSTAND -> 0.86F;
@@ -230,7 +233,7 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR -> even;
+            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, JET, HULL, WATER_DRIVE, ROLLERS, TRACK -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

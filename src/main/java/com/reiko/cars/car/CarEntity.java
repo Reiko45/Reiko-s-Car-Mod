@@ -200,19 +200,19 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private int lastCrashReport = -REPORT_INTERVAL;
 
     // Driving state, on whichever side simulates the car
-    private boolean inputForward;
-    private boolean inputBack;
-    private boolean inputLeft;
-    private boolean inputRight;
-    private boolean inputBrake;
+    protected boolean inputForward;
+    protected boolean inputBack;
+    protected boolean inputLeft;
+    protected boolean inputRight;
+    protected boolean inputBrake;
     /** Signed speed along the car's heading, in blocks per tick. */
-    private double speed;
+    protected double speed;
     /** -1 (full right) to 1 (full left), eased toward the keys being held. */
-    private float steering;
+    protected float steering;
     /** How much the car turned this tick, which turns its passengers with it. */
     private float deltaRotation;
     /** This tick's sideways shift from turning about a point behind the middle (see {@link CarType#pivotBack}). */
-    private Vec3 pivotShift = Vec3.ZERO;
+    protected Vec3 pivotShift = Vec3.ZERO;
 
     // What the driver's client has to tell the server: speed taken off by the brakes, and by skidding on the
     // handbrake, in blocks per tick, and the hardest hit since the last report.
@@ -861,6 +861,65 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             Vec3 at = position().add(forward().scale(Math.cos(angle) * type.length * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
             server.sendParticles(ParticleTypes.CRIT, at.x, getY() + type.height * 0.4, at.z, (int) (6 + impact * 12),
                     type.width * 0.3, 0.2, type.width * 0.3, 0.2);
+        }
+    }
+
+    // ---- driven over ----
+
+    /** How flat a car's roof is by the time there's no getting into it. */
+    private static final float NO_ROOM = 0.25F;
+
+    /** Whether its roof's down too far for anyone to get in. */
+    public boolean isFlattened() {
+        return condition().damage().roof() > NO_ROOM;
+    }
+
+    /** Something heavy's on it, and its roof's {@code flat} now: its windows go, and whoever's in it gets out. {@code by} is who's driving, if anyone. */
+    public void flatten(float flat, @Nullable LivingEntity by) {
+        float before = condition.damage().roof();
+        if (level().isClientSide || flat <= before) {
+            return;
+        }
+        if (flat > NO_ROOM * 0.5F) {
+            for (Entity rider : List.copyOf(riders())) {
+                rider.stopRiding(); // (out of the doors, and none the worse for it)
+            }
+        }
+        com.reiko.cars.car.CarDamage hurt = condition.damage().afterCrush(flat, random);
+        int glass = 0;
+        for (int i = 0; i < CarDamage.WINDOWS; i++) {
+            glass += hurt.window(i) == CarDamage.SHATTERED && condition.damage().window(i) != CarDamage.SHATTERED ? 1 : 0;
+        }
+        float body = Math.min(condition.body(), Math.max(0.0F, 1.0F - flat * 1.03F));
+        setCondition(condition.with(Part.BODY, body).withDamage(hurt));
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        double top = getY() + type.height * hurt.height();
+        if (before <= 0.0F || (int) (flat * 9.0F) > (int) (before * 9.0F)) {
+            level().playSound(null, getX(), top, getZ(), ModSounds.CRUNCH.get(), SoundSource.NEUTRAL, 1.1F, 0.8F + random.nextFloat() * 0.35F);
+            server.sendParticles(ParticleTypes.CRIT, getX(), top, getZ(), 10, type.width * 0.35, 0.1, type.width * 0.35, 0.25);
+        }
+        if (glass > 0) {
+            level().playSound(null, getX(), top, getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.0F, 0.8F + random.nextFloat() * 0.3F);
+            server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState()),
+                    getX(), top, getZ(), 14 * glass, type.width * 0.4, 0.15, type.width * 0.4, 0.15);
+        }
+    }
+
+    /** (As tall as what's left of it.) */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions whole = super.getDimensions(pose);
+        float left = entityData.get(DATA_CONDITION).damage().height();
+        return left >= 1.0F ? whole : whole.scale(1.0F, left);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (DATA_CONDITION.equals(data) && Math.abs(getBbHeight() - getDimensions(getPose()).height()) > 0.01F) {
+            refreshDimensions();
         }
     }
 
@@ -1639,6 +1698,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (isFlattened()) {
+            return refuse(player, Component.translatable("car.reikocars.flattened"));
+        }
         if (!canAddPassenger(player)) {
             return InteractionResult.PASS;
         }
@@ -1829,7 +1891,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             return towRig() != null && towed() == null && trailer() == null && picksUp(car);
         }
-        return riders().size() < seatCount();
+        return riders().size() < seatCount() && !isFlattened();
     }
 
     /** The driver: whoever's in the first seat. */
@@ -1997,7 +2059,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (getControllingPassenger() == null) {
                 setInput(false, false, false, false, false);
             }
-            drive();
+            go();
             Vec3 shift = pivotShift.add(tugged());
             Vec3 before = position();
             Vec3 intended = getDeltaMovement().add(shift);
@@ -2099,6 +2161,26 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
+    /** Works out where it's going this tick: by driving, unless there's something else it can do. */
+    protected void go() {
+        drive();
+    }
+
+    /** Whether it steers by turning its two sides at different speeds, on tracks: on the spot, if need be. */
+    protected boolean steersByTracks() {
+        return type.isTracked();
+    }
+
+    /** How fast it drives through water that's over its wheels, in blocks a tick. */
+    protected double wades() {
+        return 0.1;
+    }
+
+    /** How quickly it slows down again, going faster than its engine takes it. */
+    protected double overspeedDrag() {
+        return 0.03;
+    }
+
     /** Works out this tick's speed, heading and velocity from the driver's keys and the ground under the car. */
     private void drive() {
         double speedScale = CarsConfig.get(CarsConfig.SPEED);
@@ -2118,7 +2200,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double tires = wear.grip() * tireGrip();
         double top = topSpeed() * tuned.topSpeed() * speedScale * surfaceFactor() * wear.power() * wear.drag();
         if (isInWater()) {
-            top = Math.min(top, 0.1);
+            top = Math.min(top, wades());
         }
         if (paving()) {
             top = Math.min(top, CarsConfig.get(CarsConfig.PAVING_SPEED) / 20.0); // laying road: a walking pace
@@ -2180,7 +2262,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 speed = approach(speed, 0, brakes * 1.5 * grip);
             }
             if (Math.abs(speed) > top) {
-                speed = approach(speed, Math.copySign(top, speed), 0.03);
+                speed = approach(speed, Math.copySign(top, speed), overspeedDrag());
             }
         } else {
             speed *= 0.995;
@@ -2198,7 +2280,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
         float turn = (float) (steering * turnRate() * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
-        if (type.isTracked()) {
+        if (steersByTracks()) {
             // On tracks it turns on the spot, one forward and one back.
             turn = engine && onGround() ? (float) (steering * turnRate() * tuned.turning() * (speed < -0.01 ? -1.0 : 1.0)) : 0.0F;
         }

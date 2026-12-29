@@ -323,6 +323,67 @@
     ],
     "subtitle": "subtitles.reikocars.car.hop"
   },
+  "car.crunch": {
+    "sounds": [
+      {
+        "name": "reikocars:crunch",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.crunch"
+  },
+  "car.tracks": {
+    "sounds": [
+      {
+        "name": "reikocars:tracks",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.tracks"
+  },
+  "car.wash": {
+    "sounds": [
+      {
+        "name": "reikocars:wash",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "car.jet_light": {
+    "sounds": [
+      {
+        "name": "reikocars:jet_light",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.jet_light"
+  },
+  "car.jet_whine": {
+    "sounds": [
+      {
+        "name": "reikocars:jet_whine",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "car.jet_roar": {
+    "sounds": [
+      {
+        "name": "reikocars:jet_roar",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.jet_roar"
+  },
+  "car.jet_pulse": {
+    "sounds": [
+      {
+        "name": "reikocars:jet_pulse",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.jet_pulse"
+  },
   "spray_gun.spray": {
     "sounds": [
       {

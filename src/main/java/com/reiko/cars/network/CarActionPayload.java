@@ -27,6 +27,10 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int WHEELIE = 10;
     /** Start or stop a custom truck's winch. */
     public static final int WINCH = 11;
+    /** Light a custom car's jet, or put it out; and its throttle, open or shut. */
+    public static final int JET = 12;
+    public static final int JET_OPEN = 13;
+    public static final int JET_SHUT = 14;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

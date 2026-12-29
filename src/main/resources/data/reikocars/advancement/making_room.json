@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:flattened",
+  "display": {
+    "icon": {
+      "id": "reikocars:track_spiked"
+    },
+    "title": {
+      "translate": "advancements.reikocars.making_room.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.making_room.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "car_crusher": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "car_crusher"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "car_crusher"
+    ]
+  ]
+}

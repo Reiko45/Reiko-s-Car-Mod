@@ -424,6 +424,11 @@ public final class CarHud implements LayeredDraw.Layer {
             if (truck.build().has(com.reiko.cars.custom.PartSlot.LIGHT_BAR)) {
                 hints.add(new Hint(Component.translatable("hud.reikocars.light_bar", ReikoCarsClient.SIREN.getTranslatedKeyMessage()), truck.isBarLit() ? 0xFFFFF176 : 0xC0FFFFFF));
             }
+            if (truck.stats().wild.jet != null) {
+                hints.add(new Hint(Component.translatable(!truck.isJetLit() ? "hud.reikocars.jet" : truck.jet().spool(1.0F) < 0.98F ? "hud.reikocars.jet_winding"
+                        : "hud.reikocars.jet_lit", ReikoCarsClient.JET.getTranslatedKeyMessage(), minecraft.options.keyUp.getTranslatedKeyMessage(),
+                        Math.round(truck.jet().spool(1.0F) * 100.0F)), truck.isJetLit() ? 0xFFFFA040 : 0xC0FFFFFF));
+            }
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
         }

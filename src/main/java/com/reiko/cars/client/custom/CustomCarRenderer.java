@@ -1,6 +1,10 @@
 package com.reiko.cars.client.custom;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.RenderType;
+import com.reiko.cars.custom.FrameKind;
+import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarRenderer;
@@ -29,18 +33,52 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         CustomCar car = (CustomCar) entity;
         boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving();
         double distance = Math.sqrt(entityRenderDispatcher.distanceToSqr(car));
+        poseStack.pushPose();
+        if (car.ride().isRiding()) {
+            // Leaning with the ground, or on the water.
+            poseStack.translate(0.0, car.ride().up(partialTick), 0.0);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-entityYaw));
+            poseStack.mulPose(car.ride().turned(partialTick));
+            poseStack.mulPose(Axis.YP.rotationDegrees(entityYaw));
+        }
         CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
         if (look != null) {
             CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), distance, onStands);
             look.move(new Moving(car, partialTick));
             look.sit(car.stance(), partialTick);
+            look.runTracks(car.trackRun(0, partialTick), car.trackRun(1, partialTick));
             if (car.isOnDyno()) {
                 look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
             }
             renderer.render(car, entityYaw, partialTick, poseStack, buffers, light);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+            if (car.build().has(PartSlot.JET)) {
+                JetFlame.draw(car, partialTick, poseStack, buffers);
+            }
+            if (car.afloat().isAfloat()) {
+                keepDry(car, poseStack, buffers);
+            }
+            poseStack.popPose();
         }
+        poseStack.popPose();
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         AddOnLines.draw(car, partialTick, poseStack, buffers);
+    }
+
+    /** Keeps the water it's floating in from being drawn inside it, as a boat does. */
+    private static void keepDry(CustomCar car, PoseStack pose, MultiBufferSource buffers) {
+        FrameKind frame = car.frame();
+        VertexConsumer consumer = buffers.getBuffer(RenderType.waterMask());
+        float x = (frame.width / 2.0F - 0.8F) / 16.0F;
+        float front = (frame.nose + 2.0F) / 16.0F;
+        float back = (frame.tail - 2.0F) / 16.0F;
+        float y = (float) Math.max(frame.floor + 2.0F, car.stats().wild.draft * 16.0 + 2.0) / 16.0F;
+        PoseStack.Pose last = pose.last();
+        consumer.addVertex(last, -x, y, front);
+        consumer.addVertex(last, -x, y, back);
+        consumer.addVertex(last, x, y, back);
+        consumer.addVertex(last, x, y, front);
     }
 
     /** How a truck's add-ons are: its plow up or down, its hook and its strap on it unless they're in use, and its light bar lit. */
@@ -56,7 +94,16 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                 case PLOW -> {
                     float up = car.plowUp(partialTick);
                     pose.translate(0.0F, -com.reiko.cars.addon.Plow.UP * up / 16.0F, 0.0F);
-                    pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-PLOW_BACK * up));
+                    pose.mulPose(Axis.XP.rotationDegrees(-PLOW_BACK * up));
+                    yield true;
+                }
+                case JET -> {
+                    pose.mulPose(Axis.ZP.rotation(car.jet().turned(partialTick)));
+                    yield true;
+                }
+                case WATER_DRIVE -> {
+                    float turned = car.screw(partialTick);
+                    pose.mulPose(mover.part().is("waterdrive_paddle") ? Axis.XP.rotation(turned) : Axis.ZP.rotation(turned));
                     yield true;
                 }
                 default -> true;

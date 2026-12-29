@@ -3,6 +3,8 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.wild.Tracks;
+import com.reiko.cars.wild.WildStats;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -95,6 +97,8 @@ public final class BuildStats {
     public final float loudness;
     /** All of it in one number: about 100 for an ordinary finished car. */
     public final int score;
+    /** What its tracks, its hull, its monstrous wheels or its jet do for it. */
+    public final WildStats wild;
     public final List<Problem> problems;
 
     public BuildStats(FrameKind frame, Build build) {
@@ -148,7 +152,7 @@ public final class BuildStats {
         double snow = stat(build, PartSlot.DRIVETRAIN, "snow");
         double rough = sums.rough;
         for (PartSlot tire : PartSlot.TIRES) {
-            CustomPart part = build.part(tire);
+            CustomPart part = Tracks.underneath(build, tire.corner());
             if (part != null && frame.has(tire)) {
                 tireGrip += part.stat("grip", 1.0F) / frame.type.wheels;
                 wet += part.stat("wet") / frame.type.wheels;
@@ -167,7 +171,9 @@ public final class BuildStats {
                 : 1.0;
         this.gearSpeed = gears * (1.0 + 0.05 * gearing);
         this.powerSpeed = 0.90 * Math.pow(wheelPower / 150.0 / drag, 0.36) * Math.pow(1200.0 / mass, 0.06);
-        this.topSpeed = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
+        double flat = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
+        this.wild = new WildStats(frame, build, mass, flat);
+        this.topSpeed = flat * wild.pace;
         double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + good(build, PartSlot.DIFFERENTIAL, "traction"))
                 * (frame.rearEngine && !build.has(PartSlot.DRIVETRAIN, "drive_front") ? 1.1 : 1.0));
         // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
@@ -177,7 +183,7 @@ public final class BuildStats {
         this.acceleration = Math.min(pull, holds);
         this.spare = holds / Math.max(pull, 1.0E-4);
         Fitted box = build.get(PartSlot.TRANSMISSION);
-        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || build.has(slot)) && PartSlot.TIRES.stream().allMatch(slot -> !frame.has(slot) || build.has(slot));
+        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || Tracks.isHeldUp(build, slot.corner()));
         this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
         this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
         this.gears = box == null ? 0 : (int) box.part().stat("speeds");
@@ -260,9 +266,9 @@ public final class BuildStats {
                 armor += part.stat("armor");
                 rows += part.stat("rows");
                 down += part.stat("press");
-                rough += part.stat("rough") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                rough += part.stat("rough") * (part.kind() == PartKind.SUSPENSION || slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? 0.5 : 1.0);
                 carry += part.stat("carry") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
-                if (part.kind() != PartKind.TIRE) {
+                if (part.kind() != PartKind.TIRE && part.kind() != PartKind.TRACK) {
                     grip += part.stat("grip");
                 }
                 if (part.kind() != PartKind.STEERING) {
@@ -304,7 +310,8 @@ public final class BuildStats {
         for (PartSlot slot : PartSlot.values()) {
             Fitted fitted = build.get(slot);
             boolean needed = slot.core || switch (slot.kind) {
-                case RIM, TIRE -> true;
+                case RIM, TIRE -> !Tracks.covers(build, slot.corner());
+                case ROLLERS, TRACK -> Tracks.any(build);
                 case BATTERY, PUMP, INTAKE -> !electric;
                 case IGNITION -> !electric && !diesel;
                 default -> false;

@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.car.FuelType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -150,7 +151,7 @@ public final class PartText {
         } else {
             share(out, "turn", part.stat("turn"));
         }
-        if (part.kind() == PartKind.TIRE) {
+        if (part.kind() == PartKind.TIRE || part.kind() == PartKind.TRACK) {
             line(out, "grip", Math.round(part.stat("grip", 1.0F) * 100));
             share(out, "wet", part.stat("wet"));
         } else {
@@ -193,6 +194,7 @@ public final class PartText {
         } else if (part.stat("rows") > 0) {
             line(out, "rows", (int) part.stat("rows") * 9);
         }
+        wild(out, part, good);
         if (part.stat("up") > 0) {
             line(out, "adjusts");
         }
@@ -251,6 +253,33 @@ public final class PartText {
         }
         if (part.kind() == PartKind.LIGHT_BAR) {
             line(out, part.stat("current") <= 0 ? "burns_free" : "on_battery", minutes(part));
+        }
+    }
+
+    /** What a track, a float, a propeller, a jet or a monstrous tire does. */
+    private static void wild(List<Component> out, CustomPart part, float good) {
+        if (part.stat("crush") > 0) {
+            line(out, part.kind() == PartKind.TIRE ? "crush_big" : "crush", Math.round(part.stat("crush") * 100));
+        }
+        share(out, "slow", -part.stat("slow"));
+        if (part.stat("float") > 0) {
+            line(out, "floats", kilos(part.stat("float")));
+        }
+        if (part.stat("swim") > 0) {
+            line(out, "swims", Math.round(part.stat("swim") * 20.0F * 2.23694F));
+            line(out, "helm", Math.round(part.stat("helm") * 100));
+        }
+        if (part.stat("paddles") > 0) {
+            line(out, "paddles");
+        }
+        if (part.stat("thrust") > 0) {
+            line(out, "thrust", Math.round(part.stat("thrust") * good * 1000));
+            line(out, "fastest", Math.round(part.stat("fastest") * 20.0F * 2.23694F));
+            line(out, "spool", String.format(Locale.ROOT, "%.1f", part.stat("spool") / 20.0F));
+            line(out, "thirst", String.format(Locale.ROOT, "%.1f", FuelType.GASOLINE.bucketEnergy / (part.stat("thirst") * com.reiko.cars.wild.JetRun.BURNS * 20.0)));
+            if (part.stat("after") > 0) {
+                line(out, "after");
+            }
         }
     }
 

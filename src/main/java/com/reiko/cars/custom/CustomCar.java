@@ -17,6 +17,11 @@ import com.reiko.cars.tow.Towing;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Upgrades;
 import com.reiko.cars.weather.RoadWeather;
+import com.reiko.cars.wild.Afloat;
+import com.reiko.cars.wild.Crushing;
+import com.reiko.cars.wild.JetRun;
+import com.reiko.cars.wild.Ride;
+import com.reiko.cars.wild.Tracks;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -46,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
  * and how it looks from where they go ({@link Layout}). Besides what every car has, it has an engine temperature, a battery
  * that starts it, and maybe a bottle of nitrous.
  */
-public final class CustomCar extends CarEntity implements Workpiece {
+public class CustomCar extends CarEntity implements Workpiece {
     private static final EntityDataAccessor<Build> DATA_BUILD = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.BUILD);
     /** The engine's temperature, in degrees C. */
     private static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
@@ -62,6 +67,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** What its add-ons are doing: {@link #PLOW_DOWN}, {@link #BAR_LIT} and {@link #REELING}. And where its winch's hook is. */
     private static final EntityDataAccessor<Byte> DATA_ADD_ONS = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<WinchHook> DATA_WINCH_HOOK = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.WINCH_HOOK);
+
+    /** Its jet: {@link #JET_LIT} and {@link #JET_PUSHING}. */
+    private static final EntityDataAccessor<Byte> DATA_JET = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final int JET_LIT = 1;
+    private static final int JET_PUSHING = 2;
 
     private static final int PLOW_DOWN = 1;
     private static final int BAR_LIT = 2;
@@ -135,6 +145,17 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private int lastHop;
     private int stanceNoise;
 
+    // What the wilder parts do. (Null while the entity's own constructor runs.)
+    private final Crushing crushing = new Crushing(this);
+    private final Afloat afloat = new Afloat(this);
+    private final JetRun jet = new JetRun(this);
+    private final Ride ride = new Ride(this);
+    /** On a client: how far round each side's track has gone, in pixels, and how far round its propeller, now and a tick ago. */
+    private final float[] trackRun = new float[2];
+    private final float[] trackRunO = new float[2];
+    private float screw;
+    private float screwO;
+
     public CustomCar(EntityType<? extends CarEntity> entityType, Level level, CarType type) {
         super(entityType, level, type);
     }
@@ -155,6 +176,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_GEARS, 0);
         builder.define(DATA_STANCE, 0);
         builder.define(DATA_HOP, 0);
+        builder.define(DATA_JET, (byte) 0);
     }
 
     // ---- what's on it ----
@@ -184,6 +206,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
             setNitrous(0.0F);
         }
         dropAddOns(build);
+        if (!build.has(PartSlot.JET)) {
+            setJet(false);
+        }
         for (int slot = storageRows() * 9; slot < bed().getContainerSize(); slot++) {
             ItemStack spilled = bed().removeItemNoUpdate(slot);
             if (!spilled.isEmpty()) {
@@ -543,13 +568,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
     @Override
     public Upgrades.Tires tireKind() {
         int[] count = new int[Upgrades.Tires.values().length];
-        for (PartSlot slot : PartSlot.TIRES) {
-            CustomPart tire = build().part(slot);
+        for (int corner = 0; corner < 4; corner++) {
+            CustomPart tire = com.reiko.cars.wild.Tracks.underneath(build(), corner);
             if (tire != null) {
                 count[(switch (tire.id()) {
                     case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
-                    case "tire_winter" -> Upgrades.Tires.WINTER;
-                    case "tire_mud", "tire_all_terrain", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
+                    case "tire_winter", "track_snow", "track_spiked" -> Upgrades.Tires.WINTER;
+                    case "tire_mud", "tire_all_terrain", "tire_monster", "tire_paddle", "track_rubber", "track_steel", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
                     default -> Upgrades.Tires.STOCK;
                 }).ordinal()]++;
             }
@@ -601,7 +626,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return switch (part) {
             case OIL -> build.has(PartSlot.ENGINE) && !isElectric();
             case ENGINE -> build.has(PartSlot.ENGINE);
-            case TIRES -> PartSlot.TIRES.stream().anyMatch(build::has);
+            case TIRES -> PartSlot.TIRES.stream().anyMatch(build::has) || build.has(PartSlot.TRACK_LEFT) || build.has(PartSlot.TRACK_RIGHT);
             case BRAKES -> PartSlot.BRAKES.stream().anyMatch(build::has);
             case GLASS -> build.has(PartSlot.WINDSHIELD);
             case LIGHTS -> build.has(PartSlot.HEADLIGHTS) || build.has(PartSlot.TAILLIGHTS);
@@ -625,7 +650,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
         // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
         Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES, hips[2], 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
-        return new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
+        Vec3 seat = new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
+        return ride != null && ride.isRiding() ? ride.move(seat.add(0.0, EYES / 16.0, 0.0)).subtract(0.0, EYES / 16.0, 0.0) : seat;
     }
 
     @Override
@@ -745,6 +771,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME -> 0.9F;
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
             case HAULER_FRAME -> 0.7F;
+            case MONSTER_FRAME -> 0.62F;
             case CHOPPER_FRAME, TOURER_FRAME -> 1.05F;
             case MINI_BIKE_FRAME -> 1.7F;
             default -> carType().isBike() ? 1.3F : 1.0F;
@@ -979,7 +1006,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public boolean shiftsByHand() {
-        return gearbox().byHand();
+        return gearbox().byHand() && jet.push(1.0F) < 0.05F; // (the jet does the work: the gearbox is out of it)
     }
 
     /** How fast it'd go at the redline in top gear. */
@@ -1087,7 +1114,169 @@ public final class CustomCar extends CarEntity implements Workpiece {
     @Override
     public void tick() {
         winch.tick();
+        afloat.look();
+        jet.tick();
         super.tick();
+    }
+
+    // ---- its wilder parts: monstrous wheels, tracks, a hull and a jet ----
+
+    public Crushing crushing() {
+        return crushing;
+    }
+
+    public Afloat afloat() {
+        return afloat;
+    }
+
+    public JetRun jet() {
+        return jet;
+    }
+
+    /** How it's sitting on what's under it, on a client. */
+    public Ride ride() {
+        return ride;
+    }
+
+    public boolean isJetLit() {
+        return (entityData.get(DATA_JET) & JET_LIT) != 0;
+    }
+
+    /** Whether its driver has the jet's throttle open: their own client knows best. */
+    public boolean isJetPushing() {
+        return isControlledByLocalInstance() && level().isClientSide ? inputForward && getControllingPassenger() != null : (entityData.get(DATA_JET) & JET_PUSHING) != 0;
+    }
+
+    public void setJet(boolean lit) {
+        if (lit == isJetLit()) {
+            return;
+        }
+        entityData.set(DATA_JET, (byte) (lit ? JET_LIT : 0));
+        Vec3 at = partPosition(PartSlot.JET);
+        level().playSound(null, at.x, at.y, at.z, lit ? ModSounds.JET_LIGHT.get() : SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, lit ? 1.2F : 0.5F, lit ? 1.0F : 0.6F);
+    }
+
+    /** The driver's client opening the throttle, or letting it shut. */
+    public void pushJet(boolean open) {
+        if (isJetLit()) {
+            entityData.set(DATA_JET, (byte) (JET_LIT | (open ? JET_PUSHING : 0)));
+        }
+    }
+
+    /** The driver's jet key: lights it, or puts it out. */
+    public void jetKey(ServerPlayer player) {
+        if (stats().wild.jet == null) {
+            return;
+        }
+        if (!isJetLit() && !isEngineRunning()) {
+            player.displayClientMessage(fuel() <= 0.0 ? Component.translatable("custom.reikocars.jet_no_fuel") : cantRunMessage(), true);
+            return;
+        }
+        setJet(!isJetLit());
+        if (isJetLit()) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "jet_car");
+        }
+    }
+
+    @Override
+    protected void go() {
+        boolean engine = isEngineRunning();
+        if (afloat.isAfloat()) {
+            speed = afloat.pace(speed, inputForward, inputBack, inputBrake, engine);
+            steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.2F;
+            setYRot(getYRot() - (float) afloat.turn(speed, steering, engine));
+            pivotShift = Vec3.ZERO;
+            Vec3 on = getDeltaMovement();
+            Vec3 way = forward().scale(speed);
+            setDeltaMovement(Mth.lerp(0.14, on.x, way.x), afloat.rise(on.y), Mth.lerp(0.14, on.z, way.z));
+            setOnGround(true); // (so it goes up a bank as it would a curb)
+        } else {
+            if (crushing.stand()) {
+                setOnGround(true);
+            }
+            super.go();
+            Vec3 on = getDeltaMovement();
+            double up = crushing.climb(on.y, speed);
+            if (up != on.y) {
+                setDeltaMovement(on.x, up, on.z);
+                if (up > 0.05) {
+                    speed *= 0.985; // it's work, getting up there
+                }
+            }
+        }
+        double push = jet.thrust(speed);
+        if (push > 0.0) {
+            speed += push;
+            setDeltaMovement(getDeltaMovement().add(forward().scale(push)));
+        }
+    }
+
+    @Override
+    protected boolean steersByTracks() {
+        return stats().wild.tracked;
+    }
+
+    /** (Monstrous wheels and tracks go on along the bottom where most would stall, and so does what's meant for the water.) */
+    @Override
+    protected double wades() {
+        return stats().wild.rides ? 0.35 : stats().wild.afloat ? Math.max(0.25, stats().wild.swims) : super.wades();
+    }
+
+    @Override
+    protected double overspeedDrag() {
+        // (With its jet out, it coasts down from what that got it to.)
+        return jet.push(1.0F) > 0.1F ? 0.0 : stats().wild.jet != null ? 0.012 : super.overspeedDrag();
+    }
+
+    @Override
+    public float maxUpStep() {
+        return stats != null && stats.wild.rides ? 1.5F : super.maxUpStep();
+    }
+
+    @Override
+    public boolean canCollideWith(net.minecraft.world.entity.Entity entity) {
+        return super.canCollideWith(entity) && !Crushing.goesOver(this, entity);
+    }
+
+    /** (Up on a car, there's nothing under it as far as the server can see: it isn't flying.) */
+    @Override
+    public boolean isNoGravity() {
+        return super.isNoGravity() || crushing != null && crushing.isUp() && !level().isClientSide && getControllingPassenger() instanceof Player;
+    }
+
+    /** How far round track {@code side} has gone, in the model's pixels. */
+    public float trackRun(int side, float partialTick) {
+        return Mth.lerp(partialTick, trackRunO[side], trackRun[side]);
+    }
+
+    /** How far round its propeller is, in radians. */
+    public float screw(float partialTick) {
+        return Mth.lerp(partialTick, screwO, screw);
+    }
+
+    /** Turns its tracks and its propeller, and has it sit on what's under it. On a client, once a tick. */
+    private void runWild() {
+        ride.tick();
+        double turned = -Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)); // (to its left)
+        for (int side = 0; side < 2; side++) {
+            trackRunO[side] = trackRun[side];
+            Tracks.Loop loop = Tracks.loop(frame(), build(), side);
+            if (loop != null) {
+                double wide = stats().wild.tracked ? loop.x / 16.0 : 0.0;
+                trackRun[side] += (float) ((wheelSpeed() + (side == 0 ? -1 : 1) * turned * wide) * 16.0);
+            }
+        }
+        screwO = screw;
+        if (build().has(PartSlot.WATER_DRIVE)) {
+            boolean paddle = build().has(PartSlot.WATER_DRIVE, "waterdrive_paddle");
+            double pace = Math.abs(displaySpeed());
+            screw += (float) (afloat.isAfloat() && isEngineRunning() ? (paddle ? 0.03 + 0.55 * displaySpeed() : 0.25 + 2.2 * pace) : 0.0);
+        }
+        afloat.splash();
+        if (Math.abs(trackRun[0]) > 1.0E5F || Math.abs(trackRun[1]) > 1.0E5F) {
+            java.util.Arrays.fill(trackRun, 0.0F); // (floats only go so far)
+            java.util.Arrays.fill(trackRunO, 0.0F);
+        }
     }
 
     /** It's drawn for as long as its rope is in sight, too. */
@@ -1300,6 +1489,14 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (tickCount % 20 == 0) {
             checkRestored();
         }
+        crushing.press(blocks);
+        jet.burn();
+        if (isJetLit() && blocks > 1.565) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "jet_fast");
+        }
+        if (afloat.isAfloat() && running && blocks > 0.05) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "amphibious");
+        }
         warmUp(stats, running, boosting, blocks);
         if (isPlowDown() && driver() != null) {
             plow.tick(driver());
@@ -1479,6 +1676,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         swing(own);
         scrape();
+        runWild();
         if (heat() > HOT + 4.0F && tickCount % (heat() > OVERHEATED ? 2 : 5) == 0) {
             Vec3 at = partPosition(PartSlot.ENGINE);
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,

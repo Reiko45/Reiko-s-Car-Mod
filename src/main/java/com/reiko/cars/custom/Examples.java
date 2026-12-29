@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import com.reiko.cars.wild.Tracks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -23,6 +24,7 @@ public final class Examples {
 
     private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
+    private static final List<Wild> WILD = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -64,6 +66,28 @@ public final class Examples {
         add(CarType.VAN_FRAME, 0x4FA39A, "engine_electric transmission_single pack_large front_round grille_split lights_round bumper_front_split hood_flat "
                 + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
                 + "rim_hubcap");
+        add(CarType.MONSTER_FRAME, 0x4FA61E, "engine_big_v8 supercharger_roots intake_stacks transmission_heavy pump_high_flow radiator_race exhaust_straight tips_megaphone "
+                + "drive_four diff_locking tank_long_range suspension_monster brake_sport steering_quick front_boxy grille_billet lights_quad bumper_front_tube hood_cutout fenders_wide "
+                + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_bar roofext_lightbar rim_monster "
+                + "tire_monster seat_race wheel_sport dash_race");
+        wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
+                + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
+                + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");
+        wild("half_track", CarType.PICKUP_FRAME, 0x8A7B52, "engine_v8 radiator_large transmission_heavy drive_four suspension_heavy front_retro grille_egg_crate "
+                + "lights_round bumper_front_steel hood_flat fenders_pontoon door_plain windshield_split roof_soft rear_flatbed taillights_trailer "
+                + "bumper_rear_steel skirts_boards mirror_truck rim_steel tire_all_terrain rollers_half track_rubber");
+        wild("snow_cat", CarType.COMPACT_FRAME, 0xD9541E, "engine_v6 radiator_large drive_all front_round grille_mesh lights_rally bumper_front_tube hood_scoop "
+                + "fenders_flared door_two_tone windshield_clear roof_ribbed rear_wagon taillights_tall bumper_rear_tube skirts_rock mirror_door roofext_ski "
+                + "rollers_sport track_snow");
+        wild("amphibian", CarType.ROADSTER_FRAME, 0x2F9FA8, "engine_i6 front_oval grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
+                + "windshield_low roof_open rear_boat taillights_fin bumper_rear_chrome skirts_boards mirror_chrome rim_hubcap tire_whitewall seat_tuck wheel_wood "
+                + "dash_wood hull_boat waterdrive_twin");
+        wild("paddle_wagon", CarType.VAN_FRAME, 0xC23B4B, "engine_i4 front_round grille_split lights_round bumper_front_split hood_flat fenders_smooth door_two_tone "
+                + "windshield_split roof_sunroof rear_wagon taillights_round bumper_rear_chrome mirror_door roofext_kayak rim_steel tire_paddle hull_drums "
+                + "waterdrive_paddle");
+        wild("jet_car", CarType.SPORT_FRAME, 0x2A3FBF, "engine_v12 transmission_sequential pump_high_flow radiator_race exhaust_titanium diff_locking brake_ceramic "
+                + "tank_race front_wedge grille_closed lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon "
+                + "rear_fastback taillights_bar bumper_rear_sport skirts_sport mirror_race rim_forged tire_slick seat_race wheel_yoke dash_race jet_fighter");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -95,7 +119,32 @@ public final class Examples {
     private Examples() {
     }
 
+    /** One more, for what a frame can be made into. */
+    public record Wild(String id, CarType type, int color, Build build) {
+        public ItemStack stack() {
+            return Examples.stack(type, build, color);
+        }
+    }
+
+    private static void wild(String id, CarType type, int color, String parts) {
+        WILD.add(new Wild(id, type, color, build(type, color, parts)));
+    }
+
+    /** Cars on tracks, cars that swim, and one with a jet on its back. */
+    public static List<Wild> wild() {
+        return List.copyOf(WILD);
+    }
+
+    public static Wild wild(String id) {
+        return WILD.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
     private static void add(CarType type, int color, String parts) {
+        BUILDS.put(type, build(type, color, parts));
+        COLORS.put(type, color);
+    }
+
+    private static Build build(CarType type, int color, String parts) {
         FrameKind frame = FrameKind.of(type);
         // (One with a color of its own has it after a #.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
@@ -131,8 +180,15 @@ public final class Examples {
                 }
             }
         }
-        BUILDS.put(type, Build.of(build));
-        COLORS.put(type, color);
+        // Tracks go where the wheels would.
+        Build wheels = Build.of(build);
+        for (int corner = 0; corner < 4; corner++) {
+            if (Tracks.covers(wheels, corner)) {
+                build.remove(PartSlot.RIMS.get(corner));
+                build.remove(PartSlot.TIRES.get(corner));
+            }
+        }
+        return Build.of(build);
     }
 
     private static List<CustomPart> parts(String ids) {
@@ -167,9 +223,13 @@ public final class Examples {
 
     /** It as an item, with a full tank. */
     public static ItemStack stack(CarType type) {
-        ItemStack stack = CarItem.withFuel(new ItemStack(ModItems.car(type)), new BuildStats(FrameKind.of(type), of(type)).tank);
-        stack.set(ModDataComponents.BUILD.get(), of(type));
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color(type), false));
+        return stack(type, of(type), color(type));
+    }
+
+    private static ItemStack stack(CarType type, Build build, int color) {
+        ItemStack stack = CarItem.withFuel(new ItemStack(ModItems.car(type)), new BuildStats(FrameKind.of(type), build).tank);
+        stack.set(ModDataComponents.BUILD.get(), build);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, false));
         return stack;
     }
 }

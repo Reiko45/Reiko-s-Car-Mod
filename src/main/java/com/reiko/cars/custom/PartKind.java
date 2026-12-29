@@ -80,11 +80,17 @@ public enum PartKind {
     WINCH(Group.ADDONS, 4, true),
     PLOW(Group.ADDONS, 4, false),
     TOW_GEAR(Group.ADDONS, 4, false),
-    LIGHT_BAR(Group.ADDONS, 2, false);
+    LIGHT_BAR(Group.ADDONS, 2, false),
+    // And what makes it a wild one: see the wild package. (A track's pinned together, end to end.)
+    ROLLERS(Group.WILD, 6, true),
+    TRACK(Group.WILD, 2, false),
+    HULL(Group.WILD, 6, false),
+    WATER_DRIVE(Group.WILD, 4, true),
+    JET(Group.WILD, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY;
 

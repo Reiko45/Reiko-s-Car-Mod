@@ -645,6 +645,15 @@ public final class ModNetwork {
                     custom.winch().key(player);
                 }
             }
+            case CarActionPayload.JET, CarActionPayload.JET_OPEN, CarActionPayload.JET_SHUT -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    if (payload.action() == CarActionPayload.JET) {
+                        custom.jetKey(player);
+                    } else {
+                        custom.pushJet(payload.action() == CarActionPayload.JET_OPEN);
+                    }
+                }
+            }
             case CarActionPayload.WHEELIE -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar && car.carType().isBike() && car.isEngineRunning()
                         && car.getControllingPassenger() == player) {

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:light_it_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:jet_fighter"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hold_my_drink.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hold_my_drink.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "jet_fast": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "jet_fast"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "jet_fast"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

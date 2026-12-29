@@ -26,7 +26,7 @@ import org.joml.Vector3f;
  *   <li><b>Dents:</b> the model is bent where it was hit, every vertex moved by a smooth, lumpy field (the same for
  *       every face, so the boxes stay joined): a crumpled front or back is pushed in and buckled, a side caved in along
  *       its length. Wheels are left round. Scrapes, chipped paint and creases are drawn over the dented faces, more the
- *       worse the dent.</li>
+ *       worse the dent. A roof that's been driven over is folded down toward the wheels, everything in the car with it.</li>
  *   <li><b>Glass:</b> a cracked window has cracks drawn over it; a shattered one isn't drawn, only the shards left round
  *       its frame.</li>
  *   <li><b>Lamps:</b> a smashed lamp cluster (a corner's headlight or taillight, and its turn signal) is dark: it doesn't
@@ -38,6 +38,8 @@ import org.joml.Vector3f;
  */
 public final class CarWreck {
     static final int STAGES = 4;
+    /** How far up it a car driven over is flattened to, of its height: about the tops of its wheels. */
+    private static final float FOOT = 0.34F;
     // What a pass through {@link #bend} does besides bending.
     /** Nothing else. */
     static final int PLAIN = 0;
@@ -79,6 +81,8 @@ public final class CarWreck {
     private float halfWidth;
     /** How far the model reaches from its middle: to its front, back, left and right (blocks); measured once. */
     private float[] ends;
+    /** How tall it is. */
+    private float top;
     private long seed;
 
     private final Bend bend = new Bend();
@@ -119,6 +123,7 @@ public final class CarWreck {
                 box[1] = Math.max(box[1], x);
                 box[2] = Math.min(box[2], z);
                 box[3] = Math.max(box[3], z);
+                top = Math.max(top, 1.501F - y);
             }
         };
         com.mojang.blaze3d.vertex.PoseStack pose = new com.mojang.blaze3d.vertex.PoseStack();
@@ -126,6 +131,7 @@ public final class CarWreck {
 
         if (box[0] > box[1]) {
             ends = new float[] {halfLength, halfLength, halfWidth, halfWidth};
+            top = type.height;
             return;
         }
         float front = frontSign > 0 ? box[3] : -box[2];
@@ -177,6 +183,15 @@ public final class CarWreck {
             da += end == 0 ? -pushed : pushed;
             dh += w * 0.12F * (noise(b * 1.7F, 5.3F, s + 11) - 0.35F);
             db += w * 0.08F * (noise(h * 2.0F, 9.1F, s + 5) - 0.5F);
+        }
+        float foot = top * FOOT;
+        if (damage.roof() > 0.0F && h > foot) {
+            // Folded down on itself: more here, less there, and leaning over a little as it goes.
+            float left = (1.0F - CarDamage.FLAT - FOOT) / (1.0F - FOOT);
+            float fold = damage.roof() * Math.min(1.0F, 0.86F + 0.28F * noise(a * 1.4F, b * 1.7F, seed + 701));
+            dh -= (h - foot) * (1.0F - left) * fold;
+            db += (h - foot) * damage.roof() * (0.16F * (noise(a * 0.5F, 2.9F, seed + 709) - 0.5F) + 0.14F * (noise(a * 2.3F, h * 2.0F, seed + 719) - 0.5F));
+            da += (h - foot) * damage.roof() * 0.14F * (noise(b * 1.1F, h * 1.3F, seed + 727) - 0.5F);
         }
         float sideReach = 0.45F;
         float sideDepth = Math.min(0.28F, halfWidth * 0.25F);
@@ -358,6 +373,7 @@ public final class CarWreck {
         most = Math.max(most, damage.rear() * near(-a, ends[1], reach) * facing(-na));
         most = Math.max(most, damage.left() * near(b, ends[2], 0.5F) * facing(nb));
         most = Math.max(most, damage.right() * near(-b, ends[3], 0.5F) * facing(-nb));
+        most = Math.max(most, damage.roof() * facing(-n.y));
         return most;
     }
 

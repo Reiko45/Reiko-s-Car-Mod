@@ -77,6 +77,9 @@ public final class FrameKind {
     /** Where each exhaust's pipes end, for what goes on the ends of them. */
     private final Map<String, List<Place>> tips = new HashMap<>();
 
+    /** The shapes of tank track there's room for on it, by the end of their track frames' ids: none on a motorcycle or a three-wheeler. */
+    public final Map<String, com.reiko.cars.wild.Tracks.Loop> tracks;
+
     static {
         JsonObject json = CustomParts.json("frames").getAsJsonObject();
         for (CarType type : CarType.values()) {
@@ -125,6 +128,7 @@ public final class FrameKind {
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
         this.single = places("rim_rr").isEmpty();
+        this.tracks = com.reiko.cars.wild.Tracks.read(json);
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
             if (has(slot)) {
@@ -206,6 +210,7 @@ public final class FrameKind {
         return switch (slot.kind.group) {
             case ENGINE, TRAILER -> false;
             case ADDONS -> !places(slot.id()).isEmpty();
+            case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             default -> slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty();
         };
     }

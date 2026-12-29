@@ -44,7 +44,7 @@ public final class PartPreview {
             if (key.kind().group == PartKind.Group.TRAILER) {
                 return shape(key, PartSlot.of(key.kind()).getFirst(), Layout.of(trailerFor(key), Build.EMPTY));
             }
-            FrameKind frame = FrameKind.of(key.isBike() ? CarType.CAFE_FRAME : key.kind().group == PartKind.Group.ADDONS ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
+            FrameKind frame = FrameKind.of(key.isBike() ? CarType.CAFE_FRAME : key.kind().group == PartKind.Group.ADDONS || key.kind().group == PartKind.Group.WILD ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
             PartSlot slot = PartSlot.of(key.kind()).stream().filter(each -> frame.takes(each, key)).findFirst().orElseThrow();
             // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
             Build under = Build.EMPTY;
@@ -54,6 +54,7 @@ public final class PartPreview {
                     case EXHAUST -> "exhaust_stock";
                     case STEERING_WHEEL -> key.isBike() ? "bars_street" : null;
                     case REAR_BODY -> key.isBike() ? "tail_classic" : null;
+                    case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
                     default -> null;
                 };
                 under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));

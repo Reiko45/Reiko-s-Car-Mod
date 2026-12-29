@@ -69,6 +69,11 @@ ADVANCEMENTS = [
      'overloaded', 0, 'task', 0),
     ('reeled_in', 'some_assembly', 'reikocars:winch_electric', 'Reeled In', 'Winch a car or a trailer in from 8 blocks off', 'winched', 0, 'task', 0),
     ('snow_day', 'some_assembly', 'reikocars:plow_straight', 'Snow Day', 'Plow the snow off a good stretch of road', 'plowed', 0, 'task', 0),
+    ('flattened', 'some_assembly', 'reikocars:tire_monster', 'Flattened', 'Drive a monster truck, or a tank, over a car', 'crushed_car', 0, 'task', 0),
+    ('making_room', 'flattened', 'reikocars:track_spiked', 'Making Room', 'Flatten five cars with the same truck', 'car_crusher', 0, 'goal', 0),
+    ('it_floats', 'some_assembly', 'reikocars:hull_boat', 'It Floats!', 'Drive a custom car into the water, and keep going', 'amphibious', 0, 'task', 0),
+    ('light_it_up', 'some_assembly', 'reikocars:jet_turbojet', 'Light It Up', 'Light the jet on a custom car', 'jet_car', 0, 'task', 0),
+    ('hold_my_drink', 'light_it_up', 'reikocars:jet_fighter', 'Hold My Drink', 'Do 70 mph with a jet behind you', 'jet_fast', 0, 'challenge', 100),
 
     # Paint
     ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),

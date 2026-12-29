@@ -105,6 +105,8 @@ public final class ReikoCarsClient {
             InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, "key.categories.reikocars");
     public static final KeyMapping WINCH = new KeyMapping("key.reikocars.winch", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, InputConstants.KEY_I, "key.categories.reikocars");
+    public static final KeyMapping JET = new KeyMapping("key.reikocars.jet", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, InputConstants.KEY_U, "key.categories.reikocars");
 
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
@@ -294,6 +296,7 @@ public final class ReikoCarsClient {
         event.register(GpsClient.KEY);
         event.register(NITROUS);
         event.register(WINCH);
+        event.register(JET);
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
     }
 
@@ -405,6 +408,10 @@ public final class ReikoCarsClient {
         HandTools.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
+        openJet(minecraft);
+        if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {
+            com.reiko.cars.client.custom.WildSound.start(minecraft);
+        }
         if (player == null || !(player.getVehicle() instanceof CarEntity car)) {
             HORN.consumeClick();
             LOCK.consumeClick();
@@ -415,6 +422,7 @@ public final class ReikoCarsClient {
             HAZARDS.consumeClick();
             RADIO.consumeClick();
             WINCH.consumeClick();
+            JET.consumeClick();
             return;
         }
         if (car.getControllingPassenger() == player) {
@@ -456,6 +464,9 @@ public final class ReikoCarsClient {
         while (WINCH.consumeClick()) {
             PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.WINCH));
         }
+        while (JET.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.JET));
+        }
         tickTock(minecraft, car);
     }
 
@@ -471,6 +482,21 @@ public final class ReikoCarsClient {
             nitrousHeld = held;
             if (minecraft.getConnection() != null) {
                 PacketDistributor.sendToServer(new CarActionPayload(held ? CarActionPayload.NITROUS_ON : CarActionPayload.NITROUS_OFF));
+            }
+        }
+    }
+
+    /** Whether the car we're driving was last told its jet's throttle is open. */
+    private static boolean jetOpen;
+
+    /** Tells the server as its driver opens a lit jet's throttle, by holding forward, and lets it shut, for everyone else to see. */
+    private static void openJet(Minecraft minecraft) {
+        boolean open = minecraft.player != null && minecraft.player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
+                && car.getControllingPassenger() == minecraft.player && car.isJetLit() && car.isJetPushing();
+        if (open != jetOpen) {
+            jetOpen = open;
+            if (minecraft.getConnection() != null) {
+                PacketDistributor.sendToServer(new CarActionPayload(open ? CarActionPayload.JET_OPEN : CarActionPayload.JET_SHUT));
             }
         }
     }

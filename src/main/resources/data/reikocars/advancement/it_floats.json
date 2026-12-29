@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:hull_boat"
+    },
+    "title": {
+      "translate": "advancements.reikocars.it_floats.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.it_floats.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "amphibious": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "amphibious"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "amphibious"
+    ]
+  ]
+}

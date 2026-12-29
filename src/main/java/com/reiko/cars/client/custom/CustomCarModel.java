@@ -21,6 +21,7 @@ import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.Stance;
 import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.wild.Tracks;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -69,6 +70,10 @@ final class CustomCarModel extends CarModel {
     private final Faces[][] between = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
     private final Faces[][][] wheels = new Faces[6][2][2];
+    /** The tank track on each side, if there's one. */
+    private final Track[] tracks = new Track[2];
+    /** How far each has gone round, in pixels. */
+    private final float[] run = new float[2];
     /** The jack stands under the corners without a wheel. */
     private final Faces stands = new Faces();
     /** Its wheels are little domes of their own to look at. */
@@ -113,6 +118,27 @@ final class CustomCarModel extends CarModel {
         default boolean isLit(PartSlot slot) {
             return false;
         }
+    }
+
+    /**
+     * One side's tank track: what holds its wheels, each wheel's faces about its axle, and one link of its belt, flat, about its middle, which
+     * is drawn over and over all the way round. Of each, its paint and then the rest of it; the link's fine details are by themselves, last.
+     */
+    private static final class Track {
+        final Tracks.Loop loop;
+        final Faces[] holder = {new Faces(), new Faces()};
+        final List<Roller> rollers = new java.util.ArrayList<>();
+        final Faces[] link = {new Faces(), new Faces(), new Faces()};
+        /** Whether there's a belt round it. */
+        boolean belt;
+
+        Track(Tracks.Loop loop) {
+            this.loop = loop;
+        }
+    }
+
+    /** One of its wheels: where it is, in the layout's pixels, how big round, and its faces. */
+    private record Roller(float x, float y, float z, float radius, Faces[] faces) {
     }
 
     /** Faces in one list: x, y, z, u, v and the normal for each corner, and the slot each face's paint comes from. */
@@ -208,7 +234,58 @@ final class CustomCarModel extends CarModel {
         }
     }
 
+    private void addToTrack(Piece piece, CustomLook.Sheets sheets) {
+        Track track = tracks[piece.track];
+        if (track == null) {
+            track = tracks[piece.track] = new Track(Tracks.loop(layout.frame, layout.build, piece.track));
+        }
+        boolean link = piece.slot.kind == PartKind.TRACK;
+        if (link && track.belt) {
+            return; // (they're all alike)
+        }
+        track.belt |= link;
+        Roller roller = null;
+        if (!link && piece.turns > 0.0F) {
+            float[] at = layout.point(piece, 0.0F, 0.0F, 0.0F);
+            roller = new Roller(at[0], at[1], at[2], piece.turns, new Faces[] {new Faces(), new Faces()});
+            track.rollers.add(roller);
+        }
+        PartMesh mesh = piece.mesh;
+        float[] corner = new float[3];
+        float[] face = new float[32];
+        for (int i = 0; i < mesh.faces; i++) {
+            int bone = mesh.bone(i);
+            CustomLook.Finish finish = CustomLook.finish(frameRust, piece, bone);
+            for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
+                CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
+                for (int c = 0; c < 4; c++) {
+                    float u = sheet.u(mesh.uvs[i * 8 + c * 2]);
+                    float v = sheet.v(mesh.uvs[i * 8 + c * 2 + 1]);
+                    if (link) {
+                        int at = i * 12 + c * 3;
+                        vertex(face, c, mesh.corners[at], mesh.corners[at + 1], mesh.corners[at + 2], u, v, mesh.normals[i * 3], mesh.normals[i * 3 + 1],
+                                mesh.normals[i * 3 + 2], true);
+                        continue;
+                    }
+                    layout.corner(piece, i, c, corner);
+                    if (roller != null) {
+                        corner[0] -= roller.x;
+                        corner[1] -= roller.y;
+                        corner[2] -= roller.z;
+                    }
+                    vertex(face, c, corner[0], corner[1], corner[2], u, v, piece.normalX(i), piece.normalY(i), piece.normalZ(i), roller != null);
+                }
+                Faces[] into = link ? track.link : roller != null ? roller.faces : track.holder;
+                into[coat != CustomLook.Finish.RUST && bone == PartMesh.BODY ? 0 : link && mesh.isDetail(i) ? 2 : 1].add(face, piece.own.ordinal());
+            }
+        }
+    }
+
     private void add(Piece piece, CustomLook.Sheets sheets) {
+        if (piece.track >= 0) {
+            addToTrack(piece, sheets);
+            return;
+        }
         PartMesh mesh = piece.mesh;
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
         int slot = piece.own == null ? colors.length - 1 : piece.own.ordinal();
@@ -368,6 +445,13 @@ final class CustomCarModel extends CarModel {
         this.driven = null;
         this.moves = Moves.STILL;
         this.standing = null;
+        this.run[0] = this.run[1] = 0.0F;
+    }
+
+    /** How far round its tracks have gone, in pixels. (After {@link #prepare}.) */
+    void runTracks(float left, float right) {
+        run[0] = left;
+        run[1] = right;
     }
 
     /** How its moving pieces are. (After {@link #prepare}.) */
@@ -452,8 +536,8 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderWheelCoat(PaintShine.Coat coat, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
         boolean any = false;
-        for (PartSlot slot : PartSlot.RIMS) {
-            any |= PaintShine.wears(colors[slot.ordinal()], coat);
+        for (PartSlot slot : PartSlot.values()) {
+            any |= (slot.kind == PartKind.RIM || slot.kind == PartKind.ROLLERS) && PaintShine.wears(colors[slot.ordinal()], coat);
         }
         if (any) {
             VertexConsumer consumer = buffers.getBuffer(coat.type);
@@ -462,6 +546,52 @@ final class CustomCarModel extends CarModel {
                 wheelShine.begin(poseStack.last(), light);
                 paint(wheels[wheel][turning ? 0 : 1][0], wheelShine, poseStack.last(), wheelShine.coat(coat, consumer), light, overlay);
             });
+            onTracks(poseStack, faces -> {
+                if (faces[0].count > 0) {
+                    wheelShine.begin(poseStack.last(), light);
+                    paint(faces[0], wheelShine, poseStack.last(), wheelShine.coat(coat, consumer), light, overlay);
+                }
+            });
+        }
+    }
+
+    /** Something done with each bit of a track: its paint, and the rest of it. */
+    private interface OnTrack {
+        void draw(Faces[] faces);
+    }
+
+    /** Goes over all there is of the tracks, with {@code poseStack} where each bit of them is. */
+    private void onTracks(PoseStack poseStack, OnTrack draw) {
+        for (int side = 0; side < 2; side++) {
+            Track track = tracks[side];
+            if (track == null) {
+                continue;
+            }
+            poseStack.pushPose();
+            if (standing != null) {
+                poseStack.mulPose(standing);
+            }
+            draw.draw(track.holder);
+            for (Roller roller : track.rollers) {
+                poseStack.pushPose();
+                poseStack.translate(-roller.x / 16.0F, 1.5F - roller.y / 16.0F, roller.z / 16.0F);
+                poseStack.mulPose(Axis.XP.rotation(run[side] / roller.radius));
+                draw.draw(roller.faces);
+                poseStack.popPose();
+            }
+            if (track.belt) {
+                Tracks.Loop loop = track.loop;
+                float x = (side == 0 ? loop.x : -loop.x) / 16.0F;
+                for (int i = 0; i < loop.links; i++) {
+                    Tracks.Link at = loop.at(run[side] + i * loop.length / loop.links);
+                    poseStack.pushPose();
+                    poseStack.translate(x, 1.5F - at.y() / 16.0F, at.z() / 16.0F);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(-at.tilt()));
+                    draw.draw(track.link);
+                    poseStack.popPose();
+                }
+            }
+            poseStack.popPose();
         }
     }
 
@@ -483,7 +613,7 @@ final class CustomCarModel extends CarModel {
                 poseStack.translate(0.0F, -wheelUp[wheel], 0.0F);
             }
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
-            if (wheel < 2 && layout.frame != null && fork == null) {
+            if (wheel < 2 && layout.frame != null && fork == null && !Tracks.covers(layout.build, wheel)) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
             }
             draw.draw(wheel, false);
@@ -530,6 +660,18 @@ final class CustomCarModel extends CarModel {
             paint(faces[0], wheelShine, poseStack.last(), wheelShine.paint(wheelConsumer), light, overlay);
             write(faces[1], poseStack.last(), wheelConsumer, light, overlay, -1);
         });
+        if (wheelConsumer != CarWreck.SINK) {
+            onTracks(poseStack, faces -> {
+                if (faces[0].count > 0) {
+                    wheelShine.begin(poseStack.last(), light);
+                    paint(faces[0], wheelShine, poseStack.last(), wheelShine.paint(wheelConsumer), light, overlay);
+                }
+                write(faces[1], poseStack.last(), wheelConsumer, light, overlay, -1);
+                if (faces.length > 2 && near) {
+                    write(faces[2], poseStack.last(), wheelConsumer, light, overlay, -1);
+                }
+            });
+        }
         if (onStands) {
             write(stands, poseStack.last(), wheelConsumer, light, overlay, -1);
         }
