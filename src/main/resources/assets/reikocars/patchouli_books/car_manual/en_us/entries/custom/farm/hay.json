@@ -1,0 +1,29 @@
+{
+  "name": "Making Hay",
+  "icon": "reikocars:round_hay_bale",
+  "category": "reikocars:custom/farm",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)1.$() A $(l)Disc Mower$() lays grass down in swaths.$(br)$(l)2.$() It dries to $(l)hay$() in the sun. A $(l)Wheel Rake$() turns it at once, and rolls it into one row.$(br)$(l)3.$() A $(l)baler$() picks the row up. It won't take grass that's still green.$(br2)Straw from behind a $(l:custom/farm/combines)combine$(/l) bales the same way. Mown grass grows back."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_hay.png"
+      ],
+      "border": true,
+      "text": "While the sun shines."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)Square Baler$() drops a bale for every 9 it packs. A $(l)Round Baler$() rolls 36 into one, and leaves it on the field.$(br2)A $(l)Bale Wagon$() scoops up bales on its left as you drive by. $(k:key.reikocars.farm_unload) sets the stack down behind.$(br2)Put a round bale by your cows, sheep or horses, and they'll eat from it, and have young."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:meadow_bale",
+      "recipe2": "reikocars:straw_bale"
+    }
+  ]
+}

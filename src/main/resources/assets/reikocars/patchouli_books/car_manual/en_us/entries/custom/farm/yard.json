@@ -1,0 +1,36 @@
+{
+  "name": "Lawns and Loaders",
+  "icon": "reikocars:garden_tractor_frame",
+  "category": "reikocars:custom/farm",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)mowing deck$() goes under a tractor. $(k:key.reikocars.farm_deck) lets it down. It cuts grass and ferns, and goes round flowers.$(br2)A $(l)Striping Deck$() leaves the lawn light one way and dark the other. A $(l)Mulching Deck$() leaves nothing.$(br2)Clippings go in a $(l)Twin Bagger$() or a $(l)Tipping Hopper$(). $(k:key.reikocars.farm_unload) empties it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_lawn.png"
+      ],
+      "border": true,
+      "text": "Down one way, back the other."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On the front goes a $(l)blade$(), a $(l)snow blower$() or a $(l)loader$(). $(k:key.reikocars.farm_front) lets it down.$(br2)A $(l)Front Loader$() digs dirt, sand, gravel and snow, up to 18 blocks, or spears bales. Hold $(k:key.reikocars.farm_front) to $(l)tip it out$() where you're pointing, or into a trailer, a truck or a chest."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_loader.png"
+      ],
+      "border": true,
+      "text": "Sand in one, a bale on the other."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Two more for the back of a tractor:$(li)A $(l)Box Blade$() shaves off bumps, fills hollows, and leaves a path behind it$(li)A $(l)Post Driver$() puts up a fence as you drive, out of its hopper or your pockets$(br2)A $(l)Snow Blower$() throws the snow six blocks to the side."
+    }
+  ]
+}

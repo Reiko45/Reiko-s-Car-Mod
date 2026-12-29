@@ -1,0 +1,29 @@
+{
+  "name": "Field Tools",
+  "icon": "reikocars:three_point_bar_frame",
+  "category": "reikocars:custom/farm",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A tool's built on a frame of its own, like a $(l:custom/trailers)trailer$(/l):$(li)A $(l)Three-Point Toolbar$() is three blocks wide. A tractor with a $(l)Three-Point Hitch$() picks it up and carries it$(li)A $(l)Drawn Toolbar$() is five wide, or nine with $(l)Folding Wings$(). It has wheels, and any drawbar pulls it$(li)A $(l)Field Machine Chassis$() is for balers, spreaders, sprayers and wagons"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_tools.png"
+      ],
+      "border": true,
+      "text": "Bolt on what you need."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Back up to it and press $(k:key.reikocars.hitch). Then tap $(k:key.reikocars.hitch) to $(l)let it down$() and to pick it up, and hold it to unhitch.$(br2)Drive, and it works the ground behind you, as wide as it is. It goes at its own pace, however hard you press.$(br2)What turns needs a $(l)Tongue and Drive Shaft$(): mowers, tillers, balers, spreaders."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Every tool takes so much $(l)pull$(), and the dashboard shows it beside what your tractor has. Short of it, you go slower; far too short, and it $(l)bogs down$().$(br2)So a garden tractor won't drag a nine-block plow. Take the wings off, or get better tires, more weight or a bigger engine.",
+      "title": "Bogged down"
+    }
+  ]
+}

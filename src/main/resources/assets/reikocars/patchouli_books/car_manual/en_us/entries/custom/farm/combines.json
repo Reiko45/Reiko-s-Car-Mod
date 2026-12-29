@@ -1,0 +1,32 @@
+{
+  "name": "Combine Harvesters",
+  "icon": "reikocars:combine_frame",
+  "category": "reikocars:custom/farm",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)combine$() cuts, threshes and carries. It needs a $(l)header$(), a $(l)thresher$() and a $(l)grain tank$(), and a big engine to turn them.$(li)$(l)Grain Header$(): wheat, carrots, potatoes, beetroot$(li)$(l)Row Header$(): sugar cane and bamboo, cut so they grow again$(li)$(l)Melon Header$(): pumpkins and melons, off the vine"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_combine.png"
+      ],
+      "border": true,
+      "text": "Straw in rows, ready to bale."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Press $(k:key.reikocars.farm_front) to let the header down, and drive in. It leaves what isn't ripe for the next time, and the seed comes in with the grain.$(br2)A $(l)Straw Chute$() leaves the straw in a row. A $(l)Straw Chopper$() feeds it to the ground.$(br2)With the tank full, press $(k:key.reikocars.farm_unload) to swing the $(l)auger$() out over a trailer, a pickup's bed or a chest."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_unload.png"
+      ],
+      "border": true,
+      "text": "A long auger pours on the move."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "name": "Building a Tractor",
+  "icon": "reikocars:row_crop_frame",
+  "category": "reikocars:custom/farm",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)custom tractor$() goes together by hand, as a $(l:custom/building)custom car$(/l) does. There are five frames and over 120 parts for them, on the $(l)Tractors$() side of the Parts Bench.$(br2)It takes a car's $(l)engine$() too, with its turbos and whatever else you've built, and its battery, pump and radiator. The biggest ones only fit the biggest frames."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_all.png"
+      ],
+      "border": true,
+      "text": "Something for every field."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:garden_tractor_frame",
+      "scale": 0.82,
+      "rotate": true,
+      "text": "Engine bay $(l)size 1$()$(br)For lawns, gardens and snow",
+      "name": "Garden Tractor"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:row_crop_frame",
+      "scale": 0.784,
+      "rotate": true,
+      "text": "Engine bay $(l)size 3$()$(br)Tall and narrow; can have three wheels",
+      "name": "Row-Crop Tractor"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:utility_tractor_frame",
+      "scale": 0.797,
+      "rotate": true,
+      "text": "Engine bay $(l)size 4$()$(br)Does everything, and lifts",
+      "name": "Utility Tractor"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:field_tractor_frame",
+      "scale": 0.752,
+      "rotate": true,
+      "text": "Engine bay $(l)size 5$()$(br)For the widest tools and the biggest engines",
+      "name": "Field Tractor"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:combine_frame",
+      "scale": 0.729,
+      "rotate": true,
+      "text": "Engine bay $(l)size 5$()$(br)Harvests five blocks wide",
+      "name": "Combine Harvester"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "What it pulls with:$(li)$(l)Pull$() is on the panel as you build. It's horsepower, less what the tires can't put down$(li)$(l)Lugged$() and $(l)Rice Tires$() bite, $(l)Turf Tires$() are kind to a lawn$(li)$(l)Four-wheel drive$() needs a front axle that's driven$(li)$(l)Weights$() on its nose or in its wheels help, and so do $(l)dual wheels$()"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_seat.png"
+      ],
+      "border": true,
+      "text": "The Field Monitor, by your right hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "An open tractor has a pan seat and the weather. A $(l)cab$() has a windshield and doors, and keeps you warm and dry.$(br2)On the roof, or on a roll bar, goes an $(l)Auto-Steer Globe$(). Let a tool down, press $(k:key.reikocars.farm_guide), and it holds the tractor straight down the row till you steer.$(br2)Paint, $(l:custom/wraps)wraps$(/l), badges and the rest go on as on any car."
+    }
+  ]
+}

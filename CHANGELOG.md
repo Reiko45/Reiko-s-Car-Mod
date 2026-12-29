@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.72.0
+
+- **Custom tractors and farm machines**, built by hand, part by part, like the custom cars. There are five frames (Garden Tractor, Row-Crop, Utility, Field Tractor and
+  **Combine Harvester**) and over 120 parts, on a **Tractors** side of the Parts Bench: noses, hoods, stacks, cabs, canopies, an umbrella, dual wheels, steel wheels,
+  loaders, headers and more. They take the cars' engines too, home-built ones included.
+- **Field tools**, on three frames of their own, up to nine blocks wide. They work the real ground as you drive:
+  - A **Moldboard Plow**, a **Disc Harrow** and a **Rotary Tiller** make farmland. The plow sometimes turns up something old.
+  - A **Grain Drill** sows every block, and a **Row Planter** a crop to each row. A **Cage Roller** behind them gives what's sown a head start.
+  - A **Fertilizer Spreader** throws bone meal, and a **Field Sprayer** waters farmland and puts out fires.
+  - A **Box Blade** levels ground and a **Post Driver** puts up fences.
+- **Hay:** mow grass with a **Disc Mower**, let it dry or turn it with a **Wheel Rake**, and pack it with a **Square Baler** or a **Round Baler**. A **Bale Wagon** picks the bales up and
+  stacks them. Animals eat from a round bale, and have young.
+- **Combines** harvest five blocks wide, with headers for grain, for sugar cane and bamboo, and for melons. The **auger** swings out to fill a trailer, a truck or a chest, and the straw
+  left behind makes bales too.
+- **Yard work:** mowing decks that leave **stripes** in a lawn, grass catchers, a **Snow Blower**, a **Front Blade**, and a **Front Loader** that digs, tips and carries bales.
+- An **Auto-Steer Globe** holds a tractor straight along the row. The dashboard shows how much pull a tool takes, and how much the tractor has: too little, and it bogs down.
+- Paint, wraps, badges, dents, snow chains, the Engine Hoist and the rest work on tractors as they do on cars, and rusty ones turn up in **old barns**, fields and junkyards.
+- 11 advancements, from Farm Strong to Wingspan, and six entries in the Car Manual. New settings: `farming.fieldWork`, `trampling`, `hayDries`, `grassRegrows` and `balesFeedAnimals`.
+
 ## 1.71.0
 
 - **Works with Reiko's Terrain and Weather** (1.30.0 or newer). With both installed there's one calendar, one temperature and one lot of snow,

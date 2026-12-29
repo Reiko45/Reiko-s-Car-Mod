@@ -1,0 +1,7 @@
+{
+  "name": "Tractors and Farming",
+  "description": "Tractors, combines and field tools of your own: plowing, sowing, hay, harvests and lawns.",
+  "icon": "reikocars:row_crop_frame",
+  "sortnum": 0,
+  "parent": "reikocars:custom"
+}

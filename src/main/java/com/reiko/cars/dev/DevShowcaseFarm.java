@@ -611,7 +611,7 @@ final class DevShowcaseFarm {
             press(mc, mc.options.keyUse, true);
         });
         at(t + 18, mc -> press(mc, mc.options.keyUse, false));
-        String[] parts = {"field_tractor_frame", "farm_header_grain", "farm_tool_moldboard", "farm_cab_curved", "farm_tire_lug", "farm_engine_popper", "three_point_bar_frame", "farm_seat_pan", "engine_v8"};
+        String[] parts = {"field_tractor_frame", "farm_header_grain", "farm_tool_moldboard", "farm_roof_cab_round", "farm_tire_lug", "farm_engine_popper", "three_point_bar_frame", "farm_seat_pan", "engine_v8"};
         for (int i = 0; i < parts.length; i++) {
             String id = parts[i];
             at(t + 24 + i * 12, mc -> {

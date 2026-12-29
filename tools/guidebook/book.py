@@ -135,6 +135,7 @@ category('vehicles/machines', 'Construction', 'The excavator, the bulldozer, the
 category('vehicles/service', 'Public Service', 'The taxi, bus, police car, ambulance and fire truck.', 'reikocars:city_bus', 5, 'vehicles')
 category('vehicles/trailers', 'Trailers', 'The semi\'s trailers, campers and livestock trailers.', 'reikocars:box_trailer', 6, 'vehicles')
 category('custom', 'Custom Cars', 'Building a car or a motorcycle of your own, part by part, on a bare frame.', 'reikocars:hot_rod_frame', 3)
+category('custom/farm', 'Tractors and Farming', 'Tractors, combines and field tools of your own: plowing, sowing, hay, harvests and lawns.', 'reikocars:row_crop_frame', 0, 'custom')
 category('fuel', 'Fuel and Charging', 'Gasoline, diesel and electricity: where they come from and how to sell them.', 'reikocars:gas_pump', 4)
 category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Bench, tow broken cars, wash dirty ones.', 'reikocars:repair_bench', 5)
 category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 6)
@@ -151,7 +152,7 @@ def off_roaders():
     found = []
     for m in re.finditer(r'^\s{4}([A-Z_]+)\(([^)]*\))', src, re.M):
         values = [v.strip() for v in m.group(2).split(',')]
-        if len(values) > 13 and values[13] == 'true':
+        if len(values) > 13 and values[13] == 'true' and not m.group(1).endswith('_FRAME'):  # (custom tractors have a chapter of their own)
             found.append(name(m.group(1).lower()))
     return found
 
@@ -1837,6 +1838,84 @@ entry('custom', 'wreckers', 'Building a Tow Truck', 'reikocars:tow_rotator', [
          f'big rigs.$(br2)Press {K("hitch")} again to let the car down behind. The $(l)Amber Arrow Bar$() points the traffic round you while you work.'),
     image('duty_rollback', 'All aboard.'),
 ], sort=29)
+FARM_TEXT = {
+    'garden_tractor_frame': 'For lawns, gardens and snow',
+    'row_crop_frame': 'Tall and narrow; can have three wheels',
+    'utility_tractor_frame': 'Does everything, and lifts',
+    'field_tractor_frame': 'For the widest tools and the biggest engines',
+    'combine_frame': 'Harvests five blocks wide',
+}
+
+entry('custom/farm', 'tractors', 'Building a Tractor', 'reikocars:row_crop_frame', [
+    text('A $(l)custom tractor$() goes together by hand, as a ' + L('custom/building', 'custom car') + ' does. There are five frames and over 120 parts for them, on the '
+         '$(l)Tractors$() side of the Parts Bench.$(br2)It takes a car\'s $(l)engine$() too, with its turbos and whatever else you\'ve built, and its battery, pump and radiator. '
+         'The biggest ones only fit the biggest frames.'),
+    image('farm_all', 'Something for every field.'),
+] + [
+    entity(frame, scaled(*DIMS[frame])[0], f'Engine bay $(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1],
+           'Combine Harvester' if frame == 'combine_frame' else name(frame).removesuffix(' Frame')) for frame, about in FARM_TEXT.items()
+] + [
+    text('What it pulls with:$(li)$(l)Pull$() is on the panel as you build. It\'s horsepower, less what the tires can\'t put down$(li)$(l)Lugged$() and $(l)Rice Tires$() bite, '
+         '$(l)Turf Tires$() are kind to a lawn$(li)$(l)Four-wheel drive$() needs a front axle that\'s driven$(li)$(l)Weights$() on its nose or in its wheels help, and so do '
+         '$(l)dual wheels$()'),
+    image('farm_seat', 'The Field Monitor, by your right hand.'),
+    text(f'An open tractor has a pan seat and the weather. A $(l)cab$() has a windshield and doors, and keeps you warm and dry.$(br2)On the roof, or on a roll bar, goes an '
+         f'$(l)Auto-Steer Globe$(). Let a tool down, press {K("farm_guide")}, and it holds the tractor straight down the row till you steer.$(br2)Paint, '
+         f'{L("custom/wraps", "wraps")}, badges and the rest go on as on any car.'),
+], sort=0)
+
+entry('custom/farm', 'tools', 'Field Tools', 'reikocars:three_point_bar_frame', [
+    text('A tool\'s built on a frame of its own, like a ' + L('custom/trailers', 'trailer') + ':$(li)A $(l)Three-Point Toolbar$() is three blocks wide. A tractor with a '
+         '$(l)Three-Point Hitch$() picks it up and carries it$(li)A $(l)Drawn Toolbar$() is five wide, or nine with $(l)Folding Wings$(). It has wheels, and any drawbar pulls it$(li)A '
+         '$(l)Field Machine Chassis$() is for balers, spreaders, sprayers and wagons'),
+    image('farm_tools', 'Bolt on what you need.'),
+    text(f'Back up to it and press {K("hitch")}. Then tap {K("hitch")} to $(l)let it down$() and to pick it up, and hold it to unhitch.$(br2)Drive, and it works the ground behind you, '
+         f'as wide as it is. It goes at its own pace, however hard you press.$(br2)What turns needs a $(l)Tongue and Drive Shaft$(): mowers, tillers, balers, spreaders.'),
+    text('Every tool takes so much $(l)pull$(), and the dashboard shows it beside what your tractor has. Short of it, you go slower; far too short, and it $(l)bogs down$().$(br2)So a '
+         'garden tractor won\'t drag a nine-block plow. Take the wings off, or get better tires, more weight or a bigger engine.', 'Bogged down'),
+], sort=1)
+
+entry('custom/farm', 'plowing', 'Plowing and Sowing', 'reikocars:farm_tool_moldboard', [
+    text('$(l)To make farmland:$()$(li)A $(l)Moldboard Plow$() turns over anything soft in one go. It\'s heavy work, and sometimes turns up something old$(li)A $(l)Disc Harrow$() is '
+         'quick, but grass takes it two passes$(li)A $(l)Rotary Tiller$() does it in one, slowly$(br2)What\'s sown behind a $(l)Cage Roller$() comes up a stage ahead.'),
+    image('farm_plow', 'Five blocks at a time.'),
+    text('$(l)To sow:$() put seed in the hopper; right-click it to open it.$(li)A $(l)Grain Drill$() sows every block, with the first seed it has$(li)A $(l)Row Planter$() has a box to a row: '
+         'the first slots, left to right. Leave one empty for a gap, and melons have somewhere to grow$(br2)Seeds, carrots, potatoes, nether wart on soul sand: whatever would grow there.'),
+    image('farm_plant', 'Three crops, side by side.'),
+    text('$(l)To help it along:$()$(li)A $(l)Fertilizer Spreader$() throws bone meal nine blocks wide, a pinch to every third block$(li)A $(l)Field Sprayer$() waters dry farmland, and puts out '
+         'fires. Fill its tank with a bucket$(br2)Tractors don\'t trample what\'s growing, unless they\'re on $(l)Rice Tires$() or $(l)Cleated Steel Wheels$().'),
+], sort=2)
+
+entry('custom/farm', 'hay', 'Making Hay', 'reikocars:round_hay_bale', [
+    text('$(l)1.$() A $(l)Disc Mower$() lays grass down in swaths.$(br)$(l)2.$() It dries to $(l)hay$() in the sun. A $(l)Wheel Rake$() turns it at once, and rolls it into one row.$(br)$(l)3.$() A '
+         '$(l)baler$() picks the row up. It won\'t take grass that\'s still green.$(br2)Straw from behind a ' + L('custom/farm/combines', 'combine') + ' bales the same way. Mown grass grows '
+         'back.'),
+    image('farm_hay', 'While the sun shines.'),
+    text(f'A $(l)Square Baler$() drops a bale for every 9 it packs. A $(l)Round Baler$() rolls 36 into one, and leaves it on the field.$(br2)A $(l)Bale Wagon$() scoops up bales on its left as '
+         f'you drive by. {K("farm_unload")} sets the stack down behind.$(br2)Put a round bale by your cows, sheep or horses, and they\'ll eat from it, and have young.'),
+    craft('meadow_bale', 'straw_bale'),
+], sort=3)
+
+entry('custom/farm', 'combines', 'Combine Harvesters', 'reikocars:combine_frame', [
+    text('A $(l)combine$() cuts, threshes and carries. It needs a $(l)header$(), a $(l)thresher$() and a $(l)grain tank$(), and a big engine to turn them.$(li)$(l)Grain Header$(): wheat, '
+         'carrots, potatoes, beetroot$(li)$(l)Row Header$(): sugar cane and bamboo, cut so they grow again$(li)$(l)Melon Header$(): pumpkins and melons, off the vine'),
+    image('farm_combine', 'Straw in rows, ready to bale.'),
+    text(f'Press {K("farm_front")} to let the header down, and drive in. It leaves what isn\'t ripe for the next time, and the seed comes in with the grain.$(br2)A $(l)Straw Chute$() leaves the straw in a '
+         f'row. A $(l)Straw Chopper$() feeds it to the ground.$(br2)With the tank full, press {K("farm_unload")} to swing the $(l)auger$() out over a trailer, a pickup\'s bed or a chest.'),
+    image('farm_unload', 'A long auger pours on the move.'),
+], sort=4)
+
+entry('custom/farm', 'yard', 'Lawns and Loaders', 'reikocars:garden_tractor_frame', [
+    text(f'A $(l)mowing deck$() goes under a tractor. {K("farm_deck")} lets it down. It cuts grass and ferns, and goes round flowers.$(br2)A $(l)Striping Deck$() leaves the lawn light one '
+         f'way and dark the other. A $(l)Mulching Deck$() leaves nothing.$(br2)Clippings go in a $(l)Twin Bagger$() or a $(l)Tipping Hopper$(). {K("farm_unload")} empties it.'),
+    image('farm_lawn', 'Down one way, back the other.'),
+    text(f'On the front goes a $(l)blade$(), a $(l)snow blower$() or a $(l)loader$(). {K("farm_front")} lets it down.$(br2)A $(l)Front Loader$() digs dirt, sand, gravel and snow, up to 18 '
+         f'blocks, or spears bales. Hold {K("farm_front")} to $(l)tip it out$() where you\'re pointing, or into a trailer, a truck or a chest.'),
+    image('farm_loader', 'Sand in one, a bale on the other.'),
+    text('Two more for the back of a tractor:$(li)A $(l)Box Blade$() shaves off bumps, fills hollows, and leaves a path behind it$(li)A $(l)Post Driver$() puts up a fence as you drive, out '
+         'of its hopper or your pockets$(br2)A $(l)Snow Blower$() throws the snow six blocks to the side.'),
+], sort=5)
+
 entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
     text('Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck\'s: any '
          'engine, a bed or a van\'s back, whatever front you like.$(br2)It climbs a block and a half without a run-up, wades, and leans back on '
