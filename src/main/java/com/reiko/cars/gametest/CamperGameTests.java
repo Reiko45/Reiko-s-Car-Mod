@@ -117,7 +117,7 @@ public final class CamperGameTests {
     @GameTest(template = EMPTY)
     public static void homesGoWhereTheresRoom(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike()) {
+            if (!type.isCustom() || type.isLittle()) {
                 continue;
             }
             Build build = bare(type);

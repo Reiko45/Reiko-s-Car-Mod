@@ -126,7 +126,7 @@ public final class HotRodGameTests {
         int both = 0;
         int either = 0;
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike() || type.name().contains("TRAILER")) {
+            if (!type.isCustom() || type.isLittle() || type.name().contains("TRAILER")) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);
@@ -176,7 +176,7 @@ public final class HotRodGameTests {
         List<CustomPart> all = CustomParts.of(PartKind.ORNAMENT);
         check(helper, all.size() == 9, "there are nine: " + all.size());
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike() || type.name().contains("TRAILER")) {
+            if (!type.isCustom() || type.isLittle() || type.name().contains("TRAILER")) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);

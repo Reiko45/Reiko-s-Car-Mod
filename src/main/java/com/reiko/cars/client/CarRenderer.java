@@ -62,7 +62,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.grime = new CarGrime(texture, glass);
         this.snowCover = new CarGrime(texture, glass, true);
         this.wreck = new CarWreck(texture, glass, model, type, type.length);
-        this.wipers = type.isBike() || type.isMachine() ? null : new Wipers(model, glass, texture);
+        this.wipers = type.isLittle() || type.isMachine() ? null : new Wipers(model, glass, texture);
         this.film = new GlassFilm(texture, glass, wipers);
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
@@ -549,12 +549,23 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         poseStack.popPose();
     }
 
+    /** Tips the pose, whose origin is {@code rider}, the way {@link #leanOver} does what they're on. */
+    public static void leanWith(PoseStack pose, CarEntity car, net.minecraft.world.entity.Entity rider, float partialTick) {
+        // The pose's origin is the rider; move to the bike's, lean, and come back.
+        double dx = Mth.lerp(partialTick, car.xo, car.getX()) - Mth.lerp(partialTick, rider.xo, rider.getX());
+        double dy = Mth.lerp(partialTick, car.yo, car.getY()) - Mth.lerp(partialTick, rider.yo, rider.getY());
+        double dz = Mth.lerp(partialTick, car.zo, car.getZ()) - Mth.lerp(partialTick, rider.zo, rider.getZ());
+        pose.translate(dx, dy, dz);
+        leanOver(pose, car, car.getViewYRot(partialTick), partialTick);
+        pose.translate(-dx, -dy, -dz);
+    }
+
     /**
      * Tips the pose over by a motorcycle's lean, about the line where its wheels touch the ground (the pose's origin
      * is the bike's position, on the ground), so it leans into turns; and back, about where its back wheel does, when it's up on
      * that. Its riders are tipped over the same way.
      */
-    static void leanOver(PoseStack poseStack, CarEntity car, float yaw, float partialTick) {
+    private static void leanOver(PoseStack poseStack, CarEntity car, float yaw, float partialTick) {
         float lean = car.lean(partialTick);
         if (lean != 0.0F) {
             float radians = yaw * Mth.DEG_TO_RAD;

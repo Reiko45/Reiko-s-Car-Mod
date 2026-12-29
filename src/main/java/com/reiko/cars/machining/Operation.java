@@ -50,11 +50,11 @@ public record Operation(String id, Machine machine, Look look) {
     private static List<Operation> ofBike(CustomPart part) {
         return switch (part.kind()) {
             case ENGINE -> part.stat("fuel") == 2.0F ? null : List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), lathe("journals", Look.TURN));
-            case DRIVETRAIN -> List.of(mill("links", Look.CURVE), lathe("pins", Look.TURN));
+            case DRIVETRAIN -> part.isToyOnly() && !part.id().startsWith("final_chain") ? null : List.of(mill("links", Look.CURVE), lathe("pins", Look.TURN));
             case DIFFERENTIAL -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
             case EXHAUST -> List.of(lathe("flange", Look.FACE), mill("baffles", Look.SLOT));
             case STEERING -> List.of(mill("clamps", Look.BORE), lathe("stem", Look.TURN));
-            case SUSPENSION -> part.isFork() ? List.of(lathe("tubes", Look.TURN), mill("lowers", Look.CURVE)) : null;
+            case SUSPENSION -> part.isFork() && !part.isToyOnly() ? List.of(lathe("tubes", Look.TURN), mill("lowers", Look.CURVE)) : null;
             default -> null;
         };
     }

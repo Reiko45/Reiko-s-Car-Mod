@@ -79,13 +79,16 @@ final class CustomCarModel extends CarModel {
     private final int frameRust;
     /** The faces that don't move, by what they're drawn as and how near they're drawn. */
     private final Faces[][] body = new Faces[PASSES][3];
-    /** The same, for what turns with a motorcycle's bars; null on a car. */
+    /** The same, for what turns with a motorcycle's bars, or an off-road toy's bars or steering wheel; null on a car. */
     @Nullable
     private final Faces[][] fork;
     /** And for its kickstand, which folds up behind when somebody gets on; and where that hinges, in the layout's pixels. */
     @Nullable
     private final Faces[][] prop;
     private final float[] hinge = {0.0F, -1.0F, 0.0F};
+    /** A motorcycle, whose front wheel turns with its bars; and an off-road toy, whose wheels are out at its corners like a car's. */
+    private final boolean motorcycle;
+    private final boolean toy;
     /** The suspension, and what else is between the body and the wheels: one end of it goes with each. */
     private final Faces[][] between = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
@@ -230,8 +233,11 @@ final class CustomCarModel extends CarModel {
         this.frameRust = frameRust;
         boolean bike = layout.frame != null && layout.frame.bike;
         this.fork = bike ? new Faces[PASSES][3] : null;
-        this.prop = bike ? new Faces[PASSES][3] : null;
-        for (Faces[][] each : bike ? new Faces[][][] {body, fork, prop} : new Faces[][][] {body}) {
+        this.motorcycle = bike && layout.frame.isMotorcycle();
+        this.toy = bike && !motorcycle;
+        this.prop = motorcycle ? new Faces[PASSES][3] : null;
+        Faces[][][] still = motorcycle ? new Faces[][][] {body, fork, prop} : bike ? new Faces[][][] {body, fork} : new Faces[][][] {body};
+        for (Faces[][] each : still) {
             for (Faces[] pass : each) {
                 Arrays.setAll(pass, i -> new Faces());
             }
@@ -257,7 +263,7 @@ final class CustomCarModel extends CarModel {
                 addStand(layout.stand(corner), sheets);
             }
         }
-        for (Faces[][] each : bike ? new Faces[][][] {body, fork, prop} : new Faces[][][] {body}) {
+        for (Faces[][] each : still) {
             for (Faces[] pass : each) {
                 for (Faces faces : pass) {
                     faces.trim();
@@ -350,8 +356,8 @@ final class CustomCarModel extends CarModel {
         Faces[][] into = piece.isTurning() ? fork : piece.rides == Layout.Rides.STAND ? prop : body;
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         // (A trailer has no springs to go up and down on by itself, and nor does a motorcycle.)
-        boolean hung = layout.frame != null && fork == null && piece.wheel < 0 && piece.rides != Layout.Rides.BODY;
-        float top = hung && piece.slot.kind == PartKind.SUSPENSION ? top(piece) : Float.MAX_VALUE;
+        boolean hung = layout.frame != null && !motorcycle && piece.wheel < 0 && piece.rides != Layout.Rides.BODY && piece.rides != Layout.Rides.FORK;
+        float top = hung && !toy && piece.slot.kind == PartKind.SUSPENSION ? top(piece) : Float.MAX_VALUE;
         float[] corner = new float[3];
         float[] face = new float[32];
         Mover[] moving = new Mover[3];
@@ -390,7 +396,8 @@ final class CustomCarModel extends CarModel {
                         System.arraycopy(corner, 0, hinge, 0, 3);
                     }
                     if (hung) {
-                        held[c] = held(piece, corner, top);
+                        int at = i * 12 + c * 3;
+                        held[c] = toy ? layout.share(piece, piece.raw(mesh.corners[at], mesh.corners[at + 1], mesh.corners[at + 2])) : held(piece, corner, top);
                     }
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
@@ -411,7 +418,8 @@ final class CustomCarModel extends CarModel {
                     }
                     homely |= as == SHOP || as == HOME;
                     if (hung) {
-                        faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
+                        boolean back = piece.rides == Layout.Rides.REAR_AXLE || piece.rides == Layout.Rides.SWINGARM || piece.rides == Layout.Rides.CHAIN && face[2] > 0.0F;
+                        faces.hold(held, (back ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
                 }
             }
@@ -775,7 +783,7 @@ final class CustomCarModel extends CarModel {
             float[] hub = layout.hub(wheel);
             tuck(wheel, hub, poseStack.last());
             poseStack.pushPose();
-            if (wheel < 2 && fork != null) {
+            if (wheel < 2 && motorcycle) {
                 turn(poseStack);
             }
             if (standing != null) {
@@ -783,7 +791,7 @@ final class CustomCarModel extends CarModel {
                 poseStack.translate(0.0F, -wheelUp[wheel], 0.0F);
             }
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
-            if (wheel < 2 && layout.frame != null && fork == null && !Tracks.covers(layout.build, wheel)) {
+            if (wheel < 2 && layout.frame != null && !motorcycle && !Tracks.covers(layout.build, wheel)) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
             }
             draw.draw(wheel, false);
@@ -1060,15 +1068,19 @@ final class CustomCarModel extends CarModel {
         return 1.0F;
     }
 
-    /** Turns {@code pose} as far as the bars are, about the line a motorcycle's fork turns on. */
+    /** How much further than the front wheels an off-road toy's steering wheel turns; its bars go as far as they do. */
+    private static final float QUICK = 2.6F;
+
+    /** Turns {@code pose} as far as the bars are, about the line a motorcycle's fork turns on, or a toy's steering column. */
     private void turn(PoseStack pose) {
         float[] neck = layout.neck();
         float rake = layout.frame.rake * Mth.DEG_TO_RAD;
+        float x = -neck[2] / 16.0F;
         float y = 1.5F - neck[0] / 16.0F;
         float z = neck[1] / 16.0F;
-        pose.translate(0.0F, y, z);
-        pose.mulPose(new Quaternionf().rotationAxis(steer, 0.0F, -Mth.cos(rake), Mth.sin(rake)));
-        pose.translate(0.0F, -y, -z);
+        pose.translate(x, y, z);
+        pose.mulPose(new Quaternionf().rotationAxis(toy && !layout.frame.toy.isAstride() ? steer * QUICK : steer, 0.0F, -Mth.cos(rake), Mth.sin(rake)));
+        pose.translate(-x, -y, -z);
     }
 
     private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
@@ -1140,7 +1152,10 @@ final class CustomCarModel extends CarModel {
             int f = face * 32;
             pose.normal().transform(at[f + 5], at[f + 6], at[f + 7], normal);
             for (int corner = 0; corner < 4; corner++, f += 8) {
-                standing.transformPosition(at[f], at[f + 1] - wheelUp[faces.near[face]], at[f + 2], stays);
+                int near = faces.near[face];
+                // (A toy's axles go all the way across, and so do the arms they're on: what's in the middle goes with both its wheels.)
+                float up = toy ? Mth.lerp(Mth.clamp(0.5F - at[f] * 8.0F / layout.frame.track, 0.0F, 1.0F), wheelUp[near & 2], wheelUp[near | 1]) : wheelUp[near];
+                standing.transformPosition(at[f], at[f + 1] - up, at[f + 2], stays);
                 pose.pose().transformPosition(stays.lerp(point.set(at[f], at[f + 1], at[f + 2]), faces.held[face * 4 + corner]), point);
                 consumer.addVertex(point.x, point.y, point.z, argb, at[f + 3], at[f + 4], overlay, light, normal.x, normal.y, normal.z);
             }

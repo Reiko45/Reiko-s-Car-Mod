@@ -204,6 +204,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     // What the wilder parts do. (Null while the entity's own constructor runs.)
     private final Crushing crushing = new Crushing(this);
     private final Afloat afloat = new Afloat(this);
+    private final com.reiko.cars.wild.Skimming skimming = new com.reiko.cars.wild.Skimming(this);
     private final JetRun jet = new JetRun(this);
     private final Ride ride = new Ride(this);
     private final ElectricDrive electricDrive = new ElectricDrive(this);
@@ -841,6 +842,18 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return stats().rough >= 0.5;
     }
 
+    /** (A snowmobile wants snow.) */
+    @Override
+    protected double surfaceFactor() {
+        if (!carType().isSled()) {
+            return super.surfaceFactor();
+        }
+        if (isControlledByLocalInstance()) {
+            skimming.mind(inputForward);
+        }
+        return skimming.isSkimming() ? 1.0 : skimming.surface();
+    }
+
     @Override
     protected double offRoadSpeed() {
         double rough = CarsConfig.get(CarsConfig.OFF_ROAD_SPEED);
@@ -868,9 +881,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What {@code tire} is for. */
     static Upgrades.Tires kindOf(CustomPart tire) {
         return switch (tire.id()) {
-            case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
-            case "tire_winter", "tire_snow", "track_snow", "track_spiked" -> Upgrades.Tires.WINTER;
-            case "tire_mud", "tire_all_terrain", "tire_monster", "tire_paddle", "track_rubber", "track_steel", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
+            case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick", "tire_quad_slick" -> Upgrades.Tires.SPORT;
+            case "tire_winter", "tire_snow", "track_snow", "track_spiked", "tire_quad_studded", "runner_steel", "runner_carbide", "runner_ice", "snowtrack_trail", "snowtrack_powder",
+                    "snowtrack_studded", "snowtrack_worn" -> Upgrades.Tires.WINTER;
+            case "tire_mud", "tire_all_terrain", "tire_monster", "tire_paddle", "track_rubber", "track_steel", "tire_bike_knobby", "tire_bike_dual_sport",
+                    "tire_quad_sand", "tire_quad_mud", "tire_quad_trail", "tire_quad_race" -> Upgrades.Tires.OFF_ROAD;
             default -> Upgrades.Tires.STOCK;
         };
     }
@@ -2330,6 +2345,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return crushing;
     }
 
+    public com.reiko.cars.wild.Skimming skimming() {
+        return skimming;
+    }
+
     public Afloat afloat() {
         return afloat;
     }
@@ -2398,10 +2417,15 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             setDeltaMovement(Mth.lerp(0.14, on.x, way.x), afloat.rise(on.y), Mth.lerp(0.14, on.z, way.z));
             setOnGround(true); // (so it goes up a bank as it would a curb)
         } else {
-            if (crushing.stand()) {
+            double hold = skimming.hold(speed, engine && inputForward && !inputBrake);
+            if (crushing.stand() || !Double.isNaN(hold)) {
                 setOnGround(true);
             }
             super.go();
+            if (!Double.isNaN(hold)) {
+                setDeltaMovement(getDeltaMovement().x, hold, getDeltaMovement().z);
+                speed = Math.min(speed, topSpeed() * 0.85); // (water's harder work than snow)
+            }
             Vec3 on = getDeltaMovement();
             double up = crushing.climb(on.y, speed);
             if (up != on.y) {
@@ -2466,7 +2490,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** (Monstrous wheels and tracks go on along the bottom where most would stall, and so does what's meant for the water.) */
     @Override
     protected double wades() {
-        return stats().wild.rides ? 0.35 : stats().wild.afloat ? Math.max(0.25, stats().wild.swims) : super.wades();
+        return carType().isSled() ? 0.05 : stats().wild.rides ? 0.35 : stats().wild.afloat ? Math.max(0.25, stats().wild.swims) : super.wades();
     }
 
     @Override
@@ -2520,6 +2544,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             screw += (float) (afloat.isAfloat() && isEngineRunning() ? (paddle ? 0.03 + 0.55 * displaySpeed() : 0.25 + 2.2 * pace) : 0.0);
         }
         afloat.splash();
+        skimming.splash();
         if (Math.abs(trackRun[0]) > 1.0E5F || Math.abs(trackRun[1]) > 1.0E5F) {
             java.util.Arrays.fill(trackRun, 0.0F); // (floats only go so far)
             java.util.Arrays.fill(trackRunO, 0.0F);
@@ -2757,6 +2782,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         if (afloat.isAfloat() && running && blocks > 0.05) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "amphibious");
+        }
+        if (carType().isSled() && skimming.crossed(blocks)) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "sled_on_water");
         }
         servicing.tick(blocks, running && !electricDrive.isSilent(), boosting);
         electricDrive.tick(blocks, running);

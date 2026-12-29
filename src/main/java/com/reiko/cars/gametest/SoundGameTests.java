@@ -125,7 +125,7 @@ public final class SoundGameTests {
     public static void trunksFullOfSpeakers(GameTestHelper helper) {
         Set<String> seen = new HashSet<>();
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike()) {
+            if (!type.isCustom() || type.isLittle()) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);

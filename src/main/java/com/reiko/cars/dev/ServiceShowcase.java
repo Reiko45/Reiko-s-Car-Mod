@@ -304,7 +304,7 @@ final class ServiceShowcase {
     private static void hoods(List<String> names) {
         List<CarType> types = new ArrayList<>();
         for (CarType type : CarType.values()) {
-            if (type.isCustom() && !type.isBike() && (names.isEmpty() || names.contains(type.name().toLowerCase(Locale.ROOT).replace("_frame", "")))) {
+            if (type.isCustom() && !type.isLittle() && (names.isEmpty() || names.contains(type.name().toLowerCase(Locale.ROOT).replace("_frame", "")))) {
                 types.add(type);
             }
         }

@@ -949,8 +949,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Where the plug goes in, in the world. */
     public Vec3 plugPoint() {
-        float reach = type.isBike() ? 0.12F : (float) type.width / 2.0F + 0.02F;
-        return position().add(new Vec3(reach, type.isBike() ? 0.6 : 0.68, type.isBike() ? 0.0 : length() * 0.27).yRot(-getYRot() * Mth.DEG_TO_RAD));
+        float reach = type.isLittle() ? 0.12F : (float) type.width / 2.0F + 0.02F;
+        return position().add(new Vec3(reach, type.isLittle() ? 0.6 : 0.68, type.isLittle() ? 0.0 : length() * 0.27).yRot(-getYRot() * Mth.DEG_TO_RAD));
     }
 
     public boolean hasFuel() {
@@ -1067,7 +1067,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public boolean hasPart(Part part) {
         return switch (part) {
             case OIL -> !isElectric();
-            case GLASS -> !type.isBike();
+            case GLASS -> !type.isLittle();
             case TIRES -> !type.isTracked();
             default -> true;
         };
@@ -1306,7 +1306,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (damage > 0.0) {
             CarCondition after = condition.afterCrash(impact, damage);
             setCondition(after.withDamage(after.damage().afterCrash(impact * Math.min(1.0, damage), angle, condition.body() - after.body(),
-                    type.isBike(), random)));
+                    type.isLittle(), random)));
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }

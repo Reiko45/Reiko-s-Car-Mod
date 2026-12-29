@@ -87,7 +87,7 @@ public final class RigGameTests {
     @GameTest(template = EMPTY)
     public static void whatOnlyGoesOnABigRigOrABus(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike()) {
+            if (!type.isCustom() || type.isLittle()) {
                 continue;
             }
             Build build = Examples.of(type).without(PartSlot.TOW_GEAR).without(PartSlot.SLEEPER).without(PartSlot.LIGHT_BAR).without(PartSlot.CAB_LIGHTS);

@@ -154,7 +154,7 @@ public final class MotorcycleGameTests {
             Build whole = with(Examples.of(type), PartSlot.FRONT_SUSPENSION, "fork_telescopic");
             Layout usual = Layout.of(frame, whole);
             for (CustomPart part : CustomParts.ALL) {
-                if (!part.isFork()) {
+                if (!part.isFork() || part.isToyOnly()) {
                     continue;
                 }
                 Layout layout = Layout.of(frame, whole.with(PartSlot.FRONT_SUSPENSION, Fitted.tight(part)));

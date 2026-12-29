@@ -347,11 +347,15 @@ public final class DriverControls {
         if (back > 0.0F && event.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> model) {
             model.leftLeg.yScale = model.rightLeg.yScale = car.legRoom(seat); // or their feet would be in the engine
         }
-        if (nose == 0.0F && side == 0.0F && back == 0.0F) {
+        float up = car.wheelie(partialTick);
+        if (nose == 0.0F && side == 0.0F && back == 0.0F && up == 0.0F) {
             return;
         }
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
+        if (up != 0.0F) {
+            com.reiko.cars.client.CarRenderer.leanWith(pose, car, rider, partialTick); // an off-road toy, with its front wheels in the air
+        }
         // About their eyes, which are where they ought to be already.
         float turn = (180.0F - car.getViewYRot(partialTick)) * Mth.DEG_TO_RAD;
         float eyes = rider.getEyeHeight();

@@ -34,6 +34,10 @@ public final class Examples {
     private static final String ORDINARY_BIKE = "fork_telescopic clamps_steel swingarm_twin_shock engine_parallel_twin gearbox_5 intake_airbox ignition_cdi stator_stock pipes_stock "
             + "chain_steel sprocket_standard rim_bike_wire tire_bike_street brake_bike_disc pegs_mid kickstand_side battery_bike pump_petcock";
 
+    /** And an off-road toy. (What there's no place for on it, a kart's front brakes or a snowmobile's sprocket, is left out.) */
+    private static final String ORDINARY_TOY = "arms_steel stem_steel gearbox_5 intake_airbox ignition_cdi stator_stock pipes_quiet final_chain sprocket_standard tank_plastic battery_bike "
+            + "pump_petcock brake_quad_disc ";
+
     private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
     private static final List<Wild> WILD = new ArrayList<>();
@@ -108,6 +112,29 @@ public final class Examples {
         add(CarType.COACH_FRAME, 0x2C7A7B, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard cab_sign "
                 + "roofext_ac rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole#D4D8DE seat_coach wheel_bus dash_bus "
                 + "shifter_column charm_pearl");
+        add(CarType.QUAD_FRAME, 0xF2C318, "engine_thumper swing_quad rim_quad_cast#24272C tire_quad_race bars_motocross pegs_nerf pipes_slip_on saddle_quad_race nose_quad_sport "
+                + "mudguard_quad_sport panel_quad_shrouds tail_quad_sport lamp_toy_slit brakelight_led whip_flag clocks_digital");
+        add(CarType.UTILITY_QUAD_FRAME, 0x5E6B3C, "arms_guarded stem_power swing_independent engine_vtwin gearbox_cvt final_4x4 rim_quad_steel#3A3E45 tire_quad_mud bars_street "
+                + "pegs_boards saddle_quad_touring nose_quad_utility mudguard_quad_wide tail_quad_utility lamp_toy_round brakelight_twin carrier_racks screen_wrap guard_brush "
+                + "mirror_bike_round clocks_single");
+        add(CarType.KART_FRAME, 0xD8202E, "arms_spindle_race stem_billet swing_live_race engine_kart gearbox_clutch final_chain_race intake_trumpets rim_quad_cast#C9CED6 tire_quad_slick "
+                + "brake_quad_race pegs_race_pedals pipes_tuned bucket_shell wheel_kart nose_kart_race panel_kart_pods tail_kart_race radiator_bike");
+        add(CarType.YARD_KART_FRAME, 0x2E8F50, "arms_spindle swing_live engine_mower gearbox_clutch rim_quad_steel#F0EDE2 tire_quad_turf brake_quad_drum tank_spun#C9CED6 pegs_pedals "
+                + "bucket_plush wheel_buggy nose_kart_classic panel_kart_bars tail_kart_bar lamp_toy_round brakelight_round whip_flag");
+        add(CarType.CROSSKART_FRAME, 0x2A6FD0, "arms_tube swing_independent engine_inline_four pump_bike gearbox_6 tank_spun#C9CED6 pegs_race_pedals pipes_twin guard_tube rim_quad_beadlock#24272C "
+                + "tire_quad_trail bucket_suspension wheel_buggy nose_buggy_sheet panel_buggy_sheet mudguard_buggy_cycle tail_buggy_cage canopy_sheet lamp_bar brakelight_led "
+                + "radiator_bike whip_led");
+        add(CarType.SANDRAIL_FRAME, 0xF07A1E, "arms_beam swing_trailing_long engine_sand_v8 pump_bike battery_bike_lithium gearbox_transaxle final_shaft tank_spun#C9CED6 pegs_race_pedals pipes_zoomies "
+                + "rim_quad_beadlock#C9CED6 tire_quad_sand brake_quad_race bucket_suspension wheel_kart nose_buggy_beach panel_buggy_tub tail_buggy_cage lamp_toy_slit brakelight_led "
+                + "wing_buggy radiator_bike_large whip_flag");
+        add(CarType.BEACH_BUGGY_FRAME, Paint.of(0xE2611C, PaintFinish.METALLIC, null), "arms_beam swing_trailing engine_flat_four gearbox_transaxle final_shaft pegs_pedals pipes_stinger rim_quad_dish#D9DDE4 "
+                + "tire_quad_trail brake_quad_drum bucket_plush wheel_dish nose_buggy_beach panel_buggy_tub mudguard_beach tail_buggy_beach canopy_surrey screen_tall lamp_toy_bug "
+                + "brakelight_round clocks_twin");
+        add(CarType.SLED_FRAME, 0x1F4FA0, "engine_fan_twin gearbox_cvt final_chaincase ski_trail runner_carbide pegs_boards bars_street skid_trail snowtrack_trail "
+                + "saddle_quad_touring nose_sled_trail panel_sled_retro tail_sled_flap screen_tall lamp_toy_round brakelight_round clocks_twin");
+        add(CarType.MOUNTAIN_SLED_FRAME, 0x8CD62A, "arms_long engine_sled_twin pump_bike radiator_bike gearbox_cvt final_belt ski_powder runner_steel brake_quad_race pegs_grip pipes_tuned "
+                + "bars_motocross skid_long snowtrack_powder saddle_quad_race nose_sled_race panel_sled_sport tail_sled_short screen_low lamp_toy_slit brakelight_led carrier_cans "
+                + "clocks_digital");
         add(CarType.HIGHBOY_FRAME, 0x2F6E8C, "engine_v8 intake_triple radiator_large transmission_auto3 exhaust_headers diff_quick_change suspension_dropped front_deuce "
                 + "grille_deuce lights_round bumper_front_nerf hood_center fenders_cycle door_plain windshield_clear roof_hard rear_coupe taillights_round bumper_rear_nerf "
                 + "mirror_peep rim_salt tire_redline seat_tuck wheel_banjo dash_engine_turned shifter_lever gauges_triple charm_horseshoe ornament_ram "
@@ -427,7 +454,7 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
-        for (CustomPart part : parts(frame.bike ? ORDINARY_BIKE : ORDINARY)) {
+        for (CustomPart part : parts(frame.toy != null ? ORDINARY_TOY : frame.bike ? ORDINARY_BIKE : ORDINARY)) {
             if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork())) {
                 all.add(part);
             }

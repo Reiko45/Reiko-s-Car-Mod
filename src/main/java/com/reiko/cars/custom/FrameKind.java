@@ -562,7 +562,7 @@ public final class FrameKind {
     Component unfit(CustomPart part) {
         if (toy != null) {
             int fits = (int) part.stat("fits");
-            return !part.isToy() || fits != 0 && (fits & 1 << toy.ordinal()) == 0 ? Component.translatable("custom.reikocars.wrong_toy", part.displayName(), toy.displayName()) : null;
+            return !part.isToy() || fits != 0 && (fits & 1 << toy.ordinal()) == 0 ? Component.translatable("custom.reikocars.wrong_toy", part.displayName(), Component.translatable("custom.reikocars.toys." + toy.name().toLowerCase(java.util.Locale.ROOT))) : null;
         }
         if (bike && part.isToyOnly()) {
             return Component.translatable("custom.reikocars.for_toys", part.displayName());

@@ -155,7 +155,7 @@ public final class Layout {
         }
 
         /** Where a point of its own is on the car, before the suspension lifts that: x, y, z. */
-        float[] raw(float x, float y, float z) {
+        public float[] raw(float x, float y, float z) {
             z *= flipZ;
             return new float[] {this.x + x * flipX, this.y + y * tiltCos - z * tiltSin, this.z + y * tiltSin + z * tiltCos};
         }

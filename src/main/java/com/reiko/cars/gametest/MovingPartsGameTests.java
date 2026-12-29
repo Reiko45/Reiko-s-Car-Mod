@@ -138,7 +138,7 @@ public final class MovingPartsGameTests {
     @GameTest(template = EMPTY)
     public static void hingesAndTopsNeedRoom(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isBike()) {
+            if (!type.isCustom() || type.isLittle()) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);
@@ -206,7 +206,7 @@ public final class MovingPartsGameTests {
     @GameTest(template = EMPTY)
     public static void windowsAndTopsStayInTheCar(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            FrameKind frame = type.isCustom() && !type.isBike() ? FrameKind.of(type) : null;
+            FrameKind frame = type.isCustom() && !type.isLittle() ? FrameKind.of(type) : null;
             if (frame == null || !frame.has(PartSlot.ROOF) || !frame.has(PartSlot.DOOR_FL)) {
                 continue;
             }

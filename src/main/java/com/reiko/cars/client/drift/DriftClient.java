@@ -279,7 +279,7 @@ public final class DriftClient {
     }
 
     private static float width(CarEntity car, float[] hub) {
-        return car.carType().isBike() ? 0.13F : car.wheelRadius() > 0.4 ? 0.32F : 0.24F;
+        return car.carType().isBike() ? 0.13F : car.carType().isToy() ? 0.2F : car.wheelRadius() > 0.4 ? 0.32F : 0.24F;
     }
 
     /** The noise of it: see {@link ScreechSound}. */

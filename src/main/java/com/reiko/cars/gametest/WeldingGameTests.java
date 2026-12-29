@@ -70,7 +70,7 @@ public final class WeldingGameTests {
     }
 
     private static List<CarType> frames() {
-        return Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isBike() && FrameKind.of(type).comesApart()).toList();
+        return Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isLittle() && FrameKind.of(type).comesApart()).toList();
     }
 
     private static Metalwork shape(int chop, int stretch, Half half, @Nullable CarType rear) {

@@ -26,6 +26,6 @@ public enum BadgePlace {
         if (car.carType().isMachine() || car.carType().isPaver()) {
             return Component.translatable("badge.reikocars.machine");
         }
-        return this == WHEELS && (car.carType().isBike() || car.carType().isSled()) ? Component.translatable("badge.reikocars.bike_wheels") : null;
+        return this == WHEELS && (car.carType().isBike() || car.carType().isSled()) ? Component.translatable(car.carType().isSled() ? "badge.reikocars.no_wheels" : "badge.reikocars.bike_wheels") : null;
     }
 }

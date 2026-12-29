@@ -685,13 +685,7 @@ public final class ReikoCarsClient {
         }
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        // The pose's origin is the rider; move to the bike's, lean, and come back.
-        double dx = Mth.lerp(partialTick, bike.xo, bike.getX()) - Mth.lerp(partialTick, rider.xo, rider.getX());
-        double dy = Mth.lerp(partialTick, bike.yo, bike.getY()) - Mth.lerp(partialTick, rider.yo, rider.getY());
-        double dz = Mth.lerp(partialTick, bike.zo, bike.getZ()) - Mth.lerp(partialTick, rider.zo, rider.getZ());
-        pose.translate(dx, dy, dz);
-        CarRenderer.leanOver(pose, bike, bike.getViewYRot(partialTick), partialTick);
-        pose.translate(-dx, -dy, -dz);
+        CarRenderer.leanWith(pose, bike, rider, partialTick);
         LEANING.add(rider.getId());
     }
 

@@ -86,11 +86,11 @@ public final class ExhaustNote {
     private static Firing firing(CustomPart engine) {
         return switch (Engines.family(engine)) {
             case "i3" -> Firing.I3;
-            case "flat4" -> Firing.FLAT4;
+            case "flat4", "flat_four" -> Firing.FLAT4;
             case "rotary" -> Firing.ROTARY;
             case "v6" -> Firing.V6;
             case "mower", "thumper" -> Firing.SINGLE;
-            case "two_stroke" -> Firing.TWO_STROKE;
+            case "two_stroke", "kart", "fan_twin", "sled_twin" -> Firing.TWO_STROKE;
             case "parallel_twin" -> Firing.PARALLEL_TWIN;
             case "vtwin", "big_vtwin" -> Firing.V_TWIN;
             case "triple" -> Firing.TRIPLE;
