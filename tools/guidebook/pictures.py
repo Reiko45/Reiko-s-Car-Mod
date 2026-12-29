@@ -107,6 +107,11 @@ CROPS = {
     'body_gauge': ('body_tool_2swing', 192, 150, 460, 350),
     'body_filler': ('body_at_work_side', 80, 40, 640, 420),
     'body_bad': ('body_badly_done_front', 300, 210, 540, 360),
+    'service_hood': ('service_work_03_plug', 230, 0, 660, 430),  # -Pshowcase=service:work, scan and drive, one at a time
+    'service_probe': ('service_work_08_bad', 260, 20, 770, 420),
+    'service_oil': ('service_work_12_draining', 290, 130, 550, 390),
+    'service_codes': ('service_scan_codes', 140, 30, 714, 454),
+    'service_light': ('service_drive_1seat_blink', 634, 260, 854, 480),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),

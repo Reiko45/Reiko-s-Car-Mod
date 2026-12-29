@@ -5785,5 +5785,9 @@
   "advancements.reikocars.oil_change.title": "Fresh Oil",
   "advancements.reikocars.oil_change.description": "Drain the old oil out of a custom car and pour in new",
   "advancements.reikocars.you_forgot_the_pan.title": "You Forgot the Pan",
-  "advancements.reikocars.you_forgot_the_pan.description": "Drain the oil with no Drain Pan under the car"
+  "advancements.reikocars.you_forgot_the_pan.description": "Drain the oil with no Drain Pan under the car",
+  "jei.reikocars.about.scan_tool": "Use it on a car, or in its driver's seat, to read its trouble codes and live data. On a custom car, hold it on one part to test that part.",
+  "jei.reikocars.about.socket_wrench": "Takes spark plugs and glow plugs out of a custom car's engine, and undoes the oil drain plug. Look at one with this in hand, and hold use. A shut hood opens by itself.",
+  "jei.reikocars.about.drain_pan": "Hold it on the oil drain plug under a custom car's engine before you undo that, or the oil goes on the floor. Take it out again with an empty hand.",
+  "jei.reikocars.about.used_oil": "What comes out of a custom car's engine when you change its oil, if there was a Drain Pan under it. It burns in a furnace."
 }

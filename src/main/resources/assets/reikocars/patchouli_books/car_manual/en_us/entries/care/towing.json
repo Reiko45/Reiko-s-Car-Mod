@@ -2,7 +2,7 @@
   "name": "Tow Trucks",
   "icon": "reikocars:flatbed",
   "category": "reikocars:care",
-  "sortnum": 5,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",

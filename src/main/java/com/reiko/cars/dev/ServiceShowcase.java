@@ -13,6 +13,9 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.service.ScanScreen;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.Engines;
+import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
@@ -59,6 +62,8 @@ final class ServiceShowcase {
             case "scan" -> scan();
             case "drive" -> drive();
             case "engines" -> engines(only.subList(1, only.size()));
+            case "bikes" -> bikes();
+            case "guide" -> guide();
             default -> hoods(only.size() < 2 ? List.of() : only.subList(1, only.size()));
         }
     }
@@ -167,14 +172,14 @@ final class ServiceShowcase {
         snap(290, "service_work_11_undoing");
         at(318, mc -> {
             mc.options.hideGui = true;
-            aim(mc, 0.0, -59.75, 1.35, 1.75, 0.12, 0.75);
+            aim(mc, 0.0, -59.7, 1.3, 0.75, 0.02, -1.35);
             server(mc, player -> {
                 player.setGameMode(GameType.CREATIVE);
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
             });
         });
-        at(320, mc -> aim(mc, 0.0, -59.75, 1.35, 1.75, 0.12, 0.75));
+        at(320, mc -> aim(mc, 0.0, -59.7, 1.3, 0.75, 0.02, -1.35));
         snap(330, "service_work_12_draining");
         at(332, mc -> {
             mc.options.hideGui = false;
@@ -336,7 +341,8 @@ final class ServiceShowcase {
             mc.options.hideGui = true;
             server(mc, player -> {
                 for (int i = 0; i < all.size(); i++) {
-                    Build build = Examples.of(CarType.PICKUP_FRAME).with(PartSlot.ENGINE, Fitted.tight(CustomParts.get(all.get(i))));
+                    CustomPart engine = CustomParts.get(all.get(i)); // (a block_...: one built by hand)
+                    Build build = Examples.of(CarType.PICKUP_FRAME).with(PartSlot.ENGINE, all.get(i).startsWith("block_") ? Engines.stock(engine, Grade.STOCK) : Fitted.tight(engine));
                     CustomCar car = custom(player.serverLevel(), CarType.PICKUP_FRAME, build, i * 14.0, 0.0, 0.0F);
                     car.openings().hood(true);
                     car.setService(Service.NEW.withPlug(1, Plug.NONE).withPlug(0, new Plug(Plug.Kind.IRIDIUM, 1.0F)).withFault(Fault.TERMINALS, true));
@@ -353,5 +359,46 @@ final class ServiceShowcase {
             at(t + 21, mc -> shot(mc, "service_" + name + "_2"));
         }
         at(50 + all.size() * 22, mc -> mc.stop());
+    }
+
+    // ---------------------------------------------------------------- motorcycles
+
+    /** Every motorcycle there is, a plug out and what a wrench can get at ringed, from its left and its right. */
+    private static void bikes() {
+        DevShowcase.showHand = true;
+        List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && type.isBike()).toList();
+        at(22, mc -> server(mc, player -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SOCKET_WRENCH.get()));
+            for (int i = 0; i < types.size(); i++) {
+                CustomCar bike = custom(player.serverLevel(), types.get(i), Examples.of(types.get(i)), i * 9.0, 0.0, 0.0F);
+                bike.setColor(Examples.color(types.get(i)));
+                bike.setOwner(player);
+                bike.setService(Service.NEW.withPlug(0, Plug.NONE));
+            }
+        }));
+        for (int i = 0; i < types.size(); i++) {
+            double x = i * 9.0;
+            String name = types.get(i).id();
+            int t = 44 + i * 22;
+            at(t, mc -> aim(mc, x, -59.4, 0.1, 1.5, 0.7, 0.2));
+            snap(t + 10, "service_" + name + "_1");
+            at(t + 11, mc -> aim(mc, x, -59.4, 0.1, -1.5, 0.7, 0.2));
+            snap(t + 21, "service_" + name + "_2");
+        }
+        at(50 + types.size() * 22, mc -> mc.stop());
+    }
+
+    /** What the Car Manual says of it, every page. */
+    private static void guide() {
+        int t = 30;
+        for (String entry : List.of("servicing", "diagnosis")) {
+            for (int page = 0; page < 12; page += 2) {
+                int from = page;
+                at(t, mc -> com.reiko.cars.guide.Guide.open("care/" + entry, from));
+                at(t + 8, mc -> shot(mc, "service_guide_" + entry + "_" + (char) ('a' + from / 2)));
+                t += 10;
+            }
+        }
+        at(t + 4, mc -> mc.stop());
     }
 }

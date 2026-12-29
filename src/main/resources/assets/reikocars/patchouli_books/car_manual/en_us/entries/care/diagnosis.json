@@ -1,0 +1,72 @@
+{
+  "name": "Finding a Fault",
+  "icon": "reikocars:scan_tool",
+  "category": "reikocars:care",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Now and then something small goes wrong with a custom car. You can feel it, hear it or smell it, and after a while the $(6)check engine light$() comes on. It $(l)blinks$() while a cylinder isn't firing.$(br2)Use a $(item)Scan Tool$() on the car, or in its driver's seat, to read why."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/service_light.png"
+      ],
+      "border": true,
+      "text": "The light on the right: something's up."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:scan_tool"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/service_codes.png"
+      ],
+      "border": true,
+      "text": "Trouble codes: what the car has noticed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)code$() says what the car noticed, not what to buy. $(l)Live data$() shows what everything reads, next to what it should be, and how much work each cylinder does.$(br2)Then $(l)test$() what it could be: hold $(k:key.use) on it with the scan tool. It beeps, good or bad."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/service_probe.png"
+      ],
+      "border": true,
+      "text": "A bad vacuum hose, found."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Runs rough, down on power:$() a plug or its coil. Put that plug in another cylinder: if the misfire goes with it, it's the plug.$(br2)$(l)No pull, runs hot:$() a split vacuum hose or the fuel filter.$(br2)$(l)Black smoke, drinks fuel:$() the oxygen sensor or the air filter.",
+      "title": "What it could be"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Always hot:$() the thermostat.$(br2)$(l)Hot only when slow:$() the fan's relay.$(br2)$(l)Battery runs flat:$() the belt, the alternator's relay, or crusty battery terminals. A $(item)Wire Brush$() cleans those.$(br2)$(l)A cold diesel won't start:$() its glow plugs."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:ignition_coil",
+      "recipe2": "reikocars:vacuum_hose"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fuel_filter",
+      "recipe2": "reikocars:oxygen_sensor"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:thermostat",
+      "recipe2": "reikocars:relay"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fitting a new part where the old one was fine costs you nothing but time: you get to keep it.$(br2)When it's fixed, press $(l)Clear codes$() to put the light out, or drive on and it goes out by itself.$(br2)On ready-made cars, the scan tool shows the five things that wear."
+    }
+  ]
+}

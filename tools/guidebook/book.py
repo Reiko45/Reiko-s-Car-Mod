@@ -417,13 +417,51 @@ entry('care', 'bodywork', 'Bodywork by Hand', 'reikocars:body_hammer', [
          + L('care/repair_bench', 'Repair Bench') + '.$(br2)Doing it on someone else\'s car pays the $(thing)Mechanic$() job, more for better work.'),
 ], sort=3)
 
+entry('care', 'servicing', 'Servicing by Hand', 'reikocars:socket_wrench', [
+    text(f'On a ' + L('custom/building', 'custom car') + f', what wears out is there to see and to change: $(l)spark plugs$(), the $(l)drive belt$(), the $(l)oil$() and its filter, the air filter and '
+         f'each wheel\'s $(l)brake pads$().$(br2)With a tool or a new part in hand, $(l)rings$() show where it goes. Look at one, and hold {USE}. The hood opens by itself for that, or right-click it.'),
+    image('service_hood', 'The hood up, and a worn plug on its way out.'),
+    text('$(l)Spark plugs$() last about 40,000 blocks. Take one out with a ' + I('socket_wrench') + ', and its end says how the engine\'s been:$(li)$(l)Light brown:$() fine$(li)$(l)White:$() too much air'
+         '$(li)$(l)Sooty:$() too much fuel$(li)$(l)Oily:$() a worn engine$(li)$(l)Wet:$() no spark$(li)$(l)Burned away:$() worn out$(br2)Diesels have $(item)Glow Plug$()s, to start in the cold.'),
+    craft('socket_wrench', 'spark_plug'),
+    craft('iridium_spark_plug', 'glow_plug'),
+    text('$(l)The belt$() turns the alternator and the water pump. It squeals when it\'s old, and then it $(4)snaps$(): the battery runs down and the engine boils.$(br2)$(l)The air filter$() clogs, sooner on dirt roads, and the engine smokes black.'),
+    craft('drive_belt', 'air_filter'),
+    text('$(l)Changing the oil:$()$(li)hold a ' + I('drain_pan') + ' under the engine$(li)undo the drain plug: three turns of the wrench$(li)let it run out, and fit a new ' + I('oil_filter')
+         + '$(li)do the plug up again$(li)pour ' + I('motor_oil') + ' in at the filler cap$(li)take the pan out with an empty hand', title='Oil'),
+    image('service_oil', 'Out it runs. Without the pan, it\'s on the floor.'),
+    craft('drain_pan', 'oil_filter'),
+    text('Oil poured in on top of the old gets it only to 60%. $(item)Used Oil$() burns in a furnace. An empty hand on the $(l)dipstick$() shows how much there is, and how black.$(br2)$(l)Brake pads:$() take that '
+         'wheel\'s rim off, and hold new ones on the brake. A set does both wheels at that end.$(br2)A ' + L('care/repair_bench', 'Repair Bench') + ' still does oil and pads all at once.'),
+], sort=4)
+
+entry('care', 'diagnosis', 'Finding a Fault', 'reikocars:scan_tool', [
+    text('Now and then something small goes wrong with a custom car. You can feel it, hear it or smell it, and after a while the $(6)check engine light$() comes on. It $(l)blinks$() while a cylinder isn\'t firing.$(br2)'
+         f'Use a ' + I('scan_tool') + ' on the car, or in its driver\'s seat, to read why.'),
+    image('service_light', 'The light on the right: something\'s up.'),
+    craft('scan_tool'),
+    image('service_codes', 'Trouble codes: what the car has noticed.'),
+    text('A $(l)code$() says what the car noticed, not what to buy. $(l)Live data$() shows what everything reads, next to what it should be, and how much work each cylinder does.$(br2)'
+         f'Then $(l)test$() what it could be: hold {USE} on it with the scan tool. It beeps, good or bad.'),
+    image('service_probe', 'A bad vacuum hose, found.'),
+    text('$(l)Runs rough, down on power:$() a plug or its coil. Put that plug in another cylinder: if the misfire goes with it, it\'s the plug.$(br2)$(l)No pull, runs hot:$() a split vacuum hose or the fuel filter.$(br2)'
+         '$(l)Black smoke, drinks fuel:$() the oxygen sensor or the air filter.', title='What it could be'),
+    text('$(l)Always hot:$() the thermostat.$(br2)$(l)Hot only when slow:$() the fan\'s relay.$(br2)$(l)Battery runs flat:$() the belt, the alternator\'s relay, or crusty battery terminals. A ' + I('wire_brush')
+         + ' cleans those.$(br2)$(l)A cold diesel won\'t start:$() its glow plugs.'),
+    craft('ignition_coil', 'vacuum_hose'),
+    craft('fuel_filter', 'oxygen_sensor'),
+    craft('thermostat', 'relay'),
+    text('Fitting a new part where the old one was fine costs you nothing but time: you get to keep it.$(br2)When it\'s fixed, press $(l)Clear codes$() to put the light out, or drive on and it goes out by itself.$(br2)'
+         'On ready-made cars, the scan tool shows the five things that wear.'),
+], sort=5)
+
 entry('care', 'washing', 'Dirt and Car Washes', 'reikocars:car_wash', [
     text('Cars get dirty as they\'re driven, more off-road, most in mud, twice as fast in the rain. A filthy car sells for '
          'less and its body slowly $(4)rusts$().$(br2)Right-click a car with a $(item)Water Bucket$() to wash some of it off, or use a car wash.'),
     image('car_wash', 'The Car Wash: drive up, press ' + K('hitch') + ' to pay, then drive through slowly.'),
     craft('car_wash', 'wash_bay'),
     image('wash_bay', 'The Wash Bay rents you a pressure washer: hold right-click to spray a car clean.'),
-], sort=4)
+], sort=6)
 
 entry('care', 'towing', 'Tow Trucks', 'reikocars:flatbed', [
     text(f'Two diesel tow trucks fetch broken-down cars. Back up to the car and press {K("hitch")}:'
@@ -432,7 +470,7 @@ entry('care', 'towing', 'Tow Trucks', 'reikocars:flatbed', [
     text('They take any car, van or pickup up to about 4.8 blocks long (the flatbed takes motorcycles too), if it\'s yours or '
          'unlocked and nobody\'s in it. Towing someone else\'s broken-down car to a Repair Bench pays the Mechanic job. '
          'Cars at an expired parking meter can be towed to an ' + L('business/impound', 'impound lot') + ', locked or not.'),
-], sort=5)
+], sort=7)
 
 # -- Towing --
 
