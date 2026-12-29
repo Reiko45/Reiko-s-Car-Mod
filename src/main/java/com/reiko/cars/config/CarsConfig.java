@@ -16,6 +16,7 @@ public final class CarsConfig {
 
     public static final ModConfigSpec.DoubleValue SPEED;
     public static final ModConfigSpec.DoubleValue OFF_ROAD_SPEED;
+    public static final ModConfigSpec.BooleanValue DRIFTING;
     public static final ModConfigSpec.DoubleValue ROAD_SPEED;
     public static final ModConfigSpec.DoubleValue RUN_OVER_DAMAGE;
     public static final ModConfigSpec.BooleanValue LOCK_NEW_CARS;
@@ -182,6 +183,9 @@ public final class CarsConfig {
         SPEED = builder
                 .comment("Multiplies every car's top speed and acceleration.")
                 .defineInRange("speedMultiplier", 1.0, 0.1, 3.0);
+        DRIFTING = builder
+                .comment("Whether pulling the handbrake in a turn breaks a car's back wheels loose, so it can be drifted. If not, it only brakes.")
+                .define("drifting", true);
         OFF_ROAD_SPEED = builder
                 .comment("Top speed on grass, dirt, sand, snow and the other blocks in the reikocars:off_road tag, as a fraction",
                         "of full speed. The off-roader ignores this. Set to 1.0 to drive everywhere at full speed.")

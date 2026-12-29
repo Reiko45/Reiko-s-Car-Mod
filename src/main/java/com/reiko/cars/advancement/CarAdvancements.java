@@ -26,7 +26,8 @@ import java.util.UUID;
  * {@code camera}, {@code crash}, {@code repair}, {@code wash}, {@code hitch}, {@code semi}, {@code camper}, {@code tune},
  * {@code race_win}, {@code pave} (blocks of road laid in one go), {@code garage}, {@code job} (any car job), and
  * {@code job_} plus the job's action ({@code job_taxi_ride}, {@code job_bus_stop}, {@code job_parcel_delivered},
- * {@code job_tow}...). For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
+ * {@code job_tow}...). For drifting: {@code sideways} (any drift), {@code drift} (what it scored), {@code drift_links} (how many times it swung over) and
+ * {@code doughnuts}. For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
  * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
  * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
  * custom motorcycles: {@code built_bike} and {@code wheelie}. For

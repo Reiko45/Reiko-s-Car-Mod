@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:sideways",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_sport"
+    },
+    "title": {
+      "translate": "advancements.reikocars.doughnuts.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.doughnuts.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "doughnuts": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "doughnuts"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "doughnuts"
+    ]
+  ]
+}

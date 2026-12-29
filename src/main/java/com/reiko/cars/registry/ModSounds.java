@@ -64,6 +64,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SERVO = register("car.servo");
     public static final Supplier<SoundEvent> TOP_MOTOR = register("car.top_motor");
 
+    /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
+    public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
+
     private ModSounds() {
     }
 

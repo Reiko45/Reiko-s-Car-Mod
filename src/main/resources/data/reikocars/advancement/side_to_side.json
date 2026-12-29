@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:sideways",
+  "display": {
+    "icon": {
+      "id": "reikocars:sports_car"
+    },
+    "title": {
+      "translate": "advancements.reikocars.side_to_side.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.side_to_side.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "drift_links": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "drift_links",
+        "min": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drift_links"
+    ]
+  ]
+}

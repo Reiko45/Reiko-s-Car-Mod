@@ -1037,6 +1037,24 @@ public final class CustomCar extends CarEntity implements Workpiece {
         return onGround() ? after : speed * 0.995;
     }
 
+    @Override
+    public com.reiko.cars.drift.Slide.Drive slideDrive() {
+        BuildStats stats = stats();
+        return carType().isBike() ? com.reiko.cars.drift.Slide.Drive.BIKE : !stats.drives(2) ? com.reiko.cars.drift.Slide.Drive.FRONT
+                : stats.drives(0) ? com.reiko.cars.drift.Slide.Drive.ALL : com.reiko.cars.drift.Slide.Drive.REAR;
+    }
+
+    /** A clutch dropped with the revs up. */
+    @Override
+    protected boolean kicksLoose() {
+        return gearbox.byHand() && gearbox.isKicked() && slideDrive().rear();
+    }
+
+    @Override
+    protected boolean spinsStanding() {
+        return !gearbox.byHand() || gearbox.gear() != 0 && !gearbox.isStalled() && !gearbox.isClutchIn();
+    }
+
     private boolean clutchDown;
 
     /** The driver's clutch pedal: on their client only, as the rest of their input is. */

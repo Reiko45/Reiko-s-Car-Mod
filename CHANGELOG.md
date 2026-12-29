@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
-## 1.52.0
+## 1.53.0
 
 - **Doors, tops, headlights and wings that move**, on custom cars:
   - Every door opens: by itself when you get in or out, with a right-click, or with **O** from your seat.
@@ -18,6 +18,19 @@ JEI, Patchouli and Xaero's Minimap are optional.
   motorcycle's tank. Copy it by crafting, or send it to a friend as a line of text.
 - A car's tooltip gives its make, once it has a badge.
 - Three advancements (Doors Up, Wink Wink and Badge of Honor), and two entries in the Car Manual.
+
+## 1.52.0
+
+- **Drifting**, in any car or motorcycle. Tap the handbrake in a turn and the back swings out; keep your foot down and steer to hold it, or
+  swing straight over to the other side. Rear-wheel drive hangs out furthest, all-wheel drive is steadier, and front-wheel drive pulls
+  itself straight. A dropped clutch does it too, in a custom car you shift yourself.
+- **A drift score** for how far, how fast and how sideways you go. Swings from side to side and distance multiply it, up to eight times.
+  Straighten up and it's banked; crash or spin out and it's lost. Your best is in your statistics.
+- **Burnouts and doughnuts:** gas and handbrake together, standing still, then steer.
+- Tires **smoke**, **screech** and leave **skid marks** that fade after a while. Off the road they throw up dirt and dust and leave ruts.
+- The view swings round in a drift so you see the car go sideways, and the front wheels steer into it.
+- Four advancements (Sideways, Side to Side, Drift King and Fresh Doughnuts), an entry in the Car Manual, a `driving.drifting`
+  server setting, and three for each player: `showDriftScore`, `driftCamera` and `skidMarkSeconds`.
 
 ## 1.51.0
 

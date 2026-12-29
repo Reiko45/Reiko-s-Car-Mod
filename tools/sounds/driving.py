@@ -1,4 +1,4 @@
-"""Makes the sounds of shifting gears and of working a car's suspension, out of nothing but sums. Needs numpy and ffmpeg.
+"""Makes the sounds of shifting gears, of working a car's suspension and of sliding tires, out of nothing but sums. Needs numpy and ffmpeg.
 
     python3 tools/sounds/driving.py [names...]
 """
@@ -148,7 +148,29 @@ def top_motor():
     return (whine + noise(t, 500, 2400) * 0.1) * np.clip(np.minimum(t / 0.1, (3.45 - t) / 0.25), 0, 1) + cloth + clicks
 
 
-LOUD = {"gear_shift": 0.7, "gear_grind": 0.75, "stall": 0.85, "over_rev": 0.8, "air_up": 0.5, "air_out": 0.6, "pump_up": 0.6, "hop": 0.85,
+def looped(wave, over):
+    """``wave`` with its last ``over`` seconds faded into its first, so it can go round and round."""
+    n = int(over * RATE)
+    k = np.linspace(0, 1, n)
+    out = wave[:-n].copy()
+    out[:n] = out[:n] * np.sqrt(k) + wave[-n:] * np.sqrt(1 - k)
+    return out
+
+
+def tire_screech():
+    """Four tires, none of them quite in tune: each sticks and slips a thousand times a second, and never at quite the same rate."""
+    t = time(3.4)
+    out = np.zeros(len(t))
+    for hz, loud in ((905, 1.0), (1012, 0.8), (1187, 0.55), (790, 0.45)):
+        drift = noise(t, 0.4, 5) * 0.045 + noise(t, 12, 45) * 0.014
+        turns = turning(hz * (1 + drift))
+        howl = np.sin(2 * np.pi * turns) + 0.5 * np.sin(4 * np.pi * turns + 0.6) + 0.28 * np.sin(6 * np.pi * turns + 1.9) + 0.12 * np.sin(8 * np.pi * turns)
+        out += loud * howl * (0.62 + 0.38 * noise(t, 0.5, 9)) * (0.85 + 0.15 * noise(t, 40, 130))
+    scrub = noise(t, 350, 2600) * 0.9 + noise(t, 90, 420) * 0.6
+    return looped(soft(out / np.abs(out).max() * 1.5 + scrub * 0.32, 1.1), 0.4)
+
+
+LOUD = {"tire_screech": 0.6, "gear_shift": 0.7, "gear_grind": 0.75, "stall": 0.85, "over_rev": 0.8, "air_up": 0.5, "air_out": 0.6, "pump_up": 0.6, "hop": 0.85,
         "door_open": 0.6, "door_shut": 0.75, "servo": 0.45, "top_motor": 0.5}
 
 if __name__ == "__main__":

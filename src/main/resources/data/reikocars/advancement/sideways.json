@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:muscle_car"
+    },
+    "title": {
+      "translate": "advancements.reikocars.sideways.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.sideways.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sideways": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sideways"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sideways"
+    ]
+  ]
+}
