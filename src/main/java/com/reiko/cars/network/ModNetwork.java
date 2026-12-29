@@ -61,6 +61,7 @@ public final class ModNetwork {
         registrar.playToServer(ServicePayload.TYPE, ServicePayload.STREAM_CODEC, ModNetwork::handleService);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(WiringPayload.TYPE, WiringPayload.STREAM_CODEC, ModNetwork::handleWiring);
+        registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(SecurityPayload.TYPE, SecurityPayload.STREAM_CODEC, ModNetwork::handleSecurity);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
         registrar.playToServer(CollectionActionPayload.TYPE, CollectionActionPayload.STREAM_CODEC, ModNetwork::handleCollectionAction);
@@ -104,6 +105,10 @@ public final class ModNetwork {
         registrar.playToClient(CollectionPayload.TYPE, CollectionPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openList.accept(payload));
         registrar.playToClient(RadarPayload.TYPE, RadarPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.emergency.Radar.receive(payload));
+        registrar.playToClient(PhonePayload.TYPE, PhonePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.phone.accept(payload));
+        registrar.playToClient(PhoneTextPayload.TYPE, PhoneTextPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.text.accept(payload));
+        registrar.playToClient(ContactsPayload.TYPE, ContactsPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.contacts.accept(payload));
+        registrar.playToClient(PlacePayload.TYPE, PlacePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.place.accept(payload));
         registrar.playToClient(FobPayload.TYPE, FobPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.fob.accept(payload));
         registrar.playToClient(LockPickPayload.TYPE, LockPickPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.lock.accept(payload));
         registrar.playToClient(HotwirePayload.TYPE, HotwirePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.wires.accept(payload));
@@ -824,6 +829,12 @@ public final class ModNetwork {
     private static void handleWiring(WiringPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
             com.reiko.cars.wiring.WiringWork.act(player, car, payload);
+        }
+    }
+
+    private static void handleDash(DashPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.dash.DashWork.act(player, payload);
         }
     }
 

@@ -204,6 +204,7 @@ public final class HotwireScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int x = left();
         int y = top();
+        graphics.flush();
         graphics.enableScissor(x, y, x + BENCH, y + HIGH);
         column(graphics, x, y);
         for (int i = 0; i < state.wires(); i++) {
@@ -214,6 +215,7 @@ public final class HotwireScreen extends Screen {
         if (flash > 0) {
             spark(graphics, (endX(flashA) + endX(flashB)) / 2.0F, (endY(flashA) + endY(flashB)) / 2.0F + 6);
         }
+        graphics.flush();
         graphics.disableScissor();
         paper(graphics, x + BENCH + 8, y);
         if (searching > 0) {

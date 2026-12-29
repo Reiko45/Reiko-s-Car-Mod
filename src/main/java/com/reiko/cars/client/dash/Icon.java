@@ -20,6 +20,7 @@ public enum Icon {
     /** {@code size} across, its top left corner there. */
     public void draw(GuiGraphics graphics, float x, float y, float size, int color) {
         float alpha = (color >>> 24) / 255.0F;
+        graphics.flush(); // (what's under it goes first)
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         graphics.setColor((color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, alpha == 0.0F ? 1.0F : alpha);

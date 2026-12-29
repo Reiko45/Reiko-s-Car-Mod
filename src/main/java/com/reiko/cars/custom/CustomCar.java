@@ -124,6 +124,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What's going on in the back of it, if it's a home or a food truck; and what's for sale there. See {@link com.reiko.cars.home.Home}. */
     private static final EntityDataAccessor<Byte> DATA_HOME = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<CompoundTag> DATA_MENU = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.COMPOUND_TAG);
+    /** What's kept on its dash screen: see {@link com.reiko.cars.dash.CarDash}. */
+    private static final EntityDataAccessor<CompoundTag> DATA_DASH = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.COMPOUND_TAG);
     /** What its alarm, immobilizer and remote starter are doing (see {@link com.reiko.cars.security.CarSecurity}). */
     private static final EntityDataAccessor<Byte> DATA_SECURITY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
 
@@ -184,6 +186,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
     /** (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
+    private final com.reiko.cars.dash.CarDash dash = new com.reiko.cars.dash.CarDash(this);
     private final com.reiko.cars.security.CarSecurity security = new com.reiko.cars.security.CarSecurity(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
@@ -253,6 +256,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_HOME, (byte) 0);
         builder.define(DATA_MENU, new CompoundTag());
         builder.define(DATA_SECURITY, (byte) 0);
+        builder.define(DATA_DASH, new CompoundTag());
     }
 
     // ---- what's on it ----
@@ -1533,6 +1537,20 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return moved;
     }
 
+    // ---- its dash screen (see the dash package) ----
+
+    public com.reiko.cars.dash.CarDash dash() {
+        return dash;
+    }
+
+    public CompoundTag dashTag() {
+        return entityData.get(DATA_DASH);
+    }
+
+    public void setDashTag(CompoundTag tag) {
+        entityData.set(DATA_DASH, tag);
+    }
+
     // ---- its alarm, and what stops it being driven off (see the security package) ----
 
     public com.reiko.cars.security.CarSecurity security() {
@@ -2743,6 +2761,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electrics.tick();
         duty.serverTick();
         security.tick();
+        dash.tick();
         followGears(blocks);
         swing(false);
         if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
@@ -3197,6 +3216,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (electricDrive.settings() != ElectricDrive.NEW) {
             stack.set(ModDataComponents.DRIVE_SETTINGS.get(), electricDrive.settings());
         }
+        CompoundTag songs = dash.kept();
+        if (!songs.isEmpty()) {
+            stack.set(ModDataComponents.DASH.get(), net.minecraft.world.item.component.CustomData.of(songs));
+        }
         CompoundTag menu = home.menu();
         if (!menu.isEmpty()) {
             stack.set(ModDataComponents.FOOD_MENU.get(), net.minecraft.world.item.component.CustomData.of(menu));
@@ -3210,6 +3233,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
         setWiring(stack.getOrDefault(ModDataComponents.WIRING.get(), com.reiko.cars.wiring.Wiring.NONE));
         setService(stack.has(ModDataComponents.SERVICE.get()) ? stack.get(ModDataComponents.SERVICE.get()) : com.reiko.cars.service.Service.asWornAs(condition()));
+        if (stack.has(ModDataComponents.DASH.get())) {
+            dash.keep(stack.get(ModDataComponents.DASH.get()).copyTag());
+        }
         if (stack.has(ModDataComponents.FOOD_MENU.get())) {
             home.load(stack.get(ModDataComponents.FOOD_MENU.get()).copyTag());
         }
@@ -3272,6 +3298,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!guarded.isEmpty()) {
             tag.put("Security", guarded);
         }
+        CompoundTag shown = dash.save();
+        if (!shown.isEmpty()) {
+            tag.put("Dash", shown);
+        }
     }
 
     @Override
@@ -3305,5 +3335,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electricDrive.setReserve(tag.getDouble("Reserve"));
         home.load(tag.getCompound("Home"));
         security.load(tag.getCompound("Security"));
+        dash.load(tag.getCompound("Dash"));
     }
 }

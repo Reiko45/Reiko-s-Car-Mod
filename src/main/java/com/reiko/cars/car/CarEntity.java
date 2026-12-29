@@ -165,6 +165,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<BlockState> DATA_LOAD_BLOCK = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BLOCK_STATE);
     /** The entity event that flashes the lights, when it's locked or unlocked with a key. */
     private static final byte FLASH_EVENT = 101;
+    /** It's hit something, with a dashcam running: whoever's in it has that to save. */
+    private static final byte DASHCAM_EVENT = 102;
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
     /** How dirty it is, 0 to 1 (see {@link com.reiko.cars.wash.Dirt}). */
     private static final EntityDataAccessor<Float> DATA_DIRT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
@@ -1317,6 +1319,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
             log.crashed(impact, angle);
+            if (this instanceof com.reiko.cars.custom.CustomCar custom && custom.dash().isRecording()) {
+                level().broadcastEntityEvent(this, DASHCAM_EVENT);
+                custom.dash().aboard().forEach(player -> com.reiko.cars.advancement.CarAdvancements.award(player, "dashcam_crash"));
+            }
             crashed(impact, angle);
         }
         TrailerEntity towed = trailer();
@@ -1800,6 +1806,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return entityData.get(DATA_RADIO_DISC);
     }
 
+    /** Puts {@code disc} on without its being in the slot: one that's been copied on to a dash screen. */
+    public void showDisc(ItemStack disc) {
+        if (!ItemStack.isSameItemSameComponents(disc, radioDiscPlaying())) {
+            entityData.set(DATA_RADIO_DISC, disc.copy());
+        }
+    }
+
     // ---- traffic cameras (see TrafficCameras) ----
 
     /** When a red-light or speed camera last fined this car, in game time. Server side, not saved. */
@@ -2122,6 +2135,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public void handleEntityEvent(byte id) {
         if (id == FLASH_EVENT) {
             flashTicks = 12;
+        } else if (id == DASHCAM_EVENT) {
+            com.reiko.cars.dash.DashInbox.crash.accept(this);
         } else {
             super.handleEntityEvent(id);
         }

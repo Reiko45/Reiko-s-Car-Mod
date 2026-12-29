@@ -90,9 +90,14 @@ public final class CameraView {
     }
 
     /** A camera that can be put anywhere. */
-    private static final class Eye extends Camera {
+    public static final class Eye extends Camera {
         @Nullable
         private CustomCar of;
+
+        /** It'll want setting up again for the next car. */
+        public void forget() {
+            of = null;
+        }
 
         void place(Minecraft minecraft, CustomCar car, Vec3 at, float yaw, float pitch, float partialTick) {
             if (of != car) {
@@ -159,7 +164,7 @@ public final class CameraView {
         }
         SENSORS.tick(car, car.layout().point(lens, 0.0F, 0.0F, 0.0F)[2]);
         if (SENSORS.beeps()) {
-            Vec3 at = car.spot().toWorld(car.layout().point(piece(car, false), 0.0F, 1.0F, 0.0F));
+            Vec3 at = car.spot().toWorld(car.layout().point(car.build().has(PartSlot.DASH_SCREEN) ? PanelView.piece(car, PartSlot.DASH_SCREEN) : piece(car, false), 0.0F, 1.0F, 0.0F));
             float near = SENSORS.nearest();
             minecraft.level.playLocalSound(at.x, at.y, at.z, ModSounds.SENSOR_BEEP.get(), SoundSource.NEUTRAL, 0.35F, near < ParkingSensors.TOUCHING ? 1.12F : 1.0F, false);
         }
@@ -254,7 +259,7 @@ public final class CameraView {
     private static boolean askedForIris;
 
     /** Whether Iris (or Oculus) has a shader pack on: they draw the world their own way, once a frame. */
-    private static boolean hasShaderPack() {
+    public static boolean hasShaderPack() {
         if (!askedForIris) {
             askedForIris = true;
             if (ModList.get().isLoaded("iris") || ModList.get().isLoaded("oculus")) {
@@ -276,15 +281,25 @@ public final class CameraView {
 
     /** Draws the world from the back of {@code car} into {@link #raw}. Everything it changes for that goes back as it was. */
     private static void shoot(Minecraft minecraft, CustomCar car, int sees, DeltaTracker timer, float partialTick) {
-        GameRenderer game = minecraft.gameRenderer;
-        LevelRenderer levels = minecraft.levelRenderer;
         Layout.Piece lens = piece(car, true);
         PartPicker.Spot spot = new PartPicker.Spot(car.getPosition(partialTick), car.getViewYRot(partialTick), 1.0 / 16.0, 0.0F, 0.0F, car.stance().body(partialTick));
         Vec3 at = spot.toWorld(lens(car.layout(), lens, sees));
         Vec3 way = spot.turned(0.0, -Mth.sin(DOWN * Mth.DEG_TO_RAD), Mth.cos(DOWN * Mth.DEG_TO_RAD)).normalize();
         float yaw = (float) Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG;
         float pitch = (float) -Math.asin(way.y) * Mth.RAD_TO_DEG;
-        EYE.place(minecraft, car, at, yaw, pitch, partialTick);
+        float aspect = (float) raw.width / raw.height;
+        take(minecraft, EYE, car, at, yaw, pitch, 2.0F * (float) Math.atan(Math.tan(HALF_WIDE * Mth.DEG_TO_RAD) / aspect), FAR, raw, sees == 3, timer, partialTick);
+    }
+
+    /**
+     * Draws the world into {@code raw} as {@code eye} sees it from {@code at} by {@code car}, looking that way: {@code tall} radians of it, up and
+     * down, out to {@code far} blocks; {@code bright} for one that sees in the dark. Everything it changes for that goes back as it was.
+     */
+    public static void take(Minecraft minecraft, Eye eye, CustomCar car, Vec3 at, float yaw, float pitch, float tall, float far, RenderTarget raw, boolean bright, DeltaTracker timer,
+            float partialTick) {
+        GameRenderer game = minecraft.gameRenderer;
+        LevelRenderer levels = minecraft.levelRenderer;
+        eye.place(minecraft, car, at, yaw, pitch, partialTick);
 
         RenderTarget main = minecraft.mainRenderTarget;
         float distance = game.renderDistance;
@@ -299,7 +314,7 @@ public final class CameraView {
         boolean panorama = game.isPanoramicMode();
         LightTexture light = game.lightTexture();
         light.updateLightTexture(partialTick);
-        int[] pixels = sees == 3 ? brighten(light) : null;
+        int[] pixels = bright ? brighten(light) : null;
         RenderSystem.backupProjectionMatrix();
         Matrix4fStack view = RenderSystem.getModelViewStack();
         view.pushMatrix();
@@ -307,7 +322,7 @@ public final class CameraView {
         RenderSystem.applyModelViewMatrix();
         try {
             minecraft.mainRenderTarget = raw;
-            game.renderDistance = Math.min(FAR, minecraft.options.getEffectiveRenderDistance() * 16);
+            game.renderDistance = Math.min(far, minecraft.options.getEffectiveRenderDistance() * 16);
             game.setPanoramicMode(true); // (no outlines, and none of Fabulous's layers)
             levels.transparencyChain = null;
             levels.translucentTarget = levels.itemEntityTarget = levels.particlesTarget = levels.weatherTarget = levels.cloudsTarget = null;
@@ -321,12 +336,11 @@ public final class CameraView {
             levels.zTransparentOld = at.z;
             raw.bindWrite(true);
             float aspect = (float) raw.width / raw.height;
-            float tall = 2.0F * (float) Math.atan(Math.tan(HALF_WIDE * Mth.DEG_TO_RAD) / aspect);
             Matrix4f projection = new Matrix4f().perspective(tall, aspect, 0.05F, game.renderDistance * 4.0F);
-            Matrix4f turned = new Matrix4f().rotation(EYE.rotation().conjugate(new Quaternionf()));
+            Matrix4f turned = new Matrix4f().rotation(eye.rotation().conjugate(new Quaternionf()));
             RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
             levels.prepareCullFrustum(at, turned, new Matrix4f().perspective(tall, aspect, 0.05F, game.renderDistance + 16.0F));
-            levels.renderLevel(timer, false, EYE, game, light, turned, projection);
+            levels.renderLevel(timer, false, eye, game, light, turned, projection);
         } finally {
             minecraft.mainRenderTarget = main;
             game.renderDistance = distance;
@@ -588,7 +602,7 @@ public final class CameraView {
 
     /** The screen on {@code car}'s dash. Somebody else's only glows: what's on it is their business. */
     public static void drawOnDash(CustomCar car, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, double distance) {
-        if (distance > 12.0 || !car.isPowered(Device.CAMERA)) {
+        if (distance > 12.0 || !car.isPowered(Device.CAMERA) || car.build().has(PartSlot.DASH_SCREEN)) { // (that shows it instead)
             return;
         }
         Layout.Piece screen = piece(car, false);
@@ -628,6 +642,50 @@ public final class CameraView {
         pose.popPose();
     }
 
+    /** Whether there's a picture from {@code of}'s camera to be had now; and how wide that is, against how high. */
+    public static boolean isLive(CustomCar of) {
+        return of == car && live && shown != null && of.build().has(PartSlot.BACKUP_CAMERA) && sees(of) > 0;
+    }
+
+    /** Whether it's on, but only listens. */
+    public static boolean isListening(CustomCar of) {
+        return of == car && of.build().has(PartSlot.BACKUP_CAMERA) && sees(of) == 0;
+    }
+
+    /** Puts the picture, or what the sensors hear if that's all there is, in a box of that size somewhere on a screen. */
+    public static void draw(GuiGraphics graphics, float x, float y, float w, float h) {
+        graphics.flush();
+        if (car == null) {
+            return;
+        }
+        if (sees(car) == 0) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, 0.0F);
+            graphics.pose().scale(w / 400.0F, h / 224.0F, 1.0F);
+            drawPlan(graphics, 400, 224, true);
+            graphics.pose().popPose();
+            return;
+        }
+        if (shown == null) {
+            return;
+        }
+        // (As much of it as fits that shape.)
+        float shape = w / h * shown.height / shown.width;
+        float u = shape < 1.0F ? (1.0F - shape) / 2.0F : 0.0F;
+        float v = shape > 1.0F ? (1.0F - 1.0F / shape) / 2.0F : 0.0F;
+        RenderSystem.setShaderTexture(0, shown.getColorTextureId());
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.disableBlend();
+        Matrix4f pose = graphics.pose().last().pose();
+        BufferBuilder all = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        all.addVertex(pose, x, y, 0.0F).setUv(u, 1.0F - v);
+        all.addVertex(pose, x, y + h, 0.0F).setUv(u, v);
+        all.addVertex(pose, x + w, y + h, 0.0F).setUv(1.0F - u, v);
+        all.addVertex(pose, x + w, y, 0.0F).setUv(1.0F - u, 1.0F - v);
+        BufferUploader.drawWithShader(all.buildOrThrow());
+        RenderSystem.enableBlend();
+    }
+
     private static void plate(PoseStack.Pose pose, VertexConsumer consumer, Layout layout, Layout.Piece piece, float x0, float y0, float x1, float y1, float z, int color, boolean lit, int light) {
         for (float[] corner : new float[][] {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}}) {
             float[] at = layout.point(piece, corner[0], corner[1], z);
@@ -641,7 +699,7 @@ public final class CameraView {
     /** The same, for whoever'd rather not look down at the dash. */
     public static void drawHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (car == null || minecraft.options.hideGui || !CarsClientConfig.backupCameraOnScreen() || !car.build().has(PartSlot.BACKUP_CAMERA)) {
+        if (car == null || minecraft.options.hideGui || com.reiko.cars.client.dash.DashHud.isShowing() || !CarsClientConfig.backupCameraOnScreen() || !car.build().has(PartSlot.BACKUP_CAMERA)) {
             return;
         }
         int sees = sees(car);

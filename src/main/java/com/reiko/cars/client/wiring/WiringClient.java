@@ -69,7 +69,7 @@ public final class WiringClient {
 
     /** The custom car we're in the front of, or null. */
     @Nullable
-    static CustomCar inFront(Minecraft minecraft) {
+    public static CustomCar inFront(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         if (player == null || !(player.getVehicle() instanceof CustomCar car)) {
             return null;

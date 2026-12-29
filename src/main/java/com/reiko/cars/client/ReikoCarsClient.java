@@ -111,6 +111,7 @@ public final class ReikoCarsClient {
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
         modBus.addListener(ReikoCarsClient::registerLayers);
+        com.reiko.cars.client.dash.DashClient.listen();
         com.reiko.cars.security.SecurityInbox.fob = com.reiko.cars.client.security.FobScreen::receive;
         com.reiko.cars.security.SecurityInbox.lock = com.reiko.cars.client.security.LockPickScreen::receive;
         com.reiko.cars.security.SecurityInbox.wires = com.reiko.cars.client.security.HotwireScreen::receive;
@@ -131,7 +132,11 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         modBus.addListener(com.reiko.cars.client.wiring.CameraView::registerShaders);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.CameraView::beforeFrame);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::beforeFrame); // (after the backup camera, whose picture may go on it)
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.WiringClient::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onScroll);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.security.SecurityClient::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceClient::onUse);
@@ -343,6 +348,7 @@ public final class ReikoCarsClient {
         event.register(JET);
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
+        event.register(com.reiko.cars.client.dash.DashClient.KEY);
         com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
     }
@@ -362,6 +368,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("switches"), com.reiko.cars.client.wiring.SwitchHud::draw);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("backup_camera"), com.reiko.cars.client.wiring.CameraView::drawHud);
+        event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("dash_screen"), com.reiko.cars.client.dash.DashHud::draw);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("police_radar"), com.reiko.cars.client.emergency.RadarHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wrap_hint"), com.reiko.cars.client.wrap.WrapHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("stripe_hint"), com.reiko.cars.client.stripe.StripeHands::draw);
@@ -502,6 +509,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.service.ServiceHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
+        com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
         com.reiko.cars.client.emergency.DutyKeys.tick(minecraft, SIREN);

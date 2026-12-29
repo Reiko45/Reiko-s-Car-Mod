@@ -515,6 +515,11 @@ public final class CarHud implements LayeredDraw.Layer {
                 hints.add(new Hint(Component.translatable("hud.reikocars.wired_switches", com.reiko.cars.client.wiring.WiringClient.SWITCHES.getTranslatedKeyMessage(),
                         com.reiko.cars.wiring.Wiring.switches(truck) % 10), 0xC0FFFFFF));
             }
+            if (truck.build().has(com.reiko.cars.custom.PartSlot.DASH_SCREEN) && truck.dash().isOn()) {
+                hints.add(com.reiko.cars.client.dash.DashClient.isAimedAt()
+                        ? new Hint(Component.translatable("hud.reikocars.dash_screen_touch", minecraft.options.keyUse.getTranslatedKeyMessage(), com.reiko.cars.client.dash.DashClient.KEY.getTranslatedKeyMessage()), 0xFF81D4FA)
+                        : new Hint(Component.translatable("hud.reikocars.dash_screen", com.reiko.cars.client.dash.DashClient.KEY.getTranslatedKeyMessage()), 0xC0FFFFFF));
+            }
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
             openingHints(hints, truck);

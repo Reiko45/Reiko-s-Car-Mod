@@ -47,7 +47,7 @@ public final class PanelView {
     }
 
     @Nullable
-    static Layout.Piece piece(CustomCar car, PartSlot slot) {
+    public static Layout.Piece piece(CustomCar car, PartSlot slot) {
         for (Layout.Piece piece : car.layout().pieces) {
             if (piece.slot == slot) {
                 return piece;

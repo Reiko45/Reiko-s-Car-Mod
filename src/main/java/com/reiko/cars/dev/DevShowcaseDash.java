@@ -1,0 +1,256 @@
+package com.reiko.cars.dev;
+
+import static com.reiko.cars.dev.DevShowcase.aim;
+import static com.reiko.cars.dev.DevShowcase.at;
+import static com.reiko.cars.dev.DevShowcase.custom;
+import static com.reiko.cars.dev.DevShowcase.press;
+import static com.reiko.cars.dev.DevShowcase.server;
+import static com.reiko.cars.dev.DevShowcase.shot;
+
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.GpsClient;
+import com.reiko.cars.client.dash.DashBigScreen;
+import com.reiko.cars.client.dash.DashClient;
+import com.reiko.cars.client.dash.Waypoints;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.dash.DashInbox;
+import com.reiko.cars.network.ContactsPayload;
+import com.reiko.cars.network.DashPayload;
+import com.reiko.cars.network.PhonePayload;
+import com.reiko.cars.network.PhoneTextPayload;
+import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.wiring.WiringWork;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Dash screens and car security: ./gradlew runClient -Pshowcase=dash (or dash:cabin, big, tower, drive, phone, cam). */
+final class DevShowcaseDash {
+    private static final List<CustomCar> CARS = new ArrayList<>();
+    private static final UUID GWEN = new UUID(1L, 1L);
+    private static final UUID REI = new UUID(1L, 2L);
+
+    private DevShowcaseDash() {
+    }
+
+    /** How high the ground is there: a few low hills, but level by the roads. */
+    private static int hill(int x, int z) {
+        double off = Math.min(road(x, z), 14.0) - 5.0;
+        return off <= 0.0 ? 0 : (int) Math.max(0.0, (Math.sin(x * 0.061) * 2.6 + Math.cos(z * 0.047 + x * 0.02) * 2.8 + 1.6) * off / 9.0);
+    }
+
+    /** How far off the middle of the nearest road it is. */
+    private static double road(int x, int z) {
+        double main = Math.abs(x);
+        double cross = Math.abs(z + 46 - Math.sin(x * 0.035) * 9.0);
+        double far = Math.abs(x - 70 - Math.sin(z * 0.04) * 8.0);
+        double south = Math.abs(z - 64);
+        return Math.min(Math.min(main, cross), Math.min(far, south));
+    }
+
+    private static boolean river(int x, int z) {
+        return Math.abs(x + 58 + Math.sin(z * 0.045) * 12.0) < 5.5;
+    }
+
+    /** Somewhere to drive round. */
+    private static void town(ServerLevel level) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (int x = -120; x <= 120; x++) {
+            for (int z = -120; z <= 100; z++) {
+                double road = road(x, z);
+                int top = -61 + hill(x, z);
+                BlockState block = road < 3.5 ? ModBlocks.ASPHALT.get().defaultBlockState() : river(x, z) ? Blocks.WATER.defaultBlockState()
+                        : river(x - 4, z) || river(x + 4, z) ? Blocks.SAND.defaultBlockState() : null;
+                if (block != null) {
+                    level.setBlock(pos.set(x, -61, z), block, flags);
+                    continue;
+                }
+                for (int y = -61; y < top; y++) {
+                    level.setBlock(pos.set(x, y, z), Blocks.DIRT.defaultBlockState(), flags);
+                }
+                level.setBlock(pos.set(x, top, z), Blocks.GRASS_BLOCK.defaultBlockState(), flags);
+                int seed = Math.floorMod(x * 734287 + z * 912271, 997);
+                if (road > 7.0 && seed < (x > 10 ? 14 : 5)) {
+                    for (int y = 1; y <= 4; y++) {
+                        level.setBlock(pos.set(x, top + y, z), Blocks.OAK_LOG.defaultBlockState(), flags);
+                    }
+                    BlockState leaves = (seed % 3 == 0 ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+                    for (int dx = -2; dx <= 2; dx++) {
+                        for (int dz = -2; dz <= 2; dz++) {
+                            for (int y = 4; y <= 6 - Math.max(Math.abs(dx), Math.abs(dz)) / 2; y++) {
+                                if (level.getBlockState(pos.set(x + dx, top + y, z + dz)).isAir()) {
+                                    level.setBlock(pos, leaves, flags);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        int[][] houses = {{-16, -28, 9, 7}, {-18, 10, 10, 8}, {12, -24, 8, 10}, {14, 14, 12, 8}, {-20, -76, 9, 9}, {30, -74, 10, 8}, {88, -30, 9, 9}, {88, 20, 8, 12}, {30, 76, 12, 8}, {-34, 74, 9, 7}};
+        BlockState[] walls = {Blocks.BRICKS.defaultBlockState(), Blocks.WHITE_CONCRETE.defaultBlockState(), Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(), Blocks.YELLOW_CONCRETE.defaultBlockState()};
+        BlockState[] roofs = {Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(), Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+        for (int i = 0; i < houses.length; i++) {
+            int[] house = houses[i];
+            for (int x = 0; x < house[2]; x++) {
+                for (int z = 0; z < house[3]; z++) {
+                    boolean edge = x == 0 || z == 0 || x == house[2] - 1 || z == house[3] - 1;
+                    for (int y = -61; y < -51; y++) {
+                        level.setBlock(pos.set(house[0] + x, y, house[1] + z), y < -55 && (edge || y == -61) ? (y == -58 && (x + z) % 3 == 1 ? Blocks.GLASS.defaultBlockState() : walls[i % 4])
+                                : y == -55 ? roofs[i % 3] : Blocks.AIR.defaultBlockState(), flags);
+                    }
+                }
+            }
+        }
+    }
+
+    /** {@code car} alone on the main road, with this player at its wheel. */
+    private static int ride(int t, long time, CarType type, Build build, double z) {
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(70);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.stopRiding();
+                level.setDayTime(time);
+                CARS.forEach(CustomCar::discard);
+                CARS.clear();
+                CustomCar car = custom(level, type, build, 0.5, z, 180.0F);
+                car.setWiring(WiringWork.suggest(car));
+                car.setOwner(player);
+                CARS.add(car);
+                player.startRiding(car, true);
+            });
+        });
+        at(t + 6, mc -> DevShowcase.turnHead(mc, 180.0F + 22.0F, 22.0F));
+        return t + 12;
+    }
+
+    private static void tap(Minecraft mc, float x, float y) {
+        if (mc.screen instanceof DashBigScreen big) {
+            CustomCar car = DashClient.car();
+            com.reiko.cars.client.dash.ScreenFace face = com.reiko.cars.client.dash.ScreenFace.of(car.build().part(com.reiko.cars.custom.PartSlot.DASH_SCREEN));
+            double[] at = big.place(face, x, y);
+            big.mouseClicked(at[0], at[1], 0);
+            big.mouseReleased(at[0], at[1], 0);
+        }
+    }
+
+    private static int pages(int t, String name, int ticks) {
+        for (DashClient.Page page : DashClient.Page.values()) {
+            at(t, mc -> DashClient.show(page));
+            at(t + ticks, mc -> shot(mc, name + "_" + page.name().toLowerCase(java.util.Locale.ROOT)));
+            t += ticks + 1;
+        }
+        return t;
+    }
+
+    static void script() {
+        String only = DevShowcase.MODE.contains(":") ? DevShowcase.MODE.substring(5) : "";
+        at(8, mc -> server(mc, player -> {
+            player.getInventory().clearContent();
+            town(player.serverLevel());
+        }));
+        int t = 60;
+        if (only.isEmpty() || only.contains("cabin")) {
+            String[] screens = {"screen_clip", "screen_touch", "screen_tower"};
+            CarType[] types = {CarType.MICRO_FRAME, CarType.SPORT_FRAME, CarType.PICKUP_FRAME};
+            for (int i = 0; i < 3; i++) {
+                int n = i;
+                t = ride(t, 5000, types[i], DevShowcaseMoving.with(types[i], screens[i], "dashcam_front", "fuse_relay", "alarm_siren", "windshield_clear"), 0.5);
+                at(t + 30, mc -> shot(mc, "dash_01_" + screens[n] + "_a"));
+                at(t + 31, mc -> {
+                    DashClient.show(DashClient.Page.MAP);
+                    DevShowcase.turnHead(mc, 180.0F, 6.0F);
+                });
+                at(t + 40, mc -> shot(mc, "dash_01_" + screens[n] + "_b"));
+                t += 42;
+            }
+        }
+        if (only.isEmpty() || only.contains("big")) {
+            t = big(t, CarType.SPORT_FRAME, "screen_touch", "dash_02_big");
+        }
+        if (only.isEmpty() || only.contains("tower")) {
+            t = big(t, CarType.PICKUP_FRAME, "screen_tower", "dash_03_tower");
+        }
+        at(t + 5, mc -> mc.stop());
+    }
+
+    /** Every page, with something on each. */
+    private static int big(int t, CarType type, String screen, String name) {
+        t = ride(t, 5000, type, DevShowcaseMoving.with(type, screen, "fuse_relay", "dashcam_dual", "alarm_siren", "windshield_clear"), 0.5);
+        at(t, mc -> server(mc, player -> {
+            CustomCar car = CARS.getFirst();
+            for (net.minecraft.world.item.Item disc : new net.minecraft.world.item.Item[] {Items.MUSIC_DISC_CAT, Items.MUSIC_DISC_BLOCKS, Items.MUSIC_DISC_CREATOR, Items.MUSIC_DISC_PIGSTEP, Items.MUSIC_DISC_OTHERSIDE}) {
+                car.radioDisc().setItem(0, new ItemStack(disc));
+                car.dash().copy(player);
+            }
+            car.radioDisc().setItem(0, ItemStack.EMPTY);
+            car.dash().play(3);
+        }));
+        at(t + 1, mc -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new DashBigScreen());
+            DevShowcase.hover(mc, 2.0, 2.0);
+            if (Waypoints.in(mc.level.dimension()).isEmpty()) {
+                Waypoints.add("Home", mc.level.dimension(), new Vec3(-12.0, -60.0, 14.0));
+                Waypoints.add("Fishing Spot", mc.level.dimension(), new Vec3(-50.0, -60.0, -30.0));
+            }
+        });
+        t = pages(t + 40, name, 8);
+        at(t, mc -> {
+            DashClient.show(DashClient.Page.MAP);
+            GpsClient.navigate(Component.literal("Lakeside Diner"), mc.level.dimension(), new Vec3(70.0, -60.0, 60.0), false, null, 0xFF4CC38A, "LD");
+        });
+        at(t + 30, mc -> shot(mc, name + "_way"));
+        at(t + 31, mc -> tap(mc, 150.0F, 40.0F));
+        at(t + 36, mc -> shot(mc, name + "_picked"));
+        at(t + 37, mc -> DashClient.show(DashClient.Page.HOME));
+        at(t + 41, mc -> shot(mc, name + "_home_going"));
+        at(t + 42, mc -> {
+            CustomCar car = DashClient.car();
+            DashInbox.phone.accept(new PhonePayload(car.getId(), PhonePayload.RINGING, 0L, false, List.of(new PhonePayload.Party(GWEN, "Gwen", Component.literal("Sport Coupe"), 0x7A3FE0, true))));
+        });
+        at(t + 46, mc -> shot(mc, name + "_ringing"));
+        at(t + 47, mc -> {
+            CustomCar car = DashClient.car();
+            DashInbox.phone.accept(new PhonePayload(car.getId(), PhonePayload.TALKING, mc.level.getGameTime() - 900L, false, List.of(new PhonePayload.Party(GWEN, "Gwen", Component.literal("Sport Coupe"), 0x7A3FE0, true),
+                    new PhonePayload.Party(REI, "Rei", Component.literal("Pickup"), 0xE0803F, false))));
+        });
+        at(t + 51, mc -> shot(mc, name + "_call"));
+        at(t + 52, mc -> {
+            DashInbox.text.accept(new PhoneTextPayload("Gwen", Component.literal("I'm by the river, where are you?"), false));
+            DashInbox.text.accept(new PhoneTextPayload("Reiko", Component.translatable("dash.reikocars.phone.say.1"), true));
+            DashInbox.text.accept(new PhoneTextPayload("Gwen", Component.translatable("dash.reikocars.phone.say.2"), false));
+        });
+        at(t + 56, mc -> shot(mc, name + "_talk"));
+        at(t + 57, mc -> {
+            CustomCar car = DashClient.car();
+            DashInbox.phone.accept(new PhonePayload(car.getId(), PhonePayload.NOTHING, 0L, false, List.of()));
+            DashInbox.contacts.accept(new ContactsPayload(car.getId(), List.of(new ContactsPayload.Contact(GWEN, "Gwen", Component.literal("Sport Coupe"), "RKO 012", 0x7A3FE0, 240, false),
+                    new ContactsPayload.Contact(REI, "Rei", Component.literal("Pickup"), "BIG 1", 0xE0803F, 1320, true)), List.of()));
+        });
+        at(t + 59, mc -> shot(mc, name + "_contacts"));
+        at(t + 60, mc -> {
+            GpsClient.stop();
+            mc.setScreen(null);
+        });
+        return t + 62;
+    }
+}
