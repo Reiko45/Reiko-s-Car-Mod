@@ -1,6 +1,11 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.car.FuelType;
+import com.reiko.cars.gears.Cases;
+import com.reiko.cars.gears.GearTrain;
+import com.reiko.cars.gears.Teeth;
+import com.reiko.cars.tune.EngineTune;
+import com.reiko.cars.tune.Harness;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -14,17 +19,19 @@ public final class PartText {
     }
 
     /**
-     * About an engine built on a stand, or its bare block: what it makes, or what it still needs; and what's in it, if {@code all} of
+     * About an engine built on a stand (or a gearbox, a driveline or an axle), or its bare block: what it makes, or what it still needs; and what's in it, if {@code all} of
      * it's wanted.
      */
     public static List<Component> engine(Fitted engine, boolean all) {
         List<Component> out = new ArrayList<>();
         List<BuildStats.Problem> left = Engines.problems(engine);
-        if (left.isEmpty()) {
+        if (left.isEmpty() && engine.part().isCase()) {
+            geared(engine).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        } else if (left.isEmpty()) {
             power(new EnginePower(engine, Build.EMPTY)).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         } else {
             CustomPart block = engine.part();
-            if (!Engines.isMotor(block)) {
+            if (block.isBlock() && !Engines.isMotor(block)) {
                 out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
                         (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
             }
@@ -52,6 +59,115 @@ public final class PartText {
             out.add(Component.translatable("custom.reikocars.engine_shift").withStyle(ChatFormatting.DARK_GRAY));
         }
         return out;
+    }
+
+    /** What a gearbox, a driveline or an axle that's finished does, and what it's good for. */
+    public static List<Component> geared(Fitted built) {
+        List<Component> out = new ArrayList<>();
+        GearTrain train = new GearTrain(Build.EMPTY.with(PartSlot.of(built.part().kind()).getFirst(), built));
+        if (train.hasBox()) {
+            line(out, built.part().stat("sequential") > 0 ? "sequential" : "speeds", (int) built.part().stat("speeds"));
+            MutableComponent ratios = Component.empty();
+            for (double ratio : train.ratios()) {
+                ratios.append(ratios.getSiblings().isEmpty() ? "" : ", ").append(ratio <= 0.0 ? "-" : Teeth.text(ratio));
+            }
+            line(out, "ratios", ratios);
+            line(out, "clutch_holds", Math.round(train.clutch));
+        }
+        if (train.hasAxle()) {
+            line(out, "final_drive", Teeth.text(train.drive));
+        }
+        // (Its clutch is what holds a gearbox back if it's less than the rest of it.)
+        double good = train.goodFor();
+        if (good < 1.0E5) {
+            line(out, "good_for", Math.round(good));
+        }
+        if (built.stat("traction") > 0) {
+            line(out, "traction", Math.round(built.stat("traction") * 100));
+        }
+        if (built.stat("slip") > 0) {
+            line(out, "slip." + (int) built.stat("slip"), Component.keybind("key.reikocars.lock_diffs"));
+        }
+        if (built.stat("low") > 0) {
+            line(out, "low", String.format(Locale.ROOT, "%.1f", built.stat("low")), Component.keybind("key.reikocars.low_range"));
+        }
+        double mass = built.part().mass();
+        for (Fitted in : built.inside().fitted()) {
+            mass += in.part().mass();
+        }
+        line(out, "mass", Math.round(mass));
+        return out;
+    }
+
+    /** What's been done to a gear in the hand, or how worn a clutch is: {@code setting} is what's kept of that. */
+    public static List<Component> cut(CustomPart part, int setting) {
+        if (Teeth.isGear(part)) {
+            return List.of((setting == 0 ? Component.translatable("item.reikocars.part.uncut")
+                    : Component.translatable("item.reikocars.part.cut", Teeth.stamp(part, setting), Teeth.text(Teeth.ratio(part, setting)))).withStyle(ChatFormatting.GRAY));
+        }
+        return setting <= 0 || part.stat("lasts") <= 0.0F && part.kind() != PartKind.SYNCHROS ? List.of()
+                : List.of(Component.translatable("item.reikocars.part.worn", setting).withStyle(setting >= 75 ? ChatFormatting.RED : ChatFormatting.GRAY));
+    }
+
+    /** What's in an engine computer: which engine it's set up for, how far it's been wired, and what the last one died of. */
+    public static List<Component> tuned(EngineTune tune, CustomPart computer) {
+        List<Component> out = new ArrayList<>();
+        out.add((tune.engine().isEmpty() ? Component.translatable("item.reikocars.part.no_map")
+                : Component.translatable("item.reikocars.part.map_for", Engines.familyName(tune.engine()))).withStyle(ChatFormatting.GRAY));
+        long wired = tune.wires().stream().filter(pin -> pin != Harness.LOOSE).count();
+        if (computer.stat("plugs") <= 0.0F) {
+            out.add(Component.translatable("item.reikocars.part.wires", wired, Harness.PINS).withStyle(ChatFormatting.GRAY));
+        }
+        if (!tune.failures().isEmpty()) {
+            out.add(Component.translatable("item.reikocars.part.saw_go", tune.failures().size()).withStyle(ChatFormatting.GOLD));
+        }
+        return out;
+    }
+
+    /** What's in a gearbox, a driveline or an axle, or goes in one: see {@code com.reiko.cars.gears}. And what a computer can do. */
+    private static void train(List<Component> out, CustomPart part, float good) {
+        if (part.stat("holds") > 0) {
+            line(out, part.isCase() ? "case_holds" : "holds_hp", Math.round(part.stat("holds") * good));
+        }
+        if (part.stat("bites") > 0) {
+            line(out, "clutch_holds", Math.round(part.stat("bites") * good));
+        }
+        if (part.stat("clamps") > 1) {
+            share(out, "clamps", part.stat("clamps") - 1.0F);
+        }
+        if (part.stat("grabs") >= 0.5F) {
+            line(out, "grabs");
+        }
+        if (part.stat("lasts") > 1) {
+            line(out, "lasts", String.format(Locale.ROOT, "%.1f", part.stat("lasts")).replace(".0", ""));
+        }
+        if (part.stat("dogs") > 0) {
+            line(out, "dogs");
+        } else if (part.kind() == PartKind.SYNCHROS && part.stat("quick") > 0) {
+            line(out, "quick");
+        }
+        share(out, "chills", part.stat("chills"));
+        if (part.stat("whine") > 0) {
+            line(out, "whines");
+        }
+        if (part.isCase() && part.kind() == PartKind.DRIVETRAIN && part.stat("both") > 0) {
+            line(out, "wants_transfer");
+        }
+        if (part.isComputer()) {
+            line(out, part.stat("plugs") > 0 ? "plugs_in" : "wires_up");
+            line(out, "trims", (int) part.stat("trims"));
+            if (part.stat("boosts") > 0) {
+                line(out, "boosts", (int) part.stat("boosts"));
+            }
+            if (part.stat("overs") > 0) {
+                line(out, "overs", (int) part.stat("overs"));
+            }
+            for (String does : List.of("launches", "hears", "saves")) {
+                if (part.stat(does) > 0) {
+                    line(out, does);
+                }
+            }
+        }
     }
 
     /** What an engine makes and what it's good for, a line each. */
@@ -247,7 +363,8 @@ public final class PartText {
         sound(out, part);
         wired(out, part);
         weather(out, part);
-        if (part.stat("up") > 0) {
+        train(out, part, good);
+        if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS) {
             line(out, "adjusts");
         }
         if (part.stat("spare") > 0) {

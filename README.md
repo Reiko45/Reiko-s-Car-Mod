@@ -28,7 +28,8 @@ and seats from over 600 parts made at a **Parts Bench**, do up every bolt, and p
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
-raise, drop, lean and **bounce** a car on hydraulics while you drive.
+raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
+your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
@@ -844,8 +845,8 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 583 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 34 for
-[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), and 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds).
+[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 29 for
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, and 3 [engine computers](#engine-computers).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -975,11 +976,13 @@ diamond gears).
 | Hybrid Packs | Nickel Hybrid Pack, Lithium Hybrid Pack, Supercapacitors, Plug-In Hybrid Pack |
 | Range Extenders | Two-Cylinder Range Extender, Turbine Range Extender |
 | Solar | Solar Roof Panels |
+| Engine Computers | Piggyback Computer, Standalone Computer, Race Computer |
 
 - **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
 - The **fuel pump** and the **transmission** only pass on so many horsepower: the panel says if one is holding the
   engine back.
+- **Transmissions, drivetrains and differentials** in one piece never break. Ones you [build yourself](#building-a-gearbox) can be geared as you like, and can.
 - **Heat:** an engine that makes more than its **radiator** gets rid of runs hot (the dashboard has a gauge) and, past
   boiling, wears out fast. Ease off, or fit a bigger radiator, a vented hood, or no hood.
   The desert makes it worse, and a boiling radiator runs dry: see [Heat and coolant](#heat-and-coolant).
@@ -1627,6 +1630,43 @@ flywheel. Diesels take pistons of their own.)
 
 Engines in cars from before 1.46.0 are as they were.
 
+### Building a gearbox
+
+What takes the engine's power to the wheels comes in three parts: a **transmission**, a **drivetrain** and a **differential**. Each comes in one piece, as
+it always has, or as an empty **case** to build up by hand on an [Engine Stand](#building-an-engine), the way an engine goes together. There are 12 cases and 45
+parts to go in them, on the bench's **Gearbox** page.
+
+| | What goes in it, in order |
+| --- | --- |
+| Gearbox case: four, five or six speeds, sequential, or a heavy eight-speed | bearings, shafts, a pair of gears for each speed, synchros, cover; on the front, a clutch disc and its pressure plate |
+| Driveline: rear, front, all-wheel or four-wheel | driveshaft, joints, and for all four wheels a transfer case |
+| Axle housing: iron, aluminum or heavy-duty | carrier (the differential itself), ring and pinion, axle shafts, cover |
+
+A gearbox can do without some of its gears: the stick goes straight past them. It needs one at least, and all the rest.
+
+**Your own ratios.** Hold a pair of gears, or a ring and pinion, and right-click a **Gear Cutter** with it. Choose how many teeth the small gear has, and it's cut for an
+iron ingot. A pair always has sixty teeth between them, so twenty turn forty, which is 2.00 to 1; a pinion has 7 to 17, and its ring 41. Gears nobody's cut are whatever the
+case comes with in that place.
+
+- **A higher number** pulls harder and runs out sooner, and a lower one goes faster. The ring and pinion does that to every gear at once.
+- **How far apart** they are matters as much: each gear should start about where the last ran out. Too far, and the revs drop out of the engine's power; too close, and
+  it's always shifting. A diesel or a towing cam likes tall gears, and an engine that screams short ones.
+- **Too tall a top gear** is no faster than the engine can push it, but it saves fuel, rolling along.
+- The gearbox's tooltip and the panel give each gear's ratio, and a [Tuning Laptop](#engine-computers)'s Gears page shows how fast each one goes.
+
+**How much it takes.** Every part is good for so many horsepower. Less gets to it than the engine makes if the clutch is slipping, and more twist in a low gear. Ask a good deal
+more than that of it, and sooner or later it goes:
+
+- **A stripped gear** is just gone. The rest still work.
+- **Anything else** (a shaft, a bearing, a driveshaft, a joint, a transfer case, a carrier, a ring and pinion, an axle) and the car stays where it is until it's been changed on a stand.
+- **Dropping the clutch** with the revs up is what does it most, on tires that grip. Nitrous doesn't help.
+- **The clutch** slips when the engine makes more than it holds (the panel says so), and wears as it does, as it does pulling away. A worn one holds less. Grabby ones, like the Ceramic Puck
+  Clutch, are quick and sudden. **Synchros** wear when gears grind, until gears don't always go in.
+- **Dog Rings** go in without the clutch, on the move, and clank about it. **Straight-Cut Gears** are the strongest, and whine. A **Spool** is the strongest carrier, and turns
+  both wheels together on every corner.
+
+`customCars.drivelineFailures` turns the breaking off. What comes in one piece never breaks or wears, and cars from before 1.72.0 drive exactly as they did. Motorcycles keep their own gearboxes.
+
 ### Electric and hybrid builds
 
 A custom car can run on electricity, or on both. Everything for that is on the Parts Bench's **Electric** page.
@@ -1715,7 +1755,8 @@ screen too, for anyone standing by.
 - **Under it:** peak power and torque, the top speed and whether power or the gears hold it back, how long it takes to get
   going, and the **weak link**, if a fuel pump or a gearbox can't pass all of the power on.
 - **Pressure** is how hard the engine is pushed against what its weakest part takes, and **knock** how near the fuel is to going
-  off too soon, which costs power and wears it out. Past the mark, it can blow, there on the rollers or out on the road.
+  off too soon, which costs power and wears it out. Past the mark, it can blow, there on the rollers or out on the road. Red along the
+  bottom of the graph is where it knocked.
 
 | Dial | It's on | How far | |
 | --- | --- | --- | --- |
@@ -1726,8 +1767,40 @@ screen too, for anyone standing by.
 | Fuel Mixture | the fuel pump | 12% to 24% either way, by the pump | Rich runs cool and burns more, lean saves fuel and runs hot |
 | Front and Rear Height | coilovers, air suspension or hydraulics | 9 cm either way, 13 cm down to 16 cm up on air, or 13 cm either way on hydraulics | Low grips the road, high clears the rough |
 
+A car with an [engine computer](#engine-computers) has its timing and mixture, and usually its boost, set from a laptop instead, and an axle [built by hand](#building-a-gearbox) has the
+gears that were cut for it.
+
 What's set stays with the part, on or off the car, and a blueprint keeps it. Cars from the workbench don't go on a dyno: they
 have the Tuning Bench.
+
+### Engine computers
+
+An **engine computer** takes over from whatever ran the engine before, and does what you tell it. It goes on the firewall of any custom car with a gas or a diesel engine, and
+everything in it is set from a **Tuning Laptop**: right-click the car with one, or use it in a seat.
+
+| | Fuel and spark | Boost | Rev limit | |
+| --- | --- | --- | --- | --- |
+| Piggyback Computer | 5 steps either way | on the dyno's dial | as it was | Clips in: no wires |
+| Standalone Computer | 12 steps | 60% less to 60% more | 40% less to 10% more | Launch control. Marks where it heard a knock |
+| Race Computer | 20 steps | 60% less to 120% more | 40% less to 20% more | The same, and takes the spark back by itself when it knocks, up to 8° |
+
+**Wiring it up.** A Standalone or a Race Computer has ten pins, and an engine has ten wires. The diagram on the **Wires** page says which color each of them is and which pin it goes on, and it's
+different for every kind of engine: drag them there. Without power, ground, the crank sensor, the injectors or the coils it won't start. With one of the rest off it runs, and not well: the
+page says what each does. A **Plug-In Harness** does all ten at once. An engine of the same kind plugs straight back in; another kind has to be wired again.
+
+**The maps.** **Base Map** sets it up as the factory would. The **Fuel** and **Spark** pages have a cell for how fast the engine's turning, across, and how hard it's working, down: rolling along, half
+the pedal, all of it, and with boost. Drag over cells to pick them, and scroll, or press + and -. A green square shows where the engine is while it's running, and **Write to the Car** puts it in.
+
+- **Spark:** a little earlier makes more power, up to a point. Too early, and the engine **knocks**, which sounds like marbles in a can, and hammers holes in pistons. Boost, squeeze and low revs all make it
+  knock sooner.
+- **Fuel:** a little richer makes more, and runs cooler. Too rich and it drowns; a good deal too lean, with boost, and a piston melts. Lean at a cruise saves fuel, and does no harm.
+- **Boost** and the **rev limit** are on the Limits page, with everything the engine inside has to be up to. Past its own redline, rods and valves let go.
+- **Nobody tells you** what an engine wants, and every kind wants something else. Change a little, and run it on the [dyno](#the-dyno): red along the bottom of the graph is where it knocked. Set up well, there's 5 to 15% in it.
+- **When it blows,** the **Log** page has the last thing the computer saw: the revs, the boost, the fuel, the spark, and why. It keeps the last four. `customCars.engineFailures` turns that off.
+- **Launch control:** shifting for yourself, stopped in first, hold the gas and the brake. It holds the revs where you've set them until the brake comes off.
+- **Files:** a laptop keeps eight tunes by name, to write to other cars. One only suits the kind of engine it was made for.
+
+A diesel gets fuel and timing maps too, and never knocks. Electric motors, motorcycles and the ready-made cars don't take a computer.
 
 ### The Paint Booth
 
@@ -1765,7 +1838,7 @@ underglow isn't painted at all. What each finish is made with is a tag, `data/re
 
 ### Shifting for yourself
 
-A custom car with a **4-, 5- or 6-Speed Manual** or a **Sequential Gearbox** can shift itself, which is how it comes, or leave it
+A custom car with a **4-, 5- or 6-Speed Manual**, a **Sequential Gearbox** or a gearbox you [built yourself](#building-a-gearbox) can shift itself, which is how it comes, or leave it
 to you. So can a custom motorcycle: a bike's gears go one after another anyway, so all its gearboxes are sequential. **J** at the
 wheel goes round the three ways; it's kept for you, for every car you drive:
 
@@ -2764,7 +2837,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 150 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 160 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2859,6 +2932,16 @@ before it (or the one before that) is done.
 | Best in Show (challenge) | Take a restored wreck to class A or better; 100 experience | Back From the Dead |
 | Block Party (goal) | Put an engine together on an Engine Stand | Some Assembly Required |
 | Threw a Rod | Ask more of an engine than what's in it can take, and blow it up | Block Party |
+| A Box of Cogs (goal) | Put a gearbox together on an Engine Stand | Some Assembly Required |
+| All the Way Back (goal) | Put a gearbox, a driveline and an axle together yourself; 50 experience | A Box of Cogs |
+| A Cut Above | Cut a pair of gears to a ratio of your own | A Box of Cogs |
+| The Final Say | Cut a ring and pinion to a ratio of your own | A Cut Above |
+| Missing Teeth | Strip a gear with more power than it can take | A Box of Cogs |
+| It Just Snapped | Break a driveshaft, a joint or an axle | A Box of Cogs |
+| Which One Is Red? (goal) | Connect all ten wires of an engine computer by hand | Block Party |
+| Hello, Engine | Write a map to an engine computer with a Tuning Laptop | Block Party |
+| Marbles in a Can | Drive a car with an engine computer hard enough to hear it knock | Hello, Engine |
+| Dialed In (challenge) | On a dyno, get 4% more out of an engine than its factory map does, without a knock; 100 experience | Hello, Engine |
 | On the Rollers | Measure a custom car on a dyno | Some Assembly Required |
 | Four Digits (challenge) | Make 1,000 horsepower on a dyno; 100 experience | On the Rollers |
 | Chips Fly | Make a part by hand, on a Lathe and a Milling Machine | Some Assembly Required |
@@ -2929,7 +3012,8 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
-`blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
+`blown_engine`, `gearbox_builder`, `driveline_builder`, `axle_builder`, `own_ratio`, `own_final`, `stripped_gear`, `snapped_driveline`,
+`wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
@@ -2965,6 +3049,9 @@ optional `min`, so a datapack can add its own.
 | Milling Machine | iron gear, redstone block, iron ingot on top, iron ingot, diamond, green dye across the middle, iron block, iron block, iron ingot along the bottom |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
+| Gear Cutter | green dye, diamond, iron gear on top, iron ingot, redstone, iron ingot across the middle, iron block, iron ingot, iron block below |
+| Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
+| Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
 | Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
 | Booth Floor ×6 | three iron bars over three wool |
 | Booth Wall ×8 | two iron ingots and two white wool, in a checkerboard |
@@ -3328,7 +3415,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.overheating` | `true` | Whether a custom car's engine overheats if it makes more heat than its radiator gets rid of |
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
-| `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
+| `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take, or that's been tuned badly, may break (it wears out fast either way) |
+| `customCars.drivelineFailures` | `true` | Whether gears, shafts and axles in a gearbox, a driveline or an axle built by hand may break if they're asked for more than they take |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
 | `customCars.restomods` | `true` | Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones (cars that have had it done keep them) |
 | `customCars.shopTools` | `true` | Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels |
@@ -3387,7 +3475,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3411,6 +3499,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=gears      # gearboxes, drivelines and axles at every stage, the finished cars with them, the Gear Cutter, the Tuning Laptop's pages, the bench's Gearbox page, a knock on the dyno (or gears:cutter,laptop,cars,stands,bench,drive,dyno)
 ./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
@@ -3578,6 +3667,8 @@ plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowride
 `client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
+`custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
+(`gears/Cases.gearModel`); where the gears sit along the shafts is worked out there too, so change both.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
 `custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
@@ -3621,6 +3712,8 @@ src/main/java/com/reiko/cars/
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
+├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
+├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
@@ -3677,7 +3770,8 @@ tools/custom/             custom cars' parts: what they do, cost and are called 
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/collection/         draws the Logbook, and writes the recipes and texts of it, the Storage Lift and the Key Rack (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
-tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py) and the sirens' (emergency.py; it needs numpy and ffmpeg)
+tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
+tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py) and the sirens' (emergency.py), and those of gears breaking and being cut, and of knock (gears.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)

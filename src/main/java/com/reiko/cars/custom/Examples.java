@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.gears.Cases;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.PaintFinish;
 import com.reiko.cars.registry.ModDataComponents;
@@ -48,6 +49,7 @@ public final class Examples {
     private static final List<Wild> DUTY = new ArrayList<>();
     private static final List<Wild> ELECTRIC = new ArrayList<>();
     private static final List<Wild> HOMES = new ArrayList<>();
+    private static final List<Wild> GEARED = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -115,7 +117,7 @@ public final class Examples {
         add(CarType.QUAD_FRAME, 0xF2C318, "engine_thumper swing_quad rim_quad_cast#24272C tire_quad_race bars_motocross pegs_nerf pipes_slip_on saddle_quad_race nose_quad_sport "
                 + "mudguard_quad_sport panel_quad_shrouds tail_quad_sport lamp_toy_slit brakelight_led whip_flag clocks_digital");
         add(CarType.UTILITY_QUAD_FRAME, 0x5E6B3C, "arms_guarded stem_power swing_independent engine_vtwin gearbox_cvt final_4x4 rim_quad_steel#3A3E45 tire_quad_mud bars_street "
-                + "pegs_boards saddle_quad_touring nose_quad_utility mudguard_quad_wide tail_quad_utility lamp_toy_round brakelight_twin carrier_racks screen_wrap guard_brush "
+                + "pegs_boards saddle_quad_touring nose_quad_utility mudguard_quad_wide tail_quad_utility lamp_toy_round brakelight_twin cargo_racks flyscreen_wrap guard_brush "
                 + "mirror_bike_round clocks_single");
         add(CarType.KART_FRAME, 0xD8202E, "arms_spindle_race stem_billet swing_live_race engine_kart gearbox_clutch final_chain_race intake_trumpets rim_quad_cast#C9CED6 tire_quad_slick "
                 + "brake_quad_race pegs_race_pedals pipes_tuned bucket_shell wheel_kart nose_kart_race panel_kart_pods tail_kart_race radiator_bike");
@@ -128,12 +130,12 @@ public final class Examples {
                 + "rim_quad_beadlock#C9CED6 tire_quad_sand brake_quad_race bucket_suspension wheel_kart nose_buggy_beach panel_buggy_tub tail_buggy_cage lamp_toy_slit brakelight_led "
                 + "wing_buggy radiator_buggy whip_flag");
         add(CarType.BEACH_BUGGY_FRAME, Paint.of(0x14A19A, PaintFinish.METALLIC, null), "arms_beam swing_trailing engine_flat_four gearbox_transaxle final_shaft pegs_pedals pipes_stinger rim_quad_dish#D9DDE4 "
-                + "tire_quad_trail brake_quad_drum bucket_plush wheel_dish nose_buggy_beach panel_buggy_tub mudguard_beach tail_buggy_beach canopy_surrey screen_tall lamp_toy_bug "
+                + "tire_quad_trail brake_quad_drum bucket_plush wheel_dish nose_buggy_beach panel_buggy_tub mudguard_beach tail_buggy_beach canopy_surrey flyscreen_tall lamp_toy_bug "
                 + "brakelight_round clocks_twin");
         add(CarType.SLED_FRAME, 0x1F4FA0, "engine_fan_twin gearbox_cvt final_chaincase ski_trail runner_carbide pegs_boards bars_street skid_trail snowtrack_trail "
-                + "saddle_quad_touring nose_sled_trail panel_sled_retro tail_sled_flap screen_tall lamp_toy_round brakelight_round clocks_twin");
+                + "saddle_quad_touring nose_sled_trail panel_sled_retro tail_sled_flap flyscreen_tall lamp_toy_round brakelight_round clocks_twin");
         add(CarType.MOUNTAIN_SLED_FRAME, 0x8CD62A, "arms_long engine_sled_twin pump_bike radiator_bike_large gearbox_cvt final_belt ski_powder runner_steel brake_quad_race pegs_grip pipes_tuned "
-                + "bars_motocross skid_long snowtrack_powder saddle_quad_race nose_sled_race panel_sled_sport tail_sled_short screen_low lamp_toy_slit brakelight_led carrier_cans "
+                + "bars_motocross skid_long snowtrack_powder saddle_quad_race nose_sled_race panel_sled_sport tail_sled_short flyscreen_low lamp_toy_slit brakelight_led cargo_cans "
                 + "clocks_digital");
         add(CarType.HIGHBOY_FRAME, 0x2F6E8C, "engine_v8 intake_triple radiator_large transmission_auto3 exhaust_headers diff_quick_change suspension_dropped front_deuce "
                 + "grille_deuce lights_round bumper_front_nerf hood_center fenders_cycle door_plain windshield_clear roof_hard rear_coupe taillights_round bumper_rear_nerf "
@@ -277,6 +279,32 @@ public final class Examples {
                 + "module_iron bms_smart cooler_plate port_fast generator_twin front_boxy grille_punched lights_rally bumper_front_steel hood_louvered fenders_clad door_plain "
                 + "windshield_split roof_high rear_panel taillights_tall bumper_rear_steel skirts_rock mirror_truck roofext_solar rim_beadlock tire_all_terrain seat_cloth "
                 + "dash_basic winch_electric", null);
+        geared("quick_shift", CarType.COMPACT_FRAME, 0xF2701D, "turbo_twin intake_cold_air pump_high_flow ignition_race radiator_race battery_heavy exhaust_titanium tips_titanium suspension_coilover "
+                        + "steering_quick brake_ceramic front_round grille_mesh lights_swept bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon "
+                        + "rear_fastback taillights_round bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged#2A2C31 tire_slick seat_race cage_bar wheel_sport dash_race "
+                        + "shifter_short gauges_pillar trim=suede/plain/1D1F24/1D1F24/F2701D",
+                "ecu_race", 50, 2, 60, 2,
+                engine("block_i4", Grade.RACE, 0x2A2C31, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_sport valves_titanium timing_gears oil_pan_deep "
+                        + "covers_finned flywheel_light"),
+                Cases.cut(geared("gearcase_dog", Grade.RACE, "gear_straight synchro_dog gearbearings_ceramic gearshafts_billet gearcover_finned clutch_twin pressureplate_race"), 18, 23, 27, 30, 33, 35),
+                geared("driveline_all", Grade.RACE, "propshaft_carbon joints_cv transfer_planetary"),
+                Cases.cut(geared("axlehousing_aluminum", Grade.RACE, "carrier_clutch ringpinion_race axleshafts_drilled diffcover_girdle"), 10));
+        geared("long_legs", CarType.CRUISER_FRAME, 0x1D2F4F, "intake_cold_air pump_high_flow radiator_large exhaust_dual suspension_lowered brake_sport front_shark grille_waterfall lights_quad "
+                        + "bumper_front_chrome hood_cowl fenders_smooth door_two_tone windshield_clear roof_hard rear_fastback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome "
+                        + "rim_smoothie tire_highway seat_leather wheel_wood dash_wood shifter_gated gauges_triple trim=leather/ribs/6E4A2C/6E4A2C/E9DDC4",
+                "ecu_standalone", 0, 0, 0, 0,
+                engine("block_v8", Grade.SPORT, 0x2A5096, "crank_forged rods_forged pistons_high gasket_steel heads_aluminum cam_torque covers_finned"),
+                Cases.cut(geared("gearcase_6", Grade.SPORT, "gear_wide synchro_carbon gearbearings_roller gearshafts_alloy gearcover_finned clutch_kevlar pressureplate_heavy"), 16, 21, 26, 31, 35, 38),
+                geared("driveline_rear", Grade.SPORT, "propshaft_chromoly joints_cv"),
+                Cases.cut(geared("axlehousing_iron", Grade.SPORT, "carrier_helical ringpinion_wide axleshafts_chromoly diffcover_girdle"), 13));
+        geared("stump_puller", CarType.PICKUP_FRAME, 0x3C5A3A, "turbo_single pump_high_flow radiator_large battery_heavy exhaust_stacks suspension_lift front_boxy grille_punched lights_quad "
+                        + "bumper_front_steel hood_dome fenders_clad door_plain windshield_visor roof_high rear_bed taillights_block bumper_rear_steel skirts_rock mirror_truck rim_beadlock "
+                        + "tire_mud seat_cloth wheel_chain dash_basic shifter_truck gauges_under winch_electric",
+                "ecu_standalone", 20, 0, 0, 2,
+                engine("block_diesel_i6", Grade.SPORT, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper cam_torque timing_gears oil_pan_deep"),
+                Cases.cut(geared("gearcase_heavy", Grade.SPORT, "gear_wide synchro_brass gearbearings_roller gearshafts_billet gearcover_stamped clutch_ceramic pressureplate_race"), 12, 15, 18, 21, 25, 29, 33, 36),
+                geared("driveline_four", Grade.SPORT, "propshaft_chromoly joints_heavy transfer_crawler"),
+                Cases.cut(geared("axlehousing_heavy", Grade.SPORT, "carrier_locker ringpinion_wide axleshafts_chromoly diffcover_girdle"), 8));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -359,6 +387,26 @@ public final class Examples {
     private static void electric(String id, CarType type, int color, String parts, @org.jetbrains.annotations.Nullable Fitted motor) {
         Build build = build(type, color, parts);
         ELECTRIC.add(new Wild(id, type, color, motor == null ? build : build.with(PartSlot.ENGINE, motor), Wiring.NONE));
+    }
+
+    /** One whose engine, gearbox, driveline and axle are all {@code built} by hand, with a computer that's been set up for it: so much boost and revs, a launch, and how careful with its spark. */
+    private static void geared(String id, CarType type, int color, String parts, String computer, int boost, int limit, int launch, int careful, Fitted... built) {
+        Build build = build(type, color, parts);
+        for (Fitted each : built) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        CustomPart part = CustomParts.get(computer);
+        com.reiko.cars.tune.EngineTune tune = com.reiko.cars.tune.Managed.dialedIn(part, build.part(PartSlot.ENGINE), boost, limit, launch, careful);
+        GEARED.add(new Wild(id, type, color, build.with(PartSlot.ENGINE_COMPUTER, Fitted.tight(part).withTune(tune)), Wiring.NONE));
+    }
+
+    /** Cars with a gearbox, a driveline and an axle built up by hand, their gears cut for one thing each: getting to the next corner, going far, and pulling. */
+    public static List<Wild> geared() {
+        return List.copyOf(GEARED);
+    }
+
+    public static Wild geared(String id) {
+        return GEARED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One that's all electric, with everything in it built up by hand; one that's half; and one with an engine that only charges it. */
@@ -511,6 +559,11 @@ public final class Examples {
 
     private static Fitted engine(String block, Grade grade, int color, String parts) {
         return Engines.with(CustomParts.get(block), grade, parts(parts).toArray(CustomPart[]::new)).withColor(color);
+    }
+
+    /** A gearbox, a driveline or an axle built up with those: bare metal, all of it. */
+    private static Fitted geared(String gearcase, Grade grade, String parts) {
+        return Engines.with(CustomParts.get(gearcase), grade, parts(parts).toArray(CustomPart[]::new));
     }
 
     /** The finished car on frame {@code type}. */

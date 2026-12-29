@@ -802,7 +802,7 @@ def rack(m, t, mat=GLOSS):
     return y + 0.3, z0, z1, w
 
 
-def carrier_racks(m, t):
+def cargo_racks(m, t):
     """Tube racks: in front as well, where there's room for one."""
     y, z0, z1, w = rack(m, t)
     if t.style == "quad":
@@ -820,7 +820,7 @@ def carrier_racks(m, t):
             m.rod("trim", (s * w, y - 0.2, z), (s * w, y + 1.0, z), 0.26, GLOSS, "rack_rail", square=False)
 
 
-def carrier_box(m, t):
+def cargo_box(m, t):
     """A lidded box, with a lock."""
     y, z0, z1, w = rack(m, t)
     w -= 0.4
@@ -831,7 +831,7 @@ def carrier_box(m, t):
         m.box("trim", s * w * 0.6 - 0.5, y + 3.0, z1 - 0.3, s * w * 0.6 + 0.5, y + 4.2, z1 + 0.15, ALU, name="latch", share="latch")
 
 
-def carrier_cooler(m, t):
+def cargo_cooler(m, t):
     """For the fish. Or for lunch."""
     y, z0, z1, w = rack(m, t)
     w = min(w - 0.6, 4.4)
@@ -845,7 +845,7 @@ def carrier_cooler(m, t):
         P.tube(m, "trim", (-w, y + 1.0, (z1 + b) / 2), (w, y + 1.0, (z1 + b) / 2), 0.9, M.cloth((86, 100, 64), (70, 84, 52)), 10, "bedroll")
 
 
-def carrier_cans(m, t):
+def cargo_cans(m, t):
     """Two cans of fuel and a shovel: for going further than you should."""
     y, z0, z1, w = rack(m, t)
     q = min(w - 0.4, 4.6)
@@ -982,8 +982,8 @@ PARTS = {
     "tail_quad_sport": ("toy:quad", tail_quad_sport), "tail_quad_utility": ("toy:quad", tail_quad_utility), "tail_kart_race": ("toy:kart", tail_kart_race), "tail_kart_bar": ("toy:kart", tail_kart_bar),
     "tail_buggy_cage": ("toy:buggy", tail_buggy_cage), "tail_buggy_beach": ("toy:buggy", tail_buggy_beach), "tail_sled_flap": ("toy:sled", tail_sled_flap), "tail_sled_short": ("toy:sled", tail_sled_short),
     "canopy_sheet": ("toy:buggy", canopy_sheet), "canopy_surrey": ("toy:buggy", canopy_surrey),
-    "screen_low": screen(0.42, SMOKE), "screen_tall": screen(0.96, CLEAR, frame=M.chrome), "screen_wrap": screen(0.8, CLEAR, 1.6),
-    "carrier_racks": ("toy:tall", carrier_racks), "carrier_box": ("toy:tall", carrier_box), "carrier_cooler": ("toy:tall", carrier_cooler), "carrier_cans": ("toy:tall", carrier_cans),
+    "flyscreen_low": screen(0.42, SMOKE), "flyscreen_tall": screen(0.96, CLEAR, frame=M.chrome), "flyscreen_wrap": screen(0.8, CLEAR, 1.6),
+    "cargo_racks": ("toy:tall", cargo_racks), "cargo_box": ("toy:tall", cargo_box), "cargo_cooler": ("toy:tall", cargo_cooler), "cargo_cans": ("toy:tall", cargo_cans),
     "whip_flag": ("toy", whip_flag), "whip_led": ("toy", whip_led), "wing_buggy": ("toy:buggy", wing_buggy),
     "lamp_toy_round": ("one", lamp_toy_round), "lamp_toy_slit": ("one", lamp_toy_slit), "lamp_toy_bug": ("one", lamp_toy_bug), "lamp_bar": ("one", lamp_bar),
 }

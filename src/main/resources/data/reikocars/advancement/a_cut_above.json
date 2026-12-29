@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:box_of_cogs",
+  "display": {
+    "icon": {
+      "id": "reikocars:gear_cutter"
+    },
+    "title": {
+      "translate": "advancements.reikocars.a_cut_above.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.a_cut_above.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_ratio": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_ratio"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_ratio"
+    ]
+  ]
+}

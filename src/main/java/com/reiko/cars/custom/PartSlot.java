@@ -186,7 +186,31 @@ public enum PartSlot {
     NOOK(PartKind.NOOK, false),
     COUNTER(PartKind.COUNTER, false),
     MENU_BOARD(PartKind.MENU_BOARD, false),
-    AWNING(PartKind.AWNING, false);
+    AWNING(PartKind.AWNING, false),
+    // Places in a gearbox, a driveline and an axle that are built up by hand: see com.reiko.cars.gears.Cases.
+    GEAR_BEARINGS(PartKind.GEAR_BEARINGS, false),
+    GEAR_SHAFTS(PartKind.GEAR_SHAFTS, false),
+    GEAR_1(PartKind.GEAR_PAIR, false),
+    GEAR_2(PartKind.GEAR_PAIR, false),
+    GEAR_3(PartKind.GEAR_PAIR, false),
+    GEAR_4(PartKind.GEAR_PAIR, false),
+    GEAR_5(PartKind.GEAR_PAIR, false),
+    GEAR_6(PartKind.GEAR_PAIR, false),
+    GEAR_7(PartKind.GEAR_PAIR, false),
+    GEAR_8(PartKind.GEAR_PAIR, false),
+    SYNCHROS(PartKind.SYNCHROS, false),
+    GEAR_COVER(PartKind.GEAR_COVER, false),
+    CLUTCH(PartKind.CLUTCH, false),
+    PRESSURE_PLATE(PartKind.PRESSURE_PLATE, false),
+    PROP_SHAFT(PartKind.PROP_SHAFT, false),
+    JOINTS(PartKind.JOINTS, false),
+    TRANSFER_CASE(PartKind.TRANSFER_CASE, false),
+    CARRIER(PartKind.CARRIER, false),
+    RING_PINION(PartKind.RING_PINION, false),
+    AXLE_SHAFTS(PartKind.AXLE_SHAFTS, false),
+    DIFF_COVER(PartKind.DIFF_COVER, false),
+    /** What runs the engine, under the dash: see the tune package. */
+    ENGINE_COMPUTER(PartKind.ENGINE_COMPUTER, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -195,6 +219,8 @@ public enum PartSlot {
     public static final List<PartSlot> DOORS = List.of(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR);
     public static final List<PartSlot> MODULES = List.of(MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10,
             MODULE_11, MODULE_12);
+    /** The gears in a gearbox, first to last. */
+    public static final List<PartSlot> GEARS = List.of(GEAR_1, GEAR_2, GEAR_3, GEAR_4, GEAR_5, GEAR_6, GEAR_7, GEAR_8);
 
     public final PartKind kind;
     /** Whether the car can't start with this off, or loose. */
@@ -214,9 +240,9 @@ public enum PartSlot {
         return Component.translatable("part_slot.reikocars." + id());
     }
 
-    /** Whether it's a place inside an engine, rather than on a car. */
+    /** Whether it's a place inside an engine, or in a gearbox or an axle that's built up the same way, rather than on a car. */
     public boolean isInside() {
-        return kind.group == PartKind.Group.ENGINE;
+        return kind.group == PartKind.Group.ENGINE || kind.group == PartKind.Group.GEARS;
     }
 
     /**
@@ -300,7 +326,7 @@ public enum PartSlot {
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
             case TRACK_RIGHT -> List.of(ROLLERS_RIGHT);
             case JET -> List.of(FUEL_TANK);
-            case FUSE_BOX, SWITCH_PANEL -> List.of(DASHBOARD);
+            case FUSE_BOX, SWITCH_PANEL, ENGINE_COMPUTER -> List.of(DASHBOARD);
             case BACKUP_CAMERA -> List.of(DASHBOARD, REAR_BODY);
             case HORN, SIREN, GRAPHICS -> List.of(FRONT_END);
             case WATER_GUN -> List.of(FIRE_PUMP);
@@ -332,7 +358,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, ENGINE_COMPUTER -> false;
             default -> true;
         };
     }

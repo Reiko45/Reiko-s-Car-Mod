@@ -82,6 +82,18 @@ ADVANCEMENTS = [
     ('block_party', 'some_assembly', 'reikocars:engine_stand', 'Block Party', 'Put an engine together on an Engine Stand', 'engine_builder', 0, 'goal', 0),
     ('threw_a_rod', 'block_party', 'reikocars:rods_stock', 'Threw a Rod', 'Ask more of an engine than what\'s in it can take, and blow it up', 'blown_engine', 0,
      'task', 0),
+    ('box_of_cogs', 'some_assembly', 'reikocars:gearcase_6', 'A Box of Cogs', 'Put a gearbox together on an Engine Stand', 'gearbox_builder', 0, 'goal', 0),
+    ('all_the_way_back', 'box_of_cogs', 'reikocars:axlehousing_iron', 'All the Way Back', 'Put a gearbox, a driveline and an axle together yourself',
+     ['gearbox_builder', 'driveline_builder', 'axle_builder'], 0, 'goal', 50),
+    ('a_cut_above', 'box_of_cogs', 'reikocars:gear_cutter', 'A Cut Above', 'Cut a pair of gears to a ratio of your own', 'own_ratio', 0, 'task', 0),
+    ('final_say', 'a_cut_above', 'reikocars:ringpinion_helical', 'The Final Say', 'Cut a ring and pinion to a ratio of your own', 'own_final', 0, 'task', 0),
+    ('missing_teeth', 'box_of_cogs', 'reikocars:gear_helical', 'Missing Teeth', 'Strip a gear with more power than it can take', 'stripped_gear', 0, 'task', 0),
+    ('it_just_snapped', 'box_of_cogs', 'reikocars:propshaft_steel', 'It Just Snapped', 'Break a driveshaft, a joint or an axle', 'snapped_driveline', 0, 'task', 0),
+    ('which_wire', 'block_party', 'reikocars:ecu_standalone', 'Which One Is Red?', 'Connect all ten wires of an engine computer by hand', 'wired_engine', 0, 'goal', 0),
+    ('hello_engine', 'block_party', 'reikocars:tuning_laptop', 'Hello, Engine', 'Write a map to an engine computer with a Tuning Laptop', 'wrote_map', 0, 'task', 0),
+    ('marbles_in_a_can', 'hello_engine', 'reikocars:pistons_cast', 'Marbles in a Can', 'Drive a car with an engine computer hard enough to hear it knock', 'engine_knocked', 0, 'task', 0),
+    ('dialed_in', 'hello_engine', 'reikocars:ecu_race', 'Dialed In', 'On a dyno, get 4% more out of an engine than its factory map does, without a knock', 'dialed_in', 0,
+     'challenge', 100),
     ('on_the_rollers', 'some_assembly', 'reikocars:dyno', 'On the Rollers', 'Measure a custom car on a dyno', 'dyno', 0, 'task', 0),
     ('four_digits', 'on_the_rollers', 'reikocars:supercharger_roots', 'Four Digits', 'Make 1,000 horsepower on a dyno', 'dyno_power', 1000, 'challenge', 100),
     ('chips_fly', 'some_assembly', 'reikocars:lathe', 'Chips Fly', 'Make a part by hand, on a Lathe and a Milling Machine', 'machined', 0, 'task', 0),
@@ -285,11 +297,12 @@ def main():
             f.write('\n')
     with open(LANG, encoding='utf-8') as f:
         lang = json.load(f)
-    for key in [k for k in lang if k.startswith('advancements.reikocars.')]:
-        del lang[key]
+    names = {}
     for aid, _, _, title, description, *_ in ADVANCEMENTS:
-        lang[f'advancements.reikocars.{aid}.title'] = title
-        lang[f'advancements.reikocars.{aid}.description'] = description
+        names[f'advancements.reikocars.{aid}.title'] = title
+        names[f'advancements.reikocars.{aid}.description'] = description
+    # (Those that are there stay where they are in the file, so that only what's new shows up as changed.)
+    lang = {k: v for k, v in lang.items() if not k.startswith('advancements.reikocars.') or k in names} | names
     with open(LANG, 'w', encoding='utf-8') as f:
         f.write(json.dumps(lang, indent=2, ensure_ascii=True) + '\n')
     print(f'{len(ADVANCEMENTS)} advancements')

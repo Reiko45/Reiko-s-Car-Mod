@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hello_engine",
+  "display": {
+    "icon": {
+      "id": "reikocars:pistons_cast"
+    },
+    "title": {
+      "translate": "advancements.reikocars.marbles_in_a_can.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.marbles_in_a_can.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "engine_knocked": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "engine_knocked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "engine_knocked"
+    ]
+  ]
+}

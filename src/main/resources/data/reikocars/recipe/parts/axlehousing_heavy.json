@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:axlehousing_heavy"
+  }
+}

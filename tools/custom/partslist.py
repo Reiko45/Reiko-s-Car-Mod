@@ -176,10 +176,29 @@ And what's electric, or half so (com.reiko.cars.electric):
   makes    the MJ a tick a range extender makes           thirst  gasoline it burns for that, against an ordinary one
   corner   how far up an electric motor's revs its torque lasts, over the ordinary                  regen   how well it brakes, over the ordinary
   solar    the MJ a tick a roof makes in full sun         housing 1 for a motor's housing, that's built up on an Engine Stand
+
+And what turns the wheels, built up by hand (com.reiko.cars.gears; the parts are in gearlist.py):
+
+  case     what's built up in it: 1 a gearbox, 2 a driveline, 3 an axle
+  holds    the most horsepower it takes for long: more, and it may break      loss    power lost in it, as a share
+  whine    how loudly its gears whine, 0 to 1                   chills  how much more what's under a cover takes, as a share
+  dogs     1 for dog rings, which go in without the clutch      jolts   how much harder they go in, as a share
+  bites    the horsepower a clutch disc holds before it slips   clamps  how hard a pressure plate squeezes it (1)
+  grabs    how suddenly it takes hold, 0 to 1                   lasts   how slowly it wears (1)
+  splits   1 for what shares the work out between front and back
+  up       how many teeth a gear, or a pinion, can be cut with at the most; or a hundred, for what's worn away by the hundredth
+
+And what runs an engine by computer (com.reiko.cars.tune):
+
+  maps     1 for a computer with a fuel map and a spark map in it             plugs   1 if it needs no wiring
+  trims    how far from the factory's map it can go, in steps                 boosts  how much more boost it can ask for, in hundredths
+  overs    how far past the redline it'll let the engine turn, in hundredths  launches  1 for launch control
+  hears    1 if it notes where it heard the engine knock                      saves   1 if it takes the spark back when it does
 """
 
 import bikeslist
 import emergencylist
+import gearlist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1210,8 +1229,10 @@ def kind(id):
 
 PARTS |= emergencylist.PARTS
 KINDS |= emergencylist.KINDS
+PARTS |= gearlist.PARTS
+KINDS |= gearlist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"}  # the Parts Bench lists blocks on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

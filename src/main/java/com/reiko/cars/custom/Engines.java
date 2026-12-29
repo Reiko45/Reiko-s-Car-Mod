@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.gears.Cases;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>An engine that comes in one piece is a finished one of the same sort, in stock parts. It can be used as it is; put it on an
  * Engine Stand, and it's {@link #opened} up into its block and what's in it.
+ *
+ * <p>A gearbox, a driveline or an axle goes together by the same rules, in a case of its own instead of a block: what's different about those is in
+ * {@link Cases}.
  */
 public final class Engines {
     /** What goes in a block, in the order it's put together. */
@@ -63,7 +67,7 @@ public final class Engines {
 
     /** The places there are in {@code block}. */
     public static List<PartSlot> slots(CustomPart block) {
-        return isMotor(block) ? MOTOR : isRotary(block) ? ROTARY : ORDER;
+        return block.isCase() ? Cases.slots(block) : isMotor(block) ? MOTOR : isRotary(block) ? ROTARY : ORDER;
     }
 
     /** What sort of place that is, among all the engines': an electric motor's part never goes in anything that burns something, or the other way about. */
@@ -73,6 +77,12 @@ public final class Engines {
 
     /** Which of its models {@code part} has in {@code block}: what only goes in one sort of engine only has the one. */
     static String model(CustomPart block, CustomPart part) {
+        if (block.isCase()) {
+            return switch (part.kind()) {
+                case GEAR_BEARINGS, GEAR_SHAFTS, SYNCHROS, GEAR_COVER -> "x" + (int) block.stat("speeds"); // as long as the case
+                default -> "one";
+            };
+        }
         return part.stat("rotary") > 0.0F && part.kind() != PartKind.GASKETS ? "one" : family(block);
     }
 
@@ -80,6 +90,9 @@ public final class Engines {
 
     /** What must be in {@code block} before {@code slot}'s part can be. */
     static List<PartSlot> needs(CustomPart block, PartSlot slot) {
+        if (block.isCase()) {
+            return Cases.needs(slot);
+        }
         if (isMotor(block)) {
             return slot == PartSlot.ROTOR || slot == PartSlot.INVERTER ? List.of(PartSlot.STATOR) : List.of();
         }
@@ -111,7 +124,7 @@ public final class Engines {
     /** What's in the way of {@code slot}, or null: the pan, of what's over it; and the valve covers, of what's under them. */
     @Nullable
     private static PartSlot inTheWay(Build inside, PartSlot slot) {
-        PartSlot way = switch (slot) {
+        PartSlot way = slot.kind.group == PartKind.Group.GEARS ? Cases.over(slot) : switch (slot) {
             case RODS -> PartSlot.OIL_PAN;
             case CAMSHAFT, VALVETRAIN, HEADS -> PartSlot.COVERS;
             default -> null;
@@ -123,8 +136,13 @@ public final class Engines {
     @Nullable
     public static Component refusal(Fitted engine, PartSlot slot, CustomPart part) {
         CustomPart block = engine.part();
-        if (!slot.isInside() || slot.kind != part.kind()) {
-            return Component.translatable("custom.reikocars.not_in_engine", part.displayName());
+        if (!slot.isInside() || slot.kind != part.kind() || (slot.kind.group == PartKind.Group.GEARS) != block.isCase()) {
+            return block.isCase() ? Component.translatable("custom.reikocars.not_in_case", part.displayName(), block.displayName())
+                    : Component.translatable("custom.reikocars.not_in_engine", part.displayName());
+        }
+        if (block.isCase()) {
+            Component no = Cases.unfit(block, slot, part);
+            return no != null ? no : refusal(engine, slot);
         }
         if (isMotor(block) != isMotorPart(slot)) {
             return Component.translatable(isMotor(block) ? "custom.reikocars.not_in_motor" : "custom.reikocars.only_motor", part.displayName());
@@ -135,6 +153,13 @@ public final class Engines {
         if (slot == PartSlot.PISTONS && !isRotary(block) && part.stat("diesel") > 0.0F != isDiesel(block)) {
             return Component.translatable(isDiesel(block) ? "custom.reikocars.not_diesel" : "custom.reikocars.only_diesel", part.displayName());
         }
+        return refusal(engine, slot);
+    }
+
+    /** Why nothing can go in {@code slot} as it stands, though something might some time. */
+    @Nullable
+    private static Component refusal(Fitted engine, PartSlot slot) {
+        CustomPart block = engine.part();
         Build inside = engine.inside();
         if (inside.has(slot)) {
             return Component.translatable("custom.reikocars.taken", slot.displayName(), inside.part(slot).displayName());
@@ -168,6 +193,9 @@ public final class Engines {
 
     /** What's missing from {@code engine}, or loose in it: nothing, for one in one piece. It'll run without its valve covers, for a while. */
     public static List<BuildStats.Problem> problems(Fitted engine) {
+        if (engine.part().isCase()) {
+            return Cases.problems(engine);
+        }
         if (!engine.part().isBlock()) {
             return List.of();
         }
@@ -197,7 +225,7 @@ public final class Engines {
 
     /** {@code engine}, if it's in one piece, as its block with everything it came with in it. */
     public static Fitted opened(Fitted engine) {
-        if (engine.part().isBlock()) {
+        if (engine.part().takesParts()) {
             return engine;
         }
         CustomPart block = CustomParts.byId("block_" + family(engine.part()));
@@ -212,9 +240,16 @@ public final class Engines {
         return opened.withInside(inside);
     }
 
+    /** What engines of {@code family} are called. */
+    public static Component familyName(String family) {
+        CustomPart one = CustomParts.byId("engine_" + family);
+        CustomPart block = one == null ? CustomParts.byId("block_" + family) : one;
+        return block == null ? Component.literal(family) : block.displayName();
+    }
+
     /** Whether there's anything to get at in it: a motorcycle's motor is sealed. */
     public static boolean opens(CustomPart engine) {
-        return engine.isBlock() || CustomParts.byId("block_" + family(engine)) != null;
+        return engine.takesParts() || engine.kind() == PartKind.ENGINE && CustomParts.byId("block_" + family(engine)) != null;
     }
 
     /** {@code block} with what a stock engine of its sort has in it, all made to {@code grade}. */
@@ -224,6 +259,9 @@ public final class Engines {
 
     /** {@code block} with these parts in it, and stock ones for the rest, all made to {@code grade} and tight. */
     public static Fitted with(CustomPart block, Grade grade, CustomPart... parts) {
+        if (block.isCase()) {
+            return Cases.with(block, grade, parts);
+        }
         Build inside = Build.EMPTY;
         for (PartSlot slot : slots(block)) {
             String stock = slot == PartSlot.PISTONS && isDiesel(block) ? "pistons_diesel" : (isMotor(block) ? STOCK_MOTOR : isRotary(block) ? STOCK_ROTARY : STOCK).get(slot);
@@ -238,32 +276,51 @@ public final class Engines {
         return new Fitted(block, grade, PartKind.ENGINE.bolts, block.factoryColor(), Rust.CLEAN, inside, 0);
     }
 
+    /** What's in {@code slot} of {@code engine}, or the block itself if there's nothing. */
+    private static CustomPart part(Fitted engine, PartSlot slot) {
+        CustomPart part = engine.inside().part(slot);
+        return part == null ? engine.part() : part;
+    }
+
     /** What an engine with these parts in it is called: an engine once it's finished, and its block until then. */
     public static Component name(Fitted engine) {
-        if (!engine.part().isBlock() || engine.inside().isEmpty()) {
+        if (!engine.part().takesParts() || engine.inside().isEmpty()) {
             return engine.part().displayName();
         }
         return isFinished(engine) ? Component.translatable("item.reikocars." + engine.part().id() + ".built")
                 : Component.translatable("custom.reikocars.unfinished", engine.part().displayName());
     }
 
-    /** Something in {@code car}'s engine lets go: in one that's been built by hand, its weakest part is scrap; one in one piece is finished. */
-    static void blow(CarEntity car, Workpiece on, EnginePower power) {
+    /**
+     * Something in {@code car}'s engine lets go, for {@code risk}'s reasons if there are any to know of: in one that's been built by hand, that part is scrap; one in one
+     * piece is finished. A computer that was running it has it written down.
+     */
+    static void blow(CarEntity car, Workpiece on, EnginePower power, @Nullable EnginePower.Risk risk) {
         Fitted engine = on.build().get(PartSlot.ENGINE);
         if (engine == null) {
             return;
         }
         Vec3 at = on.partPosition(PartSlot.ENGINE);
-        PartSlot weakest = power.weakest;
+        PartSlot weakest = risk != null && risk.part() != null ? risk.part() : power.weakest;
         CarCondition worn = car.condition();
         Component what;
         if (engine.part().isBlock() && weakest != null) {
-            what = Component.translatable("custom.reikocars.blew_part", engine.inside().part(weakest).displayName());
+            what = Component.translatable("custom.reikocars.blew_part", part(engine, weakest).displayName());
             on.setBuild(on.build().with(PartSlot.ENGINE, engine.withInside(engine.inside().without(weakest))));
             car.setCondition(worn.with(CarCondition.Part.ENGINE, worn.engine() * 0.6F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
         } else {
             what = Component.translatable("custom.reikocars.blew");
             car.setCondition(worn.with(CarCondition.Part.ENGINE, 0.0F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
+        }
+        Fitted computer = on.build().get(PartSlot.ENGINE_COMPUTER);
+        if (computer != null && risk != null) {
+            double rpm = risk.rpm();
+            double load = power.loadAt(rpm);
+            on.setBuild(on.build().with(PartSlot.ENGINE_COMPUTER, computer.withTune(computer.tune().withFailure(new com.reiko.cars.tune.EngineTune.Failure(
+                    risk.cause().name().toLowerCase(java.util.Locale.ROOT), engine.part().isBlock() && weakest != null ? part(engine, weakest).id() : "", (int) Math.round(rpm),
+                    (float) (EnginePower.psi(on.build()) * power.boostAt(rpm)), power.managed == null ? 0.0F : (float) power.managed.mixture(load, power.richAt(rpm)),
+                    power.managed == null ? 0 : (int) Math.round(power.managed.degrees(power.mapAt(rpm), load, power.earlyAt(rpm))), (float) power.knockAt(rpm))))));
+            what = Component.translatable("custom.reikocars.blew_for", what, Component.translatable("custom.reikocars.blew." + risk.cause().name().toLowerCase(java.util.Locale.ROOT)));
         }
         car.log().write(com.reiko.cars.logbook.Logbook.Kind.BLOWN, engine.part().displayName(), com.reiko.cars.logbook.CarLog.name(car.getControllingPassenger() instanceof ServerPlayer driver ? driver : null), -1.0);
         car.level().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7F, 1.6F);

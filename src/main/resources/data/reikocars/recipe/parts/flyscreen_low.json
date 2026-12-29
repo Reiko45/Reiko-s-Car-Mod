@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:glass_panes",
+      "count": 1
+    },
+    {
+      "tag": "c:dyes/black",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:flyscreen_low"
+  }
+}

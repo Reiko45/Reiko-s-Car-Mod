@@ -46,6 +46,10 @@
       "text": "Watch the bars. $(l)Pressure$() is how hard the engine's pushed, against what its weakest part can hold. $(l)Knock$() is the fuel going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off."
     },
     {
+      "type": "patchouli:text",
+      "text": "Red along the bottom of the graph is where it knocked.$(br2)An engine with $(l:custom/computers)a computer$(/l) has its fuel, its spark and usually its boost set from a Tuning Laptop instead. An axle $(l:custom/gearboxes)you built$(/l) has whatever gears you cut for it."
+    },
+    {
       "type": "patchouli:image",
       "images": [
         "reikocars:textures/gui/guide/dyno_heights.png"

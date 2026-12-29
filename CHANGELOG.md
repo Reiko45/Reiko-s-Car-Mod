@@ -3,6 +3,26 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.73.0
+
+- **Build your own gearbox.** A gearbox, a driveline and an axle can now be built up by hand on an Engine Stand, as an engine can: 12 cases, and 45 parts to go in
+  them, from bearings, shafts and synchros to clutches, driveshafts, transfer cases, limited-slip carriers and axle shafts. They're on a new **Gearbox** page of the Parts Bench.
+  - **Your own gear ratios.** The new **Gear Cutter** cuts a pair of gears, or a ring and pinion, to however many teeth you like, for an iron ingot. Short gears pull,
+    tall ones go faster and save fuel, and how far apart they are matters too. Leave a gear out, and the stick goes past it.
+  - **The clutch** is yours to choose as well: one that's not up to the engine slips, and wears. Synchros wear when they grind. Dog Rings need no clutch.
+  - **Too much power** strips gears and snaps shafts, joints and axles. A stripped gear is only that gear gone; the rest leave you by the road.
+- **Engine computers.** Three of them, from a clip-in one to a race one, for any custom car with a gas or a diesel engine, set from a new **Tuning Laptop**.
+  - **Wire it up** by hand, ten wires to ten pins, by a diagram that's different for every kind of engine, or use a **Plug-In Harness**.
+  - **Fuel and spark maps**, cell by cell, with a mark that shows where the engine is on them as you drive. Boost, the rev limit and launch control too.
+  - Every kind of engine wants something else, and nothing tells you what: the **dyno** shows what it makes, and now where it **knocks**.
+  - Too much spark or boost, too little fuel or too many revs, and it **blows**. The computer remembers the last thing it saw.
+  - Eight tunes fit on a laptop, to write to other cars.
+- Three finished cars in the creative menu, all geared, wired and tuned: a sequential turbo compact, a long-legged V8 cruiser, and a diesel pickup with a crawler case.
+- Ten advancements, from A Box of Cogs to Dialed In, two entries in the Car Manual, and a new setting, `customCars.drivelineFailures`.
+- Everything that comes in one piece is as it was, and never breaks: cars from before this version drive exactly as they did. Motorcycles, ready-made cars and electric
+  motors take none of this.
+- Fixed: other players saw the wrong gear, and the clutch in when it wasn't, for a car in the top gears of a 13-Speed Road Gearbox.
+
 ## 1.72.0
 
 - **Off-road toys: quads, go-karts, dune buggies and snowmobiles**, built part by part. The Parts Bench has a third side for them, **Off-Road Toys**, with

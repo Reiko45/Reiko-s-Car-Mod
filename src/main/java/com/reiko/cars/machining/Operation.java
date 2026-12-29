@@ -73,9 +73,9 @@ public record Operation(String id, Machine machine, Look look) {
             case RADIATOR -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
             case BATTERY -> List.of(mill("case", Look.CURVE), lathe("posts", Look.TURN));
             case PUMP -> List.of(mill("bore", Look.BORE), mill("housing", Look.CURVE));
-            case TRANSMISSION -> List.of(lathe("shafts", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
-            case DRIVETRAIN -> List.of(lathe("shaft", Look.TURN), mill("splines", Look.TEETH));
-            case DIFFERENTIAL -> List.of(lathe("carrier", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
+            case TRANSMISSION -> part.isCase() ? List.of(mill("rail", Look.FACE), mill("bearings", Look.BORE), mill("housing", Look.CURVE)) : List.of(lathe("shafts", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
+            case DRIVETRAIN -> part.isCase() ? List.of(lathe("face", Look.FACE), mill("bearings", Look.BORE)) : List.of(lathe("shaft", Look.TURN), mill("splines", Look.TEETH));
+            case DIFFERENTIAL -> part.isCase() ? List.of(lathe("hubs", Look.TURN), mill("bearings", Look.BORE), mill("rail", Look.FACE)) : List.of(lathe("carrier", Look.TURN), mill("gears", Look.TEETH), mill("bearings", Look.BORE));
             case EXHAUST -> List.of(lathe("flange", Look.FACE), mill("collector", Look.PORT));
             case STEERING -> List.of(mill("rack", Look.TEETH), lathe("pinion", Look.TURN));
             case SUSPENSION -> List.of(lathe("shocks", Look.TURN), mill("arms", Look.CURVE));
@@ -108,6 +108,19 @@ public record Operation(String id, Machine machine, Look look) {
             case WATER_DRIVE -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE));
             case JET -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE), mill("ports", Look.PORT));
             case WINCH -> List.of(lathe("drum", Look.TURN), mill("gears", Look.TEETH), mill("case", Look.CURVE));
+            case GEAR_BEARINGS -> List.of(lathe("face", Look.FACE), lathe("grooves", Look.TEETH));
+            case GEAR_SHAFTS -> List.of(lathe("shafts", Look.TURN), mill("splines", Look.TEETH), mill("keyway", Look.SLOT));
+            case GEAR_PAIR -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH));
+            case SYNCHROS -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
+            case GEAR_COVER, DIFF_COVER -> List.of(mill("rail", Look.FACE), mill("fins", Look.TEETH));
+            case CLUTCH -> List.of(lathe("disc", Look.FACE), mill("splines", Look.TEETH));
+            case PRESSURE_PLATE -> List.of(lathe("face", Look.FACE), mill("vents", Look.CURVE));
+            case PROP_SHAFT -> List.of(lathe("shaft", Look.TURN), mill("ends", Look.SLOT));
+            case JOINTS -> List.of(lathe("journals", Look.TURN), mill("ends", Look.BORE));
+            case TRANSFER_CASE -> List.of(lathe("shafts", Look.TURN), mill("gears", Look.TEETH), mill("housing", Look.CURVE));
+            case CARRIER -> List.of(lathe("carrier", Look.TURN), mill("bearings", Look.BORE));
+            case RING_PINION -> List.of(lathe("pinion", Look.TURN), mill("gears", Look.TEETH));
+            case AXLE_SHAFTS -> List.of(lathe("shafts", Look.TURN), mill("splines", Look.TEETH));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
         };

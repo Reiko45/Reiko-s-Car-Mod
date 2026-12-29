@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:box_of_cogs",
+  "display": {
+    "icon": {
+      "id": "reikocars:gear_helical"
+    },
+    "title": {
+      "translate": "advancements.reikocars.missing_teeth.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.missing_teeth.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stripped_gear": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stripped_gear"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stripped_gear"
+    ]
+  ]
+}

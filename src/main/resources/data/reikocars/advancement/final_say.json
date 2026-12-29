@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:a_cut_above",
+  "display": {
+    "icon": {
+      "id": "reikocars:ringpinion_helical"
+    },
+    "title": {
+      "translate": "advancements.reikocars.final_say.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.final_say.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_final": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_final"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_final"
+    ]
+  ]
+}

@@ -58,8 +58,8 @@ public record Showing(PartSlot slot, Layout layout) {
             case 1 -> CarType.KART_FRAME;
             case 2 -> CarType.SANDRAIL_FRAME;
             case 3 -> CarType.SLED_FRAME;
-            default -> part.is("engine_kart") || part.is("tire_quad_slick") ? CarType.KART_FRAME : part.is("engine_sled_twin") || part.id().startsWith("screen_") ? CarType.SLED_FRAME
-                    : part.id().contains("_utility") || part.id().startsWith("carrier_") ? CarType.UTILITY_QUAD_FRAME : CarType.QUAD_FRAME;
+            default -> part.is("engine_kart") || part.is("tire_quad_slick") ? CarType.KART_FRAME : part.is("engine_sled_twin") || part.id().startsWith("flyscreen_") ? CarType.SLED_FRAME
+                    : part.id().contains("_utility") || part.id().startsWith("cargo_") ? CarType.UTILITY_QUAD_FRAME : CarType.QUAD_FRAME;
         };
         FrameKind frame = FrameKind.of(type);
         // (Of its wheels, a back one, if they aren't all alike.)

@@ -44,10 +44,10 @@ PIPES = {"pipes_stock": ("cafe_frame", "engine_parallel_twin"), "pipes_dual": ("
 TOY_SIZES = {"arms_beam": "beach_buggy_frame", "arms_spindle": "kart_frame", "swing_trailing": "sandrail_frame", "swing_live": "kart_frame", "swing_independent": "utility_quad_frame",
              "stem": "quad_frame", "bucket": "kart_frame", "nose_buggy_sheet": "sandrail_frame", "nose_quad_utility": "utility_quad_frame", "tail_quad_utility": "utility_quad_frame",
              "tail_buggy_cage": "sandrail_frame", "mudguard_quad_wide": "utility_quad_frame", "mudguard_buggy": "crosskart_frame", "panel_buggy_sheet": "sandrail_frame", "saddle_quad_touring": "utility_quad_frame",
-             "pegs_pedals": "kart_frame", "pegs_race": "kart_frame", "canopy_sheet": "sandrail_frame", "wing": "sandrail_frame", "carrier": "utility_quad_frame", "guard_brush": "utility_quad_frame",
+             "pegs_pedals": "kart_frame", "pegs_race": "kart_frame", "canopy_sheet": "sandrail_frame", "wing": "sandrail_frame", "cargo": "utility_quad_frame", "guard_brush": "utility_quad_frame",
              "tire_quad_sand": "s66", "tire_quad_slick": "k28", "tire_quad_turf": "y32r", "rim_quad_dish": "s66", "rim_quad": "q46r", "brake_quad": "q46f", "final_shaft": "crosskart_frame", "final_4x4": "utility_quad_frame",
-             "nose_sled_race": "mountain_sled_frame", "tail_sled_short": "mountain_sled_frame", "tank_desert": "sandrail_frame", "pack_quad_large": "sandrail_frame", "screen_tall": "utility_quad_frame",
-             "screen_wrap": "sled_frame"}
+             "nose_sled_race": "mountain_sled_frame", "tail_sled_short": "mountain_sled_frame", "tank_desert": "sandrail_frame", "pack_quad_large": "sandrail_frame", "flyscreen_tall": "utility_quad_frame",
+             "flyscreen_wrap": "sled_frame"}
 TOY_PIPES = {"pipes_quiet": ("utility_quad_frame", "engine_thumper"), "pipes_slip_on": ("quad_frame", "engine_thumper"), "pipes_twin": ("utility_quad_frame", "engine_parallel_twin"),
              "pipes_tuned": ("sled_frame", "engine_sled_twin"), "pipes_stinger": ("beach_buggy_frame", "engine_flat_four"), "pipes_zoomies": ("sandrail_frame", "engine_sand_v8")}
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
@@ -66,24 +66,36 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6),
          "pack_tray": (-38, 32), "pack_skateboard": (-38, 36), "pack_floor": (-38, 36), "module": (-38, 30), "bms": (-142, 30), "cooler": (-34, 24), "port": (-62, 10),
          "assist": (-52, 16), "hybrid": (-38, 32), "generator": (-34, 24), "windings": (-40, 20), "rotor": (-44, 18), "inverter": (-38, 28), "jacket": (-44, 18),
-         "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10)}
+         "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10),
+         "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
+         "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
+         "diffcover": (150, 16), "ecu": (152, 14)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
               "belt": (-76, 12), "sprocket": (-68, 8), "stator": (-66, 12), "tank": (-60, 22), "pack": (-60, 22), "intake": (-60, 18), "ignition": (-70, 14),
               "engine": (-62, 14), "turbo": (-60, 16), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "mirror": (-152, 14)}
-TOY_VIEWS = BIKE_VIEWS | {"arms": (-34, 22), "swing": (-138, 26), "stem": (-40, 24), "final": (-62, 22), "nose": (-40, 20), "bucket": (-44, 20), "wheel": (-158, 26), "canopy": (-46, 26), "screen": (-40, 16),
-             "carrier": (-46, 26), "whip": (-50, 10), "wing": (-140, 24), "ski": (-52, 18), "runner": (-52, 14), "skid": (-52, 20), "snowtrack": (-40, 30), "mudguard": (-50, 26), "tail": (-138, 22),
+TOY_VIEWS = BIKE_VIEWS | {"arms": (-34, 22), "swing": (-138, 26), "stem": (-40, 24), "final": (-62, 22), "nose": (-40, 20), "bucket": (-44, 20), "wheel": (-158, 26), "canopy": (-46, 26), "flyscreen": (-40, 16),
+             "cargo": (-46, 26), "whip": (-50, 10), "wing": (-140, 24), "ski": (-52, 18), "runner": (-52, 14), "skid": (-52, 20), "snowtrack": (-40, 30), "mudguard": (-50, 26), "tail": (-138, 22),
              "panel": (-62, 16), "guard": (-46, 24), "pegs": (-50, 32), "saddle": (-128, 26), "tank": (-50, 24), "pack": (-50, 24), "lamp": (-30, 10), "brake": (-66, 8), "gearbox": (-60, 20)}
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
 BUILT_ELECTRIC = ("windings_round", "rotor_magnet", "inverter_silicon", "jacket_water")
 
+# And what's on a gearbox's, a driveline's and an axle's.
+BUILT_CASES = {"gearcase": ("gearcover_stamped", "clutch_organic", "pressureplate_stock", "gearshafts_forged"), "driveline": ("propshaft_steel", "joints_cross"),
+               "axlehousing": ("axleshafts_forged", "diffcover_stamped")}
+
 
 def built(id):
-    """A block with an engine's worth of parts on it."""
+    """A block with an engine's worth of parts on it; or a case, with what shows of what's in it."""
     import custom
+    kind = id.split("_")[0]
+    if kind in BUILT_CASES:
+        size = "x%d" % P.PARTS[id][3].get("speeds", 0)
+        parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())
+        return custom.together([(load(id), (0, 0, 0))] + [(load(k, size if os.path.exists(RES + "custom/%s/%s.mesh" % (k, size)) else "one"), (0, 0, 0)) for k in parts])
     family = id[6:]
     pieces = [load(id)]
     for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") else BUILT:
@@ -271,7 +283,7 @@ def pictures(id, whole=False):
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])
     if whole:
-        return drawn(m, id + "_built", VIEWS["block"])
+        return drawn(m, id + "_built", VIEWS[id.split("_")[0]])
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
@@ -284,6 +296,9 @@ def pictures(id, whole=False):
         if id != "tlight_led":
             tail &= m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
+    if id.startswith(("joints_", "axleshafts_")):  # and these: one of the two
+        side = m.pos[..., 2 if id.startswith("joints_") else 0].mean(1) < 0
+        m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     views = TOY_VIEWS if P.PARTS[id][3].get("toy") == 1 else BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
     at = next((views[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in views), FRONT)
     return drawn(m, id, at)
@@ -309,7 +324,7 @@ if __name__ == "__main__":
     i, n = (int(x) for x in part.split("/"))
     os.makedirs(OUT, exist_ok=True)
     shown = []
-    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_")][i - 1::n]:
+    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_") or id in P.gearlist.BUILT][i - 1::n]:
         pics = pictures(id, whole)
         id += "_built" if whole else ""
         flat = Image.new("RGBA", (I.N, I.N))

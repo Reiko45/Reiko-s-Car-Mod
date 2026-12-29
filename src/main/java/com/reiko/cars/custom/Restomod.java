@@ -500,7 +500,7 @@ public final class Restomod implements Workpiece {
             EnginePower engine = stats().engine;
             double load = Math.min(1.0, blocks / Math.max(0.1, stats().topSpeed * CarsConfig.get(CarsConfig.SPEED)));
             if (engine.isOverstrained() && CarsConfig.get(CarsConfig.ENGINE_FAILURES) && car.getRandom().nextDouble() < (engine.strain - EnginePower.BREAKS) * 0.05 * load * load) {
-                Engines.blow(car, this, engine);
+                Engines.blow(car, this, engine, null);
             }
         }
     }

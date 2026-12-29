@@ -162,6 +162,13 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Cuts a pair of gears, or a ring and pinion, to as many teeth as somebody wants. */
+    public static final DeferredBlock<com.reiko.cars.gears.GearCutterBlock> GEAR_CUTTER = BLOCKS.register("gear_cutter",
+            () -> new com.reiko.cars.gears.GearCutterBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** A machine shop's two machines, for making parts by hand: one two blocks wide, the other two tall. */
     public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> LATHE = BLOCKS.register("lathe",
             () -> machine(com.reiko.cars.machining.Machine.LATHE));

@@ -5,6 +5,8 @@ import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.electric.PowerPack;
+import com.reiko.cars.gears.GearTrain;
+import com.reiko.cars.tune.Harness;
 import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wild.WildStats;
 import java.util.ArrayList;
@@ -38,6 +40,8 @@ public final class BuildStats {
         NEEDS_TANK, NEEDS_GEARS,
         /** What an engine built by hand still needs before it's one. */
         UNFINISHED,
+        /** An engine computer that hasn't got the wires it needs on it. */
+        NOT_WIRED,
         /** It's half a car, or it's been cut open and not welded up again: at the roof, or in the middle. */
         HALF, ROOF_CUT, FRAME_CUT
     }
@@ -96,8 +100,13 @@ public final class BuildStats {
     public final boolean sequential;
     /** How likely a gear is not to go in, done right: a worn out or badly made box's, 0 to 1. */
     public final double balky;
-    /** Whether its shifter's a short one, which saves a moment at every change. */
+    /** Whether its shifter's a short one, or its synchros quick ones, which saves a moment at every change. */
     public final boolean quick;
+    /** What its gearbox, its driveline and its axle do, for whichever were built up by hand; and how fast each gear of such a gearbox goes at the redline (0 for one that's missing). */
+    public final GearTrain train;
+    public final double[] tops;
+    /** How that works for a driver who shifts it themselves. */
+    public final Gearbox.Box box;
     /** What the suspension at each end does while it's driven, if anything. */
     public final Stance.End front;
     public final Stance.End back;
@@ -165,14 +174,15 @@ public final class BuildStats {
             power = pack.push;
             limit = PartSlot.FUEL_TANK;
         }
-        double gearbox = good(build, PartSlot.TRANSMISSION, "rating");
+        this.train = new GearTrain(build);
+        double gearbox = train.hasBox() ? train.clutch : good(build, PartSlot.TRANSMISSION, "rating"); // (one built by hand takes what its clutch holds)
         if (gearbox > 0.0 && power > gearbox) {
             power = gearbox;
-            limit = PartSlot.TRANSMISSION;
+            limit = train.hasBox() ? PartSlot.CLUTCH : PartSlot.TRANSMISSION;
         }
         this.limitedBy = limit;
         this.passes = limit == null ? Double.MAX_VALUE : power;
-        double loss = stat(build, PartSlot.DRIVETRAIN, "loss");
+        double loss = train.loss;
         this.wheelPower = power * (1.0 - loss);
         // What an electric motor adds goes through the gearbox too, unless it has wheels of its own to turn.
         double helped = hybrid == null || !hybrid.isHybrid() ? wheelPower : hybrid.across ? wheelPower + hybrid.assist * (1.0 - hybrid.belted)
@@ -224,18 +234,36 @@ public final class BuildStats {
                 : 1.0;
         // (With one gear, an electric motor that revs higher goes faster in it.)
         double spins = electric && engine != null && this.engine.redline > 0.0 ? Math.sqrt(this.engine.redline / engine.part().stat("rpm", 9000.0F)) : 1.0;
-        this.gearSpeed = gears * (1.0 + 0.05 * gearing) * spins;
+        this.tops = train.tops(this.engine.redline, frame.rearRadius);
+        double tallest = 0.0;
+        for (double top : tops) {
+            tallest = Math.max(tallest, top);
+        }
+        this.gearSpeed = train.hasBox() ? tallest : gears * (train.hasAxle() ? GearTrain.STANDARD / train.drive : 1.0 + 0.05 * gearing) * spins;
         double weighs = Math.pow(1200.0 / mass, 0.06);
         java.util.function.DoubleUnaryOperator goes = with -> 0.90 * Math.pow(Math.max(0.0, with) / 150.0 / drag, 0.36) * weighs;
         this.powerSpeed = goes.applyAsDouble(helped);
+        double best = Math.max(1.0, horsepower);
+        double most = power;
+        // With gears of its own, it goes as fast as whichever has the power to push it there: too tall a gear is no use to it.
+        java.util.function.DoubleUnaryOperator makes = revs -> Math.min(most, this.engine.power(revs * this.engine.redline)) / Math.max(1.0, most);
         double flat = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
+        for (int i = 0; train.hasBox() && i < 200 && flat > 0.05; i++) {
+            if (goes.applyAsDouble(helped * GearTrain.best(flat, tops, makes)) >= flat) {
+                break;
+            }
+            flat *= 0.99;
+        }
         this.wild = new WildStats(frame, build, mass, flat);
         this.topSpeed = flat * wild.pace;
-        double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + good(build, PartSlot.DIFFERENTIAL, "traction"))
-                * (frame.rearEngine && !build.has(PartSlot.DRIVETRAIN, "drive_front") ? 1.1 : 1.0));
+        CustomPart turns = build.part(PartSlot.DRIVETRAIN);
+        double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + (train.hasAxle() ? build.get(PartSlot.DIFFERENTIAL).stat("traction") : good(build, PartSlot.DIFFERENTIAL, "traction")))
+                * (frame.rearEngine && !(turns != null && turns.isFrontDrive()) ? 1.1 : 1.0));
         // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
         double hauls = 1.0 / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9);
-        double geared = stat(build, PartSlot.TRANSMISSION, "pull") * this.engine.spread * (1.0 - 0.035 * gearing) * (1.0 + sums.spin);
+        double geared = (train.hasBox() ? train.pulls(powerSpeed, tops, makes)
+                : stat(build, PartSlot.TRANSMISSION, "pull") * this.engine.spread * (train.hasAxle() ? Math.pow(train.drive / GearTrain.STANDARD, 0.4) : 1.0 - 0.035 * gearing))
+                * (1.0 + sums.spin) * (this.engine.managed == null ? 1.0 : this.engine.managed.answers());
         java.util.function.DoubleUnaryOperator pulls = with -> 0.012 * Math.pow(Math.max(0.0, with) / 150.0, 0.8) * hauls;
         double pull = pulls.applyAsDouble(helped) * geared;
         double slides = 0.034 * Math.max(0.3, grip);
@@ -253,17 +281,19 @@ public final class BuildStats {
             }
         }
         this.spare = holds / Math.max(pull, 1.0E-4);
-        Fitted box = build.get(PartSlot.TRANSMISSION);
+        Fitted shifts = build.get(PartSlot.TRANSMISSION);
         boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.standsOn(slot.corner()) || Tracks.isHeldUp(build, slot.corner()));
         this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
         this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
         this.punch = 1.0F + stat(build, PartSlot.PUMPS, "punch");
         this.pumpThirst = build.has(PartSlot.PUMPS) ? stat(build, PartSlot.PUMPS, "thirst") : 1.0F;
-        this.gears = box == null ? 0 : (int) box.part().stat("speeds");
-        this.ratios = box == null ? 1 : this.gears > 0 ? this.gears : (int) box.part().stat("ratios", 1.0F);
-        this.sequential = box != null && box.part().stat("sequential") > 0.0F;
-        this.balky = box == null || sequential ? 0.0 : (box.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * box.rust();
-        this.quick = build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("quick") > 0.0F;
+        this.gears = shifts == null ? 0 : (int) shifts.part().stat("speeds");
+        this.ratios = shifts == null ? 1 : this.gears > 0 ? this.gears : (int) shifts.part().stat("ratios", 1.0F);
+        this.sequential = shifts != null && shifts.part().stat("sequential") > 0.0F;
+        this.balky = shifts == null || sequential ? 0.0 : (shifts.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * shifts.rust() + train.balky;
+        this.quick = train.quick || build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("quick") > 0.0F;
+        this.box = new Gearbox.Box(this.gears, sequential, balky, quick, train.steps(), train.dogs, train.grabs, train.hasBox() ? Math.max(0.0, 1.0 - train.clutch / Math.max(1.0, horsepower)) : 0.0,
+                this.engine.managed == null ? 0.0 : this.engine.managed.tune.launch() / 100.0);
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
             // (On two wheels, it's the front one that stops you. A kart's or a snowmobile's one brake does it all.)
@@ -281,7 +311,8 @@ public final class BuildStats {
 
         // ---- fuel, heat and electrics ----
         double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
-                * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F);
+                * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F)
+                * (train.hasBox() ? Mth.clamp(1.0 + 0.35 * (0.6 * flat / Math.max(0.1, gearSpeed) - 0.5), 0.85, 1.2) : 1.0); // (a long top gear turns it over slower, going along)
         double each = switch (fuel) {
             case GASOLINE -> 1.0;
             case DIESEL -> 3.6;
@@ -304,8 +335,8 @@ public final class BuildStats {
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-        this.drivesFront = drive != null && !frame.isMotorcycle() && (frame.toy != null ? drive.is("final_4x4") : across || !drive.id().startsWith("drive_rear"));
-        this.drivesRear = drive != null && (across || !drive.is("drive_front"));
+        this.drivesFront = drive != null && !frame.isMotorcycle() && (frame.toy != null ? drive.is("final_4x4") : across || !drive.isRearDrive());
+        this.drivesRear = drive != null && (across || !drive.isFrontDrive());
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
@@ -364,6 +395,8 @@ public final class BuildStats {
                     cool += in.part().stat("cool");
                     carry += in.part().stat("carry");
                     spin += in.part().stat("spin");
+                    turn += in.part().stat("turn");
+                    rough += in.part().stat("rough");
                 }
             }
         }
@@ -423,9 +456,15 @@ public final class BuildStats {
                 out.add(new Problem(fitted.part().displayName(), PartSlot.MODULE_1, Reason.EMPTY_PACK));
             } else if (slot == PartSlot.FUEL_TANK && electric && fitted.part().stat("modules") > 0.0F && !build.has(PartSlot.PACK_MANAGER)) {
                 out.add(new Problem(fitted.part().displayName(), PartSlot.PACK_MANAGER, Reason.NO_MANAGER));
+            } else if (fitted.part().isCase()) {
+                Engines.problems(fitted).forEach(problem -> out.add(new Problem(Component.translatable("custom.reikocars.in_case", problem.where(), fitted.part().displayName()), slot, problem.reason())));
             } else if (slot == PartSlot.ENGINE) {
                 Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot().displayName(), problem.slot(), Reason.UNFINISHED)));
             }
+        }
+        Fitted computer = build.get(PartSlot.ENGINE_COMPUTER);
+        if (engine != null && !electric && computer != null && !Harness.missing(computer.tune(), computer.part(), engine).isEmpty()) {
+            out.add(new Problem(computer.part().displayName(), PartSlot.ENGINE_COMPUTER, Reason.NOT_WIRED));
         }
         return List.copyOf(out);
     }

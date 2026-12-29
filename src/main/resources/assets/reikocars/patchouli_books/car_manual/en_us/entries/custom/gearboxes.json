@@ -1,0 +1,64 @@
+{
+  "name": "Building a Gearbox",
+  "icon": "reikocars:gearcase_6",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A gearbox, a driveline and an axle can be built by hand too, on an $(item)Engine Stand$(), like $(l:custom/engines)an engine$(/l). Then the $(l)gears are yours$() to choose.$(br2)Their cases, and all that goes in them, are on the Gearbox page of the $(l:custom/parts_bench)Parts Bench$(/l). The ones that come in one piece still work, and never break."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/gearbox_stages.png"
+      ],
+      "border": true,
+      "text": "From an empty case to a five-speed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A gearbox:$() the $(l)bearings$(), the $(l)shafts$(), a $(l)pair of gears$() for each speed, the $(l)synchros$() and the $(l)cover$(). On the front go the $(l)clutch disc$() and its $(l)pressure plate$().$(br2)It can do without some of its gears. It skips those."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A driveline:$() a $(l)driveshaft$() and its $(l)joints$(), and a $(l)transfer case$() for one that turns all four wheels.$(br2)$(l)An axle:$() the $(l)carrier$(), which is the differential, the $(l)ring and pinion$(), the $(l)axle shafts$() and the $(l)cover$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/axle_build.png"
+      ],
+      "border": true,
+      "text": "An axle, with its cover still off."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:gear_cutter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Your own ratios:$() hold a pair of gears, or a ring and pinion, and click $(k:key.use) on a $(item)Gear Cutter$(). Choose how many teeth. Each cut takes an iron ingot.$(br2)Gears you don't cut are whatever the case comes with. They're fine."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/gear_cutting.png"
+      ],
+      "border": true,
+      "text": "Twenty teeth turn forty."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A higher number$() pulls harder and runs out sooner. $(l)A lower one$() goes faster.$(br2)Each gear should start where the last one runs out. Too far apart, and the revs drop off the engine's power. Too close, and you're always shifting.$(br2)The ring and pinion changes $(l)all$() of them at once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How strong:$() every part is good for so many horsepower, and low gears twist harder. Ask too much and a gear $(l)strips$(), or a driveshaft snaps. A stripped gear is just gone. With anything else broken, the car stays put until you've changed it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The clutch$() slips if the engine's too much for it, and wears as it does. Dropping it with the revs up is quick, and hard on everything behind it.$(br2)$(l)Synchros$() wear when you grind them. $(l)Dog rings$() don't mind, and need no clutch, but they clank. See $(l:custom/shifting)Shifting for Yourself$(/l)."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/gearcase_5"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/gearcase_5_built"
+    }
+  ]
+}

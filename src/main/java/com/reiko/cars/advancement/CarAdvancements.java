@@ -29,7 +29,9 @@ import java.util.UUID;
  * {@code job_tow}...). For drifting: {@code sideways} (any drift), {@code drift} (what it scored), {@code drift_links} (how many times it swung over) and
  * {@code doughnuts}. For custom cars: {@code first_part}, {@code built_by_hand}, {@code class_points} (what a finished one
  * scores), {@code rust_bucket} (finished, and in the lowest class), {@code nitrous}, {@code part_fell_off}, {@code engine_builder}
- * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made). For
+ * (put one together on a stand), {@code blown_engine}, {@code dyno} (measured one) and {@code dyno_power} (what it made); {@code gearbox_builder},
+ * {@code driveline_builder} and {@code axle_builder} (the same, on a stand), {@code own_ratio} and {@code own_final} (cut a gear), {@code stripped_gear} and
+ * {@code snapped_driveline}; {@code wired_engine}, {@code wrote_map}, {@code dialed_in} (made a twentieth more than the factory's maps do) and {@code engine_knocked}. For
  * custom motorcycles: {@code built_bike} and {@code wheelie}. For custom semis and buses: {@code own_rig} (hitched a semi-trailer to
  * one), {@code sleeper_cab} (slept in one), {@code own_bus} (stopped at a bus stop) and {@code train_horn}. For
  * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For

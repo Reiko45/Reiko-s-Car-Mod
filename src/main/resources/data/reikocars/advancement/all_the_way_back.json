@@ -1,0 +1,52 @@
+{
+  "parent": "reikocars:box_of_cogs",
+  "display": {
+    "icon": {
+      "id": "reikocars:axlehousing_iron"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_the_way_back.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_the_way_back.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gearbox_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "gearbox_builder"
+      }
+    },
+    "driveline_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "driveline_builder"
+      }
+    },
+    "axle_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "axle_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gearbox_builder"
+    ],
+    [
+      "driveline_builder"
+    ],
+    [
+      "axle_builder"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

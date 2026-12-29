@@ -784,6 +784,47 @@ entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
          f'engine on the stand too. What\'s in a rusty one is rusty: use a {I("wire_brush")}.'),
 ], sort=4)
 
+entry('custom', 'gearboxes', 'Building a Gearbox', 'reikocars:gearcase_6', [
+    text(f'A gearbox, a driveline and an axle can be built by hand too, on an {I("engine_stand")}, like ' + L('custom/engines', 'an engine') + '. Then the $(l)gears are yours$() to choose.'
+         '$(br2)Their cases, and all that goes in them, are on the Gearbox page of the ' + L('custom/parts_bench', 'Parts Bench') + '. The ones that come in one piece still work, and never break.'),
+    image('gearbox_stages', 'From an empty case to a five-speed.'),
+    text('$(l)A gearbox:$() the $(l)bearings$(), the $(l)shafts$(), a $(l)pair of gears$() for each speed, the $(l)synchros$() and the $(l)cover$(). On the front go the '
+         '$(l)clutch disc$() and its $(l)pressure plate$().$(br2)It can do without some of its gears. It skips those.'),
+    text('$(l)A driveline:$() a $(l)driveshaft$() and its $(l)joints$(), and a $(l)transfer case$() for one that turns all four wheels.$(br2)$(l)An axle:$() the $(l)carrier$(), which is '
+         'the differential, the $(l)ring and pinion$(), the $(l)axle shafts$() and the $(l)cover$().'),
+    image('axle_build', 'An axle, with its cover still off.'),
+    craft('gear_cutter'),
+    text(f'$(l)Your own ratios:$() hold a pair of gears, or a ring and pinion, and click {USE} on a {I("gear_cutter")}. Choose how many teeth. Each cut takes an iron ingot.$(br2)Gears you '
+         'don\'t cut are whatever the case comes with. They\'re fine.'),
+    image('gear_cutting', 'Twenty teeth turn forty.'),
+    text('$(l)A higher number$() pulls harder and runs out sooner. $(l)A lower one$() goes faster.$(br2)Each gear should start where the last one runs out. Too far apart, and the revs drop '
+         'off the engine\'s power. Too close, and you\'re always shifting.$(br2)The ring and pinion changes $(l)all$() of them at once.'),
+    text('$(l)How strong:$() every part is good for so many horsepower, and low gears twist harder. Ask too much and a gear $(l)strips$(), or a driveshaft snaps. A stripped gear is just '
+         'gone. With anything else broken, the car stays put until you\'ve changed it.'),
+    text('$(l)The clutch$() slips if the engine\'s too much for it, and wears as it does. Dropping it with the revs up is quick, and hard on everything behind it.$(br2)$(l)Synchros$() '
+         'wear when you grind them. $(l)Dog rings$() don\'t mind, and need no clutch, but they clank. See ' + L('custom/shifting', 'Shifting for Yourself') + '.'),
+], sort=4)
+
+entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [
+    text('An $(l)engine computer$() runs a gas or a diesel engine by a $(l)map$() of your own: how much fuel, and when the spark comes, wherever the engine is.$(br2)Get it right and '
+         'there\'s more power for nothing. Get it wrong and there\'s an engine all over the road.'),
+    craft('tuning_laptop', 'plug_in_harness'),
+    text('It goes on the firewall, over the passenger\'s feet. There are three:$(li)$(l)Piggyback$(): clips in, no wires. Small changes to fuel and spark.$(li)$(l)Standalone$(): boost, '
+         'revs, a launch, and it hears knock.$(li)$(l)Race$(): all that, further, and it takes the spark back by itself when it knocks.'),
+    text(f'$(l)Wiring:$() click {USE} on the car with a {I("tuning_laptop")}, or use it in the driver\'s seat. The diagram says which color each wire is and which pin it goes on. Drag it '
+         f'there. Every kind of engine is different.$(br2)In a hurry? A {I("plug_in_harness")} does all ten.'),
+    image('tuning_wires', 'Five done, and one of those is wrong.'),
+    text('$(l)Start$() with $(l)Base Map$(), then $(l)Write to the Car$(). Nothing changes until it\'s written.$(br2)On the $(l)Fuel$() and $(l)Spark$() pages, revs go across and how hard '
+         'it\'s working goes down. Drag over cells to pick them, then scroll, or press + and -. The green square is where the engine is now.'),
+    image('tuning_spark', 'Red corners are where it knocked.'),
+    text('$(l)Spark:$() earlier is stronger, up to a point. Too early and it $(l)knocks$(), like marbles in a can. Boost and low revs make it worse.$(br2)$(l)Fuel:$() more is cooler and '
+         'safer. Much less, with boost, and a piston melts.$(br2)$(l)Boost$() and the $(l)rev limit$() go up too. The parts have to be up to it.'),
+    text('Nobody can tell you what an engine wants. Change a little, and run it on ' + L('custom/dyno', 'the Dyno') + ': red along the bottom of the graph is knock.$(br2)When it does blow, the $(l)Log$() page has '
+         'the last thing the computer saw. Fix the engine on a stand and try again.'),
+    text(f'$(l)Launch control:$() set it on the Limits page. Shifting for yourself, stopped in first, hold the gas and the brake, and it holds the revs there. Let go of the brake.$(br2)$(l)Files:$() a laptop '
+         'keeps eight tunes, to put in other cars. A map only suits the kind of engine it was made for.'),
+], sort=4)
+
 entry('custom', 'workshop', 'The Lift and the Hoist', 'reikocars:car_lift', [
     text(f'Two machines for a proper garage.$(br2)A {I("car_lift")} raises a car over your head, to work on what\'s under it. Bolts turn '
          f'$(l)twice as fast$() on a car that\'s up.$(br2)An {I("engine_hoist")} swings a whole engine out of a car in one go, or into one, with '
@@ -876,6 +917,8 @@ entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
     text('Watch the bars. $(l)Pressure$() is how hard the engine\'s pushed, against what its weakest part can hold. $(l)Knock$() is the fuel '
          'going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the '
          'dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off.'),
+    text('Red along the bottom of the graph is where it knocked.$(br2)An engine with ' + L('custom/computers', 'a computer') + ' has its fuel, its spark and usually its boost set from a Tuning Laptop '
+         'instead. An axle ' + L('custom/gearboxes', 'you built') + ' has whatever gears you cut for it.'),
     image('dyno_heights', 'Pumped up, as it came, and let down.'),
 ], sort=5)
 

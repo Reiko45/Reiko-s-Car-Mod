@@ -1,11 +1,12 @@
 package com.reiko.cars.custom;
 
-import com.mojang.datafixers.util.Function6;
+import com.mojang.datafixers.util.Function7;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.tune.EngineTune;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,10 +19,12 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A part on a car: how well it's made, how many of its bolts are tight, its paint (a {@link Paint}, for the parts that take any), and how rusty
  * it is (see {@link Rust}). An engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a
- * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}). One made by hand in a machine shop has its
- * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in.
+ * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}); for a gear, that's how many teeth it's been cut with, and for a
+ * clutch, how worn it is (see the gears package). One made by hand in a machine shop has its
+ * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in; and an
+ * engine computer has a {@code tune} in it.
  */
-public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover) {
+public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover, EngineTune tune) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
@@ -37,9 +40,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
             Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color),
             Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust),
+            Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting),
             Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft)
-    ).apply(instance, (Function6<CustomPart, Grade, Integer, Integer, Integer, Craft, Fitted>) (part, grade, bolts, color, rust, craft) ->
-            new Fitted(part, grade, bolts, color, rust, Build.EMPTY, 0, craft)));
+    ).apply(instance, (Function7<CustomPart, Grade, Integer, Integer, Integer, Integer, Craft, Fitted>) (part, grade, bolts, color, rust, setting, craft) ->
+            new Fitted(part, grade, bolts, color, rust, Build.EMPTY, setting, craft)));
 
     // (A build is made of these, so its own codec isn't there yet when this one's made.)
     static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -52,11 +56,18 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                     : java.util.Optional.of(fitted.inside)),
             Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting),
             Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft),
-            Upholstery.CODEC.optionalFieldOf("cover").forGetter(fitted -> java.util.Optional.ofNullable(fitted.cover))
-    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover) ->
-            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null))));
+            Upholstery.CODEC.optionalFieldOf("cover").forGetter(fitted -> java.util.Optional.ofNullable(fitted.cover)),
+            EngineTune.CODEC.optionalFieldOf("tune", EngineTune.NEW).forGetter(Fitted::tune)
+    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover, tune) ->
+            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null), tune)));
 
-    static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of(Fitted::write, buffer -> read(buffer, Build.EMPTY, 0));
+    static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
+        buffer.writeByte(fitted.setting);
+        write(buffer, fitted);
+    }, buffer -> {
+        int setting = buffer.readByte();
+        return read(buffer, Build.EMPTY, setting);
+    });
 
     static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
         buffer.writeByte(fitted.setting);
@@ -83,12 +94,16 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                 Upholstery.STREAM_CODEC.encode(buffer, fitted.cover);
             }
         }
+        if (fitted.part.isComputer()) {
+            EngineTune.STREAM_CODEC.encode(buffer, fitted.tune);
+        }
     }
 
     private static Fitted read(ByteBuf buffer, Build inside, int setting) {
         CustomPart part = CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1));
         return new Fitted(part, Grade.STREAM_CODEC.decode(buffer), VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), buffer.readByte(), inside, setting,
-                buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null);
+                buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null,
+                part.isComputer() ? EngineTune.STREAM_CODEC.decode(buffer) : EngineTune.NEW);
     }
 
     public Fitted {
@@ -100,13 +115,18 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         }
         // (Tires don't: what's left of them is in the car's condition.)
         rust = part.kind() == PartKind.TIRE ? Rust.CLEAN : Rust.clamp(rust);
-        if (!part.isBlock()) {
+        if (!part.takesParts()) {
             inside = Build.EMPTY;
         }
         setting = Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
         if (cover != null && (!part.isCovered() || cover.equals(part.cover()))) {
             cover = null;
         }
+        tune = part.isComputer() ? tune : EngineTune.NEW;
+    }
+
+    public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover) {
+        this(part, grade, bolts, color, rust, inside, setting, craft, cover, EngineTune.NEW);
     }
 
     public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft) {
@@ -161,15 +181,15 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     public Fitted withRust(int rust) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     /** With no more rust than {@code most} on it, or on anything in it. */
@@ -183,20 +203,25 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withInside(Build inside) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     public Fitted withSetting(int setting) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     public Fitted withCraft(Craft craft) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     /** Covered in {@code cover}; null for what it came in. */
     public Fitted withCover(@Nullable Upholstery cover) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
+    }
+
+    /** With {@code tune} in it, for an engine computer. */
+    public Fitted withTune(EngineTune tune) {
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune);
     }
 
     /** What it's covered in: what somebody's sewn for it, or what it came in; or null if it isn't upholstered at all. */
@@ -217,23 +242,34 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     /** How well it's made, against a stock one off the bench: its grade, and the hand that made it. */
-    float made() {
+    public float made() {
         return grade.quality * craft.level().quality;
     }
 
     /** How fast it wears, against a stock one off the bench. */
-    float wear() {
+    public float wear() {
         return grade.wear * craft.level().wear;
     }
 
     /** How well it does its job, against a clean stock one: for how well it's made, and how rusty it is. */
-    float quality() {
+    public float quality() {
         return made() * Rust.quality(rust);
     }
 
     /** Its number called {@code name}, better or worse for how well it's made and how rusty it is. */
     public float good(String name) {
         return part.stat(name) * quality();
+    }
+
+    /** Its number called {@code name}; for a gearbox, a driveline or an axle that's built up by hand, with what's in it added on. */
+    public float stat(String name) {
+        float sum = part.stat(name);
+        if (part.isCase()) {
+            for (Fitted in : inside.fitted()) {
+                sum += in.part.stat(name);
+            }
+        }
+        return sum;
     }
 
     /** What it weighs, in kilograms, with everything in it. (What's in a big engine is bigger than what's in a small one.) */

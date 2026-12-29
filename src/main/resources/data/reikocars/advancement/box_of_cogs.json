@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:gearcase_6"
+    },
+    "title": {
+      "translate": "advancements.reikocars.box_of_cogs.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.box_of_cogs.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gearbox_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "gearbox_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gearbox_builder"
+    ]
+  ]
+}

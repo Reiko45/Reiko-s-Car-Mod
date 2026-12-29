@@ -157,13 +157,13 @@ PARTS = {
     "tail_sled_short": ("Short Sled Tail", 2, "1 iron, 1 slime", dict(drag=-.02, fits=SLED), "Cut off just behind the seat. Follow at a distance."),
     "canopy_sheet": ("Buggy Roof Panel", 5, "4 iron", dict(drag=.01, fits=BUGGY), "A sheet of aluminum between you and the sun."),
     "canopy_surrey": ("Fringed Surrey Top", 4, "3 wool, 1 iron, 2 string", dict(drag=.05, fits=BUGGY), "Striped, with a fringe. Play something on a ukulele."),
-    "screen_low": ("Low Smoked Screen", 1, "1 glass, 1 black", dict(drag=-.03, fits=TALL), "Just enough to duck behind."),
-    "screen_tall": ("Tall Windscreen", 3, "2 glass, 1 nugget", dict(drag=-.02, fits=TALL), "Keeps your chin warm."),
-    "screen_wrap": ("Wraparound Screen", 2, "2 glass, 1 slime", dict(drag=-.05, fits=TALL), "Curved right round your hands."),
-    "carrier_racks": ("Cargo Racks", 9, "5 iron", dict(rows=1, drag=.02, carry=.05, fits=TALL), "Tube racks to tie things to. A row of storage."),
-    "carrier_box": ("Cargo Box", 13, "3 iron, 1 chest, 1 slime", dict(rows=2, drag=.04, fits=TALL), "A lockable plastic trunk. Two rows of storage."),
-    "carrier_cooler": ("Cooler", 6, "1 white, 2 slime, 1 chest", dict(rows=1, drag=.03, fits=TALL), "Keeps lunch cold, or a fish. A row of storage."),
-    "carrier_cans": ("Jerrycan Rack", 9, "4 iron, 1 bucket, 1 red", dict(spare=2, drag=.03, fits=TALL), "Two full cans. Another two buckets of fuel before you walk."),
+    "flyscreen_low": ("Low Smoked Screen", 1, "1 glass, 1 black", dict(drag=-.03, fits=TALL), "Just enough to duck behind."),
+    "flyscreen_tall": ("Tall Windscreen", 3, "2 glass, 1 nugget", dict(drag=-.02, fits=TALL), "Keeps your chin warm."),
+    "flyscreen_wrap": ("Wraparound Screen", 2, "2 glass, 1 slime", dict(drag=-.05, fits=TALL), "Curved right round your hands."),
+    "cargo_racks": ("Cargo Racks", 9, "5 iron", dict(rows=1, drag=.02, carry=.05, fits=TALL), "Tube racks to tie things to. A row of storage."),
+    "cargo_box": ("Cargo Box", 13, "3 iron, 1 chest, 1 slime", dict(rows=2, drag=.04, fits=TALL), "A lockable plastic trunk. Two rows of storage."),
+    "cargo_cooler": ("Cooler", 6, "1 white, 2 slime, 1 chest", dict(rows=1, drag=.03, fits=TALL), "Keeps lunch cold, or a fish. A row of storage."),
+    "cargo_cans": ("Jerrycan Rack", 9, "4 iron, 1 bucket, 1 red", dict(spare=2, drag=.03, fits=TALL), "Two full cans. Another two buckets of fuel before you walk."),
     "whip_flag": ("Whip Flag", 1, "1 iron, 1 string, 1 yellow", dict(), "So people see you coming over the dune."),
     "whip_led": ("Lighted Whip", 1, "1 iron, 1 glowstone, 1 redstone, 1 glass", dict(lit=1), "The same for after dark. Dye it for the color of the light."),
     "wing_buggy": ("Buggy Wing", 7, "5 iron, 1 coal", dict(press=.08, drag=.08, fits=BUGGY), "Up on two struts. It does more than you'd think."),
@@ -195,7 +195,7 @@ def share(parts):
 
 # What an id starts with, where a car's or a motorcycle's part doesn't start the same: the kind of part that is to the game. What a
 # snowmobile has goes in the slots of what comes nearest: a ski for a wheel, its runner for a tire, and its track for a tank's.
-KINDS = {"arms": "suspension", "swing": "suspension", "stem": "steering", "final": "drivetrain", "nose": "front", "bucket": "seats", "canopy": "roof", "screen": "windshield", "carrier": "roof_extra",
+KINDS = {"arms": "suspension", "swing": "suspension", "stem": "steering", "final": "drivetrain", "nose": "front", "bucket": "seats", "canopy": "roof", "flyscreen": "windshield", "cargo": "roof_extra",
          "whip": "spoiler", "wing": "spoiler", "ski": "rim", "runner": "tire", "skid": "rollers", "snowtrack": "track"}
 
 # What a page of each kind is called, for these.

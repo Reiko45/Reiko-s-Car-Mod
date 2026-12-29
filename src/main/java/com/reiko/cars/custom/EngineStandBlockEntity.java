@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.custom.PartPicker.Spot;
+import com.reiko.cars.gears.Cases;
 import com.reiko.cars.registry.ModBlockEntities;
 import com.reiko.cars.registry.ModDataComponents;
 import java.util.List;
@@ -75,7 +76,10 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     @Nullable
     public Component refusal(ItemStack stack) {
         CustomPart part = CustomPartItem.of(stack);
-        if (part == null || part.kind() != PartKind.ENGINE) {
+        if (part == null || part.kind() != PartKind.ENGINE && !part.isCase()) {
+            if (part != null && Cases.isWhole(part)) {
+                return Component.translatable("custom.reikocars.one_piece", part.displayName());
+            }
             return engine == null ? Component.translatable("custom.reikocars.stand_wants_block") : Component.translatable("custom.reikocars.not_in_engine", part == null
                     ? stack.getHoverName() : part.displayName());
         }
@@ -87,7 +91,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
 
     /** Puts the engine in {@code stack} on it: one in one piece is opened up. */
     public void put(ItemStack stack) {
-        Fitted put = CustomPartItem.fitted(stack, PartKind.ENGINE.bolts);
+        Fitted put = CustomPartItem.fitted(stack, CustomPartItem.of(stack).kind().bolts);
         engine = Engines.opened(put);
         condition = stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F);
         service = stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW);
@@ -195,12 +199,14 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     /** Where the engine is, with its back against the post. */
     public Spot spot(float partialTick) {
         Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
-        double pixel = SCALE / 16.0;
+        boolean small = engine != null && engine.part().isCase();
+        double pixel = SCALE * (small ? 1.3 : 1.0) / 16.0;
+        boolean about = small && engine.part().kind() == PartKind.DIFFERENTIAL; // (an axle's open at the back)
         FrameKind.EngineSize size = engine == null ? null : FrameKind.engine(engine.part());
         // Its back at the plate, whatever its length; and its crank in line with the pivot.
         double ahead = (size == null ? 0.0 : size.half() * pixel) - BACK;
         Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(facing.getStepX() * ahead, HEIGHT, facing.getStepZ() * ahead);
-        return new Spot(at, facing.toYRot(), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, AXIS);
+        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, about ? 0.0F : AXIS);
     }
 
     /** How high the crank is in an engine's own shape, in its pixels. */
@@ -242,7 +248,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     @Override
     @Nullable
     public PartSlot slotFor(CustomPart part, Vec3 from, Vec3 way) {
-        PartSlot slot = PartSlot.of(part.kind()).getFirst();
+        PartSlot slot = engine == null ? PartSlot.of(part.kind()).getFirst() : Cases.slotFor(engine, part);
         return slot.isInside() ? slot : null;
     }
 
@@ -333,7 +339,13 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     public void worked(Player player) {
         if (engine != null && Engines.isFinished(engine)) {
             player.displayClientMessage(Component.translatable("custom.reikocars.engine_ready", Engines.name(engine)), true);
-            if (player instanceof ServerPlayer builder) {
+            if (player instanceof ServerPlayer builder && engine.part().isCase()) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, switch (engine.part().kind()) {
+                    case TRANSMISSION -> "gearbox_builder";
+                    case DRIVETRAIN -> "driveline_builder";
+                    default -> "axle_builder";
+                });
+            } else if (player instanceof ServerPlayer builder) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "engine_builder");
                 if (Engines.isMotor(engine.part())) {
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "motor_builder");

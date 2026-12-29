@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.gears.Cases;
 import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
@@ -320,6 +321,12 @@ public final class Layout {
         return fitted == null ? 0.0F : fitted.part().stat("lift") + fitted.setting() * Dial.HEIGHT_STEP;
     }
 
+    /** Whether it's only its front wheels that are driven. */
+    private boolean isFrontDriven() {
+        CustomPart drive = build.part(PartSlot.DRIVETRAIN);
+        return drive != null && drive.isFrontDrive();
+    }
+
     /** The pieces of what's in {@code slot}, or of the frame, for null. */
     private List<Piece> pieces(@Nullable PartSlot slot) {
         return pieces.stream().filter(piece -> piece.slot == slot).toList();
@@ -390,6 +397,21 @@ public final class Layout {
                     float[] offset = onEngine(FrameKind.engine(engine), part, build.has(PartSlot.BOOST, "supercharger_roots"));
                     float turn = at.turned() ? -1.0F : 1.0F;
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, offset[0] * turn, offset[1], offset[2] * turn));
+                    if (part.isCase()) {
+                        Place behind = new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, at.mirrored(), at.turned());
+                        out.addAll(outside(slot, fitted, behind, Rides.BODY));
+                    }
+                }
+            }
+            case DRIVETRAIN -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                for (PartSlot in : List.of(PartSlot.PROP_SHAFT, PartSlot.TRANSFER_CASE)) {
+                    Fitted fits = fitted.inside().get(in);
+                    if (fits != null && !part.isFrontDrive()) { // (the front ones' shafts are too short to tell apart)
+                        for (Place place : frame.places(slot.id())) {
+                            out.add(new Piece(slot, in, fits, PartMesh.of(fits.part().id(), place.model()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                        }
+                    }
                 }
             }
             case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
@@ -412,7 +434,7 @@ public final class Layout {
             case ASSIST_MOTOR -> {
                 CustomPart engine = build.part(PartSlot.ENGINE);
                 if (part.stat("across") > 0.0F) {
-                    boolean front = !build.has(PartSlot.DRIVETRAIN, "drive_front");
+                    boolean front = !isFrontDriven();
                     for (Place place : frame.places(part.id() + (front ? "_front" : "_rear"))) {
                         out.add(piece(slot, fitted, part.id(), place, front ? Rides.FRONT_AXLE : Rides.REAR_AXLE, Math.signum(place.x()) * wide, 0, 0));
                     }
@@ -422,8 +444,13 @@ public final class Layout {
                 }
             }
             case DIFFERENTIAL -> {
-                boolean front = build.has(PartSlot.DRIVETRAIN, "drive_front");
+                boolean front = isFrontDriven();
                 all(out, slot, fitted, part.id(), front ? "front_differential" : slot.id(), front ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+                if (part.isCase()) {
+                    for (Place place : frame.places(front ? "front_differential" : slot.id())) {
+                        out.addAll(outside(slot, fitted, place, front ? Rides.FRONT_AXLE : Rides.REAR_AXLE));
+                    }
+                }
             }
             case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), slot == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
             case STEERING -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
@@ -830,8 +857,22 @@ public final class Layout {
 
     /** {@code fitted}, at {@code in} in {@code engine} (or in any, if that's null). */
     private static Piece inside(PartSlot slot, PartSlot in, @Nullable Fitted engine, Fitted fitted, Place at) {
-        String model = engine == null ? "one" : Engines.model(engine.part(), fitted.part());
-        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z(), at, Rides.BODY, -1, false);
+        String model = engine == null ? "one" : fitted.part().kind() == PartKind.GEAR_PAIR ? Cases.gearModel(engine.part(), in, fitted) : Engines.model(engine.part(), fitted.part());
+        float along = engine == null ? 0.0F : Cases.along(engine.part(), in);
+        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z() + along, at, Rides.BODY, -1, false);
+    }
+
+    /** What shows from outside of what's in a gearbox or an axle, in a car: only its cover, and what's under that if it hasn't got one. */
+    private static List<Piece> outside(PartSlot slot, Fitted built, Place at, Rides rides) {
+        List<Piece> out = new ArrayList<>();
+        for (PartSlot in : built.inside().slots()) {
+            PartSlot over = Cases.over(in);
+            if (in.kind == PartKind.GEAR_COVER || in.kind == PartKind.DIFF_COVER || over != null && !built.inside().has(over)) {
+                Piece piece = inside(slot, in, built, built.inside().get(in), at);
+                out.add(new Piece(slot, in, piece.fitted, piece.mesh, piece.x, piece.y, at.turned() ? 2.0F * at.z() - piece.z : piece.z, at, rides, -1, false));
+            }
+        }
+        return out;
     }
 
     /** Whether what's at {@code slot} in an engine in a car can be seen at all. */

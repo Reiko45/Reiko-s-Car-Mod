@@ -174,6 +174,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     private final OpenState open = new OpenState(this);
     private final com.reiko.cars.service.Servicing servicing = new com.reiko.cars.service.Servicing(this);
+    /** What driving does to a gearbox, a driveline and an axle built up by hand. */
+    private final com.reiko.cars.gears.DrivelineWear driveline = new com.reiko.cars.gears.DrivelineWear(this);
     private com.reiko.cars.service.Symptoms symptoms;
     private com.reiko.cars.service.Service symptomsOf;
     private Build symptomsOn;
@@ -1064,8 +1066,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (carType().isToy()) {
             CustomPart rack = build().part(PartSlot.ROOF_EXTRA);
             return switch (rack == null ? "" : rack.id()) {
-                case "carrier_box" -> "container.reikocars.cargo_box";
-                case "carrier_cooler" -> "container.reikocars.cooler";
+                case "cargo_box" -> "container.reikocars.cargo_box";
+                case "cargo_cooler" -> "container.reikocars.cooler";
                 default -> "container.reikocars.cargo_racks";
             };
         }
@@ -1279,7 +1281,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         } else if (gearbox.byHand() && !(blips && Math.abs(displaySpeed()) < 0.02)) {
             revs.set(Math.max(engine.idle * 0.7, gearbox.revs() * engine.redline), gearbox.isGasDown());
         } else {
-            revs.tick(new com.reiko.cars.sound.Revs.Car(engine.idle, engine.redline, stats().ratios, Math.max(0.1, topGear()), eager), displaySpeed(), blips);
+            revs.tick(new com.reiko.cars.sound.Revs.Car(engine.idle, engine.redline, stats().ratios, Math.max(0.1, topGear()), eager, stats().box.steps()), displaySpeed(), blips);
         }
     }
 
@@ -2058,8 +2060,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** Its gearbox, fitted to what's in it now: its driver's client works it, and everyone else's follows it. */
     public Gearbox gearbox() {
-        BuildStats stats = stats();
-        gearbox.fit(stats.gears, stats.sequential, stats.balky, stats.quick);
+        gearbox.fit(stats().box);
         return gearbox;
     }
 
@@ -2128,6 +2129,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         Gearbox.Event what = Gearbox.Event.values()[event];
         gearNoise(player, what);
         int gear = gearbox.gear();
+        driveline.on(what);
         switch (what) {
             case SHIFTED -> {
                 // Up through all of them, one after another, with your own foot on the clutch.
@@ -2142,7 +2144,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                     setCharge(charge - 0.01F);
                 }
             }
-            case SPUN -> {
+            case SPUN, DROPPED -> {
                 CarCondition worn = condition();
                 setCondition(worn.with(Part.TIRES, worn.tires() - 0.002F * (float) CarsConfig.get(CarsConfig.WEAR)));
                 smokeTires();
@@ -2596,7 +2598,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case GROUND -> ModSounds.GEAR_GRIND.get();
             case STALLED -> ModSounds.STALL.get();
             case CRANKED -> ModSounds.ENGINE_START.get();
-            case SPUN -> ModSounds.BRAKE_SQUEAL.get();
+            case SPUN, DROPPED -> ModSounds.BRAKE_SQUEAL.get();
             case OVER_REVVED -> ModSounds.OVER_REV.get();
         };
         float volume = event == Gearbox.Event.SHIFTED || event == Gearbox.Event.REFUSED ? 0.45F : 0.8F;
@@ -2798,6 +2800,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         servicing.tick(blocks, running && !electricDrive.isSilent(), boosting);
         electricDrive.tick(blocks, running);
+        driveline.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         if (isPlowDown() && driver() != null) {
             plow.tick(driver());
@@ -2819,27 +2822,53 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             shakeLoose(blocks);
             if (running && !electricDrive.isSilent()) {
                 double load = Math.min(1.0, blocks / Math.max(0.1, stats.topSpeed * CarsConfig.get(CarsConfig.SPEED)));
+                hearEngine(gearbox.byHand() ? gearbox.isGasDown() ? gearbox.revs() : 0.0 : load < 0.3 ? 0.0 : 0.45 + 0.55 * random.nextDouble());
                 strainEngine(0.05 * load * load);
             }
         }
     }
 
     /**
-     * An engine making more than the weakest part in it takes may break it: {@code chance} is how likely that is this time, for each
-     * whole part too much. True if it did.
+     * An engine making more than the weakest part in it takes may break it, and so may one that's been tuned badly: {@code chance} is how likely that is this
+     * time, for each whole part too much. True if it did.
      */
     public boolean strainEngine(double chance) {
-        EnginePower engine = stats().engine;
-        if (!engine.isOverstrained() || !CarsConfig.get(CarsConfig.ENGINE_FAILURES) || random.nextDouble() >= (engine.strain - EnginePower.BREAKS) * chance) {
+        EnginePower.Risk risk = stats().engine.risk();
+        if (risk == null || !CarsConfig.get(CarsConfig.ENGINE_FAILURES) || random.nextDouble() >= risk.over() * chance) {
             return false;
         }
-        blowEngine();
+        Engines.blow(this, this, stats().engine, risk);
         return true;
     }
 
     /** Something in the engine lets go. */
     public void blowEngine() {
-        Engines.blow(this, this, stats().engine);
+        EnginePower engine = stats().engine;
+        Engines.blow(this, this, engine, engine.managed == null ? null : new EnginePower.Risk(1.0, null, EnginePower.Cause.REVS, engine.redline * 1.3));
+    }
+
+    /**
+     * What there is to hear of an engine working hard at {@code revs} of its redline: whether it's knocking. A computer with a sensor for that writes down
+     * where on its maps it was.
+     */
+    public void hearEngine(double revs) {
+        EnginePower engine = stats().engine;
+        double rpm = revs * engine.redline;
+        if (revs < 0.1 || engine.knockAt(rpm) <= 1.0) {
+            return;
+        }
+        level().playSound(null, getX(), getY() + 0.6, getZ(), ModSounds.KNOCK.get(), SoundSource.NEUTRAL, (float) Math.min(1.0, 0.35 + engine.knockAt(rpm) - 1.0), 0.94F + random.nextFloat() * 0.12F);
+        Fitted computer = build().get(PartSlot.ENGINE_COMPUTER);
+        if (computer == null || engine.managed == null) {
+            return;
+        }
+        if (driver() != null) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "engine_knocked");
+        }
+        long heard = computer.tune().heard() | 1L << com.reiko.cars.tune.Table.nearest(engine.mapAt(rpm), engine.loadAt(rpm));
+        if (computer.part().stat("hears") > 0.0F && heard != computer.tune().heard()) {
+            setBuild(build().with(PartSlot.ENGINE_COMPUTER, computer.withTune(computer.tune().withHeard(heard))));
+        }
     }
 
     @Nullable

@@ -182,6 +182,12 @@ public final class Build {
         return scrubbed(Rust.CLEAN);
     }
 
+    /** With nothing in its gearbox worn, and nothing in its engine's computer but what somebody set. */
+    Build unworn() {
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().unworn()).withTune(fitted.tune().asPlan())
+                .withSetting(slot == PartSlot.CLUTCH || slot == PartSlot.SYNCHROS ? 0 : fitted.setting())));
+    }
+
     /** With no more rust than {@code most} on any of it, or in its engine. */
     Build scrubbed(int most) {
         return worstRust() <= most ? this : change(own -> own.replaceAll((slot, fitted) -> fitted.scrubbed(most)));

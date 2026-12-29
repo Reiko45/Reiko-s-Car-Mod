@@ -297,6 +297,9 @@ def variants(kind):
     if kind == "motor":
         import custom_electric
         return {"one": None} | custom_electric.MOTORS
+    if kind in ("gearcase", "teeth", "drive"):  # for each length of gearbox, with each lot of teeth, or in each frame; and as they are on the stand
+        import custom_gears
+        return {"gearcase": custom_gears.LENGTHS, "teeth": custom_gears.GEARS, "drive": {"one": None} | D.FRAMES}[kind]
     if kind == "ready":
         import restomods
         return {id: id for id in restomods.TYPES}
@@ -313,7 +316,7 @@ def make(id, kind, fn, variant, **k):
     m = Part(id)
     arg = variants(kind)[variant]
     kind = kind.partition(":")[0]
-    m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
+    m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind not in ("frame", "drive") else None)
     if kind != "rear" or id in ("rear_panel", "rear_wagon"):
         m.hole = D.HOLES.get((kind, variant))
     m.wells = D.wheel_rooms(id, kind, variant)
@@ -455,6 +458,7 @@ def sizes():
     import custom_trailers
     custom_trailers.sizes()
     import custom_extras
+    import custom_gears
     import custom_mech
     import custom_wild
     import custom_sound
@@ -493,7 +497,7 @@ def sizes():
         if skid:
             frames[t.id]["tracks"] = {"skid": skid.loop()}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()}}
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in custom_gears.SIZES.items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

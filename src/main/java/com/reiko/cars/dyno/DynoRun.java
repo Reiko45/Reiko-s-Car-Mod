@@ -8,9 +8,9 @@ import net.minecraft.nbt.CompoundTag;
 /**
  * What a car made on a dyno, from ticking over to its redline: horsepower at the wheels, past the fuel pump, the gearbox and the
  * drivetrain, with the engine as worn as it was. {@code power} is at even steps of the revs, from none; {@code reached} is how many
- * of them it got to before it was stopped, or something broke.
+ * of them it got to before it was stopped, or something broke; {@code knock} is how near to knocking it was at each: over 1, it did.
  */
-public record DynoRun(String car, float redline, float idle, float[] power, int reached, boolean blew, float engine) {
+public record DynoRun(String car, float redline, float idle, float[] power, float[] knock, int reached, boolean blew, float engine) {
     public static final int POINTS = 61;
     /** Torque in Nm is this much horsepower, over the revs a minute. */
     private static final float NM = 7121.0F;
@@ -21,17 +21,19 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
         double worn = car.condition().power() * car.symptoms().power;
         double through = stats.horsepower <= 0.0 ? 0.0 : stats.wheelPower / Math.min(stats.horsepower, stats.passes); // less the drivetrain's share
         float[] power = new float[POINTS];
+        float[] knock = new float[POINTS];
         for (int i = 0; i < POINTS; i++) {
+            knock[i] = (float) stats.engine.knockAt(stats.engine.redline * i / (POINTS - 1.0));
             double engine = stats.engine.power(stats.engine.redline * i / (POINTS - 1.0)) * worn;
             power[i] = (float) (Math.min(engine, stats.passes) * through);
         }
-        return new DynoRun(car.getDisplayName().getString(64), (float) stats.engine.redline, (float) stats.engine.idle, power, POINTS, false,
+        return new DynoRun(car.getDisplayName().getString(64), (float) stats.engine.redline, (float) stats.engine.idle, power, knock, POINTS, false,
                 (float) (stats.horsepower * worn));
     }
 
     /** It, stopped at {@code share} of its redline. */
     public DynoRun cut(double share, boolean blew) {
-        return new DynoRun(car, redline, idle, power, Math.min(reached, Math.max(1, (int) (share * (POINTS - 1)) + 1)), blew, engine);
+        return new DynoRun(car, redline, idle, power, knock, Math.min(reached, Math.max(1, (int) (share * (POINTS - 1)) + 1)), blew, engine);
     }
 
     public float rpm(int point) {
@@ -45,6 +47,16 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
 
     public float torque(int point) {
         return point <= 0 ? 0.0F : power[point] * NM / rpm(point);
+    }
+
+    /** Whether it knocked anywhere, as far as it got. */
+    public boolean knocked() {
+        for (int i = first(); i < reached; i++) {
+            if (knock[i] > 1.0F) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Where it made the most power, or -1 if it never got going. */
@@ -79,7 +91,7 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
 
     // ---- saved, and sent to clients, in tenths of a horsepower ----
 
-    CompoundTag save() {
+    public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Car", car);
         tag.putFloat("Redline", redline);
@@ -87,6 +99,9 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
         int[] tenths = new int[power.length];
         Arrays.setAll(tenths, i -> Math.round(power[i] * 10.0F));
         tag.putIntArray("Power", tenths);
+        int[] hundredths = new int[knock.length];
+        Arrays.setAll(hundredths, i -> Math.round(knock[i] * 100.0F));
+        tag.putIntArray("Knock", hundredths);
         tag.putInt("Reached", reached);
         tag.putBoolean("Blew", blew);
         tag.putFloat("Engine", engine);
@@ -95,16 +110,19 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
 
     /** The one in {@code tag}, or null if there isn't one that makes sense. */
     @org.jetbrains.annotations.Nullable
-    static DynoRun load(CompoundTag tag) {
+    public static DynoRun load(CompoundTag tag) {
         int[] tenths = tag.getIntArray("Power");
         if (tenths.length != POINTS || !(tag.getFloat("Redline") > 0.0F)) {
             return null;
         }
+        int[] hundredths = tag.getIntArray("Knock"); // (there's none in one from an older version)
         float[] power = new float[POINTS];
+        float[] knock = new float[POINTS];
         for (int i = 0; i < POINTS; i++) {
+            knock[i] = hundredths.length == POINTS ? hundredths[i] / 100.0F : 0.0F;
             power[i] = Math.max(0, tenths[i]) / 10.0F;
         }
-        return new DynoRun(tag.getString("Car"), tag.getFloat("Redline"), tag.getFloat("Idle"), power, Math.clamp(tag.getInt("Reached"), 1, POINTS),
+        return new DynoRun(tag.getString("Car"), tag.getFloat("Redline"), tag.getFloat("Idle"), power, knock, Math.clamp(tag.getInt("Reached"), 1, POINTS),
                 tag.getBoolean("Blew"), tag.getFloat("Engine"));
     }
 }

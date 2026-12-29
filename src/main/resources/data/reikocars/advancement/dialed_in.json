@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:hello_engine",
+  "display": {
+    "icon": {
+      "id": "reikocars:ecu_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dialed_in.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dialed_in.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dialed_in": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dialed_in"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dialed_in"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

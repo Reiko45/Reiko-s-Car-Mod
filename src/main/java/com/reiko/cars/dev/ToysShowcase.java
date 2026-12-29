@@ -48,14 +48,14 @@ final class ToysShowcase {
     /** What none of the ready-made ones have on them. */
     private static final One[] MIXES = {
         One.of(CarType.QUAD_FRAME, 0xE8E4DA, "pack_quad engine_hub_motor -TRANSMISSION swing_quad_race rim_quad_carbon tire_quad_studded saddle_quad underglow_bike_neon#36C5F0 guard_belly"),
-        One.of(CarType.UTILITY_QUAD_FRAME, 0xC2410C, "tank_desert rim_quad_turbine#C9CED6 tire_quad_worn carrier_box nose_quad_sport whip_led#43D65B"),
+        One.of(CarType.UTILITY_QUAD_FRAME, 0xC2410C, "tank_desert rim_quad_turbine#C9CED6 tire_quad_worn cargo_box nose_quad_sport whip_led#43D65B"),
         One.of(CarType.KART_FRAME, 0x5B2A86, "tank_spun engine_inline_four rim_quad_dish#E0B030 pipes_zoomies"),
         One.of(CarType.YARD_KART_FRAME, 0x2F7D4F, "engine_two_stroke bucket_shell wheel_kart tire_quad_worn lamp_toy_slit"),
-        One.of(CarType.CROSSKART_FRAME, 0xF2B51D, "engine_flat_four nose_buggy_beach screen_wrap wing_buggy pipes_twin rim_quad_carbon"),
-        One.of(CarType.SANDRAIL_FRAME, 0x1F7A8C, "engine_flat_four intake_pods pipes_quiet screen_tall canopy_sheet tail_buggy_beach whip_led#FF3FA4 underglow_bike_rainbow"),
-        One.of(CarType.BEACH_BUGGY_FRAME, 0xF6D9A8, "engine_sand_v8 canopy_sheet screen_wrap carrier_cooler pipes_zoomies wing_buggy"),
-        One.of(CarType.SLED_FRAME, 0xB3261E, "nose_sled_retro ski_steel runner_ice snowtrack_studded carrier_box screen_wrap skid_race saddle_quad"),
-        One.of(CarType.MOUNTAIN_SLED_FRAME, 0xE03C8A, "ski_race snowtrack_worn turbo_bike nitrous_bike carrier_cooler underglow_bike_neon#8A5CFF screen_tall")};
+        One.of(CarType.CROSSKART_FRAME, 0xF2B51D, "engine_flat_four nose_buggy_beach flyscreen_wrap wing_buggy pipes_twin rim_quad_carbon"),
+        One.of(CarType.SANDRAIL_FRAME, 0x1F7A8C, "engine_flat_four intake_pods pipes_quiet flyscreen_tall canopy_sheet tail_buggy_beach whip_led#FF3FA4 underglow_bike_rainbow"),
+        One.of(CarType.BEACH_BUGGY_FRAME, 0xF6D9A8, "engine_sand_v8 canopy_sheet flyscreen_wrap cargo_cooler pipes_zoomies wing_buggy"),
+        One.of(CarType.SLED_FRAME, 0xB3261E, "nose_sled_retro ski_steel runner_ice snowtrack_studded cargo_box flyscreen_wrap skid_race saddle_quad"),
+        One.of(CarType.MOUNTAIN_SLED_FRAME, 0xE03C8A, "ski_race snowtrack_worn turbo_bike nitrous_bike cargo_cooler underglow_bike_neon#8A5CFF flyscreen_tall")};
 
     private static void clear(ServerLevel level) {
         CARS.forEach(CustomCar::discard);

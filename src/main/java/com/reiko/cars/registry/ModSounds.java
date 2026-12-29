@@ -55,6 +55,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HYDRAULIC = register("car.hydraulic");
     /** The garbage truck's packer crushing a load. */
     public static final Supplier<SoundEvent> COMPACTOR = register("car.compactor");
+    /** A Gear Cutter taking the metal out from between two teeth, and the next two. */
+    public static final Supplier<SoundEvent> GEAR_CUT = register("gear_cutter.cut");
     /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
     public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
     public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");
@@ -72,6 +74,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GEAR_SHIFT = register("car.gear_shift");
     public static final Supplier<SoundEvent> GEAR_GRIND = register("car.gear_grind");
     /** An engine shuddering to a stop, and one being turned a great deal too fast. */
+    /** Something in a gearbox or an axle lets go; and an engine knocking. */
+    public static final Supplier<SoundEvent> GEAR_STRIP = register("car.gear_strip");
+    public static final Supplier<SoundEvent> KNOCK = register("car.knock");
     public static final Supplier<SoundEvent> STALL = register("car.stall");
     public static final Supplier<SoundEvent> OVER_REV = register("car.over_rev");
     /** Air going into a suspension's bags, or out of them; and a hydraulic pump running, and throwing a car in the air. */

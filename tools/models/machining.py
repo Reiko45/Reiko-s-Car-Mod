@@ -284,4 +284,75 @@ def milling_spindle():
     return m
 
 
-MODELS = {f.__name__: f for f in (lathe, lathe_chuck, lathe_carriage, lathe_tool, milling_machine, milling_table, milling_spindle)}
+def toothed(m, c, r, half, teeth, mat, name):
+    """A gear lying flat about `c`: a disc with a tooth at a time round it."""
+    x, y, z = c
+    P.tube(m, T, (x, y - half, z), (x, y + half, z), r * 0.8, mat, 20, name)
+    P.roundel(m, T, (x, y + half + 0.01, z), 1, 1, r * 0.8, mat, name + "_top")
+    for i in range(teeth):
+        a = 2 * math.pi * i / teeth
+        m.rod(T, (x + math.cos(a) * r * 0.76, y, z + math.sin(a) * r * 0.76), (x + math.cos(a) * r, y, z + math.sin(a) * r), (half, r * math.pi / teeth * 0.45), mat, name + "_tooth")
+
+
+def gear_cutter():
+    """A little hobbing machine: a gear lies on its table, and a cutter like a screw turns against its edge, on a slide up the column behind."""
+    m = Block("gear_cutter", "Gear Cutter")
+    # a cabinet with a door, and the tray the chips fall in
+    cab(m, -7.2, 7.2, 0.0, 0.9, -7.0, 7.4, 0.8, M.black, top=False, name="plinth")
+    cab(m, -7.4, 7.4, 0.9, 6.6, -7.2, 7.6, 0.9, GREEN, top=GREEN, name="cabinet")
+    cab(m, -7.46, 7.46, 5.4, 5.8, -7.26, 7.66, 0.92, CREAM, top=False, name="cabinet_stripe")
+    m.box(T, -6.0, 1.5, -7.4, -0.6, 5.0, -7.15, GREEN, name="door")
+    m.box(T, -1.6, 2.8, -7.62, -1.2, 3.9, -7.35, M.chrome, name="door_handle")
+    m.box(T, 0.8, 1.6, -7.35, 5.8, 4.8, -7.15, M.slats((60, 64, 70), (12, 13, 15), size=0.6), name="vent")
+    m.box(T, -7.0, 6.6, -6.8, 7.0, 6.9, 3.4, STEEL, name="tray", split=16)
+    for a, b, c, d in ((-7.0, -6.8, 7.0, -6.4), (-7.0, -6.4, -6.6, 3.4), (6.6, -6.4, 7.0, 3.4)):
+        m.box(T, a, 6.9, b, c, 7.5, d, STEEL, name="tray_edge", split=16)
+    for i, (x, z) in enumerate(((-4.6, -4.6), (-3.8, -5.4), (4.4, -4.9), (3.4, -5.7), (5.2, -2.4), (-5.4, -1.8), (0.4, -5.9), (2.0, -6.0))):
+        with m.placed((0, i * 47, 0), (x, 7.0, z)):
+            m.box(T, x - 0.35, 6.9, z - 0.1, x + 0.35, 7.12, z + 0.1, M.chrome, name="chip")
+    # the table that turns the gear, and the gear on its arbor under a nut
+    z = -2.4
+    P.tube(m, T, (0, 6.9, z), (0, 8.1, z), 2.5, IRON, 20, "table_base")
+    P.tube(m, T, (0, 8.1, z), (0, 8.8, z), 2.1, WAYS, 20, "table")
+    P.roundel(m, T, (0, 8.81, z), 1, 1, 2.1, M.brushed((172, 177, 184), edged=False), "table_top")
+    P.tube(m, T, (0, 8.8, z), (0, 9.7, z), 0.9, IRON, 12, "arbor")
+    toothed(m, (0, 10.3, z), 3.0, 0.62, 16, M.brushed((186, 190, 197), edged=False), "blank")
+    P.tube(m, T, (0, 10.9, z), (0, 11.5, z), 0.8, IRON, 6, "arbor_nut")
+    P.tube(m, T, (0, 11.5, z), (0, 12.1, z), 0.36, M.chrome, 8, "arbor_end")
+    # the column, its slide, and the cutter across it
+    cab(m, -3.6, 3.6, 6.6, 15.2, 3.6, 7.4, 0.8, GREEN, top=GREEN, name="column")
+    cab(m, -3.66, 3.66, 13.9, 14.3, 3.54, 7.46, 0.82, CREAM, top=False, name="column_stripe")
+    for s in (-1, 1):
+        m.box(T, s * 2.2 - 0.5, 7.0, 3.2, s * 2.2 + 0.5, 14.8, 3.7, WAYS, name="column_way")
+    m.box(T, -3.0, 8.6, 2.5, 3.0, 12.6, 3.3, IRON, name="slide")
+    for s in (-1, 1):
+        m.box(T, s * 2.9 - 0.55, 9.1, 0.4, s * 2.9 + 0.55, 11.9, 2.6, GREEN, name="hob_bearing")
+        P.roundel(m, T, (s * 3.47, 10.4, 1.4), 0, s, 0.8, M.chrome, "hob_cap", "hob_cap")
+    P.tube(m, T, (-2.4, 10.4, 1.4), (2.4, 10.4, 1.4), 0.6, M.chrome, 10, "hob_shaft")
+    for i in range(7):
+        P.tube(m, T, (-1.5 + i * 0.5 - 0.16, 10.4, 1.4), (-1.5 + i * 0.5 + 0.16, 10.4, 1.4), 1.12, GOLD, 14, "hob")
+        for s in (-1, 1):
+            P.roundel(m, T, (-1.5 + i * 0.5 + s * 0.17, 10.4, 1.4), 0, s, 1.1, GOLD, "hob_side", "hob_side")
+    P.tube(m, T, (3.4, 10.4, 1.4), (5.6, 10.4, 1.4), 1.15, M.flat((62, 65, 71), 0.05), 14, "hob_motor")
+    P.roundel(m, T, (5.62, 10.4, 1.4), 0, 1, 1.15, CREAM, "hob_motor_cap")
+    m.rod(T, (4.6, 11.4, 1.8), (3.4, 12.6, 4.6), 0.22, M.rubber, "motor_lead")
+    # the wheel that feeds it down, and a hose for the oil
+    handwheel(m, (0, 15.0, 2.6), 1.0, 2, -1, 40)
+    P.tube(m, T, (0, 12.6, 2.9), (0, 14.6, 2.9), 0.3, M.chrome, 8, "slide_screw")
+    m.rod(T, (-3.6, 12.6, 5.0), (-4.2, 12.9, 2.4), 0.24, M.black, "oil_hose")
+    m.rod(T, (-4.2, 12.9, 2.4), (-2.6, 12.2, 0.0), 0.24, M.black, "oil_hose")
+    m.rod(T, (-2.6, 12.2, 0.0), (-1.5, 11.5, -0.3), 0.18, GOLD, "oil_nozzle")
+    # which gear: a box of numbers and its buttons, on a post to one side
+    m.rod(T, (-5.8, 6.9, 5.0), (-5.8, 10.2, 5.0), 0.34, IRON, "box_post")
+    m.box(T, -7.6, 9.8, 3.6, -4.0, 14.4, 5.8, CREAM, name="control_box")
+    face(m, -7.3, -4.3, 11.9, 14.1, 3.56, glow_text("41", 0.25, (255, 122, 60)), "lights", "control_numbers", ao=0)
+    for x, c in ((-6.6, (70, 200, 100)), (-5.0, (206, 40, 32))):
+        P.tube(m, T, (x, 10.8, 3.3), (x, 10.8, 3.6), 0.5, M.flat(c, 0.03), 10, "control_button")
+        P.roundel(m, T, (x, 10.8, 3.28), 2, -1, 0.5, M.flat(c, 0.03), "control_button_face")
+    # what it's cut, on a peg down its side
+    P.tube(m, T, (7.3, 3.2, 1.6), (8.0, 3.2, 1.6), 0.24, M.chrome, 8, "peg")
+    m.ring(T, (7.62, 2.3, 1.6), 0.5, 1.35, 0.2, 14, M.brushed((158, 162, 170), edged=False), 0, "spare", "spare")
+    return m
+
+
+MODELS = {f.__name__: f for f in (lathe, lathe_chuck, lathe_carriage, lathe_tool, milling_machine, milling_table, milling_spindle, gear_cutter)}

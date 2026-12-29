@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/gear_cutter",
+    "particle": "reikocars:block/gear_cutter"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/gear_cutter.obj",
+  "render_type": "minecraft:cutout"
+}

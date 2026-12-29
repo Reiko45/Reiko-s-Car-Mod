@@ -264,6 +264,9 @@ public final class DynoBlockEntity extends BlockEntity {
         double revs = revs(ticks, run.idle() / run.redline());
         car.turnOnDyno(revs);
         car.setFuel(car.fuel() - car.fuelPerBlock() * CarsConfig.get(CarsConfig.FUEL_USE) * revs * 0.25);
+        if (ticks >= WARM && ticks < WARM + SWEEP && ticks % 4 == 0) {
+            car.hearEngine(revs);
+        }
         if (ticks >= WARM && ticks < WARM + SWEEP && revs > 0.45 && car.strainEngine(0.022 * revs * revs)) {
             if (runBy != null && level.getPlayerByUUID(runBy) instanceof ServerPlayer player) {
                 CarAdvancements.award(player, "blown_engine");
@@ -274,6 +277,9 @@ public final class DynoBlockEntity extends BlockEntity {
         if (ticks == WARM + SWEEP && runBy != null && level.getPlayerByUUID(runBy) instanceof ServerPlayer player) {
             car.log().write(com.reiko.cars.logbook.Logbook.Kind.DYNO, net.minecraft.network.chat.Component.empty(), com.reiko.cars.logbook.CarLog.name(player), run.power()[Math.max(0, run.peakPower())]);
             CarAdvancements.award(player, "dyno");
+            if (!run.knocked() && com.reiko.cars.tune.Managed.gained(car) >= 0.04) {
+                CarAdvancements.award(player, "dialed_in");
+            }
             CarAdvancements.reach(player, "dyno_power", run.power()[Math.max(0, run.peakPower())]);
         }
         if (ticks >= WARM + SWEEP + COAST) {

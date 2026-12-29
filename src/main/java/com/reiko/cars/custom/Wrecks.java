@@ -107,6 +107,12 @@ public final class Wrecks {
             odds("muffler_race", 0.2F), odds("muffler_carbon", 0.05F), odds("muffler_valved", 0.05F), odds("speaker_paper", 6.0F), odds("speaker_horn", 0.3F),
             odds("speaker_lit", 0.1F), odds("sub_crate", 4.0F), odds("sub_wall", 0.05F), odds("sub_glass", 0.1F), odds("sub_jukebox", 0.2F), odds("amp_rack", 0.05F),
             odds("amp_tube", 0.5F),
+            // Out of gearboxes and axles.
+            odds("gearbearings_ceramic", 0.05F), odds("gearshafts_billet", 0.05F), odds("gear_helical", 4.0F), odds("gear_straight", 0.2F), odds("synchro_brass", 4.0F),
+            odds("synchro_dog", 0.1F), odds("clutch_organic", 5.0F), odds("clutch_twin", 0.05F), odds("pressureplate_stock", 4.0F), odds("pressureplate_race", 0.05F),
+            odds("propshaft_steel", 5.0F), odds("propshaft_carbon", 0.05F), odds("transfer_planetary", 0.2F), odds("transfer_crawler", 0.2F), odds("carrier_open", 5.0F),
+            odds("carrier_clutch", 0.4F), odds("carrier_helical", 0.2F), odds("ringpinion_helical", 4.0F), odds("ringpinion_race", 0.05F), odds("axleshafts_forged", 4.0F),
+            odds("axleshafts_drilled", 0.05F),
             // Off motorcycles.
             odds("engine_parallel_twin", 3.0F), odds("engine_thumper", 2.0F), odds("engine_vtwin", 1.5F), odds("engine_big_vtwin", 0.4F),
             odds("engine_inline_four", 0.2F), odds("engine_mower", 0.4F), odds("intake_airbox", 3.0F), odds("intake_ram_air", 0.1F),
@@ -127,7 +133,7 @@ public final class Wrecks {
             odds("brake_quad_race", 0.05F), odds("rim_quad_steel", 4.0F), odds("rim_quad_carbon", 0.05F), odds("rim_quad_turbine", 0.2F), odds("tire_quad_worn", 12.0F),
             odds("tire_quad_slick", 0.1F), odds("ski_steel", 4.0F), odds("ski_race", 0.1F), odds("runner_steel", 4.0F), odds("runner_ice", 0.1F), odds("skid_trail", 4.0F),
             odds("skid_race", 0.1F), odds("snowtrack_worn", 10.0F), odds("snowtrack_studded", 0.2F), odds("nose_sled_retro", 3.0F), odds("lamp_bar", 0.1F),
-            odds("carrier_racks", 3.0F), odds("whip_led", 0.05F), odds("whip_flag", 3.0F),
+            odds("cargo_racks", 3.0F), odds("whip_led", 0.05F), odds("whip_flag", 3.0F),
             // What was inside, and what somebody left hanging from the mirror.
             odds("seat_leather", 2.0F), odds("seat_tuck", 0.8F), odds("seat_crate", 0.2F), odds("seat_sport", 0.5F), odds("seat_rally", 0.1F), odds("seat_lowback", 1.5F),
             odds("seat_bomber", 0.1F), odds("cage_rally", 0.3F), odds("cage_show", 0.1F), odds("shifter_lever", 4.0F), odds("shifter_eight", 1.0F),
@@ -323,7 +329,8 @@ public final class Wrecks {
     private static boolean isOld(CustomPart part) {
         return !part.isElectric() && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
-            case UNDERGLOW -> false;
+            case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> !part.isCase();
+            case UNDERGLOW, ENGINE_COMPUTER -> false;
             case DOOR_HINGES -> part.is("hinges_coach");
             case SPOILER -> part.stat("active") <= 0.0F;
             default -> true;

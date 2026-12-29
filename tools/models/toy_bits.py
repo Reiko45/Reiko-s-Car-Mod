@@ -18,7 +18,7 @@ def variants(kind, group=""):
 
 
 SLOTS = {"arms": "front_suspension", "stem": "steering", "swing": "rear_suspension", "bars": "steering_wheel", "wheel": "steering_wheel", "clocks": "dashboard", "lamp": "headlights", "brakelight": "taillights",
-         "mudguard": "fenders", "tail": "rear_body", "tank": "fuel_tank", "pack": "fuel_tank", "saddle": "seats", "bucket": "seats", "panel": "skirts", "carrier": "roof_extra", "screen": "windshield", "canopy": "roof",
+         "mudguard": "fenders", "tail": "rear_body", "tank": "fuel_tank", "pack": "fuel_tank", "saddle": "seats", "bucket": "seats", "panel": "skirts", "cargo": "roof_extra", "flyscreen": "windshield", "canopy": "roof",
          "whip": "spoiler", "wing": "spoiler", "guard": "roll_cage", "pegs": "pegs", "nose": "front_end", "engine": "engine", "gearbox": "transmission", "intake": "intake", "ignition": "ignition", "stator": "alternator",
          "turbo": "boost", "pipes": "exhaust", "final": "drivetrain", "radiator": "radiator", "battery": "battery", "nitrous": "nitrous", "pump": "fuel_pump", "mirror": "mirrors", "rim": "rim", "ski": "rim",
          "tire": "tire", "runner": "tire", "brake": "brakes", "sprocket": "differential", "underglow": "underglow", "skid": "rollers_left", "snowtrack": "track_left"}

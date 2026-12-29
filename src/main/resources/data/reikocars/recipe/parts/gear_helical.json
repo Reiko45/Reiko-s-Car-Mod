@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:gear_helical"
+  }
+}

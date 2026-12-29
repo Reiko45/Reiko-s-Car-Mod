@@ -77,7 +77,8 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
     public Component kindName() {
-        return isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
+        return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : "axle_housing"))
+                : isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
                 : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : kind.displayName();
     }
 
@@ -111,6 +112,30 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return kind == PartKind.ENGINE && stats.containsKey("scale");
     }
 
+    /** A gearbox's case, a driveline or an axle's housing, to build one in: see {@link com.reiko.cars.gears.Cases}. */
+    public boolean isCase() {
+        return stats.containsKey("case");
+    }
+
+    /** A computer that runs an engine, and has a tune in it. */
+    public boolean isComputer() {
+        return kind == PartKind.ENGINE_COMPUTER;
+    }
+
+    /** Whether other parts go in it, on an Engine Stand. */
+    public boolean takesParts() {
+        return isBlock() || isCase();
+    }
+
+    /** What turns only the front wheels, or only the back ones, whether it comes in one piece or not. */
+    public boolean isFrontDrive() {
+        return is("drive_front") || is("driveline_front");
+    }
+
+    public boolean isRearDrive() {
+        return id.startsWith("drive_rear") || is("driveline_rear");
+    }
+
     /** Whether it's got anything to do with driving on electricity, or partly. */
     public boolean isElectric() {
         return kind.group == PartKind.Group.ELECTRIC || kind == PartKind.STATOR || kind == PartKind.ROTOR || kind == PartKind.INVERTER || kind == PartKind.MOTOR_COOLING
@@ -133,7 +158,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isBlock() ? PartKind.Group.ENGINE : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
+        return isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 
     /** What it's painted when it's new. */
