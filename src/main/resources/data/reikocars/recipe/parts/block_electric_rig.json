@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 10
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:block_electric_rig"
+  }
+}

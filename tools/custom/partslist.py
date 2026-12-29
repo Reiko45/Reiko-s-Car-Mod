@@ -144,6 +144,19 @@ And what's wired up (com.reiko.cars.wiring):
   shuts     1 for door openers that shut them too
   tint      1 if dye changes the color of its light, or its smoke                 hides   1 for smoke nothing can follow you through
   sees      a camera's picture: 1 an old tube, 2 color, 3 in the dark              beeps   1 if it beeps at what's behind
+
+And what's electric, or half so (com.reiko.cars.electric):
+
+  modules  how many modules a battery case has room for   store   what a module or a hybrid's pack holds, in tens of thousands of MJ
+  push     the horsepower that can be drawn from it       fill    the MJ a tick that can be put in it, or through a charge port
+  alone    1 for a manager that works each module by itself, so an odd one doesn't hold back the rest
+  gives    a share added to what the whole pack gives     takes   and to how fast it takes a charge
+  chill    how cold a pack's kept, 0 to 1                 ring    1 for a charge port with a ring of light round it
+  assist   an electric motor's horsepower, beside an engine's                 across  1 if it turns the wheels the engine doesn't
+  belt     1 if it only turns the engine, and can't move the car by itself    plug    1 for a hybrid's pack that's charged at home
+  makes    the MJ a tick a range extender makes           thirst  gasoline it burns for that, against an ordinary one
+  corner   how far up an electric motor's revs its torque lasts, over the ordinary                  regen   how well it brakes, over the ordinary
+  solar    the MJ a tick a roof makes in full sun         housing 1 for a motor's housing, that's built up on an Engine Stand
 """
 
 import bikeslist
@@ -907,6 +920,64 @@ PARTS |= {
     "seat_bus": ("Bus Bench Seats", 46, "5 leather, 5 iron, 1 slime", dict(), "Green vinyl. Somebody's written on the back of this one."),
     "seat_coach": ("Coach Seats", 58, "8 wool, 5 iron, 1 white", dict(), "High backs, a net for your magazine, and a pattern no one would choose."),
 }
+# What's for electric cars and hybrids: battery packs built up out of modules, what looks after them, what they're charged through, and
+# the motors that help an engine along. (Their shapes are in tools/models/custom_electric.py.)
+PARTS |= {
+    "pack_tray": ("Four-Module Battery Case", 32, "8 iron, 4 copper", dict(modules=4), "Room for four modules, and a manager to look after them. Fill it with whatever you've got."),
+    "pack_skateboard": ("Eight-Module Battery Case", 58, "14 iron, 8 copper", dict(modules=8, turn=.02, armor=.02), "As wide as the car, down where weight does some good."),
+    "pack_floor": ("Twelve-Module Battery Case", 84, "20 iron, 12 copper", dict(modules=12, turn=.03, armor=.04), "The whole floor. It'll cross the map, if you can lift it."),
+    "module_lead": ("Lead-Acid Module", 55, "4 iron, 1 coal", dict(store=.8, push=45, fill=3), "Six golf cart batteries in a box. Cheap, heavy, and slow to fill."),
+    "module_nickel": ("Nickel Module", 32, "2 iron, 3 copper, 2 redstone", dict(store=1.0, push=90, fill=8), "Out of a taxi with four hundred thousand miles on it, and still good."),
+    "module_iron": ("Iron-Phosphate Module", 38, "5 iron, 3 copper, 3 redstone, 1 gold", dict(store=1.5, push=110, fill=16), "Plain and hard to upset. It takes a charge better than most."),
+    "module_lithium": ("Lithium Module", 36, "2 iron, 2 copper, 1 battery", dict(store=2.0, push=170, fill=12), "A few hundred little cells, end up in rows. What the sealed packs are full of."),
+    "module_race": ("Race Module", 24, "2 iron, 6 copper, 1 battery, 2 blaze", dict(store=1.3, push=320, fill=30, cool=-.03), "Flat pouches squeezed between plates. All the power there is, for not very long."),
+    "module_solid": ("Solid-State Module", 34, "2 iron, 4 copper, 2 battery, 2 diamond, 2 amethyst", dict(store=3.0, push=260, fill=24), "No liquid in it at all. Nobody will say who makes them."),
+    "bms_basic": ("Basic Pack Manager", 3, "2 iron, 2 copper, 3 redstone", dict(), "Keeps the modules in step. The worst one sets the pace."),
+    "bms_smart": ("Smart Pack Manager", 3, "2 iron, 2 gold, 4 redstone, 2 quartz", dict(alone=1), "Works every module by itself, so you can mix them, and none is held back."),
+    "bms_race": ("Race Pack Manager", 4, "2 iron, 3 gold, 6 redstone, 1 diamond", dict(alone=1, gives=.25, takes=.25), "Lets them give more than they ought to, and watches them do it."),
+    "cooler_fan": ("Pack Fans", 4, "2 iron, 1 copper, 1 redstone", dict(chill=.2, cool=.03), "Two fans and a duct. Better than nothing."),
+    "cooler_plate": ("Pack Cold Plate", 12, "3 iron, 6 copper", dict(chill=.45, cool=.08), "Coolant, up one side of the modules and down the other."),
+    "cooler_chiller": ("Pack Chiller", 21, "5 iron, 8 copper, 2 redstone, 1 iron_gear", dict(chill=.9, cool=.15), "Off an air conditioner. Keeps the pack cold while it charges flat out."),
+    "port_home": ("Charge Port", 3, "2 iron, 2 copper, 1 redstone", dict(fill=30), "A socket behind a little door, for charging at home."),
+    "port_fast": ("Fast-Charge Port", 5, "2 iron, 6 copper, 2 redstone, 1 gold", dict(fill=120), "Two fat pins under the ordinary ones, for the quick chargers."),
+    "port_ring": ("Light-Ring Charge Port", 5, "2 iron, 6 copper, 2 redstone, 1 gold, 2 glowstone", dict(fill=120, ring=1), "A fast one, with a ring of light round it that fills up as the car does."),
+    "alternator_hybrid": ("Belt Starter-Generator", 16, "5 iron, 10 copper, 2 redstone, 1 gold_gear", dict(charge=2, assist=25, belt=1), "An alternator that pushes back. Stops the engine at the lights, and helps it away again."),
+    "assist_flywheel": ("Flywheel Motor", 38, "6 iron, 12 copper, 2 redstone, 1 gold_gear", dict(assist=70), "A thin one, between the engine and the gearbox. It'll move the car with the engine off."),
+    "assist_axle": ("Electric Axle", 64, "10 iron, 16 copper, 4 redstone, 2 gold_gear", dict(assist=140, across=1), "Turns the wheels the engine doesn't. All-wheel drive, with nothing down the middle."),
+    "assist_hubs": ("Hub Motors", 46, "8 iron, 16 copper, 4 redstone, 2 gold_gear", dict(assist=100, across=1, rough=-.03), "One inside each of the wheels the engine doesn't turn."),
+    "hybrid_nickel": ("Nickel Hybrid Pack", 41, "4 iron, 5 copper, 3 redstone", dict(store=.7, push=70), "Small, and happy to be filled and emptied all day."),
+    "hybrid_lithium": ("Lithium Hybrid Pack", 38, "3 iron, 4 copper, 1 battery", dict(store=1.4, push=150), "Twice as far without the engine, and more to push with."),
+    "hybrid_capacitor": ("Supercapacitors", 22, "3 iron, 8 copper, 2 gold, 2 quartz", dict(store=.2, push=320), "Full in one stop, empty in one start. Race cars have them."),
+    "hybrid_plugin": ("Plug-In Hybrid Pack", 118, "6 iron, 8 copper, 2 battery, 2 redstone", dict(store=4.5, push=170, plug=1), "To work and back on electricity alone. It needs a charge port."),
+    "generator_twin": ("Two-Cylinder Range Extender", 72, "12 iron, 8 copper, 1 iron_gear, 1 bucket", dict(tank=1, makes=16), "A little engine with a tank of its own. It never turns the wheels: it keeps the pack from going flat."),
+    "generator_turbine": ("Turbine Range Extender", 48, "8 iron, 10 copper, 2 gold_gear, 1 bucket, 2 blaze", dict(tank=2, makes=45, thirst=1.3), "Makes enough to drive on all day, and a noise like an airport."),
+    "roofext_solar": ("Solar Roof Panels", 18, "3 iron, 6 glass, 4 redstone, 2 quartz", dict(solar=1.2, drag=.01), "Two dark panels that make a little electricity all day, moving or parked."),
+}
+
+# And what an electric motor's built from by hand, on an Engine Stand, as engines are. A housing with stock parts in it is the whole motor
+# of the same sort, to the horsepower.
+PARTS |= {
+    "block_electric": ("Electric Motor Housing", 32, "7 iron, 2 copper",
+        dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1, rpm=9000, scale=.4, paint=0xB4B8BE, up=4, down=3, housing=1), "A finned can with nothing in it. Windings, a rotor and an inverter go in by hand."),
+    "block_electric_dual": ("Dual-Motor Housing", 58, "10 iron, 4 copper, 1 iron_gear",
+        dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3, rpm=9500, scale=.75, paint=0xB4B8BE, up=4, down=3, housing=1), "Two cans end to end, for two motors on one shaft."),
+    "block_electric_rig": ("Triple-Motor Rig Housing", 236, "2 iron_block, 10 copper, 2 iron_gear",
+        dict(hp=680, size=5, burn=1.9, heat=.2, fuel=2, redline=.8, carry=.5, rpm=7000, scale=2.2, paint=0x50565F, up=4, down=3, housing=1), "Three of them, each as big as a barrel, in a cradle for a big rig."),
+    "windings_hand": ("Hand-Wound Stator", 20, "2 iron, 8 copper", dict(power=-.22, strong=1.15), "Copper wire, wound on by hand over a long evening. Nearly even."),
+    "windings_round": ("Round-Wire Stator", 21, "3 iron, 10 copper", dict(strong=1.3), "Wound by a machine. What most motors have."),
+    "windings_hairpin": ("Hairpin Stator", 23, "3 iron, 14 copper, 1 gold", dict(power=.15, strong=1.55), "Square bars bent like hairpins, with no room wasted between them."),
+    "windings_axial": ("Axial-Flux Stator", 16, "4 iron, 12 copper, 2 gold", dict(power=.08, strong=1.4, corner=-.12, spin=.10, revs=-.12), "A pancake of coils. Enormous torque, and in no hurry to rev."),
+    "rotor_cage": ("Squirrel-Cage Rotor", 16, "5 iron, 3 copper", dict(power=-.08, strong=1.5, revs=.10), "Copper bars and no magnets. Cheap, tough, and a bit weaker."),
+    "rotor_magnet": ("Magnet Rotor", 14, "4 iron, 4 redstone", dict(strong=1.35), "Strong magnets, buried in steel."),
+    "rotor_carbon": ("Carbon-Sleeved Rotor", 11, "3 iron, 6 redstone, 4 coal, 1 diamond", dict(power=.06, strong=1.7, revs=.35, spin=.03), "Wrapped in carbon fiber so it doesn't fly to bits. Spins half as fast again."),
+    "inverter_homemade": ("Homemade Inverter", 9, "3 iron, 4 copper, 3 redstone", dict(power=-.06, strong=1.1, burn=1.18, regen=-.35), "Built on a board, in a lunch box. It hums, and it gets warm."),
+    "inverter_silicon": ("Silicon Inverter", 7, "2 iron, 3 copper, 3 redstone, 2 quartz", dict(strong=1.3), "Turns the pack's current into the motor's. A good plain one."),
+    "inverter_carbide": ("Carbide Inverter", 6, "2 iron, 3 copper, 5 redstone, 1 diamond", dict(power=.04, strong=1.6, burn=.88, regen=.25), "Wastes next to nothing, driving or braking."),
+    "jacket_fins": ("Cooling Fins", 4, "3 iron", dict(strong=1.15, cool=-.05), "Air goes past them. That's all."),
+    "jacket_water": ("Water Jacket", 7, "2 iron, 3 copper", dict(strong=1.35), "Coolant, round and round the motor."),
+    "jacket_oil": ("Oil-Spray Cooling", 9, "3 iron, 5 copper, 1 iron_gear", dict(strong=1.8, cool=.10), "Oil, squirted straight onto the windings. For when you mean it."),
+}
+
 
 # What parts come covered in, till somebody sews them something else (see tools/models/covers.py): the fabric, the pattern on what's let into
 # them, and the colors of the rest, of that, and of the thread.
@@ -969,6 +1040,10 @@ KINDS = {
     "fuse": ("fuse_box", "Fuse Boxes"), "switches": ("switch_panel", "Switch Panels"), "horn": ("horn", "Horns"), "smoke": ("smoke_maker", "Smoke and Bubbles"),
     "glight": ("gadget_lights", "Gadget Lights"), "opener": ("door_openers", "Door Openers"), "camera": ("backup_camera", "Backup Cameras"),
     "cab": ("cab_lights", "Cab Lights and Signs"), "sleeper": ("sleeper", "Sleepers and Headache Racks"), "stoparm": ("stop_arm", "Stop Arms"),
+    "module": ("pack_module", "Battery Modules"), "bms": ("pack_manager", "Pack Managers"), "cooler": ("pack_cooler", "Pack Coolers"),
+    "port": ("charge_port", "Charge Ports"), "assist": ("assist_motor", "Hybrid Motors"), "hybrid": ("hybrid_pack", "Hybrid Packs"),
+    "generator": ("generator", "Range Extenders"), "windings": ("stator", "Motor Windings"), "rotor": ("rotor", "Motor Rotors"),
+    "inverter": ("inverter", "Inverters"), "jacket": ("motor_cooling", "Motor Cooling"),
 }
 
 

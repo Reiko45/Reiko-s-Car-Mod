@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 4
+    },
+    {
+      "item": "reikocars:battery_pack",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/diamond",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/amethyst",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:module_solid"
+  }
+}

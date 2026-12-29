@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    },
+    {
+      "item": "reikocars:battery_pack",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:module_lithium"
+  }
+}

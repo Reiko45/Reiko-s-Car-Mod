@@ -110,11 +110,24 @@ public enum PartKind {
     // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
     SHIFTER(Group.INTERIOR, 2, false),
     GAUGES(Group.INTERIOR, 2, false),
-    CHARM(Group.INTERIOR, 0, false);
+    CHARM(Group.INTERIOR, 0, false),
+    // What a battery pack's built up from, what it's charged through, and what drives a hybrid beside its engine: see the electric package.
+    PACK_MODULE(Group.ELECTRIC, 2, true),
+    PACK_MANAGER(Group.ELECTRIC, 2, true),
+    PACK_COOLER(Group.ELECTRIC, 2, true),
+    CHARGE_PORT(Group.ELECTRIC, 2, false),
+    ASSIST_MOTOR(Group.ELECTRIC, 4, true),
+    HYBRID_PACK(Group.ELECTRIC, 4, true),
+    GENERATOR(Group.ELECTRIC, 4, true),
+    // And an electric motor, on a stand. (Its housing's an ENGINE, as an engine's block is.)
+    STATOR(Group.ENGINE, 4, true),
+    ROTOR(Group.ENGINE, 2, true),
+    INVERTER(Group.ENGINE, 3, true),
+    MOTOR_COOLING(Group.ENGINE, 2, true);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY;
 
@@ -154,7 +167,7 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM;
+                && this != SHIFTER && this != GAUGES && this != CHARM && this != PACK_MANAGER && this != CHARGE_PORT;
     }
 
     static PartKind byId(String id) {

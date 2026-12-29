@@ -333,5 +333,86 @@ def traction_board():
     return m
 
 
-MODELS = {f.__name__: f for f in (car_lift, car_lift_item, car_lift_far, car_lift_carriage, car_lift_arm, car_lift_slider, car_lift_pad, engine_hoist_base, engine_hoist_boom, engine_hoist_ram,
+# ---------------------------------------------------------------- chargers: on a wall, which is at their back
+
+GLOW = M.flat((92, 236, 150), 0.0, edged=False)
+SKY = M.flat((86, 200, 255), 0.0, edged=False)
+RUBBER = M.flat((34, 36, 40), 0.05)
+PLUG = (4.4, 9.6)  # where the holster is, from the middle, and how high: HomeChargerBlockEntity knows it too
+
+
+def plug_in(m, x, y, z, c):
+    """The plug, nose down in its holster, with the cable off the end of its grip."""
+    P.tube(m, T, (x, y - 1.0, z), (x, y + 0.8, z), 0.85, M.black, 12, "plug")
+    m.rod(T, (x, y + 0.6, z), (x + 0.5, y + 2.9, z - 0.7), (0.6, 0.75), RUBBER, "plug_grip")
+    m.box(T, x - 0.25, y + 1.0, z - 0.95, x + 0.25, y + 1.7, z - 0.6, c, name="plug_button")
+
+
+def home(out):
+    """A white box with a line of green light, and a hook with the cable round it."""
+    m = Block("home_charger" + ("_out" if out else ""), "Home Charger")
+    w = M.coat((236, 238, 240), 0.5)
+    m.box(T, -4.6, 3.6, 7.4, 4.6, 14.6, 8.0, M.flat((120, 124, 132), 0.05), name="wall_plate")
+    cab(m, -4.0, 2.4, 4.4, 14.0, 5.2, 7.6, 0.9, {"*": w}, name="charger_box", bottom=True)
+    s = M.Sheet("xy", -3.3, 8.4, 1.7, 13.2)
+    s.poly([(-1.1, 13.0), (0.5, 10.7), (-0.5, 10.7), (-0.2, 8.6), (-2.1, 11.3), (-0.9, 11.3)], (92, 236, 150))
+    face(m, -3.3, 1.7, 8.4, 13.2, 5.16, M.on(RUBBER, s), name="charger_front")
+    m.box("lights", -3.1, 7.5, 5.05, 1.5, 7.9, 5.25, GLOW, name="charger_line")
+    x, y = PLUG
+    m.box(T, x - 1.2, y - 2.4, 5.4, x + 1.2, y + 0.2, 7.6, M.black, name="holster")
+    P.tube(m, T, (x, y - 0.4, 6.2), (x, y + 0.35, 6.2), 1.1, M.black, 12, "holster_ring", r0=0.8)
+    P.tube(m, T, (-0.8, 2.6, 5.4), (-0.8, 2.6, 7.6), 0.9, M.black, 10, "cable_hook")
+    P.tube(m, T, (-0.8, 2.6, 5.0), (-0.8, 2.6, 5.4), 1.4, M.black, 10, "cable_hook")
+    P.tube(m, T, (-0.8, 3.6, 6.4), (-0.8, 4.6, 6.4), 0.5, M.black, 8, "gland")
+    if not out:
+        for k, r in enumerate((2.5, 2.1, 2.4)):
+            m.ring(T, (-0.8, 2.6, 5.75 + 0.6 * k), r - 0.5, r, 0.27, 14, RUBBER, 2, "cable_coil", "cable_coil%d" % k)
+        hose(m, [(1.4, 2.4, 6.2), (3.4, 2.6, 6.0), (5.8, 5.0, 5.6), (6.2, 9.0, 5.4), (5.7, 12.0, 5.4), (5.0, 12.4, 5.5)], 0.3, RUBBER, "cable")
+        plug_in(m, x, y, 6.2, GLOW)
+    return m
+
+
+def home_charger():
+    return home(False)
+
+
+def home_charger_out():
+    return home(True)
+
+
+def fast(out):
+    """A dark steel cabinet with fins down its sides, a screen, and a cable as thick as a wrist."""
+    m = Block("fast_charger" + ("_out" if out else ""), "Fast Home Charger")
+    d = M.coat((44, 48, 56), 0.5)
+    m.box(T, -6.4, 0.8, 7.4, 4.4, 15.6, 8.0, M.flat((120, 124, 132), 0.05), name="wall_plate")
+    cab(m, -6.0, 2.6, 1.4, 15.0, 3.6, 7.6, 0.8, {"*": d}, name="charger_box", bottom=True)
+    for i in range(9):
+        m.box(T, -6.35, 2.6 + i * 1.3, 4.6, -5.9, 3.0 + i * 1.3, 7.4, STEEL, name="charger_fin")
+    m.box(T, -5.0, 9.0, 3.42, 1.6, 13.8, 3.62, M.black, name="charger_screen")
+    face(m, -4.6, 1.2, 9.4, 13.4, 3.4, M.on(M.flat((12, 26, 40), 0.0), M.slats((26, 86, 128), (12, 26, 40), 1.0, 0.18)), name="charger_screen")
+    m.box("lights", -4.2, 9.9, 3.3, -0.6, 10.7, 3.4, SKY, name="charger_bar")
+    m.box("lights", -4.2, 11.6, 3.3, -2.6, 12.9, 3.4, SKY, name="charger_bar")
+    m.box("lights", -5.4, 14.1, 3.4, 2.0, 14.45, 3.65, SKY, name="charger_line")
+    face(m, -4.8, 1.4, 3.0, 6.4, 3.56, M.letters("FAST", (220, 226, 234)), name="charger_name")
+    m.box(T, -5.0, 7.2, 3.4, 1.6, 7.7, 3.65, HAZ, name="charger_stripe")
+    x, y = PLUG
+    x += 0.8
+    m.box(T, x - 1.5, y - 3.0, 4.2, x + 1.5, y + 0.2, 7.6, M.black, name="holster")
+    P.tube(m, T, (x, y - 0.4, 5.6), (x, y + 0.4, 5.6), 1.35, M.black, 12, "holster_ring", r0=1.0)
+    P.tube(m, T, (1.0, 0.6, 5.6), (1.0, 1.6, 5.6), 0.8, M.black, 8, "gland")
+    if not out:
+        plug_in(m, x, y, 5.6, SKY)
+        hose(m, [(1.0, 0.8, 5.6), (2.6, 0.5, 5.4), (5.6, 1.6, 5.0), (7.2, 5.4, 4.7), (7.2, 10.2, 4.6), (6.4, 12.4, 4.7), (5.7, 12.5, 4.9)], 0.5, RUBBER, "cable")
+    return m
+
+
+def fast_charger():
+    return fast(False)
+
+
+def fast_charger_out():
+    return fast(True)
+
+
+MODELS = {f.__name__: f for f in (home_charger, home_charger_out, fast_charger, fast_charger_out, car_lift, car_lift_item, car_lift_far, car_lift_carriage, car_lift_arm, car_lift_slider, car_lift_pad, engine_hoist_base, engine_hoist_boom, engine_hoist_ram,
                                   engine_hoist_rod, engine_hoist_hook, engine_hoist, air_compressor, air_compressor_running, traction_board)}

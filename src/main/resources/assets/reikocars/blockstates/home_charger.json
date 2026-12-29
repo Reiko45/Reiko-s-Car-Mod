@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,out=false": {
+      "model": "reikocars:block/home_charger"
+    },
+    "facing=east,out=false": {
+      "model": "reikocars:block/home_charger",
+      "y": 90
+    },
+    "facing=south,out=false": {
+      "model": "reikocars:block/home_charger",
+      "y": 180
+    },
+    "facing=west,out=false": {
+      "model": "reikocars:block/home_charger",
+      "y": 270
+    },
+    "facing=north,out=true": {
+      "model": "reikocars:block/home_charger_out"
+    },
+    "facing=east,out=true": {
+      "model": "reikocars:block/home_charger_out",
+      "y": 90
+    },
+    "facing=south,out=true": {
+      "model": "reikocars:block/home_charger_out",
+      "y": 180
+    },
+    "facing=west,out=true": {
+      "model": "reikocars:block/home_charger_out",
+      "y": 270
+    }
+  }
+}
