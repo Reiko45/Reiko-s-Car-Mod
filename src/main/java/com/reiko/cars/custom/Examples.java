@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import com.reiko.cars.stripe.Stripes;
 import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wiring.Circuit;
 import com.reiko.cars.wiring.Device;
@@ -38,6 +39,7 @@ public final class Examples {
     private static final List<Wild> WILD = new ArrayList<>();
     private static final List<Wild> WIRED = new ArrayList<>();
     private static final List<Wild> RODS = new ArrayList<>();
+    private static final Map<String, Stripes> STRIPES = readStripes();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -212,6 +214,10 @@ public final class Examples {
     public record Wild(String id, CarType type, int color, Build build, Wiring wiring) {
         public ItemStack stack() {
             ItemStack stack = Examples.stack(type, build, color);
+            Stripes stripes = stripes(id);
+            if (!stripes.isNone()) {
+                stack.set(ModDataComponents.STRIPES.get(), stripes);
+            }
             if (!wiring.isNone()) {
                 stack.set(ModDataComponents.WIRING.get(), wiring);
             }
@@ -366,7 +372,28 @@ public final class Examples {
 
     /** It as an item, with a full tank. */
     public static ItemStack stack(CarType type) {
-        return stack(type, of(type), color(type));
+        ItemStack stack = stack(type, of(type), color(type));
+        Stripes stripes = stripes(type.id());
+        if (!stripes.isNone()) {
+            stack.set(ModDataComponents.STRIPES.get(), stripes);
+        }
+        return stack;
+    }
+
+    /** The lines painted on the one called {@code id}: tools/rods/stripes.py draws them. */
+    public static Stripes stripes(String id) {
+        return STRIPES.getOrDefault(id, Stripes.NONE);
+    }
+
+    private static Map<String, Stripes> readStripes() {
+        Map<String, Stripes> out = new java.util.HashMap<>();
+        try (java.io.InputStream in = Examples.class.getResourceAsStream("/data/reikocars/custom/stripes.json")) {
+            com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(java.util.Objects.requireNonNull(in), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().entrySet()
+                    .forEach(each -> out.put(each.getKey(), java.util.Objects.requireNonNull(Stripes.read(each.getValue().getAsString()), each.getKey())));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return Map.copyOf(out);
     }
 
     private static ItemStack stack(CarType type, Build build, int color) {

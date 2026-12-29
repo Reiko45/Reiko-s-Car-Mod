@@ -14,7 +14,7 @@ public final class StripeSkins {
     private static final int KEPT = 24;
 
     private final Supplier<WrapMap.Builder> make;
-    private final Map<Stripes, StripeMesh> meshes = new LinkedHashMap<>(8, 0.75F, true);
+    private final Map<Laid, StripeMesh> meshes = new LinkedHashMap<>(8, 0.75F, true);
     @Nullable
     private StripeMap map;
     private boolean failed;
@@ -37,15 +37,20 @@ public final class StripeSkins {
         return map;
     }
 
+    /** What's laid, and how wide its narrowest line is. */
+    private record Laid(Stripes stripes, float narrowest) {
+    }
+
+    /** {@code stripes} as they lie on it, with no line narrower than {@code narrowest} pixels. */
     @Nullable
-    StripeMesh of(@Nullable Stripes stripes) {
+    StripeMesh of(@Nullable Stripes stripes, float narrowest) {
         if (stripes == null || stripes.isNone() || map() == null) {
             return null;
         }
-        StripeMesh mesh = meshes.get(stripes);
+        StripeMesh mesh = meshes.get(new Laid(stripes, narrowest));
         if (mesh == null) {
-            mesh = new StripeMesh(map, stripes.lines);
-            meshes.put(stripes, mesh);
+            mesh = new StripeMesh(map, stripes.lines, narrowest);
+            meshes.put(new Laid(stripes, narrowest), mesh);
             if (meshes.size() > KEPT) {
                 Iterator<StripeMesh> oldest = meshes.values().iterator();
                 oldest.next();

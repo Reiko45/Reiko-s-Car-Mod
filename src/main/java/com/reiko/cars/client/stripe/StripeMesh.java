@@ -49,6 +49,8 @@ final class StripeMesh {
     }
 
     private final List<Line> lines;
+    /** No line's laid narrower than this, in pixels: from further off it would break up into dashes. It's drawn paler instead. */
+    private final float narrowest;
     private final Map<Group, Part> parts = new HashMap<>();
     // For cutting one stretch to one triangle: corners in turn, each along and up as seen from its side; and then as they're drawn.
     private float[] cut = new float[32];
@@ -56,7 +58,12 @@ final class StripeMesh {
     private final float[] corners = new float[16 * 8];
 
     StripeMesh(StripeMap map, List<Line> lines) {
+        this(map, lines, 0.0F);
+    }
+
+    StripeMesh(StripeMap map, List<Line> lines, float narrowest) {
         this.lines = lines;
+        this.narrowest = narrowest;
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
             lay(map, line, i, false);
@@ -83,7 +90,7 @@ final class StripeMesh {
             at[i * 3 + 1] = line.at(i, 1);
             at[i * 3 + 2] = line.at(i, 2);
         }
-        float half = line.width / (float) Line.FINE / 2.0F;
+        float half = Math.max(narrowest, line.width / (float) Line.FINE) / 2.0F;
         float length = line.length();
         if (count == 1 || length < half) {
             dot(map, view, at, half * 1.7F, number);
@@ -96,7 +103,7 @@ final class StripeMesh {
         float gone = 0.0F;
         for (int i = 0; i < count; i++) {
             gone += i == 0 ? 0.0F : line.apart(i - 1, i);
-            wide[i] = half * taper(Math.min(gone, length - gone) / pointed);
+            wide[i] = half * taper(Math.min(gone, length - gone) / pointed, half);
             int a = Math.max(0, i - 1) * 3;
             int b = Math.min(count - 1, i + 1) * 3;
             float du = StripeMap.u(view, at, b) - StripeMap.u(view, at, a);
@@ -127,8 +134,8 @@ final class StripeMesh {
                 }
                 du /= way;
                 dv /= way;
-                float w0 = bits == 1 ? wide[i] : half * taper(Math.min(gone + stretch * t0, length - gone - stretch * t0) / pointed);
-                float w1 = bits == 1 ? wide[i + 1] : half * taper(Math.min(gone + stretch * t1, length - gone - stretch * t1) / pointed);
+                float w0 = bits == 1 ? wide[i] : half * taper(Math.min(gone + stretch * t0, length - gone - stretch * t0) / pointed, half);
+                float w1 = bits == 1 ? wide[i + 1] : half * taper(Math.min(gone + stretch * t1, length - gone - stretch * t1) / pointed, half);
                 // It turns a corner evenly, unless that's a sharp one.
                 float[] d = {du, dv, du, dv};
                 if (bit == 0 && ways[i * 2] * du + ways[i * 2 + 1] * dv > 0.5F) {
@@ -146,9 +153,10 @@ final class StripeMesh {
     }
 
     /** How wide it is, {@code t} of the way from its end to where it's as wide as it gets. */
-    private static float taper(float t) {
+    private float taper(float t, float half) {
         t = Mth.clamp(t, 0.0F, 1.0F);
-        return 0.06F + 0.94F * (1.0F - (1.0F - t) * (1.0F - t));
+        float point = Math.max(0.06F, narrowest / 2.0F / half);
+        return point + (1.0F - point) * (1.0F - (1.0F - t) * (1.0F - t));
     }
 
     /** One stretch of a line, from {@code p}'s first place to its second, on everything under it. */
@@ -312,17 +320,21 @@ final class StripeMesh {
         float[] v = part.vertices;
         int last = -1;
         int lit = light;
+        int color = -1;
         for (int face = 0; face < part.faces; face++) {
             if (part.lines[face] != last) {
                 last = part.lines[face];
                 Line line = lines.get(last);
                 shine.use(paint(line));
                 lit = line.sort == Line.Sort.GLOW ? LightTexture.FULL_BRIGHT : light;
+                // (As much of it as there'd be, spread over how wide it's been laid. Not quite: what's bright on dark is seen for more than that.)
+                float share = narrowest <= 0.0F ? 1.0F : Math.min(1.0F, line.width / (float) Line.FINE / narrowest);
+                color = Math.round(255.0F * (float) Math.pow(share, 0.8)) << 24 | 0xFFFFFF;
             }
             for (int f = face * 32; f < face * 32 + 32; f += 8) {
                 pose.pose().transformPosition(v[f], v[f + 1], v[f + 2], point);
                 pose.normal().transform(v[f + 5], v[f + 6], v[f + 7], normal);
-                target.addVertex(point.x, point.y, point.z, -1, v[f + 3], v[f + 4], overlay, lit, normal.x, normal.y, normal.z);
+                target.addVertex(point.x, point.y, point.z, color, v[f + 3], v[f + 4], overlay, lit, normal.x, normal.y, normal.z);
             }
         }
     }

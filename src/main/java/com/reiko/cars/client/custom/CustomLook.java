@@ -133,6 +133,11 @@ public final class CustomLook {
         return seen || Util.getNanos() - lastMade > BREATHER ? of(type, build, frameRust) : null;
     }
 
+    /** For the dev showcase: see {@link com.reiko.cars.client.stripe.StripeLook#outside}. */
+    public static String outside(CarType type, Build build) {
+        return com.reiko.cars.client.stripe.StripeLook.outside(of(type, build).model);
+    }
+
     /** The look of a car on {@code type} with {@code build} on it, its frame as rusty as {@code frameRust} says. */
     public static CustomLook of(CarType type, Build build, int frameRust) {
         return of(FrameKind.of(type), build, frameRust);

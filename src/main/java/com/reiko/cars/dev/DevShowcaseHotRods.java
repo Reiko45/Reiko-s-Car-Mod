@@ -33,14 +33,14 @@ final class DevShowcaseHotRods {
     private DevShowcaseHotRods() {
     }
 
-    private record One(CarType type, Build build, int color) {
+    private record One(String id, CarType type, Build build, int color) {
         static One rod(String id) {
             Examples.Wild rod = Examples.rod(id);
-            return new One(rod.type(), rod.build(), rod.color());
+            return new One(id, rod.type(), rod.build(), rod.color());
         }
 
         static One of(CarType type) {
-            return new One(type, Examples.of(type), Examples.color(type));
+            return new One(type.id(), type, Examples.of(type), Examples.color(type));
         }
     }
 
@@ -62,6 +62,7 @@ final class DevShowcaseHotRods {
                 for (int i = 0; i < cars.length; i++) {
                     CustomCar car = custom(level, cars[i].type, cars[i].build, (i - (cars.length - 1) / 2.0) * apart, 0.5, 180.0F);
                     car.setColor(cars[i].color);
+                    car.setStripes(Examples.stripes(cars[i].id));
                     CARS.add(car);
                 }
             });
@@ -152,6 +153,7 @@ final class DevShowcaseHotRods {
             point(mc, side.x, side.y, side.z, left.x < 0 ? -14.0 : 14.0, 16.0, 2.0);
         });
         at(t + 20, mc -> shot(mc, "stripes_01_hint"));
+        at(t + 21, mc -> server(mc, player -> CARS.getFirst().setStripes(com.reiko.cars.stripe.Stripes.NONE)));
         double s = -14.0;
         t = pull(t + 22, side, 40, s, 11.0, -19, s, 11.5, -8, s, 11.5, 6, s, 11.0, 16, s, 11.5, 24);
         at(t - 14, mc -> ReikoCars.LOGGER.info("Stripes: pulling, {} places", com.reiko.cars.client.stripe.StripeHands.pulling()));
@@ -176,6 +178,23 @@ final class DevShowcaseHotRods {
         return t + 26;
     }
 
+    /** Writes the outside of each ready-made one to run/stripes, for tools/rods/stripes.py to draw its pinstripes on. */
+    private static void outsides(Minecraft mc) {
+        java.nio.file.Path folder = mc.gameDirectory.toPath().resolve("stripes");
+        List<String> ids = new ArrayList<>(Examples.rods().stream().map(Examples.Wild::id).toList());
+        ids.add(CarType.HIGHBOY_FRAME.id());
+        ids.add(CarType.LOWRIDER_FRAME.id());
+        for (String id : ids) {
+            One one = Examples.rods().stream().anyMatch(rod -> rod.id().equals(id)) ? One.rod(id) : One.of(id.equals(CarType.HIGHBOY_FRAME.id()) ? CarType.HIGHBOY_FRAME : CarType.LOWRIDER_FRAME);
+            try {
+                java.nio.file.Files.createDirectories(folder);
+                java.nio.file.Files.writeString(folder.resolve(id + ".txt"), com.reiko.cars.client.custom.CustomLook.outside(one.type, one.build));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
+    }
+
     static void script() {
         List<String> only = DevShowcase.MODE.contains(":") ? List.of(DevShowcase.MODE.substring(8).split(",")) : List.of();
         int t = 20;
@@ -184,6 +203,9 @@ final class DevShowcaseHotRods {
         }
         if (only.isEmpty() || only.contains("stripes")) {
             t = stripes(t);
+        }
+        if (only.contains("outsides")) {
+            at(t, DevShowcaseHotRods::outsides);
         }
         at(t + 2, mc -> mc.stop());
     }
