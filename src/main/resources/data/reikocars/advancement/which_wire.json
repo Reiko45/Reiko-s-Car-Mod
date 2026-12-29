@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:ecu_standalone"
+    },
+    "title": {
+      "translate": "advancements.reikocars.which_wire.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.which_wire.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wired_engine": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "wired_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wired_engine"
+    ]
+  ]
+}

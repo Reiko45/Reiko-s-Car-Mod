@@ -2813,6 +2813,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (computer == null || engine.managed == null) {
             return;
         }
+        if (driver() != null) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "engine_knocked");
+        }
         long heard = computer.tune().heard() | 1L << com.reiko.cars.tune.Table.nearest(engine.mapAt(rpm), engine.loadAt(rpm));
         if (computer.part().stat("hears") > 0.0F && heard != computer.tune().heard()) {
             setBuild(build().with(PartSlot.ENGINE_COMPUTER, computer.withTune(computer.tune().withHeard(heard))));

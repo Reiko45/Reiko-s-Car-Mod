@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:box_of_cogs",
+  "display": {
+    "icon": {
+      "id": "reikocars:propshaft_steel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.it_just_snapped.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.it_just_snapped.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "snapped_driveline": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "snapped_driveline"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snapped_driveline"
+    ]
+  ]
+}

@@ -89,7 +89,7 @@ final class DevShowcaseGears {
         t = start(t);
         at(t, mc -> {
             server(mc, player -> player.serverLevel().setBlockAndUpdate(CUTTER, ModBlocks.GEAR_CUTTER.get().defaultBlockState().setValue(GearCutterBlock.FACING, Direction.NORTH)));
-            hold(mc, CustomPartItem.stack(Fitted.tight(CustomParts.get("gear_straight")).withSetting(17)));
+            hold(mc, CustomPartItem.stack(Fitted.tight(CustomParts.get("gear_straight"))));
         });
         at(t + 1, mc -> aim(mc, 4.5, -59.5, 4.5, -0.9, 1.0, -1.7));
         at(t + 24, mc -> shot(mc, "gears_01_cutter"));
@@ -198,14 +198,21 @@ final class DevShowcaseGears {
             DevShowcase.stand(player.serverLevel(), 4, 27, Cases.with(CustomParts.get("axlehousing_iron"), Grade.STOCK).withInside(
                     Cases.with(CustomParts.get("axlehousing_iron"), Grade.STOCK, CustomParts.get("carrier_helical")).inside().without(PartSlot.DIFF_COVER)));
         }));
-        at(t + 1, mc -> aim(mc, 0.5, -59.4, 20.5, 0.0, 1.8, 5.4));
+        at(t + 1, mc -> {
+            mc.options.fov().set(42);
+            aim(mc, 0.5, -59.6, 20.5, 1.6, 4.6, 6.4);
+        });
         at(t + 20, mc -> shot(mc, "gears_06_stages"));
         double[] xs = {-3.5, 0.5, 4.5};
         for (int i = 0; i < 3; i++) {
             int n = i;
-            at(t + 21 + i * 10, mc -> aim(mc, xs[n], -59.3, 27.5, 1.1, 1.0, -1.7));
+            at(t + 21 + i * 10, mc -> {
+                mc.options.fov().set(70);
+                aim(mc, xs[n], -59.3, 27.5, n == 1 ? -1.6 : 1.2, 1.1, n == 0 ? 1.7 : 1.3);
+            });
             at(t + 30 + i * 10, mc -> shot(mc, "gears_06_stand_" + n));
         }
+        at(t + 52, mc -> mc.options.fov().set(70));
         return t + 55;
     }
 
@@ -284,6 +291,37 @@ final class DevShowcaseGears {
         return t + 465;
     }
 
+    /** At the wheel, with the pedal down and the laptop open. */
+    private static int drive(int t) {
+        t = start(t, Examples.geared("quick_shift"));
+        at(t, mc -> server(mc, player -> {
+            CustomCar car = CARS.getFirst();
+            car.moveTo(0.5, -60.0, 24.5, 180.0F, 0.0F);
+            player.getInventory().setItem(player.getInventory().selected, new ItemStack(ModItems.TUNING_LAPTOP.get()));
+            player.startRiding(car, true);
+        }));
+        at(t + 8, mc -> {
+            mc.options.hideGui = false;
+            DevShowcase.turnHead(mc, 180.0F, 10.0F);
+            mc.options.keyUp.setDown(true);
+        });
+        at(t + 24, mc -> shot(mc, "gears_09_drive"));
+        at(t + 45, mc -> {
+            shot(mc, "gears_09_drive_fast");
+            TuningScreen.open((CustomCar) mc.player.getVehicle());
+            tab(mc, 2);
+            mc.options.keyUp.setDown(true);
+        });
+        at(t + 50, mc -> shot(mc, "gears_09_live"));
+        at(t + 51, mc -> tab(mc, 5));
+        at(t + 54, mc -> {
+            shot(mc, "gears_09_live_log");
+            mc.options.keyUp.setDown(false);
+            mc.setScreen(null);
+        });
+        return t + 60;
+    }
+
     static void script() {
         List<String> only = DevShowcase.MODE.contains(":") ? List.of(DevShowcase.MODE.substring(6).split(",")) : List.of();
         int t = 20;
@@ -301,6 +339,9 @@ final class DevShowcaseGears {
         }
         if (only.isEmpty() || only.contains("bench")) {
             t = bench(t);
+        }
+        if (only.isEmpty() || only.contains("drive")) {
+            t = drive(t);
         }
         if (only.isEmpty() || only.contains("dyno")) {
             t = dyno(t);

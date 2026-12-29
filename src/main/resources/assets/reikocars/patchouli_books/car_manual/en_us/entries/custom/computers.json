@@ -1,0 +1,57 @@
+{
+  "name": "Engine Computers",
+  "icon": "reikocars:tuning_laptop",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An $(l)engine computer$() runs a gas or a diesel engine by a $(l)map$() of your own: how much fuel, and when the spark comes, wherever the engine is.$(br2)Get it right and there's more power for nothing. Get it wrong and there's an engine all over the road."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:tuning_laptop",
+      "recipe2": "reikocars:plug_in_harness"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It goes on the firewall, over the passenger's feet. There are three:$(li)$(l)Piggyback$(): clips in, no wires. Small changes to fuel and spark.$(li)$(l)Standalone$(): boost, revs, a launch, and it hears knock.$(li)$(l)Race$(): all that, further, and it takes the spark back by itself when it knocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Wiring:$() click $(k:key.use) on the car with a $(item)Tuning Laptop$(), or use it in the driver's seat. The diagram says which color each wire is and which pin it goes on. Drag it there. Every kind of engine is different.$(br2)In a hurry? A $(item)Plug-In Harness$() does all ten."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/tuning_wires.png"
+      ],
+      "border": true,
+      "text": "Five done, and one of those is wrong."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Start$() with $(l)Base Map$(), then $(l)Write to the Car$(). Nothing changes until it's written.$(br2)On the $(l)Fuel$() and $(l)Spark$() pages, revs go across and how hard it's working goes down. Drag over cells to pick them, then scroll, or press + and -. The green square is where the engine is now."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/tuning_spark.png"
+      ],
+      "border": true,
+      "text": "Red corners are where it knocked."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Spark:$() earlier is stronger, up to a point. Too early and it $(l)knocks$(), like marbles in a can. Boost and low revs make it worse.$(br2)$(l)Fuel:$() more is cooler and safer. Much less, with boost, and a piston melts.$(br2)$(l)Boost$() and the $(l)rev limit$() go up too. The parts have to be up to it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nobody can tell you what an engine wants. Change a little, and run it on $(l:custom/dyno)the Dyno$(/l): red along the bottom of the graph is knock.$(br2)When it does blow, the $(l)Log$() page has the last thing the computer saw. Fix the engine on a stand and try again."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Launch control:$() set it on the Limits page. Stopped, hold the gas and the brake together, and it holds the revs there. Let go of the brake.$(br2)$(l)Files:$() a laptop keeps eight tunes, to put in other cars. A map only suits the kind of engine it was made for."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.reiko.cars.tune;
 
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.Fitted;
@@ -163,6 +164,18 @@ public final class Managed {
             }
         }
         return start.written(start.withFuel(fuel).withSpark(spark).withLimits(boost, limit, launch), computer);
+    }
+
+    /** How much more {@code car}'s engine makes with what's in its computer than it would with the factory's maps, or 0 if it hasn't a computer: 0.05 for a twentieth. */
+    public static double gained(CustomCar car) {
+        com.reiko.cars.custom.EnginePower now = car.stats().engine;
+        Fitted computer = car.build().get(PartSlot.ENGINE_COMPUTER);
+        if (now.managed == null || computer == null) {
+            return 0.0;
+        }
+        Fitted engine = car.build().get(PartSlot.ENGINE);
+        double was = new com.reiko.cars.custom.EnginePower(engine, car.build().with(PartSlot.ENGINE_COMPUTER, computer.withTune(EngineTune.base(computer.tune(), engine.part())))).horsepower;
+        return was <= 0.0 ? 0.0 : now.horsepower / was - 1.0;
     }
 
     // ---- and the rest ----

@@ -339,7 +339,13 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     public void worked(Player player) {
         if (engine != null && Engines.isFinished(engine)) {
             player.displayClientMessage(Component.translatable("custom.reikocars.engine_ready", Engines.name(engine)), true);
-            if (player instanceof ServerPlayer builder) {
+            if (player instanceof ServerPlayer builder && engine.part().isCase()) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, switch (engine.part().kind()) {
+                    case TRANSMISSION -> "gearbox_builder";
+                    case DRIVETRAIN -> "driveline_builder";
+                    default -> "axle_builder";
+                });
+            } else if (player instanceof ServerPlayer builder) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "engine_builder");
                 if (Engines.isMotor(engine.part())) {
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "motor_builder");

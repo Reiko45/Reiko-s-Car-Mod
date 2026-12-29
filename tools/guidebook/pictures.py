@@ -156,6 +156,11 @@ CROPS = {
     'exhaust_side_pipes': ('sound_18_side_pipes', 130, 80, 530, 480),
     'exhaust_zoomies': ('sound_16_zoomies', 340, 60, 660, 380),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
+    'gearbox_stages': ('gears_06_stages', 215, 165, 495, 305, 520, 210, 800, 350),  # -Pshowcase=gears:stands,cutter,laptop
+    'axle_build': ('gears_06_stand_2', 310, 160, 550, 400),
+    'gear_cutting': ('gears_02_pair', 177, 40, 677, 440),
+    'tuning_wires': ('gears_03_wires', 85, 18, 769, 460),
+    'tuning_spark': ('gears_04_spark', 85, 18, 769, 460),
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
     'moving_doors': ('moving_12_three', 100, 170, 480, 370, 474, 170, 854, 370),  # -Pshowcase=moving:poses,keys, and badges:screen,hero
     'moving_top': ('moving_13_top_13', 285, 120, 665, 470),
