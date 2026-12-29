@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:deep_mud"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stuck.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stuck.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stuck": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stuck"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stuck"
+    ]
+  ]
+}

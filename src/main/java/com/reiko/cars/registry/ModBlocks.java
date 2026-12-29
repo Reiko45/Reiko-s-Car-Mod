@@ -77,6 +77,31 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+    /** Off the road: mud a car goes down into, a board for getting it out again, and what pumps its tires back up afterwards. */
+    public static final DeferredBlock<com.reiko.cars.offroad.DeepMudBlock> DEEP_MUD = BLOCKS.register("deep_mud",
+            () -> new com.reiko.cars.offroad.DeepMudBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(0.6F)
+                    .sound(SoundType.MUD)
+                    .isValidSpawn((state, level, pos, type) -> true)
+                    .isRedstoneConductor((state, level, pos) -> true)
+                    .isViewBlocking((state, level, pos) -> true)
+                    .isSuffocating((state, level, pos) -> true)));
+    public static final DeferredBlock<com.reiko.cars.offroad.TractionBoardBlock> TRACTION_BOARD = BLOCKS.register("traction_board",
+            () -> new com.reiko.cars.offroad.TractionBoardBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(0.3F)
+                    .noCollission()
+                    .noOcclusion()
+                    .sound(SoundType.SCAFFOLDING)
+                    .pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<com.reiko.cars.offroad.AirCompressorBlock> AIR_COMPRESSOR = BLOCKS.register("air_compressor",
+            () -> new com.reiko.cars.offroad.AirCompressorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
     /** A dyno's console, two blocks tall, and the rollers a car's driven wheels stand on. */
     public static final DeferredBlock<com.reiko.cars.dyno.DynoBlock> DYNO = BLOCKS.register("dyno",
             () -> new com.reiko.cars.dyno.DynoBlock(BlockBehaviour.Properties.of()

@@ -43,6 +43,11 @@ public final class ModCreativeTabs {
                 for (com.reiko.cars.tuning.TuningKit kit : com.reiko.cars.tuning.TuningKit.ORDER) {
                     output.accept(ModItems.kit(kit));
                 }
+                output.accept(ModItems.TIRE_GAUGE.get());
+                output.accept(ModItems.FOOT_PUMP.get());
+                output.accept(ModItems.AIR_COMPRESSOR.get());
+                output.accept(ModItems.TRACTION_BOARD.get());
+                output.accept(ModItems.DEEP_MUD.get());
                 output.accept(ModItems.MAILBOX.get());
                 output.accept(ModItems.BLANK_KEY.get());
                 output.accept(ModItems.DEALERSHIP.get());

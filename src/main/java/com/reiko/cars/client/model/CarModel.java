@@ -49,6 +49,8 @@ public class CarModel {
     /** A motorcycle's steering fork, which holds its front wheel; null for a car. */
     @Nullable
     private final ModelPart fork;
+    /** Whether its wheels are anywhere but where they were made. */
+    private boolean dropped;
     /** What steers: the fork, or a car's two front wheels. */
     private final List<ModelPart> steered = new ArrayList<>();
     @Nullable
@@ -251,6 +253,21 @@ public class CarModel {
         }
         if (rearAxle != null) {
             rearAxle.visible = rearOwn;
+        }
+    }
+
+    /** Has its wheels up and down on the ground that's under each, where that's rough. (After {@link #fit}, for a car that's had that done.) */
+    public void drop(com.reiko.cars.car.CarEntity car, float partialTick) {
+        com.reiko.cars.offroad.Lean lean = car.groundLean();
+        if (fork != null || !lean.isLeaning() && !dropped) {
+            return;
+        }
+        dropped = lean.isLeaning();
+        for (int i = 0; i < wheels.length; i++) {
+            if (wheels[i] != null) {
+                float rest = car.restomod() != null ? wheels[i].y : wheels[i].getInitialPose().y;
+                wheels[i].y = rest - 16.0F * lean.wheel((i < 2 ? 0 : 2) + (wheels[i].x > 0.0F ? 0 : 1), partialTick);
+            }
         }
     }
 

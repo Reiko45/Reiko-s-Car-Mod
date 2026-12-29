@@ -541,7 +541,7 @@ final class CustomCarModel extends CarModel {
     }
 
     /** Sitting as {@code stance} has it: the body's drawn moved already, and the wheels aren't. (After {@link #prepare}.) */
-    void sit(Stance stance, float partialTick) {
+    void sit(Stance stance, com.reiko.cars.offroad.Lean lean, float partialTick) {
         Matrix4f body = stance.body(partialTick);
         standing = null;
         if (body != null && layout.frame != null) {
@@ -549,7 +549,13 @@ final class CustomCarModel extends CarModel {
             Matrix4f toPixels = new Matrix4f().scale(16.0F).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -1.501F, 0.0F);
             standing = toPixels.invertAffine(new Matrix4f()).mul(body.invertAffine(new Matrix4f())).mul(toPixels);
             for (int wheel = 0; wheel < 4; wheel++) {
-                wheelUp[wheel] = stance.wheelUp(wheel, partialTick) / 16.0F;
+                wheelUp[wheel] = stance.wheelUp(wheel, partialTick) / 16.0F + lean.wheel(wheel, partialTick);
+            }
+        } else if (lean.isLeaning() && layout.frame != null) {
+            // Its body's where it's drawn, and its wheels up and down from there.
+            standing = new Matrix4f();
+            for (int wheel = 0; wheel < 4; wheel++) {
+                wheelUp[wheel] = lean.wheel(wheel, partialTick);
             }
         }
     }

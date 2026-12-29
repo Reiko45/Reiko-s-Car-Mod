@@ -128,6 +128,24 @@ def tire_paddle(m, r):
             m.box("trim", -0.5 * q, r - 0.7 * q, -0.1 * q, 0.5 * q, r + 0.2 * q, 1.2 * q, LUG, name="paddle_root", share="root")
 
 
+def tire_crawler(m, r):
+    """Fat blocks in threes, cut across, and more of them down the sides, where the rocks are."""
+    h, q = D.TREAD[r] * 1.2 / 2, max(0.9, r / 7)
+    n = {5: 12, 6: 14, 7: 14}.get(r, 18)
+    m.ring("trim", ZERO, r - 1.3, r - 0.3 * q, h - 0.35, round_(r), {"*": M.rubber}, 0, "tire_tread", "tread")
+    w = wall(r - 0.2, rim(r), (232, 184, 40))
+    P.disc(m, "trim", ZERO, -h, r - 0.4 * q, w, rim(r) - 0.1, "wall", "tire_wall")
+    P.roundel(m, "trim", (h, 0, 0), 0, 1, r - 0.4 * q, w, "tire_wall")
+    cut = M.on(LUG, M.slats((38, 38, 41), (17, 17, 18), 0.34, 0.2, vertical=True))
+    for i in range(n):
+        with m.placed((-360.0 * i / n, 0, 0)):
+            m.box("trim", -h * 0.24, r - 0.5 * q, -0.62 * q, h * 0.24, r + 0.34 * q, 0.62 * q, cut, name="tire_block", share="block")
+        with m.placed((-360.0 * (i + 0.5) / n, 0, 0)):
+            for s in (-1, 1):
+                m.box("trim", s * h * 0.66 - h * 0.34, r - 0.6 * q, -0.68 * q, s * h * 0.66 + h * 0.34, r + 0.30 * q, 0.68 * q, cut, name="tire_block", share="sideblock%d" % s)
+                m.box("trim", s * h - 0.22, r - (1.9 if i % 2 else 1.35) * q, -0.5 * q, s * h + 0.24, r + 0.12 * q, 0.5 * q, LUG, name="tire_shoulder", share="crawl%d%d" % (s, i % 2))
+
+
 # ---------------------------------------------------------------- rims
 
 def barrel(m, r, deep, bone="body", mat=None, lip=None):
@@ -268,7 +286,7 @@ PARTS = {
     "tire_worn": tire("bald", bald=True), "tire_standard": tire("road"), "tire_whitewall": tire("road", band=(0.22, 0.62, (228, 226, 218))),
     "tire_sport": tire("sport", letters=(214, 216, 220), wide=1.04, square=0.22), "tire_slick": tire("slick", letters=(236, 190, 40), wide=1.12, square=0.15),
     "tire_all_terrain": tire("terrain", letters=(206, 208, 212), wide=1.04, lugs=0.18), "tire_mud": tire("mud", wide=1.08, lugs=0.45),
-    "tire_winter": tire("snow", wide=0.94), "tire_monster": ("wheel", tire_monster), "tire_paddle": ("wheel", tire_paddle),
+    "tire_winter": tire("snow", wide=0.94), "tire_monster": ("wheel", tire_monster), "tire_paddle": ("wheel", tire_paddle), "tire_crawler": ("wheel", tire_crawler),
     "rim_steel": spoked("steel", 0.5, M.flat((60, 62, 68), 0.05), None, False),
     "rim_hubcap": ("wheel", hubcap), "rim_wire": ("wheel", wire), "rim_turbofan": ("wheel", turbofan), "rim_beadlock": ("wheel", beadlock),
     "rim_monster": ("wheel", monster),

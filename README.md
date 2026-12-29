@@ -73,6 +73,10 @@ Cars get **dirty** off-road, in mud and in the rain, and it shows. A drive-throu
 brushes, a coin-op **Wash Bay** with a pressure washer, or a bucket of water gets them clean again; left filthy, a car
 rusts and dealers pay less for it.
 
+**Off the road**, mud bogs cars down to the axles. **Let some air out** of the tires, **lock the differentials**, shift into **low
+range**, rock it, dig it out, or put **Traction Boards** under the wheels. In low range a car crawls up over rocks, leaning on each wheel
+in turn, and one built for it climbs a ledge two blocks tall.
+
 A **GPS** (**N**, in a car or on foot) finds the nearest gas station, mechanic or car wash, with their prices, and
 leads you back to where you parked. With **Xaero's Minimap**, its destination and your cars show on the minimap too.
 
@@ -90,7 +94,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-More than eighty **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+Ninety **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -176,7 +180,8 @@ BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric 
 is the handbrake (pull it in a turn to [drift](#drifting)) and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
 trailer, loads a car onto a car hauler, picks up or drops a car in a tow truck, stops the mail van for the mail, or
 does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren,
-or a custom truck's [light bar](#truck-add-ons), and **I** its winch. The **left and right arrow
+or a custom truck's [light bar](#truck-add-ons), and **I** its winch. **=** locks its differentials, **\\** is low range, and **[** and **]**
+let its tires down and pump them up, if it has what that takes (see [Off the road](#off-the-road)). The **left and right arrow
 keys** work the turn signals and the **down arrow** the hazards (see [Turn signals, hazards and alarms](#turn-signals-hazards-and-alarms)).
 **R** opens the [radio](#car-radio) and **N** the [GPS](#gps). In a city bus, **G** opens the doors at a
 [bus stop](#bus-stops), and its passengers press **G** to ring for the next stop. While you're
@@ -535,6 +540,7 @@ car's owner can have it tuned.
 | Performance Brakes | One stage (up to 2): stops 20% harder a stage | Nothing |
 | Lowering Springs | Turns 10% sharper | Slower off-road |
 | Lift Kit | Less slowed off-road | Turns 5% wider |
+| Locking Differentials | Lets you lock every axle its engine turns, front and back (see [Off the road](#off-the-road)). Not for what has them already | Turns wider while they're locked |
 | Extended Fuel Tank | One tank stage (up to 2): the tank holds 25% more a stage, so a sedan's 8 buckets become 10, then 12 | The weight takes 3% off acceleration a stage; gasoline and diesel cars only |
 | Extra Battery Module | One battery stage (up to 2): the battery holds 25% more a stage, so it goes further on a charge | The weight takes 3% off acceleration a stage; electric cars only |
 | Winter Tires | Far better grip on snow and ice, and better in the rain (see [Weather](#weather)) | 2% off the top speed, and they wear 20% faster |
@@ -602,6 +608,69 @@ the further round you are. Every swing straight from one side to the other adds 
 to eight times. Drive straight for a second and a half and it's **banked**; crash or spin out and it's **lost**. More than once round
 the same way pays less and less, until you swing over. Your best score and how far you've drifted are under **Statistics**. The server keeps
 the score, from how your car really moved.
+
+## Off the road
+
+**Mud** has a bottom, but not much of one. A car sinks into it, and the deeper it's in and the slower it's going, the harder it is to push
+through. Give it more gas than its tires can use and they only dig.
+
+| Ground | How far in |
+| --- | --- |
+| **Deep Mud** | Up to the axles. An ordinary car stops in it |
+| Mud, muddy mangrove roots | A run-up gets anything across. Stop in it, and you may stay there |
+| Sand, soul sand, deep snow | A little: slow going on road tires |
+| Dirt in the rain (paths, farmland, coarse dirt, podzol) | A little, and slippery |
+
+Grass is as firm as it ever was. Deep Mud lies in holes in swamps and jungles, and four mud and a bucket of water make four of it. How
+heavy a car is, how much rubber it stands on and what tread there is on that all count: big mud tires carry a truck where a sedan goes down.
+
+**Getting out again:**
+
+- **Rock it.** A little way forward, a little way back, and again: each time packs the ruts down, until it climbs out of them.
+- **Let some air out.** Soft tires lie longer on the ground: they sink less, and hold on to more. Read them with a **Tire Gauge**, and sneak
+  and right-click to let air out. A **Foot Pump** or an **Air Compressor** (right-click it with the car parked by it) puts it back. With an
+  air compressor on board, which comes with **Air Suspension** and **Air Lockers**, hold **[** to let it out from the wheel and **]** to pump
+  it up. On a road, soft tires are slow, vague and soon worn out. Under 40% (13 of 32 psi), a hard turn pulls one **off its rim**, unless it's
+  on a Beadlock or a Planetary Wheel.
+- **Lock the differentials** with **=**: first the back one, then the front, then neither. An open one gives the most to whichever wheel's
+  slipping; locked, both turn together. It turns wider like that.
+- **Low range** is **\\**, at a crawl. It's slow, and pulls as many times harder.
+- **Dig it out** with a shovel, or hold a **Traction Board** and right-click the car to push two in under the wheels its engine turns. You can lay them
+  like any block, too, and drive over mud on them.
+- **Winch it**, or have somebody [tow](#tow-trucks) it.
+
+| | Locks | Low range |
+| --- | --- | --- |
+| Off-roader, electric pickup | Front and back | 2.7 to 1 |
+| Heavy-duty pickup | Back (and front, with the kit) | 2.7 to 1 |
+| Farm tractor | Back (and front, with the kit) | 3 to 1 |
+| Semi, dump truck, cement mixer, garbage truck, flatbed, wrecker, fire truck | Back | |
+| Other cars | With **Locking Differentials** from a [Tuning Bench](#tuning) | |
+| Motorcycles, construction machines | No need | |
+
+**Rock crawling.** In low range a car doesn't hop up onto a block: it climbs it, a wheel at a time, and lets itself down again if you lift
+off. The car leans with the ground under each of its wheels, and so does your view. In low range, with a locker or two on and some air out,
+it climbs ledges taller than a block, which nothing on four ordinary wheels does otherwise: the off-roader a block and a half, and a custom
+car made for it two.
+
+Custom cars go by their parts. The panel under a part's name says what it's worth in mud, sand and on rocks.
+
+| Part | |
+| --- | --- |
+| Four-Wheel Drive | Low range, 2.7 to 1 |
+| Crawler Four-Wheel Drive | Two transfer cases: 4.2 to 1 |
+| Limited-Slip Differential | Gives a slipping wheel less away, by itself |
+| Locking Differential | Locks at the back (or at the front, with front-wheel drive) |
+| Welded Differential | Cheap, and always locked. It fights you round corners |
+| Air Lockers | Locks at both ends, and does the tires as well |
+| Lifted, Crawler Suspension | Clears more, and the wheels reach further down after the ground |
+| Mud Tire, Rock Crawling Tire | Holds on best in mud, and on rocks |
+
+A **Rock Crawler** and a **Mud Truck** are among the finished cars in the creative menu. The **off-road panel** shows, while any of this is in use,
+how well each wheel's holding on (green, yellow, red), what's locked (gold), the range you're in, the air in the tires, how far the
+car's tipped each way, and how far down it is.
+
+`driving.mudDepth`, `driving.tirePressure` and `driving.rockCrawling` turn each of these down or off.
 
 ## Motorcycles
 
@@ -810,17 +879,17 @@ diamond gears).
 | Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack |
 | Fuel Pumps | Mechanical Fuel Pump, Electric Fuel Pump, High-Flow Fuel Pump |
 | Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive |
-| Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
-| Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
+| Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive, Crawler Four-Wheel Drive |
+| Differentials | Open Differential, Limited-Slip Differential, Locking Differential, Welded Differential, Air Lockers |
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies |
 | Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs, Monster Suspension |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel |
-| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire, Monster Tire, Paddle Tire |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire |
 | Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights |
@@ -1978,7 +2047,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 84 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 90 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1991,6 +2060,12 @@ before it (or the one before that) is done.
 | Side to Side (goal) | Swing from one side to the other five times in one drift | Sideways |
 | Drift King (challenge) | Score 20,000 in one drift; 100 experience | Side to Side |
 | Fresh Doughnuts | Spin a car round on the spot three times over | Sideways |
+| Stick in the Mud | Get a car well and truly stuck | Reiko's Cars |
+| Out Again | Get a car that was stuck back on its way | Stick in the Mud |
+| Get on Board | Put Traction Boards under the wheels of a stuck car | Stick in the Mud |
+| Aired Down | Drive 100 blocks off the road on soft tires | Stick in the Mud |
+| Off the Rim | Turn too hard on tires that are nearly flat | Aired Down |
+| Rock Crawler (goal) | Crawl up a ledge a block and a half tall; 50 experience | Out Again |
 | Fill 'Er Up | Fill up a car at a gas or diesel pump | Reiko's Cars |
 | Plugged In | Charge an electric car at a charging station | Fill 'Er Up |
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
@@ -2075,7 +2150,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
-`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
+`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -2140,6 +2215,12 @@ optional `min`, so a datapack can add its own.
 | Extended Fuel Tank | iron ingots in the top corners, iron ingots either side of a BuildCraft **Tank**, three iron ingots below |
 | Extra Battery Module | a Battery Pack, two copper ingots, redstone and an iron ingot (shapeless) |
 | Winter Tires | four Tires, white dye and an iron nugget (shapeless) |
+| Locking Differentials | two iron gears, two iron ingots and redstone (shapeless) |
+| Deep Mud ×4 | four mud and a water bucket (shapeless) |
+| Traction Board ×4 | three iron nuggets on top, a wooden slab, orange dye, a wooden slab across the middle, three iron nuggets below |
+| Tire Gauge | an iron ingot, an iron nugget and a glass pane (shapeless) |
+| Foot Pump | two iron ingots, a piston and leather (shapeless) |
+| Air Compressor | piston, iron gear, redstone on top, iron ingot, bucket, iron ingot across the middle, iron nugget, red dye, iron nugget below |
 | Car Wash | blue dye, any sign, blue dye on top, white wool, iron gear, white wool across the middle, iron ingot, water bucket, iron ingot below |
 | Wash Bay | yellow dye, any sign, yellow dye on top, iron ingot, a BuildCraft **iron fluid pipe**, iron ingot across the middle, iron ingot, water bucket, iron ingot below |
 | Parking Meter | iron ingot, glass pane, iron ingot on top, gold nugget, redstone, gold nugget across the middle, an iron ingot below |
@@ -2281,6 +2362,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `driving.requireKeys` | `true` | A car needs one of its keys to start, even for its owner. If false, keys only share locked cars |
 | `driving.alarmSeconds` | `30` | How long a locked car's alarm sounds (0 turns alarms off) |
 | `driving.drifting` | `true` | Whether the handbrake breaks a car's tires loose in a turn. If false, it only brakes |
+| `driving.mudDepth` | `1.0` | How deep cars sink into mud, sand, deep snow and wet dirt, against how deep those come (0 and they never sink) |
+| `driving.tirePressure` | `true` | Whether letting the air out of a car's tires does anything |
+| `driving.rockCrawling` | `true` | Whether cars in low range climb ledges slowly, and taller ones than a block if they're built for it. If false, low range is only slow |
 | `driving.realHeadlights` | `true` | Whether headlights (and police and ambulance beacons) light up the world in the dark |
 | `pumps.defaultPricePerBucket` | `4.0` | Starting price of a new pump |
 | `pumps.capacityBuckets` | `16` | Buckets a pump holds |
@@ -2417,7 +2501,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
+(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`) or the way the view swings round
 in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
@@ -2442,7 +2526,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, going off the road, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2471,6 +2555,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
+./gradlew runClient -Pshowcase=offroad    # getting stuck and unstuck in mud, over rocks, up a ledge, and what it all takes (or offroad:mud,rocks,climb,parts,kit,bench,seat for some of it; offroad:holes looks for mud holes in a real swamp and a real jungle)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
@@ -2637,6 +2722,7 @@ src/main/java/com/reiko/cars/
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
+├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
@@ -2690,6 +2776,7 @@ tools/custom/             custom cars' parts: what they do, cost and are called 
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)
+tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)

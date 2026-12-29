@@ -52,7 +52,7 @@ public final class WildGameTests {
 
     /** A car that the server drives, for want of a client: what its driver holds is set with {@link CarEntity#setInput}. */
     @SuppressWarnings("unchecked")
-    private static CustomCar driven(GameTestHelper helper, ServerPlayer driver, CarType type, Build build, double x, double y, double z) {
+    static CustomCar driven(GameTestHelper helper, ServerPlayer driver, CarType type, Build build, double x, double y, double z) {
         CustomCar car = new CustomCar((EntityType<? extends CarEntity>) ModEntities.car(type), helper.getLevel(), type) {
             @Override
             public boolean isControlledByLocalInstance() {
@@ -401,7 +401,7 @@ public final class WildGameTests {
                     stats.mass, stats.topSpeed, stats.wild.crush, stats.wild.swims, stats.wild.draft, stats.wild.jet);
             com.mojang.logging.LogUtils.getLogger().info(line);
             check(helper, stats.canRun() && stats.problems.isEmpty(), line + " " + stats.problems);
-            check(helper, wild.build().slots().stream().anyMatch(slot -> slot.kind.group == PartKind.Group.WILD), line);
+            check(helper, wild.build().slots().stream().anyMatch(slot -> slot.kind.group == PartKind.Group.WILD) || wild.build().part(PartSlot.DIFFERENTIAL).stat("slip") >= 2.0F, line);
             check(helper, !wild.build().has(PartSlot.HULL) || stats.wild.afloat && stats.wild.propelled, line);
         }
         helper.succeed();

@@ -131,6 +131,14 @@ public final class ModItems {
     public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
             new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> CAR_LIFT = ITEMS.registerSimpleBlockItem(ModBlocks.CAR_LIFT);
+    /** For going off the road, and for getting back. */
+    public static final DeferredItem<BlockItem> DEEP_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.DEEP_MUD);
+    public static final DeferredItem<BlockItem> TRACTION_BOARD = ITEMS.registerSimpleBlockItem(ModBlocks.TRACTION_BOARD, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> AIR_COMPRESSOR = ITEMS.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
+    public static final DeferredItem<com.reiko.cars.offroad.TireToolItem> TIRE_GAUGE = ITEMS.register("tire_gauge",
+            () -> new com.reiko.cars.offroad.TireToolItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.reiko.cars.offroad.TireToolItem> FOOT_PUMP = ITEMS.register("foot_pump",
+            () -> new com.reiko.cars.offroad.TireToolItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);

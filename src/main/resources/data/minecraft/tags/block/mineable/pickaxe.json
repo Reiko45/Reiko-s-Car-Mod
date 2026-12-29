@@ -45,6 +45,7 @@
     "reikocars:paint_booth",
     "reikocars:booth_floor",
     "reikocars:booth_wall",
-    "reikocars:booth_light"
+    "reikocars:booth_light",
+    "reikocars:air_compressor"
   ]
 }

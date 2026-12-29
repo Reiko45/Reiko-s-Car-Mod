@@ -102,6 +102,14 @@ And what's bolted on a truck (com.reiko.cars.addon):
   ball, strap, lift, fifth   1 for tow gear that tows trailers on a ball, cars on a strap, cars lifted, trailers on a fifth wheel
   beam     how far off a light bar lights the road, in blocks             amber   1 if it's a warning light
 
+And what it does off the road (com.reiko.cars.offroad):
+
+  slip     what's in a differential: 1 clutches, 2 a lock its driver works, 3 it's welded       both   1 if there's one at the front as well
+  low      how far a transfer case's low range gears it down          compressor   1 if there's one that'll do the tires too
+  mud      what a tire holds on with in mud (0.45), sand (0.5) in sand, and rock how much better than a road tire it climbs, 0 to 1
+  patch    how much of it's on the ground, against an ordinary tire its size                    bolted  1 for a rim the tire can't come off
+  travel   how much taller a ledge a suspension's wheels drop far enough for, in blocks
+
 And what makes it a wild one (com.reiko.cars.wild):
 
   crush    how hard it presses on a car it drives over, 0 to 1: for tires, on a monster truck's frame alone; and for tracks
@@ -239,10 +247,13 @@ PARTS = {
     "drive_rear": ("Rear-Wheel Drive", 38, "7 iron, 2 iron_gear", dict(traction=.8, loss=.04), "A driveshaft to the back wheels."),
     "drive_rear_carbon": ("Carbon Rear-Wheel Drive", 18, "5 iron, 1 gold_gear, 6 coal", dict(traction=.8, loss=.01), "The same, with a carbon-fiber shaft."),
     "drive_all": ("All-Wheel Drive", 62, "10 iron, 4 iron_gear, 1 gold_gear", dict(traction=.96, loss=.07, rough=.25, snow=.12), "Power to every wheel, on any road."),
-    "drive_four": ("Four-Wheel Drive", 90, "14 iron, 6 iron_gear", dict(traction=.9, loss=.10, rough=.5, snow=.14, carry=.1), "A transfer case for mud, sand and hills."),
+    "drive_four": ("Four-Wheel Drive", 90, "14 iron, 6 iron_gear", dict(traction=.9, loss=.10, rough=.5, snow=.14, carry=.1, low=2.7), "A transfer case for mud, sand and hills."),
+    "drive_crawler": ("Crawler Four-Wheel Drive", 112, "18 iron, 9 iron_gear, 1 yellow", dict(traction=.9, loss=.12, rough=.52, snow=.14, carry=.12, low=4.2), "Two transfer cases, one behind the other. In low you could get out and walk beside it."),
     "diff_open": ("Open Differential", 24, "5 iron, 2 iron_gear", dict(up=5, down=5), "Lets the wheels turn as they like."),
-    "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03, up=5, down=5), "Puts the power down out of corners."),
-    "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05, up=5, down=5), "Both wheels turn together, whatever's under them."),
+    "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03, up=5, down=5, slip=1), "Puts the power down out of corners."),
+    "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05, up=5, down=5, slip=2), "Both wheels turn together, whatever's under them."),
+    "diff_welded": ("Welded Differential", 25, "6 iron, 1 coal", dict(traction=.10, rough=.15, turn=-.10, slip=3, up=5, down=5), "Somebody ran out of money and had a welder. It's locked, front and back and for good, and it chirps round corners."),
+    "diff_air": ("Air Lockers", 37, "10 iron, 4 iron_gear, 3 copper, 2 redstone", dict(traction=.12, rough=.2, slip=2, both=1, compressor=1, up=5, down=5), "One at each end, and a little compressor to work them. It does the tires too."),
     "exhaust_stock": ("Stock Exhaust", 18, "6 iron", dict(loud=1, bare=1.5, free=.18, pipe=2.8, deep=.3, rasp=.05, can=1), "One pipe and a big quiet muffler."),
     "exhaust_dual": ("Dual Exhaust", 24, "10 iron", dict(power=.04, loud=1.15, bare=1.6, free=.3, pipe=2.8, split=.9, deep=.25, rasp=.15, can=1), "A pipe for each side."),
     "exhaust_straight": ("Straight Pipe", 11, "7 iron, 1 copper", dict(power=.07, loud=1.6, bare=1.6, free=.92, pipe=2.6, rasp=.6), "No muffler at all. Your neighbors will know."),
@@ -270,10 +281,11 @@ PARTS = {
     "suspension_stock": ("Stock Suspension", 32, "6 iron, 1 slime", dict(), "Coil springs and ordinary shocks."),
     "suspension_lowered": ("Lowered Suspension", 28, "6 iron, 1 slime, 1 red", dict(lift=-.9, turn=.05, rough=-.1), "Shorter, stiffer springs. Low and quick to turn."),
     "suspension_coilover": ("Coilovers", 24, "6 iron, 1 gold_gear, 1 slime, 1 yellow", dict(lift=-.6, turn=.08, grip=.02, up=3, down=3), "Race shocks inside race springs, set as high or low as you like on a dyno."),
-    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4, reach=3, sink=2.2), "Rides on bags of air: let it down or pump it up as you drive."),
+    "suspension_air": ("Air Suspension", 34, "8 iron, 3 slime, 2 redstone", dict(lift=-.4, turn=.03, carry=.08, up=5, down=4, reach=3, sink=2.2, compressor=1), "Rides on bags of air: let it down or pump it up as you drive."),
     "suspension_hydraulic": ("Hydraulics", 58, "10 iron, 4 copper, 1 piston, 2 gold_gear, 4 redstone", dict(turn=-.05, carry=.05, up=4, down=4, reach=7, sink=2.5, hops=1), "Pumps and chrome rams. Raise it, drop it, lean it over, or bounce it off the ground."),
-    "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03), "Long-travel shocks, for getting over things."),
-    "suspension_monster": ("Monster Suspension", 120, "16 iron, 2 iron_gear, 4 slime", dict(lift=1.0, turn=-.06, rough=.4, carry=.05, drag=.03), "Four shocks a corner on bars as long as a leg. It's for landing, not for riding."),
+    "suspension_lift": ("Lifted Suspension", 44, "10 iron, 2 slime, 1 red", dict(lift=2.2, turn=-.07, rough=.25, drag=.03, travel=.06), "Long-travel shocks, for getting over things."),
+    "suspension_crawler": ("Crawler Suspension", 62, "14 iron, 4 slime, 1 yellow", dict(lift=2.6, turn=-.10, rough=.35, drag=.04, travel=.24), "Axles on long links, with a foot of air under them. One wheel can be on a rock while the other three carry on."),
+    "suspension_monster": ("Monster Suspension", 120, "16 iron, 2 iron_gear, 4 slime", dict(lift=1.0, turn=-.06, rough=.4, carry=.05, drag=.03, travel=.12), "Four shocks a corner on bars as long as a leg. It's for landing, not for riding."),
     "suspension_heavy": ("Heavy-Duty Springs", 70, "12 iron, 2 iron_gear", dict(lift=.6, turn=-.08, carry=.25, rough=.1), "Doubled leaf springs, for a load."),
     "sway_bar_steel": ("Steel Sway Bars", 10, "4 iron", dict(turn=.05), "Keeps the body flat through a corner."),
     "sway_bar_race": ("Race Sway Bars", 8, "4 iron, 1 gold_gear", dict(turn=.09), "Thicker, and adjustable."),
@@ -286,24 +298,25 @@ PARTS = {
     "rim_hubcap": ("Hubcap Wheel", 10, "3 iron, 1 nugget", dict(), "A steel wheel in its Sunday best."),
     "rim_wire": ("Wire Wheel", 8, "2 iron, 4 nugget", dict(), "Dozens of thin bright spokes."),
     "rim_turbofan": ("Turbofan Wheel", 8, "3 iron, 1 white", dict(cool=.01), "Flat white blades that fan the brakes."),
-    "rim_monster": ("Planetary Wheel", 26, "7 iron, 1 iron_gear, 2 nugget", dict(rough=.02), "The last of the gears are in the hub, and the tire's bolted on. It isn't going anywhere."),
-    "rim_beadlock": ("Beadlock Wheel", 12, "4 iron, 2 nugget", dict(rough=.015), "A ring of bolts holds the tire on."),
+    "rim_monster": ("Planetary Wheel", 26, "7 iron, 1 iron_gear, 2 nugget", dict(rough=.02, bolted=1), "The last of the gears are in the hub, and the tire's bolted on. It isn't going anywhere."),
+    "rim_beadlock": ("Beadlock Wheel", 12, "4 iron, 2 nugget", dict(rough=.015, bolted=1), "A ring of bolts holds the tire on."),
     "rim_five_spoke": ("Five-Spoke Wheel", 7, "3 iron, 1 copper", dict(), "Five straight spokes."),
     "rim_ten_spoke": ("Ten-Spoke Wheel", 6, "3 iron, 1 copper", dict(), "Ten thin spokes."),
     "rim_mesh": ("Mesh Wheel", 7, "3 iron, 2 nugget", dict(), "Crossed spokes and a polished lip."),
     "rim_muscle": ("Muscle Wheel", 9, "3 iron, 1 copper", dict(), "Five fat spokes on a deep rim."),
     "rim_deep_dish": ("Deep-Dish Wheel", 8, "4 iron", dict(), "Mostly lip."),
     "rim_forged": ("Forged Wheel", 4, "3 iron, 1 gold", dict(), "The lightest there is."),
-    "tire_worn": ("Worn-Out Tire", 8, "3 kelp", dict(grip=.76, wet=-.12), "There was tread on it once."),
+    "tire_worn": ("Worn-Out Tire", 8, "3 kelp", dict(grip=.76, wet=-.12, mud=.3, sand=.45), "There was tread on it once."),
     "tire_standard": ("Road Tire", 8, "1 tire", dict(grip=1), "Fine at everything."),
     "tire_whitewall": ("Whitewall Tire", 8, "1 tire, 1 white", dict(grip=.97), "The same, dressed up."),
-    "tire_sport": ("Sport Tire", 8, "1 tire, 1 slime", dict(grip=1.12, snow=-.12), "Sticky on a dry road."),
-    "tire_slick": ("Racing Slick", 8, "1 tire, 2 slime", dict(grip=1.26, wet=-.35, snow=-.25, rough=-.05), "No tread at all. Glorious until it rains."),
-    "tire_all_terrain": ("All-Terrain Tire", 10, "2 tire", dict(grip=.98, wet=.05, snow=.08, rough=.09), "Road one day, dirt the next."),
-    "tire_monster": ("Monster Tire", 34, "4 tire, 2 slime", dict(grip=.92, wet=.06, snow=.12, rough=.22, crush=.35, paddles=.10), "Off a machine for spreading muck. On a monster truck's frame, cars are something it drives over."),
-    "tire_paddle": ("Paddle Tire", 16, "3 tire, 1 slime", dict(grip=.80, wet=-.04, snow=.24, rough=.26, paddles=.22), "Smooth, but for the scoops. Throws sand, snow and water behind it, and the car the other way."),
-    "tire_mud": ("Mud Tire", 12, "2 tire, 1 slime", dict(grip=.88, wet=.04, snow=.1, rough=.16), "Great big lugs. They hum on asphalt."),
-    "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02), "Metal studs that bite into ice."),
+    "tire_sport": ("Sport Tire", 8, "1 tire, 1 slime", dict(grip=1.12, snow=-.12, mud=.34, sand=.42), "Sticky on a dry road."),
+    "tire_slick": ("Racing Slick", 8, "1 tire, 2 slime", dict(grip=1.26, wet=-.35, snow=-.25, rough=-.05, mud=.2, sand=.5, patch=1.1), "No tread at all. Glorious until it rains."),
+    "tire_all_terrain": ("All-Terrain Tire", 10, "2 tire", dict(grip=.98, wet=.05, snow=.08, rough=.09, mud=.7, sand=.66, rock=.3, patch=1.05), "Road one day, dirt the next."),
+    "tire_monster": ("Monster Tire", 34, "4 tire, 2 slime", dict(grip=.92, wet=.06, snow=.12, rough=.22, crush=.35, paddles=.10, mud=1.1, sand=1.0, rock=.5, patch=1.2), "Off a machine for spreading muck. On a monster truck's frame, cars are something it drives over."),
+    "tire_paddle": ("Paddle Tire", 16, "3 tire, 1 slime", dict(grip=.80, wet=-.04, snow=.24, rough=.26, paddles=.22, mud=.72, sand=1.25, patch=1.1), "Smooth, but for the scoops. Throws sand, snow and water behind it, and the car the other way."),
+    "tire_mud": ("Mud Tire", 12, "2 tire, 1 slime", dict(grip=.88, wet=.04, snow=.1, rough=.16, mud=1.0, sand=.74, rock=.35, patch=1.1), "Great big lugs. They hum on asphalt."),
+    "tire_crawler": ("Rock Crawling Tire", 16, "3 tire, 2 slime", dict(grip=.90, wet=.05, snow=.1, rough=.2, mud=.92, sand=.78, rock=1, patch=1.25), "Soft, sticky and wide, with lugs right down the sides. Let the air out and it takes hold of things."),
+    "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02, mud=.52, rock=.1), "Metal studs that bite into ice."),
 }
 
 # The exterior: what they weigh, and what they do besides look good.

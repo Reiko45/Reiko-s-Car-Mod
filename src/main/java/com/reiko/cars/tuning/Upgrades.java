@@ -20,14 +20,16 @@ import net.minecraft.network.codec.StreamCodec;
  *   <li><b>Brakes</b> stages 1 and 2: stop 20% harder a stage;</li>
  *   <li><b>Lowered</b>: turn 10% sharper, worse off-road; <b>lifted</b>: better off-road, turns 5% wider;</li>
  *   <li><b>Fuel tank</b> (gasoline and diesel) or <b>battery</b> (electric) stages 1 and 2: holds 25% more a stage,
- *       but the extra weight takes 3% off acceleration a stage.</li>
+ *       but the extra weight takes 3% off acceleration a stage;</li>
+ *   <li><b>Lockers</b>: every open differential gets one its driver can lock, for ground that gives
+ *       (see {@link com.reiko.cars.offroad.Drivetrain}).</li>
  * </ul>
  */
-public record Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspension suspension, int tank) {
+public record Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspension suspension, int tank, boolean locker) {
     public static final int MAX_ENGINE = 3;
     public static final int MAX_BRAKES = 2;
     public static final int MAX_TANK = 2;
-    public static final Upgrades STOCK = new Upgrades(0, false, Tires.STOCK, 0, Suspension.STOCK, 0);
+    public static final Upgrades STOCK = new Upgrades(0, false, Tires.STOCK, 0, Suspension.STOCK, 0, false);
 
     public enum Tires { STOCK, SPORT, OFF_ROAD, WINTER }
 
@@ -42,16 +44,21 @@ public record Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspe
         tank = Math.max(0, Math.min(MAX_TANK, tank));
     }
 
+    /** Without lockers, as most are. */
+    public Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspension suspension, int tank) {
+        this(engine, turbo, tires, brakes, suspension, tank, false);
+    }
+
     /** All of it in one int, for syncing and saving. */
     public int pack() {
-        return engine | (turbo ? 1 : 0) << 2 | tires.ordinal() << 3 | brakes << 5 | suspension.ordinal() << 7 | tank << 9;
+        return engine | (turbo ? 1 : 0) << 2 | tires.ordinal() << 3 | brakes << 5 | suspension.ordinal() << 7 | tank << 9 | (locker ? 1 : 0) << 11;
     }
 
     public static Upgrades unpack(int packed) {
         Tires[] tires = Tires.values();
         Suspension[] suspension = Suspension.values();
         return new Upgrades(packed & 3, (packed >> 2 & 1) != 0, tires[Math.min(tires.length - 1, packed >> 3 & 3)], packed >> 5 & 3,
-                suspension[Math.min(suspension.length - 1, packed >> 7 & 3)], packed >> 9 & 3);
+                suspension[Math.min(suspension.length - 1, packed >> 7 & 3)], packed >> 9 & 3, (packed >> 11 & 1) != 0);
     }
 
     public boolean isStock() {
@@ -59,27 +66,31 @@ public record Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspe
     }
 
     public Upgrades withEngine(int stage) {
-        return new Upgrades(stage, turbo, tires, brakes, suspension, tank);
+        return new Upgrades(stage, turbo, tires, brakes, suspension, tank, locker);
     }
 
     public Upgrades withTurbo(boolean on) {
-        return new Upgrades(engine, on, tires, brakes, suspension, tank);
+        return new Upgrades(engine, on, tires, brakes, suspension, tank, locker);
     }
 
     public Upgrades withTires(Tires fitted) {
-        return new Upgrades(engine, turbo, fitted, brakes, suspension, tank);
+        return new Upgrades(engine, turbo, fitted, brakes, suspension, tank, locker);
     }
 
     public Upgrades withBrakes(int stage) {
-        return new Upgrades(engine, turbo, tires, stage, suspension, tank);
+        return new Upgrades(engine, turbo, tires, stage, suspension, tank, locker);
     }
 
     public Upgrades withSuspension(Suspension fitted) {
-        return new Upgrades(engine, turbo, tires, brakes, fitted, tank);
+        return new Upgrades(engine, turbo, tires, brakes, fitted, tank, locker);
     }
 
     public Upgrades withTank(int stage) {
-        return new Upgrades(engine, turbo, tires, brakes, suspension, stage);
+        return new Upgrades(engine, turbo, tires, brakes, suspension, stage, locker);
+    }
+
+    public Upgrades withLocker(boolean on) {
+        return new Upgrades(engine, turbo, tires, brakes, suspension, tank, on);
     }
 
     // ---- what they do ----
@@ -158,6 +169,9 @@ public record Upgrades(int engine, boolean turbo, Tires tires, int brakes, Suspe
         }
         if (tank > 0) {
             lines.add(Component.translatable(electric ? "tuning.reikocars.battery_stage" : "tuning.reikocars.tank_stage", tank, Math.round(25.0 * tank)));
+        }
+        if (locker) {
+            lines.add(Component.translatable("tuning.reikocars.locker"));
         }
         return lines;
     }

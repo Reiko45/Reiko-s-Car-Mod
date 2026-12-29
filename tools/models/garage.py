@@ -1,11 +1,12 @@
 """What a garage lifts things with: the car lift's two posts and what moves on them, and the engine hoist. What moves is a model of
-its own, made about what it turns on or slides from: see CarLiftRenderer and EngineHoistRenderer."""
+its own, made about what it turns on or slides from: see CarLiftRenderer and EngineHoistRenderer. And the air compressor, and a board
+for a stuck car to climb out on."""
 import math
 
 import mats as M
 import parts as P
 from blockkit import DARK, HAZ, STEEL, Block, T, cab, face, hose, screws, turn
-from tuning import BLUE, RED, tyred
+from tuning import BLUE, RED, dial, tyred
 
 YELLOW = M.flat((242, 196, 24), 0.04)
 CREAM = M.flat((236, 236, 230), 0.03)
@@ -256,5 +257,81 @@ def engine_hoist():
     return m
 
 
+ORANGE = M.flat((240, 112, 24), 0.05)
+RUST = M.coat((186, 34, 28), 0.4)
+
+
+def compressor(running):
+    """Its tank lying on two wheels and a foot, and on top of that the motor, the pump it turns, and the belt between them."""
+    m = Block("air_compressor" + ("_running" if running else ""), "Air Compressor")
+    # the tank, with its bands, its feet and its plate
+    P.tube(m, T, (-6.6, 4.9, 0.4), (6.6, 4.9, 0.4), 3.5, RUST, 18, "tank")
+    for s in (-1, 1):
+        P.tube(m, T, (s * 6.6, 4.9, 0.4), (s * 7.3, 4.9, 0.4), 3.0, RUST, 18, "tank_end")
+        P.tube(m, T, (s * 7.3, 4.9, 0.4), (s * 7.6, 4.9, 0.4), 2.0, RUST, 14, "tank_end")
+        m.ring(T, (s * 4.3, 4.9, 0.4), 3.4, 3.72, 0.7, 18, M.black, 0, "tank_band", "tank_band")
+    lab = M.letters("AIR", (244, 240, 232))
+    face(m, -2.5, 2.5, 3.65, 6.15, -3.16, M.on(M.flat((34, 36, 40), 0.03), lab), name="plate")
+    for s in (-1, 1):
+        P.tube(m, T, (4.7, 2.1, 0.4 + s * 3.3), (4.7, 2.1, 0.4 + s * 4.5), 2.1, M.rubber, 14, "wheel")
+        P.roundel(m, T, (4.7, 2.1, 0.4 + s * 4.52), 2, s, 1.1, M.chrome, "hub")
+        m.box(T, -5.6, 0.0, 0.4 + s * 2.4 - 0.7, -3.6, 2.6, 0.4 + s * 2.4 + 0.7, M.black, name="foot")
+    P.tube(m, T, (4.7, 2.1, -3.4), (4.7, 2.1, 4.2), 0.4, STEEL, 8, "axle")
+    # the handle it's wheeled about by
+    for s in (-1, 1):
+        m.rod(T, (-6.6, 6.4, 0.4 + s * 2.3), (-7.6, 10.4, 0.4 + s * 2.3), 0.34, M.black, "handle_bar")
+    P.tube(m, T, (-7.6, 10.4, -2.4), (-7.6, 10.4, 3.2), 0.5, M.flat((40, 42, 46), 0.05), 8, "handle_grip")
+    # the shelf on top
+    m.box(T, -5.4, 8.1, -2.6, 5.4, 8.7, 3.4, M.black, name="deck")
+    # the pump: a crankcase, and a finned cylinder standing on it
+    P.tube(m, T, (3.2, 10.0, -2.0), (3.2, 10.0, 2.0), 1.7, M.iron, 12, "crankcase")
+    for k in range(4):
+        m.box(T, 1.5 - 0.1 * (k % 2), 11.0 + 0.62 * k, -1.7, 4.9 + 0.1 * (k % 2), 11.36 + 0.62 * k, 1.7, STEEL, name="fin")
+    m.box(T, 1.9, 11.0, -1.3, 4.5, 13.4, 1.3, M.flat((112, 116, 124), 0.05), name="cylinder")
+    m.box(T, 1.6, 13.3, -1.6, 4.8, 13.9, 1.6, STEEL, name="head")
+    # the motor, with its fins and its box of switches
+    P.tube(m, T, (-2.4, 10.6, -2.0), (-2.4, 10.6, 2.4), 1.9, BLUE, 14, "motor")
+    for k in range(5):
+        m.ring(T, (-2.4, 10.6, -1.5 + 0.8 * k), 1.8, 2.1, 0.14, 14, BLUE, 2, "motor_fin", "motor_fin")
+    m.box(T, -3.5, 12.3, -1.3, -1.3, 13.5, 0.9, M.flat((34, 36, 40), 0.03), name="switch_box")
+    m.box("lights" if running else T, -2.75, 13.4, -0.6, -2.05, 13.75, 0.1, M.flat((90, 240, 110) if running else (48, 74, 52), 0.0, edged=False), name="lamp")
+    # the belt between them, behind a guard
+    m.box(T, -4.3, 8.7, 2.5, 5.0, 12.2, 3.3, M.slats((52, 56, 62), (18, 19, 22), size=0.6), name="belt_guard")
+    # the pipe down to the tank, the gauge, and the hose hung in a coil
+    hose(m, [(4.9, 12.4, -0.6), (6.4, 12.0, -0.8), (6.6, 9.6, -0.6), (6.0, 7.6, -0.4)], 0.28, M.flat((196, 122, 72), 0.04))
+    P.tube(m, T, (0.4, 8.7, -1.7), (0.4, 9.9, -1.7), 0.3, STEEL, 8, "gauge_stem")
+    P.tube(m, T, (0.4, 10.4, -1.9), (0.4, 10.4, -1.2), 1.0, M.chrome, 14, "gauge_rim")
+    P.roundel(m, T, (0.4, 10.4, -1.96), 2, -1, 0.94, dial((0.4, 10.4), 40), "gauge")
+    for k, r in enumerate((1.9, 1.62, 1.9)):
+        m.ring(T, (-5.7, 6.4, -2.6 - 0.42 * k), r - 0.3, r, 0.4, 12, M.flat((238, 186, 40), 0.05), 2, "hose_coil", "hose_coil")
+    return m
+
+
+def air_compressor():
+    return compressor(False)
+
+
+def air_compressor_running():
+    return compressor(True)
+
+
+def traction_board():
+    """A plastic board, as long as its block: a slot to hold it by at each end, a row of teeth down each side, and studs between."""
+    m = Block("traction_board", "Traction Board")
+    dark = M.flat((196, 84, 14), 0.05)
+    for s in (-1, 1):
+        m.box(T, s * 4.35 - 0.65, 0.0, -8.0, s * 4.35 + 0.65, 0.85, 8.0, ORANGE, name="rail", split=17)
+        m.box(T, s * 2.6 - 1.1, 0.0, -7.2, s * 2.6 + 1.1, 0.45, 7.2, dark, name="web", split=17)
+    m.box(T, -1.5, 0.0, -5.6, 1.5, 0.45, 5.6, dark, name="web", split=17)
+    for e in (-1, 1):  # the ends, on either side of the slot
+        m.box(T, -3.7, 0.0, e * 7.6 - 0.4, 3.7, 0.7, e * 7.6 + 0.4, ORANGE, name="end")
+        m.box(T, -3.7, 0.0, e * 5.75 - 0.35, 3.7, 0.7, e * 5.75 + 0.35, ORANGE, name="bar")
+    for i in range(9):
+        z = -4.8 + 1.2 * i
+        for x in (-3.0, -1.0, 1.0, 3.0):
+            m.box(T, x - 0.55, 0.4, z - 0.24, x + 0.55, 1.05, z + 0.24, ORANGE if (i + int(x)) % 2 else dark, rot=(0, 24 if x > 0 else -24, 0), pivot=(x, 0.5, z), name="tooth")
+    return m
+
+
 MODELS = {f.__name__: f for f in (car_lift, car_lift_item, car_lift_far, car_lift_carriage, car_lift_arm, car_lift_slider, car_lift_pad, engine_hoist_base, engine_hoist_boom, engine_hoist_ram,
-                                  engine_hoist_rod, engine_hoist_hook, engine_hoist)}
+                                  engine_hoist_rod, engine_hoist_hook, engine_hoist, air_compressor, air_compressor_running, traction_board)}

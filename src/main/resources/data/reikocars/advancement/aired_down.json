@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:stuck",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_gauge"
+    },
+    "title": {
+      "translate": "advancements.reikocars.aired_down.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.aired_down.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "aired_down": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "aired_down"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "aired_down"
+    ]
+  ]
+}

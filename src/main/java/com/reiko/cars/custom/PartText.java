@@ -159,6 +159,7 @@ public final class PartText {
         }
         share(out, "snow", part.stat("snow"));
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
+        offRoad(out, part);
         if (part.stat("lift") != 0) {
             out.add(Component.translatable(part.stat("lift") > 0 ? part.isBike() ? "part_stat.reikocars.lift_bike" : "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
         }
@@ -214,6 +215,35 @@ public final class PartText {
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** What it does where there isn't a road: see {@code com.reiko.cars.offroad}. */
+    private static void offRoad(List<Component> out, CustomPart part) {
+        if (part.kind() == PartKind.TIRE) {
+            line(out, "mud", Math.round(part.stat("mud", 0.45F) * 100));
+            line(out, "sand", Math.round(part.stat("sand", 0.5F) * 100));
+        }
+        if (part.stat("rock") > 0) {
+            line(out, "climbs", Math.round(part.stat("rock") * 10));
+        }
+        if (part.stat("slip") > 0) {
+            line(out, "slip." + (int) part.stat("slip"), Component.keybind("key.reikocars.lock_diffs"));
+            if (part.stat("both") > 0) {
+                line(out, "both");
+            }
+        }
+        if (part.stat("low") > 0) {
+            line(out, "low", String.format(Locale.ROOT, "%.1f", part.stat("low")), Component.keybind("key.reikocars.low_range"));
+        }
+        if (part.stat("travel") > 0) {
+            line(out, "travel", Math.round(part.stat("travel") * 100));
+        }
+        if (part.stat("bolted") > 0) {
+            line(out, "bolted");
+        }
+        if (part.stat("compressor") > 0) {
+            line(out, "airs", Component.keybind("key.reikocars.air_down"), Component.keybind("key.reikocars.air_up"));
+        }
     }
 
     /** What you hear of it: an exhaust, a muffler, or something in a sound system. */

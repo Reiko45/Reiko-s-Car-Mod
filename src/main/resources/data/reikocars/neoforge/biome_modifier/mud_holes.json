@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#reikocars:has_mud_holes",
+  "features": "reikocars:mud_hole",
+  "step": "underground_ores"
+}

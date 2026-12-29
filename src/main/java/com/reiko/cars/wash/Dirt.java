@@ -103,11 +103,15 @@ public final class Dirt {
         float before = dirt;
         double rate = CarsConfig.get(CarsConfig.DIRT_RATE);
         boolean rain = car.tickCount % 20 == 0 && rainedOn(car);
-        if (driven && moved > 0.0 && rate > 0.0 && car.onGround()) {
+        if (driven && (moved > 0.0 || car.sunk() > 0.04F) && rate > 0.0 && car.onGround()) {
             BlockState ground = car.level().getBlockState(car.getOnPos());
             double added = moved * perBlock(ground, car.isOnRoad()) * rate;
             if (car.level().isRaining() && car.level().isRainingAt(car.blockPosition().above())) {
                 added *= 2.0; // wet ground splashes up
+            }
+            if (car.sunk() > 0.04F) {
+                // Down in it, it's thrown all over: by going along, and by wheels that go round and get nowhere.
+                added += (moved * car.sunk() * 0.06 + ((car.tires() & CarEntity.TIRES_SPINNING) != 0 ? 0.0015 : 0.0)) * rate;
             }
             dirt = (float) Math.min(1.0, dirt + added);
         }

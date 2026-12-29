@@ -125,7 +125,7 @@ def entry(cat, eid, title, icon, pages, sort=0, priority=False):
 
 
 category('getting_started', 'Getting Started', 'What the mod is, building your first car, the Car Workbench, and the advancements.', 'reikocars:car_workbench', 0)
-category('driving', 'Driving', 'The controls, keys, drifting, turn signals, the radio, the GPS and the weather.', 'reikocars:car_key', 1)
+category('driving', 'Driving', 'The controls, keys, drifting, going off the road, turn signals, the radio, the GPS and the weather.', 'reikocars:car_key', 1)
 category('vehicles', 'Vehicles', 'Every car, truck, motorcycle and trailer, and how to build each one.', 'reikocars:sedan', 2)
 category('vehicles/cars', 'Cars and Pickups', 'Everyday cars, SUVs and pickups.', 'reikocars:sedan', 0, 'vehicles')
 category('vehicles/electric', 'Electric Vehicles', 'Cars that run on BuildCraft MJ.', 'reikocars:city_ev', 1, 'vehicles')
@@ -223,9 +223,9 @@ entry('driving', 'controls', 'Controls', 'reikocars:car_key', [
          f'{K("hazards")} hazards$(br){K("radio")} radio$(br){K("gps")} GPS$(br2)'
          'All of these can be changed under Controls, in the Reiko\'s Car Mod section.'),
     image('dashboard', 'The dashboard shows your speed, fuel, the road and any warning lights.'),
-    text('$(l)Owning a car:$() whoever puts it down owns it. New cars start locked. Paint one by right-clicking it with a dye. '
+    text('$(l)Owning a car:$() whoever puts it down owns it. New cars start locked. A dye paints one. '
          'Punch it a few times to pick it up (owner only): it keeps its fuel, paint, locks and wear.$(br2)'
-         '$(l)Off-road:$() grass, sand, snow and dirt slow every car but ' + listed(OFF_ROAD) + '.'),
+         '$(l)Off-road:$() grass, sand, snow and dirt slow every car but ' + listed(OFF_ROAD) + '. Mud does worse: see ' + L('driving/off_road', 'Off the Road') + '.'),
     text('$(l)Headlights$() come on with the engine and really light the road in the dark, about twelve blocks ahead.$(br2)'
          '$(l)Running things over$() hurts mobs and knocks them aside; players only with PvP on. Cars climb a full block, so curbs and '
          'stairs don\'t stop them, and can\'t be blown up or burned.'),
@@ -293,6 +293,35 @@ entry('driving', 'drifting', 'Drifting', 'reikocars:muscle_car', [
          'yourself with the clutch, hold the clutch and the gas in a turn, then let the clutch out.$(br2)It\'s hard on tires. Nothing drifts with '
          'a trailer on.'),
 ], sort=6)
+
+entry('driving', 'off_road', 'Off the Road', 'reikocars:deep_mud', [
+    text('Cars sink into $(l)mud$(). With a run-up most get across the ordinary kind. $(item)Deep Mud$(), in holes in swamps and jungles, stops '
+         'them. Sand, deep snow and wet dirt give a little too; grass doesn\'t.$(br2)More gas than the tires can use only digs. Heavy cars go in '
+         'further. Big, soft, knobbly tires stay up.'),
+    image('mud_stuck', 'A sedan, and it\'s not going anywhere.'),
+    text('$(li)$(l)Rock it:$() forward a little, back a little, and again.$(li)$(l)Dig$() round it with a shovel.$(li)Right-click it with a '
+         '$(l)Traction Board$() to put two under its wheels.$(li)Let some $(l)air$() out of the tires.$(li)Lock the $(l)differentials$() and use '
+         '$(l)low range$().$(li)$(l)Winch$() or tow it.', 'Getting Out'),
+    craft('traction_board', 'deep_mud'),
+    text('Soft tires lie longer on the ground: they sink less, and hold on to more. Right-click a car with a $(l)Tire Gauge$() to read them, and '
+         'sneak to let some air out.$(br2)On a road they\'re slow, and wear fast. Under 40%, a hard turn pulls one off its rim, unless that\'s a '
+         'Beadlock.', 'Tire Pressure'),
+    text('A $(l)Foot Pump$() puts air back a little at a time. An $(l)Air Compressor$() does the whole car, parked within 5 blocks of it.$(br2)'
+         f'With Air Suspension or Air Lockers there\'s one on board: hold {K("air_down")} to let air out from the wheel, and {K("air_up")} to '
+         'pump it up.', 'Air Back In'),
+    craft('tire_gauge', 'foot_pump'),
+    craft('air_compressor'),
+    text(f'{K("lock_diffs")} locks the back differential, then the front too, then neither. Locked, both wheels turn together, so one in the air '
+         f'doesn\'t get it all. It turns wider.$(br2){K("low_range")} is low range: slow, and strong.$(br2)The off-roader and the working pickups have '
+         'both. Other cars take $(l)Locking Differentials$() at a ' + L('tuning/tuning', 'Tuning Bench') + '.', 'Locked, in Low'),
+    image('mud_out', 'Locked, in low range, and out the other side.'),
+    text('In low range a car climbs slowly, one wheel at a time, and leans with the rocks under it. Lift off, and it lets itself down again.'
+         '$(br2)Locked and aired down it gets up more than a block: the off-roader one and a half, and a ' + L('custom/crawlers', 'custom crawler')
+         + ' two.', 'Over Rocks'),
+    image('rocks', 'Each wheel finds its own way.'),
+    text('$(li)$(l)Wheels:$() green holds on, red slips$(li)$(l)Gold:$() locked$(li)$(l)4L:$() low range (4H and 2H: high)$(li)$(l)psi:$() air in the tires$(li)How far it '
+         'leans, and how deep it\'s in$(br2)It shows while there\'s anything to say.', 'The Panel'),
+], sort=7)
 
 # -- Fuel --
 
@@ -1089,13 +1118,14 @@ entry('tuning', 'tuning', 'The Tuning Bench', 'reikocars:tuning_bench', [
     text('$(li)$(l)Engine Tune Kit$(): +6% speed a stage (up to 3)$(li)$(l)Turbocharger$(): +25% acceleration$(li)$(l)Sport Tires$(): '
          'turn sharper$(li)$(l)Off-Road Tires$(): less slowed off-road$(li)$(l)Winter Tires$(): grip on snow and ice'),
     text('$(li)$(l)Performance Brakes$(): stop harder$(li)$(l)Lowering Springs$(): turn sharper$(li)$(l)Lift Kit$(): better off-road'
-         '$(li)$(l)Extended Fuel Tank$() or $(l)Extra Battery Module$(): go further$(br2)Each costs something: more fuel, more wear, '
+         '$(li)$(l)Locking Differentials$(): get out of mud$(li)$(l)Extended Fuel Tank$() or $(l)Extra Battery Module$(): go further$(br2)Each has a cost: fuel, wear '
          'or a little speed.$(br2)For more than a kit can do, see ' + L('custom/restomods', 'Restomods') + '.'),
     craft('engine_tune_kit', 'turbocharger'),
     craft('sport_tires', 'off_road_tires'),
     craft('winter_tires', 'performance_brakes'),
     craft('lowering_springs', 'lift_kit'),
     craft('extended_fuel_tank', 'battery_module'),
+    craft('locking_differentials'),
 ], sort=0)
 
 entry('tuning', 'livery', 'Liveries', 'minecraft:white_dye', [
@@ -1440,6 +1470,17 @@ entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
     image('wild_flat', 'It\'ll buff out.'),
 ], sort=19)
 
+entry('custom', 'crawlers', 'Rock Crawlers', 'reikocars:tire_crawler', [
+    text('For mud and rocks, start with an $(l)off-road frame$(), and give it:$(li)$(l)Crawler Four-Wheel Drive$(): very low gears$(li)$(l)Air Lockers$(): '
+         'lock both ends, and do the tires$(li)$(l)Crawler Suspension$(): clears more, and reaches down$(li)$(l)Rock Crawling Tires$() on '
+         '$(l)Beadlocks$()'),
+    image('crawler', 'Two blocks, straight up.'),
+    text('Low range, lockers and soft tires each get it up a little higher, to two blocks at the most. See ' + L('driving/off_road', 'Off the Road') + ' for how to '
+         'drive it.$(br2)On the road it\'s slow, and it sways.$(br2)A $(l)Mud Truck$() wants $(l)Mud Tires$(), weight off, and power.'),
+    text('$(li)$(l)Four-Wheel Drive$() has low range too, not as low.$(li)A $(l)Locking Differential$() locks one end.$(li)A $(l)Welded$() one is cheap, and '
+         'always locked: it fights you round corners.$(li)A $(l)Limited-Slip$() one helps by itself, a little.', 'Making Do'),
+], sort=20)
+
 entry('custom', 'tracks', 'Tracks', 'reikocars:track_steel', [
     text('Tracks go where wheels would, on any custom car but the three-wheeler. Fit a $(l)track frame$() to each side\'s suspension, then put a '
          '$(l)track$() round it. Both sides take the same kind.$(br2)On tracks it climbs a block and a half, and mud, sand and snow hardly slow it. The road '
@@ -1450,7 +1491,7 @@ entry('custom', 'tracks', 'Tracks', 'reikocars:track_steel', [
     text('$(li)$(l)Rubber:$() the quickest, and good on roads$(li)$(l)Snowcat:$() twice the grip on snow$(li)$(l)Steel:$() slow, and drives over cars as a '
          + L('custom/monsters', 'monster truck') + ' does$(li)$(l)Spiked:$() slower still, and flatter still$(br2)With steel or spikes on, mind where you park.'),
     image('wild_snow_cat', 'A compact, and winter.'),
-], sort=20)
+], sort=21)
 
 entry('custom', 'hulls', 'Cars That Swim', 'reikocars:hull_boat', [
     text('Bolt a $(l)hull$() or some $(l)floats$() to a custom car and it drives off the bank and keeps going. Each says how heavy a car it keeps up. If '
@@ -1461,7 +1502,7 @@ entry('custom', 'hulls', 'Cars That Swim', 'reikocars:hull_boat', [
     text('A $(l)water drive$() on the back does it properly, off the engine: a propeller or two, an outboard, a paddle wheel, or a $(l)water jet$(), the '
          'quickest at 30 mph. It steers with the same keys, and backs up.$(br2)To get out, drive at a bank no higher than a block.'),
     image('wild_paddle', 'It gets there.'),
-], sort=21)
+], sort=22)
 
 entry('custom', 'jets', 'Jet Engines', 'reikocars:jet_fighter', [
     text(f'A $(l)jet$() goes on the back, in the bed or on the roof, wherever there\'s room, and pushes the car whatever its wheels are doing. It needs a '
@@ -1473,7 +1514,7 @@ entry('custom', 'jets', 'Jet Engines', 'reikocars:jet_fighter', [
     text('$(l)Stand clear.$() What comes out blows over whoever\'s behind it, sets them on fire, and melts snow. It pushes in the air too, so jumps go '
          'further.$(br2)Brakes aren\'t part of the kit. Buy good ones.'),
     image('wild_jets', 'A turbofan, on a van.'),
-], sort=22)
+], sort=23)
 
 
 # ---- writing it out ----

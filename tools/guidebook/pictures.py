@@ -114,6 +114,10 @@ CROPS = {
     'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
     'drift': ('drift_drive_160', 242, 82, 594, 434),  # -Pshowcase=drift
     'doughnuts': ('drift_doughnuts_90', 140, 100, 640, 434),
+    'mud_stuck': ('offroad_stuck_69', 215, 94, 635, 434),  # -Pshowcase=offroad
+    'mud_out': ('offroad_mud_160', 255, 104, 625, 434),
+    'rocks': ('offroad_rocks_110', 262, 104, 632, 434),
+    'crawler': ('offroad_climb_125', 215, 120, 585, 434),
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'sound_glass': ('sound_13_glass', 210, 0, 610, 400),  # -Pshowcase=sound:close,screens

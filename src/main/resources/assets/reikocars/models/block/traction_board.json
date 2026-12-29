@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/traction_board",
+    "particle": "reikocars:block/traction_board"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/traction_board.obj",
+  "render_type": "minecraft:cutout"
+}

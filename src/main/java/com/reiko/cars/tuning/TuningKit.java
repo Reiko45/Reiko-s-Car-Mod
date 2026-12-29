@@ -16,10 +16,11 @@ public enum TuningKit {
     LIFT,
     FUEL_TANK,
     BATTERY,
-    WINTER_TIRES;
+    WINTER_TIRES,
+    LOCKERS;
 
     /** The order the Tuning Bench lists them in (saved prices go by {@link #ordinal()}, so new kits go on the end). */
-    public static final List<TuningKit> ORDER = List.of(ENGINE, TURBO, SPORT_TIRES, OFF_ROAD_TIRES, WINTER_TIRES, BRAKES, LOWERING, LIFT, FUEL_TANK,
+    public static final List<TuningKit> ORDER = List.of(ENGINE, TURBO, SPORT_TIRES, OFF_ROAD_TIRES, WINTER_TIRES, BRAKES, LOWERING, LIFT, LOCKERS, FUEL_TANK,
             BATTERY);
 
     public String id() {
@@ -34,6 +35,7 @@ public enum TuningKit {
             case FUEL_TANK -> "extended_fuel_tank";
             case BATTERY -> "battery_module";
             case WINTER_TIRES -> "winter_tires";
+            case LOCKERS -> "locking_differentials";
         };
     }
 
@@ -54,6 +56,7 @@ public enum TuningKit {
             case LOWERING -> current.suspension() == Upgrades.Suspension.LOWERED ? null : current.withSuspension(Upgrades.Suspension.LOWERED);
             case LIFT -> current.suspension() == Upgrades.Suspension.LIFTED ? null : current.withSuspension(Upgrades.Suspension.LIFTED);
             case FUEL_TANK, BATTERY -> current.tank() >= Upgrades.MAX_TANK ? null : current.withTank(current.tank() + 1);
+            case LOCKERS -> current.locker() ? null : current.withLocker(true);
         };
     }
 
@@ -87,7 +90,7 @@ public enum TuningKit {
 
     /**
      * Whether a {@code type} can take this kit at all: a fuel tank for gasoline and diesel cars, a battery for electric
-     * ones; no tires for one on tracks, and no springs for a construction machine, which hasn't any. A custom car takes none:
+     * ones; no tires for one on tracks, and no springs for a construction machine, which hasn't any; lockers for what hasn't got them already. A custom car takes none:
      * it's tuned by swapping its parts.
      */
     public boolean suits(com.reiko.cars.car.CarType type) {
@@ -99,6 +102,11 @@ public enum TuningKit {
             case BATTERY -> type.isElectric();
             case SPORT_TIRES, OFF_ROAD_TIRES, WINTER_TIRES -> !type.isTracked();
             case LOWERING, LIFT -> !type.isMachine();
+            // Only where there's a plain one to take out.
+            case LOCKERS -> {
+                com.reiko.cars.offroad.Drivetrain now = com.reiko.cars.offroad.Drivetrain.of(type, Upgrades.STOCK);
+                yield !now.equals(com.reiko.cars.offroad.Drivetrain.of(type, Upgrades.STOCK.withLocker(true)));
+            }
             default -> true;
         };
     }

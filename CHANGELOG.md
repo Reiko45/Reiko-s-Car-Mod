@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Mud that bogs you down.** Cars sink into mud, and stop in the new **Deep Mud**, up to their axles. Holes of it turn up in swamps and
+  jungles. Sand, deep snow and dirt in the rain give a little too. Get out by **rocking** it back and forth, with a **shovel**, with **Traction
+  Boards**, or on a winch.
+- **Tire pressure.** Let some air out with a **Tire Gauge** for more grip in mud, in sand and on rocks, and put it back with a **Foot Pump** or an
+  **Air Compressor** before you're on the road again. **Air Suspension** and the new **Air Lockers** do it from the wheel, with **[** and **]**. Go
+  too low, and a hard turn pulls a tire off its rim.
+- **Locking differentials** (**=**) and **low range** (**\\**). The off-roader and the pickups that work for a living have them already. A
+  **Locking Differentials** kit at the Tuning Bench puts them in other cars.
+- **Rock crawling.** In low range cars climb slowly, one wheel at a time, and lean with the ground under each of them. With lockers
+  on they get up more than a block, and a custom car made for it gets up two.
+- Five new parts: **Crawler Four-Wheel Drive**, a **Welded Differential**, **Air Lockers**, **Crawler Suspension** and **Rock Crawling Tires**. Two finished
+  cars, a Rock Crawler and a Mud Truck, are in the creative menu.
+- An **off-road panel** shows what each wheel's holding on to, what's locked, the air in the tires, and how far the car's tipped and sunk.
+- Six advancements (Stick in the Mud, Out Again, Get on Board, Aired Down, Off the Rim and Rock Crawler), two entries in the Car Manual, and
+  settings: `driving.mudDepth`, `driving.tirePressure` and `driving.rockCrawling`, and `showOffRoadPanel` for each player.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on

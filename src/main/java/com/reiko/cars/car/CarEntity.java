@@ -3,6 +3,7 @@ package com.reiko.cars.car;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Restomod;
 import com.reiko.cars.custom.RestomodStats;
 import com.reiko.cars.fare.CarFares;
@@ -173,6 +174,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public static final int TIRES_SPINNING = 2;
     /** The foot of the car lift that's holding it up, if one is (see {@link com.reiko.cars.lift.CarLiftBlockEntity}). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** How far it's sunk into the ground, in blocks, and how much it's been dug out, 0 to 1; the air in its tires; and its low range and lockers: see {@link com.reiko.cars.offroad.Footing}. */
+    private static final EntityDataAccessor<Float> DATA_SUNK = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_DUG = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_PRESSURE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Byte> DATA_GEARING = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
     /** What's in a ready-made car's places for parts, if it's {@link #CHANGED}; and whether it is, and whether its hood's up. */
     private static final EntityDataAccessor<Build> DATA_RESTOMOD = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.BUILD);
     private static final EntityDataAccessor<Byte> DATA_SHOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
@@ -220,6 +226,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private int lastBrakeReport = -REPORT_INTERVAL;
     private int lastCrashReport = -REPORT_INTERVAL;
 
+    private double pace;
+
     // Driving state, on whichever side simulates the car
     protected boolean inputForward;
     protected boolean inputBack;
@@ -236,6 +244,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private float viewTurn;
     /** Its tires, once they've let go of the road; and whether it's standing on the handbrake with its wheels spinning. */
     private final Slide slide = new Slide();
+    /** What it's standing on, and how it's getting about on it. */
+    private final com.reiko.cars.offroad.Footing footing = new com.reiko.cars.offroad.Footing(this);
+    /** How it sits on it, to look at. Client-side. */
+    private final com.reiko.cars.offroad.Lean groundLean = new com.reiko.cars.offroad.Lean(this);
     private boolean burning;
     private double burnTurn;
     /** This tick's sideways shift from turning about a point behind the middle (see {@link CarType#pivotBack}). */
@@ -360,6 +372,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_LIFT, Optional.empty());
         builder.define(DATA_RESTOMOD, Build.EMPTY);
         builder.define(DATA_SHOP, (byte) 0);
+        builder.define(DATA_SUNK, 0.0F);
+        builder.define(DATA_DUG, 0.0F);
+        builder.define(DATA_PRESSURE, 1.0F);
+        builder.define(DATA_GEARING, (byte) 0);
     }
 
     public CarType carType() {
@@ -369,6 +385,98 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** The light its headlights (and beacons) cast in the dark, on the server. */
     Headlights headlights() {
         return headlights;
+    }
+
+    // ---- off the road ----
+
+    public com.reiko.cars.offroad.Footing footing() {
+        return footing;
+    }
+
+    /** How it sits on uneven ground, as it's drawn. */
+    public com.reiko.cars.offroad.Lean groundLean() {
+        return groundLean;
+    }
+
+    /** How its engine gets to its wheels. */
+    public com.reiko.cars.offroad.Drivetrain drivetrain() {
+        return com.reiko.cars.offroad.Drivetrain.of(type, upgrades());
+    }
+
+    /** How much taller a ledge it can crawl up for how high it stands and how far its wheels drop, in blocks. */
+    public double clearance() {
+        return (type.offRoad ? 0.2 : 0.0) + (isRestomod() ? springs(restomodBuild()) : 0.0) + switch (upgrades().suspension()) {
+            case LIFTED -> 0.25;
+            case LOWERED -> -0.2;
+            default -> 0.0;
+        };
+    }
+
+    /** What the suspension in {@code build} does for that: how far it lifts a car, and how far it lets its wheels drop. */
+    protected static double springs(Build build) {
+        double both = 0.0;
+        for (PartSlot slot : new PartSlot[] {PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION}) {
+            both += build.has(slot) ? (build.part(slot).stat("lift") * 0.08 + build.part(slot).stat("travel")) / 2.0 : 0.0;
+        }
+        return both;
+    }
+
+    /** Whether it's kept up by something other than the ground: water, or a car it's on top of. */
+    public boolean floats() {
+        return false;
+    }
+
+    /** Whether its driver can let the air out of its tires, and put it back, without getting out. */
+    public boolean hasAirOnBoard() {
+        return false;
+    }
+
+    /** How far it's sunk into the ground, in blocks, as everyone knows it. */
+    public float sunk() {
+        return entityData.get(DATA_SUNK);
+    }
+
+    public void setSunk(float sunk) {
+        if (Math.abs(sunk - sunk()) > 0.004F || sunk == 0.0F) {
+            entityData.set(DATA_SUNK, sunk);
+        }
+    }
+
+    /** How much of the ground round its wheels has been dug away, 0 to 1. */
+    public float dug() {
+        return entityData.get(DATA_DUG);
+    }
+
+    public void setDug(float dug) {
+        entityData.set(DATA_DUG, dug);
+    }
+
+    /** The air in its tires, against what ought to be in them: see {@link com.reiko.cars.offroad.TirePressure}. */
+    public float tirePressure() {
+        return entityData.get(DATA_PRESSURE);
+    }
+
+    public void setTirePressure(float pressure) {
+        entityData.set(DATA_PRESSURE, Mth.clamp(pressure, 0.0F, com.reiko.cars.offroad.TirePressure.HARDEST));
+    }
+
+    /** What's switched on in its drivetrain: {@link com.reiko.cars.offroad.Footing#LOW} and the rest. */
+    public int gearing() {
+        return entityData.get(DATA_GEARING);
+    }
+
+    public void setGearing(int gearing) {
+        entityData.set(DATA_GEARING, (byte) gearing);
+    }
+
+    /** How fast it's been going, on the server, in blocks a tick. */
+    public double pace() {
+        return level().isClientSide ? Math.abs(measuredSpeed) : pace;
+    }
+
+    /** Which way its driver's trying to drive it: 1 on, -1 back, 0 neither. */
+    protected int pushing() {
+        return inputForward == inputBack || !isEngineRunning() ? 0 : inputForward ? 1 : speed > 0.001 ? 0 : -1;
     }
 
     // ---- other parts in a ready-made car ----
@@ -1779,6 +1887,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        InteractionResult dug = com.reiko.cars.offroad.Recovery.useOn(this, player, hand);
+        if (dug != InteractionResult.PASS) {
+            return dug;
+        }
         if (com.reiko.cars.wash.HandWash.holdsWater(held) && !isPassenger()
                 && (!type.isFireTruck() || player.isSecondaryUseActive() || water() >= com.reiko.cars.fire.FireTrucks.tankCapacity())) {
             // A bucket of water thrown over it washes it (a fire truck's tank takes it first, unless they're sneaking).
@@ -2105,7 +2217,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         int seat = Math.max(0, riders().indexOf(entity));
-        return seatOffset(seat).yRot(-seatYaw() * Mth.DEG_TO_RAD);
+        return groundLean.seat(seatOffset(seat)).yRot(-seatYaw() * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -2259,6 +2371,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         } else {
             slide.grip();
             burning = false;
+            footing.elsewhere();
             setDeltaMovement(Vec3.ZERO);
         }
         deltaRotation = Mth.wrapDegrees(getYRot() - yawBefore);
@@ -2293,6 +2406,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return Vec3.ZERO;
         }
         tuggedBy = null;
+        footing.pulled(way.length());
         setYRot(getYRot() + tugTurn);
         if (way.y > 0.0) {
             setDeltaMovement(getDeltaMovement().multiply(1.0, 0.0, 1.0));
@@ -2342,7 +2456,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Works out where it's going this tick: by driving, unless there's something else it can do. */
     protected void go() {
+        footing.before(pushing());
         drive();
+        if (!slide.isLoose()) {
+            Vec3 way = getDeltaMovement();
+            double up = footing.climb(way.y);
+            if (up != way.y) {
+                setDeltaMovement(way.x, up, way.z);
+            }
+        }
     }
 
     /** Whether it steers by turning its two sides at different speeds, on tracks: on the spot, if need be. */
@@ -2387,9 +2509,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (machine != null) {
             top = machine.limit(top);
         }
-        top *= workPace();
-        double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires;
-        double brakes = braking() * tuned.braking() * wear.braking() * tires;
+        top *= workPace() * footing.pace();
+        double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires * footing.pull();
+        double brakes = braking() * tuned.braking() * wear.braking() * tires * footing.grip();
         if (machine == null && towed() != null) {
             top *= Towing.LOADED_SPEED; // a car on the back: slower, and slower to get going
             accel *= Towing.LOADED_ACCELERATION;
@@ -2449,6 +2571,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         } else {
             speed *= 0.995;
         }
+        if (onGround()) {
+            speed = footing.work(before, speed, grip);
+        }
         if (machine != null && speed > 0.0 && machine.blocked()) {
             speed = 0.0; // up against ground it hasn't cleared yet
         }
@@ -2460,7 +2585,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         steering += (steerTarget - steering) * 0.3F;
         double pace = Math.abs(speed);
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
-        float turn = (float) (steering * turnRate() * tuned.turning() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
+        float turn = (float) (steering * turnRate() * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
         if (steersByTracks()) {
             // On tracks it turns on the spot, one forward and one back.
@@ -2509,7 +2634,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Whether its tires can let go at all: not pulling or carrying anything, nor as a machine. */
     public boolean canSlide() {
         return isOnTires() && machine == null && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed()
-                && CarsConfig.get(CarsConfig.DRIFTING);
+                && !footing.isDeep() && !footing.isLow() && CarsConfig.get(CarsConfig.DRIFTING);
     }
 
     /** Whatever its tires were doing, they aren't now. */
@@ -2600,7 +2725,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         boolean gas = inputForward && isEngineRunning();
         return (inputBrake && !burning && onGround() && groundSpeed() > STANDING ? TIRES_LOCKED : 0)
-                | (burning || slide.isLoose() && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
+                | (burning || footing.isSpinning() || slide.isLoose() && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
     }
 
     /** From the driver's client: see {@link #tires()}. */
@@ -2715,7 +2840,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         for (double sign : new double[] {1.0, -1.0}) {
             double x = getX() + forward.x * reach * sign;
             double z = getZ() + forward.z * reach * sign;
-            AABB end = new AABB(x - half, getY() + maxUpStep() + 0.01, z - half, x + half, getY() + type.height, z + half);
+            AABB end = new AABB(x - half, getY() + Math.max(maxUpStep(), footing.reach()) + 0.01, z - half, x + half, getY() + type.height, z + half);
             if (!level().noBlockCollision(this, end)) {
                 return true;
             }
@@ -2766,7 +2891,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     /** On grass, dirt, sand, snow or the like, rather than a road. */
-    private boolean isOffRoad() {
+    public boolean isOffRoad() {
         return level().getBlockState(getOnPos()).is(OFF_ROAD) || level().getBlockState(blockPosition()).is(OFF_ROAD);
     }
 
@@ -2826,6 +2951,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             moved = 0.0; // teleported, not driven
             previous = null;
         }
+        pace = moved;
+        footing.serverTick(getControllingPassenger() instanceof ServerPlayer driving ? driving : null, moved);
         stillTicks = moved < 0.005 ? stillTicks + 1 : 0;
         lastFuelPos = pos;
         Vec3 halfSecondAgo = trail[trailAt];
@@ -2861,7 +2988,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (driver != null && moved > 0.0) {
             double tires = isOnRoad() ? 0.75 : isOffRoad() ? (offRoad() ? 1.5 : 2.5) : 1.0;
-            CarCondition worn = condition.afterDriving(moved, tires * tireWear(), load, CarsConfig.get(CarsConfig.WEAR));
+            CarCondition worn = condition.afterDriving(moved, tires * tireWear() * footing.wear(), load, CarsConfig.get(CarsConfig.WEAR));
             double engineWear = engineWear();
             if (engineWear != 1.0) {
                 // A tuned engine wears faster.
@@ -2970,7 +3097,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         int tires = tires();
         boolean spinning = (tires & TIRES_SPINNING) != 0;
         boolean burns = isBurningRubber();
-        double spun = burns ? 0.55 : spinning ? groundSpeed() * 1.2 : wheelSpeed();
+        double spun = burns ? footing.spinsBack() ? -0.4 : 0.55 : spinning ? groundSpeed() * 1.2 : wheelSpeed();
         wheelAngleO = wheelAngle;
         wheelAngle += (float) ((spinning && slideDrive().front() ? spun : wheelSpeed()) / wheelRadius());
         rearAngleO = rearAngle;
@@ -2998,6 +3125,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
 
         engineSmoke();
+        groundLean.tick();
         afterClientTick();
         com.reiko.cars.weather.TireSpray.tick(this, measuredSpeed);
         if (isEngineRunning() && tickCount % 3 == 0 && hasExhaustSmoke()) {
@@ -3062,7 +3190,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How hard its engine's turning, by how fast it's going: 0 standing still, 1 at its top speed. */
     public double enginePace() {
-        return Math.max(Math.abs(displaySpeed()) / Math.max(0.01, topSpeed()), revUp); // (more, with its wheels spinning)
+        return Math.max(Math.abs(displaySpeed()) / Math.max(0.01, topSpeed() * footing.pace()), revUp); // (more, with its wheels spinning)
     }
 
     /** How fast its wheels are going round, in blocks a tick, on this client. */
@@ -3172,7 +3300,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Climbs a full block, so curbs, slabs and stairs don't stop it. */
     @Override
     public float maxUpStep() {
-        return 1.0F;
+        return footing == null ? 1.0F : footing.stride(1.0F);
     }
 
     @Override
@@ -3314,6 +3442,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (dirt() > 0.0F) {
             stack.set(ModDataComponents.DIRT.get(), dirt()); // and its dirt
         }
+        if (tirePressure() != com.reiko.cars.offroad.TirePressure.RIGHT) {
+            stack.set(ModDataComponents.TIRE_PRESSURE.get(), tirePressure());
+        }
         return stack;
     }
 
@@ -3398,6 +3529,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (snow() > 0.0F) {
             tag.putFloat("Snow", snow());
         }
+        if (sunk() > 0.0F) {
+            tag.putFloat("Sunk", sunk());
+            tag.putFloat("Dug", dug());
+        }
+        if (tirePressure() != com.reiko.cars.offroad.TirePressure.RIGHT) {
+            tag.putFloat("TirePressure", tirePressure());
+        }
+        if (gearing() != 0) {
+            tag.putByte("Gearing", (byte) (gearing() & ~com.reiko.cars.offroad.Footing.CLIMBING));
+        }
         if (type.isFireTruck()) {
             tag.putInt("Water", water());
             if (ladderUp()) {
@@ -3437,6 +3578,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         setRestomodBuild(tag.contains("Restomod") ? Build.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Restomod")).resultOrPartial().orElse(null) : null);
         setHoodUp(tag.getBoolean("HoodUp"));
+        setSunk(tag.getFloat("Sunk"));
+        setDug(tag.getFloat("Dug"));
+        setTirePressure(tag.contains("TirePressure") ? tag.getFloat("TirePressure") : com.reiko.cars.offroad.TirePressure.RIGHT);
+        setGearing(tag.getByte("Gearing"));
         setFuel(tag.getDouble("Fuel")); // (once it's known what tank it has)
         entityData.set(DATA_FUEL, (float) fuel);
         if (tag.contains("Color", Tag.TAG_INT)) {

@@ -394,6 +394,9 @@ public final class Winch {
             return;
         }
         double step = Math.min(left, stat("reel") * Mth.clampedMap(load, EASY, 1.0, 1.0, STRAINING));
+        if (moves instanceof CarEntity bogged) {
+            step *= 1.0 - Mth.clamp(bogged.sunk() * 1.6, 0.0, 0.6); // (the mud wants to keep it)
+        }
         if (server && !itself) {
             pulled += step;
             if (pulled >= RESCUE && pulled - step < RESCUE) {
