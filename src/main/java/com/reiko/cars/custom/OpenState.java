@@ -124,13 +124,13 @@ public final class OpenState implements Leaf.Openings {
 
     /** Whether it's down as open in the car's own flags, which have a bit for everything that isn't open because of something else. */
     private boolean isFlagged(Opens what) {
-        return what.ordinal() < Opens.STOP_ARM.ordinal() && (car.openFlags() & bit(what)) != 0;
+        return (car.openFlags() & bit(what)) != 0;
     }
 
     private static int bit(Opens what) {
         return switch (what) {
             case HOOD -> HOOD_UP;
-            case ENGINE, BELT, PLUGS -> 0;
+            case STOP_ARM, ENGINE, BELT, PLUGS, HATCH, AWNING -> 0;
             default -> 1 << what.ordinal();
         };
     }

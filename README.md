@@ -836,7 +836,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 583 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), and 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), and 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds).
 
@@ -1254,7 +1254,7 @@ smaller frames as well.
 
 **Big rigs**
 
-- **Hauling:** a rig needs a **Fifth-Wheel Hitch** (on the Truck Add-Ons tab), on its bare frame, on a **Bare Rig Deck** or on a flatbed. Back it up under a
+- **Hauling:** a rig needs a **Fifth-Wheel Hitch** (on the Add-Ons tab), on its bare frame, on a **Bare Rig Deck** or on a flatbed. Back it up under a
   [semi-trailer](#semis-and-trailers), one of the three or [your own](#custom-trailers), and press **G**. Long-Haul Air Ride, a 13-speed and a
   big diesel all pull harder.
 - **Sleepers** go behind the cab, on the frames with room for one (not the day cab): six of them, from the 36-Inch Flat-Top to the **Studio
@@ -1337,7 +1337,7 @@ Support** gives them a heart a second, cures poison, wither and the rest, and fe
 
 ### Campers and food trucks
 
-Build a van, a truck or a bus to live in, or to sell lunch out of. The parts are on the bench's **Campers and Food Trucks** tab, 39 of them, and go
+Build a van, a truck or a bus to live in, or to sell lunch out of. The parts are on the bench's **Campers** tab, 39 of them, and go
 wherever there's room behind the seats:
 
 - a **van**, with its own back on (panel or wagon);

@@ -2,11 +2,11 @@
   "name": "Campers",
   "icon": "reikocars:bed_platform",
   "category": "reikocars:custom",
-  "sortnum": 26,
+  "sortnum": 30,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Live in a $(l:custom/building)custom car$(/l) you built. You need somewhere to put a home:$(li)a $(l)van$(), with its own back on$(li)a $(l)pickup$(), hauler or day cab, with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers and Food Trucks$() tab: a bed at the back, a kitchen on the left, cupboards on the right."
+      "text": "Live in a $(l:custom/building)custom car$(/l) you built. You need somewhere to put a home:$(li)a $(l)van$(), with its own back on$(li)a $(l)pickup$(), hauler or day cab, with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers$() tab: a bed at the back, a kitchen on the left, cupboards on the right."
     },
     {
       "type": "patchouli:image",

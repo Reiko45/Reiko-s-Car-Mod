@@ -343,7 +343,7 @@ public final class StorageLiftBlockEntity extends BlockEntity {
                 continue;
             }
             Component no = refusal(vehicle, way < 0 ? null : player);
-            if (no == null && way > 0 && covered && vehicle.getBbHeight() > TALLEST) {
+            if (no == null && way > 0 && covered && ((CarEntity) vehicle).standsTall() > TALLEST) {
                 no = Component.translatable("storage.reikocars.too_tall", ((CarEntity) vehicle).kindName());
             }
             if (no == null) {

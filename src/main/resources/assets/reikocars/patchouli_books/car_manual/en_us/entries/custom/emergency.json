@@ -2,7 +2,7 @@
   "name": "Emergency Vehicles",
   "icon": "reikocars:police_kit",
   "category": "reikocars:custom",
-  "sortnum": 18,
+  "sortnum": 26,
   "pages": [
     {
       "type": "patchouli:text",

@@ -1679,7 +1679,7 @@ entry('custom', 'trailer_parts', 'What Trailers Carry', 'reikocars:side_box', [
 
 entry('custom', 'winches', 'Winches', 'reikocars:winch_electric', [
     text('A $(l)pickup$(), an $(l)off-roader$(), a $(l)hauler$() and a $(l)van$() have places for what a truck works with: a winch, a plow, tow gear and a light bar, on the '
-         f'Truck Add-Ons tab of the {I("parts_bench")}. They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or '
+         f'Add-Ons tab of the {I("parts_bench")}. They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or '
          'your truck out of one.'),
     text(f'$(li)With empty hands, click {USE} on the winch to take its hook.$(li)Walk it over and click {USE} on a car, a trailer or a block.$(li)Click {USE} on the '
          f'winch to reel in, and again to stop. At the wheel, {K("winch")} does it.$(li)Sneak and click to let the hook go.$(br2)Hooked to a block, or to something '
@@ -1717,7 +1717,7 @@ entry('custom', 'rigs', 'Big Rigs', 'reikocars:long_nose_frame', [
     text('Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together '
          'like any ' + L('custom/building', 'custom car') + ', with parts of any sort, and take the biggest engines there are.'),
     image('rigs_three', 'A cabover, a long-nose and a day cab.'),
-    text('To pull a ' + L('trailers/semis', 'semi-trailer') + ', give it a $(l)Fifth-Wheel Hitch$(), from the ' + L('custom/tow_gear', 'Truck Add-Ons') + ' tab. It stands '
+    text('To pull a ' + L('trailers/semis', 'semi-trailer') + ', give it a $(l)Fifth-Wheel Hitch$(), from the ' + L('custom/tow_gear', 'Add-Ons') + ' tab. It stands '
          'on a $(l)Bare Rig Deck$() or a flatbed. Back up under the trailer and press ' + K('hitch') + '.$(br2)Long-haul springs, a 13-speed and a big '
          'diesel all pull harder.$(li)$(l)Saddle Tanks$() hang under the doors.'),
     text('$(l)Sleepers$() go behind the cab of the long-nose and the cabover. Park, and at night ' + USE + ' on one to get into bed, as in a camper. You wake up '
@@ -1742,7 +1742,7 @@ entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
 
 entry('custom', 'campers', 'Campers', 'reikocars:bed_platform', [
     text('Live in a ' + L('custom/building', 'custom car') + ' you built. You need somewhere to put a home:$(li)a $(l)van$(), with its own back on$(li)a $(l)pickup$(), hauler or day cab, '
-         'with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers and Food Trucks$() tab: a bed at the back, a kitchen '
+         'with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers$() tab: a bed at the back, a kitchen '
          'on the left, cupboards on the right.'),
     image('campers_camp', 'Out for the weekend.'),
     text(f'With empty hands, click {USE} on:$(li)the $(l)bed$() at night, parked, to sleep. You\'ll respawn beside it$(li)the $(l)kitchen$() or the $(l)cupboards$() to open them$(li)the '
@@ -1753,7 +1753,7 @@ entry('custom', 'campers', 'Campers', 'reikocars:bed_platform', [
     image('campers_screen', 'Dinner\'s on.'),
     text('Everything adds storage, and it\'s all one big cupboard.$(br2)$(l)Bunk Beds$() sleep two, where the roof\'s high enough.$(br2)A $(l)bus$() has room for one thing more: a '
          '$(l)Diner Booth$() with two more seats, a $(l)Wood Stove$() that heals whoever\'s near while you\'re parked, or a $(l)Workbench$() to craft at.'),
-], sort=26)
+], sort=30)
 
 entry('custom', 'food_trucks', 'Food Trucks', 'reikocars:burger', [
     text('A food truck is a ' + L('custom/campers', 'camper') + ' with a $(l)serving counter$() in its right side. A $(l)menu board$() beside it writes itself, and there\'s a giant '
@@ -1770,7 +1770,7 @@ entry('custom', 'food_trucks', 'Food Trucks', 'reikocars:burger', [
     craft('fries', 'fish_and_chips'),
     craft('donut', t='$(l)Coffee$() is cocoa beans, roasted in any kitchen or smoker. A $(l)Coffee Bar$() does it three times as fast. It makes you quicker on your feet and at work for a '
           'minute and a half.'),
-], sort=27)
+], sort=31)
 
 # -- Monster trucks, tracks, hulls and jets --
 
@@ -1786,7 +1786,7 @@ entry('custom', 'hot_rods', 'Rods and Lowriders', 'reikocars:highboy_frame', [
     text('All of it goes on other frames too, and other parts on these.$(br2)$(l)Hood ornaments:$() there are nine, from a ram to an ender dragon. They '
          'go on nearly any nose.$(br2)$(l)Carburetors$() by threes and a $(l)Bug Catcher Scoop$() stand up through the hood, or where it was.$(br2)To '
          'finish it off, ' + L('custom/pinstriping', 'pinstripe') + ' it.'),
-], sort=17)
+], sort=19)
 
 entry('custom', 'emergency', 'Emergency Vehicles', 'reikocars:police_kit', [
     text('Any custom car can be a $(l)police car$(), an $(l)ambulance$(), a $(l)fire truck$() or a $(l)tow truck$().$(br2)The quickest way is a $(l)kit$(): right-click '
@@ -1800,7 +1800,7 @@ entry('custom', 'emergency', 'Emergency Vehicles', 'reikocars:police_kit', [
     text('$(l)Radar$() shows how fast whatever\'s ahead and behind is going. A $(l)Plate Reader$() reads plates as well. It beeps at a car that\'s due for a tow, or a '
          'driver who hasn\'t a license.$(br2)$(l)Lettering$() is a part like any other: unbolt it, and it\'s only a car.'),
     image('duty_radar', 'Somebody\'s in a hurry.'),
-], sort=18)
+], sort=26)
 entry('custom', 'fire_engines', 'Building a Fire Engine', 'reikocars:gun_deck', [
     text('A water gun needs a $(l)pump$() with a tank. A $(l)Skid Pump$() drops into a pickup\'s bed or onto a flat deck, and holds 40 buckets. A $(l)Midship Pump$() holds '
          '120, and stands in a $(l)Fire Pumper Body$() on a truck.$(br2)Fill it like a '
@@ -1809,7 +1809,7 @@ entry('custom', 'fire_engines', 'Building a Fire Engine', 'reikocars:gun_deck', 
     text(f'$(l)The water gun:$() sit up front and press {K("hitch")} to take it. Look where you want the water, and hold {ATTACK}. It works out how high to aim. '
          f'{K("hitch")} again lets go.$(br2)It works from beside the driver too, so one can drive while the other sprays. A $(l)Fire Hose$() runs off the same '
          'pump. Fires you put out pay firefighters.'),
-], sort=18)
+], sort=27)
 entry('custom', 'stretchers', 'Stretchers and Cells', 'reikocars:rescue_stretcher', [
     text(f'$(l)Stretchers$() go in a wagon, a van, a pickup or an Ambulance Box. Click {USE} on one to load whoever\'s nearest, on a lead or not. Hold {K("key.sneak")} as '
          'you do to lie down yourself.$(br2)Patients get half a heart back every two seconds. On $(l)Life Support$() it\'s a heart a second, and it cures '
@@ -1818,7 +1818,7 @@ entry('custom', 'stretchers', 'Stretchers and Cells', 'reikocars:rescue_stretche
     text(f'A $(l)First Aid Locker$() fits any car. It slowly heals everyone aboard, and clicking {USE} on it gets you a bandage.$(br2)A $(l)Holding Cell$() holds mobs '
          'you want kept: pillagers, zombies, whoever. The sun doesn\'t burn them in it. Click it again to let them out. Players can always sneak to get out.'),
     image('duty_cell', 'Here till further notice.'),
-], sort=18)
+], sort=28)
 entry('custom', 'wreckers', 'Building a Tow Truck', 'reikocars:tow_rotator', [
     text(f'Back up to a car and press {K("hitch")}. What happens depends on the truck:$(li)A $(l)Wheel Lift$() picks up its front from underneath. It goes under any rear '
          'body$(li)A $(l)Rotator Boom$() lifts anything: trucks, buses, even other tow trucks$(li)A $(l)Rollback Deck$() winches the whole car up and carries it'),
@@ -1826,7 +1826,7 @@ entry('custom', 'wreckers', 'Building a Tow Truck', 'reikocars:tow_rotator', [
     text(f'A car on a $(l)Rollback Deck$() has no wheels on the ground, so it doesn\'t matter if it has any. The deck is as long as a car, and only goes on the longest '
          f'big rigs.$(br2)Press {K("hitch")} again to let the car down behind. The $(l)Amber Arrow Bar$() points the traffic round you while you work.'),
     image('duty_rollback', 'All aboard.'),
-], sort=18)
+], sort=29)
 entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
     text('Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck\'s: any '
          'engine, a bed or a van\'s back, whatever front you like.$(br2)It climbs a block and a half without a run-up, wades, and leans back on '
@@ -1858,7 +1858,7 @@ entry('custom', 'climate', 'Heat and Cold', 'reikocars:radiator_desert', [
     text('$(li)$(l)Snow Tires$() are best on snow$(li)$(l)Studded Winter Tires$() are best on ice$(li)$(l)Tire Chains$() beat both, slowly: see '
          + L('driving/seasons', 'Seasons and Ice') + '$(br2)Three finished cars in the creative tab show how it goes together: a snow wagon, a desert '
          'cruiser and an ice road truck.', 'For the Snow'),
-], sort=21)
+], sort=5)
 
 entry('custom', 'crawlers', 'Rock Crawlers', 'reikocars:tire_crawler', [
     text('For mud and rocks, start with an $(l)off-road frame$(), and give it:$(li)$(l)Crawler Four-Wheel Drive$(): very low gears$(li)$(l)Air Lockers$(): '

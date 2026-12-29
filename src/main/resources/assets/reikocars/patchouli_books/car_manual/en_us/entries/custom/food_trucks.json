@@ -2,7 +2,7 @@
   "name": "Food Trucks",
   "icon": "reikocars:burger",
   "category": "reikocars:custom",
-  "sortnum": 27,
+  "sortnum": 31,
   "pages": [
     {
       "type": "patchouli:text",

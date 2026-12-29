@@ -2,7 +2,7 @@
   "name": "Building a Tow Truck",
   "icon": "reikocars:tow_rotator",
   "category": "reikocars:custom",
-  "sortnum": 18,
+  "sortnum": 29,
   "pages": [
     {
       "type": "patchouli:text",

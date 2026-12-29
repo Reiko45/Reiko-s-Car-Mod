@@ -1367,6 +1367,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
+    /** How high it is with all that's on its roof. */
+    public double standsTall() {
+        return getBbHeight();
+    }
+
     /** (As tall as what's left of it.) */
     @Override
     public EntityDimensions getDimensions(Pose pose) {

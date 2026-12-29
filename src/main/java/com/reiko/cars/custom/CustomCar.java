@@ -328,6 +328,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return layout;
     }
 
+    @Override
+    public double standsTall() {
+        return Math.max(super.standsTall(), layout().top() / 16.0);
+    }
+
     /** What it can do. */
     public BuildStats stats() {
         Build build = build();
@@ -1220,7 +1225,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         EnginePower engine = stats().engine;
         CustomPart block = build().part(PartSlot.ENGINE);
         float cylinders = block == null ? 0.0F : block.stat("cylinders");
-        float smooth = Engines.isRotary(block) ? 0.8F : cylinders >= 10.0F ? 0.7F : cylinders == 6.0F ? 0.4F : cylinders >= 8.0F ? 0.15F : 0.0F;
+        float smooth = block != null && Engines.isRotary(block) ? 0.8F : cylinders >= 10.0F ? 0.7F : cylinders == 6.0F ? 0.4F : cylinders >= 8.0F ? 0.15F : 0.0F;
         rock.tick(isEngineRunning() && !isElectric(), revs.rpm(), engine.idle, engine.redline, (float) engine.lope, smooth);
     }
 

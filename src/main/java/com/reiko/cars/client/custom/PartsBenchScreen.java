@@ -44,12 +44,14 @@ import org.jetbrains.annotations.Nullable;
  * on them, a player gets a page more: what's still to be made for it.
  */
 public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
-    private static final int WIDTH = 298;
+    private static final int WIDTH = 316;
     private static final int HEIGHT = 222;
     private static final int LIST_X = 8;
     /** The groups' tabs, in two rows. */
     private static final int TABS_Y = 18;
     private static final int TAB_ROW = 14;
+    /** What a tab needs besides its name's width, for the name to stand still. */
+    private static final int TAB_EDGE = 5;
     private static final int LIST_Y = TABS_Y + 2 * TAB_ROW + 5;
     private static final int LIST_BOTTOM = HEIGHT - 9;
     private static final int COLUMNS = 5;
@@ -138,7 +140,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         // Cars' pages in two rows, and motorcycles', of which there are only three, in one as high as both.
         List<PartKind.Group> pages = pages();
         tabs = new Button[pages.size()];
-        int across = bikes ? tabs.length : (tabs.length + 1) / 2;
+        int across = bikes ? tabs.length : evenly(pages);
         addTabRow(pages, 0, across, TABS_Y, bikes ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
         addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
         sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles"}, i -> {
@@ -183,6 +185,22 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         scroll = Mth.clamp(scroll, 0.0F, maxScroll());
         refresh();
+    }
+
+    /** How many of {@code groups} go in the first of two rows, for both to have as much room to spare as can be. */
+    private int evenly(List<PartKind.Group> groups) {
+        int all = groups.stream().mapToInt(each -> font.width(each.displayName()) + TAB_EDGE).sum();
+        int best = 1;
+        int widest = Integer.MAX_VALUE;
+        int first = 0;
+        for (int i = 0; i < groups.size() - 1; i++) {
+            first += font.width(groups.get(i).displayName()) + TAB_EDGE;
+            if (Math.max(first, all - first) < widest) {
+                widest = Math.max(first, all - first);
+                best = i + 1;
+            }
+        }
+        return best;
     }
 
     /** The tabs of {@code groups} from {@code from} up to {@code to}, side by side, filling the screen's width. */

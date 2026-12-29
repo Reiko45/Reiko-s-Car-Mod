@@ -246,6 +246,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("together")) {
+            DevShowcaseTogether.script();
         } else if (MODE.startsWith("hotrods")) {
             DevShowcaseHotRods.script();
         } else if (MODE.startsWith("rigs")) {

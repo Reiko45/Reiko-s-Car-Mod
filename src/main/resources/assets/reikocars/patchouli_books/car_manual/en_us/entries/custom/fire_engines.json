@@ -2,7 +2,7 @@
   "name": "Building a Fire Engine",
   "icon": "reikocars:gun_deck",
   "category": "reikocars:custom",
-  "sortnum": 18,
+  "sortnum": 27,
   "pages": [
     {
       "type": "patchouli:text",

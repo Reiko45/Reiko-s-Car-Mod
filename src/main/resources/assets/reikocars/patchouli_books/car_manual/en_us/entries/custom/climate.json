@@ -2,7 +2,7 @@
   "name": "Heat and Cold",
   "icon": "reikocars:radiator_desert",
   "category": "reikocars:custom",
-  "sortnum": 21,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

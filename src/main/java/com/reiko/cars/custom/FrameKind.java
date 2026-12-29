@@ -556,7 +556,7 @@ public final class FrameKind {
         if (part.stat("bunk") > 0.0F && sleeper <= 0.0F) {
             return Component.translatable("custom.reikocars.no_room_for_sleeper", part.displayName());
         }
-        if (part.stat("truck") > 0.0F && (rearType.isBusFrame() || rearLength() < part.stat("bed") || rearLength() > part.stat("bed_most", 999.0F))) {
+        if (part.stat("truck") > 0.0F && (rearType.isBusFrame() || rearType == CarType.LOWRIDER_FRAME || rearLength() < part.stat("bed") || rearLength() > part.stat("bed_most", 999.0F))) {
             return Component.translatable(part.stat("bed") > 50.0F ? "custom.reikocars.long_rigs_only" : "custom.reikocars.trucks_only", part.displayName());
         }
         if (part.stat("bed") > rearLength() || part.stat("rotator") > 0.0F && rearLength() < 30.0F) {

@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(l)pickup$(), an $(l)off-roader$(), a $(l)hauler$() and a $(l)van$() have places for what a truck works with: a winch, a plow, tow gear and a light bar, on the Truck Add-Ons tab of the $(item)Parts Bench$(). They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or your truck out of one."
+      "text": "A $(l)pickup$(), an $(l)off-roader$(), a $(l)hauler$() and a $(l)van$() have places for what a truck works with: a winch, a plow, tow gear and a light bar, on the Add-Ons tab of the $(item)Parts Bench$(). They go on like any part, and are bolted on.$(br2)A $(l)winch$() pulls cars out of ditches, or your truck out of one."
     },
     {
       "type": "patchouli:text",

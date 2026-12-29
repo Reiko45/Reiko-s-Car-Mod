@@ -837,6 +837,26 @@ public final class Layout {
         return piece.mesh.isPlug(face) && build.has(PartSlot.COUNTER) && piece.slot != PartSlot.DOOR_RL || piece.mesh.isGone(face, livedIn) || livedIn && isUnderfoot(piece, face) || !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
     }
 
+    private float top = -1.0F;
+
+    /** How high the highest thing on it is off the ground, in pixels: a box behind the cab, or a giant doughnut. (Whips and antennas bend.) */
+    public float top() {
+        if (top < 0.0F) {
+            float[] at = new float[3];
+            float most = 0.0F;
+            for (Piece piece : pieces) {
+                for (int corner = 0; piece.slot != PartSlot.GRAPHICS && corner < piece.mesh.faces * 4; corner++) {
+                    if (!hides(piece, corner / 4)) {
+                        corner(piece, corner / 4, corner % 4, at);
+                        most = Math.max(most, at[1]);
+                    }
+                }
+            }
+            top = most;
+        }
+        return top;
+    }
+
     /** Whether a bit of what's under a car (its springs, its axle) would come up through the floor of the room that's in the back. */
     private boolean isUnderfoot(Piece piece, int face) {
         if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.SWAY_BARS && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {

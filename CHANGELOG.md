@@ -3,25 +3,43 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
-## 1.64.0
+## 1.70.0
 
-- **Hot rods and lowriders, built by hand.** Two new frames: the **Highboy**, with a nose as narrow as its grille and its wheels out in the open, and the
-  long, low **Lowrider**. 64 new parts go with them, and on nearly every other frame too:
-  - Deuce, track-nose, brass radiator and boulevard **front ends**, with grilles, headlights, nerf bars and bullet bumpers to match, a coupe and a
-    turtle-deck rear, a Continental Kit, skirted and bobbed fenders, a raked V windshield, a padded top, and chain and banjo steering wheels.
-  - **Wire wheels**, four kinds of them, one with a hundred gold spokes; moon discs, artillery wheels and smoothies; whitewalls, redlines, cheater
-    slicks and balloon tires.
-  - A **flathead V8**, three carburetors, a bug catcher scoop, lakes pipes and open headers.
-  - Nine **hood ornaments**, from a ram to an ender dragon.
-- **Engines move on their mounts.** They shake as they tick over, and lean when you blip the gas. Leave the hood off and watch.
-- **Pinstriping, by hand.** Hold right-click with a **Striping Brush** and pull a line along any car: it follows every seam and curve. Enamel, metal leaf
-  and glow paint, any color, fine or wide, on both sides at once if you like. The lines move with the metal when a car's chopped, stretched or cut in
-  two, and a design can be copied as a code.
-- **Pump racks** in the trunk make hydraulics hop higher, and a **Hop Stick** beside the car measures how high, and keeps the records.
-- Seven finished cars in the creative menu, pinstriped: a Highboy, a Deuce Coupe, a T-Bucket, a Rat Rod, a Lakes Roadster, a Lead Sled and a Lowrider.
-- Five advancements (Fenders Optional, Pull a Line, Steady Hand, You Must Be This High and Sky High) and three entries in the Car Manual.
+- **The Logbook.** Every car, custom or ready-made, now keeps one: how many **miles** it's done, everybody who's **owned** it and what they paid,
+  who's **driven** it and how far, and its **history**, line by line: services, repairs, parts, paint, dyno runs, crashes, races, drifts, plates
+  and whatever its owner writes in it. Right-click a car with a Logbook to read it; right-click the air for a list of all your cars, with where
+  each one is.
+  - It stays with the car when it's sold, or picked up and put down again, and anybody can read it on a car that's for sale.
+  - There's an **odometer** under the speed on the dashboard (`showOdometer` in each player's settings).
+  - Cars from before this version start theirs now, with whoever has them as the first owner.
+  - Jobs done by hand on a custom car go in it as they're finished, and so do new pinstripes.
+- **The Storage Lift** parks cars over each other: four posts and a deck. Drive on, get out, right-click a post, and park another underneath. Put
+  a second and a third on the same posts, and it holds **four cars** in the space of one. It runs on a redstone signal too.
+- **The Key Rack** has a dozen hooks for car keys, which hang there in their cars' colors. It remembers who took what, lists where every car is,
+  flashes its lights to find it, and brings it down off a Storage Lift.
+- Five advancements (For the Record, High Mileage, Top Shelf, Layer Cake and Off the Hook) and two entries in the Car Manual.
 
-## 1.64.0
+## 1.69.0
+
+- **Seasons.** A week each of spring, summer, fall and winter, with a temperature that goes up and down with them, the biome, the time of day
+  and the weather. In winter it snows on the plains and in the woods, and it's gone again in spring.
+  - **Tires mind the cold:** ordinary ones slip in it. There's a new **Snow Tire** for custom cars, and studs that bite into ice.
+  - **Tire Chains** go on any car, a pair to an axle. Nothing grips snow and ice better, under 35 mph. Faster, and they snap.
+  - **Black ice** on bridges, on freezing nights and in the wet. The dashboard warns you.
+- **Windows fog up, frost over and get muddy**, seen from the seat and from outside. Clear them with the heater, the air conditioning, the washers,
+  an **Ice Scraper** or your sleeve.
+  - **Wipers** have settings now, and **washers**: tap or hold the **up arrow**. They leave two clean fans in the mud. **`** is the heater and the
+    air conditioning.
+  - Custom cars get four kinds of wipers and five things to put under the dash, from a Dash Fan to Climate Control and a Window Swamp Cooler.
+- **The desert overheats engines.** Custom cars' radiators have **coolant** in them, which boils away when they do. Top it up when it's cooled
+  down, or fit a **Desert Radiator**. Plain water freezes in winter. The Scan Tool reads how much there is.
+- 11 new parts, four items (Tire Chains, Ice Scraper, Coolant and Washer Fluid), and three finished cars in the creative menu: a snow wagon,
+  a desert cruiser and an ice road truck.
+- Seven advancements, from Unchained Melody to All Year Round, three entries in the Car Manual, and new settings: `weather.seasons`,
+  `seasonDays`, `winterSnow`, `temperature`, `coolant`, `foggyWindows`, `blackIce` and `chainWear`, and for each player `windowFog` and
+  `showTemperature`.
+
+## 1.68.0
 
 - **Servicing custom cars by hand.** Spark plugs, the drive belt, the oil and its filter, the air filter and each wheel's brake pads wear out on their own,
   and you can see them, get at them and change them. With a tool or a new part in hand, rings show where it goes.
@@ -36,44 +54,10 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Seven advancements, from Under the Hood to You Forgot the Pan, two entries in the Car Manual, and three settings: `customCars.servicing`,
   `customCars.servicingWear` and `customCars.faults`.
 - Engines have a spark plug or a glow plug for every cylinder now, a belt that can be missing, a filler cap and a filter you can see.
+- A hybrid's plugs, belt and oil rest while it runs on its motors, and those spare its brake pads.
 - For other mods: `CarServicedEvent` is posted whenever somebody finishes a job on a custom car.
 
-## 1.64.0
-
-- **Seasons.** A week each of spring, summer, fall and winter, with a temperature that goes up and down with them, the biome, the time of day
-  and the weather. In winter it snows on the plains and in the woods, and it's gone again in spring.
-  - **Tires mind the cold:** ordinary ones slip in it. There's a new **Snow Tire** for custom cars, and studs that bite into ice.
-  - **Tire Chains** go on any car, a pair to an axle. Nothing grips snow and ice better, under 35 mph. Faster, and they snap.
-  - **Black ice** on bridges, on freezing nights and in the wet. The dashboard warns you.
-- **Windows fog up, frost over and get muddy**, seen from the seat and from outside. Clear them with the heater, the air conditioning, the washers,
-  an **Ice Scraper** or your sleeve.
-  - **Wipers** have settings now, and **washers**: tap or hold the **up arrow**. They leave two clean fans in the mud. **`** is the heater and the
-    air conditioning.
-  - Custom cars get four kinds of wipers and five things to put under the dash, from a Dash Fan to Climate Control and a Window Swamp Cooler.
-- **The desert overheats engines.** Custom cars' radiators have **coolant** in them, which boils away when they do. Top it up when it's cooled
-  down, or fit a **Desert Radiator**. Plain water freezes in winter.
-- 11 new parts, four items (Tire Chains, Ice Scraper, Coolant and Washer Fluid), and three finished cars in the creative menu: a snow wagon,
-  a desert cruiser and an ice road truck.
-- Seven advancements, from Unchained Melody to All Year Round, three entries in the Car Manual, and new settings: `weather.seasons`,
-  `seasonDays`, `winterSnow`, `temperature`, `coolant`, `foggyWindows`, `blackIce` and `chainWear`, and for each player `windowFog` and
-  `showTemperature`.
-
-## 1.64.0
-
-- **The Logbook.** Every car, custom or ready-made, now keeps one: how many **miles** it's done, everybody who's **owned** it and what they paid,
-  who's **driven** it and how far, and its **history**, line by line: services, repairs, parts, paint, dyno runs, crashes, races, drifts, plates
-  and whatever its owner writes in it. Right-click a car with a Logbook to read it; right-click the air for a list of all your cars, with where
-  each one is.
-  - It stays with the car when it's sold, or picked up and put down again, and anybody can read it on a car that's for sale.
-  - There's an **odometer** under the speed on the dashboard (`showOdometer` in each player's settings).
-  - Cars from before this version start theirs now, with whoever has them as the first owner.
-- **The Storage Lift** parks cars over each other: four posts and a deck. Drive on, get out, right-click a post, and park another underneath. Put
-  a second and a third on the same posts, and it holds **four cars** in the space of one. It runs on a redstone signal too.
-- **The Key Rack** has a dozen hooks for car keys, which hang there in their cars' colors. It remembers who took what, lists where every car is,
-  flashes its lights to find it, and brings it down off a Storage Lift.
-- Five advancements (For the Record, High Mileage, Top Shelf, Layer Cake and Off the Hook) and two entries in the Car Manual.
-
-## 1.64.0
+## 1.67.0
 
 - **Police cars, fire engines, ambulances and tow trucks, built by hand.** Four **kits** turn a custom car into one, or pick from 34 new parts on the
   Parts Bench's **Emergency** tab. Nine finished ones are in the creative menu.
@@ -88,7 +72,7 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Seven advancements (On Duty, Speed Trap, Book 'Em, Hose It Down, On the Mend, Piggyback and Who Tows the Tow Truck?) and four entries in the Car Manual.
 - The Parts Bench's Wiring and Gadgets tab is called Wiring now, to make room.
 
-## 1.64.0
+## 1.66.0
 
 - **Battery packs you build up yourself.** A case with room for four, eight or twelve **modules**, of six kinds: heavy old lead-acid, nickel out of a
   taxi, plain iron-phosphate, lithium, race modules that give everything at once, and solid-state. A **pack manager** looks after them, and a **cooler**
@@ -109,7 +93,7 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Six advancements, two entries in the Car Manual, and new settings: `charging.homeChargerSpeed`, `charging.homePowerPer1000MJ` and `charging.homePowerAtNight`.
 - A dyno has a **Motor Current** dial for electric motors built by hand. Electric cars from before drive as they did.
 
-## 1.64.0
+## 1.65.0
 
 - **Campers, built by hand.** Put a bed, a kitchen and cupboards in the back of a custom van, in a **box** behind a truck's cab, or down a
   whole bus, and live in it. 39 new parts, on their own tab of the Parts Bench:
@@ -126,6 +110,24 @@ JEI, Patchouli and Xaero's Minimap are optional.
   Car Manual, and two settings: `foodTrucks.villagerCustomers` and `foodTrucks.villagerBudget`.
 - Things in a car's storage stay in the slots you put them in. Before, they moved up to the front when the world was loaded again.
 - Fuel tanks and nitrous bottles sit lower under vans, pickups and buses, clear of the floor.
+
+## 1.64.0
+
+- **Hot rods and lowriders, built by hand.** Two new frames: the **Highboy**, with a nose as narrow as its grille and its wheels out in the open, and the
+  long, low **Lowrider**. 64 new parts go with them, and on nearly every other frame too:
+  - Deuce, track-nose, brass radiator and boulevard **front ends**, with grilles, headlights, nerf bars and bullet bumpers to match, a coupe and a
+    turtle-deck rear, a Continental Kit, skirted and bobbed fenders, a raked V windshield, a padded top, and chain and banjo steering wheels.
+  - **Wire wheels**, four kinds of them, one with a hundred gold spokes; moon discs, artillery wheels and smoothies; whitewalls, redlines, cheater
+    slicks and balloon tires.
+  - A **flathead V8**, three carburetors, a bug catcher scoop, lakes pipes and open headers.
+  - Nine **hood ornaments**, from a ram to an ender dragon.
+- **Engines move on their mounts.** They shake as they tick over, and lean when you blip the gas. Leave the hood off and watch.
+- **Pinstriping, by hand.** Hold right-click with a **Striping Brush** and pull a line along any car: it follows every seam and curve. Enamel, metal leaf
+  and glow paint, any color, fine or wide, on both sides at once if you like. The lines move with the metal when a car's chopped, stretched or cut in
+  two, and a design can be copied as a code.
+- **Pump racks** in the trunk make hydraulics hop higher, and a **Hop Stick** beside the car measures how high, and keeps the records.
+- Seven finished cars in the creative menu, pinstriped: a Highboy, a Deuce Coupe, a T-Bucket, a Rat Rod, a Lakes Roadster, a Lead Sled and a Lowrider.
+- Five advancements (Fenders Optional, Pull a Line, Steady Hand, You Must Be This High and Sky High) and three entries in the Car Manual.
 
 ## 1.63.0
 
