@@ -2304,7 +2304,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public Vec3 bedDoor(int bed) {
         float[] foot = bed < insideBeds() ? null : Tents.foot(layout());
-        return foot == null ? bedDoor() : PartPicker.toWorld(this, foot);
+        if (foot == null) {
+            return bedDoor();
+        }
+        foot[0] = Math.max(foot[0], getBbWidth() * 8.0F + 6.0F); // (clear of the car, for whoever's put down there)
+        return PartPicker.toWorld(this, foot);
     }
 
     @Override
@@ -2338,7 +2342,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public float bedLength(int bed) {
-        return bed < insideBeds() ? bedLength() : 1.0F;
+        float[] up = tentBed(bed);
+        return up == null ? bedLength() : up[5];
     }
 
     @Override

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:snorkel_ram"
+    },
+    "title": {
+      "translate": "advancements.reikocars.deep_breath.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.deep_breath.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "river_crossing": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "river_crossing"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "river_crossing"
+    ]
+  ]
+}

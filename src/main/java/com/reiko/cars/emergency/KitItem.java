@@ -24,7 +24,9 @@ public final class KitItem extends Item {
         POLICE("lightbar_patrol siren_electronic bumper_front_push radar_gun graphics_police"),
         FIRE("lightbar_rotators siren_growler pumper_skid gun_deck graphics_fire"),
         AMBULANCE("lightbar_vee siren_two_tone rescue_first_aid bumper_rear_chevron graphics_rescue"),
-        TOW("lightbar_tow tow_wheel_lift bumper_rear_chevron graphics_tow");
+        TOW("lightbar_tow tow_wheel_lift bumper_rear_chevron graphics_tow"),
+        /** (Not for work, this one: for getting away from it.) */
+        EXPEDITION("roofext_tent snorkel_ram cans_rear water_tank_shower drawers_slide");
 
         private final List<String> parts;
 

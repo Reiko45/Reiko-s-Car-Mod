@@ -1,0 +1,7 @@
+{
+  "parent": "reikocars:item/jerry_can",
+  "textures": {
+    "can": "reikocars:item/jerry_can_gasoline",
+    "particle": "reikocars:item/jerry_can_gasoline"
+  }
+}

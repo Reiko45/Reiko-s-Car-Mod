@@ -162,6 +162,15 @@ ADVANCEMENTS = [
     ('order_up', 'some_assembly', 'reikocars:counter_awning', 'Order Up', 'Open a food truck, with something on its menu', 'food_truck', 0, 'task', 0),
     ('first_dollar', 'order_up', 'reikocars:burger', 'The First Dollar', 'Sell something from your food truck, to a player or a villager', 'first_sale', 0, 'goal', 0),
 
+    # Expedition rigs
+    ('room_with_a_view', 'some_assembly', 'reikocars:roofext_tent', 'Room With a View', 'Spend the night in a tent on the roof of a custom car', 'rooftop_tent', 0, 'task', 0),
+    ('tailgate_party', 'room_with_a_view', 'reikocars:drawers_slide', 'Tailgate Party', 'Cook something in a drawer kitchen', 'tailgate_cooking', 0, 'task', 0),
+    ('fresh_as_a_daisy', 'room_with_a_view', 'reikocars:water_tank_shower', 'Fresh as a Daisy', 'Take a shower beside a custom car', 'roof_shower', 0, 'task', 0),
+    ('the_last_can', 'room_with_a_view', 'reikocars:jerry_can', 'The Last Can', 'Fill an empty tank from the Jerry Cans on the rack', 'jerry_can', 0, 'task', 0),
+    ('deep_breath', 'some_assembly', 'reikocars:snorkel_ram', 'Deep Breath', 'Drive a custom car through water that is over its hood, and out on the other side', 'river_crossing', 0,
+     'goal', 0),
+    ('hydrolocked', 'some_assembly', 'minecraft:water_bucket', 'Hydrolocked', 'Drown the engine of a custom car', 'hydrolocked', 0, 'task', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

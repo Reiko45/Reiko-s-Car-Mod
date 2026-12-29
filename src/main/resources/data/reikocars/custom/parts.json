@@ -565,7 +565,7 @@
 {"id": "roofext_solar", "kind": "roof_extra", "mass": 18, "value": [6.05, 10.1, 40.1, 120.1], "stats": {"solar": 1.2, "drag": 0.01}},
 {"id": "roofext_tent", "kind": "roof_extra", "mass": 42, "value": [5.7, 9.3, 39.3, 119.3], "stats": {"trip": 1, "tent": 1, "spreads": 1, "rows": 1, "drag": 0.09}},
 {"id": "roofext_hardshell", "kind": "roof_extra", "mass": 68, "value": [16.5, 33.0, 93.0, 173.0], "stats": {"trip": 1, "tent": 2, "lengthwise": 1, "drag": 0.05}},
-{"id": "roofext_wedge", "kind": "roof_extra", "mass": 61, "value": [15.45, 27.4, 87.4, 167.4], "stats": {"trip": 1, "tent": 2, "lengthwise": 1, "drag": 0.02, "solar": 5}},
+{"id": "roofext_wedge", "kind": "roof_extra", "mass": 61, "value": [15.45, 27.4, 87.4, 167.4], "stats": {"trip": 1, "tent": 2, "lengthwise": 1, "clam": 1, "drag": 0.02, "solar": 5}},
 {"id": "roofext_family", "kind": "roof_extra", "mass": 88, "value": [10.1, 20.2, 80.2, 240.2], "stats": {"trip": 1, "tent": 3, "spreads": 1, "lengthwise": 1, "rows": 1, "drag": 0.12}},
 {"id": "roofext_tarp", "kind": "roof_extra", "mass": 34, "value": [1.9, 3.5, 33.5, 113.5], "stats": {"trip": 1, "tent": 1, "lengthwise": 1, "drag": 0.11}},
 {"id": "bags_leather", "kind": "roof_extra", "mass": 7, "value": [6.5, 9.5, 39.5, 119.5], "stats": {"rows": 1, "drag": 0.03, "bike": 1}},

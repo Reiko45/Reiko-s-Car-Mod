@@ -336,13 +336,17 @@ public final class Expedition {
         }
         car.level().playSound(null, rose.x, rose.y, rose.z, SoundEvents.WEATHER_RAIN, SoundSource.NEUTRAL, 0.35F, 1.5F);
         for (LivingEntity bather : car.level().getEntitiesOfClass(LivingEntity.class, new AABB(rose.x - 0.7, rose.y - 2.4, rose.z - 0.7, rose.x + 0.7, rose.y, rose.z + 0.7), LivingEntity::isAlive)) {
-            bather.clearFire();
-            List.copyOf(bather.getActiveEffects()).stream().filter(effect -> effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
-                    .forEach(effect -> bather.removeEffect(effect.getEffect()));
-            bather.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, true, false, true));
-            if (bather instanceof ServerPlayer player) {
-                CarAdvancements.award(player, "roof_shower");
-            }
+            wash(bather);
+        }
+    }
+
+    public static void wash(LivingEntity bather) {
+        bather.clearFire();
+        List.copyOf(bather.getActiveEffects()).stream().filter(effect -> effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
+                .forEach(effect -> bather.removeEffect(effect.getEffect()));
+        bather.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, true, false, true));
+        if (bather instanceof ServerPlayer player) {
+            CarAdvancements.award(player, "roof_shower");
         }
     }
 
@@ -458,7 +462,8 @@ public final class Expedition {
         return breathesAt(hasSnorkel());
     }
 
-    private float breathesAt(boolean snorkel) {
+    /** The same with a snorkel on, or without one. */
+    public float breathesAt(boolean snorkel) {
         FrameKind frame = car.frame();
         float rise = car.layout().rise(frame.cowl);
         return (snorkel ? frame.roof + rise + stat(PartSlot.SNORKEL, "breathes") : Math.max(LOWEST, frame.belt + rise + BREATHES_AT)) / 16.0F;
@@ -471,7 +476,7 @@ public final class Expedition {
         }
         Vec3 at = car.position().add(car.forward().scale(-(car.frame().nose + car.frame().cowl) / 32.0));
         BlockPos.MutableBlockPos pos = BlockPos.containing(at.x, car.getY() + 0.1, at.z).mutable();
-        double top = 0.0;
+        double top = car.getY();
         for (int i = 0; i < 5; i++) {
             FluidState fluid = car.level().getFluidState(pos);
             if (!fluid.is(FluidTags.WATER)) {

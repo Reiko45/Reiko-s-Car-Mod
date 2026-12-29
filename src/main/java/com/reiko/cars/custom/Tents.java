@@ -20,6 +20,11 @@ public final class Tents {
     /** How far one of those can stick out behind the roof, with nothing under it. */
     private static final float OVERHANG = 13.0F;
 
+    /** How far somebody lying down goes past the point they lie at, over their head and down to their feet, and how wide they are, in pixels. */
+    public static final float HEAD = 4.5F;
+    public static final float FEET = 24.3F;
+    private static final float WIDE = 16.0F;
+
     private Tents() {
     }
 
@@ -162,7 +167,7 @@ public final class Tents {
 
     /**
      * Where everyone lies in it: where their head is, x, y and z in the layout's pixels, and which way their feet point, along x (to the
-     * right) or z (to the back). Empty if there's no tent.
+     * right) or z (to the back); and how long they are to fit, as a share of how long people are. Empty if there's no tent.
      */
     public static List<float[]> beds(Layout layout) {
         Piece piece = piece(layout);
@@ -173,28 +178,30 @@ public final class Tents {
         float w = width(layout.frame);
         List<float[]> out = new ArrayList<>();
         switch (tent.id()) {
-            case "roofext_tent" -> out.add(bed(layout, piece, 5.4F, 4.3F, 0.1F, 1, 0));
-            case "roofext_family" -> {
-                out.add(bed(layout, piece, 20.0F - w, 4.3F, 7.6F, 1, 0));
-                out.add(bed(layout, piece, 20.0F - w, 4.3F, 20.6F, 1, 0));
-                out.add(bed(layout, piece, 7.9F - w, 4.3F, 4.4F, 0, 1));
+            case "roofext_tent" -> out.add(bed(layout, piece, 3.0F * w - 1.6F - FEET, 4.3F, 0.1F, 1, 0, 1.0F));
+            case "roofext_family" -> { // (two with their feet by the door, and one past their heads: on a narrow car they're a squeeze)
+                float fit = Math.min(0.88F, (4.0F * w - 2.4F) / (WIDE + HEAD + FEET));
+                float in = 0.8F - w;
+                out.add(bed(layout, piece, in + (WIDE + HEAD) * fit, 4.3F, 7.6F, 1, 0, fit));
+                out.add(bed(layout, piece, in + (WIDE + HEAD) * fit, 4.3F, 20.6F, 1, 0, fit));
+                out.add(bed(layout, piece, in + WIDE / 2.0F * fit, 4.3F, 1.4F + HEAD * fit, 0, 1, fit));
             }
             case "roofext_wedge" -> { // (feet first, under the low end of the lid)
-                out.add(bed(layout, piece, -w / 2.0F, 3.8F, LONG - 3.0F, 0, -1));
-                out.add(bed(layout, piece, w / 2.0F, 3.8F, LONG - 3.0F, 0, -1));
+                out.add(bed(layout, piece, -w / 2.0F, 3.8F, LONG - 3.0F, 0, -1, 1.0F));
+                out.add(bed(layout, piece, w / 2.0F, 3.8F, LONG - 3.0F, 0, -1, 1.0F));
             }
-            case "roofext_tarp" -> out.add(bed(layout, piece, 0.0F, 4.3F, 3.9F, 0, 1));
+            case "roofext_tarp" -> out.add(bed(layout, piece, 0.0F, 4.3F, 4.6F, 0, 1, 1.0F));
             default -> {
-                out.add(bed(layout, piece, -w / 2.0F, 4.3F, 4.2F, 0, 1));
-                out.add(bed(layout, piece, w / 2.0F, 4.3F, 4.2F, 0, 1));
+                out.add(bed(layout, piece, -w / 2.0F, 4.3F, 4.6F, 0, 1, 1.0F));
+                out.add(bed(layout, piece, w / 2.0F, 4.3F, 4.6F, 0, 1, 1.0F));
             }
         }
         return out.subList(0, Math.min(out.size(), (int) tent.stat("tent")));
     }
 
-    private static float[] bed(Layout layout, Piece piece, float x, float y, float z, float right, float back) {
+    private static float[] bed(Layout layout, Piece piece, float x, float y, float z, float right, float back, float fit) {
         float[] at = layout.point(piece, x, y, z);
-        return new float[] {at[0], at[1], at[2], right, back};
+        return new float[] {at[0], at[1], at[2], right, back, fit};
     }
 
     /** On the ground at the foot of its ladder, or a step away from it: x, y, z, in the layout's pixels. Null if there's no tent. */

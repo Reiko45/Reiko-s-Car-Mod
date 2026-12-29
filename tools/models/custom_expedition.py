@@ -148,7 +148,7 @@ def fold_out(m, s, z0, z1, high, body, fly, bone="leaf_paint"):
     n = max(1, round((z1 - z0) / 14))
     for i in range(n):
         a, b = z0 + 1.0 + (z1 - z0 - 2.0) * i / n, z0 + 1.0 + (z1 - z0 - 2.0) * (i + 1) / n
-        m.box("leaf_trim", -w + 15.6 if n > 1 else 2.0, 3.6, a + 0.4, e - 1.8, 4.3, b - 0.4, bags[i], name="sleeping_bag", split=15)
+        m.box("leaf_trim", -w + 15.6 if n > 1 else e - 27.6, 3.6, a + 0.4, e - 1.8, 4.3, b - 0.4, bags[i], name="sleeping_bag", split=15)
     if n > 1:  # and one lying the other way, along the end
         m.box("leaf_trim", -w + 1.2, 3.6, z0 + 1.2, -w + 14.6, 4.3, z1 - 1.2, bags[2], name="sleeping_bag", split=15)
     for z in (z0 + 0.3, z1 - 0.3):

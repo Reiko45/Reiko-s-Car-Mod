@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:room_with_a_view",
+  "display": {
+    "icon": {
+      "id": "reikocars:jerry_can"
+    },
+    "title": {
+      "translate": "advancements.reikocars.the_last_can.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.the_last_can.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "jerry_can": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "jerry_can"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "jerry_can"
+    ]
+  ]
+}

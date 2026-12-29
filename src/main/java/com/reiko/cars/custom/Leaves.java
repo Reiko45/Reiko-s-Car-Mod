@@ -757,7 +757,7 @@ final class Leaves {
                 }
             }));
         }
-        first.put(piece, new Leaf[] {new Leaf(Opens.TENT, null, false, canvas)});
+        first.put(piece, new Leaf[] {new Leaf(Opens.TENT, null, 0.05F, 2.0F, canvas)});
         // Down from the roof to the ground, however high that is on this car.
         float foot = 0.0F;
         float near = Float.MAX_VALUE;
@@ -775,7 +775,7 @@ final class Leaves {
             float reach = zero[1] / -foot;
             float x = zero[0] + (Tents.spreads(part) ? 3.0F * w : w);
             float z = zero[2] + (near + far) / 2.0F;
-            ladders.put(piece, new Leaf(Opens.TENT, null, false, (open, pose) -> {
+            ladders.put(piece, new Leaf(Opens.TENT, null, 0.701F, 2.0F, (open, pose) -> {
                 float there = grown(Leaf.ease(open, 0.7F, 0.74F));
                 pose.translate(x, zero[1], z).scale(there, reach * grown(Leaf.ease(open, 0.7F, 1.0F)), there).translate(-x, -zero[1], -z);
             }));

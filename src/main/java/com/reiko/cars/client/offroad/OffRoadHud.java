@@ -52,7 +52,7 @@ public final class OffRoadHud implements LayeredDraw.Layer {
     private static boolean isWanted(CarEntity car) {
         Footing footing = car.footing();
         Drivetrain drive = car.drivetrain();
-        return !car.floats() && (footing.isLow() || drive.front().canLock() && footing.locked(true) > 0.0 || drive.rear().canLock() && footing.locked(false) > 0.0
+        return !car.floats() && (depth(car) > 0.3F || footing.isLow() || drive.front().canLock() && footing.locked(true) > 0.0 || drive.rear().canLock() && footing.locked(false) > 0.0
                 || footing.sunk() > 0.03 || TirePressure.has(car) && Math.abs(car.tirePressure() - 1.0F) > 0.02F);
     }
 
@@ -108,12 +108,36 @@ public final class OffRoadHud implements LayeredDraw.Layer {
         float sunk = (float) Mth.clamp(footing.sunk() / 0.45, 0.0, 1.0);
         int barY = y + 22;
         int length = WIDTH - 45;
+        if (depth(car) > 0.1F) {
+            river(graphics, font, (com.reiko.cars.custom.CustomCar) car, x, barY, length);
+            return;
+        }
         graphics.fill(x, barY, x + length, barY + 5, 0xFF2A2A2A);
         if (sunk > 0.0F) {
             graphics.fill(x, barY, x + Math.max(1, Math.round(length * sunk)), barY + 5, footing.isStuck() ? (car.tickCount / 5) % 2 == 0 ? 0xFFFF5252 : 0xFF8A4A2C : 0xFF9A6A3C);
         }
         for (int quarter = 1; quarter < 4; quarter++) {
             graphics.fill(x + length * quarter / 4, barY, x + length * quarter / 4 + 1, barY + 5, 0x80000000);
+        }
+    }
+
+    /** How deep the water it's in is, if it has an engine that minds. */
+    private static float depth(CarEntity car) {
+        return car instanceof com.reiko.cars.custom.CustomCar custom && custom.isInWater() && custom.trip().mindsWater() ? custom.trip().depth() : 0.0F;
+    }
+
+    /** How far up it the water's come, out of how far it can: to its hood, or to the top of its snorkel. */
+    private static void river(GuiGraphics graphics, Font font, com.reiko.cars.custom.CustomCar car, int x, int y, int length) {
+        float deep = car.trip().depth();
+        float breathes = car.trip().breathesAt();
+        float share = Mth.clamp(deep / breathes, 0.0F, 1.0F);
+        boolean blink = (car.tickCount / 5) % 2 == 0;
+        int color = car.trip().isFlooded() || share >= 1.0F ? blink ? 0xFFFF5252 : 0xFF7A2A2A : share > 0.85F ? 0xFFFDD835 : 0xFF3F8FE0;
+        graphics.fill(x, y, x + length, y + 5, 0xFF2A2A2A);
+        graphics.fill(x, y, x + Math.max(1, Math.round(length * share)), y + 5, color);
+        if (car.trip().hasSnorkel()) { // (where it'd have been all over without one)
+            int hood = Math.round(length * Mth.clamp(car.trip().breathesAt(false) / breathes, 0.0F, 1.0F));
+            graphics.fill(x + hood, y, x + hood + 1, y + 5, 0xFFE0E0E0);
         }
     }
 

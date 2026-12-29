@@ -70,6 +70,8 @@ public final class Leaf {
     public final Leaf on;
     /** How far open it's out of sight altogether; more than 1 if it never is. */
     private final float gone;
+    /** How far open it has to be before there's anything of it to see. */
+    private final float from;
     private final Motion motion;
 
     /** {@code goes}: whether it's out of sight once it's all the way open. */
@@ -78,7 +80,12 @@ public final class Leaf {
     }
 
     public Leaf(Opens what, @Nullable Leaf on, float gone, Motion motion) {
+        this(what, on, 0.0F, gone, motion);
+    }
+
+    public Leaf(Opens what, @Nullable Leaf on, float from, float gone, Motion motion) {
         this.what = what;
+        this.from = from;
         this.on = on;
         this.gone = gone;
         this.motion = motion;
@@ -88,7 +95,7 @@ public final class Leaf {
     @Nullable
     public Matrix4f pose(Openings openings) {
         float open = openings.of(what);
-        if (open >= gone) {
+        if (open >= gone || open < from) {
             return null;
         }
         Matrix4f pose = on == null ? new Matrix4f() : on.pose(openings);
