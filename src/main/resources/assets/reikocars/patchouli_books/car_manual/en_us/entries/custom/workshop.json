@@ -1,0 +1,49 @@
+{
+  "name": "The Lift and the Hoist",
+  "icon": "reikocars:car_lift",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Two machines for a proper garage.$(br2)A $(item)Car Lift$() raises a car over your head, to work on what's under it. Bolts turn $(l)twice as fast$() on a car that's up.$(br2)An $(item)Engine Hoist$() swings a whole engine out of a car in one go, or into one, with everything that's bolted to it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:car_lift",
+      "recipe2": "reikocars:engine_hoist"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The lift:$() it needs clear, level ground: its posts are four blocks apart. Drive in between them, straight, and get out. Click $(k:key.use) on a post: the arms swing in under the car, and up it goes. Click again to bring it down, or to stop it halfway.$(br2)A $(l)redstone signal$() raises it too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/car_lift.png"
+      ],
+      "border": true,
+      "text": "Everything's easier from under here."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It takes any car, pickup or van. Motorcycles, trailers, big trucks and construction machines are the wrong shape for it.$(br2)It won't come down on anybody, and won't go up into a ceiling."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The hoist:$() click $(k:key.use) on its handle to take hold of it, and it rolls along in front of you; click again to let go. Park its hook over the engine, with the hood off or open and the engine's $(l)bolts undone$().$(br2)Then sneak and click $(k:key.use): down goes the hook, and out comes the engine. Do the same to set it in."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/engine_hoist.png"
+      ],
+      "border": true,
+      "text": "Out it comes, gearbox and all."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click with an engine in your hand to hang it on the hook. Sneak and click with no car there, and it's set down.$(br2)It works at an $(l:custom/engines)Engine Stand$(/l) too: roll it up, and the engine goes on the stand or comes off it."
+    }
+  ]
+}

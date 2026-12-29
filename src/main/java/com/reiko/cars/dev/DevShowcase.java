@@ -3342,7 +3342,7 @@ public final class DevShowcase {
             hoists[0].setLoad(com.reiko.cars.hoist.EngineSwap.of(com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("engine_v8")))));
             lifts[0] = lift(level, 15, 240);
             cars[2] = swappedCar(level, CarType.SPORTS_CAR, 15.5, 240.5, 0.0F, false, "rim_fl", "rim_deep_dish", "tire_fl", "");
-            cars[3] = swappedCar(level, CarType.SEDAN, 27.5, 240.5, 0.0F, false, "engine", "engine_big_v8", "intake", "intake_stacks", "boost", "supercharger_roots", "rims", "rim_mesh", "tires", "tire_slick");
+            cars[3] = swappedCar(level, CarType.SEDAN, 27.5, 240.5, 0.0F, false, "engine", "engine_v8", "intake", "intake_stacks", "boost", "supercharger_roots", "rims", "rim_mesh", "tires", "tire_slick");
         }));
         at(t + 2, mc -> {
             mc.options.hideGui = false;

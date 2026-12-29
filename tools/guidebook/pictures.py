@@ -103,6 +103,12 @@ CROPS = {
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
+    'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop
+    'engine_hoist': ('hoist_03_out', 340, 115, 620, 335),
+    'restomod_mixes': ('hands_07_stacks', 310, 90, 610, 340),
+    'restomod_hood': ('hands_01_hood', 255, 95, 660, 350),
+    'restomod_engine': ('restomod_02_v8_sedan', 300, 80, 560, 380),
+    'restomod_wheel': ('hands_05_tire', 230, 90, 750, 350),
     'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop
     'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
     'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),

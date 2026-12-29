@@ -1,0 +1,60 @@
+{
+  "name": "Restomods",
+  "icon": "reikocars:muscle_car",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)restomod$() is an ordinary car with better things in it. Any ready-made car, pickup or van can have another $(l)engine$(), other $(l)suspension$() and other $(l)rims and tires$(), from the $(l:custom/parts_bench)Parts Bench$(/l).$(br2)What it had comes out as parts, for something else."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/restomod_mixes.png"
+      ],
+      "border": true,
+      "text": "It didn't leave the factory like that."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The engine:$()$(li)Click $(k:key.use) on the hood with a $(item)Mechanic's Wrench$() to open it.$(li)Undo the engine's bolts, and lift it out with an $(l:custom/workshop)Engine Hoist$(/l).$(li)Swing another in, and do it up.$(li)Give it an intake, an ignition and an alternator, if they didn't come with it.$(br2)The hood shuts by itself when you drive off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/restomod_hood.png"
+      ],
+      "border": true,
+      "text": "Looking at the hood, wrench in hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What fits:$() small cars take engines up to size 2, sedans, minivans and vans up to 3, and sports cars, muscle cars, pickups and off-roaders anything there is.$(br2)One that's too tall comes up $(l)through the hood$().$(br2)A diesel or an electric motor will do too. Then it takes that to run, and what was in the tank is gone."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/restomod_engine.png"
+      ],
+      "border": true,
+      "text": "A blown V8, where there was a four."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Suspension and wheels:$() put the car up on a $(l:custom/workshop)Car Lift$(/l) first. A tire comes off by itself, and a rim takes its tire with it.$(br2)Lift it on mud tires to go anywhere, or lower it on slicks to go round corners. All four wheels can be different."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/restomod_wheel.png"
+      ],
+      "border": true,
+      "text": "A slick, about to go on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The rest of it stays what it was: a quick minivan is still a minivan. How much faster it goes depends on how much more power it has than it came with.$(br2)Kits from a $(l:tuning/tuning)Tuning Bench$(/l) only go on parts the car came with, and come off with them. Put its own parts back, and it's as it was."
+    }
+  ]
+}

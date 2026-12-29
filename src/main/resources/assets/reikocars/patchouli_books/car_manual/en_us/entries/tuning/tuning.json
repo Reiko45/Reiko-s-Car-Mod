@@ -26,7 +26,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Performance Brakes$(): stop harder$(li)$(l)Lowering Springs$(): turn sharper$(li)$(l)Lift Kit$(): better off-road$(li)$(l)Extended Fuel Tank$() or $(l)Extra Battery Module$(): go further$(br2)Each costs something: more fuel, more wear, or a little speed."
+      "text": "$(li)$(l)Performance Brakes$(): stop harder$(li)$(l)Lowering Springs$(): turn sharper$(li)$(l)Lift Kit$(): better off-road$(li)$(l)Extended Fuel Tank$() or $(l)Extra Battery Module$(): go further$(br2)Each costs something: more fuel, more wear, or a little speed.$(br2)For more than a kit can do, see $(l:custom/restomods)Restomods$(/l)."
     },
     {
       "type": "patchouli:crafting",

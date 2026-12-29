@@ -634,6 +634,47 @@ entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
          f'engine on the stand too. What\'s in a rusty one is rusty: use a {I("wire_brush")}.'),
 ], sort=4)
 
+entry('custom', 'workshop', 'The Lift and the Hoist', 'reikocars:car_lift', [
+    text(f'Two machines for a proper garage.$(br2)A {I("car_lift")} raises a car over your head, to work on what\'s under it. Bolts turn '
+         f'$(l)twice as fast$() on a car that\'s up.$(br2)An {I("engine_hoist")} swings a whole engine out of a car in one go, or into one, with '
+         'everything that\'s bolted to it.'),
+    craft('car_lift', 'engine_hoist'),
+    text(f'$(l)The lift:$() it needs clear, level ground: its posts are four blocks apart. Drive in between them, straight, and get out. Click '
+         f'{USE} on a post: the arms swing in under the car, and up it goes. Click again to bring it down, or to stop it halfway.$(br2)A '
+         '$(l)redstone signal$() raises it too.'),
+    image('car_lift', 'Everything\'s easier from under here.'),
+    text('It takes any car, pickup or van. Motorcycles, trailers, big trucks and construction machines are the wrong shape for it.$(br2)It won\'t '
+         'come down on anybody, and won\'t go up into a ceiling.'),
+    text(f'$(l)The hoist:$() click {USE} on its handle to take hold of it, and it rolls along in front of you; click again to let go. Park its '
+         f'hook over the engine, with the hood off or open and the engine\'s $(l)bolts undone$().$(br2)Then sneak and click {USE}: down '
+         'goes the hook, and out comes the engine. Do the same to set it in.'),
+    image('engine_hoist', 'Out it comes, gearbox and all.'),
+    text('Click with an engine in your hand to hang it on the hook. Sneak and click with no car there, and it\'s set down.$(br2)It works at an '
+         + L('custom/engines', 'Engine Stand') + ' too: roll it up, and the engine goes on the stand or comes off it.'),
+], sort=5)
+
+entry('custom', 'restomods', 'Restomods', 'reikocars:muscle_car', [
+    text('A $(l)restomod$() is an ordinary car with better things in it. Any ready-made car, pickup or van can have another '
+         '$(l)engine$(), other $(l)suspension$() and other $(l)rims and tires$(), from the ' + L('custom/parts_bench', 'Parts Bench')
+         + '.$(br2)What it had comes out as parts, for something else.'),
+    image('restomod_mixes', 'It didn\'t leave the factory like that.'),
+    text(f'$(l)The engine:$()$(li)Click {USE} on the hood with a {I("car_wrench")} to open it.$(li)Undo the engine\'s bolts, and lift it out with an '
+         + L('custom/workshop', 'Engine Hoist') + '.$(li)Swing another in, and do it up.$(li)Give it an intake, an ignition and an alternator, if '
+         'they didn\'t come with it.$(br2)The hood shuts by itself when you drive off.'),
+    image('restomod_hood', 'Looking at the hood, wrench in hand.'),
+    text('$(l)What fits:$() small cars take engines up to size 2, sedans, minivans and vans up to 3, and sports cars, muscle cars, pickups and '
+         'off-roaders anything there is.$(br2)One that\'s too tall comes up $(l)through the hood$().$(br2)A diesel or an electric motor will '
+         'do too. Then it takes that to run, and what was in the tank is gone.'),
+    image('restomod_engine', 'A blown V8, where there was a four.'),
+    text('$(l)Suspension and wheels:$() put the car up on a ' + L('custom/workshop', 'Car Lift') + ' first. A tire comes off by itself, and a rim takes '
+         'its tire with it.$(br2)Lift it on mud tires to go anywhere, or lower it on slicks to go round corners. All four wheels can '
+         'be different.'),
+    image('restomod_wheel', 'A slick, about to go on.'),
+    text('The rest of it stays what it was: a quick minivan is still a minivan. How much faster it goes depends on how much more power it '
+         'has than it came with.$(br2)Kits from a ' + L('tuning/tuning', 'Tuning Bench') + ' only go on parts the car came with, and come off with '
+         'them. Put its own parts back, and it\'s as it was.'),
+], sort=5)
+
 entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
     text(f'A {I("dyno")} measures what a custom car really makes, and lets you tune it.$(br2)Lay {I("dyno_rollers")} side by side, wide enough '
          f'for the car, with the Dyno near them. Drive on until the wheels sit on the rollers, get out, and click {USE} on the Dyno. '
@@ -937,7 +978,7 @@ entry('tuning', 'tuning', 'The Tuning Bench', 'reikocars:tuning_bench', [
          'turn sharper$(li)$(l)Off-Road Tires$(): less slowed off-road$(li)$(l)Winter Tires$(): grip on snow and ice'),
     text('$(li)$(l)Performance Brakes$(): stop harder$(li)$(l)Lowering Springs$(): turn sharper$(li)$(l)Lift Kit$(): better off-road'
          '$(li)$(l)Extended Fuel Tank$() or $(l)Extra Battery Module$(): go further$(br2)Each costs something: more fuel, more wear, '
-         'or a little speed.'),
+         'or a little speed.$(br2)For more than a kit can do, see ' + L('custom/restomods', 'Restomods') + '.'),
     craft('engine_tune_kit', 'turbocharger'),
     craft('sport_tires', 'off_road_tires'),
     craft('winter_tires', 'performance_brakes'),
