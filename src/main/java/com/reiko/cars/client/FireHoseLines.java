@@ -51,7 +51,7 @@ public final class FireHoseLines {
     }
 
     /** Whether anyone near {@code truck} has a hose out: then it's drawn even when it's off screen, for their hose. */
-    static boolean anyHoseNear(CarEntity truck) {
+    public static boolean anyHoseNear(CarEntity truck) {
         double reach = CarsConfig.get(CarsConfig.HOSE_REACH) + 8.0;
         for (Player player : truck.level().players()) {
             if (holdsHose(player) && player.distanceToSqr(truck) <= reach * reach) {
@@ -63,6 +63,11 @@ public final class FireHoseLines {
 
     /** The jet: crossed see-through ribbons along its arc, from the nozzle in the hand, widening as it goes. */
     static void jet(PoseStack poseStack, MultiBufferSource buffers, Vec3 origin, Firefighting.Jet jet, Vec3 hand) {
+        jet(poseStack, buffers, origin, jet, hand, 1.0F);
+    }
+
+    /** The same, {@code thick} times as thick. */
+    public static void jet(PoseStack poseStack, MultiBufferSource buffers, Vec3 origin, Firefighting.Jet jet, Vec3 hand, float thick) {
         java.util.List<Vec3> points = new java.util.ArrayList<>(jet.points());
         if (points.size() < 2) {
             return;
@@ -86,8 +91,8 @@ public final class FireHoseLines {
             Vec3 side = along.cross(new Vec3(0.0, 1.0, 0.0));
             side = side.lengthSqr() < 1.0E-8 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
             Vec3 up = side.cross(along).normalize();
-            float wa = 0.035F + 0.22F * i / n;
-            float wb = 0.035F + 0.22F * (i + 1) / n;
+            float wa = thick * (0.035F + 0.22F * i / n);
+            float wb = thick * (0.035F + 0.22F * (i + 1) / n);
             float alpha = 0.62F - 0.3F * i / n;
             for (Vec3 across : new Vec3[] {side, up}) {
                 quad(consumer, pose, a, b, across, wa, wb, alpha);

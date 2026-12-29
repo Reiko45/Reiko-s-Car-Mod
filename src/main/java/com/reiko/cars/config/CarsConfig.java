@@ -179,6 +179,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue SERVICING;
     public static final ModConfigSpec.DoubleValue SERVICE_WEAR;
     public static final ModConfigSpec.DoubleValue FAULTS;
+    public static final ModConfigSpec.BooleanValue SIRENS_SCARE;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -787,6 +788,9 @@ public final class CarsConfig {
         FAULTS = builder
                 .comment("How often something goes wrong with a custom car all of a sudden, against the usual, which is about every 30,000 blocks (0 and nothing ever does).")
                 .defineInRange("faults", 1.0, 0.0, 100.0);
+        SIRENS_SCARE = builder
+                .comment("Whether animals and villagers get out of the way of a custom car with its siren on.")
+                .define("sirensScare", true);
         builder.pop();
 
         SPEC = builder.build();

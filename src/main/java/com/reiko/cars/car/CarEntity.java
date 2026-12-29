@@ -1525,12 +1525,17 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public void setWater(int millibuckets) {
-        entityData.set(DATA_WATER, type.isFireTruck() ? Mth.clamp(millibuckets, 0, com.reiko.cars.fire.FireTrucks.tankCapacity()) : 0);
+        entityData.set(DATA_WATER, Mth.clamp(millibuckets, 0, waterCapacity()));
+    }
+
+    /** Millibuckets of water its tank holds: 0 for anything that hasn't one. */
+    public int waterCapacity() {
+        return type.isFireTruck() ? com.reiko.cars.fire.FireTrucks.tankCapacity() : 0;
     }
 
     /** How full its water tank is, 0 to 1. */
     public float waterFraction() {
-        int capacity = com.reiko.cars.fire.FireTrucks.tankCapacity();
+        int capacity = waterCapacity();
         return capacity <= 0 ? 0.0F : Math.min(1.0F, water() / (float) capacity);
     }
 
@@ -2045,7 +2050,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return weathered;
         }
         if (com.reiko.cars.wash.HandWash.holdsWater(held) && !isPassenger()
-                && (!type.isFireTruck() || player.isSecondaryUseActive() || water() >= com.reiko.cars.fire.FireTrucks.tankCapacity())) {
+                && (waterCapacity() == 0 || player.isSecondaryUseActive() || water() >= waterCapacity())) {
             // A bucket of water thrown over it washes it (a fire truck's tank takes it first, unless they're sneaking).
             InteractionResult washed = com.reiko.cars.wash.HandWash.wash(this, player, hand);
             if (washed != InteractionResult.PASS) {
@@ -2098,7 +2103,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return com.reiko.cars.paint.SprayGunItem.useOn(this, player, held);
         }
-        if (type.isFireTruck() && FluidUtil.getFluidContained(held).filter(fluid -> fluid.is(net.minecraft.tags.FluidTags.WATER)).isPresent()) {
+        if (waterCapacity() > 0 && FluidUtil.getFluidContained(held).filter(fluid -> fluid.is(net.minecraft.tags.FluidTags.WATER)).isPresent()) {
             // A bucket (or any container) of water goes in the water tank.
             if (!level().isClientSide) {
                 com.reiko.cars.fire.FireTrucks.pourWater(this, player, hand);
@@ -2268,7 +2273,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
     private List<Entity> riders() {
-        return getPassengers().stream().filter(passenger -> !(passenger instanceof TrailerEntity) && !(passenger instanceof CarEntity)).toList();
+        return getPassengers().stream().filter(passenger -> !isCargo(passenger)).toList();
+    }
+
+    /** Whether {@code passenger} rides along without being in a seat: a trailer, or a car being towed. */
+    protected boolean isCargo(Entity passenger) {
+        return passenger instanceof TrailerEntity || passenger instanceof CarEntity;
     }
 
     /** The car this tow truck is towing, if any. */
@@ -2286,6 +2296,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Whether what it tows with is any good for {@code car}, as big and heavy as that is. */
     public boolean picksUp(CarEntity car) {
         return car.carType().towableBy(type);
+    }
+
+    /** Whether a car goes up onto its deck slowly enough to see it go; and how much of the way there the one on it is, from 0 to 1. */
+    public boolean winchesUp() {
+        return false;
+    }
+
+    public double winchedUp() {
+        return 1.0;
     }
 
     /** Nose-up tilt while hanging off a wrecker's wheel-lift, in degrees. */
@@ -2352,7 +2371,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public LivingEntity getControllingPassenger() {
         // The first rider (not a trailer or a car it's carrying), if it's a player. Asked many times a tick, so no list.
         for (Entity passenger : getPassengers()) {
-            if (!(passenger instanceof TrailerEntity) && !(passenger instanceof CarEntity)) {
+            if (!isCargo(passenger)) {
                 return passenger instanceof Player player ? player : null;
             }
         }
@@ -3136,9 +3155,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         Vec3 halfSecondAgo = trail[trailAt];
         trail[trailAt] = pos;
         trailAt = (trailAt + 1) % trail.length;
+        double speed = halfSecondAgo == null ? moved
+                : Math.sqrt(Mth.square(pos.x - halfSecondAgo.x) + Mth.square(pos.z - halfSecondAgo.z)) / trail.length;
+        averageSpeed = previous == null ? 0.0 : speed;
         if (previous != null && moved > 0.0) {
-            double speed = halfSecondAgo == null ? moved
-                    : Math.sqrt(Mth.square(pos.x - halfSecondAgo.x) + Mth.square(pos.z - halfSecondAgo.z)) / trail.length;
             com.reiko.cars.traffic.TrafficCameras.check(this, previous, pos, speed);
         }
         LivingEntity driver = getControllingPassenger();
@@ -3363,6 +3383,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Someone's driving, there's fuel and nothing's worn out. */
     public boolean isEngineRunning() {
         return getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn();
+    }
+
+    private double averageSpeed;
+
+    /** How fast it's been going over the last half second, in blocks a tick, as a radar has it: on the server. */
+    public double averageSpeed() {
+        return averageSpeed;
     }
 
     /** Speed along the heading in blocks per tick, as seen on this client. */
@@ -3764,7 +3791,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             tag.putByte("Gearing", (byte) (gearing() & ~com.reiko.cars.offroad.Footing.CLIMBING));
         }
         climate.save(tag);
-        if (type.isFireTruck()) {
+        if (waterCapacity() > 0) {
             tag.putInt("Water", water());
             if (ladderUp()) {
                 tag.putInt("Ladder", ladderHeight());
@@ -3837,7 +3864,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setStripes(com.reiko.cars.stripe.Stripes.unpacked(tag.getByteArray("Stripes")));
         setDirt(tag.getFloat("Dirt"));
         setSnow(tag.getFloat("Snow"));
-        if (type.isFireTruck()) {
+        if (waterCapacity() > 0) {
             setWater(tag.getInt("Water"));
             if (tag.contains("Ladder", Tag.TAG_INT)) {
                 // Saved with its ladder up: it's still up, all the way.

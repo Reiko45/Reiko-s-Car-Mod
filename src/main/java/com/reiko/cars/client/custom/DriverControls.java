@@ -310,7 +310,7 @@ public final class DriverControls {
         float partialTick = event.getPartialTick();
         float nose = car.stance().nose(partialTick) + car.groundLean().nose(partialTick) * Mth.DEG_TO_RAD;
         float side = car.stance().side(partialTick) - car.groundLean().side(partialTick) * Mth.DEG_TO_RAD;
-        int seat = car.getPassengers().indexOf(rider);
+        int seat = car.seatOf(rider);
         float back = car.laidBack(seat);
         float room = car.elbowRoom(seat);
         if (Math.abs(room) < 1.0F && event.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> model) {

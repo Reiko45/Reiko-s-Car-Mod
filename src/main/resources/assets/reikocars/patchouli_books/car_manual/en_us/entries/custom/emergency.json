@@ -1,0 +1,46 @@
+{
+  "name": "Emergency Vehicles",
+  "icon": "reikocars:police_kit",
+  "category": "reikocars:custom",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Any custom car can be a $(l)police car$(), an $(l)ambulance$(), a $(l)fire truck$() or a $(l)tow truck$().$(br2)The quickest way is a $(l)kit$(): right-click the box to open it, and bolt on what's inside. Or pick from the $(l)Emergency$() tab of the Parts Bench: 34 parts, some only for trucks."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_lights.png"
+      ],
+      "border": true,
+      "text": "Everybody's here."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:police_kit",
+      "recipe2": "reikocars:ambulance_kit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fire_kit",
+      "recipe2": "reikocars:tow_kit"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Tap $(k:key.reikocars.siren) for the $(l)flashing lights$(). Hold it for the $(l)siren$(), and hold it again to stop. $(k:key.reikocars.horn) changes its tune.$(br2)Animals and villagers get out of the way of a siren. Dye the left or the right of a light bar to give each its own color.$(br2)Both can be wired to $(l:custom/wiring)switches$(/l) too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Radar$() shows how fast whatever's ahead and behind is going. A $(l)Plate Reader$() reads plates as well. It beeps at a car that's due for a tow, or a driver who hasn't a license.$(br2)$(l)Lettering$() is a part like any other: unbolt it, and it's only a car."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_radar.png"
+      ],
+      "border": true,
+      "text": "Somebody's in a hurry."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "tag": "c:dyes/white"
+    },
+    "H": {
+      "item": "minecraft:honeycomb"
+    },
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "L": {
+      "item": "minecraft:glowstone"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "LRL",
+    "WDW",
+    "IHI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:ambulance_kit"
+  }
+}

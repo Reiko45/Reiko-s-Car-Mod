@@ -145,7 +145,15 @@ public enum PartSlot {
     ORNAMENT(PartKind.ORNAMENT, false),
     /** What warms it and cools it, under the dash; and wipers, in place of the plain ones every windshield comes with. */
     CLIMATE(PartKind.CLIMATE, false),
-    WIPERS(PartKind.WIPERS, false);
+    WIPERS(PartKind.WIPERS, false),
+    // What makes it a police car, a fire engine, an ambulance or a tow truck: see the emergency package.
+    SIREN(PartKind.SIREN, false),
+    FIRE_PUMP(PartKind.FIRE_PUMP, false),
+    WATER_GUN(PartKind.WATER_GUN, false),
+    /** What's in the back for whoever's hurt, or under arrest. */
+    RESCUE(PartKind.RESCUE, false),
+    RADAR(PartKind.RADAR, false),
+    GRAPHICS(PartKind.GRAPHICS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -230,10 +238,10 @@ public enum PartSlot {
             case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS -> List.of(WINDSHIELD);
             case SHIFTER -> List.of(TRANSMISSION);
-            case GAUGES, CLIMATE -> List.of(DASHBOARD);
+            case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS -> List.of(REAR_BODY);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
@@ -241,7 +249,8 @@ public enum PartSlot {
             case JET -> List.of(FUEL_TANK);
             case FUSE_BOX, SWITCH_PANEL -> List.of(DASHBOARD);
             case BACKUP_CAMERA -> List.of(DASHBOARD, REAR_BODY);
-            case HORN -> List.of(FRONT_END);
+            case HORN, SIREN, GRAPHICS -> List.of(FRONT_END);
+            case WATER_GUN -> List.of(FIRE_PUMP);
             default -> List.of();
         };
     }
@@ -258,7 +267,8 @@ public enum PartSlot {
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
         return !core && switch (kind) {
-            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE -> false;
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
+                    FIRE_PUMP, RESCUE, RADAR, GRAPHICS -> false;
             default -> true;
         };
     }

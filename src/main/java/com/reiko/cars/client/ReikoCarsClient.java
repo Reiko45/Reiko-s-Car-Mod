@@ -147,6 +147,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.emergency.DutyKeys::keepHands);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.DriftClient::onTick);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.SkidMarks::onRenderStage);
@@ -353,6 +354,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("switches"), com.reiko.cars.client.wiring.SwitchHud::draw);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("backup_camera"), com.reiko.cars.client.wiring.CameraView::drawHud);
+        event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("police_radar"), com.reiko.cars.client.emergency.RadarHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wrap_hint"), com.reiko.cars.client.wrap.WrapHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("stripe_hint"), com.reiko.cars.client.stripe.StripeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
@@ -494,6 +496,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
+        com.reiko.cars.client.emergency.DutyKeys.tick(minecraft, SIREN);
         holdNitrous(minecraft);
         openJet(minecraft);
         if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {
@@ -660,7 +663,11 @@ public final class ReikoCarsClient {
     private static void leanRider(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity rider = event.getEntity();
         if (rider.getVehicle() instanceof com.reiko.cars.custom.CustomCar car && !car.carType().isBike()) {
-            com.reiko.cars.client.custom.DriverControls.tipRider(event, rider, car, LEANING);
+            if (car.duty().patients.is(rider)) {
+                com.reiko.cars.client.emergency.PatientPose.lay(event, rider, car, LEANING);
+            } else {
+                com.reiko.cars.client.custom.DriverControls.tipRider(event, rider, car, LEANING);
+            }
             return;
         }
         if (!(rider.getVehicle() instanceof CarEntity bike) || !bike.carType().isBike()) {
@@ -686,6 +693,7 @@ public final class ReikoCarsClient {
 
     private static void unleanRider(RenderLivingEvent.Post<?, ?> event) {
         com.reiko.cars.client.custom.DriverControls.untip(event, event.getEntity());
+        com.reiko.cars.client.emergency.PatientPose.done(event.getEntity());
         if (LEANING.remove(event.getEntity().getId())) {
             event.getPoseStack().popPose();
         }
@@ -713,6 +721,8 @@ public final class ReikoCarsClient {
             RadioPlayer.tick(minecraft);
         }
         keepHosesGoing(minecraft);
+        com.reiko.cars.client.emergency.SirenVoice.tick(minecraft);
+        com.reiko.cars.client.emergency.GunJet.hear(minecraft);
         ToolSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
@@ -764,7 +774,8 @@ public final class ReikoCarsClient {
         }
         SoundManager sounds = minecraft.getSoundManager();
         SIRENS.values().removeIf(sound -> sound.isStopped());
-        for (CarEntity car : minecraft.level.getEntitiesOfClass(CarEntity.class, minecraft.player.getBoundingBox().inflate(64.0), CarEntity::sirenOn)) {
+        for (CarEntity car : minecraft.level.getEntitiesOfClass(CarEntity.class, minecraft.player.getBoundingBox().inflate(64.0),
+                car -> car.sirenOn() && !(car instanceof com.reiko.cars.custom.CustomCar))) { // (those have voices of their own)
             SirenSound sound = SIRENS.get(car);
             if (sound == null || !sounds.isActive(sound)) {
                 if (sound != null) {

@@ -166,6 +166,13 @@ CROPS = {
     'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
     'wrap_screen': ('wraps_61_designer', 82, 0, 854, 480),  # -Pshowcase=wraps:hero
     'wrap_cars': ('wraps_60_hero', 498, 150, 788, 315, 252, 130, 542, 295),
+    'duty_lights': ('duty_10_nine_night_1', 70, 125, 500, 415),  # -Pshowcase=emergency
+    'duty_radar': ('duty_08_radar_3', 0, 125, 615, 385),
+    'duty_gun': ('duty_10_fire_1', 90, 60, 790, 430),
+    'duty_stretcher': ('duty_05_patient_1_side', 290, 90, 690, 430),
+    'duty_cell': ('duty_05_patient_3_side', 290, 90, 690, 430),
+    'duty_wheel_lift': ('duty_07_wrecker_0', 155, 110, 655, 410),
+    'duty_rollback': ('duty_07_rollback_1', 170, 60, 700, 390),
     'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop
     'storage_lift': ('lift_08_stack', 187, 0, 667, 480),  # -Pshowcase=collection:lift,rack,book,list,hero
     'storage_controls': ('lift_04_controls', 270, 130, 620, 480),

@@ -1,0 +1,24 @@
+{
+  "name": "Building a Fire Engine",
+  "icon": "reikocars:gun_deck",
+  "category": "reikocars:custom",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A water gun needs a $(l)pump$() with a tank. A $(l)Skid Pump$() drops into a pickup's bed or onto a flat deck, and holds 40 buckets. A $(l)Midship Pump$() holds 120, and stands in a $(l)Fire Pumper Body$() on a truck.$(br2)Fill it like a $(l:services/fire)Fire Truck$(/l): stop by a hydrant or open water, or use a bucket."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_gun.png"
+      ],
+      "border": true,
+      "text": "It throws water 37 blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The water gun:$() sit up front and press $(k:key.reikocars.hitch) to take it. Look where you want the water, and hold $(k:key.attack). It works out how high to aim. $(k:key.reikocars.hitch) again lets go.$(br2)It works from beside the driver too, so one can drive while the other sprays. A $(l)Fire Hose$() runs off the same pump. Fires you put out pay firefighters."
+    }
+  ]
+}

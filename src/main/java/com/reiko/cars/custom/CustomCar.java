@@ -108,6 +108,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** What wants servicing on it. */
     private static final EntityDataAccessor<com.reiko.cars.service.Service> DATA_SERVICE = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.SERVICE);
+    /** What it's doing as a police car or the like (see {@link com.reiko.cars.emergency.Duty}); who's on its water gun, one more than their id; and who's in the back. */
+    private static final EntityDataAccessor<Integer> DATA_DUTY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_GUNNER = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<java.util.Optional<java.util.UUID>> DATA_PATIENT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.OPTIONAL_UUID);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -163,6 +167,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private Build symptomsOn;
     private boolean symptomsMatter;
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
+    /** (Null while the entity's own constructor runs.) */
+    private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
@@ -222,6 +228,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_SERVICE, com.reiko.cars.service.Service.NEW);
         builder.define(DATA_COOLANT, 1.0F);
         builder.define(DATA_ANTIFREEZE, com.reiko.cars.climate.Coolant.MIXED);
+        builder.define(DATA_DUTY, 0);
+        builder.define(DATA_GUNNER, 0);
+        builder.define(DATA_PATIENT, java.util.Optional.empty());
     }
 
     // ---- what's on it ----
@@ -375,6 +384,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         if (slot == PartSlot.WINCH && !winchHook().isStowed()) {
             return Component.translatable("custom.reikocars.still_hooked");
+        }
+        if (slot == PartSlot.RESCUE && duty.patients.aboard() != null) {
+            return Component.translatable("duty.reikocars.still_in_it", duty.patients.aboard().getDisplayName());
         }
         if (offcuts().contains(slot)) {
             return Component.translatable("custom.reikocars.weld.offcut");
@@ -877,6 +889,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return switch (rear == null ? "" : rear.id()) {
             case "rear_bed", "rear_flatbed" -> "container.reikocars.truck_bed";
             case "rear_wagon", "rear_panel" -> "container.reikocars.cargo_area";
+            case "rear_pumper", "rear_ambulance", "rear_wrecker" -> "container.reikocars.lockers";
             case "", "rear_tube" -> "container.reikocars.roof_rack";
             default -> "container.reikocars.trunk";
         };
@@ -1468,35 +1481,42 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** Whether its light bar's switched on, and has something to burn on. */
     public boolean isBarLit() {
-        return (addOn(BAR_LIT) || isPowered(Device.LIGHT_BAR)) && build().has(PartSlot.LIGHT_BAR) && (build().part(PartSlot.LIGHT_BAR).stat("current") <= 0.0F || hasCurrent());
+        CustomPart bar = build().part(PartSlot.LIGHT_BAR);
+        return (addOn(BAR_LIT) || isPowered(Device.LIGHT_BAR)) && (bar != null ? bar.stat("current") <= 0.0F || hasCurrent() : duty.hasFlashers() && hasCurrent());
     }
 
-    /** Switches its light bar on or off. */
+    /** Its light bar goes off by itself: the battery's flat. */
+    public void putOut() {
+        setAddOn(BAR_LIT, false);
+    }
+
+    /** Switches its light bar on or off, and any other lamps on it that flash. */
     public void switchLightBar(ServerPlayer player) {
         CustomPart bar = build().part(PartSlot.LIGHT_BAR);
-        if (bar == null) {
+        if (bar == null && !duty.hasFlashers()) {
             return;
         }
+        boolean wired = bar == null || bar.stat("current") > 0.0F;
         boolean on = !isBarLit();
-        if (on && bar.stat("current") > 0.0F && !hasCurrent()) {
+        if (on && wired && !hasCurrent()) {
             setAddOn(BAR_LIT, false);
             player.displayClientMessage(Component.translatable("custom.reikocars.bar_flat"), true);
             return;
         }
         setAddOn(BAR_LIT, on);
-        Vec3 at = partPosition(PartSlot.LIGHT_BAR);
-        level().playSound(null, at.x, at.y, at.z, bar.stat("current") > 0.0F ? SoundEvents.LEVER_CLICK : SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.6F, on ? 1.5F : 1.2F);
+        Vec3 at = bar == null ? middle() : partPosition(PartSlot.LIGHT_BAR);
+        level().playSound(null, at.x, at.y, at.z, wired ? SoundEvents.LEVER_CLICK : SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.6F, on ? 1.5F : 1.2F);
     }
 
     @Override
     protected double longBeam() {
-        double bar = isBarLit() ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
+        double bar = isBarLit() && build().has(PartSlot.LIGHT_BAR) ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
         return isPowered(Device.LIGHTS) ? Math.max(bar, build().part(PartSlot.GADGET_LIGHTS).stat("beam")) : bar;
     }
 
     @Override
     protected boolean flashesAmber() {
-        return isBarLit() && build().part(PartSlot.LIGHT_BAR).stat("amber") > 0.0F
+        return isBarLit() && (duty.hasFlashers() || build().part(PartSlot.LIGHT_BAR).stat("amber") > 0.0F)
                 || isPowered(Device.LIGHTS) && build().part(PartSlot.GADGET_LIGHTS).stat("beam") <= 0.0F;
     }
 
@@ -1533,6 +1553,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case LIGHT_BAR -> switchLightBar(player);
             case SUBWOOFER, PUMPS -> setShowing(player, !isShowing());
             case SLEEPER -> com.reiko.cars.trailer.CamperLife.sleep(player, this);
+            case SIREN, RESCUE, FIRE_PUMP -> duty.use(player, slot, other);
             default -> {
             }
         }
@@ -1574,6 +1595,108 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             servicing.follow(condition(), condition);
         }
         super.setCondition(condition);
+    }
+
+    // ---- police cars, fire engines, ambulances and tow trucks: see the emergency package ----
+
+    /** What it does as one of those. */
+    public com.reiko.cars.emergency.Duty duty() {
+        return duty;
+    }
+
+    public int dutyFlags() {
+        return entityData.get(DATA_DUTY);
+    }
+
+    public void setDutyFlags(int flags) {
+        entityData.set(DATA_DUTY, flags);
+    }
+
+    /** Who's on its water gun: one more than their id, or 0. */
+    public int gunner() {
+        return entityData.get(DATA_GUNNER);
+    }
+
+    public void setGunner(int gunner) {
+        entityData.set(DATA_GUNNER, gunner);
+    }
+
+    /** Who's in the back of it, on a stretcher or in a cell. */
+    public java.util.Optional<java.util.UUID> patient() {
+        return entityData.get(DATA_PATIENT);
+    }
+
+    public void setPatient(java.util.Optional<java.util.UUID> patient) {
+        entityData.set(DATA_PATIENT, patient);
+    }
+
+    @Override
+    public boolean sirenOn() {
+        return duty != null && duty.isSounding();
+    }
+
+    @Override
+    public void setSiren(boolean on) {
+        duty.setSiren(on);
+    }
+
+    @Override
+    public int waterCapacity() {
+        return duty == null ? 0 : duty.waterCapacity();
+    }
+
+    /** Where a fire hose comes out of its pump, on the side that {@code toward} is. */
+    public Vec3 hoseOutlet(Vec3 toward) {
+        Vec3 pump = partPosition(PartSlot.FIRE_PUMP);
+        Vec3 right = new Vec3(-Mth.cos(getYRot() * Mth.DEG_TO_RAD), 0.0, -Mth.sin(getYRot() * Mth.DEG_TO_RAD));
+        double side = toward.subtract(pump).dot(right) >= 0.0 ? 1.0 : -1.0;
+        return pump.add(right.scale(side * (frame().width - 0.5) / 16.0));
+    }
+
+    @Override
+    protected boolean isCargo(net.minecraft.world.entity.Entity passenger) {
+        return super.isCargo(passenger) || duty != null && duty.patients.is(passenger);
+    }
+
+    @Override
+    protected void positionRider(net.minecraft.world.entity.Entity passenger, MoveFunction callback) {
+        if (passenger instanceof net.minecraft.world.entity.LivingEntity patient && duty.patients.is(passenger)) {
+            duty.patients.position(patient, callback);
+            return;
+        }
+        super.positionRider(passenger, callback);
+    }
+
+    @Override
+    public void onPassengerTurned(net.minecraft.world.entity.Entity passenger) {
+        if (!duty.patients.is(passenger)) {
+            super.onPassengerTurned(passenger);
+        }
+    }
+
+    @Override
+    protected void removePassenger(net.minecraft.world.entity.Entity passenger) {
+        super.removePassenger(passenger);
+        if (duty != null) {
+            duty.patients.gone(passenger);
+        }
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity passenger) {
+        return duty.patients.is(passenger) ? duty.patients.outside(passenger) : super.getDismountLocationForPassenger(passenger);
+    }
+
+    /** On a client: whether whoever's being drawn is lying down, and shouldn't have their legs drawn sitting. */
+    private boolean drawnLying;
+
+    public void setDrawnLying(boolean lying) {
+        drawnLying = lying;
+    }
+
+    @Override
+    public boolean shouldRiderSit() {
+        return !drawnLying;
     }
 
     // ---- what it's wired up to do: see the wiring package ----
@@ -1809,9 +1932,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!build.has(PartSlot.PLOW)) {
             setAddOn(PLOW_DOWN, false);
         }
-        if (!build.has(PartSlot.LIGHT_BAR)) {
+        if (!build.has(PartSlot.LIGHT_BAR) && !duty.hasFlashers()) {
             setAddOn(BAR_LIT, false);
         }
+        duty.drop(build);
         if (towed() != null && towRig() == null) {
             towed().stopRiding();
         }
@@ -1825,6 +1949,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Nullable
     public Towing.Rig towRig() {
         double tail = frame().tail / 16.0;
+        if (winchesUp()) {
+            FrameKind.Place deck = frame().places("rollback").getFirst();
+            double head = (deck.z() + 1.6) / 16.0;
+            return new Towing.Rig(tail, 0.0, true, false, deck.y() / 16.0, head, (head + tail) / 2.0);
+        }
         return hasGear("hoist") ? new Towing.Rig(tail + HOIST / 16.0, Towing.WRECKER.rise(), false, false)
                 : hasGear("strap") ? new Towing.Rig(tail + STRAP / 16.0, 0.0, false, true) : null;
     }
@@ -1833,7 +1962,25 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public boolean picksUp(CarEntity car) {
         CarType kind = car.carType();
+        if (winchesUp()) {
+            return !kind.isTractor() && !kind.isMachine() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 5.3F;
+        }
+        if (hasGear("lifts")) {
+            return !kind.isBike() && !kind.isMachine(); // (there's nothing with a front axle that's too much for it)
+        }
         return !kind.isBike() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
+    }
+
+    /** Whether it has a deck of its own that a car's winched up onto. */
+    @Override
+    public boolean winchesUp() {
+        CustomPart rear = build().part(PartSlot.REAR_BODY);
+        return rear != null && rear.stat("hauls") > 0.0F && !frame().places("rollback").isEmpty();
+    }
+
+    @Override
+    public double winchedUp() {
+        return duty.winchedUp();
     }
 
     @Override
@@ -1842,6 +1989,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         afloat.look();
         jet.tick();
         super.tick();
+        duty.tick();
         if (!level().isClientSide) {
             com.reiko.cars.trailer.CamperLife.tickSleepers(this);
         }
@@ -2322,6 +2470,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         moved = blocks;
         open.tick(blocks);
         electrics.tick();
+        duty.serverTick();
         followGears(blocks);
         swing(false);
         if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
@@ -2755,6 +2904,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!service().withPan(com.reiko.cars.service.Service.NO_PAN).isNew()) {
             stack.set(ModDataComponents.SERVICE.get(), service().withPan(com.reiko.cars.service.Service.NO_PAN));
         }
+        if (water() > 0) {
+            com.reiko.cars.car.CarItem.withWater(stack, water());
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
@@ -2789,6 +2941,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         tag.putBoolean("PlowDown", isPlowDown());
         tag.putBoolean("BarLit", addOn(BAR_LIT));
+        if (dutyFlags() != 0) {
+            tag.putInt("Duty", dutyFlags());
+        }
+        patient().ifPresent(patient -> tag.putUUID("Patient", patient));
         if (sounds(VALVE_OPEN)) {
             tag.putBoolean("ValveOpen", true);
         }
@@ -2825,6 +2981,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
+        setDutyFlags(tag.getInt("Duty"));
+        setPatient(tag.hasUUID("Patient") ? java.util.Optional.of(tag.getUUID("Patient")) : java.util.Optional.empty());
         setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));
         entityData.set(DATA_STANCE, tag.getInt("Stance"));
         setOpenFlags(tag.getInt("Open"));

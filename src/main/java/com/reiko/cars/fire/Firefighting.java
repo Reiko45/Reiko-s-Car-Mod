@@ -52,6 +52,8 @@ public final class Firefighting {
     public static final double JET_SPEED = 1.0;
     public static final double GRAVITY = 0.045;
     public static final int MAX_STEPS = 40;
+    /** What the air leaves of its speed each tick. */
+    private static final double DRAG = 0.99;
     /** How far round where the jet lands it puts things out. */
     public static final double SPLASH = 1.6;
     /** How close to a fire they lit themselves a player's fires don't pay, in blocks, and for how long, in ticks. */
@@ -81,7 +83,7 @@ public final class Firefighting {
         double reach = CarsConfig.get(CarsConfig.HOSE_REACH);
         Vec3 at = player.position();
         List<CarEntity> trucks = new ArrayList<>(player.level().getEntitiesOfClass(CarEntity.class, player.getBoundingBox().inflate(reach + 4.0),
-                truck -> truck.carType().isFireTruck() && truck.isAlive() && outlet(truck, at).distanceTo(at) <= reach));
+                truck -> truck.waterCapacity() > 0 && truck.isAlive() && outlet(truck, at).distanceTo(at) <= reach));
         trucks.sort(Comparator.comparingDouble(truck -> outlet(truck, at).distanceToSqr(at)));
         return trucks;
     }
@@ -103,6 +105,9 @@ public final class Firefighting {
      * panel's 10 pixels behind the truck's middle less 0.6 blocks; its outlets stand out 19.5 pixels.)
      */
     public static Vec3 outlet(CarEntity truck, Vec3 toward) {
+        if (truck instanceof com.reiko.cars.custom.CustomCar custom) {
+            return custom.hoseOutlet(toward);
+        }
         Vec3 forward = truck.forward();
         Vec3 left = new Vec3(forward.z, 0.0, -forward.x);
         Vec3 middle = truck.position().add(forward.scale(-0.6));
@@ -120,21 +125,80 @@ public final class Firefighting {
     public static Jet trace(Level level, Player player, float partialTick) {
         Vec3 look = player.getViewVector(partialTick);
         Vec3 pos = player.getEyePosition(partialTick).add(look.scale(0.6)).add(0.0, -0.3, 0.0);
-        Vec3 velocity = look.scale(JET_SPEED);
+        return trace(level, pos, look, JET_SPEED, player);
+    }
+
+    /** Where water goes that leaves {@code pos} along {@code way}, {@code speed} blocks in the first tick, thrown by {@code thrower}. */
+    public static Jet trace(Level level, Vec3 pos, Vec3 way, double speed, Entity thrower) {
+        Vec3 velocity = way.scale(speed);
         List<Vec3> points = new ArrayList<>();
         points.add(pos);
         for (int i = 0; i < MAX_STEPS; i++) {
             Vec3 next = pos.add(velocity);
-            BlockHitResult hit = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+            BlockHitResult hit = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, thrower));
             if (hit.getType() != HitResult.Type.MISS) {
                 points.add(hit.getLocation());
                 return new Jet(points, hit.getLocation(), hit.getDirection());
             }
             points.add(next);
             pos = next;
-            velocity = velocity.add(0.0, -GRAVITY, 0.0).scale(0.99);
+            velocity = velocity.add(0.0, -GRAVITY, 0.0).scale(DRAG);
         }
         return new Jet(points, null, null);
+    }
+
+    /**
+     * Which way to throw water {@code speed} hard from {@code from} for it to come down on {@code to}: as flat as will do it, or if nothing
+     * will, the way that gets it nearest.
+     */
+    public static Vec3 lob(Vec3 from, Vec3 to, double speed) {
+        Vec3 across = new Vec3(to.x - from.x, 0.0, to.z - from.z);
+        double far = across.length();
+        double up = to.y - from.y;
+        if (far < 0.5) {
+            return new Vec3(0.0, Math.signum(up), 0.0);
+        }
+        double straight = Math.toDegrees(Math.atan2(up, far));
+        double best = Math.max(straight, 40.0);
+        double before = Double.NaN;
+        for (double angle = straight; angle <= Math.max(straight, 48.0); angle += 1.5) {
+            double at = heightAt(Math.toRadians(angle), far, speed);
+            if (at >= up) {
+                best = Double.isNaN(before) ? angle : angle - 1.5 * (at - up) / Math.max(1.0E-6, at - before);
+                break;
+            }
+            before = at > -1.0E8 ? at : Double.NaN;
+        }
+        Vec3 flat = across.scale(1.0 / far);
+        double rise = Math.toRadians(best);
+        return new Vec3(flat.x * Math.cos(rise), Math.sin(rise), flat.z * Math.cos(rise));
+    }
+
+    /** How far off water thrown {@code speed} hard comes down, at best, from three blocks up. */
+    public static double reach(double speed) {
+        double far = 0.0;
+        while (far < 100.0 && Math.max(heightAt(Math.toRadians(30.0), far + 1.0, speed), heightAt(Math.toRadians(40.0), far + 1.0, speed)) > -3.0) {
+            far++;
+        }
+        return far;
+    }
+
+    /** How high water thrown at {@code angle} is by the time it's {@code far} off; or as low as can be if it never gets there. */
+    private static double heightAt(double angle, double far, double speed) {
+        double x = 0.0;
+        double y = 0.0;
+        double vx = Math.cos(angle) * speed;
+        double vy = Math.sin(angle) * speed;
+        for (int i = 0; i < MAX_STEPS; i++) {
+            if (x + vx >= far) {
+                return y + vy * (far - x) / vx;
+            }
+            x += vx;
+            y += vy;
+            vx *= DRAG;
+            vy = (vy - GRAVITY) * DRAG;
+        }
+        return -1.0E9;
     }
 
     /**
@@ -180,6 +244,11 @@ public final class Firefighting {
 
     /** Puts out what the jet passes through and lands on. Returns how many fires it put out. */
     public static int douse(ServerPlayer player, Jet jet) {
+        return douse(player, jet, 0.05);
+    }
+
+    /** The same, from something that shoves {@code shove} as hard. */
+    public static int douse(ServerPlayer player, Jet jet, double shove) {
         ServerLevel level = player.serverLevel();
         Set<BlockPos> wet = new HashSet<>();
         Set<Entity> soaked = new HashSet<>();
@@ -214,7 +283,7 @@ public final class Firefighting {
         }
         Vec3 direction = points.size() > 1 ? points.get(points.size() - 1).subtract(points.get(0)).normalize() : player.getLookAngle();
         for (Entity entity : soaked) {
-            douseEntity(level, (LivingEntity) entity, direction, player);
+            douseEntity(level, (LivingEntity) entity, direction, player, shove);
         }
         return fires;
     }
@@ -244,7 +313,7 @@ public final class Firefighting {
     }
 
     /** Puts out {@code entity} if it's burning, pushes it along a little, and stings it if water hurts it. */
-    static void douseEntity(ServerLevel level, LivingEntity entity, Vec3 direction, ServerPlayer player) {
+    static void douseEntity(ServerLevel level, LivingEntity entity, Vec3 direction, ServerPlayer player, double shove) {
         if (entity.isOnFire()) {
             entity.clearFire();
             level.sendParticles(ParticleTypes.SMOKE, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(), 5, 0.2, 0.2, 0.2, 0.01);
@@ -253,7 +322,7 @@ public final class Firefighting {
             entity.hurt(level.damageSources().indirectMagic(player, player), 1.0F);
         }
         if (entity != player.getVehicle() && !entity.isPassenger()) {
-            entity.push(direction.x * 0.05, 0.01, direction.z * 0.05);
+            entity.push(direction.x * shove, shove * 0.2, direction.z * shove);
             if (entity instanceof ServerPlayer) {
                 entity.hurtMarked = true; // so the shove reaches them
             }

@@ -196,6 +196,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.trailer(type));
                     }
                 }
+                ModItems.DUTY_KITS.values().forEach(kit -> output.accept(kit.get()));
                 CustomParts.ALL.forEach(part -> output.accept(ModItems.customPart(part)));
                 // Some engines built up by hand, and a finished car on each frame, to drive or to take apart.
                 Examples.engines().forEach(engine -> output.accept(CustomPartItem.stack(engine)));
@@ -208,6 +209,7 @@ public final class ModCreativeTabs {
                 Examples.wild().forEach(each -> output.accept(each.stack()));
                 Examples.weathered().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
+                Examples.duty().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

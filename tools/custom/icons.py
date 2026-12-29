@@ -25,7 +25,7 @@ OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "h68", "b30"]
+SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -51,6 +51,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
          "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16),
+         "siren": (-36, 16), "siren_rumbler": (-36, -14), "pumper": (-140, 24), "gun": (-50, 14), "rescue": (-140, 26), "radar": (-152, 22), "graphics": (-40, 12),
          "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
@@ -121,6 +122,12 @@ def load(id, size=None):
             m.uv.append(uv)
             m.tint.append(BONES[bone] == "body" or BONES[bone].endswith("_paint") or BONES[bone] == "glow" and P.PARTS.get(id, (0, 0, 0, {}))[3].get("lit") == 1)
             m.bone.append(BONES[bone])
+    stats = P.PARTS.get(id, (0, 0, 0, {}))[3]
+    if stats.get("emergency"):  # its lamps, in the colors it comes in: the left ones, and the right
+        h, both = m.tex.shape[0], stats["flash"]
+        tinted = [np.concatenate([m.tex[..., :3] * [(c >> 8 & 15) / 15, (c >> 4 & 15) / 15, (c & 15) / 15], m.tex[..., 3:]], -1).astype(np.uint8) for c in (both >> 12, both & 0xFFF)]
+        m.tex = np.concatenate([m.tex] + tinted)
+        m.uv = [uv + (0, h * (1 if p[:, 0].mean() < -0.01 or p[:, 0].mean() <= 0 and id == "lightbar_gumball" else 2)) if b == "glow" else uv for uv, p, b in zip(m.uv, m.pos, m.bone)]
     if os.path.exists(path + ".dials.json"):
         import custom_gauges
         shown = {"speed": 88, "speed0": 8, "speed1": 8, "speed2": 0, "rpm": 0.62, "temp": 0.45, "fuel": 0.8, "time": 0.2, "compass": 0.9}
@@ -189,7 +196,45 @@ def underglow(id):
     return {id + "_paint": I.layer(out, whole & glow), id + "_rest": I.layer(out, whole & ~glow)}
 
 
+def lettering(id):
+    """A sheet of vinyl with what goes on the doors, peeling at one corner, and the antenna that comes with it."""
+    from PIL import ImageDraw
+    n = I.N
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    main, trim, text = {"police": ((238, 240, 244), (34, 60, 150), "POLICE"), "fire": ((196, 34, 32), (240, 200, 70), "FIRE"),
+                        "rescue": ((238, 240, 244), (34, 92, 204), "RESCUE"), "tow": ((240, 178, 34), (30, 31, 35), "TOWING")}[id.split("_")[1]]
+    d.rectangle((5, 18, n - 11, n - 9), fill=main + (255,))
+    ink = (238, 240, 244) if id.endswith("fire") else trim
+    word = Image.fromarray((mask(text) * 255).astype(np.uint8), "L")
+    word = word.resize((min(n - 22, word.width * 2), word.height * 2), 0)
+    im.paste(ink + (255,), (5 + (n - 16 - word.width) // 2, 25), word)
+    for x in range(5, n - 11, 1):
+        for y in range(n - 22, n - 13):
+            k = {"police": y > n - 20 and y < n - 16, "fire": y in (n - 21, n - 20, n - 15, n - 14), "rescue": ((x - 5) // 4 + (y - n + 22) // 4) % 2 == 0, "tow": ((x + y) // 4) % 2 == 0}[id.split("_")[1]]
+            if k:
+                im.putpixel((x, y), ((246, 214, 30) if id.endswith("rescue") and (x - 5) // 8 % 2 else trim) + (255,))
+    d.polygon([(n - 11, 18), (n - 17, 18), (n - 11, 24)], fill=(0, 0, 0, 0))
+    d.polygon([(n - 17, 18), (n - 11, 24), (n - 17, 24)], fill=(206, 210, 218, 255))
+    d.line((n - 7, 6, n - 5, n - 10), fill=(44, 45, 50, 255), width=1)
+    d.rectangle((n - 8, n - 14, n - 4, n - 9), fill=(60, 62, 68, 255))
+    a = np.array(im)
+    return {id: I.layer(I.outline(a[..., :3].astype(float), a[..., 3] > 0, 0.6), a[..., 3] > 0)}
+
+
+def mask(text):
+    """Lettering as a mask, a dot to a pixel."""
+    from mats import FONT
+    rows = [[] for _ in range(7)]
+    for ch in text:
+        for j, row in enumerate(FONT[ch]):
+            rows[j] += [c == "#" for c in row] + [False]
+    return np.array(rows)[:, :-1]
+
+
 def pictures(id, whole=False):
+    if id.startswith("graphics_"):
+        return lettering(id)
     if id.startswith("underglow"):
         return underglow(id)
     m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_")) else load(id)

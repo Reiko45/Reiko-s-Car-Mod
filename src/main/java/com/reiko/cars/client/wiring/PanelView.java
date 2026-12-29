@@ -38,7 +38,7 @@ public final class PanelView {
     }
 
     /** Puts {@code pose}, which is where the car's drawn, in the layout's pixels: up on its springs with the body. */
-    static void toLayout(CustomCar car, float partialTick, PoseStack pose) {
+    public static void toLayout(CustomCar car, float partialTick, PoseStack pose) {
         pose.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
         Matrix4f body = car.stance().body(partialTick);
         if (body != null) {

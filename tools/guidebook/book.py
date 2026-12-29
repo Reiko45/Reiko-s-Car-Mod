@@ -1721,6 +1721,45 @@ entry('custom', 'hot_rods', 'Rods and Lowriders', 'reikocars:highboy_frame', [
          'finish it off, ' + L('custom/pinstriping', 'pinstripe') + ' it.'),
 ], sort=17)
 
+entry('custom', 'emergency', 'Emergency Vehicles', 'reikocars:police_kit', [
+    text('Any custom car can be a $(l)police car$(), an $(l)ambulance$(), a $(l)fire truck$() or a $(l)tow truck$().$(br2)The quickest way is a $(l)kit$(): right-click '
+         'the box to open it, and bolt on what\'s inside. Or pick from the $(l)Emergency$() tab of the Parts Bench: 34 parts, some only for trucks.'),
+    image('duty_lights', 'Everybody\'s here.'),
+    craft('police_kit', 'ambulance_kit'),
+    craft('fire_kit', 'tow_kit'),
+    text(f'Tap {K("siren")} for the $(l)flashing lights$(). Hold it for the $(l)siren$(), and hold it again to stop. {K("horn")} changes its tune.$(br2)Animals and '
+         'villagers get out of the way of a siren. Dye the left or the right of a light bar to give each its own color.$(br2)Both can be wired to '
+         f'{L("custom/wiring", "switches")} too.'),
+    text('$(l)Radar$() shows how fast whatever\'s ahead and behind is going. A $(l)Plate Reader$() reads plates as well. It beeps at a car that\'s due for a tow, or a '
+         'driver who hasn\'t a license.$(br2)$(l)Lettering$() is a part like any other: unbolt it, and it\'s only a car.'),
+    image('duty_radar', 'Somebody\'s in a hurry.'),
+], sort=18)
+entry('custom', 'fire_engines', 'Building a Fire Engine', 'reikocars:gun_deck', [
+    text('A water gun needs a $(l)pump$() with a tank. A $(l)Skid Pump$() drops into a pickup\'s bed or onto a flat deck, and holds 40 buckets. A $(l)Midship Pump$() holds '
+         '120, and stands in a $(l)Fire Pumper Body$() on a truck.$(br2)Fill it like a '
+         f'{L("services/fire", "Fire Truck")}: stop by a hydrant or open water, or use a bucket.'),
+    image('duty_gun', 'It throws water 37 blocks.'),
+    text(f'$(l)The water gun:$() sit up front and press {K("hitch")} to take it. Look where you want the water, and hold {ATTACK}. It works out how high to aim. '
+         f'{K("hitch")} again lets go.$(br2)It works from beside the driver too, so one can drive while the other sprays. A $(l)Fire Hose$() runs off the same '
+         'pump. Fires you put out pay firefighters.'),
+], sort=18)
+entry('custom', 'stretchers', 'Stretchers and Cells', 'reikocars:rescue_stretcher', [
+    text(f'$(l)Stretchers$() go in a wagon, a van, a pickup or an Ambulance Box. Click {USE} on one to load whoever\'s nearest, on a lead or not. Hold {K("key.sneak")} as '
+         'you do to lie down yourself.$(br2)Patients get half a heart back every two seconds. On $(l)Life Support$() it\'s a heart a second, and it cures '
+         'poison and hunger.'),
+    image('duty_stretcher', 'Mind the bumps.'),
+    text(f'A $(l)First Aid Locker$() fits any car. It slowly heals everyone aboard, and clicking {USE} on it gets you a bandage.$(br2)A $(l)Holding Cell$() holds mobs '
+         'you want kept: pillagers, zombies, whoever. The sun doesn\'t burn them in it. Click it again to let them out. Players can always sneak to get out.'),
+    image('duty_cell', 'Here till further notice.'),
+], sort=18)
+entry('custom', 'wreckers', 'Building a Tow Truck', 'reikocars:tow_rotator', [
+    text(f'Back up to a car and press {K("hitch")}. What happens depends on the truck:$(li)A $(l)Wheel Lift$() picks up its front from underneath. It goes under any rear '
+         'body$(li)A $(l)Rotator Boom$() lifts anything: trucks, buses, even other tow trucks$(li)A $(l)Rollback Deck$() winches the whole car up and carries it'),
+    image('duty_wheel_lift', 'Home, on two wheels.'),
+    text(f'A car on a $(l)Rollback Deck$() has no wheels on the ground, so it doesn\'t matter if it has any. The deck is as long as a car, and only goes on the longest '
+         f'big rigs.$(br2)Press {K("hitch")} again to let the car down behind. The $(l)Amber Arrow Bar$() points the traffic round you while you work.'),
+    image('duty_rollback', 'All aboard.'),
+], sort=18)
 entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
     text('Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck\'s: any '
          'engine, a bed or a van\'s back, whatever front you like.$(br2)It climbs a block and a half without a run-up, wades, and leans back on '

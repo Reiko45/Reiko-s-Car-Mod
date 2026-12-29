@@ -372,7 +372,7 @@ public final class CarWiring {
         if ((powered & Device.HORN.bit()) != 0) {
             CustomPart horn = car.build().part(PartSlot.HORN);
             if (!horn.is("horn_beeper")) {
-                scare(level, horn.stat("loud") * 4.0);
+                scare(level, horn.stat("loud") * 4.0, true);
             }
             if (horn.is("horn_train")) {
                 award("train_horn");
@@ -383,8 +383,8 @@ public final class CarWiring {
         }
     }
 
-    /** A loud enough horn gets animals and villagers out of the road, and sets off the odd alarm. */
-    private void scare(ServerLevel level, double reach) {
+    /** A loud enough horn, or a siren, gets animals and villagers out of the road, and if it {@code rattles} things, sets off the odd alarm. */
+    public void scare(ServerLevel level, double reach, boolean rattles) {
         level.gameEvent(car, GameEvent.INSTRUMENT_PLAY, car.position());
         for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, car.getBoundingBox().inflate(reach, 4.0, reach),
                 mob -> (mob instanceof Animal || mob instanceof AbstractVillager) && !mob.isPassenger() && !mob.isLeashed())) {
@@ -393,7 +393,7 @@ public final class CarWiring {
                 mob.getNavigation().moveTo(away.x, away.y, away.z, 1.5);
             }
         }
-        if (reach >= 16.0 && CarsConfig.get(CarsConfig.BASS_ALARMS)) {
+        if (rattles && reach >= 16.0 && CarsConfig.get(CarsConfig.BASS_ALARMS)) {
             for (com.reiko.cars.car.CarEntity other : level.getEntitiesOfClass(com.reiko.cars.car.CarEntity.class, car.getBoundingBox().inflate(reach * 0.5), other -> other != car)) {
                 CarSignals.rattleAlarm(other);
             }

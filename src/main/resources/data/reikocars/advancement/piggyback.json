@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_duty",
+  "display": {
+    "icon": {
+      "id": "reikocars:rear_rollback"
+    },
+    "title": {
+      "translate": "advancements.reikocars.piggyback.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.piggyback.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rolled_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "rolled_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rolled_up"
+    ]
+  ]
+}

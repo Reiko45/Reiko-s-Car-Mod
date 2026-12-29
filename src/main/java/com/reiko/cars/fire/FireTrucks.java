@@ -23,7 +23,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * The fire truck's water. Its tank (config {@code fireTruck.waterTankBuckets}) feeds the fire hose ({@link
+ * The fire truck's water, and that of a custom car with a fire pump on it. The truck's tank (config {@code fireTruck.waterTankBuckets}) feeds the fire hose ({@link
  * Firefighting}). It fills three ways: parked by a fire hydrant ({@link FireHydrantBlockEntity}), fastest; parked
  * beside open water (a lake, a river, a pool), which its pump draws from, a bucket a second; or by the bucket, poured
  * in by hand.
@@ -47,7 +47,12 @@ public final class FireTrucks {
     /** On the server, every tick. */
     public static void serverTick(CarEntity truck, long now) {
         FireLadder.tick(truck, now);
-        if (now % DRAFT_EVERY == 0 && truck.water() < tankCapacity() && truck.standingStill()) {
+        draft(truck, now);
+    }
+
+    /** Every tick, for anything with a tank and a pump: parked by open water, it draws from that. */
+    public static void draft(CarEntity truck, long now) {
+        if (now % DRAFT_EVERY == 0 && truck.water() < truck.waterCapacity() && truck.standingStill()) {
             BlockPos water = openWater(truck.level(), truck);
             if (water != null) {
                 truck.setWater(truck.water() + DRAFT_RATE * DRAFT_EVERY);
@@ -89,9 +94,9 @@ public final class FireTrucks {
         FluidActionResult result = FluidUtil.tryEmptyContainer(held, new WaterTank(truck), Integer.MAX_VALUE, player, true);
         if (result.isSuccess()) {
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result.getResult()));
-            player.displayClientMessage(Component.translatable("fire.reikocars.water_level", truck.water() / 1000, tankCapacity() / 1000), true);
+            player.displayClientMessage(Component.translatable("fire.reikocars.water_level", truck.water() / 1000, truck.waterCapacity() / 1000), true);
         } else {
-            player.displayClientMessage(Component.translatable(truck.water() >= tankCapacity() ? "fire.reikocars.tank_full"
+            player.displayClientMessage(Component.translatable(truck.water() >= truck.waterCapacity() ? "fire.reikocars.tank_full"
                     : "fire.reikocars.no_room_for_bucket"), true);
         }
     }
@@ -116,7 +121,7 @@ public final class FireTrucks {
 
         @Override
         public int getTankCapacity(int tank) {
-            return tankCapacity();
+            return truck.waterCapacity();
         }
 
         @Override
@@ -129,7 +134,7 @@ public final class FireTrucks {
             if (resource.isEmpty() || !isFluidValid(0, resource)) {
                 return 0;
             }
-            int taken = Math.min(resource.getAmount(), tankCapacity() - truck.water());
+            int taken = Math.min(resource.getAmount(), truck.waterCapacity() - truck.water());
             if (taken > 0 && action.execute()) {
                 truck.setWater(truck.water() + taken);
             }

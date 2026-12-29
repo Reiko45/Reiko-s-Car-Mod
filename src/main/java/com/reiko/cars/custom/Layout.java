@@ -514,6 +514,32 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, -rise(place.z()), 0));
                 }
             }
+            // One that flashes goes on the front of any roof, or up behind the windshield; the ones that light the road only on trucks.
+            case LIGHT_BAR -> {
+                if (part.stat("emergency") <= 0.0F) {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                } else {
+                    boolean high = part.stat("inside") <= 0.0F && build.has(PartSlot.ROOF, "roof_high");
+                    for (Place place : frame.places(part.stat("inside") > 0.0F ? "visor_bar" : "beacon_bar")) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, high ? 5.6F : 0.0F, high ? 2.6F : 0.0F));
+                    }
+                }
+            }
+            // Behind the bumper, under the nose, or out on the left fender.
+            case SIREN -> all(out, slot, fitted, part.id(), part.stat("siren") == 1.0F ? "siren_front" : part.stat("siren") == 4.0F ? "siren_under" : slot.id(), Rides.BODY);
+            case WATER_GUN -> all(out, slot, fitted, part.id(), part.stat("front") > 0.0F ? "gun_bumper"
+                    : build.has(PartSlot.FIRE_PUMP, "pumper_midship") ? "gun_midship" : "gun_skid", Rides.BODY);
+            // On whatever floor this sort of back has.
+            case RESCUE -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                boolean up = rear != null && (rear.is("rear_ambulance") || rear.is("rear_flatbed"));
+                for (Place place : frame.places(up ? "rescue_box" : slot.id())) {
+                    boolean one = part.stat("aid") == 1.0F || part.stat("aid") == 4.0F;
+                    String cell = part.stat("aid") == 4.0F && rear != null && (rear.is("rear_bed") || rear.is("rear_flatbed")) ? "tall" : "one";
+                    Place at = new Place(one ? cell : place.model(), place.x(), place.y(), place.z(), false, false);
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, rear == null ? 0.0F : rear.is("rear_flatbed") ? -0.2F : rear.is("rear_bed") ? 1.4F : 0.0F, 0));
+                }
+            }
             // Behind the grille, or out in the wind.
             case HORN -> all(out, slot, fitted, part.id(), part.stat("inside") > 0.0F ? "horn_inside" : slot.id(), Rides.BODY);
             case GADGET_LIGHTS -> {

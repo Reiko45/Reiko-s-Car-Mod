@@ -156,6 +156,7 @@ And what's wired up (com.reiko.cars.wiring):
 """
 
 import bikeslist
+import emergencylist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -168,7 +169,7 @@ MATERIALS = {
     "amethyst": "#c:gems/amethyst", "piston": "minecraft:piston", "clock": "minecraft:clock", 
     "iron_gear": "#c:gears/iron", "gold_gear": "#c:gears/gold",
     "diamond_gear": "#c:gears/diamond", "tire": "reikocars:tire", "battery": "reikocars:battery_pack", "white": "#c:dyes/white",
-    "black": "#c:dyes/black", "yellow": "#c:dyes/yellow", "red": "#c:dyes/red",
+    "black": "#c:dyes/black", "yellow": "#c:dyes/yellow", "red": "#c:dyes/red", "blue": "#c:dyes/blue",
     "lime": "#c:dyes/lime", "pink": "#c:dyes/pink", "diamond": "#c:gems/diamond", "stick": "#c:rods/wooden", "cobble": "#c:cobblestones",
     "compass": "minecraft:compass", "paper": "minecraft:paper", "spruce": "minecraft:spruce_sapling", "feather": "#c:feathers",
     "lantern": "minecraft:lantern", "honeycomb": "minecraft:honeycomb", "pearl": "#c:ender_pearls",
@@ -179,7 +180,7 @@ VALUES = {
     "iron": 2, "iron_block": 18, "nugget": .22, "copper": 1, "gold": 5, "redstone": .4, "quartz": .8, "glass": .15, "leather": 1.5, "wool": .5,
     "planks": .1, "coal": .6, "slime": 1, "string": .3, "chain": 2.5, "kelp": .1, "bars": .75, "glowstone": .5, "blaze": 1, "bucket": 6,
     "chest": .8, "crate": .7, "bone": .2, "amethyst": .5, "piston": 3.5, "clock": 21, "iron_gear": 9, "gold_gear": 30, "diamond_gear": 80,
-    "tire": 4, "battery": 30, "white": .3, "black": .3, "yellow": .3, "red": .3,
+    "tire": 4, "battery": 30, "white": .3, "black": .3, "yellow": .3, "red": .3, "blue": .3,
     "lime": .3, "pink": .3, "diamond": 20, "stick": .05, "cobble": .05, "compass": 9, "paper": .1, "spruce": .3, "feather": .2, "lantern": 2.4,
     "honeycomb": .6, "pearl": 4,
 }
@@ -1076,6 +1077,9 @@ def kind(id):
             return KINDS[k][0]
     raise KeyError(id)
 
+
+PARTS |= emergencylist.PARTS
+KINDS |= emergencylist.KINDS
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"}  # the Parts Bench lists blocks on their own
 

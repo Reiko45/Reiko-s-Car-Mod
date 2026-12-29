@@ -1,0 +1,32 @@
+{
+  "name": "Building a Tow Truck",
+  "icon": "reikocars:tow_rotator",
+  "category": "reikocars:custom",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Back up to a car and press $(k:key.reikocars.hitch). What happens depends on the truck:$(li)A $(l)Wheel Lift$() picks up its front from underneath. It goes under any rear body$(li)A $(l)Rotator Boom$() lifts anything: trucks, buses, even other tow trucks$(li)A $(l)Rollback Deck$() winches the whole car up and carries it"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_wheel_lift.png"
+      ],
+      "border": true,
+      "text": "Home, on two wheels."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A car on a $(l)Rollback Deck$() has no wheels on the ground, so it doesn't matter if it has any. The deck is as long as a car, and only goes on the longest big rigs.$(br2)Press $(k:key.reikocars.hitch) again to let the car down behind. The $(l)Amber Arrow Bar$() points the traffic round you while you work."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/duty_rollback.png"
+      ],
+      "border": true,
+      "text": "All aboard."
+    }
+  ]
+}

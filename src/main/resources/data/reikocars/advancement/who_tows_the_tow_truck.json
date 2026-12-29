@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:piggyback",
+  "display": {
+    "icon": {
+      "id": "reikocars:tow_rotator"
+    },
+    "title": {
+      "translate": "advancements.reikocars.who_tows_the_tow_truck.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.who_tows_the_tow_truck.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "towed_tow_truck": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "towed_tow_truck"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "towed_tow_truck"
+    ]
+  ]
+}

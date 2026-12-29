@@ -231,6 +231,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             }
         }
         model.renderGlow(car, partialTick, poseStack, buffers, texture, light, overlay);
+        model.renderFlashers(car, partialTick, poseStack, buffers, texture, consumer -> bent(wrecked, consumer, CarWreck.PLAIN), light, overlay);
         if (model.hasBeacons()) {
             // With the siren on (or the paver paving, or a bus's doors open), the two sets of beacons flash in turn, a few times a second.
             boolean firstOn = (car.level().getGameTime() + car.getId()) / 4 % 2 == 0;
@@ -248,7 +249,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (car.carType().isCrane()) {
             MachineLoads.drawHook(car, partialTick, poseStack, buffers);
         }
-        if (car.carType().isFireTruck()) {
+        if (car.waterCapacity() > 0) {
             FireHoseLines.draw(car, partialTick, poseStack, buffers);
         }
         if (car.isImpounded()) {
@@ -586,7 +587,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     /** A fire truck stays drawn while someone near it has a hose out, for their hose and its jet. */
     @Override
     public boolean shouldRender(CarEntity car, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
-        return super.shouldRender(car, frustum, camX, camY, camZ) || car.carType().isFireTruck() && FireHoseLines.anyHoseNear(car);
+        return super.shouldRender(car, frustum, camX, camY, camZ) || car.waterCapacity() > 0 && FireHoseLines.anyHoseNear(car);
     }
 
     @Override

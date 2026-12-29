@@ -110,12 +110,6 @@ public final class Assembly {
                     return Component.translatable(slot == PartSlot.CHARM ? "custom.reikocars.charm_low" : "custom.reikocars.pillar_low", part.displayName());
                 }
             }
-            case PUMPS, SUBWOOFER -> {
-                PartSlot other = slot == PartSlot.PUMPS ? PartSlot.SUBWOOFER : PartSlot.PUMPS;
-                if (build.has(other) && !hasRoomForBoth(frame, build.part(PartSlot.REAR_BODY), slot == PartSlot.PUMPS ? build.part(other) : part)) {
-                    return Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(other).displayName());
-                }
-            }
             case CLIMATE -> {
                 if (part.stat("dry") > 0.0F && !build.has(PartSlot.DOOR_FR)) {
                     return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.DOOR_FR));
@@ -138,10 +132,74 @@ public final class Assembly {
                 if (build.has(PartSlot.CAB_LIGHTS)) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.CAB_LIGHTS));
                 }
+                if (part.stat("emergency") > 0.0F && part.stat("inside") <= 0.0F) {
+                    if (!build.isCovered() || build.part(PartSlot.ROOF).isConvertible()) {
+                        return Component.translatable("custom.reikocars.no_roof");
+                    }
+                    for (PartSlot other : new PartSlot[] {PartSlot.ROOF_EXTRA, PartSlot.GADGET_LIGHTS}) {
+                        if (build.has(other) && (other == PartSlot.ROOF_EXTRA || build.has(other, "glight_beacon"))) {
+                            return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                        }
+                    }
+                }
+            }
+            case FIRE_PUMP -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                boolean gap = rear.stat("slot") > 0.0F;
+                if (part.stat("truck") > 0.0F != gap || !gap && !rear.is("rear_bed") && !rear.is("rear_flatbed") && !rear.is("rear_deck")) {
+                    return Component.translatable(part.stat("truck") > 0.0F ? "custom.reikocars.pump_needs_body" : "custom.reikocars.pump_needs_bed", part.displayName(), rear.displayName());
+                }
+                if (build.has(PartSlot.TOW_GEAR) && !pumpFits(rear, build.part(PartSlot.TOW_GEAR))) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.TOW_GEAR));
+                }
+                for (PartSlot other : new PartSlot[] {PartSlot.RESCUE, PartSlot.PUMPS}) {
+                    if (build.has(other)) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                    }
+                }
+            }
+            case WATER_GUN -> {
+                if (part.stat("front") > 0.0F && build.has(PartSlot.WINCH)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.WINCH));
+                }
+            }
+            case WINCH -> {
+                if (build.has(PartSlot.WATER_GUN) && build.part(PartSlot.WATER_GUN).stat("front") > 0.0F) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.WATER_GUN));
+                }
+            }
+            case RESCUE -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                if (part.stat("aid") > 1.0F && !hasFloor(rear)) {
+                    return Component.translatable("custom.reikocars.rescue_needs_room", part.displayName(), rear.displayName());
+                }
+                for (PartSlot other : new PartSlot[] {PartSlot.FIRE_PUMP, PartSlot.SUBWOOFER, PartSlot.PUMPS, PartSlot.TOW_GEAR}) {
+                    if (build.has(other) && (other == PartSlot.FIRE_PUMP || part.stat("aid") > 1.0F && (other != PartSlot.TOW_GEAR || !pumpFits(rear, build.part(other))))) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                    }
+                }
+            }
+            case SUBWOOFER, AMPLIFIER, PUMPS -> {
+                if (build.has(PartSlot.REAR_BODY) && build.part(PartSlot.REAR_BODY).stat("duty") > 0.0F) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.REAR_BODY));
+                }
+                PartSlot other = slot == PartSlot.PUMPS ? PartSlot.SUBWOOFER : PartSlot.PUMPS;
+                if (slot != PartSlot.AMPLIFIER && build.has(other) && !hasRoomForBoth(frame, build.part(PartSlot.REAR_BODY), slot == PartSlot.PUMPS ? build.part(other) : part)) {
+                    return Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(other).displayName());
+                }
+                if (slot == PartSlot.PUMPS && build.has(PartSlot.FIRE_PUMP)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.FIRE_PUMP));
+                }
+                if (slot != PartSlot.AMPLIFIER && build.has(PartSlot.RESCUE) && build.part(PartSlot.RESCUE).stat("aid") > 1.0F) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.RESCUE));
+                }
             }
             case GADGET_LIGHTS -> {
                 if (part.is("glight_beacon") && !build.isCovered()) {
                     return Component.translatable("custom.reikocars.no_roof");
+                }
+                if (part.is("glight_beacon") && onRoof(build)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.LIGHT_BAR));
                 }
                 if (part.is("glight_search") && !build.has(PartSlot.WINDSHIELD)) {
                     return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.WINDSHIELD));
@@ -154,6 +212,11 @@ public final class Assembly {
                 if (build.has(PartSlot.REAR_BODY) && !makesRoom(build.part(PartSlot.REAR_BODY), part)) {
                     return Component.translatable("custom.reikocars.gear_needs_bed", part.displayName(), build.part(PartSlot.REAR_BODY).displayName());
                 }
+                for (PartSlot other : new PartSlot[] {PartSlot.FIRE_PUMP, PartSlot.RESCUE}) {
+                    if (build.has(other) && !build.has(other, "rescue_first_aid") && !pumpFits(build.part(PartSlot.REAR_BODY), part)) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                    }
+                }
             }
             case REAR_BODY -> {
                 if (build.has(PartSlot.SLEEPER) && !leavesRoom(part, build.part(PartSlot.SLEEPER))) {
@@ -161,6 +224,11 @@ public final class Assembly {
                 }
                 if (build.has(PartSlot.TOW_GEAR) && !makesRoom(part, build.part(PartSlot.TOW_GEAR))) {
                     return Component.translatable("custom.reikocars.gear_needs_bed", build.part(PartSlot.TOW_GEAR).displayName(), part.displayName());
+                }
+                for (PartSlot other : new PartSlot[] {PartSlot.JET, PartSlot.SUBWOOFER, PartSlot.AMPLIFIER}) { // (a work truck's back has its own things in it)
+                    if (part.stat("duty") > 0.0F && build.has(other)) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
+                    }
                 }
             }
             case RIM_FL, RIM_FR, RIM_RL, RIM_RR -> {
@@ -185,6 +253,9 @@ public final class Assembly {
                 if (build.has(other)) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
                 }
+                if (build.has(PartSlot.REAR_BODY) && build.part(PartSlot.REAR_BODY).stat("duty") > 0.0F) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.REAR_BODY));
+                }
                 if (slot == PartSlot.JET && build.part(PartSlot.FUEL_TANK).isPack()) {
                     return Component.translatable("custom.reikocars.jet_needs_tank", part.displayName());
                 }
@@ -192,6 +263,9 @@ public final class Assembly {
             case ROOF_EXTRA -> {
                 if (!frame.bike && !build.isCovered()) { // (a motorcycle carries its luggage on the back)
                     return Component.translatable("custom.reikocars.no_roof");
+                }
+                if (onRoof(build)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.LIGHT_BAR));
                 }
             }
             case CAB_LIGHTS -> {
@@ -236,8 +310,25 @@ public final class Assembly {
 
     /** Whether {@code gear} for towing fits with {@code rear}: a crane and a fifth wheel stand in an open bed. */
     private static boolean makesRoom(CustomPart rear, CustomPart gear) {
-        return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_tube")
-                || rear.is("rear_deck");
+        return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || gear.stat("under") > 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed")
+                || rear.is("rear_tube") || rear.is("rear_deck") || rear.is("rear_wrecker") && gear.stat("fifth") <= 0.0F;
+    }
+
+    /** Whether something that stands on the back can be there with {@code gear}: not with a boom, or a fifth wheel. */
+    private static boolean pumpFits(CustomPart rear, CustomPart gear) {
+        return gear.stat("under") > 0.0F || gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F;
+    }
+
+    /** Whether there's a floor behind the cab to stand something on, or lie down on. */
+    private static boolean hasFloor(CustomPart rear) {
+        return rear.is("rear_wagon") || rear.is("rear_panel") || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_ambulance") || rear.is("rear_school")
+                || rear.is("rear_coach");
+    }
+
+    /** Whether there's a light bar on its roof that flashes. (One that lights the road is on the edge of it, or behind the glass.) */
+    private static boolean onRoof(Build build) {
+        CustomPart bar = build.part(PartSlot.LIGHT_BAR);
+        return bar != null && bar.stat("emergency") > 0.0F && bar.stat("inside") <= 0.0F;
     }
 
     /** Whether {@code sleeper}, or whatever's there instead of one, can stand behind the cab with {@code rear} on the frame. */
@@ -298,6 +389,9 @@ public final class Assembly {
         }
         if (slot == PartSlot.ROOF && build.has(PartSlot.GADGET_LIGHTS, "glight_beacon") || slot == PartSlot.WINDSHIELD && build.has(PartSlot.GADGET_LIGHTS, "glight_search")) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GADGET_LIGHTS));
+        }
+        if (slot == PartSlot.ROOF && onRoof(build)) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.LIGHT_BAR));
         }
         if (slot == PartSlot.WINDSHIELD && build.has(PartSlot.GAUGES) && needsMirror(build.part(PartSlot.GAUGES))) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GAUGES));
@@ -653,6 +747,9 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.no_paint"));
                 return false;
             }
+            if (CustomPartItem.isTwoColored(fitted.part())) {
+                return dyeLamps(player, car, held, slot, sprayed == null ? rgb : -1);
+            }
             if (fitted.rust() > Rust.CLEAN) {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
                 return false;
@@ -683,6 +780,33 @@ public final class Assembly {
             held.consume(1, player);
             car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
+        return true;
+    }
+
+    /** Dyes the lamps on whichever side of a light bar they're looking at: {@code rgb}, or -1 if it's paint they've got, which it doesn't take. */
+    private static boolean dyeLamps(Player player, Workpiece car, ItemStack held, PartSlot slot, int rgb) {
+        if (rgb < 0) {
+            say(player, Component.translatable("duty.reikocars.dye_lamps"));
+            return false;
+        }
+        Fitted fitted = car.build().get(slot);
+        boolean left = car.spot().toModel(player.getEyePosition()).x < 0.0;
+        for (PartPicker.Hit hit : PartPicker.along(car.spot(), car.layout(), player.getEyePosition(), player.getLookAngle(), player.blockInteractionRange() + 3.0)) {
+            if (hit.slot() == slot) {
+                left = hit.at()[0] < 0.0F;
+                break;
+            }
+        }
+        int pair = Paint.rgb(fitted.color());
+        int dyed = com.reiko.cars.emergency.LampColors.dyed(pair, left, rgb);
+        if (dyed == pair) {
+            return false;
+        }
+        car.claim(player);
+        car.setBuild(car.build().with(slot, fitted.withColor(dyed)));
+        held.consume(1, player);
+        Vec3 at = car.partPosition(slot);
+        car.workLevel().playSound(null, at.x, at.y, at.z, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
         return true;
     }
 

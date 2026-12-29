@@ -97,7 +97,7 @@ public final class HandTools {
 
     /** What a bare hand works. */
     private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.PUMPS, PartSlot.SLEEPER,
-            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL);
+            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.SIREN, PartSlot.RESCUE, PartSlot.FIRE_PUMP);
 
     /** (There's nothing to do to a headache rack.) */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
@@ -359,6 +359,16 @@ public final class HandTools {
             case FUSE_BOX, SWITCH_PANEL -> List.of(Component.translatable("custom.reikocars.panel.wiring"));
             case SUBWOOFER, PUMPS -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
             case SLEEPER -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
+            case SIREN -> List.of(Component.translatable(truck.duty().siren() == com.reiko.cars.emergency.Siren.HAND ? "duty.reikocars.panel.crank"
+                    : truck.sirenOn() ? "duty.reikocars.panel.siren_off" : "duty.reikocars.panel.siren_on"));
+            case FIRE_PUMP -> List.of(Component.translatable("fire.reikocars.water_level", truck.water() / 1000, truck.waterCapacity() / 1000));
+            case RESCUE -> {
+                com.reiko.cars.emergency.Patients patients = truck.duty().patients;
+                String kind = patients.isCell() ? "cell" : "stretcher";
+                yield !patients.isRoom() ? List.of(Component.translatable("duty.reikocars.panel.bandage"))
+                        : patients.aboard() != null ? List.of(Component.translatable("duty.reikocars.panel." + kind + "_out", patients.aboard().getDisplayName()))
+                        : List.of(Component.translatable("duty.reikocars.panel." + kind), Component.translatable("duty.reikocars.panel." + kind + "_self"));
+            }
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
         };

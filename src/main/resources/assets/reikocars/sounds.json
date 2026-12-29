@@ -658,6 +658,131 @@
     ],
     "subtitle": "subtitles.reikocars.sanding_block.sand"
   },
+  "car.siren_wail": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_wail",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_wail"
+  },
+  "car.siren_yelp": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_yelp",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_yelp"
+  },
+  "car.siren_phaser": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_phaser",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_phaser"
+  },
+  "car.siren_hi_lo": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_hi_lo",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_hi_lo"
+  },
+  "car.siren_hi_lo_quick": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_hi_lo_quick",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_hi_lo_quick"
+  },
+  "car.siren_growl": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_growl",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_growl"
+  },
+  "car.siren_crank": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_crank",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.siren_crank"
+  },
+  "car.siren_rumble": {
+    "sounds": [
+      {
+        "name": "reikocars:siren_rumble",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "car.radar_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:radar_beep",
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.radar_beep"
+  },
+  "car.plate_alert": {
+    "sounds": [
+      {
+        "name": "reikocars:plate_alert",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.plate_alert"
+  },
+  "car.monitor_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:monitor_beep",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.monitor_beep"
+  },
+  "car.cell_shut": {
+    "sounds": [
+      {
+        "name": "reikocars:cell_shut",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.cell_shut"
+  },
+  "car.stretcher": {
+    "sounds": [
+      {
+        "name": "reikocars:stretcher",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.stretcher"
+  },
+  "car.deck_move": {
+    "sounds": [
+      {
+        "name": "reikocars:deck_move",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.deck_move"
+  },
   "service.ratchet": {
     "sounds": [
       {

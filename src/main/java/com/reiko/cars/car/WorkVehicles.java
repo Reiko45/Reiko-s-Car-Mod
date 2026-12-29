@@ -44,7 +44,7 @@ public final class WorkVehicles {
     /** The driver's K: lights and siren on or off. */
     public static void toggleSiren(ServerPlayer driver, CarEntity car) {
         if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == driver) {
-            custom.switchLightBar(driver);
+            custom.duty().key(driver);
             return;
         }
         if (!car.carType().hasSiren() || car.getControllingPassenger() != driver) {

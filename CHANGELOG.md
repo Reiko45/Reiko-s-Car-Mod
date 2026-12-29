@@ -73,6 +73,21 @@ JEI, Patchouli and Xaero's Minimap are optional.
   flashes its lights to find it, and brings it down off a Storage Lift.
 - Five advancements (For the Record, High Mileage, Top Shelf, Layer Cake and Off the Hook) and two entries in the Car Manual.
 
+## 1.64.0
+
+- **Police cars, fire engines, ambulances and tow trucks, built by hand.** Four **kits** turn a custom car into one, or pick from 34 new parts on the
+  Parts Bench's **Emergency** tab. Nine finished ones are in the creative menu.
+  - **Lights and sirens.** Six light bars that flash, each its own way, and take a dye on either side. Five sirens, from an electronic one with three tunes to
+    one with a handle. Tap **K** for the lights, hold it for the siren, and press **H** for another tune. Animals and villagers get out of the way.
+  - **A water gun that works.** Take it with **G** from the front seats, look where you want the water, and hold the left mouse button. It throws water up to 37
+    blocks, out of a pump with a 40 or 120 bucket tank. A fire hose runs off that too.
+  - **Stretchers, life support and first aid** heal whoever's aboard. A **holding cell** keeps whoever you put in it.
+  - **Radar** reads speeds ahead and behind, and a **Plate Reader** knows who shouldn't be driving.
+  - **Tow trucks:** a wheel lift, a rotator that lifts trucks and buses, and a **rollback deck** that winches a whole car up and carries it.
+  - **Lettering** for the sides: police, fire, ambulance and towing.
+- Seven advancements (On Duty, Speed Trap, Book 'Em, Hose It Down, On the Mend, Piggyback and Who Tows the Tow Truck?) and four entries in the Car Manual.
+- The Parts Bench's Wiring and Gadgets tab is called Wiring now, to make room.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

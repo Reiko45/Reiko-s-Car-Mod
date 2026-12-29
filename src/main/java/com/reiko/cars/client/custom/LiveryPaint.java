@@ -36,6 +36,9 @@ final class LiveryPaint {
     private final int stripes;
     private final int second;
     private final boolean covered;
+    /** What it says on its sides, if that's a police car's or the like. */
+    @org.jetbrains.annotations.Nullable
+    private final Lettering lettering;
     /** Where the race number is on each side, and its radius: set by {@link #findNumber}. */
     private float numberY;
     private float numberZ;
@@ -47,6 +50,7 @@ final class LiveryPaint {
     LiveryPaint(Layout layout, Livery livery) {
         this.frame = layout.frame;
         this.covered = layout.covered;
+        this.lettering = Lettering.of(layout);
         this.livery = livery;
         if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
             float[] body = {frame.belt - 1.5F, frame.belt + 4.5F, frame.cowl + 1.0F};
@@ -92,8 +96,14 @@ final class LiveryPaint {
             return NONE;
         }
         int color = number(x, y, z, nx);
+        if (color == NONE && lettering != null) {
+            color = lettering.words(slot, x, y, z, nx, ny);
+        }
         if (color == NONE) {
             color = flames(slot, x, y, z, nx, ny);
+        }
+        if (color == NONE && lettering != null) {
+            color = lettering.round(slot, y, z, nx, ny);
         }
         if (color == NONE) {
             color = stripes(slot, x, y, z, nx);
@@ -268,6 +278,9 @@ final class LiveryPaint {
 
     /** Finds the best place for the race number: on the doors, or as near them as there's enough bodywork in one piece. */
     void findNumber(Layout layout, Panels panels) {
+        if (lettering != null) {
+            lettering.findPlace(layout, panels);
+        }
         if (livery.number() == 0) {
             return;
         }

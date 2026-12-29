@@ -61,6 +61,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             com.reiko.cars.client.wiring.PanelView.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.CameraView.drawOnDash(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);
+            FlasherGlare.draw(car, look.lamps(), partialTick, poseStack, buffers, distance);
             poseStack.popPose();
         }
         poseStack.popPose();
@@ -73,7 +74,16 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         }
         SeamLines.draw(car, entityYaw, partialTick, poseStack, buffers, light, distance);
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
+        FlasherGlare.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         AddOnLines.draw(car, partialTick, poseStack, buffers);
+        com.reiko.cars.client.emergency.GunJet.draw(car, partialTick, poseStack, buffers);
+    }
+
+    /** It stays drawn off screen while there's a hose out from it, or its water gun's on, for the water. */
+    @Override
+    public boolean shouldRender(CarEntity car, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
+        return super.shouldRender(car, frustum, camX, camY, camZ) || car.waterCapacity() > 0
+                && (com.reiko.cars.client.emergency.GunJet.isOut((CustomCar) car) || com.reiko.cars.client.FireHoseLines.anyHoseNear(car));
     }
 
     /** Keeps the water it's floating in from being drawn inside it, as a boat does. */
@@ -102,6 +112,8 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     private record Moving(CustomCar car, float partialTick) implements CustomCarModel.Moves {
         /** How far a plow leans back when it's up, in degrees. */
         private static final float PLOW_BACK = 5.0F;
+        /** How high what a hand siren's handle turns about is, in pixels. */
+        private static final float CRANK = 2.2F;
 
         @Override
         public boolean pose(CustomCarModel.Mover mover, PoseStack pose) {
@@ -112,6 +124,17 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                     float up = car.plowUp(partialTick);
                     pose.translate(0.0F, -com.reiko.cars.addon.Plow.UP * up / 16.0F, 0.0F);
                     pose.mulPose(Axis.XP.rotationDegrees(-PLOW_BACK * up));
+                    yield true;
+                }
+                case WATER_GUN -> {
+                    pose.mulPose(Axis.YP.rotationDegrees(car.duty().gun.yaw(partialTick)));
+                    pose.mulPose(Axis.XP.rotationDegrees(-car.duty().gun.pitch(partialTick)));
+                    yield true;
+                }
+                case SIREN -> { // (the handle of one that has one)
+                    pose.translate(0.0F, -CRANK / 16.0F, 0.0F);
+                    pose.mulPose(Axis.ZP.rotation(com.reiko.cars.client.emergency.SirenVoice.turned(car, partialTick)));
+                    pose.translate(0.0F, CRANK / 16.0F, 0.0F);
                     yield true;
                 }
                 case JET -> {

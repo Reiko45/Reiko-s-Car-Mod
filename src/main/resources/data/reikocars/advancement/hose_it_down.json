@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_duty",
+  "display": {
+    "icon": {
+      "id": "reikocars:gun_deck"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hose_it_down.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hose_it_down.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "water_gun": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "water_gun"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "water_gun"
+    ]
+  ]
+}

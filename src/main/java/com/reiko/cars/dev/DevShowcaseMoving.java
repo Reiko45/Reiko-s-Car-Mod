@@ -37,7 +37,7 @@ final class DevShowcaseMoving {
             CustomPart part = CustomParts.get(id);
             for (PartSlot slot : PartSlot.of(part.kind())) {
                 if (com.reiko.cars.custom.FrameKind.of(type).has(slot)) {
-                    build = build.with(slot, Fitted.tight(part).withColor(Examples.color(type)));
+                    build = build.with(slot, Fitted.tight(part).withColor(com.reiko.cars.custom.CustomPartItem.isTwoColored(part) ? part.factoryColor() : Examples.color(type)));
                 }
             }
         }

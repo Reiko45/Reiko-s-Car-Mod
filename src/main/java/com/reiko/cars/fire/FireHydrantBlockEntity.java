@@ -103,8 +103,8 @@ public final class FireHydrantBlockEntity extends BlockEntity {
         double reach = CarsConfig.get(CarsConfig.HOSE_LENGTH);
         Vec3 at = worldPosition.getCenter();
         return level.getEntitiesOfClass(CarEntity.class, new AABB(worldPosition).inflate(reach + 4.0),
-                        truck -> truck.carType().isFireTruck() && truck.isAlive() && truck.standingStill()
-                                && truck.water() < FireTrucks.tankCapacity() && distance(at, truck) <= reach)
+                        truck -> truck.waterCapacity() > 0 && truck.isAlive() && truck.standingStill()
+                                && truck.water() < truck.waterCapacity() && distance(at, truck) <= reach)
                 .stream().min(Comparator.comparingDouble(truck -> distance(at, truck))).orElse(null);
     }
 
@@ -128,7 +128,7 @@ public final class FireHydrantBlockEntity extends BlockEntity {
         if (truck == null) {
             return;
         }
-        int amount = Math.min(RATE * EVERY, FireTrucks.tankCapacity() - truck.water());
+        int amount = Math.min(RATE * EVERY, truck.waterCapacity() - truck.water());
         if (!endless) {
             amount = Math.min(amount, tank.getFluidAmount());
             tank.drain(amount, IFluidHandler.FluidAction.EXECUTE);

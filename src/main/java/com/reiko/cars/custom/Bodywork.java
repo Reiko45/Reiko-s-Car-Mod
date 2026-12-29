@@ -191,6 +191,12 @@ final class Bodywork {
         if (slot.kind == PartKind.DOOR) {
             return slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_FR ? front.has(slot) : behind && rear.has(slot);
         }
+        if (slot == PartSlot.LIGHT_BAR) { // (over the windshield)
+            return ahead && front.has(slot);
+        }
+        if (slot == PartSlot.FIRE_PUMP || slot == PartSlot.WATER_GUN || slot == PartSlot.RESCUE) {
+            return behind && rear.has(slot);
+        }
         if (slot.kind.group == PartKind.Group.ADDONS || slot == PartSlot.STOP_ARM) {
             return ahead && front.places(slot.id()).stream().anyMatch(place -> place.z() < front.cut)
                     || behind && rear.places(slot.id()).stream().anyMatch(place -> place.z() > rear.cut);

@@ -52,6 +52,7 @@ public final class ModNetwork {
         registrar.playToServer(PumpActionPayload.TYPE, PumpActionPayload.STREAM_CODEC, ModNetwork::handlePump);
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
+        registrar.playToServer(WaterGunPayload.TYPE, WaterGunPayload.STREAM_CODEC, ModNetwork::handleWaterGun);
         registrar.playToServer(OffRoadPayload.TYPE, OffRoadPayload.STREAM_CODEC, ModNetwork::handleOffRoad);
         registrar.playToServer(ClimatePayload.TYPE, ClimatePayload.STREAM_CODEC, ModNetwork::handleClimate);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
@@ -100,6 +101,7 @@ public final class ModNetwork {
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openBook.accept(payload));
         registrar.playToClient(CollectionPayload.TYPE, CollectionPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openList.accept(payload));
+        registrar.playToClient(RadarPayload.TYPE, RadarPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.emergency.Radar.receive(payload));
         registrar.playToClient(GpsCarsPayload.TYPE, GpsCarsPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.gps.GpsInbox.receive(payload));
     }
@@ -644,7 +646,7 @@ public final class ModNetwork {
         }
         switch (payload.action()) {
             case CarActionPayload.HORN -> {
-                if (car.getControllingPassenger() == player) {
+                if (car.getControllingPassenger() == player && !(car instanceof com.reiko.cars.custom.CustomCar custom && custom.duty().changeTune(player))) {
                     car.honk();
                 }
             }
@@ -702,6 +704,15 @@ public final class ModNetwork {
                     }
                 }
             }
+            case CarActionPayload.SIREN_HOLD, CarActionPayload.SIREN_LET_GO -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    if (payload.action() == CarActionPayload.SIREN_HOLD) {
+                        custom.duty().hold(player);
+                    } else {
+                        custom.duty().letGo();
+                    }
+                }
+            }
             case CarActionPayload.WHEELIE -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar && car.carType().isBike() && car.isEngineRunning()
                         && car.getControllingPassenger() == player) {
@@ -710,6 +721,12 @@ public final class ModNetwork {
             }
             default -> {
             }
+        }
+    }
+
+    private static void handleWaterGun(WaterGunPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
+            car.duty().gun.press(player, payload.down());
         }
     }
 
