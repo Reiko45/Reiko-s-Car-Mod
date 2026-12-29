@@ -30,7 +30,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-/** Players' own badges on cars, and the screen they're drawn on: ./gradlew runClient -Pshowcase=badges (or badges:screen, custom, ready, hands, bikes). */
+/** Players' own badges on cars, and the screen they're drawn on: ./gradlew runClient -Pshowcase=badges (or badges:screen, custom, ready, hands, bikes, hero). */
 final class DevShowcaseBadges {
     private static final List<CarEntity> CARS = new ArrayList<>();
     private static List<Badge> designs = List.of();
@@ -121,7 +121,7 @@ final class DevShowcaseBadges {
         String only = DevShowcase.MODE.contains(":") ? DevShowcase.MODE.substring(7) : "";
         int t = 20;
         at(t, mc -> designs());
-        if (only.isEmpty() || only.equals("screen")) {
+        if (only.isEmpty() || only.contains("screen")) {
             at(t, mc -> {
                 ground(mc, level -> {
                 });
@@ -154,7 +154,7 @@ final class DevShowcaseBadges {
             at(t + 58, mc -> mc.screen.onClose());
             t += 60;
         }
-        if (only.isEmpty() || only.equals("custom")) {
+        if (only.isEmpty() || only.contains("custom")) {
             CarType[] types = {CarType.SPORT_FRAME, CarType.HOT_ROD_FRAME, CarType.MIDSIZE_FRAME, CarType.CRUISER_FRAME, CarType.PICKUP_FRAME, CarType.LIMO_FRAME, CarType.OFF_ROAD_FRAME,
                     CarType.CHOPPER_FRAME, CarType.MICRO_FRAME, CarType.COMPACT_FRAME, CarType.VAN_FRAME, CarType.HAULER_FRAME, CarType.ROADSTER_FRAME, CarType.BUGGY_FRAME, CarType.TRIKE_FRAME,
                     CarType.SUPERBIKE_FRAME};
@@ -179,7 +179,7 @@ final class DevShowcaseBadges {
             at(t + 12, mc -> shot(mc, "badges_07_back"));
             t += 14;
         }
-        if (only.isEmpty() || only.equals("ready")) {
+        if (only.isEmpty() || only.contains("ready")) {
             List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> !type.isCustom() && !type.isMachine() && !type.isPaver()).toList();
             at(t, mc -> ground(mc, level -> {
                 for (int i = 0; i < types.size(); i++) {
@@ -204,7 +204,7 @@ final class DevShowcaseBadges {
             }
             t += 32 + types.size() * 11;
         }
-        if (only.isEmpty() || only.equals("hands")) {
+        if (only.isEmpty() || only.contains("hands")) {
             at(t, mc -> {
                 ground(mc, level -> CARS.add(custom(level, CarType.CRUISER_FRAME, Examples.of(CarType.CRUISER_FRAME), 0.0, 0.5, 180.0F)));
                 server(mc, player -> {
@@ -230,7 +230,7 @@ final class DevShowcaseBadges {
             }
             t += 210;
         }
-        if (only.isEmpty() || only.equals("bikes")) {
+        if (only.isEmpty() || only.contains("bikes")) {
             List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && type.isBike()).toList();
             at(t, mc -> ground(mc, level -> {
                 for (int i = 0; i < types.size(); i++) {
@@ -245,6 +245,23 @@ final class DevShowcaseBadges {
                 at(t + 31 + i * 12, mc -> shot(mc, "badges_11_bike_" + n));
             }
             t += 120;
+        }
+        if (only.isEmpty() || only.contains("hero")) { // close by, for the Car Manual
+            CarType[] types = {CarType.PICKUP_FRAME, CarType.CRUISER_FRAME, CarType.ROADSTER_FRAME, CarType.HAULER_FRAME, CarType.SUPERBIKE_FRAME, CarType.MUSCLE_CAR};
+            int[] whose = {4, 3, 2, 7, 1, 0};
+            for (int i = 0; i < types.length; i++) {
+                int n = i;
+                at(t + i * 24, mc -> ground(mc, level -> {
+                    CarEntity car = types[n].isCustom() ? custom(level, types[n], Examples.of(types[n]), 0.0, 0.5, 180.0F) : DevShowcase.spawned(level, types[n], 0.0, 0.5, 180.0F, 0.5);
+                    car.setBadges(Badges.all(designs.get(whose[n])).resized());
+                    car.setPlate(designs.get(whose[n]).name().substring(0, 4).toUpperCase(java.util.Locale.ROOT) + " 1");
+                    CARS.add(car);
+                }));
+                boolean bike = types[n].isBike();
+                at(t + i * 24 + 1, mc -> aim(mc, bike ? 0.0 : -0.2, bike ? -59.3 : -59.45, bike ? 0.4 : -0.9, bike ? -1.6 : -1.75, bike ? 0.5 : 0.6, bike ? -0.9 : -2.1));
+                at(t + i * 24 + 22, mc -> shot(mc, "badges_12_hero_" + n));
+            }
+            t += types.length * 24;
         }
         at(t, Minecraft::stop);
     }

@@ -1,5 +1,5 @@
 {
-  "parent": "reikocars:some_assembly",
+  "parent": "reikocars:root",
   "display": {
     "icon": {
       "id": "reikocars:badge"

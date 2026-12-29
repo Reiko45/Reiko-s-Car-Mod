@@ -709,7 +709,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 337 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 14 frames and 345 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), and 21 [add-ons for trucks](#truck-add-ons).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -785,19 +785,20 @@ diamond gears).
 | Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire |
 | Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
-| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Rally Lights |
+| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights |
 | Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper |
 | Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood |
 | Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders |
 | Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens |
 | Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door |
-| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Folded Top, Targa Bar, High Roof, Scooped Roof |
+| Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
+| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof |
 | Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps |
 | Roll Cages | Roll Bar, Full Roll Cage |
 | Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights |
 | Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper |
-| Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing |
+| Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing, Active Wing |
 | Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors |
 | Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign |
 | Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
@@ -1189,6 +1190,24 @@ moving or not:
 - The pumps run off the battery. A car with a trailer or a load on its back won't hop, and one that's missing a rim or a tire stays put
   on its jacks. It's kept as it was set, till it's picked up.
 
+### Doors, tops and other moving parts
+
+Every door on a custom car opens. Get in or out and yours opens and shuts by itself; right-click one with an empty hand, or
+press **O** from your seat, and it stays open until you shut it or drive off.
+
+- **Door hinges** change how: **Scissor** doors go straight up on end, **Butterfly** doors out and up at once, **Gullwing**
+  doors up from the edge of the roof (which has to be a closed one), and **Coach** doors hang on their back edge.
+- **Tops:** a **Convertible Top** folds away behind the seats, a **Flip-Over Roof** turns over onto the trunk (it takes a long
+  one), and a **Sunroof** slides back. Press **U**, or right-click it. A whole top only moves while the car stands still, and
+  runs on the battery. With it down, you get wet.
+- **Pop-Up** and **Hidden Headlights** come up by themselves when it gets dark or rains, and go down when it's light. **Y**
+  puts them up or down yourself, until the engine next starts or stops. Hold **Y** to **wink** at somebody. While they're down,
+  they don't light the road.
+- **An Active Wing** lies flat on the trunk in town, where it does next to nothing. It comes up at speed for its full grip,
+  and stands on end under hard braking, which stops the car sooner. **;** (the semicolon) keeps it up, or lets it look after itself again.
+
+The keys are all key bindings. In somebody else's car, or a locked one, only those with a key can open things from outside.
+
 ### Liveries
 
 Park a custom car by a **Tuning Bench** and open its **Livery** tab. It's free, and you see it on the car before you
@@ -1201,6 +1220,27 @@ paint it on (drag the picture to turn it). Pick a row, then a color for it, and 
 
 They go over the paint of every panel, whatever shape it is, and can all go on together. Chrome, glass and trim stay as
 they are.
+
+### Your own badge
+
+Design a **badge** for your own make of car, and put it on anything you drive: custom cars and motorcycles, and ready-made
+cars, trucks and vans too.
+
+1. Craft **Badges** (four iron nuggets round a gold one makes 4) and right-click in the air with them to draw one.
+2. Draw it on a square of 24 by 24, in 16 colors and 4 metals that shine, two at a time: one on each mouse button. There's a
+   pen, lines, fill and an eraser. Or start with one of 12 **shapes** and put one of 24 **emblems** or a few **letters** on it;
+   the mouse wheel makes them bigger or smaller. **Mirror** draws both halves alike, and Ctrl+Z takes back what you didn't mean.
+3. Give your make a **name**, and press **Done**. All the badges in your hand get it.
+4. Hold one and look at a car: you'll see it where it goes. Right-click the **grille** (on a motorcycle, the tank), a **wheel**
+   for the caps of all of them, or a **license plate** for both plates.
+
+- **Right-click again** with the same badge on the grille for another size (there are three), and on a wheel to have the caps
+  stay upright as the wheels turn. **Sneak and right-click** takes a badge off, and you get it back.
+- **More of them:** craft a badge with blank ones to copy it.
+- **Share it:** **Copy** on its screen puts it on your clipboard as a line of text. A friend, on any server, presses **Paste** on
+  a blank one's screen.
+- The car's tooltip gives its **make**. Badges stay on a car when it's picked up, sold or towed, and only its owner can change
+  them. Construction machines and the Road Paver don't take any, and motorcycles' wheels have no room for one.
 
 ### Selling a custom car
 
@@ -1729,7 +1769,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 60 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 63 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1789,6 +1829,9 @@ before it (or the one before that) is done.
 | Signature Move | Fit a part with your own name on it | Chips Fly |
 | Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
+| Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
+| Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
+| Badge of Honor | Put a badge of your own design on a car | Reiko's Cars |
 | Hitch It Yourself (goal) | Build a trailer from the frame up, ready for the road | Some Assembly Required |
 | What Could Go Wrong? | Set off with more on a trailer than it can bear | Hitch It Yourself |
 | Reeled In | Winch a car or a trailer in from 8 blocks off | Some Assembly Required |
@@ -1805,7 +1848,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
-`restored`, `restored_points`) with an
+`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -1844,6 +1887,7 @@ optional `min`, so a datapack can add its own.
 | Car Dealership | paper, any sign, paper on top, iron ingot, gold ingot, iron ingot across the middle, iron ingot, chest, iron ingot below |
 | For Sale Sign | any sign, red dye and paper (shapeless) |
 | Blueprint ×3 | three paper and blue dye (shapeless) |
+| Badge ×4 | a gold nugget with an iron nugget on each side of it |
 | Car Rental Desk | paper, any sign, paper on top, blank key, blue dye, blank key across the middle, iron ingot, chest, iron ingot below |
 | Impound Office | yellow dye, any sign, yellow dye on top, iron ingot, iron bars, iron ingot across the middle, iron ingot, chain, iron ingot below |
 | DMV Office | paper, any sign, paper on top, book, light blue dye, glass pane across the middle, iron ingot, chest, iron ingot below |
@@ -2153,7 +2197,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, moving parts, players' badges, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2176,6 +2220,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
 ./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
+./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,lights,wing,poses,keys)
+./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -2329,7 +2375,8 @@ src/main/java/com/reiko/cars/
 ├── advancement/          the advancements' trigger (CarTrigger) and CarAdvancements, which tells it what happened on the road
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
-├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly)
+├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly)
+├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)

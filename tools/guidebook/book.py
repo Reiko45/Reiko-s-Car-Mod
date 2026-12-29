@@ -739,6 +739,35 @@ entry('custom', 'styles', 'Kits and Underglow', 'reikocars:underglow_rainbow', [
     image('custom_flames', 'Lifting off.'),
 ], sort=7)
 
+entry('custom', 'moving', 'Doors, Tops and Wings', 'reikocars:hinges_scissor', [
+    text(f'Every door $(l)opens$(). Yours does by itself as you get in and out. Click {USE} on one with an empty hand, or press {K("door")} '
+         'from your seat, and it stays open till you shut it or drive off.$(br2)$(l)Door hinges$() change how. Scissor: up on end. '
+         'Butterfly: out and up. Gullwing: up from the edge of a closed roof. Coach: from the back edge.'),
+    image('moving_doors', 'Butterfly, gullwing and scissor.'),
+    text(f'$(l)Tops:$() a Convertible Top folds away behind the seats, a Flip-Over Roof lies down on a long trunk, and a Sunroof slides. '
+         f'Press {K("top")}, or click {USE} on it. A whole top only moves with the car standing still, and takes some of the battery.$(br2)With '
+         'the top down, rain gets in.'),
+    image('moving_top', 'Halfway there.'),
+    text(f'$(l)Pop-Up$() and $(l)Hidden Headlights$() come up in the dark and in the rain. {K("pop_ups")} puts them up or down yourself. '
+         f'Hold it to $(l)wink$().$(br2)An $(l)Active Wing$() lies flat in town, where it does little. It comes up at speed for its grip, and '
+         f'stands on end when you brake hard. {K("wing")} keeps it up.'),
+    image('moving_wink', 'Evening.'),
+], sort=7)
+entry('custom', 'badges', 'Your Own Badge', 'reikocars:badge', [
+    text(f'Start a make of your own: draw a $(item)Badge$(), and put it on your cars. Custom ones, motorcycles, and the ready-made ones '
+         f'too.$(br2)Click {USE} in the air with blank badges to draw on them. Pick a shape, an emblem, a few letters, or draw it all '
+         'yourself, in 16 colors and 4 metals. Then give your make a name.'),
+    craft('badge'),
+    image('badge_screen', 'Two colors at a time, one on each mouse button.'),
+    text(f'$(l)Putting it on:$() look at the grille, a wheel or a license plate and click {USE}. On a motorcycle it goes on the tank.$(br2)Again, '
+         f'on the grille: another size. On a wheel: the caps stay upright as it turns.$(br2)Hold {K("key.sneak")} to take one off. You get '
+         'it back.'),
+    image('badge_car', 'On the grille, the wheels and the plate.'),
+    text('$(l)Copies:$() craft a badge with blank ones.$(br2)$(l)Sharing:$() press $(l)Copy$() on its screen and send the text to a friend, on '
+         'any server. They press $(l)Paste$() on a blank one\'s screen.$(br2)Badges stay on when a car\'s picked up or sold. Construction '
+         'machines take none.'),
+], sort=8)
+
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '
          'sooner or later $(l)falls off$() on the road, the faster you go the sooner. You\'ll be told what\'s rattling: stop and '

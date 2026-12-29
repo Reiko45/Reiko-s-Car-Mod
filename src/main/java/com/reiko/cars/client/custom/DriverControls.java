@@ -77,7 +77,7 @@ public final class DriverControls {
     public static final KeyMapping DOOR = key("door", InputConstants.KEY_O, BY_A_DOOR);
     public static final KeyMapping TOP = key("top", InputConstants.KEY_U, AtTheWheel.TOP);
     public static final KeyMapping POP_UPS = key("pop_ups", InputConstants.KEY_Y, AtTheWheel.LIGHTS);
-    public static final KeyMapping WING = key("wing", InputConstants.KEY_N, AtTheWheel.WING);
+    public static final KeyMapping WING = key("wing", InputConstants.KEY_SEMICOLON, AtTheWheel.WING);
     public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING);
     /** Held this long (in ticks), the headlights' key winks one of them at somebody instead. */
     private static final int WINKS = 7;

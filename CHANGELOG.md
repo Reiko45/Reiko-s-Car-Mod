@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.52.0
+
+- **Doors, tops, headlights and wings that move**, on custom cars:
+  - Every door opens: by itself when you get in or out, with a right-click, or with **O** from your seat.
+  - Four kinds of **door hinges**: scissor, butterfly, gullwing and coach.
+  - A **Convertible Top** that folds away behind the seats, a **Flip-Over Roof** that lies down on the trunk, and the Sunroof
+    slides. **U** works them.
+  - **Pop-Up Headlights** pop up in the dark and in the rain, and so do the new **Hidden Headlights** behind their shutters. **Y**
+    puts them up or down, and holding it winks.
+  - An **Active Wing** that comes up at speed and stands on end to brake. **;** (the semicolon) keeps it up.
+- **Your own badge.** Draw a logo for your own make of car, pixel by pixel or from 12 shapes, 24 emblems and letters, in 16 colors
+  and 4 shining metals. It goes on the grille, the wheels and the license plates of custom cars and ready-made ones, and on a
+  motorcycle's tank. Copy it by crafting, or send it to a friend as a line of text.
+- A car's tooltip gives its make, once it has a badge.
+- Three advancements (Doors Up, Wink Wink and Badge of Honor), and two entries in the Car Manual.
+
 ## 1.51.0
 
 - **Custom trailers**, built by hand from a bare frame like a custom car. Six frames: small, tandem, deck-over, gooseneck, semi

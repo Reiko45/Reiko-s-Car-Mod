@@ -103,6 +103,11 @@ CROPS = {
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
+    'moving_doors': ('moving_12_three', 100, 170, 480, 370, 474, 170, 854, 370),  # -Pshowcase=moving:poses,keys, and badges:screen,hero
+    'moving_top': ('moving_13_top_13', 285, 120, 665, 470),
+    'moving_wink': ('moving_19_wink_3', 300, 170, 600, 410),
+    'badge_screen': ('badges_04_viper', 90, 0, 766, 480),
+    'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
     'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop
     'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
     'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),
