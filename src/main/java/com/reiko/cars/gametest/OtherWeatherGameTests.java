@@ -321,6 +321,8 @@ public final class OtherWeatherGameTests {
         });
         player.startRiding(car, true);
         car.setFuel(car.tankCapacity());
+        long time = level.getDayTime();
+        level.setDayTime(0); // (at noon even a blizzard's hardly colder than this, and when a test gets its turn is chance)
         TheOtherMod.under(level, car.blockPosition(), "BLIZZARD", () -> {
             car.climate().setClimate(Glass.Climate.WARM);
             sit(car, null, -15.0F, 240, 0.0);
@@ -330,6 +332,7 @@ public final class OtherWeatherGameTests {
             player.stopRiding();
             check(helper, TheOtherMod.felt(player) < felt - 5.0F, "and it's cold out there: " + TheOtherMod.felt(player));
         });
+        level.setDayTime(time);
         leave(helper, player);
         helper.succeed();
     }

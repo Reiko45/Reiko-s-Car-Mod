@@ -554,11 +554,12 @@ public final class CamperGameTests {
         ServerPlayer third = join(helper);
         Runnable done = () -> leave(helper, owner, friend, third);
         CustomCar bus = ready(car(helper, CarType.SCHOOL_BUS_FRAME), with(Examples.home("skoolie").build(), "counter_wood"));
+        bus.setPos(bus.position().add(0.0, 0.0, 3.0)); // (or a chair's outside the yard, where the world may stand still)
         Home home = bus.home();
         run(helper, done, () -> {
             check(helper, home.chairs().isEmpty() && home.camp(owner, true) && home.serve(owner, true) && bus.isOwner(owner), "camped, and open, and somebody's");
             check(helper, home.isLit() && earned(owner, "happy_campers") && !home.camp(owner, true), "out already");
-            check(helper, home.chairs().size() == 2, "two chairs");
+            check(helper, home.chairs().size() == 2 && home.chairs().stream().allMatch(helper.getBounds()::contains), "two chairs");
             for (int i = 0; i < 2; i++) {
                 (i == 0 ? owner : friend).moveTo(home.chairs().get(i));
                 home.sit(i == 0 ? owner : friend, i);
