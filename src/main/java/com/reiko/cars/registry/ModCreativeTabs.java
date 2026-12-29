@@ -154,6 +154,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BLUEPRINT.get());
                 output.accept(ModItems.BADGE.get());
                 output.accept(ModItems.CAR_WRAP.get());
+                output.accept(ModItems.STRIPING_BRUSH.get());
                 output.accept(ModItems.WIRE_BRUSH.get());
                 output.accept(ModItems.SCRAP_METAL.get());
                 output.accept(ModItems.SCRAP_HEAP.get());

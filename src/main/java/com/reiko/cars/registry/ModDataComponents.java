@@ -162,6 +162,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.wrap.Wrap>> WRAP = COMPONENTS.registerComponentType("wrap",
             builder -> builder.persistent(com.reiko.cars.wrap.Wrap.CODEC).networkSynchronized(com.reiko.cars.wrap.Wrap.STREAM_CODEC).cacheEncoding());
 
+    /** The lines painted by hand on a picked-up car. */
+    public static final Supplier<DataComponentType<com.reiko.cars.stripe.Stripes>> STRIPES = COMPONENTS.registerComponentType("stripes",
+            builder -> builder.persistent(com.reiko.cars.stripe.Stripes.CODEC).networkSynchronized(com.reiko.cars.stripe.Stripes.STREAM_CODEC).cacheEncoding());
+    /** What a striping brush has been dipped in, and how it's held. */
+    public static final Supplier<DataComponentType<com.reiko.cars.stripe.StripingBrushItem.Dip>> STRIPING = COMPONENTS.registerComponentType("striping",
+            builder -> builder.persistent(com.reiko.cars.stripe.StripingBrushItem.Dip.CODEC).networkSynchronized(com.reiko.cars.stripe.StripingBrushItem.Dip.STREAM_CODEC));
+
     /** What a part's covered in, when that isn't what it came in; or what a roll of upholstery is. */
     public static final Supplier<DataComponentType<com.reiko.cars.interior.Upholstery>> UPHOLSTERY = COMPONENTS.registerComponentType("upholstery",
             builder -> builder.persistent(com.reiko.cars.interior.Upholstery.CODEC).networkSynchronized(com.reiko.cars.interior.Upholstery.STREAM_CODEC));

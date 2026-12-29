@@ -15,7 +15,7 @@ final class WrapFaces {
     private WrapFaces() {
     }
 
-    static WrapMap of(Layout layout, CustomLook.Sheets sheets, NativeImage picture) {
+    static WrapMap.Builder of(Layout layout, CustomLook.Sheets sheets, NativeImage picture) {
         WrapMap.Builder builder = new WrapMap.Builder(picture, bounds(layout));
         for (Piece piece : layout.pieces) {
             if (!takes(layout, piece)) {
@@ -45,7 +45,7 @@ final class WrapFaces {
                 builder.add(new WrapMap.Group(on, mesh.isDetail(i)), corners, uv, piece.normalX(i), piece.normalY(i), piece.normalZ(i), face);
             }
         }
-        return builder.build();
+        return builder;
     }
 
     private static boolean takes(Layout layout, Piece piece) {

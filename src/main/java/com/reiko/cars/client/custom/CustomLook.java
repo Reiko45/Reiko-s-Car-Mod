@@ -674,18 +674,19 @@ public final class CustomLook {
         model.prepare(build, frameColor, null, distance, onStands);
         model.move(moves);
         model.pose(turned, steer);
-        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, null, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, over -> {
+        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, null, null, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, over -> {
         });
     }
 
     /** The paint with its finish over it, then a wrap and {@code livery}, and then the trim and the wheels: all but the lights. */
-    private void coated(PoseStack pose, MultiBufferSource buffers, RenderType solid, int frameColor, @Nullable Wrap wrap, boolean shines, int light, int overlay,
+    private void coated(PoseStack pose, MultiBufferSource buffers, RenderType solid, int frameColor, @Nullable Wrap wrap, @Nullable com.reiko.cars.stripe.Stripes stripes, boolean shines, int light, int overlay,
             Consumer<MultiBufferSource> livery) {
         boolean coats = shines && PaintShine.isOn();
         glass.measure(model.shine);
         model.shine.begin(pose.last(), light);
         model.renderPaint(pose, model.shine.paint(buffers.getBuffer(solid)), light, overlay, frameColor);
         MultiBufferSource onTop = com.reiko.cars.client.wrap.WrapLook.draw(wrap, model, pose, buffers, coats, light, overlay);
+        com.reiko.cars.client.stripe.StripeLook.draw(stripes, model, pose, buffers, light, overlay);
         glass.measure(model.shine);
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (coats && model.wears(coat, frameColor)) {
@@ -720,11 +721,11 @@ public final class CustomLook {
      * of it as there'd be from {@code distance} away. */
     public void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, int light, int overlay, double distance,
             boolean onStands) {
-        draw(pose, buffers, build, frameColor, livery, null, light, overlay, distance, onStands);
+        draw(pose, buffers, build, frameColor, livery, null, null, light, overlay, distance, onStands);
     }
 
     /** The same, with {@code wrap} on it. */
-    void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, @Nullable Wrap wrap, int light, int overlay, double distance,
+    void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, @Nullable Wrap wrap, @Nullable com.reiko.cars.stripe.Stripes stripes, int light, int overlay, double distance,
             boolean onStands) {
         model.prepare(build, frameColor, skin(livery), distance, onStands);
         model.park();
@@ -733,7 +734,7 @@ public final class CustomLook {
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        coated(pose, buffers, solid, frameColor, wrap, true, light, overlay,
+        coated(pose, buffers, solid, frameColor, wrap, stripes, true, light, overlay,
                 onTop -> model.renderLivery(pose, painted -> onTop.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
         glass.draw(buffers, solid, consumer -> {
             model.renderLights(pose, consumer, light, overlay);

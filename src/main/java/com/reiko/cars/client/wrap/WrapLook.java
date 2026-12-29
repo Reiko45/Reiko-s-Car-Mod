@@ -155,7 +155,7 @@ public final class WrapLook {
                     }
                     builder.add(group, places(corners), uv, -corners[5], -corners[6], corners[7], corners);
                 });
-                return builder.build();
+                return builder;
             } catch (IOException e) {
                 ReikoCars.LOGGER.warn("Couldn't read {} to put a wrap on it", texture, e);
                 return null;

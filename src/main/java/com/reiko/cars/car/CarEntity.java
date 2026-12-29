@@ -136,6 +136,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Integer> DATA_LIVERY = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<com.reiko.cars.badge.Badges> DATA_BADGES = SynchedEntityData.defineId(CarEntity.class,
             com.reiko.cars.registry.ModDataSerializers.BADGES);
+    private static final EntityDataAccessor<com.reiko.cars.stripe.Stripes> DATA_STRIPES = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.STRIPES);
     private static final EntityDataAccessor<com.reiko.cars.wrap.Wrap> DATA_WRAP = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.WRAP);
     /** On a race or time trial: when the clock started (game time; -1 waiting to cross the line), 0 for none. */
     private static final EntityDataAccessor<Long> DATA_RACE_START = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
@@ -350,6 +351,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_LIVERY, 0);
         builder.define(DATA_BADGES, com.reiko.cars.badge.Badges.NONE);
         builder.define(DATA_WRAP, com.reiko.cars.wrap.Wrap.BLANK);
+        builder.define(DATA_STRIPES, com.reiko.cars.stripe.Stripes.NONE);
         builder.define(DATA_RACE_START, 0L);
         builder.define(DATA_RACE_INFO, 0);
         builder.define(DATA_LADDER_START, -1L);
@@ -983,6 +985,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     public void setWrap(com.reiko.cars.wrap.Wrap wrap) {
         entityData.set(DATA_WRAP, wrap);
+    }
+
+    /** The lines painted on it by hand. */
+    public com.reiko.cars.stripe.Stripes stripes() {
+        return entityData.get(DATA_STRIPES);
+    }
+
+    public void setStripes(com.reiko.cars.stripe.Stripes stripes) {
+        entityData.set(DATA_STRIPES, stripes);
     }
 
     /** When this player saw its wrap put on, by its {@link #tickCount}. Client-side. */
@@ -1901,6 +1912,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (held.getItem() instanceof com.reiko.cars.badge.BadgeItem) {
             return com.reiko.cars.badge.BadgeItem.useOn(this, player, hand);
+        }
+        if (held.getItem() instanceof com.reiko.cars.stripe.StripingBrushItem) {
+            return com.reiko.cars.stripe.StripingBrushItem.useOn(this, player, hand);
         }
         if (held.getItem() instanceof com.reiko.cars.wrap.WrapItem) {
             return com.reiko.cars.wrap.WrapItem.useOn(this, player, hand);
@@ -3499,6 +3513,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!badges().isNone()) {
             stack.set(ModDataComponents.BADGES.get(), badges());
         }
+        if (!stripes().isNone()) {
+            stack.set(ModDataComponents.STRIPES.get(), stripes());
+        }
         if (!wrap().isBlank()) {
             stack.set(ModDataComponents.WRAP.get(), wrap());
         }
@@ -3586,6 +3603,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!badges().isNone()) {
             com.reiko.cars.badge.Badges.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, badges()).ifSuccess(saved -> tag.put("Badges", saved));
         }
+        if (!stripes().isNone()) {
+            tag.putByteArray("Stripes", stripes().packed());
+        }
         if (!wrap().isBlank()) {
             tag.putByteArray("Wrap", wrap().packed());
         }
@@ -3672,6 +3692,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setBadges(tag.contains("Badges") ? com.reiko.cars.badge.Badges.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Badges")).result()
                 .orElse(com.reiko.cars.badge.Badges.NONE) : com.reiko.cars.badge.Badges.NONE);
         setWrap(com.reiko.cars.wrap.Wrap.unpacked(tag.getByteArray("Wrap")));
+        setStripes(com.reiko.cars.stripe.Stripes.unpacked(tag.getByteArray("Stripes")));
         setDirt(tag.getFloat("Dirt"));
         setSnow(tag.getFloat("Snow"));
         if (type.isFireTruck()) {

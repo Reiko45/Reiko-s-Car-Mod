@@ -155,6 +155,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         // Over the paint (unless that's what's being chosen), a wrap a player's drawn; and on that, whatever lies on the paint.
         MultiBufferSource onTop = trying != null ? buffers : com.reiko.cars.client.wrap.WrapLook.draw(car, model, partialTick, poseStack, buffers, shines, light, overlay,
                 consumer -> bent(wrecked, consumer, CarWreck.SOLID));
+        com.reiko.cars.client.stripe.StripeLook.draw(car, model, inGui() ? 0.0 : entityRenderDispatcher.distanceToSqr(car), poseStack, buffers, light, overlay,
+                consumer -> bent(wrecked, consumer, CarWreck.SOLID));
         glass.measure(shine);
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (shines && model.wears(coat, paint)) {

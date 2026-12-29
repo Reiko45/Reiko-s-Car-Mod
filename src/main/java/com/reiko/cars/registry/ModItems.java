@@ -66,6 +66,9 @@ public final class ModItems {
     /** A design a player's drawn to go all over a car; or a blank one, to draw it on. */
     public static final DeferredItem<com.reiko.cars.wrap.WrapItem> CAR_WRAP = ITEMS.register("car_wrap",
             () -> new com.reiko.cars.wrap.WrapItem(new Item.Properties().stacksTo(16)));
+    /** For painting fine lines on a car by hand. */
+    public static final DeferredItem<com.reiko.cars.stripe.StripingBrushItem> STRIPING_BRUSH = ITEMS.register("striping_brush",
+            () -> new com.reiko.cars.stripe.StripingBrushItem(new Item.Properties().durability(400)));
 
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {

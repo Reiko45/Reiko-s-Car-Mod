@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "H": {
+      "tag": "c:strings"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "  H",
+    " C ",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:striping_brush"
+  }
+}

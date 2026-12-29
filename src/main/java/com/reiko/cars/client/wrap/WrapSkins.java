@@ -13,7 +13,8 @@ import org.jetbrains.annotations.Nullable;
 public final class WrapSkins {
     private static final int KEPT = 16;
 
-    private final Supplier<WrapMap> make;
+    private final Supplier<WrapMap.Builder> make;
+    private final com.reiko.cars.client.stripe.StripeSkins stripes;
     private final Map<Wrap, WrapSkin> skins = new LinkedHashMap<>(8, 0.75F, true);
     @Nullable
     private WrapMap map;
@@ -23,15 +24,22 @@ public final class WrapSkins {
     private WrapSkin sketched;
 
     /** {@code make} works out where they go: not until there's one to put on. It may give null, if they can't. */
-    public WrapSkins(Supplier<WrapMap> make) {
+    public WrapSkins(Supplier<WrapMap.Builder> make) {
         this.make = make;
+        this.stripes = new com.reiko.cars.client.stripe.StripeSkins(make);
+    }
+
+    /** What's painted by hand on the same cars: that goes on the same faces. */
+    public com.reiko.cars.client.stripe.StripeSkins stripes() {
+        return stripes;
     }
 
     @Nullable
     public WrapMap map() {
         if (map == null && !failed) {
             try {
-                map = make.get();
+                WrapMap.Builder builder = make.get();
+                map = builder == null ? null : builder.build();
             } catch (RuntimeException e) {
                 ReikoCars.LOGGER.warn("Couldn't work out how a wrap goes on a car", e);
             }
@@ -74,6 +82,7 @@ public final class WrapSkins {
     }
 
     public void close() {
+        stripes.close();
         skins.values().forEach(WrapSkin::close);
         skins.clear();
         if (sketched != null) {

@@ -797,8 +797,8 @@ final class CustomCarModel extends CarModel {
     }
 
     @Override
-    public void renderWrap(com.reiko.cars.client.wrap.WrapSkin skin, PoseStack poseStack, VertexConsumer consumer, float upTo, int light, int overlay) {
-        for (com.reiko.cars.client.wrap.WrapMap.Group group : skin.groups()) {
+    public void onGroups(Iterable<com.reiko.cars.client.wrap.WrapMap.Group> groups, PoseStack poseStack, java.util.function.Consumer<com.reiko.cars.client.wrap.WrapMap.Group> draw) {
+        for (com.reiko.cars.client.wrap.WrapMap.Group group : groups) {
             if (group.detail() && !near) {
                 continue;
             }
@@ -807,7 +807,7 @@ final class CustomCarModel extends CarModel {
                 turn(poseStack);
             }
             if (!(group.on() instanceof Leaf leaf) || open(leaf, poseStack)) {
-                skin.draw(group, poseStack.last(), consumer, upTo, light, overlay);
+                draw.accept(group);
             }
             poseStack.popPose();
         }

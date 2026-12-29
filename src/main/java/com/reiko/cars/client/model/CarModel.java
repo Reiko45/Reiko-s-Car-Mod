@@ -405,7 +405,12 @@ public class CarModel {
 
     /** A wrap over the paintwork, as far back as {@code upTo} (in blocks). */
     public void renderWrap(WrapSkin skin, PoseStack poseStack, VertexConsumer consumer, float upTo, int light, int overlay) {
-        for (WrapMap.Group group : skin.groups()) {
+        onGroups(skin.groups(), poseStack, group -> skin.draw(group, poseStack.last(), consumer, upTo, light, overlay));
+    }
+
+    /** Puts {@code poseStack} where each of {@code groups} of its painted faces is now, for {@code draw} to draw it: all but what's too small to see from here. */
+    public void onGroups(Iterable<WrapMap.Group> groups, PoseStack poseStack, java.util.function.Consumer<WrapMap.Group> draw) {
+        for (WrapMap.Group group : groups) {
             if (group.detail() && !near) {
                 continue;
             }
@@ -416,7 +421,7 @@ public class CarModel {
                 poseStack.mulPose(com.mojang.math.Axis.XP.rotation(hood.xRot));
                 poseStack.translate(-(body.x + hood.x) / 16.0F, -(body.y + hood.y) / 16.0F, -(body.z + hood.z) / 16.0F);
             }
-            skin.draw(group, poseStack.last(), consumer, upTo, light, overlay);
+            draw.accept(group);
             poseStack.popPose();
         }
     }

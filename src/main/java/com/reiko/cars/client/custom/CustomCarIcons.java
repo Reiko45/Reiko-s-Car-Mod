@@ -49,13 +49,13 @@ public final class CustomCarIcons {
     private static final int AT_ONCE = 3;
 
     /** What there's to draw: a car on {@code car}, or if that's null a trailer on {@code trailer}. */
-    record Subject(@Nullable CarType car, @Nullable TrailerType trailer, Build build, int rust, int color, Livery livery, @Nullable Wrap wrap) {
-        static Subject of(CarType type, Build build, int rust, int color, Livery livery, @Nullable Wrap wrap) {
-            return new Subject(type, null, build, rust, color, livery, wrap);
+    record Subject(@Nullable CarType car, @Nullable TrailerType trailer, Build build, int rust, int color, Livery livery, @Nullable Wrap wrap, @Nullable com.reiko.cars.stripe.Stripes stripes) {
+        static Subject of(CarType type, Build build, int rust, int color, Livery livery, @Nullable Wrap wrap, @Nullable com.reiko.cars.stripe.Stripes stripes) {
+            return new Subject(type, null, build, rust, color, livery, wrap, stripes);
         }
 
         static Subject of(TrailerType type, Build build, int color) {
-            return new Subject(null, type, build, Rust.CLEAN, color, Livery.PLAIN, null);
+            return new Subject(null, type, build, Rust.CLEAN, color, Livery.PLAIN, null, null);
         }
 
         CustomLook look() {
@@ -152,7 +152,7 @@ public final class CustomCarIcons {
         pose.translate(0.5F, 0.5F, 0.0F);
         Subject subject = key.subject;
         subject.pose(pose, 0.97F, 38.0F);
-        subject.look().draw(pose, buffers, subject.build, subject.color, subject.livery, subject.wrap, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
+        subject.look().draw(pose, buffers, subject.build, subject.color, subject.livery, subject.wrap, subject.stripes, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 12.0, false);
         buffers.endBatch();
         NativeImage image = new NativeImage(big, big, false);
         RenderSystem.bindTexture(target.getColorTextureId());

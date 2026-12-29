@@ -64,6 +64,8 @@ public final class ModNetwork {
         registrar.playToServer(BadgePlacePayload.TYPE, BadgePlacePayload.STREAM_CODEC, ModNetwork::handleBadgePlace);
         registrar.playToServer(WrapDesignPayload.TYPE, WrapDesignPayload.STREAM_CODEC, ModNetwork::handleWrapDesign);
         registrar.playToServer(WrapPlacePayload.TYPE, WrapPlacePayload.STREAM_CODEC, ModNetwork::handleWrapPlace);
+        registrar.playToServer(StripePayload.TYPE, StripePayload.STREAM_CODEC, ModNetwork::handleStripe);
+        registrar.playToServer(StripeDipPayload.TYPE, StripeDipPayload.STREAM_CODEC, ModNetwork::handleStripeDip);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
@@ -785,6 +787,26 @@ public final class ModNetwork {
     private static void handleWrapPlace(WrapPlacePayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
             com.reiko.cars.wrap.WrapItem.use(player, car, payload.off(), payload.hand());
+        }
+    }
+
+    private static void handleStripe(StripePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
+            switch (payload.does()) {
+                case StripePayload.PAINT -> com.reiko.cars.stripe.StripingBrushItem.paint(player, car, payload.hand(), payload.lines().lines);
+                case StripePayload.WIPE -> payload.lines().lines.forEach(rag -> com.reiko.cars.stripe.StripingBrushItem.wipe(player, car, payload.hand(), rag));
+                case StripePayload.UNDO -> com.reiko.cars.stripe.StripingBrushItem.takeOff(player, car, payload.hand(), false);
+                case StripePayload.CLEAR -> com.reiko.cars.stripe.StripingBrushItem.takeOff(player, car, payload.hand(), true);
+                case StripePayload.COPY -> com.reiko.cars.stripe.StripingBrushItem.copy(player, car, payload.hand(), payload.lines());
+                default -> {
+                }
+            }
+        }
+    }
+
+    private static void handleStripeDip(StripeDipPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.stripe.StripingBrushItem.dip(player, payload.hand(), payload.dip());
         }
     }
 

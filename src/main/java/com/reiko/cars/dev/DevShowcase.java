@@ -242,6 +242,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("hotrods")) {
+            DevShowcaseHotRods.script();
         } else if (MODE.startsWith("rigs")) {
             DevShowcaseRigs.script();
         } else if (MODE.startsWith("wiring")) {
@@ -3196,7 +3198,7 @@ public final class DevShowcase {
 
     // ---- building a custom car by hand, through the player's own keys: ./gradlew runClient -Pshowcase=build ----
 
-    private static void hold(Minecraft minecraft, ItemStack stack) {
+    static void hold(Minecraft minecraft, ItemStack stack) {
         minecraft.player.getInventory().selected = 0;
         server(minecraft, player -> {
             player.getInventory().selected = 0;

@@ -42,7 +42,8 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
         CustomCarIcons.Subject subject;
         if (stack.getItem() instanceof CustomCarItem item) {
             subject = CustomCarIcons.Subject.of(item.carType(), CustomCarItem.build(stack), CustomCarItem.rust(stack), CarItem.colorOf(stack, item.carType()),
-                    stack.getOrDefault(ModDataComponents.LIVERY.get(), Livery.PLAIN), stack.get(ModDataComponents.WRAP.get()));
+                    stack.getOrDefault(ModDataComponents.LIVERY.get(), Livery.PLAIN), stack.get(ModDataComponents.WRAP.get()),
+                    stack.get(ModDataComponents.STRIPES.get()));
         } else if (stack.getItem() instanceof CustomTrailerItem item) {
             subject = CustomCarIcons.Subject.of(item.trailerType(), CustomCarItem.build(stack), TrailerItem.colorOf(stack, item.trailerType()));
         } else {
@@ -65,7 +66,7 @@ public final class CustomCarItemRenderer extends BlockEntityWithoutLevelRenderer
         float scale = 1.0F / subject.length();
         pose.scale(scale, scale, scale);
         pose.translate(0.0F, -subject.height() * 0.5F, -subject.middle());
-        subject.look().draw(pose, buffers, subject.build(), subject.color(), subject.livery(), subject.wrap(), light, overlay,
+        subject.look().draw(pose, buffers, subject.build(), subject.color(), subject.livery(), subject.wrap(), subject.stripes(), light, overlay,
                 context.firstPerson() || context == ItemDisplayContext.FIXED ? 30.0 : 60.0, false);
         pose.popPose();
     }

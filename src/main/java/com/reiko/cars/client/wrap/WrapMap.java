@@ -90,6 +90,11 @@ public final class WrapMap {
     /** Which of the wrap's pixels are on the car at all. */
     private final BitSet seen = new BitSet(View.PIXELS);
 
+    /** Takes faces with bodywork on them, as {@link Builder#add} was given them, with the side they're seen from; and how big the paint's picture is. */
+    public interface FaceTaker {
+        void face(Group group, View view, float[] corners, float[] uv, float[] vertices, int width, int height);
+    }
+
     /** Takes a car's faces, one at a time. */
     public static final class Builder {
         private final NativeImage picture;
@@ -129,6 +134,11 @@ public final class WrapMap {
 
         public WrapMap build() {
             return new WrapMap(this);
+        }
+
+        /** Hands on every face that can be seen from some side, for whatever else is to go on them. */
+        public void each(FaceTaker taker) {
+            faces.forEach(face -> taker.face(face.group, face.view, face.corners, face.uv, face.vertices, picture.getWidth(), picture.getHeight()));
         }
     }
 

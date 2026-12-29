@@ -67,7 +67,7 @@ public final class CustomCarCard {
         panel(graphics, x, topPos, WIDTH, height(lines));
         graphics.fill(x + 5, topPos + 5, x + WIDTH - 5, topPos + 58, 0xFF2B2F36);
         graphics.enableScissor(x + 5, topPos + 5, x + WIDTH - 5, topPos + 58);
-        PartPreview.draw(graphics, car.carType(), car.build(), car.color(), car.livery(), car.wrap(), x + WIDTH / 2.0F, topPos + 33.0F, 84.0F, Util.getMillis() / 40.0F % 360.0F);
+        PartPreview.draw(graphics, car.carType(), car.build(), car.color(), car.livery(), car.wrap(), car.stripes(), x + WIDTH / 2.0F, topPos + 33.0F, 84.0F, Util.getMillis() / 40.0F % 360.0F);
         graphics.disableScissor();
         int y = topPos + 62;
         for (Line line : lines) {
