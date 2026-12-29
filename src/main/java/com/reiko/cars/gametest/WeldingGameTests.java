@@ -22,6 +22,7 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
+import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Form;
 import com.reiko.cars.custom.Metalwork.Half;
@@ -55,6 +56,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 /** Cutting custom cars up and welding them together again: what shape they come to, what each half keeps, and doing it by hand. */
 @GameTestHolder(ReikoCars.MODID)
@@ -455,6 +457,58 @@ public final class WeldingGameTests {
             check(helper, Wrecks.random(Wrecks.Kind.BARN, random).build().work().isNone(), "barns have whole ones");
         }
         check(helper, halves > 15 && halves < 100, halves + " halves in 400");
+        helper.succeed();
+    }
+
+    /** Whatever opens on a car opens on one that's been cut about: a door's in one piece, and a canvas top reaches all the way back and folds up. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void cutCarsOpenUp(GameTestHelper helper) {
+        List<Metalwork> shapes = List.of(shape(0, 4, Half.WHOLE, null), shape(9, 24, Half.WHOLE, null), shape(9, 0, Half.WHOLE, CarType.MIDSIZE_FRAME),
+                shape(0, 36, Half.WHOLE, CarType.COMPACT_FRAME));
+        for (CarType type : frames()) {
+            for (Metalwork work : shapes) {
+                FrameKind frame = FrameKind.of(type).shaped(work);
+                for (String id : List.of("roof_folding", "roof_flip", "roof_sunroof")) {
+                    Build build = Examples.of(type).without(PartSlot.ROOF_EXTRA).with(PartSlot.ROOF, Fitted.tight(CustomParts.get(id))).withWork(work);
+                    Layout layout = Layout.of(FrameKind.of(type), build);
+                    String name = id + " on " + type.id() + " " + work.form();
+                    float from = Float.MAX_VALUE;
+                    float to = -Float.MAX_VALUE;
+                    List<float[]> runs = new ArrayList<>();
+                    java.util.Set<Leaf> top = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+                    float[] at = new float[3];
+                    for (Layout.Piece piece : layout.pieces) {
+                        if (piece.slot != PartSlot.ROOF) {
+                            continue;
+                        }
+                        for (int face = 0; face < piece.mesh.faces; face++) {
+                            float[] run = {Float.MAX_VALUE, -Float.MAX_VALUE};
+                            for (int i = 0; i < 4; i++) {
+                                layout.corner(piece, face, i, at);
+                                run[0] = Math.min(run[0], at[2]);
+                                run[1] = Math.max(run[1], at[2]);
+                            }
+                            runs.add(run);
+                            from = Math.min(from, run[0]);
+                            to = Math.max(to, run[1]);
+                            Leaf leaf = layout.leaf(piece, face);
+                            if (piece.mesh.leaf(face) == 1) {
+                                check(helper, leaf != null && leaf.what == Leaf.Opens.TOP, name + ": all of it opens");
+                                top.add(leaf);
+                                Matrix4f shut = leaf.pose(what -> 0.0F);
+                                check(helper, shut != null && shut.equals(new Matrix4f(), 0.02F), name + " is shut when it's shut: " + shut);
+                            }
+                        }
+                    }
+                    check(helper, to - from > (frame.bulkhead - frame.cowl) * 0.3F, name + " is " + (to - from) + " long");
+                    for (float z = from + 0.3F; z < to - 0.3F; z += 0.5F) {
+                        float here = z;
+                        check(helper, runs.stream().anyMatch(run -> run[0] <= here && run[1] >= here), name + " has a hole at " + here + " of " + from + " to " + to);
+                    }
+                    check(helper, id.equals("roof_folding") == top.size() > 1, name + " has " + top.size() + " folds");
+                }
+            }
+        }
         helper.succeed();
     }
 

@@ -65,10 +65,10 @@ final class WeldingShowcase {
             shapes(only);
         }
         if (only.contains("wild")) {
-            changed(WILD);
+            changed(WILD, only);
         }
         if (only.contains("open")) {
-            changed(OPEN);
+            changed(OPEN, only);
         }
         if (only.contains("riders")) {
             riders();
@@ -435,8 +435,8 @@ final class WeldingShowcase {
             new Changed("boat_van", CarType.VAN_FRAME, 0xE8E4DA, 5, 12, null, "hull_boat waterdrive_prop"),
             new Changed("float_mix", CarType.CRUISER_FRAME, 0x2A5CAA, 0, 0, CarType.MICRO_FRAME, "hull_pontoons waterdrive_twin"),
             new Changed("jet_wagon", CarType.MIDSIZE_FRAME, 0x202226, 5, 12, null, "rear_wagon jet_turbofan"),
-            new Changed("monster_front", CarType.MONSTER_FRAME, 0x4FA61E, 0, 0, CarType.LIMO_FRAME, "rim_forged tire_street"),
-            new Changed("monster_rear", CarType.PICKUP_FRAME, 0x7A1F2B, 5, 0, CarType.MONSTER_FRAME, "rim_forged tire_street"),
+            new Changed("monster_front", CarType.MONSTER_FRAME, 0x4FA61E, 0, 0, CarType.LIMO_FRAME, "rim_forged tire_sport"),
+            new Changed("monster_rear", CarType.PICKUP_FRAME, 0x7A1F2B, 5, 0, CarType.MONSTER_FRAME, "rim_forged tire_sport"),
             new Changed("monster_long", CarType.MONSTER_FRAME, 0xF2B21B, 5, 24, null, "roof_hard"),
             new Changed("raft_long", CarType.SPORT_FRAME, 0x2348C9, 3, 36, null, "hull_drums waterdrive_paddle"),
             new Changed("tank_chop", CarType.SPORT_FRAME, 0x80C71F, 3, 8, CarType.MIDSIZE_FRAME, "rollers_tank track_spiked"),
@@ -454,12 +454,15 @@ final class WeldingShowcase {
             new Changed("flip_long", CarType.SPORT_FRAME, 0x202226, 0, 12, null, "roof_flip rear_notchback"),
             new Changed("coach_short", CarType.MICRO_FRAME, 0x80C71F, 3, 4, null, "hinges_coach lights_popup spoiler_active rear_notchback"),
             new Changed("van_long", CarType.VAN_FRAME, 0x3F6B57, 5, 12, null, "rear_panel sub_jukebox"),
+            new Changed("van_plain", CarType.VAN_FRAME, 0x3F6B57, 0, 0, null, "rear_panel sub_jukebox"),
             new Changed("fold_mix", CarType.MIDSIZE_FRAME, 0xA31D22, 2, 0, CarType.SPORT_FRAME, "roof_folding hinges_butterfly"));
 
-    private static void changed(List<Changed> cars) {
+    private static void changed(List<Changed> all, List<String> only) {
+        List<Changed> some = all.stream().filter(car -> only.contains(car.name)).toList();
+        List<Changed> cars = some.isEmpty() ? all : some;
         java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
         List<CustomCar> made = new java.util.ArrayList<>();
-        boolean opens = cars == OPEN;
+        boolean opens = all == OPEN;
         at(20, mc -> {
             mc.options.hideGui = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -476,6 +479,7 @@ final class WeldingShowcase {
         for (String view : opens ? List.of("0shut", "1front", "2rear") : List.of("1front", "2rear")) {
             if (view.equals("1front") && opens) {
                 at(t, mc -> server(mc, player -> made.forEach(car -> {
+                    car.setShowing(player, true);
                     for (com.reiko.cars.custom.Leaf.Opens one : com.reiko.cars.custom.Leaf.Opens.ALL) {
                         if (one != com.reiko.cars.custom.Leaf.Opens.CONES) {
                             car.openings().show(one, true);
@@ -483,14 +487,16 @@ final class WeldingShowcase {
                     }
                 })));
                 // Halfway: the tops while they fold.
+                int next = t + 34;
                 for (int i = 0; i < cars.size(); i++) {
                     if (cars.get(i).parts.contains("roof_f")) {
                         int n = i;
-                        at(t + 16 + i, mc -> look(mc, cars.get(n), place.apply(n), 1.0, 0.0));
-                        at(t + 17 + i, mc -> shot(mc, "weld_" + cars.get(n).name + "_half"));
+                        at(next, mc -> look(mc, cars.get(n), place.apply(n), 1.0, 0.0));
+                        at(next + 4, mc -> shot(mc, "weld_" + cars.get(n).name + "_half"));
+                        next += 5;
                     }
                 }
-                t += 90;
+                t += 100;
             }
             for (int i = 0; i < cars.size(); i++) {
                 int n = i;
@@ -504,6 +510,6 @@ final class WeldingShowcase {
 
     private static void look(net.minecraft.client.Minecraft mc, Changed car, double[] at, double side, double up) {
         double far = Math.max(2.6, (car.type.length + car.stretch / 16.0) * 0.85);
-        aim(mc, at[0], -60.0 + car.type.height * 0.45, at[1], far * 0.78, far * (0.28 + up * 0.5), side * far * 0.62);
+        aim(mc, at[0], -60.0 + car.type.height * 0.45, at[1], far * 0.7, far * (0.25 + up * 0.5), side * far * 0.55);
     }
 }

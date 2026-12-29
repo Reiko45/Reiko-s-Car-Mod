@@ -436,7 +436,7 @@ final class Bodywork {
         }
         List<Piece> out = new ArrayList<>();
         for (Piece piece : top) {
-            out.add(piece.with(bent.computeIfAbsent(piece.mesh + "/" + folds[0] + "," + folds[1], key -> {
+            out.add(piece.with(bent.computeIfAbsent(piece.mesh + "/" + out.size(), key -> {
                 PartMesh mesh = piece.mesh;
                 PartMesh.Maker made = new PartMesh.Maker(mesh);
                 for (int face = 0; face < mesh.faces; face++) {
