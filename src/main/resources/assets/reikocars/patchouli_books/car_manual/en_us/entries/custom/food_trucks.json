@@ -1,0 +1,64 @@
+{
+  "name": "Food Trucks",
+  "icon": "reikocars:burger",
+  "category": "reikocars:custom",
+  "sortnum": 27,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A food truck is a $(l:custom/campers)camper$(/l) with a $(l)serving counter$() in its right side. A $(l)menu board$() beside it writes itself, and there's a giant burger, taco or coffee for the roof.$(br2)Everything it sells comes out of its cupboards."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/food_truck.png"
+      ],
+      "border": true,
+      "text": "Lunch."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Fill the cupboards$(li)Park, and click $(k:key.use) on the counter to open up$(li)Click it again for the prices. Pick a food, type a price, and it's on the menu$(li)Sneak and click to close$(br2)A counter has room for four, six or nine things."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/food_truck_prices.png"
+      ],
+      "border": true,
+      "text": "Nine things on the menu."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Players$() click $(k:key.use) on the counter and pay with cash or by card, straight to you.$(br2)$(l)Villagers$() nearby walk over by day, one at a time, and each eats once or twice a day. They pay more for what fills them up more, and nothing that costs too much. The prices screen says what they'd pay."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/food_truck_coffee.png"
+      ],
+      "border": true,
+      "text": "Coffee first."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:burger",
+      "recipe2": "reikocars:hot_dog"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:taco",
+      "recipe2": "reikocars:pizza_slice"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fries",
+      "recipe2": "reikocars:fish_and_chips"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:donut",
+      "text": "$(l)Coffee$() is cocoa beans, roasted in any kitchen or smoker. A $(l)Coffee Bar$() does it three times as fast. It makes you quicker on your feet and at work for a minute and a half."
+    }
+  ]
+}

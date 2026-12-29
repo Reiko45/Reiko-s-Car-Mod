@@ -1566,6 +1566,40 @@ entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
          'route, it shows the name you gave the bus with a name tag'),
 ], sort=25)
 
+# -- Vans, trucks and buses to live in, or to sell lunch out of --
+
+entry('custom', 'campers', 'Campers', 'reikocars:bed_platform', [
+    text('Live in a ' + L('custom/building', 'custom car') + ' you built. You need somewhere to put a home:$(li)a $(l)van$(), with its own back on$(li)a $(l)pickup$(), hauler or day cab, '
+         'with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers and Food Trucks$() tab: a bed at the back, a kitchen '
+         'on the left, cupboards on the right.'),
+    image('campers_camp', 'Out for the weekend.'),
+    text(f'With empty hands, click {USE} on:$(li)the $(l)bed$() at night, parked, to sleep. You\'ll respawn beside it$(li)the $(l)kitchen$() or the $(l)cupboards$() to open them$(li)the '
+         f'$(l)awning$() to roll it out, with two chairs. Click a chair to sit. Sneak and click rolls it up$(br2)Drive off and it packs itself up.'),
+    image('campers_inside', 'Everything and the kitchen sink.'),
+    text('A $(l)kitchen$() cooks what a smoker does, on any furnace fuel, even on the road. Set it to $(l)keep cooking$() and it takes raw food and fuel from the cupboards, and '
+         'puts back what\'s done.$(br2)A Barrel Smoker does six at a time, slowly. Twin Fryers are the quickest.'),
+    image('campers_screen', 'Dinner\'s on.'),
+    text('Everything adds storage, and it\'s all one big cupboard.$(br2)$(l)Bunk Beds$() sleep two, where the roof\'s high enough.$(br2)A $(l)bus$() has room for one thing more: a '
+         '$(l)Diner Booth$() with two more seats, a $(l)Wood Stove$() that heals whoever\'s near while you\'re parked, or a $(l)Workbench$() to craft at.'),
+], sort=26)
+
+entry('custom', 'food_trucks', 'Food Trucks', 'reikocars:burger', [
+    text('A food truck is a ' + L('custom/campers', 'camper') + ' with a $(l)serving counter$() in its right side. A $(l)menu board$() beside it writes itself, and there\'s a giant '
+         'burger, taco or coffee for the roof.$(br2)Everything it sells comes out of its cupboards.'),
+    image('food_truck', 'Lunch.'),
+    text(f'$(li)Fill the cupboards$(li)Park, and click {USE} on the counter to open up$(li)Click it again for the prices. Pick a food, type a price, and it\'s on the menu$(li)Sneak and '
+         'click to close$(br2)A counter has room for four, six or nine things.'),
+    image('food_truck_prices', 'Nine things on the menu.'),
+    text(f'$(l)Players$() click {USE} on the counter and pay with cash or by card, straight to you.$(br2)$(l)Villagers$() nearby walk over by day, one at a time, and each eats once '
+         'or twice a day. They pay more for what fills them up more, and nothing that costs too much. The prices screen says what they\'d pay.'),
+    image('food_truck_coffee', 'Coffee first.'),
+    craft('burger', 'hot_dog'),
+    craft('taco', 'pizza_slice'),
+    craft('fries', 'fish_and_chips'),
+    craft('donut', t='$(l)Coffee$() is cocoa beans, roasted in any kitchen or smoker. A $(l)Coffee Bar$() does it three times as fast. It makes you quicker on your feet and at work for a '
+          'minute and a half.'),
+], sort=27)
+
 # -- Monster trucks, tracks, hulls and jets --
 
 entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [

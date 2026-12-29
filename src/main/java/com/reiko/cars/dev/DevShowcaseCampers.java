@@ -29,7 +29,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Campers and food trucks: ./gradlew runClient -Pshowcase=campers (or campers:looks, inside, parts, night, screens, sleep, villagers, road, hero). */
+/** Campers and food trucks: ./gradlew runClient -Pshowcase=campers (or campers:looks, parts, inside, screens, sleep, night, customers, kinds, road, hero). */
 final class DevShowcaseCampers {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -107,6 +107,7 @@ final class DevShowcaseCampers {
         t = wants("customers") ? customers(t) : t;
         t = wants("kinds") ? kinds(t) : t;
         t = wants("road") ? road(t) : t;
+        t = wants("hero") ? hero(t) : t;
         at(t + 2, mc -> mc.stop());
     }
 
@@ -208,6 +209,103 @@ final class DevShowcaseCampers {
             t += 56;
         }
         return t;
+    }
+
+    /** A row of food trucks at lunch, and a camp at sundown. */
+    private static int hero(int t) {
+        t = scene(t, 11600, 180.0F, new double[] {-6.6, 0.0, 7.2}, "taco_truck", "coffee_van", "burger_bus");
+        at(t + 1, mc -> {
+            aim(mc, 0.8, -58.8, -0.7, 9.8, 1.5, -2.6);
+            server(mc, player -> {
+                for (int i = 0; i < 3; i++) {
+                    Vec3 at = CARS.get(i).home().spots("customer").getFirst();
+                    for (int n = 0; n < 1 + i % 2; n++) {
+                        stand(player.serverLevel(), at.add(0.3 + n * 0.5, 0.0, i == 0 ? -0.7 : n * 1.0 + 0.4), 90.0F, i + n);
+                    }
+                }
+            });
+        });
+        at(t + 50, mc -> shot(mc, "campers_10_food_trucks"));
+        at(t + 51, mc -> aim(mc, 0.9, -58.6, CARS.getFirst().getZ() + 0.5, 3.5, 0.4, 2.3));
+        at(t + 60, mc -> shot(mc, "campers_11_taco_truck"));
+        t = scene(t + 61, 12700, 0.0F, new double[] {-3.4, 3.6}, "camper_van", "skoolie");
+        at(t + 1, mc -> {
+            aim(mc, 1.4, -59.0, -0.4, 6.6, 1.0, -4.2);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setBlockAndUpdate(new BlockPos(5, -60, 1), Blocks.CAMPFIRE.defaultBlockState());
+                stand(level, new Vec3(4.4, -60.0, 3.4), 200.0F, 1);
+                stand(level, new Vec3(6.4, -60.0, 3.2), 150.0F, 3);
+            });
+        });
+        at(t + 50, mc -> shot(mc, "campers_12_camp"));
+        at(t + 51, mc -> {
+            CustomCar bus = CARS.getLast();
+            Vec3 front = bus.home().spots("home_front").getFirst();
+            Vec3 back = bus.partPosition(PartSlot.BED);
+            Vec3 eye = front.add(0.0, 1.25, 0.0).add(front.subtract(back).normalize().multiply(0.4, 0.0, 0.4));
+            Vec3 way = eye.subtract(back.add(0.0, 0.2, 0.0));
+            aim(mc, back.x, back.y + 0.2, back.z, way.x + 0.25, way.y, way.z);
+        });
+        at(t + 60, mc -> shot(mc, "campers_13_inside"));
+        at(t + 61, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(60.0)).forEach(Villager::discard)));
+        return t + 63;
+    }
+
+    /** {@code ids} parked nose to tail along the edge of a clearing, all open. */
+    private static int scene(int t, long time, float yaw, double[] at, String... ids) {
+        t = row(t, time, 5.0, false);
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(60.0)).forEach(Villager::discard);
+            for (int x = -3; x <= 9; x++) {
+                for (int z = -14; z <= 14; z++) {
+                    if ((x * 7 + z * 13 + x * z) % 5 != 0 || x > 1 && x < 6) {
+                        level.setBlockAndUpdate(new BlockPos(x, -61, z), (yaw == 0.0F ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState());
+                    }
+                }
+            }
+            for (int[] tree : new int[][] {{-7, -13}, {-10, -8}, {-6, -3}, {-9, 1}, {-7, 6}, {-10, 10}, {-6, 14}, {-13, -4}, {-14, 5}}) {
+                spruce(level, tree[0], tree[1], 5 + Math.floorMod(tree[0] * 3 + tree[1], 4));
+            }
+            for (int i = 0; i < ids.length; i++) {
+                Examples.Wild home = Examples.home(ids[i]);
+                CustomCar car = custom(level, home.type(), home.build(), 0.0, at[i], yaw);
+                car.setColor(home.color());
+                CARS.add(car);
+                car.setOwner(player);
+                open(player, car);
+            }
+        }));
+        return t + 1;
+    }
+
+    private static void spruce(ServerLevel level, int x, int z, int high) {
+        for (int y = 0; y < high; y++) {
+            int reach = y < 1 ? 0 : y == high - 1 ? 1 : (high - y) % 2 == 0 ? 2 : 1;
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    if (Math.abs(dx) + Math.abs(dz) <= reach) {
+                        level.setBlock(new BlockPos(x + dx, -60 + y, z + dz), (dx == 0 && dz == 0 ? Blocks.SPRUCE_LOG : Blocks.SPRUCE_LEAVES).defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+        level.setBlock(new BlockPos(x, -60 + high, z), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
+    }
+
+    private static final List<net.minecraft.world.entity.npc.VillagerProfession> WORK = List.of(net.minecraft.world.entity.npc.VillagerProfession.FARMER,
+            net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, net.minecraft.world.entity.npc.VillagerProfession.MASON, net.minecraft.world.entity.npc.VillagerProfession.SHEPHERD);
+
+    private static Villager stand(ServerLevel level, Vec3 at, float yaw, int who) {
+        Villager villager = EntityType.VILLAGER.create(level);
+        villager.moveTo(at.x, at.y, at.z, yaw, 0.0F);
+        villager.setYBodyRot(yaw);
+        villager.setYHeadRot(yaw);
+        villager.setNoAi(true);
+        villager.setVillagerData(villager.getVillagerData().setProfession(WORK.get(who % WORK.size())));
+        level.addFreshEntity(villager);
+        return villager;
     }
 
     /** At the table in a bus, on the move. */

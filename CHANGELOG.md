@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.64.0
+
+- **Campers, built by hand.** Put a bed, a kitchen and cupboards in the back of a custom van, in a **box** behind a truck's cab, or down a
+  whole bus, and live in it. 39 new parts, on their own tab of the Parts Bench:
+  - Four **beds** you can sleep in, and wake up beside. Bunk Beds sleep two.
+  - Eight **kitchens**, from a Camp Stove to a Brick Pizza Oven. They cook on the road, up to six things at a time, and can be left to help
+    themselves to what's in the cupboards.
+  - Three **awnings** that roll out over chairs to sit in. Drive off, and it all packs itself up.
+  - For buses, a **Diner Booth** to ride in, a **Wood Stove** that keeps everyone near it well, or a **Workbench** to craft at.
+- **Food trucks.** A **serving counter** opens in the side, and whatever's in the cupboards is for sale at your prices, for cash or by card, to
+  other players. **Villagers** come over for lunch too, and pay for it.
+  - **Menu boards** that write themselves, the food standing out on the counter, and eight **giant foods** for the roof.
+  - Eight things to cook and sell: burgers, hot dogs, tacos, pizza, fries, fish and chips, doughnuts and coffee.
+- Six finished ones in the creative menu, five advancements (Van Life, Home Cooking, Happy Campers, Order Up and The First Dollar), two entries in the
+  Car Manual, and two settings: `foodTrucks.villagerCustomers` and `foodTrucks.villagerBudget`.
+- Things in a car's storage stay in the slots you put them in. Before, they moved up to the front when the world was loaded again.
+- Fuel tanks and nitrous bottles sit lower under vans, pickups and buses, clear of the floor.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,
