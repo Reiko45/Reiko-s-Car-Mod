@@ -821,7 +821,7 @@ entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [
          'safer. Much less, with boost, and a piston melts.$(br2)$(l)Boost$() and the $(l)rev limit$() go up too. The parts have to be up to it.'),
     text('Nobody can tell you what an engine wants. Change a little, and run it on ' + L('custom/dyno', 'the Dyno') + ': red along the bottom of the graph is knock.$(br2)When it does blow, the $(l)Log$() page has '
          'the last thing the computer saw. Fix the engine on a stand and try again.'),
-    text(f'$(l)Launch control:$() set it on the Limits page. Stopped, hold the gas and the brake together, and it holds the revs there. Let go of the brake.$(br2)$(l)Files:$() a laptop '
+    text(f'$(l)Launch control:$() set it on the Limits page. Shifting for yourself, stopped in first, hold the gas and the brake, and it holds the revs there. Let go of the brake.$(br2)$(l)Files:$() a laptop '
          'keeps eight tunes, to put in other cars. A map only suits the kind of engine it was made for.'),
 ], sort=4)
 

@@ -7238,7 +7238,7 @@
   "tune.reikocars.limits.limit.about": "Where it cuts the engine off. Turned too fast, valves and rods let go.",
   "tune.reikocars.limits.limit.over": "The parts in it are good for %s rpm.",
   "tune.reikocars.limits.launch": "Launch Control",
-  "tune.reikocars.limits.launch.about": "Hold the gas and the brake together and it holds the engine here, ready to go.",
+  "tune.reikocars.limits.launch.about": "Shifting for yourself, hold the gas and the brake, and it holds the engine here.",
   "tune.reikocars.limits.launch.needs": "This computer hasn't got it.",
   "tune.reikocars.gears.none": "There are no gears to show: put a gearbox in it first.",
   "tune.reikocars.gears.axes": "Revs x1000, by speed in %s",
