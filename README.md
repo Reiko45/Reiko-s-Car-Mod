@@ -66,6 +66,9 @@ Brush** and pull **pinstripes** along it by hand.
 **chrome stacks** up past the roof, drop in a 16-liter diesel, and haul a semi-trailer. A bus's doors **fold open** for whoever's waiting, its
 **stop arm** swings out, and the sign over the windshield says where it's going.
 
+**Tractors and combines** are built the same way: five frames, from a garden tractor to a combine harvester, and field tools up to nine blocks wide that work the
+real ground. **Plow** and **sow** a field, mow and **bale** hay, bring in the **harvest** and pour it into a trailer, or mow **stripes** in a lawn.
+
 And then there are the **wild builds**: a **monster truck** that drives over other cars and flattens them, **tank tracks**, half-tracks
 and snowcats, cars with a **hull** and a propeller that drive into the water and keep going, and a **jet engine** bolted to the back.
 
@@ -858,7 +861,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, and 3 [engine computers](#engine-computers).
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -1547,6 +1550,74 @@ cook as a [camper's kitchen](#campers-and-food-trucks) does, but only while they
 | Tool Drawers | | A workbench to craft at; two rows of storage |
 
 Five finished ones are in the creative menu: an Overlander, a Desert Rig, an Adventure Van, a River Runner and a Dirtbag Wagon.
+
+### Tractors and farm machines
+
+Custom tractors go together by hand, as [custom cars](#custom-cars) do, from the **Tractors** side of the Parts Bench. Ten finished machines and fifteen finished tools are in the
+creative menu.
+
+| Frame | Engine bay | What it's for |
+| --- | --- | --- |
+| Garden Tractor | 1 | Lawns, gardens and snow |
+| Row-Crop Tractor | 3 | Tall and narrow, with its front wheels apart or side by side |
+| Utility Tractor | 4 | Everything: it carries tools on a three-point hitch, with a loader in front |
+| Field Tractor | 5 | The widest tools, and any engine there is |
+| Combine Harvester | 5 | Harvesting five blocks wide. It drives with its front wheels and steers with its back ones |
+
+They take a car's engines (your own from the [Engine Stand](#building-an-engine) too), turbos, batteries, pumps and radiators, and have the rest to themselves: axles, gearboxes, stacks, noses, hoods,
+fenders, canopies, cabs, seats, lamps, weights, wheels and tires. [Paint](#the-paint-booth), [wraps](#your-own-wrap), [badges](#your-own-badge), dirt, dents, snow chains, the
+[Engine Hoist](#the-car-lift-and-the-engine-hoist) and [servicing](#servicing-by-hand) are as on any custom car. They're not for cutting up, and too big for a Car Lift. Old ones turn up as
+[wrecks](#junkyards-and-wrecks), in barns most of all.
+
+**Pull** is what counts: the horsepower that gets to the ground. The building panel shows it. **Lugged Tires** and **Rice Tires** bite, **Turf Tires** hardly do; **Front-Wheel Assist** (on a driven front
+axle), a **Pedal-Locked Differential**, weights and **dual wheels** add to it. Every tool takes so much for each block of its width, and the dashboard shows both. With too little you go slower, and
+under about a third of what it takes you **bog down**. A **Hydrostatic Drive** never does.
+
+**Hitching:** back up to a tool and press **G**. Then **tap G** to let it down or pick it up, and **hold G** to unhitch.
+
+| Key | What it does |
+| --- | --- |
+| **G** | Hitch; tap: the tool behind, up and down; hold: unhitch |
+| **V** | What's in front (blade, blower, loader or header), up and down; hold, with a loader: tip it out |
+| **B** | The mowing deck, up and down |
+| **U** | Unload: the combine's auger, a grass catcher, or a bale wagon |
+| **Y** | Auto-steer, with an **Auto-Steer Globe** on the roof: it holds the nearest of north, south, east and west till you steer |
+
+**Field tools** are built on frames of their own, like [trailers](#custom-trailers): a **Three-Point Toolbar** (three blocks wide; needs a three-point hitch), a **Drawn Toolbar** (five blocks, or nine with
+**Folding Wings**; any drawbar) or a **Field Machine Chassis** (one machine). They work each block they pass over once, at a steady pace, while somebody's driving.
+
+| Tool | What it does |
+| --- | --- |
+| Moldboard Plow | Grass, dirt, anything soft to farmland in one pass. One block in about 110 has something old in it. The heaviest work there is |
+| Disc Harrow | Dirt to farmland, quickly. Grass takes two passes |
+| Rotary Tiller | Anything soft to farmland in one pass, slowly |
+| Grain Drill | Sows every block, with the first seed in its hopper |
+| Row Planter | A row to each box: the hopper's first slots are the rows, left to right, and the rest are spare. An empty one leaves a gap |
+| Cage Roller, Spike Harrow | Go behind another tool. What's sown behind the roller comes up a stage ahead; the harrow clears tufts off, and turns coarse dirt and paths back to dirt |
+| Disc Mower | Lays grass, ferns and wheat down in swaths |
+| Wheel Rake | Rolls swaths into one row, and makes hay of cut grass at once |
+| Square Baler, Round Baler | A bale from every 9 of hay, straw or wheat, or a round one from every 36. Not from grass that's still green |
+| Bale Wagon | Scoops up the bales on its left as you drive by. **U** sets them down behind it, two wide and three high |
+| Fertilizer Spreader | Bone meal, nine blocks wide, one to every three blocks |
+| Field Sprayer | Water for dry farmland, nine blocks wide, and it puts out fires |
+| Box Blade | Shaves off bumps, fills hollows, and leaves a path |
+| Post Driver | A fence behind you, out of its hopper or your pockets |
+
+Mowers, tillers, balers, spreaders and sprayers are turned by the tractor: they need a **Tongue and Drive Shaft**.
+
+- **Hay:** cut grass dries in the sun, a few minutes for a thin swath and longer for a thick one, but not in the rain (`farming.hayDries`). Mown grass grows back (`farming.grassRegrows`). Meadow hay and straw have
+  bales of their own, which can be crafted too, and unrolled. Cows, sheep, horses and the like eat from a **round bale** set down near them, and have young, until there are 14 about (`farming.balesFeedAnimals`).
+- **Combines** need a **header**, a **thresher** and a **grain tank**. The **Grain Header** takes wheat, carrots, potatoes, beetroot, berries and other crops that are ripe, and leaves the rest. The **Row Header** cuts
+  sugar cane and bamboo so that they grow again. The **Melon Header** takes pumpkins and melons and leaves the vine. The auger pours into a trailer, a car's trunk or bed, or a chest beside you, and you
+  can drive on as it does. A **Straw Chute** leaves the straw in a row for a baler; a **Straw Chopper** spreads it, and the ground's better for it.
+- **Lawns:** a deck cuts three blocks wide and goes round flowers and crops. A **Striping Deck** leaves the lawn light going one way and dark coming back. A **Mulching Deck** leaves no clippings; the others' go in a
+  **Twin Bagger** (9 stacks) or a **Tipping Hopper** (18), or on the ground.
+- **In front:** a **Front Blade** clears snow three blocks wide, and a **Snow Blower** throws it six blocks to the side. A **Front Loader** digs up to 18 blocks of dirt, sand, gravel or snow, carries bales, and tips it all out where
+  it's pointing: in a heap, or into a trailer, a truck or a chest.
+- **Trampling:** only the hardest tires, **Cleated Steel Wheels** and **Rice Tires**, break crops they run over, and not under a **High-Clearance Rear Axle** (`farming.trampling`).
+
+`farming.fieldWork` turns off all work on the land. What a mower cuts, a combine takes and a baler picks up is in block tags (`reikocars:mown`, `tall_crops`, `gives_straw`, `vine_fruit`, `bales`), so a
+data pack can add other mods' crops. What the plow turns up is the loot table `reikocars:gameplay/plowed_up`.
 
 ### Cutting and welding
 
@@ -3067,7 +3138,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 191 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 202 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3261,6 +3332,17 @@ before it (or the one before that) is done.
 | Wound Up | Put an electric motor together on an Engine Stand | Block Party |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
+| Farm Strong (goal) | Build a custom tractor or a combine from the frame up | Built, Not Bought |
+| Field Day | Hitch a tool to a tractor, let it down and work a field with it | Some Assembly Required |
+| Wingspan (goal) | Work nine blocks at once | Field Day |
+| What Turned Up | Plow up something that somebody lost a long time ago | Field Day |
+| Make Hay | Tie up a bale with a Square Baler | Field Day |
+| On a Roll | Roll up a round bale | Make Hay |
+| Bring It In (goal) | Harvest a crop with a combine | Farm Strong |
+| Pouring It On | Empty a combine's grain tank through its auger | Bring It In |
+| Get Off My Lawn | Mow grass with a deck under a tractor | Some Assembly Required |
+| Earning Your Stripes (goal) | Mow 100 blocks of lawn in stripes without lifting the deck | Get Off My Lawn |
+| Heavy Bucket | Dig something up with a Front Loader | Some Assembly Required |
 
 A road trip is the blocks driven since getting in, until getting out (or logging out). Fleet Owner counts the cars
 that are yours, wherever they're parked (not rentals); cars you already own count when you log in. The advancements are
@@ -3276,6 +3358,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
 `bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
+`built_tractor`, `field_work`, `nine_wide`, `plowed_up`, `baled`, `round_bale`, `harvested`, `unloaded`, `mowed_lawn`, `striped_lawn`, `loader`,
 `sideways`, `drift`, `drift_links`, `doughnuts`, `crushed_car`, `car_crusher`, `amphibious`, `jet_car`, `jet_fast`) with an
 optional `min`, so a datapack can add its own.
 
@@ -3712,6 +3795,11 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.sirensScare` | `true` | Whether animals and villagers get out of the way of a custom car with its siren on |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
+| `farming.fieldWork` | `true` | Whether custom tractors, combines and what they pull work the ground: plow, sow, mow, bale, harvest and dig |
+| `farming.trampling` | `true` | Whether a tractor's hardest, narrowest wheels (cleated steel ones, and rice tires) break some of the crops they run over |
+| `farming.hayDries` | `true` | Whether cut grass left lying in the sun dries into hay by itself. (Raked up, it does at once) |
+| `farming.grassRegrows` | `8.0` | How long mown grass takes to grow again, in random ticks, on average: 1 is about a minute, 8 about nine |
+| `farming.balesFeedAnimals` | `true` | Whether animals near a round bale of hay or wheat eat from it, and have young, until there are 14 of them about |
 | `foodTrucks.villagerCustomers` | `true` | Whether villagers buy from food trucks that are open near them |
 | `foodTrucks.villagerBudget` | `0.6` | The most a villager pays for food, for each point of hunger it fills |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -3790,6 +3878,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
 ./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
 ./gradlew runClient -Pshowcase=dash       # dash screens in three cars and all their pages, a drive by the map, a crash on the dashcam, backing up, the key's screen, a lock and a steering column (or dash:cabin,big,tower,drive,cam,back,security; and dash:list,cars,bench,guide)
+./gradlew runClient -Pshowcase=farm       # custom tractors, the combine and every field tool, standing and at work, from the seat, what every car can have on them, and the pictures (or farm:frames,tools,soil,hay,grain,lawn,loader,eyes,blocks,bench,mods,hero; and =plow for one job)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
@@ -3946,6 +4035,8 @@ plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowride
 `tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included, and `custom_campers.py` what goes in campers and food trucks; the points where people lie, sit and stand among it are in `custom/Room.java`.
 `tools/custom/foods.py` draws the food. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
+`farm_*.py` draw the tractors, the combine and their tools, with their frames' sizes in `farm_dims.py`; `tools/custom/farmlist.py` is their table of parts, `tools/farm/assets.py` makes the swaths, bales and mown
+grass, `tools/farm/words.py` writes the farm's texts, and how what moves on them does is in `custom/FarmLeaves.java`.
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
 `custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
@@ -3988,6 +4079,7 @@ src/main/java/com/reiko/cars/
 ├── electric/             electric and hybrid custom cars: what a pack's modules add up to (PowerPack), what a hybrid's or a range extender's two halves can do (HybridStats), which of them is at work and braking that charges it (ElectricDrive), and the home chargers: the block, whose power it uses (HomeChargerBlockEntity) and its plug (HomeCharger). client/electric has the gauges, the sounds, the plug, cable and lights, and the charger's screen
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
+├── farm/                 custom tractors at work: what's on the tractor or the combine (FarmGear) and what it pulls (Implement), which blocks they pass over (Sweep) and what's done to them (Soil), ground that's been rolled (Seedbeds), and the blocks: swaths, mown grass and round bales. What's seen of it is client/farm
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── security/             keeping a custom car yours, and getting into one: alarms, immobilizers and remote starters (CarSecurity), the key's screen (Fob), whose cars can be broken into (Theft), LockPicking, Hotwiring, and what the dashcam saw (Incident)

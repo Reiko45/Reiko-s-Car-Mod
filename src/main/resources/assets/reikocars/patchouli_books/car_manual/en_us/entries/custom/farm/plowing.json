@@ -1,0 +1,36 @@
+{
+  "name": "Plowing and Sowing",
+  "icon": "reikocars:farm_tool_moldboard",
+  "category": "reikocars:custom/farm",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)To make farmland:$()$(li)A $(l)Moldboard Plow$() turns over anything soft in one go. It's heavy work, and sometimes turns up something old$(li)A $(l)Disc Harrow$() is quick, but grass takes it two passes$(li)A $(l)Rotary Tiller$() does it in one, slowly$(br2)What's sown behind a $(l)Cage Roller$() comes up a stage ahead."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_plow.png"
+      ],
+      "border": true,
+      "text": "Five blocks at a time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)To sow:$() put seed in the hopper; right-click it to open it.$(li)A $(l)Grain Drill$() sows every block, with the first seed it has$(li)A $(l)Row Planter$() has a box to a row: the first slots, left to right. Leave one empty for a gap, and melons have somewhere to grow$(br2)Seeds, carrots, potatoes, nether wart on soul sand: whatever would grow there."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/farm_plant.png"
+      ],
+      "border": true,
+      "text": "Three crops, side by side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)To help it along:$()$(li)A $(l)Fertilizer Spreader$() throws bone meal nine blocks wide, a pinch to every third block$(li)A $(l)Field Sprayer$() waters dry farmland, and puts out fires. Fill its tank with a bucket$(br2)Tractors don't trample what's growing, unless they're on $(l)Rice Tires$() or $(l)Cleated Steel Wheels$()."
+    }
+  ]
+}

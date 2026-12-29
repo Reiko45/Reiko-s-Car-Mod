@@ -236,6 +236,16 @@ CROPS = {
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),
+    'farm_all': ('farm_hero_all', 60, 100, 720, 440),  # -Pshowcase=farm:hero,grain,loader,eyes -PwindowSize=854x480
+    'farm_seat': ('farm_eyes_field_tractor_frame_1', 150, 40, 854, 480),
+    'farm_tools': ('farm_hero_tools', 80, 80, 760, 400),
+    'farm_plow': ('farm_work_hero_plow_2', 160, 90, 700, 440),
+    'farm_plant': ('farm_work_hero_plant_2', 110, 90, 690, 470),
+    'farm_hay': ('farm_work_hero_hay_1', 200, 20, 620, 440),
+    'farm_combine': ('farm_work_hero_combine_2', 210, 70, 690, 470),
+    'farm_unload': ('farm_unload_2', 205, 140, 625, 470),
+    'farm_lawn': ('farm_work_hero_lawn_1', 180, 60, 700, 440),
+    'farm_loader': ('farm_loader_load', 260, 130, 640, 330),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }

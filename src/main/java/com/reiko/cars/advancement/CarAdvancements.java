@@ -42,7 +42,7 @@ import java.util.UUID;
  * {@code metal_finish} (got a dent out with nothing but a hammer). For servicing custom cars: {@code serviced} (finished any job that was due),
  * {@code oil_change}, {@code oil_on_the_floor}, {@code belt_snapped}, {@code check_engine} (its light came on), {@code found_fault} (tested something
  * and it was bad), {@code fixed_fault} and {@code light_out} (cleared the codes with everything put right).
- * For tractors, combines and what they pull: {@code field_work} (blocks worked), {@code plowed_up} (found something under the grass), {@code nine_wide}
+ * For tractors, combines and what they pull: {@code built_tractor}, {@code field_work} (blocks worked), {@code plowed_up} (found something under the grass), {@code nine_wide}
  * (with a tool that wide), {@code overloaded} (bogged down), {@code baled}, {@code round_bale}, {@code harvested}, {@code unloaded} (a grain tank),
  * {@code loader}, {@code mowed_lawn} and {@code striped_lawn}.
  */
