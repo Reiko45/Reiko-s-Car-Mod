@@ -180,7 +180,10 @@ public final class Tents {
         float w = width(layout.frame);
         List<float[]> out = new ArrayList<>();
         switch (tent.id()) {
-            case "roofext_tent" -> out.add(bed(layout, piece, 3.0F * w - 1.6F - FEET, 4.3F, 0.1F, 1, 0, 1.0F));
+            case "roofext_tent" -> { // (across the car: on the narrowest there isn't quite room to stretch out)
+                float fit = Math.min(1.0F, (4.0F * w - 2.4F) / (HEAD + FEET));
+                out.add(bed(layout, piece, 3.0F * w - 1.6F - FEET * fit, 4.3F, 0.1F, 1, 0, fit));
+            }
             case "roofext_family" -> { // (two with their feet by the door, and one past their heads: on a narrow car they're a squeeze)
                 float fit = Math.min(0.88F, (4.0F * w - 2.4F) / (WIDE + HEAD + FEET));
                 float in = 0.8F - w;
