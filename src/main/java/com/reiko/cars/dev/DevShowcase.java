@@ -79,7 +79,7 @@ public final class DevShowcase {
      * and trailers, "bikes" for the motorcycles, "custombikes" for custom ones, "cars2" for the second wave of cars, "repair" for wear and the Repair
      * Bench, "false" for none.
      */
-    private static final String MODE = System.getProperty("reikocars.showcase", "false");
+    static final String MODE = System.getProperty("reikocars.showcase", "false");
     private static final boolean ENABLED = !MODE.equals("false");
     /** For a gallery: no hand or held item in view, no advancement toasts, no chat (-Pclean). */
     private static final boolean CLEAN = Boolean.getBoolean("reikocars.clean");
@@ -98,7 +98,7 @@ public final class DevShowcase {
     private DevShowcase() {
     }
 
-    private static void at(int time, Consumer<Minecraft> action) {
+    static void at(int time, Consumer<Minecraft> action) {
         STEPS.add(new Step(time, action));
     }
 
@@ -230,6 +230,8 @@ public final class DevShowcase {
             enginesScript();
         } else if (MODE.equals("dyno")) {
             dynoScript();
+        } else if (MODE.startsWith("moving")) {
+            DevShowcaseMoving.script();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
         } else if (MODE.startsWith("gearbox")) {
@@ -279,7 +281,7 @@ public final class DevShowcase {
         }
     }
 
-    private static void server(Minecraft minecraft, Consumer<ServerPlayer> action) {
+    static void server(Minecraft minecraft, Consumer<ServerPlayer> action) {
         MinecraftServer server = minecraft.getSingleplayerServer();
         java.util.UUID id = minecraft.player.getUUID();
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));
@@ -293,7 +295,7 @@ public final class DevShowcase {
         });
     }
 
-    private static void shot(Minecraft minecraft, String name) {
+    static void shot(Minecraft minecraft, String name) {
         Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(),
                 message -> ReikoCars.LOGGER.info("Showcase screenshot: {}", message.getString()));
     }
@@ -1052,7 +1054,7 @@ public final class DevShowcase {
         at(t + 5, mc -> mc.stop());
     }
 
-    private static void turnHead(Minecraft minecraft, float yaw, float pitch) {
+    static void turnHead(Minecraft minecraft, float yaw, float pitch) {
         minecraft.player.setYRot(yaw);
         minecraft.player.yRotO = yaw;
         minecraft.player.setXRot(pitch);
@@ -1064,7 +1066,7 @@ public final class DevShowcase {
     private static final int GALLERY_SPAN = 150;
 
     /** A camera at (dx, dy, dz) blocks from (tx, ty, tz), looking at it. */
-    private static void aim(Minecraft minecraft, double tx, double ty, double tz, double dx, double dy, double dz) {
+    static void aim(Minecraft minecraft, double tx, double ty, double tz, double dx, double dy, double dz) {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
         float pitch = (float) Math.toDegrees(Math.atan2(dy, horizontal));
@@ -1239,7 +1241,7 @@ public final class DevShowcase {
 
     // ---- a finished custom car on every frame, and one going together: ./gradlew runClient -Pshowcase=custom:sport_frame,stages ----
 
-    private static com.reiko.cars.custom.CustomCar custom(ServerLevel level, CarType type, com.reiko.cars.custom.Build build, double x, double z, float yaw) {
+    static com.reiko.cars.custom.CustomCar custom(ServerLevel level, CarType type, com.reiko.cars.custom.Build build, double x, double z, float yaw) {
         com.reiko.cars.custom.CustomCar car = (com.reiko.cars.custom.CustomCar) ModEntities.car(type).create(level);
         car.moveTo(x, -60.0, z, yaw, 0.0F);
         car.setBuild(build);
@@ -2857,7 +2859,7 @@ public final class DevShowcase {
         aim(minecraft, at.x, at.y, at.z, dx, dy, dz);
     }
 
-    private static void press(Minecraft minecraft, net.minecraft.client.KeyMapping key, boolean down) {
+    static void press(Minecraft minecraft, net.minecraft.client.KeyMapping key, boolean down) {
         if (down) {
             net.minecraft.client.KeyMapping.click(key.getKey());
         }

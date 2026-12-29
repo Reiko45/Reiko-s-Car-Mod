@@ -345,21 +345,6 @@ def lights_slant(m, f, q, x, y, w, h, z):
 
 
 @lamps
-def lights_popup(m, f, q, x, y, w, h, z):
-    """Raised out of the nose, on their arms."""
-    a, c = sorted((q * (x - w), q * (x + w)))
-    m.box("body", a, f.lo, z + 0.05, c, f.hi, z + 0.45, M.paint, name="headlight_panel")
-    m.box("lights", a + 0.3, f.lo + 0.3, z - 0.1, c - 0.3, f.lo + 1.0, z + 0.2, M.amber, name="turn_signal")
-    P.signal(m, q, a + 0.3, f.lo + 0.3, z - 0.1, c - 0.3, f.lo + 1.0, z + 0.2)
-    top, hh = f.nose + 0.1, 2.3
-    m.box("trim", a + 0.3, top - 0.6, z + 1.6, c - 0.3, top + hh, z + 2.8, M.black, name="headlight_pod")
-    m.box("body", a + 0.05, top + hh - 0.1, z + 1.3, c - 0.05, top + hh + 0.35, z + 4.2, M.paint_edged, rot=(5, 0, 0), name="headlight_lid")
-    m.box("lights", a + 0.5, top + 0.2, z + 1.4, c - 0.5, top + hh - 0.25, z + 1.8, M.lens((240, 245, 252), ribs=0.5, core=(255, 255, 255)), name="headlight")
-    m.box("trim", a + 0.2, top, z + 1.5, a + 0.5, top + hh, z + 3.6, M.black, name="headlight_pod")
-    m.box("trim", c - 0.5, top, z + 1.5, c - 0.2, top + hh, z + 3.6, M.black, name="headlight_pod")
-
-
-@lamps
 def lights_rally(m, f, q, x, y, w, h, z):
     """Big spots stood out on brackets, with stone guards."""
     housing(m, f, q, M.black, 0.1)

@@ -84,6 +84,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** How it's been set to sit (see {@link Stance#pack}); and its last hop: how many there have been, which way, and how hard. */
     private static final EntityDataAccessor<Integer> DATA_STANCE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** What's open on it (see {@link OpenState}). */
+    private static final EntityDataAccessor<Integer> DATA_OPEN = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -129,10 +131,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private float plowUp = -1.0F;
     private float plowUpO;
 
-    /** On a client: how far open its trunk is, 0 to 1, now and a tick ago. */
-    private float trunk;
-    private float trunkO;
-
+    private final OpenState open = new OpenState(this);
     private final Gearbox gearbox = new Gearbox();
     /** On a client: how fast its engine's turning, for the sound of it. */
     private final com.reiko.cars.sound.Revs revs = new com.reiko.cars.sound.Revs();
@@ -167,6 +166,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_GEARS, 0);
         builder.define(DATA_STANCE, 0);
         builder.define(DATA_HOP, 0);
+        builder.define(DATA_OPEN, 0);
         builder.define(DATA_SOUND, (byte) 0);
     }
 
@@ -197,6 +197,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             setNitrous(0.0F);
         }
         dropAddOns(build);
+        open.fit();
         for (int slot = storageRows() * 9; slot < bed().getContainerSize(); slot++) {
             ItemStack spilled = bed().removeItemNoUpdate(slot);
             if (!spilled.isEmpty()) {
@@ -512,7 +513,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public double braking() {
-        return stats().braking;
+        return stats().braking * (1.0 + open.brakes(displaySpeed()));
     }
 
     @Override
@@ -584,7 +585,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             case SNOW, ICE -> 1.0 + stats.snow * (stats.snow > 0.0 ? 0.35 : 1.0);
             default -> 1.0;
         };
-        return Math.max(0.3, wet) * Math.max(0.1, stance.footing()) * (1.0 + stats.downforce * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
+        return Math.max(0.3, wet) * Math.max(0.1, stance.footing()) * (1.0 + open.press(stats.downforce) * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
     }
 
     private static double sqr(double n) {
@@ -913,7 +914,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     /** On a client: how far open its trunk is, 0 to 1. */
     public float trunkOpen(float partialTick) {
-        return Mth.lerp(partialTick, trunkO, trunk);
+        return openings().of(Leaf.Opens.TRUNK, partialTick);
     }
 
     @Override
@@ -937,7 +938,36 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public boolean openTop() {
-        return !build().isCovered();
+        return open.isTopDown();
+    }
+
+    // ---- its doors, its top, headlights that hide and a wing that moves ----
+
+    @Override
+    public OpenState openings() {
+        return open;
+    }
+
+    int openFlags() {
+        return entityData.get(DATA_OPEN);
+    }
+
+    void setOpenFlags(int flags) {
+        entityData.set(DATA_OPEN, flags);
+    }
+
+    /** From outside, somebody opens or shuts what's in {@code slot}. */
+    void openPart(ServerPlayer player, PartSlot slot) {
+        if (!canBeUsedBy(player)) {
+            player.displayClientMessage(Component.translatable("car.reikocars.not_yours", ownerName()), true);
+        } else if (!isOnDyno()) {
+            open.use(player, slot);
+        }
+    }
+
+    @Override
+    protected boolean showsHeadlights() {
+        return open.isLightUp();
     }
 
     @Override
@@ -1458,6 +1488,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     @Override
     protected void afterDriving(double blocks) {
         moved = blocks;
+        open.tick(blocks);
         followGears(blocks);
         swing(false);
         if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
@@ -1666,6 +1697,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         float up = isPlowDown() ? 0.0F : 1.0F;
         plowUpO = plowUp < 0.0F ? up : plowUp;
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
+        open.clientTick();
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
         if (!own) {
             followGears(displaySpeed());
@@ -1678,8 +1710,6 @@ public final class CustomCar extends CarEntity implements Workpiece {
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }
         turnEngine();
-        trunkO = trunk;
-        trunk = Mth.approach(trunk, isShowing() ? 1.0F : 0.0F, 0.035F);
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
@@ -1901,6 +1931,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (entityData.get(DATA_STANCE) != 0) {
             tag.putInt("Stance", entityData.get(DATA_STANCE));
         }
+        if (openFlags() != 0) {
+            tag.putInt("Open", openFlags());
+        }
     }
 
     @Override
@@ -1920,5 +1953,6 @@ public final class CustomCar extends CarEntity implements Workpiece {
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
         setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));
         entityData.set(DATA_STANCE, tag.getInt("Stance"));
+        setOpenFlags(tag.getInt("Open"));
     }
 }

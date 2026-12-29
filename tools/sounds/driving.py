@@ -116,7 +116,40 @@ def hop():
     return soft(push + clank + heave + rattle + noise(t, 1500, 6000) * np.exp(-t / 0.05) * 0.25, 1.1) * fade(t, 0.001, 0.12)
 
 
-LOUD = {"gear_shift": 0.7, "gear_grind": 0.75, "stall": 0.85, "over_rev": 0.8, "air_up": 0.5, "air_out": 0.6, "pump_up": 0.6, "hop": 0.85}
+def door_open():
+    t = time(0.42)
+    latch = ring(t, 0.006, [(620, 0.6), (1510, 0.45), (2870, 0.2)], 0.012) + ring(t, 0.045, [(340, 0.6), (980, 0.35)], 0.02)
+    swing = noise(t, 220, 1100) * np.exp(-((t - 0.17) / 0.09) ** 2) * 0.22
+    stay = ring(t, 0.31, [(210, 0.35), (720, 0.2)], 0.016)
+    return latch + swing + stay
+
+
+def door_shut():
+    t = time(0.5)
+    thud = ring(t, 0.02, [(74, 1.0), (118, 0.8), (190, 0.4)], 0.05) + noise(t, 60, 620) * np.exp(-np.maximum(t - 0.02, 0) / 0.035) * (t > 0.02) * 0.8
+    latch = ring(t, 0.028, [(880, 0.3), (1940, 0.22)], 0.012) + ring(t, 0.06, [(1240, 0.16), (2650, 0.1)], 0.01)
+    glass = ring(t, 0.03, [(410, 0.12), (1320, 0.06)], 0.05)
+    return soft(thud * 1.2 + latch + glass) * fade(t, 0.004, 0.15)
+
+
+def servo():
+    t = time(0.42)
+    hz = 205 * np.clip(t / 0.06, 0.4, 1) + 30 * np.clip((t - 0.28) / 0.1, 0, 1)
+    whirr = 0.5 * np.sin(2 * np.pi * turning(hz)) + 0.35 * np.sin(2 * np.pi * turning(hz * 3.02)) + 0.3 * pulses(turning(hz * 0.5), 4.0)
+    return (whirr + noise(t, 900, 3600) * 0.2) * fade(t, 0.02, 0.1) + ring(t, 0.36, [(260, 0.8), (930, 0.45)], 0.016)
+
+
+def top_motor():
+    t = time(3.7)
+    load = 1 + 0.14 * np.sin(2 * np.pi * t / 3.7) - 0.1 * np.exp(-((t - 1.9) / 0.25) ** 2)
+    whine = pump(t, 58, 74, 0.35) * 0.55 + 0.25 * np.sin(2 * np.pi * turning(142 * load)) + 0.18 * np.sin(2 * np.pi * turning(431 * load))
+    cloth = noise(t, 260, 1500) * (np.exp(-((t - 1.2) / 0.3) ** 2) + np.exp(-((t - 2.5) / 0.35) ** 2)) * 0.22
+    clicks = ring(t, 0.02, [(420, 0.7), (1270, 0.4)], 0.016) + ring(t, 0.8, [(300, 0.4), (840, 0.25)], 0.02) + ring(t, 3.3, [(150, 0.9), (380, 0.55), (1050, 0.3)], 0.03)
+    return (whine + noise(t, 500, 2400) * 0.1) * np.clip(np.minimum(t / 0.1, (3.45 - t) / 0.25), 0, 1) + cloth + clicks
+
+
+LOUD = {"gear_shift": 0.7, "gear_grind": 0.75, "stall": 0.85, "over_rev": 0.8, "air_up": 0.5, "air_out": 0.6, "pump_up": 0.6, "hop": 0.85,
+        "door_open": 0.6, "door_shut": 0.75, "servo": 0.45, "top_motor": 0.5}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or LOUD:

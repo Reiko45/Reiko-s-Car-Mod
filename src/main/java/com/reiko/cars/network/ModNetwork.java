@@ -655,6 +655,18 @@ public final class ModNetwork {
                     custom.turnValve(player);
                 }
             }
+            case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom) {
+                    com.reiko.cars.custom.OpenState open = custom.openings();
+                    switch (payload.action()) {
+                        case CarActionPayload.DOOR -> open.door(player);
+                        case CarActionPayload.TOP -> open.key(player, com.reiko.cars.custom.Leaf.Opens.TOP);
+                        case CarActionPayload.WING -> open.key(player, com.reiko.cars.custom.Leaf.Opens.WING);
+                        case CarActionPayload.WINK -> open.wink(player);
+                        default -> open.key(player, com.reiko.cars.custom.Leaf.Opens.LIGHT_L);
+                    }
+                }
+            }
             case CarActionPayload.WHEELIE -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar && car.carType().isBike() && car.isEngineRunning()
                         && car.getControllingPassenger() == player) {

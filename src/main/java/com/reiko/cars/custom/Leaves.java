@@ -21,7 +21,8 @@ final class Leaves {
     static final int SCISSOR = 1;
     static final int BUTTERFLY = 2;
     static final int GULLWING = 3;
-    static final int SUICIDE = 4;
+    /** Hinged at the back: both doors of a car with two, and the back ones of one with four. */
+    static final int COACH = 4;
 
     private final Layout layout;
     /** The leaf of a whole piece; and of the faces on its first and second leaf bones, for each side or fold of it. */
@@ -146,7 +147,9 @@ final class Leaves {
         float middle = (front + back) / 2.0F;
         float belt = layout.frame.belt + layout.rise(middle);
         CustomPart hinges = layout.build.part(PartSlot.DOOR_HINGES);
-        int swing = hinges == null ? SWING : (int) hinges.stat("swing");
+        // (Some doors have hinges of their own that say.)
+        int swing = (int) (hinges == null ? piece.fitted.part() : hinges).stat("swing");
+        boolean fore = piece.slot == PartSlot.DOOR_FL || piece.slot == PartSlot.DOOR_FR;
         Opens what = Opens.door(piece.slot);
         float[] foot = {side * (out - 1.0F), belt, front + 0.4F};
         return new Leaf(what, null, false, switch (swing) {
@@ -174,7 +177,7 @@ final class Leaves {
                 };
             }
             default -> {
-                boolean behind = swing == SUICIDE;
+                boolean behind = swing == COACH && (hinges == null ? fore : !fore || !layout.frame.has(PartSlot.DOOR_RL));
                 float[] edge = {side * (out - 0.5F), belt, behind ? back - 0.4F : front + 0.4F};
                 yield (open, pose) -> Leaf.turn(pose, edge, (behind ? -side : side) * SWINGS * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F);
             }
@@ -204,7 +207,22 @@ final class Leaves {
         return any ? out : null;
     }
 
-    /** How steep the lid of a pod is when it's up. (The same as {@code POP} in custom_front.py.) */
+    /** The corner of {@code piece}'s first leaf that's furthest back. */
+    private float[] furthestBack(Piece piece) {
+        float[] at = new float[3];
+        float[] best = {0.0F, 0.0F, -Float.MAX_VALUE};
+        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+            if (piece.mesh.leaf(corner / 4) == 1) {
+                layout.corner(piece, corner / 4, corner % 4, at);
+                if (at[2] > best[2]) {
+                    best = new float[] {0.0F, at[1], at[2]};
+                }
+            }
+        }
+        return best;
+    }
+
+    /** How steep the lid of a pod is when it's up. (The same as {@code POP} in custom_moving.py.) */
     private static final float POP = 36.0F;
 
     /** (They're made as they are when they're up.) */
@@ -214,8 +232,8 @@ final class Leaves {
             return;
         }
         boolean shutters = piece.fitted.part().stat("shutters") > 0.0F;
-        // Pods tip back about the back edge of their lids, till those lie flat on the nose; shutters roll up over the lamps.
-        float[] edge = {0.0F, box[1][1] - (box[1][2] - box[0][2]) * (float) Math.tan(Math.toRadians(POP)), box[1][2]};
+        // Pods tip back about the back edge of their lids, till those lie along the nose; shutters roll up over the lamps.
+        float[] edge = furthestBack(piece);
         Leaf.Motion motion = shutters
                 ? (open, pose) -> pose.translate(0.0F, box[1][1], 0.0F).scale(1.0F, 1.0F - 0.94F * Leaf.ease(open, 0.0F, 1.0F), 1.0F).translate(0.0F, -box[1][1], 0.0F)
                 : (open, pose) -> Leaf.turn(pose, edge, -POP * (1.0F - Leaf.ease(open, 0.0F, 1.0F)), 1.0F, 0.0F, 0.0F);
@@ -235,16 +253,18 @@ final class Leaves {
         FrameKind frame = layout.frame;
         float slides = piece.fitted.part().stat("slides");
         if (slides > 0.0F) { // a sunroof: up at the back, and away over the roof
-            float back = box[1][2] - box[0][2];
+            float pane = box[1][2] - box[0][2];
+            float back = Math.clamp(frame.bulkhead + 1.0F - box[1][2], 0.0F, pane * 0.86F); // (no further than there's roof for)
+            float tilt = 3.0F + 7.0F * (1.0F - back / (pane * 0.86F));
             first.put(piece, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> {
-                pose.translate(0.0F, 0.55F * Leaf.ease(open, 0.0F, 0.3F), back * 0.86F * Leaf.ease(open, 0.2F, 1.0F));
-                Leaf.turn(pose, new float[] {0.0F, box[1][1], box[1][2]}, 3.0F * Leaf.ease(open, 0.0F, 0.3F), 1.0F, 0.0F, 0.0F);
+                pose.translate(0.0F, 0.55F * Leaf.ease(open, 0.0F, 0.3F), back * Leaf.ease(open, 0.2F, 1.0F));
+                Leaf.turn(pose, new float[] {0.0F, box[1][1], box[1][2]}, tilt * Leaf.ease(open, 0.0F, 0.3F), 1.0F, 0.0F, 0.0F);
             })});
             return;
         }
         float belt = frame.belt + layout.rise(frame.bulkhead);
         if (piece.fitted.part().stat("flips") > 0.0F) { // right over, to lie on its back behind
-            float over = (box[1][1] + frame.deck + layout.rise(frame.tail) + 1.2F) / 2.0F;
+            float over = (box[1][1] + belt + 1.0F) / 2.0F; // (the same sum as roof_flip's in custom_moving.py)
             float[] arm = {0.0F, over, frame.bulkhead + 1.0F};
             first.put(piece, new Leaf[] {new Leaf(Opens.TOP, null, false, (open, pose) -> Leaf.turn(pose, arm, 180.0F * Leaf.ease(open, WINDOWS, 1.0F), 1.0F, 0.0F, 0.0F))});
             return;
@@ -286,7 +306,7 @@ final class Leaves {
         }
     }
 
-    /** How many folds a top has: as many as it takes for each to be about 5.5 pixels long, and an even number. (The same sum as {@code folds} in custom_cabin.py.) */
+    /** How many folds a top has: as many as it takes for each to be about 5.5 pixels long, and an even number. (The same sum as {@code folds} in custom_moving.py.) */
     private int folds(PartMesh mesh) {
         float from = Float.MAX_VALUE;
         float to = -Float.MAX_VALUE;

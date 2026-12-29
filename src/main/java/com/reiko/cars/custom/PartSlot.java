@@ -197,7 +197,7 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);

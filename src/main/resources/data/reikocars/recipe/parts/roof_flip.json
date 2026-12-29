@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 5
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 2
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:roof_flip"
+  }
+}
