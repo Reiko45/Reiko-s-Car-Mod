@@ -128,7 +128,7 @@ CROPS = {
     'paint_screen': ('booth_screen_shift', 90, 26, 764, 454),
     'paint_finishes': ('paint_lineup', 130, 130, 700, 420),
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
-    'parts_bench': ('bench_02_frames', 124, 14, 730, 466),
+    'parts_bench': ('bench_02_frames', 106, 14, 748, 466),
     'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
     'drift': ('drift_drive_160', 242, 82, 594, 434),  # -Pshowcase=drift
     'doughnuts': ('drift_doughnuts_90', 140, 100, 640, 434),

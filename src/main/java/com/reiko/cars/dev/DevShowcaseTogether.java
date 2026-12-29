@@ -92,7 +92,7 @@ final class DevShowcaseTogether {
                 for (int i = 0; i < cars.length; i++) {
                     CustomCar car = custom(level, cars[i].type, cars[i].build, (i - (cars.length - 1) / 2.0) * apart, 0.5, 180.0F);
                     car.setColor(cars[i].color);
-                    if (stripes != null) {
+                    if (stripes != null && stripes[i] != null) {
                         car.setStripes(Examples.stripes(stripes[i]));
                     }
                     CARS.add(car);
@@ -168,6 +168,31 @@ final class DevShowcaseTogether {
                 at(t + 8, mc -> shot(mc, "mix_inside_" + n));
                 t += 9;
             }
+        }
+        if (only.contains("hero")) {
+            One[] duty = {
+                    rod("t_bucket", "bucket brigade", "", "pumper_skid gun_bumper siren_hand graphics_fire"),
+                    plain(CarType.HIGHBOY_FRAME, "patrol", "", "lightbar_patrol siren_rumbler radar_plates graphics_police bumper_front_push"),
+                    plain(CarType.LOWRIDER_FRAME, "sled", "", "lightbar_vee siren_two_tone rescue_first_aid graphics_rescue"),
+                    rod("lead_sled", "patrol sled", "", "lightbar_visor siren_growler radar_gun graphics_police"),
+            };
+            t = row(t, duty, new String[] {"t_bucket", null, null, null}, 3.3, false) + 14;
+            at(t, mc -> aim(mc, 0.1, -59.7, -0.4, -2.4, 1.2, -6.0));
+            at(t + 10, mc -> shot(mc, "mix_hero_duty"));
+            t += 12;
+            Examples.Wild van = Examples.home("camper_van");
+            Examples.Wild taco = Examples.home("taco_truck");
+            One[] homes = {
+                    mix("hybrid tacos", taco.type(), taco.build(), taco.color(), "HOOD", "hood_louvered assist_hubs hybrid_lithium graphics_tow tire_snow"),
+                    mix("electric van", van.type(), van.build(), van.color(), "HOOD INTAKE EXHAUST IGNITION ALTERNATOR ENGINE FUEL_TANK TRANSMISSION",
+                            "engine_electric_dual transmission_single pack_floor bms_smart module_lithium port_fast climate_auto wiper_winter rescue_first_aid hood_cowl"),
+                    rod("lakes_roadster", "electric", "INTAKE EXHAUST IGNITION ALTERNATOR RADIATOR HOOD ENGINE FUEL_TANK TRANSMISSION",
+                            "engine_electric_dual transmission_single pack_skateboard bms_race module_race cooler_plate port_ring"),
+            };
+            t = row(t, homes, new String[] {null, null, "lakes_roadster"}, 3.9, false) + 14;
+            at(t, mc -> aim(mc, -0.2, -59.4, -0.4, 2.2, 1.3, -5.6));
+            at(t + 10, mc -> shot(mc, "mix_hero_electric"));
+            t += 12;
         }
         if (only.contains("up")) { // the ornaments, with the hoods up
             One[] up = {plain(CarType.LOWRIDER_FRAME, "sled", "", "graphics_rescue"), rod("lead_sled", "patrol sled", "", "graphics_police"), rod("deuce_coupe", "coupe", "HOOD", "hood_louvered horn_air graphics_tow")};

@@ -448,6 +448,7 @@ final class DevShowcaseCampers {
             t = row(t, 13500, 5.0, false, Shown.of(Examples.home(id)));
             at(t + 20, mc -> server(mc, player -> {
                 player.moveTo(car().bedDoor());
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 400, 0, false, false));
                 Assembly.act(player, car(), CustomCarActionPayload.USE, PartSlot.BED);
             }));
             at(t + 40, mc -> shot(mc, "campers_05_" + id + "_in_bed"));

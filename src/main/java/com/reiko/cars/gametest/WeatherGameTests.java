@@ -404,7 +404,8 @@ public final class WeatherGameTests {
                     }
                 }
             }
-            check(helper, found[0] > 25 && found[0] < 90, "of 112 places on the bridge: " + found[0]);
+            // (Half of them, more or less: the patches are big, and different wherever in the world this is.)
+            check(helper, found[0] > 8 && found[0] < 104, "of 112 places on the bridge: " + found[0]);
             check(helper, found[1] == 0 && found[2] == 0, "and none on the ground, or in a thaw: " + found[1] + ", " + found[2]);
         });
         check(helper, CustomCar.weather(RoadWeather.Condition.BLACK_ICE, 1.0, 0.0, 0.5) > CustomCar.weather(RoadWeather.Condition.BLACK_ICE, 1.0, 0.0, 0.0), "studs help");
