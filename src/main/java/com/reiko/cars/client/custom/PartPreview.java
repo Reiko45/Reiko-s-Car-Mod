@@ -149,7 +149,7 @@ public final class PartPreview {
         float scale;
         float along;
         if (lathe) {
-            int axle = axle(shape);
+            int axle = part.kind() == com.reiko.cars.custom.PartKind.RIM ? 0 : axle(shape);
             float round = (float) Math.hypot(size[(axle + 1) % 3], size[(axle + 2) % 3]);
             scale = Math.min(length / size[axle], across / round);
             along = size[axle] * scale;
@@ -159,6 +159,12 @@ public final class PartPreview {
             } else if (axle == 2) {
                 pose.mulPose(Axis.YP.rotationDegrees(90.0F));
             }
+        } else if (part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+            // Lying on its back.
+            scale = Math.min(Math.min(length / size[2], across / size[2]), high / size[0]);
+            along = size[2] * scale;
+            pose.translate(0.0F, size[0] * scale / 2.0F, 0.0F);
+            pose.mulPose(Axis.ZP.rotationDegrees(-90.0F));
         } else {
             boolean turned = size[2] > size[0];
             float x = turned ? size[2] : size[0];

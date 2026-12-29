@@ -50,6 +50,10 @@
     "reikocars:air_compressor",
     "reikocars:storage_lift",
     "reikocars:home_charger",
-    "reikocars:fast_charger"
+    "reikocars:fast_charger",
+    "reikocars:wheel_foundry",
+    "reikocars:tire_press",
+    "reikocars:tire_machine",
+    "reikocars:wheel_balancer"
   ]
 }

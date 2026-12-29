@@ -17,7 +17,7 @@ public final class BlankItem extends Item {
     public Component getName(ItemStack stack) {
         Blank blank = Blank.of(stack);
         return blank == null ? super.getName(stack)
-                : Component.translatable(blank.next() == null ? "item.reikocars.machinist_blank.unmarked" : "item.reikocars.machinist_blank.of", blank.finished().getHoverName());
+                : Component.translatable(blank.next() == null ? "item.reikocars.machinist_blank.unmarked" : blank.isCast() ? "item.reikocars.machinist_blank.casting" : "item.reikocars.machinist_blank.of", blank.finished().getHoverName());
     }
 
     @Override
@@ -28,6 +28,9 @@ public final class BlankItem extends Item {
             return;
         }
         List<Operation> steps = blank.steps();
+        if (blank.isCast()) {
+            tooltip.add(Component.translatable("item.reikocars.machinist_blank.cast", blank.cast()).withStyle(ChatFormatting.GREEN));
+        }
         for (int i = 0; i < steps.size(); i++) {
             Operation step = steps.get(i);
             if (i < blank.scores().size()) {

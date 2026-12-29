@@ -1,6 +1,7 @@
 package com.reiko.cars.wheels;
 
 import com.reiko.cars.custom.CustomPart;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -8,6 +9,7 @@ import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -65,8 +67,10 @@ public record RimDesign(Spokes spokes, int count, int width, int depth, int curv
 
     /** What it's poured from. */
     public enum Metal {
-        STEEL(1.0F, 0xB9BDC6, 0x3E434C, 1.0F, 4.0F), ALUMINUM(0.6F, 0xE3E6EB, 0xB4B9C1, 0.75F, 8.0F), MAGNESIUM(0.4F, 0xCFC5AE, 0x9A907B, 0.45F, 16.0F),
-        COPPER(1.15F, 0xF0A07A, 0xC27A58, 0.6F, 7.0F), GOLD(1.9F, 0xFFDF6E, 0xE0B23C, 0.35F, 30.0F);
+        STEEL(1.0F, 0xB9BDC6, 0x3E434C, 1.0F, 4.0F, 1.09F, 1.2F), ALUMINUM(0.6F, 0xE3E6EB, 0xB4B9C1, 0.75F, 8.0F, 1.07F, 1.23F),
+        /** (Which burns, if it's let get much hotter than that.) */
+        MAGNESIUM(0.4F, 0xCFC5AE, 0x9A907B, 0.45F, 16.0F, 1.07F, 1.155F),
+        COPPER(1.15F, 0xF0A07A, 0xC27A58, 0.6F, 7.0F, 1.08F, 1.2F), GOLD(1.9F, 0xFFDF6E, 0xE0B23C, 0.35F, 30.0F, 1.06F, 1.17F);
 
         /** What it weighs, against steel. */
         public final float heavy;
@@ -77,13 +81,18 @@ public record RimDesign(Spokes spokes, int count, int width, int depth, int curv
         public final float tough;
         /** What there is in one is worth, in dollars. */
         final float worth;
+        /** How hot it pours best, from and to: 1 is just melted. */
+        final float low;
+        final float high;
 
-        Metal(float heavy, int shine, int raw, float tough, float worth) {
+        Metal(float heavy, int shine, int raw, float tough, float worth, float low, float high) {
             this.heavy = heavy;
             this.shine = shine;
             this.raw = raw;
             this.tough = tough;
             this.worth = worth;
+            this.low = low;
+            this.high = high;
         }
 
         public Component displayName() {
@@ -159,6 +168,24 @@ public record RimDesign(Spokes spokes, int count, int width, int depth, int curv
         }
         return new RimDesign(Spokes.values()[spokes], (int) (all >> 4 & 15) + FEWEST, (int) (all >> 8 & 7), (int) (all >> 11 & 7), (int) (all >> 14 & 7) - 2, Size.byIndex(size),
                 Lip.values()[lip], Cap.values()[cap], Metal.values()[metal], Face.values()[face], DyeColor.byId((int) (all >> 29 & 15)));
+    }
+
+    @Override
+    public List<SizedIngredient> materials() {
+        int more = size == Size.BIG ? 1 : 0;
+        List<SizedIngredient> out = new ArrayList<>(switch (metal) {
+            case STEEL -> List.of(WheelDesign.some("c:ingots/iron", 4 + more));
+            case ALUMINUM -> List.of(WheelDesign.some("c:ingots/iron", 3 + more), WheelDesign.some("c:gems/quartz", 2));
+            case MAGNESIUM -> List.of(WheelDesign.some("c:ingots/iron", 3 + more), WheelDesign.some("c:gems/quartz", 2), WheelDesign.some("c:dusts/glowstone", 2));
+            case COPPER -> List.of(WheelDesign.some("c:ingots/copper", 6 + more));
+            case GOLD -> List.of(WheelDesign.some("c:ingots/gold", 5 + more));
+        });
+        if (lip == Lip.BEADLOCK) {
+            out.add(WheelDesign.some("c:nuggets/iron", 8));
+        }
+        out.add(WheelDesign.some("minecraft:coals", metal == Metal.STEEL ? 2 : 1));
+        out.add(WheelDesign.some("minecraft:smelts_to_glass", 2)); // (its mold's made of sand)
+        return out;
     }
 
     /** How much of its face is metal, 0 to 1. */

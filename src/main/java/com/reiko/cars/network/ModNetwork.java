@@ -73,6 +73,7 @@ public final class ModNetwork {
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
+        registrar.playToServer(WheelMakingPayload.TYPE, WheelMakingPayload.STREAM_CODEC, ModNetwork::handleWheelMaking);
         registrar.playToServer(SewPayload.TYPE, SewPayload.STREAM_CODEC, ModNetwork::handleSewing);
         registrar.playToServer(PaintBoothPayload.TYPE, PaintBoothPayload.STREAM_CODEC, ModNetwork::handlePaintBooth);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
@@ -898,6 +899,12 @@ public final class ModNetwork {
 
     private static void handleMachining(MachiningPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.machining.MachineMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleWheelMaking(WheelMakingPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.wheels.WheelMenu menu) {
             menu.act(player, payload);
         }
     }

@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/wheel_balancer",
+    "particle": "reikocars:block/wheel_balancer"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.72,
+        -2.05,
+        0.0
+      ],
+      "scale": [
+        0.581,
+        0.581,
+        0.581
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.03,
+        2.21,
+        -0.01
+      ],
+      "scale": [
+        0.214,
+        0.214,
+        0.214
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.07,
+        -1.8,
+        -0.01
+      ],
+      "scale": [
+        0.489,
+        0.489,
+        0.489
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.04,
+        2.17,
+        -1.14
+      ],
+      "scale": [
+        0.321,
+        0.321,
+        0.321
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.04,
+        -1.26,
+        0.03
+      ],
+      "scale": [
+        0.342,
+        0.342,
+        0.342
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.04,
+        -1.26,
+        -0.03
+      ],
+      "scale": [
+        0.342,
+        0.342,
+        0.342
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/wheel_balancer.obj",
+  "render_type": "minecraft:cutout"
+}

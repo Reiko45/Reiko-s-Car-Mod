@@ -5,12 +5,17 @@ import com.mojang.serialization.DataResult;
 import com.reiko.cars.custom.CustomPart;
 import io.netty.buffer.ByteBuf;
 import java.util.Base64;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.zip.CRC32;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -50,6 +55,14 @@ public sealed interface WheelDesign permits RimDesign, TireDesign {
     }
 
     byte[] bytes();
+
+    /** What it takes to make one. */
+    List<SizedIngredient> materials();
+
+    /** {@code count} of what's in the tag {@code tag}. */
+    static SizedIngredient some(String tag, int count) {
+        return SizedIngredient.of(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag)), count);
+    }
 
     /** "Aluminum Twin-Spoke Rim", or "GRIPPY Tire", for one with that on its side. */
     Component displayName();

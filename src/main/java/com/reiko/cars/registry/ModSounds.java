@@ -133,6 +133,17 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> DECK_MOVE = register("car.deck_move");
 
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
+    // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
+    public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
+    public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");
+    public static final Supplier<SoundEvent> WHEEL_STEAM = register("wheels.steam");
+    public static final Supplier<SoundEvent> WHEEL_TURN = register("wheels.turn");
+    public static final Supplier<SoundEvent> WHEEL_SPIN = register("wheels.spin");
+    public static final Supplier<SoundEvent> TIRE_BEAD = register("wheels.bead");
+    public static final Supplier<SoundEvent> TIRE_AIR = register("wheels.air");
+    public static final Supplier<SoundEvent> TIRE_HISS = register("wheels.hiss");
+    public static final Supplier<SoundEvent> TIRE_BURST = register("wheels.burst");
+    public static final Supplier<SoundEvent> WEIGHT_CLIP = register("wheels.clip");
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
 
     private ModSounds() {

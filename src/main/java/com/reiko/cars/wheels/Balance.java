@@ -4,7 +4,9 @@ import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.Workmanship;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -31,6 +33,23 @@ public final class Balance {
     /** The setting of a rim in a wheel that's {@code grams} out. */
     public static int setting(int grams) {
         return tidy(1 + Math.round((float) Math.max(0, grams) / STEP));
+    }
+
+    /** How far out one's come that's just been put together: chance, and how true its rim and its tire were made. */
+    public static int fresh(RandomSource random, Workmanship rim, Workmanship tire) {
+        float crooked = (off(rim) + off(tire)) / 2.0F;
+        return Mth.clamp(Math.round((25.0F + random.nextFloat() * 65.0F) * crooked / STEP) * STEP, 10, WORST);
+    }
+
+    private static float off(Workmanship level) {
+        return switch (level) {
+            case ROUGH -> 1.3F;
+            case SOUND -> 1.0F;
+            case GOOD -> 0.85F;
+            case FINE -> 0.7F;
+            case PRECISION -> 0.55F;
+            case MASTERPIECE -> 0.4F;
+        };
     }
 
     /** Whether it was put together on a Tire Machine, and comes off the car in one piece. */

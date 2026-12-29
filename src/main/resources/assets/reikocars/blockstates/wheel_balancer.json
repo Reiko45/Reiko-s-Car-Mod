@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/wheel_balancer"
+    },
+    "facing=east": {
+      "model": "reikocars:block/wheel_balancer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/wheel_balancer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/wheel_balancer",
+      "y": 270
+    }
+  }
+}

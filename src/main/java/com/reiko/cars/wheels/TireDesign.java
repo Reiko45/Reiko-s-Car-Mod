@@ -4,6 +4,7 @@ import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.tuning.Upgrades;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,21 +28,24 @@ public record TireDesign(TreadPattern tread, Rubber rubber, Depth depth, int wid
 
     /** What's mixed into it. */
     public enum Rubber {
-        EVERYDAY(0.0F, 0.0F, 0.0F, 1.0F, 4.0F), SOFT(0.07F, 0.02F, -0.02F, 1.5F, 5.0F), HARD(-0.07F, -0.04F, -0.04F, 0.6F, 4.0F), WINTER(-0.04F, 0.03F, 0.16F, 1.25F, 5.0F),
-        RACE(0.14F, -0.06F, -0.15F, 2.4F, 8.0F);
+        EVERYDAY(0.0F, 0.0F, 0.0F, 1.0F, 4.0F, 0.1F), SOFT(0.07F, 0.02F, -0.02F, 1.5F, 5.0F, 0.08F), HARD(-0.07F, -0.04F, -0.04F, 0.6F, 4.0F, 0.11F),
+        WINTER(-0.04F, 0.03F, 0.16F, 1.25F, 5.0F, 0.08F), RACE(0.14F, -0.06F, -0.15F, 2.4F, 8.0F, 0.06F);
 
         final float grip;
         final float wet;
         final float snow;
         final float wear;
         final float worth;
+        /** How far from just right the heat can be when it's cured. */
+        final float easy;
 
-        Rubber(float grip, float wet, float snow, float wear, float worth) {
+        Rubber(float grip, float wet, float snow, float wear, float worth, float easy) {
             this.grip = grip;
             this.wet = wet;
             this.snow = snow;
             this.wear = wear;
             this.worth = worth;
+            this.easy = easy;
         }
 
         public Component displayName() {
@@ -126,6 +132,33 @@ public record TireDesign(TreadPattern tread, Rubber rubber, Depth depth, int wid
         }
         return new TireDesign(TreadPattern.of(bytes), Rubber.values()[a & 7], Depth.values()[a >> 3 & 3], a >> 5 & 3, Size.byIndex(b & 3), a > 127, Wall.values()[b >> 2],
                 new String(bytes, TreadPattern.BYTES + 2, bytes.length - TreadPattern.BYTES - 2, StandardCharsets.US_ASCII));
+    }
+
+    @Override
+    public List<SizedIngredient> materials() {
+        List<SizedIngredient> out = new ArrayList<>();
+        out.add(SizedIngredient.of(Items.DRIED_KELP, 2 + width + depth.ordinal()));
+        out.add(WheelDesign.some("c:dyes/black", 1));
+        switch (rubber) {
+            case SOFT -> out.add(WheelDesign.some("c:slime_balls", 1));
+            case HARD -> out.add(WheelDesign.some("minecraft:coals", 1));
+            case WINTER -> out.add(WheelDesign.some("minecraft:smelts_to_glass", 1));
+            case RACE -> out.add(WheelDesign.some("c:slime_balls", 2));
+            default -> {
+            }
+        }
+        if (studs) {
+            out.add(WheelDesign.some("c:nuggets/iron", 8));
+        }
+        switch (wall) {
+            case LETTERS, WHITEWALL -> out.add(WheelDesign.some("c:dyes/white", 1));
+            case GOLD -> out.add(WheelDesign.some("c:dyes/yellow", 1));
+            case RED_LINE -> out.add(WheelDesign.some("c:dyes/red", 1));
+            case BLUE_LINE -> out.add(WheelDesign.some("c:dyes/blue", 1));
+            default -> {
+            }
+        }
+        return out;
     }
 
     /** How wide it is, against one off the bench. */

@@ -226,6 +226,11 @@ public final class TreadPattern {
             this.pattern = drawn(shape);
         }
 
+        /** Whether {@code pattern} is one of these. */
+        public static boolean has(TreadPattern pattern) {
+            return java.util.Arrays.stream(values()).anyMatch(preset -> preset.pattern.equals(pattern));
+        }
+
         public Component displayName() {
             return Component.translatable("wheels.reikocars.tread." + name().toLowerCase(Locale.ROOT));
         }

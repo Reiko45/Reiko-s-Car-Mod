@@ -103,6 +103,8 @@ public record Operation(String id, Machine machine, Look look) {
             case PACK_COOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
             case ASSIST_MOTOR -> List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
             case GENERATOR -> List.of(mill("cylinders", Look.BORE), lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
+            // (A rim that's been cast at a Wheel Foundry; nobody makes the others this way.)
+            case RIM -> List.of(lathe("barrel", Look.TURN), mill("spokes", Look.CURVE), mill("lug_holes", Look.BORE));
             case AXLE -> List.of(lathe("hubs", Look.TURN), mill("bearings", Look.BORE));
             case ROLLERS -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH), mill("beams", Look.CURVE));
             case WATER_DRIVE -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE));

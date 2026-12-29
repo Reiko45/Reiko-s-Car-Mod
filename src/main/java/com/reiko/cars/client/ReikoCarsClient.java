@@ -121,6 +121,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         modBus.addListener(ReikoCarsClient::registerItemProperties);
         modBus.addListener(com.reiko.cars.client.machining.MachineRenderer::registerModels);
+        modBus.addListener(com.reiko.cars.client.wheels.WheelStandRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.lift.CarLiftRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.lift.StorageLiftRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.hoist.EngineHoistRenderer::registerModels);
@@ -268,6 +269,8 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.TIRE_MACHINE.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.WHEEL_BALANCER.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.STORAGE_LIFT.get(), com.reiko.cars.client.lift.StorageLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.KEY_RACK.get(), com.reiko.cars.client.keyrack.KeyRackRenderer::new);
@@ -294,6 +297,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
+        event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
@@ -364,6 +368,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wheel_shop"), com.reiko.cars.client.wheels.WheelHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
