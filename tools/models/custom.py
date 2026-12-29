@@ -32,7 +32,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint")  # numbered in this order in the files
@@ -190,6 +190,9 @@ def variants(kind):
     if kind in ("trailer", "tball", "tfifth", "taxles"):
         import custom_trailers
         return {"trailer": custom_trailers.TRAILERS, "tball": custom_trailers.TBALL, "tfifth": custom_trailers.TFIFTH, "taxles": custom_trailers.TAXLES}[kind]
+    if kind == "ready":
+        import restomods
+        return {id: id for id in restomods.TYPES}
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},

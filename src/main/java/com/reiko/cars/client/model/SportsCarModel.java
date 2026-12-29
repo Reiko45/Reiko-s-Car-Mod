@@ -250,99 +250,75 @@ public final class SportsCarModel {
         body.addOrReplaceChild("r89", CubeListBuilder.create()
             .texOffs(190, 61).addBox(-4.2182F, -2.8034F, 0.0F, 8.8023F, 5.6092F, 0.0F, N), PartPose.offsetAndRotation(4.2F, -8.75F, -24.7F, -1.2983F, -0.0003F, 0.0237F));
         body.addOrReplaceChild("r90", CubeListBuilder.create()
-            .texOffs(83, 73).addBox(-2.5796F, -2.2142F, 0.0F, 5.1998F, 4.1734F, 0.0F, N), PartPose.offsetAndRotation(-10.3F, -10.725F, -19.5F, -0.1036F, -1.3563F, -1.0582F));
-        body.addOrReplaceChild("r91", CubeListBuilder.create()
-            .texOffs(94, 73).addBox(-2.6202F, -2.2142F, 0.0F, 5.1998F, 4.1734F, 0.0F, N), PartPose.offsetAndRotation(10.3F, -10.725F, -19.5F, -0.1036F, 1.3563F, 1.0582F));
-        body.addOrReplaceChild("r92", CubeListBuilder.create()
-            .texOffs(208, 61).addBox(-4.563F, -2.5626F, 0.0F, 8.8251F, 5.1164F, 0.0F, N), PartPose.offsetAndRotation(-4.25F, -10.025F, -19.5F, -1.3648F, -0.001F, -0.0179F));
-        body.addOrReplaceChild("r93", CubeListBuilder.create()
-            .texOffs(226, 61).addBox(-4.2621F, -2.5626F, 0.0F, 8.8251F, 5.1164F, 0.0F, N), PartPose.offsetAndRotation(4.25F, -10.025F, -19.5F, -1.3648F, 0.001F, 0.0179F));
-        body.addOrReplaceChild("r94", CubeListBuilder.create()
-            .texOffs(13, 73).addBox(-2.9632F, -2.3355F, 0.0F, 5.8699F, 4.154F, 0.0F, N), PartPose.offsetAndRotation(-10.2F, -11.225F, -14.25F, 1.711F, -1.4621F, -2.903F));
-        body.addOrReplaceChild("r95", CubeListBuilder.create()
-            .texOffs(25, 73).addBox(-2.9067F, -2.3355F, 0.0F, 5.8699F, 4.154F, 0.0F, N), PartPose.offsetAndRotation(10.2F, -11.225F, -14.25F, 1.711F, 1.4621F, 2.903F));
-        body.addOrReplaceChild("r96", CubeListBuilder.create()
-            .texOffs(0, 62).addBox(-4.5482F, -2.7531F, 0.0F, 8.808F, 5.5127F, 0.0F, N), PartPose.offsetAndRotation(-4.25F, -10.675F, -14.25F, -1.5238F, -0.0008F, -0.0294F));
-        body.addOrReplaceChild("r97", CubeListBuilder.create()
-            .texOffs(18, 62).addBox(-4.2598F, -2.7531F, 0.0F, 8.808F, 5.5127F, 0.0F, N), PartPose.offsetAndRotation(4.25F, -10.675F, -14.25F, -1.5238F, 0.0008F, 0.0294F));
-        body.addOrReplaceChild("r98", CubeListBuilder.create()
-            .texOffs(172, 114).addBox(-1.3105F, -0.8769F, 0.0F, 3.1367F, 1.6649F, 0.0F, N), PartPose.offsetAndRotation(-10.4F, -11.525F, -10.75F, -1.2272F, 0.0321F, 0.3029F));
-        body.addOrReplaceChild("r99", CubeListBuilder.create()
-            .texOffs(179, 114).addBox(-1.8262F, -0.8769F, 0.0F, 3.1367F, 1.6649F, 0.0F, N), PartPose.offsetAndRotation(10.4F, -11.525F, -10.75F, -1.2272F, -0.0321F, -0.3029F));
-        body.addOrReplaceChild("r100", CubeListBuilder.create()
-            .texOffs(132, 108).addBox(-4.9153F, -0.9034F, 0.0F, 9.5017F, 1.8667F, 0.0F, N), PartPose.offsetAndRotation(-4.575F, -11.3F, -10.75F, -0.9778F, 0.0054F, -0.0291F));
-        body.addOrReplaceChild("r101", CubeListBuilder.create()
-            .texOffs(152, 108).addBox(-4.5864F, -0.9034F, 0.0F, 9.5017F, 1.8667F, 0.0F, N), PartPose.offsetAndRotation(4.575F, -11.3F, -10.75F, -0.9778F, -0.0054F, 0.0291F));
-        body.addOrReplaceChild("r102", CubeListBuilder.create()
             .texOffs(90, 86).addBox(-2.6035F, -1.7354F, 0.0F, 5.1914F, 3.2508F, 0.0F, N), PartPose.offsetAndRotation(-10.95F, -13.95F, 15.5F, -0.8221F, 1.4867F, 1.0479F));
-        body.addOrReplaceChild("r103", CubeListBuilder.create()
+        body.addOrReplaceChild("r91", CubeListBuilder.create()
             .texOffs(101, 89).addBox(-2.5879F, -1.7354F, 0.0F, 5.1914F, 3.2508F, 0.0F, N), PartPose.offsetAndRotation(10.95F, -13.95F, 15.5F, -0.8221F, -1.4867F, -1.0479F));
-        body.addOrReplaceChild("r104", CubeListBuilder.create()
+        body.addOrReplaceChild("r92", CubeListBuilder.create()
             .texOffs(189, 55).addBox(-4.8494F, -2.5165F, 0.0F, 9.6012F, 5.0227F, 0.0F, N), PartPose.offsetAndRotation(-4.75F, -13.575F, 15.5F, -1.5012F, 0.0011F, -0.0157F));
-        body.addOrReplaceChild("r105", CubeListBuilder.create()
+        body.addOrReplaceChild("r93", CubeListBuilder.create()
             .texOffs(36, 56).addBox(-4.7518F, -2.5165F, 0.0F, 9.6012F, 5.0227F, 0.0F, N), PartPose.offsetAndRotation(4.75F, -13.575F, 15.5F, -1.5012F, -0.0011F, 0.0157F));
-        body.addOrReplaceChild("r106", CubeListBuilder.create()
+        body.addOrReplaceChild("r94", CubeListBuilder.create()
             .texOffs(162, 85).addBox(-3.0951F, -1.6234F, 0.0F, 6.1931F, 3.2458F, 0.0F, N), PartPose.offsetAndRotation(-10.775F, -14.1F, 21.0F, -1.321F, -1.5127F, -0.0007F));
-        body.addOrReplaceChild("r107", CubeListBuilder.create()
+        body.addOrReplaceChild("r95", CubeListBuilder.create()
             .texOffs(175, 85).addBox(-3.098F, -1.6234F, 0.0F, 6.1931F, 3.2458F, 0.0F, N), PartPose.offsetAndRotation(10.775F, -14.1F, 21.0F, -1.321F, 1.5127F, 0.0007F));
-        body.addOrReplaceChild("r108", CubeListBuilder.create()
+        body.addOrReplaceChild("r96", CubeListBuilder.create()
             .texOffs(56, 48).addBox(-4.8062F, -3.0047F, 0.0F, 9.4145F, 6.0072F, 0.0F, N), PartPose.offsetAndRotation(-4.6F, -13.875F, 21.0F, -1.5304F, 0.0002F, -0.038F));
-        body.addOrReplaceChild("r109", CubeListBuilder.create()
+        body.addOrReplaceChild("r97", CubeListBuilder.create()
             .texOffs(75, 48).addBox(-4.6083F, -3.0047F, 0.0F, 9.4145F, 6.0072F, 0.0F, N), PartPose.offsetAndRotation(4.6F, -13.875F, 21.0F, -1.5304F, -0.0002F, 0.038F));
-        body.addOrReplaceChild("r110", CubeListBuilder.create()
+        body.addOrReplaceChild("r98", CubeListBuilder.create()
             .texOffs(120, 99).addBox(-2.8014F, -0.7784F, 0.0F, 6.1351F, 2.335F, 0.0F, N), PartPose.offsetAndRotation(-9.7333F, -13.9333F, 25.4667F, -1.5748F, -0.7997F, 0.1882F));
-        body.addOrReplaceChild("r111", CubeListBuilder.create()
+        body.addOrReplaceChild("r99", CubeListBuilder.create()
             .texOffs(133, 99).addBox(-3.186F, -1.9645F, 0.0F, 6.1351F, 2.9468F, 0.0F, N), PartPose.offsetAndRotation(-10.7333F, -13.8F, 26.9333F, -1.8972F, -0.7997F, 0.1882F));
-        body.addOrReplaceChild("r112", CubeListBuilder.create()
+        body.addOrReplaceChild("r100", CubeListBuilder.create()
             .texOffs(146, 99).addBox(-3.3338F, -0.7784F, 0.0F, 6.1351F, 2.335F, 0.0F, N), PartPose.offsetAndRotation(9.7333F, -13.9333F, 25.4667F, -1.5748F, 0.7997F, -0.1882F));
-        body.addOrReplaceChild("r113", CubeListBuilder.create()
+        body.addOrReplaceChild("r101", CubeListBuilder.create()
             .texOffs(159, 99).addBox(-2.9491F, -1.9645F, 0.0F, 6.1351F, 2.9468F, 0.0F, N), PartPose.offsetAndRotation(10.7333F, -13.8F, 26.9333F, -1.8972F, 0.7997F, -0.1882F));
-        body.addOrReplaceChild("r114", CubeListBuilder.create()
+        body.addOrReplaceChild("r102", CubeListBuilder.create()
             .texOffs(95, 68).addBox(-4.7486F, -2.2059F, 0.0F, 9.0088F, 4.4101F, 0.0F, N), PartPose.offsetAndRotation(-4.25F, -13.875F, 26.2F, -1.6322F, 0.0002F, -0.0412F));
-        body.addOrReplaceChild("r115", CubeListBuilder.create()
+        body.addOrReplaceChild("r103", CubeListBuilder.create()
             .texOffs(165, 72).addBox(-4.2602F, -2.2059F, 0.0F, 9.0088F, 4.4101F, 0.0F, N), PartPose.offsetAndRotation(4.25F, -13.875F, 26.2F, -1.6322F, -0.0002F, 0.0412F));
-        body.addOrReplaceChild("r116", CubeListBuilder.create()
+        body.addOrReplaceChild("r104", CubeListBuilder.create()
             .texOffs(18, 90).addBox(-11.9F, -1.4F, 0.0F, 23.8F, 2.8F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -7.0F, 29.4F, -3.1416F, 0.0F, 3.1416F));
-        body.addOrReplaceChild("r117", CubeListBuilder.create()
+        body.addOrReplaceChild("r105", CubeListBuilder.create()
             .texOffs(18, 93).addBox(-11.9F, -1.5F, 0.0F, 23.8F, 3.0F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -9.9F, 29.4F, -3.1416F, 0.0F, -3.1416F));
-        body.addOrReplaceChild("r118", CubeListBuilder.create()
+        body.addOrReplaceChild("r106", CubeListBuilder.create()
             .texOffs(112, 26).addBox(-7.8445F, -2.3925F, 0.0F, 16.3933F, 9.0683F, 0.0F, N), PartPose.offsetAndRotation(11.0668F, -15.9124F, -4.9333F, 1.5708F, -0.6572F, -1.7806F));
-        body.addOrReplaceChild("r119", CubeListBuilder.create()
+        body.addOrReplaceChild("r107", CubeListBuilder.create()
             .texOffs(112, 36).addBox(-8.5488F, -2.3925F, 0.0F, 16.3933F, 9.0683F, 0.0F, N), PartPose.offsetAndRotation(-11.0668F, -15.9124F, -4.9333F, 1.5708F, 0.6572F, 1.7806F));
-        body.addOrReplaceChild("r120", CubeListBuilder.create()
+        body.addOrReplaceChild("r108", CubeListBuilder.create()
             .texOffs(214, 13).addBox(-6.6649F, -5.1644F, 0.0F, 11.9181F, 11.3596F, 0.0F, N), PartPose.offsetAndRotation(10.6086F, -18.0642F, 6.28F, 1.5708F, -1.5005F, -1.7806F));
-        body.addOrReplaceChild("r121", CubeListBuilder.create()
+        body.addOrReplaceChild("r109", CubeListBuilder.create()
             .texOffs(68, 17).addBox(-5.2531F, -5.1644F, 0.0F, 11.9181F, 11.3596F, 0.0F, N), PartPose.offsetAndRotation(-10.6086F, -18.0642F, 6.28F, 1.5708F, 1.5005F, 1.7806F));
-        body.addOrReplaceChild("r122", CubeListBuilder.create()
+        body.addOrReplaceChild("r110", CubeListBuilder.create()
             .texOffs(0, 48).addBox(-7.9263F, -2.1226F, 0.0F, 13.6789F, 7.518F, 0.0F, N), PartPose.offsetAndRotation(11.2314F, -15.1397F, 16.9167F, -1.5708F, -1.01F, 1.361F));
-        body.addOrReplaceChild("r123", CubeListBuilder.create()
+        body.addOrReplaceChild("r111", CubeListBuilder.create()
             .texOffs(28, 48).addBox(-5.7526F, -2.1226F, 0.0F, 13.6789F, 7.518F, 0.0F, N), PartPose.offsetAndRotation(-11.2314F, -15.1397F, 16.9167F, -1.5708F, 1.01F, -1.361F));
-        body.addOrReplaceChild("r124", CubeListBuilder.create()
+        body.addOrReplaceChild("r112", CubeListBuilder.create()
             .texOffs(0, 78).addBox(-6.942F, -1.6606F, 0.0F, 13.8842F, 3.3213F, 0.0F, N), PartPose.offsetAndRotation(10.2819F, -17.25F, -6.9F, 0.0F, 0.668F, 1.5708F));
-        body.addOrReplaceChild("r125", CubeListBuilder.create()
+        body.addOrReplaceChild("r113", CubeListBuilder.create()
             .texOffs(28, 78).addBox(-6.9421F, -1.6606F, 0.0F, 13.8842F, 3.3213F, 0.0F, N), PartPose.offsetAndRotation(-10.2819F, -17.25F, -6.9F, 0.0F, 0.668F, 1.5708F));
-        body.addOrReplaceChild("r126", CubeListBuilder.create()
+        body.addOrReplaceChild("r114", CubeListBuilder.create()
             .texOffs(0, 99).addBox(-8.2152F, -1.4157F, 0.0F, 16.4305F, 2.8315F, 0.0F, N), PartPose.offsetAndRotation(10.037F, -18.4F, 15.6F, -3.1416F, -1.0199F, 1.5708F));
-        body.addOrReplaceChild("r127", CubeListBuilder.create()
+        body.addOrReplaceChild("r115", CubeListBuilder.create()
             .texOffs(242, 106).addBox(-3.4F, -0.978F, 0.0F, 6.8F, 1.9559F, 0.0F, N), PartPose.offsetAndRotation(-8.8F, -23.3625F, 3.0F, -0.958F, 1.5708F, 0.0F));
-        body.addOrReplaceChild("r128", CubeListBuilder.create()
+        body.addOrReplaceChild("r116", CubeListBuilder.create()
             .texOffs(242, 108).addBox(-3.4F, -0.978F, 0.0F, 6.8F, 1.9559F, 0.0F, N), PartPose.offsetAndRotation(8.8F, -23.3625F, 3.0F, -0.958F, -1.5708F, 0.0F));
-        body.addOrReplaceChild("r129", CubeListBuilder.create()
+        body.addOrReplaceChild("r117", CubeListBuilder.create()
             .texOffs(223, 81).addBox(-3.4F, -1.5117F, 0.0F, 6.8F, 3.0233F, 0.0F, N), PartPose.offsetAndRotation(-6.5F, -24.1125F, 3.0F, -1.4464F, 1.5708F, 0.0F));
-        body.addOrReplaceChild("r130", CubeListBuilder.create()
+        body.addOrReplaceChild("r118", CubeListBuilder.create()
             .texOffs(237, 81).addBox(-3.4F, -1.5117F, 0.0F, 6.8F, 3.0233F, 0.0F, N), PartPose.offsetAndRotation(6.5F, -24.1125F, 3.0F, -1.6952F, 1.5708F, 0.0F));
-        body.addOrReplaceChild("r131", CubeListBuilder.create()
+        body.addOrReplaceChild("r119", CubeListBuilder.create()
             .texOffs(219, 47).addBox(-5.0F, -3.4F, 0.0F, 10.0F, 6.8F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -24.3F, 3.0F, -1.5708F, 0.0F, 0.0F));
-        body.addOrReplaceChild("r132", CubeListBuilder.create()
+        body.addOrReplaceChild("r120", CubeListBuilder.create()
             .texOffs(40, 96).addBox(-9.6F, -1.3601F, 0.0F, 19.2F, 2.7203F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -23.5F, -1.5F, -0.942F, 0.0F, 0.0F));
-        body.addOrReplaceChild("r133", CubeListBuilder.create()
+        body.addOrReplaceChild("r121", CubeListBuilder.create()
             .texOffs(79, 96).addBox(-9.6F, -1.3601F, 0.0F, 19.2F, 2.7203F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -23.5F, 7.5F, 2.1996F, 0.0F, 3.1416F));
-        body.addOrReplaceChild("r134", CubeListBuilder.create()
+        body.addOrReplaceChild("r122", CubeListBuilder.create()
             .texOffs(214, 67).addBox(0.0F, -0.25F, -2.2F, 13.0F, 0.5F, 4.4F, NSDU)
             .texOffs(0, 68).addBox(-13.0F, -0.25F, -2.2F, 13.0F, 0.5F, 4.4F, NSDU), PartPose.offsetAndRotation(0.0F, -18.65F, 25.2F, 0.1571F, 0.0F, 0.0F));
-        body.addOrReplaceChild("r135", CubeListBuilder.create()
+        body.addOrReplaceChild("r123", CubeListBuilder.create()
             .texOffs(197, 89).addBox(-1.3F, -0.8F, -0.7F, 2.6F, 1.6F, 1.4F, CubeDeformation.NONE), PartPose.offsetAndRotation(-14.6F, -13.5F, -6.8F, 0.0F, 0.1571F, 0.0F));
-        body.addOrReplaceChild("r136", CubeListBuilder.create()
+        body.addOrReplaceChild("r124", CubeListBuilder.create()
             .texOffs(206, 89).addBox(-1.3F, -0.8F, -0.7F, 2.6F, 1.6F, 1.4F, CubeDeformation.NONE), PartPose.offsetAndRotation(14.6F, -13.5F, -6.8F, 0.0F, -0.1571F, 0.0F));
         PartDefinition body_detail = body.addOrReplaceChild("detail", CubeListBuilder.create()
             .texOffs(91, 120).addBox(-10.6F, -4.0F, -29.6F, 21.2F, 0.8F, 0.0F, N)
@@ -353,175 +329,195 @@ public final class SportsCarModel {
             .texOffs(0, 121).addBox(-7.0F, -7.1F, -29.6F, 14.0F, 0.2F, 0.0F, N)
             .texOffs(251, 67).addBox(3.85F, -6.2F, -30.2F, 0.7F, 3.2F, 1.2F, CubeDeformation.NONE)
             .texOffs(251, 72).addBox(-4.55F, -6.2F, -30.2F, 0.7F, 3.2F, 1.2F, CubeDeformation.NONE), PartPose.ZERO);
-        body_detail.addOrReplaceChild("r137", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r125", CubeListBuilder.create()
             .texOffs(28, 114).addBox(-1.8243F, -0.6786F, 0.0F, 3.7346F, 1.2739F, 0.0F, N), PartPose.offsetAndRotation(-11.25F, -3.475F, -28.5F, 0.4603F, 0.7721F, -0.1405F));
-        body_detail.addOrReplaceChild("r138", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r126", CubeListBuilder.create()
             .texOffs(36, 114).addBox(-1.9103F, -0.6786F, 0.0F, 3.7346F, 1.2739F, 0.0F, N), PartPose.offsetAndRotation(11.25F, -3.475F, -28.5F, 0.4603F, -0.7721F, 0.1405F));
-        body_detail.addOrReplaceChild("r139", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r127", CubeListBuilder.create()
             .texOffs(130, 114).addBox(-1.7288F, -0.7884F, 0.0F, 3.4348F, 1.3286F, 0.0F, N), PartPose.offsetAndRotation(-11.275F, -7.2F, -28.5F, -0.1572F, 0.7325F, 0.5203F));
-        body_detail.addOrReplaceChild("r140", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r128", CubeListBuilder.create()
             .texOffs(137, 114).addBox(-1.706F, -0.7884F, 0.0F, 3.4348F, 1.3286F, 0.0F, N), PartPose.offsetAndRotation(11.275F, -7.2F, -28.5F, -0.1572F, -0.7325F, -0.5203F));
-        body_detail.addOrReplaceChild("r141", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r129", CubeListBuilder.create()
             .texOffs(115, 118).addBox(-0.8776F, -0.8187F, 0.0F, 1.7778F, 1.4984F, 0.0F, N), PartPose.offsetAndRotation(-11.9F, -12.35F, 28.9F, 3.118F, 0.6135F, -2.5538F));
-        body_detail.addOrReplaceChild("r142", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r130", CubeListBuilder.create()
             .texOffs(119, 118).addBox(-0.9003F, -0.8187F, 0.0F, 1.7778F, 1.4984F, 0.0F, N), PartPose.offsetAndRotation(11.9F, -12.35F, 28.9F, 3.118F, -0.6135F, 2.5538F));
-        body_detail.addOrReplaceChild("r143", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r131", CubeListBuilder.create()
             .texOffs(10, 113).addBox(-1.7778F, -0.7155F, 0.0F, 4.0049F, 1.449F, 0.0F, N), PartPose.offsetAndRotation(-9.75F, -13.0F, 28.9F, 2.3695F, 0.0036F, 3.0882F));
-        body_detail.addOrReplaceChild("r144", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r132", CubeListBuilder.create()
             .texOffs(19, 114).addBox(-2.2272F, -0.7155F, 0.0F, 4.0049F, 1.449F, 0.0F, N), PartPose.offsetAndRotation(9.75F, -13.0F, 28.9F, 2.3695F, -0.0036F, -3.0882F));
-        body_detail.addOrReplaceChild("r145", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r133", CubeListBuilder.create()
             .texOffs(34, 110).addBox(-4.0224F, -0.7247F, 0.0F, 8.0432F, 1.4856F, 0.0F, N), PartPose.offsetAndRotation(-4.0F, -13.225F, 28.9F, 2.3803F, -0.0031F, 3.1071F));
-        body_detail.addOrReplaceChild("r146", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r134", CubeListBuilder.create()
             .texOffs(51, 110).addBox(-4.0207F, -0.7247F, 0.0F, 8.0432F, 1.4856F, 0.0F, N), PartPose.offsetAndRotation(4.0F, -13.225F, 28.9F, 2.3803F, 0.0031F, -3.1071F));
-        body_detail.addOrReplaceChild("r147", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r135", CubeListBuilder.create()
             .texOffs(74, 102).addBox(-11.7F, -0.6F, 0.0F, 23.4F, 1.2F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -5.0F, 29.4F, 3.1416F, 0.0F, 3.1416F));
-        body_detail.addOrReplaceChild("r148", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r136", CubeListBuilder.create()
             .texOffs(0, 120).addBox(-11.7F, -0.5F, 0.0F, 23.4F, 1.0F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -11.9F, 29.4F, -3.1416F, 0.0F, -3.1416F));
-        body_detail.addOrReplaceChild("r149", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r137", CubeListBuilder.create()
             .texOffs(211, 119).addBox(-11.0F, -0.1F, 0.0F, 22.0F, 0.2F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -12.5F, 29.4F, -3.1416F, 0.0F, -3.1416F));
-        body_detail.addOrReplaceChild("r150", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r138", CubeListBuilder.create()
             .texOffs(217, 120).addBox(-8.0F, -0.1333F, 0.0F, 16.0F, 0.2F, 0.0F, N), PartPose.offsetAndRotation(0.0F, -12.6667F, 29.4F, 3.1416F, 0.0F, 3.1416F));
-        body_detail.addOrReplaceChild("r151", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r139", CubeListBuilder.create()
             .texOffs(122, 106).addBox(-7.0384F, -0.3F, -0.3F, 14.0769F, 0.6F, 0.6F, NSWED), PartPose.offsetAndRotation(10.6019F, -17.25F, -6.9F, 1.2354F, 0.6572F, 1.361F));
-        body_detail.addOrReplaceChild("r152", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r140", CubeListBuilder.create()
             .texOffs(152, 106).addBox(-7.0385F, -0.3F, -0.3F, 14.0769F, 0.6F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(-10.6019F, -17.25F, -6.9F, 1.9062F, 0.6572F, 1.7806F));
-        body_detail.addOrReplaceChild("r153", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r141", CubeListBuilder.create()
             .texOffs(180, 104).addBox(-8.2661F, -0.3F, -0.3F, 16.5322F, 0.6F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(10.357F, -18.4F, 15.6F, -1.3244F, -1.01F, 1.361F));
-        body_detail.addOrReplaceChild("r154", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r142", CubeListBuilder.create()
             .texOffs(215, 104).addBox(-8.2661F, -0.3F, -0.3F, 16.5322F, 0.6F, 0.6F, NSWED), PartPose.offsetAndRotation(-10.357F, -18.4F, 15.6F, -1.8172F, -1.01F, 1.7806F));
-        body_detail.addOrReplaceChild("r155", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r143", CubeListBuilder.create()
             .texOffs(207, 114).addBox(-1.549F, -0.4811F, 0.0F, 2.9834F, 1.4433F, 0.0F, N), PartPose.offsetAndRotation(9.0667F, -23.1417F, -1.1333F, 1.5158F, -0.8292F, -2.4882F));
-        body_detail.addOrReplaceChild("r156", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r144", CubeListBuilder.create()
             .texOffs(156, 112).addBox(-2.6795F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(7.5333F, -23.6417F, -1.1333F, -1.0923F, 0.4243F, 0.3347F));
-        body_detail.addOrReplaceChild("r157", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r145", CubeListBuilder.create()
             .texOffs(213, 114).addBox(-1.4344F, -0.4811F, 0.0F, 2.9834F, 1.4433F, 0.0F, N), PartPose.offsetAndRotation(-9.0667F, -23.1417F, -1.1333F, 1.5158F, 0.8292F, 2.4882F));
-        body_detail.addOrReplaceChild("r158", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r146", CubeListBuilder.create()
             .texOffs(167, 112).addBox(-2.6646F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(-7.5333F, -23.6417F, -1.1333F, -1.0923F, -0.4243F, -0.3347F));
-        body_detail.addOrReplaceChild("r159", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r147", CubeListBuilder.create()
             .texOffs(219, 114).addBox(-1.4345F, -0.4811F, 0.0F, 2.9834F, 1.4433F, 0.0F, N), PartPose.offsetAndRotation(9.0667F, -23.1417F, 7.1333F, -1.6258F, -0.8292F, 0.6534F));
+        body_detail.addOrReplaceChild("r148", CubeListBuilder.create()
+            .texOffs(178, 112).addBox(-2.6646F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(7.5333F, -23.6417F, 7.1333F, 2.0493F, 0.4243F, -2.8069F));
+        body_detail.addOrReplaceChild("r149", CubeListBuilder.create()
+            .texOffs(225, 114).addBox(-1.5489F, -0.4811F, 0.0F, 2.9834F, 1.4433F, 0.0F, N), PartPose.offsetAndRotation(-9.0667F, -23.1417F, 7.1333F, -1.6258F, 0.8292F, -0.6534F));
+        body_detail.addOrReplaceChild("r150", CubeListBuilder.create()
+            .texOffs(189, 112).addBox(-2.6796F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(-7.5333F, -23.6417F, 7.1333F, 2.0493F, -0.4243F, 2.8069F));
+        body_detail.addOrReplaceChild("r151", CubeListBuilder.create()
+            .texOffs(231, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSWDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.0159F, -1.5708F));
+        body_detail.addOrReplaceChild("r152", CubeListBuilder.create()
+            .texOffs(237, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.3269F, -1.5708F));
+        body_detail.addOrReplaceChild("r153", CubeListBuilder.create()
+            .texOffs(243, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.6378F, -1.5708F));
+        body_detail.addOrReplaceChild("r154", CubeListBuilder.create()
+            .texOffs(249, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.9488F, -1.5708F));
+        body_detail.addOrReplaceChild("r155", CubeListBuilder.create()
+            .texOffs(0, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -1.2598F, -1.5708F));
+        body_detail.addOrReplaceChild("r156", CubeListBuilder.create()
+            .texOffs(6, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 0.0F, -1.5708F, 0.0F));
+        body_detail.addOrReplaceChild("r157", CubeListBuilder.create()
+            .texOffs(12, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -1.2598F, 1.5708F));
+        body_detail.addOrReplaceChild("r158", CubeListBuilder.create()
+            .texOffs(18, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.9488F, 1.5708F));
+        body_detail.addOrReplaceChild("r159", CubeListBuilder.create()
+            .texOffs(24, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.6378F, 1.5708F));
     }
 
     private static void body2(PartDefinition root) {
+        PartDefinition body = root.getChild("body");
         PartDefinition body_detail = root.getChild("body").getChild("detail");
         body_detail.addOrReplaceChild("r160", CubeListBuilder.create()
-            .texOffs(178, 112).addBox(-2.6646F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(7.5333F, -23.6417F, 7.1333F, 2.0493F, 0.4243F, -2.8069F));
-        body_detail.addOrReplaceChild("r161", CubeListBuilder.create()
-            .texOffs(225, 114).addBox(-1.5489F, -0.4811F, 0.0F, 2.9834F, 1.4433F, 0.0F, N), PartPose.offsetAndRotation(-9.0667F, -23.1417F, 7.1333F, -1.6258F, 0.8292F, -0.6534F));
-        body_detail.addOrReplaceChild("r162", CubeListBuilder.create()
-            .texOffs(189, 112).addBox(-2.6796F, -0.9141F, 0.0F, 5.3442F, 1.3712F, 0.0F, N), PartPose.offsetAndRotation(-7.5333F, -23.6417F, 7.1333F, 2.0493F, -0.4243F, 2.8069F));
-        body_detail.addOrReplaceChild("r163", CubeListBuilder.create()
-            .texOffs(231, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSWDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.0159F, -1.5708F));
-        body_detail.addOrReplaceChild("r164", CubeListBuilder.create()
-            .texOffs(237, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.3269F, -1.5708F));
-        body_detail.addOrReplaceChild("r165", CubeListBuilder.create()
-            .texOffs(243, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.6378F, -1.5708F));
-        body_detail.addOrReplaceChild("r166", CubeListBuilder.create()
-            .texOffs(249, 114).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -0.9488F, -1.5708F));
-        body_detail.addOrReplaceChild("r167", CubeListBuilder.create()
-            .texOffs(0, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 1.5708F, -1.2598F, -1.5708F));
-        body_detail.addOrReplaceChild("r168", CubeListBuilder.create()
-            .texOffs(6, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, 0.0F, -1.5708F, 0.0F));
-        body_detail.addOrReplaceChild("r169", CubeListBuilder.create()
-            .texOffs(12, 115).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -1.2598F, 1.5708F));
-        body_detail.addOrReplaceChild("r170", CubeListBuilder.create()
-            .texOffs(18, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.9488F, 1.5708F));
-        body_detail.addOrReplaceChild("r171", CubeListBuilder.create()
-            .texOffs(24, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.6378F, 1.5708F));
-        body_detail.addOrReplaceChild("r172", CubeListBuilder.create()
             .texOffs(30, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.3269F, 1.5708F));
-        body_detail.addOrReplaceChild("r173", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r161", CubeListBuilder.create()
             .texOffs(36, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSEDU), PartPose.offsetAndRotation(13.7F, -5.0F, -17.0F, -1.5708F, -0.0159F, 1.5708F));
-        body_detail.addOrReplaceChild("r174", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r162", CubeListBuilder.create()
             .texOffs(42, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSWDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 1.5708F, -0.0159F, -1.5708F));
-        body_detail.addOrReplaceChild("r175", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r163", CubeListBuilder.create()
             .texOffs(48, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 1.5708F, -0.3269F, -1.5708F));
-        body_detail.addOrReplaceChild("r176", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r164", CubeListBuilder.create()
             .texOffs(54, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 1.5708F, -0.6378F, -1.5708F));
-        body_detail.addOrReplaceChild("r177", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r165", CubeListBuilder.create()
             .texOffs(60, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 1.5708F, -0.9488F, -1.5708F));
-        body_detail.addOrReplaceChild("r178", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r166", CubeListBuilder.create()
             .texOffs(66, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 1.5708F, -1.2598F, -1.5708F));
-        body_detail.addOrReplaceChild("r179", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r167", CubeListBuilder.create()
             .texOffs(72, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, 0.0F, -1.5708F, 0.0F));
-        body_detail.addOrReplaceChild("r180", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r168", CubeListBuilder.create()
             .texOffs(78, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, -1.5708F, -1.2598F, 1.5708F));
-        body_detail.addOrReplaceChild("r181", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r169", CubeListBuilder.create()
             .texOffs(84, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, -1.5708F, -0.9488F, 1.5708F));
-        body_detail.addOrReplaceChild("r182", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r170", CubeListBuilder.create()
             .texOffs(90, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, -1.5708F, -0.6378F, 1.5708F));
-        body_detail.addOrReplaceChild("r183", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r171", CubeListBuilder.create()
             .texOffs(96, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, -1.5708F, -0.3269F, 1.5708F));
-        body_detail.addOrReplaceChild("r184", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r172", CubeListBuilder.create()
             .texOffs(102, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSEDU), PartPose.offsetAndRotation(-13.7F, -5.0F, -17.0F, -1.5708F, -0.0159F, 1.5708F));
-        body_detail.addOrReplaceChild("r185", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r173", CubeListBuilder.create()
             .texOffs(108, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSWDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 1.5708F, -0.0159F, -1.5708F));
-        body_detail.addOrReplaceChild("r186", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r174", CubeListBuilder.create()
             .texOffs(114, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 1.5708F, -0.3269F, -1.5708F));
-        body_detail.addOrReplaceChild("r187", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r175", CubeListBuilder.create()
             .texOffs(120, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 1.5708F, -0.6378F, -1.5708F));
-        body_detail.addOrReplaceChild("r188", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r176", CubeListBuilder.create()
             .texOffs(126, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 1.5708F, -0.9488F, -1.5708F));
-        body_detail.addOrReplaceChild("r189", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r177", CubeListBuilder.create()
             .texOffs(132, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 1.5708F, -1.2598F, -1.5708F));
-        body_detail.addOrReplaceChild("r190", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r178", CubeListBuilder.create()
             .texOffs(138, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, 0.0F, -1.5708F, 0.0F));
-        body_detail.addOrReplaceChild("r191", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r179", CubeListBuilder.create()
             .texOffs(144, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, -1.5708F, -1.2598F, 1.5708F));
-        body_detail.addOrReplaceChild("r192", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r180", CubeListBuilder.create()
             .texOffs(150, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, -1.5708F, -0.9488F, 1.5708F));
-        body_detail.addOrReplaceChild("r193", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r181", CubeListBuilder.create()
             .texOffs(156, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, -1.5708F, -0.6378F, 1.5708F));
-        body_detail.addOrReplaceChild("r194", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r182", CubeListBuilder.create()
             .texOffs(162, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, -1.5708F, -0.3269F, 1.5708F));
-        body_detail.addOrReplaceChild("r195", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r183", CubeListBuilder.create()
             .texOffs(168, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSEDU), PartPose.offsetAndRotation(13.7F, -5.0F, 18.0F, -1.5708F, -0.0159F, 1.5708F));
-        body_detail.addOrReplaceChild("r196", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r184", CubeListBuilder.create()
             .texOffs(174, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSWDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 1.5708F, -0.0159F, -1.5708F));
-        body_detail.addOrReplaceChild("r197", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r185", CubeListBuilder.create()
             .texOffs(180, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 1.5708F, -0.3269F, -1.5708F));
-        body_detail.addOrReplaceChild("r198", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r186", CubeListBuilder.create()
             .texOffs(186, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 1.5708F, -0.6378F, -1.5708F));
-        body_detail.addOrReplaceChild("r199", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r187", CubeListBuilder.create()
             .texOffs(192, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 1.5708F, -0.9488F, -1.5708F));
-        body_detail.addOrReplaceChild("r200", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r188", CubeListBuilder.create()
             .texOffs(198, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 1.5708F, -1.2598F, -1.5708F));
-        body_detail.addOrReplaceChild("r201", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r189", CubeListBuilder.create()
             .texOffs(204, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, 0.0F, -1.5708F, 0.0F));
-        body_detail.addOrReplaceChild("r202", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r190", CubeListBuilder.create()
             .texOffs(210, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, -1.5708F, -1.2598F, 1.5708F));
-        body_detail.addOrReplaceChild("r203", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r191", CubeListBuilder.create()
             .texOffs(216, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, -1.5708F, -0.9488F, 1.5708F));
-        body_detail.addOrReplaceChild("r204", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r192", CubeListBuilder.create()
             .texOffs(222, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, -1.5708F, -0.6378F, 1.5708F));
-        body_detail.addOrReplaceChild("r205", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r193", CubeListBuilder.create()
             .texOffs(228, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, -1.5708F, -0.3269F, 1.5708F));
-        body_detail.addOrReplaceChild("r206", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r194", CubeListBuilder.create()
             .texOffs(234, 116).addBox(-1.0189F, -6.5F, -0.45F, 2.0379F, 0.65F, 0.9F, NSEDU), PartPose.offsetAndRotation(-13.7F, -5.0F, 18.0F, -1.5708F, -0.0159F, 1.5708F));
-        body_detail.addOrReplaceChild("r207", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r195", CubeListBuilder.create()
             .texOffs(10, 90).addBox(-0.5F, -1.6F, -0.3F, 1.0F, 3.2F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(13.7F, -5.2F, 11.0F, -1.5708F, 0.1745F, 0.0F));
-        body_detail.addOrReplaceChild("r208", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r196", CubeListBuilder.create()
             .texOffs(112, 73).addBox(-0.5F, -2.0F, -0.35F, 1.0F, 4.0F, 0.7F, CubeDeformation.NONE), PartPose.offsetAndRotation(13.7F, -11.55F, 10.8F, -1.5708F, 0.1745F, 0.0F));
-        body_detail.addOrReplaceChild("r209", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r197", CubeListBuilder.create()
             .texOffs(14, 90).addBox(-0.5F, -1.6F, -0.3F, 1.0F, 3.2F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(-13.7F, -5.2F, 11.0F, -1.5708F, -0.1745F, 0.0F));
-        body_detail.addOrReplaceChild("r210", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r198", CubeListBuilder.create()
             .texOffs(116, 73).addBox(-0.5F, -2.0F, -0.35F, 1.0F, 4.0F, 0.7F, CubeDeformation.NONE), PartPose.offsetAndRotation(-13.7F, -11.55F, 10.8F, -1.5708F, -0.1745F, 0.0F));
-        body_detail.addOrReplaceChild("r211", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r199", CubeListBuilder.create()
             .texOffs(249, 120).addBox(4.1F, -10.25F, -13.45F, 2.2F, 0.5F, 0.45F, CubeDeformation.NONE)
             .texOffs(50, 121).addBox(4.1F, -10.25F, 13.0F, 2.2F, 0.5F, 0.45F, CubeDeformation.NONE), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
-        body_detail.addOrReplaceChild("r212", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r200", CubeListBuilder.create()
             .texOffs(63, 118).addBox(-1.0F, -0.55F, -1.1F, 2.0F, 1.05F, 0.4F, NWEDU), PartPose.offsetAndRotation(-14.6F, -13.5F, -6.8F, 0.0F, 0.1571F, 0.0F));
-        body_detail.addOrReplaceChild("r213", CubeListBuilder.create()
+        body_detail.addOrReplaceChild("r201", CubeListBuilder.create()
             .texOffs(73, 118).addBox(-1.0F, -0.55F, -1.1F, 2.0F, 1.05F, 0.4F, NWEDU), PartPose.offsetAndRotation(14.6F, -13.5F, -6.8F, 0.0F, -0.1571F, 0.0F));
+        PartDefinition hood = body.addOrReplaceChild("hood", CubeListBuilder.create(), PartPose.offset(0.0F, -12.1898F, -9.8828F));
+        hood.addOrReplaceChild("r202", CubeListBuilder.create()
+            .texOffs(83, 73).addBox(-2.5796F, -2.2142F, 0.0F, 5.1998F, 4.1734F, 0.0F, N), PartPose.offsetAndRotation(-10.3F, 1.4648F, -9.6172F, -0.1036F, -1.3563F, -1.0582F));
+        hood.addOrReplaceChild("r203", CubeListBuilder.create()
+            .texOffs(94, 73).addBox(-2.6202F, -2.2142F, 0.0F, 5.1998F, 4.1734F, 0.0F, N), PartPose.offsetAndRotation(10.3F, 1.4648F, -9.6172F, -0.1036F, 1.3563F, 1.0582F));
+        hood.addOrReplaceChild("r204", CubeListBuilder.create()
+            .texOffs(208, 61).addBox(-4.563F, -2.5626F, 0.0F, 8.8251F, 5.1164F, 0.0F, N), PartPose.offsetAndRotation(-4.25F, 2.1648F, -9.6172F, -1.3648F, -0.001F, -0.0179F));
+        hood.addOrReplaceChild("r205", CubeListBuilder.create()
+            .texOffs(226, 61).addBox(-4.2621F, -2.5626F, 0.0F, 8.8251F, 5.1164F, 0.0F, N), PartPose.offsetAndRotation(4.25F, 2.1648F, -9.6172F, -1.3648F, 0.001F, 0.0179F));
+        hood.addOrReplaceChild("r206", CubeListBuilder.create()
+            .texOffs(13, 73).addBox(-2.9632F, -2.3355F, 0.0F, 5.8699F, 4.154F, 0.0F, N), PartPose.offsetAndRotation(-10.2F, 0.9648F, -4.3672F, 1.711F, -1.4621F, -2.903F));
+        hood.addOrReplaceChild("r207", CubeListBuilder.create()
+            .texOffs(25, 73).addBox(-2.9067F, -2.3355F, 0.0F, 5.8699F, 4.154F, 0.0F, N), PartPose.offsetAndRotation(10.2F, 0.9648F, -4.3672F, 1.711F, 1.4621F, 2.903F));
+        hood.addOrReplaceChild("r208", CubeListBuilder.create()
+            .texOffs(0, 62).addBox(-4.5482F, -2.7531F, 0.0F, 8.808F, 5.5127F, 0.0F, N), PartPose.offsetAndRotation(-4.25F, 1.5148F, -4.3672F, -1.5238F, -0.0008F, -0.0294F));
+        hood.addOrReplaceChild("r209", CubeListBuilder.create()
+            .texOffs(18, 62).addBox(-4.2598F, -2.7531F, 0.0F, 8.808F, 5.5127F, 0.0F, N), PartPose.offsetAndRotation(4.25F, 1.5148F, -4.3672F, -1.5238F, 0.0008F, 0.0294F));
+        hood.addOrReplaceChild("r210", CubeListBuilder.create()
+            .texOffs(172, 114).addBox(-1.3105F, -0.8769F, 0.0F, 3.1367F, 1.6649F, 0.0F, N), PartPose.offsetAndRotation(-10.4F, 0.6648F, -0.8672F, -1.2272F, 0.0321F, 0.3029F));
+        hood.addOrReplaceChild("r211", CubeListBuilder.create()
+            .texOffs(179, 114).addBox(-1.8262F, -0.8769F, 0.0F, 3.1367F, 1.6649F, 0.0F, N), PartPose.offsetAndRotation(10.4F, 0.6648F, -0.8672F, -1.2272F, -0.0321F, -0.3029F));
+        hood.addOrReplaceChild("r212", CubeListBuilder.create()
+            .texOffs(132, 108).addBox(-4.9153F, -0.9034F, 0.0F, 9.5017F, 1.8667F, 0.0F, N), PartPose.offsetAndRotation(-4.575F, 0.8898F, -0.8672F, -0.9778F, 0.0054F, -0.0291F));
+        hood.addOrReplaceChild("r213", CubeListBuilder.create()
+            .texOffs(152, 108).addBox(-4.5864F, -0.9034F, 0.0F, 9.5017F, 1.8667F, 0.0F, N), PartPose.offsetAndRotation(4.575F, 0.8898F, -0.8672F, -0.9778F, -0.0054F, 0.0291F));
     }
 
     private static void trim(PartDefinition root) {
         PartDefinition trim = root.addOrReplaceChild("trim", CubeListBuilder.create()
-            .texOffs(88, 62).addBox(-1.6F, -6.5F, -18.5F, 3.2F, 3.0F, 3.0F, NSWEU)
-            .texOffs(186, 114).addBox(6.7F, -6.0F, -17.8F, 1.6F, 0.4F, 1.6F, NSWEU)
-            .texOffs(186, 114).addBox(-8.3F, -6.0F, -17.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE)
-            .texOffs(101, 62).addBox(-1.6F, -6.5F, 16.5F, 3.2F, 3.0F, 3.0F, NSWEU)
-            .texOffs(186, 114).addBox(6.7F, -6.0F, 17.2F, 1.6F, 0.4F, 1.6F, NSWEU)
-            .texOffs(186, 114).addBox(-8.3F, -6.0F, 17.2F, 1.6F, 0.4F, 1.6F, NSWEU)
             .texOffs(0, 56).addBox(0.0F, -2.7F, -30.6F, 13.0F, 0.7F, 4.6F, NSEDU)
             .texOffs(136, 61).addBox(-13.0F, -2.7F, -30.6F, 13.0F, 0.7F, 4.6F, NSWDU)
             .texOffs(0, 82).addBox(-10.2F, -5.8F, -29.95F, 5.8F, 2.4F, 1.15F, CubeDeformation.NONE)
@@ -606,66 +602,42 @@ public final class SportsCarModel {
         trim.addOrReplaceChild("r245", CubeListBuilder.create()
             .texOffs(171, 0).addBox(-6.1F, -6.1F, 0.0F, 12.2F, 12.2F, 0.0F, N), PartPose.offsetAndRotation(-10.4F, -5.0F, -17.0F, 0.0F, 1.5708F, 0.0F));
         trim.addOrReplaceChild("r246", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -6.7F, -17.0F, 0.0F, -0.3491F, 0.0F));
-        trim.addOrReplaceChild("r247", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -7.6F, -17.0F, 0.0F, -0.6981F, 0.0F));
-        trim.addOrReplaceChild("r248", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -8.5F, -17.0F, 0.0F, -1.0472F, 0.0F));
-        trim.addOrReplaceChild("r249", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -6.7F, -17.0F, 0.0F, -0.3491F, 0.0F));
-        trim.addOrReplaceChild("r250", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -7.6F, -17.0F, 0.0F, -0.6981F, 0.0F));
-        trim.addOrReplaceChild("r251", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -8.5F, -17.0F, 0.0F, -1.0472F, 0.0F));
-        trim.addOrReplaceChild("r252", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSW), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, 0.0F, -0.0436F, -1.5708F));
-        trim.addOrReplaceChild("r253", CubeListBuilder.create()
+        trim.addOrReplaceChild("r247", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, 0.0F, -0.48F, -1.5708F));
-        trim.addOrReplaceChild("r254", CubeListBuilder.create()
+        trim.addOrReplaceChild("r248", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, 0.0F, -0.9163F, -1.5708F));
-        trim.addOrReplaceChild("r255", CubeListBuilder.create()
+        trim.addOrReplaceChild("r249", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, 0.0F, -1.3526F, -1.5708F));
-        trim.addOrReplaceChild("r256", CubeListBuilder.create()
+        trim.addOrReplaceChild("r250", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, SD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, -3.1416F, -1.3526F, 1.5708F));
-        trim.addOrReplaceChild("r257", CubeListBuilder.create()
+        trim.addOrReplaceChild("r251", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, -3.1416F, -0.9163F, 1.5708F));
-        trim.addOrReplaceChild("r258", CubeListBuilder.create()
+        trim.addOrReplaceChild("r252", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, SD), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, -3.1416F, -0.48F, 1.5708F));
-        trim.addOrReplaceChild("r259", CubeListBuilder.create()
+        trim.addOrReplaceChild("r253", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSEDU), PartPose.offsetAndRotation(12.05F, -5.0F, 18.0F, -3.1416F, -0.0436F, 1.5708F));
-        trim.addOrReplaceChild("r260", CubeListBuilder.create()
+        trim.addOrReplaceChild("r254", CubeListBuilder.create()
             .texOffs(196, 0).addBox(-6.1F, -6.1F, 0.0F, 12.2F, 12.2F, 0.0F, N), PartPose.offsetAndRotation(10.4F, -5.0F, 18.0F, 0.0F, -1.5708F, 0.0F));
-        trim.addOrReplaceChild("r261", CubeListBuilder.create()
+        trim.addOrReplaceChild("r255", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSWDU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, 0.0F, -0.0436F, -1.5708F));
-        trim.addOrReplaceChild("r262", CubeListBuilder.create()
+        trim.addOrReplaceChild("r256", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, 0.0F, -0.48F, -1.5708F));
-        trim.addOrReplaceChild("r263", CubeListBuilder.create()
+        trim.addOrReplaceChild("r257", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, 0.0F, -0.9163F, -1.5708F));
-        trim.addOrReplaceChild("r264", CubeListBuilder.create()
+        trim.addOrReplaceChild("r258", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, 0.0F, -1.3526F, -1.5708F));
-        trim.addOrReplaceChild("r265", CubeListBuilder.create()
+        trim.addOrReplaceChild("r259", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, SU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, -3.1416F, -1.3526F, 1.5708F));
-        trim.addOrReplaceChild("r266", CubeListBuilder.create()
+        trim.addOrReplaceChild("r260", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, SU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, -3.1416F, -0.9163F, 1.5708F));
-        trim.addOrReplaceChild("r267", CubeListBuilder.create()
+        trim.addOrReplaceChild("r261", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, -3.1416F, -0.48F, 1.5708F));
-        trim.addOrReplaceChild("r268", CubeListBuilder.create()
+        trim.addOrReplaceChild("r262", CubeListBuilder.create()
             .texOffs(249, 85).addBox(-1.3967F, -1.65F, -6.3F, 2.7934F, 3.3F, 0.2F, NSEDU), PartPose.offsetAndRotation(-12.05F, -5.0F, 18.0F, -3.1416F, -0.0436F, 1.5708F));
-        trim.addOrReplaceChild("r269", CubeListBuilder.create()
+        trim.addOrReplaceChild("r263", CubeListBuilder.create()
             .texOffs(221, 0).addBox(-6.1F, -6.1F, 0.0F, 12.2F, 12.2F, 0.0F, N), PartPose.offsetAndRotation(-10.4F, -5.0F, 18.0F, 0.0F, 1.5708F, 0.0F));
-        trim.addOrReplaceChild("r270", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -6.7F, 18.0F, 0.0F, -0.3491F, 0.0F));
-        trim.addOrReplaceChild("r271", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -7.6F, 18.0F, 0.0F, -0.6981F, 0.0F));
-        trim.addOrReplaceChild("r272", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -8.5F, 18.0F, 0.0F, -1.0472F, 0.0F));
-        trim.addOrReplaceChild("r273", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -6.7F, 18.0F, 0.0F, -0.3491F, 0.0F));
-        trim.addOrReplaceChild("r274", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -7.6F, 18.0F, 0.0F, -0.6981F, 0.0F));
-        trim.addOrReplaceChild("r275", CubeListBuilder.create()
-            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -8.5F, 18.0F, 0.0F, -1.0472F, 0.0F));
-        trim.addOrReplaceChild("r276", CubeListBuilder.create()
+        trim.addOrReplaceChild("r264", CubeListBuilder.create()
             .texOffs(248, 99).addBox(-29.6F, -4.6F, 12.4F, 3.0F, 2.0F, 0.5F, NSWED)
             .texOffs(0, 102).addBox(-29.6F, -4.6F, -12.9F, 3.0F, 2.0F, 0.5F, NSWED)
             .texOffs(143, 89).addBox(27.0F, -4.6F, -9.8F, 3.6F, 2.8F, 0.4F, CubeDeformation.NONE)
@@ -688,23 +660,19 @@ public final class SportsCarModel {
             .texOffs(81, 38).addBox(-0.25F, -12.2F, -10.95F, 8.65F, 8.8F, 0.5F, NSEDU)
             .texOffs(13, 102).addBox(-7.8F, -6.6F, 10.25F, 2.4F, 2.4F, 0.3F, NED)
             .texOffs(19, 102).addBox(-7.8F, -6.6F, -10.55F, 2.4F, 2.4F, 0.3F, SED), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
-        trim.addOrReplaceChild("r277", CubeListBuilder.create()
+        trim.addOrReplaceChild("r265", CubeListBuilder.create()
             .texOffs(172, 99).addBox(-3.0079F, -1.0278F, 0.0F, 6.0591F, 2.2196F, 0.0F, N), PartPose.offsetAndRotation(12.6704F, -8.5359F, -25.0235F, 0.8481F, -1.1109F, -1.4393F));
-        trim.addOrReplaceChild("r278", CubeListBuilder.create()
+        trim.addOrReplaceChild("r266", CubeListBuilder.create()
             .texOffs(185, 99).addBox(-3.0512F, -1.0278F, 0.0F, 6.0591F, 2.2196F, 0.0F, N), PartPose.offsetAndRotation(-12.6704F, -8.5359F, -25.0235F, 0.8481F, 1.1109F, 1.4393F));
-        trim.addOrReplaceChild("r279", CubeListBuilder.create()
-            .texOffs(244, 54).addBox(-2.2F, -2.9F, -0.15F, 4.4F, 5.8F, 0.3F, CubeDeformation.NONE), PartPose.offsetAndRotation(5.4F, -10.25F, -17.9F, -1.4137F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r280", CubeListBuilder.create()
+        trim.addOrReplaceChild("r267", CubeListBuilder.create()
             .texOffs(242, 37).addBox(-0.35F, -3.0F, -1.5F, 0.7F, 6.0F, 3.0F, NSWEU), PartPose.offsetAndRotation(13.5F, -8.4F, 10.1F, 0.0F, 0.2443F, 0.0F));
-        trim.addOrReplaceChild("r281", CubeListBuilder.create()
-            .texOffs(116, 55).addBox(-2.2F, -2.9F, -0.15F, 4.4F, 5.8F, 0.3F, CubeDeformation.NONE), PartPose.offsetAndRotation(-5.4F, -10.25F, -17.9F, -1.4137F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r282", CubeListBuilder.create()
+        trim.addOrReplaceChild("r268", CubeListBuilder.create()
             .texOffs(116, 46).addBox(-0.35F, -3.0F, -1.5F, 0.7F, 6.0F, 3.0F, NSWEU), PartPose.offsetAndRotation(-13.5F, -8.4F, 10.1F, 0.0F, -0.2443F, 0.0F));
-        trim.addOrReplaceChild("r283", CubeListBuilder.create()
+        trim.addOrReplaceChild("r269", CubeListBuilder.create()
             .texOffs(151, 67).addBox(-1.3F, -2.4F, -0.3F, 2.6F, 4.8F, 0.6F, NSWEU), PartPose.offsetAndRotation(8.2F, -16.2F, 24.9F, 1.5708F, -1.3963F, -1.5708F));
-        trim.addOrReplaceChild("r284", CubeListBuilder.create()
+        trim.addOrReplaceChild("r270", CubeListBuilder.create()
             .texOffs(158, 67).addBox(-1.3F, -2.4F, -0.3F, 2.6F, 4.8F, 0.6F, NSWEU), PartPose.offsetAndRotation(-8.2F, -16.2F, 24.9F, 1.5708F, -1.3963F, -1.5708F));
-        trim.addOrReplaceChild("r285", CubeListBuilder.create()
+        trim.addOrReplaceChild("r271", CubeListBuilder.create()
             .texOffs(146, 25).addBox(0.0F, -1.0F, -3.0F, 10.8F, 11.0F, 0.6F, NSEU)
             .texOffs(169, 25).addBox(0.0F, -12.0F, -3.0F, 10.8F, 11.0F, 0.6F, NSED)
             .texOffs(192, 25).addBox(-10.8F, -1.0F, -3.0F, 10.8F, 11.0F, 0.6F, NSWU)
@@ -715,11 +683,11 @@ public final class SportsCarModel {
             .texOffs(114, 62).addBox(3.0F, -5.7F, -3.4F, 6.0F, 5.2F, 0.4F, D)
             .texOffs(127, 67).addBox(-9.0F, -5.7F, -3.4F, 6.0F, 5.2F, 0.4F, WDU)
             .texOffs(0, 29).addBox(-10.4F, -21.0F, -13.6F, 20.8F, 8.6F, 0.8F, NSEDU), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -1.5708F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r286", CubeListBuilder.create()
+        trim.addOrReplaceChild("r272", CubeListBuilder.create()
             .texOffs(7, 102).addBox(5.0F, -11.4F, -5.15F, 2.0F, 1.6F, 0.75F, NSWED), PartPose.offsetAndRotation(0.0F, -3.0217F, 4.03F, 0.4363F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r287", CubeListBuilder.create()
+        trim.addOrReplaceChild("r273", CubeListBuilder.create()
             .texOffs(64, 39).addBox(-3.2F, -3.35F, -0.7F, 6.4F, 6.7F, 1.4F, NWEDU), PartPose.offsetAndRotation(6.0F, -4.1F, 2.85F, -1.6232F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r288", CubeListBuilder.create()
+        trim.addOrReplaceChild("r274", CubeListBuilder.create()
             .texOffs(238, 13).addBox(2.9F, -14.5F, 5.3F, 6.2F, 10.1F, 1.4F, NSWED)
             .texOffs(250, 37).addBox(8.3F, -12.5F, 4.5F, 1.0F, 6.9F, 2.0F, NSWED)
             .texOffs(124, 46).addBox(2.7F, -12.5F, 4.5F, 1.0F, 6.9F, 2.0F, NSWED)
@@ -728,11 +696,9 @@ public final class SportsCarModel {
             .texOffs(130, 46).addBox(-3.7F, -12.5F, 4.5F, 1.0F, 6.9F, 2.0F, NSWED)
             .texOffs(136, 46).addBox(-9.3F, -12.5F, 4.5F, 1.0F, 6.9F, 2.0F, NWED)
             .texOffs(49, 73).addBox(-8.1F, -18.8F, 5.1F, 4.2F, 2.7F, 1.5F, CubeDeformation.NONE), PartPose.offsetAndRotation(0.0F, -1.7691F, -0.9881F, -0.2793F, 0.0F, 0.0F));
-        trim.addOrReplaceChild("r289", CubeListBuilder.create()
+        trim.addOrReplaceChild("r275", CubeListBuilder.create()
             .texOffs(100, 46).addBox(-3.2F, -3.35F, -0.7F, 6.4F, 6.7F, 1.4F, NWEDU), PartPose.offsetAndRotation(-6.0F, -4.1F, 2.85F, -1.6232F, 0.0F, 0.0F));
         PartDefinition trim_detail = trim.addOrReplaceChild("detail", CubeListBuilder.create()
-            .texOffs(118, 96).addBox(-9.0F, -5.6F, -17.6F, 18.0F, 1.2F, 1.2F, CubeDeformation.NONE)
-            .texOffs(157, 96).addBox(-9.0F, -5.6F, 17.4F, 18.0F, 1.2F, 1.2F, NSWEU)
             .texOffs(243, 89).addBox(-12.8F, -7.4F, -19.9F, 1.2F, 2.2F, 1.2F, CubeDeformation.NONE)
             .texOffs(248, 89).addBox(11.6F, -7.4F, -19.9F, 1.2F, 2.2F, 1.2F, CubeDeformation.NONE)
             .texOffs(0, 90).addBox(-12.8F, -7.4F, 15.1F, 1.2F, 2.2F, 1.2F, CubeDeformation.NONE)
@@ -757,174 +723,175 @@ public final class SportsCarModel {
             .texOffs(45, 102).addBox(-10.55F, -10.5F, -3.7F, 0.5F, 0.5F, 1.6F, NSED)
             .texOffs(50, 102).addBox(10.05F, -10.5F, -3.7F, 0.5F, 0.5F, 1.6F, NSWD)
             .texOffs(108, 114).addBox(-1.7F, -21.7F, -3.4F, 3.4F, 1.1F, 0.4F, CubeDeformation.NONE), PartPose.ZERO);
-        trim_detail.addOrReplaceChild("r290", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r276", CubeListBuilder.create()
             .texOffs(0, 107).addBox(-5.4563F, -0.56F, -0.36F, 10.9127F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(10.6164F, -16.9711F, -5.1999F, 1.2322F, 0.6495F, 1.361F));
-        trim_detail.addOrReplaceChild("r291", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r277", CubeListBuilder.create()
             .texOffs(24, 107).addBox(-5.4563F, -0.56F, -0.36F, 10.9127F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(-10.6164F, -16.9711F, -5.1999F, 1.9094F, 0.6495F, 1.7806F));
-        trim_detail.addOrReplaceChild("r292", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r278", CubeListBuilder.create()
             .texOffs(172, 108).addBox(-4.1061F, -0.56F, -0.36F, 8.2122F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(10.2635F, -18.6283F, 11.9045F, -1.8156F, 1.0205F, -1.7806F));
-        trim_detail.addOrReplaceChild("r293", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r279", CubeListBuilder.create()
             .texOffs(190, 108).addBox(-4.1061F, -0.56F, -0.36F, 8.2122F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(-10.2635F, -18.6283F, 11.9045F, -1.326F, 1.0205F, -1.361F));
-        trim_detail.addOrReplaceChild("r294", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r280", CubeListBuilder.create()
             .texOffs(68, 110).addBox(-3.5371F, -0.56F, -0.36F, 7.0743F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(11.1575F, -14.4304F, 12.0463F, 1.7828F, -1.4258F, -1.7806F));
-        trim_detail.addOrReplaceChild("r295", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r281", CubeListBuilder.create()
             .texOffs(84, 110).addBox(-3.5371F, -0.56F, -0.36F, 7.0743F, 1.12F, 0.72F, CubeDeformation.NONE), PartPose.offsetAndRotation(-11.1575F, -14.4304F, 12.0463F, 1.3588F, -1.4258F, -1.361F));
-        trim_detail.addOrReplaceChild("r296", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r282", CubeListBuilder.create()
             .texOffs(62, 106).addBox(-7.0384F, -0.42F, -0.3F, 14.0769F, 0.84F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(10.1951F, -17.125F, -6.55F, 1.2354F, 0.6572F, 1.361F));
-        trim_detail.addOrReplaceChild("r297", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r283", CubeListBuilder.create()
             .texOffs(92, 106).addBox(-7.0384F, -0.42F, -0.3F, 14.0769F, 0.84F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(-10.1951F, -17.125F, -6.55F, 1.9062F, 0.6572F, 1.7806F));
-        trim_detail.addOrReplaceChild("r298", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r284", CubeListBuilder.create()
             .texOffs(110, 104).addBox(-8.2661F, -0.42F, -0.3F, 16.5322F, 0.84F, 0.6F, SWEDU), PartPose.offsetAndRotation(9.9502F, -18.275F, 15.25F, -1.3244F, -1.01F, 1.361F));
-        trim_detail.addOrReplaceChild("r299", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r285", CubeListBuilder.create()
             .texOffs(145, 104).addBox(-8.2661F, -0.42F, -0.3F, 16.5322F, 0.84F, 0.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(-9.9502F, -18.275F, 15.25F, -1.8172F, -1.01F, 1.7806F));
-        trim_detail.addOrReplaceChild("r300", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r286", CubeListBuilder.create()
             .texOffs(0, 105).addBox(-7.0384F, -0.24F, -0.5F, 14.0769F, 0.48F, 1.0F, NWEDU), PartPose.offsetAndRotation(9.5819F, -17.25F, -6.9F, 1.2354F, 0.6572F, 1.361F));
-        trim_detail.addOrReplaceChild("r301", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r287", CubeListBuilder.create()
             .texOffs(31, 105).addBox(-7.0385F, -0.24F, -0.5F, 14.0769F, 0.48F, 1.0F, SWEDU), PartPose.offsetAndRotation(-9.5819F, -17.25F, -6.9F, 1.9062F, 0.6572F, 1.7806F));
-        trim_detail.addOrReplaceChild("r302", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r288", CubeListBuilder.create()
             .texOffs(212, 102).addBox(-8.2661F, -0.24F, -0.5F, 16.5322F, 0.48F, 1.0F, SWEDU), PartPose.offsetAndRotation(9.337F, -18.4F, 15.6F, -1.3244F, -1.01F, 1.361F));
-        trim_detail.addOrReplaceChild("r303", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r289", CubeListBuilder.create()
             .texOffs(74, 104).addBox(-8.2661F, -0.24F, -0.5F, 16.5322F, 0.48F, 1.0F, NWEDU), PartPose.offsetAndRotation(-9.337F, -18.4F, 15.6F, -1.8172F, -1.01F, 1.7806F));
-        trim_detail.addOrReplaceChild("r304", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r290", CubeListBuilder.create()
             .texOffs(159, 118).addBox(-12.615F, -0.2F, -0.2F, 25.2298F, 0.4F, 0.4F, NSEDU), PartPose.offsetAndRotation(11.6997F, -13.4208F, 3.4F, 1.3607F, 1.5221F, 1.361F));
-        trim_detail.addOrReplaceChild("r305", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r291", CubeListBuilder.create()
             .texOffs(159, 119).addBox(-12.6149F, -0.2F, -0.2F, 25.2298F, 0.4F, 0.4F, CubeDeformation.NONE), PartPose.offsetAndRotation(-11.6997F, -13.4208F, 3.4F, 1.7809F, 1.5221F, 1.7806F));
-        trim_detail.addOrReplaceChild("r306", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r292", CubeListBuilder.create()
             .texOffs(33, 118).addBox(-1.0561F, -0.6225F, 0.0F, 2.1217F, 1.2473F, 0.0F, N), PartPose.offsetAndRotation(12.0265F, -6.7967F, -28.1591F, 0.007F, -0.7396F, -0.4229F));
-        trim_detail.addOrReplaceChild("r307", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r293", CubeListBuilder.create()
             .texOffs(38, 118).addBox(-1.0656F, -0.6225F, 0.0F, 2.1217F, 1.2473F, 0.0F, N), PartPose.offsetAndRotation(-12.0265F, -6.7967F, -28.1591F, 0.007F, 0.7396F, 0.4229F));
-        trim_detail.addOrReplaceChild("r308", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r294", CubeListBuilder.create()
             .texOffs(56, 121).addBox(-1.0585F, -0.425F, 0.0F, 2.1803F, 0.7908F, 0.0F, N), PartPose.offsetAndRotation(11.5489F, -7.675F, -28.1582F, -0.1542F, -0.7436F, -0.4179F));
-        trim_detail.addOrReplaceChild("r309", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r295", CubeListBuilder.create()
             .texOffs(61, 121).addBox(-1.1219F, -0.425F, 0.0F, 2.1803F, 0.7908F, 0.0F, N), PartPose.offsetAndRotation(-11.5489F, -7.675F, -28.1582F, -0.1542F, 0.7436F, 0.4179F));
-        trim_detail.addOrReplaceChild("r310", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r296", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 0.3927F));
-        trim_detail.addOrReplaceChild("r311", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r297", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.1781F));
-        trim_detail.addOrReplaceChild("r312", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r298", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.9635F));
-        trim_detail.addOrReplaceChild("r313", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r299", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 2.7489F));
-        trim_detail.addOrReplaceChild("r314", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r300", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -2.7489F));
-        trim_detail.addOrReplaceChild("r315", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r301", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.9635F));
-        trim_detail.addOrReplaceChild("r316", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r302", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.1781F));
-        trim_detail.addOrReplaceChild("r317", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r303", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -0.3927F));
-        trim_detail.addOrReplaceChild("r318", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r304", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 0.3927F));
-        trim_detail.addOrReplaceChild("r319", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r305", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.1781F));
-        trim_detail.addOrReplaceChild("r320", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r306", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.9635F));
-        trim_detail.addOrReplaceChild("r321", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r307", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 2.7489F));
-        trim_detail.addOrReplaceChild("r322", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r308", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -2.7489F));
-        trim_detail.addOrReplaceChild("r323", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r309", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.9635F));
-        trim_detail.addOrReplaceChild("r324", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r310", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.1781F));
-        trim_detail.addOrReplaceChild("r325", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r311", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -0.3927F));
-        trim_detail.addOrReplaceChild("r326", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r312", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 0.3927F));
-        trim_detail.addOrReplaceChild("r327", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r313", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.1781F));
-        trim_detail.addOrReplaceChild("r328", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r314", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.9635F));
-        trim_detail.addOrReplaceChild("r329", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r315", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, 2.7489F));
-        trim_detail.addOrReplaceChild("r330", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r316", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -2.7489F));
-        trim_detail.addOrReplaceChild("r331", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r317", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.9635F));
-        trim_detail.addOrReplaceChild("r332", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r318", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.1781F));
-        trim_detail.addOrReplaceChild("r333", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r319", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-3.0F, -5.4F, 30.0F, -1.5708F, 0.0F, -0.3927F));
-    }
-
-    private static void trim2(PartDefinition root) {
-        PartDefinition trim_detail = root.getChild("trim").getChild("detail");
-        trim_detail.addOrReplaceChild("r334", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r320", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 0.3927F));
-        trim_detail.addOrReplaceChild("r335", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r321", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.1781F));
-        trim_detail.addOrReplaceChild("r336", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r322", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 1.9635F));
-        trim_detail.addOrReplaceChild("r337", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r323", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, 2.7489F));
-        trim_detail.addOrReplaceChild("r338", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r324", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -2.7489F));
-        trim_detail.addOrReplaceChild("r339", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r325", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.9635F));
-        trim_detail.addOrReplaceChild("r340", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r326", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -1.1781F));
-        trim_detail.addOrReplaceChild("r341", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r327", CubeListBuilder.create()
             .texOffs(67, 102).addBox(-0.3935F, -1.1F, -0.95F, 0.787F, 2.2F, 0.25F, NSDU), PartPose.offsetAndRotation(-5.2F, -5.4F, 30.0F, -1.5708F, 0.0F, -0.3927F));
-        trim_detail.addOrReplaceChild("r342", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r328", CubeListBuilder.create()
             .texOffs(182, 106).addBox(0.0F, -0.15F, -0.6F, 13.0F, 0.3F, 1.2F, SDU)
             .texOffs(211, 106).addBox(-13.0F, -0.15F, -0.6F, 13.0F, 0.3F, 1.2F, SDU), PartPose.offsetAndRotation(0.0F, -19.35F, 27.2F, 0.4887F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r343", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r329", CubeListBuilder.create()
             .texOffs(92, 16).addBox(-13.9F, -0.5F, -2.9F, 1.3F, 10.9F, 1.1F, NSWEU)
             .texOffs(97, 26).addBox(-13.9F, -11.4F, -2.9F, 1.3F, 10.9F, 1.1F, NSWED)
             .texOffs(102, 26).addBox(12.6F, -0.5F, -2.9F, 1.3F, 10.9F, 1.1F, NSWEU)
             .texOffs(107, 26).addBox(12.6F, -11.4F, -2.9F, 1.3F, 10.9F, 1.1F, NSWED)
             .texOffs(244, 46).addBox(-10.55F, -2.7F, -8.8F, 1.2F, 6.6F, 0.8F, NEDU)
             .texOffs(248, 46).addBox(9.35F, -2.7F, -8.8F, 1.2F, 6.6F, 0.8F, NWDU), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -1.5708F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r344", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r330", CubeListBuilder.create()
             .texOffs(193, 114).addBox(-1.032F, -0.35F, -0.55F, 2.064F, 0.7F, 1.1F, NSEDU), PartPose.offsetAndRotation(-12.6F, -12.85F, -6.75F, 0.0121F, 0.0485F, 0.245F));
-        trim_detail.addOrReplaceChild("r345", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r331", CubeListBuilder.create()
             .texOffs(68, 118).addBox(-1.05F, -0.55F, 0.7F, 2.1F, 1.1F, 0.12F, SWEDU), PartPose.offsetAndRotation(-14.6F, -13.5F, -6.8F, 0.0F, 0.1571F, 0.0F));
-        trim_detail.addOrReplaceChild("r346", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r332", CubeListBuilder.create()
             .texOffs(200, 114).addBox(-1.032F, -0.35F, -0.55F, 2.064F, 0.7F, 1.1F, CubeDeformation.NONE), PartPose.offsetAndRotation(12.6F, -12.85F, -6.75F, 3.1295F, 0.0485F, 2.8966F));
-        trim_detail.addOrReplaceChild("r347", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r333", CubeListBuilder.create()
             .texOffs(78, 118).addBox(-1.05F, -0.55F, 0.7F, 2.1F, 1.1F, 0.12F, SWEDU), PartPose.offsetAndRotation(14.6F, -13.5F, -6.8F, 0.0F, -0.1571F, 0.0F));
-        trim_detail.addOrReplaceChild("r348", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r334", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.4174F, -0.131F, 0.2864F));
-        trim_detail.addOrReplaceChild("r349", CubeListBuilder.create()
+    }
+
+    private static void trim2(PartDefinition root) {
+        PartDefinition trim = root.getChild("trim");
+        PartDefinition trim_detail = root.getChild("trim").getChild("detail");
+        trim_detail.addOrReplaceChild("r335", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.2675F, -0.3489F, 0.8951F));
-        trim_detail.addOrReplaceChild("r350", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r336", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.0F, -0.4363F, 1.5708F));
-        trim_detail.addOrReplaceChild("r351", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r337", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, -0.2675F, -0.3489F, 2.2465F));
-        trim_detail.addOrReplaceChild("r352", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r338", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, -0.4174F, -0.131F, 2.8552F));
-        trim_detail.addOrReplaceChild("r353", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r339", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, -0.4174F, 0.131F, -2.8552F));
-        trim_detail.addOrReplaceChild("r354", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r340", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, -0.2675F, 0.3489F, -2.2465F));
-        trim_detail.addOrReplaceChild("r355", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r341", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.0F, 0.4363F, -1.5708F));
-        trim_detail.addOrReplaceChild("r356", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r342", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.2675F, 0.3489F, -0.8951F));
-        trim_detail.addOrReplaceChild("r357", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r343", CubeListBuilder.create()
             .texOffs(83, 118).addBox(-0.8123F, -2.5F, -0.28F, 1.6246F, 0.45F, 0.56F, NSDU), PartPose.offsetAndRotation(6.0F, -10.6F, -4.8F, 0.4174F, 0.131F, -0.2864F));
-        trim_detail.addOrReplaceChild("r358", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r344", CubeListBuilder.create()
             .texOffs(70, 102).addBox(5.65F, -12.8F, -4.92F, 0.7F, 1.8F, 0.24F, NSWE), PartPose.offsetAndRotation(-4.6F, -18.0664F, -2.9854F, 0.0F, -0.4363F, 1.5708F));
-        trim_detail.addOrReplaceChild("r359", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r345", CubeListBuilder.create()
             .texOffs(70, 102).addBox(5.65F, -12.8F, -4.92F, 0.7F, 1.8F, 0.24F, NSE), PartPose.offsetAndRotation(16.6F, -7.1907F, 2.086F, 0.0F, 0.4363F, -1.5708F));
-        trim_detail.addOrReplaceChild("r360", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r346", CubeListBuilder.create()
             .texOffs(70, 102).addBox(5.65F, -12.8F, -4.92F, 0.7F, 1.8F, 0.24F, NSWE), PartPose.offsetAndRotation(12.0F, -22.2354F, -4.9295F, -0.4363F, 0.0F, 3.1416F));
-        trim_detail.addOrReplaceChild("r361", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r347", CubeListBuilder.create()
             .texOffs(0, 113).addBox(-8.8F, -11.1F, -6.5F, 3.7F, 1.0F, 1.0F, NSDU), PartPose.offsetAndRotation(0.0F, -3.0217F, 4.03F, 1.5708F, -1.1345F, -1.5708F));
-        trim_detail.addOrReplaceChild("r362", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r348", CubeListBuilder.create()
             .texOffs(86, 121).addBox(6.4F, -10.75F, -6.4F, 2.0F, 0.25F, 0.3F, NSED)
             .texOffs(91, 121).addBox(3.6F, -10.75F, -6.4F, 2.0F, 0.25F, 0.3F, SWD), PartPose.offsetAndRotation(0.0F, -3.0217F, 4.03F, 0.4363F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r363", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r349", CubeListBuilder.create()
             .texOffs(142, 118).addBox(-0.5F, -0.8F, -0.15F, 1.0F, 1.6F, 0.3F, SWED), PartPose.offsetAndRotation(7.6F, -4.4F, -9.25F, 0.4363F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r364", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r350", CubeListBuilder.create()
             .texOffs(145, 118).addBox(-0.5F, -0.8F, -0.15F, 1.0F, 1.6F, 0.3F, SWED), PartPose.offsetAndRotation(6.0F, -4.4F, -9.25F, 0.4363F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r365", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r351", CubeListBuilder.create()
             .texOffs(148, 118).addBox(-0.5F, -0.8F, -0.15F, 1.0F, 1.6F, 0.3F, SWED), PartPose.offsetAndRotation(4.4F, -4.4F, -9.25F, 0.4363F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r366", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r352", CubeListBuilder.create()
             .texOffs(72, 102).addBox(-0.2F, -0.8F, -0.2F, 0.4F, 1.6F, 0.4F, NSWE), PartPose.offsetAndRotation(0.0F, -7.2F, -2.6F, 0.1745F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r367", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r353", CubeListBuilder.create()
             .texOffs(88, 118).addBox(-0.55F, -0.5F, -0.5F, 1.1F, 1.0F, 1.0F, NSWED), PartPose.offsetAndRotation(0.0F, -8.3F, -2.7F, 0.1745F, 0.0F, 0.0F));
-        trim_detail.addOrReplaceChild("r368", CubeListBuilder.create()
+        trim_detail.addOrReplaceChild("r354", CubeListBuilder.create()
             .texOffs(0, 111).addBox(3.7F, -15.2F, 5.5F, 4.6F, 0.7F, 1.1F, NSWED)
             .texOffs(151, 118).addBox(6.9F, -16.5F, 5.9F, 0.4F, 1.4F, 0.4F, NSWE)
             .texOffs(153, 118).addBox(4.7F, -16.5F, 5.9F, 0.4F, 1.4F, 0.4F, NSWE)
@@ -933,6 +900,47 @@ public final class SportsCarModel {
             .texOffs(155, 118).addBox(-5.1F, -16.5F, 5.9F, 0.4F, 1.4F, 0.4F, NSWE)
             .texOffs(157, 118).addBox(-7.3F, -16.5F, 5.9F, 0.4F, 1.4F, 0.4F, NSWE)
             .texOffs(242, 46).addBox(-9.8F, -15.0F, 6.7F, 0.8F, 8.0F, 0.15F, CubeDeformation.NONE), PartPose.offsetAndRotation(0.0F, -1.7691F, -0.9881F, -0.2793F, 0.0F, 0.0F));
+        PartDefinition hood_trim = trim.addOrReplaceChild("hood_trim", CubeListBuilder.create(), PartPose.offset(0.0F, -12.1898F, -9.8828F));
+        hood_trim.addOrReplaceChild("r355", CubeListBuilder.create()
+            .texOffs(244, 54).addBox(-2.2F, -2.9F, -0.15F, 4.4F, 5.8F, 0.3F, CubeDeformation.NONE), PartPose.offsetAndRotation(5.4F, 1.9398F, -8.0172F, -1.4137F, 0.0F, 0.0F));
+        hood_trim.addOrReplaceChild("r356", CubeListBuilder.create()
+            .texOffs(116, 55).addBox(-2.2F, -2.9F, -0.15F, 4.4F, 5.8F, 0.3F, CubeDeformation.NONE), PartPose.offsetAndRotation(-5.4F, 1.9398F, -8.0172F, -1.4137F, 0.0F, 0.0F));
+        PartDefinition axle_front = trim.addOrReplaceChild("axle_front", CubeListBuilder.create()
+            .texOffs(88, 62).addBox(-1.6F, -6.5F, -18.5F, 3.2F, 3.0F, 3.0F, NSWEU)
+            .texOffs(186, 114).addBox(6.7F, -6.0F, -17.8F, 1.6F, 0.4F, 1.6F, NSWEU)
+            .texOffs(186, 114).addBox(-8.3F, -6.0F, -17.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offset(0.0F, 0.0F, 0.0F));
+        axle_front.addOrReplaceChild("r357", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -6.7F, -17.0F, 0.0F, -0.3491F, 0.0F));
+        axle_front.addOrReplaceChild("r358", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -7.6F, -17.0F, 0.0F, -0.6981F, 0.0F));
+        axle_front.addOrReplaceChild("r359", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -8.5F, -17.0F, 0.0F, -1.0472F, 0.0F));
+        axle_front.addOrReplaceChild("r360", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -6.7F, -17.0F, 0.0F, -0.3491F, 0.0F));
+        axle_front.addOrReplaceChild("r361", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -7.6F, -17.0F, 0.0F, -0.6981F, 0.0F));
+        axle_front.addOrReplaceChild("r362", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -8.5F, -17.0F, 0.0F, -1.0472F, 0.0F));
+        axle_front.addOrReplaceChild("detail", CubeListBuilder.create()
+            .texOffs(118, 96).addBox(-9.0F, -5.6F, -17.6F, 18.0F, 1.2F, 1.2F, CubeDeformation.NONE), PartPose.ZERO);
+        PartDefinition axle_rear = trim.addOrReplaceChild("axle_rear", CubeListBuilder.create()
+            .texOffs(101, 62).addBox(-1.6F, -6.5F, 16.5F, 3.2F, 3.0F, 3.0F, NSWEU)
+            .texOffs(186, 114).addBox(6.7F, -6.0F, 17.2F, 1.6F, 0.4F, 1.6F, NSWEU)
+            .texOffs(186, 114).addBox(-8.3F, -6.0F, 17.2F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offset(0.0F, 0.0F, 0.0F));
+        axle_rear.addOrReplaceChild("r363", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -6.7F, 18.0F, 0.0F, -0.3491F, 0.0F));
+        axle_rear.addOrReplaceChild("r364", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(7.5F, -7.6F, 18.0F, 0.0F, -0.6981F, 0.0F));
+        axle_rear.addOrReplaceChild("r365", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, CubeDeformation.NONE), PartPose.offsetAndRotation(7.5F, -8.5F, 18.0F, 0.0F, -1.0472F, 0.0F));
+        axle_rear.addOrReplaceChild("r366", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -6.7F, 18.0F, 0.0F, -0.3491F, 0.0F));
+        axle_rear.addOrReplaceChild("r367", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -7.6F, 18.0F, 0.0F, -0.6981F, 0.0F));
+        axle_rear.addOrReplaceChild("r368", CubeListBuilder.create()
+            .texOffs(186, 114).addBox(-0.8F, -0.2F, -0.8F, 1.6F, 0.4F, 1.6F, NSWEU), PartPose.offsetAndRotation(-7.5F, -8.5F, 18.0F, 0.0F, -1.0472F, 0.0F));
+        axle_rear.addOrReplaceChild("detail", CubeListBuilder.create()
+            .texOffs(157, 96).addBox(-9.0F, -5.6F, 17.4F, 18.0F, 1.2F, 1.2F, NSWEU), PartPose.ZERO);
     }
 
     private static void wheelFl(PartDefinition root) {
