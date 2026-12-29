@@ -38,7 +38,8 @@ import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
 BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "restomods",
-         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
+         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
+         "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights")  # numbered in this order in the files
@@ -260,7 +261,11 @@ def books():
     out = {}
     for b in BOOKS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), b + ".py")):
-            out.update(importlib.import_module(b).PARTS)
+            book = importlib.import_module(b)
+            out.update(book.PARTS)
+            for id, fn in getattr(book, "ALSO", {}).items():  # what a motorcycle has too, in another shape for each off-road toy's frame
+                kind, bike = out[id]
+                out[id] = (kind + "+toy", lambda m, what, bike=bike, toy=fn: (toy if hasattr(what, "astride") else bike)(m, what))
     opened = importlib.import_module("custom_rods").opened  # (what a set of fenders is where the wheels are out in the open)
     return {id: (kind, opened(id, fn)) if id.startswith("fenders_") else (kind, fn) for id, (kind, fn) in out.items()}
 
@@ -269,8 +274,14 @@ def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
     or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
     What goes in an electric motor's made for each housing the same way. Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
-    for exhausts both: the back half's made for the frame, and the front half for the engine. "rear:h" is only the ones of that size."""
+    for exhausts both: the back half's made for the frame, and the front half for the engine. "rear:h" is only the ones of that size.
+    What off-road toys have is in toy_bits.py."""
+    if "+" in kind:
+        return {k: arg for one in kind.split("+") for k, arg in variants(one).items()}
     kind, _, size = kind.partition(":")
+    if kind.startswith("toy") or kind.startswith("ski"):
+        import toy_bits
+        return toy_bits.variants(kind, size)
     if size:
         return {k: arg for k, arg in variants(kind).items() if arg.size.id == size}
     if kind in ("engine", "piston", "diesel", "rotary"):
@@ -419,6 +430,19 @@ def assemble_bike(frame, parts, known, rays=12, cache=None):
     cache = {} if cache is None else cache
     out = []
     for id, v, *at in bike_bits.pieces(f, parts):
+        if (id, v) not in cache:
+            cache[id, v] = make(id, *known[id], v, rays=rays).picture()
+        x, y, z, mirrored, turned, tilt = at
+        out.append((cache[id, v], (x, y, z), mirrored, turned, tilt))
+    return out
+
+
+def assemble_toy(frame, parts, known, rays=12, cache=None):
+    """The same for an off-road toy: `parts` is a list of ids."""
+    import toy_bits
+    cache = {} if cache is None else cache
+    out = []
+    for id, v, *at in toy_bits.pieces(toy_bits.D.TOYS[frame], parts):
         if (id, v) not in cache:
             cache[id, v] = make(id, *known[id], v, rays=rays).picture()
         x, y, z, mirrored, turned, tilt = at

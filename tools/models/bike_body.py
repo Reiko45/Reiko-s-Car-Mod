@@ -15,7 +15,7 @@ HIDE, TAN, OX = M.leather((42, 43, 47)), M.leather((126, 78, 42)), M.leather((92
 SMOKE, CLEAR = M.glass((60, 72, 88), 130, seal=0.3), M.glass((150, 170, 184), 80, seal=0.3)
 
 
-def shell(m, bone, secs, mat=None, caps=(True, True), name="panel", closed=False, back=None, tol=0.2):
+def shell(m, bone, secs, mat=None, caps=(True, True), name="panel", closed=False, back=None, tol=0.2, grow=0.15):
     """A shape lofted along z, both sides of the middle: `secs` are (z, [(x, y), ...]) half sections from the bottom round to the top."""
     mat = mat or M.paint
     secs = [(float(z), np.array(p, float)) for z, p in secs]
@@ -25,7 +25,7 @@ def shell(m, bone, secs, mat=None, caps=(True, True), name="panel", closed=False
             quad = np.array([(*p[j], z0), (*p[j + 1], z0), (*q[j + 1], z1), (*q[j], z1)])
             for s in (-1, 1):
                 k = quad * [s, 1, 1]
-                m.surface(bone, k, mat, None, name, tol, back, k.mean(0) - mid * [1, 1, 1])
+                m.surface(bone, k, mat, None, name, tol, back, k.mean(0) - mid * [1, 1, 1], grow)
         if closed:
             m.surface(bone, np.array([(-p[0][0], p[0][1], z0), (p[0][0], p[0][1], z0), (q[0][0], q[0][1], z1), (-q[0][0], q[0][1], z1)]), mat, None, name, 0.4, back, (0, -1, 0))
     for (z, p), o, on in ((secs[0], -1, caps[0]), (secs[-1], 1, caps[1])):

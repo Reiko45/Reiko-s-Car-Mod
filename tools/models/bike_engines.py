@@ -335,7 +335,8 @@ def ignition_mapped(m, e):
 
 def stator(m, e, mat, r=1.6, badge=None):
     y, z = e.crank
-    w = {"engine_mower": 1.9, "engine_two_stroke": 1.9, "engine_thumper": 2.1, "engine_vtwin": 2.0, "engine_big_vtwin": 2.2, "engine_hub_motor": 2.85}.get(e.id, e.wide * 0.72)
+    w = {"engine_mower": 1.9, "engine_two_stroke": 1.9, "engine_thumper": 2.1, "engine_vtwin": 2.0, "engine_big_vtwin": 2.2, "engine_hub_motor": 2.85,
+         "engine_kart": 2.7, "engine_fan_twin": 4.5, "engine_sled_twin": 3.0, "engine_flat_four": 2.1, "engine_sand_v8": 2.6}.get(e.id, e.wide * 0.72)
     side_cover(m, -1, w + (1.0 if e.id == "engine_mower" else 0), y, z - 0.4, r if e.half > 2 else min(r, 1.55), mat, 0.55, badge=badge)
 
 

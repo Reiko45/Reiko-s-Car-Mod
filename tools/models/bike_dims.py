@@ -108,6 +108,12 @@ ENGINES = {e.id: e for e in (
     Engine("engine_triple", 8.6, 3.5, 2.4, 3, [(x, 6.4, -2.1) for x in row(3, 2.1)], [(x, 6.6, 1.5) for x in row(3, 2.1)], (2.5, 0.3), plugs=[(x, 8.2, -0.5) for x in row(3, 2.1)]),
     Engine("engine_inline_four", 8.6, 4.0, 2.6, 4, [(x, 6.3, -2.4) for x in row(4, 1.85)], [(x, 6.7, 1.5) for x in row(4, 1.85)], (2.5, 0.4), plugs=[(x, 8.2, -0.6) for x in row(4, 1.85)]),
     Engine("engine_hub_motor", 6.6, 2.7, 2.4, 1, [], [], (3.0, 0.0)),
+    # Only for off-road toys: see toy_dims.py.
+    Engine("engine_kart", 7.0, 2.1, 1.9, 1, [(0, 4.2, -1.8)], [(0, 3.9, 1.6)], (2.2, 0.0), plugs=[(0, 6.9, 0)]),
+    Engine("engine_fan_twin", 8.2, 3.2, 2.3, 2, [(x, 4.6, -1.9) for x in row(2, 2.8)], [(x, 4.6, 1.7) for x in row(2, 2.8)], (2.4, 0.2), plugs=[(x, 7.6, -1.6) for x in row(2, 2.8)]),
+    Engine("engine_sled_twin", 7.8, 3.4, 2.5, 3, [(x, 4.8, -2.1) for x in row(2, 3.0)], [(x, 4.6, 1.8) for x in row(2, 3.0)], (2.4, 0.2), plugs=[(x, 7.7, 0) for x in row(2, 3.0)]),
+    Engine("engine_flat_four", 8.8, 5.4, 3.3, 4, [(x, 1.9, -2.2) for x in (-4.6, 4.6)], [(x, 6.6, 1.4) for x in (-3.6, 3.6)], (2.8, 0.0), plugs=[(x, 3.6, z) for x in (-5.0, 5.0) for z in (-1.4, 1.4)]),
+    Engine("engine_sand_v8", 9.6, 4.8, 4.8, 5, [(x, 5.0, z) for x in (-3.9, 3.9) for z in (-3.4, -0.4)], [(x, 9.0, 1.6) for x in (-1.2, 1.2)], (3.0, 0.0), plugs=[(x, 6.6, z) for x in (-4.6, 4.6) for z in (-3.0, 0.0, 3.0)]),
 )}
 GAS = {k: e for k, e in ENGINES.items() if e.ports}
 
