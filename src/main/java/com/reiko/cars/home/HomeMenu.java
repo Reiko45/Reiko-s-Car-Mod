@@ -114,13 +114,15 @@ public final class HomeMenu extends AbstractContainerMenu {
     }
 
     public static void open(ServerPlayer player, CustomCar car) {
-        Home home = car.home();
-        int rows = car.storageRows();
-        int burners = home.kitchen().burners();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new HomeMenu(id, inventory, car, car.bed(), rows, home.kitchen().items(), burners, data(car)), title(car)), buf -> {
-            buf.writeVarInt(rows);
-            buf.writeVarInt(burners);
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, inventory, car), title(car)), buf -> {
+            buf.writeVarInt(car.storageRows());
+            buf.writeVarInt(car.home().kitchen().burners());
         });
+    }
+
+    public static HomeMenu create(int containerId, Inventory inventory, CustomCar car) {
+        Kitchen kitchen = car.home().kitchen();
+        return new HomeMenu(containerId, inventory, car, car.bed(), car.storageRows(), kitchen.items(), kitchen.burners(), data(car));
     }
 
     /** What it's called: its own name, if somebody's given it one. */

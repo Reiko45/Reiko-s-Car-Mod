@@ -138,6 +138,11 @@ public final class SoundGameTests {
                 if (!frame.takes(PartSlot.REAR_BODY, rear)) {
                     continue; // (some only go on a semi, or a bus)
                 }
+                if (rear.stat("box") > 0.0F) {
+                    Build boxed = Examples.of(type).without(PartSlot.SUBWOOFER).with(PartSlot.REAR_BODY, Fitted.tight(rear));
+                    check(helper, Assembly.refusal(frame, boxed, PartSlot.SUBWOOFER, CustomParts.get("sub_twin")) != null, "a " + rear.id() + "'s for living in");
+                    continue;
+                }
                 for (String roof : new String[] {"roof_hard", "no roof"}) {
                     Build body = Examples.of(type).without(PartSlot.ROOF).with(PartSlot.REAR_BODY, Fitted.tight(rear));
                     if (roof.equals("roof_hard")) {

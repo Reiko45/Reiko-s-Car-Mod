@@ -64,7 +64,7 @@ public final class RigGameTests {
     }
 
     /** The smallest and largest x, y and z of whatever of {@code slot} is {@code wanted}, with everything {@code open} says open. */
-    private static float[][] box(Layout layout, PartSlot slot, Leaf.Openings open, Predicate<Layout.Piece> wanted) {
+    static float[][] box(Layout layout, PartSlot slot, Leaf.Openings open, Predicate<Layout.Piece> wanted) {
         float[][] box = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
         float[] at = new float[3];
         for (Layout.Piece piece : layout.pieces) {

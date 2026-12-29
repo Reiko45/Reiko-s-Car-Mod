@@ -30,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -3530,6 +3531,34 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     // ---- saving ----
 
+    /** What's in the back, and which slot each thing's in, so that it's all where it was left. */
+    private ListTag saveBed() {
+        ListTag list = new ListTag();
+        for (int slot = 0; slot < bed.getContainerSize(); slot++) {
+            if (!bed.getItem(slot).isEmpty()) {
+                CompoundTag entry = new CompoundTag();
+                entry.putByte("Slot", (byte) slot);
+                list.add(bed.getItem(slot).save(registryAccess(), entry));
+            }
+        }
+        return list;
+    }
+
+    private void loadBed(ListTag list) {
+        bed.clearContent();
+        for (Tag each : list) {
+            CompoundTag entry = (CompoundTag) each;
+            ItemStack.parse(registryAccess(), entry).ifPresent(stack -> {
+                int slot = entry.contains("Slot") ? entry.getByte("Slot") : -1; // (it wasn't always saved)
+                if (slot >= 0 && slot < bed.getContainerSize() && bed.getItem(slot).isEmpty()) {
+                    bed.setItem(slot, stack);
+                } else {
+                    bed.addItem(stack);
+                }
+            });
+        }
+    }
+
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         if (liftedBy() != null) {
@@ -3627,7 +3656,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             tag.put("ShopPrices", prices);
         }
         if (storageRows() > 0) {
-            tag.put("Bed", bed.createTag(registryAccess()));
+            tag.put("Bed", saveBed());
         }
         tag.putInt("Radio", radioState());
         tag.putLong("RadioStart", radioStart());
@@ -3703,7 +3732,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         radioDisc.setItem(0, tag.contains("RadioDisc") ? ItemStack.parse(registryAccess(), tag.get("RadioDisc")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
         entityData.set(DATA_RADIO_START, tag.getLong("RadioStart")); // after the disc, which would otherwise restart it
         if (storageRows() > 0 && tag.contains("Bed", Tag.TAG_LIST)) {
-            bed.fromTag(tag.getList("Bed", Tag.TAG_COMPOUND), registryAccess());
+            loadBed(tag.getList("Bed", Tag.TAG_COMPOUND));
         }
         condition = tag.contains("Condition") ? CarCondition.CODEC.parse(NbtOps.INSTANCE, tag.get("Condition")).result().orElse(CarCondition.NEW)
                 : CarCondition.NEW;

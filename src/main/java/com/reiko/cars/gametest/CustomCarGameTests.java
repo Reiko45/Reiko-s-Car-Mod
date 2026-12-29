@@ -480,7 +480,9 @@ public final class CustomCarGameTests {
                         }
                         continue;
                     }
-                    List<Layout.Piece> pieces = layout.pieces(slot, part);
+                    // (What makes a home of it goes in the back: a box, on what isn't a bus.)
+                    List<Layout.Piece> pieces = slot.isHome() && !type.isBusFrame() ? Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get("rear_camper")))).pieces(slot, part)
+                            : layout.pieces(slot, part);
                     if (part.stat("fifth") > 0.0F && Assembly.refusal(frame, Build.EMPTY, slot, part) != null) {
                         check(helper, pieces.isEmpty(), "no fifth wheel on " + type.id());
                         continue; // (there's no bed to stand it in)
