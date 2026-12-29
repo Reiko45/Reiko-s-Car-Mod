@@ -87,7 +87,7 @@ ADVANCEMENTS = [
     ('which_wire', 'block_party', 'reikocars:ecu_standalone', 'Which One Is Red?', 'Connect all ten wires of an engine computer by hand', 'wired_engine', 0, 'goal', 0),
     ('hello_engine', 'block_party', 'reikocars:tuning_laptop', 'Hello, Engine', 'Write a map to an engine computer with a Tuning Laptop', 'wrote_map', 0, 'task', 0),
     ('marbles_in_a_can', 'hello_engine', 'reikocars:pistons_cast', 'Marbles in a Can', 'Drive a car with an engine computer hard enough to hear it knock', 'engine_knocked', 0, 'task', 0),
-    ('dialed_in', 'hello_engine', 'reikocars:ecu_race', 'Dialed In', 'On a dyno, get 5% more out of an engine than its factory map does, without a knock', 'dialed_in', 0,
+    ('dialed_in', 'hello_engine', 'reikocars:ecu_race', 'Dialed In', 'On a dyno, get 4% more out of an engine than its factory map does, without a knock', 'dialed_in', 0,
      'challenge', 100),
     ('on_the_rollers', 'some_assembly', 'reikocars:dyno', 'On the Rollers', 'Measure a custom car on a dyno', 'dyno', 0, 'task', 0),
     ('four_digits', 'on_the_rollers', 'reikocars:supercharger_roots', 'Four Digits', 'Make 1,000 horsepower on a dyno', 'dyno_power', 1000, 'challenge', 100),

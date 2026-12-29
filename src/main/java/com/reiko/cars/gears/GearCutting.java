@@ -56,15 +56,15 @@ public final class GearCutting {
             player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Tags.Items.INGOTS_IRON), 1, player.inventoryMenu.getCraftSlots());
         }
         ItemStack held = player.getMainHandItem();
+        CustomPart part = CustomPartItem.of(held);
         ItemStack cut = held.split(1);
         cut.set(ModDataComponents.SETTING.get(), teeth);
         if (held.isEmpty()) {
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cut);
         } else {
-            player.getInventory().placeItemBackInInventory(cut);
+            player.getInventory().placeItemBackInInventory(cut); // (which leaves nothing in it)
         }
         level.playSound(null, pos, ModSounds.GEAR_CUT.get(), SoundSource.BLOCKS, 0.7F, 0.96F + level.random.nextFloat() * 0.08F);
-        CustomPart part = CustomPartItem.of(cut);
         player.displayClientMessage(Component.translatable("gui.reikocars.gear_cutter.done", part.displayName(), Teeth.text(Teeth.ratio(part, teeth))), true);
         CarAdvancements.award(player, part.kind() == PartKind.RING_PINION ? "own_final" : "own_ratio");
     }

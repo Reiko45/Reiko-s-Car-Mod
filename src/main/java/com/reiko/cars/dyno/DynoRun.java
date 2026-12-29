@@ -91,7 +91,7 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
 
     // ---- saved, and sent to clients, in tenths of a horsepower ----
 
-    CompoundTag save() {
+    public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Car", car);
         tag.putFloat("Redline", redline);
@@ -110,7 +110,7 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
 
     /** The one in {@code tag}, or null if there isn't one that makes sense. */
     @org.jetbrains.annotations.Nullable
-    static DynoRun load(CompoundTag tag) {
+    public static DynoRun load(CompoundTag tag) {
         int[] tenths = tag.getIntArray("Power");
         if (tenths.length != POINTS || !(tag.getFloat("Redline") > 0.0F)) {
             return null;

@@ -121,11 +121,11 @@ public final class Managed {
 
     /** The spark that makes the most of it there, in degrees earlier than the factory's. */
     double bestSpark(double revs, double load) {
-        return 5.4 + 2.1 * Math.sin(a + 4.3 * revs) + 0.9 * Math.cos(b + 1.9 * load);
+        return 6.4 + 1.2 * Math.sin(a + 4.3 * revs) + 0.6 * Math.cos(b + 1.9 * load);
     }
 
     double bestFuel(double revs, double load) {
-        return 1.1 + 0.9 * Math.sin(c + 3.7 * revs + 0.8 * load);
+        return 1.5 + 0.6 * Math.sin(c + 3.7 * revs + 0.8 * load);
     }
 
     /** What it makes there with those, against what the factory's maps make of it. */
