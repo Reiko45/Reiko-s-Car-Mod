@@ -250,6 +250,8 @@ public final class DevShowcase {
             DevShowcaseHotRods.script();
         } else if (MODE.startsWith("rigs")) {
             DevShowcaseRigs.script();
+        } else if (MODE.startsWith("collection")) {
+            DevShowcaseCollection.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {

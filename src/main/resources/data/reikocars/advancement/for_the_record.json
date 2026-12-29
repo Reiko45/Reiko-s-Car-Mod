@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:off_the_lot",
+  "display": {
+    "icon": {
+      "id": "reikocars:logbook"
+    },
+    "title": {
+      "translate": "advancements.reikocars.for_the_record.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.for_the_record.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "logbook": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "logbook"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "logbook"
+    ]
+  ]
+}

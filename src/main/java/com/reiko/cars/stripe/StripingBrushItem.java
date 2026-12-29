@@ -105,8 +105,10 @@ public final class StripingBrushItem extends Item {
         Component no = refusal(player, car);
         if (no != null) {
             player.displayClientMessage(no, true);
+            return false;
         }
-        return no == null;
+        car.log().hands(player);
+        return true;
     }
 
     /** From a client: one pull of the brush in {@code hand}, seen from however many sides it went over. */

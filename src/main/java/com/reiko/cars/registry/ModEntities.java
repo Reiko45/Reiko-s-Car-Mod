@@ -48,6 +48,17 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build(ReikoCars.id("bench_seat").toString()));
 
+    /** Half of a storage lift's deck, to stand things on: nobody sees it. */
+    public static final Supplier<EntityType<com.reiko.cars.lift.StorageDeckEntity>> STORAGE_DECK = ENTITIES.register("storage_deck",
+            () -> EntityType.Builder.<com.reiko.cars.lift.StorageDeckEntity>of(com.reiko.cars.lift.StorageDeckEntity::new, MobCategory.MISC)
+                    .sized(com.reiko.cars.lift.StorageDeckEntity.SIZE, (float) com.reiko.cars.lift.StorageLiftBlockEntity.THICK)
+                    .noSummon()
+                    .noSave()
+                    .fireImmune()
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .build(ReikoCars.id("storage_deck").toString()));
+
     /** A crane on casters, for swinging engines in and out of cars. */
     public static final Supplier<EntityType<com.reiko.cars.hoist.EngineHoist>> ENGINE_HOIST = ENTITIES.register("engine_hoist",
             () -> EntityType.Builder.<com.reiko.cars.hoist.EngineHoist>of(com.reiko.cars.hoist.EngineHoist::new, MobCategory.MISC)

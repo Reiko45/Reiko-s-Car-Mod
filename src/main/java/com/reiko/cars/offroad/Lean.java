@@ -32,7 +32,7 @@ public final class Lean {
     /** Once a tick, on a client. */
     public void tick() {
         System.arraycopy(now, 0, was, 0, now.length);
-        boolean ground = car.footing().isLow() && !car.isPassenger() && !car.isOnLift() && !car.floats() && !car.isInWater() && car.maxUpStep() <= 1.0F;
+        boolean ground = car.footing().isLow() && !car.isPassenger() && !car.isOnLift() && !car.isStored() && !car.floats() && !car.isInWater() && car.maxUpStep() <= 1.0F;
         double sunk = car.isPassenger() ? 0.0 : car.footing().sunk();
         if (!ground) {
             if (!leaning && sunk <= 0.0) {

@@ -439,6 +439,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (stats.canRun() && player instanceof ServerPlayer builder) {
             switch (past()) {
                 case NEW -> {
+                    log().built(builder);
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
                     switch (carType()) {
                         case HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_rod");

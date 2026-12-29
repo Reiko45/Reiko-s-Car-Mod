@@ -329,6 +329,7 @@ public final class BodyShop {
             return;
         }
         say(player, Component.translatable("bodyshop.reikocars.side_done", sideName(zone), side.displayName()));
+        car.log().write(com.reiko.cars.logbook.Logbook.Kind.BODYWORK, Component.translatable("log.reikocars.side", sideName(zone), side.displayName()), com.reiko.cars.logbook.CarLog.name(player), -1.0);
         CarAdvancements.award(player, "bodywork");
         if (side == Finish.FLAWLESS) {
             CarAdvancements.award(player, "flawless_bodywork");

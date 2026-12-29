@@ -110,6 +110,9 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
+**A collection:** every car keeps a **logbook** of its miles, its owners, its drivers and everything that's happened to it. Park cars up to
+four high on a **Storage Lift**, and hang their keys on a **Key Rack** that knows where each one is.
+
 More than a hundred **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
@@ -2300,6 +2303,53 @@ until its time's up. A car still inside after that sees **[G] Pay to leave**: th
 The owner's cars (and anyone with a remote) park free. Parking garages are on the GPS, with their hourly price, and the
 door's screen shows how many cars are parked, the visits and the takings.
 
+### The Storage Lift
+
+A **Storage Lift** parks cars over each other. (The [Car Lift](#the-car-lift-and-the-engine-hoist) is the one for working underneath.) It's four
+posts with a deck between them, on clear, level ground **5 blocks wide and 6 long**: it goes up ahead of you when you put it down, for a car to
+drive onto from either end.
+
+- Drive onto the deck, stop in the middle and get out. Right-click any post, and it goes up a storey, with room for another car underneath.
+  Right-click again to stop it, or to bring it down.
+- **More decks:** bring it down, clear it, and right-click a post with another Storage Lift for a second deck, and again for a third. That's
+  **four cars** in the space of one, with one on the floor, and the posts are nine blocks tall. The top deck's loaded first, and comes down last.
+  Break any post to take it all down: as many lifts drop as went into it.
+- It takes cars, pickups, vans and motorcycles, custom or not, up to about six blocks long. Trucks, buses, trailers, tractors and construction
+  machines are too big, and a car that's nearly three blocks tall can't go up under another deck.
+- Only someone who could drive a car can send it up, and nobody can get into it up there.
+- It won't come down on anything that's underneath, and it stops under a ceiling. If it's broken, what's on it comes down by itself.
+- A **redstone signal** sends the next deck up, and one comes down when that stops. A comparator reads how much of it is up.
+
+### The Logbook
+
+Every car has a logbook in its glove box, from the day it's bought or built. Right-click a car with a **Logbook** in your hand to read it (one
+Logbook reads all of them): your own cars', any that aren't locked, and any that's **for sale**.
+
+- **In figures:** its miles on an odometer (kilometers, if your speedometer's in km/h), its top speed, longest trip, crashes and the worst of
+  them, best drift, races won, how often it's run dry, and how it is now.
+- **History:** services and repairs, parts fitted and taken off, paint, wraps and tuning, bodywork, dyno runs, crashes and what broke, races,
+  drifts, plates, and every round number of miles, each with the day, the miles on the clock and who did it. It holds a hundred lines, and
+  then the oldest unimportant ones make way.
+- **Owners:** everybody whose it's been, how they came by it, what they paid and how far it went with them.
+- **Drivers:** who's driven it, and how much of the way.
+- **Notes:** its owner can write in it.
+
+Right-click the **air** with one for a list of all your own cars that are out in the world: where each is parked, who's driving it, its fuel and
+its condition. **Flash Lights** picks one out in a full garage.
+
+A car keeps its logbook when it's sold, or picked up and put down again. The odometer's on the dashboard too, under the speed.
+
+### The Key Rack
+
+A **Key Rack** hangs on a wall and holds a dozen [car keys](#car-keys), each in its car's color.
+
+- Right-click a hook with a key to hang it up, and with an empty hand to take it. Look at a key to see which it is.
+- Right-click its frame, or sneak and right-click, for its **list**: the cars its keys are for and where they are, and who took the keys that are
+  gone. A key that comes back goes on its own hook.
+- From there you can read a car's logbook, flash its lights, or **bring it down** from a Storage Lift within 48 blocks (if there's nothing on the
+  decks below it).
+- Only whoever hung it up can use it, till they click **Only you can use it** on its list. Nobody else can break it. A comparator counts the keys.
+
 ## Insurance
 
 **Insurance Offices** sell car insurance. Whoever puts one up owns it (only they or an admin can break it): they're
@@ -2398,7 +2448,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 127 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 132 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2429,6 +2479,11 @@ before it (or the one before that) is done.
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
 | Off the Lot | Buy a car from a dealership or from its owner | Reiko's Cars |
 | Fleet Owner (goal) | Own five cars at once | Off the Lot |
+| For the Record | Read a car's Logbook | Off the Lot |
+| High Mileage (challenge) | Be at the wheel as a car gets to 100 miles; 100 experience | For the Record |
+| Top Shelf | Put a car up on a Storage Lift | Off the Lot |
+| Layer Cake (goal) | Park three cars or more one over the other | Top Shelf |
+| Off the Hook (goal) | Have a key on every hook of a Key Rack; 50 experience | Top Shelf |
 | Open Sesame | Drive up to a garage door that opens for you | Off the Lot |
 | Licensed to Drive | Pass the driving test at a DMV | Reiko's Cars |
 | Vanity Plate | Buy a custom license plate at a DMV | Licensed to Drive |
@@ -2536,7 +2591,7 @@ A road trip is the blocks driven since getting in, until getting out (or logging
 that are yours, wherever they're parked (not rentals); cars you already own count when you log in. The advancements are
 in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`; each waits on the mod's trigger,
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
-`license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
+`logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
@@ -2664,6 +2719,9 @@ optional `min`, so a datapack can add its own.
 | Roller Shutter ×4 | iron nugget, iron ingot, iron nugget, over iron nugget, iron ingot, iron nugget |
 | Garage Remote | an iron ingot, redstone and any button (shapeless) |
 | Garage Door Button | a stone button, redstone and an iron nugget (shapeless) |
+| Storage Lift | iron block, orange dye, iron block on top, piston, heavy weighted pressure plate, piston across the middle, iron block, iron gear, iron block below |
+| Key Rack | three planks, three gold nuggets, three planks |
+| Logbook | a book and a Blank Key (shapeless) |
 | Speed Limit Sign | iron ingot, white dye, iron ingot over iron ingot, black dye, iron ingot, a street pole below |
 | Street Lamp | three iron ingots over a street pole and glowstone |
 | Trash Can | iron ingot, iron trapdoor, iron ingot on top, iron ingot, green dye, iron ingot across the middle, three iron ingots below |
@@ -2940,7 +2998,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
+(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
@@ -2967,7 +3025,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2993,6 +3051,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
+./gradlew runClient -Pshowcase=collection # cars going up on the Storage Lift, four high, keys on the Key Rack, a car's Logbook, the list of cars and the odometer (or collection:lift,rack,book,list,drive for some of it; collection:on drives onto a lift and off it, collection:hero is a garage with all of it)
 ./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
@@ -3120,7 +3179,7 @@ of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `tuning.py` (the engine stand, the dyno and its rollers) and
+cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers) and
 `machining.py` (the lathe and the milling machine); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
@@ -3175,7 +3234,9 @@ src/main/java/com/reiko/cars/
 ├── stripe/               pinstripes: one line (Line), a car's worth of them and their code (Stripes), and the brush; client/stripe has the hands that pull them and how they're laid on a car
 ├── hop/                  the Hop Stick: the block, and what it measures
 ├── interior/             upholstery: what it's made of (Fabric), its patterns (Stitch), one made up (Upholstery), rolls of it, and the Sewing Machine. Putting it on is custom/Assembly; drawing it, needles, shifters and hangers are client/interior
-├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints)
+├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints); and the Storage Lift, with its decks to stand on (StorageDeckEntity)
+├── logbook/              cars' logbooks: what's in one (Logbook), writing in it (CarLog: CarLog.serviced, .write and .hands are for whatever happens to a car), the item, and where everybody's cars are (CarRegister)
+├── keyrack/              the Key Rack, and carrying out what its list and a Logbook's buttons ask for
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
@@ -3239,6 +3300,7 @@ tools/models/             builds every vehicle and block model, and the vehicles
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
+tools/collection/         draws the Logbook, and writes the recipes and texts of it, the Storage Lift and the Key Rack (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)

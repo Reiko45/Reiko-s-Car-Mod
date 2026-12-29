@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "corner=0,facing=north,part=foot": {
+      "model": "reikocars:block/storage_lift_main",
+      "y": 90
+    },
+    "corner=0,facing=north,part=panel": {
+      "model": "reikocars:block/storage_lift_controls",
+      "y": 90
+    },
+    "corner=0,facing=north,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=0,facing=north,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 90
+    },
+    "corner=1,facing=north,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 270
+    },
+    "corner=1,facing=north,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=1,facing=north,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=1,facing=north,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 270
+    },
+    "corner=2,facing=north,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 90
+    },
+    "corner=2,facing=north,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=2,facing=north,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=2,facing=north,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 90
+    },
+    "corner=3,facing=north,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 270
+    },
+    "corner=3,facing=north,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=3,facing=north,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=3,facing=north,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 270
+    },
+    "corner=0,facing=east,part=foot": {
+      "model": "reikocars:block/storage_lift_main",
+      "y": 180
+    },
+    "corner=0,facing=east,part=panel": {
+      "model": "reikocars:block/storage_lift_controls",
+      "y": 180
+    },
+    "corner=0,facing=east,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=0,facing=east,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 180
+    },
+    "corner=1,facing=east,part=foot": {
+      "model": "reikocars:block/storage_lift_foot"
+    },
+    "corner=1,facing=east,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=1,facing=east,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=1,facing=east,part=top": {
+      "model": "reikocars:block/storage_lift_top"
+    },
+    "corner=2,facing=east,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 180
+    },
+    "corner=2,facing=east,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=2,facing=east,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=2,facing=east,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 180
+    },
+    "corner=3,facing=east,part=foot": {
+      "model": "reikocars:block/storage_lift_foot"
+    },
+    "corner=3,facing=east,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=3,facing=east,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=3,facing=east,part=top": {
+      "model": "reikocars:block/storage_lift_top"
+    },
+    "corner=0,facing=south,part=foot": {
+      "model": "reikocars:block/storage_lift_main",
+      "y": 270
+    },
+    "corner=0,facing=south,part=panel": {
+      "model": "reikocars:block/storage_lift_controls",
+      "y": 270
+    },
+    "corner=0,facing=south,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=0,facing=south,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 270
+    },
+    "corner=1,facing=south,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 90
+    },
+    "corner=1,facing=south,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=1,facing=south,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=1,facing=south,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 90
+    },
+    "corner=2,facing=south,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 270
+    },
+    "corner=2,facing=south,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=2,facing=south,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 270
+    },
+    "corner=2,facing=south,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 270
+    },
+    "corner=3,facing=south,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 90
+    },
+    "corner=3,facing=south,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=3,facing=south,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 90
+    },
+    "corner=3,facing=south,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 90
+    },
+    "corner=0,facing=west,part=foot": {
+      "model": "reikocars:block/storage_lift_main"
+    },
+    "corner=0,facing=west,part=panel": {
+      "model": "reikocars:block/storage_lift_controls"
+    },
+    "corner=0,facing=west,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=0,facing=west,part=top": {
+      "model": "reikocars:block/storage_lift_top"
+    },
+    "corner=1,facing=west,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 180
+    },
+    "corner=1,facing=west,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=1,facing=west,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=1,facing=west,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 180
+    },
+    "corner=2,facing=west,part=foot": {
+      "model": "reikocars:block/storage_lift_foot"
+    },
+    "corner=2,facing=west,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=2,facing=west,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft"
+    },
+    "corner=2,facing=west,part=top": {
+      "model": "reikocars:block/storage_lift_top"
+    },
+    "corner=3,facing=west,part=foot": {
+      "model": "reikocars:block/storage_lift_foot",
+      "y": 180
+    },
+    "corner=3,facing=west,part=panel": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=3,facing=west,part=shaft": {
+      "model": "reikocars:block/storage_lift_shaft",
+      "y": 180
+    },
+    "corner=3,facing=west,part=top": {
+      "model": "reikocars:block/storage_lift_top",
+      "y": 180
+    }
+  }
+}

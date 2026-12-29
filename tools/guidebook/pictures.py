@@ -167,6 +167,11 @@ CROPS = {
     'wrap_screen': ('wraps_61_designer', 82, 0, 854, 480),  # -Pshowcase=wraps:hero
     'wrap_cars': ('wraps_60_hero', 498, 150, 788, 315, 252, 130, 542, 295),
     'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop
+    'storage_lift': ('lift_08_stack', 187, 0, 667, 480),  # -Pshowcase=collection:lift,rack,book,list,hero
+    'storage_controls': ('lift_04_controls', 270, 130, 620, 480),
+    'logbook': ('book_01_history', 108, 20, 746, 460),
+    'collection': ('list_01_all', 108, 20, 746, 460),
+    'key_rack': ('rack_01_keys', 300, 105, 570, 375),
     'engine_hoist': ('hoist_03_out', 340, 115, 620, 335),
     'restomod_mixes': ('hands_07_stacks', 310, 90, 610, 340),
     'restomod_hood': ('hands_01_hood', 255, 95, 660, 350),

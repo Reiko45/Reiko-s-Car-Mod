@@ -221,6 +221,15 @@ public final class CarHud implements LayeredDraw.Layer {
             }
         }
 
+        // How far it's been driven, small, under how fast it's going.
+        if (CarsClientConfig.showOdometer()) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + 6, y + 21.5F, 0);
+            graphics.pose().scale(0.65F, 0.65F, 1.0F);
+            graphics.drawString(font, com.reiko.cars.client.logbook.LogbookScreen.odometer(car.odometer()), 0, 0, 0xFF9FB2BD, false);
+            graphics.pose().popPose();
+        }
+
         // Fuel gauge, or an electric car's battery: a battery outline and its charge in percent
         float fuel = car.fuelFraction();
         int barX = x + 14;

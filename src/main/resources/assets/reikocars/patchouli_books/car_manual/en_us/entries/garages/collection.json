@@ -1,0 +1,57 @@
+{
+  "name": "Logbook and Key Rack",
+  "icon": "reikocars:logbook",
+  "category": "reikocars:garages",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every car has a $(l)logbook$() in its glove box. Click $(k:key.use) on a car with a $(item)Logbook$() in your hand to read it.$(br2)One Logbook reads them all. You can read your own cars', any that isn't locked, and any that's for sale: always look before you buy."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/logbook.png"
+      ],
+      "border": true,
+      "text": "She's got stories."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On the left: its $(l)miles$(), top speed, longest trip, and what it's been through.$(br2)On the right: its $(l)history$(), with the last thing first, everybody who's $(l)owned$() it, and who's $(l)driven$() it how far.$(br2)Services, parts, paint, crashes, races and drifts write themselves in. Its owner can add a note at the bottom."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:logbook",
+      "recipe2": "reikocars:key_rack"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click $(k:key.use) on the $(l)air$() with a Logbook for a list of $(l)all your cars$(): where they are, how they are, and what they've done. $(l)Flash Lights$() helps to find one.$(br2)A car keeps its logbook when it's sold, or picked up and put down again."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/collection.png"
+      ],
+      "border": true,
+      "text": "So that's where that one went."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Key Rack$() hangs on a wall, with a dozen hooks. Click $(k:key.use) on a hook with a car's $(l:driving/keys)key$(/l) to hang it up, and with an empty hand to take it.$(br2)Click its frame, or sneak and click, for the $(l)list$(): which cars they're for, where those are, and who took the ones that are gone."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/key_rack.png"
+      ],
+      "border": true,
+      "text": "Every key in its own car's color."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Only you can use your rack, till you click $(l)Only you can use it$() on the list. Nobody else can ever break it.$(br2)If a car's up on a $(l:garages/storage_lift)Storage Lift$(/l) within 48 blocks, $(l)Bring It Down$() sends for it, so it's waiting when you get there.$(br2)A comparator counts the keys."
+    }
+  ]
+}

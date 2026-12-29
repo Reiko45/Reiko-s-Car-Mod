@@ -244,6 +244,7 @@ public final class Engines {
             what = Component.translatable("custom.reikocars.blew");
             car.setCondition(worn.with(CarCondition.Part.ENGINE, 0.0F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
         }
+        car.log().write(com.reiko.cars.logbook.Logbook.Kind.BLOWN, engine.part().displayName(), com.reiko.cars.logbook.CarLog.name(car.getControllingPassenger() instanceof ServerPlayer driver ? driver : null), -1.0);
         car.level().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7F, 1.6F);
         car.level().playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
         if (car.level() instanceof ServerLevel server) {

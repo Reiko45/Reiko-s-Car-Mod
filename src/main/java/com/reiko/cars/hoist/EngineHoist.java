@@ -424,6 +424,9 @@ public final class EngineHoist extends VehicleEntity {
         if (no == null && on == null && load.isEmpty() && stand.engine() == null) {
             no = Component.translatable("hoist.reikocars.nothing");
         }
+        if (no == null && car != null) {
+            car.log().hands(worker);
+        }
         if (no != null) {
             tell(worker, no);
         } else if (job == Job.HOOK) {

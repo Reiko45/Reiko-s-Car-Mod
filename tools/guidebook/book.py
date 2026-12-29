@@ -140,7 +140,7 @@ category('care', 'Repairs and Washing', 'Parts wear out; fix them at a Repair Be
 category('trailers', 'Towing', 'Hitching trailers to a semi or a pickup, campers and livestock.', 'reikocars:box_trailer', 6)
 category('roads', 'Roads and Traffic', 'Asphalt, markings, the road paver, traffic lights, cameras, parking meters and tolls.', 'reikocars:traffic_light', 7)
 category('construction', 'Construction', 'Working the excavator, the bulldozer, the wheel loader and the crane.', 'reikocars:excavator', 8)
-category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, and parking garages.', 'reikocars:garage_door', 9)
+category('garages', 'Garages', 'Garage doors any size, remotes and buttons, keeping cars safe, parking garages, storage lifts, logbooks and key racks.', 'reikocars:garage_door', 9)
 category('business', 'Money and Business', 'Selling cars, dealerships, loans, rentals, impound lots, insurance, the DMV and jobs.', 'reikocars:dealership', 10)
 category('services', 'Public Services', 'Bus routes, mail, emergency vehicles and the work trucks.', 'reikocars:bus_stop_sign', 11)
 category('tuning', 'Tuning and Racing', 'Upgrade kits, liveries, and race tracks.', 'reikocars:tuning_bench', 12)
@@ -1178,6 +1178,44 @@ entry('garages', 'parking_garages', 'Parking Garages', 'reikocars:roller_shutter
          'Minecraft hour (50 seconds), a day a Minecraft day.'),
     image('garage_evening', 'Open for business.'),
 ], sort=2)
+
+entry('garages', 'storage_lift', 'The Storage Lift', 'reikocars:storage_lift', [
+    text(f'A {I("storage_lift")} parks one car over another. Unlike the ' + L('custom/workshop', 'Car Lift') + ', it\'s for keeping them on, not for '
+         'working underneath.$(br2)It needs clear, level ground 5 wide and 6 long, with 3 blocks of air for its posts. They go up ahead of you, for a car '
+         'to drive on the way you\'re facing, or from the other end.'),
+    craft('storage_lift'),
+    text(f'Drive onto the deck, stop in the middle and get out. Click {USE} on any post, and up it goes. Now there\'s room for another car '
+         '$(l)underneath$().$(br2)Click again to bring it down, or to stop it halfway. It won\'t come down on anything, and won\'t go up into '
+         'a ceiling.'),
+    image('storage_lift', 'Four cars, and room for one.'),
+    text(f'$(l)Higher:$() bring it down, get everything off it, and click {USE} on a post with another Storage Lift for a $(l)second$() deck, and again for '
+         'a $(l)third$(). The posts grow with it: 9 blocks for three.$(br2)The top deck\'s loaded first. A car can only come down once the decks under it '
+         'are empty.'),
+    image('storage_controls', 'Any post will do, but this is the one with the button.'),
+    text('It takes cars, pickups, vans and motorcycles, custom or not, up to 6 blocks long. Trucks, buses, trailers and machines are too much for '
+         'it, and a car can\'t go up under another deck if it\'s nearly 3 blocks tall.$(br2)Nobody can drive off with a car that\'s up there.$(br2)A '
+         '$(l)redstone signal$() raises a deck, and losing it brings one down.'),
+], sort=3)
+
+entry('garages', 'collection', 'Logbook and Key Rack', 'reikocars:logbook', [
+    text(f'Every car has a $(l)logbook$() in its glove box. Click {USE} on a car with a {I("logbook")} in your hand to read it.$(br2)One Logbook reads '
+         'them all. You can read your own cars\', any that isn\'t locked, and any that\'s for sale: always look before you buy.'),
+    image('logbook', 'She\'s got stories.'),
+    text('On the left: its $(l)miles$(), top speed, longest trip, and what it\'s been through.$(br2)On the right: its $(l)history$(), with the last thing '
+         'first, everybody who\'s $(l)owned$() it, and who\'s $(l)driven$() it how far.$(br2)Services, parts, paint, crashes, races and '
+         'drifts write themselves in. Its owner can add a note at the bottom.'),
+    craft('logbook', 'key_rack'),
+    text(f'Click {USE} on the $(l)air$() with a Logbook for a list of $(l)all your cars$(): where they are, how they are, and what they\'ve done. '
+         '$(l)Flash Lights$() helps to find one.$(br2)A car keeps its logbook when it\'s sold, or picked up and put down again.'),
+    image('collection', 'So that\'s where that one went.'),
+    text(f'A {I("key_rack")} hangs on a wall, with a dozen hooks. Click {USE} on a hook with a car\'s ' + L('driving/keys', 'key') + ' to hang it up, and with '
+         'an empty hand to take it.$(br2)Click its frame, or sneak and click, for the $(l)list$(): which cars they\'re for, where those are, and who took '
+         'the ones that are gone.'),
+    image('key_rack', 'Every key in its own car\'s color.'),
+    text('Only you can use your rack, till you click $(l)Only you can use it$() on the list. Nobody else can ever break it.$(br2)If a car\'s '
+         'up on a ' + L('garages/storage_lift', 'Storage Lift') + ' within 48 blocks, $(l)Bring It Down$() sends for it, so it\'s waiting when you get '
+         'there.$(br2)A comparator counts the keys.'),
+], sort=4)
 
 # -- Business --
 

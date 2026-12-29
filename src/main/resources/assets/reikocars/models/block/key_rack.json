@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/key_rack",
+    "particle": "reikocars:block/key_rack"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/key_rack.obj",
+  "render_type": "minecraft:cutout"
+}

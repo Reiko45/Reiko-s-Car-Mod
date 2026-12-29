@@ -76,6 +76,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ROLLER_SHUTTER.get());
                 output.accept(ModItems.GARAGE_BUTTON.get());
                 output.accept(ModItems.GARAGE_REMOTE.get());
+                output.accept(ModItems.STORAGE_LIFT.get());
+                output.accept(ModItems.KEY_RACK.get());
+                output.accept(ModItems.LOGBOOK.get());
                 output.accept(ModItems.ASPHALT.get());
                 output.accept(ModItems.ASPHALT_SLAB.get());
                 output.accept(ModItems.ASPHALT_STAIRS.get());
@@ -147,6 +150,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.ENGINE_STAND.get());
                 output.accept(ModItems.CAR_LIFT.get());
+                output.accept(ModItems.STORAGE_LIFT.get());
                 output.accept(ModItems.ENGINE_HOIST.get());
                 output.accept(ModItems.DYNO.get());
                 output.accept(ModItems.DYNO_ROLLERS.get());

@@ -1,0 +1,44 @@
+{
+  "name": "The Storage Lift",
+  "icon": "reikocars:storage_lift",
+  "category": "reikocars:garages",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Storage Lift$() parks one car over another. Unlike the $(l:custom/workshop)Car Lift$(/l), it's for keeping them on, not for working underneath.$(br2)It needs clear, level ground 5 wide and 6 long, with 3 blocks of air for its posts. They go up ahead of you, for a car to drive on the way you're facing, or from the other end."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:storage_lift"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Drive onto the deck, stop in the middle and get out. Click $(k:key.use) on any post, and up it goes. Now there's room for another car $(l)underneath$().$(br2)Click again to bring it down, or to stop it halfway. It won't come down on anything, and won't go up into a ceiling."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/storage_lift.png"
+      ],
+      "border": true,
+      "text": "Four cars, and room for one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Higher:$() bring it down, get everything off it, and click $(k:key.use) on a post with another Storage Lift for a $(l)second$() deck, and again for a $(l)third$(). The posts grow with it: 9 blocks for three.$(br2)The top deck's loaded first. A car can only come down once the decks under it are empty."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/storage_controls.png"
+      ],
+      "border": true,
+      "text": "Any post will do, but this is the one with the button."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It takes cars, pickups, vans and motorcycles, custom or not, up to 6 blocks long. Trucks, buses, trailers and machines are too much for it, and a car can't go up under another deck if it's nearly 3 blocks tall.$(br2)Nobody can drive off with a car that's up there.$(br2)A $(l)redstone signal$() raises a deck, and losing it brings one down."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:off_the_lot",
+  "display": {
+    "icon": {
+      "id": "reikocars:storage_lift"
+    },
+    "title": {
+      "translate": "advancements.reikocars.top_shelf.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.top_shelf.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "storage_lift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "storage_lift"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "storage_lift"
+    ]
+  ]
+}

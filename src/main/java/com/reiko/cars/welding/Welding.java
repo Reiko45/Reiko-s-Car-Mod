@@ -507,6 +507,7 @@ public final class Welding {
         }
         Containers.dropContents(level, car, car.bed());
         car.bed().clearContent();
+        car.log().write(com.reiko.cars.logbook.Logbook.Kind.SNAPPED, Component.empty(), com.reiko.cars.logbook.CarLog.name(car.getControllingPassenger() instanceof ServerPlayer driver ? driver : null), -1.0);
         pullApart(level, car, 1.0);
         Vec3 at = car.position();
         sound(car, at, SoundEvents.ANVIL_LAND, 1.0F, 0.5F);

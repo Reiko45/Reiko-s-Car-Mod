@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:top_shelf",
+  "display": {
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.reikocars.layer_cake.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.layer_cake.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "car_stack": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "car_stack"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "car_stack"
+    ]
+  ]
+}

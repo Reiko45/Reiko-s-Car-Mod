@@ -1,5 +1,6 @@
 package com.reiko.cars.service;
 
+import com.reiko.cars.climate.Coolant;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.service.Places.Place;
@@ -89,6 +90,10 @@ public record Reading(String id, Component value, Component usual, int off) {
             boolean wants = heat > 88.0;
             boolean dead = is.has(Fault.FAN_RELAY);
             out.add(new Reading("fan", words(!wants ? "fan_off" : dead ? "fan_dead" : "fan_on"), words("fan_usual"), off(false, wants && dead)));
+        }
+        if (Coolant.isUsedBy(car)) {
+            float level = car.coolant();
+            out.add(new Reading("coolant", plain("%.0f%%", 100.0 * level), words("over", plain("80%%")), off(level < 0.8F, level < Coolant.LOW)));
         }
         boolean hose = is.has(Fault.HOSE);
         boolean filter = is.has(Fault.FUEL_FILTER) && Fault.FUEL_FILTER.canBe(car);

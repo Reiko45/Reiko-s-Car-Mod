@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:for_the_record",
+  "display": {
+    "icon": {
+      "id": "reikocars:taxi"
+    },
+    "title": {
+      "translate": "advancements.reikocars.high_mileage.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.high_mileage.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "miles": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "miles",
+        "min": 100
+      }
+    }
+  },
+  "requirements": [
+    [
+      "miles"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

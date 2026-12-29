@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:top_shelf",
+  "display": {
+    "icon": {
+      "id": "reikocars:key_rack"
+    },
+    "title": {
+      "translate": "advancements.reikocars.off_the_hook.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.off_the_hook.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "key_rack": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "key_rack"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "key_rack"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

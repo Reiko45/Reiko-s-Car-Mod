@@ -300,6 +300,9 @@ public final class RepairService {
         }
         finished(bench, car);
         com.reiko.cars.advancement.CarAdvancements.award(player, "repair");
+        if (car instanceof CarEntity mended) {
+            com.reiko.cars.logbook.CarLog.serviced(mended, player, list(jobs));
+        }
         Component jobList = list(jobs);
         if (free) {
             return ShopActionResult.ok(Component.translatable("repair.reikocars.repaired_free", jobList));

@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/storage_lift_top",
+    "particle": "reikocars:block/storage_lift_top"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/storage_lift_top.obj",
+  "render_type": "minecraft:cutout"
+}

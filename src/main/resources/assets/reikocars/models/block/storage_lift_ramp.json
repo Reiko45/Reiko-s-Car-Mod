@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/storage_lift_ramp",
+    "particle": "reikocars:block/storage_lift_ramp"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        1.51,
+        2.09,
+        0.0
+      ],
+      "scale": [
+        0.379,
+        0.379,
+        0.379
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        3.98,
+        -0.64
+      ],
+      "scale": [
+        0.114,
+        0.114,
+        0.114
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.24,
+        -1.46
+      ],
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.68,
+        3.54,
+        1.24
+      ],
+      "scale": [
+        0.17,
+        0.17,
+        0.17
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.72,
+        1.57,
+        -0.72
+      ],
+      "scale": [
+        0.182,
+        0.182,
+        0.182
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.72,
+        1.57,
+        0.72
+      ],
+      "scale": [
+        0.182,
+        0.182,
+        0.182
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/storage_lift_ramp.obj",
+  "render_type": "minecraft:cutout"
+}

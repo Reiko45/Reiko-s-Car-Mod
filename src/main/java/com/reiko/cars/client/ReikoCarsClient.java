@@ -122,6 +122,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemProperties);
         modBus.addListener(com.reiko.cars.client.machining.MachineRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.lift.CarLiftRenderer::registerModels);
+        modBus.addListener(com.reiko.cars.client.lift.StorageLiftRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.hoist.EngineHoistRenderer::registerModels);
         modBus.addListener(ReikoCarsClient::registerItemDecorations);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
@@ -166,6 +167,8 @@ public final class ReikoCarsClient {
         com.reiko.cars.badge.BadgeItem.hands = new com.reiko.cars.client.badge.BadgeHands();
         com.reiko.cars.wrap.WrapItem.hands = new com.reiko.cars.client.wrap.WrapHands();
         com.reiko.cars.stripe.StripingBrushItem.hands = new com.reiko.cars.client.stripe.StripeHands();
+        com.reiko.cars.logbook.LogbookItem.openBook = com.reiko.cars.client.logbook.LogbookScreen::open;
+        com.reiko.cars.logbook.LogbookItem.openList = com.reiko.cars.client.logbook.CollectionScreen::open;
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         com.reiko.cars.client.service.ServiceClient.register();
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
@@ -264,6 +267,8 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.STORAGE_LIFT.get(), com.reiko.cars.client.lift.StorageLiftRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.KEY_RACK.get(), com.reiko.cars.client.keyrack.KeyRackRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TOLL_GATE.get(), TollGateRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SPEED_SIGN.get(), SpeedSignRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.HOP_STICK.get(), HopStickRenderer::new);
@@ -274,6 +279,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.BUS_STOP.get(), BusStopRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.GARAGE_DOOR.get(), GarageDoorRenderer::new);
         event.registerEntityRenderer(ModEntities.BENCH_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.STORAGE_DECK.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.ENGINE_HOIST.get(), com.reiko.cars.client.hoist.EngineHoistRenderer::new);
     }
 

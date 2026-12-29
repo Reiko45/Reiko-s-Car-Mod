@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/storage_lift_deck",
+    "particle": "reikocars:block/storage_lift_deck"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        3.91,
+        -0.69,
+        0.0
+      ],
+      "scale": [
+        0.218,
+        0.218,
+        0.218
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        3.47,
+        -1.82
+      ],
+      "scale": [
+        0.076,
+        0.076,
+        0.076
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.08,
+        -4.16
+      ],
+      "scale": [
+        0.173,
+        0.173,
+        0.173
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -1.93,
+        4.55,
+        0.19
+      ],
+      "scale": [
+        0.114,
+        0.114,
+        0.114
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -2.06,
+        0.76,
+        -2.06
+      ],
+      "scale": [
+        0.121,
+        0.121,
+        0.121
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        2.06,
+        0.76,
+        2.06
+      ],
+      "scale": [
+        0.121,
+        0.121,
+        0.121
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/storage_lift_deck.obj",
+  "render_type": "minecraft:cutout"
+}

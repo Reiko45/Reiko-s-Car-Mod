@@ -49,6 +49,8 @@ public final class ReikoCars {
         com.reiko.cars.registry.ModWorldgen.PIECES.register(modBus);
         com.reiko.cars.registry.ModWorldgen.LOOT_FUNCTIONS.register(modBus);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(com.reiko.cars.registry.ModStats::setUp));
+        // A job done on a car by hand goes in its logbook.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.reiko.cars.service.CarServicedEvent event) -> com.reiko.cars.logbook.CarLog.serviced(event.car(), event.player(), event.job()));
         container.registerConfig(ModConfig.Type.SERVER, CarsConfig.SPEC);
     }
 

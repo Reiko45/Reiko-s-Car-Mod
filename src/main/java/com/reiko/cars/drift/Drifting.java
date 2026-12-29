@@ -95,6 +95,7 @@ public final class Drifting {
             driver.getStats().setValue(driver, stat, total);
             score.best();
         }
+        car.log().drifted(driver, total);
         CarAdvancements.award(driver, "sideways");
         CarAdvancements.reach(driver, "drift", total);
         CarAdvancements.reach(driver, "drift_links", score.links());

@@ -411,8 +411,8 @@ public final class Footing {
 
     /** Parked, it goes down where it stands, but only so far. */
     private void settle() {
-        if (car.isPassenger() || car.isOnLift() || !car.onGround()) {
-            if (car.sunk() > 0.0F && (car.isPassenger() || car.isOnLift())) {
+        if (car.isPassenger() || car.isOnLift() || car.isStored() || !car.onGround()) {
+            if (car.sunk() > 0.0F && (car.isPassenger() || car.isOnLift() || car.isStored())) {
                 car.setSunk(0.0F);
             }
             return;
