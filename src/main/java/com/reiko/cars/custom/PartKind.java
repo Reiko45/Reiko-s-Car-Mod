@@ -93,11 +93,19 @@ public enum PartKind {
     TRACK(Group.WILD, 2, false),
     HULL(Group.WILD, 6, false),
     WATER_DRIVE(Group.WILD, 4, true),
-    JET(Group.WILD, 4, true);
+    JET(Group.WILD, 4, true),
+    // What there is to wire up, and to wire it with: see the wiring package.
+    FUSE_BOX(Group.WIRING, 2, false),
+    SWITCH_PANEL(Group.WIRING, 2, false),
+    HORN(Group.WIRING, 2, false),
+    SMOKE_MAKER(Group.WIRING, 3, false),
+    GADGET_LIGHTS(Group.WIRING, 2, false),
+    DOOR_OPENERS(Group.WIRING, 2, false),
+    BACKUP_CAMERA(Group.WIRING, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY;
 
@@ -135,7 +143,8 @@ public enum PartKind {
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
-                && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER;
+                && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
+                && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA;
     }
 
     static PartKind byId(String id) {

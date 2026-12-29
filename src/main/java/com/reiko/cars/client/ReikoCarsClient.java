@@ -125,6 +125,9 @@ public final class ReikoCarsClient {
         modBus.addListener(com.reiko.cars.client.hoist.EngineHoistRenderer::registerModels);
         modBus.addListener(ReikoCarsClient::registerItemDecorations);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
+        modBus.addListener(com.reiko.cars.client.wiring.CameraView::registerShaders);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.CameraView::beforeFrame);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.WiringClient::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
@@ -310,11 +313,13 @@ public final class ReikoCarsClient {
         event.register(WINCH);
         event.register(JET);
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
+        event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(com.reiko.cars.registry.ModParticles.METAL_SPARK.get(), SparkParticle.Provider::new);
         event.registerSpriteSet(com.reiko.cars.registry.ModParticles.TIRE_SMOKE.get(), com.reiko.cars.client.drift.TireSmokeParticle.Provider::new);
+        event.registerSpriteSet(com.reiko.cars.registry.ModParticles.SOAP_BUBBLE.get(), com.reiko.cars.client.wiring.BubbleParticle.Provider::new);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
@@ -323,6 +328,8 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("switches"), com.reiko.cars.client.wiring.SwitchHud::draw);
+        event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("backup_camera"), com.reiko.cars.client.wiring.CameraView::drawHud);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
@@ -437,6 +444,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
+        com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);
         if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {

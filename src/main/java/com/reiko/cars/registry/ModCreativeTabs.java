@@ -133,6 +133,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WELDING_ROD.get());
                 output.accept(ModItems.WELDING_MASK.get());
                 output.accept(ModItems.BODY_SECTION.get());
+                output.accept(ModItems.WIRE_STRIPPERS.get());
+                output.accept(ModItems.WIRE.get());
+                output.accept(ModItems.HEAVY_WIRE.get());
+                output.accept(ModItems.FUSE.get());
                 output.accept(ModItems.CAR_WRENCH.get());
                 output.accept(ModItems.BLUEPRINT.get());
                 output.accept(ModItems.BADGE.get());
@@ -161,6 +165,7 @@ public final class ModCreativeTabs {
                     }
                 }
                 Examples.wild().forEach(each -> output.accept(each.stack()));
+                Examples.wired().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

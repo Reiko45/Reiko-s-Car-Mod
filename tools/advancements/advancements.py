@@ -102,6 +102,16 @@ ADVANCEMENTS = [
     ('stack_of_dimes', 'chop_shop', 'reikocars:welding_mask', 'Stack of Dimes', 'Close a whole cut with nothing but perfect welds', 'perfect_welds', 0, 'goal', 50),
     ('parting_ways', 'cut_and_shut', 'reikocars:welding_rod', 'Parting Ways', 'Be in a badly welded car when it breaks in two', 'snapped', 0, 'task', 0),
 
+    # Wiring and gadgets
+    ('live_wire', 'some_assembly', 'reikocars:wire', 'Live Wire', 'Wire something in a custom car to a switch, through its fuse box', 'wired_up', 0, 'task', 0),
+    ('what_does_this_do', 'live_wire', 'reikocars:switches_cockpit', 'What Does This Button Do?', 'Flip a switch in a custom car that does something', 'flip_switch', 0, 'task', 0),
+    ('thats_what_its_for', 'live_wire', 'reikocars:fuse', 'That\'s What It\'s For', 'Blow a fuse', 'blew_fuse', 0, 'task', 0),
+    ('do_you_smell_smoke', 'thats_what_its_for', 'minecraft:copper_ingot', 'Do You Smell Smoke?', 'Let so much current through a wire that it burns', 'burnt_wire', 0, 'task', 0),
+    ('eyes_in_the_back', 'live_wire', 'reikocars:camera_color', 'Eyes in the Back', 'Wire a backup camera to come on in reverse', 'backup_camera', 0, 'task', 0),
+    ('vanishing_act', 'live_wire', 'reikocars:smoke_screen', 'Vanishing Act', 'Lose something that was after you in a smoke screen', 'smoke_screen', 0, 'goal', 0),
+    ('all_aboard', 'live_wire', 'reikocars:horn_train', 'All Aboard', 'Sound a train horn from something that isn\'t a train', 'train_horn', 0, 'task', 0),
+    ('mission_control', 'live_wire', 'reikocars:fuse_relay', 'Mission Control', 'Have ten working circuits in one car', 'ten_circuits', 0, 'goal', 50),
+
     # Paint
     ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),
     ('all_that_glitters', 'fresh_paint', 'reikocars:spray_gun', 'All That Glitters', 'Use every special finish: high gloss, matte, metallic, metal flake, candy, '

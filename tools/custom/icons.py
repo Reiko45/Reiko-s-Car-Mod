@@ -24,7 +24,7 @@ OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin"]
+SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -48,7 +48,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "tips": (-136, 16), "muffler": (-136, 26), "speaker": (-152, 8), "sub": (-154, 16), "amp": (-150, 34),
          "coupler": (-40, 24), "jack": (-40, 14), "axle": (-40, 22), "tfender": (-66, 16), "deck": (-52, 34), "side": (-46, 26), "gate": (-150, 16), "top": (-52, 26),
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
-         "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18)}
+         "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
+         "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -79,6 +80,13 @@ def pipes(id):
     back, front = places["exhaust"][0], places["engine"][0]
     front[3] -= engines[engine][2]  # (the engine's back goes there)
     return custom.together([(load(id, frame), back[1:4]), (load(id, engine), front[1:4])])
+
+
+def dressed(id):
+    """A switch panel with its switches in, or a fuse box with its fuses: the game draws those on."""
+    import custom
+    import custom_wiring
+    return custom.together([(custom.make(id, "one", lambda m: custom_wiring.dressed(m, id), "one").picture(), (0, 0, 0))])
 
 
 def load(id, size=None):
@@ -162,7 +170,7 @@ def underglow(id):
 def pictures(id, whole=False):
     if id.startswith("underglow"):
         return underglow(id)
-    m = built(id) if whole else pipes(id) if id in PIPES else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])

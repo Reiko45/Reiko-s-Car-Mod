@@ -100,9 +100,9 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return (int) stat("paint", Fitted.PRIMER);
     }
 
-    /** Whether what dye does to it is change the color of its light: underglow, and speakers that light up. */
+    /** Whether what dye does to it is change the color of its light: underglow, rock lights, and speakers that light up; or of its smoke. */
     public boolean isLight() {
-        return kind == PartKind.UNDERGLOW || stat("lit") == 1.0F;
+        return kind == PartKind.UNDERGLOW || stat("lit") == 1.0F || stat("tint") > 0.0F;
     }
 
     @Override

@@ -483,6 +483,17 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, -rise(place.z()), 0));
                 }
             }
+            // Behind the grille, or out in the wind.
+            case HORN -> all(out, slot, fitted, part.id(), part.stat("inside") > 0.0F ? "horn_inside" : slot.id(), Rides.BODY);
+            case GADGET_LIGHTS -> {
+                String where = switch (part.id()) {
+                    case "glight_beacon" -> "beacon";
+                    case "glight_search" -> "searchlight";
+                    case "glight_strobe" -> "strobes";
+                    default -> "rock_lights";
+                };
+                all(out, slot, fitted, part.id(), where, Rides.BODY);
+            }
             // On the front edge (or whichever) of every door there is, and made for that.
             case DOOR_HINGES -> {
                 for (PartSlot door : PartSlot.DOORS) {

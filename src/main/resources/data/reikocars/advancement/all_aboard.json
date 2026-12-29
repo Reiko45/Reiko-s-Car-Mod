@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:horn_train"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_aboard.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_aboard.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "train_horn": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "train_horn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "train_horn"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:fuse_relay"
+    },
+    "title": {
+      "translate": "advancements.reikocars.mission_control.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.mission_control.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ten_circuits": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "ten_circuits"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ten_circuits"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

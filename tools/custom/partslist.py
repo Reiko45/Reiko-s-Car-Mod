@@ -112,6 +112,15 @@ And what makes it a wild one (com.reiko.cars.wild):
   spool    ticks it takes to wind up          thirst  fuel burned, against an ordinary engine flat out
   blast    how far off the hot end's felt, in blocks      after   1 for an afterburner
   axis     how high a jet's middle is over its feet, in pixels      nozzle  how wide its end is      pair    how far out each of two is
+
+And what's wired up (com.reiko.cars.wiring):
+
+  circuits  how many circuits a fuse box takes          breakers  1 if they trip, rather than burn out
+  switches  how many switches there are on a panel      amps      what a gadget draws when it's on
+  loud      how far off a horn's heard, in sixteens of blocks     inside  1 for one that's behind the grille
+  shuts     1 for door openers that shut them too
+  tint      1 if dye changes the color of its light, or its smoke                 hides   1 for smoke nothing can follow you through
+  sees      a camera's picture: 1 an old tube, 2 color, 3 in the dark              beeps   1 if it beeps at what's behind
 """
 
 import bikeslist
@@ -699,6 +708,36 @@ PARTS |= {
     "jet_turbofan": ("Airliner Turbofan", 330, "3 iron_block, 3 gold_gear, 1 diamond_gear, 2 blaze", dict(thrust=.036, fastest=1.9, spool=90, thirst=2.8, blast=7, axis=6.2, nozzle=2.0, loud=.85, drag=.10), "The mouth's as wide as the roof. Slow to wind up, easy on fuel, and loose hats go in it."),
     "jet_fighter": ("Afterburning Fighter Jet", 260, "2 iron_block, 4 gold_gear, 2 diamond_gear, 6 blaze", dict(thrust=.055, fastest=2.4, spool=60, thirst=8.0, blast=10, axis=5.0, nozzle=2.7, loud=1.25, after=1, drag=.05), "Somebody signed for it. Nobody will say who."),
     "lightbar_lanterns": ("Barn Lanterns", 8, "3 iron, 3 glass, 2 planks, 2 glowstone", dict(beam=14, current=0), "Three on a beam. They won't blind anybody."),
+    # What's wired up: see com.reiko.cars.wiring. Fuse boxes, switch panels, and what they're for.
+    "fuse_homemade": ("Homemade Fuse Board", 1, "2 planks, 4 nugget, 2 copper", dict(circuits=3), "A plank, some nails and a tobacco tin. Three circuits, if it's not raining."),
+    "fuse_glass": ("Glass Fuse Box", 2, "2 iron, 3 copper, 2 glass", dict(circuits=5), "Bakelite and glass tubes, for five circuits."),
+    "fuse_blade": ("Blade Fuse Box", 2, "3 iron, 5 copper, 2 redstone", dict(circuits=8), "Eight circuits under a clear lid."),
+    "fuse_relay": ("Relay Box", 4, "4 iron, 8 copper, 6 redstone, 1 gold_gear", dict(circuits=12, breakers=1), "Twelve circuits, on breakers: they trip, and you reset them. No fuses to buy."),
+    "switches_toggle": ("Toggle Switch Plate", 1, "2 iron, 1 copper, 2 redstone", dict(switches=3), "Three toggles in a strip of aluminium."),
+    "switches_rocker": ("Rocker Switch Panel", 1, "2 iron, 2 copper, 3 redstone, 1 glowstone", dict(switches=5), "Five rockers in a row, lit from behind."),
+    "switches_arcade": ("Arcade Buttons", 2, "2 iron, 2 copper, 4 redstone, 2 slime", dict(switches=6), "Six big ones out of a dead arcade machine. Hard to miss."),
+    "switches_cockpit": ("Cockpit Switch Panel", 3, "4 iron, 3 copper, 5 redstone, 1 iron_gear", dict(switches=8), "Eight toggles under red covers, out of something with wings."),
+    "switches_touch": ("Touchscreen Panel", 2, "3 iron, 4 copper, 6 redstone, 3 quartz, 2 glass", dict(switches=10), "Ten buttons on a sheet of glass that lights up."),
+    "horn_twin": ("Twin-Tone Horns", 2, "3 iron, 2 copper", dict(amps=10, inside=1, loud=2.6), "A high one and a low one, behind the grille. People move."),
+    "horn_aooga": ("Aooga Horn", 3, "2 gold, 2 iron, 1 copper", dict(amps=8, loud=2.6), "A brass one off something your great-grandfather drove."),
+    "horn_musical": ("Musical Horns", 3, "4 iron, 2 gold, 2 redstone", dict(amps=15, loud=3), "Six little trumpets that only know one tune."),
+    "horn_air": ("Air Horns", 6, "6 iron, 1 iron_gear, 2 copper", dict(amps=20, loud=4), "A pair of chrome trumpets off a long-haul truck."),
+    "horn_train": ("Train Horns", 24, "14 iron, 2 iron_gear, 3 copper", dict(amps=30, loud=7), "Five chimes off a locomotive. They want thirty amps and an apology."),
+    "horn_beeper": ("Backup Beeper", 1, "1 iron, 1 copper, 1 redstone, 1 yellow", dict(amps=3, inside=1, loud=1.6), "It only knows one word. Wire it to reverse."),
+    "smoke_machine": ("Smoke Machine", 9, "5 iron, 2 copper, 1 bucket, 2 redstone", dict(amps=15, tint=1, paint=0xF0F2F4), "Off a dance floor. Dye it for the color of the smoke."),
+    "smoke_screen": ("Smoke Screen", 14, "8 iron, 3 copper, 4 coal, 2 iron_gear", dict(amps=25, hides=1), "For when somebody's following you. They won't be."),
+    "smoke_fog": ("Ground Fogger", 11, "6 iron, 3 copper, 2 redstone, 1 iron_gear", dict(amps=20), "Fog that rolls out from under the car and stays low."),
+    "smoke_bubbles": ("Bubble Machine", 4, "3 iron, 1 copper, 3 slime, 1 redstone", dict(amps=5), "Every wedding should end with one of these."),
+    "glight_beacon": ("Magnetic Beacon", 2, "2 iron, 1 glass, 1 yellow, 2 redstone", dict(amps=5), "Slap it on the roof and look like you know the way."),
+    "glight_search": ("Spotlight", 3, "3 iron, 1 glass, 2 glowstone", dict(amps=12, beam=34), "Chrome, on a post by the windshield. For house numbers and raccoons."),
+    "glight_rock": ("Rock Lights", 2, "2 iron, 4 glass, 2 glowstone, 1 redstone", dict(amps=4, tint=1, paint=0xFFFFFF), "Four under the sills, to see what you're about to hit. Dye them for the color."),
+    "glight_strobe": ("Hideaway Strobes", 1, "2 iron, 2 glass, 2 quartz, 3 redstone", dict(amps=6), "Two in front and two behind. Nobody notices them till they go off."),
+    "opener_poppers": ("Door Poppers", 4, "3 iron, 4 copper, 1 slime", dict(amps=25), "A coil that kicks each door open. Shutting them is up to you."),
+    "opener_motors": ("Power Door Motors", 8, "4 iron, 4 copper, 2 iron_gear, 2 redstone", dict(amps=15, shuts=1), "The doors open and shut by themselves, and mind your fingers."),
+    "camera_sonar": ("Parking Sensors", 1, "2 iron, 1 copper, 2 redstone, 1 amethyst", dict(amps=1, beeps=1), "Four round ears and a row of lamps. No picture, just opinions."),
+    "camera_tube": ("Old Tube Backup Camera", 7, "3 iron, 2 copper, 2 glass, 3 redstone", dict(amps=6, sees=1), "A security camera and a five-inch television, both older than the car."),
+    "camera_color": ("Backup Camera", 1, "2 iron, 2 copper, 2 glass, 4 redstone, 1 quartz", dict(amps=2, sees=2, beeps=1), "A clear picture, with lines on it that bend when you steer."),
+    "camera_night": ("Night Vision Camera", 2, "3 iron, 3 copper, 2 glass, 4 redstone, 2 amethyst, 1 gold", dict(amps=4, sees=3, beeps=1), "Sees in the dark. What it sees, you may wish it hadn't."),
 }
 
 KINDS = {
@@ -727,6 +766,8 @@ KINDS = {
     "winch": ("winch", "Winches"), "plow": ("plow", "Snow Plows"), "tow": ("tow_gear", "Tow Gear"), "lightbar": ("light_bar", "Working Light Bars"),
     "rollers": ("rollers", "Track Frames"), "track": ("track", "Tracks"), "hull": ("hull", "Hulls and Floats"), "waterdrive": ("water_drive", "Water Drives"),
     "jet": ("jet", "Jet Engines"),
+    "fuse": ("fuse_box", "Fuse Boxes"), "switches": ("switch_panel", "Switch Panels"), "horn": ("horn", "Horns"), "smoke": ("smoke_maker", "Smoke and Bubbles"),
+    "glight": ("gadget_lights", "Gadget Lights"), "opener": ("door_openers", "Door Openers"), "camera": ("backup_camera", "Backup Cameras"),
 }
 
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "N": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "pattern": [
+    "G",
+    "N",
+    "G"
+  ],
+  "result": {
+    "count": 4,
+    "id": "reikocars:fuse"
+  }
+}

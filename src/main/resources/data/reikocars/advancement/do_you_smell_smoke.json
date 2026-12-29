@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:thats_what_its_for",
+  "display": {
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.do_you_smell_smoke.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.do_you_smell_smoke.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "burnt_wire": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "burnt_wire"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "burnt_wire"
+    ]
+  ]
+}

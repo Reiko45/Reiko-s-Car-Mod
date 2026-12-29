@@ -491,6 +491,7 @@ public final class FrameKind {
         return switch (slot.kind.group) {
             case ENGINE, TRAILER -> false;
             case ADDONS -> !places(slot.id()).isEmpty();
+            case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)
             case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;

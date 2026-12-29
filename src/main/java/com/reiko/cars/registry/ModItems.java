@@ -151,6 +151,11 @@ public final class ModItems {
             () -> new net.minecraft.world.item.ArmorItem(ModArmor.WELDING_MASK, net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties().durability(220)));
     public static final DeferredItem<com.reiko.cars.welding.BodySectionItem> BODY_SECTION = ITEMS.register("body_section",
             () -> new com.reiko.cars.welding.BodySectionItem(new Item.Properties().stacksTo(16)));
+    /** What it takes to wire a custom car up: wire, for each thing joined, fuses, and something to strip the ends with. */
+    public static final DeferredItem<Item> WIRE = ITEMS.registerSimpleItem("wire");
+    public static final DeferredItem<Item> HEAVY_WIRE = ITEMS.registerSimpleItem("heavy_wire");
+    public static final DeferredItem<Item> FUSE = ITEMS.registerSimpleItem("fuse");
+    public static final DeferredItem<Item> WIRE_STRIPPERS = ITEMS.registerSimpleItem("wire_strippers", new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);

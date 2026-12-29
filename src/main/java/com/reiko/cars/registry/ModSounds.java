@@ -78,6 +78,25 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SERVO = register("car.servo");
     public static final Supplier<SoundEvent> TOP_MOTOR = register("car.top_motor");
 
+    // What's wired up in a custom car: see the wiring package, and client.wiring for the ones that go on for as long as there's current.
+    public static final Supplier<SoundEvent> HORN_TWIN = register("car.horn_twin");
+    public static final Supplier<SoundEvent> HORN_AOOGA = register("car.horn_aooga");
+    public static final Supplier<SoundEvent> HORN_MUSICAL = register("car.horn_musical");
+    public static final Supplier<SoundEvent> HORN_AIR = register("car.horn_air");
+    public static final Supplier<SoundEvent> HORN_TRAIN = register("car.horn_train");
+    public static final Supplier<SoundEvent> BACKUP_BEEP = register("car.backup_beep");
+    /** What a parking sensor says, over and over, faster the closer it is to something. */
+    public static final Supplier<SoundEvent> SENSOR_BEEP = register("car.sensor_beep");
+    public static final Supplier<SoundEvent> SMOKE_HISS = register("car.smoke_hiss");
+    public static final Supplier<SoundEvent> BUBBLE_POPS = register("car.bubble_pops");
+    public static final Supplier<SoundEvent> SWITCH_CLICK = register("car.switch_click");
+    public static final Supplier<SoundEvent> SWITCH_BEEP = register("car.switch_beep");
+    public static final Supplier<SoundEvent> FUSE_BLOW = register("car.fuse_blow");
+    public static final Supplier<SoundEvent> FUSE_IN = register("car.fuse_in");
+    public static final Supplier<SoundEvent> BREAKER_TRIP = register("car.breaker_trip");
+    public static final Supplier<SoundEvent> WIRE_JOIN = register("car.wire_join");
+    public static final Supplier<SoundEvent> DOOR_POP = register("car.door_pop");
+
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
 

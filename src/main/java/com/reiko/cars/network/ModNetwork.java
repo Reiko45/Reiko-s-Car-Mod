@@ -55,6 +55,7 @@ public final class ModNetwork {
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
+        registrar.playToServer(WiringPayload.TYPE, WiringPayload.STREAM_CODEC, ModNetwork::handleWiring);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
@@ -719,6 +720,12 @@ public final class ModNetwork {
             if (car != null) {
                 com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
             }
+        }
+    }
+
+    private static void handleWiring(WiringPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.wiring.WiringWork.act(player, car, payload);
         }
     }
 

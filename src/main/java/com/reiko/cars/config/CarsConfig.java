@@ -160,6 +160,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
     public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
+    public static final ModConfigSpec.BooleanValue FUSES_BLOW;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -714,6 +715,9 @@ public final class CarsConfig {
         PAINT_COSTS = builder
                 .comment("Whether a Paint Booth uses up dyes, and what each finish is made with, for the paint it mixes.")
                 .define("paintCosts", true);
+        FUSES_BLOW = builder
+                .comment("Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in.")
+                .define("fusesBlow", true);
         builder.pop();
 
         SPEC = builder.build();

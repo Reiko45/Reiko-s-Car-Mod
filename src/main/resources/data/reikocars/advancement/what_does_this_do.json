@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:live_wire",
+  "display": {
+    "icon": {
+      "id": "reikocars:switches_cockpit"
+    },
+    "title": {
+      "translate": "advancements.reikocars.what_does_this_do.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.what_does_this_do.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "flip_switch": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "flip_switch"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flip_switch"
+    ]
+  ]
+}

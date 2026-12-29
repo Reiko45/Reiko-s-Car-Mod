@@ -348,7 +348,8 @@ def places(f):
     import custom_addons
     import custom_sound
     import custom_wild
-    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f)
+    import custom_wiring
+    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f)
 
 
 def on_engine(engine, slot, part, blown):

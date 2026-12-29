@@ -238,6 +238,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("wiring")) {
+            DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {
             DevShowcaseBadges.script();
         } else if (MODE.startsWith("sound")) {

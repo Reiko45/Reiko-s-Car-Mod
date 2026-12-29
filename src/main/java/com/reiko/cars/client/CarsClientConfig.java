@@ -20,6 +20,9 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue SHOW_DRIFT_SCORE;
     public static final ModConfigSpec.IntValue SKID_MARK_SECONDS;
     public static final ModConfigSpec.BooleanValue DRIFT_CAMERA;
+    public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_PICTURE;
+    public static final ModConfigSpec.IntValue BACKUP_CAMERA_PICTURES;
+    public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_ON_SCREEN;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -55,6 +58,14 @@ public final class CarsClientConfig {
                 .define("driftCamera", true);
         SKID_MARK_SECONDS = builder.comment("How long the marks sliding tires leave on the road stay there, in seconds; 0 for none at all.")
                 .defineInRange("skidMarkSeconds", 90, 0, 600);
+        BACKUP_CAMERA_PICTURE = builder.comment("Show a live picture of what's behind a custom car on its backup camera's screen. The world's drawn again for that,",
+                        "small, while the camera's on: turn it off to go easier on a slow computer, and the screen shows the parking sensors",
+                        "instead. (It does with a shader pack on, too.)")
+                .define("backupCameraPicture", true);
+        BACKUP_CAMERA_PICTURES = builder.comment("How many pictures a second a backup camera takes. More is smoother, and slower.")
+                .defineInRange("backupCameraPicturesPerSecond", 20, 2, 60);
+        BACKUP_CAMERA_ON_SCREEN = builder.comment("Show a backup camera's picture on the left of your screen too, and not only on the car's dash.")
+                .define("backupCameraOnScreen", true);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -110,6 +121,18 @@ public final class CarsClientConfig {
 
     public static boolean driftCamera() {
         return !SPEC.isLoaded() || DRIFT_CAMERA.get();
+    }
+
+    public static boolean backupCameraPicture() {
+        return !SPEC.isLoaded() || BACKUP_CAMERA_PICTURE.get();
+    }
+
+    public static int backupCameraPictures() {
+        return SPEC.isLoaded() ? BACKUP_CAMERA_PICTURES.get() : 20;
+    }
+
+    public static boolean backupCameraOnScreen() {
+        return !SPEC.isLoaded() || BACKUP_CAMERA_ON_SCREEN.get();
     }
 
     public static boolean gpsOnMinimap() {

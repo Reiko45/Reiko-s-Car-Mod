@@ -122,7 +122,15 @@ public enum PartSlot {
     TRACK_RIGHT(PartKind.TRACK, false),
     HULL(PartKind.HULL, false),
     WATER_DRIVE(PartKind.WATER_DRIVE, false),
-    JET(PartKind.JET, false);
+    JET(PartKind.JET, false),
+    // The box all the wires go to, the switches at the other end of them, and what they work. See the wiring package.
+    FUSE_BOX(PartKind.FUSE_BOX, false),
+    SWITCH_PANEL(PartKind.SWITCH_PANEL, false),
+    HORN(PartKind.HORN, false),
+    SMOKE_MAKER(PartKind.SMOKE_MAKER, false),
+    GADGET_LIGHTS(PartKind.GADGET_LIGHTS, false),
+    DOOR_OPENERS(PartKind.DOOR_OPENERS, false),
+    BACKUP_CAMERA(PartKind.BACKUP_CAMERA, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -213,6 +221,9 @@ public enum PartSlot {
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
             case TRACK_RIGHT -> List.of(ROLLERS_RIGHT);
             case JET -> List.of(FUEL_TANK);
+            case FUSE_BOX, SWITCH_PANEL -> List.of(DASHBOARD);
+            case BACKUP_CAMERA -> List.of(DASHBOARD, REAR_BODY);
+            case HORN -> List.of(FRONT_END);
             default -> List.of();
         };
     }
@@ -229,7 +240,7 @@ public enum PartSlot {
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
         return !core && switch (kind) {
-            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER -> false;
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA -> false;
             default -> true;
         };
     }
