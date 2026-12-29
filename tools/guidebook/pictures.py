@@ -101,6 +101,11 @@ CROPS = {
     'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
+    'sound_glass': ('sound_13_glass', 210, 0, 610, 400),  # -Pshowcase=sound:close,screens
+    'sound_wall': ('sound_12_wall', 265, 90, 615, 440),
+    'sound_radio': ('sound_09_radio', 250, 10, 602, 362),
+    'exhaust_side_pipes': ('sound_18_side_pipes', 130, 80, 530, 480),
+    'exhaust_zoomies': ('sound_16_zoomies', 340, 60, 660, 380),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
     'machine_shop': ('shop_09_turning', 225, 115, 605, 415),  # -Pshowcase=machineshop

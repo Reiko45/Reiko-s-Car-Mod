@@ -15,6 +15,10 @@
       ],
       "border": true,
       "text": "DISC plays the music disc in the slot, on repeat. People outside hear it too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A custom car can have proper speakers, and a trunk full of bass: see $(l:custom/sound_systems)Sound Systems$(/l)."
     }
   ]
 }

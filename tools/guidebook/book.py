@@ -254,6 +254,7 @@ entry('driving', 'radio', 'Car Radio', 'minecraft:jukebox', [
          '$(li)$(l)88.1 Neon FM$(): synthwave$(li)$(l)94.5 Chill FM$(): lo-fi beats$(li)$(l)101.3 Dusty Roads$(): country guitar$(br2)'
          'The stations play round the clock, so every car on one hears the same moment of the same song.'),
     image('radio', 'DISC plays the music disc in the slot, on repeat. People outside hear it too.'),
+    text('A custom car can have proper speakers, and a trunk full of bass: see ' + L('custom/sound_systems', 'Sound Systems') + '.'),
 ], sort=3)
 
 entry('driving', 'gps', 'GPS', 'minecraft:compass', [
@@ -647,6 +648,8 @@ entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
     text('$(l)Gearing:$() short gears pull harder, long ones go faster.$(br)$(l)Boost:$() more air from a turbo or a supercharger.$(br)'
          '$(l)Timing:$() a little early is stronger. Too early knocks.$(br)$(l)Fuel mixture:$() rich is cool and safe, lean is cheap and hot.$(br)'
          '$(l)Height,$() front and rear: low grips the road, high clears the rough. It needs coilovers, air suspension or hydraulics.'),
+    text('$(l)Muffler packing:$() how much is stuffed in a muffler that has any. Less is louder. $(l)Exhaust$() and $(l)Loudness$() say what comes out '
+         'of the pipes: see ' + L('custom/exhaust_notes', 'Exhaust Notes') + '.'),
     text('Watch the bars. $(l)Pressure$() is how hard the engine\'s pushed, against what its weakest part can hold. $(l)Knock$() is the fuel '
          'going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the '
          'dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off.'),
@@ -675,6 +678,39 @@ entry('custom', 'hydraulics', 'Air and Hydraulics', 'reikocars:suspension_hydrau
          f'With {K("suspension")} held and a direction, only that end or side hops.$(br2)Lean it all the way over to drive on three wheels. A car '
          'that\'s towing won\'t hop.'),
     image('hydraulics_hop', 'In time, that\'s about a block.'),
+], sort=5)
+
+entry('custom', 'sound_systems', 'Sound Systems', 'reikocars:sub_twin', [
+    text('A custom car\'s radio plays through what you fit:$(li)$(l)Speakers$() in the doors, for the music$(li)A $(l)subwoofer$() in the trunk, for the '
+         'bass$(li)An $(l)amplifier$(), to drive them$(br2)Without an amp there\'s hardly any power, and an amp does no more than its speakers can take: '
+         'match the $(l)watts$(). Its loudness is on the panel, in decibels.'),
+    image('sound_glass', 'A Glass Show Box. Dye it, and light-up speakers, any color.'),
+    text(f'{K("radio")} opens the radio. Under the volume is the $(l)bass$(), and the meter jumps with the music.$(br2)The louder it is, the further off it\'s '
+         'heard, and bass goes furthest: up to 64 blocks. A big one shakes your view, and sets off the alarms of locked cars nearby.'),
+    image('sound_radio', 'Volume in green, bass in blue.'),
+    text('$(l)Show it off:$() park, and press $(l)SHOW$() on the radio. The trunk opens, the speakers come up and the cones pump to the music. It plays on '
+         'after you get out. Drive off, or press it again, to pack up.'),
+    image('sound_wall', 'The Speaker Wall. That\'s the whole trunk.'),
+    text('$(l)Power:$() a big amp drinks the battery, most of all turned right up. A $(l)high-output alternator$() and a $(l)heavy-duty battery$() keep up with '
+         'it. With the engine off it plays until there\'s just enough left to start.$(br2)Subwoofers take up room in the trunk: a small one none, a big one '
+         'a row, the Speaker Wall nearly all of it.'),
+], sort=5)
+
+entry('custom', 'exhaust_notes', 'Exhaust Notes', 'reikocars:muffler_chambered', [
+    text('No two custom cars sound the same. The sound\'s made from what\'s in it:$(li)$(l)Cylinders:$() a V8 rumbles, a straight six sings, a rotary buzzes'
+         '$(li)$(l)Camshaft:$() a race cam chops at idle$(li)$(l)Pipes:$() long and wide is deep, short is sharp$(li)$(l)Boost:$() a turbo whistles and '
+         'hisses, a supercharger whines$(li)$(l)Muffler:$() the last word'),
+    image('exhaust_side_pipes', 'Side pipes, with glasspacks.'),
+    text('$(l)Mufflers$() go on last. Quiet ones hold the engine back a little, and loud ones let it breathe:$(li)$(l)Luxury Silencer:$() a whisper$(li)$(l)Stock, '
+         'Turbo:$() for every day$(li)$(l)Chambered:$() that muscle car chop$(li)$(l)Glasspack, Carbon, Race:$() loud, with crackles$(li)$(l)Whistle '
+         'Tip:$() screams$(li)$(l)Muffler Delete:$() everything'),
+    text(f'The $(l)Valved Muffler$() is two in one: the {K("valve")} key opens and shuts it as you drive.$(br2)Standing still, hold the {K("rev")} key to $(l)rev$() the engine. '
+         'Let go quickly from high up and a loud exhaust pops and bangs.$(br2)$(l)Zoomies$() are a short pipe for each cylinder, and nothing\'s louder. No '
+         'muffler goes on those.'),
+    image('exhaust_zoomies', 'Zoomies on a hot rod.'),
+    text('Fitting it in: the muffler goes where the pipes end, so side pipes and stacks carry theirs in plain sight. The panel says what it all adds up to, '
+         'such as $(l)loud, choppy V8$(), and how loud.$(br2)A ' + L('custom/dyno', 'Dyno') + ' shows it too, and has a dial for how tightly a muffler\'s '
+         'packed. Loud pipes carry further.'),
 ], sort=5)
 
 entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [

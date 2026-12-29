@@ -157,7 +157,9 @@ public final class RadioScreen extends ShopScreenBase<RadioMenu> {
                         : JukeboxSong.fromStack(minecraft.level.registryAccess(), disc).map(song -> song.value().description()).orElse(disc.getHoverName()))
                         : Component.translatable("gui.reikocars.radio_tuning");
             }
-            graphics.drawString(font, fit(playing, right - textX), textX, LCD_TOP + 17, LCD_ON, false);
+            String bass = system() != null && system().hasBass() ? "BASS " + CarRadio.bass(state) : "";
+            graphics.drawString(font, fit(playing, right - textX - (bass.isEmpty() ? 0 : font.width(bass) + 6)), textX, LCD_TOP + 17, LCD_ON, false);
+            graphics.drawString(font, bass, right - font.width(bass), LCD_TOP + 17, LCD_ON, false);
             String vol = "VOL " + CarRadio.volume(state);
             graphics.drawString(font, vol, right - font.width(vol), LCD_TOP + 5, LCD_ON, false);
             if (menu.hasSystem() && car instanceof CustomCar custom) {

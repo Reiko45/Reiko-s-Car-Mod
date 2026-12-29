@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** Sound systems and exhausts: ./gradlew runClient -Pshowcase=sound (or sound:trunks, subs, cabin, pipes, screens). */
+/** Sound systems and exhausts: ./gradlew runClient -Pshowcase=sound (or sound:trunks, subs, cabin, pipes, close, screens). */
 final class DevShowcaseSound {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -72,6 +72,35 @@ final class DevShowcaseSound {
         })));
     }
 
+    /** Close up, for the Car Manual: a wall of speakers at dusk, a lit box by night, light-up speakers in the doors, zoomies and mufflers. */
+    private static int close(int t) {
+        CarType[] types = {CarType.CRUISER_FRAME, CarType.SPORT_FRAME, CarType.ROADSTER_FRAME};
+        t = row(t, 12700, types, new Build[] {lit(with(types[0], "rear_notchback", "sub_wall", "amp_rack", "speaker_horn", "underglow_neon"), 0xC74EBD),
+                lit(with(types[1], "rear_fastback", "sub_glass", "amp_tube", "speaker_lit", "underglow_neon"), 0x3AB3DA),
+                lit(with(types[2], "rear_boat", "sub_jukebox", "amp_tube", "speaker_lit"), 0xF9801D)}, 5.0);
+        show(t + 5, 0);
+        at(t + 6, mc -> server(mc, player -> CARS.get(2).openings().show(com.reiko.cars.custom.Leaf.Opens.DOOR_FL, true)));
+        at(t + 50, mc -> aim(mc, -5.0, -59.2, 1.6, -1.3, 0.9, 2.7));
+        at(t + 62, mc -> shot(mc, "sound_12_wall"));
+        at(t + 63, mc -> aim(mc, 0.0, -59.2, 1.2, 1.0, 1.1, 2.3));
+        at(t + 75, mc -> shot(mc, "sound_13_glass"));
+        at(t + 76, mc -> aim(mc, 5.0, -59.2, 1.4, -1.0, 1.1, 2.4));
+        at(t + 88, mc -> shot(mc, "sound_14_jukebox"));
+        at(t + 89, mc -> aim(mc, 5.6, -59.5, -0.2, 2.4, 0.9, 0.9));
+        at(t + 101, mc -> shot(mc, "sound_15_door"));
+        t += 102;
+        CarType[] pipes = {CarType.HOT_ROD_FRAME, CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME};
+        t = row(t, 5000, pipes, new Build[] {with(pipes[0], "exhaust_zoomies"), with(pipes[1], "exhaust_dual", "muffler_carbon", "tips_twin", "bumper_rear_sport"),
+                with(pipes[2], "exhaust_side", "muffler_glasspack")}, 5.0);
+        at(t + 20, mc -> aim(mc, -5.0, -59.2, -1.0, -2.1, 0.9, -1.9));
+        at(t + 32, mc -> shot(mc, "sound_16_zoomies"));
+        at(t + 33, mc -> aim(mc, 0.0, -59.7, 1.8, 1.0, -0.1, 2.0));
+        at(t + 45, mc -> shot(mc, "sound_17_mufflers"));
+        at(t + 46, mc -> aim(mc, 5.9, -59.6, 0.2, 1.9, 0.5, 1.2));
+        at(t + 58, mc -> shot(mc, "sound_18_side_pipes"));
+        return t + 59;
+    }
+
     /** The radio's screen, the dashboard while it's revving with its valve open, and the dyno's screen. */
     private static int screens(int t) {
         CarType[] types = {CarType.CRUISER_FRAME};
@@ -88,6 +117,7 @@ final class DevShowcaseSound {
             });
         });
         at(t + 25, mc -> server(mc, player -> com.reiko.cars.radio.RadioMenu.open(player, CARS.getFirst())));
+        at(t + 44, mc -> mc.getToasts().clear());
         at(t + 45, mc -> shot(mc, "sound_09_radio"));
         at(t + 46, mc -> mc.player.closeContainer());
         at(t + 47, mc -> {
@@ -123,6 +153,7 @@ final class DevShowcaseSound {
         at(t + 92, mc -> DevShowcase.press(mc, mc.options.keyUse, false));
         at(t + 110, mc -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 new com.reiko.cars.network.DynoActionPayload(com.reiko.cars.network.DynoActionPayload.RUN, 0)));
+        at(t + 329, mc -> mc.getToasts().clear());
         at(t + 330, mc -> shot(mc, "sound_11_dyno"));
         at(t + 331, mc -> mc.player.closeContainer());
         return t + 332;
@@ -200,6 +231,9 @@ final class DevShowcaseSound {
                 at(t + 31 + i * 12, mc -> shot(mc, "sound_08_pipes_" + n));
             }
             t += 22 + types.length * 12;
+        }
+        if (only.isEmpty() || only.contains("close")) {
+            t = close(t);
         }
         if (only.isEmpty() || only.contains("screens")) {
             t = screens(t);
