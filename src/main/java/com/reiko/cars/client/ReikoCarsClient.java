@@ -129,6 +129,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.CameraView::beforeFrame);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.WiringClient::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceClient::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wrap.WrapHands::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onUse);
@@ -141,6 +142,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.bodyshop.SpotMarks::draw);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceMarks::draw);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -165,6 +167,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.wrap.WrapItem.hands = new com.reiko.cars.client.wrap.WrapHands();
         com.reiko.cars.stripe.StripingBrushItem.hands = new com.reiko.cars.client.stripe.StripeHands();
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
+        com.reiko.cars.client.service.ServiceClient.register();
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
 
@@ -347,6 +350,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("stripe_hint"), com.reiko.cars.client.stripe.StripeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
@@ -355,6 +359,11 @@ public final class ReikoCarsClient {
         event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get());
+        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (item instanceof com.reiko.cars.service.ServiceItem) {
+                event.registerItem(com.reiko.cars.client.service.ServiceHud.POSE, item);
+            }
+        }
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
@@ -473,6 +482,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.stripe.StripeHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.bodyshop.BodyHud.tick(minecraft);
+        com.reiko.cars.client.service.ServiceHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
@@ -682,6 +692,7 @@ public final class ReikoCarsClient {
         }
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
         Boom.shakeCamera(minecraft, event);
+        com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {
@@ -697,6 +708,7 @@ public final class ReikoCarsClient {
         ToolSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
+        com.reiko.cars.client.service.ServiceClient.tick(minecraft);
         EngineSounds.tick(minecraft);
         Boom.tick(minecraft);
         com.reiko.cars.client.interior.Cabin.tick(minecraft);

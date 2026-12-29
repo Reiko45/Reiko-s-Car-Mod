@@ -20,9 +20,32 @@ package com.reiko.cars.sound;
  * @param blower  what blows into it, and {@code boost} how hard
  * @param intake  how much you hear it breathe in, 0 to 1
  * @param clatter how much its valves (or a diesel's injectors) tick, 0 to 1
+ * @param dead    how many of its beats don't come, because nothing's firing in there
  */
 public record EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep,
-                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter) {
+                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead) {
+    /** One that fires on every cylinder. */
+    public EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep, double rasp, double chop,
+                       double whistle, Blower blower, double boost, double intake, double clatter) {
+        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0);
+    }
+
+    /** The same engine with {@code share} of its cylinders doing nothing. */
+    public EngineVoice missing(double share) {
+        int beats = share <= 0.0 ? 0 : (int) Math.clamp(Math.round(share * firing.beats()), 1, firing.beats());
+        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats);
+    }
+
+    /** Whether beat {@code i} is one of those that don't come. */
+    boolean isDead(int i) {
+        for (int k = 0; k < dead; k++) {
+            if ((int) Math.round((k + 0.4) * firing.beats() / dead) % firing.beats() == i) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** What blows air into an engine. */
     public enum Blower {
         NONE, TURBO, ROOTS, CENTRIFUGAL

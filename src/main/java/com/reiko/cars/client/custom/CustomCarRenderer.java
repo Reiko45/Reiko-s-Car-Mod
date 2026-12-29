@@ -57,6 +57,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             if (car.build().has(PartSlot.JET)) {
                 JetFlame.draw(car, partialTick, poseStack, buffers);
             }
+            com.reiko.cars.client.service.ServiceView.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.PanelView.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.CameraView.drawOnDash(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);

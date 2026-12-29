@@ -35,6 +35,8 @@ public final class OpenState implements Leaf.Openings {
     private static final double DRAWS = 0.5;
     /** Set in the car's flags when the driver's had a hand on the wing's switch: it stays up. */
     static final int WING_HELD = 1 << 12;
+    /** The hood's up. (Those before it have a bit each by where they come in the list.) */
+    private static final int HOOD_UP = 1 << 16;
     /** Counts winks, so clients see each one: two bits. */
     private static final int WINK = 1 << 13;
 
@@ -85,6 +87,8 @@ public final class OpenState implements Leaf.Openings {
             case TRUNK -> build.has(PartSlot.SUBWOOFER) || build.has(PartSlot.PUMPS);
             case CONES, ENGINE -> false; // (they go with the music, and with the revs: see CustomCarRenderer)
             case STOP_ARM -> build.has(PartSlot.STOP_ARM);
+            case HOOD -> build.has(PartSlot.HOOD) && opens(build.part(PartSlot.HOOD));
+            case BELT, PLUGS -> false; // (nobody opens those: see of)
         };
     }
 
@@ -95,31 +99,45 @@ public final class OpenState implements Leaf.Openings {
             case ROOF -> part.isConvertible() || part.stat("slides") > 0.0F;
             case HEADLIGHTS -> part.stat("pops") > 0.0F || part.stat("shutters") > 0.0F;
             case SPOILER -> part.stat("active") > 0.0F;
+            case HOOD -> !part.isBike() && !part.is("hood_cutout"); // (with an engine standing up through it, there's no call to)
             default -> false;
         };
     }
 
     /** Whether it's open, or on its way there. */
     public boolean isOpen(Opens what) {
-        return (what == Opens.TRUNK ? car.isShowing() : what == Opens.STOP_ARM ? isBoarding() : (car.openFlags() & 1 << what.ordinal()) != 0) && has(what);
+        return (what == Opens.TRUNK ? car.isShowing() : what == Opens.STOP_ARM ? isBoarding() : (car.openFlags() & bit(what)) != 0) && has(what);
+    }
+
+    private static int bit(Opens what) {
+        return switch (what) {
+            case HOOD -> HOOD_UP;
+            case ENGINE, BELT, PLUGS -> 0;
+            default -> 1 << what.ordinal();
+        };
     }
 
     private void set(Opens what, boolean open) {
-        int bit = 1 << what.ordinal();
+        int bit = bit(what);
         car.setOpenFlags(open ? car.openFlags() | bit : car.openFlags() & ~bit);
     }
 
     /** How far open it is: where it's got to, on a client. */
     @Override
     public float of(Opens what) {
-        return car.level().isClientSide ? now[what.ordinal()] : isOpen(what) ? 1.0F : 0.0F;
+        return isEnginePart(what) ? gone(what) : car.level().isClientSide ? now[what.ordinal()] : isOpen(what) ? 1.0F : 0.0F;
     }
 
     public float of(Opens what, float partialTick) {
-        if (what == Opens.ENGINE) {
-            return car.engineRock().lean(partialTick);
-        }
-        return Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
+        return what == Opens.ENGINE ? car.engineRock().lean(partialTick) : isEnginePart(what) ? gone(what) : Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
+    }
+
+    private static boolean isEnginePart(Opens what) {
+        return what == Opens.BELT || what == Opens.PLUGS;
+    }
+
+    private float gone(Opens what) {
+        return what == Opens.PLUGS || car.symptoms().beltGone ? 1.0F : 0.0F;
     }
 
     /** Whether there's a wing that's held up all the time. */
@@ -139,9 +157,18 @@ public final class OpenState implements Leaf.Openings {
                 case ROOF -> moveTop(player);
                 case HEADLIGHTS -> switchLights(player);
                 case SPOILER -> switchWing(player);
+                case HOOD -> hood(!isOpen(Opens.HOOD));
                 default -> {
                 }
             }
+        }
+    }
+
+    /** Somebody lifts the hood, or lets it down. */
+    public void hood(boolean up) {
+        if (has(Opens.HOOD) && up != isOpen(Opens.HOOD) && !(up && car.isMoving())) {
+            set(Opens.HOOD, up);
+            noise(PartSlot.HOOD, up ? ModSounds.DOOR_OPEN.get() : ModSounds.DOOR_SHUT.get(), 0.8F, 0.8F);
         }
     }
 
@@ -343,7 +370,7 @@ public final class OpenState implements Leaf.Openings {
     /** Something's come off, or gone on: what's no longer there isn't open. */
     void fit() {
         for (Opens what : Opens.ALL) {
-            if ((car.openFlags() & 1 << what.ordinal()) != 0 && !has(what)) {
+            if ((car.openFlags() & bit(what)) != 0 && !has(what)) {
                 set(what, false);
             }
         }
@@ -359,6 +386,9 @@ public final class OpenState implements Leaf.Openings {
         if (holding > 0 && --holding == 0 && isOpen(Opens.DOOR_FR)) {
             set(Opens.DOOR_FR, false);
             noise(PartSlot.DOOR_FR, ModSounds.DOOR_SHUT.get(), 0.7F, 0.9F);
+        }
+        if (blocks > 0.05) {
+            hood(false); // (nobody drives far without seeing where they're going)
         }
         if (blocks > SLOW) {
             for (int door = 0; door < 4; door++) { // the wind shuts them

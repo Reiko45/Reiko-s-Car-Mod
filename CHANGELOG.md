@@ -21,6 +21,23 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - Seven finished cars in the creative menu, pinstriped: a Highboy, a Deuce Coupe, a T-Bucket, a Rat Rod, a Lakes Roadster, a Lead Sled and a Lowrider.
 - Five advancements (Fenders Optional, Pull a Line, Steady Hand, You Must Be This High and Sky High) and three entries in the Car Manual.
 
+## 1.64.0
+
+- **Servicing custom cars by hand.** Spark plugs, the drive belt, the oil and its filter, the air filter and each wheel's brake pads wear out on their own,
+  and you can see them, get at them and change them. With a tool or a new part in hand, rings show where it goes.
+  - **Hoods open** on every custom car that has one that can, and prop themselves up. Big rigs tip their whole nose.
+  - **Pull a spark plug** and its end says how the engine's been running. Iridium ones last three times as long, and diesels have glow plugs.
+  - **Change the oil** properly: pan, drain plug, filter, plug, new oil. Or forget the pan.
+  - The Repair Bench still does it all at once, and ready-made cars are as they were.
+- **Faults to find.** Now and then a coil, a hose, a sensor, a relay or something else small gives out. It shows in how the car drives, sounds and smokes: it misses and
+  shakes, squeals, runs hot, smokes black, or lets its battery go flat. Then the **check engine light** comes on.
+- **The Scan Tool** reads trouble codes and live data, and tests one part at a time. The codes say what the car noticed; what's behind it is for you to find.
+- 16 items: the Scan Tool, the Socket Wrench, the Drain Pan, twelve new parts to fit, and Used Oil, which burns in a furnace.
+- Seven advancements, from Under the Hood to You Forgot the Pan, two entries in the Car Manual, and three settings: `customCars.servicing`,
+  `customCars.servicingWear` and `customCars.faults`.
+- Engines have a spark plug or a glow plug for every cylinder now, a belt that can be missing, a filler cap and a filter you can see.
+- For other mods: `CarServicedEvent` is posted whenever somebody finishes a job on a custom car.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

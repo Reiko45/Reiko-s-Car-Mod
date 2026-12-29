@@ -78,6 +78,10 @@ public final class EngineSynth {
             for (int i = 0; i < firing.angles.length; i++) {
                 double strength = firing.weights[i] * hard * (1.0 + each * random.nextGaussian()) * breath;
                 double late = 0.004 * random.nextGaussian();
+                if (voice.isDead(i)) { // it only pumps; and now and then what didn't burn in there goes off in the pipe
+                    strength *= random.nextDouble() < 0.05 ? 1.5 : 0.07;
+                    late += 0.12;
+                }
                 if (lumpy > 0.0) {
                     strength *= random.nextDouble() < 0.16 * lumpy ? 0.12 : 1.0 + 0.30 * lumpy * random.nextGaussian();
                     late += 0.05 * lumpy * random.nextGaussian();

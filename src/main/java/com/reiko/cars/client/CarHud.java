@@ -34,6 +34,8 @@ public final class CarHud implements LayeredDraw.Layer {
             {".........", "..####...", ".#..#.#..", "#########", "#########", ".##...##.", "........."},
     };
     private static final int LIGHT_SPACING = 17;
+    /** The check engine light: an engine with a spark in it. */
+    private static final String[] CHECK_ENGINE = {"..####...", "...#.....", ".#####.#.", "##..#####", "##.#..###", ".#..###..", ".######.."};
     /** The turn signal arrows, 7 by 7, either side of the warning lights: left, then right. */
     private static final String[] LEFT_ARROW = {"...#...", "..##...", ".######", "#######", ".######", "..##...", "...#..."};
     private static final String[] RIGHT_ARROW = {"...#...", "...##..", "######.", "#######", "######.", "...##..", "...#..."};
@@ -177,7 +179,7 @@ public final class CarHud implements LayeredDraw.Layer {
                 : car.getControllingPassenger() != null && car.unlicensed() ? Component.translatable("hud.reikocars.no_license")
                 : car.getControllingPassenger() != null && !car.keyedIn() ? Component.translatable("hud.reikocars.no_key")
                 : custom != null && custom.getControllingPassenger() != null && !custom.canRun()
-                        ? Component.translatable(custom.stats().canRun() ? "hud.reikocars.flat_battery" : "hud.reikocars.wont_start")
+                        ? Component.translatable(custom.stats().canRun() && custom.isBatteryFlat() ? "hud.reikocars.flat_battery" : "hud.reikocars.wont_start")
                 : car.fuelFraction() <= 0 ? Component.translatable(car.isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
                 : null;
         int unitX = x + 8 + font.width(number) * 2;
@@ -288,13 +290,20 @@ public final class CarHud implements LayeredDraw.Layer {
         }
 
         // Warning lights
-        int lightsX = x + (WIDTH - (LIGHT_SPACING * (LIGHTS.length - 1) + 9)) / 2;
+        boolean checked = custom != null && !custom.isElectric() && com.reiko.cars.service.Servicing.isOn(); // (one more, for its engine's computer)
+        int spacing = checked ? 14 : LIGHT_SPACING;
+        int lightsX = x + (WIDTH - (spacing * (LIGHTS.length - (checked ? 0 : 1)) + 9)) / 2;
         int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
-                drawLight(graphics, LIGHTS[part.ordinal()], lightsX + part.ordinal() * LIGHT_SPACING, lightsY, lightColor(condition.level(part), flash));
+                drawLight(graphics, LIGHTS[part.ordinal()], lightsX + part.ordinal() * spacing, lightsY, lightColor(condition.level(part), flash));
             }
+        }
+        if (checked) {
+            // (It blinks while a cylinder's missing, as a real one does.)
+            boolean lit = custom.service().isLit() && !(custom.isEngineRunning() && custom.symptoms().missing() > 0.0 && custom.symptoms().unlit == 0.0 && (minecraft.player.tickCount / 8) % 2 == 0);
+            drawLight(graphics, CHECK_ENGINE, lightsX + LIGHTS.length * spacing, lightsY, lit ? 0xFFFFA51E : 0x38FFFFFF);
         }
         // The turn signal arrows, green while they blink.
         drawLight(graphics, LEFT_ARROW, x + 3, lightsY, com.reiko.cars.car.CarSignals.lit(car, true) ? 0xFF5BE35B : 0x38FFFFFF);
@@ -305,7 +314,7 @@ public final class CarHud implements LayeredDraw.Layer {
             drawLight(graphics, TRAILER, lightsX, lightsY + TRAILER_ROW, 0x90FFFFFF);
             for (Part part : Part.WEAR) {
                 if (towed.hasPart(part)) {
-                    drawLight(graphics, LIGHTS[part.ordinal()], lightsX + part.ordinal() * LIGHT_SPACING, lightsY + TRAILER_ROW,
+                    drawLight(graphics, LIGHTS[part.ordinal()], lightsX + part.ordinal() * spacing, lightsY + TRAILER_ROW,
                             lightColor(trailerWear.level(part), flash));
                 }
             }

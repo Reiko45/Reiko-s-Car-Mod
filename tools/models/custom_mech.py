@@ -23,12 +23,12 @@ def fins(c, gap=None, size=0.75):
 
 
 def pulleys(m, z, w=2.2, y=2.6, top=5.0):
-    """The front of an engine: the crank pulley, the water pump's and the belt round them."""
+    """The front of an engine: the crank pulley, the water pump's and the belt round them. (That's on a bone of its own: it can snap.)"""
     for x, yy, r in ((0, y, 1.25), (-w * 0.1, y + (top - y) * 0.75, 0.8), (w * 0.95, y + (top - y) * 0.45, 0.65)):
         P.tube(m, "trim", (x, yy, z - 0.75), (x, yy, z), r, M.brushed((150, 153, 160)), 8, "pulley", "pulley%s" % r)
     pts = [(-1.2, y), (-w * 0.1 - 0.8, y + (top - y) * 0.75), (w * 0.95 + 0.6, y + (top - y) * 0.45), (1.2, y - 0.2)]
     for a, b in zip(pts, pts[1:] + pts[:1]):
-        m.rod("trim", (*a, z - 0.42), (*b, z - 0.42), (0.13, 0.22), M.rubber, "belt")
+        m.rod("tip_trim", (*a, z - 0.42), (*b, z - 0.42), (0.13, 0.22), M.rubber, "belt")
 
 
 def bottom(m, L, w, y1, mat, pan=IRON, pulley=True, top=5.0):
@@ -94,6 +94,8 @@ def vee(m, n, colour, head, coverm, L, w=8.0, angle=45.0, text=None, tall=0.0, c
                 z = -L / 2 + (i + 0.5) * L / per
                 a, b = sorted((s * 1.7, s * 2.4))
                 m.box("trim", a, 5.05 + tall, z - 0.45, b, 5.75 + tall, z + 0.45, M.iron, name="exhaust_port")
+            if s < 0:
+                P.tube(m, "trim", (0, 6.9 + tall, -L / 2 + 1.7), (0, 7.3 + tall, -L / 2 + 1.7), 0.5, M.black, 8, "oil_cap", "oil_cap")
 
 
 def names(s, c=(236, 236, 232)):
@@ -127,6 +129,7 @@ def engine_flat4(m):
             bolt(m, s * 5.55, 3.0, z, 0)
             m.box("trim", s * 3.9 - 0.5, 1.1, z - 0.45, s * 3.9 + 0.5, 1.8, z + 0.45, M.iron, name="exhaust_port")
     m.box("trim", -1.7, 4.2, -1.8, 1.7, 5.0, 1.8, ALU, name="valley")
+    P.tube(m, "trim", (-1.1, 5.0, -1.2), (-1.1, 5.45, -1.2), 0.45, M.black, 8, "oil_cap", "oil_cap")
 
 
 def engine_v6(m):
@@ -163,6 +166,9 @@ def engine_rotary(m):
     for z in (-1.5, 0.9):
         m.box("trim", 2.1, 1.8, z - 0.5, 3.0, 2.8, z + 0.5, M.iron, name="exhaust_port")
         m.box("trim", -3.0, 3.6, z - 0.5, -2.1, 4.6, z + 0.5, ALU, name="intake_port")
+    P.tube(m, "trim", (2.0, 0.75, -1.6), (3.2, 0.75, -1.6), 0.7, M.flat((226, 226, 220), 0.03), 8, "oil_filter", "oil_filter")
+    m.rod("trim", (-1.6, 4.6, -2.3), (-2.3, 6.0, -2.3), 0.3, ALU, "oil_filler", square=False)
+    P.tube(m, "trim", (-2.3, 6.0, -2.3), (-2.3, 6.4, -2.3), 0.48, M.black, 8, "oil_cap", "oil_cap")
     pulleys(m, -L / 2, 1.8, 2.6, 5.4)
 
 

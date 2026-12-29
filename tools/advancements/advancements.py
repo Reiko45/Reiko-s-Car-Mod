@@ -120,6 +120,15 @@ ADVANCEMENTS = [
     ('next_town_over', 'eighteen_wheels', 'reikocars:roofext_train_horns', 'The Next Town Over', 'Blow a train horn from behind the wheel', 'train_horn', 0, 'task', 0),
     ('all_aboard', 'some_assembly', 'reikocars:school_bus_frame', 'All Aboard', 'Open the doors at a bus stop, in a bus you put together', 'own_bus', 0, 'goal', 0),
 
+    # Wear and servicing
+    ('under_the_hood', 'some_assembly', 'reikocars:socket_wrench', 'Under the Hood', 'Put a new part in a custom car that needs servicing', 'serviced', 0, 'task', 0),
+    ('check_engine', 'under_the_hood', 'reikocars:oxygen_sensor', 'Check Engine', 'Drive a custom car until its check engine light comes on', 'check_engine', 0, 'task', 0),
+    ('diagnosis', 'check_engine', 'reikocars:scan_tool', 'Diagnosis', 'Find a bad part by testing it with a Scan Tool', 'found_fault', 0, 'task', 0),
+    ('light_goes_out', 'diagnosis', 'reikocars:relay', 'The Light Goes Out', 'Fix everything a check engine light was on for, then clear the codes', 'light_out', 0, 'goal', 50),
+    ('something_snapped', 'under_the_hood', 'reikocars:drive_belt', 'Something Snapped', 'Drive on an old belt until it breaks', 'belt_snapped', 0, 'task', 0),
+    ('oil_change', 'under_the_hood', 'reikocars:motor_oil', 'Fresh Oil', 'Drain the old oil out of a custom car and pour in new', 'oil_change', 0, 'task', 0),
+    ('you_forgot_the_pan', 'oil_change', 'reikocars:drain_pan', 'You Forgot the Pan', 'Drain the oil with no Drain Pan under the car', 'oil_on_the_floor', 0, 'task', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

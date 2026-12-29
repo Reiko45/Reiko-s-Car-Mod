@@ -1,0 +1,65 @@
+{
+  "name": "Servicing by Hand",
+  "icon": "reikocars:socket_wrench",
+  "category": "reikocars:care",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "On a $(l:custom/building)custom car$(/l), what wears out is there to see and to change: $(l)spark plugs$(), the $(l)drive belt$(), the $(l)oil$() and its filter, the air filter and each wheel's $(l)brake pads$().$(br2)With a tool or a new part in hand, $(l)rings$() show where it goes. Look at one, and hold $(k:key.use). The hood opens by itself for that, or right-click it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/service_hood.png"
+      ],
+      "border": true,
+      "text": "The hood up, and a worn plug on its way out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Spark plugs$() last about 40,000 blocks. Take one out with a $(item)Socket Wrench$(), and its end says how the engine's been:$(li)$(l)Light brown:$() fine$(li)$(l)White:$() too much air$(li)$(l)Sooty:$() too much fuel$(li)$(l)Oily:$() a worn engine$(li)$(l)Wet:$() no spark$(li)$(l)Burned away:$() worn out$(br2)Diesels have $(item)Glow Plug$()s, to start in the cold."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:socket_wrench",
+      "recipe2": "reikocars:spark_plug"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:iridium_spark_plug",
+      "recipe2": "reikocars:glow_plug"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The belt$() turns the alternator and the water pump. It squeals when it's old, and then it $(4)snaps$(): the battery runs down and the engine boils.$(br2)$(l)The air filter$() clogs, sooner on dirt roads, and the engine smokes black."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:drive_belt",
+      "recipe2": "reikocars:air_filter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Changing the oil:$()$(li)hold a $(item)Drain Pan$() under the engine$(li)undo the drain plug: three turns of the wrench$(li)let it run out, and fit a new $(item)Oil Filter$()$(li)do the plug up again$(li)pour $(item)Motor Oil$() in at the filler cap$(li)take the pan out with an empty hand",
+      "title": "Oil"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/service_oil.png"
+      ],
+      "border": true,
+      "text": "Out it runs. Without the pan, it's on the floor."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:drain_pan",
+      "recipe2": "reikocars:oil_filter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Oil poured in on top of the old gets it only to 60%. $(item)Used Oil$() burns in a furnace. An empty hand on the $(l)dipstick$() shows how much there is, and how black.$(br2)$(l)Brake pads:$() take that wheel's rim off, and hold new ones on the brake. A set does both wheels at that end.$(br2)A $(l:care/repair_bench)Repair Bench$(/l) still does oil and pads all at once."
+    }
+  ]
+}

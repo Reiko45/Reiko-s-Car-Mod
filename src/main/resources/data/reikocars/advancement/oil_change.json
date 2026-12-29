@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:under_the_hood",
+  "display": {
+    "icon": {
+      "id": "reikocars:motor_oil"
+    },
+    "title": {
+      "translate": "advancements.reikocars.oil_change.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.oil_change.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oil_change": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "oil_change"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "oil_change"
+    ]
+  ]
+}

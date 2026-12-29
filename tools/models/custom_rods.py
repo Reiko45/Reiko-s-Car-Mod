@@ -926,7 +926,7 @@ def engine_flathead(m):
                 z = -L / 2 + (i + 0.5) * L / 4
                 for x in (-1.85, 1.85):
                     bolt(m, x, 5.2, z - 0.8, 1, 0.22, M.chrome)
-                m.rod("trim", (0.0, 5.5, z + 0.5), (0.0, 6.1, z + 0.5), 0.2, WHITE, "spark_plug")
+                m.rod("leaf_trim", (0.0, 5.1, z + 0.5), (0.0, 6.1, z + 0.5), 0.2, WHITE, "spark_plug")  # (drawn by the game in a car, one by one)
             P.tube(m, "trim", (0, 5.1, -0.6), (0, 6.1, -0.6), 0.55, ALU, 8, "water_neck", "waterneck")
         # out of the middle of each head and forward to the radiator
         c = math.radians(45)
@@ -936,6 +936,7 @@ def engine_flathead(m):
             z = -2.6 + i * 2.6
             m.box("trim", s * 3.0 - 0.6, 2.0, z - 0.55, s * 3.0 + 0.6, 3.0, z + 0.55, M.iron, name="exhaust_port")
     P.tube(m, "trim", (-1.2, 4.4, -L / 2 + 0.8), (-1.2, 5.6, -L / 2 + 0.8), 0.7, M.chrome, 8, "oil_filler")
+    P.tube(m, "trim", (-1.2, 5.6, -L / 2 + 0.8), (-1.2, 6.0, -L / 2 + 0.8), 0.5, M.black, 8, "oil_cap", "oil_cap")
 
 
 def intake_triple(m):

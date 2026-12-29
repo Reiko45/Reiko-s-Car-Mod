@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "reikocars:spark_plug"
+    },
+    {
+      "item": "reikocars:spark_plug"
+    },
+    {
+      "item": "reikocars:spark_plug"
+    },
+    {
+      "item": "reikocars:spark_plug"
+    },
+    {
+      "tag": "c:ingots/gold"
+    },
+    {
+      "tag": "c:gems/amethyst"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "reikocars:iridium_spark_plug"
+  }
+}

@@ -126,6 +126,15 @@ final class Leaves {
                     if (engine != null) {
                         whole.put(piece, engine);
                     }
+                    if (piece.slot == PartSlot.ENGINE) { // (what's on its leaf bones comes off, and that's all it does)
+                        first.put(piece, new Leaf[] {new Leaf(Opens.PLUGS, engine, true, STILL)});
+                        second.put(piece, new Leaf(Opens.BELT, engine, true, STILL));
+                    }
+                }
+                case HOOD -> {
+                    if (OpenState.opens(piece.fitted.part())) {
+                        whole.put(piece, hood());
+                    }
                 }
                 case STOP_ARM -> { // made flat against the side, hinged at its front
                     float[] hinge = layout.point(piece, 0.0F, 0.0F, 0.0F);
@@ -166,7 +175,7 @@ final class Leaves {
 
     /** An engine with all that's bolted to it, which leans about its crankshaft; null if there isn't one, or it's electric and never does. */
     @Nullable
-    private Leaf engine() {
+    Leaf engine() {
         if (engine == null) {
             Piece block = layout.pieces.stream().filter(piece -> piece.slot == PartSlot.ENGINE).findFirst().orElse(null);
             if (block == null || block.fitted == null || block.fitted.part().stat("fuel") == 2.0F) {
@@ -594,6 +603,41 @@ final class Leaves {
 
     /** How far a subwoofer's cones come out, in pixels. */
     private static final float THROW = 0.55F;
+
+    // ---- hoods, and what's under them ----
+
+    private static final Leaf.Motion STILL = (open, pose) -> {
+    };
+    /** How far the whole nose of a big rig tips forward, in degrees. */
+    static final float NOSE_DOWN = 44.0F;
+    @Nullable
+    private Leaf hood;
+    /** Where that's hinged: how far out its edges are there, how high and how far back that is; and how far forward it goes. */
+    @Nullable
+    float[] hoodHinge;
+
+    /** Up from its back edge, by the windshield; or on a big rig, from the front one. */
+    private Leaf hood() {
+        if (hood == null) {
+            List<Piece> bits = layout.pieces.stream().filter(piece -> piece.slot == PartSlot.HOOD).toList();
+            float[][] box = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
+            bits.forEach(bit -> spread(box, bit, face -> !layout.hides(bit, face)));
+            boolean tips = layout.frame.type.isHeavyFrame();
+            float[] hinge = {box[1][0], box[0][1], tips ? box[0][2] : box[1][2], box[0][2]};
+            float[] at = new float[3];
+            for (Piece bit : bits) { // (as high as it is at that edge)
+                for (int corner = 0; corner < bit.mesh.faces * 4 && !tips; corner++) {
+                    layout.corner(bit, corner / 4, corner % 4, at);
+                    if (at[2] > box[1][2] - 0.4F) {
+                        hinge[1] = Math.max(hinge[1], at[1]);
+                    }
+                }
+            }
+            hoodHinge = hinge;
+            hood = new Leaf(Opens.HOOD, null, false, (open, pose) -> Leaf.turn(pose, hinge, (tips ? -NOSE_DOWN : Leaf.HOOD_UP) * Leaf.ease(open, 0.0F, 1.0F), 1.0F, 0.0F, 0.0F));
+        }
+        return hood;
+    }
 
     // ---- wings ----
 

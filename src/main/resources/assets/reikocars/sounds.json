@@ -657,5 +657,95 @@
       }
     ],
     "subtitle": "subtitles.reikocars.sanding_block.sand"
+  },
+  "service.ratchet": {
+    "sounds": [
+      {
+        "name": "reikocars:ratchet",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.ratchet"
+  },
+  "service.oil_pour": {
+    "sounds": [
+      {
+        "name": "reikocars:oil_pour",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.oil_pour"
+  },
+  "service.oil_drain": {
+    "sounds": [
+      {
+        "name": "reikocars:oil_drain",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.oil_drain"
+  },
+  "service.belt_squeal": {
+    "sounds": [
+      {
+        "name": "reikocars:belt_squeal",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.belt_squeal"
+  },
+  "service.belt_snap": {
+    "sounds": [
+      {
+        "name": "reikocars:belt_snap",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.belt_snap"
+  },
+  "service.brake_grind": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_grind",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.brake_grind"
+  },
+  "service.scanner_beep": {
+    "sounds": [
+      {
+        "name": "reikocars:scanner_beep",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.scanner_beep"
+  },
+  "service.scanner_good": {
+    "sounds": [
+      {
+        "name": "reikocars:scanner_good",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.scanner_good"
+  },
+  "service.scanner_bad": {
+    "sounds": [
+      {
+        "name": "reikocars:scanner_bad",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.scanner_bad"
+  },
+  "service.check_engine": {
+    "sounds": [
+      {
+        "name": "reikocars:check_engine",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.service.check_engine"
   }
 }

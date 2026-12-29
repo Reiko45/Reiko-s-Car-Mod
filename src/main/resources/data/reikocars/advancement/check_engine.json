@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:under_the_hood",
+  "display": {
+    "icon": {
+      "id": "reikocars:oxygen_sensor"
+    },
+    "title": {
+      "translate": "advancements.reikocars.check_engine.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.check_engine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "check_engine": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "check_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "check_engine"
+    ]
+  ]
+}

@@ -842,7 +842,7 @@ are 22 frames and 533 parts, 8 more frames and 177 more parts for [motorcycles](
   charge, a tire its wear.
 - **What goes first:** brakes, rims and steering need the suspension on, tires need their rims, everything that bolts to
   the engine needs the engine, and the drivetrain needs the transmission. The hood comes off to get at the engine, and a
-  wheel to get at its brake. A tall engine (velocity stacks, a Roots supercharger) needs a hood with a scoop or a cutout.
+  wheel to get at its brake. For [servicing](#servicing-by-hand), opening the hood will do. A tall engine (velocity stacks, a Roots supercharger) needs a hood with a scoop or a cutout.
 - **It needs to drive:** suspension, steering, a steering wheel, seats, an engine with an intake, a fuel pump, a battery
   and an ignition (a diesel needs no ignition), a tank, a transmission, a drivetrain, a differential, rims and tires. The rest, brakes included, is up to you.
 - **Loose bolts:** the car won't start with a loose engine, steering or the like. Anything else that's loose **rattles**,
@@ -1535,6 +1535,7 @@ press **O** from your seat, and it stays open until you shut it or drive off.
 
 - **Door hinges** change how: **Scissor** doors go straight up on end, **Butterfly** doors out and up at once, **Gullwing**
   doors up from the edge of the roof (which has to be a closed one), and **Coach** doors hang on their back edge.
+- **The hood** goes up and down with an empty hand too, for [servicing](#servicing-by-hand).
 - **Tops:** a **Convertible Top** folds away behind the seats, a **Flip-Over Roof** turns over onto the trunk (it takes a long
   one), and a **Sunroof** slides back. Press **U**, or right-click it. A whole top only moves while the car stands still, and
   runs on the battery. With it down, you get wet.
@@ -2277,9 +2278,67 @@ trash cans emptied, fires put out, unlicensed drivers stopped, or deliveries of 
 change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`, `bus_stop`, `parcel_delivered`, `repair_part`,
 `tow`, `impound_tow`, `fuel_delivered`, `haul_distance`, `trash_collected`, `fire_put_out` and `unlicensed_ticket`.
 
+### Servicing by hand
+
+On **custom cars**, motorcycles included, what wears out is there to see, and to change yourself. (Ready-made cars keep to the five parts above. An
+electric build only has brake pads.)
+
+| Part | Lasts about | When it's worn |
+| --- | --- | --- |
+| **Spark plugs**, one a cylinder | 40,000 blocks, an Iridium Spark Plug three times that | That cylinder misfires: it runs rough, shakes, loses power and drinks fuel |
+| **Drive belt** | 60,000 blocks | Squeals, slips, then **snaps**: the alternator stops charging and the water pump stops |
+| **Oil filter** | 60,000 blocks | The oil goes off up to two and a half times as fast |
+| **Air filter** | 50,000 blocks, much less on dirt | It chokes: black smoke, more fuel, less power |
+| **Brake pads**, at each wheel | as the brakes did, the front ones first | It takes longer to stop, and once they're very thin, they grind |
+| **Glow plugs**, in a diesel instead of spark plugs | the same as spark plugs | It smokes white and runs rough in the cold; with too many out it won't start until something warms it up |
+
+With a tool or a new part in hand, a **ring** marks each place it could go, a panel beside the crosshair says what's there and how it looks, and
+holding use does it. A shut **hood** opens by itself for that; or right-click one with an empty hand. It props itself up, stays up until you shut it, and
+comes down when the car drives off. Big rigs and school buses tip their whole nose forward. A hood with a cutout doesn't open, so it has to come off,
+and so do a sport bike's fairings.
+
+- **Spark plugs** come out with a **Socket Wrench**, one by one, and what the end of one looks like says how its cylinder's been running: light brown is
+  fine, blistered white is too much air, soot is too much fuel, wet with oil is a worn engine, wet with fuel is no spark, and burned away is worn out.
+- **An oil change:** put a **Drain Pan** under the engine, undo the drain plug (three turns), wait for it to run out, change the **Oil Filter**, do the
+  plug up, and pour **Motor Oil** in at the filler cap (heavy engines take two). Then take the pan out with an empty hand, with **Used Oil** in it,
+  which burns in a furnace. Forget the pan and it's all over the floor; leave the plug loose and it drips. Oil poured on top of the old brings it to
+  60% and no further.
+- **The dipstick:** an empty hand on it shows how much oil there is, and whether it's golden, brown or black.
+- **Brake Pads** go on by hand once that wheel's rim is off. One set does both wheels at that end.
+- **The Repair Bench** still does the oil with its filter, and all the pads, at once. An engine brought back to 100% there comes with new plugs, belt and filters.
+
+### Finding a fault
+
+About every 30,000 blocks, something small goes wrong with a custom car too. It can be felt, heard or seen before it's known, and after a few seconds of
+it the car's computer turns on the **check engine light**, which **blinks** while a cylinder's missing.
+
+The **Scan Tool** says why, used on the car or from its driver's seat:
+
+- **Codes** say what the car noticed (`P0303 Cylinder 3 misfiring`, `P0171 Running lean`), and what that could be. They don't say which of those it is.
+- **Live data** shows what everything reads beside what it should: fuel correction, fuel pressure, vacuum, the oxygen sensor, the alternator, the
+  battery, oil pressure, the pads in millimeters, and how much work each cylinder does.
+- **Hold it on a part** to test that one part, good or bad.
+- **Clear codes** puts the light out. If it wasn't fixed, it's soon back. If it was, the light goes out by itself after a while anyway.
+
+| What's wrong | What it does | What puts it right |
+| --- | --- | --- |
+| Ignition coil | One cylinder never fires; its plug is wet with fuel | Ignition Coil |
+| Split vacuum hose | Runs lean: weak and hot, with too little vacuum | Vacuum Hose |
+| Clogged fuel filter | Runs lean: weak and hot, with too little fuel pressure | Fuel Filter |
+| Oxygen sensor | Runs rich: black smoke, and a third more fuel | Oxygen Sensor |
+| Stuck thermostat | Runs hot all the time, with a cool radiator | Thermostat |
+| Radiator fan's relay | Runs hot when it's slow or standing | Relay |
+| Alternator's relay | The battery runs down | Relay |
+| Corroded battery terminals | The battery hardly charges; they grow a crust you can see | A **Wire Brush** |
+
+Swapping two spark plugs tells a bad plug from a bad coil without any tool: a misfire that moves with the plug is the plug. A new part put in where the old
+one was fine is given back, so guessing costs nothing but time. No more than three things go wrong before some are fixed. A lit light takes a little off
+what a car sells for, junkyard wrecks need plenty of this, and each job on someone else's car pays the Mechanic job. On ready-made cars, the Scan Tool shows
+their five parts. `customCars.servicing` turns all of this off.
+
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 113 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 120 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2314,6 +2373,13 @@ before it (or the one before that) is done.
 | Dead Flat (goal) | Hammer a dent out so well that it needs no filler | Panel Beater |
 | Show Quality (challenge) | Mend a side with nothing on it less than Flawless; 100 experience | Panel Beater |
 | Good From Afar | Paint over bodywork that is far from good | Panel Beater |
+| Under the Hood | Put a new part in a custom car that needs servicing | Some Assembly Required |
+| Check Engine | Drive a custom car until its check engine light comes on | Under the Hood |
+| Diagnosis | Find a bad part by testing it with a Scan Tool | Check Engine |
+| The Light Goes Out (goal) | Fix everything a check engine light was on for, then clear the codes; 50 experience | Diagnosis |
+| Something Snapped | Drive on an old belt until it breaks | Under the Hood |
+| Fresh Oil | Drain the old oil out of a custom car and pour in new | Under the Hood |
+| You Forgot the Pan | Drain the oil with no Drain Pan under the car | Fresh Oil |
 | Tuned Up | Fit a kit to a car at a Tuning Bench | Good as New |
 | Checkered Flag (goal) | Win a race | Tuned Up |
 | Fresh Paint | Paint a car, or a part of one, at a Paint Booth or with a Spray Gun | Tuned Up |
@@ -2410,6 +2476,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
+`serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
 `bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
 `sideways`, `drift`, `drift_links`, `doughnuts`, `crushed_car`, `car_crusher`, `amphibious`, `jet_car`, `jet_fast`) with an
 optional `min`, so a datapack can add its own.
@@ -2450,6 +2517,21 @@ optional `min`, so a datapack can add its own.
 | Body Filler | clay ball, two bone meal and an iron nugget, in any order |
 | Sanding Block | any planks, paper, any sand, one above another |
 | Touch-Up Paint | any dye, two iron nuggets and a glass bottle, in any order |
+| Scan Tool | iron ingot, glass pane, iron ingot on top, orange dye, redstone, orange dye across the middle, a Wire below |
+| Socket Wrench | iron nugget, iron ingot, iron nugget, with a stick under the ingot |
+| Drain Pan | two iron nuggets either side of a gap, over iron nugget, iron ingot, iron nugget |
+| Spark Plug ×4 | iron nugget, quartz, iron ingot, one above another |
+| Iridium Spark Plug ×4 | four Spark Plugs, a gold ingot and an amethyst shard, in any order |
+| Glow Plug ×4 | iron nugget, copper ingot, iron ingot, one above another |
+| Drive Belt ×2 | seven dried kelp in a ring, black dye in the middle of the top |
+| Oil Filter ×2 | paper with an iron ingot above it and iron nuggets all round |
+| Air Filter ×2 | five paper in a cross, dried kelp in the corners |
+| Ignition Coil ×2 | redstone, copper ingot, redstone on top, copper ingot, black dye, copper ingot across the middle, an iron nugget below |
+| Vacuum Hose ×2 | three dried kelp in a diagonal, black dye beside the first and the last |
+| Fuel Filter ×2 | iron nugget, paper, iron nugget, one above another |
+| Oxygen Sensor ×2 | a Wire, quartz, iron nugget, one above another |
+| Thermostat ×2 | iron nugget, copper ingot, iron nugget over redstone, copper ingot, redstone |
+| Relay ×2 | three black dye on top, redstone, iron nugget, redstone across the middle, copper ingots either side below |
 | Sewing Machine | string, iron ingot, iron gear on top, planks, loom, planks across the middle, iron ingot legs |
 | Angle Grinder | redstone and iron ingot on top, iron ingot, diamond, flint across the middle, iron ingot below |
 | Welder | iron ingot, lightning rod, iron ingot on top, copper ingot, redstone block, copper ingot across the middle, iron ingots below |
@@ -2769,6 +2851,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.soundSystemReach` | `64` | How far off the loudest sound system is heard, at most, in blocks |
 | `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
+| `customCars.servicing` | `true` | Whether custom cars want servicing: plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. If false, they only wear as ready-made cars do |
+| `customCars.servicingWear` | `1.0` | How fast plugs, belts and filters wear, on top of `wear.wearMultiplier` (0 and they never do) |
+| `customCars.faults` | `1.0` | How often something goes wrong all of a sudden, against about every 30,000 blocks (0 and nothing ever does) |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -2802,7 +2887,8 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2813,6 +2899,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=repair     # the Repair Bench, paying for repairs, its owner's tabs, a worn car's dashboard and smoke, a worn trailer
 ./gradlew runClient -Pshowcase=damage     # crashed cars: crumpled fronts, caved-in sides, cracked and shattered glass, smashed lamps, one headlight at night, the repair bench
 ./gradlew runClient -Pshowcase=bodyshop   # dents being mended by hand: each stage of it on a car (or bodyshop:tools for each tool in hand, bodyshop:outside, or bodyshop:kinds for the rings on all sorts of cars)
+./gradlew runClient -Pshowcase=service:work # a custom car being serviced through the player's own keys (or one of service:scan, drive, hoods, engines and bikes: the Scan Tool's screens, driving with faults, every hood up, engines close up, and motorcycles)
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
@@ -3013,6 +3100,7 @@ src/main/java/com/reiko/cars/
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
+├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
@@ -3075,6 +3163,7 @@ tools/advancements/       writes the advancements and their names (advancements.
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)
 tools/bodyshop/           draws the body shop's tools and makes their sounds (assets.py); where each car's dents can be worked on is tools/models/panels.py
+tools/service/            draws the scan tool, the socket wrench and the parts that go in, and writes their models (assets.py), and measures where everything is on each engine (spots.py: run it again after changing an engine's model); their sounds are tools/sounds/service.py
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)

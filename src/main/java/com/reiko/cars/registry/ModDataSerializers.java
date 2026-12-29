@@ -28,10 +28,14 @@ public final class ModDataSerializers {
 
     /** The lines painted on a car by hand. */
     public static final EntityDataSerializer<com.reiko.cars.stripe.Stripes> STRIPES = EntityDataSerializer.forValueType(com.reiko.cars.stripe.Stripes.STREAM_CODEC);
+    /** What wants servicing on a custom car. */
+    public static final EntityDataSerializer<com.reiko.cars.service.Service> SERVICE = EntityDataSerializer.forValueType(com.reiko.cars.service.Service.STREAM_CODEC);
+
     /** The wrap on a car. */
     public static final EntityDataSerializer<com.reiko.cars.wrap.Wrap> WRAP = EntityDataSerializer.forValueType(com.reiko.cars.wrap.Wrap.STREAM_CODEC);
 
     static {
+        SERIALIZERS.register("service", () -> SERVICE);
         SERIALIZERS.register("wiring", () -> WIRING);
         SERIALIZERS.register("wrap", () -> WRAP);
         SERIALIZERS.register("stripes", () -> STRIPES);

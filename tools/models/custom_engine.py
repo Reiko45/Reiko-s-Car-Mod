@@ -551,7 +551,8 @@ def heads(m, f, kind):
                     m.box("trim", -b.hw * 0.72 - 0.2, y1 - 0.1, z - 0.2, -b.hw * 0.72 + 0.2, y1 + 0.5, z + 0.2, M.steel, name="injector", share="injector")
                 else:
                     x = b.s * (b.hw - 0.3)
-                    m.rod("trim", (x, b.deck + b.hh * 0.72, z), (x + b.s * 0.7, b.top + 0.18, z), 0.13, M.flat((236, 236, 230), 0.02, edged=False), "spark_plug", share="plug")
+                    # (on a bone of its own: in a car they come out one by one, and the game draws them)
+                    m.rod("leaf_trim", (x, b.deck + b.hh * 0.72, z), (x + b.s * 0.7, b.top + 0.18, z), 0.13, M.flat((236, 236, 230), 0.02, edged=False), "spark_plug", share="plug")
             for x, z in deck_bolts(f, b, b.hw - 0.22):
                 m.box("trim", x - 0.15, b.top, z - 0.15, x + 0.15, b.top + 0.14, z + 0.15, M.steel if kind != "iron" else M.iron, name="head_bolt", share="headbolt")
 
