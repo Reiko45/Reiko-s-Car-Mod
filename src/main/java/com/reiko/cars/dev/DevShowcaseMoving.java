@@ -23,7 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** What opens on a custom car: ./gradlew runClient -Pshowcase=moving (or moving:doors, tops, lights, wing, poses, keys). */
+/** What opens on a custom car: ./gradlew runClient -Pshowcase=moving (or moving:doors, tops, windows, lights, wing, poses, keys). */
 final class DevShowcaseMoving {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -113,6 +113,22 @@ final class DevShowcaseMoving {
                 at(all + 90 + i * 10, mc -> shot(mc, "moving_07_top_" + n));
             }
             t = all + 150;
+        }
+        if (only.isEmpty() || only.contains("windows")) { // going down into the doors, from low down beside them
+            String[] doors = {"door_plain", "door_armored", "door_retro", "door_sculpted"};
+            CarType[] types = {CarType.CRUISER_FRAME, CarType.MIDSIZE_FRAME, CarType.ROADSTER_FRAME, CarType.COMPACT_FRAME};
+            for (int i = 0; i < types.length; i++) {
+                int n = i;
+                t = row(t, 5000, new CarType[] {types[i]}, new Build[] {with(types[i], "windshield_clear", "roof_folding", doors[i])}, 5.0);
+                at(t, mc -> aim(mc, 0.0, -59.35, 0.2, -3.0, 0.15, 0.7));
+                at(t + 22, mc -> shot(mc, "moving_26_windows_" + n + "_0"));
+                open(t + 23, true, Opens.TOP);
+                for (int k = 1; k <= 7; k++) {
+                    int shot = k;
+                    at(t + 24 + k * 3, mc -> shot(mc, "moving_26_windows_" + n + "_" + shot));
+                }
+                t += 48;
+            }
         }
         if (only.isEmpty() || only.contains("lights")) {
             CarType[] types = {CarType.SPORT_FRAME, CarType.MIDSIZE_FRAME, CarType.CRUISER_FRAME, CarType.ROADSTER_FRAME, CarType.COMPACT_FRAME, CarType.HOT_ROD_FRAME};
