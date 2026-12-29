@@ -899,5 +899,77 @@
       }
     ],
     "subtitle": "subtitles.reikocars.sheet.press"
+  },
+  "crash.glass_burst": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_burst",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.glass_burst"
+  },
+  "crash.glass_crack": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_crack",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.glass_crack"
+  },
+  "crash.crumple_light": {
+    "sounds": [
+      {
+        "name": "reikocars:crumple_light",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.crumple_light"
+  },
+  "crash.crumple_heavy": {
+    "sounds": [
+      {
+        "name": "reikocars:crumple_heavy",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.crumple_heavy"
+  },
+  "crash.airbag": {
+    "sounds": [
+      {
+        "name": "reikocars:airbag",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.airbag"
+  },
+  "crash.belt_click": {
+    "sounds": [
+      {
+        "name": "reikocars:belt_click",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.belt_click"
+  },
+  "crash.belt_off": {
+    "sounds": [
+      {
+        "name": "reikocars:belt_off",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.belt_off"
+  },
+  "crash.belt_chime": {
+    "sounds": [
+      {
+        "name": "reikocars:belt_chime",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.crash.belt_chime"
   }
 }

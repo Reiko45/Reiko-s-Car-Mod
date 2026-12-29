@@ -248,6 +248,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("together")) {
             DevShowcaseTogether.script();
+        } else if (MODE.startsWith("crashes")) {
+            CrashShowcase.script();
         } else if (MODE.startsWith("sheets")) {
             SheetShowcase.script();
         } else if (MODE.startsWith("hotrods")) {

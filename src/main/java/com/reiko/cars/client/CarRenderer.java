@@ -121,7 +121,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         sit(poseStack, car, partialTick);
         boolean near = near(entityRenderDispatcher, car);
         model.showDetail(near);
-        boolean wrecked = wreck.setup(car);
+        boolean wrecked = wreck.setup(car, near);
         float hood = com.reiko.cars.client.custom.RestomodLook.setUp(car, model, trying == null ? car.color() : trying, partialTick, poseStack, buffers,
                 inGui() ? 0.0 : Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), light);
         if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {

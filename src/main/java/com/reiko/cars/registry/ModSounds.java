@@ -136,6 +136,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> STRETCHER = register("car.stretcher");
     public static final Supplier<SoundEvent> DECK_MOVE = register("car.deck_move");
 
+    /** Crashes: glass going, metal folding, and what keeps the people in it whole. */
+    public static final Supplier<SoundEvent> GLASS_BURST = register("crash.glass_burst");
+    public static final Supplier<SoundEvent> GLASS_CRACK = register("crash.glass_crack");
+    public static final Supplier<SoundEvent> CRUMPLE_LIGHT = register("crash.crumple_light");
+    public static final Supplier<SoundEvent> CRUMPLE_HEAVY = register("crash.crumple_heavy");
+    public static final Supplier<SoundEvent> AIRBAG = register("crash.airbag");
+    public static final Supplier<SoundEvent> BELT_CLICK = register("crash.belt_click");
+    public static final Supplier<SoundEvent> BELT_OFF = register("crash.belt_off");
+    public static final Supplier<SoundEvent> BELT_CHIME = register("crash.belt_chime");
+
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
 

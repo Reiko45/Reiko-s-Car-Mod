@@ -278,13 +278,13 @@ public record CarCondition(float oil, float engine, float tires, float brakes, f
         return new CarCondition(oil, (float) newEngine, tires, brakes, (float) newBody, damage);
     }
 
-    /** After running into a mob at {@code speed} blocks per tick: a small dent, a percent or three. */
-    public CarCondition afterHitting(double speed, double damage) {
+    /** After running into a mob at {@code speed} blocks per tick, at {@code hit} on the car: a small dent there, a percent or three. {@code seed} is the car's. */
+    public CarCondition afterHitting(double speed, double damage, com.reiko.cars.crash.Hit hit, long seed) {
         if (damage <= 0) {
             return this;
         }
         float lost = (float) ((0.01 + 0.03 * speed) * damage);
-        return new CarCondition(oil, engine, tires, brakes, body - lost, this.damage.dented(CarDamage.Zone.FRONT, lost * CarDamage.DENT_PER_BODY, Double.doubleToLongBits(speed)));
+        return new CarCondition(oil, engine, tires, brakes, body - lost, this.damage.dented(hit.zone(), lost * CarDamage.DENT_PER_BODY, hit, seed));
     }
 
     // ---- effects, used by whichever side drives the car ----

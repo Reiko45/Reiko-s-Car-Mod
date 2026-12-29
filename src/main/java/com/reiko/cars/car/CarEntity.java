@@ -1301,27 +1301,43 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (impact <= CarCondition.CRASH_THRESHOLD) {
             return;
         }
+        com.reiko.cars.crash.Contact contact = com.reiko.cars.crash.Contact.find(this, angle);
+        crash(impact, angle, contact == null ? null : contact.hit());
+        if (contact != null && contact.struck() instanceof CarEntity other) {
+            com.reiko.cars.crash.Crashes.struck(this, other, impact, angle, contact);
+        }
+    }
+
+    /** The same, with {@code hit} saying where on it that was, if anything's known of that; and nothing about what it hit. */
+    public void crash(double impact, double angle, @Nullable com.reiko.cars.crash.Hit hit) {
+        if (impact <= CarCondition.CRASH_THRESHOLD) {
+            return;
+        }
         com.reiko.cars.drift.Drifting.crashed(this);
+        com.reiko.cars.car.CarDamage whole = condition.damage();
         double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
         if (damage > 0.0) {
             CarCondition after = condition.afterCrash(impact, damage);
             setCondition(after.withDamage(after.damage().afterCrash(impact * Math.min(1.0, damage), angle, condition.body() - after.body(),
-                    type.isBike(), random)));
+                    type.isBike(), hit, com.reiko.cars.bodyshop.BodyShop.seed(this), random)));
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
             log.crashed(impact, angle);
             crashed(impact, angle);
         }
+        com.reiko.cars.crash.Crashes.shaken(this, impact, angle, hit, whole);
         TrailerEntity towed = trailer();
         if (towed != null) {
             towed.crash(impact * TrailerEntity.CRASH_SHARE, false); // the load shoves the trailer into the cab
         }
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.NEUTRAL,
-                (float) Math.min(1.2, 0.3 + impact), 0.7F + (float) Math.min(0.3, impact * 0.2));
+        boolean hard = impact > 0.55;
+        level().playSound(null, getX(), getY(), getZ(), hard ? ModSounds.CRUMPLE_HEAVY.get() : ModSounds.CRUMPLE_LIGHT.get(), SoundSource.NEUTRAL,
+                (float) Math.min(1.4, 0.35 + impact), 1.12F - (float) Math.min(0.3, impact * 0.2));
         if (level() instanceof ServerLevel server) {
             // Sparks where it hit.
-            Vec3 at = position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
+            Vec3 at = hit != null ? position().add(forward().scale(hit.z() * length() * 0.45)).add(left().scale(-hit.x() * type.width * 0.45))
+                    : position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
             server.sendParticles(ParticleTypes.CRIT, at.x, getY() + type.height * 0.4, at.z, (int) (6 + impact * 12),
                     type.width * 0.3, 0.2, type.width * 0.3, 0.2);
         }
@@ -3345,6 +3361,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             runOver(driver, moved);
         }
         afterDriving(moved);
+        com.reiko.cars.crash.Crashes.drove(this, moved);
     }
 
     /** Blocks driven with a loaded trailer since the last Trucker pay (not saved). */
@@ -3390,7 +3407,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (entity.hurt(source, (float) (moved * perSpeed))) {
                 entity.push(heading.x * moved * 0.8, 0.25 + moved * 0.2, heading.z * moved * 0.8);
                 entity.hurtMarked = true;
-                setCondition(condition.afterHitting(moved, CarsConfig.get(CarsConfig.CRASH_DAMAGE)));
+                com.reiko.cars.crash.Hit hitAt = com.reiko.cars.crash.Contact.on(this, entity.position(), 0.1F, 1.0F, entity.getBbHeight() > 1.2F ? 1.0F : 0.0F);
+                setCondition(condition.afterHitting(moved, CarsConfig.get(CarsConfig.CRASH_DAMAGE),
+                        new com.reiko.cars.crash.Hit(hitAt.x(), (float) Math.signum(speedAlong(moved)), hitAt.width(), hitAt.low(), hitAt.high()),
+                        com.reiko.cars.bodyshop.BodyShop.seed(this)));
             }
         }
     }

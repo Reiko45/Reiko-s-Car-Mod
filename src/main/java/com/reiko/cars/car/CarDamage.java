@@ -3,11 +3,14 @@ package com.reiko.cars.car;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.bodyshop.PanelWork;
+import com.reiko.cars.crash.Crack;
+import com.reiko.cars.crash.Hit;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Where a car's been hit, as it shows: how dented each side is (front, back, left and right, 0 to 1), the state of
@@ -19,10 +22,13 @@ import net.minecraft.util.RandomSource;
  * comes back up the same way. Windows are mended with Car Windows, one each, and lamps with Car Lights.
  *
  * <p>Dents can also be taken out by hand, a spot at a time: {@code work} is how far that's got, and a side somebody's started on is as
- * dented as its worst spot still is.
+ * dented as its worst spot still is. A crash that's known to have hit one place opens that side the same way, deepest where it hit.
+ *
+ * <p>{@code cracks} is where each cracked window's crack started and how far it's run (a {@link Crack} each, 16 bits), and {@code bags}
+ * which of its airbags have gone off (see {@link com.reiko.cars.crash.Airbags}), a bit each.
  */
-public record CarDamage(float front, float rear, float left, float right, float roof, int windows, int lights, PanelWork work) {
-    public static final CarDamage NONE = new CarDamage(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0, 0, PanelWork.NONE);
+public record CarDamage(float front, float rear, float left, float right, float roof, int windows, int lights, PanelWork work, long cracks, int bags) {
+    public static final CarDamage NONE = new CarDamage(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0, 0, PanelWork.NONE, 0L, 0);
 
     /** A side of the car. */
     public enum Zone {
@@ -71,7 +77,9 @@ public record CarDamage(float front, float rear, float left, float right, float 
             Codec.FLOAT.optionalFieldOf("roof", 0.0F).forGetter(CarDamage::roof),
             Codec.INT.optionalFieldOf("windows", 0).forGetter(CarDamage::windows),
             Codec.INT.optionalFieldOf("lights", 0).forGetter(CarDamage::lights),
-            PanelWork.CODEC.optionalFieldOf("work", PanelWork.NONE).forGetter(CarDamage::work)
+            PanelWork.CODEC.optionalFieldOf("work", PanelWork.NONE).forGetter(CarDamage::work),
+            Codec.LONG.optionalFieldOf("cracks", 0L).forGetter(CarDamage::cracks),
+            Codec.INT.optionalFieldOf("bags", 0).forGetter(CarDamage::bags)
     ).apply(instance, CarDamage::new));
 
     public static final StreamCodec<ByteBuf, CarDamage> STREAM_CODEC = StreamCodec.of((buffer, damage) -> {
@@ -79,12 +87,15 @@ public record CarDamage(float front, float rear, float left, float right, float 
         ByteBufCodecs.VAR_INT.encode(buffer, damage.windows);
         ByteBufCodecs.VAR_INT.encode(buffer, damage.lights);
         PanelWork.STREAM_CODEC.encode(buffer, damage.work);
+        ByteBufCodecs.VAR_LONG.encode(buffer, damage.cracks);
+        buffer.writeByte(damage.bags);
     }, buffer -> new CarDamage(buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
-            ByteBufCodecs.VAR_INT.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), PanelWork.STREAM_CODEC.decode(buffer)));
+            ByteBufCodecs.VAR_INT.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), PanelWork.STREAM_CODEC.decode(buffer),
+            ByteBufCodecs.VAR_LONG.decode(buffer), buffer.readByte()));
 
     /** One whose roof's as it should be. */
     public CarDamage(float front, float rear, float left, float right, int windows, int lights) {
-        this(front, rear, left, right, 0.0F, windows, lights, PanelWork.NONE);
+        this(front, rear, left, right, 0.0F, windows, lights, PanelWork.NONE, 0L, 0);
     }
 
     public CarDamage {
@@ -96,6 +107,11 @@ public record CarDamage(float front, float rear, float left, float right, float 
         windows &= 0xFF;
         lights &= 0xF;
         work = work == null ? PanelWork.NONE : work;
+        for (int i = 0; i < WINDOWS; i++) {
+            // (Only a cracked window has a crack: with a new one in, or none left, it's gone.)
+            cracks = (windows >> i * 2 & 3) == CRACKED ? cracks : cracks & ~(0xFFFFL << i * 16);
+        }
+        bags &= 0xFF;
     }
 
     private static float clamp(float value) {
@@ -103,7 +119,7 @@ public record CarDamage(float front, float rear, float left, float right, float 
     }
 
     public boolean isNone() {
-        return front <= 0.0F && rear <= 0.0F && left <= 0.0F && right <= 0.0F && roof <= 0.0F && windows == 0 && lights == 0 && work.isNone();
+        return front <= 0.0F && rear <= 0.0F && left <= 0.0F && right <= 0.0F && roof <= 0.0F && windows == 0 && lights == 0 && bags == 0 && work.isNone();
     }
 
     // ---- dents ----
@@ -124,10 +140,10 @@ public record CarDamage(float front, float rear, float left, float right, float 
 
     private CarDamage withDent(Zone zone, float value, PanelWork work) {
         return switch (zone) {
-            case FRONT -> new CarDamage(value, rear, left, right, roof, windows, lights, work);
-            case REAR -> new CarDamage(front, value, left, right, roof, windows, lights, work);
-            case LEFT -> new CarDamage(front, rear, value, right, roof, windows, lights, work);
-            case RIGHT -> new CarDamage(front, rear, left, value, roof, windows, lights, work);
+            case FRONT -> new CarDamage(value, rear, left, right, roof, windows, lights, work, cracks, bags);
+            case REAR -> new CarDamage(front, value, left, right, roof, windows, lights, work, cracks, bags);
+            case LEFT -> new CarDamage(front, rear, value, right, roof, windows, lights, work, cracks, bags);
+            case RIGHT -> new CarDamage(front, rear, left, value, roof, windows, lights, work, cracks, bags);
         };
     }
 
@@ -140,13 +156,25 @@ public record CarDamage(float front, float rear, float left, float right, float 
         return withDent(zone, work.isOpen(zone) ? hit.worst(zone) : dent(zone) + more, hit);
     }
 
+    /**
+     * With {@code zone} dented by {@code more} where {@code hit} says: deepest there, and more so the less of the car it touched, as it has
+     * less metal to fold up. Null for a hit that nobody knows the place of.
+     */
+    public CarDamage dented(Zone zone, float more, @Nullable Hit hit, long seed) {
+        if (more <= 0.0F || hit == null) {
+            return dented(zone, more, seed);
+        }
+        PanelWork after = work.opened(zone, dent(zone), seed).hit(zone, more, hit, seed);
+        return withDent(zone, after.worst(zone), after);
+    }
+
     /** With {@code zone} as {@code work} has it, and as dented as the worst of that is. */
     public CarDamage withWork(Zone zone, float worst, PanelWork work) {
         return withDent(zone, worst, work);
     }
 
     public CarDamage withRoof(float flat) {
-        return new CarDamage(front, rear, left, right, flat, windows, lights, work);
+        return new CarDamage(front, rear, left, right, flat, windows, lights, work, cracks, bags);
     }
 
     /** How much of its height's left: all of it, down to not much more than its wheels. */
@@ -194,7 +222,7 @@ public record CarDamage(float front, float rear, float left, float right, float 
             return this;
         }
         float scale = after >= 0.995F || before >= 1.0F ? 0.0F : (1.0F - after) / (1.0F - before);
-        return new CarDamage(front * scale, rear * scale, left * scale, right * scale, roof * scale, windows, lights, work.scaled(scale));
+        return new CarDamage(front * scale, rear * scale, left * scale, right * scale, roof * scale, windows, lights, work.scaled(scale), cracks, bags);
     }
 
     /**
@@ -219,7 +247,30 @@ public record CarDamage(float front, float rear, float left, float right, float 
 
     public CarDamage withWindow(int index, int state) {
         int cleared = windows & ~(3 << (index * 2));
-        return new CarDamage(front, rear, left, right, roof, cleared | (Math.min(SHATTERED, state) << (index * 2)), lights, work);
+        return new CarDamage(front, rear, left, right, roof, cleared | (Math.min(SHATTERED, state) << (index * 2)), lights, work, cracks, bags);
+    }
+
+    /** Where window {@code index} is cracked, if it is; {@code seed} is the car's, for one that's cracked nobody knows where. */
+    public Crack crack(int index, long seed) {
+        return Crack.unpack((int) (cracks >>> index * 16 & 0xFFFFL), seed + index * 31L);
+    }
+
+    /** With window {@code index} cracked like that; one that's already shattered stays so. */
+    public CarDamage withCrack(int index, Crack crack) {
+        if (window(index) == SHATTERED) {
+            return this;
+        }
+        CarDamage after = withWindow(index, CRACKED);
+        return new CarDamage(front, rear, left, right, roof, after.windows, lights, work, cracks & ~(0xFFFFL << index * 16) | (long) crack.pack() << index * 16, bags);
+    }
+
+    /** With the cracks in window {@code index}, if it has any, run on by {@code more}; or with it gone, if they'd run as far as they could. */
+    public CarDamage withCrackRun(int index, int more, long seed) {
+        if (window(index) != CRACKED || more <= 0) {
+            return this;
+        }
+        Crack crack = crack(index, seed);
+        return crack.grown() + more > Crack.MOST + 2 ? withWindow(index, SHATTERED) : withCrack(index, crack.grown(more));
     }
 
     /** How many windows are cracked or shattered. */
@@ -264,7 +315,7 @@ public record CarDamage(float front, float rear, float left, float right, float 
 
     public CarDamage withLight(int index, boolean broken) {
         int changed = broken ? lights | (1 << index) : lights & ~(1 << index);
-        return new CarDamage(front, rear, left, right, roof, windows, changed, work);
+        return new CarDamage(front, rear, left, right, roof, windows, changed, work, cracks, bags);
     }
 
     public int brokenLights() {
@@ -297,6 +348,12 @@ public record CarDamage(float front, float rear, float left, float right, float 
         return fixed;
     }
 
+    // ---- airbags ----
+
+    public CarDamage withBags(int blown) {
+        return new CarDamage(front, rear, left, right, roof, windows, lights, work, cracks, blown);
+    }
+
     // ---- crashes ----
 
     /** A side's share of a hit, from the cosine of its angle to it: none for a side facing away, or touched only by rounding (a right angle's cosine isn't quite 0). */
@@ -312,6 +369,11 @@ public record CarDamage(float front, float rear, float left, float right, float 
      * @param oneLamp a motorcycle: one headlight and one taillight, which break together
      */
     public CarDamage afterCrash(double impact, double angle, float bodyLost, boolean oneLamp, RandomSource random) {
+        return afterCrash(impact, angle, bodyLost, oneLamp, null, 0L, random);
+    }
+
+    /** The same, knowing where on it that was; {@code seed} is the car's (see {@link com.reiko.cars.bodyshop.BodyShop#seed}). */
+    public CarDamage afterCrash(double impact, double angle, float bodyLost, boolean oneLamp, @Nullable Hit hit, long seed, RandomSource random) {
         double ahead = Math.cos(angle);
         double side = Math.sin(angle);
         float frontShare = share(ahead);
@@ -322,13 +384,13 @@ public record CarDamage(float front, float rear, float left, float right, float 
         CarDamage after = this;
         float[] shares = {frontShare, rearShare, leftShare, rightShare};
         for (Zone zone : Zone.values()) {
-            after = after.dented(zone, dented * shares[zone.ordinal()], random.nextLong());
+            after = after.dented(zone, dented * shares[zone.ordinal()], hit, hit == null ? random.nextLong() : seed);
         }
         // The glass on the sides it hit.
-        after = after.hitWindow(WINDSHIELD, impact * frontShare, random)
-                .hitWindow(BACK_WINDOW, impact * rearShare, random)
-                .hitWindow(LEFT_WINDOW, impact * leftShare * 0.8, random)
-                .hitWindow(RIGHT_WINDOW, impact * rightShare * 0.8, random);
+        after = after.hitWindow(WINDSHIELD, impact * frontShare, hit, seed, random)
+                .hitWindow(BACK_WINDOW, impact * rearShare, hit, seed, random)
+                .hitWindow(LEFT_WINDOW, impact * leftShare * 0.8, hit, seed, random)
+                .hitWindow(RIGHT_WINDOW, impact * rightShare * 0.8, hit, seed, random);
         // The lamps at the corners it hit: the end's two, and the side's two, a little less.
         double[] force = {
                 impact * Math.max(frontShare, leftShare * 0.7),
@@ -349,7 +411,7 @@ public record CarDamage(float front, float rear, float left, float right, float 
         return after;
     }
 
-    private CarDamage hitWindow(int index, double force, RandomSource random) {
+    private CarDamage hitWindow(int index, double force, @Nullable Hit hit, long seed, RandomSource random) {
         int state = window(index);
         if (state == SHATTERED || force <= GLASS_CRACKS) {
             return this;
@@ -358,7 +420,12 @@ public record CarDamage(float front, float rear, float left, float right, float 
             return withWindow(index, SHATTERED);
         }
         if (random.nextDouble() < chance(force, GLASS_CRACKS, GLASS_SPREAD)) {
-            return withWindow(index, state + 1); // whole cracks; cracked shatters
+            int far = 1 + (int) ((force - GLASS_CRACKS) * 12.0) + random.nextInt(4);
+            if (state == CRACKED) {
+                return withCrackRun(index, 4 + far, seed); // (it was going already)
+            }
+            Zone zone = index == WINDSHIELD ? Zone.FRONT : index == BACK_WINDOW ? Zone.REAR : index == LEFT_WINDOW ? Zone.LEFT : Zone.RIGHT;
+            return withCrack(index, Crack.flexed(hit == null ? random.nextFloat() : hit.place(zone), far, random));
         }
         return this;
     }

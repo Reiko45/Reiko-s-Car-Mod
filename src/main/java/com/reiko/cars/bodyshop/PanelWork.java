@@ -359,6 +359,34 @@ public final class PanelWork {
         return of(open, out, sets);
     }
 
+    /** How much deeper something that touches next to nothing of a side goes in than something flat all across it. */
+    private static final float POINTED = 0.6F;
+
+    /**
+     * After a hit in one place on {@code zone}, which is open, that dents it by {@code dent}: as deep as that where it touched, and less and
+     * less away from there, but further off the harder it was. A post goes in deeper than a wall does.
+     */
+    public PanelWork hit(Zone zone, float dent, com.reiko.cars.crash.Hit where, long seed) {
+        long[] out = spots.clone();
+        int columns = columns(zone);
+        float place = where.place(zone);
+        float half = where.width(zone) / 2.0F;
+        float deep = dent * (1.0F + POINTED * (1.0F - where.width(zone)));
+        float falls = (zone == Zone.FRONT || zone == Zone.REAR ? 0.18F : 0.10F) + 0.3F * dent;
+        for (int i = first(zone); i < first(zone) + count(zone); i++) {
+            float away = Math.max(0.0F, Math.abs((column(i) + 0.5F) / columns - place) - Math.max(half, 0.5F / columns)) / falls;
+            float touched = row(i) == 0 ? where.low() : where.high();
+            float in = deep * (float) Math.exp(-away * away) * Math.min(1.0F, 0.4F + 0.4F * dent + 0.6F * touched);
+            // (No two panels fold up quite alike.)
+            long mixed = (seed + i * 7919L) * 0x9E3779B97F4A7C15L;
+            in *= 0.9F + (mixed >>> 40 & 0xFF) / 255.0F * 0.1F;
+            Spot spot = get(i);
+            boolean cracks = in >= STRAIGHT || spot.fill > THICK;
+            out[i] = (cracks ? Spot.dented(Math.min(1.0F, Math.max(0.0F, spot.metal) + in)) : spot.with(spot.metal + in, spot.fill, spot.smooth, spot.coat)).pack();
+        }
+        return of(open, out, sets);
+    }
+
     /** With every dent {@code scale} as deep, as new body panels make them; none left, and it's as if there never were any. */
     public PanelWork scaled(float scale) {
         if (scale <= 0.0F || isNone()) {
