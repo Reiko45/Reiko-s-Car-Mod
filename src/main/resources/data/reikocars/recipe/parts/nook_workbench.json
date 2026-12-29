@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:planks",
+      "count": 10
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "item": "minecraft:crafting_table",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:nook_workbench"
+  }
+}

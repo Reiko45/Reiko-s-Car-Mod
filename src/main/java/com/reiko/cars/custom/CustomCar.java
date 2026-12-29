@@ -40,6 +40,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
@@ -120,6 +121,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** MJ a tick that goes in through nothing better than the lead that came with it. */
     private static final double NO_PORT = 12.0;
 
+    /** What's going on in the back of it, if it's a home or a food truck; and what's for sale there. See {@link com.reiko.cars.home.Home}. */
+    private static final EntityDataAccessor<Byte> DATA_HOME = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<CompoundTag> DATA_MENU = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.COMPOUND_TAG);
+
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
@@ -173,6 +178,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private com.reiko.cars.service.Service symptomsOf;
     private Build symptomsOn;
     private boolean symptomsMatter;
+    private final com.reiko.cars.home.Home home = new com.reiko.cars.home.Home(this);
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
     /** (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
@@ -241,6 +247,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_PATIENT, java.util.Optional.empty());
         builder.define(DATA_DRIVE, ElectricDrive.NEW);
         builder.define(DATA_RESERVE, 0.0F);
+        builder.define(DATA_HOME, (byte) 0);
+        builder.define(DATA_MENU, new CompoundTag());
     }
 
     // ---- what's on it ----
@@ -293,6 +301,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             setJet(false);
         }
         open.fit();
+        home.fit();
+        if (riders().size() > seatCount()) { // (there's a kitchen where they were sitting)
+            riders().stream().skip(seatCount()).toList().forEach(Entity::stopRiding);
+        }
         for (int slot = storageRows() * 9; slot < bed().getContainerSize(); slot++) {
             ItemStack spilled = bed().removeItemNoUpdate(slot);
             if (!spilled.isEmpty()) {
@@ -917,12 +929,28 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public int seatCount() {
         CustomPart seat = build().part(PartSlot.SEATS);
-        return seat == null || frame().isHalf() ? 0 : seat.stat("solo") > 0.0F ? 1 : frame().seats.size();
+        return seat == null || frame().isHalf() ? 0 : seat.stat("solo") > 0.0F ? 1 : hips().size();
     }
 
     /** Everyone's hips, and how far they're laid back: with nothing over their heads, there's no need for that. */
     private List<float[]> hips() {
-        return layout().covered ? frame().seats : frame().upright;
+        Layout layout = layout();
+        if (hips == null || hipsFor != layout) {
+            hips = Room.seats(frame(), build(), layout.covered ? frame().seats : frame().upright);
+            hipsFor = layout;
+        }
+        return hips;
+    }
+
+    private List<float[]> hips;
+    private Layout hipsFor;
+
+    /** (A booth in the back has two benches, and one of them faces the other.) */
+    @Override
+    protected float seatTurn(Entity passenger) {
+        List<float[]> seats = hips();
+        int seat = seatOf(passenger);
+        return seat > 0 && seat < seats.size() && seats.get(seat).length > 4 && seats.get(seat)[4] > 0.0F ? 180.0F : 0.0F;
     }
 
     /** How far a seated player's eyes are above their hips, in pixels. */
@@ -1660,9 +1688,47 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return true;
     }
 
+    // ---- what goes on in the back of it: see the home package ----
+
+    public com.reiko.cars.home.Home home() {
+        return home;
+    }
+
+    public int homeFlags() {
+        return entityData.get(DATA_HOME);
+    }
+
+    public void setHomeFlags(int flags) {
+        entityData.set(DATA_HOME, (byte) flags);
+    }
+
+    public CompoundTag menuTag() {
+        return entityData.get(DATA_MENU);
+    }
+
+    public void setMenuTag(CompoundTag tag) {
+        entityData.set(DATA_MENU, tag);
+    }
+
+    /** With anything to live among in the back, it's all on one screen; and it's no business of whoever's come to buy something. */
+    @Override
+    protected void openBed(ServerPlayer player) {
+        if (home.isServing() && !home.isStaff(player)) {
+            com.reiko.cars.home.CounterMenu.open(player, this);
+        } else if (Room.isLivedIn(build())) {
+            com.reiko.cars.home.HomeMenu.open(player, this);
+        } else {
+            super.openBed(player);
+        }
+    }
+
     /** Somebody's bare hand on what's in {@code slot}: works it, or does the {@code other} thing it does. */
     void useAddOn(ServerPlayer player, PartSlot slot, boolean other) {
         if (!build().has(slot)) {
+            return;
+        }
+        if (slot.isHome()) {
+            home.use(player, slot, other);
             return;
         }
         if (!canBeUsedBy(player)) {
@@ -2114,6 +2180,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         duty.tick();
         if (!level().isClientSide) {
             com.reiko.cars.trailer.CamperLife.tickSleepers(this);
+        } else {
+            home.clientTick();
         }
     }
 
@@ -2121,6 +2189,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
             com.reiko.cars.trailer.CamperLife.wakeAll(this);
+            if (reason.shouldDestroy()) {
+                home.spill();
+            }
         }
         super.remove(reason);
     }
@@ -2141,12 +2212,22 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public int beds() {
         CustomPart sleeper = build().part(PartSlot.SLEEPER);
-        return sleeper == null ? 0 : (int) sleeper.stat("bunk");
+        return sleeper == null ? Room.beds(frame(), build()) : (int) sleeper.stat("bunk");
+    }
+
+    /** Whether its beds are in a room in the back, rather than behind a semi's cab. */
+    private boolean sleepsInBack() {
+        return !build().has(PartSlot.SLEEPER) && build().has(PartSlot.BED);
     }
 
     /** (They lie across the back of it, heads to the left.) */
     @Override
     public Vec3 bedSpot(int bed) {
+        if (sleepsInBack()) {
+            List<float[]> spots = Room.points(layout(), "bed_spots");
+            float[] at = spots.get(Mth.clamp(bed, 0, spots.size() - 1));
+            return PartPicker.toWorld(this, new float[] {at[0], at[1] + 0.6F, at[2]});
+        }
         FrameKind frame = frame();
         float z = frame.bulkhead + frame.sleeper - 4.0F;
         return PartPicker.toWorld(this, new float[] {4.0F - frame.width, (bed == 0 ? BED : frame.roof + UPPER_BED) + 0.6F + layout().rise(z), z});
@@ -2159,12 +2240,31 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public Vec3 bedDoor() {
+        if (sleepsInBack()) { // (out of the back)
+            return position().add(forward().scale(-(frame().tail + 14.0F) / 16.0));
+        }
         return position().add(feetWay(0).scale((frame().width + 11.0F) / 16.0)).add(forward().scale(-frame().bulkhead / 16.0));
     }
 
     @Override
     public float doorYaw() {
-        return getYRot() + 90.0F;
+        return getYRot() + (sleepsInBack() ? 180.0F : 90.0F);
+    }
+
+    @Override
+    public float headroom(int bed) {
+        if (!sleepsInBack()) {
+            return 1.0F;
+        }
+        List<float[]> spots = Room.points(layout(), "bed_spots");
+        boolean under = bed == 0 && beds() > 1 && spots.size() > 1;
+        return ((under ? spots.get(1)[1] : Room.roof(frame(), build()) + layout().rise(spots.getFirst()[2])) - 2.2F - spots.get(under ? 0 : Mth.clamp(bed, 0, spots.size() - 1))[1]) / 16.0F;
+    }
+
+    /** (A van's narrower than somebody lying down is long.) */
+    @Override
+    public float bedLength() {
+        return sleepsInBack() ? Mth.clamp((frame().width * 2.0F - 3.0F) / 30.0F, 0.75F, 1.0F) : 1.0F;
     }
 
     @Override
@@ -2174,12 +2274,15 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public String noBed(boolean rolling) {
+        if (sleepsInBack()) {
+            return rolling ? "home.reikocars.bed.rolling" : beds() > 1 ? "home.reikocars.bed.full" : "home.reikocars.bed.taken";
+        }
         return rolling ? "custom.reikocars.sleeper.rolling" : beds() > 1 ? "custom.reikocars.sleeper.full" : "custom.reikocars.sleeper.taken";
     }
 
     @Override
     public String nightIn() {
-        return "sleeper_cab";
+        return sleepsInBack() ? "van_life" : "sleeper_cab";
     }
 
     @Override
@@ -2411,6 +2514,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
         net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling();
+        if (Room.isLivedIn(build())) { // (a box, a sign on it and an awning out beside it all stick out a good way)
+            box = box.inflate(home.isCamped() ? 2.2 : 0.6, 0.0, home.isCamped() ? 2.2 : 0.6).expandTowards(0.0, 2.2, 0.0);
+        }
         Vec3 hook = winchHook().isStowed() ? null : winch.hookPoint(1.0F);
         return hook == null ? box : box.minmax(new net.minecraft.world.phys.AABB(hook, hook).inflate(0.5));
     }
@@ -2591,6 +2697,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     protected void afterDriving(double blocks) {
         moved = blocks;
         open.tick(blocks);
+        home.tick(blocks);
         electrics.tick();
         duty.serverTick();
         followGears(blocks);
@@ -2975,6 +3082,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             }
             return InteractionResult.sidedSuccess(client);
         }
+        if (home.isServing() && !home.isStaff(player) && !isForSale() && !hasPassenger(player) && !(held.getItem() instanceof com.reiko.cars.license.TicketBookItem)) {
+            if (player instanceof ServerPlayer customer && hand == InteractionHand.MAIN_HAND) { // anywhere on it'll do, whatever they've got in their hand
+                com.reiko.cars.home.CounterMenu.open(customer, this);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
         InteractionResult result = super.interact(player, hand);
         if (result == InteractionResult.PASS && seatCount() == 0 && hand == InteractionHand.MAIN_HAND && !player.isSecondaryUseActive()) {
             if (!client) {
@@ -3041,6 +3154,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (electricDrive.settings() != ElectricDrive.NEW) {
             stack.set(ModDataComponents.DRIVE_SETTINGS.get(), electricDrive.settings());
         }
+        CompoundTag menu = home.menu();
+        if (!menu.isEmpty()) {
+            stack.set(ModDataComponents.FOOD_MENU.get(), net.minecraft.world.item.component.CustomData.of(menu));
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
@@ -3050,6 +3167,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
         setWiring(stack.getOrDefault(ModDataComponents.WIRING.get(), com.reiko.cars.wiring.Wiring.NONE));
         setService(stack.has(ModDataComponents.SERVICE.get()) ? stack.get(ModDataComponents.SERVICE.get()) : com.reiko.cars.service.Service.asWornAs(condition()));
+        if (stack.has(ModDataComponents.FOOD_MENU.get())) {
+            home.load(stack.get(ModDataComponents.FOOD_MENU.get()).copyTag());
+        }
         if (build().has(PartSlot.BATTERY)) {
             setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
         }
@@ -3101,6 +3221,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (electricDrive.capacity() > 0.0) {
             tag.putDouble("Reserve", electricDrive.reserve());
         }
+        CompoundTag inside = home.save();
+        if (!inside.isEmpty()) {
+            tag.put("Home", inside);
+        }
     }
 
     @Override
@@ -3132,5 +3256,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setService(tag.contains("Service") ? com.reiko.cars.service.Service.load(tag) : com.reiko.cars.service.Service.asWornAs(condition()));
         setDriveState(tag.contains("Drive") ? tag.getInt("Drive") : ElectricDrive.NEW);
         electricDrive.setReserve(tag.getDouble("Reserve"));
+        home.load(tag.getCompound("Home"));
     }
 }

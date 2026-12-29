@@ -48,6 +48,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             look.move(new Moving(car, partialTick));
             look.sit(car.stance(), car.groundLean(), partialTick);
             look.runTracks(car.trackRun(0, partialTick), car.trackRun(1, partialTick));
+            look.light(car.home().isLit());
             if (car.isOnDyno()) {
                 look.turnOnly(new boolean[] {car.turns(0), car.turns(1), car.turns(2), car.turns(3)});
             }
@@ -59,6 +60,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             }
             com.reiko.cars.client.service.ServiceView.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.PanelView.draw(car, partialTick, poseStack, buffers, light, distance);
+            com.reiko.cars.client.home.CounterView.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.CameraView.drawOnDash(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);
             FlasherGlare.draw(car, look.lamps(), partialTick, poseStack, buffers, distance);

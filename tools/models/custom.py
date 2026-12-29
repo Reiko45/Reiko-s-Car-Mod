@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -47,6 +47,8 @@ UPPER = ("up_paint", "up_trim", "up_lights", "up_leaf_paint", "up_leaf_trim", "u
 
 class Part(kit.Model):
     fixed = UPPER
+    wells = ()  # what the wheels' boxes take up of the room it's in (custom_dims.py's wheel_rooms)
+    hole = None  # where a counter's hole goes in it (custom_dims.py's HOLES)
     bend = None  # what its corners go through once it's painted (custom_dims.py's bends)
 
     def __init__(self, id):
@@ -73,6 +75,9 @@ class Part(kit.Model):
             size = c.size()
             M = c.matrix()
             detail = sorted(size)[1] < DETAIL
+            # what's only there when somebody lives in the back, and what isn't then (the poles down the middle of a coach)
+            detail = int(detail) | (4 if c.name.startswith("home_") else 8 if c.name == "aisle_pole" else 0)
+            detail |= 16 if c.name.startswith("home_") or c.name in ("box_lining", "box_ceiling") else 0
             for name in ORDER:
                 if name not in c.alpha or (c.seen is not None and name not in c.seen):
                     continue
@@ -82,6 +87,10 @@ class Part(kit.Model):
                 if name in ("up", "down"):
                     x, y = int(round(u1)), int(round(c.uv[1] * S))
                 block = self.tex[y:y + F.nv, x:x + F.nu]
+                if self.wells and (not self.id.startswith("rear_") or c.name in ("home_floor", "home_wall", "home_step", "load_floor", "box_lining")):
+                    block = block.copy()
+                    for x0, x1, z, half, top in self.wells:
+                        block[(np.abs(F.x) > x0) & (np.abs(F.x) < x1) & (np.abs(F.z - z) < half) & (F.y < top), 3] = 0
                 if not (block[..., 3] > 0).any():
                     continue
                 mat = c.mat.get(name, c.mat.get("*")) if isinstance(c.mat, dict) else c.mat
@@ -117,6 +126,47 @@ class Part(kit.Model):
         self.faces = [(bone, detail, p * size, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
         if self.bend is not None:
             self.faces = [(bone, detail, *piece) for bone, detail, p, n, uv in self.faces for piece in self._bent(p, n, uv)]
+        if self.hole is not None:
+            self.faces = [out for face in self.faces for out in self._knocked(*face)]
+
+    def _knocked(self, bone, detail, p, n, uv):
+        """A face of a side that a counter's hole may be cut in, in as many pieces as that takes: what's in the hole is marked with
+        a 2 in `detail`, and the game leaves it out when there's a counter there."""
+        room, back = D.ROOMS[self.hole[0]], self.hole[1]
+        (z0, z1), y0, y1 = room.hole, room.y0, room.y1
+        side = np.abs(p[:, 0]).min() > room.size.W * 0.62 and (self.id.startswith("door_") or p[:, 0].min() > 0)
+        if not side or "leaf" in bone:
+            return [(bone, detail, p, n, uv)]
+        rest, out = [(p, uv)], []
+        for axis, at, keep in ((2, z0 + back, 1), (2, z1 + back, -1), (1, y0, 1), (1, y1, -1)):
+            inside = []
+            for q, t in rest:
+                for sign, piece in self._halves(q, t, axis, at):
+                    (inside if sign == keep else out).append(piece)
+            rest = inside
+        return [(bone, int(detail), q, n, t) for q, t in out] + [(bone, int(detail) | 2, q, n, t) for q, t in rest]
+
+    @staticmethod
+    def _halves(p, uv, axis, at):
+        """A rectangle cut in two across `axis`: along whichever way of its own is nearer to that. One on a slant goes whole."""
+        v = p[:, axis] - at
+        if v.min() > -0.02:
+            return [(1, (p, uv))]
+        if v.max() < 0.02:
+            return [(-1, (p, uv))]
+        for a, b, c, d in ((0, 1, 2, 3), (1, 2, 3, 0)):  # from edge a-d to edge b-c
+            if abs(v[a] - v[d]) < 0.05 and abs(v[b] - v[c]) < 0.05:
+                t = v[a] / (v[a] - v[b])
+                new = lambda w: (w[a] + (w[b] - w[a]) * t, w[d] + (w[c] - w[d]) * t)
+                out = []
+                for one in (True, False):
+                    q, s = p.copy(), uv.copy()
+                    (i, j) = (b, c) if one else (a, d)
+                    q[i], q[j] = new(p)
+                    s[i], s[j] = new(uv)
+                    out.append(((1 if v[a] > 0 else -1) if one else (1 if v[b] > 0 else -1), (q, s)))
+                return out
+        return [(1 if v.mean() > 0 else -1, (p, uv))]
 
     def _bent(self, p, n, uv, deep=0):
         """A face bent into shape: in as many flat pieces as it takes to look round."""
@@ -166,7 +216,7 @@ class Part(kit.Model):
         return m
 
     def write(self, path):
-        """The mesh: for each bone its name's number, whether it's small detail, and its faces: four corners in 1/128 pixels
+        """The mesh: for each bone its name's number, whether it's small detail (1), goes when there's a counter there (2), or is only there when somebody lives in the back (4), or when nobody does (8), and whether the lamps in there light it (16), and its faces: four corners in 1/128 pixels
         and texels (in 1/8s), and the way it faces. A bumper's ends with where its license plate goes: how high, how far back, how
         wide and how tall. What its gauges' needles go on is beside it, in <variant>.dials.json (custom_gauges.py)."""
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -183,7 +233,7 @@ class Part(kit.Model):
             os.remove(dials)
         groups = {}
         for bone, detail, p, n, uv in self.faces:
-            groups.setdefault((BONES.index(bone), detail), []).append((p, n, uv))
+            groups.setdefault((BONES.index(bone), int(detail)), []).append((p, n, uv))
         out = [struct.pack(">HHB", self.sheet.shape[1], self.sheet.shape[0], len(groups))]
         for (bone, detail), fs in sorted(groups.items()):
             out.append(struct.pack(">BBH", bone, int(detail), len(fs)))
@@ -239,7 +289,7 @@ def variants(kind):
     if kind == "ready":
         import restomods
         return {id: id for id in restomods.TYPES}
-    return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
+    return {"one": {"one": None}, "room": D.ROOMS, "nook": {k: r for k, r in D.ROOMS.items() if r.nook}, "box": {k: D.REARS[k] for k in D.BOXED}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k not in "td"}, "axle": D.AXLES, "tail": {k: s for k, s in D.AXLES.items() if k != "d"}, "way": {"back": None, "up": None},
             "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
@@ -253,6 +303,9 @@ def make(id, kind, fn, variant, **k):
     arg = variants(kind)[variant]
     kind = kind.partition(":")[0]
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
+    if kind != "rear" or id in ("rear_panel", "rear_wagon"):
+        m.hole = D.HOLES.get((kind, variant))
+    m.wells = D.wheel_rooms(id, kind, variant)
     shapes.SNUG = True
     try:
         for z, what in [(0.0, arg)] if arg is None else D.goes(id, kind, variant, arg):

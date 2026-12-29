@@ -178,7 +178,15 @@ public enum PartSlot {
     STATOR(PartKind.STATOR, false),
     ROTOR(PartKind.ROTOR, false),
     INVERTER(PartKind.INVERTER, false),
-    MOTOR_COOLING(PartKind.MOTOR_COOLING, false);
+    MOTOR_COOLING(PartKind.MOTOR_COOLING, false),
+    // What there's room for in the back of a van, a bus or a box body: see the home package. (The counter's in its side.)
+    BED(PartKind.BED, false),
+    KITCHEN(PartKind.KITCHEN, false),
+    CUPBOARDS(PartKind.CUPBOARDS, false),
+    NOOK(PartKind.NOOK, false),
+    COUNTER(PartKind.COUNTER, false),
+    MENU_BOARD(PartKind.MENU_BOARD, false),
+    AWNING(PartKind.AWNING, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -268,7 +276,7 @@ public enum PartSlot {
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE -> List.of(REAR_BODY);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
@@ -286,6 +294,11 @@ public enum PartSlot {
         };
     }
 
+    /** Whether it's part of a home or a shop on wheels. */
+    public boolean isHome() {
+        return kind.group == PartKind.Group.CAMPER;
+    }
+
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
@@ -300,7 +313,8 @@ public enum PartSlot {
         return !core && switch (kind) {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
-                    PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK -> false;
+                    PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
+                 BED, KITCHEN, CUPBOARDS, NOOK -> false;
             default -> true;
         };
     }

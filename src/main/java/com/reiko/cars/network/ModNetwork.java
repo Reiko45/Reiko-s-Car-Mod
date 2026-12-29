@@ -90,6 +90,7 @@ public final class ModNetwork {
         registrar.playToServer(WashActionPayload.TYPE, WashActionPayload.STREAM_CODEC, ModNetwork::handleWash);
         registrar.playToServer(InsuranceActionPayload.TYPE, InsuranceActionPayload.STREAM_CODEC, ModNetwork::handleInsurance);
         registrar.playToServer(IceCreamActionPayload.TYPE, IceCreamActionPayload.STREAM_CODEC, ModNetwork::handleIceCream);
+        registrar.playToServer(FoodTruckActionPayload.TYPE, FoodTruckActionPayload.STREAM_CODEC, ModNetwork::handleFoodTruck);
         registrar.playToServer(RoadSignActionPayload.TYPE, RoadSignActionPayload.STREAM_CODEC, ModNetwork::handleRoadSign);
         registrar.playToServer(GpsRequestPayload.TYPE, GpsRequestPayload.STREAM_CODEC, ModNetwork::handleGps);
         registrar.playToServer(BusStopActionPayload.TYPE, BusStopActionPayload.STREAM_CODEC, ModNetwork::handleBusStop);
@@ -281,6 +282,16 @@ public final class ModNetwork {
                 : com.reiko.cars.icecream.IceCreamService.setPrice(player, menu.truck(), menu.selected(), payload.text());
         menu.refresh();
         ShopFeedback.send(player, result);
+    }
+
+    private static void handleFoodTruck(FoodTruckActionPayload payload, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || !(player.containerMenu instanceof com.reiko.cars.home.CounterMenu menu)
+                || menu.containerId != payload.containerId() || !menu.stillValid(player) || menu.car() == null) {
+            return;
+        }
+        ShopFeedback.send(player, payload.index() == FoodTruckActionPayload.PRICE
+                ? com.reiko.cars.home.FoodTruckService.price(player, menu.car(), payload.item(), payload.text())
+                : com.reiko.cars.home.FoodTruckService.buy(player, menu.car(), payload.index(), payload.item(), payload.expected(), payload.payment()));
     }
 
     private static void handleTuning(TuningActionPayload payload, IPayloadContext context) {

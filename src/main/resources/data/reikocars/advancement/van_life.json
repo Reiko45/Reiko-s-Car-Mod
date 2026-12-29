@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:bed_platform"
+    },
+    "title": {
+      "translate": "advancements.reikocars.van_life.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.van_life.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "van_life": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "van_life"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "van_life"
+    ]
+  ]
+}

@@ -717,6 +717,11 @@ public final class CustomLook {
         model.runTracks(left, right);
     }
 
+    /** The lamps in its back are on. */
+    public void light(boolean lampsOn) {
+        model.light(lampsOn);
+    }
+
     /** How the car it's about to draw is sitting on its suspension. */
     void sit(com.reiko.cars.custom.Stance stance, com.reiko.cars.offroad.Lean lean, float partialTick) {
         model.sit(stance, lean, partialTick);

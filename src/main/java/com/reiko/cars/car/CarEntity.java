@@ -30,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -329,7 +330,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         super(entityType, level);
         this.type = type;
         this.blocksBuilding = true;
-        this.bed = new SimpleContainer((type.isCustom() ? 6 : Math.max(1, type.storageRows)) * 9) {
+        this.bed = new SimpleContainer((type.isCustom() ? com.reiko.cars.custom.BuildStats.MOST_ROWS : Math.max(1, type.storageRows)) * 9) {
             @Override
             public boolean stillValid(Player player) {
                 return CarEntity.this.isAlive() && player.distanceToSqr(CarEntity.this) < 64.0;
@@ -2259,7 +2260,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
-    private void openBed(ServerPlayer player) {
+    /** Shows them what's kept in it. */
+    protected void openBed(ServerPlayer player) {
         Component title = Component.translatable(storageKey());
         int rows = storageRows();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> chest(id, inventory, bed, rows), title));
@@ -2353,7 +2355,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
-    private List<Entity> riders() {
+    protected final List<Entity> riders() {
         return getPassengers().stream().filter(passenger -> !isCargo(passenger)).toList();
     }
 
@@ -2528,12 +2530,18 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             passenger.setYHeadRot(passenger.getYRot());
             return;
         }
-        passenger.setYBodyRot(getYRot());
-        float relative = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float ahead = getYRot() + seatTurn(passenger);
+        passenger.setYBodyRot(ahead);
+        float relative = Mth.wrapDegrees(passenger.getYRot() - ahead);
         float clamped = Mth.clamp(relative, -120.0F, 120.0F);
         passenger.yRotO += clamped - relative;
         passenger.setYRot(passenger.getYRot() + clamped - relative);
         passenger.setYHeadRot(passenger.getYRot());
+    }
+
+    /** How far round from the way the car's facing {@code passenger}'s seat is, in degrees. */
+    protected float seatTurn(Entity passenger) {
+        return 0.0F;
     }
 
     @Override
@@ -3814,6 +3822,34 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     // ---- saving ----
 
+    /** What's in the back, and which slot each thing's in, so that it's all where it was left. */
+    private ListTag saveBed() {
+        ListTag list = new ListTag();
+        for (int slot = 0; slot < bed.getContainerSize(); slot++) {
+            if (!bed.getItem(slot).isEmpty()) {
+                CompoundTag entry = new CompoundTag();
+                entry.putByte("Slot", (byte) slot);
+                list.add(bed.getItem(slot).save(registryAccess(), entry));
+            }
+        }
+        return list;
+    }
+
+    private void loadBed(ListTag list) {
+        bed.clearContent();
+        for (Tag each : list) {
+            CompoundTag entry = (CompoundTag) each;
+            ItemStack.parse(registryAccess(), entry).ifPresent(stack -> {
+                int slot = entry.contains("Slot") ? entry.getByte("Slot") : -1; // (it wasn't always saved)
+                if (slot >= 0 && slot < bed.getContainerSize() && bed.getItem(slot).isEmpty()) {
+                    bed.setItem(slot, stack);
+                } else {
+                    bed.addItem(stack);
+                }
+            });
+        }
+    }
+
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.put("Log", log.save(registryAccess()));
@@ -3922,7 +3958,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             tag.put("ShopPrices", prices);
         }
         if (storageRows() > 0) {
-            tag.put("Bed", bed.createTag(registryAccess()));
+            tag.put("Bed", saveBed());
         }
         tag.putInt("Radio", radioState());
         tag.putLong("RadioStart", radioStart());
@@ -4003,7 +4039,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         radioDisc.setItem(0, tag.contains("RadioDisc") ? ItemStack.parse(registryAccess(), tag.get("RadioDisc")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
         entityData.set(DATA_RADIO_START, tag.getLong("RadioStart")); // after the disc, which would otherwise restart it
         if (storageRows() > 0 && tag.contains("Bed", Tag.TAG_LIST)) {
-            bed.fromTag(tag.getList("Bed", Tag.TAG_COMPOUND), registryAccess());
+            loadBed(tag.getList("Bed", Tag.TAG_COMPOUND));
         }
         condition = tag.contains("Condition") ? CarCondition.CODEC.parse(NbtOps.INSTANCE, tag.get("Condition")).result().orElse(CarCondition.NEW)
                 : CarCondition.NEW;

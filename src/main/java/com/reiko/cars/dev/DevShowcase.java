@@ -256,6 +256,8 @@ public final class DevShowcase {
             DevShowcaseEmergency.script();
         } else if (MODE.startsWith("electric")) {
             DevShowcaseElectric.script();
+        } else if (MODE.startsWith("campers")) {
+            DevShowcaseCampers.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {

@@ -189,6 +189,9 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue VILLAGER_FARE;
     public static final ModConfigSpec.DoubleValue VILLAGER_CHANCE;
 
+    public static final ModConfigSpec.BooleanValue VILLAGER_CUSTOMERS;
+    public static final ModConfigSpec.DoubleValue VILLAGER_FOOD_BUDGET;
+
     public static final ModConfigSpec.DoubleValue POSTAGE;
     public static final ModConfigSpec.DoubleValue MAIL_REACH;
 
@@ -489,6 +492,16 @@ public final class CarsConfig {
         VILLAGER_CHANCE = builder
                 .comment("The chance each villager waiting by a stop gets on (at most three a stop).")
                 .defineInRange("villagerChance", 0.5, 0.0, 1.0);
+        builder.pop();
+
+        builder.push("foodTrucks");
+        VILLAGER_CUSTOMERS = builder
+                .comment("Whether villagers near a food truck that's open walk over, buy something and eat it, about once every half a day each.")
+                .define("villagerCustomers", true);
+        VILLAGER_FOOD_BUDGET = builder
+                .comment("The most a villager pays for food, for every half a hunger bar's haunch it fills (a burger fills 12). It's new money, not",
+                        "taken from anyone. They won't buy what's dearer than that.")
+                .defineInRange("villagerBudget", 0.6, 0.0, 1_000_000.0);
         builder.pop();
 
         builder.push("sales");

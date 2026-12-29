@@ -25,7 +25,7 @@ OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30"]
+SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30", "l38x", "b61", "l22"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -54,7 +54,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "siren": (-36, 16), "siren_rumbler": (-36, -14), "pumper": (-140, 24), "gun": (-50, 14), "rescue": (-140, 26), "radar": (-152, 22), "graphics": (-40, 12),
          "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6),
          "pack_tray": (-38, 32), "pack_skateboard": (-38, 36), "pack_floor": (-38, 36), "module": (-38, 30), "bms": (-142, 30), "cooler": (-34, 24), "port": (-62, 10),
-         "assist": (-52, 16), "hybrid": (-38, 32), "generator": (-34, 24), "windings": (-40, 20), "rotor": (-44, 18), "inverter": (-38, 28), "jacket": (-44, 18)}
+         "assist": (-52, 16), "hybrid": (-38, 32), "generator": (-34, 24), "windings": (-40, 20), "rotor": (-44, 18), "inverter": (-38, 28), "jacket": (-44, 18),
+         "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),

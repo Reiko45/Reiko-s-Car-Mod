@@ -98,6 +98,12 @@ CROPS = {
     'rigs_three': ('rigs_10_rigs', 190, 60, 750, 360),  # -Pshowcase=rigs:hero,bunks with -Pclean
     'rigs_buses': ('rigs_11_buses', 110, 60, 690, 370),
     'rigs_bunk': ('rigs_12_sleeper_flat_cab', 60, 30, 800, 455),
+    'campers_camp': ('campers_12_camp', 45, 90, 475, 330, 424, 150, 854, 390),  # -Pshowcase=campers:hero,screens,looks
+    'campers_inside': ('campers_13_inside', 160, 0, 760, 480),
+    'campers_screen': ('campers_04_home', 118, 14, 736, 466),
+    'food_truck': ('campers_11_taco_truck', 130, 30, 600, 440),
+    'food_truck_coffee': ('campers_02_coffee_van_near', 180, 0, 800, 480),
+    'food_truck_prices': ('campers_04_prices', 184, 14, 668, 466),
     'weld_grinder': ('weld_work_angle_grinder_3right', 250, 40, 800, 420),  # -Pshowcase=welding:work,shapes,lineup, one at a time
     'weld_heat': ('weld_work_welder_5own', 200, 150, 675, 335),
     'weld_chopped': ('weld_chop_rod_1front', 195, 110, 605, 420),

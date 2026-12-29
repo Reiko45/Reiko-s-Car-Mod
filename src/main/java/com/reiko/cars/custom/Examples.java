@@ -43,6 +43,7 @@ public final class Examples {
     private static final List<Wild> WEATHERED = new ArrayList<>();
     private static final List<Wild> DUTY = new ArrayList<>();
     private static final List<Wild> ELECTRIC = new ArrayList<>();
+    private static final List<Wild> HOMES = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -204,6 +205,24 @@ public final class Examples {
         duty("rollback", CarType.CABOVER_FRAME, 0xD8481C, RIG.replace("tow_fifth", "tow_wheel_lift") + "engine_big_six exhaust_single_stack front_boxy grille_punched lights_square "
                 + "bumper_front_moose door_rig windshield_split roof_hard rear_rollback taillights_rig bumper_rear_chevron skirts_rig mirror_west_coast "
                 + "rim_ten_hole#D4D8DE tank_saddle_square seat_air_ride wheel_rig dash_rig shifter_truck lightbar_tow graphics_tow");
+        home("camper_van", CarType.VAN_FRAME, 0x5F8F7B, "engine_i4 radiator_large front_round grille_split lights_round bumper_front_split hood_flat fenders_smooth "
+                + "door_two_tone windshield_split roof_ribbed rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_chrome roofext_surf rim_hubcap tire_whitewall "
+                + "seat_captain wheel_wood dash_wood shifter_lever charm_catcher kitchen_galley bed_platform cupboards_wood awning_canvas#C8553D");
+        home("coffee_van", CarType.VAN_FRAME, 0xE9DFC9, "engine_i4 radiator_large front_round grille_waterfall lights_round bumper_front_chrome hood_flat fenders_pontoon "
+                + "door_retro windshield_split roof_hard rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_chrome roofext_coffee rim_wire tire_whitewall "
+                + "seat_tuck wheel_wood dash_wood shifter_column kitchen_coffee cupboards_fridge#9FC7B4 counter_wood menu_chalk");
+        home("taco_truck", CarType.HAULER_FRAME, 0x2A9D8F, HEAVY + "engine_diesel_i6 transmission_heavy exhaust_dual suspension_heavy tire_all_terrain front_boxy grille_bars "
+                + "lights_square bumper_front_steel hood_flat fenders_smooth door_plain windshield_visor roof_hard rear_foodbox taillights_trailer bumper_rear_steel skirts_steps "
+                + "mirror_truck roofext_taco rim_steel seat_lowback shifter_truck charm_dice kitchen_griddle cupboards_steel counter_awning#E76F51 menu_lit");
+        home("truck_camper", CarType.PICKUP_FRAME, 0x9A5B32, "engine_v8 radiator_large transmission_heavy drive_four suspension_leaf front_retro grille_egg_crate lights_round "
+                + "bumper_front_steel hood_scoop fenders_pontoon door_wood windshield_visor roof_hard rear_camper taillights_trailer bumper_rear_steel skirts_boards mirror_truck "
+                + "rim_steel tire_all_terrain seat_lowback shifter_truck charm_horseshoe kitchen_stove bed_canopy awning_tiki");
+        home("skoolie", CarType.SCHOOL_BUS_FRAME, 0x3E7CB1, BUS + "engine_diesel_i6 front_bus grille_bars lights_round bumper_front_bus hood_flat fenders_smooth door_school "
+                + "windshield_split roof_ribbed roofext_kayak rear_school taillights_bus bumper_rear_bus skirts_plain mirror_bus rim_bus seat_bus wheel_bus dash_bus shifter_column "
+                + "charm_catcher kitchen_full bed_captain cupboards_wood nook_woodstove awning_lights#F2B134");
+        home("burger_bus", CarType.COACH_FRAME, 0xC8102E, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard "
+                + "roofext_burger rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole#D4D8DE seat_coach wheel_bus dash_bus shifter_column charm_dice "
+                + "kitchen_fryer cupboards_fridge#F4F1E6 nook_dinette counter_glass menu_neon");
         wild("rock_crawler", CarType.OFF_ROAD_FRAME, 0xE8A21C, "engine_v6 transmission_heavy radiator_large drive_crawler diff_air suspension_crawler steering_quick brake_sport "
                 + "front_boxy grille_bars lights_round bumper_front_tube hood_cutout fenders_flared door_tube windshield_race roof_open cage_full rear_tube taillights_round "
                 + "bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_crawler seat_race wheel_sport dash_digital winch_rope lightbar_led");
@@ -291,6 +310,19 @@ public final class Examples {
 
     private static void duty(String id, CarType type, int color, String parts) {
         DUTY.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    private static void home(String id, CarType type, int color, String parts) {
+        HOMES.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    /** Vans, trucks and buses to live in, or to sell lunch out of. */
+    public static List<Wild> homes() {
+        return List.copyOf(HOMES);
+    }
+
+    public static Wild home(String id) {
+        return HOMES.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {

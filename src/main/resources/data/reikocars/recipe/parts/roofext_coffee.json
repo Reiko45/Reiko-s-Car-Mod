@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 2
+    },
+    {
+      "item": "minecraft:cocoa_beans",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_coffee"
+  }
+}

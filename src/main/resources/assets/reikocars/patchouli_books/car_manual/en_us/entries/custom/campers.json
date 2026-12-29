@@ -1,0 +1,48 @@
+{
+  "name": "Campers",
+  "icon": "reikocars:bed_platform",
+  "category": "reikocars:custom",
+  "sortnum": 26,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Live in a $(l:custom/building)custom car$(/l) you built. You need somewhere to put a home:$(li)a $(l)van$(), with its own back on$(li)a $(l)pickup$(), hauler or day cab, with a $(l)Camper Box$() or a $(l)Step-Van Box$() behind the cab$(li)a $(l)bus$()$(br2)Then fill it from the $(l)Campers and Food Trucks$() tab: a bed at the back, a kitchen on the left, cupboards on the right."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/campers_camp.png"
+      ],
+      "border": true,
+      "text": "Out for the weekend."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With empty hands, click $(k:key.use) on:$(li)the $(l)bed$() at night, parked, to sleep. You'll respawn beside it$(li)the $(l)kitchen$() or the $(l)cupboards$() to open them$(li)the $(l)awning$() to roll it out, with two chairs. Click a chair to sit. Sneak and click rolls it up$(br2)Drive off and it packs itself up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/campers_inside.png"
+      ],
+      "border": true,
+      "text": "Everything and the kitchen sink."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)kitchen$() cooks what a smoker does, on any furnace fuel, even on the road. Set it to $(l)keep cooking$() and it takes raw food and fuel from the cupboards, and puts back what's done.$(br2)A Barrel Smoker does six at a time, slowly. Twin Fryers are the quickest."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/campers_screen.png"
+      ],
+      "border": true,
+      "text": "Dinner's on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Everything adds storage, and it's all one big cupboard.$(br2)$(l)Bunk Beds$() sleep two, where the roof's high enough.$(br2)A $(l)bus$() has room for one thing more: a $(l)Diner Booth$() with two more seats, a $(l)Wood Stove$() that heals whoever's near while you're parked, or a $(l)Workbench$() to craft at."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:planks",
+      "count": 6
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:bed_platform"
+  }
+}

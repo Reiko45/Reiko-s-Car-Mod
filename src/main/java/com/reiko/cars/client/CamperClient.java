@@ -71,6 +71,11 @@ public final class CamperClient {
         return best;
     }
 
+    /** How far down the local sleeper's held so that they look out from under the roof: Minecraft has their eyes half a block over the bed. */
+    private static float low(InBed bed) {
+        return Mth.clamp(0.6F - bed.camper().headroom(bed.bed()), 0.0F, 0.4F);
+    }
+
     /** Keeps the local sleeper on the mattress: with no bed block under them, they'd fall through the camper's floor. */
     private static void holdSleeper(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
@@ -80,7 +85,7 @@ public final class CamperClient {
         InBed bed = bedOf(player);
         if (bed != null) {
             Vec3 head = bed.head();
-            player.setPos(head.x, head.y, head.z);
+            player.setPos(head.x, head.y - low(bed), head.z);
             player.setDeltaMovement(Vec3.ZERO);
         }
     }
@@ -102,8 +107,10 @@ public final class CamperClient {
         float reach = sleeper.getEyeHeight(net.minecraft.world.entity.Pose.STANDING) - 0.1F;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(feet.x * reach, 0.0, feet.z * reach);
+        float length = bed.camper().bedLength();
+        pose.translate(feet.x * reach * length, sleeper == Minecraft.getInstance().player ? low(bed) : 0.0F, feet.z * reach * length);
         pose.mulPose(Axis.YP.rotation((float) Math.atan2(-feet.z, feet.x)));
+        pose.scale(length, length, length);
         TURNED.add(sleeper.getId());
     }
 

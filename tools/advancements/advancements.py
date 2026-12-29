@@ -155,6 +155,13 @@ ADVANCEMENTS = [
     ('full_by_morning', 'root', 'reikocars:home_charger', 'Full by Morning', 'Plug a car in at a charger on your own wall', 'home_charge', 0, 'task', 0),
     ('sneaking_out', 'some_assembly', 'reikocars:assist_flywheel', 'Sneaking Out', 'Drive a hybrid 300 blocks without waking its engine', 'hybrid_quiet', 0, 'goal', 0),
 
+    # Campers and food trucks
+    ('van_life', 'some_assembly', 'reikocars:bed_platform', 'Van Life', 'Spend the night in a camper you put together', 'van_life', 0, 'task', 0),
+    ('happy_campers', 'van_life', 'reikocars:awning_canvas', 'Happy Campers', 'Roll out an awning beside a custom camper', 'camped', 0, 'task', 0),
+    ('home_cooking', 'van_life', 'reikocars:kitchen_galley', 'Home Cooking', 'Cook something in the back of a custom camper or food truck', 'home_cooking', 0, 'task', 0),
+    ('order_up', 'some_assembly', 'reikocars:counter_awning', 'Order Up', 'Open a food truck, with something on its menu', 'food_truck', 0, 'task', 0),
+    ('first_dollar', 'order_up', 'reikocars:burger', 'The First Dollar', 'Sell something from your food truck, to a player or a villager', 'first_sale', 0, 'goal', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

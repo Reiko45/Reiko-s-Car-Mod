@@ -126,6 +126,16 @@ What's made for big rigs and buses (tools/models/custom_rigs.py):
   warns    1 for lights that flash while a bus's doors are open               beacons 1 for beacons that flash while it tows
   horn     1 for trumpets on the roof, 2 for a locomotive's
 
+What makes it a camper or a food truck (com.reiko.cars.home; the shapes are in tools/models/custom_campers.py):
+
+  room     1 for a rear body with room to live in behind the seats            box     1 for one that's a box, with a roof of its own
+  beds     how many can sleep in it                burners how many things a kitchen cooks at a time
+  cook     how fast it cooks them, against a smoker (1)                       thrift  how much further it makes fuel go (1)
+  brews    1 for one that's quick at drinks        sells   how many sorts of things a counter has room to show
+  shutter  1 for a counter whose shutter rolls up, where the rest are hinged  sign    on something for the roof, 1 if it says what's for sale
+  sits     how many can sit in a nook              warms   1 for one that keeps everyone near it cozy
+  crafts   1 for one with a bench to work at       chairs  how many can sit under an awning
+
 And what it does off the road (com.reiko.cars.offroad):
 
   slip     what's in a differential: 1 clutches, 2 a lock its driver works, 3 it's welded       both   1 if there's one at the front as well
@@ -186,6 +196,8 @@ MATERIALS = {
     "lime": "#c:dyes/lime", "pink": "#c:dyes/pink", "diamond": "#c:gems/diamond", "stick": "#c:rods/wooden", "cobble": "#c:cobblestones",
     "compass": "minecraft:compass", "paper": "minecraft:paper", "spruce": "minecraft:spruce_sapling", "feather": "#c:feathers",
     "lantern": "minecraft:lantern", "honeycomb": "minecraft:honeycomb", "pearl": "#c:ender_pearls",
+    "brick": "minecraft:brick", "campfire": "minecraft:campfire", "furnace": "minecraft:furnace", "bench": "minecraft:crafting_table", "bamboo": "minecraft:bamboo",
+    "hay": "minecraft:hay_block", "wheat": "#c:crops/wheat", "cocoa": "minecraft:cocoa_beans", "ice": "minecraft:ice",
 }
 
 # What each is worth, in dollars. A part's worth what it's made of, and a dealership goes by that when it's offered a custom car.
@@ -196,6 +208,7 @@ VALUES = {
     "tire": 4, "battery": 30, "white": .3, "black": .3, "yellow": .3, "red": .3, "blue": .3,
     "lime": .3, "pink": .3, "diamond": 20, "stick": .05, "cobble": .05, "compass": 9, "paper": .1, "spruce": .3, "feather": .2, "lantern": 2.4,
     "honeycomb": .6, "pearl": 4,
+    "brick": .3, "campfire": 2, "furnace": .4, "bench": .4, "bamboo": .05, "hay": 1.8, "wheat": .2, "cocoa": .3, "ice": .2,
 }
 
 # The frames: name, kilograms, materials, the line about it.
@@ -472,8 +485,8 @@ PARTS |= {
     "cage_show": ("Padded Show Cage", 42, "14 bars, 4 leather, 4 nugget", dict(armor=.22, turn=.02), "Chrome tube, with stitched pads wherever a head could meet it."),
     "rear_notchback": ("Notchback Rear", 46, "10 iron, 2 glass", dict(rows=2, opens=1), "A trunk with a proper lid. Two rows of storage."),
     "rear_fastback": ("Fastback Rear", 44, "9 iron, 3 glass", dict(rows=1, drag=-.05, opens=2), "One long slope down to the tail. A row of storage."),
-    "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02, opens=2), "Long roof, big back door. Three rows of storage."),
-    "rear_panel": ("Panel Rear", 68, "16 iron", dict(rows=5, drag=.06, opens=3), "No windows, all cargo. Five rows of storage."),
+    "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02, opens=2, room=1), "Long roof, big back door. Three rows of storage."),
+    "rear_panel": ("Panel Rear", 68, "16 iron", dict(rows=5, drag=.06, opens=3, room=1), "No windows, all cargo. Five rows of storage."),
     "rear_round": ("Rounded Rear", 42, "9 iron, 2 glass", dict(rows=1, drag=-.02, opens=2), "Curves right down to the bumper. A row of storage."),
     "rear_bed": ("Pickup Bed", 58, "14 iron", dict(rows=3, drag=.05), "Ribbed floor, open top. Three rows of storage."),
     "rear_flatbed": ("Flatbed", 52, "8 iron, 6 planks", dict(rows=4, drag=.05), "Oak planks on a steel deck. Four rows of storage."),
@@ -930,8 +943,8 @@ PARTS |= {
     "sleeper_rack": ("Headache Rack", 60, "14 iron, 4 chain", dict(rig=1, rows=1, armor=.04), "Keeps the load out of the back of your neck, with hooks for the chains. A row of storage."),
     "sleeper_rack_show": ("Lighted Headache Rack", 72, "16 iron, 2 gold, 4 glowstone, 1 red", dict(rig=1, rows=1, armor=.04), "Polished, with lamps right round it. A row of storage."),
     # ---- a bus's ----
-    "rear_school": ("School Bus Rear", 120, "22 iron, 6 glass, 1 yellow, 1 red", dict(rows=2, drag=.03, opens=3, bus=1, warns=1), "A door to get out of in a hurry, and lamps over the top. Two rows of storage. For buses."),
-    "rear_coach": ("Coach Rear", 130, "24 iron, 3 glass, 2 bars, 1 black", dict(rows=4, drag=-.01, opens=2, bus=1), "Tall dark glass over the engine's doors, and lockers underneath. Four rows of storage. For buses."),
+    "rear_school": ("School Bus Rear", 120, "22 iron, 6 glass, 1 yellow, 1 red", dict(rows=2, drag=.03, opens=3, bus=1, warns=1, room=1), "A door to get out of in a hurry, and lamps over the top. Two rows of storage. For buses."),
+    "rear_coach": ("Coach Rear", 130, "24 iron, 3 glass, 2 bars, 1 black", dict(rows=4, drag=-.01, opens=2, bus=1, room=1), "Tall dark glass over the engine's doors, and lockers underneath. Four rows of storage. For buses."),
     "taillights_bus": ("Bus Taillights", 6, "2 iron, 2 glass, 1 red, 1 redstone", dict(), "Big round ones: red to stop, amber to turn."),
     "taillights_rig": ("Rig Taillights", 5, "2 iron, 1 glass, 1 red, 2 redstone", dict(), "Three round lamps a side, in a bright panel."),
     "bumper_rear_bus": ("Bus Rear Bumper", 34, "11 iron, 1 yellow", dict(armor=.12), "Black steel right across, and a yellow line that says keep back."),
@@ -944,6 +957,46 @@ PARTS |= {
     "seat_air_ride": ("Air-Ride Seats", 62, "6 leather, 6 iron, 2 slime", dict(rough=-.02), "On a cushion of air, with arms to rest yours on."),
     "seat_bus": ("Bus Bench Seats", 46, "5 leather, 5 iron, 1 slime", dict(), "Green vinyl. Somebody's written on the back of this one."),
     "seat_coach": ("Coach Seats", 58, "8 wool, 5 iron, 1 white", dict(), "High backs, a net for your magazine, and a pattern no one would choose."),
+    # ---- campers and food trucks (tools/models/custom_campers.py): what goes behind the seats of a van, in a box, or down a bus ----
+    "rear_camper": ("Camper Box", 210, "20 iron, 10 planks, 6 glass, 1 quartz", dict(rows=2, drag=.09, opens=3, room=1, box=1), "Tall enough to stand up in, with windows, a skylight and a ladder. All it wants is something in it. Two rows of storage. For pickups, haulers, vans and day cabs."),
+    "rear_foodbox": ("Step-Van Box", 230, "28 iron, 2 glass", dict(rows=2, drag=.10, opens=3, room=1, box=1), "Ribs, rivets and a fan in the roof. Put a kitchen and a counter in it and you're in business. Two rows of storage. For pickups, haulers, vans and day cabs."),
+    "kitchen_stove": ("Camp Stove", 26, "5 iron, 3 planks, 1 campfire", dict(burners=1), "Two rings, a kettle and a bottle of gas under the table. Cooks one thing at a time."),
+    "kitchen_galley": ("Oak Galley", 74, "6 iron, 10 planks, 1 furnace, 1 copper", dict(burners=2, rows=1), "Oak doors, a sink, and mugs on hooks. Cooks two things at a time. A row of storage."),
+    "kitchen_full": ("Full Kitchen", 120, "10 iron, 10 planks, 2 furnace, 6 copper, 2 quartz", dict(burners=3, cook=1.15, rows=1), "An oven, four rings and a copper hood: nicer than most houses. Cooks three things at a time, a bit quicker. A row of storage."),
+    "kitchen_griddle": ("Flat-Top Griddle", 130, "22 iron, 2 furnace, 1 paper", dict(burners=4, cook=1.5, thrift=.8), "A yard and a half of hot steel. Cooks four things at a time, half as fast again."),
+    "kitchen_fryer": ("Twin Fryers", 110, "20 iron, 2 furnace, 2 bucket", dict(burners=3, cook=1.8, thrift=.8), "Two vats, two baskets, and a warm place for the fries. Cooks three things at a time, nearly twice as fast."),
+    "kitchen_pizza": ("Brick Pizza Oven", 340, "6 iron, 24 brick, 1 campfire", dict(burners=4, cook=1.25, thrift=2), "A real one, with a real fire in the back. It weighs about what you'd think. Cooks four things at a time on half the fuel."),
+    "kitchen_smoker": ("Barrel Smoker", 160, "18 iron, 1 campfire, 2 planks", dict(burners=6, cook=.8, thrift=3), "Low and slow. Cooks six things at a time, on a third of the fuel, when it's good and ready."),
+    "kitchen_coffee": ("Coffee Bar", 90, "10 iron, 8 planks, 2 copper, 2 redstone, 1 glass", dict(burners=2, brews=1, rows=1), "Chrome, steam, and doughnuts under glass. Cooks two things at a time, and roasts coffee three times as fast. A row of storage."),
+    "bed_platform": ("Platform Bed", 34, "6 planks, 3 wool, 1 iron", dict(beds=1, rows=1), "A sheet of ply, a mattress and somebody's gran's quilt. Sleeps one. A row of storage under it."),
+    "bed_bunks": ("Bunk Beds", 58, "12 planks, 6 wool, 2 iron", dict(beds=2, rows=1), "One up, one down. Sleeps two, where the roof's high enough. A row of storage."),
+    "bed_captain": ("Captain's Bed", 64, "14 planks, 3 wool, 2 gold, 1 lantern", dict(beds=1, rows=2), "Dark wood and brass, off a ship, with drawers right down to the floor. Sleeps one. Two rows of storage."),
+    "bed_canopy": ("Canopy Bed", 52, "6 planks, 10 wool, 2 gold, 2 glowstone", dict(beds=1), "Velvet, tassels and fairy lights, for somebody who's camping under protest. Sleeps one."),
+    "cupboards_shelves": ("Wire Shelves", 22, "5 iron, 1 crate", dict(rows=1), "Tins, a sack and some crates. Goes under the counter. A row of storage."),
+    "cupboards_wood": ("Cane Cupboards", 40, "12 planks, 1 gold, 2 bamboo", dict(rows=2), "Oak and cane, with brass knobs. Goes under the counter. Two rows of storage."),
+    "cupboards_fridge": ("Fridge and Larder", 74, "12 iron, 4 planks, 2 ice, 1 redstone", dict(rows=3), "Round-shouldered, mint green, and it hums. Goes under the counter. Three rows of storage. Dye it any color you like."),
+    "cupboards_steel": ("Prep Chiller", 80, "16 iron, 2 ice, 1 redstone", dict(rows=2), "Steel doors under, and tubs of everything along the top. Goes under the counter. Two rows of storage."),
+    "nook_dinette": ("Diner Booth", 60, "6 planks, 4 leather, 3 iron", dict(sits=2), "Two red benches and a table, by the window. Seats two more, even on the road. For buses."),
+    "nook_woodstove": ("Wood Stove", 120, "14 iron, 6 brick, 1 campfire", dict(cosy=1), "Cast iron, with a kettle on it. While it's parked, everyone near it feels better. For buses."),
+    "nook_workbench": ("Workbench", 66, "10 planks, 4 iron, 1 bench", dict(crafts=1, rows=1), "A vice, a saw, and a birdhouse nobody's finished. Use it to craft on the road. A row of storage. For buses."),
+    "counter_hatch": ("Serving Hatch", 30, "9 iron, 1 glowstone", dict(sells=4), "Cuts a hole in the side and hangs the piece on a hinge. Shows four things for sale."),
+    "counter_awning": ("Striped Awning Counter", 34, "7 iron, 5 wool, 1 glowstone", dict(sells=6), "Like a shop on the corner, only it goes home at night. Shows six things for sale. Dye its stripes."),
+    "counter_wood": ("Oak Bar", 48, "7 iron, 8 planks, 1 glowstone", dict(sells=6, shutter=1), "A slab to lean on, and a shutter that rolls up out of the way. Shows six things for sale."),
+    "counter_glass": ("Glass Counter", 46, "9 iron, 8 glass, 2 glowstone", dict(sells=9), "Everything's lit up behind glass, so nobody can walk past it. Shows nine things for sale."),
+    "menu_chalk": ("Chalkboard Menu", 8, "3 planks, 1 white, 1 black", dict(), "Writes itself: what's for sale, and for how much."),
+    "menu_lit": ("Lighted Menu", 12, "4 iron, 1 glass, 2 glowstone", dict(lit=1), "Black letters on a white light, so they can read the prices from across the road."),
+    "menu_neon": ("Neon Menu", 12, "4 iron, 4 glass, 1 pink, 1 redstone", dict(lit=1), "Pink and blue tubes round the prices. It buzzes."),
+    "awning_canvas": ("Striped Camp Awning", 30, "5 iron, 6 wool, 2 planks", dict(chairs=2), "Rolls out over two folding chairs and a table with a lantern on it. Dye its stripes."),
+    "awning_lights": ("Party Awning", 32, "4 iron, 6 wool, 4 planks, 2 glowstone", dict(chairs=2, lit=1), "Strings of colored lamps, two deck chairs, and something cold in a tub. Dye it any color you like."),
+    "awning_tiki": ("Tiki Awning", 44, "2 iron, 12 bamboo, 2 hay, 2 wool", dict(chairs=2, lit=1), "Palm thatch, two torches, two stools and a coconut."),
+    "roofext_burger": ("Giant Burger", 70, "5 iron, 1 hay, 2 leather, 1 lime", dict(sign=1, drag=.05), "Two of everything, and sesame on top. They'll see you coming."),
+    "roofext_hot_dog": ("Giant Hot Dog", 60, "5 iron, 1 hay, 1 leather, 1 yellow", dict(sign=1, drag=.04), "As long as the roof's wide, with mustard the whole way."),
+    "roofext_taco": ("Giant Taco", 56, "5 iron, 1 hay, 1 leather, 1 lime", dict(sign=1, drag=.05), "Crunchy, and the size of a wheelbarrow."),
+    "roofext_pizza": ("Giant Pizza Slice", 50, "5 iron, 1 hay, 1 red", dict(sign=1, drag=.05), "One slice. It would feed a village."),
+    "roofext_donut": ("Giant Doughnut", 58, "5 iron, 1 hay, 1 pink", dict(sign=1, drag=.05), "Pink, with sprinkles, and a hole you could throw a chicken through."),
+    "roofext_cone": ("Giant Ice Cream Cone", 54, "5 iron, 1 hay, 1 pink, 1 white", dict(sign=1, drag=.05), "Three scoops and a cherry. It never drips."),
+    "roofext_coffee": ("Giant Coffee Cup", 48, "5 iron, 2 paper, 2 cocoa", dict(sign=1, drag=.05), "To go. A long way, by the size of it."),
+    "roofext_fish": ("Giant Fish", 52, "6 iron, 1 bone, 1 quartz", dict(sign=1, drag=.03), "Caught this morning, by the look on its face."),
 }
 # What's for electric cars and hybrids: battery packs built up out of modules, what looks after them, what they're charged through, and
 # the motors that help an engine along. (Their shapes are in tools/models/custom_electric.py.)
@@ -1141,6 +1194,8 @@ KINDS = {
     "port": ("charge_port", "Charge Ports"), "assist": ("assist_motor", "Hybrid Motors"), "hybrid": ("hybrid_pack", "Hybrid Packs"),
     "generator": ("generator", "Range Extenders"), "windings": ("stator", "Motor Windings"), "rotor": ("rotor", "Motor Rotors"),
     "inverter": ("inverter", "Inverters"), "jacket": ("motor_cooling", "Motor Cooling"),
+    "kitchen": ("kitchen", "Kitchens"), "bed": ("bed", "Beds"), "cupboards": ("cupboards", "Cupboards"), "nook": ("nook", "Bus Nooks"),
+    "counter": ("counter", "Serving Counters"), "menu": ("menu_board", "Menu Boards"), "awning": ("awning", "Awnings"),
 }
 
 

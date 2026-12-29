@@ -319,6 +319,24 @@ public final class ModItems {
     public static final DeferredItem<Item> VANILLA_ICE_CREAM = ITEMS.registerSimpleItem("vanilla_ice_cream", new Item.Properties().food(ICE_CREAM_FOOD));
     public static final DeferredItem<Item> CHOCOLATE_ICE_CREAM = ITEMS.registerSimpleItem("chocolate_ice_cream", new Item.Properties().food(ICE_CREAM_FOOD));
     public static final DeferredItem<Item> STRAWBERRY_ICE_CREAM = ITEMS.registerSimpleItem("strawberry_ice_cream", new Item.Properties().food(ICE_CREAM_FOOD));
+    // And what food trucks sell.
+    public static final DeferredItem<Item> BURGER = food("burger", com.reiko.cars.home.Foods.BURGER);
+    public static final DeferredItem<Item> HOT_DOG = food("hot_dog", com.reiko.cars.home.Foods.HOT_DOG);
+    public static final DeferredItem<Item> TACO = food("taco", com.reiko.cars.home.Foods.TACO);
+    public static final DeferredItem<Item> PIZZA_SLICE = food("pizza_slice", com.reiko.cars.home.Foods.PIZZA_SLICE);
+    public static final DeferredItem<Item> FRIES = food("fries", com.reiko.cars.home.Foods.FRIES);
+    public static final DeferredItem<Item> FISH_AND_CHIPS = food("fish_and_chips", com.reiko.cars.home.Foods.FISH_AND_CHIPS);
+    public static final DeferredItem<Item> DONUT = food("donut", com.reiko.cars.home.Foods.DONUT);
+    public static final DeferredItem<Item> COFFEE = ITEMS.register("coffee", () -> new Item(new Item.Properties().food(com.reiko.cars.home.Foods.COFFEE)) {
+        @Override
+        public net.minecraft.world.item.UseAnim getUseAnimation(net.minecraft.world.item.ItemStack stack) {
+            return net.minecraft.world.item.UseAnim.DRINK;
+        }
+    });
+
+    private static DeferredItem<Item> food(String id, net.minecraft.world.food.FoodProperties food) {
+        return ITEMS.registerSimpleItem(id, new Item.Properties().food(food));
+    }
 
     private ModItems() {
     }

@@ -736,6 +736,10 @@ def bus(m, f, c, floor):
         for q in (-1, 1):
             a, b = sorted((q * (W - 0.2), q * (W - 0.2 - deep)))
             m.box("trim", a, s.floor, z - s.R + 0.6, b, s.r + s.R + 0.4, z + s.R - 0.6, {"*": tub, "up": M.tread_plate()}, name="wheel_box")
+        # and with somebody living in it, a step over the axle too, from one of those to the other, for its springs are higher than the floor
+        w = W - 0.4 - deep
+        m.box("trim", -w, s.floor - 0.1, z - 8.6, w, s.floor + 2.4, z + (8.8 if z == f.axles[0] else 7.4), {"*": mat, "up": floor}, name="home_step", split=15)
+        m.box("trim", -2.4, s.floor + 2.4, z - 8.6, 2.4, s.floor + 2.48, z + (8.8 if z == f.axles[0] else 7.4), M.on(M.rubber, M.slats((70, 71, 76), (36, 37, 41), 0.75, 0.3)), name="home_aisle")
     for z in (f.axles[0], *f.back):
         for q in (-1, 1):
             m.rod("trim", (q * x, y + 0.8, z), (q * (x + 2.6), s.floor - 0.7, z), (0.8, 1.2), mat, "outrigger")
@@ -752,10 +756,10 @@ def bus(m, f, c, floor):
     for i, z in enumerate(f.cabin.rows[1:]):
         if i % 2 == 0 and f.cowl + z < end - 3:
             for q in (-1, 1) if f.rear_engine else ():
-                m.rod("up_trim", (q * 3.6, s.floor, f.cowl + z - 5.4), (q * 3.6, s.eave - 0.4, f.cowl + z - 5.4), 0.28, pole, "grab_pole", square=False)
+                m.rod("up_trim", (q * 3.6, s.floor, f.cowl + z - 5.4), (q * 3.6, s.eave - 0.4, f.cowl + z - 5.4), 0.28, pole, "aisle_pole", square=False)
     if f.rear_engine:
         for q in (-1, 1):
-            m.rod("up_trim", (q * 3.6, s.eave - 1.6, f.cowl + 10.0), (q * 3.6, s.eave - 1.6, f.bulk - 1.0), 0.26, pole, "grab_rail", square=False)
+            m.rod("up_trim", (q * 3.6, s.eave - 1.6, f.cowl + 10.0), (q * 3.6, s.eave - 1.6, f.bulk - 1.0), 0.26, pole, "aisle_pole", square=False)
     return x, y, mat, end
 
 

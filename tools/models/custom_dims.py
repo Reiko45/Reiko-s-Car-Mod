@@ -248,6 +248,77 @@ REARS = {r.id: r for r in (
 )}
 
 
+# ---------------------------------------------------------------- rooms: what's behind the seats of what's lived or cooked in
+
+class Room:
+    """The inside of a closed van, of a box on a truck's frame, or of a bus from behind its second row of seats. Its zero is on the ground
+    at its front end, in the middle. Along the left: a kitchen, and in a bus a nook behind that. Along the right: cupboards, with a hole
+    in the side over them for a counter, and a place for a menu board behind that. Across the back: a bed (over everything else, in a
+    `loft`, where there's no room for that). All of those are (front, back); the hole and the board also have a bottom and a top."""
+
+    def __init__(self, id, size, len, floor, top, y0, y1, kitchen, hole, bed, bunk, board, nook=None, stand=0.0, awning=None, box=0.0, loft=False):
+        s = SIZES[size]
+        self.id, self.size, self.len, self.floor, self.top = id, s, len, floor, top
+        self.y0, self.y1 = y0, y1  # the counter's hole, bottom and top
+        self.kitchen, self.hole, self.bed, self.bunk, self.board, self.nook, self.stand = kitchen, hole, bed, bunk, board, nook, stand  # bed: front, back, its mattress's top; bunk: the upper one's
+        self.awning = awning or (1.0, len - 1.4)
+        self.box, self.loft = box, loft  # box: how high its own roof is, if it has one
+        self.deep = 9.0 if s.heavy else 7.4  # the kitchen, from the wall out
+        self.low = 7.4 if s.heavy else 6.0  # and the cupboards
+        self.worktop = y0 - 0.5
+        self.bend = None
+
+    def out(self, y):
+        """Half its width outside, at a height."""
+        s = self.size
+        if self.box:
+            return s.W + BOX_OUT
+        return s.W if y < s.belt else s.xb + (s.xr - s.xb) * min(1.0, (y - s.belt) / (s.eave - s.belt))
+
+    def x(self, y):
+        """And inside."""
+        return self.out(y) - (0.7 if self.box else 1.6 if y < self.size.belt else 0.65)
+
+
+BOX_OUT = 0.1  # how far a box's sides stand out past the body under them
+ROOMS = {r.id: r for r in (
+    Room("l38", "l", 38.0, 7.8, 30.0, 18.9, 29.2, (1.0, 20.0), (1.6, 20.4), (22.6, 36.6, 16.4), 24.6, (23.4, 34.4, 19.8, 28.8)),
+    Room("l38x", "l", 38.0, 7.8, 37.4, 18.9, 31.4, (1.4, 20.4), (2.0, 20.8), (22.8, 37.0, 16.4), 27.6, (23.6, 35.2, 20.2, 31.0), box=38.0),
+    Room("l31x", "l", 31.0, 7.8, 37.4, 18.9, 31.4, (1.4, 15.4), (2.0, 15.6), (16.4, 30.2, 16.4), 27.6, (17.4, 28.6, 20.2, 31.0), box=38.0),
+    Room("l22x", "l", 22.4, 7.8, 37.4, 18.9, 28.0, (1.4, 20.6), (2.0, 13.8), (7.4, 21.6, 31.0), 0.0, (15.2, 21.0, 19.6, 27.6), box=38.0, loft=True),
+    Room("h38x", "h", 38.0, 18.6, 50.4, 28.6, 42.0, (1.4, 20.4), (2.0, 20.8), (22.8, 37.0, 27.6), 39.6, (23.6, 35.2, 29.6, 41.0), box=51.0),
+    Room("b61", "b", 61.0, 11.2, 44.0, 24.9, 39.4, (8.0, 27.0), (7.4, 27.6), (45.6, 59.6, 20.4), 32.6, (30.6, 43.0, 26.2, 39.4), nook=(29.4, 44.0), stand=6.4, awning=(6.0, 46.0)),
+    Room("b78", "b", 84.0, 11.2, 44.0, 24.9, 39.4, (8.0, 27.0), (7.8, 30.4), (68.4, 82.6, 20.4), 32.6, (32.6, 43.0, 26.2, 39.4), nook=(29.4, 44.0), awning=(6.0, 46.0)),
+)}
+BOXED = ("l22", "l31", "l38", "h38")  # the back ends a box goes on
+# The rooms there are for each back end: in the body's own shape, and with a box on it. And how far behind the bulkhead they start.
+ROOMS_OF = {"l22": {"_box": ("l22x", 0.0)}, "l31": {"_box": ("l31x", 0.0)}, "l38": {"": ("l38", 0.0), "_box": ("l38x", 0.0)}, "h38": {"_box": ("h38x", 0.0)},
+            "b30": {"": ("b61", -31.0)}, "b38": {"": ("b78", -46.0)}}
+# Where the hole for a counter goes through what's made for something else: (kind, variant) to its room, and how far back that starts. In
+# a bus that's the right one of its back doors, which are its whole sides (and are made as the left one is).
+HOLES = {("rear", "l38"): ("l38", 0.0), ("door", "b61r"): ("b61", 30.0), ("door", "b78r"): ("b78", 32.0)} | {("box", r): (r + "x", 0.0) for r in BOXED}
+
+
+def wheel_rooms(id, kind, variant):
+    """What the boxes over the wheels take up of a room to live in, as [(how far out they start, how far they go, z, half their length,
+    how high they are)]: nothing else in there goes into them, or it'd be seen past the wheel."""
+    if kind in ("room", "nook") and id.split("_")[0] in ("kitchen", "bed", "cupboards", "nook"):
+        where = [(REARS[rear], back) for rear, rooms in ROOMS_OF.items() for room, back in rooms.values() if room == variant]
+    elif (kind, variant) == ("rear", "l38") and id in ("rear_panel", "rear_wagon") or kind == "box":
+        where = [(REARS[variant], 0.0)]
+    else:
+        return []
+    out = []
+    for r, back in where:
+        s = r.size
+        for a in r.axles:
+            if s.id == "b":  # (custom_frames.py's wheel_box)
+                out.append((s.W - 13.2, s.W, a - back, s.R - 0.8, s.r + s.R + 0.2))
+            elif not s.heavy:  # (custom_rear.py's home_wheel_box)
+                out.append((s.W - 5.7, s.W, a - back, r.R + 0.5, s.r + r.R + 0.8))
+    return out
+
+
 def goes(id, kind, variant, arg):
     """How a part's made, as [(how far back, what for)]: nearly always in one go, for what it says. But sills stop at a wheel under the
     cabin, and go on behind it; rear fenders go over each of a big rig's back axles; and a flat front has no hood or fenders."""
@@ -463,11 +534,12 @@ def places(f):
         out["battery"] = [("", -s.W * 0.62, s.r + 2.0, f.cowl - 2.2, False, False)]
     if fr.open:  # there's no room beside the engine at all: on the frame, under whoever's beside the driver
         out["battery"] = [("", s.W * 0.52, s.sill - 1.6, f.cowl + 6.6, False, False)]
-    out["nitrous"] = [("", 3.2, s.r + 3.2, f.bulk + 3.8, False, False)]
-    out["fuel_tank"] = [("", 0, s.sill + 1.0, f.nose + 6.2 if f.rear_engine else f.tail - 3.6, False, False)]
+    under = r.id in ROOMS_OF and not f.rig  # there can be a floor to walk about on back there: under it, then
+    out["nitrous"] = [("", 3.2, s.r + 3.2 - (0.0 if not under else 4.2 if s.id == "b" else 1.2), f.bulk + 3.8, False, False)]
+    out["fuel_tank"] = [("", 0, s.sill + (0.0 if under else 1.0), f.nose + 6.2 if f.rear_engine else f.tail - 3.6, False, False)]
     if s.heavy:  # on the outside of its frame, between the axles, one each side: or under the floor of what has one
         z = f.bulk + (8.0 if r.sleeper else 2.0)
-        out["fuel_tank"] = [("", -s.W * 0.6, s.rail - 1.0, z, False, False)] if f.rig else [("", 0, s.sill + 0.4, f.bulk - 12.0, False, False)]
+        out["fuel_tank"] = [("", -s.W * 0.6, s.rail - 1.0, z, False, False)] if f.rig else [("", 0, s.sill - 2.4, f.bulk - 12.0, False, False)]  # (clear of a bus's floor)
     if f.single:  # over the differential, ahead of the wheel
         out["fuel_tank"] = [("", 0, s.r + 2.2, f.bulk + 1.8, False, False)]
     out["battery_pack"] = [("", 0, s.floor + 0.05, f.cowl + c.rows[0] - 0.6, False, False)]
@@ -495,12 +567,13 @@ def places(f):
     import custom_addons
     import custom_emergency
     import custom_electric
+    import custom_campers
     import custom_sound
     import custom_weather
     import custom_wild
     import custom_rods
     import custom_wiring
-    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_electric.places(f)
+    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_electric.places(f)
 
 
 def on_engine(engine, slot, part, blown):

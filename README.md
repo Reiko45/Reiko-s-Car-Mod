@@ -835,7 +835,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 22 frames and 544 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 22 frames and 583 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), and 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), and 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds).
@@ -1334,6 +1334,62 @@ Support** gives them a heart a second, cures poison, wither and the rest, and fe
 - A **Wrecker Body** has four rows of toolboxes, for a boom to stand on.
 
 **Lettering** (police, fire, ambulance and towing) paints the sides and adds an antenna. It's a part like any other: unbolt it, and it's only a car.
+
+### Campers and food trucks
+
+Build a van, a truck or a bus to live in, or to sell lunch out of. The parts are on the bench's **Campers and Food Trucks** tab, 39 of them, and go
+wherever there's room behind the seats:
+
+- a **van**, with its own back on (panel or wagon);
+- a **pickup, hauler, van or day cab** with a **Camper Box** or a **Step-Van Box** behind the cab. Both are tall enough to stand up in;
+- a **school bus** or a **coach**, all the way down.
+
+A bed goes across the back, a kitchen down the left side, and cupboards down the right, with a counter over them if you're selling. The back doors
+stand open while there's something in there, and the inside's lit up at night. A chopped roof may be too low for bunks, and a sports car has no room for any of it; the panel says so.
+
+**Living in it.** Right-click with empty hands:
+
+- the **bed**, at night and parked, to sleep, as in a [camper](#campers-and-livestock-trailers). You wake up beside it and that's your spawn point.
+- the **kitchen** or the **cupboards**, to open them. Everything in the car that holds things is one big cupboard, up to 12 rows of it, shown six at a time.
+- the **awning**, to roll it out, with two chairs. Click a chair to sit down in it. Sneak and right-click rolls it up again.
+
+A **kitchen** cooks whatever a smoker does, on any furnace fuel, and goes on cooking while you drive. **Keep cooking** has it take what's raw, and fuel,
+out of the cupboards by itself and put back what's done.
+
+| Kitchen | Cooks at a time | |
+| --- | --- | --- |
+| Camp Stove | 1 | The cheapest |
+| Oak Galley | 2 | A row of storage |
+| Full Kitchen | 3 | 15% quicker; a row of storage |
+| Flat-Top Griddle | 4 | 50% quicker, and burns a little more fuel |
+| Twin Fryers | 3 | 80% quicker, and burns a little more fuel |
+| Brick Pizza Oven | 4 | 25% quicker, on half the fuel; heavy |
+| Barrel Smoker | 6 | 20% slower, on a third of the fuel |
+| Coffee Bar | 2 | Coffee in a third of the time; a row of storage |
+
+There are four **beds** (Bunk Beds sleep two), four sets of **cupboards** (one to three rows), and three **awnings**. Buses have room for one thing
+more: a **Diner Booth** with two more seats, for the road as well, a **Wood Stove** that heals whoever's near it while you're parked, or a **Workbench** to craft at.
+
+**Selling food.** Put in a **serving counter**, and there's a hatch in the right side of the car:
+
+1. Fill the cupboards with food. Anything that can be eaten will sell, and so will cakes, milk and potions (the item tag `reikocars:food_truck_wares`).
+2. Park, and right-click the counter to **open up**. Right-click it again for the **prices**: pick a food, type a price, and it's on the menu.
+   Counters have room for four, six or nine things.
+3. Customers right-click the counter, pick something and pay in **cash or by card**, as at any shop of the [economy mod](#requirements). The money goes straight to
+   the car's owner, and sales tax goes on top.
+4. Sneak and right-click to **close up**.
+
+- **Villagers** within 28 blocks walk over by day, one at a time, buy something and eat it, once or twice a day each. They pay up to $0.60 for each point of hunger
+  it fills ($7.20 for a burger) and won't buy what's dearer. The prices screen says how much that is. It's new money, and a server can turn it down or off (see [Settings](#settings)).
+- A **menu board**, chalk, lighted or neon, writes itself: what's for sale, for how much, and what's sold out.
+- The food that's for sale stands on the counter, and one of eight **giant foods** for the roof says what you do from down the street.
+- Whoever has a key can work there, but only the owner gets paid.
+- Drive off and the counter shuts, and the awning rolls in, by themselves.
+
+**Eight foods to sell:** a Burger, Hot Dog, Taco, Pizza Slice, Fries, Fish and Chips, Doughnut and Coffee ([recipes](#recipes)). They fill you up more than what they're
+made of. Coffee makes you quicker, on your feet and at work, for a minute and a half.
+
+Six finished ones are in the creative menu: a Camper Van, a Coffee Van, a Taco Truck, a Truck Camper, a Skoolie and a Burger Bus.
 
 ### Cutting and welding
 
@@ -2588,7 +2644,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 145 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 150 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2720,6 +2776,11 @@ before it (or the one before that) is done.
 | On the Mend (goal) | Drive somebody who was badly hurt till they're all better | On Duty |
 | Piggyback | Winch a car up onto a Rollback Deck | On Duty |
 | Who Tows the Tow Truck? (goal) | Tow a tow truck | Piggyback |
+| Van Life | Spend the night in a camper you put together | Some Assembly Required |
+| Home Cooking | Cook something in the back of a custom camper or food truck | Van Life |
+| Happy Campers | Roll out an awning beside a custom camper | Van Life |
+| Order Up | Open a food truck, with something on its menu | Some Assembly Required |
+| The First Dollar (goal) | Sell something from your food truck, to a player or a villager | Order Up |
 | Chop Shop | Cut the roof off a custom car and weld it back on lower | Some Assembly Required |
 | Stretch Goals (goal) | Stretch a custom car by all of 225 centimeters | Chop Shop |
 | Stack of Dimes (goal) | Close a whole cut with nothing but perfect welds; 50 experience | Chop Shop |
@@ -2746,7 +2807,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
@@ -2813,6 +2874,14 @@ optional `min`, so a datapack can add its own.
 | Welding Rod ×8 | a copper ingot over two iron nuggets |
 | Welding Mask | iron ingot, leather, iron ingot on top, iron ingot, green stained glass pane, iron ingot below |
 | Body Section ×2 | four body panels in the corners, iron ingots between them |
+| Burger ×2 | bread, a steak and dried kelp, in any order |
+| Hot Dog ×2 | bread, a cooked porkchop and a beetroot, in any order |
+| Taco ×2 | wheat, a cooked chicken and a carrot, in any order |
+| Pizza Slice ×6 | two wheat, a milk bucket, a beetroot and a cooked porkchop, in any order |
+| Fries ×3 | two baked potatoes and paper, in any order |
+| Fish and Chips ×2 | a cooked cod or salmon, a baked potato and paper, in any order |
+| Doughnut ×4 | two wheat, sugar and an egg, in any order |
+| Coffee | cocoa beans, in a smoker, a camper's stove or any [kitchen](#campers-and-food-trucks) |
 | Wire ×12 | paper along the top and bottom, copper ingots across the middle |
 | Heavy Wire ×4 | leather in the middle, wire all round it |
 | Fuse ×4 | an iron nugget between two glass panes, one above the other |
@@ -3154,6 +3223,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.sirensScare` | `true` | Whether animals and villagers get out of the way of a custom car with its siren on |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
+| `foodTrucks.villagerCustomers` | `true` | Whether villagers buy from food trucks that are open near them |
+| `foodTrucks.villagerBudget` | `0.6` | The most a villager pays for food, for each point of hunger it fills |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
@@ -3220,6 +3291,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=rigs       # the big rigs and buses from all sides, their parts on other cars, the sleepers inside, a night in one, a route with its doors and stop arm, and hauling a trailer (or rigs:parts,bus,night,near,mixes,bunks,sleep,drive,hero)
 ./gradlew runClient -Pshowcase=hotrods    # the ready-made hot rods and lowriders from all sides, pinstriping one by hand, an engine rocking and a car hopping by a Hop Stick (or hotrods:cars,stripes,close,shake,hop)
 ./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
+./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
@@ -3369,7 +3441,8 @@ python3 tools/custom/icons.py engine_v8                 redraw their inventory i
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowriders' parts, pumps and ornaments included; `tools/rods/stripes.py` pulls the pinstripes on the ready-made ones, and
-`tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
+`tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included, and `custom_campers.py` what goes in campers and food trucks; the points where people lie, sit and stand among it are in `custom/Room.java`.
+`tools/custom/foods.py` draws the food. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
@@ -3403,6 +3476,7 @@ src/main/java/com/reiko/cars/
 ├── logbook/              cars' logbooks: what's in one (Logbook), writing in it (CarLog: CarLog.serviced, .write and .hands are for whatever happens to a car), the item, and where everybody's cars are (CarRegister)
 ├── keyrack/              the Key Rack, and carrying out what its list and a Logbook's buttons ask for
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
+├── home/                 campers and food trucks: what goes on in the back of a custom car (Home), its Kitchen, what's for sale (Ware, FoodTruckService), the villagers who come for lunch (VillagerCustomers), the food itself (Foods), and the two screens' menus. How the counter's food and the menu board are drawn is client/home
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── electric/             electric and hybrid custom cars: what a pack's modules add up to (PowerPack), what a hybrid's or a range extender's two halves can do (HybridStats), which of them is at work and braking that charges it (ElectricDrive), and the home chargers: the block, whose power it uses (HomeChargerBlockEntity) and its plug (HomeCharger). client/electric has the gauges, the sounds, the plug, cable and lights, and the charger's screen
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
@@ -3465,7 +3539,7 @@ src/main/java/com/reiko/cars/
 blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
 tools/models/             builds every vehicle and block model, and the vehicles' icons (see Editing the models)
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
-tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
+tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py), their icons (icons.py), and what food trucks sell (foods.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
 tools/collection/         draws the Logbook, and writes the recipes and texts of it, the Storage Lift and the Key Rack (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)

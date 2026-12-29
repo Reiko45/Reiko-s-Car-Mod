@@ -59,7 +59,8 @@ IRON = {"iron": 1, "iron_block": 9, "nugget": 1 / 9, "bars": 6 / 16, "chain": 11
 def scrappable(id, cost):
     """Whether it can go in a blast furnace for a piece of scrap: only what takes more iron than that to make, even as junk."""
     if P.kind(id) in ("tire", "seats", "steering_wheel", "dashboard", "windshield", "underglow", "deck", "trailer_top", "speakers", "subwoofer", "amplifier",
-                      "fuse_box", "switch_panel", "backup_camera", "shifter", "gauges", "charm", "hydraulic_pumps", "ornament", "climate", "wipers", "radar", "graphics", "pack_manager", "charge_port"):
+                      "fuse_box", "switch_panel", "backup_camera", "shifter", "gauges", "charm", "hydraulic_pumps", "ornament", "climate", "wipers", "radar", "graphics", "pack_manager", "charge_port",
+                      "bed", "cupboards", "nook", "menu_board", "awning"):
         return False
     return sum((int(item.split()[0]) + 1) // 2 * IRON.get(item.split()[1], 0) for item in cost.split(", ")) >= 1
 
@@ -98,6 +99,7 @@ def main():
         names["item.reikocars." + id + ".about"] = line
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
+    names |= {"part_kind.reikocars.battery_pack": "Battery Packs", "part_kind.reikocars.electric_motor": "Electric Motors"}  # (kinds of tank and engine: see CustomPart)
     write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
     write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.

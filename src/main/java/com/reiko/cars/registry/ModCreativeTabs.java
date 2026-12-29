@@ -95,6 +95,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.VANILLA_ICE_CREAM.get());
                 output.accept(ModItems.CHOCOLATE_ICE_CREAM.get());
                 output.accept(ModItems.STRAWBERRY_ICE_CREAM.get());
+                for (var food : java.util.List.of(ModItems.BURGER, ModItems.HOT_DOG, ModItems.TACO, ModItems.PIZZA_SLICE, ModItems.FRIES, ModItems.FISH_AND_CHIPS, ModItems.DONUT, ModItems.COFFEE)) {
+                    output.accept(food.get());
+                }
                 for (TrailerType type : TrailerType.PRESETS) {
                     output.accept(ModItems.trailer(type));
                 }
@@ -213,6 +216,7 @@ public final class ModCreativeTabs {
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 Examples.duty().forEach(each -> output.accept(each.stack()));
                 Examples.electric().forEach(each -> output.accept(each.stack()));
+                Examples.homes().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

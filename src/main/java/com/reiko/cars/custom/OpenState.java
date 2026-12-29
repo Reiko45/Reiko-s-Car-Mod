@@ -84,12 +84,19 @@ public final class OpenState implements Leaf.Openings {
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
-            case TRUNK -> build.has(PartSlot.SUBWOOFER) || build.has(PartSlot.PUMPS);
+            case TRUNK -> build.has(PartSlot.SUBWOOFER) || hasBackDoor() || build.has(PartSlot.PUMPS);
             case CONES, ENGINE -> false; // (they go with the music, and with the revs: see CustomCarRenderer)
             case STOP_ARM -> build.has(PartSlot.STOP_ARM);
             case HOOD -> build.has(PartSlot.HOOD) && opens(build.part(PartSlot.HOOD));
             case BELT, PLUGS -> false; // (nobody opens those: see of)
+            case HATCH -> build.has(PartSlot.COUNTER);
+            case AWNING -> build.has(PartSlot.AWNING);
         };
+    }
+
+    /** Whether there's any point in opening it at the back: there's a home in there to look into. */
+    public boolean hasBackDoor() {
+        return Room.isLivedIn(car.build()) && car.build().part(PartSlot.REAR_BODY).stat("opens") > 0.0F;
     }
 
     /** Whether {@code part} is one that opens or moves by itself. */
@@ -106,7 +113,18 @@ public final class OpenState implements Leaf.Openings {
 
     /** Whether it's open, or on its way there. */
     public boolean isOpen(Opens what) {
-        return (what == Opens.TRUNK ? car.isShowing() : what == Opens.STOP_ARM ? isBoarding() : (car.openFlags() & bit(what)) != 0) && has(what);
+        return switch (what) {
+            case TRUNK -> car.isShowing() || isFlagged(what);
+            case STOP_ARM -> isBoarding();
+            case HATCH -> car.home().isServing();
+            case AWNING -> car.home().isCamped();
+            default -> isFlagged(what);
+        } && has(what);
+    }
+
+    /** Whether it's down as open in the car's own flags, which have a bit for everything that isn't open because of something else. */
+    private boolean isFlagged(Opens what) {
+        return what.ordinal() < Opens.STOP_ARM.ordinal() && (car.openFlags() & bit(what)) != 0;
     }
 
     private static int bit(Opens what) {
@@ -158,6 +176,7 @@ public final class OpenState implements Leaf.Openings {
                 case HEADLIGHTS -> switchLights(player);
                 case SPOILER -> switchWing(player);
                 case HOOD -> hood(!isOpen(Opens.HOOD));
+                case REAR_BODY -> openBack(player);
                 default -> {
                 }
             }
@@ -170,6 +189,19 @@ public final class OpenState implements Leaf.Openings {
             set(Opens.HOOD, up);
             noise(PartSlot.HOOD, up ? ModSounds.DOOR_OPEN.get() : ModSounds.DOOR_SHUT.get(), 0.8F, 0.8F);
         }
+    }
+
+    private void openBack(ServerPlayer player) {
+        if (!hasBackDoor()) {
+            return;
+        }
+        boolean open = !isFlagged(Opens.TRUNK);
+        if (open && car.roadSpeed() > SLOW) {
+            say(player, "custom.reikocars.door_moving");
+            return;
+        }
+        set(Opens.TRUNK, open);
+        noise(PartSlot.REAR_BODY, open ? ModSounds.DOOR_OPEN.get() : ModSounds.DOOR_SHUT.get(), 0.8F, 0.85F);
     }
 
     /** The door by {@code player}'s own seat; or for a bus's driver, the one everyone else gets on by. */
@@ -370,7 +402,7 @@ public final class OpenState implements Leaf.Openings {
     /** Something's come off, or gone on: what's no longer there isn't open. */
     void fit() {
         for (Opens what : Opens.ALL) {
-            if ((car.openFlags() & bit(what)) != 0 && !has(what)) {
+            if (isFlagged(what) && !has(what)) {
                 set(what, false);
             }
         }
@@ -396,6 +428,10 @@ public final class OpenState implements Leaf.Openings {
                     set(Opens.ALL[door], false);
                     noise(PartSlot.DOORS.get(door), ModSounds.DOOR_SHUT.get(), 0.8F, 0.95F);
                 }
+            }
+            if (isFlagged(Opens.TRUNK)) {
+                set(Opens.TRUNK, false);
+                noise(PartSlot.REAR_BODY, ModSounds.DOOR_SHUT.get(), 0.8F, 0.85F);
             }
         }
         if (car.tickCount % 5 == 0 && has(Opens.LIGHT_L)) {
@@ -520,8 +556,10 @@ public final class OpenState implements Leaf.Openings {
             case LIGHT_L, LIGHT_R -> 0.14F;
             case WING -> 0.07F;
             case FLAP -> 0.2F;
-            case TRUNK -> 0.028F;
+            case TRUNK -> car.isShowing() ? 0.028F : 0.06F;
             case STOP_ARM -> 0.06F;
+            case HATCH -> 0.05F;
+            case AWNING -> 0.022F;
             default -> 0.1F;
         };
     }

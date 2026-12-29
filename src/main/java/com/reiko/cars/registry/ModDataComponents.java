@@ -150,6 +150,10 @@ public final class ModDataComponents {
             builder -> builder.persistent(com.reiko.cars.service.PlugLook.CODEC).networkSynchronized(ByteBufCodecs.VAR_INT.map(
                     i -> com.reiko.cars.service.PlugLook.ALL[Math.floorMod(i, com.reiko.cars.service.PlugLook.ALL.length)], com.reiko.cars.service.PlugLook::ordinal)));
 
+    /** What a picked-up food truck sells, and for how much. Missing means nothing. */
+    public static final Supplier<DataComponentType<net.minecraft.world.item.component.CustomData>> FOOD_MENU = COMPONENTS.registerComponentType("food_menu",
+            builder -> builder.persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC));
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

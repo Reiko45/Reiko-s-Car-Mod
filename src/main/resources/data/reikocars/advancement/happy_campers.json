@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:van_life",
+  "display": {
+    "icon": {
+      "id": "reikocars:awning_canvas"
+    },
+    "title": {
+      "translate": "advancements.reikocars.happy_campers.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.happy_campers.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "camped": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "camped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "camped"
+    ]
+  ]
+}

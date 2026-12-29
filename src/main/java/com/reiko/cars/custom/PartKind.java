@@ -136,11 +136,19 @@ public enum PartKind {
     STATOR(Group.ENGINE, 4, true),
     ROTOR(Group.ENGINE, 2, true),
     INVERTER(Group.ENGINE, 3, true),
-    MOTOR_COOLING(Group.ENGINE, 2, true);
+    MOTOR_COOLING(Group.ENGINE, 2, true),
+    // What makes a home of a van, or a shop: see the home package.
+    BED(Group.CAMPER, 4, false),
+    KITCHEN(Group.CAMPER, 4, false),
+    CUPBOARDS(Group.CAMPER, 4, false),
+    NOOK(Group.CAMPER, 4, false),
+    COUNTER(Group.CAMPER, 4, false),
+    MENU_BOARD(Group.CAMPER, 2, false),
+    AWNING(Group.CAMPER, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC, CAMPER,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
@@ -182,7 +190,8 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT;
+                && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
     }
 
     static PartKind byId(String id) {

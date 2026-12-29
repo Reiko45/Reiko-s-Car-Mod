@@ -229,6 +229,11 @@ public final class PartText {
         } else if (part.stat("rows") != 0) {
             line(out, part.stat("rows") > 0 ? "rows" : "rows_less", Math.abs((int) part.stat("rows")) * 9);
         }
+        if (part.group() == PartKind.Group.CAMPER) {
+            lived(out, part);
+        } else if (part.stat("box") > 0) {
+            line(out, "box");
+        }
         if (part.stat("bunk") > 0) {
             line(out, part.stat("bunk") > 1 ? "bunks" : "bunk", (int) part.stat("bunk"));
         }
@@ -383,6 +388,33 @@ public final class PartText {
             if (part.stat("lit") > 0) {
                 line(out, part.isLight() ? "lit" : "lit_own");
             }
+        }
+    }
+
+    /** What there is to live with, or to sell lunch from. */
+    private static void lived(List<Component> out, CustomPart part) {
+        if (part.stat("burners") > 0) {
+            line(out, part.stat("burners") > 1 ? "burners" : "burner", (int) part.stat("burners"));
+            if (part.stat("brews") > 0) {
+                line(out, "brews");
+            }
+            share(out, "cook", (part.stat("cook") > 0 ? part.stat("cook") : 1.0F) - 1.0F);
+            if (part.stat("thrift") > 0) {
+                share(out, "fire", 1.0F / part.stat("thrift") - 1.0F);
+            }
+        }
+        for (String stat : new String[] {"beds", "sits", "sells", "chairs"}) {
+            if (part.stat(stat) > 0) {
+                line(out, stat.equals("beds") && part.stat(stat) == 1 ? "bunk" : stat.equals("beds") ? "bunks" : stat, (int) part.stat(stat));
+            }
+        }
+        for (String stat : new String[] {"cosy", "crafts"}) {
+            if (part.stat(stat) > 0) {
+                line(out, stat);
+            }
+        }
+        if (part.kind() == PartKind.MENU_BOARD) {
+            line(out, "writes");
         }
     }
 

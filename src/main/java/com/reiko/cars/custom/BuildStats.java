@@ -111,6 +111,8 @@ public final class BuildStats {
     /** The share of a crash's damage that still gets through. */
     public final double crashShare;
     public final int storageRows;
+    /** The most rows of storage there can be in anything. */
+    public static final int MOST_ROWS = 12;
     /** Whether it has a tow ball, and how well it pulls (0 to 1). */
     public final boolean towBall;
     public final double carry;
@@ -300,7 +302,7 @@ public final class BuildStats {
         this.drivesFront = drive != null && !bike && (across || !drive.id().startsWith("drive_rear"));
         this.drivesRear = drive != null && (across || !drive.is("drive_front"));
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
-        this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
+        this.storageRows = Mth.clamp((int) sums.rows, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
         this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
