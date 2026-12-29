@@ -93,6 +93,11 @@ public record Service(List<Plug> plugs, float belt, float oilFilter, float airFi
         return out;
     }
 
+    /** What there is to go by for a car from before any of this was kept: pads as worn as its brakes were. */
+    public static Service asWornAs(com.reiko.cars.car.CarCondition condition) {
+        return NEW.withPads(java.util.Collections.nCopies(4, condition.brakes()));
+    }
+
     public boolean isNew() {
         return equals(NEW);
     }

@@ -402,6 +402,7 @@ public final class ServiceWork {
             case LOOSEN -> {
                 car.setService(is.withDrain(is.drain() - 1));
                 if (is.drain() == 1) {
+                    car.servicing().undone(player);
                     wear(player, held);
                     if (car.condition().oil() > 0.0F) {
                         sound(car, place, ModSounds.OIL_DRAIN.get(), 0.9F, 1.0F);

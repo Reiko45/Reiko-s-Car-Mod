@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "minecraft:dried_kelp"
+    },
+    "D": {
+      "tag": "c:dyes/black"
+    }
+  },
+  "pattern": [
+    "KD ",
+    " K ",
+    " DK"
+  ],
+  "result": {
+    "count": 2,
+    "id": "reikocars:vacuum_hose"
+  }
+}

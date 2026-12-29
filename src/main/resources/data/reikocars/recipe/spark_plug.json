@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "c:nuggets/iron"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "N",
+    "Q",
+    "I"
+  ],
+  "result": {
+    "count": 4,
+    "id": "reikocars:spark_plug"
+  }
+}

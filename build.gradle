@@ -66,6 +66,8 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // -Ptests=serviceiskept,anoilchange: only the tests with that in their names.
+            systemProperty 'reikocars.tests', (project.findProperty('tests') ?: '').toString()
         }
 
         configureEach {

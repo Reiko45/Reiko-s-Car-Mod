@@ -2648,7 +2648,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setFrameRust(stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN));
         setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
         setWiring(stack.getOrDefault(ModDataComponents.WIRING.get(), com.reiko.cars.wiring.Wiring.NONE));
-        setService(stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW));
+        setService(stack.has(ModDataComponents.SERVICE.get()) ? stack.get(ModDataComponents.SERVICE.get()) : com.reiko.cars.service.Service.asWornAs(condition()));
         if (build().has(PartSlot.BATTERY)) {
             setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
         }
@@ -2711,7 +2711,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setWiring(tag.contains("Wiring") ? com.reiko.cars.wiring.Wiring.CODEC.parse(NbtOps.INSTANCE, tag.get("Wiring")).resultOrPartial().orElse(com.reiko.cars.wiring.Wiring.NONE)
                 : com.reiko.cars.wiring.Wiring.NONE);
         electrics.setThrown(tag.getInt("Switches"));
-        com.reiko.cars.service.Service was = service(); // (one from before there was any of this has pads as worn as its brakes were)
-        setService(tag.contains("Service") ? com.reiko.cars.service.Service.load(tag) : com.reiko.cars.service.Service.NEW.withPads(was.pads()));
+        setService(tag.contains("Service") ? com.reiko.cars.service.Service.load(tag) : com.reiko.cars.service.Service.asWornAs(condition()));
     }
 }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:oil_change",
+  "display": {
+    "icon": {
+      "id": "reikocars:drain_pan"
+    },
+    "title": {
+      "translate": "advancements.reikocars.you_forgot_the_pan.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.you_forgot_the_pan.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oil_on_the_floor": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "oil_on_the_floor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "oil_on_the_floor"
+    ]
+  ]
+}

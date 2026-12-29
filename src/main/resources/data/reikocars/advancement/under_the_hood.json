@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:socket_wrench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.under_the_hood.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.under_the_hood.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "serviced": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "serviced"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "serviced"
+    ]
+  ]
+}

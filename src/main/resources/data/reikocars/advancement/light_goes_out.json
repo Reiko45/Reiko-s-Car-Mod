@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:diagnosis",
+  "display": {
+    "icon": {
+      "id": "reikocars:relay"
+    },
+    "title": {
+      "translate": "advancements.reikocars.light_goes_out.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.light_goes_out.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "light_out": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "light_out"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "light_out"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

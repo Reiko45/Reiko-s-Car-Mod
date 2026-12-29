@@ -60,6 +60,9 @@ public final class Servicing {
     /** Whether whatever's happening to its condition now is to be left alone by {@link #follow}. */
     private boolean byHand;
     private int spilled;
+    /** Whoever had its drain plug out last. */
+    @Nullable
+    private java.util.UUID undid;
 
     public Servicing(CustomCar car) {
         this.car = car;
@@ -197,9 +200,9 @@ public final class Servicing {
             if (at != null && car.level() instanceof ServerLevel level) {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COAL_BLOCK.defaultBlockState()), at.x, car.getY() + 0.05, at.z, 3, 0.12, 0.0, 0.12, 0.0);
             }
-            if (is.drain() == 0 && ++spilled == 4 && car.level().getNearestPlayer(car, 5.0) instanceof ServerPlayer near) {
-                near.displayClientMessage(Component.translatable("service.reikocars.on_the_floor"), true);
-                CarAdvancements.award(near, "oil_on_the_floor");
+            if (is.drain() == 0 && ++spilled == 4 && undid != null && car.getServer() != null && car.getServer().getPlayerList().getPlayer(undid) instanceof ServerPlayer there) {
+                there.displayClientMessage(Component.translatable("service.reikocars.on_the_floor"), true);
+                CarAdvancements.award(there, "oil_on_the_floor");
             }
         }
     }
@@ -223,6 +226,12 @@ public final class Servicing {
         if (is.pan() > 0.05F) {
             tell(Component.translatable("service.reikocars.pan_spilled"));
         }
+    }
+
+    /** {@code player}'s got its drain plug out. */
+    void undone(ServerPlayer player) {
+        undid = player.getUUID();
+        spilled = 0;
     }
 
     /** The pan's been put under it, or taken away. */

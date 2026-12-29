@@ -45,6 +45,12 @@ public final class ServiceItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (kind == Kind.SCAN_TOOL && hand == InteractionHand.MAIN_HAND && player.getVehicle() instanceof CarEntity car) { // plugged in under the dashboard
+            if (level.isClientSide) {
+                openScanner.accept(car);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (hand != InteractionHand.MAIN_HAND || player.isPassenger() || player.isSpectator()) {
             return InteractionResultHolder.pass(stack);
         }
