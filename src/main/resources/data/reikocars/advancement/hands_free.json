@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:recalculating",
+  "display": {
+    "icon": {
+      "id": "reikocars:screen_clip"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hands_free.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hands_free.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "car_call": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "car_call"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "car_call"
+    ]
+  ]
+}

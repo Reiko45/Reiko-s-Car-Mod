@@ -51,6 +51,9 @@ public final class TicketService {
         if (car.isImpounded()) {
             officer.sendSystemMessage(Component.translatable("ticket.reikocars.impounded"));
         }
+        if (car.isStolen()) {
+            officer.sendSystemMessage(Component.translatable("ticket.reikocars.stolen").withStyle(ChatFormatting.RED));
+        }
         if (car.rental() != null && car.rental().active(car.level().getGameTime())) {
             officer.sendSystemMessage(Component.translatable("ticket.reikocars.rented", car.rental().renterName()));
         }

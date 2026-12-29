@@ -11,7 +11,7 @@ public final class AlarmSound extends AbstractTickableSoundInstance {
     private final CarEntity car;
 
     public AlarmSound(CarEntity car) {
-        super(ModSounds.ALARM.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+        super(car instanceof com.reiko.cars.custom.CustomCar custom && custom.build().has(com.reiko.cars.custom.PartSlot.ALARM) ? ModSounds.ALARM_SIX.get() : ModSounds.ALARM.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.car = car;
         this.looping = true;
         this.delay = 0;

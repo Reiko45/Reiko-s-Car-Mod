@@ -111,6 +111,9 @@ public final class ReikoCarsClient {
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
         modBus.addListener(ReikoCarsClient::registerLayers);
+        com.reiko.cars.security.SecurityInbox.fob = com.reiko.cars.client.security.FobScreen::receive;
+        com.reiko.cars.security.SecurityInbox.lock = com.reiko.cars.client.security.LockPickScreen::receive;
+        com.reiko.cars.security.SecurityInbox.wires = com.reiko.cars.client.security.HotwireScreen::receive;
         modBus.addListener(ReikoCarsClient::registerRenderers);
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
@@ -129,6 +132,7 @@ public final class ReikoCarsClient {
         modBus.addListener(com.reiko.cars.client.wiring.CameraView::registerShaders);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.CameraView::beforeFrame);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.WiringClient::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.security.SecurityClient::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceClient::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);

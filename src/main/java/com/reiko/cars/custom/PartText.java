@@ -420,7 +420,7 @@ public final class PartText {
 
     /** What a fuse box, a switch panel, or something to wire to them does. */
     private static void wired(List<Component> out, CustomPart part) {
-        if (part.group() != PartKind.Group.WIRING) {
+        if (part.group() != PartKind.Group.WIRING && part.group() != PartKind.Group.SECURITY) {
             return;
         }
         if (part.stat("circuits") > 0) {
@@ -450,6 +450,25 @@ public final class PartText {
             if (part.stat("beeps") > 0) {
                 line(out, "beeps");
             }
+        }
+        switch (part.kind()) {
+            case ALARM -> {
+                line(out, "alarm_" + (int) part.stat("alarm"));
+                if (part.stat("alarm") >= 2.0F) {
+                    line(out, "alarm_tilt");
+                    line(out, "alarm_reach", (int) com.reiko.cars.security.CarSecurity.LONG_FOB);
+                }
+            }
+            case IMMOBILIZER -> line(out, "immobilizer_" + (int) part.stat("immobilizer"));
+            case REMOTE_START -> line(out, "starts", (int) part.stat("starts"), (int) part.stat("minutes"));
+            case DOOR_LOCKS -> line(out, "pins", (int) part.stat("pins"));
+            case DASH_SCREEN -> line(out, "screen");
+            case DASHCAM -> line(out, "records_" + (int) part.stat("records"));
+            default -> {
+            }
+        }
+        if (part.stat("socket") > 0.0F) {
+            line(out, "socket");
         }
     }
 

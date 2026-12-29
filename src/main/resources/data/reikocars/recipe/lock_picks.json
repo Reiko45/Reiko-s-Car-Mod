@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:nuggets/iron"
+    },
+    "L": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "III",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:lock_picks"
+  }
+}

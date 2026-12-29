@@ -872,5 +872,139 @@
       }
     ],
     "subtitle": "subtitles.reikocars.service.check_engine"
+  },
+  "car.alarm_six": {
+    "sounds": [
+      {
+        "name": "reikocars:alarm_six",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.alarm_six"
+  },
+  "car.alarm_chirp": {
+    "sounds": [
+      {
+        "name": "reikocars:alarm_chirp",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.alarm_chirp"
+  },
+  "car.alarm_asks": {
+    "sounds": [
+      {
+        "name": "reikocars:alarm_asks",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.alarm_asks"
+  },
+  "car.pager": {
+    "sounds": [
+      {
+        "name": "reikocars:pager",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.pager"
+  },
+  "car.pin_set": {
+    "sounds": [
+      {
+        "name": "reikocars:pin_set",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.pin_set"
+  },
+  "car.pin_slip": {
+    "sounds": [
+      {
+        "name": "reikocars:pin_slip",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.pin_slip"
+  },
+  "car.starter_crank": {
+    "sounds": [
+      {
+        "name": "reikocars:starter_crank",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.starter_crank"
+  },
+  "car.engine_dies": {
+    "sounds": [
+      {
+        "name": "reikocars:engine_dies",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.engine_dies"
+  },
+  "car.dash_chime": {
+    "sounds": [
+      {
+        "name": "reikocars:dash_chime",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.dash_chime"
+  },
+  "car.wire_spark": {
+    "sounds": [
+      {
+        "name": "reikocars:wire_spark",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.wire_spark"
+  },
+  "car.phone_ring": {
+    "sounds": [
+      {
+        "name": "reikocars:phone_ring",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.phone_ring"
+  },
+  "car.phone_end": {
+    "sounds": [
+      {
+        "name": "reikocars:phone_end",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.phone_end"
+  },
+  "car.phone_up": {
+    "sounds": [
+      {
+        "name": "reikocars:phone_up",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.phone_up"
+  },
+  "car.screen_tap": {
+    "sounds": [
+      {
+        "name": "reikocars:screen_tap",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "car.dashcam_saves": {
+    "sounds": [
+      {
+        "name": "reikocars:dashcam_saves",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.dashcam_saves"
   }
 }

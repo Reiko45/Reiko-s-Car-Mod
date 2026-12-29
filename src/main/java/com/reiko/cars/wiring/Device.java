@@ -35,7 +35,9 @@ public enum Device {
     CAMERA(PartSlot.BACKUP_CAMERA, false, 0),
     HOP_FRONT(PartSlot.FRONT_SUSPENSION, true, 30),
     HOP_BACK(PartSlot.REAR_SUSPENSION, true, 30),
-    SIREN(PartSlot.SIREN, false, 10);
+    SIREN(PartSlot.SIREN, false, 10),
+    SCREEN(PartSlot.DASH_SCREEN, false, 0),
+    DASHCAM(PartSlot.DASHCAM, false, 0);
 
     public static final Device[] ALL = values();
 
@@ -63,7 +65,7 @@ public enum Device {
     /** What it is on {@code car}: "Train Horns", "Left Doors". */
     public Component displayName(CustomCar car) {
         CustomPart part = switch (this) {
-            case HORN, SMOKE, LIGHTS, LIGHT_BAR, CAMERA, SIREN -> car.build().part(slot);
+            case HORN, SMOKE, LIGHTS, LIGHT_BAR, CAMERA, SIREN, SCREEN, DASHCAM -> car.build().part(slot);
             default -> null;
         };
         return part != null ? part.displayName() : Component.translatable("wiring.reikocars.device." + id());
@@ -80,6 +82,7 @@ public enum Device {
         return switch (this) {
             case CAR_HORN, HAZARDS -> true;
             case LIGHT_BAR, SIREN -> build.has(slot) && build.part(slot).stat("current") > 0.0F; // (not a row of lanterns, or one with a handle)
+            case SCREEN, DASHCAM -> build.has(slot) && build.part(slot).stat("socket") <= 0.0F; // (what plugs into the lighter is no business of the wiring's)
             case DOORS_LEFT -> build.has(slot) && (build.has(PartSlot.DOOR_FL) || build.has(PartSlot.DOOR_RL));
             case DOORS_RIGHT -> build.has(slot) && (build.has(PartSlot.DOOR_FR) || build.has(PartSlot.DOOR_RR));
             case TRUNK -> car.hasSomethingToShow();

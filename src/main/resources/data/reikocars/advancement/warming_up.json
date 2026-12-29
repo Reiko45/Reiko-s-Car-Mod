@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:remote_start"
+    },
+    "title": {
+      "translate": "advancements.reikocars.warming_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.warming_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "remote_start": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "remote_start"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "remote_start"
+    ]
+  ]
+}

@@ -1,11 +1,16 @@
 package com.reiko.cars.car;
 
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.key.CarKeys;
+import com.reiko.cars.registry.ModSounds;
+import com.reiko.cars.security.Incident;
+import com.reiko.cars.security.Theft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -46,9 +51,9 @@ public final class CarSignals {
     public static void serverTick(CarEntity car) {
         long now = car.level().getGameTime();
         long until = car.alarmUntil();
-        if (until != 0L && (now >= until || !car.isLocked()
+        if (until != 0L && (now >= until || !car.isLocked() && !car.brokenInto
                 || car.getControllingPassenger() instanceof Player driver && car.opensLocks(driver))) {
-            car.setAlarmUntil(0L); // run out, unlocked, or someone with the key got in
+            silenceAlarm(car); // run out, unlocked, or someone with the key got in
         }
 
         boolean broken = car.isBrokenDown();
@@ -96,10 +101,23 @@ public final class CarSignals {
 
     // ---- the alarm ----
 
-    /** {@code culprit}, who has no key, hit the car or tried its doors. Server side. */
-    public static void triggerAlarm(CarEntity car, Player culprit) {
+    /** {@code culprit}, who has no key, did that to the car: hit it, or tried its doors. Server side. */
+    public static void triggerAlarm(CarEntity car, Player culprit, Incident.Kind how) {
+        Theft.note(car, culprit, how);
+        if (car.isLocked()) {
+            setOff(car, culprit);
+        }
+    }
+
+    /** It's not locked, but {@code culprit} got into it, or is getting it started, the wrong way: off it goes all the same. */
+    public static void brokenInto(CarEntity car, Player culprit) {
+        car.brokenInto = true;
+        setOff(car, culprit);
+    }
+
+    private static void setOff(CarEntity car, Player culprit) {
         int seconds = CarsConfig.get(CarsConfig.ALARM_SECONDS);
-        if (seconds <= 0 || car.owner() == null || !car.isLocked() || car.level().isClientSide) {
+        if (seconds <= 0 || car.owner() == null || car.level().isClientSide) {
             return;
         }
         boolean sounding = car.alarmOn();
@@ -113,6 +131,9 @@ public final class CarSignals {
             BlockPos at = car.blockPosition();
             owner.sendSystemMessage(Component.translatable("car.reikocars.alarm_going_off", car.kindName(), at.getX(), at.getY(), at.getZ(),
                     culprit.getDisplayName()).withStyle(ChatFormatting.RED));
+            if (car.fobRange() > CarKeys.FOB_RANGE) {
+                owner.playNotifySound(ModSounds.PAGER.get(), SoundSource.PLAYERS, 0.8F, 1.0F); // a two-way alarm's key beeps
+            }
         }
     }
 
@@ -131,5 +152,15 @@ public final class CarSignals {
 
     public static void silenceAlarm(CarEntity car) {
         car.setAlarmUntil(0L);
+        car.brokenInto = false;
+    }
+
+    /** Whoever has its key sets it off themselves, to find it, or to scare somebody off. */
+    public static void panic(CarEntity car) {
+        int seconds = Math.min(20, CarsConfig.get(CarsConfig.ALARM_SECONDS));
+        if (seconds > 0) {
+            car.brokenInto = true;
+            car.setAlarmUntil(car.level().getGameTime() + seconds * 20L);
+        }
     }
 }

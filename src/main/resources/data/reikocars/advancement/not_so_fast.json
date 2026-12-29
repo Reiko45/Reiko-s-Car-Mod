@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:warming_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:immobilizer_tracker"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_so_fast.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_so_fast.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "foiled": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "foiled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "foiled"
+    ]
+  ]
+}

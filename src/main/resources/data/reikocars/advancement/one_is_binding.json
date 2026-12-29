@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:warming_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:lock_picks"
+    },
+    "title": {
+      "translate": "advancements.reikocars.one_is_binding.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.one_is_binding.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lock_picked": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "lock_picked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "lock_picked"
+    ]
+  ]
+}

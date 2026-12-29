@@ -185,6 +185,18 @@ ADVANCEMENTS = [
     ('vanishing_act', 'live_wire', 'reikocars:smoke_screen', 'Vanishing Act', 'Lose something that was after you in a smoke screen', 'smoke_screen', 0, 'goal', 0),
     ('mission_control', 'live_wire', 'reikocars:fuse_relay', 'Mission Control', 'Have ten working circuits in one car', 'ten_circuits', 0, 'goal', 50),
 
+    # Keys and security, and the dash screen
+    ('warming_up', 'some_assembly', 'reikocars:remote_start', 'Warming Up', 'Start a custom car from its key, with nobody in it', 'remote_start', 0, 'task', 0),
+    ('not_so_fast', 'warming_up', 'reikocars:immobilizer_tracker', 'Not So Fast', 'Cut your car\'s engine off while somebody\'s driving away with it', 'foiled', 0, 'goal', 0),
+    ('smile', 'warming_up', 'reikocars:dashcam_dual', 'Smile!', 'Have a dashcam see who was messing with your parked car', 'caught_on_camera', 0, 'task', 0),
+    ('one_is_binding', 'warming_up', 'reikocars:lock_picks', 'One Is Binding', 'Pick a car\'s lock', 'lock_picked', 0, 'task', 0),
+    ('just_like_the_movies', 'one_is_binding', 'reikocars:wire_strippers', 'Just Like in the Movies', 'Start a car by touching its wires together', 'hotwired', 0, 'goal', 0),
+    ('recalculating', 'some_assembly', 'reikocars:screen_touch', 'Recalculating...', 'Pick a place to go on a dash screen\'s map', 'dash_map', 0, 'task', 0),
+    ('hands_free', 'recalculating', 'reikocars:screen_clip', 'Hands-Free', 'Talk to another car on the phone', 'car_call', 0, 'task', 0),
+    ('party_line', 'hands_free', 'reikocars:screen_tower', 'Party Line', 'Have four cars in one call', 'party_line', 0, 'goal', 50),
+    ('mixtape', 'recalculating', 'minecraft:music_disc_cat', 'Mixtape', 'Copy five songs on to one dash screen', 'five_songs', 0, 'task', 0),
+    ('exhibit_a', 'recalculating', 'reikocars:dashcam_front', 'Exhibit A', 'Crash with a dashcam running', 'dashcam_crash', 0, 'task', 0),
+
     # Emergency and work vehicles
     ('on_duty', 'some_assembly', 'reikocars:lightbar_patrol', 'On Duty', 'Switch on the flashing lights of a custom car', 'on_duty', 0, 'task', 0),
     ('speed_trap', 'on_duty', 'reikocars:radar_gun', 'Speed Trap', 'Catch somebody doing 50 mph on your radar', 'radar', 0, 'task', 0),

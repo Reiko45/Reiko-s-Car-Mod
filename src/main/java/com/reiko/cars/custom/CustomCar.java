@@ -124,6 +124,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What's going on in the back of it, if it's a home or a food truck; and what's for sale there. See {@link com.reiko.cars.home.Home}. */
     private static final EntityDataAccessor<Byte> DATA_HOME = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<CompoundTag> DATA_MENU = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.COMPOUND_TAG);
+    /** What its alarm, immobilizer and remote starter are doing (see {@link com.reiko.cars.security.CarSecurity}). */
+    private static final EntityDataAccessor<Byte> DATA_SECURITY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -182,6 +184,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
     /** (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
+    private final com.reiko.cars.security.CarSecurity security = new com.reiko.cars.security.CarSecurity(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
@@ -249,6 +252,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_RESERVE, 0.0F);
         builder.define(DATA_HOME, (byte) 0);
         builder.define(DATA_MENU, new CompoundTag());
+        builder.define(DATA_SECURITY, (byte) 0);
     }
 
     // ---- what's on it ----
@@ -1479,14 +1483,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean canRun() {
-        return stats().canRun() && !isBatteryFlat() && symptoms().runs(heat());
+        return stats().canRun() && !isBatteryFlat() && symptoms().runs(heat()) && (security == null || !security.isCut());
     }
 
     @Override
     protected Component cantRunMessage() {
         List<BuildStats.Problem> problems = stats().problems;
         if (problems.isEmpty()) {
-            return Component.translatable(isBatteryFlat() ? "custom.reikocars.flat_battery" : symptoms().isTooCold(heat()) ? "service.reikocars.too_cold" : "service.reikocars.no_spark");
+            return Component.translatable(security.isCut() ? "security.reikocars.cut_off" : isBatteryFlat() ? "custom.reikocars.flat_battery" : symptoms().isTooCold(heat()) ? "service.reikocars.too_cold" : "service.reikocars.no_spark");
         }
         return BuildStats.message(problems);
     }
@@ -1527,6 +1531,38 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** How fast it's going along the road, in blocks a tick, on the server. */
     double roadSpeed() {
         return moved;
+    }
+
+    // ---- its alarm, and what stops it being driven off (see the security package) ----
+
+    public com.reiko.cars.security.CarSecurity security() {
+        return security;
+    }
+
+    public int securityFlags() {
+        return entityData.get(DATA_SECURITY);
+    }
+
+    public void setSecurityFlags(int flags) {
+        entityData.set(DATA_SECURITY, (byte) flags);
+    }
+
+    @Override
+    public boolean isRunningAlone() {
+        return (securityFlags() & com.reiko.cars.security.CarSecurity.REMOTE) != 0;
+    }
+
+    @Override
+    public double fobRange() {
+        return security.fobRange();
+    }
+
+    /** With an immobilizer that asks for one, it wants its key whatever the server says: a hidden switch lets those who know about it start it, but a chip doesn't. */
+    @Override
+    protected boolean startsWithout(net.minecraft.world.entity.player.Player driver) {
+        int immobilizer = security.kind(PartSlot.IMMOBILIZER);
+        return super.startsWithout(driver) && (owner() == null || immobilizer != com.reiko.cars.security.CarSecurity.CHIP
+                && (immobilizer != com.reiko.cars.security.CarSecurity.KILL_SWITCH || holdsKeyFor(driver)));
     }
 
     // ---- on a dyno ----
@@ -2014,6 +2050,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         boolean done = super.toggleLock(player);
         if (done && isLocked() != before) {
             electrics.fob(before);
+            security.keyed(isLocked());
         }
         return done;
     }
@@ -2705,6 +2742,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         home.tick(blocks);
         electrics.tick();
         duty.serverTick();
+        security.tick();
         followGears(blocks);
         swing(false);
         if (stance.moves() && blocks > 0.08 && !stance.isFlying() && driver() != null && stance.footing() < 1.0F) {
@@ -3230,6 +3268,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!inside.isEmpty()) {
             tag.put("Home", inside);
         }
+        CompoundTag guarded = security.save();
+        if (!guarded.isEmpty()) {
+            tag.put("Security", guarded);
+        }
     }
 
     @Override
@@ -3262,5 +3304,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setDriveState(tag.contains("Drive") ? tag.getInt("Drive") : ElectricDrive.NEW);
         electricDrive.setReserve(tag.getDouble("Reserve"));
         home.load(tag.getCompound("Home"));
+        security.load(tag.getCompound("Security"));
     }
 }

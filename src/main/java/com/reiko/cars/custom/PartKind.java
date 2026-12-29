@@ -144,11 +144,18 @@ public enum PartKind {
     NOOK(Group.CAMPER, 4, false),
     COUNTER(Group.CAMPER, 4, false),
     MENU_BOARD(Group.CAMPER, 2, false),
-    AWNING(Group.CAMPER, 2, false);
+    AWNING(Group.CAMPER, 2, false),
+    // What keeps it from being stolen, and the screen on its dash: see the security and dash packages.
+    ALARM(Group.SECURITY, 2, false),
+    IMMOBILIZER(Group.SECURITY, 2, false),
+    REMOTE_START(Group.SECURITY, 2, false),
+    DOOR_LOCKS(Group.SECURITY, 4, false),
+    DASHCAM(Group.SECURITY, 1, false),
+    DASH_SCREEN(Group.WIRING, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC, CAMPER,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC, CAMPER, SECURITY,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
@@ -191,7 +198,8 @@ public enum PartKind {
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING
+                && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN;
     }
 
     static PartKind byId(String id) {

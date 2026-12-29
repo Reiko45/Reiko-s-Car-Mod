@@ -16,7 +16,9 @@ public enum Source {
     /** A door's open. */
     DOOR,
     /** For a little while after it's unlocked with its key. */
-    KEY_FOB;
+    KEY_FOB,
+    /** Its alarm's going off. */
+    ALARM;
 
     public static final Source[] ALL = values();
     /** The most switches there are on any panel. */

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:recalculating",
+  "display": {
+    "icon": {
+      "id": "minecraft:music_disc_cat"
+    },
+    "title": {
+      "translate": "advancements.reikocars.mixtape.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.mixtape.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "five_songs": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "five_songs"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "five_songs"
+    ]
+  ]
+}
