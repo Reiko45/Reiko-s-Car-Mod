@@ -45,14 +45,15 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int WIDTH = 316;
-    private static final int HEIGHT = 222;
+    private static final int HEIGHT = 232;
     private static final int LIST_X = 8;
-    /** The groups' tabs, in two rows. */
+    /** The groups' tabs, in so many rows. */
     private static final int TABS_Y = 18;
     private static final int TAB_ROW = 14;
+    private static final int TAB_ROWS = 3;
     /** What a tab needs besides its name's width, for the name to stand still. */
     private static final int TAB_EDGE = 5;
-    private static final int LIST_Y = TABS_Y + 2 * TAB_ROW + 5;
+    private static final int LIST_Y = TABS_Y + TAB_ROWS * TAB_ROW + 5;
     private static final int LIST_BOTTOM = HEIGHT - 9;
     private static final int COLUMNS = 5;
     private static final int CELL = 20;
@@ -139,14 +140,19 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         if (index() >= 0 && !isOn(group, recipe(index()))) {
             side = recipe(index()).side(); // (what's made for motorcycles is on a toy's pages too, if it goes on those)
         }
-        // Cars' pages in two rows, and the others', of which there are only a few, in one as high as both.
+        // Cars' pages in rows, and the others', of which there are only a few, in one that's taller.
         List<PartKind.Group> pages = pages();
         tabs = new Button[pages.size()];
-        boolean few = side != PartRecipe.Side.CARS;
-        int across = few ? tabs.length : evenly(pages);
-        addTabRow(pages, 0, across, TABS_Y, few ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
-        addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
-        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.toys", "gui.reikocars.parts_bench.tractors"}, i -> {
+        if (side != PartRecipe.Side.CARS) {
+            addTabRow(pages, 0, tabs.length, TABS_Y + TAB_ROW / 2, (TAB_ROWS - 1) * TAB_ROW - 1);
+        } else {
+            int[] breaks = evenly(pages);
+            for (int row = 0; row < TAB_ROWS; row++) {
+                addTabRow(pages, breaks[row], breaks[row + 1], TABS_Y + row * TAB_ROW, TAB_ROW - 1);
+            }
+        }
+        // (Where the title would be: there are four of them, and they say as much.)
+        sorts = addTabs(LIST_X, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.toys", "gui.reikocars.parts_bench.tractors"}, i -> {
             if (side.ordinal() != i) {
                 side = PartRecipe.Side.values()[i];
                 openPage(PartKind.Group.FRAMES);
@@ -190,17 +196,21 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         refresh();
     }
 
-    /** How many of {@code groups} go in the first of two rows, for both to have as much room to spare as can be. */
-    private int evenly(List<PartKind.Group> groups) {
-        int all = groups.stream().mapToInt(each -> font.width(each.displayName()) + TAB_EDGE).sum();
-        int best = 1;
+    /** Which of {@code groups} each of the rows begins with, and then how many there are, for all the rows to have as much room to spare as can be. */
+    private int[] evenly(List<PartKind.Group> groups) {
+        int[] upTo = new int[groups.size() + 1];
+        for (int i = 0; i < groups.size(); i++) {
+            upTo[i + 1] = upTo[i] + font.width(groups.get(i).displayName()) + TAB_EDGE;
+        }
+        int[] best = {0, 1, 2, groups.size()};
         int widest = Integer.MAX_VALUE;
-        int first = 0;
-        for (int i = 0; i < groups.size() - 1; i++) {
-            first += font.width(groups.get(i).displayName()) + TAB_EDGE;
-            if (Math.max(first, all - first) < widest) {
-                widest = Math.max(first, all - first);
-                best = i + 1;
+        for (int i = 1; i < groups.size() - 1; i++) {
+            for (int j = i + 1; j < groups.size(); j++) {
+                int wide = Math.max(upTo[i], Math.max(upTo[j] - upTo[i], upTo[groups.size()] - upTo[j]));
+                if (wide < widest) {
+                    widest = wide;
+                    best = new int[] {0, i, j, groups.size()};
+                }
             }
         }
         return best;
@@ -592,7 +602,6 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
         drawSelectedTab(graphics, planned ? plan : tabs[pages().indexOf(group)]);
         drawSelectedTab(graphics, sorts[side.ordinal()]);
     }

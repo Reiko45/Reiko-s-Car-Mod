@@ -44,7 +44,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Where the ten ideas of December 29 meet: ./gradlew runClient -Pshowcase=ten (or ten:stands, toys, mixes, rig): motorcycles' and quads' wheels
+ * Where the ten ideas of December 29 meet: ./gradlew runClient -Pshowcase=ten (or ten:stands,toys,tractors,mixes,bench; and ten:rig): motorcycles' and quads' wheels
  * on the tire machine, quads and buggies that have crashed, and cars with a bit of everything.
  */
 final class DevShowcaseTen {
@@ -161,6 +161,62 @@ final class DevShowcaseTen {
         return t;
     }
 
+    /** The same for tractors and a combine. */
+    private static int tractors(int t) {
+        CarType[] types = {CarType.GARDEN_TRACTOR_FRAME, CarType.ROW_CROP_FRAME, CarType.UTILITY_TRACTOR_FRAME, CarType.FIELD_TRACTOR_FRAME, CarType.COMBINE_FRAME};
+        List<One> cars = new ArrayList<>();
+        for (CarType type : types) {
+            cars.add(new One(type, Examples.of(type), Examples.color(type)));
+        }
+        t = row(t, cars, 6.0);
+        at(t, mc -> server(mc, player -> {
+            player.server.setDifficulty(net.minecraft.world.Difficulty.EASY, true);
+            for (CustomCar car : CARS) {
+                car.setCondition(new CarCondition(1.0F, 1.0F, 1.0F, 1.0F, 0.6F, CarDamage.NONE.dented(Zone.FRONT, 0.7F, Hit.at(Zone.FRONT, 0.4F, 0.3F, 1.0F, 1.0F), 99L)
+                        .dented(Zone.LEFT, 0.6F, Hit.at(Zone.LEFT, 0.5F, 0.2F, 1.0F, 1.0F), 9L)));
+                sit(player.serverLevel(), car);
+            }
+        }));
+        t = look(t + 14, "tractor", types.length, 6.0, -58.8, 3.4);
+        for (int i = 0; i < types.length; i++) {
+            int n = i;
+            at(t, mc -> {
+                var seat = CARS.get(n).position().add(CARS.get(n).seatOffset(0).yRot((float) Math.PI));
+                aim(mc, seat.x, seat.y + 0.6, seat.z, -1.1, 0.8, -1.3);
+            });
+            at(t + 8, mc -> shot(mc, "ten_tractor_belt_" + n));
+            t += 9;
+        }
+        return t;
+    }
+
+    /** The Parts Bench, with all its pages, for all it makes things for. */
+    private static int bench(int t) {
+        BlockPos bench = new BlockPos(0, -60, 40);
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.stopRiding();
+                player.serverLevel().setBlockAndUpdate(bench, ModBlocks.PARTS_BENCH.get().defaultBlockState());
+            });
+        });
+        at(t + 5, mc -> aim(mc, 0.5, -59.4, 40.5, 0.0, 0.6, 2.4));
+        at(t + 15, mc -> DevShowcase.press(mc, mc.options.keyUse, true));
+        at(t + 17, mc -> DevShowcase.press(mc, mc.options.keyUse, false));
+        t += 25;
+        for (String id : List.of("gearcase_6", "alarm_pager", "snorkel_ram", "screen_tower", "airbag_curtains", "tire_quad_sand", "farm_loader", "farm_tool_baler_round")) {
+            at(t, mc -> {
+                DevShowcase.hover(mc, 4.0, 4.0);
+                DevShowcase.showPart(mc, id, CustomParts.get(id).group(), com.reiko.cars.custom.Grade.STOCK);
+            });
+            at(t + 10, mc -> shot(mc, "ten_bench_" + id));
+            t += 12;
+        }
+        at(t, mc -> mc.player.closeContainer());
+        return t + 2;
+    }
+
     private static ItemStack wheel(String rim, String tire) {
         return Mounting.wheel(new ItemStack(com.reiko.cars.registry.ModItems.customPart(CustomParts.get(rim))), new ItemStack(com.reiko.cars.registry.ModItems.customPart(CustomParts.get(tire))), 25);
     }
@@ -263,12 +319,14 @@ final class DevShowcaseTen {
 
     static void script() {
         String mode = DevShowcase.MODE;
-        List<String> only = mode.contains(":") ? List.of(mode.substring(mode.indexOf(':') + 1).split(",")) : List.of("stands", "toys", "mixes");
+        List<String> only = mode.contains(":") ? List.of(mode.substring(mode.indexOf(':') + 1).split(",")) : List.of("stands", "toys", "tractors", "mixes", "bench");
         int t = 50;
         for (String part : only) {
             t = switch (part) {
                 case "stands" -> stands(t);
                 case "toys" -> toys(t);
+                case "tractors" -> tractors(t);
+                case "bench" -> bench(t);
                 case "rig" -> look(night(row(t, List.of(rig()), 6.0)) + 60, "rig", 1, 6.0, -59.2, 4.6);
                 default -> mixes(t);
             };
