@@ -93,6 +93,11 @@ public final class BuildStats {
     public final double carry;
     public final float pitch;
     public final float loudness;
+    /** What its engine sounds like; and with the valve in its muffler open: the same thing if there isn't one. */
+    public final ExhaustNote note;
+    public final ExhaustNote openNote;
+    /** What plays its radio. */
+    public final SoundSystem sound;
     /** All of it in one number: about 100 for an ordinary finished car. */
     public final int score;
     public final List<Problem> problems;
@@ -230,8 +235,10 @@ public final class BuildStats {
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
                 * (float) Math.sqrt(electric ? 1.0 : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
-        this.loudness = electric ? 1.0F : build.has(PartSlot.EXHAUST) ? stat(build, PartSlot.EXHAUST, "loud") * (1.0F + stat(build, PartSlot.EXHAUST_TIPS, "loud"))
-                : 1.9F;
+        this.note = new ExhaustNote(frame, build, this.engine, false);
+        this.openNote = stat(build, PartSlot.MUFFLER, "valve") > 0.0F ? new ExhaustNote(frame, build, this.engine, true) : note;
+        this.loudness = note.loudness;
+        this.sound = new SoundSystem(build);
         this.problems = problems(frame, build);
         this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
                 : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
@@ -358,6 +365,12 @@ public final class BuildStats {
             }
             if (!fuel.isElectric() && battery > 0.0 && charging < 0.0) {
                 out.add(Component.translatable("custom.reikocars.drains_battery"));
+            }
+            if (note.voice != null) {
+                out.add(Component.translatable("custom.reikocars.sounds", note.words(), note.decibels()));
+            }
+            if (sound.isFitted()) {
+                out.add(Component.translatable("custom.reikocars.sound_system", Math.round(sound.watts()), sound.decibels()));
             }
         }
         return out;

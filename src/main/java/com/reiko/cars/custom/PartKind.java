@@ -19,6 +19,7 @@ public enum PartKind {
     DRIVETRAIN(Group.MECHANICAL, 4, true),
     DIFFERENTIAL(Group.MECHANICAL, 4, true),
     EXHAUST(Group.MECHANICAL, 3, true),
+    MUFFLER(Group.MECHANICAL, 2, false),
     STEERING(Group.MECHANICAL, 3, true),
     SUSPENSION(Group.MECHANICAL, 4, true),
     SWAY_BAR(Group.MECHANICAL, 2, true),
@@ -46,6 +47,10 @@ public enum PartKind {
     SEATS(Group.INTERIOR, 4, false),
     STEERING_WHEEL(Group.INTERIOR, 1, false),
     DASHBOARD(Group.INTERIOR, 2, false),
+    // What plays the radio: see SoundSystem.
+    SPEAKERS(Group.INTERIOR, 2, false),
+    SUBWOOFER(Group.INTERIOR, 3, false),
+    AMPLIFIER(Group.INTERIOR, 2, false),
     UNDERGLOW(Group.EXTERIOR, 2, false),
     EXHAUST_TIPS(Group.EXTERIOR, 1, false),
     /** A motorcycle's foot pegs, with its pedals, and what it leans on when it's parked. */
@@ -122,7 +127,7 @@ public enum PartKind {
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
-                && this != DECK && this != TRAILER_TOP;
+                && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER;
     }
 
     static PartKind byId(String id) {

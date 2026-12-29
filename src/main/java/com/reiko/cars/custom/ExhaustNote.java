@@ -1,0 +1,140 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.sound.EngineVoice;
+import com.reiko.cars.sound.EngineVoice.Blower;
+import com.reiko.cars.sound.EngineVoice.Firing;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What a car's engine sounds like through its exhaust, and how loud: worked out from what the engine is, the camshaft and what blows into
+ * it, the pipes, the muffler on them and how that's packed. ({@link com.reiko.cars.sound.EngineSynth} makes the sound.)
+ */
+public final class ExhaustNote {
+    /** How far off an ordinary car's heard, in blocks; and the least and the most any is. */
+    private static final double REACH = 24.0;
+    private static final double LEAST = 14.0;
+    private static final double MOST = 60.0;
+
+    /** How loud it is: 1 with a stock exhaust. */
+    public final float loudness;
+    /** Its voice, or null for a motor's: that hasn't one. */
+    @Nullable
+    public final EngineVoice voice;
+
+    /** {@code open} is whether the valve in its muffler is, if it has one. */
+    ExhaustNote(FrameKind frame, Build build, EnginePower power, boolean open) {
+        Fitted engine = build.get(PartSlot.ENGINE);
+        CustomPart exhaust = build.part(PartSlot.EXHAUST);
+        CustomPart muffler = exhaust == null ? null : build.part(PartSlot.MUFFLER);
+        boolean electric = engine != null && engine.part().stat("fuel") == 2.0F;
+        float loud = 1.9F; // straight out of the engine
+        double free = 1.0;
+        double deep = 0.0;
+        double rasp = 0.95;
+        double chop = 0.0;
+        double whistle = 0.0;
+        if (exhaust != null) {
+            loud = exhaust.stat("loud");
+            free = exhaust.stat("free");
+            deep = exhaust.stat("deep");
+            rasp = exhaust.stat("rasp");
+        }
+        if (muffler != null) {
+            boolean valve = open && muffler.stat("valve") > 0.0F;
+            int packing = Dial.PACKING.get(build); // (up is less of it)
+            loud = exhaust.stat("bare") * (valve ? 0.98F : muffler.stat("hush") * (1.0F + 0.05F * packing));
+            free = valve ? 0.86 : muffler.stat("free") + 0.055 * packing;
+            deep = valve ? 0.1 : muffler.stat("deep") - 0.05 * packing + 0.4 * exhaust.stat("deep");
+            rasp = valve ? 0.65 : muffler.stat("rasp") + 0.05 * packing + 0.35 * exhaust.stat("rasp");
+            chop = valve ? 0.0 : muffler.stat("chop");
+            whistle = valve ? 0.0 : muffler.stat("whistle");
+        }
+        loud *= 1.0F + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("loud") : 0.0F);
+        if (electric) {
+            this.loudness = 1.0F;
+            this.voice = null;
+            return;
+        }
+        if (engine == null) {
+            this.loudness = loud;
+            this.voice = null;
+            return;
+        }
+        // A big engine's louder than a little one, but not by as much as you'd think.
+        double litres = Math.max(0.1, engine.part().stat("litres", 2.0F));
+        loud *= (float) Mth.clamp(Math.pow(litres / 2.5, 0.1), 0.78, 1.12);
+        CustomPart blower = build.part(PartSlot.BOOST);
+        Blower blows = blower == null ? Blower.NONE : blower.is("supercharger_roots") ? Blower.ROOTS : blower.is("supercharger_centrifugal") ? Blower.CENTRIFUGAL : Blower.TURBO;
+        if (blows == Blower.TURBO) { // it's in the way of the exhaust
+            loud *= 0.94F;
+            free *= 0.9;
+        }
+        this.loudness = loud;
+        CustomPart intake = build.part(PartSlot.INTAKE);
+        boolean diesel = Engines.isDiesel(engine.part());
+        Firing firing = firing(engine.part());
+        double each = litres / Math.max(1.0, engine.part().stat("cylinders", firing.beats()));
+        this.voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F),
+                exhaust == null ? 0.8 : exhaust.stat("split"), deep, rasp, chop, whistle, blows, power.boost,
+                (intake == null ? 0.9 : intake.stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15);
+    }
+
+    /** How {@code engine}'s cylinders fire. */
+    private static Firing firing(CustomPart engine) {
+        return switch (Engines.family(engine)) {
+            case "i3" -> Firing.I3;
+            case "flat4" -> Firing.FLAT4;
+            case "rotary" -> Firing.ROTARY;
+            case "v6" -> Firing.V6;
+            case "mower", "thumper" -> Firing.SINGLE;
+            case "two_stroke" -> Firing.TWO_STROKE;
+            case "parallel_twin" -> Firing.PARALLEL_TWIN;
+            case "vtwin", "big_vtwin" -> Firing.V_TWIN;
+            case "triple" -> Firing.TRIPLE;
+            default -> switch ((int) engine.stat("cylinders", 4.0F)) {
+                case 1 -> Firing.SINGLE;
+                case 2 -> Firing.V_TWIN;
+                case 3 -> Firing.I3;
+                case 5, 6 -> Firing.I6;
+                case 8 -> Firing.V8;
+                case 10, 12, 16 -> Firing.V12;
+                default -> Firing.I4;
+            };
+        };
+    }
+
+    /** How far off you can hear it, in blocks. */
+    public double reach() {
+        return Mth.clamp(REACH * Math.pow(loudness, 1.15), LEAST, MOST);
+    }
+
+    /** What a meter held behind it would say, with the pedal down. */
+    public int decibels() {
+        return decibels(loudness);
+    }
+
+    static int decibels(double loudness) {
+        return (int) Math.round(90.0 + 62.0 * Math.log10(Math.max(0.1, loudness)));
+    }
+
+    /** What it's like, in a few words: "loud, choppy V8 rumble". Null for a motor. */
+    @Nullable
+    public Component words() {
+        if (voice == null) {
+            return null;
+        }
+        MutableComponent out = Component.empty();
+        int words = 0;
+        String how = loudness < 0.72F ? "hushed" : loudness < 0.95F ? "quiet" : loudness > 1.85F ? "deafening" : loudness > 1.4F ? "loud" : null;
+        String like = voice.whistle() > 0.3 ? "whistling" : voice.chop() > 0.3 ? "choppy" : voice.rasp() > 0.55 ? "raspy" : voice.deep() > 0.35 ? "deep" : voice.open() > 0.5 ? "open" : null;
+        for (String word : new String[] {how, voice.lope() > 0.3 ? "lumpy" : null, like}) {
+            if (word != null && words < 2) {
+                out.append(words++ > 0 ? ", " : "").append(Component.translatable("custom.reikocars.note." + word));
+            }
+        }
+        return out.append(words > 0 ? " " : "").append(Component.translatable("custom.reikocars.note.firing." + voice.firing().name().toLowerCase(java.util.Locale.ROOT)));
+    }
+}

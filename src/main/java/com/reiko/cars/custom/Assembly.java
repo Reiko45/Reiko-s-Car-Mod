@@ -76,6 +76,11 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
                 }
             }
+            case MUFFLER -> {
+                if (build.part(PartSlot.EXHAUST).stat("short") > 0.0F) {
+                    return Component.translatable("custom.reikocars.no_muffler", build.part(PartSlot.EXHAUST).displayName());
+                }
+            }
             case ROOF -> {
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield() && !part.isOpenRoof()) {
                     return Component.translatable("custom.reikocars.low_windshield");
