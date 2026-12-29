@@ -88,6 +88,7 @@ ADVANCEMENTS = [
     ('doors_up', 'some_assembly', 'reikocars:hinges_scissor', 'Doors Up', 'Open a car door that goes up instead of out', 'doors_up', 0, 'task', 0),
     ('wink', 'some_assembly', 'reikocars:lights_popup', 'Wink Wink', 'Wink your pop-up headlights at somebody', 'wink', 0, 'task', 0),
     ('badge_of_honor', 'root', 'reikocars:badge', 'Badge of Honor', 'Put a badge you designed on a car', 'own_badge', 0, 'task', 0),
+    ('thats_a_wrap', 'root', 'reikocars:car_wrap', 'That\'s a Wrap', 'Put a wrap on a car', 'own_wrap', 0, 'task', 0),
     ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
     ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
      'task', 0),

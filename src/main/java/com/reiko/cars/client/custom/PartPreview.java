@@ -168,12 +168,18 @@ public final class PartPreview {
 
     /** Draws a car on {@code type}'s frame with {@code build} on it, the same way. */
     public static void draw(GuiGraphics graphics, CarType type, Build build, int color, Livery livery, float cx, float cy, float width, float yaw) {
+        draw(graphics, type, build, color, livery, null, cx, cy, width, yaw);
+    }
+
+    /** The same, with {@code wrap} on it. */
+    static void draw(GuiGraphics graphics, CarType type, Build build, int color, Livery livery, @org.jetbrains.annotations.Nullable com.reiko.cars.wrap.Wrap wrap, float cx, float cy, float width,
+            float yaw) {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
         CustomCarIcons.pose(pose, FrameKind.of(type).shaped(build.work()), build, width, yaw);
         Lighting.setupForEntityInInventory();
-        CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
+        CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, livery, wrap, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();

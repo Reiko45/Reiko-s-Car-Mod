@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** What there is to stamp on a badge, read off its pictures: the sheet of shapes and emblems, and the game's own letters. */
 public final class Stamps {
-    static final ResourceLocation SHEET = ReikoCars.id("textures/gui/badge_stamps.png");
+    public static final ResourceLocation SHEET = ReikoCars.id("textures/gui/badge_stamps.png");
     private static final ResourceLocation LETTERS = ResourceLocation.withDefaultNamespace("textures/font/ascii.png");
 
     public final List<Stamp> shapes = new ArrayList<>();

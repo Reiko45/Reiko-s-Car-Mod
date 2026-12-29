@@ -67,6 +67,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.badgeSpots = BadgeMounts.spots(type.id(), model, plates);
         this.shadowRadius = type.width * 0.55F;
         model.shine.shape(0.0F, 1.5F - type.height / 2.0F, 0.0F, type.width, type.height, type.length);
+        model.wraps = com.reiko.cars.wrap.WrapItem.takes(type) ? com.reiko.cars.client.wrap.WrapLook.readyMade(model, texture) : null;
     }
 
     /** One that draws {@code model}, a custom car put together from its parts, {@code length} blocks long, with its plates and badges at {@code spots}. */
@@ -151,12 +152,16 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         shine.begin(poseStack.last(), light);
         model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, paint);
         boolean shines = near && PaintShine.isOn();
+        // Over the paint (unless that's what's being chosen), a wrap a player's drawn; and on that, whatever lies on the paint.
+        MultiBufferSource onTop = trying != null ? buffers : com.reiko.cars.client.wrap.WrapLook.draw(car, model, partialTick, poseStack, buffers, shines, light, overlay,
+                consumer -> bent(wrecked, consumer, CarWreck.SOLID));
+        glass.measure(shine);
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (shines && model.wears(coat, paint)) {
                 model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, paint);
             }
         }
-        model.renderLivery(poseStack, painted -> bent(wrecked, buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
+        model.renderLivery(poseStack, painted -> bent(wrecked, onTop.getBuffer(RenderType.entityCutoutNoCull(painted)), CarWreck.SOLID), light, overlay);
         glass.draw(buffers, solid, consumer -> model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay));
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (shines) {
@@ -168,7 +173,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
-            wreck.drawOverlays(buffers, consumer -> {
+            wreck.drawOverlays(onTop, consumer -> {
                 model.renderBody(poseStack, consumer, light, overlay, CarWreck.PAINTWORK);
                 model.renderTrim(poseStack, consumer, CarWreck.SINK, light, overlay);
             });
@@ -176,7 +181,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         float dirt = car.dirt();
         if (dirt > 0.0F) {
             // Its dirt, over the paint and trim.
-            grime.draw(dirt, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), buffers, consumer -> {
+            grime.draw(dirt, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), onTop, consumer -> {
                 model.renderBody(poseStack, bent(wrecked, consumer, CarWreck.SOLID), light, overlay, 0xFFFFFFFF);
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });
@@ -184,7 +189,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         float snow = car.snow();
         if (snow > 0.0F) {
             // Snow on its roof, hood and trunk (off the glass while the engine runs: the wipers and heater see to that).
-            snowCover.draw(snow, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), buffers, car.isEngineRunning(), consumer -> {
+            snowCover.draw(snow, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), onTop, car.isEngineRunning(), consumer -> {
                 model.renderBody(poseStack, bent(wrecked, consumer, CarWreck.SOLID), light, overlay, 0xFFFFFFFF);
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });

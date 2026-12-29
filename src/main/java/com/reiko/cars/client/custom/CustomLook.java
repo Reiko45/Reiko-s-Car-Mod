@@ -23,6 +23,7 @@ import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
+import com.reiko.cars.wrap.Wrap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.SoftReference;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -239,6 +241,9 @@ public final class CustomLook {
         }
         liveries.values().forEach(LiverySkin::close);
         liveries.clear();
+        if (model.wraps != null) {
+            model.wraps.close();
+        }
         Minecraft.getInstance().getTextureManager().release(texture);
     }
 
@@ -304,6 +309,9 @@ public final class CustomLook {
             return new Sheet(at[0], at[1], width, height);
         };
         this.model = new CustomCarModel(layout, frameRust, sheets);
+        if (layout.frame != null) {
+            model.wraps = new com.reiko.cars.client.wrap.WrapSkins(() -> WrapFaces.of(layout, sheets, image));
+        }
         this.spots = BadgeFitting.of(layout, layout.frame != null && layout.frame.bike ? new PlateMounts.Mount[] {null, plate(PartSlot.REAR_BODY, 1.0F)}
                 : new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)});
     }
@@ -644,22 +652,25 @@ public final class CustomLook {
         model.prepare(build, frameColor, null, distance, onStands);
         model.move(moves);
         model.pose(turned, steer);
-        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, () -> {
+        coated(pose, buffers, RenderType.entityCutoutNoCull(texture), frameColor, null, distance < COATS_DISTANCE, light, OverlayTexture.NO_OVERLAY, over -> {
         });
     }
 
-    /** The paint with its finish over it, then {@code livery}, and then the trim and the wheels: all but the lights. */
-    private void coated(PoseStack pose, MultiBufferSource buffers, RenderType solid, int frameColor, boolean shines, int light, int overlay, Runnable livery) {
+    /** The paint with its finish over it, then a wrap and {@code livery}, and then the trim and the wheels: all but the lights. */
+    private void coated(PoseStack pose, MultiBufferSource buffers, RenderType solid, int frameColor, @Nullable Wrap wrap, boolean shines, int light, int overlay,
+            Consumer<MultiBufferSource> livery) {
         boolean coats = shines && PaintShine.isOn();
         glass.measure(model.shine);
         model.shine.begin(pose.last(), light);
         model.renderPaint(pose, model.shine.paint(buffers.getBuffer(solid)), light, overlay, frameColor);
+        MultiBufferSource onTop = com.reiko.cars.client.wrap.WrapLook.draw(wrap, model, pose, buffers, coats, light, overlay);
+        glass.measure(model.shine);
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (coats && model.wears(coat, frameColor)) {
                 model.renderPaint(pose, model.shine.coat(coat, buffers.getBuffer(coat.type)), light, overlay, frameColor);
             }
         }
-        livery.run();
+        livery.accept(onTop);
         glass.draw(buffers, solid, consumer -> model.renderTrim(pose, consumer, light, overlay));
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
             if (coats) {
@@ -687,6 +698,12 @@ public final class CustomLook {
      * of it as there'd be from {@code distance} away. */
     public void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, int light, int overlay, double distance,
             boolean onStands) {
+        draw(pose, buffers, build, frameColor, livery, null, light, overlay, distance, onStands);
+    }
+
+    /** The same, with {@code wrap} on it. */
+    void draw(PoseStack pose, MultiBufferSource buffers, Build build, int frameColor, Livery livery, @Nullable Wrap wrap, int light, int overlay, double distance,
+            boolean onStands) {
         model.prepare(build, frameColor, skin(livery), distance, onStands);
         model.park();
         model.pose(0.0F, 0.0F);
@@ -694,8 +711,8 @@ public final class CustomLook {
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
         RenderType solid = RenderType.entityCutoutNoCull(texture);
-        coated(pose, buffers, solid, frameColor, true, light, overlay,
-                () -> model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
+        coated(pose, buffers, solid, frameColor, wrap, true, light, overlay,
+                onTop -> model.renderLivery(pose, painted -> onTop.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
         glass.draw(buffers, solid, consumer -> {
             model.renderLights(pose, consumer, light, overlay);
             model.renderBeacons(true, pose, consumer, light, overlay);

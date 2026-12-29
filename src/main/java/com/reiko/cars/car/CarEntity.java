@@ -136,6 +136,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Integer> DATA_LIVERY = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<com.reiko.cars.badge.Badges> DATA_BADGES = SynchedEntityData.defineId(CarEntity.class,
             com.reiko.cars.registry.ModDataSerializers.BADGES);
+    private static final EntityDataAccessor<com.reiko.cars.wrap.Wrap> DATA_WRAP = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.WRAP);
     /** On a race or time trial: when the clock started (game time; -1 waiting to cross the line), 0 for none. */
     private static final EntityDataAccessor<Long> DATA_RACE_START = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
     /** On a race: lap, laps, checkpoint, checkpoints, place and racers, packed (see {@link com.reiko.cars.racing.RaceInfo}). */
@@ -348,6 +349,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_UPGRADES, 0);
         builder.define(DATA_LIVERY, 0);
         builder.define(DATA_BADGES, com.reiko.cars.badge.Badges.NONE);
+        builder.define(DATA_WRAP, com.reiko.cars.wrap.Wrap.BLANK);
         builder.define(DATA_RACE_START, 0L);
         builder.define(DATA_RACE_INFO, 0);
         builder.define(DATA_LADDER_START, -1L);
@@ -974,6 +976,22 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         entityData.set(DATA_BADGES, badges);
     }
 
+    /** The design somebody's drawn that's all over it; a blank one if there's none. */
+    public com.reiko.cars.wrap.Wrap wrap() {
+        return entityData.get(DATA_WRAP);
+    }
+
+    public void setWrap(com.reiko.cars.wrap.Wrap wrap) {
+        entityData.set(DATA_WRAP, wrap);
+    }
+
+    /** When this player saw its wrap put on, by its {@link #tickCount}. Client-side. */
+    public int wrappedAt() {
+        return wrappedAt;
+    }
+
+    private int wrappedAt = -1000;
+
     /** When its race clock started (game time), -1 waiting at the line, or 0 if it isn't racing. */
     public long raceStart() {
         return entityData.get(DATA_RACE_START);
@@ -1182,6 +1200,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
         super.onSyncedDataUpdated(data);
+        if (DATA_WRAP.equals(data) && tickCount > 5) {
+            wrappedAt = tickCount;
+        }
         if (DATA_CONDITION.equals(data) && Math.abs(getBbHeight() - getDimensions(getPose()).height()) > 0.01F) {
             refreshDimensions();
         }
@@ -1880,6 +1901,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (held.getItem() instanceof com.reiko.cars.badge.BadgeItem) {
             return com.reiko.cars.badge.BadgeItem.useOn(this, player, hand);
+        }
+        if (held.getItem() instanceof com.reiko.cars.wrap.WrapItem) {
+            return com.reiko.cars.wrap.WrapItem.useOn(this, player, hand);
         }
         InteractionResult keyed = CarKeys.useOn(this, player, hand);
         if (keyed != null) {
@@ -3475,6 +3499,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!badges().isNone()) {
             stack.set(ModDataComponents.BADGES.get(), badges());
         }
+        if (!wrap().isBlank()) {
+            stack.set(ModDataComponents.WRAP.get(), wrap());
+        }
         if (dirt() > 0.0F) {
             stack.set(ModDataComponents.DIRT.get(), dirt()); // and its dirt
         }
@@ -3559,6 +3586,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!badges().isNone()) {
             com.reiko.cars.badge.Badges.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, badges()).ifSuccess(saved -> tag.put("Badges", saved));
         }
+        if (!wrap().isBlank()) {
+            tag.putByteArray("Wrap", wrap().packed());
+        }
         if (dirt() > 0.0F) {
             tag.putFloat("Dirt", dirt());
         }
@@ -3641,6 +3671,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         entityData.set(DATA_LIVERY, tag.getInt("Livery"));
         setBadges(tag.contains("Badges") ? com.reiko.cars.badge.Badges.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Badges")).result()
                 .orElse(com.reiko.cars.badge.Badges.NONE) : com.reiko.cars.badge.Badges.NONE);
+        setWrap(com.reiko.cars.wrap.Wrap.unpacked(tag.getByteArray("Wrap")));
         setDirt(tag.getFloat("Dirt"));
         setSnow(tag.getFloat("Snow"));
         if (type.isFireTruck()) {

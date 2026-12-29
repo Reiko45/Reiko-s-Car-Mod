@@ -62,6 +62,8 @@ public final class ModNetwork {
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
         registrar.playToServer(BadgePlacePayload.TYPE, BadgePlacePayload.STREAM_CODEC, ModNetwork::handleBadgePlace);
+        registrar.playToServer(WrapDesignPayload.TYPE, WrapDesignPayload.STREAM_CODEC, ModNetwork::handleWrapDesign);
+        registrar.playToServer(WrapPlacePayload.TYPE, WrapPlacePayload.STREAM_CODEC, ModNetwork::handleWrapPlace);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
@@ -770,6 +772,18 @@ public final class ModNetwork {
     private static void handleBadgePlace(BadgePlacePayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
             com.reiko.cars.badge.BadgeItem.use(player, car, payload.at(), payload.off(), payload.hand());
+        }
+    }
+
+    private static void handleWrapDesign(WrapDesignPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.wrap.WrapItem.design(player, payload.hand(), payload.wrap());
+        }
+    }
+
+    private static void handleWrapPlace(WrapPlacePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
+            com.reiko.cars.wrap.WrapItem.use(player, car, payload.off(), payload.hand());
         }
     }
 

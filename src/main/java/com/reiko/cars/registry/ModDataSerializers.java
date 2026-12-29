@@ -26,8 +26,12 @@ public final class ModDataSerializers {
     /** How a custom car's wired up. */
     public static final EntityDataSerializer<com.reiko.cars.wiring.Wiring> WIRING = EntityDataSerializer.forValueType(com.reiko.cars.wiring.Wiring.STREAM_CODEC);
 
+    /** The wrap on a car. */
+    public static final EntityDataSerializer<com.reiko.cars.wrap.Wrap> WRAP = EntityDataSerializer.forValueType(com.reiko.cars.wrap.Wrap.STREAM_CODEC);
+
     static {
         SERIALIZERS.register("wiring", () -> WIRING);
+        SERIALIZERS.register("wrap", () -> WRAP);
         SERIALIZERS.register("badges", () -> BADGES);
         SERIALIZERS.register("winch_hook", () -> WINCH_HOOK);
         SERIALIZERS.register("custom_build", () -> BUILD);

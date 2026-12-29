@@ -940,6 +940,23 @@ entry('custom', 'badges', 'Your Own Badge', 'reikocars:badge', [
          'any server. They press $(l)Paste$() on a blank one\'s screen.$(br2)Badges stay on when a car\'s picked up or sold. Construction '
          'machines take none.'),
 ], sort=8)
+entry('custom', 'wraps', 'Your Own Wrap', 'reikocars:car_wrap', [
+    text(f'A $(item)Car Wrap$() is vinyl for a whole car, with whatever you draw on it. It goes over the paint of any car, truck or motorcycle.$(br2)'
+         f'Click {USE} in the air, or on a car, with blank wraps to draw on them. The car\'s right there to draw on: drag beside it to turn it, and '
+         'use the wheel to get closer.'),
+    craft('car_wrap'),
+    image('wrap_screen', 'Two colors at a time, one on each mouse button.'),
+    text('$(l)Left$(), $(l)Right$(), $(l)Top$(), $(l)Front$() and $(l)Back$() show every pixel of one side. Pixels that miss this car\'s bodywork are '
+         'faint: other cars may have some there.$(br2)There are 16 patterns, 24 emblems and your own words to stamp on, and pictures: '
+         'drop a PNG or a JPG on the window.'),
+    text(f'$(l)Putting it on:$() click {USE} on the car, or press $(l)Put on$() on the screen. Hold {K("key.sneak")} to take one off. You get it '
+         'back.$(br2)$(l)Colors:$() the sliders mix color 1, and change it everywhere it\'s used. $(l)Finish$() makes the whole wrap matte, metallic or '
+         'even chrome.'),
+    image('wrap_cars', 'Flames, stripes and a tiger.'),
+    text('$(l)Copies:$() craft a wrap with blank ones.$(br2)$(l)Sharing:$() press $(l)Copy$() on its screen and send the text to a friend, on '
+         'any server. They press $(l)Paste$() on a blank one\'s screen.$(br2)Wraps stay on when a car\'s picked up or sold. Rusty parts and '
+         'construction machines take none.'),
+], sort=9)
 
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
     text('A car will drive with loose bolts, as long as its engine, steering and other works are tight. The rest $(l)rattles$(), and '

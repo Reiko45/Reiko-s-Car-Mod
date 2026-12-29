@@ -59,6 +59,10 @@ public final class ModItems {
     public static final DeferredItem<com.reiko.cars.badge.BadgeItem> BADGE = ITEMS.register("badge",
             () -> new com.reiko.cars.badge.BadgeItem(new Item.Properties()));
 
+    /** A design a player's drawn to go all over a car; or a blank one, to draw it on. */
+    public static final DeferredItem<com.reiko.cars.wrap.WrapItem> CAR_WRAP = ITEMS.register("car_wrap",
+            () -> new com.reiko.cars.wrap.WrapItem(new Item.Properties().stacksTo(16)));
+
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
             CUSTOM_PARTS.put(part, ITEMS.register(part.id(),

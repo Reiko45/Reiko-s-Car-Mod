@@ -3,6 +3,9 @@ package com.reiko.cars.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.client.paint.PaintShine;
+import com.reiko.cars.client.wrap.WrapMap;
+import com.reiko.cars.client.wrap.WrapSkin;
+import com.reiko.cars.client.wrap.WrapSkins;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.model.geom.ModelPart;
@@ -85,6 +88,10 @@ public class CarModel {
     private final List<ModelPart> details;
     /** What its paint's finish does to it. */
     public final PaintShine shine = new PaintShine();
+    /** The wraps players have drawn for cars of its shape; null if it takes none. */
+    @Nullable
+    public WrapSkins wraps;
+    private boolean near = true;
     /** A construction machine's moving parts, or null for anything else. */
     @Nullable
     private final MachineModel machine;
@@ -158,6 +165,7 @@ public class CarModel {
 
     /** Whether to draw the small parts too: they're about half of a model's faces, and lost to the eye from far away. */
     public void showDetail(boolean near) {
+        this.near = near;
         for (ModelPart part : details) {
             part.visible = near;
         }
@@ -373,6 +381,44 @@ public class CarModel {
     /** What's painted over that, from a texture of its own: only on a custom car (the others' stripes and numbers are drawn on top). */
     public void renderLivery(PoseStack poseStack, java.util.function.Function<net.minecraft.resources.ResourceLocation, VertexConsumer> textured, int light,
             int overlay) {
+    }
+
+    /** One of its painted faces: what it's on ({@link WrapMap#BODY} or {@link WrapMap#HOOD}), and its corners as they're drawn, eight numbers each. */
+    public interface EachFace {
+        void face(WrapMap.Group group, float[] corners);
+    }
+
+    /** Goes over its paintwork, face by face, with its hood shut. */
+    public void eachPaintedFace(EachFace each) {
+        float up = hood == null ? 0.0F : hood.xRot;
+        if (hood != null) {
+            hood.xRot = 0.0F;
+        }
+        body.visit(new PoseStack(), (pose, path, index, cube) -> {
+            WrapMap.Group group = new WrapMap.Group(path.contains("hood") ? WrapMap.HOOD : WrapMap.BODY, path.contains("detail"));
+            cube.compile(pose, new FaceReader(corners -> each.face(group, corners)), 0, 0, -1);
+        });
+        if (hood != null) {
+            hood.xRot = up;
+        }
+    }
+
+    /** A wrap over the paintwork, as far back as {@code upTo} (in blocks). */
+    public void renderWrap(WrapSkin skin, PoseStack poseStack, VertexConsumer consumer, float upTo, int light, int overlay) {
+        for (WrapMap.Group group : skin.groups()) {
+            if (group.detail() && !near) {
+                continue;
+            }
+            poseStack.pushPose();
+            if (group.on() == WrapMap.HOOD && hood != null) {
+                body.translateAndRotate(poseStack);
+                poseStack.translate(hood.x / 16.0F, hood.y / 16.0F, hood.z / 16.0F);
+                poseStack.mulPose(com.mojang.math.Axis.XP.rotation(hood.xRot));
+                poseStack.translate(-(body.x + hood.x) / 16.0F, -(body.y + hood.y) / 16.0F, -(body.z + hood.z) / 16.0F);
+            }
+            skin.draw(group, poseStack.last(), consumer, upTo, light, overlay);
+            poseStack.popPose();
+        }
     }
 
     /** The paintwork, tinted {@code color} (ARGB). */
