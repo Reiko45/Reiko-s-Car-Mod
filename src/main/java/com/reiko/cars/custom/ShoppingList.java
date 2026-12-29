@@ -109,12 +109,12 @@ public record ShoppingList(List<Line> lines) {
         int fitted = satisfies(there, wanted) ? 1 : 0;
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
-            if (line.part == wanted.part() && line.grade == wanted.grade()) {
+            if (line.part == wanted.part().plain() && line.grade == wanted.grade()) {
                 lines.set(i, new Line(line.part, line.frame, line.grade, line.needed + 1, line.fitted + fitted, 0));
                 return;
             }
         }
-        lines.add(new Line(wanted.part(), frame, wanted.grade(), 1, fitted, 0));
+        lines.add(new Line(wanted.part().plain(), frame, wanted.grade(), 1, fitted, 0));
     }
 
     /** {@code stack}, and if it's an engine built by hand, what's in it. */
@@ -134,7 +134,7 @@ public record ShoppingList(List<Line> lines) {
 
     /** Whether what's fitted will do: the same part, made as well or better. */
     private static boolean satisfies(@Nullable Fitted fitted, Fitted wanted) {
-        return fitted != null && fitted.part() == wanted.part() && fitted.grade().ordinal() >= wanted.grade().ordinal();
+        return fitted != null && fitted.part().plain() == wanted.part().plain() && fitted.grade().ordinal() >= wanted.grade().ordinal();
     }
 
     /** The same, with what's still to be made at the top. */

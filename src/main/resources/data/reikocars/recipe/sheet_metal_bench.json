@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    }
+  },
+  "pattern": [
+    "IAG",
+    "BBB",
+    "I I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:sheet_metal_bench"
+  }
+}

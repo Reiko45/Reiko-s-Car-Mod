@@ -241,6 +241,9 @@ def pictures(id, whole=False):
         return lettering(id)
     if id.startswith("underglow"):
         return underglow(id)
+    if id in ("hood_handmade", "fenders_handmade"):
+        import custom_sheet
+        return drawn(custom_sheet.sample(id), id, VIEWS["hood" if id[0] == "h" else "fenders"])
     m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom

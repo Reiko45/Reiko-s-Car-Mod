@@ -560,6 +560,12 @@ public final class Assembly {
         car.workLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
+    /** Whether what's in {@code slot} has been shaped by hand, and isn't still flat. */
+    private static boolean isWorked(Build build, PartSlot slot) {
+        Fitted fitted = build.get(slot);
+        return fitted != null && fitted.shape() != null && !fitted.shape().strokes.isEmpty();
+    }
+
     /** Puts the part in {@code held} on it, using it up: finger tight, or done up tight in creative. */
     public static boolean fit(Player player, Workpiece car, ItemStack held, PartSlot slot) {
         CustomPart part = CustomPartItem.of(held);
@@ -583,6 +589,9 @@ public final class Assembly {
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer builder) {
             com.reiko.cars.advancement.CarAdvancements.award(builder, "first_part");
+            if (isWorked(car.build(), PartSlot.HOOD) && isWorked(car.build(), PartSlot.FENDERS)) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "one_of_one");
+            }
             if (fitted.craft().maker().equals(player.getGameProfile().getName())) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "own_work");
             }

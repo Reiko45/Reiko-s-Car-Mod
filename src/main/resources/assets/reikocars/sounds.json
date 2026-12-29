@@ -872,5 +872,32 @@
       }
     ],
     "subtitle": "subtitles.reikocars.service.check_engine"
+  },
+  "sheet.roll": {
+    "sounds": [
+      {
+        "name": "reikocars:sheet_roll",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.sheet.roll"
+  },
+  "sheet.snip": {
+    "sounds": [
+      {
+        "name": "reikocars:sheet_snip",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.sheet.snip"
+  },
+  "sheet.press": {
+    "sounds": [
+      {
+        "name": "reikocars:sheet_press",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.sheet.press"
   }
 }

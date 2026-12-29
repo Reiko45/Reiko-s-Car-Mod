@@ -43,6 +43,10 @@ public final class PartMesh {
 
     public final String part;
     public final String model;
+    private final String name;
+    /** What it was worked into, for what's made at a Sheet Metal Bench: that shows in its picture (see {@link SheetMesh}). */
+    @Nullable
+    com.reiko.cars.sheet.PanelShape shape;
     /** The picture's size, in texels. */
     public final int sheetWidth;
     public final int sheetHeight;
@@ -72,6 +76,7 @@ public final class PartMesh {
     public final float[] plate;
 
     private PartMesh(String part, String model, DataInputStream in) throws IOException {
+        this.name = part + "/" + model;
         this.part = part;
         this.model = model;
         this.sheetWidth = in.readUnsignedShort();
@@ -125,7 +130,8 @@ public final class PartMesh {
     }
 
     /** One that's {@code like} another, with its picture, but {@code made} differently. */
-    private PartMesh(PartMesh like, Maker made, @Nullable float[] plate) {
+    private PartMesh(PartMesh like, Maker made, @Nullable float[] plate, String name) {
+        this.name = name;
         this.part = like.part;
         this.model = like.model;
         this.sheetWidth = like.sheetWidth;
@@ -137,6 +143,7 @@ public final class PartMesh {
         this.bones = java.util.Arrays.copyOf(made.bones, faces);
         this.flags = java.util.Arrays.copyOf(made.flags, faces);
         this.painted = like.painted;
+        this.shape = like.shape;
         this.plate = plate;
         for (int i = 0; i < corners.length; i++) {
             min[i % 3] = Math.min(min[i % 3], corners[i]);
@@ -182,9 +189,14 @@ public final class PartMesh {
 
         /** Done with the four corners of one that's as face {@code face} of {@code of} is, which looked along {@code x}, {@code y}, {@code z}. */
         void face(PartMesh of, int face, float x, float y, float z) {
+            face(of.bones[face], of.flags[face], x, y, z);
+        }
+
+        /** Done with the four corners of one on {@code bone}, by its number in the files, that's looking more or less along {@code x}, {@code y}, {@code z}. */
+        void face(int bone, int flag, float x, float y, float z) {
             corner = 0;
-            bones[faces] = of.bones[face];
-            flags[faces] = of.flags[face];
+            bones[faces] = (byte) bone;
+            flags[faces] = (byte) flag;
             // The way it looks now, by its corners, unless it's too thin to say.
             int i = faces * 12;
             float ax = corners[i + 6] - corners[i];
@@ -210,7 +222,12 @@ public final class PartMesh {
         }
 
         PartMesh make(@Nullable float[] plate) {
-            return new PartMesh(like, this, plate);
+            return new PartMesh(like, this, plate, like.toString());
+        }
+
+        /** The same, under a name of its own: another shape of the part has the same picture, but isn't the same. */
+        PartMesh make(@Nullable float[] plate, String name) {
+            return new PartMesh(like, this, plate, name);
         }
     }
 
@@ -232,6 +249,11 @@ public final class PartMesh {
 
     private static String folder() {
         return "/assets/" + ReikoCars.MODID + "/custom/";
+    }
+
+    @Nullable
+    public com.reiko.cars.sheet.PanelShape shape() {
+        return shape;
     }
 
     /** Where its picture is among the mod's assets. */
@@ -288,6 +310,6 @@ public final class PartMesh {
 
     @Override
     public String toString() {
-        return part + "/" + model;
+        return name;
     }
 }

@@ -198,6 +198,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.interior.Upholstery>> UPHOLSTERY = COMPONENTS.registerComponentType("upholstery",
             builder -> builder.persistent(com.reiko.cars.interior.Upholstery.CODEC).networkSynchronized(com.reiko.cars.interior.Upholstery.STREAM_CODEC));
 
+    /** What a panel made at a Sheet Metal Bench has been worked into. */
+    public static final Supplier<DataComponentType<com.reiko.cars.sheet.PanelShape>> PANEL_SHAPE = COMPONENTS.registerComponentType("panel_shape",
+            builder -> builder.persistent(com.reiko.cars.sheet.PanelShape.CODEC).networkSynchronized(com.reiko.cars.sheet.PanelShape.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

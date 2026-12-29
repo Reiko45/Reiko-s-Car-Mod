@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:sheet_metal_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.from_a_flat_sheet.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.from_a_flat_sheet.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "panel_shaped": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "panel_shaped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "panel_shaped"
+    ]
+  ]
+}

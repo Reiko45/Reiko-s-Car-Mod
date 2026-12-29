@@ -435,12 +435,14 @@ PARTS |= {
     "hood_louvered": ("Louvered Hood", 15, "5 iron", dict(cool=.10), "Rows of slots, pressed by hand."),
     "hood_cutout": ("Cutout Hood", 11, "4 iron", dict(cool=.08, room=99), "A hole for whatever won't fit under it."),
     "hood_carbon": ("Carbon Hood", 6, "2 iron, 5 coal", dict(cool=.05), "Weighs less than your lunch."),
+    "hood_handmade": ("Hand-Shaped Hood", 16, "4 iron", dict(), "Worked out of a flat sheet at the Sheet Metal Bench. There isn't another."),
     "fenders_smooth": ("Smooth Fenders", 18, "6 iron", dict(), "Front and back, both sides."),
     "fenders_flared": ("Flared Fenders", 20, "7 iron", dict(drag=.01), "Lips pulled out over the tires."),
     "fenders_wide": ("Wide-Body Fenders", 22, "8 iron, 4 nugget", dict(drag=.02, turn=.02), "Bolted-on boxes. Wide is good."),
     "fenders_vented": ("Vented Fenders", 17, "7 iron, 1 bars", dict(cool=.03), "Slots behind the wheels."),
     "fenders_pontoon": ("Pontoon Fenders", 28, "9 iron", dict(drag=.03), "Big round ones, a shape of their own."),
     "fenders_cycle": ("Cycle Fenders", 8, "4 iron", dict(drag=.01), "A strip over each wheel, and nothing else."),
+    "fenders_handmade": ("Hand-Shaped Fenders", 18, "6 iron", dict(), "Worked out of flat sheets at the Sheet Metal Bench, front and back."),
     "fenders_clad": ("Clad Fenders", 21, "6 iron, 3 slime", dict(armor=.03), "Black plastic along the edges, for scrapes."),
     "windshield_clear": ("Clear Windshield", 14, "4 glass, 1 iron", dict(drag=-.05), "Keeps the flies off."),
     "windshield_tinted": ("Tinted Windshield", 14, "4 glass, 1 iron, 1 black", dict(drag=-.05), "Dark glass, front, sides and back."),
@@ -1157,6 +1159,9 @@ def cover(id):
     """What it comes covered in: its own, or what its kind of part does."""
     return COVERS.get(id) or COVERS.get("_".join(id.split("_")[:2])) or COVERS.get(id.split("_")[0]) or COVERS["seat_cloth"]
 
+
+# What isn't made at the Parts Bench: there's another place for it.
+ELSEWHERE = ("hood_handmade", "fenders_handmade")
 
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)

@@ -88,7 +88,8 @@ def main():
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
         table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) else {}))
-        write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
+        if id not in P.ELSEWHERE:
+            write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
             write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))

@@ -811,7 +811,8 @@ public final class Layout {
 
     private static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
         int wheel = slot == null ? -1 : slot.corner();
-        return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
+        PartMesh mesh = fitted != null && fitted.shape() != null ? SheetMesh.of(fitted.shape(), part, place.model()) : PartMesh.of(part, place.model());
+        return new Piece(slot, slot, fitted, mesh, place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
     }
 

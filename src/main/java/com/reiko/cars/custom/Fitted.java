@@ -6,6 +6,9 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.sheet.Panel;
+import com.reiko.cars.sheet.PanelShape;
+import com.reiko.cars.sheet.SheetMetal;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +22,11 @@ import org.jetbrains.annotations.Nullable;
  * A part on a car: how well it's made, how many of its bolts are tight, its paint (a {@link Paint}, for the parts that take any), and how rusty
  * it is (see {@link Rust}). An engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a
  * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}). One made by hand in a machine shop has its
- * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in.
+ * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in. A panel made at a Sheet Metal Bench has the
+ * {@code shape} it was worked into, and its part's numbers are that shape's own.
  */
-public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover) {
+public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover,
+        @Nullable PanelShape shape) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
@@ -52,9 +57,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                     : java.util.Optional.of(fitted.inside)),
             Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting),
             Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft),
-            Upholstery.CODEC.optionalFieldOf("cover").forGetter(fitted -> java.util.Optional.ofNullable(fitted.cover))
-    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover) ->
-            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null))));
+            Upholstery.CODEC.optionalFieldOf("cover").forGetter(fitted -> java.util.Optional.ofNullable(fitted.cover)),
+            PanelShape.CODEC.optionalFieldOf("shape").forGetter(fitted -> java.util.Optional.ofNullable(fitted.shape))
+    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover, shape) ->
+            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null), shape.orElse(null))));
 
     static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of(Fitted::write, buffer -> read(buffer, Build.EMPTY, 0));
 
@@ -83,20 +89,29 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                 Upholstery.STREAM_CODEC.encode(buffer, fitted.cover);
             }
         }
+        if (fitted.shape != null) { // (whatever's made to a shape always has one)
+            PanelShape.STREAM_CODEC.encode(buffer, fitted.shape);
+        }
     }
 
     private static Fitted read(ByteBuf buffer, Build inside, int setting) {
         CustomPart part = CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1));
         return new Fitted(part, Grade.STREAM_CODEC.decode(buffer), VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), buffer.readByte(), inside, setting,
-                buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null);
+                buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null,
+                Panel.of(part) != null ? PanelShape.STREAM_CODEC.decode(buffer) : null);
     }
 
     public Fitted {
         bolts = Mth.clamp(bolts, 0, part.kind().bolts);
         color = part.isLight() ? Paint.rgb(color) : Paint.tidy(color); // (a light has no finish)
+        Panel panel = Panel.of(part);
+        shape = panel == null ? null : shape == null || shape.panel != panel ? PanelShape.of(panel, SheetMetal.STEEL, List.of()) : shape;
+        if (shape != null) {
+            part = shape.tailored(part);
+        }
         if (!part.kind().graded) {
             grade = Grade.STOCK;
-            craft = Craft.NONE;
+            craft = shape == null ? Craft.NONE : craft;
         }
         // (Tires don't: what's left of them is in the car's condition.)
         rust = part.kind() == PartKind.TIRE ? Rust.CLEAN : Rust.clamp(rust);
@@ -110,7 +125,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft) {
-        this(part, grade, bolts, color, rust, inside, setting, craft, null);
+        this(part, grade, bolts, color, rust, inside, setting, craft, null, null);
     }
 
     /** A clean one, with nothing in it. */
@@ -161,15 +176,15 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     public Fitted withRust(int rust) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     /** With no more rust than {@code most} on it, or on anything in it. */
@@ -183,20 +198,25 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withInside(Build inside) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     public Fitted withSetting(int setting) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     public Fitted withCraft(Craft craft) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     /** Covered in {@code cover}; null for what it came in. */
     public Fitted withCover(@Nullable Upholstery cover) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
+    }
+
+    /** Worked into {@code shape}; only for what's made at a Sheet Metal Bench. */
+    public Fitted withShape(@Nullable PanelShape shape) {
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, shape);
     }
 
     /** What it's covered in: what somebody's sewn for it, or what it came in; or null if it isn't upholstered at all. */

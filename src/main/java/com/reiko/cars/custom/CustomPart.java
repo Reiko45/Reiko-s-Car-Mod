@@ -36,6 +36,11 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return Component.translatable("item.reikocars." + id + ".about");
     }
 
+    /** It as the list of parts has it: one that's been made to a shape has numbers of its own (see {@link com.reiko.cars.sheet.PanelShape}). */
+    public CustomPart plain() {
+        return CustomParts.ALL.get(index);
+    }
+
     public boolean is(String other) {
         return id.equals(other);
     }

@@ -199,6 +199,9 @@ public final class CustomLook {
             if (slot.kind == PartKind.SUSPENSION && fitted.setting() != 0) {
                 key.add(-100 - fitted.setting()); // how high it rides
             }
+            if (fitted.shape() != null) {
+                key.add(-3_000_000 - fitted.shape().number);
+            }
             Upholstery cover = fitted.cover();
             if (cover != null) {
                 key.add(-2_000_000 - (cover.fabric().ordinal() | cover.stitch().ordinal() << 4));
@@ -245,6 +248,7 @@ public final class CustomLook {
         PICTURES.clear();
         CustomCarIcons.forgetAll();
         com.reiko.cars.client.interior.Dressed.forgetAll();
+        com.reiko.cars.client.sheet.PanelSkins.forgetAll();
     }
 
     private void close() {
@@ -426,6 +430,9 @@ public final class CustomLook {
             int[] map = fitted == null || fitted.covering() == null ? null : Tailor.map(mesh.picture());
             if (map != null) {
                 picture = new Picture(picture.width, picture.height, Tailor.dress(picture.texels, map, fitted.covering()));
+            }
+            if (mesh.shape() != null) {
+                picture = new Picture(picture.width, picture.height, com.reiko.cars.client.sheet.PanelPaint.on(mesh, picture.width, picture.height, picture.texels));
             }
             PICTURES.put(name, new SoftReference<>(picture));
         }

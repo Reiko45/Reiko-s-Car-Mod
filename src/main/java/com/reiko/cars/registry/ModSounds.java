@@ -58,6 +58,10 @@ public final class ModSounds {
     /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
     public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
     public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");
+    /** A Sheet Metal Bench's: metal between two wheels, cut, and pressed. */
+    public static final Supplier<SoundEvent> SHEET_ROLL = register("sheet.roll");
+    public static final Supplier<SoundEvent> SHEET_SNIP = register("sheet.snip");
+    public static final Supplier<SoundEvent> SHEET_PRESS = register("sheet.press");
     public static final Supplier<SoundEvent> SIGNAL_TICK = register("car.signal_tick");
     public static final Supplier<SoundEvent> SIGNAL_TOCK = register("car.signal_tock");
     public static final Supplier<SoundEvent> ALARM = register("car.alarm");
