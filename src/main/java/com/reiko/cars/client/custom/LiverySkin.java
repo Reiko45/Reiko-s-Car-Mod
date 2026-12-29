@@ -4,13 +4,16 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -35,6 +38,8 @@ final class LiverySkin {
     final ResourceLocation texture;
     /** The faces with some on them: those always drawn, and those only drawn close to. */
     final CustomCarModel.Faces[] faces = {new CustomCarModel.Faces(), new CustomCarModel.Faces()};
+    /** The same, for what's on something that opens. */
+    final Map<Leaf, CustomCarModel.Faces[]> leaves = new LinkedHashMap<>();
     /** The ones that turn with a motorcycle's bars. */
     final CustomCarModel.Faces turning = new CustomCarModel.Faces();
 
@@ -69,7 +74,7 @@ final class LiverySkin {
                 boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN; // paint won't stick to it
                 for (int face = 0; face < piece.mesh.faces; face++) {
                     boolean painted = piece.mesh.bone(face) == PartMesh.BODY && !rusty;
-                    if ((painted || livery.number() > 0 && Math.abs(piece.normalX(face)) > 0.6F) && (layout.covered || !piece.mesh.isUpper(face))) {
+                    if ((painted || livery.number() > 0 && Math.abs(piece.normalX(face)) > 0.6F) && !layout.hides(piece, face)) {
                         Patch patch = patch(layout, piece, face, sheets.of(piece.mesh, piece.fitted, CustomLook.finish(Rust.CLEAN, piece, piece.mesh.bone(face))));
                         if (patch != null) {
                             (painted ? patches : trim).add(patch);
@@ -132,7 +137,14 @@ final class LiverySkin {
                 CustomCarModel.vertex(face, c, corner[0], corner[1], corner[2], (left + patch.uv[c * 2] - patch.left) / WIDTH,
                         (top + patch.uv[c * 2 + 1] - patch.top) / height, piece.normalX(patch.face), piece.normalY(patch.face), piece.normalZ(patch.face), false);
             }
-            (piece.isTurning() ? turning : faces[piece.mesh.isDetail(patch.face) ? 1 : 0]).add(face, 0);
+            Leaf leaf = layout.leaf(piece, patch.face);
+            CustomCarModel.Faces[] on = leaf == null ? faces : leaves.computeIfAbsent(leaf, it -> new CustomCarModel.Faces[] {new CustomCarModel.Faces(), new CustomCarModel.Faces()});
+            (piece.isTurning() ? turning : on[piece.mesh.isDetail(patch.face) ? 1 : 0]).add(face, 0);
+        }
+        for (CustomCarModel.Faces[] on : leaves.values()) {
+            for (CustomCarModel.Faces each : on) {
+                each.trim();
+            }
         }
         for (CustomCarModel.Faces each : faces) {
             each.trim();
