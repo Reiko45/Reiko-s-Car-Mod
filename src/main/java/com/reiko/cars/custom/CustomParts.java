@@ -85,7 +85,7 @@ public final class CustomParts {
     }
 
     /** One of the mod's own lists, {@code data/reikocars/custom/<name>.json}. */
-    static JsonElement json(String name) {
+    public static JsonElement json(String name) {
         try (InputStream in = open("/data/reikocars/custom/" + name + ".json")) {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (IOException e) {

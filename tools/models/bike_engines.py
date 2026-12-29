@@ -57,7 +57,7 @@ def crankcase(m, e, w, y1, mat, cover, r=1.9):
 def plug(m, x, y, z, ax=1, s=1):
     d = np.eye(3)[ax] * s
     p = np.array((x, y, z), float)
-    m.rod("trim", p, p + d * 0.7, 0.2, M.flat((236, 236, 232), 0.03), "spark_plug")
+    m.rod("leaf_trim", p, p + d * 0.7, 0.2, M.flat((236, 236, 232), 0.03), "spark_plug")
 
 
 # ---------------------------------------------------------------- engines

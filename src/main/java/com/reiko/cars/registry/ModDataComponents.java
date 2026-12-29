@@ -134,6 +134,14 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.wiring.Wiring>> WIRING = COMPONENTS.registerComponentType("wiring",
             builder -> builder.persistent(com.reiko.cars.wiring.Wiring.CODEC).networkSynchronized(com.reiko.cars.wiring.Wiring.STREAM_CODEC).cacheEncoding());
 
+    /** What's worn or gone wrong with a picked-up custom car, or with a part that's come off one, besides its {@link #PART_CONDITION}. */
+    public static final Supplier<DataComponentType<com.reiko.cars.service.Service>> SERVICE = COMPONENTS.registerComponentType("service",
+            builder -> builder.persistent(com.reiko.cars.service.Service.CODEC).networkSynchronized(com.reiko.cars.service.Service.STREAM_CODEC).cacheEncoding());
+    /** What a spark plug that's come out of an engine looks like. */
+    public static final Supplier<DataComponentType<com.reiko.cars.service.PlugLook>> PLUG_LOOK = COMPONENTS.registerComponentType("plug_look",
+            builder -> builder.persistent(com.reiko.cars.service.PlugLook.CODEC).networkSynchronized(ByteBufCodecs.VAR_INT.map(
+                    i -> com.reiko.cars.service.PlugLook.ALL[Math.floorMod(i, com.reiko.cars.service.PlugLook.ALL.length)], com.reiko.cars.service.PlugLook::ordinal)));
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

@@ -21,7 +21,11 @@ public final class Leaf {
         /** The trunk of a car whose sound system's being shown off, with the subwoofer coming up out of it; and how far out its cones are. */
         TRUNK, CONES,
         /** A bus's stop arm: out while people get on and off. */
-        STOP_ARM;
+        STOP_ARM,
+        /** The hood. */
+        HOOD,
+        /** Not so much open as gone: an engine's belt, once it's snapped; and its plugs, which in a car can come out one by one, so they're drawn one by one there. */
+        BELT, PLUGS;
 
         public static final Opens[] ALL = values();
 
@@ -50,6 +54,9 @@ public final class Leaf {
     public interface Motion {
         void move(float open, Matrix4f pose);
     }
+
+    /** How far a hood goes up, in degrees. */
+    public static final float HOOD_UP = 52.0F;
 
     public final Opens what;
     /** What it's on, or null for the body. */

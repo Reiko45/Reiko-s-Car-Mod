@@ -18,7 +18,7 @@ public record DynoRun(String car, float redline, float idle, float[] power, int 
     /** What {@code car} makes, as it is now, if nothing breaks. */
     public static DynoRun of(CustomCar car) {
         BuildStats stats = car.stats();
-        double worn = car.condition().power();
+        double worn = car.condition().power() * car.symptoms().power;
         double through = stats.horsepower <= 0.0 ? 0.0 : stats.wheelPower / Math.min(stats.horsepower, stats.passes); // less the drivetrain's share
         float[] power = new float[POINTS];
         for (int i = 0; i < POINTS; i++) {

@@ -32,7 +32,14 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static final double RESTORED = 1.15;
 
     public static Worth of(CustomCar car) {
-        return of(car.carType(), car.build(), car.frameRust(), car.past() == Past.RESTORED, car.condition(), car.dirt());
+        return of(car.carType(), car.build(), car.frameRust(), car.past() == Past.RESTORED, car.condition(), car.dirt()).lit(car.service().isLit());
+    }
+
+    /** What a check engine light that's on takes off: nobody pays full price for one of those. */
+    private static final double LIT = 0.05;
+
+    private Worth lit(boolean is) {
+        return !is ? this : new Worth(parts, wear - Math.round(total() * LIT), build, dirt);
     }
 
     public static Worth of(CarType frame, Build build, CarCondition condition, float dirt) {

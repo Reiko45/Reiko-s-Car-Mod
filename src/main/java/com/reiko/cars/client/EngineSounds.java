@@ -55,7 +55,7 @@ public final class EngineSounds {
         Playing(CustomCar car, ExhaustNote note, EngineVoices.Loops loops) {
             this.car = car;
             this.note = note;
-            this.voice = note.voice;
+            this.voice = car.voice();
             this.loops = loops;
         }
 
@@ -148,7 +148,7 @@ public final class EngineSounds {
         boolean silent = minecraft.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.NEUTRAL) <= 0.0F
                 || minecraft.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER) <= 0.0F;
         List<CustomCar> near = CarsClientConfig.builtEngines() && !silent ? new ArrayList<>(minecraft.level.getEntitiesOfClass(CustomCar.class,
-                minecraft.player.getBoundingBox().inflate(FARTHEST), car -> car.isEngineRunning() && !car.isSilent() && car.note().voice != null)) : new ArrayList<>();
+                minecraft.player.getBoundingBox().inflate(FARTHEST), car -> car.isEngineRunning() && !car.isSilent() && car.voice() != null)) : new ArrayList<>();
         near.sort(Comparator.comparingDouble(minecraft.player::distanceToSqr));
         if (near.size() > MOST) {
             near.subList(MOST, near.size()).clear();
@@ -156,7 +156,7 @@ public final class EngineSounds {
         for (Playing playing : List.copyOf(PLAYING.values())) {
             boolean stays = near.contains(playing.car) || !silent && !playing.car.isEngineRunning();
             boolean heard = playing.layers.stream().allMatch(minecraft.getSoundManager()::isActive);
-            if (!stays || !playing.voice.equals(playing.car.note().voice) || playing.note.loudness != playing.car.note().loudness
+            if (!stays || !playing.voice.equals(playing.car.voice()) || playing.note.loudness != playing.car.note().loudness
                     || playing.age > 40 && !heard) {
                 retire(playing); // it's changed, or been cut off
             }
@@ -166,7 +166,7 @@ public final class EngineSounds {
                 continue;
             }
             ExhaustNote note = car.note();
-            EngineVoices.Loops loops = EngineVoices.of(note.voice);
+            EngineVoices.Loops loops = EngineVoices.of(car.voice());
             if (loops != null) {
                 Playing playing = new Playing(car, note, loops);
                 PLAYING.put(car, playing);

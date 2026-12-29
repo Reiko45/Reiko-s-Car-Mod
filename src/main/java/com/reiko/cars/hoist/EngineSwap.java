@@ -19,8 +19,14 @@ import org.jetbrains.annotations.Nullable;
  * What can hang from an Engine Hoist, and getting it in and out of cars: an engine with everything that's bolted to it still on, as
  * the {@link Build} of {@link FrameKind#HOIST}, and how worn the engine is.
  */
-public record EngineSwap(Build load, float condition) {
+public record EngineSwap(Build load, float condition, com.reiko.cars.service.Service service) {
     public static final EngineSwap NOTHING = new EngineSwap(Build.EMPTY, 1.0F);
+
+    /** One that's been serviced from top to bottom. */
+    public EngineSwap(Build load, float condition) {
+        this(load, condition, com.reiko.cars.service.Service.NEW);
+    }
+
     /** What comes out with an engine, if it's on it. */
     public static final List<PartSlot> ON_ENGINE = List.of(PartSlot.INTAKE, PartSlot.BOOST, PartSlot.IGNITION, PartSlot.ALTERNATOR, PartSlot.TRANSMISSION);
 
@@ -32,7 +38,8 @@ public record EngineSwap(Build load, float condition) {
     public static EngineSwap of(ItemStack stack) {
         CustomPart part = CustomPartItem.of(stack);
         return part == null || !FrameKind.HOIST.takes(PartSlot.ENGINE, part) ? NOTHING
-                : new EngineSwap(Build.EMPTY.with(PartSlot.ENGINE, CustomPartItem.fitted(stack, 0)), stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F));
+                : new EngineSwap(Build.EMPTY.with(PartSlot.ENGINE, CustomPartItem.fitted(stack, 0)), stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F),
+                        stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW));
     }
 
     /** The engine by itself, as an item. */
@@ -40,6 +47,9 @@ public record EngineSwap(Build load, float condition) {
         ItemStack stack = CustomPartItem.stack(load.get(PartSlot.ENGINE));
         if (condition < 0.995F) {
             stack.set(ModDataComponents.PART_CONDITION.get(), Math.round(condition * 100.0F) / 100.0F);
+        }
+        if (!service.isNew()) {
+            stack.set(ModDataComponents.SERVICE.get(), service);
         }
         return stack;
     }
@@ -103,8 +113,8 @@ public record EngineSwap(Build load, float condition) {
         }
         Fitted engine = rest.get(PartSlot.ENGINE);
         car.setBuild(rest);
-        float worn = of(car.takeOff(PartSlot.ENGINE).getFirst()).condition;
-        return new EngineSwap(load.with(PartSlot.ENGINE, engine), worn);
+        EngineSwap out = of(car.takeOff(PartSlot.ENGINE).getFirst());
+        return new EngineSwap(load.with(PartSlot.ENGINE, engine), out.condition, out.service);
     }
 
     // ---- and into one ----

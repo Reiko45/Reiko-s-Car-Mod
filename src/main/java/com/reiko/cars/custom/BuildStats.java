@@ -77,6 +77,8 @@ public final class BuildStats {
     /** What the battery holds, and what the alternator puts back against what the car uses. */
     public final double battery;
     public final double charging;
+    /** What its alternator makes of that. */
+    public final double alternator;
     /** Ticks of nitrous in a full bottle. */
     public final int nitrous;
     /** Whether there's a compressor in it that'll do its tires too: air suspension has one, and so have air lockers. */
@@ -239,7 +241,8 @@ public final class BuildStats {
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0);
-        this.charging = good(build, PartSlot.ALTERNATOR, "charge") * 2.2 - draw;
+        this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
+        this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;
         this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
 

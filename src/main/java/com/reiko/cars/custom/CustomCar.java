@@ -103,6 +103,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Integer> DATA_SOURCES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_POWERED = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
+    /** What wants servicing on it. */
+    private static final EntityDataAccessor<com.reiko.cars.service.Service> DATA_SERVICE = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.SERVICE);
+
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
@@ -151,6 +154,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private float plowUpO;
 
     private final OpenState open = new OpenState(this);
+    private final com.reiko.cars.service.Servicing servicing = new com.reiko.cars.service.Servicing(this);
+    private com.reiko.cars.service.Symptoms symptoms;
+    private com.reiko.cars.service.Service symptomsOf;
+    private Build symptomsOn;
+    private boolean symptomsMatter;
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
@@ -207,6 +215,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_WIRING, com.reiko.cars.wiring.Wiring.NONE);
         builder.define(DATA_SOURCES, 0);
         builder.define(DATA_POWERED, 0);
+        builder.define(DATA_SERVICE, com.reiko.cars.service.Service.NEW);
     }
 
     // ---- what's on it ----
@@ -322,7 +331,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     @Nullable
     public Component refusal(PartSlot slot, Fitted fitted) {
-        return Assembly.refusal(frame(), build(), slot, fitted);
+        Component no = Assembly.refusal(frame(), reachedBy(slot), slot, fitted);
+        if (no == null && build().has(PartSlot.HOOD) && (slot == PartSlot.INTAKE || slot == PartSlot.BOOST) && open.isOpen(Leaf.Opens.HOOD)
+                && Assembly.tooTall(frame(), build().with(slot, fitted), build().part(PartSlot.HOOD)) > 0.0F) {
+            return Component.translatable("custom.reikocars.wont_clear", build().part(PartSlot.HOOD).displayName()); // (it'd never shut again)
+        }
+        return no;
     }
 
     @Override
@@ -350,7 +364,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         for (PartSlot offcut : offcuts()) {
             whole = whole.without(offcut); // (they hold nothing on)
         }
-        return Assembly.stuck(frame(), whole, slot);
+        return Assembly.stuck(frame(), reachedBy(slot).has(PartSlot.HOOD) ? whole : whole.without(PartSlot.HOOD), slot);
     }
 
     /** On the back half of a car: what's only the end of a part that's on the front half. */
@@ -440,7 +454,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return frameRust();
         }
         Fitted fitted = build().get(slot);
-        return fitted == null ? Rust.CLEAN : fitted.worstRust();
+        // (Terminals that are all over white crust come clean with the same brush.)
+        return fitted == null ? Rust.CLEAN : Math.max(fitted.worstRust(), slot == PartSlot.BATTERY && service().has(com.reiko.cars.service.Fault.TERMINALS) ? Rust.SPOTTED : Rust.CLEAN);
     }
 
     @Override
@@ -451,8 +466,21 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     @Nullable
     public Component hidden(@Nullable PartSlot slot) {
-        PartSlot way = slot == null ? null : Assembly.inTheWay(frame(), build(), slot);
+        PartSlot way = slot == null ? null : covers(slot);
         return way == null ? null : Component.translatable("custom.reikocars.in_the_way", way.displayName());
+    }
+
+    /** What has to come off, or open, before {@code slot} can be got at; null for nothing. */
+    @Nullable
+    public PartSlot covers(PartSlot slot) {
+        PartSlot way = Assembly.inTheWay(frame(), build(), slot);
+        return way == PartSlot.HOOD && open.isOpen(Leaf.Opens.HOOD) ? null : way;
+    }
+
+    /** What's on it, but for a hood that's up, for getting at {@code slot}: most of what's bolted to an engine can come off and go on with it like that. */
+    private Build reachedBy(PartSlot slot) {
+        boolean small = slot == PartSlot.INTAKE || slot == PartSlot.BOOST || slot == PartSlot.IGNITION || slot == PartSlot.ALTERNATOR;
+        return small && open.isOpen(Leaf.Opens.HOOD) ? build().without(PartSlot.HOOD) : build();
     }
 
     @Override
@@ -460,7 +488,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!atOnce && !brushing.stroke(slot)) {
             return false;
         }
-        int left = atOnce ? Rust.CLEAN : rust(slot) - 1;
+        if (slot == PartSlot.BATTERY && service().has(com.reiko.cars.service.Fault.TERMINALS)) {
+            setService(service().withFault(com.reiko.cars.service.Fault.TERMINALS, false));
+        }
+        int left = atOnce ? Rust.CLEAN : Math.max(Rust.CLEAN, rust(slot) - 1);
         if (slot == null) {
             setFrameRust(left);
         } else {
@@ -580,12 +611,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double topSpeed() {
-        return stats().topSpeed * cooked() * (isBoosting() ? NITROUS_SPEED : 1.0);
+        return stats().topSpeed * cooked() * symptoms().speed(heat()) * (isBoosting() ? NITROUS_SPEED : 1.0);
     }
 
     @Override
     public double acceleration() {
-        return stats().acceleration * cooked() * (isBoosting() ? NITROUS_PULL : 1.0);
+        return stats().acceleration * cooked() * symptoms().power(heat()) * (isBoosting() ? NITROUS_PULL : 1.0);
     }
 
     @Override
@@ -601,7 +632,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
+        return stats().fuelPerBlock * symptoms().fuel * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -692,7 +723,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     protected double oilWear() {
         Fitted engine = build().get(PartSlot.ENGINE);
-        return engine != null && Engines.leaksOil(engine) ? 6.0 : 1.0;
+        return (engine != null && Engines.leaksOil(engine) ? 6.0 : 1.0) * symptoms().oil;
     }
 
     @Override
@@ -890,7 +921,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public float enginePitch() {
         double lope = stats().engine.lope * (1.0 - Math.min(1.0, enginePace() * 4.0));
-        return stats().pitch * (lope <= 0.0 ? 1.0F : (float) (1.0 + 0.22 * lope * Math.sin(tickCount * 1.7) * Math.sin(tickCount * 0.53)));
+        double rough = symptoms().shake(heat()) * (1.0 - 0.7 * Math.min(1.0, enginePace() * 2.0)); // (nor does one that's short of a cylinder run evenly)
+        return stats().pitch * (lope <= 0.0 && rough <= 0.0 ? 1.0F : (float) (1.0 + 0.22 * lope * Math.sin(tickCount * 1.7) * Math.sin(tickCount * 0.53)
+                + 0.09 * rough * Math.sin(tickCount * 2.3) * Math.sin(tickCount * 0.41)));
     }
 
     @Override
@@ -912,6 +945,22 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What its engine sounds like now, with the valve in its muffler as it is. */
     public ExhaustNote note() {
         return isValveOpen() ? stats().openNote : stats().note;
+    }
+
+    private com.reiko.cars.sound.EngineVoice voice;
+    private com.reiko.cars.sound.EngineVoice voiceOf;
+    private com.reiko.cars.service.Symptoms voiceWith;
+
+    /** What its engine sounds like, by the beat: short of a few of them, if there's something wrong with it. Null if it's electric. */
+    @Nullable
+    public com.reiko.cars.sound.EngineVoice voice() {
+        com.reiko.cars.sound.EngineVoice whole = note().voice;
+        if (whole != voiceOf || voiceWith != symptoms()) {
+            voiceOf = whole;
+            voiceWith = symptoms();
+            voice = whole == null ? null : whole.missing(voiceWith.missing());
+        }
+        return voice;
     }
 
     /** Whether there's a valve in its exhaust to open. */
@@ -1153,14 +1202,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean canRun() {
-        return stats().canRun() && !isBatteryFlat();
+        return stats().canRun() && !isBatteryFlat() && symptoms().runs(heat());
     }
 
     @Override
     protected Component cantRunMessage() {
         List<BuildStats.Problem> problems = stats().problems;
         if (problems.isEmpty()) {
-            return Component.translatable("custom.reikocars.flat_battery");
+            return Component.translatable(isBatteryFlat() ? "custom.reikocars.flat_battery" : symptoms().isTooCold(heat()) ? "service.reikocars.too_cold" : "service.reikocars.no_spark");
         }
         return BuildStats.message(problems);
     }
@@ -1378,6 +1427,44 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             default -> {
             }
         }
+    }
+
+    // ---- what wants servicing: see the service package ----
+
+    public com.reiko.cars.service.Service service() {
+        return entityData.get(DATA_SERVICE);
+    }
+
+    public void setService(com.reiko.cars.service.Service service) {
+        entityData.set(DATA_SERVICE, service);
+    }
+
+    /** What wears and goes wrong as it's driven, on the server. */
+    public com.reiko.cars.service.Servicing servicing() {
+        return servicing;
+    }
+
+    /** What all that makes it like to drive. */
+    public com.reiko.cars.service.Symptoms symptoms() {
+        com.reiko.cars.service.Service is = service();
+        Build build = build();
+        boolean matter = com.reiko.cars.service.Servicing.isOn();
+        if (symptoms == null || symptomsOf != is || symptomsOn != build || symptomsMatter != matter) {
+            symptoms = com.reiko.cars.service.Symptoms.of(this, is);
+            symptomsOf = is;
+            symptomsOn = build;
+            symptomsMatter = matter;
+        }
+        return symptoms;
+    }
+
+    /** (What wears here follows from that, and its brakes are as good as the pads in them.) */
+    @Override
+    public void setCondition(CarCondition condition) {
+        if (servicing != null) { // (the entity's own constructor may get here first)
+            servicing.follow(condition(), condition);
+        }
+        super.setCondition(condition);
     }
 
     // ---- what it's wired up to do: see the wiring package ----
@@ -2167,6 +2254,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (afloat.isAfloat() && running && blocks > 0.05) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "amphibious");
         }
+        servicing.tick(blocks, running, boosting);
         warmUp(stats, running, boosting, blocks);
         if (isPlowDown() && driver() != null) {
             plow.tick(driver());
@@ -2179,7 +2267,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         playSystem(blocks);
         if (running && !isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES) && stats.battery > 0.0) {
-            setCharge(charge + (float) (0.008 * stats.charging / stats.battery));
+            setCharge(charge + (float) (0.008 * (stats.charging - stats.alternator * (1.0 - symptoms().charging)) / stats.battery));
             if (charge <= 0.0F) {
                 tell(Component.translatable("custom.reikocars.flat_battery"));
             }
@@ -2232,7 +2320,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (trailer() != null) {
             load *= 1.2;
         }
-        double target = running ? 40.0 + 60.0 * stats.heat * load * (boosting ? 1.3 : 1.0) : COLD;
+        double crawls = symptoms().crawlHeat * Mth.clamp((0.45 - blocks) / 0.2, 0.0, 1.0); // (fast enough, and the wind does what a fan would)
+        double target = running ? 40.0 + crawls + 60.0 * stats.heat * symptoms().heat * load * (boosting ? 1.3 : 1.0) : COLD;
         setHeat((float) (heat + (target - heat) * (target > heat ? 0.0025 : 0.0015)));
         if (before < HOT && heat >= HOT) {
             tell(Component.translatable("custom.reikocars.hot"));
@@ -2315,6 +2404,20 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     protected void braked(double lost) {
         open.braked(lost);
+        com.reiko.cars.service.Service is = service();
+        double pull = (build().has(PartSlot.BRAKES_FR) ? is.pad(1) : 0.0) - (build().has(PartSlot.BRAKES_FL) ? is.pad(0) : 0.0);
+        if (!carType().isBike() && Math.abs(pull) > 0.35 && com.reiko.cars.service.Servicing.isOn()) {
+            setYRot(getYRot() + (float) (pull * Math.min(lost, 0.05) * 26.0)); // (it pulls towards the side that still has some)
+        }
+        braking = 4;
+    }
+
+    /** Ticks for which its brakes have been on, for its own driver's client. */
+    private int braking;
+
+    /** Whether they are, near enough. */
+    public boolean isBraking() {
+        return braking > 0;
     }
 
     @Override
@@ -2323,6 +2426,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         plowUpO = plowUp < 0.0F ? up : plowUp;
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
         open.clientTick();
+        braking = Math.max(0, braking - 1);
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
         if (!own) {
             followGears(displaySpeed());
@@ -2457,7 +2561,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
-        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
+        if (com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this) || player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
             return InteractionResult.PASS; // that's up to the tool: see HeldToolItem.use (and an empty other hand gets nobody in)
         }
         if (held.getItem() instanceof BlueprintItem) {
@@ -2533,6 +2637,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!wiring().isNone()) {
             stack.set(ModDataComponents.WIRING.get(), wiring());
         }
+        if (!service().withPan(com.reiko.cars.service.Service.NO_PAN).isNew()) {
+            stack.set(ModDataComponents.SERVICE.get(), service().withPan(com.reiko.cars.service.Service.NO_PAN));
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
@@ -2541,6 +2648,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setFrameRust(stack.getOrDefault(ModDataComponents.RUST.get(), Rust.CLEAN));
         setPast(stack.getOrDefault(ModDataComponents.PAST.get(), Past.NEW));
         setWiring(stack.getOrDefault(ModDataComponents.WIRING.get(), com.reiko.cars.wiring.Wiring.NONE));
+        setService(stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW));
         if (build().has(PartSlot.BATTERY)) {
             setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
         }
@@ -2579,6 +2687,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (electrics.thrown() != 0) {
             tag.putInt("Switches", electrics.thrown());
         }
+        com.reiko.cars.service.Service.save(tag, service());
     }
 
     @Override
@@ -2602,5 +2711,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setWiring(tag.contains("Wiring") ? com.reiko.cars.wiring.Wiring.CODEC.parse(NbtOps.INSTANCE, tag.get("Wiring")).resultOrPartial().orElse(com.reiko.cars.wiring.Wiring.NONE)
                 : com.reiko.cars.wiring.Wiring.NONE);
         electrics.setThrown(tag.getInt("Switches"));
+        com.reiko.cars.service.Service was = service(); // (one from before there was any of this has pads as worn as its brakes were)
+        setService(tag.contains("Service") ? com.reiko.cars.service.Service.load(tag) : com.reiko.cars.service.Service.NEW.withPads(was.pads()));
     }
 }

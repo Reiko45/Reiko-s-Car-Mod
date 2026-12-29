@@ -376,6 +376,8 @@ public final class Wrecks {
         car.setPast(Past.WRECK);
         car.setColor(wreck.color);
         car.setCondition(wreck.condition);
+        // (Nobody's changed the oil in this one for a good while.)
+        car.setService(com.reiko.cars.service.Servicing.neglected(car, Math.clamp(1.1 - wreck.condition.engine(), 0.55, 0.95), level.random).withPads(car.service().pads()));
         car.setDirt(wreck.dirt);
         car.setCharge(0.0F);
         car.setFuel(car.tankCapacity() * wreck.fuel);

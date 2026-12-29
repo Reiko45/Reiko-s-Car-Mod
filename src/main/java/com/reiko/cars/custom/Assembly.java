@@ -439,7 +439,6 @@ public final class Assembly {
                 }
             }
             case TIRE -> condition = condition.with(Part.TIRES, share(car, PartSlot.TIRES, condition.tires(), worn));
-            case BRAKE -> condition = condition.with(Part.BRAKES, share(car, PartSlot.BRAKES, condition.brakes(), worn));
             case TANK -> car.setFuel(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case BATTERY -> car.setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
             case NITROUS -> car.setNitrous(stack.getOrDefault(ModDataComponents.NITROUS.get(), 1.0F));
@@ -456,6 +455,7 @@ public final class Assembly {
             }
         }
         car.setCondition(condition);
+        car.servicing().fitted(slot, stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW), worn);
     }
 
     /** How worn a set is, with one more on it that's {@code worn}. */
@@ -471,11 +471,15 @@ public final class Assembly {
         float worn = switch (slot.kind) {
             case ENGINE -> condition.engine();
             case TIRE -> condition.tires();
-            case BRAKE -> condition.brakes();
+            case BRAKE -> car.service().pad(slot.corner());
             default -> 1.0F;
         };
         if (worn < 0.995F) {
             stack.set(ModDataComponents.PART_CONDITION.get(), Math.round(worn * 100.0F) / 100.0F);
+        }
+        com.reiko.cars.service.Service share = car.service().share(slot);
+        if (!share.isNew()) {
+            stack.set(ModDataComponents.SERVICE.get(), share);
         }
         switch (slot.kind) {
             case TANK -> {
@@ -571,10 +575,9 @@ public final class Assembly {
             car.setHeat(CustomCar.COLD);
         } else if (slot.kind == PartKind.TIRE && PartSlot.TIRES.stream().noneMatch(car.build()::has)) {
             condition = condition.with(Part.TIRES, 1.0F);
-        } else if (slot.kind == PartKind.BRAKE && PartSlot.BRAKES.stream().noneMatch(car.build()::has)) {
-            condition = condition.with(Part.BRAKES, 1.0F);
         }
         car.setCondition(condition);
+        car.servicing().taken(slot);
         return out;
     }
 

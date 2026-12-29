@@ -167,6 +167,9 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
     public static final ModConfigSpec.BooleanValue FUSES_BLOW;
+    public static final ModConfigSpec.BooleanValue SERVICING;
+    public static final ModConfigSpec.DoubleValue SERVICE_WEAR;
+    public static final ModConfigSpec.DoubleValue FAULTS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
     public static final ModConfigSpec.BooleanValue VILLAGER_PASSENGERS;
@@ -739,6 +742,15 @@ public final class CarsConfig {
         FUSES_BLOW = builder
                 .comment("Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in.")
                 .define("fusesBlow", true);
+        SERVICING = builder
+                .comment("Whether custom cars want servicing: their spark plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. (If not, they only wear as ready-made cars do.)")
+                .define("servicing", true);
+        SERVICE_WEAR = builder
+                .comment("How fast spark plugs, belts and filters wear, against the usual (which is on top of the wear setting for all cars).")
+                .defineInRange("servicingWear", 1.0, 0.0, 100.0);
+        FAULTS = builder
+                .comment("How often something goes wrong with a custom car all of a sudden, against the usual, which is about every 30,000 blocks (0 and nothing ever does).")
+                .defineInRange("faults", 1.0, 0.0, 100.0);
         builder.pop();
 
         SPEC = builder.build();

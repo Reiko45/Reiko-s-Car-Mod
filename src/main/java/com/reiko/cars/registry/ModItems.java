@@ -182,6 +182,44 @@ public final class ModItems {
             () -> new com.reiko.cars.bodyshop.BodyToolItem("sanding_block", com.reiko.cars.bodyshop.BodyShop.Does.SAND, new Item.Properties().durability(160)));
     public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> TOUCH_UP_PAINT = ITEMS.register("touch_up_paint",
             () -> new com.reiko.cars.bodyshop.BodyToolItem("touch_up_paint", com.reiko.cars.bodyshop.BodyShop.Does.PAINT, new Item.Properties().durability(24)));
+    // What a custom car's serviced with by hand: see the service package.
+    /** Reads what a car's computer has noticed, and tests one thing at a time. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> SCAN_TOOL = ITEMS.register("scan_tool",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.SCAN_TOOL, new Item.Properties().stacksTo(1)));
+    /** Takes spark plugs out, and turns oil drain plugs. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> SOCKET_WRENCH = ITEMS.register("socket_wrench",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.SOCKET_WRENCH, new Item.Properties().durability(512)));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> SPARK_PLUG = ITEMS.register("spark_plug",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PLUG, new Item.Properties()));
+    /** Three times as long-lived. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> IRIDIUM_SPARK_PLUG = ITEMS.register("iridium_spark_plug",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PLUG, new Item.Properties()));
+    /** What a diesel has instead. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> GLOW_PLUG = ITEMS.register("glow_plug",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.GLOW_PLUG, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> DRIVE_BELT = ITEMS.register("drive_belt",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.BELT, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> OIL_FILTER = ITEMS.register("oil_filter",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.OIL_FILTER, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> AIR_FILTER = ITEMS.register("air_filter",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.AIR_FILTER, new Item.Properties().stacksTo(16)));
+    /** Goes under an engine to catch its old oil. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> DRAIN_PAN = ITEMS.register("drain_pan",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PAN, new Item.Properties().stacksTo(16)));
+    /** What's in one afterwards: it burns. */
+    public static final DeferredItem<Item> USED_OIL = ITEMS.registerSimpleItem("used_oil");
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> IGNITION_COIL = ITEMS.register("ignition_coil",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.COIL, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> VACUUM_HOSE = ITEMS.register("vacuum_hose",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.FAULT_PART, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> FUEL_FILTER = ITEMS.register("fuel_filter",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.FAULT_PART, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> OXYGEN_SENSOR = ITEMS.register("oxygen_sensor",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.FAULT_PART, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> THERMOSTAT = ITEMS.register("thermostat",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.FAULT_PART, new Item.Properties()));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> RELAY = ITEMS.register("relay",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.FAULT_PART, new Item.Properties()));
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);
@@ -212,11 +250,13 @@ public final class ModItems {
 
     // Repair parts, fitted at a repair bench (see RepairJobs). Tires are the same ones cars are built with.
     /** An oil change. */
-    public static final DeferredItem<Item> MOTOR_OIL = ITEMS.registerSimpleItem("motor_oil", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> MOTOR_OIL = ITEMS.register("motor_oil",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.OIL, new Item.Properties().stacksTo(16)));
     /** A quarter of an engine rebuild. */
     public static final DeferredItem<Item> ENGINE_PARTS = ITEMS.registerSimpleItem("engine_parts");
     /** A set of brakes. */
-    public static final DeferredItem<Item> BRAKE_PADS = ITEMS.registerSimpleItem("brake_pads", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> BRAKE_PADS = ITEMS.register("brake_pads",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PADS, new Item.Properties().stacksTo(16)));
     /** A fifth of a body repair. */
     public static final DeferredItem<Item> BODY_PANEL = ITEMS.registerSimpleItem("body_panel");
     /** A new window for a car: the windshield, the back window or a side window, cracked or shattered. */

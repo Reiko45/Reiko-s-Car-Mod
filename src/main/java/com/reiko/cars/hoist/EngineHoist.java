@@ -101,6 +101,7 @@ public final class EngineHoist extends VehicleEntity {
     @Nullable
     private EngineStandBlockEntity stand;
     private float condition = 1.0F;
+    private com.reiko.cars.service.Service service = com.reiko.cars.service.Service.NEW;
 
     private float boom = EMPTY;
     private float boomBefore = EMPTY;
@@ -134,12 +135,13 @@ public final class EngineHoist extends VehicleEntity {
 
     /** What's hanging from it. */
     public EngineSwap load() {
-        return new EngineSwap(entityData.get(DATA_LOAD), condition);
+        return new EngineSwap(entityData.get(DATA_LOAD), condition, service);
     }
 
     public void setLoad(EngineSwap load) {
         entityData.set(DATA_LOAD, load.load());
         condition = load.condition();
+        service = load.service();
         entityData.set(DATA_BOOM, load.isEmpty() ? EMPTY : CARRYING);
     }
 
@@ -608,6 +610,7 @@ public final class EngineHoist extends VehicleEntity {
         if (!load.isEmpty()) {
             Build.CODEC.encodeStart(NbtOps.INSTANCE, load.load()).result().ifPresent(saved -> tag.put(LOAD, saved));
             tag.putFloat(CONDITION, load.condition());
+            com.reiko.cars.service.Service.save(tag, load.service());
             tag.putFloat(TURNED, entityData.get(DATA_TURN));
         }
     }
@@ -615,7 +618,7 @@ public final class EngineHoist extends VehicleEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         Build load = tag.contains(LOAD) ? Build.CODEC.parse(NbtOps.INSTANCE, tag.get(LOAD)).result().orElse(Build.EMPTY) : Build.EMPTY;
-        setLoad(new EngineSwap(load, tag.contains(CONDITION) ? tag.getFloat(CONDITION) : 1.0F));
+        setLoad(new EngineSwap(load, tag.contains(CONDITION) ? tag.getFloat(CONDITION) : 1.0F, com.reiko.cars.service.Service.load(tag)));
         entityData.set(DATA_TURN, tag.getFloat(TURNED));
     }
 }

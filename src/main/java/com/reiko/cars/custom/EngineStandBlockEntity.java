@@ -43,6 +43,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     private Fitted engine;
     /** How worn the engine is, 1 for new. */
     private float condition = 1.0F;
+    private com.reiko.cars.service.Service service = com.reiko.cars.service.Service.NEW;
     /** Quarter turns it's been rolled over, and on the client, how far it's got in degrees. */
     private int turned;
     private float shown;
@@ -89,6 +90,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
         Fitted put = CustomPartItem.fitted(stack, PartKind.ENGINE.bolts);
         engine = Engines.opened(put);
         condition = stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F);
+        service = stack.getOrDefault(ModDataComponents.SERVICE.get(), com.reiko.cars.service.Service.NEW);
         turned = 0;
         changed();
     }
@@ -102,8 +104,12 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
         if (condition < 0.995F) {
             stack.set(ModDataComponents.PART_CONDITION.get(), Math.round(condition * 100.0F) / 100.0F);
         }
+        if (!service.isNew()) {
+            stack.set(ModDataComponents.SERVICE.get(), service);
+        }
         engine = null;
         condition = 1.0F;
+        service = com.reiko.cars.service.Service.NEW;
         turned = 0;
         changed();
         return stack;
@@ -355,6 +361,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
         if (engine != null) {
             Fitted.CODEC.encodeStart(NbtOps.INSTANCE, engine).result().ifPresent(saved -> tag.put(ENGINE, saved));
             tag.putFloat(WORN, condition);
+            com.reiko.cars.service.Service.save(tag, service);
             tag.putInt(TURNED, turned);
         }
     }
@@ -364,6 +371,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
         super.loadAdditional(tag, registries);
         engine = tag.contains(ENGINE) ? Fitted.CODEC.parse(NbtOps.INSTANCE, tag.get(ENGINE)).result().orElse(null) : null;
         condition = tag.contains(WORN) ? tag.getFloat(WORN) : 1.0F;
+        service = com.reiko.cars.service.Service.load(tag);
         turned = Math.floorMod(tag.getInt(TURNED), 4);
     }
 

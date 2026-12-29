@@ -37,6 +37,18 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> BODY_HAMMER = register("body_hammer.hit");
     public static final Supplier<SoundEvent> FILLER_SPREAD = register("body_filler.spread");
     public static final Supplier<SoundEvent> SANDING = register("sanding_block.sand");
+    /** Servicing: a ratchet turning, oil going in and running out, a belt that slips (looped) and one that snaps, brakes with no pads left in them (looped). */
+    public static final Supplier<SoundEvent> RATCHET = register("service.ratchet");
+    public static final Supplier<SoundEvent> OIL_POUR = register("service.oil_pour");
+    public static final Supplier<SoundEvent> OIL_DRAIN = register("service.oil_drain");
+    public static final Supplier<SoundEvent> BELT_SQUEAL = register("service.belt_squeal");
+    public static final Supplier<SoundEvent> BELT_SNAP = register("service.belt_snap");
+    public static final Supplier<SoundEvent> BRAKE_GRIND = register("service.brake_grind");
+    /** A scan tool, working, and with what it's found; and a check engine light coming on. */
+    public static final Supplier<SoundEvent> SCANNER_BEEP = register("service.scanner_beep");
+    public static final Supplier<SoundEvent> SCANNER_GOOD = register("service.scanner_good");
+    public static final Supplier<SoundEvent> SCANNER_BAD = register("service.scanner_bad");
+    public static final Supplier<SoundEvent> CHECK_ENGINE = register("service.check_engine");
     /** The ice cream truck's jingle (Greensleeves). */
     public static final Supplier<SoundEvent> ICE_CREAM_JINGLE = register("car.ice_cream_jingle");
     /** The dump truck's bed going up or down. */

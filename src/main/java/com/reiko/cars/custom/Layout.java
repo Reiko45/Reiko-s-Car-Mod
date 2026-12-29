@@ -318,6 +318,12 @@ public final class Layout {
         return build.has(slot) ? lift(frame.stock, slot) : 0.0F;
     }
 
+    /** Where its hood's hinged (how far out its edges are, how high and how far back that is, and how far forward it goes); null if it hasn't one that opens. */
+    @Nullable
+    public float[] hoodHinge() {
+        return leaves.hoodHinge;
+    }
+
     /** Where {@code part} goes (or would go) in {@code slot}: nothing if this frame has no such place. */
     public List<Piece> pieces(PartSlot slot, CustomPart part) {
         return pieces(slot, new Fitted(part, Grade.STOCK, 0, part.factoryColor()));
