@@ -26,7 +26,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)With Xaero's Minimap$(), the destination shows as a $(thing)GPS$() waypoint on the minimap and World Map, your cars show on the minimap, and a $(l)Waypoints$() tab lists your waypoints to head for."
+      "text": "$(l)With Xaero's Minimap$(), the destination shows as a $(thing)GPS$() waypoint on the minimap and World Map, your cars show on the minimap, and a $(l)Waypoints$() tab lists your waypoints to head for.$(br2)A custom car can have a map in its dash: see $(l:custom/dash_screen)The Dash Screen$(/l)."
     }
   ]
 }

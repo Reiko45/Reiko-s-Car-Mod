@@ -136,6 +136,23 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CELL_SHUT = register("car.cell_shut");
     public static final Supplier<SoundEvent> STRETCHER = register("car.stretcher");
     public static final Supplier<SoundEvent> DECK_MOVE = register("car.deck_move");
+    // Its security: an alarm with a siren of its own, a two-way one's key, picking a lock, and what happens under a dash. (tools/sounds/security.py)
+    public static final Supplier<SoundEvent> ALARM_SIX = register("car.alarm_six");
+    public static final Supplier<SoundEvent> ALARM_CHIRP = register("car.alarm_chirp");
+    public static final Supplier<SoundEvent> ALARM_ASKS = register("car.alarm_asks");
+    public static final Supplier<SoundEvent> PAGER = register("car.pager");
+    public static final Supplier<SoundEvent> PIN_SET = register("car.pin_set");
+    public static final Supplier<SoundEvent> PIN_SLIP = register("car.pin_slip");
+    public static final Supplier<SoundEvent> STARTER_CRANK = register("car.starter_crank");
+    public static final Supplier<SoundEvent> ENGINE_DIES = register("car.engine_dies");
+    public static final Supplier<SoundEvent> DASH_CHIME = register("car.dash_chime");
+    public static final Supplier<SoundEvent> WIRE_SPARK = register("car.wire_spark");
+    // And its dash screen.
+    public static final Supplier<SoundEvent> PHONE_RING = register("car.phone_ring");
+    public static final Supplier<SoundEvent> PHONE_END = register("car.phone_end");
+    public static final Supplier<SoundEvent> PHONE_UP = register("car.phone_up");
+    public static final Supplier<SoundEvent> SCREEN_TAP = register("car.screen_tap");
+    public static final Supplier<SoundEvent> DASHCAM_SAVES = register("car.dashcam_saves");
 
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");

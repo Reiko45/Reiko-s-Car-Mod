@@ -152,6 +152,14 @@ public final class Assembly {
                 if (needsMirror(part) && (!build.has(PartSlot.WINDSHIELD) || build.part(PartSlot.WINDSHIELD).isLowWindshield())) {
                     return Component.translatable(slot == PartSlot.CHARM ? "custom.reikocars.charm_low" : "custom.reikocars.pillar_low", part.displayName());
                 }
+                if (slot == PartSlot.GAUGES && standsOnDash(part) && build.has(PartSlot.DASH_SCREEN) && build.part(PartSlot.DASH_SCREEN).stat("screen") > 2.0F) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.DASH_SCREEN));
+                }
+            }
+            case DASH_SCREEN -> {
+                if (part.stat("screen") > 2.0F && build.has(PartSlot.GAUGES) && standsOnDash(build.part(PartSlot.GAUGES))) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.GAUGES));
+                }
             }
             case CLIMATE -> {
                 if (part.stat("dry") > 0.0F && !build.has(PartSlot.DOOR_FR)) {
@@ -356,6 +364,11 @@ public final class Assembly {
     /** Whether it goes on the windshield's own mirror, or up its pillar: a low or a bubble one has neither. */
     private static boolean needsMirror(CustomPart part) {
         return part.kind() == PartKind.CHARM || part.stat("pillar") > 0.0F;
+    }
+
+    /** Whether {@code gauges} are in the middle of the top of the dashboard, where the tallest screen would be in front of them. */
+    private static boolean standsOnDash(CustomPart gauges) {
+        return gauges.stat("pillar") <= 0.0F && gauges.stat("under") <= 0.0F;
     }
 
     /** Whether the trunk of {@code rear} is long enough for hydraulic pumps behind {@code sub}. */

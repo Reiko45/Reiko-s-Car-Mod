@@ -106,7 +106,7 @@ public final class GpsScreen extends Screen {
         top = (height - HEIGHT) / 2;
         tabs.clear();
         tabs.addAll(Arrays.asList(Tab.values()));
-        if (!GpsClient.XAERO) {
+        if (!GpsClient.XAERO && com.reiko.cars.client.dash.Waypoints.in(minecraft.level.dimension()).isEmpty()) {
             tabs.remove(Tab.WAYPOINTS);
         }
         if (!tabs.contains(tab)) {
@@ -229,6 +229,10 @@ public final class GpsScreen extends Screen {
                 }
             }
             case WAYPOINTS -> {
+                for (com.reiko.cars.client.dash.Waypoints.Waypoint own : com.reiko.cars.client.dash.Waypoints.in(dimension)) { // (from a dash screen's map)
+                    built.add(new Row(null, own.initials(), 0xFF000000 | own.color, Component.literal(own.name), Component.translatable("gps.reikocars.at", own.x, own.y, own.z), 0xFF90A4AE, false,
+                            own.pos(), false, dimension, null, ""));
+                }
                 for (GpsClient.WaypointPin pin : GpsClient.xaeroWaypoints(minecraft)) {
                     Component detail = pin.death() ? Component.translatable("gps.reikocars.death_point")
                             : Component.translatable("gps.reikocars.at", (int) Math.floor(pin.pos().x), (int) Math.floor(pin.pos().y),

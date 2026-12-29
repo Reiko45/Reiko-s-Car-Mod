@@ -108,6 +108,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Long> DATA_LOCK_CODE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
     /** Whether the driver may start it: they carry its key, or it needs none. Worked out by the server. */
     private static final EntityDataAccessor<Boolean> DATA_KEYED = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What's been done to it by somebody without its key: {@link #HOTWIRED}, {@link #WIRES_OUT} and {@link #STOLEN}. */
+    private static final EntityDataAccessor<Byte> DATA_THEFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    private static final int HOTWIRED = 1;
+    private static final int WIRES_OUT = 2;
+    private static final int STOLEN = 4;
     /** What its owner is selling it for, in cents: -1 when it isn't for sale. */
     private static final EntityDataAccessor<Long> DATA_SALE_PRICE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
     /** A taxi's meter, in cents, for the dashboard: -1 when it isn't running. */
@@ -160,6 +165,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<BlockState> DATA_LOAD_BLOCK = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BLOCK_STATE);
     /** The entity event that flashes the lights, when it's locked or unlocked with a key. */
     private static final byte FLASH_EVENT = 101;
+    /** It's hit something, with a dashcam running: whoever's in it has that to save. */
+    private static final byte DASHCAM_EVENT = 102;
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
     /** How dirty it is, 0 to 1 (see {@link com.reiko.cars.wash.Dirt}). */
     private static final EntityDataAccessor<Float> DATA_DIRT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
@@ -355,6 +362,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_OWNER, Optional.empty());
         builder.define(DATA_LOCK_CODE, 0L);
         builder.define(DATA_KEYED, false);
+        builder.define(DATA_THEFT, (byte) 0);
         builder.define(DATA_METER, -1L);
         builder.define(DATA_SALE_PRICE, -1L);
         builder.define(DATA_SIREN, false);
@@ -1283,7 +1291,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     static final double REGEN_BLOCKS_PER_SPEED = 8.0;
 
     /** The starter, or an electric car's chime. */
-    private net.minecraft.sounds.SoundEvent startSound() {
+    public net.minecraft.sounds.SoundEvent startSound() {
         return isElectric() ? ModSounds.EV_READY.get() : ModSounds.ENGINE_START.get();
     }
 
@@ -1311,6 +1319,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
             log.crashed(impact, angle);
+            if (this instanceof com.reiko.cars.custom.CustomCar custom && custom.dash().isRecording()) {
+                level().broadcastEntityEvent(this, DASHCAM_EVENT);
+                custom.dash().aboard().forEach(player -> com.reiko.cars.advancement.CarAdvancements.award(player, "dashcam_crash"));
+            }
             crashed(impact, angle);
         }
         TrailerEntity towed = trailer();
@@ -1794,6 +1806,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return entityData.get(DATA_RADIO_DISC);
     }
 
+    /** Puts {@code disc} on without its being in the slot: one that's been copied on to a dash screen. */
+    public void showDisc(ItemStack disc) {
+        if (!ItemStack.isSameItemSameComponents(disc, radioDiscPlaying())) {
+            entityData.set(DATA_RADIO_DISC, disc.copy());
+        }
+    }
+
     // ---- traffic cameras (see TrafficCameras) ----
 
     /** When a red-light or speed camera last fined this car, in game time. Server side, not saved. */
@@ -1812,6 +1831,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     boolean wasBrokenDown;
     /** Server-side: until when loud noises won't set off its alarm again. */
     long usedToNoiseUntil;
+    /** Server-side: its alarm's going off though it isn't locked, somebody having got in the wrong way. */
+    boolean brokenInto;
 
     /** {@link CarSignals#OFF}, {@link CarSignals#LEFT}, {@link CarSignals#RIGHT} or {@link CarSignals#HAZARDS}. */
     public byte signal() {
@@ -1946,13 +1967,73 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return entityData.get(DATA_KEYED);
     }
 
+    /** Whether it starts for {@code driver} with no key on them: when the server doesn't ask for one, and nor does the car. */
+    protected boolean startsWithout(Player driver) {
+        return !CarKeys.required(this);
+    }
+
+    // ---- without its key (see the security package) ----
+
+    /** Server-side: who's got it running with no key. */
+    @Nullable
+    private UUID hotwirer;
+
+    private boolean theft(int flag) {
+        return (entityData.get(DATA_THEFT) & flag) != 0;
+    }
+
+    private void setTheft(int flag, boolean on) {
+        byte flags = entityData.get(DATA_THEFT);
+        entityData.set(DATA_THEFT, (byte) (on ? flags | flag : flags & ~flag));
+    }
+
+    /** Whether it's running on twisted wires, for as long as whoever did it stays at the wheel. */
+    public boolean isHotwired() {
+        return theft(HOTWIRED);
+    }
+
+    public void setHotwired(boolean hotwired) {
+        hotwirer = hotwired && getControllingPassenger() != null ? getControllingPassenger().getUUID() : null;
+        setTheft(HOTWIRED, hotwirer != null);
+    }
+
+    /** Whether the wires are hanging out of its steering column, so it takes nobody long to start it, till somebody with the key puts them back. */
+    public boolean hasWiresOut() {
+        return theft(WIRES_OUT);
+    }
+
+    public void setWiresOut(boolean out) {
+        setTheft(WIRES_OUT, out);
+    }
+
+    /** Whether somebody's driven it off without its key, and it hasn't been back in its owner's hands since: the police can tell. */
+    public boolean isStolen() {
+        return theft(STOLEN);
+    }
+
+    public void setStolen(boolean stolen) {
+        setTheft(STOLEN, stolen);
+    }
+
+    /** From how far off its key works, in blocks. */
+    public double fobRange() {
+        return CarKeys.FOB_RANGE;
+    }
+
     /** Works out whether the driver has the key, on the server; with {@code announce}, starts the engine when they get it. */
     private boolean updateKey(boolean announce) {
         boolean keyed = getControllingPassenger() instanceof Player driver
                 && (isImpounded() ? holdsImpounded(driver)
                         : rental != null && driver.getUUID().equals(rental.renter()) ? rentedBy(driver) // out of time, out of luck
-                        : !CarKeys.required(this) || CarKeys.holds(driver, lockCode()) || rentedBy(driver));
+                        : startsWithout(driver) || CarKeys.holds(driver, lockCode()) || rentedBy(driver));
         if (!level().isClientSide) {
+            if (isHotwired()) {
+                if (getControllingPassenger() instanceof Player driver && driver.getUUID().equals(hotwirer)) {
+                    keyed = true;
+                } else {
+                    setHotwired(false); // whoever had it running has got out: it dies
+                }
+            }
             // With licenses required, no license (or a suspended one), no driving: except on the driving test.
             boolean unlicensed = getControllingPassenger() instanceof ServerPlayer driver && !com.reiko.cars.license.LicenseService.mayDrive(driver);
             if (entityData.get(DATA_UNLICENSED) != unlicensed) {
@@ -2024,6 +2105,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!level().isClientSide) {
             fares.riderLeft(passenger);
             busLine.riderLeft(passenger);
+            if (isHotwired() && getControllingPassenger() == null) {
+                setHotwired(false);
+                playSound(ModSounds.ENGINE_DIES.get(), 0.6F, 1.1F);
+            }
         }
     }
 
@@ -2034,6 +2119,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Why the driver can't start it: no key. */
     private Component noKeyMessage(Player driver) {
+        if (com.reiko.cars.security.Hotwiring.hasStrippers(driver) && com.reiko.cars.security.Theft.refusal(driver, this) == null) {
+            return Component.translatable("security.reikocars.hint", kindName());
+        }
         return canManage(driver) ? Component.translatable("key.reikocars.no_key_owner", kindName())
                 : Component.translatable("key.reikocars.no_key", kindName());
     }
@@ -2047,6 +2135,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public void handleEntityEvent(byte id) {
         if (id == FLASH_EVENT) {
             flashTicks = 12;
+        } else if (id == DASHCAM_EVENT) {
+            com.reiko.cars.dash.DashInbox.crash.accept(this);
         } else {
             super.handleEntityEvent(id);
         }
@@ -2112,6 +2202,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (held.getItem() instanceof com.reiko.cars.wrap.WrapItem) {
             return com.reiko.cars.wrap.WrapItem.useOn(this, player, hand);
+        }
+        if (held.is(com.reiko.cars.registry.ModItems.LOCK_PICKS.get()) && !hasPassenger(player)) {
+            return com.reiko.cars.security.LockPicking.useOn(this, player, hand);
         }
         InteractionResult keyed = CarKeys.useOn(this, player, hand);
         if (keyed != null) {
@@ -2245,7 +2338,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Someone without a key trying a locked car's doors: it's locked, and its alarm goes off. */
     private InteractionResult refuseLocked(Player player) {
         if (!level().isClientSide) {
-            CarSignals.triggerAlarm(this, player);
+            CarSignals.triggerAlarm(this, player, com.reiko.cars.security.Incident.Kind.TRIED);
         }
         return refuse(player, Component.translatable("car.reikocars.locked"));
     }
@@ -2347,6 +2440,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             player.displayClientMessage(Component.translatable("car.reikocars.alarm_off"), true);
             return true;
         }
+        setStolen(false);
         setLocked(!isLocked());
         TrailerEntity trailer = trailer();
         if (trailer != null && (trailer.canManage(player) || CarKeys.holds(player, trailer.lockCode()))) {
@@ -2475,6 +2569,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected void addPassenger(Entity passenger) {
         boolean hadDriver = getControllingPassenger() != null;
+        boolean idling = isRunningAlone();
         super.addPassenger(passenger);
         if (!level().isClientSide && !hadDriver && getControllingPassenger() instanceof Player driver) {
             if (!updateKey(false)) {
@@ -2487,9 +2582,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 if (isBrokenDown()) {
                     playSound(ModSounds.BREAKDOWN.get(), 0.6F, 1.2F); // turns over, won't start
                     tellDriver(brokenDownMessage());
-                } else {
+                } else if (!idling) {
                     playSound(startSound(), 1.0F, 1.0F);
                 }
+            }
+            if (isStolen() && opens(driver)) {
+                setStolen(false); // it's back where it belongs
             }
         }
         if (level().isClientSide && passenger instanceof Player player && player.isLocalPlayer()) {
@@ -3531,9 +3629,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return inputForward;
     }
 
+    /** Whether its engine's been started from its key, with nobody at the wheel (custom cars can). */
+    public boolean isRunningAlone() {
+        return false;
+    }
+
     /** Someone's driving, there's fuel and nothing's worn out. */
     public boolean isEngineRunning() {
-        return getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn();
+        return (getControllingPassenger() != null && keyedIn() || isRunningAlone()) && hasFuel() && canRun() && !isBrokenDown();
     }
 
     private double averageSpeed;
@@ -3745,7 +3848,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (!canManage(player)) {
             if (!canBeUsedBy(player)) {
-                CarSignals.triggerAlarm(this, player); // a stranger hitting a locked car
+                CarSignals.triggerAlarm(this, player, com.reiko.cars.security.Incident.Kind.HIT); // a stranger hitting a locked car
             }
             player.displayClientMessage(Component.translatable("car.reikocars.not_yours", ownerName), true);
             return false;
@@ -3913,6 +4016,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         tag.putInt("Color", color());
         tag.putBoolean("Locked", isLocked());
+        if (hasWiresOut()) {
+            tag.putBoolean("WiresOut", true);
+        }
+        if (isStolen()) {
+            tag.putBoolean("Stolen", true);
+        }
         if (owner() != null) {
             tag.putUUID("Owner", owner());
             tag.putString("OwnerName", ownerName);
@@ -4031,6 +4140,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             setColor(tag.getInt("Color"));
         }
         setLocked(tag.getBoolean("Locked"));
+        setWiresOut(tag.getBoolean("WiresOut"));
+        setStolen(tag.getBoolean("Stolen"));
         entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
         ownerName = tag.getString("OwnerName");
         setLockCode(tag.getLong("LockCode"));

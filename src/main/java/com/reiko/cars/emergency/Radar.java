@@ -32,6 +32,8 @@ public final class Radar {
     public static final int UNLICENSED = 1;
     public static final int SUSPENDED = 2;
     public static final int IMPOUNDED = 4;
+    /** Driven off without its key. */
+    public static final int STOLEN = 8;
     /** Fast enough that it's worth telling somebody about, in blocks a tick: 50 mph. */
     private static final double FAST = 1.1175;
 
@@ -143,6 +145,9 @@ public final class Radar {
             }
             if (com.reiko.cars.impound.ImpoundService.badlyParked(best)) {
                 wrong |= IMPOUNDED;
+            }
+            if (best.isStolen()) {
+                wrong |= STOLEN;
             }
         }
         return new Reading(best.getId(), (float) best.averageSpeed(), (float) nearest, plates ? best.plate() : "", plates ? best.ownerName() : "", wrong);

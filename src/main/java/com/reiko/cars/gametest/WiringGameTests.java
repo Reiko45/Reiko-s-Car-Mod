@@ -450,7 +450,8 @@ public final class WiringGameTests {
                     works |= circuit.devices();
                 }
                 for (PartSlot slot : example.build().slots()) {
-                    if (slot.kind.group == PartKind.Group.WIRING && slot != PartSlot.FUSE_BOX && slot != PartSlot.SWITCH_PANEL) {
+                    if (slot.kind.group == PartKind.Group.WIRING && slot != PartSlot.FUSE_BOX && slot != PartSlot.SWITCH_PANEL
+                            && example.build().part(slot).stat("socket") <= 0.0F) { // (a screen on a clip plugs into the lighter)
                         int by = works;
                         check(helper, java.util.Arrays.stream(Device.ALL).anyMatch(device -> device.slot == slot && (by & device.bit()) != 0), example.id() + "'s " + slot + " is wired up");
                     }

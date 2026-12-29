@@ -39,6 +39,10 @@ colors, pick a shifter and hang something from the mirror. Then slide it sideway
 Then **wire it up**: run your own wires from a **switch panel** through a **fuse box** to train horns, a smoke screen, strobes, a bubble
 machine, power doors or whatever else it has, and put a **backup camera** on the back, with a live picture on the dash.
 
+Keep it, too: fit an **alarm** that pages you, an **immobilizer** and a **remote starter**, and, where the server allows it, see how long somebody's locks
+hold out against your **lock picks**. And put a **dash screen** in it, with a map that finds the way along your roads, a **phone** to call other
+cars on, a dozen songs, and a **dashcam** that saves your crashes as moving pictures.
+
 A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
 
@@ -253,6 +257,8 @@ the engine won't turn over and the dashboard says **NO KEY**.
 - **What a key does:** anyone carrying it can start and drive the car, get into it while it's locked, open its trunk
   or bed, and lock or unlock it with **L**. They can't pick it up or cut more keys.
 - **Key fob:** right-click with a key to lock or unlock its car from up to 32 blocks away. The lights flash.
+- **The rest of its buttons:** sneak and right-click the air with a key for a closer look at it: lock, panic, find it (it honks and flashes) and, on
+  a custom car with the parts for it, [a good deal more](#alarms-and-locks).
 - **Lost a key?** Changing the locks makes every other key stop fitting: the owner **sneak + right-clicks** the car
   twice with one of its keys, and only that key fits from then on. (Lost every key? Cut a new one from a blank first.)
 - Picking a car up keeps its locks, so its keys still fit when you put it down again.
@@ -844,7 +850,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 583 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, and 3 [engine computers](#engine-computers).
 
@@ -1978,7 +1984,7 @@ work. Right-click the car with **Wire Strippers** in your hand, or the fuse box 
   circuit and click something on each side, or drag a wire from one to the other. Each end takes a length of **Wire**, and each circuit a
   **Fuse**. Take one out and you get it back.
 - **What turns it on:** a switch, or something the car does anyway: the engine running, the headlights, the brakes, reverse, the horn button,
-  an open door, or unlocking it with its key. One switch can turn on several circuits, and one circuit can work several things.
+  an open door, its alarm going off, or unlocking it with its key. One switch can turn on several circuits, and one circuit can work several things.
 - **What it works:** horns, a smoke maker, gadget lights and a camera, and what the car has already: doors (with **Door Poppers** or **Power
   Door Motors**), the roof, headlight covers, light bar, underglow, hazard lights, an active wing, an exhaust valve, a plow, the trunk show and
   hydraulics.
@@ -2003,7 +2009,7 @@ work. Right-click the car with **Wire Strippers** in your hand, or the fuse box 
 - **Smoke:** a **Smoke Machine** in any dye's color, a **Ground Fogger**, a **Bubble Machine**, and a **Smoke Screen**: mobs that are after
   you, and behind you, lose you in it.
 - **Lights:** a turning **Beacon**, a **Spotlight** that lights the road further off, **Rock Lights** under the sills in any dye's color, and **Strobes**.
-- **Backup cameras** come on with whatever you wire them to, which had better be reverse. The picture's live, on the dash and at the side of your
+- **Backup cameras** come on with whatever you wire them to, which had better be reverse. (With a [dash screen](#the-dash-screen), the picture's on that.) The picture's live, on the dash and at the side of your
   screen, mirrored as a mirror is, with lines on it that bend as you steer. The **Old Tube** one's black and white and takes a moment to warm
   up; the **Night Vision** one sees in the dark; **Parking Sensors** have no picture, only a row of lamps. All but the tube beep faster the
   closer you get. To show the picture the game draws the world twice, small: on a slow computer, turn down `backupCameraPicturesPerSecond`, or
@@ -2011,6 +2017,59 @@ work. Right-click the car with **Wire Strippers** in your hand, or the fuse box 
 
 Its wiring stays with the car when it's saved, picked up or cut in two and welded, and stays put when the fuse box or the panel is swapped. Three finished
 cars in the creative menu have it all: a spy car, a party van and a trail rig. Motorcycles, trailers and ready-made cars can't be wired.
+
+### Alarms and locks
+
+What keeps a custom car yours is on the Parts Bench's **Security** tab. None of it needs wiring.
+
+- **Alarms** arm when the car's locked, go off for whatever sets off an [ordinary one](#turn-signals-hazards-and-alarms), and blink a red light on
+  the dash. The **Six-Tone Alarm** is louder and more tiresome. The **Two-Way Alarm** also feels the car being towed or carried off, and works your key
+  from 96 blocks instead of 32. The **Talking Alarm** does all that, and asks anybody standing too near for three seconds to step away from the
+  vehicle; it only asks once. An alarm can work something [wired up](#wiring-and-gadgets), too: strobes, say.
+- **Remote starters** start the engine from the key, from 48 blocks for four minutes or from 160 for ten, so the windows are clear by the time you're
+  there. It burns fuel, and it can't be driven off like that: without its key it dies when somebody sits down.
+- **Immobilizers:** a **Hidden Kill Switch** in one of six places (you pick which, on the key), a **Chip Key**, which won't start for anything but the
+  car's own key, or a **Tracker**, which tells you when it's driven off without one and where it's got to, and **cuts its engine** from any distance.
+- **Deadbolt Door Locks** have seven pins to pick instead of five, and some of them lie.
+- **Dashcams** remember who was at the car while it was parked. The Two-Way one sees them from any side. The key's screen has the list.
+
+**Picking a lock:** right-click a locked car with a **Lock Pick Set**. One pin at a time is stiff: that's the one to push up, till it clicks. Too far and it
+slips, takes another one with it, wears the pick, and may set the alarm off.
+
+**Hotwiring:** at the wheel with no key, right-click with **Wire Strippers**. There's a bundle of wires, and nothing says which is which. Touch two
+together and see: the horn, the lights, a jolt, or the dash lighting up. Then find the starter's. Every car's are different, and stay as they are till its
+locks are changed. A chip has two more wires to get past first, and a kill switch has to be felt for. It runs for as long as you're at the
+wheel. The wires hang out afterwards, and anybody can twist them together again until its owner puts them back.
+
+Both work on any car or truck, and always on **your own**, for when you've lost the key. For other people's, it's up to the server: `driving.carTheft` is
+`NOBODY` unless it's changed to `OWNER_ONLINE` (only while its owner's on, and could do something about it) or `ANYBODY`. Never on a car that's for
+sale, rented out, impounded or shut in a garage. It goes in the car's [logbook](#the-logbook), and a police car's plate reader shows it as **STOLEN**
+until it's back in its owner's hands.
+
+### The dash screen
+
+A custom car takes a screen on its dash, from the bench's **Wiring** tab: a **Clip-On Screen** that plugs into the lighter, a **Dash Touchscreen**, or a
+**Tower Screen** as tall as the dash (with no room for gauges on top). Wire those two to the ignition, or let **Wire It For Me** do it. From the front seats,
+look at the screen and **right-click** to tap it, or press **O** for a bigger one. While you're looking at the car from outside, it's in the corner of your
+own screen.
+
+- **The map** draws itself out of what you've seen, and remembers it: roads, water, hills and roofs. Drag it, zoom, and turn it north up or the way you're
+  going. Tap anywhere to **go** there or to **save** it as a waypoint with a name. The star lists your waypoints, your cars and what's nearby. It finds the
+  way **along the asphalt roads** it knows, says where to turn, and thinks again if you don't. Where it knows no road, it points. The [GPS](#gps) and the map share one destination, and your waypoints are in the GPS as well.
+- **The phone** rings any other car on the server whose dash screen is on, however far off, and up to **four cars** can be in one call. **O** answers. While
+  you're in one, what you type in **chat** is only heard in those cars; start with **!** to talk to everybody, or tap the loudspeaker to have your
+  chat back. For a driver with their hands full there are eight things to say at a tap, and the pin sends everybody where you are, on
+  their maps. The bell turns it to do not disturb, and **Recent** has who called.
+- **Music:** the radio's three stations, the disc in its slot, and up to **twelve songs** of the car's own: hold a music disc, or put it in the radio, tap
+  **Copy a disc**, and keep the disc. They play one after another, or shuffled.
+- **The dashcam** shows the road ahead (and the Two-Way one what's behind, in a corner), with the time, your speed and where you are. It holds on to the last
+  30 seconds and saves them when the car hits something, or when you tap **Keep**. They're moving pictures (`.gif`), in the `dashcam` folder next to
+  `screenshots`, and play on the screen too. For each picture the game draws the world once more, small: on a slow computer turn down
+  `dashcamPicturesPerSecond`. It has no picture with a shader pack on.
+- **A backup camera's** picture comes up on it in reverse, in place of the camera's own little screen.
+
+What you see on it is your own: passengers can each look at another page. Three finished cars in the creative menu have the lot, or as much as they can
+afford: a night coupe, a road tripper and somebody's first car.
 
 ### Liveries
 
@@ -2469,7 +2528,7 @@ Press **N** (in a car or on foot) to open the GPS and pick somewhere to go:
   version, however far away it is now.
 - **My Cars:** the cars you own, and any you're renting, wherever you left them (even in another dimension, or far
   out of range). A car that's driven, towed or delivered somewhere else is followed there.
-- **Waypoints** (with Xaero's Minimap): your waypoints in this dimension, and where you last died.
+- **Waypoints:** the ones you've saved on a [dash screen](#the-dash-screen), and, with Xaero's Minimap, yours there and where you last died.
 - **Coordinates:** type an X and a Z (and a Y, if you like), or **Use my spot** to remember where you are.
 
 Once you've picked, a panel at the top of the screen shows where you're going, an **arrow** pointing the way (from
@@ -2874,6 +2933,16 @@ before it (or the one before that) is done.
 | Top Shelf | Put a car up on a Storage Lift | Off the Lot |
 | Layer Cake (goal) | Park three cars or more one over the other | Top Shelf |
 | Off the Hook (goal) | Have a key on every hook of a Key Rack; 50 experience | Top Shelf |
+| Warming Up | Start a custom car from its key, with nobody in it | Some Assembly Required |
+| Smile! | Have a dashcam see who was messing with your parked car | Warming Up |
+| Not So Fast (goal) | Cut your car's engine off while somebody's driving away with it | Warming Up |
+| One Is Binding | Pick a car's lock | Warming Up |
+| Just Like in the Movies (goal) | Start a car by touching its wires together | One Is Binding |
+| Recalculating... | Pick a place to go on a dash screen's map | Some Assembly Required |
+| Hands-Free | Talk to another car on the phone | Recalculating... |
+| Party Line (goal) | Have four cars in one call; 50 experience | Hands-Free |
+| Mixtape | Copy five songs on to one dash screen | Recalculating... |
+| Exhibit A | Crash with a dashcam running | Recalculating... |
 | Open Sesame | Drive up to a garage door that opens for you | Off the Lot |
 | Licensed to Drive | Pass the driving test at a DMV | Reiko's Cars |
 | Vanity Plate | Buy a custom license plate at a DMV | Licensed to Drive |
@@ -3093,6 +3162,7 @@ optional `min`, so a datapack can add its own.
 | Heavy Wire ×4 | leather in the middle, wire all round it |
 | Fuse ×4 | an iron nugget between two glass panes, one above the other |
 | Wire Strippers | iron ingot on top, iron ingot, redstone, iron ingot across the middle, sticks in the bottom corners |
+| Lock Pick Set | three iron nuggets on top, three leather across the middle |
 | Police Kit | glass, redstone block, glass on top, quartz block, blue dye, quartz block across the middle, iron block, slimeball, iron block below |
 | Fire Kit | glowstone, copper block, glowstone on top, bucket, red dye, bucket across the middle, iron blocks below |
 | Ambulance Kit | glowstone, redstone block, glowstone on top, wool, white dye, wool across the middle, iron block, honeycomb, iron block below |
@@ -3277,6 +3347,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `driving.lockNewCars` | `true` | New cars start locked |
 | `driving.requireKeys` | `true` | A car needs one of its keys to start, even for its owner. If false, keys only share locked cars |
 | `driving.alarmSeconds` | `30` | How long a locked car's alarm sounds (0 turns alarms off) |
+| `driving.carTheft` | `NOBODY` | Whose locks can be picked and cars hotwired, besides one's own: `NOBODY`'s, an `OWNER_ONLINE`'s at the time, or `ANYBODY`'s |
 | `driving.drifting` | `true` | Whether the handbrake breaks a car's tires loose in a turn. If false, it only brakes |
 | `driving.mudDepth` | `1.0` | How deep cars sink into mud, sand, deep snow and wet dirt, against how deep those come (0 and they never sink) |
 | `driving.tirePressure` | `true` | Whether letting the air out of a car's tires does anything |
@@ -3444,7 +3515,7 @@ Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud s
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
-a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
+a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have a car's dash screen in the corner of their own always, never or only from outside the car (`dashScreenOnScreen`), set how many pictures a second a dashcam takes (`dashcamPicturesPerSecond`, 0 for none) and whether it saves crashes by itself (`dashcamSavesCrashes`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -3511,6 +3582,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=hotrods    # the ready-made hot rods and lowriders from all sides, pinstriping one by hand, an engine rocking and a car hopping by a Hop Stick (or hotrods:cars,stripes,close,shake,hop)
 ./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
 ./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
+./gradlew runClient -Pshowcase=dash       # dash screens in three cars and all their pages, a drive by the map, a crash on the dashcam, backing up, the key's screen, a lock and a steering column (or dash:cabin,big,tower,drive,cam,back,security; and dash:list,cars,bench,guide)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
@@ -3670,7 +3742,8 @@ extenders; a charge port goes on the skin of whatever fenders the car has, which
 `custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
 (`gears/Cases.gearModel`); where the gears sit along the shafts is worked out there too, so change both.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
-(`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
+(`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other. `custom_security.py` draws the alarms, locks, dashcams and dash screens; what's on a screen is
+put on its glass by the game, at the place `client/dash/ScreenFace.java` gives.
 `custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
 there is (`client/Wipers.java`), so a windshield's model has none.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
@@ -3706,6 +3779,8 @@ src/main/java/com/reiko/cars/
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
+├── security/             keeping a custom car yours, and getting into one: alarms, immobilizers and remote starters (CarSecurity), the key's screen (Fob), whose cars can be broken into (Theft), LockPicking, Hotwiring, and what the dashcam saw (Incident)
+├── dash/                 the dash screen's side of things on the server: its songs and who's called (CarDash), and the phones (CarPhones); client/dash has the rest of it: what's on the screen (DashClient, and an App for each page), the map (MapTiles, Route, Waypoints) and the dashcam (Dashcam, Gif, Clip)
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
@@ -3771,7 +3846,8 @@ tools/garage/             draws the garage remote and writes the garage doors' b
 tools/collection/         draws the Logbook, and writes the recipes and texts of it, the Storage Lift and the Key Rack (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
 tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
-tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py) and the sirens' (emergency.py), and those of gears breaking and being cut, and of knock (gears.py); they need numpy and ffmpeg
+tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
+tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), and the alarms', the locks' and the phone's (security.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)

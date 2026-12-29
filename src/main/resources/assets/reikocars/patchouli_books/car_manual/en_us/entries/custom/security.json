@@ -1,0 +1,53 @@
+{
+  "name": "Alarms and Locks",
+  "icon": "reikocars:alarm_siren",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "These are on the Parts Bench's $(l)Security$() tab.$(br2)$(l)Alarms$() arm when you lock up. A $(l)Two-Way Alarm$() feels a tow truck, pages you, and works your key from 96 blocks. A $(l)Talking Alarm$() asks people to step away first.$(br2)Sneak and click $(k:key.use) on the air with your $(item)Car Key$() for all its buttons."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/security_fob.png"
+      ],
+      "border": true,
+      "text": "Lock, panic, start, find. And who's been at it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Remote starters$() run the engine for four or ten minutes, so the windows are clear when you get there.$(br2)$(l)Immobilizers:$() a $(l)hidden switch$() (pick where, on your key), a $(l)chip$() that knows its own key, or a $(l)tracker$() that says where the car is, and cuts its engine from any distance.$(br2)A $(l)Dashcam$() remembers who touched it. The Two-Way one sees all round."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:lock_picks",
+      "text": "Locked out? It always works on your own."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Picking a lock:$() click $(k:key.use) on the car with a $(item)Lock Pick Set$(). One pin at a time is stiff. Push that one, and let go when it clicks: too far, and it slips. $(l)Deadbolts$() have seven pins, and some click early to fool you.$(br2)Any slip can set the alarm off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/security_lock.png"
+      ],
+      "border": true,
+      "text": "Feel for the stiff one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Hotwiring:$() at the wheel with no key, click $(k:key.use) with $(item)Wire Strippers$(). Touch wires together and see what each does. Twist the live one to the ignition's, then the starter's to that. Every car's colors are different.$(br2)$(l)Other people's cars$() can only be broken into if the server allows it. Yours always can."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/security_wires.png"
+      ],
+      "border": true,
+      "text": "Red to... no. Not red."
+    }
+  ]
+}

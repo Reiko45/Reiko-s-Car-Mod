@@ -263,6 +263,7 @@ public final class WiringWork {
         if (!beeper) {
             plan.add(Source.HORN_BUTTON, Device.HORN);
         }
+        plan.add(Source.IGNITION, Device.SCREEN, Device.DASHCAM);
         plan.onSwitch(false, Device.LIGHTS);
         plan.onSwitch(false, Device.SMOKE);
         boolean pops = car.build().has(PartSlot.DOOR_OPENERS) && car.build().part(PartSlot.DOOR_OPENERS).stat("shuts") <= 0.0F;

@@ -69,7 +69,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     /** The pages for cars, the ones for motorcycles, and the ones for off-road toys. */
     private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.GEARS, PartKind.Group.WHEELS,
             PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS, PartKind.Group.WILD, PartKind.Group.WIRING,
-            PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER);
+            PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER, PartKind.Group.SECURITY);
     private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
     private static final List<PartKind.Group> TOY_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.TOY, PartKind.Group.TOY_WHEELS, PartKind.Group.TOY_BODY);
 

@@ -154,6 +154,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<net.minecraft.world.item.component.CustomData>> FOOD_MENU = COMPONENTS.registerComponentType("food_menu",
             builder -> builder.persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC));
 
+    /** What's on a picked-up custom car's dash screen: its songs. Missing means nothing. */
+    public static final Supplier<DataComponentType<net.minecraft.world.item.component.CustomData>> DASH = COMPONENTS.registerComponentType("dash",
+            builder -> builder.persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC));
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

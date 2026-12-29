@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:recalculating",
+  "display": {
+    "icon": {
+      "id": "reikocars:dashcam_front"
+    },
+    "title": {
+      "translate": "advancements.reikocars.exhibit_a.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.exhibit_a.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dashcam_crash": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dashcam_crash"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dashcam_crash"
+    ]
+  ]
+}

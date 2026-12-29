@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:hands_free",
+  "display": {
+    "icon": {
+      "id": "reikocars:screen_tower"
+    },
+    "title": {
+      "translate": "advancements.reikocars.party_line.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.party_line.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "party_line": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "party_line"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "party_line"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

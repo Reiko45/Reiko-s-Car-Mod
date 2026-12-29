@@ -200,12 +200,12 @@ public final class GpsClient {
     }
 
     /** How fast you're going, in blocks a second, for the time to go. */
-    static double speedPerSecond() {
+    public static double speedPerSecond() {
         return speed * 20.0;
     }
 
     /** Your cars, where they are now (the loaded ones as they move), for the minimap; not the one you're in. */
-    static List<CarPin> carPins(Minecraft minecraft) {
+    public static List<CarPin> carPins(Minecraft minecraft) {
         List<CarPin> pins = new ArrayList<>();
         if (minecraft.level == null || minecraft.player == null) {
             return pins;

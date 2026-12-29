@@ -206,6 +206,25 @@ public final class Examples {
                 List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS),
                         circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        // And three that nobody's likely to drive off in, with a screen each: one with everything, one for long trips, and somebody's first car.
+        wired("night_coupe", CarType.SPORT_FRAME, 0x3B2A66, "engine_v8 transmission_auto8 radiator_large pump_high_flow exhaust_dual diff_locking brake_sport "
+                        + "alternator_high battery_heavy front_shark grille_mesh lights_led bumper_front_smooth hood_vented fenders_smooth door_sculpted "
+                        + "windshield_tinted roof_hard rear_fastback taillights_bar bumper_rear_smooth skirts_sport spoiler_lip mirror_race rim_mesh#C9A24B "
+                        + "tire_sport seat_sport wheel_sport dash_digital shifter_short speaker_component underglow_neon#8A4DFF fuse_relay switches_rocker "
+                        + "glight_strobe horn_twin camera_night screen_touch dashcam_dual alarm_talking immobilizer_tracker remote_start_long locks_deadbolt "
+                        + "trim=suede/diamonds/17131F/5B3FA0/C9A24B",
+                List.of(circuit(Source.IGNITION, 11, Device.SCREEN, Device.DASHCAM), circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 1, Device.HORN),
+                        circuit(Source.SWITCH_1, 10, Device.UNDERGLOW), circuit(Source.ALARM, 0, Device.LIGHTS, Device.UNDERGLOW)),
+                "Glow");
+        wired("road_tripper", CarType.MIDSIZE_FRAME, 0xC4632B, "engine_i6 transmission_auto8 radiator_large battery_heavy alternator_high front_boxy grille_billet lights_quad "
+                        + "bumper_front_chrome hood_flat fenders_smooth door_wood windshield_clear roof_ribbed rear_wagon taillights_tall bumper_rear_chrome "
+                        + "skirts_plain mirror_chrome roofext_luggage rim_muscle tire_whitewall seat_captain dash_wood shifter_column speaker_coaxial fuse_blade "
+                        + "camera_color screen_tower dashcam_dual alarm_pager immobilizer_chip remote_start charm_pearl trim=leather/pleats/6B3E22/A8703C/F0DEB8",
+                List.of(circuit(Source.IGNITION, 11, Device.SCREEN, Device.DASHCAM), circuit(Source.REVERSE, 14, Device.CAMERA)));
+        wired("first_car", CarType.COMPACT_FRAME, 0x7FA88C, "engine_i4 front_round grille_bars lights_round bumper_front_chrome hood_flat fenders_smooth#A7442F door_plain "
+                        + "windshield_clear roof_hard rear_fastback taillights_round bumper_rear_chrome skirts_plain mirror_door rim_steel roofext_bikes seat_cloth "
+                        + "speaker_paper charm_dice screen_clip dashcam_front alarm_siren immobilizer_switch",
+                List.of());
         duty("patrol_car", CarType.MIDSIZE_FRAME, 0x17191D, "engine_v8 transmission_auto8 radiator_large pump_high_flow exhaust_dual suspension_lowered brake_sport battery_heavy "
                 + "alternator_high front_boxy grille_bars lights_led bumper_front_push hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_notchback "
                 + "taillights_block bumper_rear_smooth skirts_plain mirror_door rim_steel#2A2C30 tire_sport dash_digital shifter_column cage_half lightbar_patrol "
@@ -437,7 +456,7 @@ public final class Examples {
         return RODS.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
-    /** Cars with a switch for everything, all wired up. */
+    /** Cars with a switch for everything, and cars with a screen and an alarm, all wired up. */
     public static List<Wild> wired() {
         return List.copyOf(WIRED);
     }

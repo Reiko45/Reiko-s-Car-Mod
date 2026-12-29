@@ -199,6 +199,7 @@ And what runs an engine by computer (com.reiko.cars.tune):
 import bikeslist
 import emergencylist
 import gearlist
+import securitylist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1231,6 +1232,8 @@ PARTS |= emergencylist.PARTS
 KINDS |= emergencylist.KINDS
 PARTS |= gearlist.PARTS
 KINDS |= gearlist.KINDS
+PARTS |= securitylist.PARTS
+KINDS |= securitylist.KINDS
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
 

@@ -210,7 +210,15 @@ public enum PartSlot {
     AXLE_SHAFTS(PartKind.AXLE_SHAFTS, false),
     DIFF_COVER(PartKind.DIFF_COVER, false),
     /** What runs the engine, under the dash: see the tune package. */
-    ENGINE_COMPUTER(PartKind.ENGINE_COMPUTER, false);
+    ENGINE_COMPUTER(PartKind.ENGINE_COMPUTER, false),
+    // An alarm, what stops it starting for just anybody, what starts it from the key, and better locks; and what looks out of the
+    // windshield, and the screen it's all shown on. See the security and dash packages.
+    ALARM(PartKind.ALARM, false),
+    IMMOBILIZER(PartKind.IMMOBILIZER, false),
+    REMOTE_START(PartKind.REMOTE_START, false),
+    DOOR_LOCKS(PartKind.DOOR_LOCKS, false),
+    DASHCAM(PartKind.DASHCAM, false),
+    DASH_SCREEN(PartKind.DASH_SCREEN, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -326,7 +334,9 @@ public enum PartSlot {
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
             case TRACK_RIGHT -> List.of(ROLLERS_RIGHT);
             case JET -> List.of(FUEL_TANK);
-            case FUSE_BOX, SWITCH_PANEL, ENGINE_COMPUTER -> List.of(DASHBOARD);
+            case FUSE_BOX, SWITCH_PANEL, ENGINE_COMPUTER, ALARM, REMOTE_START, DASHCAM, DASH_SCREEN -> List.of(DASHBOARD);
+            case IMMOBILIZER -> List.of(DASHBOARD, STEERING);
+            case DOOR_LOCKS -> List.of(DOOR_FL, DOOR_FR);
             case BACKUP_CAMERA -> List.of(DASHBOARD, REAR_BODY);
             case HORN, SIREN, GRAPHICS -> List.of(FRONT_END);
             case WATER_GUN -> List.of(FIRE_PUMP);
@@ -358,7 +368,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK, ENGINE_COMPUTER -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN -> false;
             default -> true;
         };
     }

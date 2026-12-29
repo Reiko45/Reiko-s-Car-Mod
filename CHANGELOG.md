@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.74.0
+
+- **Alarms and locks** for custom cars, on a new **Security** tab of the Parts Bench.
+  - Three **alarms**: a louder one, one that pages you when the car's towed, and one that asks people to step away first. A red light blinks on the dash.
+  - **Remote starters** start the engine from your key, up to 160 blocks away. **Immobilizers** stop it starting for anybody else: a hidden switch, a
+    chip key, or a tracker that says where it's gone and cuts its engine from any distance.
+  - Sneak and right-click the air with a **car key** for all its buttons, how the car's doing, and who its **dashcam** saw at the doors.
+- **Lost your key?** Pick the lock with a **Lock Pick Set**, one pin at a time, and **hotwire** the car with Wire Strippers, by finding out which wire
+  is which. Both always work on your own cars. On other people's they're **off** unless a server turns them on (`driving.carTheft`), and then a stolen
+  car shows on a police car's plate reader and in its logbook.
+- **The dash screen**, in three sizes, from one on a clip to one as tall as the dash. Tap it, or press **O** for a bigger one.
+  - A **map** that draws itself as you drive, finds the way along your asphalt roads, turn by turn, and keeps **waypoints**.
+  - **Phone calls** between cars, up to four at once: while you talk, your chat's only heard in those cars.
+  - **Music**: the radio, and up to twelve songs copied off your discs.
+  - A **dashcam** that saves the last half minute when you crash, as a moving picture you can play in the car or share.
+  - A backup camera's picture comes up on it.
+- 14 new parts, 10 advancements from Warming Up to Party Line, two entries in the Car Manual, and three finished cars in the creative menu. New settings for
+  each player: `dashScreenOnScreen`, `dashcamPicturesPerSecond` and `dashcamSavesCrashes`.
+
 ## 1.73.0
 
 - **Build your own gearbox.** A gearbox, a driveline and an axle can now be built up by hand on an Engine Stand, as an engine can: 12 cases, and 45 parts to go in

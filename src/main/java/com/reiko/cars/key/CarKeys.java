@@ -159,11 +159,12 @@ public final class CarKeys {
     public static void fob(ServerPlayer player, ItemStack key) {
         long code = codeOf(key);
         Keyed nearest = null;
-        double best = FOB_RANGE * FOB_RANGE;
-        for (Entity entity : player.level().getEntities((Entity) null, player.getBoundingBox().inflate(FOB_RANGE),
+        double best = Double.MAX_VALUE;
+        for (Entity entity : player.level().getEntities((Entity) null, player.getBoundingBox().inflate(com.reiko.cars.security.CarSecurity.LONG_FOB),
                 entity -> entity instanceof Keyed keyed && code != 0L && keyed.lockCode() == code)) {
             double distance = entity.distanceToSqr(player);
-            if (distance <= best) {
+            double reach = entity instanceof com.reiko.cars.car.CarEntity car ? car.fobRange() : FOB_RANGE;
+            if (distance <= best && distance <= reach * reach) {
                 best = distance;
                 nearest = (Keyed) entity;
             }

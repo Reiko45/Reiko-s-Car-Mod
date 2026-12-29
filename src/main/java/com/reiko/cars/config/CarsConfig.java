@@ -26,6 +26,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue LOCK_NEW_CARS;
     public static final ModConfigSpec.BooleanValue REQUIRE_KEYS;
     public static final ModConfigSpec.IntValue ALARM_SECONDS;
+    public static final ModConfigSpec.EnumValue<com.reiko.cars.security.Theft.Rule> CAR_THEFT;
     public static final ModConfigSpec.BooleanValue REAL_HEADLIGHTS;
 
     public static final ModConfigSpec.DoubleValue DEFAULT_PUMP_PRICE;
@@ -258,6 +259,10 @@ public final class CarsConfig {
                 .comment("How long a car alarm sounds, in seconds, once someone without a key hits a locked car or tries to get in.",
                         "0 turns car alarms off.")
                 .defineInRange("alarmSeconds", 30, 0, 600);
+        CAR_THEFT = builder
+                .comment("Whose cars can be got into with a Lock Pick Set, and started without their key by hotwiring them, besides one's own:",
+                        "NOBODY's, those of an OWNER_ONLINE at the time, or ANYBODY's. (Never one that's impounded, for sale, rented out or shut in a garage.)")
+                .defineEnum("carTheft", com.reiko.cars.security.Theft.Rule.NOBODY);
         REAL_HEADLIGHTS = builder
                 .comment("Whether headlights light up the road ahead in the dark (and police and ambulance beacons light up",
                         "the car while the siren's on), with invisible light blocks that move along with the car. If false,",
@@ -854,6 +859,10 @@ public final class CarsConfig {
     /** A setting's value, or its default before the server config has loaded (in menus, or on a client not yet in a world). */
     public static double get(ModConfigSpec.DoubleValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static com.reiko.cars.security.Theft.Rule theft() {
+        return SPEC.isLoaded() ? CAR_THEFT.get() : CAR_THEFT.getDefault();
     }
 
     public static com.reiko.cars.climate.Season.Rule seasons() {

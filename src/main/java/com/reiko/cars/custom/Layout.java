@@ -595,6 +595,14 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, rear == null ? 0.0F : rear.is("rear_flatbed") ? -0.2F : rear.is("rear_bed") ? 1.4F : 0.0F, 0));
                 }
             }
+            // With a screen in the dash, its picture goes on that, and it needs none of its own.
+            case BACKUP_CAMERA -> {
+                for (Place place : frame.places(slot.id())) {
+                    if (!place.model().equals("screen") || !build.has(PartSlot.DASH_SCREEN)) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+            }
             // Behind the grille, or out in the wind.
             case HORN -> all(out, slot, fitted, part.id(), part.stat("inside") > 0.0F ? "horn_inside" : slot.id(), Rides.BODY);
             case GADGET_LIGHTS -> {

@@ -135,6 +135,7 @@ public record Logbook(double blocks, Totals totals, List<Owner> owners, List<Dri
         SERVICE(Topic.WORK), BODYWORK(Topic.WORK), ENGINE(Topic.WORK), PARTS(Topic.WORK, Unit.COUNT), STRIPPED(Topic.WORK, Unit.COUNT), PAINT(Topic.WORK), WRAP(Topic.WORK),
         TUNED(Topic.WORK), WELDED(Topic.WORK), DYNO(Topic.WORK, Unit.COUNT),
         // What it's been through.
+        BROKEN_INTO(Topic.ROAD), STOLEN(Topic.ROAD),
         CRASH(Topic.ROAD, Unit.SPEED), FLATTENED(Topic.ROAD), BLOWN(Topic.ROAD), BROKE(Topic.ROAD), SNAPPED(Topic.ROAD), RACE(Topic.ROAD), DRIFT(Topic.ROAD, Unit.COUNT), MILES(Topic.ROAD, Unit.DISTANCE),
         // What its owner's written in it.
         NOTE(Topic.NOTES);

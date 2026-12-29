@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:one_is_binding",
+  "display": {
+    "icon": {
+      "id": "reikocars:wire_strippers"
+    },
+    "title": {
+      "translate": "advancements.reikocars.just_like_the_movies.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.just_like_the_movies.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hotwired": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hotwired"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hotwired"
+    ]
+  ]
+}

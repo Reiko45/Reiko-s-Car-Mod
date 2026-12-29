@@ -54,7 +54,8 @@ public final class RadarHud {
             return;
         }
         boolean flash = minecraft.level.getGameTime() / 6 % 2 == 0;
-        Component wrong = (reading.wrong() & Radar.SUSPENDED) != 0 ? Component.translatable("hud.reikocars.radar.suspended")
+        Component wrong = (reading.wrong() & Radar.STOLEN) != 0 ? Component.translatable("hud.reikocars.radar.stolen")
+                : (reading.wrong() & Radar.SUSPENDED) != 0 ? Component.translatable("hud.reikocars.radar.suspended")
                 : (reading.wrong() & Radar.UNLICENSED) != 0 ? Component.translatable("hud.reikocars.radar.unlicensed")
                 : (reading.wrong() & Radar.IMPOUNDED) != 0 ? Component.translatable("hud.reikocars.radar.badly_parked") : null;
         int end = x + WIDTH - 8;

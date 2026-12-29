@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:screen_touch"
+    },
+    "title": {
+      "translate": "advancements.reikocars.recalculating.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.recalculating.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dash_map": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dash_map"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dash_map"
+    ]
+  ]
+}

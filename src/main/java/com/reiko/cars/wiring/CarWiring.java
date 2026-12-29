@@ -245,6 +245,7 @@ public final class CarWiring {
         on |= (pedals & HORN) != 0 ? Source.HORN_BUTTON.bit() : 0;
         on |= car.openings().anyDoor() || now < doorUntil ? Source.DOOR.bit() : 0;
         on |= now < fobUntil ? Source.KEY_FOB.bit() : 0;
+        on |= car.alarmOn() ? Source.ALARM.bit() : 0;
         return on;
     }
 

@@ -28,6 +28,9 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_PICTURE;
     public static final ModConfigSpec.IntValue BACKUP_CAMERA_PICTURES;
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_ON_SCREEN;
+    public static final ModConfigSpec.EnumValue<DashOnScreen> DASH_ON_SCREEN;
+    public static final ModConfigSpec.IntValue DASHCAM_PICTURES;
+    public static final ModConfigSpec.BooleanValue DASHCAM_SAVES_CRASHES;
     public static final ModConfigSpec.BooleanValue CALM_FLASHERS;
 
     static {
@@ -82,6 +85,15 @@ public final class CarsClientConfig {
                 .defineInRange("backupCameraPicturesPerSecond", 20, 2, 60);
         BACKUP_CAMERA_ON_SCREEN = builder.comment("Show a backup camera's picture on the left of your screen too, and not only on the car's dash.")
                 .define("backupCameraOnScreen", true);
+        DASH_ON_SCREEN = builder.comment("Show the car's dash screen on the left of your own screen too: NEVER, OUTSIDE (while you're looking at the car from",
+                        "outside, and can't see its dash) or ALWAYS.")
+                .defineEnum("dashScreenOnScreen", DashOnScreen.OUTSIDE);
+        DASHCAM_PICTURES = builder.comment("How many pictures a second a dashcam takes. The world's drawn again for each, small: fewer is easier on a slow",
+                        "computer, and 0 is none, so that there's nothing to save. (There are none with a shader pack on, either.)")
+                .defineInRange("dashcamPicturesPerSecond", 5, 0, 15);
+        DASHCAM_SAVES_CRASHES = builder.comment("Save the dashcam's last half minute by itself when your car hits something. It's kept in the dashcam folder,",
+                        "next to screenshots, as a moving picture (a .gif).")
+                .define("dashcamSavesCrashes", true);
         CALM_FLASHERS = builder.comment("Make the lights of police cars, fire engines, ambulances and tow trucks that players build fade slowly from side to side,",
                         "rather than flash. (They do that with Minecraft's Hide Lightning Flashes on too.)")
                 .define("calmFlashers", false);
@@ -95,6 +107,11 @@ public final class CarsClientConfig {
     }
 
     private CarsClientConfig() {
+    }
+
+    /** When the dash screen's on the player's own as well. */
+    public enum DashOnScreen {
+        NEVER, OUTSIDE, ALWAYS
     }
 
     public enum SpeedUnit {
@@ -169,6 +186,18 @@ public final class CarsClientConfig {
 
     public static boolean backupCameraOnScreen() {
         return !SPEC.isLoaded() || BACKUP_CAMERA_ON_SCREEN.get();
+    }
+
+    public static DashOnScreen dashOnScreen() {
+        return SPEC.isLoaded() ? DASH_ON_SCREEN.get() : DashOnScreen.OUTSIDE;
+    }
+
+    public static int dashcamPictures() {
+        return SPEC.isLoaded() ? DASHCAM_PICTURES.get() : 5;
+    }
+
+    public static boolean dashcamSavesCrashes() {
+        return !SPEC.isLoaded() || DASHCAM_SAVES_CRASHES.get();
     }
 
     public static boolean calmFlashers() {

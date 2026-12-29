@@ -29,7 +29,11 @@ public final class CarKeyItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            CarKeys.fob(serverPlayer, stack);
+            if (player.isSecondaryUseActive()) {
+                com.reiko.cars.security.Fob.open(serverPlayer, hand);
+            } else {
+                CarKeys.fob(serverPlayer, stack);
+            }
         }
         player.getCooldowns().addCooldown(this, 10);
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -42,6 +46,7 @@ public final class CarKeyItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.car_key.owner", key.owner()).withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("item.reikocars.car_key.fob", (int) CarKeys.FOB_RANGE).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.reikocars.car_key.more").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("item.reikocars.car_key.rekey").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
