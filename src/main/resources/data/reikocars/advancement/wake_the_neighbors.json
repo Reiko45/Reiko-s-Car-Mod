@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:muffler_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wake_the_neighbors.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wake_the_neighbors.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "loud_exhaust": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "loud_exhaust"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "loud_exhaust"
+    ]
+  ]
+}

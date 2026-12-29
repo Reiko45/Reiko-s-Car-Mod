@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** Sound systems and exhausts: ./gradlew runClient -Pshowcase=sound (or sound:trunks, subs, cabin, pipes). */
+/** Sound systems and exhausts: ./gradlew runClient -Pshowcase=sound (or sound:trunks, subs, cabin, pipes, screens). */
 final class DevShowcaseSound {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -70,6 +70,62 @@ final class DevShowcaseSound {
                 com.reiko.cars.ReikoCars.LOGGER.warn("Showcase: it won't show off");
             }
         })));
+    }
+
+    /** The radio's screen, the dashboard while it's revving with its valve open, and the dyno's screen. */
+    private static int screens(int t) {
+        CarType[] types = {CarType.CRUISER_FRAME};
+        Build build = with(types[0], "rear_notchback", "sub_quad", "amp_rack", "speaker_horn", "exhaust_x_pipe", "muffler_valved", "tips_twin", "transmission_manual6");
+        t = row(t, 5000, types, new Build[] {build}, 0.0);
+        at(t + 5, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                CustomCar car = CARS.getFirst();
+                car.setOwner(player);
+                car.setFuel(1.0E9);
+                car.setRadioState(CarRadio.pack(true, 1, 8, 7));
+                player.startRiding(car, true);
+            });
+        });
+        at(t + 25, mc -> server(mc, player -> com.reiko.cars.radio.RadioMenu.open(player, CARS.getFirst())));
+        at(t + 45, mc -> shot(mc, "sound_09_radio"));
+        at(t + 46, mc -> mc.player.closeContainer());
+        at(t + 47, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            com.reiko.cars.client.custom.DriverControls.VALVE.setDown(true);
+            net.minecraft.client.KeyMapping.click(com.reiko.cars.client.custom.DriverControls.VALVE.getKey());
+        });
+        at(t + 50, mc -> com.reiko.cars.client.custom.DriverControls.REV.setDown(true));
+        at(t + 62, mc -> shot(mc, "sound_10_revving"));
+        at(t + 64, mc -> com.reiko.cars.client.custom.DriverControls.REV.setDown(false));
+        at(t + 66, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            player.stopRiding();
+            BlockPos console = new BlockPos(3, -60, 3);
+            for (int x = -2; x <= 1; x++) {
+                level.setBlockAndUpdate(new BlockPos(x, -60, 0), com.reiko.cars.registry.ModBlocks.DYNO_ROLLERS.get().defaultBlockState());
+            }
+            var state = com.reiko.cars.registry.ModBlocks.DYNO.get().defaultBlockState();
+            level.setBlock(console, state, 3);
+            com.reiko.cars.registry.ModBlocks.DYNO.get().setPlacedBy(level, console, state, player,
+                    new net.minecraft.world.item.ItemStack(com.reiko.cars.registry.ModBlocks.DYNO.get()));
+            CARS.getFirst().discard();
+            CARS.clear();
+            CustomCar car = custom(level, types[0], build, 0.2, 0.4 - types[0].length * 0.3, 180.0F);
+            car.setOwner(player);
+            CARS.add(car);
+        }));
+        at(t + 70, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            aim(mc, 3.5, -58.6, 3.8, 0.3, 0.3, 1.7);
+        });
+        at(t + 90, mc -> DevShowcase.press(mc, mc.options.keyUse, true));
+        at(t + 92, mc -> DevShowcase.press(mc, mc.options.keyUse, false));
+        at(t + 110, mc -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new com.reiko.cars.network.DynoActionPayload(com.reiko.cars.network.DynoActionPayload.RUN, 0)));
+        at(t + 330, mc -> shot(mc, "sound_11_dyno"));
+        at(t + 331, mc -> mc.player.closeContainer());
+        return t + 332;
     }
 
     static void script() {
@@ -144,6 +200,9 @@ final class DevShowcaseSound {
                 at(t + 31 + i * 12, mc -> shot(mc, "sound_08_pipes_" + n));
             }
             t += 22 + types.length * 12;
+        }
+        if (only.isEmpty() || only.contains("screens")) {
+            t = screens(t);
         }
         at(t + 2, mc -> mc.stop());
     }

@@ -1274,6 +1274,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     int signalStraight;
     float signalYaw;
     boolean wasBrokenDown;
+    /** Server-side: until when loud noises won't set off its alarm again. */
+    long usedToNoiseUntil;
 
     /** {@link CarSignals#OFF}, {@link CarSignals#LEFT}, {@link CarSignals#RIGHT} or {@link CarSignals#HAZARDS}. */
     public byte signal() {

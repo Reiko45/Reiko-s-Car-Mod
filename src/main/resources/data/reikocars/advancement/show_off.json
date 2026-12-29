@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:sub_twin"
+    },
+    "title": {
+      "translate": "advancements.reikocars.show_off.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.show_off.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "show_off": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "show_off"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "show_off"
+    ]
+  ]
+}

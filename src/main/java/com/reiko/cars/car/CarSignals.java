@@ -119,8 +119,10 @@ public final class CarSignals {
     /** Something loud close by sets off its alarm, for a few seconds; not again for a while, and nobody's told, there being no thief. */
     public static void rattleAlarm(CarEntity car) {
         long now = car.level().getGameTime();
-        if (CarsConfig.get(CarsConfig.ALARM_SECONDS) > 0 && car.owner() != null && car.isLocked() && now - car.alarmUntil() > RATTLED_AGAIN) {
+        if (CarsConfig.get(CarsConfig.ALARM_SECONDS) > 0 && car.owner() != null && car.isLocked()
+                && !car.alarmOn() && now >= car.usedToNoiseUntil) {
             car.setAlarmUntil(now + RATTLED);
+            car.usedToNoiseUntil = now + RATTLED_AGAIN;
         }
     }
 
