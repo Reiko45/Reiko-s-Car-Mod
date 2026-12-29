@@ -57,8 +57,8 @@ public final class Dashcam {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd  HH:mm:ss");
     private static final ResourceLocation LATEST = ReikoCars.id("dynamic/dashcam");
 
-    /** One picture, in {@link Gif}'s colors. */
-    private record Frame(long when, byte[] pixels) {
+    /** One picture, 16 bits to a point. */
+    private record Frame(long when, short[] pixels) {
     }
 
     private static final CameraView.Eye AHEAD = new CameraView.Eye();
@@ -221,11 +221,11 @@ public final class Dashcam {
         image.downloadTexture(0, true);
         image.flipY();
         latest.upload();
-        byte[] pixels = new byte[WIDE * HIGH];
+        short[] pixels = new short[WIDE * HIGH];
         for (int y = 0; y < HIGH; y++) {
             for (int x = 0; x < WIDE; x++) {
                 int color = image.getPixelRGBA(x, y);
-                pixels[y * WIDE + x] = Gif.color(x, y, color & 255, color >> 8 & 255, color >> 16 & 255);
+                pixels[y * WIDE + x] = Gif.pack(x, y, color & 255, color >> 8 & 255, color >> 16 & 255);
             }
         }
         FRAMES.addLast(new Frame(now, pixels));
@@ -263,10 +263,11 @@ public final class Dashcam {
                 Files.createDirectories(file.getParent());
                 Path fresh = file.resolveSibling(file.getFileName() + ".new");
                 try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(fresh))) {
-                    Gif.start(out, WIDE, HIGH);
+                    Gif.Colors colors = new Gif.Colors(frames.stream().map(Frame::pixels).toList());
+                    Gif.start(out, colors, WIDE, HIGH);
                     for (int i = 0; i < frames.size(); i++) {
                         long stays = i + 1 < frames.size() ? frames.get(i + 1).when - frames.get(i).when : 1500L;
-                        Gif.picture(out, frames.get(i).pixels, WIDE, HIGH, (int) Mth.clamp(stays / 10L, 2L, 200L));
+                        Gif.picture(out, colors, frames.get(i).pixels, WIDE, HIGH, (int) Mth.clamp(stays / 10L, 2L, 200L));
                     }
                     Gif.end(out);
                 }

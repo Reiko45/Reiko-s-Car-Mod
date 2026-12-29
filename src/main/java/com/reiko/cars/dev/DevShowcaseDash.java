@@ -189,7 +189,182 @@ final class DevShowcaseDash {
         if (only.isEmpty() || only.contains("tower")) {
             t = big(t, CarType.PICKUP_FRAME, "screen_tower", "dash_03_tower");
         }
+        if (only.isEmpty() || only.contains("drive")) {
+            t = drive(t);
+        }
+        if (only.contains("list")) {
+            t = list(t);
+        }
+        if (only.isEmpty() || only.contains("cam")) {
+            t = cam(t);
+        }
+        if (only.isEmpty() || only.contains("back")) {
+            t = back(t);
+        }
+        if (only.isEmpty() || only.contains("security")) {
+            t = security(t);
+        }
         at(t + 5, mc -> mc.stop());
+    }
+
+    /** Following the way there, from the outside and at the wheel. */
+    private static int drive(int t) {
+        t = ride(t, 5000, CarType.SPORT_FRAME, DevShowcaseMoving.with(CarType.SPORT_FRAME, "screen_touch", "fuse_relay", "dashcam_front", "alarm_siren", "windshield_clear"), 40.5);
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            DashClient.show(DashClient.Page.MAP);
+            GpsClient.navigate(Component.literal("Lakeside Diner"), mc.level.dimension(), new Vec3(74.0, -60.0, -90.0), false, null, 0xFF4CC38A, "LD");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            DevShowcase.turnHead(mc, 180.0F + 20.0F, 12.0F);
+        });
+        at(t + 30, mc -> mc.options.keyUp.setDown(true));
+        at(t + 60, mc -> shot(mc, "dash_04_drive_outside"));
+        at(t + 62, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            DevShowcase.turnHead(mc, 180.0F + 14.0F, 22.0F);
+        });
+        at(t + 70, mc -> shot(mc, "dash_04_drive_inside"));
+        at(t + 71, mc -> mc.options.keyUp.setDown(false));
+        at(t + 72, mc -> GpsClient.stop());
+        return t + 76;
+    }
+
+    /** What's in the lists, and asking for a name. */
+    private static int list(int t) {
+        t = ride(t, 18000, CarType.SPORT_FRAME, DevShowcaseMoving.with(CarType.SPORT_FRAME, "screen_touch", "fuse_relay", "dashcam_front", "windshield_clear"), 0.5);
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            for (String name : new String[] {"Home", "Fishing Spot", "Gwen's Garage", "The Big Bridge", "Lakeside Diner", "Old Quarry", "Night Market", "Spare Tires"}) {
+                Waypoints.add(name, mc.level.dimension(), new Vec3(name.length() * 9 - 90, -60.0, name.hashCode() % 90));
+            }
+            mc.setScreen(new DashBigScreen());
+            DashClient.show(DashClient.Page.MAP);
+        });
+        at(t + 40, mc -> shot(mc, "dash_07_map_night"));
+        at(t + 41, mc -> tap(mc, 228.0F, 69.0F));
+        at(t + 45, mc -> shot(mc, "dash_07_list"));
+        at(t + 46, mc -> tap(mc, 80.0F, 50.0F));
+        at(t + 50, mc -> shot(mc, "dash_07_chosen"));
+        at(t + 51, mc -> tap(mc, 150.0F, 40.0F));
+        at(t + 53, mc -> tap(mc, 180.0F, 126.0F));
+        at(t + 57, mc -> shot(mc, "dash_07_name"));
+        at(t + 58, mc -> {
+            mc.setScreen(null);
+            mc.options.fov().set(30);
+            DevShowcase.turnHead(mc, 180.0F + 40.0F, 30.0F);
+        });
+        at(t + 64, mc -> shot(mc, "dash_07_close"));
+        return t + 66;
+    }
+
+    /** Into the side of a house, and then what the dashcam has of it. */
+    private static int cam(int t) {
+        t = ride(t, 5000, CarType.SPORT_FRAME, DevShowcaseMoving.with(CarType.SPORT_FRAME, "screen_touch", "fuse_relay", "dashcam_dual", "alarm_siren", "windshield_clear"), 10.5);
+        at(t, mc -> server(mc, player -> {
+            for (int x = -4; x <= 4; x++) {
+                for (int y = 0; y < 4; y++) {
+                    player.serverLevel().setBlockAndUpdate(new BlockPos(x, -60 + y, -26), (x + y & 1) == 0 ? Blocks.BRICKS.defaultBlockState() : Blocks.OAK_PLANKS.defaultBlockState());
+                }
+            }
+        }));
+        at(t + 20, mc -> mc.options.keyUp.setDown(true));
+        at(t + 64, mc -> mc.options.keyUp.setDown(false));
+        at(t + 170, mc -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new DashBigScreen());
+            DevShowcase.hover(mc, 2.0, 2.0);
+            DashClient.show(DashClient.Page.CAMERA);
+        });
+        at(t + 175, mc -> shot(mc, "dash_05_cam_kept"));
+        at(t + 176, mc -> tap(mc, 180.0F, 24.0F));
+        at(t + 200, mc -> shot(mc, "dash_05_cam_playing"));
+        at(t + 201, mc -> tap(mc, 140.0F, 134.0F));
+        at(t + 204, mc -> shot(mc, "dash_05_cam_later"));
+        at(t + 205, mc -> mc.setScreen(null));
+        return t + 207;
+    }
+
+    /** Backing up, with a camera there. */
+    private static int back(int t) {
+        String[][] kits = {{"screen_touch", "camera_color"}, {"screen_tower", "camera_night"}, {"screen_touch", "camera_sonar"}};
+        CarType[] types = {CarType.SPORT_FRAME, CarType.PICKUP_FRAME, CarType.SPORT_FRAME};
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            t = ride(t, 5000, types[i], DevShowcaseMoving.with(types[i], kits[i][0], kits[i][1], "fuse_relay", "windshield_clear"), 0.5);
+            at(t, mc -> server(mc, player -> {
+                for (int x = -4; x <= 4; x++) {
+                    for (int y = 0; y < 3; y++) {
+                        player.serverLevel().setBlockAndUpdate(new BlockPos(x, -60 + y, 14), (x + y & 1) == 0 ? Blocks.BRICKS.defaultBlockState() : Blocks.OAK_PLANKS.defaultBlockState());
+                    }
+                }
+            }));
+            at(t + 14, mc -> mc.options.keyDown.setDown(true));
+            at(t + 34, mc -> {
+                mc.options.keyDown.setDown(false);
+                shot(mc, "dash_06_back_" + n);
+            });
+            t += 38;
+        }
+        return t;
+    }
+
+    /** The key's screen, a lock, a steering column with its cover off, and an alarm's light in the dark. */
+    private static int security(int t) {
+        CarType type = CarType.MIDSIZE_FRAME;
+        t = ride(t, 5000, type, DevShowcaseMoving.with(type, "screen_touch", "fuse_relay", "dashcam_dual", "alarm_talking", "immobilizer_chip", "remote_start_long", "locks_deadbolt", "windshield_clear"), 0.5);
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                com.reiko.cars.config.CarsConfig.CAR_THEFT.set(com.reiko.cars.security.Theft.Rule.ANYBODY);
+                CustomCar car = CARS.getFirst();
+                player.stopRiding();
+                player.teleportTo(player.serverLevel(), -3.0, -60.0, 0.5, -90.0F, 10.0F);
+                car.setLockCode(com.reiko.cars.key.CarKeys.newCode());
+                ItemStack key = com.reiko.cars.key.CarKeys.keyFor(car);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, key);
+                com.reiko.cars.security.Theft.note(car, null, com.reiko.cars.security.Incident.Kind.values()[0]);
+                com.reiko.cars.security.Fob.open(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
+        });
+        at(t + 10, mc -> shot(mc, "security_01_fob"));
+        at(t + 11, mc -> {
+            mc.setScreen(null);
+            server(mc, player -> {
+                CustomCar car = CARS.getFirst();
+                car.setOwner(UUID.nameUUIDFromBytes(new byte[] {1}), "Rei");
+                car.setLocked(true);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.reiko.cars.registry.ModItems.LOCK_PICKS.get()));
+                com.reiko.cars.security.LockPicking.begin(player, car);
+            });
+        });
+        at(t + 24, mc -> shot(mc, "security_02_lock"));
+        at(t + 25, mc -> {
+            mc.setScreen(null);
+            server(mc, player -> {
+                CustomCar car = CARS.getFirst();
+                car.setLocked(false);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.reiko.cars.registry.ModItems.WIRE_STRIPPERS.get()));
+                player.startRiding(car, true);
+                com.reiko.cars.security.Hotwiring.begin(player);
+            });
+        });
+        at(t + 38, mc -> shot(mc, "security_03_wires"));
+        at(t + 39, mc -> {
+            mc.setScreen(null);
+            server(mc, player -> {
+                CustomCar car = CARS.getFirst();
+                player.stopRiding();
+                player.getInventory().clearContent();
+                car.setLocked(true);
+                player.serverLevel().setDayTime(18000);
+            });
+        });
+        at(t + 44, mc -> aim(mc, 0.5, -59.0, 0.0, -2.2, 1.0, -2.6));
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            at(t + 60 + i * 5, mc -> shot(mc, "security_04_lamp_" + n));
+        }
+        return t + 92;
     }
 
     /** Every page, with something on each. */

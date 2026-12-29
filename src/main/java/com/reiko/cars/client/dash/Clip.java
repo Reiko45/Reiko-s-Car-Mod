@@ -24,7 +24,7 @@ final class Clip implements AutoCloseable {
     private static final long LARGEST = 48L << 20;
 
     final Path file;
-    private final byte[][] frames;
+    private final short[][] frames;
     /** When each one's done with, in milliseconds from the start. */
     private final int[] till;
     private final int wide;
@@ -34,7 +34,7 @@ final class Clip implements AutoCloseable {
     private long started = Util.getMillis();
     private long stopped = -1L;
 
-    private Clip(Path file, byte[][] frames, int[] till, int wide, int high) {
+    private Clip(Path file, short[][] frames, int[] till, int wide, int high) {
         this.file = file;
         this.frames = frames;
         this.till = till;
@@ -66,15 +66,14 @@ final class Clip implements AutoCloseable {
                 int h = y.get(0);
                 int count = z.get(0);
                 IntBuffer stays = MemoryUtil.memIntBufferSafe(delays.get(0), count);
-                byte[][] frames = new byte[count][];
+                short[][] frames = new short[count][];
                 int[] till = new int[count];
                 int at = 0;
                 for (int i = 0; i < count; i++) {
-                    byte[] frame = new byte[w * h];
+                    short[] frame = new short[w * h];
                     for (int p = 0; p < frame.length; p++) {
                         int from = (i * w * h + p) * 4;
-                        // (Back to a number each: it's a quarter of the size, and they're all ones it can be.)
-                        frame[p] = nearest(pixels.get(from) & 255, pixels.get(from + 1) & 255, pixels.get(from + 2) & 255);
+                        frame[p] = Gif.pack(0, 0, pixels.get(from) & 255, pixels.get(from + 1) & 255, pixels.get(from + 2) & 255); // (half the size)
                     }
                     frames[i] = frame;
                     at += stays == null ? 200 : Math.max(20, stays.get(i));
@@ -94,10 +93,6 @@ final class Clip implements AutoCloseable {
                 MemoryUtil.memFree(raw);
             }
         }
-    }
-
-    private static byte nearest(int r, int g, int b) {
-        return (byte) ((r * 5 + 127) / 255 * 42 + (g * 6 + 127) / 255 * 6 + (b * 5 + 127) / 255);
     }
 
     float length() {
@@ -147,7 +142,7 @@ final class Clip implements AutoCloseable {
             shown = frame;
             NativeImage image = texture.getPixels();
             for (int p = 0; p < wide * high; p++) {
-                int color = Gif.color(frames[frame][p] & 255);
+                int color = Gif.unpack(frames[frame][p]);
                 image.setPixelRGBA(p % wide, p / wide, 0xFF000000 | (color & 255) << 16 | color & 0xFF00 | color >> 16 & 255);
             }
             canvas.flush();
