@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Hot rods and lowriders: ./gradlew runClient -Pshowcase=hotrods (or hotrods:cars, stripes, close, shake, hop; and outsides, see there). */
+/** Hot rods and lowriders: ./gradlew runClient -Pshowcase=hotrods (or hotrods:cars, stripes, close, shake, hop; and hero and outsides, see there). */
 final class DevShowcaseHotRods {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -59,6 +59,7 @@ final class DevShowcaseHotRods {
                         level.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState());
                     }
                 }
+                level.removeBlock(new BlockPos(-2, -60, -2), false); // (the last hop stick: see below)
                 for (int i = 0; i < cars.length; i++) {
                     CustomCar car = custom(level, cars[i].type, cars[i].build, (i - (cars.length - 1) / 2.0) * apart, 0.5, 180.0F);
                     car.setColor(cars[i].color);
@@ -205,7 +206,7 @@ final class DevShowcaseHotRods {
                 level.setBlock(foot.above(i), com.reiko.cars.registry.ModBlocks.HOP_STICK.get().defaultBlockState().setValue(com.reiko.cars.hop.HopStickBlock.PART, i), 18);
             }
             CustomCar car = CARS.getFirst();
-            car.setBuild(car.build().with(com.reiko.cars.custom.PartSlot.PUMPS, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pumps_quad"))));
+            car.setBuild(car.build().with(com.reiko.cars.custom.PartSlot.PUMPS, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("pumps_show"))));
             player.getInventory().setItem(4, new ItemStack(ModItems.HOP_STICK.get()));
             player.startRiding(car, true);
         }));
@@ -300,6 +301,26 @@ final class DevShowcaseHotRods {
         return t;
     }
 
+    /** For showing off: the hot rods side by side, the lowriders, and paintwork from close by. */
+    private static int hero(int t) {
+        t = row(t, 3200, new One[] {One.rod("rat_rod"), One.rod("deuce_coupe"), One.of(CarType.HIGHBOY_FRAME), One.rod("t_bucket")}, 3.1);
+        at(t + 14, mc -> aim(mc, -0.6, -59.45, 0.0, -5.6, 1.7, -5.6));
+        at(t + 26, mc -> shot(mc, "hero_01_rods"));
+        at(t + 27, mc -> aim(mc, 4.65, -59.45, 0.0, 1.8, 0.75, -2.3));
+        at(t + 37, mc -> shot(mc, "hero_02_bucket"));
+        t = row(t + 38, 3200, new One[] {One.rod("lakes_roadster"), One.rod("lead_sled"), One.of(CarType.LOWRIDER_FRAME)}, 3.6);
+        at(t + 14, mc -> aim(mc, 0.4, -59.5, 0.0, 5.0, 1.6, -5.4));
+        at(t + 26, mc -> shot(mc, "hero_03_low"));
+        at(t + 27, mc -> aim(mc, 3.6, -59.35, -1.1, 0.9, 1.6, -2.2));
+        at(t + 37, mc -> shot(mc, "hero_04_hood"));
+        at(t + 38, mc -> aim(mc, 0.0, -59.4, 1.2, -0.9, 1.2, 3.4));
+        at(t + 48, mc -> shot(mc, "hero_05_sled"));
+        t = row(t + 49, 3200, new One[] {One.rod("deuce_coupe")}, 3.6);
+        at(t + 14, mc -> aim(mc, 0.0, -59.45, -0.2, -2.4, 0.6, -1.1));
+        at(t + 24, mc -> shot(mc, "hero_06_flames"));
+        return t + 26;
+    }
+
     /** Writes the outside of each ready-made one to run/stripes, for tools/rods/stripes.py to draw its pinstripes on. */
     private static void outsides(Minecraft mc) {
         java.nio.file.Path folder = mc.gameDirectory.toPath().resolve("stripes");
@@ -334,6 +355,9 @@ final class DevShowcaseHotRods {
         }
         if (only.isEmpty() || only.contains("hop")) {
             t = hop(t);
+        }
+        if (only.contains("hero")) {
+            t = hero(t);
         }
         if (only.contains("outsides")) {
             at(t, DevShowcaseHotRods::outsides);
