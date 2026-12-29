@@ -59,12 +59,16 @@ def fuse_glass(m):
     screws(m, (-2.55, 2.55), (-0.15, -2.55), 0.0)
 
 
+LID = 28
+
+
 def fuse_blade(m):
     """Black plastic with a clear lid, and a diagram nobody's ever read inside it."""
     m.box("trim", -3.0, -2.9, -1.6, 3.0, 0.0, -0.1, BLACK, name="fuse_box")
     m.box("trim", -2.75, -2.65, -0.15, 2.75, -0.25, 0.0, DARK, name="fuse_bed")
-    m.box("trim", -3.1, -0.1, -0.3, 3.1, 0.12, 0.5, BLACK, name="fuse_lid_hinge")
-    m.box("trim", -3.0, 0.1, 0.3, 3.0, 0.24, 2.4, M.on(M.flat((186, 196, 206), 0.03), M.dots((92, 100, 112), [(0.12 + 0.11 * i, y) for i in range(8) for y in (0.3, 0.7)], 0.17)), rot=(38, 0, 0), pivot=(0, 0.1, 0.4), name="fuse_lid")
+    # (The lid hangs open below, or it would hide the fuses from whoever's looking down at them.)
+    m.box("trim", -3.1, -3.1, -0.3, 3.1, -2.88, 0.2, BLACK, name="fuse_lid_hinge")
+    m.box("trim", -3.0, -3.12, 0.1, 3.0, -2.98, 2.3, {"*": M.flat((150, 160, 172), 0.03), "up": M.on(M.flat((186, 196, 206), 0.03), M.dots((92, 100, 112), [(0.12 + 0.11 * i, y) for i in range(8) for y in (0.3, 0.7)], 0.17))}, rot=(LID, 0, 0), pivot=(0, -3.05, 0.1), name="fuse_lid")
     for x in (-2.4, 2.4):
         m.box("trim", x - 0.3, -3.5, -1.0, x + 0.3, -2.9, -0.5, GREY, name="fuse_plug", share="wplug")
 

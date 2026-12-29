@@ -1,13 +1,16 @@
 package com.reiko.cars.client.wiring;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.wiring.Device;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -18,6 +21,10 @@ public final class GadgetGlare {
     private static final double FAR = 72.0;
     /** How far a beacon turns in a tick, in radians. */
     private static final float TURNS = 0.42F;
+    /** As lightning's drawn, but without hiding what's behind it: smoke would end in a straight line where a beam crosses it. */
+    private static final RenderType GLOW = RenderType.create("reikocars_gadget_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+            RenderType.CompositeState.builder().setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER).setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).createCompositeState(false));
 
     private GadgetGlare() {
     }
@@ -48,7 +55,7 @@ public final class GadgetGlare {
         Layout layout = car.layout();
         pose.pushPose();
         PanelView.toLayout(car, partialTick, pose);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer consumer = buffers.getBuffer(GLOW);
         float time = car.level().getGameTime() % 24000L + partialTick;
         for (Layout.Piece piece : layout.pieces) {
             if (piece.slot != PartSlot.GADGET_LIGHTS) {

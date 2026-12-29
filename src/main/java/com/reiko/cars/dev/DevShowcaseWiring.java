@@ -13,6 +13,7 @@ import com.reiko.cars.client.wiring.WiringClient;
 import com.reiko.cars.client.wiring.WiringScreen;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Examples;
 import com.reiko.cars.wiring.Circuit;
 import com.reiko.cars.wiring.Device;
 import com.reiko.cars.wiring.Source;
@@ -222,7 +223,143 @@ final class DevShowcaseWiring {
             at(t + 32, mc -> shot(mc, "wiring_07_looking"));
             t += 36;
         }
+        if (only.isEmpty() || only.contains("horns")) { // to be heard, with somewhere for the sound to go: ~/.alsoftrc with drivers=wave and a file does
+            String[] horns = {"horn_twin", "horn_aooga", "horn_musical", "horn_air", "horn_train", "horn_beeper"};
+            for (int i = 0; i < horns.length; i++) {
+                String horn = horns[i];
+                t = row(t, 5000, new CarType[] {FIVE[0]}, new Build[] {DevShowcaseMoving.with(FIVE[0], "fuse_relay", "switches_cockpit", horn)}, 6.0, 0);
+                at(t + 1, mc -> server(mc, player -> {
+                    CARS.getFirst().setWiring(new Wiring(List.of(new Circuit(Source.HORN_BUTTON, Device.HORN.bit(), 14, true, 40, Circuit.State.OK, false)), 0, List.of()));
+                    player.startRiding(CARS.getFirst(), true);
+                }));
+                at(t + 20, mc -> {
+                    ReikoCars.LOGGER.info("Wiring: {} starts", horn);
+                    press(mc, com.reiko.cars.client.ReikoCarsClient.HORN, true);
+                });
+                at(t + 60, mc -> {
+                    ReikoCars.LOGGER.info("Wiring: {} stops, power {}", horn, mine(mc).isPowered(Device.HORN));
+                    press(mc, com.reiko.cars.client.ReikoCarsClient.HORN, false);
+                });
+                t += 90;
+            }
+        }
+        if (only.isEmpty() || only.contains("trouble")) { // a train horn on thin wire, with a coin for a fuse
+            Build build = DevShowcaseMoving.with(FIVE[1], "fuse_blade", "switches_rocker", "horn_train", "glight_rock", "smoke_fog");
+            t = row(t, 5000, new CarType[] {FIVE[1]}, new Build[] {build}, 6.0, 0b00001);
+            at(t, mc -> server(mc, player -> {
+                CARS.getFirst().setWiring(new Wiring(List.of(new Circuit(Source.SWITCH_1, Device.HORN.bit(), 14, false, Circuit.COIN, Circuit.State.OK, false),
+                        new Circuit(Source.SWITCH_2, Device.LIGHTS.bit(), 4, false, 5, Circuit.State.OK, false), new Circuit(Source.SWITCH_3, Device.SMOKE.bit(), 11, true, 30, Circuit.State.OK, false),
+                        new Circuit(Source.SWITCH_4, Device.HAZARDS.bit(), 13, false, 10, Circuit.State.BLOWN, false)), 0, List.of()));
+                player.startRiding(CARS.getFirst(), true);
+            }));
+            at(t + 8, mc -> {
+                mc.options.hideGui = false;
+                DevShowcase.turnHead(mc, 180.0F + 38.0F, 36.0F);
+            });
+            for (int i = 0; i < 4; i++) {
+                int n = i;
+                at(t + 20 + i * 20, mc -> shot(mc, "wiring_10_trouble_" + n));
+            }
+            t += 86;
+        }
+        if (only.isEmpty() || only.contains("cars")) {
+            t = cars(t);
+        }
+        if (only.isEmpty() || only.contains("guide")) {
+            t = guide(t);
+        }
         at(t + 5, mc -> mc.stop());
+    }
+
+    private static int examples(int t, long time, double apart, int thrown) {
+        List<Examples.Wild> all = Examples.wired();
+        t = row(t, time, all.stream().map(Examples.Wild::type).toArray(CarType[]::new), all.stream().map(Examples.Wild::build).toArray(Build[]::new), apart, thrown);
+        at(t, mc -> server(mc, player -> {
+            for (int i = 0; i < all.size(); i++) {
+                CARS.get(i).setWiring(all.get(i).wiring());
+                CARS.get(i).setColor(all.get(i).color());
+            }
+        }));
+        return t;
+    }
+
+    /** The three finished ones: outside by day and by night, and at the wheel. */
+    private static int cars(int t) {
+        t = examples(t, 5000, 6.5, 0);
+        at(t + 2, mc -> aim(mc, 0.5, -59.2, 0.5, -3.6, 3.2, -9.0));
+        at(t + 24, mc -> shot(mc, "wiring_20_cars"));
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            at(t + 25, mc -> server(mc, player -> player.startRiding(CARS.get(n), true)));
+            at(t + 32, mc -> DevShowcase.turnHead(mc, 180.0F + 24.0F, 30.0F));
+            at(t + 36, mc -> shot(mc, "wiring_21_inside_" + n));
+            at(t + 37, mc -> server(mc, player -> player.stopRiding()));
+            t += 14;
+        }
+        t += 40;
+        t = examples(t, 13600, 6.5, 0b0000111);
+        at(t + 2, mc -> aim(mc, 0.5, -59.2, 1.5, -4.0, 3.0, -9.0));
+        at(t + 40, mc -> shot(mc, "wiring_22_dusk"));
+        at(t + 47, mc -> shot(mc, "wiring_22_dusk_b"));
+        at(t + 48, mc -> aim(mc, 0.5, -59.2, 1.5, 5.0, 3.0, 9.5));
+        at(t + 58, mc -> shot(mc, "wiring_23_dusk_back"));
+        return t + 60;
+    }
+
+    /** For the Car Manual's pictures: with -PwindowSize=854x480. */
+    private static int guide(int t) {
+        Examples.Wild spy = Examples.wired("spy_car");
+        t = row(t, 5000, new CarType[] {spy.type()}, new Build[] {spy.build()}, 6.0, 0);
+        at(t, mc -> {
+            aim(mc, 0.0, -59.2, 0.5, -2.6, 1.5, -4.2);
+            server(mc, player -> CARS.getFirst().setWiring(spy.wiring()));
+        });
+        at(t + 20, mc -> {
+            mc.options.hideGui = false;
+            WiringScreen.open(mine(mc));
+            DevShowcase.hover(mc, 2.0, 2.0);
+        });
+        at(t + 28, mc -> click(mc, 200, 28 + 32, 0));
+        at(t + 32, mc -> shot(mc, "wiring_30_screen"));
+        at(t + 33, mc -> mc.setScreen(null));
+        t += 34;
+
+        t = row(t, 5000, new CarType[] {FIVE[3]}, new Build[] {kitted(3)}, 6.0, 0b00110101);
+        at(t + 2, mc -> server(mc, player -> player.startRiding(CARS.getFirst(), true)));
+        at(t + 8, mc -> {
+            mc.options.fov().set(45);
+            DevShowcase.turnHead(mc, 180.0F + 38.0F, 44.0F);
+        });
+        at(t + 16, mc -> {
+            shot(mc, "wiring_31_panel");
+            mc.options.fov().set(70);
+        });
+        t += 18;
+
+        t = row(t, 18000, new CarType[] {FIVE[3], FIVE[2]}, new Build[] {kitted(3), kitted(2)}, 4.4, 0b0001);
+        at(t, mc -> aim(mc, 0.0, -59.4, 0.0, -2.6, 1.7, -5.4));
+        at(t + 30, mc -> shot(mc, "wiring_33_lights"));
+        t += 32;
+
+        String[] parts = {"fuse_relay", "switches_cockpit", "smoke_machine"};
+        Build smoky = DevShowcaseMoving.with(CarType.ROADSTER_FRAME, parts);
+        t = row(t, 5000, new CarType[] {CarType.ROADSTER_FRAME}, new Build[] {smoky.with(com.reiko.cars.custom.PartSlot.SMOKE_MAKER, smoky.get(com.reiko.cars.custom.PartSlot.SMOKE_MAKER).withColor(0x8B4BE0))},
+                6.0, 0b0001);
+        at(t, mc -> server(mc, player -> {
+            CARS.getFirst().moveTo(0.5, -60.0, 14.5, 180.0F, 0.0F);
+            player.startRiding(CARS.getFirst(), true);
+        }));
+        at(t + 10, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.hideGui = true;
+            DevShowcase.turnHead(mc, 180.0F + 146.0F, 12.0F);
+            mc.options.keyUp.setDown(true);
+        });
+        at(t + 50, mc -> {
+            shot(mc, "wiring_32_smoke");
+            mc.options.keyUp.setDown(false);
+        });
+        return t + 52;
     }
 
     /** Backing up to a wall, some fences, a cow and another car, by day and by night. */

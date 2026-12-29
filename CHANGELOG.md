@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Wire custom cars up yourself.** A **fuse box** and a **switch panel** go under the dash, and a wiring screen joins switches to whatever
+  they're to work, one wire at a time: horns, smoke, lights, doors, the roof, hydraulics and more. The brakes, reverse, the horn button, an
+  open door or the car's key can turn things on too.
+  - **Amps count.** Too much for the fuse and it blows; too big a fuse and the wire burns. There are breakers in the best box.
+  - Four fuse boxes (3 to 12 circuits) and five switch panels (3 to 10 switches), with switches that move, fuses you can see and your own
+    wires hanging between them. Right-click a switch, or hold **\\** and press its number.
+- **Gadgets** to put on the ends of it: six **horns**, from an aooga to a train's; colored **smoke**, ground fog, **bubbles**, and a **smoke
+  screen** that loses mobs behind you; a beacon, a spotlight, rock lights and hideaway strobes; and poppers or motors for the **doors**.
+- **Backup cameras**, with a live picture on the dash and at the side of your screen, lines that bend as you steer, and a beep. One's an old
+  television, one sees in the dark, and one's only a row of lamps.
+- 29 parts on a new tab of the Parts Bench, four items (Wire, Heavy Wire, Fuse and Wire Strippers), and three finished cars in the creative menu
+  with everything wired.
+- Eight advancements, from Live Wire to Mission Control, two entries in the Car Manual, and new settings: `customCars.fusesBlow`, and for each player
+  `backupCameraPicture`, `backupCameraPicturesPerSecond` and `backupCameraOnScreen`.
+- Fixed tire smoke that looked torn to pieces with Fabulous graphics.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on

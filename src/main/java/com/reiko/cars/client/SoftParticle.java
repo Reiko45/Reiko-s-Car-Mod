@@ -1,5 +1,6 @@
 package com.reiko.cars.client;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -27,7 +28,10 @@ public abstract class SoftParticle extends TextureSheetParticle {
             RenderSystem.setShader(GameRenderer::getRendertypeTranslucentShader);
             RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+            // How much is covered has to add up too, not just the color: with Fabulous graphics particles are drawn on a layer of their own, and there the
+            // clear corner of one puff would wipe out the puffs behind it.
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
         }
 

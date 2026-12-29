@@ -1,0 +1,44 @@
+{
+  "name": "Gadgets and Cameras",
+  "icon": "reikocars:horn_train",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "What to put on the ends of the wires:$(li)$(l)Horns:$() aooga, musical, air or train. On the horn button they take over from the car's own. Loud ones clear the road$(li)$(l)Smoke:$() any color, fog, bubbles, or a $(l)Smoke Screen$() that loses mobs behind you$(li)$(l)Lights:$() a beacon, a spotlight, rock lights or strobes$(li)$(l)Door openers:$() poppers, or motors that shut them too"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wiring_smoke.png"
+      ],
+      "border": true,
+      "text": "Dye the machine for the color."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Already in the car:$() a switch can also work the roof, pop-up lights, an active wing, a valved muffler, a light bar, underglow, a plow, the trunk show and hydraulics.$(br2)Set a circuit to $(l)blink$() for lights that flash.$(br2)Dye Rock Lights and a Smoke Machine any color."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wiring_lights.png"
+      ],
+      "border": true,
+      "text": "Rock lights, and a spotlight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Backup cameras:$() wire one to $(l)Reverse$(). The picture's live, on the dash and at the side of your screen. Lines bend the way you'll go: stop at the red one. It beeps faster the closer you get.$(br2)The $(l)Old Tube$() warms up first, $(l)Night Vision$() sees in the dark, and $(l)Parking Sensors$() only have lamps."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wiring_camera.png"
+      ],
+      "border": true,
+      "text": "Mind the cow."
+    }
+  ]
+}

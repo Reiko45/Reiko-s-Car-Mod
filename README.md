@@ -34,6 +34,9 @@ No two have to look alike: **cut one up** with a grinder and **weld** it back to
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
 it's made of, a **sound system** fills the trunk, and your own **badge** goes on the grille. Then slide it sideways: **drifting** scores points.
 
+Then **wire it up**: run your own wires from a **switch panel** through a **fuse box** to train horns, a smoke screen, strobes, a bubble
+machine, power doors or whatever else it has, and put a **backup camera** on the back, with a live picture on the dash.
+
 A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
 
@@ -90,7 +93,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-More than eighty **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+More than ninety **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -746,7 +749,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 15 frames and 349 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), and 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds).
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), and 29 to [wire up](#wiring-and-gadgets).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -846,6 +849,13 @@ diamond gears).
 | Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
 | Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
 | Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
+| Fuse Boxes | Homemade Fuse Board, Glass Fuse Box, Blade Fuse Box, Relay Box |
+| Switch Panels | Toggle Switch Plate, Rocker Switch Panel, Arcade Buttons, Cockpit Switch Panel, Touchscreen Panel |
+| Horns | Twin-Tone Horns, Aooga Horn, Musical Horns, Air Horns, Train Horns, Backup Beeper |
+| Smoke and Bubbles | Smoke Machine, Smoke Screen, Ground Fogger, Bubble Machine |
+| Gadget Lights | Magnetic Beacon, Spotlight, Rock Lights, Hideaway Strobes |
+| Door Openers | Door Poppers, Power Door Motors |
+| Backup Cameras | Parking Sensors, Old Tube Backup Camera, Backup Camera, Night Vision Camera |
 
 - **Engines** come in sizes 1 to 4 and have to fit the frame's bay. Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
@@ -1416,6 +1426,49 @@ Every custom car's engine sound is its own, made by the game from what's in it, 
 
 Loud cars are heard further off. Factory cars sound as they always have. Each player can turn engines and bass up or down, or turn the
 built sounds off (see the settings below).
+
+### Wiring and gadgets
+
+Any custom car takes a **fuse box** and a **switch panel**, both under the dash, and you run the wires between them and whatever they're to
+work. Right-click the car with **Wire Strippers** in your hand, or the fuse box itself from the front seats, to open the wiring screen.
+
+- **Three columns:** what turns a circuit on, on the left; the fuse box's circuits, in the middle; and what they work, on the right. Pick a
+  circuit and click something on each side, or drag a wire from one to the other. Each end takes a length of **Wire**, and each circuit a
+  **Fuse**. Take one out and you get it back.
+- **What turns it on:** a switch, or something the car does anyway: the engine running, the headlights, the brakes, reverse, the horn button,
+  an open door, or unlocking it with its key. One switch can turn on several circuits, and one circuit can work several things.
+- **What it works:** horns, a smoke maker, gadget lights and a camera, and what the car has already: doors (with **Door Poppers** or **Power
+  Door Motors**), the roof, headlight covers, light bar, underglow, hazard lights, an active wing, an exhaust valve, a plow, the trunk show and
+  hydraulics.
+- **Amps:** everything draws some. More than its fuse and the fuse **blows**, which is what it's for. Thin wire takes 15 amps and **Heavy Wire**
+  40: with a fuse in that lets more through than the wire can take, it heats up, smokes and **burns through**. A **copper ingot** goes where a
+  fuse should, and never blows. A **Relay Box** has breakers instead, which trip and are reset for nothing. (`customCars.fusesBlow` turns
+  all that off.)
+- **Wire It For Me** does the lot, sensibly, with the wire and fuses you're carrying.
+- **Switches:** right-click them from the front seats, or hold **\\** and press **1** to **0**. Right-click one on the screen to label it, or to
+  make it **spring back**, so that it's only on while it's held. A circuit can **blink**, too.
+
+| Fuse box | Circuits | | Switch panel | Switches |
+| --- | --- | --- | --- | --- |
+| Homemade Fuse Board | 3 | | Toggle Switch Plate | 3 |
+| Glass Fuse Box | 5 | | Rocker Switch Panel | 5 |
+| Blade Fuse Box | 8 | | Arcade Buttons | 6 |
+| Relay Box | 12, on breakers | | Cockpit Switch Panel | 8 |
+| | | | Touchscreen Panel | 10 |
+
+- **Horns:** twin-tone, aooga, musical, air and train. Animals and villagers get out of the way of them, and a really loud one sets off car alarms. Wired
+  to the horn button, they sound instead of the one the car came with. The **Backup Beeper** goes on reverse.
+- **Smoke:** a **Smoke Machine** in any dye's color, a **Ground Fogger**, a **Bubble Machine**, and a **Smoke Screen**: mobs that are after
+  you, and behind you, lose you in it.
+- **Lights:** a turning **Beacon**, a **Spotlight** that lights the road further off, **Rock Lights** under the sills in any dye's color, and **Strobes**.
+- **Backup cameras** come on with whatever you wire them to, which had better be reverse. The picture's live, on the dash and at the side of your
+  screen, mirrored as a mirror is, with lines on it that bend as you steer. The **Old Tube** one's black and white and takes a moment to warm
+  up; the **Night Vision** one sees in the dark; **Parking Sensors** have no picture, only a row of lamps. All but the tube beep faster the
+  closer you get. To show the picture the game draws the world twice, small: on a slow computer, turn down `backupCameraPicturesPerSecond`, or
+  `backupCameraPicture` off for the sensors alone. With a shader pack on it's always the sensors.
+
+Its wiring stays with the car when it's saved, picked up or cut in two and welded, and stays put when the fuse box or the panel is swapped. Three finished
+cars in the creative menu have it all: a spy car, a party van and a trail rig. Motorcycles, trailers and ready-made cars can't be wired.
 
 ### Liveries
 
@@ -2063,6 +2116,14 @@ before it (or the one before that) is done.
 | Stack of Dimes (goal) | Close a whole cut with nothing but perfect welds; 50 experience | Chop Shop |
 | Cut and Shut (goal) | Weld the front of one car to the back of another; 50 experience | Chop Shop |
 | Parting Ways | Be in a badly welded car when it breaks in two | Cut and Shut |
+| Live Wire | Wire something in a custom car to a switch, through its fuse box | Some Assembly Required |
+| What Does This Button Do? | Flip a switch in a custom car that does something | Live Wire |
+| That's What It's For | Blow a fuse | Live Wire |
+| Do You Smell Smoke? | Let so much current through a wire that it burns | That's What It's For |
+| Eyes in the Back | Wire a backup camera to come on in reverse | Live Wire |
+| Vanishing Act (goal) | Lose something that was after you in a smoke screen | Live Wire |
+| All Aboard | Sound a train horn from something that isn't a train | Live Wire |
+| Mission Control (goal) | Have ten working circuits in one car; 50 experience | Live Wire |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -2075,7 +2136,8 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
-`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
+`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
+`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `train_horn`, `ten_circuits`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -2115,6 +2177,10 @@ optional `min`, so a datapack can add its own.
 | Welding Rod ×8 | a copper ingot over two iron nuggets |
 | Welding Mask | iron ingot, leather, iron ingot on top, iron ingot, green stained glass pane, iron ingot below |
 | Body Section ×2 | four body panels in the corners, iron ingots between them |
+| Wire ×12 | paper along the top and bottom, copper ingots across the middle |
+| Heavy Wire ×4 | leather in the middle, wire all round it |
+| Fuse ×4 | an iron nugget between two glass panes, one above the other |
+| Wire Strippers | iron ingot on top, iron ingot, redstone, iron ingot across the middle, sticks in the bottom corners |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
@@ -2410,6 +2476,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.jetBlast` | `true` | Whether a jet on a custom car blows over and burns what's behind it, and melts snow |
 | `customCars.soundSystemReach` | `64` | How far off the loudest sound system is heard, at most, in blocks |
 | `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
+| `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -2418,7 +2485,8 @@ Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud s
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
-in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), and (with Xaero's Minimap) choose
+in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
+a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -2442,7 +2510,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2615,6 +2683,8 @@ frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
+`custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
+(`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
 own and where everything goes to `data/reikocars/custom/restomods.json`, with the parts the car comes with. Run it after changing one of those cars.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
@@ -2635,6 +2705,7 @@ src/main/java/com/reiko/cars/
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
+├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
@@ -2688,6 +2759,7 @@ tools/models/             builds every vehicle and block model, and the vehicles
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
+tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)

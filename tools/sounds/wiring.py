@@ -55,7 +55,8 @@ def horn_aooga():
     teeth = turning(hz)
     clack = pulses(teeth, 5.0) + 0.6 * np.sin(2 * np.pi * teeth + 0.8) + 0.45 * np.sin(2 * np.pi * 3 * teeth) + 0.25 * np.sin(2 * np.pi * 5 * teeth)
     gap = 1 - 0.75 * np.exp(-((t - 0.17) / 0.022) ** 2)
-    return soft(clack * gap, 1.5) * fade(t, 0.02, 0.22)
+    wave = soft(clack * gap, 1.5)
+    return (wave - wave.mean()) * fade(t, 0.02, 0.22)
 
 
 def horn_musical():
