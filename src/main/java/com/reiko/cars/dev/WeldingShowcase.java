@@ -71,6 +71,9 @@ final class WeldingShowcase {
         if (only.contains("open")) {
             changed(OPEN, only);
         }
+        if (only.contains("lifted")) {
+            lifted();
+        }
         if (only.contains("riders")) {
             riders(only);
         }
@@ -402,6 +405,45 @@ final class WeldingShowcase {
             }
         }
         at(t + 5, mc -> mc.stop());
+    }
+
+    /** Cut cars up on Car Lifts, and with their roofs driven over by a monster truck. */
+    private static void lifted() {
+        List<Shape> shapes = List.of("chop_rod", "long_mid", "mix_mini_truck", "mix_limo").stream().map(name -> SHAPES.stream().filter(shape -> shape.name.equals(name)).findFirst().orElseThrow()).toList();
+        List<Shape> flat = List.of("plain", "chop_mid", "chop_truck", "long_micro").stream().map(name -> SHAPES.stream().filter(shape -> shape.name.equals(name)).findFirst().orElseThrow()).toList();
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[shapes.size()];
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < shapes.size(); i++) {
+                    lifts[i] = DevShowcase.lift(player.serverLevel(), i * 16, 0);
+                    custom(player.serverLevel(), shapes.get(i).type, shapes.get(i).build(), i * 16 + 0.5, 0.5, 180.0F);
+                    CustomCar low = custom(player.serverLevel(), flat.get(i).type, flat.get(i).build(), i * 16 + 0.5, 30.5, 0.0F);
+                    low.flatten(i == 1 ? 0.45F : 1.0F, null);
+                }
+            });
+        });
+        at(40, mc -> server(mc, player -> {
+            for (var lift : lifts) {
+                lift.press(player);
+            }
+        }));
+        for (int i = 0; i < shapes.size(); i++) {
+            double x = i * 16 + 0.5;
+            String up = shapes.get(i).name;
+            String down = flat.get(i).name;
+            int t = 70 + i * 10;
+            at(t, mc -> aim(mc, x, -59.5, 30.5, 2.6, 1.0, 3.0));
+            at(t + 9, mc -> shot(mc, "weld_flat_" + down));
+            at(t + 80, mc -> aim(mc, x, -58.0, 0.5, 4.2, 0.2, 4.6));
+            at(t + 89, mc -> shot(mc, "weld_lifted_" + up + "_1"));
+            at(t + 120, mc -> aim(mc, x, -58.0, 0.5, -1.4, -1.4, 3.0));
+            at(t + 129, mc -> shot(mc, "weld_lifted_" + up + "_2"));
+        }
+        at(235, mc -> mc.stop());
     }
 
     // ---- what else goes on them, and what opens ----

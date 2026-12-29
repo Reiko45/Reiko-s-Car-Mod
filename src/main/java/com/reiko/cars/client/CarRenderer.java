@@ -188,7 +188,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (car.machineLoad() > 0) {
             MachineLoads.drawHeap(car, model, poseStack, buffers, light);
         }
-        if (wipers != null) {
+        if (wipers != null && !(wrecked && wreck.damage().roof() > 0.02F)) { // (they'd hang in the air where the windshield was)
             wipers.render(car, partialTick, poseStack, buffers, light);
         }
         boolean lit = car.isEngineRunning() || car.lightsFlashing() || (car.alarmOn() && CarSignals.blinkOn(car));

@@ -3465,7 +3465,7 @@ public final class DevShowcase {
         }
     }
 
-    private static com.reiko.cars.lift.CarLiftBlockEntity lift(ServerLevel level, int x, int z) {
+    static com.reiko.cars.lift.CarLiftBlockEntity lift(ServerLevel level, int x, int z) {
         BlockPos pos = new BlockPos(x - 2, -60, z);
         ModBlocks.CAR_LIFT.get().putUp(level, pos, Direction.EAST);
         return (com.reiko.cars.lift.CarLiftBlockEntity) level.getBlockEntity(pos);
