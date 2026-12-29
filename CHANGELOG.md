@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Custom interiors** for custom cars, and motorcycles' saddles:
+  - A **Sewing Machine** makes **upholstery** in your own colors: eight fabrics (cloth, leather, suede, velvet, metal-flake vinyl, plaid,
+    shaggy fur and scales), eight patterns, and any three colors, shown on your own car's seats as you pick them.
+  - Right-click a seat, a door, a dashboard, a steering wheel or a roof with a roll to cover it. Sneak to do the whole inside.
+  - Five new **seats** (Sport, Rally and Low-Back Buckets, Bomber Seats and Captain's Chairs), and closer detail on the old ones.
+  - Three new **roll cages**: a Half Cage, a Rally Cage and a Padded Show Cage. Cages have a color of their own now.
+  - Nine **shifters**, from an eight ball to a diamond sword. They move with the gears.
+  - Seven sets of **gauges**, among them a Monster Tach, a Nixie Speedometer and a brass clock and compass. Their needles are live, and so
+    are the ones on every dashboard.
+  - Twelve things to **hang from the mirror**, such as fuzzy dice, a mirror ball and an axolotl. They swing as you drive.
+- Wrecks turn up with some of it in them, and the cars you can look up as examples have interiors to match.
+- Two advancements (Fresh Threads and Matching Set) and an entry in the Car Manual.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on

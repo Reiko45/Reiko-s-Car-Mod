@@ -778,12 +778,29 @@ entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
     image('custom_lineup', 'Same bench, different ideas.'),
     text(f'$(l)Paint:$() every panel has a color of its own. Hold a dye and click {USE} on a part to paint that part; sneak and click '
          'to paint the whole car. For chrome, candy and the rest there\'s the ' + L('custom/paint_booth', 'Paint Booth') + '.$(br2)$(l)Inside:$() '
-         'seats, a steering wheel and a dashboard. You can\'t get in until it has seats.'),
+         'seats, a steering wheel, a dashboard and more: see ' + L('custom/interiors', 'Custom Interiors') + '. You can\'t get in until it has seats.'),
     image('custom_paint', 'One yellow door.'),
     text('$(l)Liveries:$() park it by a ' + L('tuning/tuning', 'Tuning Bench') + ' and open the $(l)Livery$() tab for stripes, flames, a '
          'second color and a race number. They\'re free.$(br2)Pick a row, a color for it, and a style with the arrows. The picture '
          'shows it on your car; $(l)Paint it on$() makes it so.'),
     image('custom_livery', 'Every hot rod needs some.'),
+], sort=6)
+
+entry('custom', 'interiors', 'Custom Interiors', 'reikocars:sewing_machine', [
+    text(f'Sew your own $(l)upholstery$() at a {I("sewing_machine")}. Pick a fabric, a pattern and three colors: the main one, the middle of the '
+         'seats, and the thread. It\'s shown on the nearest custom car\'s own seats, doors and dashboard.$(br2)A roll takes the wool or leather and the '
+         'string you\'re carrying. Any color, and no dye.'),
+    craft('sewing_machine'),
+    image('interior_sewing', 'Drag the part to turn it.'),
+    text(f'$(l)Putting it on:$() hold a roll, look at a seat, a door, the dashboard, the wheel or the roof, and click {USE}. Hold {K("key.sneak")} to do the '
+         'whole inside at once. It takes one roll a part. Motorcycles\' saddles can be covered too.$(br2)A dye on a covered seat changes its main color.'),
+    image('interior_covers', 'Tan leather, and dice to go with it.'),
+    text('$(l)Shifters$() move with the gears. A short throw changes gear a little quicker.$(br2)$(l)Gauges$() show what the car\'s really doing: revs, '
+         'boost, oil, water, volts. A clock tells the time, and a compass the way.$(br2)$(l)Mirror hangers$() swing as you drive. They need a windshield '
+         'with a mirror, so not a low one.'),
+    image('interior_gauges', 'The Monster Tach.'),
+    text('$(l)Roll cages$() take some of a crash, more the more tubes there are. Painting the whole car leaves the cage alone: hold a dye and click on the cage '
+         'to give it a color of its own.'),
 ], sort=6)
 
 entry('custom', 'paint_booth', 'The Paint Booth', 'reikocars:paint_booth', [

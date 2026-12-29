@@ -14,7 +14,10 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.interior.Fabric;
+import com.reiko.cars.interior.Stitch;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.interior.UpholsteryItem;
 import com.reiko.cars.registry.ModBlocks;
@@ -31,7 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
-/** The insides of custom cars: ./gradlew runClient -Pshowcase=interior (or interior:seats, gauges, shifters, charms, cages, drive, hands, machine, cabins). */
+/** The insides of custom cars: ./gradlew runClient -Pshowcase=interior (or interior:seats, gauges, shifters, charms, cages, drive, hands, machine, cabins, odd, poses). */
 final class DevShowcaseInterior {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final double GAP = 5.0;
@@ -102,7 +105,7 @@ final class DevShowcaseInterior {
 
     static void script() {
         String only = DevShowcase.MODE.contains(":") ? DevShowcase.MODE.substring(DevShowcase.MODE.indexOf(':') + 1) : "";
-        List<String> scenes = only.isEmpty() ? List.of("seats", "gauges", "shifters", "charms", "cages", "drive", "hands", "machine", "cabins") : List.of(only.split(","));
+        List<String> scenes = only.isEmpty() ? List.of("seats", "gauges", "shifters", "charms", "cages", "drive", "hands", "machine", "cabins", "odd", "poses") : List.of(only.split(","));
         int t = 20;
         for (String scene : scenes) {
             t = switch (scene) {
@@ -115,6 +118,8 @@ final class DevShowcaseInterior {
                 case "hands" -> hands(t);
                 case "machine" -> machine(t);
                 case "cabins" -> cabins(t);
+                case "odd" -> odd(t);
+                case "poses" -> poses(t);
                 default -> t;
             };
         }
@@ -211,6 +216,68 @@ final class DevShowcaseInterior {
             t += 42;
         }
         return t;
+    }
+
+    private static Build cut(Build build, int chop, int stretch) {
+        return build.withWork(new Metalwork(new Metalwork.Form(chop, chop, stretch, Metalwork.Half.WHOLE, null), 0L, 0L));
+    }
+
+    /** Cars whose insides had to be moved about: chopped, stretched, and too low to sit up in. */
+    private static int odd(int t) {
+        String[] parts = {"windshield_clear", "charm_dice", "gauges_pillar", "shifter_eight", "cage_bar", "seat_rally"};
+        CarType[] types = {CarType.CRUISER_FRAME, CarType.CRUISER_FRAME, CarType.SPORT_FRAME, CarType.MICRO_FRAME};
+        Build[] builds = {with(types[0], Upholstery.SAMPLES.get(5), parts), cut(with(types[1], Upholstery.SAMPLES.get(5), parts), 6, 9), with(types[2], Upholstery.SAMPLES.get(4), parts), with(types[3], Upholstery.SAMPLES.get(7), parts)};
+        for (int i = 0; i < types.length; i++) {
+            String name = "interior_odd_" + (char) ('a' + i);
+            t = row(t, 5000, types[i], builds[i]);
+            at(t, mc -> aim(mc, -0.1, -58.95, -0.5, 0.25, 0.1, 1.0));
+            at(t + 22, mc -> shot(mc, name + "_in"));
+            at(t + 23, mc -> aim(mc, 0.0, -59.2, 0.0, -3.0, 0.9, -2.6));
+            at(t + 28, mc -> shot(mc, name + "_out"));
+            t += 30;
+        }
+        return t;
+    }
+
+    /** Close by, for the Car Manual. */
+    private static int poses(int t) {
+        CarType type = CarType.CRUISER_FRAME;
+        String[] open = {"-roof", "-roof_extra", "windshield_clear", "-spoiler"};
+        Upholstery[] covers = {new Upholstery(Fabric.LEATHER, Stitch.BISCUITS, 0x8A4E26, 0xC98A4B, 0xF2E2BE), new Upholstery(Fabric.VELVET, Stitch.BUTTONS, 0x7A1430, 0x7A1430, 0xD8AE4E),
+                new Upholstery(Fabric.FLAKE, Stitch.PLEATS, 0x1D5FA8, 0xDCE4EC, 0xF2F4F6)};
+        String[] seats = {"seat_tuck", "seat_captain", "seat_lowback"};
+        String[] hung = {"charm_dice", "charm_pearl", "charm_axolotl"};
+        int[] colors = {0xE8E2D0, 0x17191D, 0xC4252B};
+        Build[] builds = new Build[3];
+        for (int i = 0; i < 3; i++) {
+            builds[i] = with(type, null, open);
+            builds[i] = builds[i].painted(colors[i]);
+            for (String id : List.of(seats[i], hung[i], i == 0 ? "gauges_brass" : i == 1 ? "gauges_nixie" : "gauges_triple", i == 0 ? "shifter_column" : i == 1 ? "shifter_skull" : "shifter_eight")) {
+                CustomPart part = CustomParts.get(id);
+                PartSlot slot = PartSlot.of(part.kind()).getFirst();
+                builds[i] = builds[i].with(slot, Fitted.tight(part).withColor(part.factoryColor()));
+            }
+            for (PartSlot slot : List.copyOf(builds[i].slots())) {
+                builds[i] = builds[i].with(slot, builds[i].get(slot).withCover(covers[i]));
+            }
+        }
+        t = row(t, 2500, type, builds);
+        at(t + 1, mc -> server(mc, player -> {
+            for (int i = 0; i < 3; i++) {
+                CARS.get(i).setColor(colors[i]);
+                CARS.get(i).moveTo((i - 1) * 3.4, -60.0, 0.5, 180.0F, 0.0F);
+            }
+        }));
+        at(t + 4, mc -> aim(mc, -0.2, -59.3, 0.5, 0.0, 4.6, -4.4));
+        at(t + 26, mc -> shot(mc, "interior_pose_1_three"));
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            at(t + 27 + i * 14, mc -> aim(mc, (n - 1) * 3.4 - 0.05, -59.25, 0.2, 1.05, 1.15, 1.0));
+            at(t + 33 + i * 14, mc -> shot(mc, "interior_pose_2_front_" + n));
+            at(t + 34 + i * 14, mc -> aim(mc, (n - 1) * 3.4, -59.35, 0.75, -0.9, 1.5, -1.5));
+            at(t + 40 + i * 14, mc -> shot(mc, "interior_pose_3_seats_" + n));
+        }
+        return t + 72;
     }
 
     /** At the wheel: pulling away, through the gears, round a bend and stopping. */
@@ -320,7 +387,7 @@ final class DevShowcaseInterior {
             click(mc, 216 + 15 * 3, 162); // a dye
             click(mc, 214, 80); // main
             click(mc, 300, 122); // out of the square
-            click(mc, 195, 147); // the next part
+            click(mc, 100, 80); // hold of the part
         });
         at(t + 50, mc -> shot(mc, "interior_machine_3_changed"));
         at(t + 51, mc -> click(mc, 60, 196)); // sew one

@@ -126,6 +126,9 @@ CROPS = {
     'moving_doors': ('moving_12_three', 100, 170, 480, 370, 474, 170, 854, 370),  # -Pshowcase=moving:poses,keys, and badges:screen,hero
     'moving_top': ('moving_13_top_13', 285, 120, 665, 470),
     'moving_wink': ('moving_19_wink_3', 300, 170, 600, 410),
+    'interior_covers': ('interior_pose_2_front_0', 142, 20, 602, 480),  # -Pshowcase=interior:poses,machine,gauges
+    'interior_sewing': ('interior_machine_3_changed', 91, 0, 763, 480),
+    'interior_gauges': ('interior_gauges_b', 330, 180, 680, 480),
     'badge_screen': ('badges_04_viper', 90, 0, 766, 480),
     'badge_car': ('badges_12_hero_1', 240, 10, 640, 290),
     'car_lift': ('lift_05_under', 250, 10, 760, 480),  # -Pshowcase=workshop

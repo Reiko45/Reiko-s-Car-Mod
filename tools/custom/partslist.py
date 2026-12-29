@@ -47,6 +47,8 @@ What an exhaust, a muffler and an intake make of the engine's sound (com.reiko.c
 Inside:
 
   quick    1 for a shifter that gets from gear to gear in less time    lamp   1 for something hanging from the mirror that's lit
+  column   1 for a shifter on the steering column                      pillar 1 for gauges up the windshield's pillar, which needs one
+  under    1 for gauges hung below the dashboard
 
 What a sound system's made of (com.reiko.cars.custom.SoundSystem):
 
