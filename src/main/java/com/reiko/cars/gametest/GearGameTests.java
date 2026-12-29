@@ -13,6 +13,7 @@ import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
@@ -38,6 +39,7 @@ import com.reiko.cars.gears.Teeth;
 import com.reiko.cars.logbook.Logbook;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -499,6 +501,14 @@ public final class GearGameTests {
                 GearTrain.Load worst = stats.train.hardest(stats.horsepower, ratios[gear - 1], gear);
                 check(helper, worst != null && worst.load() < 1.0, each.id() + " in gear " + gear + ": " + worst);
             }
+            // On a blueprint, as good as new, but as it was set; and that as a code.
+            Fitted box = each.build().get(PartSlot.TRANSMISSION);
+            Fitted computer = each.build().get(PartSlot.ENGINE_COMPUTER);
+            Build driven = each.build().with(PartSlot.TRANSMISSION, box.withInside(box.inside().with(PartSlot.CLUTCH, box.inside().get(PartSlot.CLUTCH).withSetting(60))))
+                    .with(PartSlot.ENGINE_COMPUTER, computer.withTune(computer.tune().withHeard(77L)));
+            Blueprint plan = new Blueprint("", "", each.type(), driven, 0xFF0000, Livery.PLAIN);
+            check(helper, plan.build().get(PartSlot.TRANSMISSION).inside().equals(box.inside()) && plan.build().get(PartSlot.ENGINE_COMPUTER).tune().equals(computer.tune()), each.id() + "'s plan is of it as it was");
+            check(helper, plan.code().length() < Blueprint.LONGEST_CODE / 3 && plan.equals(Blueprint.read(plan.code()).blueprint()), each.id() + "'s code, of " + plan.code().length() + " letters");
             // As an item, and back: every tooth, wire and degree of it.
             for (PartSlot slot : new PartSlot[] {PartSlot.TRANSMISSION, PartSlot.DRIVETRAIN, PartSlot.DIFFERENTIAL, PartSlot.ENGINE_COMPUTER}) {
                 Fitted fitted = each.build().get(slot);

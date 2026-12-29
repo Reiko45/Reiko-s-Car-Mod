@@ -32,6 +32,8 @@ public record EngineTune(String engine, Table fuel, Table spark, int boost, int 
     public static final int LEAST_LIMIT = -40;
     public static final int LEAST_LAUNCH = 30;
     public static final int MOST_LAUNCH = 95;
+    /** The longest an engine's name can be: anything more isn't one. */
+    private static final int LONGEST = 64;
     /** How many engines it remembers. */
     private static final int REMEMBERS = 4;
 
@@ -99,6 +101,7 @@ public record EngineTune(String engine, Table fuel, Table spark, int boost, int 
     });
 
     public EngineTune {
+        engine = engine.length() > LONGEST ? "" : engine;
         boost = Mth.clamp(boost, LEAST_BOOST, 200);
         limit = Mth.clamp(limit, LEAST_LIMIT, 40);
         launch = launch <= 0 ? 0 : Mth.clamp(launch, LEAST_LAUNCH, MOST_LAUNCH);
@@ -162,6 +165,11 @@ public record EngineTune(String engine, Table fuel, Table spark, int boost, int 
     /** Whether it knocked in that cell since the maps were last written. */
     public boolean heardAt(int cell) {
         return (heard >> cell & 1L) != 0L;
+    }
+
+    /** All that somebody did to it, wires too, without what it's been through since: what goes on a blueprint. */
+    public EngineTune asPlan() {
+        return new EngineTune(engine, fuel, spark, boost, limit, launch, wires, 0L, List.of());
     }
 
     /** Only what somebody set, without what's happened to it since: what's saved on a laptop. */

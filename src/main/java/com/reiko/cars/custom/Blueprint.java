@@ -69,7 +69,7 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
         name = tidy(name);
         author = tidy(author);
         // (Of the car as it should be, whoever makes its parts, or welds it.)
-        build = build.tightened().clean().unsigned().withWork(build.work().form().half() == Metalwork.Half.WHOLE ? build.work().finished() : Metalwork.NONE);
+        build = build.tightened().clean().unworn().unsigned().withWork(build.work().form().half() == Metalwork.Half.WHOLE ? build.work().finished() : Metalwork.NONE);
         color = Paint.tidy(color);
     }
 
