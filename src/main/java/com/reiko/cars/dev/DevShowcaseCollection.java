@@ -375,7 +375,7 @@ final class DevShowcaseCollection {
                 rack.hang(player, CarKeys.keyFor(CARS.get(i)), i * 7 % 12);
             }
         }));
-        at(t + 101, mc -> aim(mc, 0.6, -57.5, -2.0, 1.3, 0.5, 7.4));
+        at(t + 101, mc -> aim(mc, 0.5, -57.4, -2.0, 0.7, 0.9, 8.6));
         at(t + 120, mc -> shot(mc, "hero_01"));
         at(t + 121, mc -> aim(mc, 0.2, -57.6, -2.4, -3.6, 0.7, 6.4));
         at(t + 135, mc -> shot(mc, "hero_02"));
