@@ -495,9 +495,10 @@ public final class Expedition {
         return (float) Math.max(0.0, top - car.getY());
     }
 
-    /** How fast it creeps along on its starter with the engine drowned, in blocks a tick; 0 if that's not what it's come to, or its battery's flat too. */
+    /** How fast it creeps along on its starter with the engine drowned, in blocks a tick; 0 if that's not what it's come to, or its battery's flat too, or the
+     * starter's got nothing to turn, or isn't let. */
     public double creeps() {
-        return isFlooded() && car.hasCurrent() ? CREEPS : 0.0;
+        return isFlooded() && car.hasCurrent() && car.stats().canRun() && !car.security().isCut() ? CREEPS : 0.0;
     }
 
     /** One tick of it, on the server, in which it's gone {@code blocks}. */

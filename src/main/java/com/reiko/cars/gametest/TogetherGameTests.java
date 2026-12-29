@@ -15,20 +15,38 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.electric.ElectricDrive;
 import com.reiko.cars.electric.ElectricDrive.Mode;
+import com.reiko.cars.expedition.JerryCanItem;
 import com.reiko.cars.logbook.Logbook.Kind;
+import com.reiko.cars.network.SecurityPayload;
+import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.security.Fob;
 import com.reiko.cars.service.CarServicedEvent;
 import com.reiko.cars.service.Plug;
 import com.reiko.cars.service.Service;
+import com.reiko.cars.sheet.PanelShape;
+import com.reiko.cars.sheet.Samples;
+import com.reiko.cars.sheet.SheetMetal;
 import com.reiko.cars.weather.Outside;
+import com.reiko.cars.wheels.Balance;
+import com.reiko.cars.wheels.Mounting;
+import com.reiko.cars.wheels.RimDesign;
+import com.reiko.cars.wheels.TireDesign;
+import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -157,6 +175,127 @@ public final class TogetherGameTests {
         });
         leave(helper, player);
         car.discard();
+        helper.succeed();
+    }
+
+    private static boolean fits(CarType type, Build build, PartSlot slot, Fitted fitted) {
+        return FrameKind.of(type).takes(slot, fitted.part()) && Assembly.refusal(FrameKind.of(type), build.without(slot), slot, fitted.part()) == null;
+    }
+
+    private static final List<String> EXTRAS = List.of("alarm_pager", "immobilizer_tracker", "remote_start_long", "locks_deadbolt", "dashcam_dual", "screen_tower", "belts_tension",
+            "airbag_curtains", "roofext_wedge", "snorkel_ram", "cans_spare", "water_tank_under", "drawers_slide");
+
+    /** A truck with something of everything on it: a gearbox, a driveline and an axle somebody built, an engine computer, panels and wheels made by hand, an
+     * alarm and a dash screen, belts and airbags, and a tent, a snorkel, cans, water and a kitchen for the trip. */
+    private static Build everything(GameTestHelper helper) {
+        Examples.Wild stump = Examples.geared("stump_puller");
+        Build build = with(stump.build(), "roof_ribbed"); // (its own's too high for a tent)
+        for (String id : EXTRAS) {
+            CustomPart part = CustomParts.get(id);
+            PartSlot slot = PartSlot.of(part.kind()).getFirst();
+            check(helper, goes(stump.type(), build, id), id + " goes on: " + Assembly.refusal(FrameKind.of(stump.type()), build.without(slot), slot, part));
+            build = build.with(slot, Fitted.tight(part));
+        }
+        for (PanelShape shape : List.of(Samples.bulge(SheetMetal.ALLOY), Samples.flares(SheetMetal.COPPER))) {
+            Fitted panel = Fitted.tight(CustomParts.get(shape.panel.part)).withShape(shape);
+            PartSlot slot = PartSlot.of(panel.part().kind()).getFirst();
+            check(helper, fits(stump.type(), build, slot, panel), panel.part().id() + " goes on");
+            build = build.with(slot, panel);
+        }
+        for (PartSlot slot : PartSlot.RIMS) {
+            Fitted rim = Fitted.tight(CustomParts.get(RimDesign.PLAIN.part()).with(RimDesign.PLAIN)).withSetting(Balance.setting(20));
+            build = build.without(slot.wheelmate());
+            check(helper, fits(stump.type(), build, slot, rim), "a rim of its own");
+            build = build.with(slot, rim);
+            Fitted tire = Fitted.tight(CustomParts.get(TireDesign.PLAIN.part()).with(TireDesign.PLAIN));
+            check(helper, fits(stump.type(), build, slot.wheelmate(), tire), "and a tire");
+            build = build.with(slot.wheelmate(), tire);
+        }
+        return build;
+    }
+
+    /** All of it goes on one car, which runs, and comes back out of the world's files as it went in. */
+    @GameTest(template = EMPTY)
+    public static void oneCarTakesTheLot(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        CustomCar rig = (CustomCar) CarGameTests.car(helper, CarType.PICKUP_FRAME);
+        run(helper, () -> leave(helper, player), () -> {
+            Build build = everything(helper);
+            for (String id : EXTRAS) { // (nor does what went on later crowd out what was there before it)
+                check(helper, goes(CarType.PICKUP_FRAME, build, id), id + " with all the rest on");
+            }
+            rig.setBuild(build);
+            rig.setOwner(player);
+            rig.setFuel(rig.tankCapacity());
+            rig.setCharge(1.0F);
+            check(helper, rig.stats().canRun() && rig.canRun(), "it runs: " + rig.stats().problems);
+            check(helper, rig.stats().train.hasBox() && rig.stats().train.hasAxle(), "through gears of its own");
+            Fob.act(player, rig, SecurityPayload.CUT, 1);
+            rig.trip().flood();
+            check(helper, rig.security().isCut() && rig.trip().isFlooded() && rig.trip().creeps() == 0.0, "stopped from afar, its starter won't turn either");
+            CompoundTag saved = rig.saveWithoutId(new CompoundTag());
+            CustomCar again = (CustomCar) CarGameTests.car(helper, CarType.PICKUP_FRAME);
+            again.load(saved);
+            for (PartSlot slot : PartSlot.values()) {
+                check(helper, build.has(slot) == again.build().has(slot) && (!build.has(slot) || build.get(slot).equals(again.build().get(slot))), slot + " is as it was: "
+                        + build.get(slot) + ", " + again.build().get(slot));
+            }
+            check(helper, again.security().isCut() && again.trip().isFlooded(), "and so is what's wrong with it");
+            Fob.act(player, again, SecurityPayload.CUT, 0);
+            check(helper, again.trip().creeps() > 0.0, "let go, it creeps");
+            again.discard();
+        });
+        leave(helper, player);
+        rig.discard();
+        helper.succeed();
+    }
+
+    /** Quads and the like don't drown, or take a truck's things; and a Jerry Can pours into one as it does into any car. */
+    @GameTest(template = EMPTY)
+    public static void toysTravelLight(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            for (CarType type : CarType.values()) {
+                if (!type.isToy()) {
+                    continue;
+                }
+                CustomCar toy = (CustomCar) CarGameTests.car(helper, type);
+                toy.setBuild(Examples.of(type));
+                check(helper, !toy.trip().mindsWater(), type + " doesn't mind a river");
+                for (CustomPart part : CustomParts.ALL) {
+                    PartKind.Group group = part.group();
+                    boolean cars = group == PartKind.Group.EXPEDITION || group == PartKind.Group.SECURITY || group == PartKind.Group.GEARS || part.kind() == PartKind.ENGINE_COMPUTER
+                            || part.kind() == PartKind.BELTS || part.kind() == PartKind.AIRBAGS || part.kind() == PartKind.DASH_SCREEN;
+                    check(helper, !cars || PartSlot.of(part.kind()).stream().noneMatch(slot -> FrameKind.of(type).takes(slot, part)), part.id() + " on " + type);
+                }
+                toy.discard();
+            }
+            CustomCar quad = (CustomCar) CarGameTests.car(helper, CarType.UTILITY_QUAD_FRAME);
+            quad.setBuild(Examples.of(CarType.UTILITY_QUAD_FRAME));
+            quad.setOwner(player);
+            quad.setFuel(0);
+            ItemStack can = new ItemStack(ModItems.JERRY_CAN.get());
+            JerryCanItem.handler(can).fill(new FluidStack(CarGameTests.bc("fuel_light"), 4000), IFluidHandler.FluidAction.EXECUTE);
+            player.moveTo(quad.getX() - 1.5, quad.getY(), quad.getZ());
+            player.setItemInHand(InteractionHand.MAIN_HAND, can);
+            quad.interact(player, InteractionHand.MAIN_HAND);
+            check(helper, quad.hasFuel(), "there's gas in it now: " + player.getMainHandItem());
+            quad.discard();
+        });
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    /** A wheel is all of one sort: a car's, a motorcycle's or a quad's. */
+    @GameTest(template = EMPTY)
+    public static void wheelsKeepToTheirOwnSort(GameTestHelper helper) {
+        String[][] sorts = {{"rim_steel", "tire_standard"}, {"rim_bike_mag", "tire_bike_street"}, {"rim_quad_beadlock", "tire_quad_mud"}};
+        for (int rim = 0; rim < sorts.length; rim++) {
+            for (int tire = 0; tire < sorts.length; tire++) {
+                Component no = Mounting.refusal(CustomParts.get(sorts[rim][0]), CustomParts.get(sorts[tire][1]));
+                check(helper, (no == null) == (rim == tire), sorts[tire][1] + " on " + sorts[rim][0] + ": " + no);
+            }
+        }
         helper.succeed();
     }
 }

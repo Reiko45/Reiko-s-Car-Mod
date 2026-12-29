@@ -1109,7 +1109,9 @@ final class CustomCarModel extends CarModel {
             if (on[ALWAYS].count + on[DETAIL].count + on[BURIED].count > 0 && (bone != PartMesh.LIGHTS || shows(leaf.getKey()))) {
                 poseStack.pushPose();
                 if (open(leaf.getKey(), poseStack)) {
+                    CarWreck.standsClear = leaf.getKey().what == Leaf.Opens.TENT;
                     pass(on, poseStack, consumer, light, overlay, colors);
+                    CarWreck.standsClear = false;
                 }
                 poseStack.popPose();
             }

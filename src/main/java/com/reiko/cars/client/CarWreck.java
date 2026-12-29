@@ -48,6 +48,8 @@ import org.joml.Vector3f;
  */
 public final class CarWreck {
     static final int STAGES = 4;
+    /** Whether what's being drawn just now stands on the car, or beside it, and wasn't there when it was hit: a tent and its ladder. Only a flattened roof takes those with it. */
+    public static boolean standsClear;
     /** How far up it a car driven over is flattened to, of its height: about the tops of its wheels. */
     private static final float FOOT = 0.34F;
     // What a pass through {@link #bend} does besides bending.
@@ -975,6 +977,12 @@ public final class CarWreck {
 
         @Override
         void quad() {
+            if (standsClear && damage.roof() == 0.0F) {
+                if (target != sorter) { // (nor is it scraped)
+                    emit();
+                }
+                return;
+            }
             centre.set(0.0F);
             float moved = 0.0F;
             boolean inDent = false;
@@ -1030,6 +1038,10 @@ public final class CarWreck {
                 inPieces(across, down);
                 return;
             }
+            emit();
+        }
+
+        private void emit() {
             for (int i = 0; i < 4; i++) {
                 int f = i * 8;
                 int n = i * 3;

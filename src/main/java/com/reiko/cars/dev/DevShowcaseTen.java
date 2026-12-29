@@ -44,7 +44,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Where the ten ideas of December 29 meet: ./gradlew runClient -Pshowcase=ten (or ten:stands, toys, mixes): motorcycles' and quads' wheels
+ * Where the ten ideas of December 29 meet: ./gradlew runClient -Pshowcase=ten (or ten:stands, toys, mixes, rig): motorcycles' and quads' wheels
  * on the tire machine, quads and buggies that have crashed, and cars with a bit of everything.
  */
 final class DevShowcaseTen {
@@ -94,6 +94,7 @@ final class DevShowcaseTen {
                 CrashShowcase.floor(player.serverLevel());
                 player.getInventory().clearContent();
                 CARS.forEach(CustomCar::discard);
+                player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(60.0)).forEach(Mob::discard);
                 CARS.clear();
                 for (int i = 0; i < cars.size(); i++) {
                     One one = cars.get(i);
@@ -197,7 +198,29 @@ final class DevShowcaseTen {
         return t + 27;
     }
 
-    private static final String ALL = "ecu_standalone alarm_pager immobilizer_chip remote_start_long locks_deadbolt dashcam_dual screen_tower belts_tension airbag_curtains";
+    private static final String ALL = "alarm_pager immobilizer_chip remote_start_long locks_deadbolt dashcam_dual screen_tower belts_tension airbag_curtains";
+
+    /** The truck with all of it on (the same as in TogetherGameTests). */
+    static One rig() {
+        Examples.Wild stump = Examples.geared("stump_puller");
+        Build build = and(stump.type(), stump.build(), "roof_ribbed alarm_pager immobilizer_tracker remote_start_long locks_deadbolt dashcam_dual screen_tower belts_tension airbag_curtains "
+                + "roofext_wedge snorkel_ram cans_spare water_tank_under drawers_slide");
+        return new One(stump.type(), WheelShowcase.wheels(panels(build, Samples.bulge(SheetMetal.ALLOY), Samples.flares(SheetMetal.COPPER), stump.color()),
+                RimDesign.PLAIN.withFace(RimDesign.Face.MACHINED).withSize(Size.SMALL), 0x1D1D21, TireDesign.PLAIN.withSize(Size.SMALL).withWidth(3)), stump.color());
+    }
+
+    /** The last one's been in a crash, and had to stop for the night where it was. */
+    private static int night(int t) {
+        at(t, mc -> server(mc, player -> {
+            CustomCar last = CARS.getLast();
+            last.setCondition(new CarCondition(1.0F, 1.0F, 1.0F, 1.0F, 0.6F, CarDamage.NONE.dented(Zone.FRONT, 0.7F, Hit.at(Zone.FRONT, 0.3F, 0.3F, 1.0F, 1.0F), 99L)
+                    .dented(Zone.RIGHT, 0.7F, Hit.at(Zone.RIGHT, 0.3F, 0.2F, 1.0F, 1.0F), 5L).dented(Zone.REAR, 0.6F, Hit.at(Zone.REAR, 0.5F, 1.0F, 1.0F, 1.0F), 7L)));
+            last.setOwner(player);
+            last.trip().use(player, PartSlot.ROOF_EXTRA, false);
+            last.trip().use(player, PartSlot.DRAWERS, false);
+        }));
+        return t;
+    }
 
     /** Cars with a bit of everything: gears cut by hand, panels and wheels of their own, a computer, an alarm, a screen, belts and airbags. */
     private static int mixes(int t) {
@@ -214,10 +237,13 @@ final class DevShowcaseTen {
         cars.add(new One(stump.type(), WheelShowcase.wheels(panels(and(stump.type(), stump.build(), ALL), Samples.bulge(SheetMetal.ALLOY), Samples.flares(SheetMetal.ALLOY), SheetMetal.ALLOY.bare),
                 star.withSize(Size.SMALL).withMetal(RimDesign.Metal.STEEL), 0xB02E26, rain.withSize(Size.SMALL).withWidth(3)), stump.color()));
         for (CarType type : new CarType[] {CarType.HIGHBOY_FRAME, CarType.LONG_NOSE_FRAME}) {
-            cars.add(new One(type, and(type, Examples.of(type), ALL + " gearcase_6 driveline_rear axlehousing_iron"), Examples.color(type)));
+            cars.add(new One(type, and(type, Examples.of(type), ALL + " ecu_race remote_start_long"), Examples.color(type)));
         }
+        One rig = rig();
+        cars.add(rig);
+        cars.add(rig);
         t = row(t, cars, 6.0);
-        t = look(t + 14, "mix", cars.size(), 6.0, -59.2, 3.6);
+        t = look(night(t) + 60, "mix", cars.size(), 6.0, -59.2, 3.6);
 
         at(t, mc -> server(mc, player -> player.startRiding(CARS.get(0), true)));
         at(t + 12, mc -> {
@@ -225,7 +251,14 @@ final class DevShowcaseTen {
             mc.options.hideGui = false;
         });
         at(t + 24, mc -> shot(mc, "ten_mix_seat"));
-        return t + 26;
+        at(t + 25, mc -> mc.player.setXRot(40.0F));
+        at(t + 26, mc -> mc.player.setYRot(mc.player.getYRot() + 40.0F));
+        at(t + 32, mc -> shot(mc, "ten_mix_foot_0"));
+        at(t + 33, mc -> server(mc, player -> player.startRiding(CARS.get(3), true)));
+        at(t + 45, mc -> mc.player.setXRot(40.0F));
+        at(t + 46, mc -> mc.player.setYRot(mc.player.getYRot() + 40.0F));
+        at(t + 54, mc -> shot(mc, "ten_mix_foot_3"));
+        return t + 56;
     }
 
     static void script() {
@@ -236,6 +269,7 @@ final class DevShowcaseTen {
             t = switch (part) {
                 case "stands" -> stands(t);
                 case "toys" -> toys(t);
+                case "rig" -> look(night(row(t, List.of(rig()), 6.0)) + 60, "rig", 1, 6.0, -59.2, 4.6);
                 default -> mixes(t);
             };
         }
