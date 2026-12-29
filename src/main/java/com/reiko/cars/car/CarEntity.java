@@ -1352,6 +1352,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Whether there was a player aboard last tick, so the disc starts over when someone gets back in. */
     private boolean radioHadListener;
 
+    /** Whether its radio plays even with nobody aboard. */
+    public boolean playsToNobody() {
+        return false;
+    }
+
     /** The radio's disc slot. Server side; clients see {@link #radioDiscPlaying()}. */
     public SimpleContainer radioDisc() {
         return radioDisc;
@@ -1378,6 +1383,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     int signalStraight;
     float signalYaw;
     boolean wasBrokenDown;
+    /** Server-side: until when loud noises won't set off its alarm again. */
+    long usedToNoiseUntil;
 
     /** {@link CarSignals#OFF}, {@link CarSignals#LEFT}, {@link CarSignals#RIGHT} or {@link CarSignals#HAZARDS}. */
     public byte signal() {
@@ -2686,7 +2693,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         CarSignals.serverTick(this);
         com.reiko.cars.gps.CarLocator.carTick(this);
-        boolean listener = false;
+        boolean listener = playsToNobody();
         for (Entity passenger : getPassengers()) {
             listener |= passenger instanceof Player;
         }

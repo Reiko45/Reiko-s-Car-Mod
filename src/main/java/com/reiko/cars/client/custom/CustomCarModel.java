@@ -34,6 +34,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -48,7 +49,9 @@ import org.joml.Vector3f;
 final class CustomCarModel extends CarModel {
     /** How near (in blocks) what's under the hood and under the floor is drawn, when the hood's shut. */
     private static final double BURIED_DISTANCE = 22.0;
-    private static final int PASSES = PartMesh.GLOW + 1;
+    /** What lights up in a sound system, which underglow isn't. */
+    private static final int SOUND = PartMesh.GLOW + 1;
+    private static final int PASSES = SOUND + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -99,6 +102,8 @@ final class CustomCarModel extends CarModel {
     @Nullable
     private Matrix4f standing;
     private final float[] wheelUp = new float[4];
+
+    private boolean litUp;
 
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
@@ -361,7 +366,7 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
-                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone;
+                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? SOUND : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
@@ -369,6 +374,7 @@ final class CustomCarModel extends CarModel {
                 } else {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
+                    litUp |= as == SOUND;
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
@@ -802,12 +808,36 @@ final class CustomCarModel extends CarModel {
         if (moves.isLit(PartSlot.LIGHT_BAR)) {
             drawMovers(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, overlay, false, true);
         }
+        if (litUp && near) {
+            float bright = com.reiko.cars.client.Boom.light((CustomCar) car, partialTick);
+            renderSound(bright, poseStack, buffers.getBuffer(bright > 0.0F ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
+                    bright > 0.0F ? LightTexture.FULL_BRIGHT : light, overlay);
+        }
         if (layout.build.has(PartSlot.UNDERGLOW) && near) {
             boolean on = ((CustomCar) car).isGlowing();
             renderGlow(on ? Underglow.of((CustomCar) car, partialTick) : null, poseStack,
                     buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
                     on ? LightTexture.FULL_BRIGHT : light, overlay);
         }
+    }
+
+    /**
+     * What lights up in its sound system, each in its part's own light: as bright as {@code bright} says, 0 to 1, or if that's 0, switched
+     * off.
+     */
+    void renderSound(float bright, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        pass(SOUND, poseStack, consumer, light, overlay, faces -> face -> {
+            PartSlot slot = PartSlot.values()[faces.paint[face]];
+            Fitted fitted = layout.build.get(slot);
+            int color = fitted != null && fitted.part().isLight() ? Fitted.glow(colors[slot.ordinal()]) : 0xFFFFFF;
+            float k = bright > 0.0F ? bright : 0.42F;
+            return FastColor.ARGB32.color((int) (FastColor.ARGB32.red(color) * k), (int) (FastColor.ARGB32.green(color) * k), (int) (FastColor.ARGB32.blue(color) * k));
+        });
+    }
+
+    /** Whether there's anything in it that {@link #renderSound} draws. */
+    boolean isLitUp() {
+        return litUp;
     }
 
     /** The underglow's own lamps: each face the color {@code glow} has there, or if that's null, off. */

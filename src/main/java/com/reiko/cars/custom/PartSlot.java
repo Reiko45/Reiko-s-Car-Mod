@@ -30,6 +30,7 @@ public enum PartSlot {
     IGNITION(PartKind.IGNITION, false),
     ALTERNATOR(PartKind.ALTERNATOR, false),
     EXHAUST(PartKind.EXHAUST, false),
+    MUFFLER(PartKind.MUFFLER, false),
     RADIATOR(PartKind.RADIATOR, false),
     BATTERY(PartKind.BATTERY, false),
     FUEL_TANK(PartKind.TANK, true),
@@ -49,6 +50,9 @@ public enum PartSlot {
     DASHBOARD(PartKind.DASHBOARD, false),
     STEERING_WHEEL(PartKind.STEERING_WHEEL, true),
     SEATS(PartKind.SEATS, true),
+    SPEAKERS(PartKind.SPEAKERS, false),
+    SUBWOOFER(PartKind.SUBWOOFER, false),
+    AMPLIFIER(PartKind.AMPLIFIER, false),
     FRONT_END(PartKind.FRONT, false),
     GRILLE(PartKind.GRILLE, false),
     HEADLIGHTS(PartKind.HEADLIGHTS, false),
@@ -203,8 +207,8 @@ public enum PartSlot {
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
-            case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
-            case EXHAUST_TIPS -> List.of(EXHAUST);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
+            case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
             case TRACK_RIGHT -> List.of(ROLLERS_RIGHT);
@@ -224,7 +228,10 @@ public enum PartSlot {
 
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
-        return !core && kind != PartKind.TIRE && kind != PartKind.DASHBOARD && kind != PartKind.SWAY_BAR;
+        return !core && switch (kind) {
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER -> false;
+            default -> true;
+        };
     }
 
     /** The slots {@code kind} goes in, in the order they're filled. */

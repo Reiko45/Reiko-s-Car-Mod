@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 16
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 8
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 16
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 12
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:sub_wall"
+  }
+}

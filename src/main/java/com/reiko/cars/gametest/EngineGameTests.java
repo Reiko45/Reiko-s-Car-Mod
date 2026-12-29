@@ -410,7 +410,7 @@ public final class EngineGameTests {
     public static void dialsSetTheCar(GameTestHelper helper) {
         FrameKind frame = FrameKind.of(CarType.CRUISER_FRAME);
         Build build = Examples.of(CarType.CRUISER_FRAME).with(PartSlot.BOOST, Fitted.tight(part("turbo_single")))
-                .with(PartSlot.TRANSMISSION, Fitted.tight(part("transmission_sequential")))
+                .with(PartSlot.TRANSMISSION, Fitted.tight(part("transmission_sequential"))).with(PartSlot.MUFFLER, Fitted.tight(part("muffler_race")))
                 .with(PartSlot.FRONT_SUSPENSION, Fitted.tight(part("suspension_coilover"))).with(PartSlot.REAR_SUSPENSION, Fitted.tight(part("suspension_coilover")));
         BuildStats stock = new BuildStats(frame, build);
         for (Dial dial : Dial.ALL) {

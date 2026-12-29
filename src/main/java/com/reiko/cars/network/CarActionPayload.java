@@ -31,6 +31,10 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int JET = 12;
     public static final int JET_OPEN = 13;
     public static final int JET_SHUT = 14;
+    /** Blipping the throttle of a custom car that's standing still, for as long as its key's held; and the valve in its exhaust. */
+    public static final int REV_ON = 20;
+    public static final int REV_OFF = 21;
+    public static final int VALVE = 22;
     /** In a custom car: the door by their seat; and from its driver, its top, its headlights (or a wink with one of them) and its wing. */
     public static final int DOOR = 30;
     public static final int TOP = 31;

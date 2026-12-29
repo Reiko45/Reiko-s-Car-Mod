@@ -74,6 +74,8 @@ public final class OpenState implements Leaf.Openings {
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
+            case TRUNK -> build.has(PartSlot.SUBWOOFER);
+            case CONES -> false; // (they go with the music: see CustomCarRenderer)
         };
     }
 
@@ -90,7 +92,7 @@ public final class OpenState implements Leaf.Openings {
 
     /** Whether it's open, or on its way there. */
     public boolean isOpen(Opens what) {
-        return (car.openFlags() & 1 << what.ordinal()) != 0 && has(what);
+        return (what == Opens.TRUNK ? car.isShowing() : (car.openFlags() & 1 << what.ordinal()) != 0) && has(what);
     }
 
     private void set(Opens what, boolean open) {
@@ -388,6 +390,7 @@ public final class OpenState implements Leaf.Openings {
             case LIGHT_L, LIGHT_R -> 0.14F;
             case WING -> 0.07F;
             case FLAP -> 0.2F;
+            case TRUNK -> 0.028F;
             default -> 0.1F;
         };
     }

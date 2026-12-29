@@ -204,15 +204,55 @@ public final class PartText {
             trailer(out, part, good);
         } else if (part.group() == PartKind.Group.ADDONS) {
             addOn(out, part, good);
-        } else if (part.stat("rows") > 0) {
-            line(out, "rows", (int) part.stat("rows") * 9);
+        } else if (part.stat("rows") != 0) {
+            line(out, part.stat("rows") > 0 ? "rows" : "rows_less", Math.abs((int) part.stat("rows")) * 9);
         }
         wild(out, part, good);
+        sound(out, part);
         if (part.stat("up") > 0) {
             line(out, "adjusts");
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** What you hear of it: an exhaust, a muffler, or something in a sound system. */
+    private static void sound(List<Component> out, CustomPart part) {
+        if (part.kind() == PartKind.EXHAUST && !part.isBike()) {
+            line(out, "loudness", ExhaustNote.decibels(part.stat("loud")));
+            if (part.stat("short") > 0) {
+                line(out, "no_muffler");
+            }
+        } else if (part.kind() == PartKind.MUFFLER) {
+            int hush = Math.round((1.0F - part.stat("hush")) * 100);
+            line(out, hush > 5 ? "quieter" : "barely", hush);
+            if (part.stat("valve") > 0) {
+                line(out, "valve");
+            }
+        }
+        if (part.kind() == PartKind.EXHAUST || part.kind() == PartKind.MUFFLER) {
+            // (The one thing it's known for.)
+            String like = part.stat("whistle") > 0 ? "whistles" : part.stat("chop") > 0.5F ? "chops" : part.stat("rasp") >= 0.5F ? "raspy" : part.stat("deep") >= 0.35F ? "deep" : null;
+            if (like != null) {
+                line(out, like);
+            }
+        }
+        if (part.stat("roar") >= 0.5F) {
+            line(out, "roars");
+        }
+        if (part.stat("watts") > 0) {
+            line(out, part.kind() == PartKind.AMPLIFIER ? "watts_gives" : "watts_takes", String.format(Locale.ROOT, "%,d", (int) part.stat("watts")));
+            int louder = Math.round(part.stat("eff"));
+            if (louder != 0) {
+                line(out, louder > 0 ? "louder" : "quieter_db", Math.abs(louder));
+            }
+            if (part.stat("main") > 0) {
+                line(out, "speakers_too");
+            }
+            if (part.stat("lit") > 0) {
+                line(out, part.isLight() ? "lit" : "lit_own");
+            }
+        }
     }
 
     /** What a trailer's part does for it. (Sides are as good as the trailer's long: it says what they'd hold on a car trailer, 16 feet of it.) */

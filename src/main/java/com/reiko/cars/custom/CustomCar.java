@@ -10,6 +10,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.radio.CarRadio;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModDataSerializers;
 import com.reiko.cars.registry.ModSounds;
@@ -76,6 +77,11 @@ public class CustomCar extends CarEntity implements Workpiece {
     private static final int PLOW_DOWN = 1;
     private static final int BAR_LIT = 2;
     private static final int REELING = 4;
+    /** What its driver's doing to its sound, and what its stereo is: {@link #VALVE_OPEN}, {@link #REVVING} and {@link #SHOWING}. */
+    private static final EntityDataAccessor<Byte> DATA_SOUND = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final int VALVE_OPEN = 1;
+    private static final int REVVING = 2;
+    private static final int SHOWING = 4;
     /** Add-ons leave this much in the battery, so it still starts. */
     private static final float KEEPS = 0.1F;
     /** How fast add-ons use a battery up: one that draws 1 takes this much of it a tick. */
@@ -140,6 +146,8 @@ public class CustomCar extends CarEntity implements Workpiece {
 
     private final OpenState open = new OpenState(this);
     private final Gearbox gearbox = new Gearbox();
+    /** On a client: how fast its engine's turning, for the sound of it. */
+    private final com.reiko.cars.sound.Revs revs = new com.reiko.cars.sound.Revs();
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -184,6 +192,7 @@ public class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_HOP, 0);
         builder.define(DATA_JET, (byte) 0);
         builder.define(DATA_OPEN, 0);
+        builder.define(DATA_SOUND, (byte) 0);
     }
 
     // ---- what's on it ----
@@ -806,7 +815,178 @@ public class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public float engineVolume() {
-        return stats().loudness;
+        return note().loudness;
+    }
+
+    // ---- what it sounds like ----
+
+    private boolean sounds(int flag) {
+        return (entityData.get(DATA_SOUND) & flag) != 0;
+    }
+
+    private void setSounds(int flag, boolean on) {
+        byte flags = entityData.get(DATA_SOUND);
+        entityData.set(DATA_SOUND, (byte) (on ? flags | flag : flags & ~flag));
+    }
+
+    /** What its engine sounds like now, with the valve in its muffler as it is. */
+    public ExhaustNote note() {
+        return isValveOpen() ? stats().openNote : stats().note;
+    }
+
+    /** Whether there's a valve in its exhaust to open. */
+    public boolean hasValve() {
+        return stats().openNote != stats().note;
+    }
+
+    public boolean isValveOpen() {
+        return sounds(VALVE_OPEN) && hasValve();
+    }
+
+    /** Opens the valve in its exhaust, or shuts it. */
+    public void turnValve(ServerPlayer player) {
+        if (!hasValve()) {
+            player.displayClientMessage(Component.translatable("custom.reikocars.no_valve"), true);
+            return;
+        }
+        boolean open = !isValveOpen();
+        setSounds(VALVE_OPEN, open);
+        player.displayClientMessage(Component.translatable(open ? "custom.reikocars.valve_open" : "custom.reikocars.valve_shut", note().decibels()), true);
+        Vec3 at = partPosition(PartSlot.MUFFLER);
+        level().playSound(null, at.x, at.y, at.z, SoundEvents.COPPER_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 0.5F, open ? 1.6F : 1.2F);
+    }
+
+    /** Whether its driver's blipping the throttle, standing still. */
+    public boolean isRevving() {
+        return sounds(REVVING) && isEngineRunning() && !isElectric();
+    }
+
+    /** From the driver: the throttle goes down, or up. */
+    public void setRevving(ServerPlayer player, boolean on) {
+        on &= isEngineRunning() && !isElectric() && !isOnDyno() && !isMoving();
+        if (on && !sounds(REVVING) && note().loudness >= LOUD) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "loud_exhaust");
+        }
+        setSounds(REVVING, on);
+    }
+
+    /** What it takes for people to come to their windows. */
+    private static final float LOUD = 1.8F;
+
+    /** How fast its engine's turning, as near as anyone can tell from the outside. (On a client.) */
+    public com.reiko.cars.sound.Revs revs() {
+        return revs;
+    }
+
+    private void turnEngine() {
+        EnginePower engine = stats().engine;
+        if (!isEngineRunning() || isElectric() || engine.redline <= 0.0) {
+            revs.set(engine.idle, false);
+            return;
+        }
+        double eager = Mth.clamp(engine.peakRpm / 6000.0, 0.6, 1.6);
+        boolean blips = isRevving();
+        if (isOnDyno()) {
+            revs.set(Math.max(engine.idle, entityData.get(DATA_DYNO) * engine.redline), true);
+        } else if (gearbox.byHand() && !(blips && Math.abs(displaySpeed()) < 0.02)) {
+            revs.set(Math.max(engine.idle * 0.7, gearbox.revs() * engine.redline), gearbox.isGasDown());
+        } else {
+            revs.tick(new com.reiko.cars.sound.Revs.Car(engine.idle, engine.redline, stats().ratios, Math.max(0.1, topGear()), eager), displaySpeed(), blips);
+        }
+    }
+
+    // ---- its sound system ----
+
+    /** Whether it's being shown off: its trunk open, its subwoofer up out of it, and its radio playing whether or not anyone's in it. */
+    public boolean isShowing() {
+        return sounds(SHOWING) && build().has(PartSlot.SUBWOOFER);
+    }
+
+    @Override
+    public boolean playsToNobody() {
+        return isShowing();
+    }
+
+    /** Opens it up to be looked at and listened to, or puts it all away. Whether anything came of it. */
+    public boolean setShowing(ServerPlayer player, boolean on) {
+        if (on == isShowing()) {
+            return false;
+        }
+        Component no = !on ? null : !build().has(PartSlot.SUBWOOFER) ? Component.translatable("custom.reikocars.no_show")
+                : isMoving() || isPassenger() || isOnDyno() ? Component.translatable("custom.reikocars.show_moving")
+                : !hasCurrent() ? Component.translatable("custom.reikocars.show_flat") : null;
+        if (no != null) {
+            player.displayClientMessage(no, true);
+            return false;
+        }
+        show(on);
+        if (on) {
+            int radio = radioState();
+            if (!CarRadio.on(radio)) {
+                setRadioState(CarRadio.pack(true, CarRadio.source(radio), Math.max(1, CarRadio.volume(radio)), CarRadio.bass(radio)));
+                restartRadio();
+            }
+            com.reiko.cars.advancement.CarAdvancements.award(player, "show_off");
+            if (decibels() >= DEAFENING) {
+                com.reiko.cars.advancement.CarAdvancements.award(player, "loudest_system");
+            }
+        }
+        return true;
+    }
+
+    private void show(boolean on) {
+        setSounds(SHOWING, on);
+        Vec3 at = partPosition(PartSlot.SUBWOOFER);
+        level().playSound(null, at.x, at.y, at.z, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.NEUTRAL, 0.5F, 0.7F);
+        level().playSound(null, at.x, at.y, at.z, ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 0.35F, on ? 1.3F : 1.1F);
+    }
+
+    /** What a meter on the driver's seat would say now, with its radio turned to what it is. */
+    public int decibels() {
+        int radio = radioState();
+        return CarRadio.on(radio) ? stats().sound.decibels(CarRadio.volume(radio), CarRadio.bass(radio)) : 0;
+    }
+
+    /** How loud a sound system has to be to be talked about, and to shake other people's cars awake. */
+    private static final int DEAFENING = 140;
+    private static final int RATTLES = 128;
+
+    /** Runs its sound system for a tick, on the server, having gone {@code blocks} in it. */
+    private void playSystem(double blocks) {
+        if (sounds(SHOWING) && (!build().has(PartSlot.SUBWOOFER) || blocks > 0.04 || isPassenger() || isOnDyno() || !CarRadio.on(radioState()))) {
+            show(false);
+        }
+        SoundSystem sound = stats().sound;
+        if (!sound.isFitted() || !CarRadio.on(radioState()) || !isShowing() && !(getPassengers().stream().anyMatch(rider -> rider instanceof Player))) {
+            return;
+        }
+        double turned = CarRadio.volume(radioState()) / (double) CarRadio.MAX_VOLUME;
+        double current = sound.current * (0.1 + 0.9 * turned * turned) * (isElectric() ? 1.0 : 100.0 / Math.max(50.0, stats().battery));
+        if (current > 0.0 && !draw(current)) {
+            setRadioState(radioState() & ~0x100); // that's the battery all but gone: it keeps what it takes to start
+            if (sounds(SHOWING)) {
+                show(false);
+            }
+            tell(Component.translatable("custom.reikocars.show_flat"));
+            return;
+        }
+        if (tickCount % 20 == 0 && sound.hasBass() && turned > 0.0) {
+            level().gameEvent(net.minecraft.world.level.gameevent.GameEvent.NOTE_BLOCK_PLAY, position(), net.minecraft.world.level.gameevent.GameEvent.Context.of(this));
+            int loud = decibels();
+            if (loud >= RATTLES && CarsConfig.get(CarsConfig.BASS_ALARMS)) {
+                double reach = 3.0 + (loud - RATTLES) * 0.4;
+                for (CarEntity car : level().getEntitiesOfClass(CarEntity.class, getBoundingBox().inflate(reach), car -> car != this && car.isLocked())) {
+                    if (random.nextInt(6) == 0) {
+                        com.reiko.cars.car.CarSignals.rattleAlarm(car);
+                    }
+                }
+            }
+        }
+    }
+
+    /** On a client: how far open its trunk is, 0 to 1. */
+    public float trunkOpen(float partialTick) {
+        return openings().of(Leaf.Opens.TRUNK, partialTick);
     }
 
     @Override
@@ -1086,6 +1266,7 @@ public class CustomCar extends CarEntity implements Workpiece {
             case WINCH -> winch.use(player, other);
             case PLOW -> movePlow();
             case LIGHT_BAR -> switchLightBar(player);
+            case SUBWOOFER -> setShowing(player, !isShowing());
             default -> {
             }
         }
@@ -1591,6 +1772,13 @@ public class CustomCar extends CarEntity implements Workpiece {
         if (getControllingPassenger() == null) {
             nitrousHeld = false;
         }
+        if (sounds(REVVING)) {
+            if (getControllingPassenger() == null || !running || isMoving()) {
+                setSounds(REVVING, false);
+            } else {
+                setFuel(fuel() - fuelPerBlock() * 0.15);
+            }
+        }
         if (boosting != isBoosting()) {
             entityData.set(DATA_BOOSTING, boosting);
             if (boosting) {
@@ -1622,6 +1810,7 @@ public class CustomCar extends CarEntity implements Workpiece {
                 setAddOn(BAR_LIT, false);
             }
         }
+        playSystem(blocks);
         if (running && !isElectric() && CarsConfig.get(CarsConfig.CAR_BATTERIES) && stats.battery > 0.0) {
             setCharge(charge + (float) (0.008 * stats.charging / stats.battery));
             if (charge <= 0.0F) {
@@ -1806,6 +1995,7 @@ public class CustomCar extends CarEntity implements Workpiece {
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }
+        turnEngine();
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
@@ -1866,9 +2056,9 @@ public class CustomCar extends CarEntity implements Workpiece {
             pulling = Math.min(pulling + 1, 40);
         } else if (pace < paceBefore - 0.002 && pulling >= 10 && pace > 0.3 * topSpeed()) {
             pulling = 0;
-            flames = 5 + random.nextInt(5);
-            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.7F, 0.6F + random.nextFloat() * 0.2F, false);
-            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.35F, 1.5F, false);
+            burst();
+        } else if (pace < 0.02 && revs.hasLifted() && revs.rpm() > 0.55 * stats().engine.redline) {
+            burst(); // revved up where it stands, and let go
         }
         paceBefore = pace;
         if (flames > 0) {
@@ -1877,6 +2067,12 @@ public class CustomCar extends CarEntity implements Workpiece {
                 spit(ParticleTypes.FLAME, 0.10 + 0.08 * i);
             }
         }
+    }
+
+    private void burst() {
+        flames = 5 + random.nextInt(5);
+        level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.7F, 0.6F + random.nextFloat() * 0.2F, false);
+        level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.35F, 1.5F, false);
     }
 
     /** One {@code particle} out of each exhaust pipe, the way it points, at {@code speed} blocks a tick. */
@@ -2018,6 +2214,9 @@ public class CustomCar extends CarEntity implements Workpiece {
         }
         tag.putBoolean("PlowDown", isPlowDown());
         tag.putBoolean("BarLit", addOn(BAR_LIT));
+        if (sounds(VALVE_OPEN)) {
+            tag.putBoolean("ValveOpen", true);
+        }
         if (entityData.get(DATA_STANCE) != 0) {
             tag.putInt("Stance", entityData.get(DATA_STANCE));
         }
@@ -2041,6 +2240,7 @@ public class CustomCar extends CarEntity implements Workpiece {
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
+        setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));
         entityData.set(DATA_STANCE, tag.getInt("Stance"));
         setOpenFlags(tag.getInt("Open"));
     }

@@ -1,0 +1,48 @@
+{
+  "name": "Sound Systems",
+  "icon": "reikocars:sub_twin",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A custom car's radio plays through what you fit:$(li)$(l)Speakers$() in the doors, for the music$(li)A $(l)subwoofer$() in the trunk, for the bass$(li)An $(l)amplifier$(), to drive them$(br2)Without an amp there's hardly any power, and an amp does no more than its speakers can take: match the $(l)watts$(). Its loudness is on the panel, in decibels."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sound_glass.png"
+      ],
+      "border": true,
+      "text": "A Glass Show Box. Dye it, and light-up speakers, any color."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(k:key.reikocars.radio) opens the radio. Under the volume is the $(l)bass$(), and the meter jumps with the music.$(br2)The louder it is, the further off it's heard, and bass goes furthest: up to 64 blocks. A big one shakes your view, and sets off the alarms of locked cars nearby."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sound_radio.png"
+      ],
+      "border": true,
+      "text": "Volume in green, bass in blue."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Show it off:$() park, and press $(l)SHOW$() on the radio. The trunk opens, the speakers come up and the cones pump to the music. It plays on after you get out. Drive off, or press it again, to pack up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sound_wall.png"
+      ],
+      "border": true,
+      "text": "The Speaker Wall. That's the whole trunk."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Power:$() a big amp drinks the battery, most of all turned right up. A $(l)high-output alternator$() and a $(l)heavy-duty battery$() keep up with it. With the engine off it plays until there's just enough left to start.$(br2)Subwoofers take up room in the trunk: a small one none, a big one a row, the Speaker Wall nearly all of it."
+    }
+  ]
+}

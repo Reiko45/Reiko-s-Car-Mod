@@ -153,6 +153,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue CRUSHING;
     public static final ModConfigSpec.BooleanValue CRUSH_ANYONES;
     public static final ModConfigSpec.BooleanValue JET_BLAST;
+    public static final ModConfigSpec.IntValue SOUND_REACH;
+    public static final ModConfigSpec.BooleanValue BASS_ALARMS;
     public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
     public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
@@ -689,6 +691,12 @@ public final class CarsConfig {
         JET_BLAST = builder
                 .comment("Whether a car's jet throws back and burns what's right behind it, and melts snow there. (Players only where they may fight each other.)")
                 .define("jetBlast", true);
+        SOUND_REACH = builder
+                .comment("How far off the loudest sound system in a custom car is heard, at most, in blocks. (A plain car radio's heard from 24.)")
+                .defineInRange("soundSystemReach", 64, 8, 128);
+        BASS_ALARMS = builder
+                .comment("Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds.")
+                .define("bassSetsOffAlarms", true);
         MACHINIST_PRACTICE = builder
                 .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
                 .defineInRange("machinistPractice", 1.0, 0.0, 100.0);

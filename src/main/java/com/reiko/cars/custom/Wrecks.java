@@ -103,6 +103,10 @@ public final class Wrecks {
             odds("bumper_front_boxed", 0.3F), odds("skirts_attack", 0.05F), odds("skirts_trophy", 0.15F), odds("skirts_riveted", 0.2F),
             odds("skirts_boxed", 0.3F), odds("bumper_rear_attack", 0.05F), odds("bumper_rear_trophy", 0.15F), odds("bumper_rear_riveted", 0.2F),
             odds("bumper_rear_boxed", 0.3F),
+            odds("exhaust_x_pipe", 0.2F), odds("exhaust_zoomies", 0.05F), odds("muffler_stock", 5.0F), odds("muffler_glasspack", 2.0F), odds("muffler_chambered", 2.0F),
+            odds("muffler_race", 0.2F), odds("muffler_carbon", 0.05F), odds("muffler_valved", 0.05F), odds("speaker_paper", 6.0F), odds("speaker_horn", 0.3F),
+            odds("speaker_lit", 0.1F), odds("sub_crate", 4.0F), odds("sub_wall", 0.05F), odds("sub_glass", 0.1F), odds("sub_jukebox", 0.2F), odds("amp_rack", 0.05F),
+            odds("amp_tube", 0.5F),
             // Off motorcycles.
             odds("engine_parallel_twin", 3.0F), odds("engine_thumper", 2.0F), odds("engine_vtwin", 1.5F), odds("engine_big_vtwin", 0.4F),
             odds("engine_inline_four", 0.2F), odds("engine_mower", 0.4F), odds("intake_airbox", 3.0F), odds("intake_ram_air", 0.1F),
@@ -222,7 +226,9 @@ public final class Wrecks {
         float even = switch (slot.kind) {
             // What few cars have in the first place.
             case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL -> 0.0F;
-            case BOOST -> 0.06F;
+            case BOOST, SPEAKERS -> 0.06F;
+            case SUBWOOFER, AMPLIFIER -> 0.03F;
+            case MUFFLER -> 0.1F;
             case NITROUS -> 0.02F;
             case CAGE -> 0.06F;
             case SPOILER -> 0.14F;
@@ -242,7 +248,7 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK -> even;
+            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

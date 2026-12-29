@@ -1,5 +1,8 @@
 """Custom cars, behind the doors: the back of the body, and its bumpers and lamps. Zero is the bulkhead, on the ground. What
-only stands under a roof goes in the up_ bones, so an open car keeps just the lower half."""
+only stands under a roof goes in the up_ bones, so an open car keeps just the lower half.
+
+Lids, hatches and a van's doors are on the leaf_ and up_leaf_ bones, and what lies over the trunk under a hatch (or is the deck, with
+no roof) on the tip_ ones: com.reiko.cars.custom.Leaves finds their hinges by where their edges are."""
 import math
 
 import numpy as np
@@ -48,11 +51,40 @@ def lower(m, r, z1=None, face=True, round_=0.0, bands=(0, 1, 2, 3), lift=0.0):
     return b
 
 
-def lid(m, r, b, z0, mat=None):
-    s = r.size
-    secs = [(z, p) for z, p in b.secs if z > z0 + 0.3]
+def lid(m, r, b, z0, z1=99.0, bone="leaf_paint"):
+    """The deck, from z0 on back (or to z1)."""
+    secs = [(z, p) for z, p in b.secs if z0 + 0.3 < z < z1 - 0.3]
     first = (z0, [tuple(t) for t in b.section(z0)])
-    m.loft("body", [first] + secs, [None] * 4 + [mat or M.paint], name="trunk", join=False, out=(0, 1, 0))
+    if z1 < b.secs[-1][0]:
+        secs.append((z1, [tuple(t) for t in b.section(z1)]))
+    m.loft(bone, [first] + secs, [None] * 4 + [M.paint], name="trunk", join=False, out=(0, 1, 0))
+
+
+INNER = M.flat((38, 39, 43), 0.08)
+
+
+def tray(m, r, z0):
+    """What's in there when it's open: a carpeted floor, its sides, and the back. (Not in a three-wheeler: its wheel is.)"""
+    if r.single:
+        return
+    s, z1 = r.size, r.len - 1.0
+    y, x = s.belt - (8.0 if s.id == "l" else 5.7), s.W - 1.6
+    m.panel("trim", [(-x, y, z0), (x, y, z0), (x * 0.96, y, z1), (-x * 0.96, y, z1)], M.carpet, out=(0, 1, 0), name="trunk_floor")
+    for q in (-1, 1):
+        m.panel("trim", [(q * x, y, z0), (q * x, y, z1), (q * x * 0.96, deck(r, z1) - 0.5, z1), (q * x * 0.96, deck(r, z0) - 0.5, z0)], INNER, out=(-q, 0, 0), name="trunk_side")
+    m.panel("trim", [(-x, y, z1), (x, y, z1), (x * 0.96, r.deck - 0.5, z1), (-x * 0.96, r.deck - 0.5, z1)], INNER, out=(0, 0, -1), name="trunk_back")
+
+
+def lining(m, r, z0, z1, x):
+    """The underside of a lid."""
+    m.panel("leaf_trim", [(-x, deck(r, z0) - 0.1, z0), (x, deck(r, z0) - 0.1, z0), (x * 0.95, deck(r, z1) - 0.1, z1), (-x * 0.95, deck(r, z1) - 0.1, z1)], M.on(INNER, M.dots((92, 94, 100), [(i / 6, j) for i in range(1, 6) for j in (0.08, 0.92)], 0.16)), out=(0, -1, 0), name="lid_lining")
+
+
+def cover(m, r, z0, z1):
+    """Over the trunk, under a hatch's glass: it rolls up out of the way."""
+    e = r.size.W - 1.2
+    y = r.size.belt
+    m.box("tip_trim", -e, y - 0.5, z0, e, y - 0.1, z1 + 0.4, M.carpet, name="load_cover", split=15)
 
 
 def shelf(m, r, z1):
@@ -85,14 +117,14 @@ def pillar(m, h, outline, holes=(), glass=None):
                     m.rod("up_trim", h.at(*a, -0.12, q), h.at(*b, -0.12, q), (0.45, 0.3), SEAL, "window_seal")
 
 
-def screen(m, h, a, b, glass=None, pillar_w=1.0, name="rear_window"):
-    """The back window, from its foot (z, y) a to its top b, and the pillars either side."""
-    h.across(a, b, "up_trim", glass or M.glass(), inset=pillar_w - 0.2, out=-0.12, name=name)
+def screen(m, h, a, b, glass=None, pillar_w=1.0, name="rear_window", up="up"):
+    """The back window, from its foot (z, y) a to its top b, and the pillars either side. `up` is "up_leaf" for one that opens."""
+    h.across(a, b, up + "_trim", glass or M.glass(), inset=pillar_w - 0.2, out=-0.12, name=name)
     for q in (-1, 1):
         wa, wb = h.x(a[1]), h.x(b[1])
-        m.panel("up_paint", [(q * wa, a[1], a[0]), (q * (wa - pillar_w), a[1], a[0]), (q * (wb - pillar_w), b[1], b[0]), (q * wb, b[1], b[0])], M.paint, out=(0, 1, 1), along=(0, b[1] - a[1], b[0] - a[0]), name="rear_pillar")
-        m.rod("up_paint", (q * (wa - 0.18), a[1], a[0]), (q * (wb - 0.18), b[1], b[0]), 0.3, M.paint, "rear_pillar")
-        m.rod("up_trim", (q * (wa - pillar_w - 0.2), a[1], a[0]), (q * (wb - pillar_w - 0.2), b[1], b[0]), (0.24, 0.5), SEAL, "window_seal")
+        m.panel(up + "_paint", [(q * wa, a[1], a[0]), (q * (wa - pillar_w), a[1], a[0]), (q * (wb - pillar_w), b[1], b[0]), (q * wb, b[1], b[0])], M.paint, out=(0, 1, 1), along=(0, b[1] - a[1], b[0] - a[0]), name="rear_pillar")
+        m.rod(up + "_paint", (q * (wa - 0.18), a[1], a[0]), (q * (wb - 0.18), b[1], b[0]), 0.3, M.paint, "rear_pillar")
+        m.rod(up + "_trim", (q * (wa - pillar_w - 0.2), a[1], a[0]), (q * (wb - pillar_w - 0.2), b[1], b[0]), (0.24, 0.5), SEAL, "window_seal")
 
 
 def roof_tail(m, r, z1, end=2.2, y1=None):
@@ -126,6 +158,8 @@ def rear_notchback(m, r):
     b = lower(m, r)
     g = r.glass
     lid(m, r, b, g - 0.3)
+    lining(m, r, g, r.len - 0.4, s.W * 0.84)
+    tray(m, r, 0.0)
     shelf(m, r, g)
     top, foot = (2.0, s.eave - 0.1), (g, deck(r, g) + 0.15)
     if g < 3:  # a truck's: an upright window straight behind the seats
@@ -144,7 +178,9 @@ def rear_fastback(m, r):
     b = lower(m, r)
     g = r.len - 2.6
     lid(m, r, b, g - 0.2)
-    shelf(m, r, g)
+    tray(m, r, 0.0)
+    shelf(m, r, 2.2)
+    cover(m, r, 2.7, g)
     top, foot = (2.4, s.eave - 0.1), (g, deck(r, g) + 0.15)
     h = cab(m, r, top[0])
     roof_tail(m, r, top[0], 2.2)
@@ -155,10 +191,10 @@ def rear_fastback(m, r):
     # the glass takes the upper part, with louvres over it; the rest is painted
     k = 0.62
     mid = (foot[0] + (top[0] - foot[0]) * (1 - k), foot[1] + (top[1] - foot[1]) * (1 - k))
-    screen(m, h, mid, top)
-    h.across(foot, mid, "up_paint", M.paint, name="tailgate")
+    screen(m, h, mid, top, up="up_leaf")
+    h.across(foot, mid, "up_leaf_paint", M.paint, name="tailgate")
     trunk_seams(m, r, g)
-    m.box("lights", -2.2, mid[1] - 0.9, mid[0] + 0.7, 2.2, mid[1] - 0.5, mid[0] + 1.3, M.glow_red, name="third_brake_light")
+    m.box("up_leaf_lights", -2.2, mid[1] - 0.9, mid[0] + 0.7, 2.2, mid[1] - 0.5, mid[0] + 1.3, M.glow_red, name="third_brake_light")
 
 
 def box_back(m, r, windows, gate):
@@ -182,18 +218,19 @@ def box_back(m, r, windows, gate):
     e = s.W - 1.2
     m.box("trim", -e + 0.4, s.floor + 0.4, -0.6, e - 0.4, s.floor + 0.8, L - 0.6, M.carpet, name="load_floor", split=15)
     if gate == "hatch":
-        screen(m, h, foot, top)
+        screen(m, h, foot, top, up="up_leaf")
     else:
-        h.across(foot, top, "up_paint", M.paint, name="rear_doors")
         for q in (-1, 1):
+            a, c = h.x(foot[1]), h.x(top[1])
+            m.panel("up_leaf_paint", [(0, foot[1], foot[0]), (q * a, foot[1], foot[0]), (q * c, top[1], top[0]), (0, top[1], top[0])], M.paint, out=(0, 0.2, 1), back=LINING, name="rear_door")
             y0, y1 = foot[1] + (s.eave - foot[1]) * 0.30, s.eave - 2.0
             t = lambda y: foot[0] + (top[0] - foot[0]) * (y - foot[1]) / (top[1] - foot[1]) + 0.12
             x0, x1 = 1.2, s.xr - 2.2
-            m.panel("up_trim", [(q * x0, y0, t(y0)), (q * x1, y0, t(y0)), (q * x1, y1, t(y1)), (q * x0, y1, t(y1))], M.glass((54, 66, 76), 200), out=(0, 0, 1), name="rear_door_window")
-            for y in (s.sill + 5.0, r.deck - 0.8):
-                m.box("trim", q * (s.W * 0.92) - 0.5, y - 0.5, L - 0.3, q * (s.W * 0.92) + 0.4, y + 0.5, L + 0.3, M.black, name="hinge")
-        m.box("trim", 0.5, r.lo - 1.6, L, 1.2, r.lo + 1.0, L + 0.5, M.black, name="handle")
-        end_seams(m, [[(0, s.sill + 3), (0, s.eave - 0.4)]], sides=1)
+            m.panel("up_leaf_trim", [(q * x0, y0, t(y0)), (q * x1, y0, t(y0)), (q * x1, y1, t(y1)), (q * x0, y1, t(y1))], M.glass((54, 66, 76), 200), out=(0, 0, 1), name="rear_door_window")
+            for y in (r.deck + 1.6, s.eave - 2.4):
+                m.box("up_trim", q * h.x(y) - 0.5, y - 0.5, t(y) - 0.4, q * h.x(y) + 0.3, y + 0.5, t(y) + 0.15, M.black, name="hinge")
+        m.box("up_leaf_trim", 0.4, r.deck + 0.8, L - 0.3, 1.1, r.deck + 3.2, L + 0.3, M.black, name="handle")
+        end_seams(m, [[(0, r.deck), (0, s.eave - 0.4)], [(-s.W * 0.86, r.deck - 0.1), (s.W * 0.86, r.deck - 0.1)]], sides=1)
     side_seams(m, [], faint=[[(FRONT, s.belt - 2.4), (L - 0.5, r.deck - 2.2)]])
     return h, foot, top
 
@@ -233,28 +270,31 @@ def rear_round(m, r):
     roof_tail(m, r, 2.0, 2.0)
     o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave)] + pts + [(L - 0.4, s.belt - 0.9)]
     pillar(m, h, o, [[(FRONT + 0.9, s.belt + 1.6), (FRONT + 0.9, s.eave - 1.4), (0.6, s.eave - 1.4), (pts[1][0] - 1.4, s.belt + H * 0.42), (pts[1][0] - 1.0, s.belt + 1.6)]])
-    bone = ("up_trim", "up_paint", "up_paint")
     for i, (a, c) in enumerate(zip(pts[1:], pts)):
         if i == 0:
             screen(m, h, a, c, pillar_w=2.6)
         else:
-            h.across(a, c, bone[i], M.paint, name="rear_curve")
+            h.across(a, c, "up_leaf_paint", M.paint, name="rear_curve")
             for q in (-1, 1):
-                m.rod("up_paint", h.at(*a, -0.15, q), h.at(*c, -0.15, q), 0.32, M.paint, "rear_curve")
+                m.rod("up_leaf_paint", h.at(*a, -0.15, q), h.at(*c, -0.15, q), 0.32, M.paint, "rear_curve")
     a, c = pts[2], pts[1]
     for i in range(4):
         t = 0.18 + i * 0.2
         z, y = a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t
-        m.box("up_paint", -s.W * 0.40, y - 0.05, z - 0.3, s.W * 0.40, y + 0.45, z + 0.35, {"*": M.paint_edged, "south": M.void}, name="louvre", share="louvre")
+        m.box("up_leaf_paint", -s.W * 0.40, y - 0.05, z - 0.3, s.W * 0.40, y + 0.45, z + 0.35, {"*": M.paint_edged, "south": M.void}, name="louvre", share="louvre")
     # with the roof off, the deck closes over
-    lid(m, r, b, 0.0)
+    lid(m, r, b, 0.0, pts[1][0] + 0.4, "body")
+    lid(m, r, b, pts[1][0] + 0.4, bone="tip_paint")
+    tray(m, r, 0.0)
 
 
 def rear_boat(m, r):
     """A boat's tail turned over: the roof runs back to a point, with a spine down the middle and glass either side."""
     s, L = r.size, r.len
     b = lower(m, r)
-    lid(m, r, b, 0.0)
+    lid(m, r, b, 0.0, 1.8, "body")
+    lid(m, r, b, 1.8, bone="tip_paint")
+    tray(m, r, 0.0)
     shelf(m, r, 1.0)
     h = cab(m, r, 2.0)
     roof_tail(m, r, 2.0, 2.0)
@@ -269,23 +309,23 @@ def rear_boat(m, r):
         m.panel("up_paint", [flip(p) for p in ((s.xb, s.belt + 0.1, FRONT), (h.x(s.eave), s.eave, FRONT), (h.x(s.eave), s.eave, 0.0), crest(0), foot(0))], M.paint, out=(q, 0.2, 0), back=LINING, name="boat_side")
         for i in range(n):
             a, c = i / n, (i + 1) / n
-            m.surface("up_paint", [flip(foot(a)), flip(crest(a)), flip(crest(c)), flip(foot(c))], M.paint, out=(q, 0.5, 0.2), back=LINING, name="boat_side", tol=0.3)
-            m.rod("up_paint", flip(crest(a)), flip(crest(c)), 0.3, M.paint, "boat_edge")
+            m.surface("up_leaf_paint", [flip(foot(a)), flip(crest(a)), flip(crest(c)), flip(foot(c))], M.paint, out=(q, 0.5, 0.2), back=LINING, name="boat_side", tol=0.3)
+            m.rod("up_leaf_paint", flip(crest(a)), flip(crest(c)), 0.3, M.paint, "boat_edge")
             # the glass, from the edge in to the spine
             e = 0.55
             if i < n - 1:
                 u, v = crest(a), crest(c)
-                m.surface("up_trim", [(q * (u[0] - 0.4), u[1] - 0.05, u[2]), (q * e, u[1] + 0.25, u[2]), (q * e, v[1] + 0.25, v[2]), (q * (v[0] - 0.4), v[1] - 0.05, v[2])], M.glass(), out=(q * 0.1, 1, 0.8), name="rear_window", tol=0.3)
+                m.surface("up_leaf_trim", [(q * (u[0] - 0.4), u[1] - 0.05, u[2]), (q * e, u[1] + 0.25, u[2]), (q * e, v[1] + 0.25, v[2]), (q * (v[0] - 0.4), v[1] - 0.05, v[2])], M.glass(), out=(q * 0.1, 1, 0.8), name="rear_window", tol=0.3)
             else:
                 u, v = crest(a), crest(c)
-                m.surface("up_paint", [(q * u[0], u[1], u[2]), (0, u[1] + 0.35, u[2]), (0, v[1] + 0.35, v[2]), (q * v[0], v[1], v[2])], M.paint, out=(q * 0.1, 1, 0.8), name="boat_tail", tol=0.3)
+                m.surface("up_leaf_paint", [(q * u[0], u[1], u[2]), (0, u[1] + 0.35, u[2]), (0, v[1] + 0.35, v[2]), (q * v[0], v[1], v[2])], M.paint, out=(q * 0.1, 1, 0.8), name="boat_tail", tol=0.3)
     for i in range(n):
         u, v = crest(i / n), crest((i + 1) / n)
-        m.rod("up_paint", (0, u[1] + 0.3, u[2]), (0, v[1] + 0.3, v[2]), (0.32, 0.6), M.paint, "boat_spine")
+        m.rod("up_leaf_paint", (0, u[1] + 0.3, u[2]), (0, v[1] + 0.3, v[2]), (0.32, 0.6), M.paint, "boat_spine")
     a, c = crest(0.75), crest(1.0)
-    m.rod("up_trim", (-a[0] + 0.3, a[1] + 0.1, a[2]), (a[0] - 0.3, a[1] + 0.1, a[2]), (0.24, 0.4), SEAL, "window_seal")
-    m.panel("up_paint", [(-c[0], c[1], c[2]), (c[0], c[1], c[2]), (0.5, r.deck - 0.1, L), (-0.5, r.deck - 0.1, L)], M.paint, out=(0, 0.2, 1), name="boat_tail")
-    m.box("up_lights", -0.6, c[1] - 0.1, c[2] - 0.2, 0.6, c[1] + 0.3, c[2] + 0.45, M.glow_red, name="third_brake_light")
+    m.rod("up_leaf_trim", (-a[0] + 0.3, a[1] + 0.1, a[2]), (a[0] - 0.3, a[1] + 0.1, a[2]), (0.24, 0.4), SEAL, "window_seal")
+    m.panel("up_leaf_paint", [(-c[0], c[1], c[2]), (c[0], c[1], c[2]), (0.5, r.deck - 0.1, L), (-0.5, r.deck - 0.1, L)], M.paint, out=(0, 0.2, 1), name="boat_tail")
+    m.box("up_leaf_lights", -0.6, c[1] - 0.1, c[2] - 0.2, 0.6, c[1] + 0.3, c[2] + 0.45, M.glow_red, name="third_brake_light")
     side_seams(m, [], faint=[[(FRONT, s.belt - 2.4), (L - 0.5, r.deck - 2.2)]])
 
 

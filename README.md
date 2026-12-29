@@ -83,7 +83,7 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
-Fifty-four **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
+More than sixty **advancements**, in their own tab, run from your first drive and first road trip to a fleet of five
 cars, winning a race and 10,000 blocks without getting out.
 
 A **Car Manual** (with Patchouli installed) explains all of it in game, with every vehicle turning in 3D, its recipes
@@ -804,7 +804,8 @@ diamond gears).
 | Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive |
 | Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive |
 | Differentials | Open Differential, Limited-Slip Differential, Locking Differential |
-| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
+| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies |
+| Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
 | Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs, Monster Suspension |
@@ -834,6 +835,9 @@ diamond gears).
 | Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats |
 | Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke |
 | Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard |
+| Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
+| Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
+| Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
 
 - **Engines** come in sizes 1 to 4 and have to fit the frame's bay. Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
@@ -1318,6 +1322,44 @@ press **O** from your seat, and it stays open until you shut it or drive off.
   and stands on end under hard braking, which stops the car sooner. **;** (the semicolon) keeps it up, or lets it look after itself again.
 
 The keys are all key bindings. In somebody else's car, or a locked one, only those with a key can open things from outside.
+
+### Sound systems
+
+A custom car's radio plays through what you fit: **speakers** in the doors, a **subwoofer** in the trunk for the bass, and an
+**amplifier** to drive them. (Three-wheelers have no trunk, so only speakers; motorcycles have none of it.)
+
+- **Watts:** without an amplifier there's hardly any power, and an amplifier does no more than what it's wired to can take. The panel
+  and the radio say how loud it gets, in decibels: a plain radio is about 90, and the most there can be about 145.
+- **The radio** (**R**) gets a second row, for the **bass**, and a meter that jumps with the music. The bass you hear is made from the
+  song that's playing, whatever it is, music discs from other mods too.
+- **How far:** speakers are heard further off than a plain radio's 24 blocks, and bass furthest, up to 64
+  (`customCars.soundSystemReach`). Close to a big one your view shakes a little, and it sets off the **alarms** of locked cars parked
+  by it, for a few seconds (`customCars.bassSetsOffAlarms`).
+- **SHOW** on the radio, parked: the trunk opens, the speakers come up on their rams, and the cones pump and anything that lights up
+  jumps with the music. It goes on after you get out. SHOW again packs it up, and so does driving off.
+- **The battery** drives it. A big amplifier, turned right up, takes more than a stock alternator gives. With the engine off it plays till
+  there's just enough left to start on.
+- **Light-Up Speakers** and the **Glass Show Box** glow in any dye's color; the Jukebox Trunk and the Tube Amp glow by themselves.
+- Big subwoofers take room in the trunk: a row of it, or nearly all of it for the Speaker Wall. The lid, hatch or van doors open by
+  hand too, as doors do.
+
+### How it sounds
+
+Every custom car's engine sound is its own, made by the game from what's in it, and it changes when the parts do:
+
+- **The engine:** how many cylinders fire, and in what order. A V8 rumbles, a straight six sings, a rotary buzzes and a diesel clatters. A
+  race **camshaft** makes it lope at idle.
+- **The pipes:** long wide ones are deep, short ones sharp. A pipe for each side leaves a V8's uneven beat in; an **X-Pipe Exhaust** evens
+  it out into something higher. **Zoomies** are one short pipe for each cylinder, and as loud as it gets; no muffler goes on them.
+- **Turbos** whistle, and hiss when you lift off; **superchargers** whine.
+- **The muffler** goes on where the pipes end, out by the sills for side pipes and on the chimneys for stacks. Quiet ones hold the engine
+  back a little; loud ones give some power. The **Valved Muffler** is both: **,** opens and shuts it as you drive.
+- **Revving:** hold **.** standing still, and let go. Loud exhausts pop and crackle when you lift off from high up.
+- The panel says what it all comes to ("loud, choppy V8") and how loud, and the **Dyno** does too, with a dial for how tightly a
+  muffler's packed.
+
+Loud cars are heard further off. Factory cars sound as they always have. Each player can turn engines and bass up or down, or turn the
+built sounds off (see the settings below).
 
 ### Liveries
 
@@ -2302,12 +2344,15 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.crushing` | `true` | Whether monster trucks, and steel tracks, drive over cars and flatten them |
 | `customCars.crushAnyonesCars` | `false` | Whether they flatten other people's cars too, not only their driver's own and nobody's |
 | `customCars.jetBlast` | `true` | Whether a jet on a custom car blows over and burns what's behind it, and melts snow |
+| `customCars.soundSystemReach` | `64` | How far off the loudest sound system is heard, at most, in blocks |
+| `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
-(`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), turn off the shine of special paint
+(`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
+and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
 in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
@@ -2333,7 +2378,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, sound systems and exhausts, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2361,6 +2406,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
+./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -2528,6 +2574,7 @@ src/main/java/com/reiko/cars/
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
 ├── fire/                 the fire truck's water (FireTrucks), the fire hose and spraying (Firefighting), the ladder and its climbable blocks (FireLadder), the Fire Hydrant, and who lit what (FireEvents)
 ├── radio/                the car radio: its settings (CarRadio), the stations, and its menu
+├── sound/                what custom cars sound like, with nothing of the game's in it: an engine's sound made from its parts (EngineSynth, from an EngineVoice), how it revs (Revs), a song through speakers and a subwoofer (Amplified), and how hard it's hitting (Beat). How loud each is is custom/ExhaustNote and custom/SoundSystem; what plays them is client/EngineSounds, EngineVoices, RadioSound and Boom
 ├── road/                 asphalt and its markings, Road Paint, Street Poles, Stop Signs, Street Lamps and Traffic Cones, and the road paver (RoadPaver, its PaverSettings and its screen's PaverMenu)
 ├── traffic/              traffic lights, speed limit signs, their owner screen's menu, and TrafficCameras (the fines)
 ├── icecream/             the ice cream truck's shop: its menu and IceCreamService (pricing and selling)

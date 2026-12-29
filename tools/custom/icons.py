@@ -22,9 +22,9 @@ import partslist as P  # noqa: E402
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources/assets/reikocars/")
 OUT = RES + "textures/item/part/"
 BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
-         "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim"]
+         "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
-SIZES = ["one", "back", "c", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin"]
+SIZES = ["one", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -45,7 +45,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14),
          "block": (-46, 30), "crank": (-52, 24), "rods": (-24, 14), "pistons": (-38, 26), "gasket": (-52, 44), "heads": (-46, 34), "cam": (-52, 26), "valves": (-24, 12),
          "timing": (-28, 10), "flywheel": (-140, 10), "covers": (-46, 38), "seals": (-40, 34), "ports": (-34, 12), "rotors": (-28, 14),
-         "tips": (-136, 16),
+         "tips": (-136, 16), "muffler": (-136, 26), "speaker": (-152, 8), "sub": (-154, 16), "amp": (-150, 34),
          "coupler": (-40, 24), "jack": (-40, 14), "axle": (-40, 22), "tfender": (-66, 16), "deck": (-52, 34), "side": (-46, 26), "gate": (-150, 16), "top": (-52, 26),
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18)}
@@ -104,7 +104,7 @@ def load(id, size=None):
             m.pos.append(p)
             m.nrm.append(nr)
             m.uv.append(uv)
-            m.tint.append(BONES[bone] in ("body", "up_paint", "move_paint"))
+            m.tint.append(BONES[bone] == "body" or BONES[bone].endswith("_paint") or BONES[bone] == "glow" and P.PARTS.get(id, (0, 0, 0, {}))[3].get("lit") == 1)
             m.bone.append(BONES[bone])
     m.pos, m.nrm, m.uv, m.tint = np.array(m.pos), np.array(m.nrm), np.array(m.uv), np.array(m.tint)
     return m
@@ -163,6 +163,9 @@ def pictures(id, whole=False):
     if id.startswith("underglow"):
         return underglow(id)
     m = built(id) if whole else pipes(id) if id in PIPES else load(id)
+    if P.PARTS[id][3].get("can"):  # with the muffler it comes with
+        import custom
+        m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])
     if whole:
         return drawn(m, id + "_built", VIEWS["block"])
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):

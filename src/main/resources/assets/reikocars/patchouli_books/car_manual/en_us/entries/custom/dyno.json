@@ -39,6 +39,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "$(l)Muffler packing:$() how much is stuffed in a muffler that has any. Less is louder. $(l)Exhaust$() and $(l)Loudness$() say what comes out of the pipes: see $(l:custom/exhaust_notes)Exhaust Notes$(/l)."
+    },
+    {
+      "type": "patchouli:text",
       "text": "Watch the bars. $(l)Pressure$() is how hard the engine's pushed, against what its weakest part can hold. $(l)Knock$() is the fuel going off too soon: it costs power and wears the engine out.$(br2)Past the mark is asking for it. The engine can blow on the dyno, or on the road.$(br2)Tuning stays with the parts, so it survives taking them off."
     },
     {

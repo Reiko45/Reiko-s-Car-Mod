@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private static final int WIDTH = 336;
-    private static final int HEIGHT = 214;
+    private static final int HEIGHT = 235;
     private static final int GRAPH_X = 8;
     private static final int GRAPH_Y = 18;
     private static final int GRAPH_WIDTH = 196;
@@ -42,7 +42,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private static final int RIGHT_WIDTH = WIDTH - 8 - RIGHT_X;
     private static final int DIALS_Y = 18;
     private static final int DIAL_HEIGHT = 21;
-    private static final int GAUGES_Y = DIALS_Y + 6 * DIAL_HEIGHT + 2;
+    private static final int GAUGES_Y = DIALS_Y + Dial.ALL.size() * DIAL_HEIGHT + 2;
     private static final int TRACK_X = RIGHT_X + 13;
     private static final int TRACK_WIDTH = RIGHT_WIDTH - 26;
     private static final int DIM = 0xFF5B6470;
@@ -225,6 +225,11 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
                 String.format(Locale.ROOT, "%.1f", seconds(stats))), 0);
         number(graphics, y + 44, "gui.reikocars.dyno.held", !whole ? null : stats.limitedBy == null ? Component.translatable("gui.reikocars.dyno.held_none")
                 : Component.translatable("gui.reikocars.dyno.held_by", stats.limitedBy.displayName(), Math.round(stats.passes)), 0);
+        Component note = stats == null ? null : stats.note.words();
+        number(graphics, y + 55, "gui.reikocars.dyno.sound", note, 0);
+        number(graphics, y + 66, "gui.reikocars.dyno.loudness", note == null ? null : stats.openNote == stats.note
+                ? Component.translatable("gui.reikocars.dyno.loudness_at", stats.note.decibels())
+                : Component.translatable("gui.reikocars.dyno.loudness_valve", stats.note.decibels(), stats.openNote.decibels()), 0);
     }
 
     /** How long it takes to get to three quarters of an ordinary car's top speed, by the same sums it drives by. */

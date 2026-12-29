@@ -100,6 +100,11 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return (int) stat("paint", Fitted.PRIMER);
     }
 
+    /** Whether what dye does to it is change the color of its light: underglow, and speakers that light up. */
+    public boolean isLight() {
+        return kind == PartKind.UNDERGLOW || stat("lit") == 1.0F;
+    }
+
     @Override
     public boolean equals(Object other) {
         return this == other;

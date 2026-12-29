@@ -9,7 +9,7 @@ frame) that returns a Model. A part has these bones: `body` (the paintwork, tint
 `signal_r`, as a whole vehicle has, and `up_paint`, `up_trim` and `up_lights` for what's only there under a roof (window
 glass, rear pillars); and `move` and `move_paint` for the piece of it that moves in use (a ramp, a jack's leg, a plow's blade).
 What opens about a hinge is on `leaf_paint`, `leaf_trim` and `leaf_lights`, and what turns on that again on `tip_paint` and
-`tip_trim`: how they go is for com.reiko.cars.custom.Leaves to say.
+`tip_trim`: how they go is for com.reiko.cars.custom.Leaves to say. (`up_leaf_paint` and so on both open and are only there under a roof.)
 It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which the game puts together
 into one model and one texture for each car (client/custom/CustomLook.java).
 """
@@ -34,12 +34,12 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_engine", "custom_trailers", "custom_addons", "custom_wild",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
-         "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim")  # numbered in this order in the files
-UPPER = ("up_paint", "up_trim", "up_lights")
+         "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights")  # numbered in this order in the files
+UPPER = ("up_paint", "up_trim", "up_lights", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights")
 
 
 class Part(kit.Model):
@@ -52,7 +52,7 @@ class Part(kit.Model):
     def _group(self, c):
         """(What opens throws no shadow on the car, nor hides any of it: it isn't always there.)"""
         name = c.bone.top().name
-        return name[:4] if name[:4] in ("leaf", "tip_") else super()._group(c)
+        return name[:4] if name[:4] in ("leaf", "tip_") else "leaf" if name.startswith("up_leaf") else super()._group(c)
 
     def finish(self, rays=32, cull=True, reach=9.0, strength=0.62):
         kit.MIRROR = True
@@ -203,6 +203,7 @@ def variants(kind):
         return custom_wild.rollers(kind[7:]) if kind.startswith("roller_") else {"bogie": custom_wild.BOGIES, "hull": custom_wild.HULLS, "link": custom_wild.LINKS}[kind]
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k != "t"}, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
+            "mount": {"floor": 1, "under": -1}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
             "bike_pipes": B.FRAMES | B.GAS}[kind]
@@ -334,6 +335,7 @@ def sizes():
     import custom_extras
     import custom_mech
     import custom_wild
+    import custom_sound
     frames = {}
     for f in D.FRAMES.values():
         s, c, r = f.size, f.cabin, f.rear
@@ -342,7 +344,8 @@ def sizes():
             "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
-            "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()}}
+            "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()},
+            "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}}
         if custom_wild.loops(f):
             frames[f.id]["tracks"] = custom_wild.loops(f)
     import bike_bits

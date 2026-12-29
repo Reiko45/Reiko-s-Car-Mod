@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 public final class DriverControls {
     /** Where these keys do anything: at the wheel of a car that has what they work, so they can be other things everywhere else. */
     private enum AtTheWheel implements IKeyConflictContext {
-        GEARS, SUSPENSION, TOP, LIGHTS, WING;
+        GEARS, SUSPENSION, TOP, LIGHTS, WING, ENGINE, VALVE;
 
         @Override
         public boolean isActive() {
@@ -44,6 +44,8 @@ public final class DriverControls {
                 case TOP -> car.openings().has(Leaf.Opens.TOP);
                 case LIGHTS -> car.openings().has(Leaf.Opens.LIGHT_L);
                 case WING -> car.openings().has(Leaf.Opens.WING);
+                case ENGINE -> !car.isElectric();
+                case VALVE -> car.hasValve();
             };
         }
 
@@ -78,7 +80,9 @@ public final class DriverControls {
     public static final KeyMapping TOP = key("top", InputConstants.KEY_U, AtTheWheel.TOP);
     public static final KeyMapping POP_UPS = key("pop_ups", InputConstants.KEY_Y, AtTheWheel.LIGHTS);
     public static final KeyMapping WING = key("wing", InputConstants.KEY_SEMICOLON, AtTheWheel.WING);
-    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING);
+    public static final KeyMapping REV = key("rev", InputConstants.KEY_PERIOD, AtTheWheel.ENGINE);
+    public static final KeyMapping VALVE = key("valve", InputConstants.KEY_COMMA, AtTheWheel.VALVE);
+    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING, REV, VALVE);
     /** Held this long (in ticks), the headlights' key winks one of them at somebody instead. */
     private static final int WINKS = 7;
 
@@ -87,6 +91,7 @@ public final class DriverControls {
     private static CustomCar told;
     private static int toldGears;
     private static int toldStance;
+    private static boolean toldRevving;
     /** Whether the gas was down when the suspension switches were taken hold of: it stays as it was. */
     private static boolean cruising;
     private static boolean switching;
@@ -119,15 +124,25 @@ public final class DriverControls {
         if (car == null) {
             told = null;
             switching = false;
+            toldRevving = false;
             return;
         }
         if (car != told) {
             told = car;
             toldGears = 0;
             toldStance = car.stance().pack();
+            toldRevving = false;
         }
         shift(minecraft, car);
         work(minecraft, car);
+        boolean revving = REV.isDown() && !car.isElectric();
+        if (revving != toldRevving) {
+            toldRevving = revving;
+            PacketDistributor.sendToServer(new CarActionPayload(revving ? CarActionPayload.REV_ON : CarActionPayload.REV_OFF));
+        }
+        while (VALVE.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.VALVE));
+        }
         open();
     }
 

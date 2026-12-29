@@ -663,6 +663,16 @@ public final class ModNetwork {
                     }
                 }
             }
+            case CarActionPayload.REV_ON, CarActionPayload.REV_OFF -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    custom.setRevving(player, payload.action() == CarActionPayload.REV_ON);
+                }
+            }
+            case CarActionPayload.VALVE -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    custom.turnValve(player);
+                }
+            }
             case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING,
                     CarActionPayload.FLAP_UP, CarActionPayload.FLAP_DOWN -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom) {

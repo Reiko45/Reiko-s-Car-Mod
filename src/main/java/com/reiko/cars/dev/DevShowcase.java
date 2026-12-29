@@ -238,6 +238,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("badges")) {
             DevShowcaseBadges.script();
+        } else if (MODE.startsWith("sound")) {
+            DevShowcaseSound.script();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
         } else if (MODE.startsWith("drift")) {

@@ -12,7 +12,7 @@ import custom_dims as D
 import mats as M
 import parts as P
 from custom_front import CARBON
-from custom_mech import heights, low
+from custom_mech import heights, low, zoomies
 
 SOOT = M.flat((26, 25, 25), 0.10, edged=False)
 RIM = M.brushed((206, 209, 216))
@@ -26,9 +26,10 @@ def places(f):
     else:
         back = lambda x, sides: [("back", q * x, s.sill + 1.5, f.tail + 1.7) for q in sides]
     return {
-        "exhaust_stock": back(4.8, (1,)), "exhaust_straight": back(4.8, (1,)), "exhaust_dual": back(4.8, (-1, 1)), "exhaust_titanium": back(3.4, (-1, 1)),
+        "exhaust_stock": back(4.8, (1,)), "exhaust_straight": back(4.8, (1,)), "exhaust_dual": back(4.8, (-1, 1)), "exhaust_x_pipe": back(4.8, (-1, 1)), "exhaust_titanium": back(3.4, (-1, 1)),
         "exhaust_side": [("back", q * (s.W + 0.3), low(f) + 0.3, f.bulk - 1.0) for q in (-1, 1)],
-        "exhaust_stacks": [("up", q * (s.W - 2.0), s.roof + 5.0, f.bulk + 1.6) for q in (-1, 1)]}
+        "exhaust_stacks": [("up", q * (s.W - 2.0), s.roof + 5.0, f.bulk + 1.6) for q in (-1, 1)],
+        "exhaust_zoomies": [("up", q * e[0], e[1], e[2]) for _, _, e in list(zoomies(f))[1::2] for q in (-1, 1)]}
 
 
 # ---------------------------------------------------------------- exhaust tips

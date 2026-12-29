@@ -346,8 +346,9 @@ def places(f):
         out["brakes_" + name] = [("",) + at]
         out["rim_" + name] = out["tire_" + name] = [(str(f.wheels[i]),) + at]
     import custom_addons
+    import custom_sound
     import custom_wild
-    return out | custom_addons.places(f) | custom_wild.places(f)
+    return out | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f)
 
 
 def on_engine(engine, slot, part, blown):

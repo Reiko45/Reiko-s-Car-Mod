@@ -21,7 +21,9 @@ public enum Dial {
     MIXTURE(PartSlot.FUEL_PUMP),
     /** How high each end rides, half a pixel (3 cm) a step. */
     FRONT_HEIGHT(PartSlot.FRONT_SUSPENSION),
-    REAR_HEIGHT(PartSlot.REAR_SUSPENSION);
+    REAR_HEIGHT(PartSlot.REAR_SUSPENSION),
+    /** How much packing there is in the muffler: less, and it's louder and freer. */
+    PACKING(PartSlot.MUFFLER);
 
     public static final List<Dial> ALL = List.of(values());
     /** Pixels a car's end goes up for each step. */
@@ -90,6 +92,7 @@ public enum Dial {
             case TIMING -> at == 0 ? Component.translatable("dial.reikocars.stock") : Component.translatable("dial.reikocars.timing.at", signed);
             case MIXTURE -> at == 0 ? Component.translatable("dial.reikocars.stock")
                     : Component.translatable(at > 0 ? "dial.reikocars.mixture.rich" : "dial.reikocars.mixture.lean", Math.abs(at) * 6);
+            case PACKING -> at == 0 ? Component.translatable("dial.reikocars.stock") : Component.translatable(at > 0 ? "dial.reikocars.packing.less" : "dial.reikocars.packing.more", Math.abs(at) * 20);
             case FRONT_HEIGHT, REAR_HEIGHT -> at == 0 ? Component.translatable("dial.reikocars.stock")
                     : Component.translatable("dial.reikocars.height.at", (at > 0 ? "+" : "-") + Math.round(Math.abs(at) * HEIGHT_STEP * 6.25F));
         };

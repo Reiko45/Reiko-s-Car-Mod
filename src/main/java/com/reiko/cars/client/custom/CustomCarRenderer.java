@@ -124,7 +124,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
 
         @Override
         public float open(com.reiko.cars.custom.Leaf.Opens what) {
-            return car.openings().of(what, partialTick);
+            return what == com.reiko.cars.custom.Leaf.Opens.CONES ? com.reiko.cars.client.Boom.of(car, partialTick) : car.openings().of(what, partialTick);
         }
 
         /** (An amber one goes on and off.) */

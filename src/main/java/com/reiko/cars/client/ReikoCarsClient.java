@@ -135,6 +135,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.DriftClient::onTick);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.SkidMarks::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(EngineVoices::onPlay);
+        modBus.addListener(EngineVoices::onLoad);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::pullCameraBack);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::leanRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::unleanRider);
@@ -384,7 +386,7 @@ public final class ReikoCarsClient {
         }
         // A custom car's parts in their own paint (or light).
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
-            boolean glows = part.kind() == com.reiko.cars.custom.PartKind.UNDERGLOW;
+            boolean glows = part.isLight();
             event.register((stack, tintIndex) -> {
                 int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
@@ -634,6 +636,7 @@ public final class ReikoCarsClient {
             event.setRoll(event.getRoll() + bike.lean((float) event.getPartialTick()) * 0.6F);
         }
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
+        Boom.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {
@@ -648,6 +651,8 @@ public final class ReikoCarsClient {
         keepHosesGoing(minecraft);
         ToolSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
+        EngineSounds.tick(minecraft);
+        Boom.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }
@@ -655,6 +660,13 @@ public final class ReikoCarsClient {
         ENGINES.values().removeIf(sound -> sound.isStopped());
         for (CarEntity car : minecraft.level.getEntitiesOfClass(CarEntity.class, minecraft.player.getBoundingBox().inflate(48.0))) {
             EngineSound sound = ENGINES.get(car);
+            if (car instanceof com.reiko.cars.custom.CustomCar custom && EngineSounds.plays(custom)) { // it has a voice of its own
+                if (sound != null) {
+                    sounds.stop(sound);
+                    ENGINES.remove(car);
+                }
+                continue;
+            }
             if (car.isEngineRunning() && (sound == null || !sounds.isActive(sound))) {
                 if (sound != null) {
                     sounds.stop(sound);

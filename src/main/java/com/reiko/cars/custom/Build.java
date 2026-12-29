@@ -161,10 +161,10 @@ public final class Build {
 
     /**
      * Whether painting the whole car paints the part in {@code slot}: not if it's too rusty to take it, nor the engine, which has a color
-     * of its own, nor underglow, which keeps its light's.
+     * of its own, nor what lights up, which keeps its light's.
      */
     private static boolean isBodywork(PartSlot slot, Fitted fitted) {
-        return slot != PartSlot.ENGINE && slot != PartSlot.UNDERGLOW && fitted.rust() == Rust.CLEAN;
+        return slot != PartSlot.ENGINE && !fitted.part().isLight() && fitted.rust() == Rust.CLEAN;
     }
 
     /** With everything off the Parts Bench: nobody's name on any of it, nor on what's in its engine. */

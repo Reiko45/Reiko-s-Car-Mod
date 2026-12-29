@@ -17,7 +17,9 @@ public final class Leaf {
         /** Headlights that hide: 0 down in the nose, 1 up. */
         LIGHT_L, LIGHT_R,
         /** An active wing: 0 down on the trunk, 1 up; and how far it's stood on end to brake. */
-        WING, FLAP;
+        WING, FLAP,
+        /** The trunk of a car whose sound system's being shown off, with the subwoofer coming up out of it; and how far out its cones are. */
+        TRUNK, CONES;
 
         public static final Opens[] ALL = values();
 

@@ -1,0 +1,40 @@
+{
+  "name": "Exhaust Notes",
+  "icon": "reikocars:muffler_chambered",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "No two custom cars sound the same. The sound's made from what's in it:$(li)$(l)Cylinders:$() a V8 rumbles, a straight six sings, a rotary buzzes$(li)$(l)Camshaft:$() a race cam chops at idle$(li)$(l)Pipes:$() long and wide is deep, short is sharp$(li)$(l)Boost:$() a turbo whistles and hisses, a supercharger whines$(li)$(l)Muffler:$() the last word"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/exhaust_side_pipes.png"
+      ],
+      "border": true,
+      "text": "Side pipes, with glasspacks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Mufflers$() go on last. Quiet ones hold the engine back a little, and loud ones let it breathe:$(li)$(l)Luxury Silencer:$() a whisper$(li)$(l)Stock, Turbo:$() for every day$(li)$(l)Chambered:$() that muscle car chop$(li)$(l)Glasspack, Carbon, Race:$() loud, with crackles$(li)$(l)Whistle Tip:$() screams$(li)$(l)Muffler Delete:$() everything"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(l)Valved Muffler$() is two in one: the $(k:key.reikocars.valve) key opens and shuts it as you drive.$(br2)Standing still, hold the $(k:key.reikocars.rev) key to $(l)rev$() the engine. Let go quickly from high up and a loud exhaust pops and bangs.$(br2)$(l)Zoomies$() are a short pipe for each cylinder, and nothing's louder. No muffler goes on those."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/exhaust_zoomies.png"
+      ],
+      "border": true,
+      "text": "Zoomies on a hot rod."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fitting it in: the muffler goes where the pipes end, so side pipes and stacks carry theirs in plain sight. The panel says what it all adds up to, such as $(l)loud, choppy V8$(), and how loud.$(br2)A $(l:custom/dyno)Dyno$(/l) shows it too, and has a dial for how tightly a muffler's packed. Loud pipes carry further."
+    }
+  ]
+}

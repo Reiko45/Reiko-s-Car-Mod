@@ -82,7 +82,7 @@ public final class EnginePower {
         int mixture = electric ? 0 : Dial.MIXTURE.get(build);
         this.boost = blower == null ? 0.0 : blower.good("power") * (1.0 + 0.1 * blower.setting());
         this.blows = blower == null ? 0 : blower.part().is("supercharger_roots") ? 1 : blower.part().is("supercharger_centrifugal") ? 2 : 3;
-        this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST)
+        this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST) + good(build, PartSlot.MUFFLER)
                 + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("power") : 0.0)
                 + (build.has(PartSlot.EXHAUST) || engine == null ? 0.0 : 0.02);
         double tuned = (1.0 + 0.012 * spark - 0.001 * spark * spark) * (1.0 + 0.015 * mixture - 0.0075 * mixture * mixture);

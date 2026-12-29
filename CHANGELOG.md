@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.56.0
+
+- **Sound systems** for custom cars, played by the radio:
+  - Five sets of **speakers**, five **amplifiers** and nine **subwoofers**, from a homemade box to a jukebox and a wall of speakers that
+    fills the trunk. Watts, decibels and the battery all count.
+  - Real **bass**, made from whatever's playing, that carries further than the song does, shakes your view close up and sets off
+    the alarms of locked cars nearby. The radio gets a bass control and a meter.
+  - **SHOW**, on the radio of a parked car: the trunk opens, the speakers come up and pump to the music, and the lights jump with it.
+- **Every custom car has its own engine sound**, made from its cylinders, camshaft, pipes, turbo and muffler. Change a part and you'll
+  hear it. The panel and the Dyno say what it comes to, and how loud.
+  - Ten **mufflers**, from the Luxury Silencer to none at all, with a **Valved Muffler** that opens with **,** as you drive.
+  - Two new **exhausts**: X-Pipe and Zoomies.
+  - Hold **.** standing still to **rev** it. Loud exhausts pop and crackle.
+- **Trunk lids, hatches and van doors** open, by hand and for a show.
+- Three advancements (Wake the Neighbors, Pop the Trunk and Wall of Sound), two entries in the Car Manual, and new settings:
+  `customCars.soundSystemReach` and `customCars.bassSetsOffAlarms`, and for each player `engineVolume`, `builtEngineSounds`, `bassVolume`
+  and `bassShakes`.
+
 ## 1.55.0
 
 - **Cut custom cars up and weld them together again**, by hand. An **Angle Grinder** cuts where the chalk lines show, a **Welder** closes

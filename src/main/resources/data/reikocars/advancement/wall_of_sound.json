@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:show_off",
+  "display": {
+    "icon": {
+      "id": "reikocars:sub_wall"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wall_of_sound.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wall_of_sound.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "loudest_system": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "loudest_system"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "loudest_system"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}
