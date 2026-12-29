@@ -486,9 +486,10 @@ public final class FarmGameTests {
         lay(helper, 0, 9, 0, 33, Blocks.FARMLAND, Blocks.AIR);
         run(helper, () -> leave(helper, driver), () -> {
             CustomTrailer planter = rig(helper, driver, "planter", 5.5, 8.0);
-            // (Three rows of the nine boxes it has room for: the middle ones. South is away, so east is to its left.)
-            planter.cargo().setItem(3, new ItemStack(Items.PUMPKIN_SEEDS, 64));
-            planter.cargo().setItem(5, new ItemStack(Items.BEETROOT_SEEDS, 64));
+            // (Three rows, from the first three of the nine boxes it has; the rest are spare. South is away, so east is to its left.)
+            planter.cargo().setItem(0, new ItemStack(Items.PUMPKIN_SEEDS, 4));
+            planter.cargo().setItem(2, new ItemStack(Items.BEETROOT_SEEDS, 64));
+            planter.cargo().setItem(7, new ItemStack(Items.PUMPKIN_SEEDS, 64));
             Hitching.use(driver);
             pull(helper, driver, tractorOf(planter), 13.0, () -> {
                 int pumpkins = count(helper, 1, Blocks.PUMPKIN_STEM);

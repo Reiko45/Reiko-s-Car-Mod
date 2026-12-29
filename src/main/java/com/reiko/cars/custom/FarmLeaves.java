@@ -13,7 +13,7 @@ import org.joml.Matrix4f;
  * header and the reel on it, an implement coming up out of the ground with its wings folding, a baler opening. The shapes' own numbers
  * are in tools/models/farm_*.py; {@link com.reiko.cars.farm} says how far along each is.
  */
-final class FarmLeaves {
+public final class FarmLeaves {
     /** How far the arms of a hitch pick up what's on them, in pixels, and how far a tool on wheels comes up between those. */
     static final float CARRIED = 9.0F;
     static final float DRAWN = 7.5F;
@@ -92,9 +92,31 @@ final class FarmLeaves {
                 continue;
             }
             float[] reel = part.stat("header") == 3.0F ? new float[] {0.0F, REEL[1] - 3.0F, REEL[2] + 1.0F} : REEL;
-            Leaf tips = piece.slot == PartSlot.PLOW ? spins(Opens.REEL, moves, reel, -1.0F, 1.0F, 0.0F, 0.0F) : moves;
+            Leaf tips = piece.slot == PartSlot.PLOW && part.stat("ahead") == 3.0F ? bucket(frame, moves) : piece.slot == PartSlot.PLOW ? spins(Opens.REEL, moves, reel, -1.0F, 1.0F, 0.0F, 0.0F) : moves;
             out.accept(piece, face -> isTip(piece, face) ? tips : piece.mesh.moves(face) ? moves : null);
         }
+    }
+
+    /** A loader's bucket, on the ends of its arms: kept level as they go up, and turned right over to tip it. */
+    private static Leaf bucket(FrameKind frame, Leaf arms) {
+        return new Leaf(Opens.REEL, arms, false, (tipped, pose) -> Leaf.turn(pose, bucketEnd(frame), -ARMS * tipped, 1.0F, 0.0F, 0.0F));
+    }
+
+    /** Where a loader's arms hold its bucket, with it down: {@code loader} in farm_front.py. */
+    private static float[] bucketEnd(FrameKind frame) {
+        return new float[] {0.0F, 4.4F * frame.farmScale(), frame.farmEnd() - 1.6F};
+    }
+
+    /** Where a loader's bucket is now, from where it is with it down, in the layout's pixels; or null if there's no loader. */
+    @Nullable
+    public static Matrix4f bucket(CustomCar car, float partialTick) {
+        if (!car.gear().hasLoader()) {
+            return null;
+        }
+        FrameKind frame = car.frame();
+        float k = frame.farmScale();
+        Leaf arms = new Leaf(Opens.FRONT_TOOL, null, false, turns(new float[] {0.0F, frame.belt - k, frame.cowl - k}, ARMS, 1.0F, 0.0F, 0.0F));
+        return bucket(frame, arms).pose(what -> car.gear().of(what, partialTick));
     }
 
     /** The flap on top of a stack, that the exhaust holds open: it's hinged at its back. */

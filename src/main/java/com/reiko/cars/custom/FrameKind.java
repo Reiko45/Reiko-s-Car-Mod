@@ -401,6 +401,11 @@ public final class FrameKind {
         return type == CarType.GARDEN_TRACTOR_FRAME ? 0.68F : frontWheel < 9.0F ? 1.0F : 1.25F;
     }
 
+    /** How far forward a tractor goes, in the layout's pixels: to its nose, or to its front wheels if they're past that. */
+    public float farmEnd() {
+        return Math.min(nose - 0.6F, frontAxle - frontWheel);
+    }
+
     /** Whether it can be cut across its middle: not one that has its front wheels behind there, under its first row of windows. */
     public boolean comesApart() {
         return !farm && (bodywork != null || frontAxle + radius * 0.5F < cut);

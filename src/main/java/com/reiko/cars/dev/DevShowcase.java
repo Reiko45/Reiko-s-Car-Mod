@@ -248,6 +248,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("together")) {
             DevShowcaseTogether.script();
+        } else if (MODE.startsWith("farm")) {
+            DevShowcaseFarm.script();
         } else if (MODE.startsWith("hotrods")) {
             DevShowcaseHotRods.script();
         } else if (MODE.startsWith("rigs")) {

@@ -91,7 +91,8 @@ class Shape:
         t = " ".join(("%.5f" % (x + 0.0)).rstrip("0").rstrip(".") if abs(x) > 5e-6 else "0" for x in t)
         return to.setdefault(t, len(to) + 1)
 
-    def quad(self, pts, uv, both=False):
+    def quad(self, pts, uv, both=False, up=False):
+        """`up`: lit as what lies flat is, whichever way it faces."""
         pts = np.array(pts, float)
         n = np.cross(pts[1] - pts[0], pts[3] - pts[0])
         if np.linalg.norm(n) < 1e-9:
@@ -99,7 +100,7 @@ class Shape:
         n = n / np.linalg.norm(n)
         for turned in ((False, True) if both else (False,)):
             q, t, m = (pts[::-1], uv[::-1], -n) if turned else (pts, uv, n)
-            k = self.ref(self.vn, m)
+            k = self.ref(self.vn, (0, 1, 0) if up else m)
             self.f.append(" ".join("%d/%d/%d" % (self.ref(self.v, p / 16), self.ref(self.vt, (u, 1 - v)), k) for p, (u, v) in zip(q, t)))
 
     def save(self, name):
@@ -145,7 +146,7 @@ def swath_shape(layers, rng):
         u = rng.uniform(0, 0.5)
         v = 0.5 + rng.uniform(0, 0.3)
         s.quad([(x - dx, y, z - dz), (x + dx, y, z + dz), (x + dx + lean, y + h, z + dz + lean), (x - dx + lean, y + h, z - dz + lean)],
-               [(u, v + 0.18), (u + 0.5, v + 0.18), (u + 0.5, v), (u, v)], both=True)
+               [(u, v + 0.18), (u + 0.5, v + 0.18), (u + 0.5, v), (u, v)], both=True, up=True)
     s.save("swath_%d" % layers)
 
 
@@ -227,7 +228,7 @@ def round_shape(eaten, rng):
     for i in range(m):
         (y0, z0), (y1, z1) = ring[i], ring[(i + 1) % m]
         s.quad([(16, y0, z0), (16, y1, z1), (0, y1, z1), (0, y0, z0)], [(0.5, i / m * 3 % 1), (0.5, i / m * 3 % 1 + 3 / m), (0, i / m * 3 % 1 + 3 / m), (0, i / m * 3 % 1)])
-        for x, way in ((16, 1), (0, -1)):
+        for x, way in ((16, -1), (0, 1)):
             pts = [(x, 8 if not eaten else 6, 8), (x, y0, z0), (x, y1, z1)]
             uv = [(0.75, 0.5 if not eaten else 1 - 6 / 16)] + [(0.5 + z / 32, 1 - y / 16) for y, z in ((y0, z0), (y1, z1))]
             pts, uv = pts + [pts[2]], uv + [uv[2]]
@@ -369,7 +370,7 @@ def tags():
     mod = lambda *names: ["reikocars:" + n for n in names]
     bales = mod("straw_bale", "meadow_bale", "round_hay_bale", "round_wheat_bale", "round_straw_bale")
     tag("reikocars/tags/block/mown.json", ["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern"])
-    tag("reikocars/tags/block/tall_crops.json", ["minecraft:sugar_cane", "minecraft:bamboo", "minecraft:cactus"])
+    tag("reikocars/tags/block/tall_crops.json", ["minecraft:sugar_cane", "minecraft:bamboo"])
     tag("reikocars/tags/block/bales.json", ["minecraft:hay_block"] + bales)
     tag("reikocars/tags/block/gives_straw.json", ["minecraft:wheat"] + [{"id": i, "required": False} for i in ("farmersdelight:rice_panicles", "croptopia:barley_crop", "croptopia:rice_crop", "croptopia:oat_crop",
                                                                                                                   "croptopia:rye_crop", "supplementaries:flax")])

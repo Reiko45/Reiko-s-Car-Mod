@@ -142,7 +142,7 @@ PARTS = {
     "farm_bagger_hopper": ("Tipping Hopper", 60, "9 iron, 1 piston", dict(holds=18, tips=1), "A steel bin behind the seat. Eighteen stacks, and it tips itself out."),
     # ---- a combine's ----
     "farm_header_grain": ("Grain Header", 460, "3 iron_block, 6 iron_gear, 2 yellow", dict(header=1, span=5), "A knife along the ground and a reel over it: wheat, carrots, potatoes, beets, and whatever else stands in a field. Five blocks."),
-    "farm_header_corn": ("Row Header", 540, "4 iron_block, 8 iron_gear", dict(header=2, span=5), "Snouts that take a row each: sugar cane, bamboo, cactus and every tall crop, cut so that they grow again."),
+    "farm_header_corn": ("Row Header", 540, "4 iron_block, 8 iron_gear", dict(header=2, span=5), "Snouts that take a row each: sugar cane, bamboo and every tall crop, cut so that they grow again."),
     "farm_header_vine": ("Melon Header", 420, "3 iron_block, 4 iron_gear, 2 slime", dict(header=3, span=5), "Soft paddles that roll pumpkins and melons in and leave the vine to grow another."),
     "farm_thresher_drum": ("Threshing Drum", 380, "3 iron_block, 4 iron_gear", dict(thresh=1.0, greedy=16), "Rasp bars and straw walkers. Good straw comes out of the back."),
     "farm_thresher_rotor": ("Threshing Rotor", 430, "3 iron_block, 6 iron_gear, 2 gold_gear", dict(thresh=1.2, greedy=24), "One long screw does it all, and saves a fifth more grain. It's harder on the straw, and on the engine."),
@@ -165,7 +165,7 @@ PARTS = {
     "farm_tool_disc": ("Disc Harrow", 150, "1 iron_block, 4 iron, 1 iron_gear", dict(tool=2, draft=13), "Dished blades that slice bare ground into a seedbed, quickly. Grass takes them two passes."),
     "farm_tool_tiller": ("Rotary Tiller", 170, "12 iron, 4 iron_gear", dict(tool=3, draft=20, shaft=1), "Bent knives on a shaft: rough grass to fine soil in one go. Slow and thorough."),
     "farm_tool_drill": ("Grain Drill", 160, "12 iron, 2 iron_gear, 1 slime", dict(tool=4, draft=9), "Opens a slot every few inches and drops seed down each. It sows every block of its width, out of a seed hopper."),
-    "farm_tool_planter": ("Row Planter", 190, "14 iron, 3 iron_gear, 2 yellow", dict(tool=5, draft=9), "One unit to a row, each with a seed box of its own: three crops side by side, or stems with a gap between for the melons."),
+    "farm_tool_planter": ("Row Planter", 190, "14 iron, 3 iron_gear, 2 yellow", dict(tool=5, draft=9), "One unit to a row, and the hopper's first three slots are their boxes, left to right: three crops side by side, or stems with a gap for the melons. The rest are spare."),
     "farm_tool_mower": ("Disc Mower", 150, "10 iron, 4 iron_gear, 1 wool", dict(tool=6, draft=12, shaft=1), "Whatever stands there lies down, in a swath to dry."),
     "farm_tool_rake": ("Wheel Rake", 90, "8 iron, 2 yellow", dict(tool=7, draft=4), "Wheels of wire that roll it all into one row, and turn it over to dry."),
     "farm_tool_box": ("Box Blade", 170, "1 iron_block, 6 iron", dict(tool=8, draft=16), "Teeth to loosen it, a blade to carry it. It levels ground, and leaves a path behind it."),

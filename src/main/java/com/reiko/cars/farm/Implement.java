@@ -14,6 +14,7 @@ import com.reiko.cars.farm.Sweep.Column;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.trailer.TrailerType;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +31,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -68,6 +70,9 @@ public final class Implement {
     private static final int OPEN = 4;
     /** How full its chamber is, out of 255, is above these. */
     private static final int FILL = 8;
+    /** On a wagon that's how many bales can be seen on it, up to this many, and above these's what they are. */
+    private static final int STACK = 18;
+    private static final int SORTS = 13;
 
     /** How many layers of a swath go into a bale, square or round. */
     public static final int SQUARE = 9;
@@ -109,6 +114,8 @@ public final class Implement {
     private float foldedO;
     private float turned;
     private float turnedO;
+    /** How far round its wheels were, a tick ago. */
+    private float rolled;
     private float gape;
     private float gapeO;
 
@@ -293,7 +300,7 @@ public final class Implement {
             show(level, tool, middle, way, width, did);
         }
         int full = pickup && tool != WAGON ? Math.min(255, 255 * most() / (tool == ROUND_BALES ? ROUND : SQUARE)) : 0;
-        if ((trailer.workFlags() >> FILL & 0xFF) != full) {
+        if (tool != WAGON && (trailer.workFlags() >> FILL & 0xFF) != full) {
             trailer.setWorkFlags(trailer.workFlags() & ~(0xFF << FILL) | full << FILL);
         }
     }
@@ -319,26 +326,29 @@ public final class Implement {
         return did;
     }
 
-    /** A drill sows whatever's first in its hopper everywhere; a planter has a box for each row, left to right, and an empty one leaves a gap. */
+    /** A drill sows whatever's first in its hopper everywhere; a planter has a box for each row, left to right, and an empty one leaves a gap. What's past those is spare. */
     private int sow(Soil soil, List<Column> columns, int tool, int width) {
         int did = 0;
         boolean wanted = false;
         int slots = trailer.cargoRows() * 9;
-        int first = (9 - Math.min(9, width)) / 2;
         for (Column column : columns) {
             BlockPos ground = Soil.ground(soil.level(), column.x(), column.z(), trailer.getY());
             if (ground == null) {
                 continue;
             }
             ItemStack seed = ItemStack.EMPTY;
-            for (int slot = tool == DRILL ? 0 : first + column.row(width); slot < slots && seed.isEmpty(); slot += tool == DRILL ? 1 : 9) {
+            for (int slot = tool == DRILL ? 0 : column.row(width); slot < slots && seed.isEmpty(); slot += tool == DRILL ? 1 : 9) {
                 ItemStack there = trailer.cargo().getItem(slot);
                 seed = Soil.crop(there) != null ? there : ItemStack.EMPTY;
             }
             if (seed.isEmpty()) {
                 wanted |= soil.level().getBlockState(ground).is(Blocks.FARMLAND);
             } else if (soil.sow(ground, seed)) {
+                Item was = seed.getItem();
                 seed.shrink(1);
+                if (tool == PLANT && seed.isEmpty()) {
+                    refill(was, column.row(width), width, slots);
+                }
                 trailer.cargo().setChanged();
                 did++;
             }
@@ -353,6 +363,16 @@ public final class Implement {
             }
         }
         return did;
+    }
+
+    /** Fills a row's box again from what's spare. */
+    private void refill(Item seed, int box, int width, int slots) {
+        for (int slot = 0; slot < slots; slot++) {
+            if (slot % 9 >= width && trailer.cargo().getItem(slot).is(seed)) {
+                trailer.cargo().setItem(box, trailer.cargo().removeItemNoUpdate(slot));
+                return;
+            }
+        }
     }
 
     private int mow(Soil soil, List<Column> columns) {
@@ -565,6 +585,43 @@ public final class Implement {
         return false;
     }
 
+    /** Tells everyone what's stacked on a wagon: how many bales, and what every third one is. */
+    public void showBales() {
+        if (tool() != WAGON) {
+            return;
+        }
+        int shown = 0;
+        int sorts = 0;
+        for (int slot = 0; slot < trailer.cargoRows() * 9 && shown < STACK; slot++) {
+            ItemStack stack = trailer.cargo().getItem(slot);
+            int sort = stack.getItem() instanceof BlockItem item && item.getBlock().defaultBlockState().is(Soil.BALES) ? Math.max(0, balesOfAllSorts().indexOf(item.getBlock())) : -1;
+            for (int i = 0; sort >= 0 && i < stack.getCount() && shown < STACK; i++, shown++) {
+                sorts |= shown % 3 == 0 ? sort << shown : 0;
+            }
+        }
+        int flags = trailer.workFlags() & (1 << FILL) - 1 | shown << FILL | sorts << SORTS;
+        if (flags != trailer.workFlags()) {
+            trailer.setWorkFlags(flags);
+        }
+    }
+
+    /** What's stacked on it, from the bottom up, if it's a wagon. */
+    public List<BlockState> bales() {
+        if (tool() != WAGON) {
+            return List.of();
+        }
+        List<BlockState> out = new ArrayList<>();
+        for (int i = 0; i < (trailer.workFlags() >> FILL & 0x1F); i++) {
+            out.add(balesOfAllSorts().get(Math.min(5, trailer.workFlags() >>> SORTS + i / 3 * 3 & 7)).defaultBlockState());
+        }
+        return out;
+    }
+
+    private static List<Block> balesOfAllSorts() {
+        return List.of(Blocks.HAY_BLOCK, com.reiko.cars.registry.ModBlocks.MEADOW_BALE.get(), com.reiko.cars.registry.ModBlocks.STRAW_BALE.get(), com.reiko.cars.registry.ModBlocks.ROUND_WHEAT_BALE.get(),
+                com.reiko.cars.registry.ModBlocks.ROUND_HAY_BALE.get(), com.reiko.cars.registry.ModBlocks.ROUND_STRAW_BALE.get());
+    }
+
     /** Sets what's on a bale wagon down behind it, in a stack two wide and three high. Server side. */
     public boolean unload(ServerPlayer driver) {
         if (tool() != WAGON || !(trailer.level() instanceof ServerLevel level)) {
@@ -710,13 +767,15 @@ public final class Implement {
         turnedO = turned;
         int tool = tool();
         if (tool == RAKE || tool == DRILL || trailer.build().has(PartSlot.FINISHER) && tool != TILL) {
-            turned += isDown() || !hitched ? trailer.position().subtract(trailer.xo, trailer.yo, trailer.zo).dot(trailer.forward()) / ROLLS : 0.0F;
+            // (As far as its wheels have gone since.)
+            turned += (isDown() || !hitched) && trailer.tickCount > 2 ? (trailer.wheelAngle(1.0F) - rolled) * trailer.trailerType().wheelRadius() / ROLLS : 0.0F;
         } else if (isDown() && hitched && trailer.tractor().isEngineRunning()) {
             turned += 1.0F / SHAFT;
         }
-        if (turned > 1000.0F) {
-            turned -= 1000.0F;
-            turnedO -= 1000.0F;
+        rolled = trailer.wheelAngle(1.0F);
+        if (Math.abs(turned) > 1000.0F) {
+            turned %= 1.0F;
+            turnedO = turned;
         }
     }
 

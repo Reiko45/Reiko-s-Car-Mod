@@ -67,7 +67,11 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
         double distance = Math.sqrt(entityRenderDispatcher.distanceToSqr(trailer));
         look.drawTrailer(pose, buffers, trailer.build(), trailer.color(), distance, tractor == null, new Moving(frame, open, trailer.jackUp(partialTick), tractor != null, mount, trailer, partialTick),
                 trailer.wheelAngle(partialTick), trailer.lightsOn(), tractor != null && CarSignals.lit(tractor, true), tractor != null && CarSignals.lit(tractor, false), light);
-        if (trailer.full() > 0.0F && distance < LOAD_DISTANCE && trailer.showsLoad()) {
+        if (trailer.trailerType().isImplement()) {
+            if (distance < LOAD_DISTANCE) {
+                drawBales(trailer.implement().bales(), frame, pose, buffers, light);
+            }
+        } else if (trailer.full() > 0.0F && distance < LOAD_DISTANCE && trailer.showsLoad()) {
             drawLoad(trailer, frame, pose, buffers, light);
         }
         pose.popPose();
@@ -167,6 +171,17 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
             float x = (spot % across - (across - 1) / 2.0F) * STEP;
             float z = frame.front + 1.5F + (spot / across + 0.5F) * length / along;
             draw(mesh, x, frame.floor + (i >= spots ? CRATE_HIGH : 0.0F), z, (random >> 8 & 15) - 7.5F, pose, buffers, light);
+        }
+    }
+
+    /** What's on a bale wagon: two across and three along, and as high as it takes. */
+    private static void drawBales(java.util.List<net.minecraft.world.level.block.state.BlockState> bales, TrailerFrame frame, PoseStack pose, MultiBufferSource buffers, int light) {
+        for (int i = 0; i < bales.size(); i++) {
+            pose.pushPose();
+            pose.translate((i % 2 == 0 ? 15.3F : -0.2F) / 16.0F, 1.5F - (frame.floor + 1.0F + i / 6 * 15.0F) / 16.0F, (-20.6F + i / 2 % 3 * 15.8F) / 16.0F);
+            pose.scale(-15.1F / 16.0F, -15.1F / 16.0F, 15.1F / 16.0F);
+            net.minecraft.client.Minecraft.getInstance().getBlockRenderer().renderSingleBlock(bales.get(i), pose, buffers, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, null);
+            pose.popPose();
         }
     }
 

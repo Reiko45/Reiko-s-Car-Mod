@@ -77,13 +77,13 @@ public final class Leaf {
     /** What it's on, or null for the body. */
     @Nullable
     public final Leaf on;
-    /** How far open it's out of sight altogether; more than 1 if it never is. */
+    /** How far open it's out of sight altogether; more than it ever opens if it never is. (What turns goes on and on.) */
     private final float gone;
     private final Motion motion;
 
     /** {@code goes}: whether it's out of sight once it's all the way open. */
     public Leaf(Opens what, @Nullable Leaf on, boolean goes, Motion motion) {
-        this(what, on, goes ? 1.0F : 2.0F, motion);
+        this(what, on, goes ? 1.0F : Float.MAX_VALUE, motion);
     }
 
     public Leaf(Opens what, @Nullable Leaf on, float gone, Motion motion) {

@@ -27,7 +27,7 @@ WORDS = {
     "hud": {"farm." + k: v for k, v in {
         "tool_down": "[%s] Lower: %s (hold to unhitch)", "tool_up": "[%s] Raise: %s (hold to unhitch)", "tool_lower": "[%s] Lower: %s", "tool_raise": "[%s] Raise: %s",
         "chamber": "Bale %s%% packed", "hopper": "Hopper %s%% full", "bales": "Wagon %s%% full", "water": "%s buckets of water", "stack": "[%s] Set the bales down", "tip": "Hold [%s] to tip out %s of %s blocks",
-        "bucket": "Bucket: %s of %s blocks", "auger_out": "[%s] Swing the auger out: grain tank %s%% full", "auger_in": "[%s] Swing the auger in: grain tank %s%% full", "bagger": "[%s] Empty the grass catcher: %s%% full",
+        "bucket": "Bucket: %s of %s blocks", "auger_out": "[%s] Swing the auger out: grain tank %s%% full", "auger_in": "[%s] Swing the auger in: grain tank %s%% full", "bagger": "[%s] Empty the grass catcher: %s%% full", "catcher": "Grass catcher %s%% full",
         "guide_on": "[%s] Auto-steer", "guide_off": "[%s] Auto-steer is holding the row", "bogged": "Bogged down: takes %s hp, puts down %s", "heavy": "Working hard: takes %s hp, puts down %s",
         "monitor": "%s blocks worked. Takes %s of %s hp"}.items()},
     "key": {"farm_front": "Tractor: Front Tool (hold to tip the loader)", "farm_deck": "Tractor: Mowing Deck", "farm_unload": "Tractor: Unload or Empty", "farm_guide": "Tractor: Auto-Steer"},
@@ -53,18 +53,18 @@ WORDS = {
             "dashboard": "Instruments", "seats": "Seat", "roof": "Roof or Cab"}.items()}},
     "part_group": {"farm": "Tractor", "farm_body": "Bodywork", "farm_tools": "Tools", "implement": "Implements"},
     "part_stat": {"farm_" + k: v for k, v in {
-        "bite": "Holds %s%% in a plowed field", "packs": "Packs the ground, and leaves ruts in a crop", "hubs": "%s%% pull", "arms.1": "Lifts three-point tools: press %s", "arms.2": "Lifts three-point tools twice as fast: press %s",
-        "ahead.1": "Down to plow, up to drive: press %s", "ahead.2": "Down to blow snow, up to drive: press %s", "ahead.3": "Digs with 18 blocks in the bucket: press %s, and hold it to tip",
-        "header.1": "Cuts grain, roots and beets: press %s", "header.2": "Cuts tall stalks so they grow again: press %s", "header.3": "Picks pumpkins and melons, and leaves the vines: press %s",
-        "tool.1": "Turns grass, dirt and more into farmland, in one pass", "tool.2": "Grass to dirt, then dirt to farmland", "tool.3": "Anything soft to farmland, in one pass", "tool.4": "Sows every block with the seed in its hopper",
-        "tool.5": "Sows a crop of its own in every row", "tool.6": "Lays grass down in swaths to dry", "tool.7": "Rakes swaths into one row, and dries them", "tool.8": "Levels the ground, and leaves a path",
+        "bite": "Holds %s%% in a plowed field", "packs": "Heavy: leaves ruts in a crop", "hubs": "%s%% pull", "arms.1": "%s lifts three-point tools", "arms.2": "%s lifts three-point tools, fast",
+        "ahead.1": "%s lets it down and picks it up", "ahead.2": "%s lets it down and picks it up", "ahead.3": "%s digs, and held it tips: 18 blocks",
+        "header.1": "%s cuts grain, roots and beets", "header.2": "%s cuts sugar cane and bamboo", "header.3": "%s picks pumpkins and melons",
+        "tool.1": "Grass and dirt to farmland", "tool.2": "Grass to dirt, then dirt to farmland", "tool.3": "Anything soft to farmland, in one pass", "tool.4": "Sows every block from its hopper",
+        "tool.5": "Sows a crop of its own in every row", "tool.6": "Lays grass down in swaths to dry", "tool.7": "Rakes swaths into a row of hay", "tool.8": "Levels the ground, and leaves a path",
         "tool.9": "Sets a fence post every block", "tool.10": "Ties nine layers into a bale", "tool.11": "Rolls 36 layers into a round bale", "tool.12": "Spreads bone meal nine blocks wide", "tool.13": "Waters nine blocks wide",
-        "tool.14": "Picks up bales, and stacks them", "firms.1": "What's sown behind it starts a stage ahead", "firms.2": "Clears stones, tufts and weeds off the seedbed", "pins.1": "For a three-point hitch", "pins.2": "For any drawbar",
-        "cuts": "Mows %s blocks wide: press %s", "wide": "%s blocks wide", "wings": "%s blocks wide in all", "stripes": "Leaves stripes", "mulch": "Leaves no clippings", "tips": "Tips itself out behind",
-        "chops": "Leaves no straw, and what's sown there next starts a stage ahead", "steers": "Holds a straight row by itself: press %s", "shaft": "Turns what's behind it", "shaft_needed": "Needs a drive shaft to turn it",
-        "tricky": "Turns tighter, but only on a Row-Crop Tractor", "drives": "Can be driven, for four-wheel drive", "four": "Drives the front axle too, if it can be driven", "creeps": "Never bogs down: it only gets slower",
-        "stands": "Drives over a crop without treading on it", "watch": "Shows the blocks worked and the power it takes", "holds": "Holds %s stacks", "thresh": "%s%% harvest", "greedy": "Takes %s hp with a header down",
-        "pours": "Unloads %s stacks a second, %s blocks to the left: press %s", "draft": "Takes %s hp for every block of its width"}.items()},
+        "tool.14": "Picks up bales, and stacks them", "firms.1": "Crops start a stage ahead", "firms.2": "Clears weeds, and firms the seedbed", "pins.1": "For a three-point hitch", "pins.2": "For any drawbar",
+        "cuts": "%2$s mows %1$s blocks wide", "wide": "%s blocks wide", "wings": "%s blocks wide in all", "stripes": "Leaves stripes", "mulch": "Leaves no clippings", "tips": "Tips itself out behind",
+        "chops": "No straw, but the next crop's ahead", "steers": "%s holds a straight row by itself", "shaft": "Turns what's behind it", "shaft_needed": "Needs a drive shaft to turn it",
+        "tricky": "Turns tightly: row-crop tractors only", "drives": "Can be driven, for four-wheel drive", "four": "Drives a front axle that can be", "creeps": "Never bogs down, only slows",
+        "stands": "Never treads on a crop", "watch": "Counts the blocks worked", "holds": "Holds %s stacks", "thresh": "%s%% harvest", "greedy": "Takes %s hp with a header down",
+        "pours": "%3$s unloads %1$s stacks a second", "draft": "Takes %s hp for each block across"}.items()},
 }
 
 if __name__ == "__main__":

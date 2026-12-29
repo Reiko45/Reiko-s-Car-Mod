@@ -377,10 +377,17 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         return Math.max(1, TrailerAssembly.tires(build()));
     }
 
+    /** (What it does says more than what it's built on.) */
+    @Override
+    protected Component getTypeName() {
+        return trailerType().isImplement() ? kindName() : super.getTypeName();
+    }
+
     /** An empty frame's called what its item is; with anything on it, it's somebody's own trailer. */
     @Override
     public Component kindName() {
-        return build().isEmpty() ? Component.translatable("item.reikocars." + trailerType().id()) : super.kindName();
+        CustomPart tool = trailerType().isImplement() ? build().part(PartSlot.TOOL) : null;
+        return tool != null ? tool.displayName() : build().isEmpty() ? Component.translatable("item.reikocars." + trailerType().id()) : super.kindName();
     }
 
     @Override
@@ -409,6 +416,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         }
         entityData.set(DATA_LOAD, (int) Math.round(load));
         entityData.set(DATA_FULL, (byte) (used == 0 ? 0 : Mth.clamp((int) Math.round(full * 100.0), 1, 100)));
+        implement.showBales();
     }
 
     // ---- on the road ----

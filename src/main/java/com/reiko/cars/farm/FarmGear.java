@@ -60,6 +60,7 @@ public final class FarmGear {
     private static final int GUIDED = 4;
     private static final int CUTTING = 8;
     private static final int POURING = 16;
+    private static final int TIPPING = 32;
     /** Over those, how full its tank or its grass catcher is, out of 100; and over that how many blocks it's done. */
     private static final int FULL = 8;
     private static final int DONE = 15;
@@ -86,6 +87,8 @@ public final class FarmGear {
     /** A turn of a reel in this many ticks. */
     private static final float REEL = 26.0F;
     private static final int LINGERS = 14;
+    /** How long a loader's bucket takes to turn over, in ticks. */
+    private static final int TIPS = 12;
     /** It looks this far to either side of straight, in degrees, for a line to hold. */
     private static final float CATCHES = 16.0F;
 
@@ -96,7 +99,8 @@ public final class FarmGear {
     private final Sweep deck = new Sweep();
     private final Sweep tail = new Sweep();
     private final SimpleContainer bucket = new SimpleContainer(9);
-    private boolean tipping;
+    /** When it started to, in its own ticks: nothing falls out till it's turned over. */
+    private int tippedAt;
     private double straw;
     private int cutTill;
     private int told;
@@ -110,6 +114,8 @@ public final class FarmGear {
     private final float[] before = new float[Leaf.Opens.ALL.length];
     private boolean seen;
     private float flutter;
+    /** How far over a loader's bucket is. */
+    private float tipped;
 
     public FarmGear(CustomCar car) {
         this.car = car;
@@ -336,7 +342,7 @@ public final class FarmGear {
             tell(driver, "no_front");
             return;
         }
-        tipping = false;
+        flag(TIPPING, false);
         done = 0;
         front.lift();
         tail.lift();
@@ -355,7 +361,8 @@ public final class FarmGear {
         } else if (bucket.isEmpty()) {
             tell(driver, "bucket_empty");
         } else {
-            tipping = true;
+            tippedAt = car.tickCount;
+            flag(TIPPING, true);
             hydraulics(1.25F);
         }
     }
@@ -420,6 +427,7 @@ public final class FarmGear {
             deck.lift();
             tail.lift();
             flag(POURING, false);
+            flag(TIPPING, false);
             return;
         }
         if (blocks > 0.004 && isWorking() && isBogged(car)) {
@@ -630,7 +638,7 @@ public final class FarmGear {
 
     /** Everything above the bottom block of a tall crop, from the top down. */
     private static List<ItemStack> stalks(Soil soil, BlockPos ground) {
-        // (Bamboo and cactus have sides to bump into, so the ground it finds may be up the stalk.)
+        // (Bamboo has sides to bump into, so the ground it finds may be up the stalk.)
         BlockPos.MutableBlockPos foot = ground.above().mutable();
         while (soil.level().getBlockState(foot.below()).is(Soil.TALL)) {
             foot.move(Direction.DOWN);
@@ -646,6 +654,9 @@ public final class FarmGear {
         List<ItemStack> out = new java.util.ArrayList<>();
         for (; top.getY() > foot.getY(); top.move(Direction.DOWN)) {
             out.addAll(soil.reap(top.immutable()));
+        }
+        if (crop.is(Blocks.BAMBOO) && !out.isEmpty()) {
+            soil.level().setBlock(foot, Blocks.BAMBOO_SAPLING.defaultBlockState(), Block.UPDATE_ALL); // (nothing left to climb over)
         }
         return out;
     }
@@ -785,18 +796,18 @@ public final class FarmGear {
         return bucket;
     }
 
-    private void bucketChanged() {
+    public void bucketChanged() {
         car.setMachineLoad(Earthworks.count(bucket), Earthworks.look(bucket));
     }
 
     private double lip() {
         com.reiko.cars.custom.FrameKind frame = car.frame();
-        return -Math.min(frame.nose, frame.frontAxle - frame.frontWheel) / 16.0 + 0.3 + 0.35 * frame.farmScale();
+        return -frame.farmEnd() / 16.0 + 0.3 + 0.35 * frame.farmScale();
     }
 
     private void loader(Soil soil, boolean running, double blocks) {
         ServerPlayer driver = (ServerPlayer) car.getControllingPassenger();
-        if (tipping) {
+        if (flag(TIPPING)) {
             tipOut(soil.level(), driver);
             return;
         }
@@ -846,6 +857,11 @@ public final class FarmGear {
         }
     }
 
+    /** Whether {@code block} is a bale, which goes on a loader's spears and not in its bucket. */
+    public static boolean isBale(BlockState block) {
+        return block.is(Soil.BALES);
+    }
+
     /** What a loader gets under: loose earth, snow and the like, plants, and bales. */
     private static boolean digs(BlockState state) {
         return !state.isAir() && state.getFluidState().isEmpty() && (state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(Soil.BALES) || state.canBeReplaced()
@@ -854,10 +870,10 @@ public final class FarmGear {
 
     private void tipOut(ServerLevel level, ServerPlayer driver) {
         if (car.isPlowDown() || bucket.isEmpty()) {
-            tipping = false;
+            flag(TIPPING, false);
             return;
         }
-        if (car.tickCount % 2 != 0) {
+        if (car.tickCount % 2 != 0 || car.tickCount < tippedAt + TIPS) {
             return;
         }
         Vec3 lip = along(lip() - 0.2).add(0.0, 2.2 * car.frame().farmScale(), 0.0);
@@ -969,6 +985,12 @@ public final class FarmGear {
         now[cap] += (blown - now[cap]) * 0.5F;
         int reel = Leaf.Opens.REEL.ordinal();
         before[reel] = now[reel];
+        if (hasLoader()) {
+            // Its bucket: level as the arms go up, and then right over.
+            int arms = Leaf.Opens.FRONT_TOOL.ordinal();
+            tipped = Mth.approach(tipped, flag(TIPPING) ? 1.0F : 0.0F, 1.0F / TIPS);
+            now[reel] = Leaf.ease(now[arms], 0.0F, 1.0F) * 0.85F + Leaf.ease(tipped, 0.0F, 1.0F) * 1.15F;
+        }
         now[reel] += header() > 0 && car.isPlowDown() && running ? 1.0F / REEL : 0.0F;
         if (now[reel] > 1000.0F) {
             now[reel] -= 1000.0F;

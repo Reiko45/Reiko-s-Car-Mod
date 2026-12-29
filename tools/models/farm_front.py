@@ -249,15 +249,15 @@ def loader(m, t):
         m.rod("move", (q * x, knee[0] + 0.4 * k, knee[1] - 1.4 * k), (q * x, foot[0] + 3.4 * k, foot[1] - 0.8 * k), 0.4 * k, STEEL, "bucket_ram", square=False)
     P.tube(m, "move", (-x, foot[0] + 2.4 * k, foot[1] + 2.4 * k), (x, foot[0] + 2.4 * k, foot[1] + 2.4 * k), 0.7 * k, IRON, 10, "loader_cross")
     W, h, d = (15.0 if not t.garden else 9.6), 7.6 * k, 8.0 * k
-    zb = front - 1.0
+    zb = front - 1.0  # (it turns on the arms' ends, which client/farm/LoaderLoad and FarmLeaves work out again)
     prof = [(h, zb - 0.8 * k), (h * 0.5, zb), (1.0, zb - 1.0 * k), (0.3, zb - 2.6 * k), (0.3, zb - d)]
     for (ya, za), (yb, zc) in zip(prof, prof[1:]):
-        m.surface("move_paint", [(-W, ya, za), (W, ya, za), (W, yb, zc), (-W, yb, zc)], PAINT, out=(0, (ya + yb) / 2 - h * 0.55, (za + zc) / 2 - zb + d * 0.6), name="bucket", back=WORN)
+        m.surface("tip_paint", [(-W, ya, za), (W, ya, za), (W, yb, zc), (-W, yb, zc)], PAINT, out=(0, (ya + yb) / 2 - h * 0.55, (za + zc) / 2 - zb + d * 0.6), name="bucket", back=WORN)
     for q in (-1, 1):
-        m.panel("move_paint", [(q * W, a, b) for a, b in prof] + [(q * W, h * 0.55, zb - d * 0.72)], PAINT, out=(q, 0, 0), name="bucket_end", back=WORN)
-    m.box("move", -W - 0.2, 0.0, zb - d - 0.6, W + 0.2, 0.5, zb - d + 0.8, STEEL, name="bucket_edge", split=16)
+        m.panel("tip_paint", [(q * W, a, b) for a, b in prof] + [(q * W, h * 0.55, zb - d * 0.72)], PAINT, out=(q, 0, 0), name="bucket_end", back=WORN)
+    m.box("tip_trim", -W - 0.2, 0.0, zb - d - 0.6, W + 0.2, 0.5, zb - d + 0.8, STEEL, name="bucket_edge", split=16)
     for sx in (-W * 0.42, W * 0.42):  # the spears, folded up behind the lip
-        m.rod("move", (sx, h - 0.4, zb - 0.2), (sx, h + 7.4 * k, zb - 0.6), 0.34 * k, M.steel, "bale_spear", square=False)
+        m.rod("tip_trim", (sx, h - 0.4, zb - 0.2), (sx, h + 7.4 * k, zb - 0.6), 0.34 * k, M.steel, "bale_spear", square=False)
 
 
 # ---------------------------------------------------------------- a combine's heads

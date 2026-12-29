@@ -175,6 +175,10 @@ public final class FarmKeys {
             out.accept(auger ? line(gear.isAugerOut() ? "auger_in" : "auger_out", UNLOAD.getTranslatedKeyMessage(), full) : pullsWagon(car) ? line("stack", UNLOAD.getTranslatedKeyMessage())
                     : line("bagger", UNLOAD.getTranslatedKeyMessage(), full), gear.isPouring() ? LIT : full >= 95 ? BAD : PLAIN);
         }
+        if (!gear.unloads() && tractor.build().has(PartSlot.BAGGER)) {
+            int full = Math.round(gear.full() * 100.0F);
+            out.accept(line("catcher", full), full >= 95 ? BAD : PLAIN);
+        }
         if (gear.hasGuidance()) {
             out.accept(line(gear.isGuided() ? "guide_off" : "guide_on", GUIDE.getTranslatedKeyMessage()), gear.isGuided() ? GOOD : PLAIN);
         }
