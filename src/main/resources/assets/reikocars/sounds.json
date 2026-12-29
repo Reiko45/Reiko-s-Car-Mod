@@ -384,6 +384,42 @@
     ],
     "subtitle": "subtitles.reikocars.car.jet_pulse"
   },
+  "car.door_open": {
+    "sounds": [
+      {
+        "name": "reikocars:door_open",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.door_open"
+  },
+  "car.door_shut": {
+    "sounds": [
+      {
+        "name": "reikocars:door_shut",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.door_shut"
+  },
+  "car.servo": {
+    "sounds": [
+      {
+        "name": "reikocars:servo",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.servo"
+  },
+  "car.top_motor": {
+    "sounds": [
+      {
+        "name": "reikocars:top_motor",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.top_motor"
+  },
   "spray_gun.spray": {
     "sounds": [
       {

@@ -69,6 +69,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> JET_WHINE = register("car.jet_whine");
     public static final Supplier<SoundEvent> JET_ROAR = register("car.jet_roar");
     public static final Supplier<SoundEvent> JET_PULSE = register("car.jet_pulse");
+    public static final Supplier<SoundEvent> DOOR_OPEN = register("car.door_open");
+    public static final Supplier<SoundEvent> DOOR_SHUT = register("car.door_shut");
+    public static final Supplier<SoundEvent> SERVO = register("car.servo");
+    public static final Supplier<SoundEvent> TOP_MOTOR = register("car.top_motor");
 
     private ModSounds() {
     }

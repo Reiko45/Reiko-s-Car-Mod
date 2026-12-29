@@ -46,7 +46,7 @@ final class LiveryPaint {
 
     LiveryPaint(Layout layout, Livery livery) {
         this.frame = layout.frame;
-        this.covered = layout.build.isCovered();
+        this.covered = layout.covered;
         this.livery = livery;
         if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
             float[] body = {frame.belt - 1.5F, frame.belt + 4.5F, frame.cowl + 1.0F};

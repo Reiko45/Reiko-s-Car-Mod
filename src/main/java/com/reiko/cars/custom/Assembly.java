@@ -81,6 +81,15 @@ public final class Assembly {
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield() && !part.isOpenRoof()) {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
+                // (It comes down as far behind the seats as it was over them.)
+                if (part.stat("flips") > 0.0F && (frame.type == com.reiko.cars.car.CarType.VAN_FRAME || frame.bulkhead - frame.cowl > frame.tail - frame.bulkhead + 8.0F)) {
+                    return Component.translatable("custom.reikocars.no_room_to_flip", part.displayName());
+                }
+            }
+            case DOOR_HINGES -> {
+                if (part.stat("swing") == Leaves.GULLWING && !build.isCovered()) {
+                    return Component.translatable("custom.reikocars.gullwing_roof");
+                }
             }
             case LIGHT_BAR -> {
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {
@@ -189,6 +198,9 @@ public final class Assembly {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
             }
         }
+        if (slot == PartSlot.ROOF && build.has(PartSlot.DOOR_HINGES) && build.part(PartSlot.DOOR_HINGES).stat("swing") == Leaves.GULLWING) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.DOOR_HINGES));
+        }
         PartSlot way = inTheWay(frame, build, slot);
         return way == null ? null : Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
     }
@@ -252,6 +264,11 @@ public final class Assembly {
             case CustomCarActionPayload.USE, CustomCarActionPayload.USE_OTHER -> {
                 if (car instanceof CustomCar truck && slot != null && player instanceof net.minecraft.server.level.ServerPlayer hand) {
                     truck.useAddOn(hand, slot, action == CustomCarActionPayload.USE_OTHER);
+                }
+            }
+            case CustomCarActionPayload.OPEN -> {
+                if (car instanceof CustomCar opened && slot != null && player instanceof net.minecraft.server.level.ServerPlayer hand) {
+                    opened.openPart(hand, slot);
                 }
             }
             default -> {

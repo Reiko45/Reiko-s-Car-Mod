@@ -29,6 +29,9 @@ public final class PartMesh {
     private static final int UP_PAINT = 5;
     private static final int GLOW_IN_FILE = 8;
     private static final int MOVE_PAINT_IN_FILE = 10;
+    /** What each of the files' bones is, from the first; and which of the part's leaves it's on, 0 for none: see {@link #leaf}. */
+    private static final int[] BONES = {BODY, TRIM, LIGHTS, SIGNAL_LEFT, SIGNAL_RIGHT, BODY, TRIM, LIGHTS, GLOW, MOVE, MOVE_PAINT, BODY, TRIM, LIGHTS, BODY, TRIM};
+    private static final int[] LEAVES = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2};
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 
@@ -79,7 +82,7 @@ public final class PartMesh {
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
             details = java.util.Arrays.copyOf(details, faces + count);
-            painted |= bone == BODY || bone == UP_PAINT || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !part.endsWith("_rainbow");
+            painted |= BONES[bone] == BODY || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !part.endsWith("_rainbow");
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
                 details[face] = detail;
@@ -137,12 +140,20 @@ public final class PartMesh {
 
     /** The bone face {@code face} is on, {@link #BODY} to {@link #MOVE_PAINT}. */
     public int bone(int face) {
-        return bones[face] >= GLOW_IN_FILE ? GLOW + bones[face] - GLOW_IN_FILE : isUpper(face) ? bones[face] - UP_PAINT : bones[face];
+        return BONES[bones[face]];
     }
 
     /** Whether face {@code face} is on a piece that moves on its own. */
     public boolean moves(int face) {
-        return bones[face] > GLOW_IN_FILE;
+        return bones[face] > GLOW_IN_FILE && bones[face] <= MOVE_PAINT_IN_FILE;
+    }
+
+    /**
+     * Which of the part's own leaves face {@code face} is on, 1 or 2: what opens of it, by itself (a pair of headlights' pods; the folds
+     * of a top, and its back window; a wing, and the plane of it that tips up), or 0 if it isn't on one. What they do is for {@link Leaves}.
+     */
+    public int leaf(int face) {
+        return LEAVES[bones[face]];
     }
 
     /** Whether face {@code face} is only there under a closed roof. */

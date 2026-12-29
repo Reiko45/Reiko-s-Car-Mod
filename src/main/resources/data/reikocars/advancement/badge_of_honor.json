@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:badge"
+    },
+    "title": {
+      "translate": "advancements.reikocars.badge_of_honor.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.badge_of_honor.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_badge": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_badge"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_badge"
+    ]
+  ]
+}

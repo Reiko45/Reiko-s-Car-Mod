@@ -344,6 +344,34 @@ public class CarModel {
         }
     }
 
+    /** Something done at the middle of wheel {@code wheel}, where {@code side} (1 or -1) of x is the way it faces out. */
+    public interface AtHub {
+        void draw(int wheel, float side);
+    }
+
+    /** The middle of wheel {@code wheel}, in the pixels the models are made in (x right, y up from the ground, z back); or null without one. */
+    @org.jetbrains.annotations.Nullable
+    public float[] hub(int wheel) {
+        ModelPart part = wheel < wheels.length ? wheels[wheel] : null;
+        return part == null ? null : new float[] {-part.x, 24.0F - part.y, part.z};
+    }
+
+    /** Goes round a car's wheels, as they're posed: turning with each, or only steering if {@code level}. */
+    public void atHubs(PoseStack poseStack, boolean level, AtHub draw) {
+        for (int i = 0; i < wheels.length + twins.length; i++) {
+            ModelPart wheel = i < wheels.length ? wheels[i] : twins[i - wheels.length];
+            if (wheel != null && fork == null) {
+                float roll = wheel.xRot;
+                poseStack.pushPose();
+                wheel.xRot = level ? 0.0F : roll;
+                wheel.translateAndRotate(poseStack);
+                wheel.xRot = roll;
+                draw.draw(i < wheels.length ? i : i - wheels.length + 2, Math.signum(wheel.x));
+                poseStack.popPose();
+            }
+        }
+    }
+
     /** Which way along z the model's front is, 1 or -1: toward its front wheels from its back ones. */
     public float frontSign() {
         float front = fork != null ? fork.z + wheels[0].z : wheels[0].z;

@@ -34,6 +34,9 @@ public final class ModRecipes {
     /** A blueprint and blank ones, crafted into copies. */
     public static final Supplier<RecipeSerializer<BlueprintCopyRecipe>> BLUEPRINT_COPYING_SERIALIZER = SERIALIZERS.register("blueprint_copying",
             () -> new SimpleCraftingRecipeSerializer<>(BlueprintCopyRecipe::new));
+    /** A badge and blank ones, crafted into copies. */
+    public static final Supplier<RecipeSerializer<com.reiko.cars.badge.BadgeCopyRecipe>> BADGE_COPYING_SERIALIZER = SERIALIZERS.register("badge_copying",
+            () -> new SimpleCraftingRecipeSerializer<>(com.reiko.cars.badge.BadgeCopyRecipe::new));
 
     private ModRecipes() {
     }

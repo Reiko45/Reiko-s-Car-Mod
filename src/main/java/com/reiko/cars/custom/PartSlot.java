@@ -109,6 +109,8 @@ public enum PartSlot {
     PLOW(PartKind.PLOW, false),
     TOW_GEAR(PartKind.TOW_GEAR, false),
     LIGHT_BAR(PartKind.LIGHT_BAR, false),
+    /** What a car's doors turn on, all of them: with none, they open the way doors do. */
+    DOOR_HINGES(PartKind.DOOR_HINGES, false),
     // Tank tracks, in place of the wheels; what keeps it afloat, and pushes it along there; and a jet. See the wild package.
     ROLLERS_LEFT(PartKind.ROLLERS, false),
     ROLLERS_RIGHT(PartKind.ROLLERS, false),
@@ -199,7 +201,7 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER -> List.of(REAR_BODY);
             case EXHAUST_TIPS -> List.of(EXHAUST);

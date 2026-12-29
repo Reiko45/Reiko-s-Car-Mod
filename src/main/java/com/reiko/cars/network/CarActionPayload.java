@@ -31,6 +31,12 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int JET = 12;
     public static final int JET_OPEN = 13;
     public static final int JET_SHUT = 14;
+    /** In a custom car: the door by their seat; and from its driver, its top, its headlights (or a wink with one of them) and its wing. */
+    public static final int DOOR = 30;
+    public static final int TOP = 31;
+    public static final int LIGHTS = 32;
+    public static final int WINK = 33;
+    public static final int WING = 34;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

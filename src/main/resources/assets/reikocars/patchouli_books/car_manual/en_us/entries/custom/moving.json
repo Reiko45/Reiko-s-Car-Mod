@@ -1,0 +1,44 @@
+{
+  "name": "Doors, Tops and Wings",
+  "icon": "reikocars:hinges_scissor",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every door $(l)opens$(). Yours does by itself as you get in and out. Click $(k:key.use) on one with an empty hand, or press $(k:key.reikocars.door) from your seat, and it stays open till you shut it or drive off.$(br2)$(l)Door hinges$() change how. Scissor: up on end. Butterfly: out and up. Gullwing: up from the edge of a closed roof. Coach: from the back edge."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/moving_doors.png"
+      ],
+      "border": true,
+      "text": "Butterfly, gullwing and scissor."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Tops:$() a Convertible Top folds away behind the seats, a Flip-Over Roof lies down on a long trunk, and a Sunroof slides. Press $(k:key.reikocars.top), or click $(k:key.use) on it. A whole top only moves with the car standing still, and takes some of the battery.$(br2)With the top down, rain gets in."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/moving_top.png"
+      ],
+      "border": true,
+      "text": "Halfway there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pop-Up$() and $(l)Hidden Headlights$() come up in the dark and in the rain. $(k:key.reikocars.pop_ups) puts them up or down yourself. Hold it to $(l)wink$().$(br2)An $(l)Active Wing$() lies flat in town, where it does little. It comes up at speed for its grip, and stands on end when you brake hard. $(k:key.reikocars.wing) keeps it up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/moving_wink.png"
+      ],
+      "border": true,
+      "text": "Evening."
+    }
+  ]
+}

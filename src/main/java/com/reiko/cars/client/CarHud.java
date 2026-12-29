@@ -431,6 +431,7 @@ public final class CarHud implements LayeredDraw.Layer {
             }
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
+            openingHints(hints, truck);
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {
@@ -462,6 +463,24 @@ public final class CarHud implements LayeredDraw.Layer {
         }
         hints.add(new Hint(Component.translatable(clutch ? "hud.reikocars.gears_clutch" : "hud.reikocars.gears", DriverControls.SHIFT_UP.getTranslatedKeyMessage(),
                 DriverControls.SHIFT_DOWN.getTranslatedKeyMessage(), DriverControls.CLUTCH.getTranslatedKeyMessage()), clutch && gearbox.isClutchIn() ? 0xFFFFD54F : 0xC0FFFFFF));
+    }
+
+    /** For a top, headlights that hide or a wing that moves, standing still: what works them. */
+    private static void openingHints(List<Hint> hints, com.reiko.cars.custom.CustomCar car) {
+        if (Math.abs(car.displaySpeed()) > 0.05) {
+            return;
+        }
+        com.reiko.cars.custom.OpenState open = car.openings();
+        if (open.has(com.reiko.cars.custom.Leaf.Opens.TOP)) {
+            boolean folds = car.build().part(com.reiko.cars.custom.PartSlot.ROOF).isConvertible();
+            hints.add(new Hint(Component.translatable(folds ? "hud.reikocars.top" : "hud.reikocars.sunroof", DriverControls.TOP.getTranslatedKeyMessage()), 0xC0FFFFFF));
+        }
+        if (open.has(com.reiko.cars.custom.Leaf.Opens.LIGHT_L)) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.pop_ups", DriverControls.POP_UPS.getTranslatedKeyMessage()), 0xC0FFFFFF));
+        }
+        if (open.has(com.reiko.cars.custom.Leaf.Opens.WING)) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.wing", DriverControls.WING.getTranslatedKeyMessage()), open.isWingHeld() ? 0xFFFFD54F : 0xC0FFFFFF));
+        }
     }
 
     /** For air suspension and hydraulics: the switches, and what they do while they're in hand. */

@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
-## 1.52.0
+## 1.54.0
 
 - **Monster trucks.** A fifteenth frame, hung in a cage of tubes, with suspension and tires to match. It drives **over cars** and flattens
   them: roof down, windows out, more with every pass and most from a jump. New body panels bring a flattened car back.
@@ -12,12 +12,28 @@ JEI, Patchouli and Xaero's Minimap are optional.
   keeps its front wheels) and four kinds of track, for roads, for snow, and two that crush cars.
 - **Cars that swim.** A boat hull, pontoons, an inflatable collar or a raft of oil drums keeps a car up, if it isn't too heavy, and a
   propeller or two, an outboard, a paddle wheel or a water jet drives it along.
-- **Jet engines**, from a pulse jet to a fighter's afterburner. **U** lights one, and holding forward opens it up. Don't stand behind it.
+- **Jet engines**, from a pulse jet to a fighter's afterburner. **'** (the apostrophe) lights one, and holding forward opens it up. Don't stand behind it.
 - Also a Planetary Wheel, and Paddle Tires for sand, snow and water: 25 parts in all, and a **Wild** tab on the Parts Bench. Six
   finished examples and the monster truck are in the creative menu.
 - Monster trucks and cars on tracks climb a block and a half, and lean with the ground.
 - Five advancements (Flattened, Making Room, It Floats!, Light It Up and Hold My Drink), four entries in the Car Manual, and three
   settings: `customCars.crushing`, `customCars.crushAnyonesCars` and `customCars.jetBlast`.
+
+## 1.53.0
+
+- **Doors, tops, headlights and wings that move**, on custom cars:
+  - Every door opens: by itself when you get in or out, with a right-click, or with **O** from your seat.
+  - Four kinds of **door hinges**: scissor, butterfly, gullwing and coach.
+  - A **Convertible Top** that folds away behind the seats, a **Flip-Over Roof** that lies down on the trunk, and the Sunroof
+    slides. **U** works them.
+  - **Pop-Up Headlights** pop up in the dark and in the rain, and so do the new **Hidden Headlights** behind their shutters. **Y**
+    puts them up or down, and holding it winks.
+  - An **Active Wing** that comes up at speed and stands on end to brake. **;** (the semicolon) keeps it up.
+- **Your own badge.** Draw a logo for your own make of car, pixel by pixel or from 12 shapes, 24 emblems and letters, in 16 colors
+  and 4 shining metals. It goes on the grille, the wheels and the license plates of custom cars and ready-made ones, and on a
+  motorcycle's tank. Copy it by crafting, or send it to a friend as a line of text.
+- A car's tooltip gives its make, once it has a badge.
+- Three advancements (Doors Up, Wink Wink and Badge of Honor), and two entries in the Car Manual.
 
 ## 1.51.0
 

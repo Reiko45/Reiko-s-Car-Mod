@@ -81,6 +81,8 @@ public enum PartKind {
     PLOW(Group.ADDONS, 4, false),
     TOW_GEAR(Group.ADDONS, 4, false),
     LIGHT_BAR(Group.ADDONS, 2, false),
+    /** What makes a car's doors open some other way. */
+    DOOR_HINGES(Group.EXTERIOR, 2, false),
     // And what makes it a wild one: see the wild package. (A track's pinned together, end to end.)
     ROLLERS(Group.WILD, 6, true),
     TRACK(Group.WILD, 2, false),

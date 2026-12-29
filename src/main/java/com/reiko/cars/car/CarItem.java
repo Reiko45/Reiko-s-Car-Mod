@@ -160,6 +160,7 @@ public class CarItem extends Item {
             car.setLocked(CarsConfig.get(CarsConfig.LOCK_NEW_CARS));
             car.setUpgrades(stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK));
             car.setLivery(stack.getOrDefault(ModDataComponents.LIVERY.get(), com.reiko.cars.tuning.Livery.PLAIN));
+            car.setBadges(stack.getOrDefault(ModDataComponents.BADGES.get(), com.reiko.cars.badge.Badges.NONE));
             car.setDirt(stack.getOrDefault(ModDataComponents.DIRT.get(), 0.0F));
             String plate = stack.get(ModDataComponents.PLATE.get());
             if (plate != null && !plate.isEmpty() && level.getServer() != null) {
@@ -179,6 +180,7 @@ public class CarItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        com.reiko.cars.badge.Badges.addTo(tooltip, stack);
         double tankSize = stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK).tankSize();
         int percent = (int) Math.round(fuelOf(stack) / (type.tankCapacity() * tankSize) * 100.0);
         tooltip.add((type.isElectric() ? Component.translatable("item.reikocars.car.battery", percent)

@@ -7,6 +7,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.CarGlass;
 import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.client.PlateMounts;
+import com.reiko.cars.client.badge.BadgeSpots;
 import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
@@ -105,7 +106,7 @@ public final class CustomLook {
     private final Map<Livery, LiverySkin> liveries = new LinkedHashMap<>(8, 0.75F, true);
     private final CustomCarModel model;
     private final CarGlass glass;
-    private final PlateMounts.Mount[] plates;
+    private final BadgeSpots spots;
     @Nullable
     private CarRenderer renderer;
     private long lastUsed;
@@ -293,8 +294,8 @@ public final class CustomLook {
             return new Sheet(at[0], at[1], width, height);
         };
         this.model = new CustomCarModel(layout, frameRust, sheets);
-        this.plates = layout.frame != null && layout.frame.bike ? new PlateMounts.Mount[] {null, plate(PartSlot.REAR_BODY, 1.0F)}
-                : new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)};
+        this.spots = BadgeFitting.of(layout, layout.frame != null && layout.frame.bike ? new PlateMounts.Mount[] {null, plate(PartSlot.REAR_BODY, 1.0F)}
+                : new PlateMounts.Mount[] {plate(PartSlot.FRONT_BUMPER, -1.0F), plate(PartSlot.REAR_BUMPER, 1.0F)});
     }
 
     private static boolean isJunk(@Nullable Fitted fitted) {
@@ -585,10 +586,15 @@ public final class CustomLook {
     /** The renderer that draws cars with this look; {@code frameColor} and the rest are for the car it's about to draw. */
     CarRenderer renderer(EntityRendererProvider.Context context, Build build, int frameColor, Livery livery, double distance, boolean onStands) {
         if (renderer == null) {
-            renderer = new CarRenderer(context, layout.frame.type, model, texture, plates);
+            renderer = new CarRenderer(context, layout.frame.type, model, texture, spots);
         }
         model.prepare(build, frameColor, skin(livery), distance, onStands);
         return renderer;
+    }
+
+    /** Where its plates and its owner's badges go. */
+    BadgeSpots badgeSpots() {
+        return spots;
     }
 
     /** How its moving pieces are, for the one it's about to draw. */

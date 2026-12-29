@@ -1,0 +1,40 @@
+{
+  "name": "Your Own Badge",
+  "icon": "reikocars:badge",
+  "category": "reikocars:custom",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Start a make of your own: draw a $(item)Badge$(), and put it on your cars. Custom ones, motorcycles, and the ready-made ones too.$(br2)Click $(k:key.use) in the air with blank badges to draw on them. Pick a shape, an emblem, a few letters, or draw it all yourself, in 16 colors and 4 metals. Then give your make a name."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:badge"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/badge_screen.png"
+      ],
+      "border": true,
+      "text": "Two colors at a time, one on each mouse button."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Putting it on:$() look at the grille, a wheel or a license plate and click $(k:key.use). On a motorcycle it goes on the tank.$(br2)Again, on the grille: another size. On a wheel: the caps stay upright as it turns.$(br2)Hold $(k:key.sneak) to take one off. You get it back."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/badge_car.png"
+      ],
+      "border": true,
+      "text": "On the grille, the wheels and the plate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Copies:$() craft a badge with blank ones.$(br2)$(l)Sharing:$() press $(l)Copy$() on its screen and send the text to a friend, on any server. They press $(l)Paste$() on a blank one's screen.$(br2)Badges stay on when a car's picked up or sold. Construction machines take none."
+    }
+  ]
+}

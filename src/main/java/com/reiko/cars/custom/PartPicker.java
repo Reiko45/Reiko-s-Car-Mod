@@ -20,6 +20,35 @@ public final class PartPicker {
     private PartPicker() {
     }
 
+    /** Where each of a car's leaves is now, worked out the first time it's asked for. */
+    public static final class Poses {
+        private final Leaf.Openings openings;
+        private final java.util.Map<Leaf, java.util.Optional<Matrix4f>> known = new java.util.IdentityHashMap<>();
+        private final Vector3f point = new Vector3f();
+
+        public Poses(Leaf.Openings openings) {
+            this.openings = openings;
+        }
+
+        /** From where {@code leaf} is made to where it is; null if it's out of sight. */
+        @Nullable
+        public Matrix4f of(Leaf leaf) {
+            return known.computeIfAbsent(leaf, it -> java.util.Optional.ofNullable(it.pose(openings))).orElse(null);
+        }
+
+        public boolean isSeen(Leaf leaf) {
+            return of(leaf) != null;
+        }
+
+        /** Moves {@code at}, a point on {@code leaf}, to where it is. */
+        public void move(Leaf leaf, float[] at) {
+            of(leaf).transformPosition(point.set(at[0], at[1], at[2]));
+            at[0] = point.x;
+            at[1] = point.y;
+            at[2] = point.z;
+        }
+    }
+
     /**
      * Where a model stands in the world, and which way it faces: its own zero is at {@code at}, {@code yaw} is as an entity's, and a
      * pixel of it is {@code pixel} blocks. An engine on a stand is also rolled over by {@code roll} degrees, about a line {@code axis}
@@ -139,23 +168,31 @@ public final class PartPicker {
         double most = reach / spot.pixel;
         List<Hit> hits = new ArrayList<>();
         float[][] corners = new float[4][3];
+        Poses poses = new Poses(on == null ? Leaf.Openings.SHUT : on.openings());
         for (Piece piece : layout.pieces) {
             Vec3 from = piece.wheel >= 0 ? wheelsFrom : bodyFrom;
             Vec3 along = piece.wheel >= 0 ? wheelsAlong : bodyAlong;
             float up = on == null || piece.slot == null ? 0.0F : on.raised(piece.slot);
-            if (!nearBox(layout, piece, from, along, most)) {
+            if (!nearBox(layout, piece, from, along, most, on != null && layout.opens(piece))) {
                 continue;
             }
             double nearest = most;
             boolean found = false;
             for (int face = 0; face < piece.mesh.faces; face++) {
-                if (!layout.covered && piece.mesh.isUpper(face) || piece.mesh.bone(face) == PartMesh.SIGNAL_LEFT || piece.mesh.bone(face) == PartMesh.SIGNAL_RIGHT
+                if (layout.hides(piece, face) || piece.mesh.bone(face) == PartMesh.SIGNAL_LEFT || piece.mesh.bone(face) == PartMesh.SIGNAL_RIGHT
                         || piece.slot == PartSlot.COUPLER && piece.mesh.moves(face)) {
                     continue; // (a coupler's is the ball it goes on, which is the truck's)
+                }
+                Leaf leaf = layout.leaf(piece, face);
+                if (leaf != null && !poses.isSeen(leaf)) {
+                    continue;
                 }
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, corners[i]);
                     corners[i][1] += piece.mesh.moves(face) ? up : 0.0F;
+                    if (leaf != null) {
+                        poses.move(leaf, corners[i]);
+                    }
                 }
                 double at = Math.min(cross(from, along, corners[0], corners[1], corners[2]), cross(from, along, corners[0], corners[2], corners[3]));
                 if (at < nearest) {
@@ -185,7 +222,7 @@ public final class PartPicker {
     }
 
     /** Whether the line passes within a piece's outer sphere: a quick look before going through its faces. */
-    private static boolean nearBox(Layout layout, Piece piece, Vec3 from, Vec3 along, double most) {
+    private static boolean nearBox(Layout layout, Piece piece, Vec3 from, Vec3 along, double most, boolean opens) {
         float[] middle = layout.middle(piece);
         double dx = middle[0] - from.x;
         double dy = middle[1] - from.y;
@@ -195,7 +232,7 @@ public final class PartPicker {
         double oy = dy - along.y * at;
         double oz = dz - along.z * at;
         PartMesh mesh = piece.mesh;
-        double radius = Math.sqrt(sq(mesh.max[0] - mesh.min[0]) + sq(mesh.max[1] - mesh.min[1]) + sq(mesh.max[2] - mesh.min[2])) / 2.0 + 1.5;
+        double radius = Math.sqrt(sq(mesh.max[0] - mesh.min[0]) + sq(mesh.max[1] - mesh.min[1]) + sq(mesh.max[2] - mesh.min[2])) / 2.0 * (opens ? 3.0 : 1.0) + 1.5; // (an open door's still within a door's length of where it was)
         return ox * ox + oy * oy + oz * oz <= radius * radius;
     }
 

@@ -1,0 +1,430 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.car.Headlights;
+import com.reiko.cars.custom.Leaf.Opens;
+import com.reiko.cars.registry.ModSounds;
+import com.reiko.cars.weather.RoadWeather;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What's open on a car: its doors, a convertible's top, headlights that hide and an active wing. The server says which are (one bit each,
+ * see {@link CustomCar}), by what people do and, for the headlights and the wing, by itself; clients take them there bit by bit.
+ *
+ * <p>Doors that nobody's opened open and shut by themselves for whoever's getting in or out.
+ */
+public final class OpenState implements Leaf.Openings {
+    /** A wing comes up at this many blocks a tick, and goes down again below the other; and one stands on end to brake above the last. */
+    public static final double WING_UP = 0.75;
+    public static final double WING_DOWN = 0.45;
+    private static final double AIR_BRAKE = 0.55;
+    /** A top only moves with the car going slower than this, and doors don't stay open above it. */
+    public static final double SLOW = 0.3;
+    /** What moving a top takes out of the battery, and what headlights and wings do. */
+    private static final double TOP_DRAWS = 6.0;
+    private static final double DRAWS = 0.5;
+    /** Set in the car's flags when the driver's had a hand on the wing's switch: it stays up. */
+    static final int WING_HELD = 1 << 12;
+    /** Counts winks, so clients see each one: two bits. */
+    private static final int WINK = 1 << 13;
+
+    private final CustomCar car;
+
+    // On the server: what the driver's switched the headlights to, if they have, and whether it was running when they did.
+    @Nullable
+    private Boolean lights;
+    private boolean ran;
+    private boolean dark;
+    private boolean shown;
+    /** How fast it's going, with the bumps smoothed out. */
+    private double pace;
+    private int braking;
+
+    // On a client.
+    private final float[] now = new float[Opens.ALL.length];
+    private final float[] before = new float[Opens.ALL.length];
+    private boolean seen;
+    /** Ticks for which each door's held open for somebody. */
+    private final int[] passing = new int[4];
+    private final java.util.Map<Entity, Opens> seated = new java.util.HashMap<>();
+    private int winks;
+    private int winking;
+
+    OpenState(CustomCar car) {
+        this.car = car;
+    }
+
+    /** Whether there's {@code what} on the car to open. */
+    public boolean has(Opens what) {
+        Build build = car.build();
+        return !car.carType().isBike() && switch (what) {
+            case DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR -> build.has(PartSlot.DOORS.get(what.ordinal()));
+            case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
+            case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
+            case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
+        };
+    }
+
+    /** Whether {@code part} is one that opens or moves by itself. */
+    public static boolean opens(CustomPart part) {
+        return switch (part.kind()) {
+            case DOOR -> !part.isBike();
+            case ROOF -> part.isConvertible() || part.stat("slides") > 0.0F;
+            case HEADLIGHTS -> part.stat("pops") > 0.0F || part.stat("shutters") > 0.0F;
+            case SPOILER -> part.stat("active") > 0.0F;
+            default -> false;
+        };
+    }
+
+    /** Whether it's open, or on its way there. */
+    public boolean isOpen(Opens what) {
+        return (car.openFlags() & 1 << what.ordinal()) != 0 && has(what);
+    }
+
+    private void set(Opens what, boolean open) {
+        int bit = 1 << what.ordinal();
+        car.setOpenFlags(open ? car.openFlags() | bit : car.openFlags() & ~bit);
+    }
+
+    /** How far open it is: where it's got to, on a client. */
+    @Override
+    public float of(Opens what) {
+        return car.level().isClientSide ? now[what.ordinal()] : isOpen(what) ? 1.0F : 0.0F;
+    }
+
+    public float of(Opens what, float partialTick) {
+        return Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
+    }
+
+    /** Whether there's a wing that's held up all the time. */
+    public boolean isWingHeld() {
+        return (car.openFlags() & WING_HELD) != 0;
+    }
+
+    // ---- somebody opens or shuts something, on the server ----
+
+    /** Somebody's hand on what's in {@code slot}, from outside. */
+    void use(ServerPlayer player, PartSlot slot) {
+        Opens door = Opens.door(slot);
+        if (door != null) {
+            swing(player, door);
+        } else {
+            switch (slot) {
+                case ROOF -> moveTop(player);
+                case HEADLIGHTS -> switchLights(player);
+                case SPOILER -> switchWing(player);
+                default -> {
+                }
+            }
+        }
+    }
+
+    /** The door by {@code player}'s own seat. */
+    public void door(ServerPlayer player) {
+        Opens door = door(car.seatOf(player));
+        if (door != null) {
+            swing(player, door);
+        }
+    }
+
+    /** One of the driver's switches: for the top, the headlights or the wing. */
+    public void key(ServerPlayer player, Opens what) {
+        if (car.getControllingPassenger() == player) {
+            switch (what) {
+                case TOP -> moveTop(player);
+                case WING -> switchWing(player);
+                default -> switchLights(player);
+            }
+        }
+    }
+
+    private void swing(ServerPlayer player, Opens door) {
+        if (!has(door)) {
+            return;
+        }
+        boolean open = !isOpen(door);
+        if (open && car.roadSpeed() > SLOW) {
+            say(player, "custom.reikocars.door_moving");
+            return;
+        }
+        set(door, open);
+        noise(PartSlot.DOORS.get(door.ordinal()), open ? ModSounds.DOOR_OPEN.get() : ModSounds.DOOR_SHUT.get(), 0.7F, 1.0F);
+        CustomPart hinges = car.build().part(PartSlot.DOOR_HINGES);
+        if (open && hinges != null && hinges.stat("swing") < Leaves.COACH) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "doors_up");
+        }
+    }
+
+    private void moveTop(ServerPlayer player) {
+        if (!has(Opens.TOP)) {
+            return;
+        }
+        CustomPart top = car.build().part(PartSlot.ROOF);
+        if (top.isConvertible() && car.roadSpeed() > SLOW) {
+            say(player, "custom.reikocars.top_moving");
+            return;
+        }
+        if (!draw(top.isConvertible() ? TOP_DRAWS : DRAWS)) {
+            say(player, "custom.reikocars.flat_battery");
+            return;
+        }
+        boolean open = !isOpen(Opens.TOP);
+        set(Opens.TOP, open);
+        noise(PartSlot.ROOF, top.isConvertible() ? ModSounds.TOP_MOTOR.get() : ModSounds.SERVO.get(), 0.7F, open ? 1.0F : 1.05F);
+    }
+
+    /** Up if they were down, and down if they were up; until the engine's next started or stopped, they stay so. Quickly again, and one winks. */
+    private void switchLights(ServerPlayer player) {
+        if (!has(Opens.LIGHT_L)) {
+            return;
+        }
+        if (!draw(DRAWS)) {
+            say(player, "custom.reikocars.flat_battery");
+            return;
+        }
+        lights = !isOpen(Opens.LIGHT_L);
+        ran = car.isEngineRunning();
+        moveLights(lights);
+    }
+
+    /** One headlight goes down and up again (or up and down), at somebody. */
+    public void wink(ServerPlayer player) {
+        if (has(Opens.LIGHT_L) && car.getControllingPassenger() == player && draw(DRAWS)) {
+            car.setOpenFlags(car.openFlags() & ~(3 * WINK) | (car.openFlags() / WINK + 1 & 3) * WINK);
+            noise(PartSlot.HEADLIGHTS, ModSounds.SERVO.get(), 0.4F, 1.5F);
+            com.reiko.cars.advancement.CarAdvancements.award(player, "wink");
+        }
+    }
+
+    private void moveLights(boolean up) {
+        if (up != isOpen(Opens.LIGHT_L)) {
+            set(Opens.LIGHT_L, up);
+            set(Opens.LIGHT_R, up);
+            noise(PartSlot.HEADLIGHTS, ModSounds.SERVO.get(), 0.4F, up ? 1.3F : 1.2F);
+        }
+    }
+
+    /** By itself, or up all the time. */
+    private void switchWing(ServerPlayer player) {
+        if (!has(Opens.WING)) {
+            return;
+        }
+        if (!draw(DRAWS)) {
+            say(player, "custom.reikocars.flat_battery");
+            return;
+        }
+        boolean held = !isWingHeld();
+        car.setOpenFlags(held ? car.openFlags() | WING_HELD : car.openFlags() & ~WING_HELD);
+        moveWing(held || car.roadSpeed() > WING_UP);
+        say(player, held ? "custom.reikocars.wing_held" : "custom.reikocars.wing_auto");
+    }
+
+    private void moveWing(boolean up) {
+        if (up != isOpen(Opens.WING)) {
+            set(Opens.WING, up);
+            noise(PartSlot.SPOILER, ModSounds.SERVO.get(), 0.4F, up ? 0.9F : 0.85F);
+        }
+    }
+
+    private boolean draw(double current) {
+        return car.draw(current);
+    }
+
+    private static void say(ServerPlayer player, String key) {
+        player.displayClientMessage(Component.translatable(key), true);
+    }
+
+    private void noise(PartSlot slot, SoundEvent sound, float volume, float pitch) {
+        Vec3 at = car.partPosition(slot);
+        car.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.NEUTRAL, volume, pitch);
+    }
+
+    /** Something's come off, or gone on: what's no longer there isn't open. */
+    void fit() {
+        for (Opens what : Opens.ALL) {
+            if ((car.openFlags() & 1 << what.ordinal()) != 0 && !has(what)) {
+                set(what, false);
+            }
+        }
+        if (!has(Opens.WING) && isWingHeld()) {
+            car.setOpenFlags(car.openFlags() & ~WING_HELD);
+        }
+    }
+
+    // ---- by itself, on the server ----
+
+    /** A tick in which it's gone {@code blocks}. */
+    void tick(double blocks) {
+        if (blocks > SLOW) {
+            for (int door = 0; door < 4; door++) { // the wind shuts them
+                if (isOpen(Opens.ALL[door])) {
+                    set(Opens.ALL[door], false);
+                    noise(PartSlot.DOORS.get(door), ModSounds.DOOR_SHUT.get(), 0.8F, 0.95F);
+                }
+            }
+        }
+        if (car.tickCount % 5 == 0 && has(Opens.LIGHT_L)) {
+            boolean running = car.isEngineRunning();
+            if (running != ran) {
+                lights = null;
+                ran = running;
+            }
+            dark = Headlights.isDark(car.level(), car.blockPosition().above(), dark);
+            moveLights(lights != null ? lights : running && (dark || RoadWeather.precipitation(car)));
+        }
+        if (has(Opens.WING) && !shown) {
+            boolean up = isOpen(Opens.WING);
+            if (!isWingHeld() && (up ? blocks < WING_DOWN && car.tickCount % 20 == 0 : blocks > WING_UP)) {
+                moveWing(!up);
+            }
+            // Slowing down hard, it stands on end.
+            double before = pace;
+            pace += (blocks - pace) * 0.35;
+            boolean hard = before - pace > 0.45 * car.stats().braking;
+            braking = hard && (pace > AIR_BRAKE || isOpen(Opens.FLAP)) ? Math.min(braking + 2, 9) : Math.max(0, braking - 1);
+            boolean flap = braking >= 4 && isOpen(Opens.WING) && pace > SLOW * 0.5;
+            if (flap != isOpen(Opens.FLAP)) {
+                set(Opens.FLAP, flap);
+            }
+        }
+    }
+
+    // ---- what comes of it ----
+
+    /** Whether the headlights are out where they light the road. */
+    boolean isLightUp() {
+        return !has(Opens.LIGHT_L) || isOpen(Opens.LIGHT_L);
+    }
+
+    /** Whether there's nothing over the seats right now. */
+    boolean isTopDown() {
+        CustomPart roof = car.build().part(PartSlot.ROOF);
+        return roof != null && roof.isConvertible() ? isOpen(Opens.TOP) : !car.build().isCovered();
+    }
+
+    /** How much of its downforce it has with its wing where that is: down on the trunk, it does next to nothing. */
+    double press(double downforce) {
+        if (!has(Opens.WING) || isOpen(Opens.WING)) {
+            return downforce;
+        }
+        return downforce - 0.75 * car.build().part(PartSlot.SPOILER).stat("press");
+    }
+
+    /** What a wing on end adds to the brakes, going {@code speed}. */
+    double brakes(double speed) {
+        return isOpen(Opens.FLAP) ? 0.3 * Math.min(1.0, speed * speed) : 0.0;
+    }
+
+    // ---- moving, on a client ----
+
+    void clientTick() {
+        passBy();
+        int flags = car.openFlags();
+        if (flags / WINK % 4 != winks) {
+            winks = flags / WINK % 4;
+            winking = seen ? 16 : 0;
+        }
+        winking = Math.max(0, winking - 1);
+        for (Opens what : Opens.ALL) {
+            int i = what.ordinal();
+            boolean open = isOpen(what);
+            if (what.isDoor()) {
+                open |= passing[i] > 0 && has(what);
+                passing[i] = Math.max(0, passing[i] - 1);
+            } else if (what == Opens.LIGHT_L && winking > 0) {
+                open = !open;
+            }
+            before[i] = now[i];
+            now[i] = Mth.approach(now[i], open ? 1.0F : 0.0F, seen ? rate(what) : 1.0F);
+            if (!seen) {
+                before[i] = now[i];
+            }
+        }
+        seen = true;
+    }
+
+    /** How much of the way each goes in a tick. */
+    private float rate(Opens what) {
+        return switch (what) {
+            case TOP -> {
+                CustomPart top = car.build().part(PartSlot.ROOF);
+                yield top == null ? 1.0F : 1.0F / (top.stat("folds") > 0.0F ? 72.0F : top.stat("flips") > 0.0F ? 50.0F : 24.0F);
+            }
+            case LIGHT_L, LIGHT_R -> 0.14F;
+            case WING -> 0.07F;
+            case FLAP -> 0.2F;
+            default -> 0.1F;
+        };
+    }
+
+    /** Opens doors for whoever's just got in or out. */
+    private void passBy() {
+        List<Entity> on = car.getPassengers();
+        for (Entity rider : on) {
+            if (!seated.containsKey(rider)) {
+                Opens door = door(car.seatOf(rider));
+                seated.put(rider, door);
+                pass(door);
+            }
+        }
+        if (seated.size() > on.size()) {
+            seated.entrySet().removeIf(sat -> {
+                if (on.contains(sat.getKey())) {
+                    return false;
+                }
+                pass(sat.getValue());
+                return true;
+            });
+        }
+        for (int door = 0; door < 4; door++) {
+            if (passing[door] == 1 && !isOpen(Opens.ALL[door]) && has(Opens.ALL[door])) {
+                clatter(door, ModSounds.DOOR_SHUT.get());
+            }
+        }
+    }
+
+    private void pass(@Nullable Opens door) {
+        if (!seen || door == null || !has(door) || Math.abs(car.displaySpeed()) > SLOW) {
+            return;
+        }
+        if (passing[door.ordinal()] == 0 && !isOpen(door)) {
+            clatter(door.ordinal(), ModSounds.DOOR_OPEN.get());
+        }
+        passing[door.ordinal()] = 17;
+    }
+
+    private void clatter(int door, SoundEvent sound) {
+        Vec3 at = car.partPosition(PartSlot.DOORS.get(door));
+        car.level().playLocalSound(at.x, at.y, at.z, sound, SoundSource.NEUTRAL, 0.5F, 1.0F, false);
+    }
+
+    /** The door by seat {@code seat}: those behind the front row share the back ones, if it has them. */
+    @Nullable
+    private Opens door(int seat) {
+        if (seat < 0) {
+            return null;
+        }
+        int side = seat % 2;
+        if (seat >= 2 && car.frame().has(PartSlot.DOOR_RL)) {
+            return side == 0 ? Opens.DOOR_RL : Opens.DOOR_RR;
+        }
+        return side == 0 ? Opens.DOOR_FL : Opens.DOOR_FR;
+    }
+
+    // ---- for pictures and tests ----
+
+    /** Opens or shuts {@code what} and holds it like that, whatever it'd do by itself. */
+    public void show(Opens what, boolean open) {
+        set(what, open);
+        lights = isOpen(Opens.LIGHT_L);
+        ran = car.isEngineRunning();
+        shown = true;
+    }
+}

@@ -106,7 +106,7 @@ public final class ReikoCarsClient {
     public static final KeyMapping WINCH = new KeyMapping("key.reikocars.winch", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, InputConstants.KEY_I, "key.categories.reikocars");
     public static final KeyMapping JET = new KeyMapping("key.reikocars.jet", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, InputConstants.KEY_U, "key.categories.reikocars");
+            InputConstants.Type.KEYSYM, InputConstants.KEY_APOSTROPHE, "key.categories.reikocars");
 
     public ReikoCarsClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
@@ -123,6 +123,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemDecorations);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
@@ -142,6 +143,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(GpsClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(GpsHud::onFrame);
         NeoForge.EVENT_BUS.addListener(GpsHud::onBossBar);
+        com.reiko.cars.badge.BadgeItem.hands = new com.reiko.cars.client.badge.BadgeHands();
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
@@ -304,9 +306,11 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
@@ -339,6 +343,8 @@ public final class ReikoCarsClient {
     private static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
+            ItemProperties.register(ModItems.BADGE.get(), ReikoCars.id("drawn"),
+                    (stack, level, entity, seed) -> com.reiko.cars.badge.BadgeItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.MACHINIST_BLANK.get(), ReikoCars.id("cut"),
                     (stack, level, entity, seed) -> com.reiko.cars.machining.BlankItem.progress(stack));
             for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
@@ -406,6 +412,7 @@ public final class ReikoCarsClient {
         LocalPlayer player = minecraft.player;
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
+        com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);

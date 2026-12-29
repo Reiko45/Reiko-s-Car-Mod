@@ -85,6 +85,13 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         consumer.addVertex(last, x, y, front);
     }
 
+    /** Where badges go on {@code car}, or null if it hasn't been drawn yet. */
+    @org.jetbrains.annotations.Nullable
+    public static com.reiko.cars.client.badge.BadgeSpots badgeSpots(CustomCar car) {
+        CustomLook look = CustomLook.ofIfTime(car.carType(), car.build(), car.frameRust());
+        return look == null ? null : look.badgeSpots();
+    }
+
     /** How a truck's add-ons are: its plow up or down, its hook and its strap on it unless they're in use, and its light bar lit. */
     private record Moving(CustomCar car, float partialTick) implements CustomCarModel.Moves {
         /** How far a plow leans back when it's up, in degrees. */
@@ -112,6 +119,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                 }
                 default -> true;
             };
+        }
+
+        @Override
+        public float open(com.reiko.cars.custom.Leaf.Opens what) {
+            return car.openings().of(what, partialTick);
         }
 
         /** (An amber one goes on and off.) */

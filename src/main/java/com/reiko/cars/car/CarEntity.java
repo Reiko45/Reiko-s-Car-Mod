@@ -127,6 +127,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Boolean> DATA_UNLICENSED = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_UPGRADES = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIVERY = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<com.reiko.cars.badge.Badges> DATA_BADGES = SynchedEntityData.defineId(CarEntity.class,
+            com.reiko.cars.registry.ModDataSerializers.BADGES);
     /** On a race or time trial: when the clock started (game time; -1 waiting to cross the line), 0 for none. */
     private static final EntityDataAccessor<Long> DATA_RACE_START = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
     /** On a race: lap, laps, checkpoint, checkpoints, place and racers, packed (see {@link com.reiko.cars.racing.RaceInfo}). */
@@ -296,6 +298,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_UNLICENSED, false);
         builder.define(DATA_UPGRADES, 0);
         builder.define(DATA_LIVERY, 0);
+        builder.define(DATA_BADGES, com.reiko.cars.badge.Badges.NONE);
         builder.define(DATA_RACE_START, 0L);
         builder.define(DATA_RACE_INFO, 0);
         builder.define(DATA_LADDER_START, -1L);
@@ -470,6 +473,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     public float hornPitch() {
         return type.hornPitch();
+    }
+
+    /** Whether its headlights are where they light the road: not while they're hidden in the nose. */
+    protected boolean showsHeadlights() {
+        return true;
     }
 
     /** Whether its riders sit in the open. */
@@ -709,6 +717,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     public void setLivery(com.reiko.cars.tuning.Livery livery) {
         entityData.set(DATA_LIVERY, livery.pack());
+    }
+
+    /** Its owner's own badges: on its grille, its wheels and its plates. */
+    public com.reiko.cars.badge.Badges badges() {
+        return entityData.get(DATA_BADGES);
+    }
+
+    public void setBadges(com.reiko.cars.badge.Badges badges) {
+        entityData.set(DATA_BADGES, badges);
     }
 
     /** When its race clock started (game time), -1 waiting at the line, or 0 if it isn't racing. */
@@ -1603,6 +1620,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (held.getItem() instanceof com.reiko.cars.badge.BadgeItem) {
+            return com.reiko.cars.badge.BadgeItem.useOn(this, player, hand);
+        }
         InteractionResult keyed = CarKeys.useOn(this, player, hand);
         if (keyed != null) {
             return keyed;
@@ -1816,6 +1836,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     // ---- passengers ----
+
+    /** Which seat {@code rider}'s in, from 0 for the driver's, or -1 for none (as a trailer hasn't). */
+    public int seatOf(Entity rider) {
+        return riders().indexOf(rider);
+    }
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
     private List<Entity> riders() {
@@ -2906,6 +2931,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!livery().isPlain()) {
             stack.set(ModDataComponents.LIVERY.get(), livery());
         }
+        if (!badges().isNone()) {
+            stack.set(ModDataComponents.BADGES.get(), badges());
+        }
         if (dirt() > 0.0F) {
             stack.set(ModDataComponents.DIRT.get(), dirt()); // and its dirt
         }
@@ -2977,6 +3005,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (entityData.get(DATA_LIVERY) != 0) {
             tag.putInt("Livery", entityData.get(DATA_LIVERY));
         }
+        if (!badges().isNone()) {
+            com.reiko.cars.badge.Badges.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, badges()).ifSuccess(saved -> tag.put("Badges", saved));
+        }
         if (dirt() > 0.0F) {
             tag.putFloat("Dirt", dirt());
         }
@@ -3040,6 +3071,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setPlate(tag.getString("Plate"));
         entityData.set(DATA_UPGRADES, tag.getInt("Upgrades"));
         entityData.set(DATA_LIVERY, tag.getInt("Livery"));
+        setBadges(tag.contains("Badges") ? com.reiko.cars.badge.Badges.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Badges")).result()
+                .orElse(com.reiko.cars.badge.Badges.NONE) : com.reiko.cars.badge.Badges.NONE);
         setDirt(tag.getFloat("Dirt"));
         setSnow(tag.getFloat("Snow"));
         if (type.isFireTruck()) {

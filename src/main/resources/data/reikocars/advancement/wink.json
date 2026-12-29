@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:lights_popup"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wink.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wink.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wink": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "wink"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wink"
+    ]
+  ]
+}

@@ -8,6 +8,8 @@ Each part is described in custom_*.py: a function of the module it goes on (a fr
 frame) that returns a Model. A part has these bones: `body` (the paintwork, tinted), `trim`, `lights`, `signal_l` and
 `signal_r`, as a whole vehicle has, and `up_paint`, `up_trim` and `up_lights` for what's only there under a roof (window
 glass, rear pillars); and `move` and `move_paint` for the piece of it that moves in use (a ramp, a jack's leg, a plow's blade).
+What opens about a hinge is on `leaf_paint`, `leaf_trim` and `leaf_lights`, and what turns on that again on `tip_paint` and
+`tip_trim`: how they go is for com.reiko.cars.custom.Leaves to say.
 It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which the game puts together
 into one model and one texture for each car (client/custom/CustomLook.java).
 """
@@ -32,10 +34,11 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_engine", "custom_trailers", "custom_addons", "custom_wild",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_engine", "custom_trailers", "custom_addons", "custom_wild",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
-BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint")  # numbered in this order in the files
+BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
+         "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim")  # numbered in this order in the files
 UPPER = ("up_paint", "up_trim", "up_lights")
 
 
@@ -45,6 +48,11 @@ class Part(kit.Model):
 
     def __init__(self, id):
         super().__init__(id, id)
+
+    def _group(self, c):
+        """(What opens throws no shadow on the car, nor hides any of it: it isn't always there.)"""
+        name = c.bone.top().name
+        return name[:4] if name[:4] in ("leaf", "tip_") else super()._group(c)
 
     def finish(self, rays=32, cull=True, reach=9.0, strength=0.62):
         kit.MIRROR = True
@@ -254,7 +262,7 @@ def assemble(frame, parts, known, rays=12, skip=(), up=lambda slot: 0.0):
     if "door" in parts:
         v = parts.pop("door")
         parts |= {k: v for k in ("door_fl", "door_fr", "door_rl", "door_rr")}
-    opened = parts.get("roof") in ("roof_open", "roof_targa", None)
+    opened = parts.get("roof") in ("roof_open", "roof_targa", "roof_folding", "roof_flip", None)
     cache = {}
     for slot, id in parts.items():
         if slot in ("intake", "boost", "ignition", "alternator", "transmission"):

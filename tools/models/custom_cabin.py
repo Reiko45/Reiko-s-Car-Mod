@@ -386,9 +386,9 @@ def door_retro(m, d):
 
 # ---------------------------------------------------------------- roofs: from the windshield's top to the bulkhead
 
-def roof_skin(m, c, mat=None, bone="body", cut=None, liner=None, lift=0.0, edge=1.4, name="roof"):
+def roof_skin(m, c, mat=None, bone="body", cut=None, liner=None, lift=0.0, edge=1.4, name="roof", end=None):
     s = c.size
-    z0, z1 = c.head[0], c.len
+    z0, z1 = c.head[0], c.len if end is None else end
     ze = z0 + 2.2
     n = max(1, math.ceil((z1 - ze) / 12))
     zs = [ze + (z1 - ze) * i / n for i in range(n + 1)]
@@ -435,16 +435,17 @@ def roof_ribbed(m, c):
             m.box("body", q * s.xr * x - 0.5, s.roof - 0.1, c.head[0] + 3.0, q * s.xr * x + 0.5, s.roof + 0.4, c.len - 0.8, M.paint_edged, name="roof_rib", split=14)
 
 
-def pane(m, c, x0, x1, z0, z1, mat, name="roof_glass"):
+def pane(m, c, x0, x1, z0, z1, mat, name="roof_glass", bone="trim"):
     s = c.size
-    m.panel("trim", [(x0, s.roof - 0.12, z0), (x1, s.roof - 0.12, z0), (x1, s.roof - 0.12, z1), (x0, s.roof - 0.12, z1)], mat, out=(0, 1, 0), name=name)
+    m.panel(bone, [(x0, s.roof - 0.12, z0), (x1, s.roof - 0.12, z0), (x1, s.roof - 0.12, z1), (x0, s.roof - 0.12, z1)], mat, out=(0, 1, 0), name=name)
 
 
 def roof_sunroof(m, c):
+    """(The pane slides: it's on a leaf bone, which Leaves.java moves.)"""
     s = c.size
     w, z0, z1 = s.xr - 4.6, c.head[0] + 3.4, min(c.head[0] + 9.4, c.len - 1.4)
     roof_skin(m, c, cut=lambda F: (np.abs(F.x) > w) | (F.z < z0) | (F.z > z1))
-    pane(m, c, -w, w, z0, z1, M.glass((38, 46, 56), 130, seal=0.5), "sunroof")
+    pane(m, c, -w, w, z0, z1, M.glass((38, 46, 56), 130, seal=0.5), "sunroof", "leaf_trim")
     m.box("trim", -w - 0.2, s.roof - 0.05, z0 - 0.4, w + 0.2, s.roof + 0.55, z0 + 0.1, M.glass((30, 34, 40), 200, seal=0), rot=(-12, 0, 0), name="wind_deflector")
     drip(m, c)
 

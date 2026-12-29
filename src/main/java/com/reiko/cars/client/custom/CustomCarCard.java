@@ -79,7 +79,7 @@ public final class CustomCarCard {
         }
     }
 
-    static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+    public static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
         graphics.fill(x, y, x + width, y + height, 0xFF000000);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFFFFFFF);
         graphics.fill(x + 3, y + 3, x + width - 1, y + height - 1, 0xFF555555);
