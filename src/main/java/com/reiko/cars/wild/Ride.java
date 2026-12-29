@@ -49,7 +49,7 @@ public final class Ride {
             double t = car.tickCount + car.getId() * 7;
             double fast = Mth.clamp(speed / Math.max(0.05, car.stats().wild.swims), -1.0, 1.2);
             swing(0, 0.025 * Math.sin(t * 0.09), 0.12, 0.8);
-            swing(1, 3.6 * fast + 130.0 * (speed - lastSpeed) + 0.9 * Math.sin(t * 0.071), 0.08, 0.82);
+            swing(1, 3.6 * fast + 90.0 * (speed - lastSpeed) + 0.9 * Math.sin(t * 0.071), 0.08, 0.82);
             swing(2, -Mth.wrapDegrees(car.getYRot() - car.yRotO) * -1.6 + 1.1 * Math.sin(t * 0.053 + 1.0), 0.08, 0.82);
             lastSpeed = speed;
             return;
@@ -91,8 +91,18 @@ public final class Ride {
         double left = (under[0] + under[2]) / 2.0;
         double right = (under[1] + under[3]) / 2.0;
         swing(0, Mth.clamp((front + back) / 2.0 - car.getY(), -1.2, 0.6), 0.34, 0.5);
-        swing(1, Mth.clamp(Math.toDegrees(Math.atan2(front - back, spread[0])), -STEEPEST, STEEPEST), 0.2, 0.66);
+        swing(1, Mth.clamp(Math.toDegrees(Math.atan2(front - back, spread[0])), -STEEPEST, STEEPEST), 0.27, 0.64);
         swing(2, Mth.clamp(Math.toDegrees(Math.atan2(left - right, spread[1])), -STEEPEST, STEEPEST), 0.2, 0.62);
+        // Springs are slow to it, but wheels don't go through what they're standing on.
+        double tilt = Math.tan(Math.toRadians(now[1])) * spread[0] / 2.0;
+        double frontIn = front - (car.getY() + now[0] + tilt) - 0.12;
+        double backIn = back - (car.getY() + now[0] - tilt) - 0.12;
+        if (frontIn > 0.0 || backIn > 0.0) {
+            double a = Math.max(0.0, frontIn) * 0.7;
+            double b = Math.max(0.0, backIn) * 0.7;
+            now[0] += (a + b) / 2.0;
+            now[1] = Mth.clamp(now[1] + Math.toDegrees(Math.atan2(a - b, spread[0])), -STEEPEST, STEEPEST);
+        }
         now[0] = Mth.clamp(now[0], -1.7, 1.0);
     }
 

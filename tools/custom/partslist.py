@@ -657,7 +657,7 @@ KINDS = {
     "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),
     "top": ("trailer_top", "Trailer Tops"), "tongue": ("tongue", "Tongue Extras"), "tlight": ("trailer_lights", "Trailer Lights"),
     "winch": ("winch", "Winches"), "plow": ("plow", "Snow Plows"), "tow": ("tow_gear", "Tow Gear"), "lightbar": ("light_bar", "Working Light Bars"),
-    "rollers": ("rollers", "Track Frames"), "track": ("track", "Tracks"), "hull": ("hull", "Hulls and Floats"), "waterdrive": ("water_drive", "Propellers and Water Jets"),
+    "rollers": ("rollers", "Track Frames"), "track": ("track", "Tracks"), "hull": ("hull", "Hulls and Floats"), "waterdrive": ("water_drive", "Water Drives"),
     "jet": ("jet", "Jet Engines"),
 }
 

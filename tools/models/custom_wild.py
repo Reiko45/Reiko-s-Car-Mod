@@ -320,7 +320,10 @@ def hull_boat(m, f):
     bow = [(n - 9.6, 0.25, y + 4.2, y + 5.0), (n - 8.0, w * 0.36, y + 1.8, y + 4.4), (n - 5.4, w * 0.70, y - 0.2, y + 3.3), (n - 2.4, w * 0.94, base + 0.6, y + 2.0), (n + 0.6, w, base + 0.1, y + 1.0),
            (n + 3.4, min(w, x + 1.5), base, y + 0.6)]
     sec = [(z, [(0, lo), (r * 0.62, lo + 0.25 * (hi - lo)), (r, hi - 0.35), (r, hi), (0, hi + 0.1)]) for z, r, lo, hi in bow]
-    m.loft("body", sec, [PAINT, PAINT, M.flat((236, 234, 226), 0.04), M.planks((150, 108, 64), 2.0)], name="bow", tol=0.4)
+    m.loft("body", sec, [PAINT, PAINT, M.flat((236, 234, 226), 0.04), PAINT], name="bow", tol=0.4)
+    # Its deck, of wood: a color of its own, whatever the car's is.
+    deck = [(z, [(0, hi - 0.1), (max(0.1, r - 0.45), hi - 0.1), (max(0.1, r - 0.45), hi + 0.16), (0, hi + 0.26)]) for z, r, lo, hi in bow]
+    m.loft("trim", deck, [None, M.flat((150, 106, 62), 0.05), M.planks((186, 138, 86), 2.0), None], name="bow_deck", tol=0.4, out=(0, 1, 0))
     m.rod("trim", (0, bow[0][2] - 0.3, bow[0][0] - 0.3), (0, bow[3][2], bow[3][0]), 0.32, M.chrome, "stem")
     # The bottom, keel and all.
     m.box("body", -x, base, n + 3.2, x, y - 0.1, t - 1.0, EDGED, name="hull_tub", split=15)

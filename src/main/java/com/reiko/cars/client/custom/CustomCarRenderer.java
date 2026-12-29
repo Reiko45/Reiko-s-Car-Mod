@@ -56,12 +56,16 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             if (car.build().has(PartSlot.JET)) {
                 JetFlame.draw(car, partialTick, poseStack, buffers);
             }
-            if (car.afloat().isAfloat()) {
-                keepDry(car, poseStack, buffers);
-            }
             poseStack.popPose();
         }
         poseStack.popPose();
+        if (look != null && car.afloat().isAfloat()) {
+            // (As level as the water is, however the car lies in it.)
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+            keepDry(car, poseStack, buffers);
+            poseStack.popPose();
+        }
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         AddOnLines.draw(car, partialTick, poseStack, buffers);
     }
@@ -70,10 +74,10 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     private static void keepDry(CustomCar car, PoseStack pose, MultiBufferSource buffers) {
         FrameKind frame = car.frame();
         VertexConsumer consumer = buffers.getBuffer(RenderType.waterMask());
-        float x = (frame.width / 2.0F - 0.8F) / 16.0F;
-        float front = (frame.nose + 2.0F) / 16.0F;
-        float back = (frame.tail - 2.0F) / 16.0F;
-        float y = (float) Math.max(frame.floor + 2.0F, car.stats().wild.draft * 16.0 + 2.0) / 16.0F;
+        float x = (frame.width - 1.6F) / 16.0F;
+        float front = (frame.cowl - 3.0F) / 16.0F;
+        float back = (frame.tail - 3.0F) / 16.0F;
+        float y = (float) car.stats().wild.draft + 1.2F / 16.0F;
         PoseStack.Pose last = pose.last();
         consumer.addVertex(last, -x, y, front);
         consumer.addVertex(last, -x, y, back);

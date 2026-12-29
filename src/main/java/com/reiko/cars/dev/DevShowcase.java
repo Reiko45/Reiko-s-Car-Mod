@@ -224,6 +224,8 @@ public final class DevShowcase {
             trailersScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("addons")) {
             addOnsScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("wild")) {
+            wildScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
@@ -2315,6 +2317,337 @@ public final class DevShowcase {
             t += 100;
         }
         at(t + 5, mc -> mc.stop());
+    }
+
+    // ---- monster trucks, tracks, hulls and jets: ./gradlew runClient -Pshowcase=wild[:looks,near,mixes,crush,tracks,swim,jet,bench] ----
+
+    /** Parts the finished ones haven't got: frame, paint and what's added. */
+    private static final List<Styled> WILDER = List.of(
+            new Styled("monster_van", CarType.MONSTER_FRAME, 0xC2262D, "front_boxy rear_panel roofext_rack"),
+            new Styled("pontoons", CarType.OFF_ROAD_FRAME, 0xE0B030, "hull_pontoons waterdrive_outboard tire_paddle"),
+            new Styled("collar", CarType.PICKUP_FRAME, 0x3A4048, "hull_collar waterdrive_jet"),
+            new Styled("prop", CarType.COMPACT_FRAME, 0x6AA84F, "hull_boat waterdrive_prop"),
+            new Styled("pulse", CarType.PICKUP_FRAME, 0x8C5A2B, "jet_pulse"),
+            new Styled("turbojet", CarType.CRUISER_FRAME, 0x1E1F24, "jet_turbojet"),
+            new Styled("twin", CarType.HAULER_FRAME, 0xE8E6DF, "jet_twin"),
+            new Styled("turbofan", CarType.VAN_FRAME, 0xD9601A, "jet_turbofan"));
+
+    private static com.reiko.cars.custom.CustomCar wild(ServerLevel level, String id, double x, double z, float yaw) {
+        com.reiko.cars.custom.Examples.Wild wild = com.reiko.cars.custom.Examples.wild(id);
+        com.reiko.cars.custom.CustomCar car = custom(level, wild.type(), wild.build(), x, z, yaw);
+        car.setColor(wild.color());
+        return car;
+    }
+
+    private static com.reiko.cars.custom.CustomCar monster(ServerLevel level, double x, double z) {
+        return custom(level, CarType.MONSTER_FRAME, com.reiko.cars.custom.Examples.of(CarType.MONSTER_FRAME), x, z, 0.0F);
+    }
+
+    /** Gets the player in {@code car}, its engine running. */
+    private static void drive(ServerPlayer player, com.reiko.cars.custom.CustomCar car) {
+        player.stopRiding();
+        car.setOwner(player);
+        car.setFuel(car.tankCapacity());
+        player.startRiding(car, true);
+    }
+
+    private static void wildScript(List<String> only) {
+        List<String> ids = new ArrayList<>(List.of("monster"));
+        com.reiko.cars.custom.Examples.wild().forEach(each -> ids.add(each.id()));
+        java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 14.0, (i / 4) * 16.0};
+        com.reiko.cars.custom.CustomCar[] car = new com.reiko.cars.custom.CustomCar[2];
+        CarEntity[] flat = new CarEntity[4];
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+            });
+        });
+        int t = 25;
+        if (only.isEmpty() || only.contains("looks") || only.contains("near")) {
+            at(t, mc -> server(mc, player -> {
+                for (int i = 0; i < ids.size(); i++) {
+                    double[] at = place.apply(i);
+                    if (i == 0) {
+                        monster(player.serverLevel(), at[0], at[1]);
+                    } else {
+                        wild(player.serverLevel(), ids.get(i), at[0], at[1], 0.0F);
+                    }
+                }
+            }));
+            t += 45;
+            for (String view : List.of("1front", "2rear", "3near", "4under")) {
+                if (!only.isEmpty() && !only.contains(view.charAt(0) < '3' ? "looks" : "near")) {
+                    continue;
+                }
+                for (int i = 0; i < ids.size(); i++) {
+                    double[] at = place.apply(i);
+                    CarType type = i == 0 ? CarType.MONSTER_FRAME : com.reiko.cars.custom.Examples.wild(ids.get(i)).type();
+                    double far = type.length * (i == 0 ? 1.15 : 0.95);
+                    int n = i;
+                    at(t, mc -> {
+                        switch (view) {
+                            case "1front" -> aim(mc, at[0], n == 0 ? -58.5 : -59.0, at[1] + 0.4, far * 0.6, far * 0.36, far * 0.82);
+                            case "2rear" -> aim(mc, at[0], n == 0 ? -58.5 : -59.0, at[1] - 0.4, far * 0.6, far * 0.36, -far * 0.82);
+                            case "3near" -> aim(mc, at[0] + 0.8, -59.5, at[1] - 0.6, far * 0.55, 0.5, -0.4);
+                            default -> aim(mc, at[0], -59.3, at[1] - type.length * 0.4, far * 0.2, 0.1, -far * 0.5);
+                        }
+                    });
+                    at(t + FLEET_SPAN + 4, mc -> shot(mc, "wild_" + ids.get(n) + "_" + view));
+                    t += FLEET_SPAN + 5;
+                }
+            }
+        }
+        if (only.isEmpty() || only.contains("mixes")) {
+            at(t, mc -> server(mc, player -> {
+                for (int i = 0; i < WILDER.size(); i++) {
+                    com.reiko.cars.custom.CustomCar mix = custom(player.serverLevel(), WILDER.get(i).type, WILDER.get(i).build(), 100.0 + place.apply(i)[0], place.apply(i)[1], 0.0F);
+                    mix.setColor(WILDER.get(i).color);
+                }
+                player.teleportTo(player.serverLevel(), 100.0, -55.0, -10.0, 0.0F, 20.0F);
+            }));
+            t += 40;
+            for (int side : new int[] {1, -1}) {
+                for (int i = 0; i < WILDER.size(); i++) {
+                    Styled mix = WILDER.get(i);
+                    double[] at = place.apply(i);
+                    double far = mix.type.length;
+                    at(t, mc -> aim(mc, 100.0 + at[0], -58.9, at[1] + side * 0.4, far * 0.6, far * 0.36, side * far * 0.82));
+                    at(t + FLEET_SPAN + 4, mc -> shot(mc, "wild_mix_" + mix.name + (side > 0 ? "_1front" : "_2rear")));
+                    t += FLEET_SPAN + 5;
+                }
+            }
+        }
+        if (only.isEmpty() || only.contains("crush")) {
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                car[0] = monster(level, 200.0, 0.0);
+                List<CarType> under = List.of(CarType.SEDAN, CarType.HATCHBACK, CarType.SPORTS_CAR, CarType.SEDAN);
+                for (int i = 0; i < 4; i++) {
+                    flat[i] = ModEntities.car(under.get(i)).create(level);
+                    // (Side by side across its way, and one along it to begin with.)
+                    flat[i].moveTo(200.0, -60.0, i == 0 ? 14.0 : 18.5 + i * 2.6, i == 0 ? 0.0F : 90.0F, 0.0F);
+                    level.addFreshEntity(flat[i]);
+                }
+                drive(player, car[0]);
+            }));
+            at(t + 20, mc -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                look(mc, 75.0F, 12.0F);
+            });
+            at(t + 30, mc -> mc.options.keyUp.setDown(true));
+            // It comes up on them on its own time: a picture whenever it's got to where one's wanted.
+            for (int i = 0; i < 46; i++) {
+                int n = i;
+                at(t + 40 + i * 2, mc -> {
+                    if (mc.player.getVehicle() != null && mc.player.getVehicle().getZ() > 9.0 && mc.player.getVehicle().getZ() < 34.0) {
+                        shot(mc, "wild_crush_1side" + String.format("%02d", n));
+                    }
+                    if (mc.player.getVehicle() != null && mc.player.getVehicle().getZ() > 30.0) {
+                        mc.options.keyUp.setDown(false);
+                        mc.options.keyJump.setDown(true);
+                    }
+                });
+            }
+            at(t + 140, mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.keyJump.setDown(false);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, ServerPlayer::stopRiding);
+            });
+            at(t + 145, mc -> aim(mc, 200.0, -59.4, 14.0, 4.2, 2.2, -3.6));
+            at(t + 158, mc -> shot(mc, "wild_crush_2after"));
+            at(t + 159, mc -> aim(mc, 200.0, -59.4, 23.6, 5.4, 3.4, -5.4));
+            at(t + 172, mc -> shot(mc, "wild_crush_3after"));
+            // Down on one out of the air, and left standing on it.
+            at(t + 173, mc -> server(mc, player -> {
+                car[1] = monster(player.serverLevel(), 230.0, 0.6);
+                flat[0] = ModEntities.car(CarType.SEDAN).create(player.serverLevel());
+                flat[0].moveTo(230.0, -60.0, 0.0, 90.0F, 0.0F);
+                car[1].setPos(230.0, -55.0, 0.6);
+                player.serverLevel().addFreshEntity(flat[0]);
+            }));
+            at(t + 174, mc -> aim(mc, 230.0, -58.8, 0.0, 5.6, 1.6, 4.4));
+            for (int i = 0; i < 4; i++) {
+                int n = i;
+                at(t + 182 + i * 4, mc -> shot(mc, "wild_crush_4land" + n));
+            }
+            at(t + 215, mc -> shot(mc, "wild_crush_5stands"));
+            t += 218;
+        }
+        if (only.isEmpty() || only.contains("tracks")) {
+            int i = 0;
+            for (String id : List.of("tank", "half_track", "snow_cat")) {
+                double x = 300.0 + 30.0 * i++;
+                at(t, mc -> server(mc, player -> {
+                    ServerLevel level = player.serverLevel();
+                    if (id.equals("snow_cat")) {
+                        for (BlockPos at : BlockPos.betweenClosed((int) x - 12, -60, -6, (int) x + 12, -60, 40)) {
+                            level.setBlock(at, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 2), 2);
+                        }
+                    } else {
+                        // Rough ground: a step up of one, then down again.
+                        for (BlockPos at : BlockPos.betweenClosed((int) x - 4, -60, 14, (int) x + 4, -60, 17)) {
+                            level.setBlock(at, Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                        }
+                    }
+                    car[0] = wild(level, id, x, 0.0, 0.0F);
+                    drive(player, car[0]);
+                }));
+                at(t + 20, mc -> {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    look(mc, 75.0F, 12.0F);
+                    mc.options.keyUp.setDown(true);
+                });
+                for (int n = 0; n < 12; n++) {
+                    int shot = n;
+                    at(t + 34 + n * 4, mc -> shot(mc, "wild_" + id + "_5drive" + String.format("%02d", shot)));
+                }
+                at(t + 82, mc -> {
+                    mc.options.keyUp.setDown(false);
+                    mc.options.keyJump.setDown(true);
+                });
+                at(t + 100, mc -> {
+                    mc.options.keyJump.setDown(false);
+                    mc.options.keyLeft.setDown(true);
+                });
+                at(t + 104, mc -> shot(mc, "wild_" + id + "_6turn0"));
+                at(t + 112, mc -> shot(mc, "wild_" + id + "_6turn1"));
+                at(t + 113, mc -> mc.options.keyLeft.setDown(false));
+                t += 116;
+            }
+        }
+        if (only.isEmpty() || only.contains("swim")) {
+            int i = 0;
+            for (String id : List.of("amphibian", "paddle_wagon")) {
+                double x = 420.0 + 40.0 * i++;
+                at(t, mc -> server(mc, player -> {
+                    ServerLevel level = player.serverLevel();
+                    // A pond three deep with a slope down into it.
+                    for (int z = 8; z <= 46; z++) {
+                        int down = Math.min(3, (z - 6) / 2);
+                        for (BlockPos at : BlockPos.betweenClosed((int) x - 12, -60 - down, z, (int) x + 12, -61, z)) {
+                            level.setBlock(at, Blocks.WATER.defaultBlockState(), 2);
+                        }
+                    }
+                    car[0] = wild(level, id, x, 0.0, 0.0F);
+                    drive(player, car[0]);
+                }));
+                at(t + 20, mc -> {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    look(mc, 60.0F, 14.0F);
+                    mc.options.keyUp.setDown(true);
+                });
+                for (int n = 0; n < 9; n++) {
+                    int shot = n;
+                    at(t + 34 + n * 7, mc -> shot(mc, "wild_" + id + "_7swim" + shot));
+                }
+                at(t + 98, mc -> {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    look(mc, 0.0F, 10.0F);
+                });
+                at(t + 102, mc -> shot(mc, "wild_" + id + "_8inside"));
+                at(t + 103, mc -> look(mc, -60.0F, 50.0F));
+                at(t + 106, mc -> shot(mc, "wild_" + id + "_8inside_down"));
+                at(t + 107, mc -> {
+                    mc.options.keyUp.setDown(false);
+                    server(mc, player -> {
+                        player.stopRiding();
+                        player.teleportTo(player.serverLevel(), x + 5.0, -58.0, player.getZ() - 5.0, 0.0F, 20.0F);
+                    });
+                });
+                at(t + 112, mc -> aim(mc, car[0].getX(), -60.4, car[0].getZ() - 0.4, 4.0, 1.8, -4.6));
+                at(t + 126, mc -> shot(mc, "wild_" + id + "_9still"));
+                t += 128;
+            }
+        }
+        if (only.isEmpty() || only.contains("jet")) {
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setDayTime(12800);
+                car[0] = wild(player.serverLevel(), "jet_car", 540.0, 0.0, 0.0F);
+                drive(player, car[0]);
+            }));
+            at(t + 20, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                look(mc, 40.0F, 10.0F);
+                press(mc, com.reiko.cars.client.ReikoCarsClient.JET, true);
+            });
+            at(t + 22, mc -> press(mc, com.reiko.cars.client.ReikoCarsClient.JET, false));
+            at(t + 45, mc -> shot(mc, "wild_jet_1lit"));
+            at(t + 80, mc -> shot(mc, "wild_jet_2spooled"));
+            at(t + 81, mc -> mc.options.keyUp.setDown(true));
+            for (int n = 0; n < 4; n++) {
+                int shot = n;
+                at(t + 90 + n * 9, mc -> shot(mc, "wild_jet_3push" + shot));
+            }
+            at(t + 118, mc -> look(mc, 0.0F, 10.0F));
+            at(t + 124, mc -> shot(mc, "wild_jet_4behind"));
+            at(t + 125, mc -> look(mc, 150.0F, 8.0F));
+            at(t + 131, mc -> shot(mc, "wild_jet_5front"));
+            at(t + 132, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                look(mc, 0.0F, 5.0F);
+            });
+            at(t + 140, mc -> shot(mc, "wild_jet_6inside"));
+            at(t + 141, mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.hideGui = true;
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.serverLevel().setDayTime(14000);
+                    player.teleportTo(player.serverLevel(), 700.0, -55.0, -10.0, 0.0F, 20.0F);
+                    // The other kinds, side by side at night, lit.
+                    int k = 0;
+                    for (Styled mix : WILDER.subList(4, 8)) {
+                        com.reiko.cars.custom.CustomCar other = custom(player.serverLevel(), mix.type, mix.build(), 700.0 + 12.0 * k++, 0.0, 0.0F);
+                        other.setColor(mix.color);
+                    }
+                });
+            });
+            // (Nobody's in them, so it's only here that they're lit.)
+            at(t + 170, mc -> mc.level.getEntitiesOfClass(com.reiko.cars.custom.CustomCar.class, mc.player.getBoundingBox().inflate(80.0)).forEach(each -> {
+                each.setJet(true);
+                each.pushJet(true);
+            }));
+            for (int k = 0; k < 4; k++) {
+                int n = k;
+                at(t + 200 + 14 * k, mc -> aim(mc, 700.0 + 12.0 * n, -59.0, -2.6, 4.0, 1.6, -4.0));
+                at(t + 212 + 14 * k, mc -> shot(mc, "wild_jet_7" + WILDER.get(4 + n).name));
+            }
+            t += 260;
+        }
+        if (only.isEmpty() || only.contains("bench")) {
+            BlockPos bench = new BlockPos(0, -60, 60);
+            at(t, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.serverLevel().setDayTime(5000);
+                    player.serverLevel().setBlockAndUpdate(bench, ModBlocks.PARTS_BENCH.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 64));
+                });
+            });
+            at(t + 5, mc -> aim(mc, 0.5, -59.4, 60.5, 0.0, 0.6, 2.4));
+            at(t + 25, mc -> press(mc, mc.options.keyUse, true));
+            at(t + 27, mc -> press(mc, mc.options.keyUse, false));
+            t += 35;
+            for (String id : List.of("monster_frame", "suspension_monster", "tire_monster", "rollers_tank", "track_steel", "hull_boat", "waterdrive_paddle", "jet_twin")) {
+                com.reiko.cars.custom.PartKind.Group page = id.endsWith("_frame") ? com.reiko.cars.custom.PartKind.Group.FRAMES
+                        : com.reiko.cars.custom.CustomParts.get(id).group();
+                at(t, mc -> {
+                    hover(mc, 4.0, 4.0);
+                    showPart(mc, id, page, com.reiko.cars.custom.Grade.STOCK);
+                });
+                at(t + 12, mc -> shot(mc, "wild_bench_" + id));
+                t += 14;
+            }
+        }
+        at(t + 5, Minecraft::stop);
     }
 
     // ---- winches, plows, tow gear and light bars: ./gradlew runClient -Pshowcase=addons[:looks,winch,plow,tow,night] ----

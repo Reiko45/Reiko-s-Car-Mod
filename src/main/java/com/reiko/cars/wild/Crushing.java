@@ -146,13 +146,19 @@ public final class Crushing {
         return ground;
     }
 
-    /** The heights under all four; the cars near it are looked up. */
+    /** The heights under all four, as big round as it is there: up a step a little before it's at it. The cars near it are looked up. */
     double[] under() {
         List<CarEntity> cars = truck.stats().wild.crush > 0.0 ? near() : List.of();
         double climbs = climbs();
         double[] out = new double[4];
         for (int i = 0; i < 4; i++) {
             out[i] = under(i, cars, climbs);
+            double[] at = foot(i);
+            for (int way = -1; way <= 1; way += 2) {
+                double ground = Ground.under(truck.level(), at[0] + truck.forward().x * 0.4 * way, at[1] + truck.forward().z * 0.4 * way,
+                        truck.getY() + truck.maxUpStep() + 0.05, truck.getY() - 2.6) - 0.15;
+                out[i] = Double.isNaN(out[i]) || ground > out[i] ? ground : out[i];
+            }
         }
         return out;
     }
