@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:unstuck",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_crawler"
+    },
+    "title": {
+      "translate": "advancements.reikocars.crawled.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.crawled.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crawled": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "crawled",
+        "min": 1.4
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crawled"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

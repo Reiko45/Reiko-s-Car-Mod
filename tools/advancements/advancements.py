@@ -27,6 +27,14 @@ ADVANCEMENTS = [
     ('drift_king', 'side_to_side', 'minecraft:golden_helmet', 'Drift King', 'Score 20,000 in one drift', 'drift', 20000, 'challenge', 100),
     ('doughnuts', 'sideways', 'reikocars:tire_sport', 'Fresh Doughnuts', 'Spin a car round on the spot three times over', 'doughnuts', 0, 'task', 0),
 
+    # Off the road
+    ('stuck', 'root', 'reikocars:deep_mud', 'Stick in the Mud', 'Get a car well and truly stuck', 'stuck', 0, 'task', 0),
+    ('unstuck', 'stuck', 'reikocars:tire_mud', 'Out Again', 'Get a car that was stuck back on its way', 'unstuck', 0, 'task', 0),
+    ('boards', 'stuck', 'reikocars:traction_board', 'Get on Board', 'Put Traction Boards under the wheels of a stuck car', 'boards', 0, 'task', 0),
+    ('aired_down', 'stuck', 'reikocars:tire_gauge', 'Aired Down', 'Drive 100 blocks off the road on soft tires', 'aired_down', 0, 'task', 0),
+    ('off_the_rim', 'aired_down', 'reikocars:foot_pump', 'Off the Rim', 'Turn too hard on tires that are nearly flat', 'off_the_rim', 0, 'task', 0),
+    ('crawled', 'unstuck', 'reikocars:tire_crawler', 'Rock Crawler', 'Crawl up a ledge a block and a half tall', 'crawled', 1.4, 'goal', 50),
+
     # Fuel
     ('fill_up', 'root', 'reikocars:gas_pump', "Fill 'Er Up", 'Fill up a car at a gas or diesel pump', 'fuel', 0, 'task', 0),
     ('plugged_in', 'fill_up', 'reikocars:charging_station', 'Plugged In', 'Charge an electric car at a charging station', 'charge', 0, 'task', 0),

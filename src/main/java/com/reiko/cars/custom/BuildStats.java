@@ -79,6 +79,8 @@ public final class BuildStats {
     public final double charging;
     /** Ticks of nitrous in a full bottle. */
     public final int nitrous;
+    /** Whether there's a compressor in it that'll do its tires too: air suspension has one, and so have air lockers. */
+    public final boolean airOnBoard;
     /** How many gears its box has, whoever shifts them: 1 in one with a belt. */
     public final int ratios;
     /** The gears its driver can shift for themselves (0 in one that only shifts itself), and whether it's a sequential box. */
@@ -235,6 +237,7 @@ public final class BuildStats {
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0);
         this.charging = good(build, PartSlot.ALTERNATOR, "charge") * 2.2 - draw;
+        this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;
         this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
 
         // ---- the rest ----

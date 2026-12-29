@@ -674,8 +674,8 @@ public final class CustomLook {
     }
 
     /** How the car it's about to draw is sitting on its suspension. */
-    void sit(com.reiko.cars.custom.Stance stance, float partialTick) {
-        model.sit(stance, partialTick);
+    void sit(com.reiko.cars.custom.Stance stance, com.reiko.cars.offroad.Lean lean, float partialTick) {
+        model.sit(stance, lean, partialTick);
     }
 
     /** Only the wheels for which {@code turns} is true go round, for the car it's about to draw. */

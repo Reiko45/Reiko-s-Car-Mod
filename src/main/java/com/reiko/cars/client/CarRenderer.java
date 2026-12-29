@@ -98,6 +98,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     public void render(CarEntity car, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         poseStack.pushPose();
         unmirrorInGui(poseStack);
+        if (!(car instanceof com.reiko.cars.custom.CustomCar)) { // (its own renderer's seen to that)
+            com.reiko.cars.client.offroad.OffRoadView.settle(car, entityYaw, partialTick, poseStack);
+        }
         leanOver(poseStack, car, entityYaw, partialTick);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         float towPitch = car.towPitch(partialTick);
@@ -129,6 +132,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             wreck.pose(new org.joml.Matrix4f(poseStack.last().pose()));
         }
 
+        model.drop(car, partialTick);
         model.pose(car.wheelAngle(partialTick), car.steerAngle(partialTick));
         model.poseRear(car.rearWheelAngle(partialTick));
         model.poseWork(car.bedTilt(partialTick) * WorkVehicles.TIP_DEGREES * Mth.DEG_TO_RAD, car.drumSpin(partialTick));

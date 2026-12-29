@@ -52,6 +52,7 @@ public final class ModNetwork {
         registrar.playToServer(PumpActionPayload.TYPE, PumpActionPayload.STREAM_CODEC, ModNetwork::handlePump);
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
+        registrar.playToServer(OffRoadPayload.TYPE, OffRoadPayload.STREAM_CODEC, ModNetwork::handleOffRoad);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
@@ -695,6 +696,20 @@ public final class ModNetwork {
                 }
             }
             default -> {
+            }
+        }
+    }
+
+    private static void handleOffRoad(OffRoadPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {
+            com.reiko.cars.offroad.Footing footing = car.footing();
+            switch (payload.action()) {
+                case OffRoadPayload.STATE -> footing.told(Float.isFinite(payload.sunk()) ? payload.sunk() : 0.0F, payload.stuck(), payload.climbing());
+                case OffRoadPayload.LOW_RANGE -> footing.shiftRange(player);
+                case OffRoadPayload.LOCK -> footing.lock(player);
+                case OffRoadPayload.AIR_OUT, OffRoadPayload.AIR_IN -> footing.airFromWheel(player, payload.action() == OffRoadPayload.AIR_IN);
+                default -> {
+                }
             }
         }
     }

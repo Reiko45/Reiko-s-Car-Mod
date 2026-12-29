@@ -644,6 +644,25 @@ def drive_four(m, f):
     P.roundel(m, "trim", (1.6, y, z - 1.8), 2, -1, 1.0, IRON, "axle_housing")
 
 
+def drive_crawler(m, f):
+    """Two transfer cases in a row, a lever each, and axles to stand up to it."""
+    s = f.on
+    drive_shaft(m, f, 0.9, M.iron)
+    yellow = M.flat((236, 184, 36), 0.05)
+    transfer(m, f, yellow, True)
+    y = heights(f) + 2.6
+    z = f.engine + 11.0 if not f.rear_engine else f.axles[1] - 6
+    m.box("trim", -1.4, y - 1.6, z + 1.4, 3.2, y + 1.2, z + 3.6, ALU, name="transfer_case")
+    m.rod("trim", (2.7, y + 1.0, z + 2.4), (3.3, y + 5.2, z + 3.0), 0.2, M.chrome, "transfer_lever")
+    m.box("trim", 2.8, y + 4.8, z + 2.6, 3.8, y + 5.8, z + 3.6, M.flat((236, 238, 240), 0.03), name="transfer_lever")
+    m.box("trim", -3.4, y - 2.5, z - 2.6, 4.4, y - 2.1, z + 4.4, M.brushed((150, 153, 160)), name="skid_plate")
+    h, a = f.hub, f.axles[0]
+    P.tube(m, "trim", (-(s.track - 2.0), h, a), (s.track - 2.0, h, a), 1.0, M.flat((52, 54, 60), 0.06), 8, "axle_housing", None)
+    P.lathe(m, "trim", (1.6, h, a), [(-1.9, 1.0), (-0.9, 2.2), (0.9, 2.2), (1.8, 1.1)], 10, yellow, "axle_housing")
+    P.roundel(m, "trim", (1.6, h, a - 1.95), 2, -1, 1.1, yellow, "axle_housing")
+    m.box("trim", 0.2, h - 2.4, a - 2.2, 3.0, h - 1.9, a + 0.6, M.brushed((150, 153, 160)), rot=(-20, 0, 0), pivot=(1.6, h - 2.0, a), name="skid_plate")
+
+
 def differential(m, c, cover_mat, finned=False):
     """Zero is the middle of the axle."""
     P.lathe(m, "trim", (0, 0, 0), [(-2.0, 0.9), (-1.0, 1.9), (1.0, 2.0), (1.6, 1.6)], 10, c, "differential")
@@ -657,6 +676,30 @@ def differential(m, c, cover_mat, finned=False):
             m.box("trim", -1.1, y - 0.12, 1.6, 1.1, y + 0.12, 2.2, cover_mat, name="diff_fin", share="difffin")
     for s in (-1, 1):
         P.tube(m, "trim", (s * 1.7, 0, 0), (s * 2.6, 0, 0), 0.9, c, 8, "differential", "diffarm")
+
+
+def diff_welded(m):
+    """An open one with its cover burned on, by somebody in a hurry."""
+    differential(m, M.flat((92, 70, 54), 0.16), M.flat((74, 72, 74), 0.14))
+    bead = M.flat((176, 160, 140), 0.18)
+    for i in range(14):
+        t = 2 * math.pi * i / 14
+        r = 1.72 + 0.10 * math.sin(i * 2.7)
+        e = 0.24 + 0.07 * math.sin(i * 1.9)
+        m.box("trim", r * math.cos(t) - e, r * math.sin(t) - e, 1.35, r * math.cos(t) + e, r * math.sin(t) + e, 1.82, bead, rot=(0, 0, 26 * i), pivot=(r * math.cos(t), r * math.sin(t), 1.6), name="weld_bead")
+    m.box("trim", -0.95, -0.2, 1.7, 0.95, 0.2, 2.0, bead, rot=(0, 0, 38), pivot=(0, 0, 1.8), name="weld_bead")
+    m.box("trim", -0.95, -0.2, 1.7, 0.95, 0.2, 1.98, bead, rot=(0, 0, -47), pivot=(0, 0, 1.8), name="weld_bead")
+
+
+def diff_air(m):
+    """A finned one, a blue line in to lock it, and what blows it."""
+    blue = M.flat((40, 120, 220), 0.03, edged=False)
+    differential(m, ALU, M.flat((36, 98, 206), 0.05), True)
+    P.tube(m, "trim", (-1.5, 2.9, -0.2), (0.3, 2.9, -0.2), 0.62, M.flat((34, 35, 39), 0.05), 8, "compressor_motor", "compmotor")
+    m.box("trim", 0.3, 2.1, -0.8, 1.4, 3.7, 0.4, ALU, name="compressor_head")
+    for i in range(3):
+        m.box("trim", 0.25, 2.5 + i * 0.42, -0.95, 1.45, 2.66 + i * 0.42, 0.55, M.brushed((206, 209, 216)), name="compressor_fin", share="compfin")
+    cable(m, [(1.4, 3.0, -0.2), (2.3, 2.9, 0.4), (2.2, 1.4, 1.0), (1.3, 0.9, 1.4)], 0.15, blue)
 
 
 # ---------------------------------------------------------------- the exhaust, made for each frame
@@ -975,6 +1018,30 @@ def suspension_lift(m, s):
         coil(m, q * (s.track - 6.0), 0.8, top(s) + 0.6, 0, 1.1, M.flat((44, 128, 72), 0.04), 6)
 
 
+def suspension_crawler(m, s):
+    """Four long links and a coilover a corner that's taller than the tire, each with a bottle of its own, and boxes on the axle's ends."""
+    yellow, dark = M.flat((236, 184, 36), 0.05), M.flat((52, 54, 60), 0.06)
+    big = 1.5 if s.r > 10 else 1.0
+    solid_axle(m, s, 1.05 * big, dark)
+    h = top(s) + 2.0
+    for q in (-1, 1):
+        m.box("trim", q * (s.track - 2.4) - 0.9, -1.5 * big, -1.7 * big, q * (s.track - 2.4) + 0.9, 2.5 * big, 1.7 * big, yellow, name="portal_box")
+        for i in range(4):
+            y, z = (-1.0 + 3.0 * (i // 2)) * big, (-1.2 + 2.4 * (i % 2)) * big
+            m.box("trim", q * (s.track - 1.45) - 0.12, y - 0.22, z - 0.22, q * (s.track - 1.45) + 0.12, y + 0.22, z + 0.22, M.steel, name="portal_bolt", share="portalbolt")
+        x, xt = s.track - 4.0, s.track - 5.6
+        for d in (-1, 1):
+            m.rod("trim", (q * (x - 0.4), -0.7 * big, d * 0.9), (q * 4.2, 0.6, d * 8.6), 0.42 * big ** 0.5, yellow, "link", square=False)
+            P.tube(m, "trim", (q * 4.2 - 0.6, 0.6, d * 8.6), (q * 4.2 + 0.6, 0.6, d * 8.6), 0.62, M.rubber, 8, "link_end", "linkend")
+        lean = q * (x - xt) * 0.74
+        m.rod("trim", (q * x, 0.6 * big, -1.0), (q * xt, h, -0.6), 0.30 * big, M.chrome, "shock_rod", square=False)
+        coil(m, q * (x - 0.3), 1.2 * big, h - 0.9, -0.85, 1.02 * big, M.flat((232, 234, 238), 0.04), 8, lean, 0.2 * big)
+        P.tube(m, "trim", (q * xt, h - 0.5, -0.6), (q * xt, h + 0.1, -0.6), 1.25 * big, dark, 8, "spring_perch", "crawlperch")
+        P.tube(m, "trim", (q * (x - 0.6), 1.6, 1.8), (q * (xt - 0.2), h - 1.2, 1.5), 0.55 * big, M.brushed((206, 209, 216)), 8, "reservoir", None)
+        cable(m, [(q * (xt - 0.2), h - 1.0, 1.4), (q * xt, h + 0.7, 0.6), (q * xt, h + 0.1, -0.4)], 0.14, HOSE)
+        m.rod("trim", (q * (x - 1.2), 0.4, 0.4), (q * (xt - 0.9), h * 0.8, 0.2), 0.14, M.flat((206, 40, 36), 0.05), "limit_strap")
+
+
 def suspension_monster(m, s):
     """An axle on four long bars, and four shocks a corner as long as they'll go: for landing on, not for riding on."""
     k = 1.7 if s.r > 10 else 1.0
@@ -1099,8 +1166,9 @@ PARTS |= {
     "transmission_auto3": one(transmission_auto3), "transmission_auto8": one(transmission_auto8), "transmission_manual4": one(transmission_manual4),
     "transmission_manual5": one(transmission_manual5), "transmission_manual6": one(transmission_manual6), "transmission_sequential": one(transmission_sequential),
     "transmission_heavy": one(transmission_heavy), "transmission_cvt": one(transmission_cvt), "transmission_single": one(transmission_single),
-    "drive_front": ("frame", drive_front), "drive_rear": ("frame", drive_rear), "drive_rear_carbon": ("frame", drive_rear_carbon), "drive_all": ("frame", drive_all), "drive_four": ("frame", drive_four),
+    "drive_front": ("frame", drive_front), "drive_rear": ("frame", drive_rear), "drive_rear_carbon": ("frame", drive_rear_carbon), "drive_all": ("frame", drive_all), "drive_four": ("frame", drive_four), "drive_crawler": ("frame", drive_crawler),
     "diff_open": one(differential, IRON, IRON), "diff_limited": one(differential, CAST, M.flat((176, 34, 36), 0.05)), "diff_locking": one(differential, ALU, M.brushed((200, 203, 210)), True),
+    "diff_welded": one(diff_welded), "diff_air": one(diff_air),
     "exhaust_stock": ("frame", exhaust_stock), "exhaust_dual": ("frame", exhaust_dual), "exhaust_straight": ("frame", exhaust_straight), "exhaust_side": ("frame", exhaust_side),
     "exhaust_stacks": ("frame", exhaust_stacks), "exhaust_titanium": ("frame", exhaust_titanium), "exhaust_x_pipe": ("frame", exhaust_x_pipe), "exhaust_zoomies": ("frame", exhaust_zoomies),
     "exhaust_stock_can": ("frame", exhaust_stock_can), "exhaust_dual_can": ("frame", exhaust_dual_can), "exhaust_titanium_can": ("frame", exhaust_titanium_can), "exhaust_x_pipe_can": ("frame", exhaust_x_pipe_can),
@@ -1108,7 +1176,7 @@ PARTS |= {
     "steering_quick": ("steer", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
     "suspension_leaf": ("axle", suspension_leaf), "suspension_stock": ("axle", suspension_stock), "suspension_lowered": ("axle", suspension_lowered),
     "suspension_coilover": ("axle", suspension_coilover), "suspension_air": ("axle", suspension_air), "suspension_lift": ("axle", suspension_lift),
-    "suspension_monster": ("axle", suspension_monster),
+    "suspension_monster": ("axle", suspension_monster), "suspension_crawler": ("axle", suspension_crawler),
     "suspension_heavy": ("axle", suspension_heavy), "suspension_hydraulic": ("axle", suspension_hydraulic),
     "sway_bar_steel": ("axle", lambda m, s: sway_bar(m, s, 0.32, M.black, M.rubber)), "sway_bar_race": ("axle", lambda m, s: sway_bar(m, s, 0.45, M.flat((206, 40, 36), 0.04), M.brushed((200, 203, 210)))),
     "brake_drum": one(brake_drum), "brake_disc": one(brake_disc), "brake_sport": one(brake_sport), "brake_ceramic": one(brake_ceramic),

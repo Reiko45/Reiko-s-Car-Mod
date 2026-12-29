@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:aired_down",
+  "display": {
+    "icon": {
+      "id": "reikocars:foot_pump"
+    },
+    "title": {
+      "translate": "advancements.reikocars.off_the_rim.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.off_the_rim.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "off_the_rim": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "off_the_rim"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "off_the_rim"
+    ]
+  ]
+}

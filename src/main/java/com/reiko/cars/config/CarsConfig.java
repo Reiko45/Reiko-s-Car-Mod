@@ -17,6 +17,10 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue SPEED;
     public static final ModConfigSpec.DoubleValue OFF_ROAD_SPEED;
     public static final ModConfigSpec.BooleanValue DRIFTING;
+    /** How far cars sink into mud and the like; whether the air in their tires matters; and whether they climb what's taller than a block. */
+    public static final ModConfigSpec.DoubleValue MUD_DEPTH;
+    public static final ModConfigSpec.BooleanValue TIRE_PRESSURE;
+    public static final ModConfigSpec.BooleanValue ROCK_CRAWLING;
     public static final ModConfigSpec.DoubleValue ROAD_SPEED;
     public static final ModConfigSpec.DoubleValue RUN_OVER_DAMAGE;
     public static final ModConfigSpec.BooleanValue LOCK_NEW_CARS;
@@ -195,6 +199,15 @@ public final class CarsConfig {
         DRIFTING = builder
                 .comment("Whether pulling the handbrake in a turn breaks a car's back wheels loose, so it can be drifted. If not, it only brakes.")
                 .define("drifting", true);
+        MUD_DEPTH = builder
+                .comment("How deep cars sink into mud, sand, deep snow and wet dirt, against how deep those come: 0 and they never sink, nor get stuck.")
+                .defineInRange("mudDepth", 1.0, 0.0, 2.0);
+        TIRE_PRESSURE = builder
+                .comment("Whether letting the air out of a car's tires does anything: more grip off the road, and less speed and more wear on it.")
+                .define("tirePressure", true);
+        ROCK_CRAWLING = builder
+                .comment("Whether cars in low range climb ledges slowly, and taller ones than a block if they're built for it. If not, low range is only slow.")
+                .define("rockCrawling", true);
         OFF_ROAD_SPEED = builder
                 .comment("Top speed on grass, dirt, sand, snow and the other blocks in the reikocars:off_road tag, as a fraction",
                         "of full speed. The off-roader ignores this. Set to 1.0 to drive everywhere at full speed.")

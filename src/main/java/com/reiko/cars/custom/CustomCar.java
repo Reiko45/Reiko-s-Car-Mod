@@ -164,6 +164,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** How it's sitting on its suspension. (Null while the entity's own constructor runs.) */
     private final Stance stance = new Stance();
     private BuildStats stanceFor;
+    private com.reiko.cars.offroad.Drivetrain drivetrain;
+    private BuildStats drivetrainFor;
     private int hopped = -1;
     private int lastHop;
     private int stanceNoise;
@@ -1519,7 +1521,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** How fast it'd go at the redline in top gear. */
     public double topGear() {
-        return Math.max(stats().gearSpeed, topSpeed()) * CarsConfig.get(CarsConfig.SPEED);
+        return Math.max(stats().gearSpeed, topSpeed()) * CarsConfig.get(CarsConfig.SPEED) * (footing().isLow() ? 1.0 / drivetrain().low() : 1.0);
     }
 
     /** What its engine ticks over at, as a share of its redline. */
@@ -1799,6 +1801,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     protected void go() {
         boolean engine = isEngineRunning();
         if (afloat.isAfloat()) {
+            footing().elsewhere();
             endSlide();
             speed = afloat.pace(speed, inputForward, inputBack, inputBrake, engine);
             steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.2F;
@@ -1827,6 +1830,40 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             speed += push;
             setDeltaMovement(getDeltaMovement().add(forward().scale(push)));
         }
+    }
+
+    // ---- off the road ----
+
+    @Override
+    public com.reiko.cars.offroad.Drivetrain drivetrain() {
+        BuildStats now = stats();
+        if (drivetrain == null || drivetrainFor != now) {
+            drivetrain = com.reiko.cars.offroad.Drivetrain.of(build(), now, carType().isBike());
+            drivetrainFor = now;
+        }
+        return drivetrain;
+    }
+
+    /** (Big wheels get it up things too.) */
+    @Override
+    public double clearance() {
+        return Mth.clamp((wheelRadius() - 0.34) * 0.8, -0.1, 0.25) + springs(build());
+    }
+
+    @Override
+    public boolean floats() {
+        return afloat.isAfloat() || crushing.isUp();
+    }
+
+    @Override
+    public boolean hasAirOnBoard() {
+        return stats().airOnBoard;
+    }
+
+    /** (By hand, it goes the way the gearbox's in, or nowhere.) */
+    @Override
+    protected int pushing() {
+        return !gearbox.byHand() ? super.pushing() : !inputForward || !isEngineRunning() || clutchDown ? 0 : Integer.signum(gearbox.gear());
     }
 
     /** (A half-track's back end is on tracks, and that's what would do the sliding.) */

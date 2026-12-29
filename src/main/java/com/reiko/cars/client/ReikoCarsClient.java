@@ -314,6 +314,7 @@ public final class ReikoCarsClient {
         event.register(JET);
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
+        com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -324,6 +325,7 @@ public final class ReikoCarsClient {
 
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
+        event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("off_road_panel"), new com.reiko.cars.client.offroad.OffRoadHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
@@ -445,6 +447,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
+        com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);
         if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {
@@ -615,6 +618,7 @@ public final class ReikoCarsClient {
             return;
         }
         if (!(rider.getVehicle() instanceof CarEntity bike) || !bike.carType().isBike()) {
+            com.reiko.cars.client.offroad.OffRoadView.tipRider(event, rider, LEANING);
             return;
         }
         float partialTick = event.getPartialTick();

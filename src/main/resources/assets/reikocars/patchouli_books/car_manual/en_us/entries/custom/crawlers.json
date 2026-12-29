@@ -1,0 +1,29 @@
+{
+  "name": "Rock Crawlers",
+  "icon": "reikocars:tire_crawler",
+  "category": "reikocars:custom",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "For mud and rocks, start with an $(l)off-road frame$(), and give it:$(li)$(l)Crawler Four-Wheel Drive$(): very low gears$(li)$(l)Air Lockers$(): lock both ends, and do the tires$(li)$(l)Crawler Suspension$(): clears more, and reaches down$(li)$(l)Rock Crawling Tires$() on $(l)Beadlocks$()"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crawler.png"
+      ],
+      "border": true,
+      "text": "Two blocks, straight up."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Low range, lockers and soft tires each get it up a little higher, to two blocks at the most. See $(l:driving/off_road)Off the Road$(/l) for how to drive it.$(br2)On the road it's slow, and it sways.$(br2)A $(l)Mud Truck$() wants $(l)Mud Tires$(), weight off, and power."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Four-Wheel Drive$() has low range too, not as low.$(li)A $(l)Locking Differential$() locks one end.$(li)A $(l)Welded$() one is cheap, and always locked: it fights you round corners.$(li)A $(l)Limited-Slip$() one helps by itself, a little.",
+      "title": "Making Do"
+    }
+  ]
+}

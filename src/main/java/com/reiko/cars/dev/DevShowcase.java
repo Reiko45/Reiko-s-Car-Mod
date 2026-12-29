@@ -116,8 +116,8 @@ public final class DevShowcase {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             LevelSettings settings = new LevelSettings("showcase-" + System.currentTimeMillis(), GameType.CREATIVE, false,
                     Difficulty.PEACEFUL, !MODE.equals("repair") && !MODE.equals("lots") && !MODE.equals("sales") && !MODE.equals("tolls") && !MODE.equals("insurance") && !MODE.equals("work") && !MODE.equals("garages"), rules, WorldDataConfiguration.DEFAULT); // no cheats: a customer, not an admin
-            minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(MODE.startsWith("junkyard:") ? Long.parseLong(MODE.substring(9)) : 1L, MODE.startsWith("junkyard"), false),
-                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(MODE.startsWith("junkyard") ? WorldPresets.NORMAL : WorldPresets.FLAT)
+            minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(MODE.startsWith("junkyard:") ? Long.parseLong(MODE.substring(9)) : 1L, MODE.startsWith("junkyard") || MODE.equals("offroad:holes"), false),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(MODE.startsWith("junkyard") || MODE.equals("offroad:holes") ? WorldPresets.NORMAL : WorldPresets.FLAT)
                             .value().createWorldDimensions(), new TitleScreen());
         });
         if (MODE.equals("workbench")) {
@@ -228,6 +228,8 @@ public final class DevShowcase {
             wildScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("welding")) {
             WeldingShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("offroad")) {
+            OffRoadShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {

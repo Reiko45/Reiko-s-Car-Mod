@@ -308,8 +308,8 @@ public final class DriverControls {
     /** Tips whoever's in a car that's leaning over as it's drawn; its pose is put back after ({@code tipped} has their id). */
     public static void tipRider(RenderLivingEvent.Pre<?, ?> event, LivingEntity rider, CustomCar car, Set<Integer> tipped) {
         float partialTick = event.getPartialTick();
-        float nose = car.stance().nose(partialTick);
-        float side = car.stance().side(partialTick);
+        float nose = car.stance().nose(partialTick) + car.groundLean().nose(partialTick) * Mth.DEG_TO_RAD;
+        float side = car.stance().side(partialTick) - car.groundLean().side(partialTick) * Mth.DEG_TO_RAD;
         int seat = car.getPassengers().indexOf(rider);
         float back = car.laidBack(seat);
         float room = car.elbowRoom(seat);
@@ -363,12 +363,13 @@ public final class DriverControls {
 
     /** In first person, the view tips with the car, most of the way. */
     public static void tipCamera(Minecraft minecraft, ViewportEvent.ComputeCameraAngles event) {
-        if (!minecraft.options.getCameraType().isFirstPerson() || minecraft.player == null || !(minecraft.player.getVehicle() instanceof CustomCar car)) {
+        if (!minecraft.options.getCameraType().isFirstPerson() || minecraft.player == null || !(minecraft.player.getVehicle() instanceof CarEntity car)) {
             return;
         }
         float partialTick = (float) event.getPartialTick();
-        float nose = car.stance().nose(partialTick) * Mth.RAD_TO_DEG;
-        float side = car.stance().side(partialTick) * Mth.RAD_TO_DEG;
+        Stance stance = car instanceof CustomCar custom ? custom.stance() : null;
+        float nose = (stance == null ? 0.0F : stance.nose(partialTick) * Mth.RAD_TO_DEG) + car.groundLean().nose(partialTick);
+        float side = (stance == null ? 0.0F : stance.side(partialTick) * Mth.RAD_TO_DEG) - car.groundLean().side(partialTick);
         if (nose == 0.0F && side == 0.0F) {
             return;
         }

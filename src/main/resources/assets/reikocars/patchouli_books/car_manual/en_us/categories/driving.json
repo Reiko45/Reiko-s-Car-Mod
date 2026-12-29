@@ -1,6 +1,6 @@
 {
   "name": "Driving",
-  "description": "The controls, keys, drifting, turn signals, the radio, the GPS and the weather.",
+  "description": "The controls, keys, drifting, going off the road, turn signals, the radio, the GPS and the weather.",
   "icon": "reikocars:car_key",
   "sortnum": 1
 }

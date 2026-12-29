@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/traction_board"
+    },
+    "facing=east": {
+      "model": "reikocars:block/traction_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/traction_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/traction_board",
+      "y": 270
+    }
+  }
+}

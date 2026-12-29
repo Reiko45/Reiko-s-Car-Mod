@@ -7,6 +7,7 @@ import com.reiko.cars.client.ReikoCarsClient;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.network.TiresPayload;
+import com.reiko.cars.offroad.Terrain;
 import com.reiko.cars.registry.ModParticles;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.weather.RoadWeather;
@@ -176,7 +177,8 @@ public final class DriftClient {
             if (kind == Ground.HARD) {
                 smoke(minecraft, car, random, ground, wheel, width, hard * (wet ? 0.3F : 1.0F), burning);
             } else {
-                dirt(minecraft, car, random, ground, snowy ? on : state, hard, burning, !wet && (kind == Ground.SOFT || snowy));
+                boolean mud = state.is(Terrain.MUD) || state.is(Terrain.DEEP); // (it comes up in lumps, not in clouds)
+                dirt(minecraft, car, random, ground, snowy ? on : state, mud ? Math.max(1.0F, hard * 1.6F) : hard, burning, !wet && !mud && (kind == Ground.SOFT || snowy));
             }
         }
         if (any) {

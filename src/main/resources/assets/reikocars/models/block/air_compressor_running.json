@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/air_compressor_running",
+    "particle": "reikocars:block/air_compressor_running"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/air_compressor_running.obj",
+  "render_type": "minecraft:cutout"
+}

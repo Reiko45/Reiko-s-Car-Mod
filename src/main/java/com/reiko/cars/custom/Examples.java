@@ -134,6 +134,12 @@ public final class Examples {
                 List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS),
                         circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        wild("rock_crawler", CarType.OFF_ROAD_FRAME, 0xE8A21C, "engine_v6 transmission_heavy radiator_large drive_crawler diff_air suspension_crawler steering_quick brake_sport "
+                + "front_boxy grille_bars lights_round bumper_front_tube hood_cutout fenders_flared door_tube windshield_race roof_open cage_full rear_tube taillights_round "
+                + "bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_crawler seat_race wheel_sport dash_digital winch_rope lightbar_led");
+        wild("mud_truck", CarType.PICKUP_FRAME, 0x2C5E8F, "engine_big_v8 transmission_heavy radiator_large intake_cold_air exhaust_stacks drive_four diff_welded suspension_lift "
+                + "front_retro grille_billet lights_quad bumper_front_steel hood_scoop fenders_flared door_two_tone windshield_visor roof_hard cage_bar rear_bed "
+                + "taillights_block bumper_rear_steel skirts_rock mirror_truck roofext_lightbar rim_beadlock tire_mud winch_electric");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -203,7 +209,7 @@ public final class Examples {
         return WIRED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
-    /** Cars on tracks, cars that swim, and one with a jet on its back. */
+    /** Cars on tracks, cars that swim, one with a jet on its back, and two that would sooner not have a road. */
     public static List<Wild> wild() {
         return List.copyOf(WILD);
     }

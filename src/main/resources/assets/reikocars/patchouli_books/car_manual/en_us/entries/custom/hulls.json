@@ -2,7 +2,7 @@
   "name": "Cars That Swim",
   "icon": "reikocars:hull_boat",
   "category": "reikocars:custom",
-  "sortnum": 21,
+  "sortnum": 22,
   "pages": [
     {
       "type": "patchouli:text",

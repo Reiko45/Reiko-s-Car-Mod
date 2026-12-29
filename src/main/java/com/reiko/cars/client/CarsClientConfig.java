@@ -18,6 +18,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
     public static final ModConfigSpec.BooleanValue SHOW_DRIFT_SCORE;
+    public static final ModConfigSpec.BooleanValue SHOW_OFF_ROAD_PANEL;
     public static final ModConfigSpec.IntValue SKID_MARK_SECONDS;
     public static final ModConfigSpec.BooleanValue DRIFT_CAMERA;
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_PICTURE;
@@ -56,6 +57,9 @@ public final class CarsClientConfig {
                 .define("showDriftScore", true);
         DRIFT_CAMERA = builder.comment("Turn your view some of the way toward where the car's going, rather than where its nose points, while it's sliding.")
                 .define("driftCamera", true);
+        SHOW_OFF_ROAD_PANEL = builder.comment("Show the off-road panel, bottom left, while you're driving in low range, with a locker on, with soft tires or stuck in",
+                        "something: what each wheel's holding on to, the air in the tires, and how far the car's tipped or sunk.")
+                .define("showOffRoadPanel", true);
         SKID_MARK_SECONDS = builder.comment("How long the marks sliding tires leave on the road stay there, in seconds; 0 for none at all.")
                 .defineInRange("skidMarkSeconds", 90, 0, 600);
         BACKUP_CAMERA_PICTURE = builder.comment("Show a live picture of what's behind a custom car on its backup camera's screen. The world's drawn again for that,",
@@ -109,6 +113,10 @@ public final class CarsClientConfig {
 
     public static boolean showHud() {
         return !SPEC.isLoaded() || SHOW_HUD.get();
+    }
+
+    public static boolean showOffRoadPanel() {
+        return !SPEC.isLoaded() || SHOW_OFF_ROAD_PANEL.get();
     }
 
     public static boolean showDriftScore() {

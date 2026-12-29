@@ -36,7 +36,8 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
     private static final int WIDTH = 194;
     private static final int TABS_ROW = 16;
     private static final int TOP = 32;
-    private static final int ROW_HEIGHT = 15;
+    private static final int ROW_HEIGHT = 14;
+    private static final int PRICE_ROW = 18;
     private static final int FIT_X = 96;
     private static final int SHOP_X = 130;
     private static final int SHOP_WIDTH = 56;
@@ -139,16 +140,16 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             int i = kit.ordinal();
             int y = topPos + kitsRow() + i * ROW_HEIGHT;
             fitButtons[i] = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.fit"), button -> send(TuningActionPayload.simple(
-                    menu.containerId, TuningActionPayload.FIT, kit.ordinal()))).bounds(leftPos + FIT_X, y + 1, 30, 14).build());
+                    menu.containerId, TuningActionPayload.FIT, kit.ordinal()))).bounds(leftPos + FIT_X, y + 1, 30, 13).build());
             shopButtons[i] = addRenderableWidget(Button.builder(Component.empty(), button -> choose(kit))
-                    .bounds(leftPos + SHOP_X, y + 1, SHOP_WIDTH, 14).build());
-            int priceY = topPos + TOP + 14 + ORDER.indexOf(kit) * 20;
+                    .bounds(leftPos + SHOP_X, y + 1, SHOP_WIDTH, 13).build());
+            int priceY = topPos + TOP + 14 + ORDER.indexOf(kit) * PRICE_ROW;
             priceBoxes[i] = addRenderableWidget(new EditBox(font, leftPos + 108, priceY + 1, 46, 16, Component.translatable("gui.reikocars.price")));
             priceBoxes[i].setFilter(MONEY_FILTER);
             priceBoxes[i].setMaxLength(16);
             priceBoxes[i].setValue(plain(menu.price(kit)));
             setButtons[i] = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.set_price"), button -> setPrice(kit))
-                    .bounds(leftPos + 158, priceY, 28, 18).build());
+                    .bounds(leftPos + 158, priceY, 28, 17).build());
         }
         pinBox = addRenderableWidget(createPinBox(leftPos + PIN_X, topPos + cashRow()));
         cardButton = addRenderableWidget(Button.builder(Component.empty(), button -> buy(cardPayment(pinBox.getValue())))
@@ -449,7 +450,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             drawPlayerInventory(graphics, leftPos + TuningBenchMenu.STOCK_X, topPos + TuningBenchMenu.INVENTORY_Y);
         } else if (tab == TuningBenchMenu.TAB_PRICES) {
             for (int row = 0; row < ORDER.size(); row++) {
-                drawSlot(graphics, leftPos + 8, topPos + TOP + 15 + row * 20);
+                drawSlot(graphics, leftPos + 8, topPos + TOP + 15 + row * PRICE_ROW);
             }
         }
     }
@@ -629,7 +630,7 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
             pose.scale(0.75F, 0.75F, 1.0F);
             graphics.drawString(font, Integer.toString(menu.stock(kit)), 0, 0, LABEL_COLOR, false);
             pose.popPose();
-            x += 18;
+            x += 16;
         }
         graphics.drawString(font, playerInventoryTitle, TuningBenchMenu.STOCK_X, TuningBenchMenu.INVENTORY_Y - 10, LABEL_COLOR, false);
     }
@@ -637,11 +638,11 @@ public final class TuningBenchScreen extends ShopScreenBase<TuningBenchMenu> {
     private void renderPrices(GuiGraphics graphics) {
         graphics.drawString(font, fit(Component.translatable("gui.reikocars.kit_prices_label"), imageWidth - 16), 8, TOP + 1, LABEL_COLOR, false);
         for (TuningKit kit : KITS) {
-            int y = TOP + 15 + ORDER.indexOf(kit) * 20;
+            int y = TOP + 15 + ORDER.indexOf(kit) * PRICE_ROW;
             graphics.renderFakeItem(TuningService.stackOf(kit), 8, y);
             graphics.drawString(font, fit(kit.displayName(), 76), 28, y + 4, LABEL_COLOR, false);
         }
-        int y = TOP + 15 + KITS.length * 20 + 4;
+        int y = TOP + 15 + KITS.length * PRICE_ROW + 4;
         graphics.drawString(font, fit(Component.translatable("gui.reikocars.tuning_earned", format(menu.earned()), menu.jobs()), imageWidth - 16), 8, y,
                 MUTED_COLOR, false);
     }

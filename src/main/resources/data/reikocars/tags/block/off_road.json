@@ -13,6 +13,8 @@
     "minecraft:soul_sand",
     "minecraft:soul_soil",
     "minecraft:mud",
+    "minecraft:muddy_mangrove_roots",
+    "reikocars:deep_mud",
     "minecraft:moss_carpet",
     {
       "id": "#c:gravels",
