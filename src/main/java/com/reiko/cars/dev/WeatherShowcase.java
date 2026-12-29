@@ -39,7 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** DEV ONLY: the seasons, and what they do to cars: {@code ./gradlew runClient -Pshowcase=weather[:frost,fog,mud,wipers,chains,units,winter,desert,bridge,cars,items]}. */
+/** DEV ONLY: the seasons, and what they do to cars: {@code ./gradlew runClient -Pshowcase=weather[:frost,fog,mud,wipers,chains,units,winter,desert,bridge,cars,items]}, and with {@code -PweatherMod} weather:glaze,hail,sand,blizzard,gale,twister. */
 final class WeatherShowcase {
     private static CarEntity car;
 
@@ -66,6 +66,8 @@ final class WeatherShowcase {
                 case "bridge" -> bridge(t);
                 case "cars" -> cars(t);
                 case "items" -> items(t);
+                case "glaze", "hail", "sand", "blizzard", "twister", "gale" -> shared(t, each);
+                case "thrown" -> thrown(t);
                 default -> throw new IllegalArgumentException(each);
             };
         }
@@ -477,6 +479,114 @@ final class WeatherShowcase {
         at(t + 108, mc -> keys(mc, ""));
         at(t + 109, mc -> server(mc, player -> sky(player, Season.Rule.SPRING, 4000, false)));
         return t + 111;
+    }
+
+    // ---- with Reiko's Terrain and Weather (-PweatherMod) ----
+
+    static void say(ServerPlayer player, String... commands) {
+        for (String command : commands) {
+            player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), command);
+        }
+    }
+
+    /** One of its storms, and a car out in it. */
+    private static int shared(int t, String which) {
+        boolean desert = which.equals("sand");
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(5000);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.teleportTo(level, 230.0, -58.0, 0.0, 0.0F, 0.0F);
+            say(player, "effect give @s minecraft:resistance infinite 4 true", "give @s reikos_weather:thermometer",
+                    "fillbiome 204 -64 -40 252 -52 -1 minecraft:" + (desert ? "desert" : "plains"),
+                    "fillbiome 204 -64 0 252 -52 40 minecraft:" + (desert ? "desert" : "plains"),
+                    "rweather storms clear", "kill @e[type=reikos_weather:tornado]", "rweather wind w", "rweather season " + (which.equals("glaze") || which.equals("blizzard") ? "winter" : "summer"));
+            ground(level, 200, -40, 260, 90, -61, (desert ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState());
+            for (int y = -60; y < -56; y++) {
+                ground(level, 200, -40, 260, 90, y, Blocks.AIR.defaultBlockState());
+            }
+            ground(level, 227, -40, 233, 90, -61, com.reiko.cars.registry.ModBlocks.ASPHALT.get().defaultBlockState());
+            say(player, "rweather set " + switch (which) {
+                case "glaze" -> "ice_storm";
+                case "hail" -> "hail";
+                case "sand" -> "sandstorm";
+                case "blizzard" -> "blizzard";
+                case "gale" -> "windy";
+                default -> "supercell";
+            } + " 600");
+            if (which.equals("glaze")) {
+                say(player, "fill 227 -60 -38 233 -60 60 reikos_weather:ice_glaze");
+            }
+        }));
+        String ride = which.equals("gale") ? "delivery_van" : which.equals("twister") ? "pickup_truck" : "sedan";
+        boolean inside = desert || which.equals("blizzard");
+        at(t + 90, mc -> drive(mc, ride, 230.5, -30.0, 0.0F, inside ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK, made -> {
+            made.climate().setClimate(which.equals("blizzard") ? com.reiko.cars.climate.Glass.Climate.WARM : com.reiko.cars.climate.Glass.Climate.AUTO);
+        }));
+        at(t + 96, mc -> head(mc, inside ? 0.0F : 25.0F, inside ? 6.0F : 12.0F));
+        if (which.equals("twister")) {
+            at(t + 100, mc -> server(mc, player -> say(player, "rweather tornado 241 -60 -20 ef4",
+                    "execute as @e[type=reikos_weather:tornado] run data merge entity @s {Age:1000,Lifetime:2000,Intensity:4.0f}")));
+            at(t + 101, mc -> head(mc, -50.0F, 0.0F));
+        } else if (!which.equals("hail")) {
+            at(t + 98, mc -> keys(mc, "w"));
+        }
+        for (int i = 100; i < 200; i += 10) {
+            int now = i;
+            note(t + i, which);
+            at(t + i, mc -> {
+                CarEntity ours = OffRoadKeys.driving(mc);
+                if (ours != null) {
+                    ReikoCars.LOGGER.info("Shared {} +{}: at {} on the ground {} yaw {}, sky {}, cabin {}, body {} dents {}", which, now, ours.position(), ours.onGround(),
+                            Math.round(ours.getYRot()), ours.climate().sky(), car == null ? 0.0F : car.climate().cabin(), ours.condition().body(), ours.condition().damage());
+                }
+            });
+        }
+        at(t + 130, mc -> shot(mc, "weather_shared_" + which + "_1"));
+        at(t + 160, mc -> shot(mc, "weather_shared_" + which + "_2"));
+        at(t + 198, mc -> shot(mc, "weather_shared_" + which + "_3"));
+        at(t + 200, WeatherShowcase::out);
+        at(t + 201, mc -> server(mc, player -> say(player, "kill @e[type=reikos_weather:tornado]", "rweather set clear 600")));
+        return t + 203;
+    }
+
+    /** Three parked cars and a bus, a big tornado, and somebody watching from a good way off. */
+    private static int thrown(int t) {
+        List<CarEntity> all = new java.util.ArrayList<>();
+        at(t, mc -> {
+            out(mc);
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                player.teleportTo(level, 200.0, -59.0, -20.0, -90.0F, -8.0F);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                say(player, "rweather storms clear", "kill @e[type=reikos_weather:tornado]", "rweather set overcast 600", "rweather season summer");
+                ground(level, 200, -60, 290, 60, -61, Blocks.GRASS_BLOCK.defaultBlockState());
+                ground(level, 227, -60, 233, 60, -61, com.reiko.cars.registry.ModBlocks.ASPHALT.get().defaultBlockState());
+                all.add(put(level, "sedan", 230.5, -28.0, 0.0F));
+                all.add(put(level, "pickup_truck", 228.5, -20.0, 30.0F));
+                all.add(put(level, "hatchback", 231.5, -14.0, 10.0F));
+                all.add(put(level, "city_bus", 229.5, -4.0, 0.0F));
+            });
+        });
+        at(t + 60, mc -> server(mc, player -> say(player, "rweather tornado 240 -60 -20 ef4",
+                "execute as @e[type=reikos_weather:tornado] run data merge entity @s {Age:1000,Lifetime:2000,Intensity:4.0f}")));
+        for (int i = 60; i <= 260; i += 20) {
+            int now = i;
+            at(t + i, mc -> server(mc, player -> all.forEach(each -> ReikoCars.LOGGER.info("Thrown +{}: {} at {} flying {} body {}", now, each.carType().id(),
+                    each.position(), each.blown().isAloft(), each.condition().body()))));
+        }
+        for (int i = 70; i <= 160; i += 15) {
+            int now = i;
+            at(t + i, mc -> shot(mc, "weather_shared_thrown_" + now));
+        }
+        at(t + 262, mc -> server(mc, player -> {
+            all.forEach(CarEntity::discard);
+            say(player, "kill @e[type=reikos_weather:tornado]", "rweather set clear 600");
+        }));
+        return t + 264;
     }
 
     /** The three that are made for it. */

@@ -162,7 +162,7 @@ public final class JetRun {
                 for (int down = 0; down < 4; down++) {
                     BlockPos pos = at.below(down);
                     BlockState state = level.getBlockState(pos);
-                    if (state.is(Blocks.SNOW) && Earthworks.allowed(level, player, pos, state)) {
+                    if (state.getBlock() instanceof SnowLayerBlock && Earthworks.allowed(level, player, pos, state)) {
                         int layers = state.getValue(SnowLayerBlock.LAYERS);
                         level.setBlockAndUpdate(pos, layers > 1 ? state.setValue(SnowLayerBlock.LAYERS, layers - 1) : Blocks.AIR.defaultBlockState());
                         level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.02);

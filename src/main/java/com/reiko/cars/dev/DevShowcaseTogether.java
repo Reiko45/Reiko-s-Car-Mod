@@ -194,6 +194,36 @@ final class DevShowcaseTogether {
             at(t + 10, mc -> shot(mc, "mix_hero_electric"));
             t += 12;
         }
+        if (only.contains("storm")) { // in Terrain and Weather's (-PweatherMod): a blizzard, and a tornado that takes the light ones
+            Examples.Wild taco = Examples.home("taco_truck");
+            Examples.Wild bus = Examples.home("skoolie");
+            One[] out = {
+                    rod("t_bucket", "bucket brigade", "", "pumper_skid gun_bumper siren_hand graphics_fire"),
+                    plain(CarType.HIGHBOY_FRAME, "patrol", "", "lightbar_patrol siren_rumbler graphics_police"),
+                    mix("tacos", taco.type(), taco.build(), taco.color(), "", "graphics_tow"),
+                    mix("skoolie", bus.type(), bus.build(), bus.color(), "", "wiper_winter"),
+            };
+            t = row(t, out, null, 4.5, false);
+            at(t, mc -> server(mc, player -> {
+                WeatherShowcase.say(player, "rweather storms clear", "rweather season winter", "rweather set blizzard 600");
+                CARS.forEach(car -> car.climate().setClimate(com.reiko.cars.climate.Glass.Climate.WARM));
+            }));
+            at(t + 120, mc -> aim(mc, 0.0, -59.3, -0.4, -2.2, 1.5, -6.4));
+            at(t + 160, mc -> shot(mc, "mix_storm_blizzard"));
+            at(t + 161, mc -> server(mc, player -> WeatherShowcase.say(player, "rweather set overcast 600", "rweather season summer")));
+            t += 230;
+            at(t, mc -> server(mc, player -> WeatherShowcase.say(player, "rweather tornado 0 -60 5 ef3",
+                    "execute as @e[type=reikos_weather:tornado] run data merge entity @s {Age:1000,Lifetime:2000,Intensity:3.0f}")));
+            at(t, mc -> aim(mc, 0.0, -57.5, 0.0, -6.0, 3.0, -16.0));
+            for (int i = 0; i <= 160; i += 20) {
+                int now = i;
+                at(t + i, mc -> server(mc, player -> CARS.forEach(car -> ReikoCars.LOGGER.info("Showcase: +{}: {} of {} kg at {} flying {} body {}", now, car.carType().id(),
+                        Math.round(car.mass()), car.position(), car.blown().isAloft(), car.condition().body()))));
+                at(t + i + 1, mc -> shot(mc, "mix_storm_tornado_" + now));
+            }
+            t += 164;
+            at(t, mc -> server(mc, player -> WeatherShowcase.say(player, "kill @e[type=reikos_weather:tornado]", "rweather set clear 600")));
+        }
         if (only.contains("up")) { // the ornaments, with the hoods up
             One[] up = {plain(CarType.LOWRIDER_FRAME, "sled", "", "graphics_rescue"), rod("lead_sled", "patrol sled", "", "graphics_police"), rod("deuce_coupe", "coupe", "HOOD", "hood_louvered horn_air graphics_tow")};
             t = row(t, up, null, 5.0, true) + 14;

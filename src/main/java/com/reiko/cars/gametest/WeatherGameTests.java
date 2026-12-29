@@ -35,6 +35,7 @@ import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModEntities;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.tuning.Upgrades;
+import com.reiko.cars.weather.Outside;
 import com.reiko.cars.weather.RoadWeather;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +45,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -67,12 +69,12 @@ public final class WeatherGameTests {
     private WeatherGameTests() {
     }
 
-    /** Does {@code step} with it always being one season, or with whatever {@code rule} says. (Nothing else gets to see it.) */
+    /** Does {@code step} with it always being one season, or with whatever {@code rule} says. (Nothing else gets to see it. And it's this mod's year, whoever else has one.) */
     private static void with(Season.Rule rule, Runnable step) {
         Season.Rule before = CarsConfig.SEASONS.get();
         CarsConfig.SEASONS.set(rule);
         try {
-            step.run();
+            Outside.without(step);
         } finally {
             CarsConfig.SEASONS.set(before);
         }
@@ -83,7 +85,7 @@ public final class WeatherGameTests {
         float before = level.getRainLevel(1.0F);
         level.setRainLevel(1.0F);
         try {
-            step.run();
+            Outside.without(step);
         } finally {
             level.setRainLevel(before);
         }
@@ -388,6 +390,7 @@ public final class WeatherGameTests {
         car.setOnGround(true);
         raining(helper.getLevel(), () -> {
             int[] found = new int[3];
+            int[] wrong = new int[1];
             for (int x = 1; x < 9; x++) {
                 for (int z = 1; z < 32; z++) {
                     if (z > 14 && z < 19) {
@@ -398,14 +401,25 @@ public final class WeatherGameTests {
                     for (float degrees : new float[] {-5.0F, 8.0F}) {
                         car.tickCount++;
                         car.climate().setAir(degrees, 40);
-                        if (car.climate().onBlackIce()) {
+                        boolean ice = car.climate().onBlackIce();
+                        if (ice) {
                             found[degrees > 0.0F ? 2 : z < 17 ? 0 : 1]++;
+                        }
+                        if (z < 17 && degrees < 0.0F && ice != CarClimate.isPatch(Mth.floor(at.x), Mth.floor(at.z))) {
+                            wrong[0]++;
                         }
                     }
                 }
             }
-            // (Half of them, more or less: the patches are big, and different wherever in the world this is.)
-            check(helper, found[0] > 8 && found[0] < 104, "of 112 places on the bridge: " + found[0]);
+            // (How many of them there are on one small bridge is up to where in the world it is, so count them over a big one.)
+            check(helper, wrong[0] == 0, "it's just where the patches are, but not at " + wrong[0] + " of 112 places on the bridge");
+            int patches = 0;
+            for (int x = -150; x < 150; x++) {
+                for (int z = -150; z < 150; z++) {
+                    patches += CarClimate.isPatch(x, z) ? 1 : 0;
+                }
+            }
+            check(helper, patches > 36_000 && patches < 54_000, "and that's about half of 90,000 places: " + patches);
             check(helper, found[1] == 0 && found[2] == 0, "and none on the ground, or in a thaw: " + found[1] + ", " + found[2]);
         });
         check(helper, CustomCar.weather(RoadWeather.Condition.BLACK_ICE, 1.0, 0.0, 0.5) > CustomCar.weather(RoadWeather.Condition.BLACK_ICE, 1.0, 0.0, 0.0), "studs help");

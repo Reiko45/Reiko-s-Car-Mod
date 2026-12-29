@@ -266,6 +266,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private final com.reiko.cars.offroad.Lean groundLean = new com.reiko.cars.offroad.Lean(this);
     /** The weather, as it has it. */
     private final com.reiko.cars.climate.CarClimate climate = new com.reiko.cars.climate.CarClimate(this);
+    private final com.reiko.cars.weather.Blown blown = new com.reiko.cars.weather.Blown(this);
     private boolean burning;
     private double burnTurn;
     /** This tick's sideways shift from turning about a point behind the middle (see {@link CarType#pivotBack}). */
@@ -415,6 +416,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     // ---- the weather (see com.reiko.cars.climate) ----
+
+    /** What the wind's doing to it. */
+    public com.reiko.cars.weather.Blown blown() {
+        return blown;
+    }
 
     public com.reiko.cars.climate.CarClimate climate() {
         return climate;
@@ -2617,6 +2623,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         super.tick();
         tickLerp();
         boolean parked = false;
+        if (!isPassenger() && !isOnLift() && !isStored() && isControlledByLocalInstance()) {
+            blown.tick();
+        }
         if (!level().isClientSide && liftedBy() != null && (isPassenger() || !com.reiko.cars.lift.CarLiftBlockEntity.holds(level(), liftedBy(), this))) {
             setLift(null);
         }
@@ -2641,13 +2650,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 setInput(false, false, false, false, false);
             }
             go();
-            Vec3 shift = pivotShift.add(tugged());
+            Vec3 shift = pivotShift.add(tugged()).add(blown.shift());
+            setYRot(getYRot() + blown.turn());
             Vec3 before = position();
             Vec3 intended = getDeltaMovement().add(shift);
             boolean endsWereClear = !endsBlocked();
             TrailerEntity towing = trailer();
             boolean trailerWasClear = towing == null || !towing.blockedAt(new TrailerEntity.Pose(towing.position(), towing.getYRot()));
-            // The pivot shift and a winch's pull move the car but aren't speed: they mustn't carry over into next tick's velocity.
+            // The pivot shift, a winch's pull and the wind move the car but aren't speed: they mustn't carry over into next tick's velocity.
             move(MoverType.SELF, getDeltaMovement().add(shift));
             if (endsWereClear && endsBlocked() || trailerWasClear && towing != null
                     && towing.blockedAt(towing.poseBehind(hitchPoint(towing.trailerType()), getYRot()))) {
@@ -2731,7 +2741,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      */
     private boolean restingNow() {
         boolean still = !level().isClientSide && getControllingPassenger() == null && Math.abs(speed) < 1.0E-4 && onGround() && !isInWater()
-                && !isInLava() && tuggedBy == null && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
+                && !isInLava() && tuggedBy == null && !blown.isMoving() && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
         restTicks = still ? restTicks + 1 : 0;
         return still && restTicks % 20 != 0;
     }
@@ -2783,6 +2793,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         com.reiko.cars.tuning.Upgrades tuned = upgrades();
         double grip = 0.0;
         if (onGround()) {
+            friction = com.reiko.cars.weather.RoadWeather.film(this, friction);
             // The block's grip, less for the weather (see RoadWeather).
             double surface = Mth.clamp((1.0 - friction) / 0.4, 0.1, 1.0);
             com.reiko.cars.weather.RoadWeather.Condition road = com.reiko.cars.weather.RoadWeather.at(this);
@@ -3112,6 +3123,22 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
+    /** It's come down again from wherever a tornado had it, at {@code pace} blocks a tick. */
+    public void land(double pace) {
+        speed = getDeltaMovement().dot(forward()) * 0.5;
+        float angle = (random.nextFloat() - 0.5F) * Mth.TWO_PI;
+        if (level().isClientSide) {
+            noteImpact(pace, angle);
+        } else {
+            crash(pace, angle);
+        }
+    }
+
+    /** Whether {@code rider} is out of the weather in it: behind glass and under a roof, with no more than a door open; or in a machine's cab. */
+    public boolean shelters(Entity rider) {
+        return type.isMachine() || hasCab() && airy() <= 0.4F;
+    }
+
     /** The way to the car's left, level. */
     public Vec3 left() {
         float radians = getYRot() * Mth.DEG_TO_RAD;
@@ -3187,8 +3214,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** On asphalt. */
     public boolean isOnRoad() {
-        return level().getBlockState(getOnPos()).is(com.reiko.cars.road.Asphalt.ROAD)
-                || level().getBlockState(blockPosition()).is(com.reiko.cars.road.Asphalt.ROAD);
+        BlockPos on = getOnPos();
+        BlockState ground = level().getBlockState(on);
+        return ground.is(com.reiko.cars.road.Asphalt.ROAD) || level().getBlockState(blockPosition()).is(com.reiko.cars.road.Asphalt.ROAD)
+                || ground.is(com.reiko.cars.weather.RoadWeather.THIN_ICE) && level().getBlockState(on.below()).is(com.reiko.cars.road.Asphalt.ROAD);
     }
 
     /** On grass, dirt, sand, snow or the like, rather than a road. */

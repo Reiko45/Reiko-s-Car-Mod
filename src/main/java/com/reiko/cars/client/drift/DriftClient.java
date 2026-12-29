@@ -167,7 +167,7 @@ public final class DriftClient {
             Vec3 ground = hit.getLocation();
             BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
             BlockState on = minecraft.level.getBlockState(BlockPos.containing(ground.x, ground.y + 0.05, ground.z));
-            boolean snowy = on.is(Blocks.SNOW);
+            boolean snowy = on.is(RoadWeather.SNOW_COVER);
             Ground kind = road == RoadWeather.Condition.SNOW || road == RoadWeather.Condition.ICE || road == RoadWeather.Condition.BLACK_ICE || snowy ? Ground.SLICK
                     : state.is(CarEntity.OFF_ROAD) ? Ground.SOFT : Ground.HARD;
             float width = width(car, hub);
@@ -216,7 +216,7 @@ public final class DriftClient {
 
     /** The color of the dust off {@code ground}. */
     private static int dust(Minecraft minecraft, BlockState ground, BlockPos at) {
-        if (ground.is(Blocks.SNOW)) {
+        if (ground.is(RoadWeather.SNOW_COVER)) {
             return 0xFFFFFF;
         }
         int color = ground.is(BlockTags.DIRT) ? 0x8E7252 : ground.getMapColor(minecraft.level, at).col;
@@ -227,7 +227,7 @@ public final class DriftClient {
     private static void dirt(Minecraft minecraft, CarEntity car, RandomSource random, Vec3 at, BlockState ground, float hard, boolean burning, boolean dry) {
         Vec3 way = car.position().subtract(car.xo, car.yo, car.zo);
         Vec3 back = car.forward().scale(burning ? -0.16 : -0.06);
-        boolean snow = ground.is(Blocks.SNOW);
+        boolean snow = ground.is(RoadWeather.SNOW_COVER);
         ParticleOptions bits = snow ? ParticleTypes.SNOWFLAKE : new BlockParticleOption(ParticleTypes.BLOCK, ground);
         for (int i = 0; i < 1 + (int) (hard * 4.0F); i++) {
             minecraft.level.addParticle(bits, at.x + (random.nextDouble() - 0.5) * 0.4, at.y + 0.1, at.z + (random.nextDouble() - 0.5) * 0.4, way.x * 0.4 + back.x,

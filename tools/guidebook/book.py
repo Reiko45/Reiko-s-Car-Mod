@@ -278,6 +278,12 @@ entry('driving', 'weather', 'Weather', 'minecraft:snowball', [
          'Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)'
          '$(item)Winter Tires$(), fitted at a ' + L('tuning/tuning', 'Tuning Bench') + ', win back most of the grip on snow and ice '
          'and half of it in the rain. Headlights come on by themselves in bad weather.'),
+    # (Only with Reiko's Terrain and Weather installed.)
+    text('Out in a real storm, a car that\'s shut is $(l)shelter$(): from hail, ash and stinging rain, and from the cold and the heat, with the heater or the '
+         'air conditioning on.$(br2)$(l)Freezing rain$() ices up the windshield as you drive, and glazes the road. $(l)Hail$() dents what\'s left out in it: park under a roof.',
+         'Wild Weather') | {'flag': 'mod:reikos_weather'},
+    text('A $(l)crosswind$() pushes you across the road: vans and motorcycles most.$(br2)$(l)Tornadoes$() go by weight. A weak one drags a car about, and an '
+         'EF2 or EF3 throws it. It takes an EF4 or more to lift a bus.$(br2)Don\'t outrun it on the road it\'s coming down. Turn off to the side.') | {'flag': 'mod:reikos_weather'},
 ], sort=5)
 
 entry('driving', 'seasons', 'Seasons and Ice', 'reikocars:tire_chains', [

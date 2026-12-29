@@ -6,6 +6,18 @@
     "minecraft:farmland",
     "minecraft:dirt_path",
     "minecraft:podzol",
-    "minecraft:mycelium"
+    "minecraft:mycelium",
+    {
+      "id": "reikos_weather:peat",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:cracked_mud",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:charred_soil",
+      "required": false
+    }
   ]
 }

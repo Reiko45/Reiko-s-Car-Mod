@@ -1,6 +1,14 @@
 {
   "values": [
     "minecraft:mud",
-    "minecraft:muddy_mangrove_roots"
+    "minecraft:muddy_mangrove_roots",
+    {
+      "id": "reikos_weather:soft_mud",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:muddy_path",
+      "required": false
+    }
   ]
 }

@@ -6,6 +6,7 @@ import com.reiko.cars.construction.Earthworks;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.weather.RoadWeather;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -150,9 +151,9 @@ public final class Plow {
         return gone;
     }
 
-    /** How many layers of snow {@code state} is: 8 for a whole block of it, unless that's what the truck's standing on. */
+    /** How many layers of snow {@code state} is: 8 for a whole block of it, unless that's what the truck's standing on. (Slush and the like count, and a skin of ice.) */
     private static int layers(BlockState state, boolean underfoot) {
-        return state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : !underfoot && (state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) ? 8 : 0;
+        return state.is(RoadWeather.THIN_ICE) ? 1 : state.getBlock() instanceof SnowLayerBlock ? state.getValue(SnowLayerBlock.LAYERS) : !underfoot && (state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) ? 8 : 0;
     }
 
     /** Puts up to {@code layers} of snow on the ground around {@code near}: how many went there. */
@@ -160,7 +161,7 @@ public final class Plow {
         for (int y = 2; y >= -4; y--) {
             BlockPos pos = near.above(y);
             BlockState there = level.getBlockState(pos);
-            boolean snow = there.is(Blocks.SNOW);
+            boolean snow = there.getBlock() instanceof SnowLayerBlock;
             if (!snow && !(there.canBeReplaced() && there.getFluidState().isEmpty() && Blocks.SNOW.defaultBlockState().canSurvive(level, pos))) {
                 if (!there.canBeReplaced()) {
                     return 0;

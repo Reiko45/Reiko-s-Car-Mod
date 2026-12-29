@@ -40,6 +40,7 @@ import com.reiko.cars.home.Kitchen;
 import com.reiko.cars.home.VillagerCustomers;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.weather.Outside;
 import com.reiko.economy.bank.Purse;
 import com.reiko.economy.core.CardService;
 import com.reiko.economy.core.EconomyService;
@@ -406,6 +407,10 @@ public final class CamperGameTests {
             float[][] bed = box(van.layout(), PartSlot.BED, Leaf.Openings.SHUT, piece -> true);
             check(helper, sleeper.position().distanceTo(van.bedSpot(0)) < 0.01 && head.x > bed[0][0] && head.x < bed[1][0] && head.z > bed[0][2] && head.z < bed[1][2] && head.y > bed[0][1] + 2.0,
                     "in it: " + head);
+            if (Outside.isInstalled()) { // (with Terrain and Weather there: a blizzard, and one of them's out in it)
+                TheOtherMod.under(level, van.blockPosition(), "BLIZZARD", () -> check(helper, TheOtherMod.felt(sleeper) > 14.0F && TheOtherMod.felt(sleeper) > TheOtherMod.felt(other) + 5.0F,
+                        "snug in bed: " + TheOtherMod.felt(sleeper) + ", and " + TheOtherMod.felt(other) + " outside"));
+            }
             van.setBuild(van.build().without(PartSlot.BED));
         }));
         helper.runAtTickTime(23, () -> run(helper, done, () -> {

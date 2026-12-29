@@ -24,6 +24,10 @@ Every car has keys, a license plate, turn signals, headlights, a radio and a GPS
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+# What Reiko's Terrain and Weather leaves to cars, when it's there (see com.reiko.cars.weather.Outside).
+[[mixins]]
+config="${mod_id}.weather.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
@@ -66,6 +70,14 @@ config="${mod_id}.mixins.json"
     versionRange="[24,)"
     ordering="NONE"
     side="CLIENT"
+
+# Optional: with Reiko's Terrain and Weather, cars go by its seasons, temperature, snow and storms.
+[[dependencies.${mod_id}]]
+    modId="reikos_weather"
+    type="optional"
+    versionRange="${weather_version_range}"
+    ordering="AFTER"
+    side="BOTH"
 
 # Optional: with Patchouli, the Car Manual (the mod's guide book) is given to every player on their first join, can be
 # crafted, and opens from the Car Workbench.

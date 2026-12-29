@@ -5,8 +5,11 @@ import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.config.CarsConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -16,6 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
  * Weather on a car, on the server: snow settling on it while it stands in falling snow (and blowing off as it's
@@ -32,6 +36,10 @@ public final class CarWeather {
     static final float RAIN_MELT = 0.03F;
     static final float WARM_MELT = 0.01F;
     static final float COLD_MELT = 0.001F;
+
+    /** What doesn't get at people in a car that's shut, and what does, but not as hard. */
+    private static final TagKey<DamageType> KEPT_OUT = TagKey.create(Registries.DAMAGE_TYPE, ReikoCars.id("cars_keep_out"));
+    private static final TagKey<DamageType> SOFTENED = TagKey.create(Registries.DAMAGE_TYPE, ReikoCars.id("cars_soften"));
 
     private CarWeather() {
     }
@@ -53,11 +61,16 @@ public final class CarWeather {
                 snow = Math.max(0.0F, snow - (rain ? RAIN_MELT : cold ? COLD_MELT : WARM_MELT));
             }
             double perHour = CarsConfig.get(CarsConfig.LIGHTNING_PER_HOUR);
-            if (perHour > 0.0 && level.isThundering() && (level.isRainingAt(top) || level.isRainingAt(top.above()))
+            if (perHour > 0.0 && RoadWeather.isStorming(car) && (level.isRainingAt(top) || level.isRainingAt(top.above()))
                     && car.getRandom().nextDouble() < perHour / 3600.0) {
                 strike(car);
             }
+            Sky sky = car.climate().sky();
+            if (sky != null && sky.hail() > 0.0F) {
+                car.blown().hail(sky.hail());
+            }
         }
+        car.blown().struck();
         if (snow != car.snow()) {
             car.setSnow(snow);
         }
@@ -93,6 +106,18 @@ public final class CarWeather {
         for (Entity rider : car.getPassengers()) {
             if (rider instanceof Player player) {
                 player.displayClientMessage(Component.translatable("weather.reikocars.struck"), true);
+            }
+        }
+    }
+
+    /** Hail, icicles and stinging rain land on the car, not on whoever's in it, and most of what a tornado throws does too. */
+    @SubscribeEvent
+    static void onHurt(LivingIncomingDamageEvent event) {
+        if (event.getEntity().getVehicle() instanceof CarEntity car && car.shelters(event.getEntity())) {
+            if (event.getSource().is(KEPT_OUT)) {
+                event.setCanceled(true);
+            } else if (event.getSource().is(SOFTENED)) {
+                event.setAmount(event.getAmount() * 0.4F);
             }
         }
     }

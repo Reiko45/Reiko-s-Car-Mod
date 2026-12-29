@@ -3,6 +3,7 @@ package com.reiko.cars.climate;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.registry.ModAttachments;
+import com.reiko.cars.weather.Outside;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
  * where it'd rain otherwise, but for the warm places ({@code weather.winterSnow}): the few places the game asks what's coming down ask
  * {@link #precipitation} (see the {@code mixin} package). That snow lies like any other, and each chunk keeps count of where it fell, so
  * that in spring it goes again, and no snow somebody put there, or that was there all along, goes with it. Ponds don't freeze.
+ *
+ * <p>With another mod that does the weather it's that one's year (see {@link Outside}), and its snow. What this one laid before that came goes.
  */
 @EventBusSubscriber(modid = ReikoCars.MODID)
 public final class Seasons {
@@ -44,6 +47,9 @@ public final class Seasons {
     @Nullable
     public static Season of(Level level) {
         Season.Rule rule = CarsConfig.seasons();
+        if (rule != Season.Rule.OFF && Outside.isShared()) {
+            return Outside.season(level);
+        }
         if (rule == Season.Rule.OFF || !level.dimensionType().natural() || !level.dimensionType().hasSkyLight()) {
             return null;
         }
@@ -77,9 +83,9 @@ public final class Seasons {
         return Math.max(1, CarsConfig.get(CarsConfig.SEASON_DAYS));
     }
 
-    /** Whether it's winter in {@code level}, and that makes snow of what'd be rain in {@code biome}. */
+    /** Whether it's winter in {@code level}, and that makes snow of what'd be rain in {@code biome}. (Another mod's winter sees to its own snow.) */
     public static boolean snowsIn(Level level, Biome biome) {
-        return of(level) == Season.WINTER && CarsConfig.get(CarsConfig.WINTER_SNOW) && biome.hasPrecipitation()
+        return of(level) == Season.WINTER && !Outside.isShared() && CarsConfig.get(CarsConfig.WINTER_SNOW) && biome.hasPrecipitation()
                 && biome.getBaseTemperature() >= COLDEST && biome.getBaseTemperature() <= WARMEST;
     }
 

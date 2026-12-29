@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "reikos_weather"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GTG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gravel"
+    },
+    "T": [
+      {
+        "item": "reikos_weather:tar"
+      },
+      {
+        "item": "reikos_weather:asphalt"
+      }
+    ]
+  },
+  "result": {
+    "id": "reikocars:asphalt",
+    "count": 16
+  }
+}

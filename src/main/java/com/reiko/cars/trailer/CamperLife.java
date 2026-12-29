@@ -209,6 +209,11 @@ public final class CamperLife {
         return near(player).stream().filter(camper -> camper.sleepers().containsKey(player)).findFirst().orElse(null);
     }
 
+    /** Whether {@code who} is in bed in one, out of whatever's going on outside. Server side. */
+    public static boolean isAbed(Entity who) {
+        return who instanceof Player player && !player.level().isClientSide && player.isSleeping() && camperOf(player) != null;
+    }
+
     /** Everything with beds in it close enough to {@code player} for them to be in one. */
     public static List<BedsAboard> near(Entity player) {
         return player.level().getEntities(player, player.getBoundingBox().inflate(6.0), other -> other instanceof BedsAboard camper && camper.beds() > 0)

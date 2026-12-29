@@ -1,7 +1,18 @@
 # Changelog
 
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
-JEI, Patchouli and Xaero's Minimap are optional.
+JEI, Patchouli, Xaero's Minimap and Reiko's Terrain and Weather are optional.
+
+## 1.71.0
+
+- **Works with Reiko's Terrain and Weather** (1.30.0 or newer). With both installed there's one calendar, one temperature and one lot of snow,
+  that mod's, and cars go by its storms wherever they are.
+  - **Ice glaze, frozen puddles, slush, snow crust, hailstones and puddles** are as slippery as they look, and cars sink in its **mud**, **tar**, ash and dust.
+  - **Freezing rain** sets on the windshield while you drive, and **sandstorms** and **ash** dirty it. Headlights come on in fog and blizzards.
+  - **A closed car is shelter** from hail, stinging rain, ash, cold and heat. Its heater and its air conditioning count for your body temperature, and a bed in a camper or a sleeper is out of the cold too.
+  - **Crosswinds** push tall and light cars about, **hail** leaves dents, and **tornadoes** pick cars up by their weight: a hatchback long before a bus.
+  - Its tar makes asphalt, and snow plows clear its slush and its ice.
+  - New settings: `weather.terrainAndWeather`, `wind`, `tornadoes` and `hailDents`.
 
 ## 1.70.0
 

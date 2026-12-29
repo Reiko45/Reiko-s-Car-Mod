@@ -129,6 +129,8 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 - Optional: [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) 19.21 or newer, for the recipe pages below
 - Optional: [Xaero's Minimap](https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap) 24.x (made with 24.7.1),
   and its World Map, for the [GPS](#gps) on the map
+- Optional: [Reiko's Terrain and Weather](https://github.com/Reiko45/Reiko-s-Terrain-and-Weather) 1.30 or newer: cars go by its
+  seasons and storms (see [below](#with-reikos-terrain-and-weather))
 - Optional: [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli) 1.21-80 or newer (made with
   1.21.1-93), for the [Car Manual](#the-car-manual)
 
@@ -2231,7 +2233,32 @@ hot whatever the month, and a glacier never is.
 - **Snow Tires** are a custom car's best tires in snow, and **Studded Winter Tires** the best on ice, though **Spiked War Tracks**
   hold on better still.
 
-If another mod has seasons of its own, turn these off with `weather.seasons`, or only the snow with `weather.winterSnow`.
+With **Reiko's Terrain and Weather** the year is that mod's: see below. If another mod has seasons of its own, turn these off with
+`weather.seasons`, or only the snow with `weather.winterSnow`.
+
+### With Reiko's Terrain and Weather
+
+With [Reiko's Terrain and Weather](https://github.com/Reiko45/Reiko-s-Terrain-and-Weather) 1.30 or newer installed too, cars go by its
+weather, and there's nothing to set up:
+
+- **One year and one temperature.** The season and the temperature over the dashboard are the ones its thermometer shows, and its snow is the
+  snow. The car mod's own calendar and winter snow stand aside. Snow that they'd laid in a world before melts by itself.
+- **Its storms are where they are.** A storm cell over the road ahead wets that road and no other, and wipers, headlights, lightning and grip
+  go by what's overhead. The lights also come on in fog, blizzards, sandstorms and falling ash.
+- **What it leaves on the ground.** Ice glaze and frozen puddles are ice, even on a road. Slush, snow crust, powder snow and hailstones are snow, and
+  puddles are wet. Cars sink in its soft mud, its tar and its quaking bogs, and a little in ash and dust. A snow plow clears slush and ice glaze too.
+- **On the windows:** freezing rain sets on the windshield while you drive, unless the heater's on. Sand and ash dirty it, and fog gets in.
+- **A closed car is shelter.** Hail, stinging rain, ash and icicles don't reach the people in it, and it's as warm for them as it is in the
+  cabin, so the heater keeps you alive in a blizzard and the air conditioning in a heatwave. With the top down, or two doors open, it isn't.
+  Whoever's in bed in a camper, a van or a semi's sleeper is out of it too, and snug.
+- **Hail** dents a car that's left out in it, and cracks a window now and then. A roof keeps it off.
+- **Wind** pushes cars sideways: vans and motorcycles most, a loaded truck hardly at all. The dashboard says when it's a strong crosswind.
+- **Tornadoes** go by a car's weight. An EF0 or EF1 drags it about. An EF2 or EF3 picks up an ordinary car and throws it, and a bus takes an EF4
+  or EF5. It comes down battered, but it can be mended, and the people in it are hurt far less than they would be on foot.
+  Cars up on a lift or a [Storage Lift](#the-storage-lift) stay where they are.
+- Its **tar** makes twice as much asphalt as coal does.
+
+`weather.terrainAndWeather` turns all of it off, and `weather.wind`, `weather.tornadoes` and `weather.hailDents` say how much of those there is.
 
 ### Clear windows
 
@@ -3153,6 +3180,10 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `weather.foggyWindows` | `true` | Windows fog up, frost over and get muddy |
 | `weather.blackIce` | `true` | Black ice on bridges when it's freezing |
 | `weather.chainWear` | `1.0` | How fast tire chains wear out (0 and they never wear or snap) |
+| `weather.terrainAndWeather` | `true` | With Reiko's Terrain and Weather installed, cars go by its seasons, temperature and storms |
+| `weather.wind` | `1.0` | How hard its wind blows cars sideways (0 turns it off) |
+| `weather.tornadoes` | `1.0` | How strong its tornadoes are to cars (0 and they leave them alone) |
+| `weather.hailDents` | `1.0` | How much its hail dents cars and cracks their windows (0 turns it off) |
 | `carWash.dirtRate` | `1.0` | How fast cars get dirty (0 keeps them clean) |
 | `carWash.filthyBodyWearPerDay` | `0.03` | Body condition a filthy car loses a Minecraft day to rust (0 turns it off) |
 | `carWash.dirtyTradeInCut` | `0.15` | How much less dealerships pay for a filthy car than a clean one |
@@ -3237,7 +3268,7 @@ whether the GPS destination and their cars show on the minimap, in `config/reiko
 
 ## Building and testing
 
-You need JDK 21. The two mods it builds on are in `libs/`: replace those jars to build against newer versions
+You need JDK 21. The two mods it needs are in `libs/`: replace those jars to build against newer versions
 (and update the names in `gradle.properties`). JEI comes from its Maven repository: the build compiles against
 the API of `jei_version` in `gradle.properties` (19.21.2.313, so the plugin works with that and every newer 1.21.1
 JEI) and puts JEI in the dev runs. `-Pjei_version=...` tries another version.
@@ -3245,6 +3276,9 @@ JEI) and puts JEI in the dev runs. `-Pjei_version=...` tries another version.
 Xaero's Minimap isn't ours to share, so the GPS compiles against stand-ins for the few of its classes it uses
 (`src/xaeroStubs/`), which never go in the jar. To try it in a dev client, put Xaero's Minimap's jar (and World
 Map's, if you like) in a folder and pass it: `./gradlew runClient -PxaeroJars=/path/to/folder`.
+
+Reiko's Terrain and Weather is optional for players, and its jar is in `libs/` as well, to compile against. `-PweatherMod` puts it in a dev
+run: `./gradlew runGameTestServer -PweatherMod` runs all the game tests in its weather, with a few that need it. Run them without it too.
 
 Patchouli comes from its Maven repository too: the build compiles against its API and puts it in the dev runs. The
 Car Manual's pages are written by `tools/guidebook/book.py` (`python3 tools/guidebook/book.py`), from its own text,
@@ -3297,6 +3331,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
 ./gradlew runClient -Pshowcase=offroad    # getting stuck and unstuck in mud, over rocks, up a ledge, and what it all takes (or offroad:mud,rocks,climb,rigs,parts,kit,bench,seat for some of it; offroad:holes looks for mud holes in a real swamp and a real jungle)
+./gradlew runClient -PweatherMod -Pshowcase=weather:glaze,hail,sand,blizzard,gale,twister,thrown  # cars in Reiko's Terrain and Weather's storms
 ./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
@@ -3511,8 +3546,8 @@ src/main/java/com/reiko/cars/
 ├── garage/               garage doors: the panels (GarageDoorBlock and its block entity, which on a door's anchor panel keeps the door), joining them into doors and opening them (GarageDoors), their settings, remotes (GarageRemoteItem, RemoteLinks), the wall button, the owner's screen's menu, and parking garages (ParkingService, ParkingMenu)
 ├── gps/                  the GPS: the places it knows of (PlacesRegistry, PlaceKind), where every car is (CarLocator), GpsService (gas stations and their prices, your cars) and GpsMath
 ├── climate/              the year (Season, Seasons, and WinterSnow, which remembers where it fell), how warm it is (Air), and what that does to a car (CarClimate): what's on its windows (Glass), its heater (ClimateUnit), its Coolant and its tire Chains, and doing something about it by hand (WeatherWork)
-├── mixin/                the few places the game asks whether it's rain or snow that's coming down, so that it's snow in winter
-├── weather/              the road's grip in rain, storms, snow and ice (RoadWeather), snow on cars and lightning (CarWeather), and spray off the tires (TireSpray)
+├── mixin/                the few places the game asks whether it's rain or snow that's coming down, so that it's snow in winter; and in weather/, what Reiko's Terrain and Weather leaves to cars
+├── weather/              the road's grip in rain, storms, snow and ice (RoadWeather), snow on cars and lightning (CarWeather), and spray off the tires (TireSpray); whose weather it is (Outside), and what wind, hail and tornadoes do to a car (Blown)
 ├── wash/                 dirt (Dirt), washing by hand (HandWash), the Car Wash arch and the Wash Bay with their block entities and menus, CarWashService and WashBayService (paying, washing, spraying), and the Pressure Washer
 ├── tuning/               upgrades (Upgrades) and the tuning kits, the Tuning Bench block, block entity and menu, TuningService, and liveries (Livery)
 ├── racing/               race flags and their registry, the Race Control block, block entity and menu, and RaceService (time trials, races, the board)
@@ -3528,6 +3563,7 @@ src/main/java/com/reiko/cars/
 ├── toll/                 the toll booth and toll gate blocks, their block entities and menus, protection, and TollService (paying and the gate)
 ├── mail/                 the mailbox block, block entity, menu and protection, parcels, the address list (MailRegistry), and MailService (sending and the mail van)
 ├── compat/jei/           the JEI plugin (only loaded when JEI is installed)
+├── compat/weather/       Reiko's Terrain and Weather, as cars see it (only touched, by Outside, when it's installed)
 ├── compat/patchouli/     the Car Manual's book, through Patchouli's API (only touched when Patchouli is installed)
 ├── guide/                the Car Manual: giving it on first join, and opening it (Guide)
 ├── network/              packets: the GPS's places and cars, a bus stop's name and routes, a garage's settings and paying to park, pump, repair bench, mailbox, parking meter, toll, car wash, insurance, impound, rental, DMV, ice cream and road sign actions, horn, lock, hitch, siren, signals, hazards and radio, a construction machine's buttons, the driver's wear reports, tanker load and unload

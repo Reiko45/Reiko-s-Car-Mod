@@ -5854,6 +5854,7 @@
   "hud.reikocars.wash_windshield": "Hold [%s] to wash the windshield",
   "hud.reikocars.no_washer_fluid": "The washers are empty",
   "hud.reikocars.coolant_low": "Coolant low: %s%%",
+  "hud.reikocars.crosswind": "Strong crosswind",
   "gui.reikocars.wiring.title": "Wiring",
   "gui.reikocars.wiring.of": "Wiring: %s",
   "gui.reikocars.wiring.sources": "Turns it on",

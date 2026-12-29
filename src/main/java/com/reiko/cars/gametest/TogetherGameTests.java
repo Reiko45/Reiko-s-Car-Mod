@@ -22,10 +22,12 @@ import com.reiko.cars.logbook.Logbook.Kind;
 import com.reiko.cars.service.CarServicedEvent;
 import com.reiko.cars.service.Plug;
 import com.reiko.cars.service.Service;
+import com.reiko.cars.weather.Outside;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -115,6 +117,31 @@ public final class TogetherGameTests {
             car.discard();
             helper.succeed();
         }));
+    }
+
+    /** With Terrain and Weather there, a tornado that would have a car off its wheels leaves it on a storage lift that's holding it. */
+    @GameTest(template = YARD, skyAccess = true)
+    public static void storageLiftsHoldOn(GameTestHelper helper) {
+        if (!Outside.isInstalled()) {
+            helper.succeed();
+            return;
+        }
+        CustomCar car = (CustomCar) CarGameTests.car(helper, CarType.HIGHBOY_FRAME);
+        car.setBuild(Examples.of(CarType.HIGHBOY_FRAME));
+        Vec3 stood = car.position();
+        var tornado = TheOtherMod.tornado(helper.getLevel(), stood.add(6.0, 0.0, 0.0), 5);
+        double[] moved = new double[2];
+        for (int i = 0; i < 2; i++) {
+            for (int tick = 0; tick < 10; tick++) {
+                car.setStored(i == 0 ? car.blockPosition() : null);
+                car.tick();
+            }
+            moved[i] = car.position().subtract(stood).horizontalDistance(); // (it may settle a little first)
+        }
+        tornado.discard();
+        car.discard();
+        check(helper, moved[0] < 0.01 && moved[1] > 0.5, "how far it went, held and not: " + moved[0] + ", " + moved[1]);
+        helper.succeed();
     }
 
     /** A job done on a car is in its logbook, by whoever did it. */

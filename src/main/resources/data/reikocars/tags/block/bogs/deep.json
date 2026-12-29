@@ -1,5 +1,13 @@
 {
   "values": [
-    "reikocars:deep_mud"
+    "reikocars:deep_mud",
+    {
+      "id": "reikos_weather:tar",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:quaking_mat",
+      "required": false
+    }
   ]
 }

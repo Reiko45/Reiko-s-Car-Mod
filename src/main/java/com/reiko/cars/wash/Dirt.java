@@ -39,6 +39,10 @@ public final class Dirt {
     public static final float BUCKET_WASH = 0.34F;
     /** At this much dirt and over a car's filthy: it rusts. */
     public static final float FILTHY = 0.75F;
+    /** What a second of a sandstorm, and of ash coming down, puts on a car; and that's as dirty as it gets from it. */
+    private static final float BLOWN_SAND = 0.002F;
+    private static final float FALLEN_ASH = 0.003F;
+    private static final float BLOWN_ON = 0.6F;
     private static final long DAY = 24_000;
     private static final int RUST_EVERY = 200;
 
@@ -106,7 +110,7 @@ public final class Dirt {
         if (driven && (moved > 0.0 || car.sunk() > 0.04F) && rate > 0.0 && car.onGround()) {
             BlockState ground = car.level().getBlockState(car.getOnPos());
             double added = moved * perBlock(ground, car.isOnRoad()) * rate;
-            if (car.level().isRaining() && car.level().isRainingAt(car.blockPosition().above())) {
+            if (car.level().isRainingAt(car.blockPosition().above())) {
                 added *= 2.0; // wet ground splashes up
             }
             if (car.sunk() > 0.04F) {
@@ -121,6 +125,13 @@ public final class Dirt {
         }
         if (rain && dirt > RAIN_FLOOR) {
             dirt = Math.max(RAIN_FLOOR, dirt - RAIN_RINSE);
+        }
+        // Sand in the wind, and a volcano's ash, on whatever's standing out in them.
+        com.reiko.cars.weather.Sky sky = car.tickCount % 20 == 0 ? car.climate().sky() : null;
+        if (sky != null && rate > 0.0 && (sky.grit() > 0.3F || sky.ash() > 0.0F) && com.reiko.cars.weather.Blown.isOut(car)) {
+            float added = (float) (Math.max(Math.max(0.0F, sky.grit() - 0.3F) * BLOWN_SAND, sky.ash() * FALLEN_ASH) * rate);
+            dirt = Math.max(dirt, Math.min(BLOWN_ON, dirt + added));
+            car.climate().splatter(added);
         }
         if (dirt != before) {
             car.setDirt(dirt);

@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "reikos_weather:tornado",
+      "required": false
+    }
+  ]
+}

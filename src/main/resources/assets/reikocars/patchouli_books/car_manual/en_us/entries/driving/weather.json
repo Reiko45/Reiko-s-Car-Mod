@@ -27,6 +27,17 @@
     {
       "type": "patchouli:text",
       "text": "Snow on the ground, and snow on the windows: see $(l:driving/seasons)Seasons and Ice$(/l) and $(l:driving/windows)Clear Windows$(/l).$(br2)Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)$(item)Winter Tires$(), fitted at a $(l:tuning/tuning)Tuning Bench$(/l), win back most of the grip on snow and ice and half of it in the rain. Headlights come on by themselves in bad weather."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Out in a real storm, a car that's shut is $(l)shelter$(): from hail, ash and stinging rain, and from the cold and the heat, with the heater or the air conditioning on.$(br2)$(l)Freezing rain$() ices up the windshield as you drive, and glazes the road. $(l)Hail$() dents what's left out in it: park under a roof.",
+      "title": "Wild Weather",
+      "flag": "mod:reikos_weather"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)crosswind$() pushes you across the road: vans and motorcycles most.$(br2)$(l)Tornadoes$() go by weight. A weak one drags a car about, and an EF2 or EF3 throws it. It takes an EF4 or more to lift a bus.$(br2)Don't outrun it on the road it's coming down. Turn off to the side.",
+      "flag": "mod:reikos_weather"
     }
   ]
 }

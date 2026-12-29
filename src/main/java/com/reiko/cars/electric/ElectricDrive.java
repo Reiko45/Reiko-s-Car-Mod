@@ -398,7 +398,7 @@ public final class ElectricDrive {
     /** Once a second: what the panels on its roof make of the daylight, driving or parked. */
     private void shine() {
         double solar = car.build().has(PartSlot.ROOF_EXTRA) ? car.build().part(PartSlot.ROOF_EXTRA).stat("solar") : 0.0;
-        if (solar <= 0.0 || !car.level().isDay() || car.level().isRaining() || !car.level().canSeeSky(BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ()))) {
+        if (solar <= 0.0 || !car.level().isDay() || com.reiko.cars.weather.Outside.falling(car.level(), car.blockPosition()) || !car.level().canSeeSky(BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ()))) {
             return;
         }
         double mj = solar * 20.0;

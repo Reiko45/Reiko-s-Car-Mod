@@ -429,6 +429,9 @@ public final class CarHud implements LayeredDraw.Layer {
         if (car.climate().icyAhead()) {
             hints.add(new Hint(Component.translatable("hud.reikocars.bridges_freeze"), 0xFF90CAF9));
         }
+        if (car.blown().isGusty() && !car.blown().isAloft()) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.crosswind"), 0xFFFFD54F));
+        }
         com.reiko.cars.climate.ClimateUnit unit = car.climateUnit();
         if (Math.max(glass.fog(), glass.frost()) > 0.3F && glass.climate() == com.reiko.cars.climate.Glass.Climate.OFF) {
             hints.add(new Hint(Component.translatable(unit.isNone() ? glass.frost() > glass.fog() ? "hud.reikocars.scrape" : "hud.reikocars.wipe" : "hud.reikocars.clear_windows",

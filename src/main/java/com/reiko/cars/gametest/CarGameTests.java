@@ -108,6 +108,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.registration.ChannelAttributes;
 
 /**
  * In-world tests: selling fuel for cash and card through the economy mod, the owner's free fill-ups, pipes and
@@ -147,6 +148,13 @@ public final class CarGameTests {
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        connection.channel().attr(ChannelAttributes.ADHOC_CHANNELS).set(new java.util.HashSet<>() {
+            // Terrain and Weather tells players about its weather before they're all the way in: this one's listening.
+            @Override
+            public boolean contains(Object channel) {
+                return channel instanceof ResourceLocation id && id.getNamespace().equals(com.reiko.cars.weather.Outside.TERRAIN_AND_WEATHER) || super.contains(channel);
+            }
+        });
         try {
             server.getPlayerList().placeNewPlayer(connection, player, cookie);
         } catch (UnsupportedOperationException e) {

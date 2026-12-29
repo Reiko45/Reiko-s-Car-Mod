@@ -135,6 +135,13 @@ dependencies {
         localRuntime fileTree(xaeroJars.toString()) { include '*.jar' }
     }
 
+    // Reiko's Terrain and Weather is optional too: with it, cars go by its seasons, temperature and storms (compat/weather).
+    // -PweatherMod puts it on the dev runs' classpath: ./gradlew runGameTestServer -PweatherMod
+    compileOnly files("libs/${weather_jar}")
+    if (project.hasProperty('weatherMod')) {
+        localRuntime files("libs/${weather_jar}")
+    }
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -154,6 +161,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_authors             : mod_authors,
             economy_version_range   : economy_version_range,
             buildcraft_version_range: buildcraft_version_range,
+            weather_version_range   : weather_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

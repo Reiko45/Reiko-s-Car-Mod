@@ -5,6 +5,7 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.weather.RoadWeather;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -13,8 +14,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -25,6 +27,9 @@ public final class Terrain {
     public static final TagKey<Block> MUD = BlockTags.create(ReikoCars.id("bogs/mud"));
     public static final TagKey<Block> SOFT = BlockTags.create(ReikoCars.id("bogs/soft"));
     public static final TagKey<Block> WHEN_WET = BlockTags.create(ReikoCars.id("bogs/when_wet"));
+
+    /** Dust and ash, lying on whatever it is in layers. */
+    public static final TagKey<Block> LOOSE = BlockTags.create(ReikoCars.id("bogs/loose"));
 
     /** How far down each of those goes, in blocks, for a wheel. */
     static final double DEEP_MUD = 0.5;
@@ -85,6 +90,16 @@ public final class Terrain {
         return new Spot(Double.NaN, Blocks.AIR.defaultBlockState(), new Bog.Wheel(0.0, 0.0, false));
     }
 
+    /** How many layers of it there are. (Other mods' blocks don't all go by the game's own way of counting them.) */
+    private static int layers(BlockState state) {
+        for (Property<?> each : state.getProperties()) {
+            if (each instanceof IntegerProperty count && each.getName().equals("layers")) {
+                return state.getValue(count);
+            }
+        }
+        return 1;
+    }
+
     /** What {@code ground} is to a wheel on it, with {@code on} lying on top of it, at {@code pos}. */
     static Bog.Wheel wheel(Level level, BlockPos pos, BlockState ground, BlockState on, Tread tread) {
         if (on.is(ModBlocks.TRACTION_BOARD.get())) {
@@ -102,13 +117,16 @@ public final class Terrain {
         } else if (ground.is(MUD)) {
             depth = ORDINARY_MUD;
             bite = tread.mud();
-        } else if (on.is(Blocks.SNOW) || ground.is(BlockTags.SNOW)) {
-            depth = on.is(Blocks.SNOW) ? Math.min(DRIFTED, 0.03 * on.getValue(SnowLayerBlock.LAYERS)) : DRIFTED;
+        } else if (on.is(RoadWeather.SNOW_COVER) || ground.is(BlockTags.SNOW)) {
+            depth = on.is(RoadWeather.SNOW_COVER) ? Math.min(DRIFTED, 0.03 * layers(on)) : DRIFTED;
             bite = tread.snow();
+        } else if (on.is(LOOSE)) {
+            depth = Math.min(SAND, 0.02 * layers(on));
+            bite = tread.sand();
         } else if (ground.is(SOFT)) {
             depth = SAND * (ground.is(Blocks.SOUL_SAND) || ground.is(Blocks.SOUL_SOIL) ? 1.6 : 1.0);
             bite = tread.sand();
-        } else if (ground.is(WHEN_WET) && level.isRaining() && level.isRainingAt(pos)) {
+        } else if (ground.is(WHEN_WET) && level.isRainingAt(pos)) {
             depth = WET_DIRT;
             bite = tread.mud() + 0.15;
         } else {
