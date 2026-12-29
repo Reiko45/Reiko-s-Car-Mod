@@ -458,6 +458,7 @@ def muffler_whistler(m):
 
 def mufflers(f):
     """{exhaust: [(way it points, x, y, z)]}: the same sums as custom_mech.py's exhausts. Out at the back if there's room behind the axle for one."""
+    from custom_rigs import stack_mufflers
     s = f.size
     if f.rear_engine:
         under = lambda x, sides: [("back", q * 4.8, heights(f) + 0.2, f.tail - 3.4) for q in sides]
@@ -468,7 +469,7 @@ def mufflers(f):
     return {"exhaust_stock": under(4.8, (1,)), "exhaust_straight": under(4.8, (1,)), "exhaust_dual": under(4.8, (-1, 1)), "exhaust_x_pipe": under(4.8, (-1, 1)),
             "exhaust_titanium": under(3.4, (-1, 1)),
             "exhaust_side": [("back", q * (s.W + 0.3), low(f) + 0.3, side_run(f)[0] + 4.4) for q in (-1, 1)],
-            "exhaust_stacks": [("up", q * stack_at(f)[0], s.belt + 5.0, stack_at(f)[1]) for q in (-1, 1)]}
+            "exhaust_stacks": [("up", q * stack_at(f)[0], s.belt + 5.0, stack_at(f)[1]) for q in (-1, 1)]} | stack_mufflers(f)
 
 
 def trunk(f, rear):
@@ -487,9 +488,11 @@ def trunk(f, rear):
     if rear in ("rear_bed", "rear_flatbed"):
         y = s.floor + (2.2 if s.tall else 1.6) if rear == "rear_bed" else s.r + r.R + 0.76
         return (y, f.bulk + 3.0), ("floor", y, f.bulk + 3.0 + d + 2.4)
+    if rear == "rear_deck":  # on its catwalk, or in the sleeper that's stood there
+        return (s.rail + 1.0, f.bulk + 1.6), ("floor", s.rail + 1.0, f.bulk + 1.6 + d + 2.2)
     if rear == "rear_tube":
         return (tall, f.bulk + 1.0), ("floor", tall, f.bulk + 1.0 + d + 2.2)
-    if rear in ("rear_wagon", "rear_panel"):
+    if rear in ("rear_wagon", "rear_panel", "rear_school"):
         y = s.floor + 0.8
         return (y, f.tail - d - 1.6), ("floor", y, f.tail - d - 4.0)
     if rear == "rear_round":
@@ -511,12 +514,14 @@ def wall(f, rear):
 
 
 REARS = ("rear_notchback", "rear_fastback", "rear_wagon", "rear_panel", "rear_round", "rear_boat", "rear_bed", "rear_flatbed", "rear_tube")
+# And which sizes of frame have a rear body of their own: big rigs, and buses.
+OWN = {"h": ("rear_deck",), "b": ("rear_school", "rear_coach")}
 
 
 def places(f):
     """For custom_dims.places."""
     s, out = f.size, {}
-    for rear in REARS:
+    for rear in REARS + OWN.get(s.id, ()):
         at = trunk(f, rear)
         if at:
             (y, z), (way, ay, az) = at

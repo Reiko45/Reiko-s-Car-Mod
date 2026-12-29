@@ -35,7 +35,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -191,7 +191,10 @@ def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
     or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
     Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
-    for exhausts both: the back half's made for the frame, and the front half for the engine."""
+    for exhausts both: the back half's made for the frame, and the front half for the engine. "rear:h" is only the ones of that size."""
+    kind, _, size = kind.partition(":")
+    if size:
+        return {k: arg for k, arg in variants(kind).items() if arg.size.id == size}
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
@@ -216,6 +219,7 @@ def variants(kind):
 def make(id, kind, fn, variant, **k):
     m = Part(id)
     arg = variants(kind)[variant]
+    kind = kind.partition(":")[0]
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
     shapes.SNUG = True
     try:
@@ -349,7 +353,7 @@ def sizes():
             "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": f.on.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
             "axles": [f.axles[0], round(sum(f.back) / len(f.back), 2)], "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(D.seat_x(s), 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
-            "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
+            "deck": r.deck, "sleeper": r.sleeper, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()},
             "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}}
         if custom_wild.loops(f):

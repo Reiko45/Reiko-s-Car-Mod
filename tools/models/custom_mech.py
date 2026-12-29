@@ -210,7 +210,8 @@ def engine_electric_dual(m):
 ENGINES = {"engine_i3": (6.2, 2.4, 3.0, 4.4), "engine_i4": (6.2, 2.6, 3.8, 4.4), "engine_flat4": (5.0, 5.4, 3.1, 1.6), "engine_i6": (6.2, 2.6, 5.2, 4.4),
            "engine_v6": (4.9, 5.0, 3.1, 3.6), "engine_v8": (4.9, 5.0, 3.9, 3.6), "engine_big_v8": (5.4, 5.4, 4.4, 3.8), "engine_v12": (5.0, 4.6, 5.8, 4.2),
            "engine_rotary": (5.6, 2.9, 2.8, 2.3), "engine_diesel_i4": (6.8, 2.9, 4.0, 5.0), "engine_diesel_i6": (7.2, 3.1, 5.5, 5.4),
-           "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6)}
+           "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6),
+           "engine_big_six": (8.0, 3.4, 7.2, 6.2), "engine_long_v8": (6.3, 5.8, 5.4, 4.4), "engine_screamer": (8.0, 5.2, 5.1, 4.2), "engine_electric_rig": (8.2, 2.9, 5.6, 2.6)}
 
 
 # ---------------------------------------------------------------- on the engine; zero is the middle of its top
@@ -1080,7 +1081,7 @@ def one(fn, *a, **k):
     return ("one", lambda m: fn(m, *a, **k))
 
 
-PARTS = {k: ("one", globals()[k]) for k in ENGINES}
+PARTS = {k: ("one", globals()[k]) for k in ENGINES if k in globals()}  # (the rest are in custom_rigs.py)
 PARTS |= {
     "intake_stock": one(intake_stock), "intake_cold_air": one(intake_cold_air), "intake_carburetors": one(intake_carburetors), "intake_stacks": one(intake_stacks),
     "turbo_single": one(turbo_single), "turbo_twin": one(turbo_twin), "supercharger_roots": one(supercharger_roots), "supercharger_centrifugal": one(supercharger_centrifugal),

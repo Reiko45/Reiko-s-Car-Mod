@@ -6,7 +6,7 @@ the tags and the names. Shapes are elsewhere, in tools/models/custom_*.py, under
 A part is id: (name, kilograms, materials, stats, line). Materials are "8 iron, 2 iron_gear" (see MATERIALS). The stats, each
 meaning something to com.reiko.cars.custom.BuildStats:
 
-  hp       an engine's horsepower                     size    how big an engine bay it needs, 1 to 4
+  hp       an engine's horsepower                     size    how big an engine bay it needs, 1 to 5
   heat     heat made for each horsepower (1)          burn    fuel burned against an ordinary engine (1)
   fuel     0 gasoline, 1 diesel, 2 electric           air     1 if it's air-cooled: it needs no radiator
   redline  the engine sound's pitch                   loud    how loud the exhaust is, with the muffler it comes with
@@ -101,6 +101,15 @@ And what's bolted on a truck (com.reiko.cars.addon):
   deep     how deep a drift it goes through without slowing, in blocks
   ball, strap, lift, fifth   1 for tow gear that tows trailers on a ball, cars on a strap, cars lifted, trailers on a fifth wheel
   beam     how far off a light bar lights the road, in blocks             amber   1 if it's a warning light
+
+What's made for big rigs and buses (tools/models/custom_rigs.py):
+
+  rig      1 for what only goes on a big rig              bus     1 for what only goes on a bus
+  saddle   1 for tanks that hang either side of a rig's frame                 bunk    how many can sleep in a sleeper
+  lamps    how high the taillights hang from a rear body that hasn't any sides, in pixels; or 1 for lights along the front of the roof
+  folding  1 for front doors that fold in half            sign    1 for one that says where it's going
+  warns    1 for lights that flash while a bus's doors are open               beacons 1 for beacons that flash while it tows
+  horn     1 for trumpets on the roof, 2 for a locomotive's
 
 And what makes it a wild one (com.reiko.cars.wild):
 
@@ -708,6 +717,98 @@ PARTS |= {
     "lightbar_lanterns": ("Barn Lanterns", 8, "3 iron, 3 glass, 2 planks, 2 glowstone", dict(beam=14, current=0), "Three on a beam. They won't blind anybody."),
 }
 
+# Big rigs and buses (tools/models/custom_rigs.py). Most of it goes on any car there is.
+PARTS |= {
+    # ---- what makes them go ----
+    "engine_big_six": ("Big-Bore Diesel Six", 640, "8 iron_block, 10 iron_gear, 3 gold_gear, 6 redstone, 6 piston", dict(hp=565, size=5, burn=1.3, heat=.85, fuel=1, redline=.52, carry=.6, rpm=2100, litres=15.0, cylinders=6), "Fifteen litres, and every one of them pulling. Only a big rig or a bus has the room. Burns diesel."),
+    "engine_long_v8": ("Long-Haul Diesel V8", 710, "9 iron_block, 10 iron_gear, 5 gold_gear, 6 redstone, 8 piston", dict(hp=640, size=5, burn=1.5, heat=.9, fuel=1, redline=.56, carry=.55, rpm=2100, litres=16.4, cylinders=8), "The one other drivers walk over to listen to. Only a big rig or a bus has the room. Burns diesel."),
+    "engine_screamer": ("Two-Stroke Diesel V8", 560, "7 iron_block, 8 iron_gear, 2 gold_gear, 4 redstone, 8 piston", dict(hp=440, size=5, burn=1.45, heat=1.1, fuel=1, redline=.92, carry=.4, rpm=2300, litres=9.3, cylinders=8), "Fires twice as often as it should, sounds like it's doing twice the speed it is, and leaves a little oil wherever it stops."),
+    "engine_electric_rig": ("Triple-Motor Rig Drive", 520, "3 iron_block, 40 copper, 6 gold_gear, 3 diamond_gear, 16 redstone", dict(hp=680, size=5, burn=1.9, heat=.2, fuel=2, redline=.8, carry=.5, rpm=7000), "Three motors on one shaft. It pulls away with forty tons behind it and doesn't say a word."),
+    "block_big_six": ("Big-Bore Six Block", 300, "6 iron_block, 3 iron_gear",
+        dict(hp=565, size=5, burn=1.3, heat=.85, fuel=1, redline=.52, carry=.6, rpm=2100, litres=15.0, cylinders=6, scale=3.05, paint=0xD69E22), "Get someone to help you lift it. Burns diesel, and needs no ignition."),
+    "block_long_v8": ("Long-Haul V8 Block", 330, "7 iron_block, 3 iron_gear",
+        dict(hp=640, size=5, burn=1.5, heat=.9, fuel=1, redline=.56, carry=.55, rpm=2100, litres=16.4, cylinders=8, scale=3.4, paint=0xB02622), "Eight pots, a bucket each. Burns diesel, and needs no ignition."),
+    "block_screamer": ("Two-Stroke V8 Block", 265, "5 iron_block, 3 iron_gear",
+        dict(hp=440, size=5, burn=1.45, heat=1.1, fuel=1, redline=.92, carry=.4, rpm=2300, litres=9.3, cylinders=8, scale=2.64, paint=0x5C8668), "Holes all round the bores, for the blower to breathe through. Burns diesel, and needs no ignition."),
+    "transmission_13_speed": ("13-Speed Road Gearbox", 160, "3 iron_block, 10 iron_gear, 1 gold_gear", dict(rating=1300, gears=1.1, pull=1.2, carry=.3, speeds=13), "Two gearboxes, one behind the other. A gear for every hill there is, and you'll use them all."),
+    "transmission_auto_bus": ("Bus Automatic", 145, "2 iron_block, 8 iron_gear, 2 redstone", dict(rating=900, gears=1.0, pull=1.18, carry=.1, ratios=6), "Pulls away smoothly from one stop after another, all day long."),
+    "tank_saddle": ("Saddle Tanks", 62, "2 iron_block, 4 iron, 2 bucket", dict(tank=22, saddle=1, rig=1), "A round polished one each side, below the cab. Twenty-two buckets. For big rigs."),
+    "tank_saddle_square": ("Square Saddle Tanks", 78, "2 iron_block, 8 iron, 3 bucket", dict(tank=30, saddle=1, rig=1), "Boxier, and they hold more: thirty buckets. For big rigs."),
+    "exhaust_mitre_stacks": ("Mitre-Cut Stacks", 44, "18 iron, 1 gold", dict(power=.06, loud=1.4, carry=.05, bare=1.7, free=.6, pipe=2.6, split=.9, deep=.6, rasp=.2), "Six inches across, up past the roof, and cut off at a slant."),
+    "exhaust_turnout_stacks": ("Turnout Stacks", 40, "16 iron, 1 gold", dict(power=.05, loud=1.3, carry=.05, bare=1.6, free=.5, pipe=2.6, split=.9, deep=.5, rasp=.15), "Curved back at the top, behind shields with slots in them."),
+    "exhaust_single_stack": ("Single Stack", 24, "9 iron", dict(power=.03, loud=1.15, bare=1.55, free=.35, pipe=2.6, deep=.5, rasp=.15), "One, up the right side, with a flap that bounces on top."),
+    "exhaust_quad_stacks": ("Quad Stacks", 66, "2 iron_block, 10 iron, 2 gold", dict(power=.08, loud=1.6, carry=.03, bare=1.8, free=.8, pipe=2.4, split=1, deep=.5, rasp=.35), "Two each side. Nobody needs four."),
+    "suspension_long_haul": ("Long-Haul Air Ride", 95, "2 iron_block, 4 slime, 3 redstone", dict(turn=-.03, carry=.4, up=4, down=4, reach=2.4, sink=2.6), "Air bags behind and long springs in front. Kneels at the curb, and carries whatever you put on it."),
+    "brake_air": ("Air Brake", 16, "6 iron, 1 copper, 1 slime", dict(brake=1.32), "A big drum and a can of air to push the shoes. It lets everybody know when you've parked."),
+    "rim_ten_hole": ("Ten-Hole Wheel", 14, "5 iron", dict(), "Ten holes for your hand and ten nuts to hold it on."),
+    "rim_spoke_hub": ("Cast Spoke Wheel", 18, "6 iron", dict(), "Six cast spokes, with the rim clamped on the ends of them."),
+    "rim_bus": ("Bus Wheel", 13, "5 iron", dict(), "Slots all round, and a hubcap that's been against a lot of curbs."),
+    "tire_highway": ("Highway Rib Tire", 14, "2 tire, 1 coal", dict(grip=.99, wet=.03, carry=.01, rough=-.02), "Straight grooves, hard rubber, and a hundred thousand miles in it."),
+    "tire_drive": ("Drive Lug Tire", 17, "2 tire, 2 slime", dict(grip=.95, wet=.05, snow=.10, carry=.02, rough=.06), "Deep blocks, for getting a load moving."),
+    # ---- the front ----
+    "front_rig": ("Long-Nose Front End", 46, "12 iron", dict(drag=.05), "Square shoulders either side of a great tall grille."),
+    "front_aero_rig": ("Aero Rig Front End", 34, "9 iron, 1 slime", dict(drag=-.02), "Smoothed over in a wind tunnel."),
+    "front_bus": ("Bus Front End", 34, "10 iron", dict(drag=.05), "Upright and honest, with a rail across it."),
+    "front_coach": ("Coach Front End", 30, "9 iron, 1 black", dict(drag=-.01), "One smooth face, with a dark band across it."),
+    "grille_rig": ("Big Rig Grille", 11, "8 bars, 1 iron", dict(cool=.09), "Bright bars from the bumper up to the bird on top."),
+    "grille_punched": ("Punched Grille", 6, "4 iron", dict(cool=.05), "Oval holes, stamped in a sheet of steel."),
+    "grille_shutter": ("Shutter Grille", 7, "4 iron, 1 redstone", dict(cool=.04, drag=-.01), "Slats across it, for cold mornings."),
+    "lights_pod": ("Chrome Pod Headlights", 9, "3 iron, 2 glass, 1 glowstone", dict(), "Two square lamps in a chrome box each side, with a turn signal on top."),
+    "lights_swept": ("Swept Headlights", 5, "1 iron, 2 glass, 1 quartz, 1 glowstone", dict(), "Pulled back round the corners."),
+    "lights_stacked": ("Stacked Headlights", 6, "2 iron, 2 glass, 1 glowstone", dict(), "One over the other, in a bright frame."),
+    "bumper_front_texas": ("Texas Square Bumper", 54, "2 iron_block, 1 gold", dict(armor=.16, drag=.03), "Deep enough to comb your hair in."),
+    "bumper_front_moose": ("Moose Bumper", 72, "2 iron_block, 8 bars", dict(armor=.26, drag=.06), "A wall of polished pipe. What it's for is in the name."),
+    "bumper_front_bus": ("Bus Front Bumper", 32, "10 iron, 1 black", dict(armor=.14), "Black steel right across, and rubber on the corners."),
+    "hood_butterfly": ("Butterfly Hood", 28, "8 iron, 1 nugget", dict(cool=.05), "Hinged down the middle, with vents along its sides."),
+    "hood_cleaners": ("Air Cleaner Hood", 38, "9 iron, 2 gold", dict(cool=.04, drag=.01), "A chrome air cleaner as big as a barrel on either side of it."),
+    "fenders_sweep": ("Swept Fenders", 34, "12 iron, 2 nugget", dict(drag=.02), "Up over the wheel and away down to the step, edged in chrome."),
+    # ---- the cab ----
+    "windshield_bowtie": ("Bowtie Visor Windshield", 26, "4 glass, 6 iron", dict(drag=-.01), "Two flat panes under a deep chrome visor, with four lamps in it."),
+    "windshield_panorama": ("Panorama Windshield", 24, "8 glass, 2 iron", dict(drag=-.06), "One enormous curved pane, and wipers as long as your arm."),
+    "door_rig": ("Rig Door", 26, "5 iron, 1 glass", dict(), "A vent in the window, a grab bar behind it and a little window by your feet."),
+    "door_school": ("Folding Bus Door", 24, "4 iron, 2 glass, 1 iron_gear", dict(folding=1), "On a truck or a bus, the front ones fold in half to let everyone in. The rest have rails along them."),
+    "door_coach": ("Coach Door", 28, "5 iron, 2 glass", dict(), "Smooth all the way down, with dark glass and lockers below."),
+    "skirts_rig": ("Rig Steps", 22, "7 iron, 1 glowstone", dict(), "Tread plate to climb up by, with a lamp over every step."),
+    "mirror_west_coast": ("West Coast Mirrors", 9, "4 iron, 2 glass", dict(drag=.015), "As tall as the window, on bright braces, with a round one below."),
+    "mirror_bus": ("Bus Mirrors", 8, "3 iron, 2 glass, 1 black", dict(drag=.01), "Long black arms, reaching out ahead of it."),
+    "cab_markers": ("Cab Marker Lights", 2, "2 iron, 1 glowstone, 1 yellow", dict(lamps=1), "Five amber bullets along the front of the roof."),
+    "cab_strip": ("Cab Light Strip", 2, "1 iron, 2 glowstone, 1 yellow", dict(lamps=1), "One thin line of amber from side to side."),
+    "cab_sign": ("Destination Sign", 14, "4 iron, 1 glass, 2 glowstone, 2 redstone", dict(sign=1, drag=.01), "Says where it's going, in lights: its next stop, or what you've named it with a name tag."),
+    "cab_warning": ("School Bus Warning Lights", 16, "4 iron, 2 glowstone, 1 redstone, 1 red, 1 yellow", dict(warns=1, drag=.01), "Two amber and two red. They flash while its doors are open."),
+    "cab_oversize": ("Oversize Load Sign", 9, "3 iron, 1 glowstone, 2 yellow", dict(beacons=1, drag=.015), "For when what you're towing is wider than the road. The beacons flash while it tows."),
+    "stoparm_sign": ("Stop Arm", 6, "3 iron, 1 red, 1 iron_gear", dict(), "Swings out from the side of a bus when its doors open."),
+    "stoparm_lit": ("Lighted Stop Arm", 8, "3 iron, 1 red, 1 iron_gear, 2 glowstone", dict(warns=1), "The same, with two lamps on it that flash."),
+    "roofext_deflector": ("Wind Deflector", 32, "9 iron, 1 slime", dict(drag=-.05), "Lifts the wind up over whatever's behind you."),
+    "roofext_ac": ("Roof Air Conditioner", 30, "6 iron, 2 copper, 1 redstone", dict(drag=.02), "A box of cold air for everyone inside."),
+    "roofext_trumpets": ("Chrome Trumpet Horns", 8, "4 iron, 1 gold", dict(horn=1), "Two long ones and a beacon, off a truck that crossed the continent every week."),
+    "roofext_train_horns": ("Train Horns", 34, "10 iron, 2 copper, 1 redstone", dict(horn=2, drag=.02), "Five of them, off a locomotive, and a tank of air to blow them with. The next town over will wave back."),
+    # ---- behind the cab ----
+    "rear_deck": ("Bare Rig Deck", 58, "2 iron_block, 4 iron", dict(drag=.02, rig=1, lamps=7.8), "Nothing but frame rails, a catwalk and chrome over the wheels, for a fifth wheel to stand on. For big rigs."),
+    "sleeper_flat": ("36-Inch Flat-Top Sleeper", 190, "16 iron, 2 wool, 1 planks", dict(rig=1, bunk=1, rows=1), "A bunk behind the seats, and not a lot else. You can sleep in it. A row of storage."),
+    "sleeper_mid": ("Mid-Roof Sleeper", 240, "20 iron, 3 wool, 2 planks, 1 glass", dict(rig=1, bunk=1, rows=1), "Room to sit up in bed, and a window to look out of. A row of storage."),
+    "sleeper_high": ("High-Rise Sleeper", 330, "28 iron, 6 wool, 4 planks, 2 glass", dict(rig=1, bunk=2, rows=2, drag=.02), "As tall as the trailer, with one bunk over another. Two rows of storage."),
+    "sleeper_aero": ("Aero Sleeper", 300, "24 iron, 3 wool, 2 slime, 2 glass", dict(rig=1, bunk=1, rows=2, drag=-.05), "Smooth from the windshield up to the trailer. Saves fuel in your sleep. Two rows of storage."),
+    "sleeper_show": ("Show Sleeper", 340, "26 iron, 4 leather, 2 gold, 4 glowstone", dict(rig=1, bunk=1, rows=1), "Quilted steel, little round windows, and more lamps than a carnival. A row of storage."),
+    "sleeper_studio": ("Studio Sleeper", 420, "34 iron, 6 wool, 8 planks, 3 glass, 1 chest", dict(rig=1, bunk=2, rows=3, drag=.03), "A door of its own, a kitchen and a proper bed. Some people never move out. Three rows of storage."),
+    "sleeper_rack": ("Headache Rack", 60, "14 iron, 4 chain", dict(rig=1, rows=1, armor=.04), "Keeps the load out of the back of your neck, with hooks for the chains. A row of storage."),
+    "sleeper_rack_show": ("Lighted Headache Rack", 72, "16 iron, 2 gold, 4 glowstone, 1 red", dict(rig=1, rows=1, armor=.04), "Polished, with lamps right round it. A row of storage."),
+    # ---- a bus's ----
+    "rear_school": ("School Bus Rear", 120, "22 iron, 6 glass, 1 yellow, 1 red", dict(rows=2, drag=.03, opens=3, bus=1, warns=1), "A door to get out of in a hurry, and lamps over the top. Two rows of storage. For buses."),
+    "rear_coach": ("Coach Rear", 130, "24 iron, 3 glass, 2 bars, 1 black", dict(rows=4, drag=-.01, opens=2, bus=1), "Tall dark glass over the engine's doors, and lockers underneath. Four rows of storage. For buses."),
+    "taillights_bus": ("Bus Taillights", 6, "2 iron, 2 glass, 1 red, 1 redstone", dict(), "Big round ones: red to stop, amber to turn."),
+    "taillights_rig": ("Rig Taillights", 5, "2 iron, 1 glass, 1 red, 2 redstone", dict(), "Three round lamps a side, in a bright panel."),
+    "bumper_rear_bus": ("Bus Rear Bumper", 34, "11 iron, 1 yellow", dict(armor=.12), "Black steel right across, and a yellow line that says keep back."),
+    "bumper_rear_rig": ("Light Bar and Mud Flaps", 30, "7 iron, 3 slime, 1 glowstone, 1 red", dict(armor=.05), "Chrome, a row of red lamps, and two flaps to keep the stones off whoever's behind."),
+    # ---- inside ----
+    "dash_rig": ("Rig Dashboard", 24, "4 iron, 4 planks, 2 glass, 3 redstone", dict(), "Walnut, eight gauges, ten switches, and a yellow knob for the brakes."),
+    "dash_bus": ("Bus Driver's Desk", 26, "6 iron, 1 glass, 4 redstone, 1 glowstone", dict(), "Lit switches, a lever for the door, and a box for the fares."),
+    "wheel_rig": ("Rig Steering Wheel", 5, "3 iron, 2 planks, 1 bone", dict(turn=.01), "As big as a table, with a skull to spin it by."),
+    "wheel_bus": ("Bus Steering Wheel", 5, "3 iron, 1 leather, 1 yellow", dict(turn=.01), "Wide and flat, so you can lean on it at the lights."),
+    "seat_air_ride": ("Air-Ride Seats", 62, "6 leather, 6 iron, 2 slime", dict(rough=-.02), "On a cushion of air, with arms to rest yours on."),
+    "seat_bus": ("Bus Bench Seats", 46, "5 leather, 5 iron, 1 slime", dict(), "Green vinyl. Somebody's written on the back of this one."),
+    "seat_coach": ("Coach Seats", 58, "8 wool, 5 iron, 1 white", dict(), "High backs, a net for your magazine, and a pattern no one would choose."),
+}
+
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)
     "engine": ("engine", "Engines"), "block": ("engine", "Engines"), "crank": ("crankshaft", "Crankshafts"), "rods": ("rods", "Connecting Rods"),
@@ -734,6 +835,7 @@ KINDS = {
     "winch": ("winch", "Winches"), "plow": ("plow", "Snow Plows"), "tow": ("tow_gear", "Tow Gear"), "lightbar": ("light_bar", "Working Light Bars"),
     "rollers": ("rollers", "Track Frames"), "track": ("track", "Tracks"), "hull": ("hull", "Hulls and Floats"), "waterdrive": ("water_drive", "Water Drives"),
     "jet": ("jet", "Jet Engines"),
+    "cab": ("cab_lights", "Cab Lights and Signs"), "sleeper": ("sleeper", "Sleepers and Headache Racks"), "stoparm": ("stop_arm", "Stop Arms"),
 }
 
 

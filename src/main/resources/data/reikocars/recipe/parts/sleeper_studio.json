@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 34
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 6
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 8
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 3
+    },
+    {
+      "tag": "c:chests/wooden",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:sleeper_studio"
+  }
+}

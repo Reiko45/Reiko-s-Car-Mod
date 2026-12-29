@@ -122,7 +122,11 @@ public enum PartSlot {
     TRACK_RIGHT(PartKind.TRACK, false),
     HULL(PartKind.HULL, false),
     WATER_DRIVE(PartKind.WATER_DRIVE, false),
-    JET(PartKind.JET, false);
+    JET(PartKind.JET, false),
+    // Over the windshield; behind a semi's cab; and by a bus driver's window.
+    CAB_LIGHTS(PartKind.CAB_LIGHTS, false),
+    SLEEPER(PartKind.SLEEPER, false),
+    STOP_ARM(PartKind.STOP_ARM, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -206,7 +210,8 @@ public enum PartSlot {
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
-            case ROOF_EXTRA -> List.of(ROOF);
+            case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
+            case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
             case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);

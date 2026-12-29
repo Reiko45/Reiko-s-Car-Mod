@@ -20,6 +20,7 @@ RIM = M.brushed((206, 209, 216))
 
 def places(f):
     """{exhaust: [(way it points, x, y, z)]}: the ends of its pipes. The same sums as custom_mech.py's exhausts."""
+    from custom_rigs import stack_ends
     s = f.size
     if f.rear_engine:
         back = lambda x, sides: [("back", q * 4.8, heights(f) + 0.4, f.tail + 2.0) for q in sides]
@@ -29,7 +30,7 @@ def places(f):
         "exhaust_stock": back(4.8, (1,)), "exhaust_straight": back(4.8, (1,)), "exhaust_dual": back(4.8, (-1, 1)), "exhaust_x_pipe": back(4.8, (-1, 1)), "exhaust_titanium": back(3.4, (-1, 1)),
         "exhaust_side": [("back", q * (s.W + 0.3), low(f) + 0.3, side_run(f)[1] + 2.2) for q in (-1, 1)],
         "exhaust_stacks": [("up", q * stack_at(f)[0], s.roof + 5.0, stack_at(f)[1]) for q in (-1, 1)],
-        "exhaust_zoomies": [("up", q * e[0], e[1], e[2]) for _, _, e in list(zoomies(f))[1::2] for q in (-1, 1)]}
+        "exhaust_zoomies": [("up", q * e[0], e[1], e[2]) for _, _, e in list(zoomies(f))[1::2] for q in (-1, 1)]} | stack_ends(f)
 
 
 # ---------------------------------------------------------------- exhaust tips

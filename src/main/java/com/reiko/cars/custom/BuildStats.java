@@ -233,7 +233,7 @@ public final class BuildStats {
         this.battery = good(build, PartSlot.BATTERY, "charge");
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
-                + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0);
+                + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0);
         this.charging = good(build, PartSlot.ALTERNATOR, "charge") * 2.2 - draw;
         this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
 
@@ -243,11 +243,12 @@ public final class BuildStats {
         this.drivesRear = drive != null && !drive.is("drive_front");
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
-        boolean hauler = frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
+        boolean rig = frame.rearType.isRigFrame();
+        boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
         this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
-        this.carry = Mth.clamp(sums.carry + (hauler ? 0.35 : 0.0) + Math.min(0.3, wheelPower / 1500.0), 0.0, 1.0);
+        this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : hauler ? 0.35 : 0.0) + Math.min(0.3, wheelPower / 1500.0), 0.0, 1.0);
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
                 * (float) Math.sqrt(electric ? 1.0 : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));

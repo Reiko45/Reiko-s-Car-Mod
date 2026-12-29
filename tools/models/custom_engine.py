@@ -84,6 +84,9 @@ FAMILIES = {f.id: f for f in (
     Family("v12", "vee", 11.6, 8.0, 12, (0, 120, 240, 240, 120, 0), angle=34.0, badge="V12", pan=ALU),
     Family("diesel_i4", "inline", 8.0, 4.8, 4, (0, 180, 180, 0), tall=0.6, diesel=True),
     Family("diesel_i6", "inline", 11.0, 5.2, 6, (0, 120, 240, 240, 120, 0), tall=1.0, diesel=True),
+    Family("big_six", "inline", 14.4, 5.8, 6, (0, 120, 240, 240, 120, 0), tall=1.8, diesel=True, badge="SIX"),
+    Family("long_v8", "vee", 10.8, 9.6, 8, (0, 90, 270, 180), tall=1.4, diesel=True, badge="V8"),
+    Family("screamer", "vee", 10.2, 9.0, 8, (0, 90, 270, 180), tall=0.8, angle=32.0, diesel=True),
 )}
 
 STEEL, BRIGHT, BRASS, COPPER = M.brushed((150, 153, 160)), M.brushed((204, 207, 214)), M.flat((206, 172, 92), 0.05), M.flat((198, 112, 66), 0.05)

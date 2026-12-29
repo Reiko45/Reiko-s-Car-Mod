@@ -112,7 +112,7 @@ public final class EngineGameTests {
             EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, blocks().size() == 11, "a block for every engine that burns something");
+            check(helper, blocks().size() == 14, "a block for every engine that burns something");
             for (CustomPart block : blocks()) {
                 Fitted wanted = Engines.stock(block, Grade.STOCK);
                 stand.put(new ItemStack(ModItems.customPart(block)));

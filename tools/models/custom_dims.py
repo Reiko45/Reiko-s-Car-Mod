@@ -217,6 +217,9 @@ REARS = {r.id: r for r in (
 def goes(id, kind, variant, arg):
     """How a part's made, as [(how far back, what for)]: nearly always in one go, for what it says. But sills stop at a wheel under the
     cabin, and go on behind it; rear fenders go over each of a big rig's back axles; and a flat front has no hood or fenders."""
+    kind = kind.partition(":")[0]
+    if kind == "rear" and id.startswith("sleeper_") and not arg.sleeper and "rack" not in id:
+        return []
     if kind == "front" and arg.flat and id.split("_")[0] in ("hood", "fenders"):
         return []
     if kind == "rear" and arg.tandem and id.startswith("fenders_"):
@@ -386,6 +389,11 @@ def places(f):
     out["door_fl"], out["door_fr"] = [(c.id + "f", 0, 0, f.cowl, False, False)], [(c.id + "f", 0, 0, f.cowl, True, False)]
     if len(c.rows) > 1:
         out["door_rl"], out["door_rr"] = [(c.id + "r", 0, 0, f.cowl, False, False)], [(c.id + "r", 0, 0, f.cowl, True, False)]
+    out["cab_lights"] = [(c.id, 0, 0, f.cowl, False, False)]
+    if f.rig:
+        out["sleeper"] = out["saddle_tank"] = [(r.id, 0, 0, f.bulk, False, False)]
+    if s.id == "b":  # on the left, under the window behind the driver's
+        out["stop_arm"] = [("", -s.W - 0.1, s.mid + 5.2, f.cowl + DOORS[c.id + "f"].z1 + 3.0, False, False)]
     out["dashboard"] = [(s.id, 0, 0, f.cowl, False, False)]
     top = [0, r.deck, r.len] if r.bend is None else r.bend(np.array([[0, r.deck, r.len]], float))[0]
     out["spoiler"] = [("t" if f.single else s.id, 0, top[1] + 0.1, f.tail - 0.2, False, False)]

@@ -20,7 +20,9 @@ public final class Examples {
             + "exhaust_stock drive_rear diff_open tank_standard pump_electric steering_power suspension_stock sway_bar_steel brake_disc rim_five_spoke "
             + "tire_standard seat_cloth wheel_standard dash_basic";
     /** And what moves something the size of a truck. */
-    private static final String RIG = "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical suspension_heavy brake_sport rim_steel tire_all_terrain tank_long_range ";
+    private static final String HEAVY = "radiator_large pump_mechanical suspension_long_haul brake_air tire_highway ";
+    private static final String RIG = HEAVY + "transmission_13_speed tow_fifth ";
+    private static final String BUS = HEAVY + "transmission_auto_bus tank_long_range ";
     private static final String ORDINARY_BIKE = "fork_telescopic clamps_steel swingarm_twin_shock engine_parallel_twin gearbox_5 intake_airbox ignition_cdi stator_stock pipes_stock "
             + "chain_steel sprocket_standard rim_bike_wire tire_bike_street brake_bike_disc pegs_mid kickstand_side battery_bike pump_petcock";
 
@@ -72,16 +74,18 @@ public final class Examples {
                 + "drive_four diff_locking tank_long_range suspension_monster brake_sport steering_quick front_boxy grille_billet lights_quad bumper_front_tube hood_cutout fenders_wide "
                 + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_bar roofext_lightbar rim_monster "
                 + "tire_monster seat_race wheel_sport dash_race");
-        add(CarType.DAY_CAB_FRAME, 0xB3261E, RIG + "exhaust_stacks front_boxy grille_bars lights_quad bumper_front_chrome hood_louvered fenders_smooth door_two_tone windshield_visor "
-                + "roof_hard rear_flatbed taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns");
-        add(CarType.LONG_NOSE_FRAME, 0x24408E, RIG + "exhaust_stacks front_retro grille_waterfall lights_round bumper_front_chrome hood_flat fenders_pontoon door_plain "
-                + "windshield_split roof_hard rear_flatbed taillights_trailer bumper_rear_steel skirts_boards mirror_chrome roofext_horns seat_leather wheel_wood dash_wood");
-        add(CarType.CABOVER_FRAME, 0xD98A1F, RIG + "exhaust_stacks front_boxy grille_billet lights_square bumper_front_smooth door_sculpted windshield_clear roof_hard rear_flatbed "
-                + "taillights_trailer bumper_rear_steel skirts_plain mirror_truck");
-        add(CarType.SCHOOL_BUS_FRAME, 0xF2A900, RIG + "exhaust_stock front_boxy grille_bars lights_round bumper_front_steel hood_flat fenders_smooth door_plain windshield_split "
-                + "roof_ribbed rear_wagon taillights_round bumper_rear_steel skirts_plain mirror_truck");
-        add(CarType.COACH_FRAME, 0x2C7A7B, RIG + "exhaust_stock front_round grille_closed lights_led bumper_front_smooth door_sculpted windshield_tinted roof_hard rear_wagon "
-                + "taillights_bar bumper_rear_smooth skirts_plain mirror_door seat_leather");
+        add(CarType.DAY_CAB_FRAME, 0xB3261E, RIG + "engine_big_six exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_chrome hood_butterfly fenders_sweep door_rig "
+                + "windshield_visor roof_hard cab_markers roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_spoke_hub "
+                + "tank_saddle_square");
+        add(CarType.LONG_NOSE_FRAME, 0x24408E, RIG + "engine_long_v8 exhaust_mitre_stacks front_rig grille_rig lights_pod bumper_front_texas hood_cleaners fenders_sweep door_rig "
+                + "windshield_bowtie roof_hard cab_markers roofext_trumpets rear_deck sleeper_show taillights_rig bumper_rear_chrome skirts_rig mirror_west_coast rim_ten_hole "
+                + "tank_saddle seat_leather wheel_wood dash_wood");
+        add(CarType.CABOVER_FRAME, 0xD98A1F, RIG + "engine_screamer exhaust_single_stack front_boxy grille_punched lights_square bumper_front_moose door_rig windshield_split roof_hard "
+                + "cab_strip roofext_deflector rear_deck sleeper_flat taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole tank_saddle_square");
+        add(CarType.SCHOOL_BUS_FRAME, 0xF2A900, BUS + "engine_diesel_i6 front_bus grille_bars lights_round bumper_front_bus hood_flat fenders_smooth door_school windshield_split "
+                + "roof_ribbed cab_warning stoparm_lit rear_school taillights_bus bumper_rear_bus skirts_plain mirror_bus rim_bus seat_tuck");
+        add(CarType.COACH_FRAME, 0x2C7A7B, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard cab_sign "
+                + "roofext_ac rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole seat_leather");
         wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
                 + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
                 + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");
@@ -207,7 +211,7 @@ public final class Examples {
         return java.util.Arrays.stream(ids.split(" ")).map(CustomParts::get).toList();
     }
 
-    /** Engines built by hand to go with them: one for low down, two for high up, one for boost, and one that'll never let you down. */
+    /** Engines built by hand to go with them: one for low down, two for high up, one for boost, one that'll never let you down, and one for forty tons. */
     public static List<Fitted> engines() {
         return List.of(
                 engine("block_v8", Grade.STOCK, 0x2A5096, "cam_torque heads_aluminum crank_stroker pistons_high covers_finned flywheel_heavy"),
@@ -217,7 +221,9 @@ public final class Examples {
                         + "timing_chain oil_pan_deep covers_tall"),
                 engine("block_rotary", Grade.SPORT, 0xB4B8BE, "rotors_light seals_ceramic ports_bridge oil_pan_deep flywheel_light"),
                 engine("block_diesel_i6", Grade.STOCK, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper cam_economy timing_gears "
-                        + "oil_pan_deep flywheel_heavy"));
+                        + "oil_pan_deep flywheel_heavy"),
+                engine("block_long_v8", Grade.SPORT, 0xB02622, "crank_stroker rods_forged pistons_diesel_forged gasket_copper cam_torque timing_gears oil_pan_deep "
+                        + "covers_finned flywheel_heavy"));
     }
 
     private static Fitted engine(String block, Grade grade, int color, String parts) {

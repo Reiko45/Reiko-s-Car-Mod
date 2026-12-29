@@ -77,6 +77,11 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return stat("folds") > 0.0F || stat("flips") > 0.0F;
     }
 
+    /** A semi's fuel tanks: one hung on each side of its frame, under the doors, with steps on them. */
+    public boolean isSaddle() {
+        return stat("saddle") > 0.0F;
+    }
+
     /** A windshield that's too low to hold a closed roof up. */
     public boolean isLowWindshield() {
         return is("windshield_low") || is("windshield_aero");

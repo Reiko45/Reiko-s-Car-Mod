@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 40
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 6
+    },
+    {
+      "tag": "c:gears/diamond",
+      "count": 3
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "reikocars:engine_electric_rig"
+  }
+}

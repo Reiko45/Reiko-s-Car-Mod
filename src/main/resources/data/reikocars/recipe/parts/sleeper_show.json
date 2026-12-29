@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 26
+    },
+    {
+      "tag": "c:leathers",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:sleeper_show"
+  }
+}

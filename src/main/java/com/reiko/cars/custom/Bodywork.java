@@ -160,15 +160,19 @@ final class Bodywork {
         if (slot.kind == PartKind.DOOR) {
             return slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_FR ? front.has(slot) : behind && rear.has(slot);
         }
-        if (slot.kind.group == PartKind.Group.ADDONS) {
+        if (slot.kind.group == PartKind.Group.ADDONS || slot == PartSlot.STOP_ARM) {
             return ahead && front.places(slot.id()).stream().anyMatch(place -> place.z() < front.cut)
                     || behind && rear.places(slot.id()).stream().anyMatch(place -> place.z() > rear.cut);
         }
         if (slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK) { // (they're as long as a whole car)
             return form.half() == Half.WHOLE && !com.reiko.cars.wild.Tracks.joined(front, 0.0F, rear, 0.0F).isEmpty();
         }
-        if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER) {
+        if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER
+                || slot == PartSlot.SLEEPER) {
             return behind && rear.has(slot);
+        }
+        if (slot == PartSlot.CAB_LIGHTS) {
+            return ahead && front.has(slot);
         }
         return ahead && front.has(slot) || behind && rear.has(slot);
     }
@@ -365,20 +369,24 @@ final class Bodywork {
 
     /** Whether what's in {@code slot} (or the frame, for null) is bent with the car; anything else is only moved. */
     private static boolean bends(@Nullable PartSlot slot) {
-        return slot == null || slot.kind.group == PartKind.Group.EXTERIOR && slot != PartSlot.ROOF_EXTRA && slot != PartSlot.MIRRORS && slot != PartSlot.SPOILER
+        return slot == null || slot.kind.group == PartKind.Group.EXTERIOR && slot != PartSlot.ROOF_EXTRA && slot != PartSlot.MIRRORS && slot != PartSlot.SPOILER && slot != PartSlot.STOP_ARM
                 || slot == PartSlot.ROLL_CAGE || slot == PartSlot.EXHAUST || slot == PartSlot.DRIVETRAIN || slot == PartSlot.UNDERGLOW
                 || slot == PartSlot.HULL;
     }
 
     /** What there is of a part that would be {@code ahead} on the front half's frame, and {@code behind} on the back one's. */
-    List<Piece> join(@Nullable PartSlot slot, boolean pack, List<Piece> ahead, List<Piece> behind) {
+    List<Piece> join(@Nullable PartSlot slot, @Nullable CustomPart part, List<Piece> ahead, List<Piece> behind) {
         List<Piece> out = new ArrayList<>();
         if (form.half() == Half.WHOLE) {
             if (ON_ENGINE.contains(slot)) {
                 (engineAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, engineShift())));
                 return out;
             }
-            if (slot == PartSlot.FUEL_TANK && !pack) {
+            if (slot == PartSlot.FUEL_TANK && part.isSaddle()) { // (they hang under a semi's own frame rails, wherever its engine is)
+                behind.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, rearShift)));
+                return out;
+            }
+            if (slot == PartSlot.FUEL_TANK && !part.isPack()) {
                 (tankAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, tankShift())));
                 return out;
             }
