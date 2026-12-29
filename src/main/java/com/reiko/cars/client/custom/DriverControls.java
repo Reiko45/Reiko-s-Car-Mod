@@ -7,6 +7,7 @@ import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Gearbox;
 import com.reiko.cars.custom.Stance;
+import com.reiko.cars.network.CarActionPayload;
 import com.reiko.cars.network.GearboxPayload;
 import com.reiko.cars.network.StancePayload;
 import java.util.List;
@@ -31,12 +32,17 @@ import org.jetbrains.annotations.Nullable;
 public final class DriverControls {
     /** Where these keys do anything: at the wheel of a car that has what they work, so they can be other things everywhere else. */
     private enum AtTheWheel implements IKeyConflictContext {
-        GEARS, SUSPENSION;
+        GEARS, SUSPENSION, ENGINE, VALVE;
 
         @Override
         public boolean isActive() {
             CustomCar car = driving(Minecraft.getInstance());
-            return car != null && Minecraft.getInstance().screen == null && (this == GEARS ? car.stats().gears > 0 : car.stance().moves());
+            return car != null && Minecraft.getInstance().screen == null && switch (this) {
+                case GEARS -> car.stats().gears > 0;
+                case SUSPENSION -> car.stance().moves();
+                case ENGINE -> !car.isElectric();
+                case VALVE -> car.hasValve();
+            };
         }
 
         @Override
@@ -51,13 +57,16 @@ public final class DriverControls {
     public static final KeyMapping SHIFTING = key("shifting", InputConstants.KEY_J, AtTheWheel.GEARS);
     public static final KeyMapping SUSPENSION = key("suspension", InputConstants.KEY_V, AtTheWheel.SUSPENSION);
     public static final KeyMapping BOUNCE = key("bounce", InputConstants.KEY_B, AtTheWheel.SUSPENSION);
-    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE);
+    public static final KeyMapping REV = key("rev", InputConstants.KEY_PERIOD, AtTheWheel.ENGINE);
+    public static final KeyMapping VALVE = key("valve", InputConstants.KEY_COMMA, AtTheWheel.VALVE);
+    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, REV, VALVE);
 
     /** What the server was last told about the car we're driving. */
     @Nullable
     private static CustomCar told;
     private static int toldGears;
     private static int toldStance;
+    private static boolean toldRevving;
     /** Whether the gas was down when the suspension switches were taken hold of: it stays as it was. */
     private static boolean cruising;
     private static boolean switching;
@@ -85,15 +94,25 @@ public final class DriverControls {
         if (car == null) {
             told = null;
             switching = false;
+            toldRevving = false;
             return;
         }
         if (car != told) {
             told = car;
             toldGears = 0;
             toldStance = car.stance().pack();
+            toldRevving = false;
         }
         shift(minecraft, car);
         work(minecraft, car);
+        boolean revving = REV.isDown() && !car.isElectric();
+        if (revving != toldRevving) {
+            toldRevving = revving;
+            PacketDistributor.sendToServer(new CarActionPayload(revving ? CarActionPayload.REV_ON : CarActionPayload.REV_OFF));
+        }
+        while (VALVE.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.VALVE));
+        }
     }
 
     private static void shift(Minecraft minecraft, CustomCar car) {

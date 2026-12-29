@@ -11,6 +11,10 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue CARS_ON_MINIMAP;
     public static final ModConfigSpec.IntValue SIREN_VOLUME;
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
+    public static final ModConfigSpec.IntValue ENGINE_VOLUME;
+    public static final ModConfigSpec.BooleanValue BUILT_ENGINES;
+    public static final ModConfigSpec.IntValue BASS_VOLUME;
+    public static final ModConfigSpec.BooleanValue BASS_SHAKES;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
 
@@ -26,6 +30,16 @@ public final class CarsClientConfig {
                         "up close before 1.39.4, and 0 silences them (the owner is still told in chat). They're also turned",
                         "down with Minecraft's Friendly Creatures volume.")
                 .defineInRange("alarmVolume", 100, 0, 200);
+        ENGINE_VOLUME = builder.comment("How loud engines and exhausts are, in percent: 100 is normal, and 0 silences them.")
+                .defineInRange("engineVolume", 100, 0, 200);
+        BUILT_ENGINES = builder.comment("Give every custom car an engine sound of its own, worked out from its engine, camshaft, pipes and muffler.",
+                        "Turn it off for the one simple engine sound all the other cars have.")
+                .define("builtEngineSounds", true);
+        BASS_VOLUME = builder.comment("How loud subwoofers are, in percent: 100 is normal, and 0 leaves only the ordinary radio. They're also turned",
+                        "down with Minecraft's Jukebox/Note Blocks volume, as radios are.")
+                .defineInRange("bassVolume", 100, 0, 200);
+        BASS_SHAKES = builder.comment("Let a big subwoofer shake your view a little when you're close to it.")
+                .define("bassShakes", true);
         SHIFTING = builder.comment("How you shift a custom car with a manual gearbox: AUTOMATIC (it shifts itself), STICK (you shift, and the",
                         "clutch works itself) or CLUTCH (you do both, and can miss a gear or stall). A key at the wheel changes it too.")
                 .defineEnum("shifting", com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
@@ -92,6 +106,24 @@ public final class CarsClientConfig {
     /** 1 at the normal car alarm volume. */
     public static float alarmVolume() {
         return SPEC.isLoaded() ? ALARM_VOLUME.get() / 100.0F : 1.0F;
+    }
+
+    /** 1 at the normal volume for engines. */
+    public static float engineVolume() {
+        return SPEC.isLoaded() ? ENGINE_VOLUME.get() / 100.0F : 1.0F;
+    }
+
+    public static boolean builtEngines() {
+        return !SPEC.isLoaded() || BUILT_ENGINES.get();
+    }
+
+    /** 1 at the normal volume for subwoofers. */
+    public static float bassVolume() {
+        return SPEC.isLoaded() ? BASS_VOLUME.get() / 100.0F : 1.0F;
+    }
+
+    public static boolean bassShakes() {
+        return !SPEC.isLoaded() || BASS_SHAKES.get();
     }
 
     /** 1 at the normal siren volume. */

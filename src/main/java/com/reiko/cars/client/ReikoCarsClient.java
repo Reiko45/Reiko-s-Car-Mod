@@ -128,6 +128,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
+        NeoForge.EVENT_BUS.addListener(EngineVoices::onPlay);
+        modBus.addListener(EngineVoices::onLoad);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::pullCameraBack);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::leanRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::unleanRider);
@@ -596,6 +598,7 @@ public final class ReikoCarsClient {
             RadioPlayer.tick(minecraft);
         }
         keepHosesGoing(minecraft);
+        EngineSounds.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }
@@ -603,6 +606,13 @@ public final class ReikoCarsClient {
         ENGINES.values().removeIf(sound -> sound.isStopped());
         for (CarEntity car : minecraft.level.getEntitiesOfClass(CarEntity.class, minecraft.player.getBoundingBox().inflate(48.0))) {
             EngineSound sound = ENGINES.get(car);
+            if (car instanceof com.reiko.cars.custom.CustomCar custom && EngineSounds.plays(custom)) { // it has a voice of its own
+                if (sound != null) {
+                    sounds.stop(sound);
+                    ENGINES.remove(car);
+                }
+                continue;
+            }
             if (car.isEngineRunning() && (sound == null || !sounds.isActive(sound))) {
                 if (sound != null) {
                     sounds.stop(sound);

@@ -73,6 +73,8 @@ public final class BuildStats {
     public final double charging;
     /** Ticks of nitrous in a full bottle. */
     public final int nitrous;
+    /** How many gears its box has, whoever shifts them: 1 in one with a belt. */
+    public final int ratios;
     /** The gears its driver can shift for themselves (0 in one that only shifts itself), and whether it's a sequential box. */
     public final int gears;
     public final boolean sequential;
@@ -186,6 +188,7 @@ public final class BuildStats {
         this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
         this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
         this.gears = box == null ? 0 : (int) box.part().stat("speeds");
+        this.ratios = box == null ? 1 : this.gears > 0 ? this.gears : (int) box.part().stat("ratios", 1.0F);
         this.sequential = box != null && box.part().stat("sequential") > 0.0F;
         this.balky = box == null || sequential ? 0.0 : (box.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * box.rust();
         double brakes = 0.0;

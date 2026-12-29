@@ -43,6 +43,7 @@ What a sound system's made of (com.reiko.cars.custom.SoundSystem):
 
 What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
 
+  ratios   gears one that shifts itself has (one with a belt has none)
   speeds   gears a manual gearbox has     sequential   1 if it goes up and down one gear at a time, without the clutch
   reach    pixels a suspension raises the body, over how it's set                 sink   and how far it lets it down
   hops     1 if it does it quickly enough to throw the car off the ground
@@ -203,13 +204,13 @@ PARTS = {
     "pump_electric": ("Electric Fuel Pump", 2, "2 iron, 1 copper, 1 redstone", dict(rating=520, up=3, down=3), "Feeds up to 520 hp."),
     "pump_high_flow": ("High-Flow Fuel Pump", 3, "3 iron, 2 copper, 2 redstone, 1 gold_gear", dict(rating=1600, up=4, down=4), "Feeds anything."),
     # ---- power to the wheels ----
-    "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92), "Slushy and simple."),
-    "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08), "Always in the right gear."),
+    "transmission_auto3": ("3-Speed Automatic", 75, "10 iron, 4 iron_gear", dict(rating=300, gears=1.0, pull=.92, ratios=3), "Slushy and simple."),
+    "transmission_auto8": ("8-Speed Automatic", 90, "14 iron, 6 iron_gear, 2 gold_gear, 2 redstone", dict(rating=700, gears=1.55, pull=1.08, ratios=8), "Always in the right gear."),
     "transmission_manual4": ("4-Speed Manual", 45, "8 iron, 5 iron_gear", dict(rating=360, gears=1.12, pull=1.02, speeds=4), "Tough and old. Shift it yourself, or let it."),
     "transmission_manual5": ("5-Speed Manual", 48, "9 iron, 6 iron_gear", dict(rating=400, gears=1.3, pull=1.05, speeds=5), "The one most cars should have. Shift it yourself, or let it."),
     "transmission_manual6": ("6-Speed Manual", 55, "10 iron, 6 iron_gear, 1 gold_gear", dict(rating=560, gears=1.5, pull=1.1, speeds=6), "Close gears for fast cars."),
     "transmission_sequential": ("Sequential Gearbox", 42, "10 iron, 4 gold_gear, 1 diamond_gear", dict(rating=1100, gears=1.75, pull=1.2, speeds=6, sequential=1), "Straight-cut gears out of a race car. Up and down without the clutch."),
-    "transmission_heavy": ("Heavy-Duty Transmission", 130, "2 iron_block, 8 iron_gear", dict(rating=1000, gears=1.0, pull=1.12, carry=.25), "Low gears for towing."),
+    "transmission_heavy": ("Heavy-Duty Transmission", 130, "2 iron_block, 8 iron_gear", dict(rating=1000, gears=1.0, pull=1.12, carry=.25, ratios=5), "Low gears for towing."),
     "transmission_cvt": ("CVT", 40, "8 iron, 3 iron_gear, 2 chain", dict(rating=190, gears=1.05, pull=1.04, burn=.88), "One belt and no gears. Saves fuel; hates power."),
     "transmission_single": ("Single-Speed Drive", 28, "8 iron, 3 iron_gear, 1 gold_gear", dict(rating=1000, gears=1.5, pull=1.18), "All an electric motor needs."),
     "drive_front": ("Front-Wheel Drive", 30, "6 iron, 2 iron_gear", dict(traction=.66, loss=.02, snow=.06), "Light, and it pulls itself through snow."),

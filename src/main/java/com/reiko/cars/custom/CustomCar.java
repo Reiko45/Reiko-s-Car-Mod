@@ -66,6 +66,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private static final int PLOW_DOWN = 1;
     private static final int BAR_LIT = 2;
     private static final int REELING = 4;
+    /** What its driver's doing to its sound, and what its stereo is: {@link #VALVE_OPEN}, {@link #REVVING} and {@link #SHOWING}. */
+    private static final EntityDataAccessor<Byte> DATA_SOUND = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    private static final int VALVE_OPEN = 1;
+    private static final int REVVING = 2;
+    private static final int SHOWING = 4;
     /** Add-ons leave this much in the battery, so it still starts. */
     private static final float KEEPS = 0.1F;
     /** How fast add-ons use a battery up: one that draws 1 takes this much of it a tick. */
@@ -124,6 +129,8 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private float plowUpO;
 
     private final Gearbox gearbox = new Gearbox();
+    /** On a client: how fast its engine's turning, for the sound of it. */
+    private final com.reiko.cars.sound.Revs revs = new com.reiko.cars.sound.Revs();
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -155,6 +162,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         builder.define(DATA_GEARS, 0);
         builder.define(DATA_STANCE, 0);
         builder.define(DATA_HOP, 0);
+        builder.define(DATA_SOUND, (byte) 0);
     }
 
     // ---- what's on it ----
@@ -729,7 +737,84 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public float engineVolume() {
-        return stats().loudness;
+        return note().loudness;
+    }
+
+    // ---- what it sounds like ----
+
+    private boolean sounds(int flag) {
+        return (entityData.get(DATA_SOUND) & flag) != 0;
+    }
+
+    private void setSounds(int flag, boolean on) {
+        byte flags = entityData.get(DATA_SOUND);
+        entityData.set(DATA_SOUND, (byte) (on ? flags | flag : flags & ~flag));
+    }
+
+    /** What its engine sounds like now, with the valve in its muffler as it is. */
+    public ExhaustNote note() {
+        return isValveOpen() ? stats().openNote : stats().note;
+    }
+
+    /** Whether there's a valve in its exhaust to open. */
+    public boolean hasValve() {
+        return stats().openNote != stats().note;
+    }
+
+    public boolean isValveOpen() {
+        return sounds(VALVE_OPEN) && hasValve();
+    }
+
+    /** Opens the valve in its exhaust, or shuts it. */
+    public void turnValve(ServerPlayer player) {
+        if (!hasValve()) {
+            player.displayClientMessage(Component.translatable("custom.reikocars.no_valve"), true);
+            return;
+        }
+        boolean open = !isValveOpen();
+        setSounds(VALVE_OPEN, open);
+        player.displayClientMessage(Component.translatable(open ? "custom.reikocars.valve_open" : "custom.reikocars.valve_shut", note().decibels()), true);
+        Vec3 at = partPosition(PartSlot.MUFFLER);
+        level().playSound(null, at.x, at.y, at.z, SoundEvents.COPPER_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 0.5F, open ? 1.6F : 1.2F);
+    }
+
+    /** Whether its driver's blipping the throttle, standing still. */
+    public boolean isRevving() {
+        return sounds(REVVING) && isEngineRunning() && !isElectric();
+    }
+
+    /** From the driver: the throttle goes down, or up. */
+    public void setRevving(ServerPlayer player, boolean on) {
+        on &= isEngineRunning() && !isElectric() && !isOnDyno() && !isMoving();
+        if (on && !sounds(REVVING) && note().loudness >= LOUD) {
+            com.reiko.cars.advancement.CarAdvancements.award(player, "loud_exhaust");
+        }
+        setSounds(REVVING, on);
+    }
+
+    /** What it takes for people to come to their windows. */
+    private static final float LOUD = 1.8F;
+
+    /** How fast its engine's turning, as near as anyone can tell from the outside. (On a client.) */
+    public com.reiko.cars.sound.Revs revs() {
+        return revs;
+    }
+
+    private void turnEngine() {
+        EnginePower engine = stats().engine;
+        if (!isEngineRunning() || isElectric() || engine.redline <= 0.0) {
+            revs.set(engine.idle, false);
+            return;
+        }
+        double eager = Mth.clamp(engine.peakRpm / 6000.0, 0.6, 1.6);
+        boolean blips = isRevving();
+        if (isOnDyno()) {
+            revs.set(Math.max(engine.idle, entityData.get(DATA_DYNO) * engine.redline), true);
+        } else if (gearbox.byHand() && !(blips && Math.abs(displaySpeed()) < 0.02)) {
+            revs.set(Math.max(engine.idle * 0.7, gearbox.revs() * engine.redline), gearbox.isGasDown());
+        } else {
+            revs.tick(new com.reiko.cars.sound.Revs.Car(engine.idle, engine.redline, stats().ratios, Math.max(0.1, topGear()), eager), displaySpeed(), blips);
+        }
     }
 
     @Override
@@ -1287,6 +1372,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (getControllingPassenger() == null) {
             nitrousHeld = false;
         }
+        if (sounds(REVVING)) {
+            if (getControllingPassenger() == null || !running || isMoving()) {
+                setSounds(REVVING, false);
+            } else {
+                setFuel(fuel() - fuelPerBlock() * 0.15);
+            }
+        }
         if (boosting != isBoosting()) {
             entityData.set(DATA_BOOSTING, boosting);
             if (boosting) {
@@ -1484,6 +1576,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }
+        turnEngine();
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
@@ -1544,9 +1637,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
             pulling = Math.min(pulling + 1, 40);
         } else if (pace < paceBefore - 0.002 && pulling >= 10 && pace > 0.3 * topSpeed()) {
             pulling = 0;
-            flames = 5 + random.nextInt(5);
-            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.7F, 0.6F + random.nextFloat() * 0.2F, false);
-            level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.35F, 1.5F, false);
+            burst();
+        } else if (pace < 0.02 && revs.hasLifted() && revs.rpm() > 0.55 * stats().engine.redline) {
+            burst(); // revved up where it stands, and let go
         }
         paceBefore = pace;
         if (flames > 0) {
@@ -1555,6 +1648,12 @@ public final class CustomCar extends CarEntity implements Workpiece {
                 spit(ParticleTypes.FLAME, 0.10 + 0.08 * i);
             }
         }
+    }
+
+    private void burst() {
+        flames = 5 + random.nextInt(5);
+        level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.7F, 0.6F + random.nextFloat() * 0.2F, false);
+        level().playLocalSound(getX(), getY() + 0.4, getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.35F, 1.5F, false);
     }
 
     /** One {@code particle} out of each exhaust pipe, the way it points, at {@code speed} blocks a tick. */
@@ -1693,6 +1792,9 @@ public final class CustomCar extends CarEntity implements Workpiece {
         }
         tag.putBoolean("PlowDown", isPlowDown());
         tag.putBoolean("BarLit", addOn(BAR_LIT));
+        if (sounds(VALVE_OPEN)) {
+            tag.putBoolean("ValveOpen", true);
+        }
         if (entityData.get(DATA_STANCE) != 0) {
             tag.putInt("Stance", entityData.get(DATA_STANCE));
         }
@@ -1713,6 +1815,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
+        setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));
         entityData.set(DATA_STANCE, tag.getInt("Stance"));
     }
 }
