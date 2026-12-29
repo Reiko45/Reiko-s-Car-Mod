@@ -47,6 +47,7 @@ UPPER = ("up_paint", "up_trim", "up_lights", "up_leaf_paint", "up_leaf_trim", "u
 
 class Part(kit.Model):
     fixed = UPPER
+    wells = ()  # what the wheels' boxes take up of the room it's in (custom_dims.py's wheel_rooms)
     hole = None  # where a counter's hole goes in it (custom_dims.py's HOLES)
     bend = None  # what its corners go through once it's painted (custom_dims.py's bends)
 
@@ -74,6 +75,9 @@ class Part(kit.Model):
             size = c.size()
             M = c.matrix()
             detail = sorted(size)[1] < DETAIL
+            # what's only there when somebody lives in the back, and what isn't then (the poles down the middle of a coach)
+            detail = int(detail) | (4 if c.name.startswith("home_") else 8 if c.name == "aisle_pole" else 0)
+            detail |= 16 if c.name.startswith("home_") or c.name in ("box_lining", "box_ceiling") else 0
             for name in ORDER:
                 if name not in c.alpha or (c.seen is not None and name not in c.seen):
                     continue
@@ -83,6 +87,10 @@ class Part(kit.Model):
                 if name in ("up", "down"):
                     x, y = int(round(u1)), int(round(c.uv[1] * S))
                 block = self.tex[y:y + F.nv, x:x + F.nu]
+                if self.wells and (not self.id.startswith("rear_") or c.name in ("home_floor", "home_wall", "home_step", "load_floor", "box_lining")):
+                    block = block.copy()
+                    for x0, x1, z, half, top in self.wells:
+                        block[(np.abs(F.x) > x0) & (np.abs(F.x) < x1) & (np.abs(F.z - z) < half) & (F.y < top), 3] = 0
                 if not (block[..., 3] > 0).any():
                     continue
                 mat = c.mat.get(name, c.mat.get("*")) if isinstance(c.mat, dict) else c.mat
@@ -208,7 +216,7 @@ class Part(kit.Model):
         return m
 
     def write(self, path):
-        """The mesh: for each bone its name's number, whether it's small detail (1) or goes when there's a counter there (2), and its faces: four corners in 1/128 pixels
+        """The mesh: for each bone its name's number, whether it's small detail (1), goes when there's a counter there (2), or is only there when somebody lives in the back (4), or when nobody does (8), and whether the lamps in there light it (16), and its faces: four corners in 1/128 pixels
         and texels (in 1/8s), and the way it faces. A bumper's ends with where its license plate goes: how high, how far back, how
         wide and how tall. What its gauges' needles go on is beside it, in <variant>.dials.json (custom_gauges.py)."""
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -292,6 +300,7 @@ def make(id, kind, fn, variant, **k):
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
     if kind != "rear" or id in ("rear_panel", "rear_wagon"):
         m.hole = D.HOLES.get((kind, variant))
+    m.wells = D.wheel_rooms(id, kind, variant)
     shapes.SNUG = True
     try:
         for z, what in [(0.0, arg)] if arg is None else D.goes(id, kind, variant, arg):

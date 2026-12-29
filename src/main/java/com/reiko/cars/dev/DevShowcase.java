@@ -244,6 +244,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("rigs")) {
             DevShowcaseRigs.script();
+        } else if (MODE.startsWith("campers")) {
+            DevShowcaseCampers.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {

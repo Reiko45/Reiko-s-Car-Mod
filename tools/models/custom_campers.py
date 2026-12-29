@@ -15,7 +15,7 @@ import mats as M
 import parts as P
 from custom_cabin import LINING
 from custom_front import HOLE, bulb
-from custom_rear import FRONT, cab_back, lower
+from custom_rear import FRONT, cab_back, living_floor, lower
 from custom_rigs import BLACKED, POLISH, STAINLESS, words
 from kit import grain, noise
 
@@ -1139,11 +1139,9 @@ def menu_chalk(m, r):
 
 def menu_lit(m, r):
     """Black letters on a white light: open late."""
-    x, a, b, y0, y1 = board(m, r, M.alu, M.flat((250, 246, 232), 0.0, edged=False), 1.2, 0.5)
-    n = 4
-    for i in range(1, n):
-        y = y0 + 0.5 + (y1 - y0 - 1.0) * i / n
-        m.box("trim", x - 0.02, y - 0.08, a + 0.5, x + 0.1, y + 0.08, b - 0.5, M.flat((196, 194, 186), 0.02), name="letter_rail")
+    face = M.flat((250, 246, 232), 0.0, edged=False)
+    x, a, b, y0, y1 = board(m, r, M.alu, face, 1.2, 0.5)
+    m.panel("lights", [(x + 0.03, y0 + 0.4, a + 0.4), (x + 0.03, y0 + 0.4, b - 0.4), (x + 0.03, y1 - 0.4, b - 0.4), (x + 0.03, y1 - 0.4, a + 0.4)], face, out=(1, 0, 0), name="menu_light")
     for z in (a + 1.0, b - 1.0):
         m.box("lights", x - 0.4, y1 + 0.1, z - 0.5, x + 0.3, y1 + 0.7, z + 0.5, GLOW, name="menu_lamp", share="menulamp")
 
@@ -1357,7 +1355,13 @@ def shell_box(m, r, windows, lining, floor_mat, corner, band=None):
         for i in range(n):
             a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
             m.panel("body", [(q * X, y0, a), (q * X, y0, b), (q * X, T - e, b), (q * X, T - e, a)], M.paint, cut=cut, out=(q, 0, 0), name="box_side")
-            m.panel("trim", [(q * (X - 0.6), R.floor, a), (q * (X - 0.6), R.floor, b), (q * (X - 0.6), T - 0.6, b), (q * (X - 0.6), T - 0.6, a)], lining, cut=cut, out=(-q, 0, 0), name="box_lining")
+            m.panel("trim", [(q * (X - 0.6), max(y0, R.floor), a), (q * (X - 0.6), max(y0, R.floor), b), (q * (X - 0.6), T - 0.6, b), (q * (X - 0.6), T - 0.6, a)], lining, cut=cut, out=(-q, 0, 0), name="box_lining")
+            # (and inside the body, below its own sides: that gets narrower towards the back)
+            c = min(b, L - 1.8)
+            if R.floor >= y0:
+                continue
+            m.panel("trim", [(q * (s.W - 1.9), R.floor, a), (q * (s.W - 1.9), R.floor, c), (q * (s.W - 1.9), y0, c), (q * (s.W - 1.9), y0, a)], lining, out=(-q, 0, 0), name="box_lining")
+            m.panel("trim", [(q * (s.W - 1.9), y0, a), (q * (s.W - 1.9), y0, c), (q * (X - 0.6), y0, c), (q * (X - 0.6), y0, a)], lining, out=(0, 1, 0), name="box_lining")
             m.panel("body", [(q * X, T - e, a), (q * X, T - e, b), (q * (X - e), T, b), (q * (X - e), T, a)], M.paint, out=(q, 1, 0), name="box_roof")
         for a, b, lo, hi in holes:
             m.panel("trim", [(q * (X - 0.25), lo, a), (q * (X - 0.25), lo, b), (q * (X - 0.25), hi, b), (q * (X - 0.25), hi, a)], M.glass((92, 116, 132), 120), out=(q, 0, 0), name="box_window")
@@ -1377,13 +1381,19 @@ def shell_box(m, r, windows, lining, floor_mat, corner, band=None):
         m.panel("trim", [(-X + 0.6, T - 0.6, a), (X - 0.6, T - 0.6, a), (X - 0.6, T - 0.6, b), (-X + 0.6, T - 0.6, b)], WHITE, out=(0, -1, 0), name="box_ceiling")
     ends = lambda z: [(-X, y0, z), (X, y0, z), (X, T - e, z), (X - e, T, z), (-X + e, T, z), (-X, T - e, z)]
     m.panel("body", ends(z0), M.paint, out=(0, 0, -1), name="box_front")
-    m.panel("trim", [(-X + 0.6, R.floor, z0 + 0.4), (X - 0.6, R.floor, z0 + 0.4), (X - 0.6, T - 0.6, z0 + 0.4), (-X + 0.6, T - 0.6, z0 + 0.4)], lining, out=(0, 0, 1), name="box_lining")
+    for x, lo, hi in ((s.W - 1.9, R.floor, y0), (X - 0.6, max(y0, R.floor), T - 0.6)):
+        if hi <= lo:
+            continue
+        m.panel("trim", [(-x, lo, z0 + 0.4), (x, lo, z0 + 0.4), (x, hi, z0 + 0.4), (-x, hi, z0 + 0.4)], lining, out=(0, 0, 1), name="box_lining")
     m.box("trim", -s.W + 1.5, R.floor - 0.5, z0, s.W - 1.5, R.floor, L - 0.6, floor_mat, name="load_floor", split=15)
+    living_floor(m, r, floor_mat, lining, back=False)
     # round the doors, and the doors
     w, lo, hi = X - 1.5, r.deck + 0.2, T - 2.6
     for q in (-1, 1):
         m.panel("body", [(q * w, y0, z1), (q * X, y0, z1), (q * X, T - e, z1), (q * (X - e), T, z1), (q * w, T, z1)], M.paint, out=(0, 0, 1), back=lining, name="box_back")
         m.panel("leaf_paint", [(0, lo, z1 + 0.05), (q * w, lo, z1 + 0.05), (q * w, hi, z1 + 0.05), (0, hi, z1 + 0.05)], M.paint, out=(0, 0, 1), back=WHITE, name="rear_door")
+        m.panel("leaf_trim", [(0, lo, z1 - 0.06), (q * w, lo, z1 - 0.06), (q * w, hi, z1 - 0.06), (0, hi, z1 - 0.06)], lining, out=(0, 0, -1), name="box_lining")
+        m.panel("trim", [(q * w, y0, z1 - 0.06), (q * (X - 0.6), y0, z1 - 0.06), (q * (X - 0.6), T - 0.6, z1 - 0.06), (q * w, T - 0.6, z1 - 0.06)], lining, out=(0, 0, -1), name="box_lining")
         for y in (lo + 1.6, hi - 1.8):
             m.box("trim", q * w - 0.5, y - 0.5, z1 - 0.1, q * w + 0.5, y + 0.5, z1 + 0.4, corner, name="hinge", share="boxhinge")
     m.panel("body", [(-w, hi, z1), (w, hi, z1), (w, T, z1), (-w, T, z1)], M.paint, out=(0, 0, 1), back=lining, name="box_back")
@@ -1775,7 +1785,7 @@ def places(f):
             put(slot, (0, 0, 0, id))
         if r.nook:
             put("nook", (0, 0, 0, id))
-        put("home_front", (0, r.floor, 0, ""))
+        put("home_front", (0, r.floor if f.rear.size.heavy else 11.5, 0, ""))  # (what you'd stand on: custom_rear.py's living_floor)
         b0, b1, y = r.bed
         put("bed_spots", *[(-(r.x(h) - 0.3) + 5.0, h, (b0 + b1) / 2, "") for h in (y, r.bunk) if h])
         a, b = r.hole

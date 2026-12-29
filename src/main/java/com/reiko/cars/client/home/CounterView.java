@@ -40,6 +40,7 @@ public final class CounterView {
         }
         pose.pushPose();
         PanelView.toLayout(car, partialTick, pose);
+        light = com.reiko.cars.home.Home.lit(light);
         List<float[]> spots = Room.points(car.layout(), "counter_spots");
         int spot = 0;
         for (Ware ware : wares) {
@@ -59,9 +60,10 @@ public final class CounterView {
         if (!face.isEmpty()) {
             float[] at = face.getFirst();
             pose.pushPose();
-            pose.translate(at[0] + 0.06F, at[1], at[2]);
+            pose.translate(at[0] + (board.is("menu_lit") ? 1.32F : board.is("menu_neon") ? 0.86F : 0.76F), at[1], at[2]); // (as thick as it is)
             pose.mulPose(Axis.YP.rotationDegrees(90.0F));
-            write(board, wares, size[0] - 1.6F, size[1] - 1.6F, pose, buffers, light);
+            float edge = board.is("menu_neon") ? 3.6F : 1.8F; // (inside its tubes, or its frame)
+            write(board, wares, size[0] - edge, size[1] - edge, pose, buffers, light);
             pose.popPose();
         }
         pose.popPose();

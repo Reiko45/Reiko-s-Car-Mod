@@ -947,7 +947,7 @@
   "car.reikocars.battery_flat": "Battery flat! Charge up at a charging station.",
   "hud.reikocars.battery_flat": "BATTERY FLAT",
   "container.reikocars.frunk": "Frunk",
-  "container.reikocars.food_truck": "%s's Food Truck",
+  "container.reikocars.food_truck": "Food Truck",
   "container.reikocars.charging_station": "Charging Station",
   "container.reikocars.charging_station_of": "%s's Charging Station",
   "subtitles.reikocars.car.ev_ready": "Electric car comes on",

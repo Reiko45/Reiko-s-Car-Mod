@@ -74,6 +74,10 @@ public final class Home {
         this.villagers = new VillagerCustomers(car);
     }
 
+    public VillagerCustomers customers() {
+        return villagers;
+    }
+
     public Kitchen kitchen() {
         return kitchen;
     }
@@ -97,6 +101,16 @@ public final class Home {
     /** Whether its awning's out. */
     public boolean isCamped() {
         return is(CAMPED);
+    }
+
+    /** Whether the lamps are on in there: there's somebody about. */
+    public boolean isLit() {
+        return isServing() || isCamped() || isCooking();
+    }
+
+    /** What packed {@code light} comes to with the lamps on. */
+    public static int lit(int light) {
+        return Math.max(light & 0xFFFF, 12 << 4) | light & 0xFFFF0000;
     }
 
     public boolean isCooking() {

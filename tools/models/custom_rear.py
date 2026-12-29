@@ -246,9 +246,35 @@ def box_back(m, r, windows, gate):
     return h, foot, top
 
 
+def living_floor(m, r, mat, lining, back=True):
+    """What's laid over the frame when somebody lives in there (or cooks): boards from wall to wall, a step over the axle, a box over each
+    wheel, and something on the walls below the windows. All of it's called home_ something, which the game leaves out of a van that's
+    only a van (see custom.py)."""
+    s, z0, z1 = r.size, 0.3, r.len - 0.8
+    if s.heavy:  # (its floor's over its frame already)
+        return
+    y, w, a = 11.5, s.W - 1.5, r.axles[0]
+    m.box("trim", -w, y - 0.4, z0, w, y, z1, {"*": mat, "down": M.black}, name="home_floor", split=15)
+    m.panel("trim", [(-w, s.floor, z0), (w, s.floor, z0), (w, y, z0), (-w, y, z0)], lining, out=(0, 0, -1), name="home_step")
+    m.box("trim", 5.8 - s.W, y - 0.1, a - 5.2, s.W - 5.8, 13.3, a + 5.2, mat, name="home_step")
+    top = min(s.belt + 0.6, 18.2)
+    for q in (-1, 1):
+        m.panel("trim", [(q * (s.W - 2.2), y, z0), (q * (s.W - 2.2), y, z1), (q * (s.W - 2.2), top, z1), (q * (s.W - 2.2), top, z0)], lining, out=(-q, 0, 0), name="home_wall")
+        m.panel("trim", [(q * (s.W - 2.2), top, z0), (q * (s.W - 2.2), top, z1), (q * (s.W - 0.6), top, z1), (q * (s.W - 0.6), top, z0)], lining, out=(0, 1, 0), name="home_wall")
+        x0, x1 = sorted((q * (s.W - 5.9), q * (s.W - 1.0)))
+        m.box("trim", x0, y - 0.1, a - r.R - 0.7, x1, s.r + r.R + 1.0, a + r.R + 0.7, {"*": lining, "up": mat, "down": M.black, "east" if q > 0 else "west": M.black}, name="home_wheel_box")
+    if back:
+        m.panel("trim", [(-w, y, z1), (w, y, z1), (w, r.deck, z1), (-w, r.deck, z1)], lining, out=(0, 0, -1), name="home_wall")
+
+
+BOARDS = M.planks((150, 108, 66), 2.6)
+
+
 def rear_wagon(m, r):
     s = r.size
     box_back(m, r, True, "hatch")
+    if r.id == "l38":
+        living_floor(m, r, BOARDS, LINING)
     w = s.W * 0.78
     end_seams(m, [[(-w, r.deck), (-w, r.lo - 0.6), (w, r.lo - 0.6), (w, r.deck)]] if r.lo - 0.6 > s.sill + 3.2 else [], sides=1)
     for q in (-1, 1):
@@ -262,6 +288,8 @@ def rear_panel(m, r):
     """Closed in, for tools or deliveries."""
     s = r.size
     h, foot, top = box_back(m, r, False, "doors")
+    if r.id == "l38":
+        living_floor(m, r, BOARDS, LINING)
     y0, y1 = s.belt + 2.0, s.eave - 2.0
     for q in (-1, 1):  # pressed panels
         for a, c in ((1.0, r.len / 2 - 0.6), (r.len / 2 + 0.6, r.len - 4.0)):

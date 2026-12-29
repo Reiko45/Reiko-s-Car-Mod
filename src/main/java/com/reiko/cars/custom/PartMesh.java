@@ -55,10 +55,13 @@ public final class PartMesh {
     public final float[] uvs;
     /** Which bone each face is on, by its number in the file. */
     private final byte[] bones;
-    /** Whether each face is small enough to leave out from far away ({@link #DETAIL}), or is only there without a counter ({@link #PLUG}). */
+    /** Whether each face is small enough to leave out from far away ({@link #DETAIL}), is only there without a counter ({@link #PLUG}), or only with somebody living in the back or with nobody. */
     private final byte[] flags;
     private static final int DETAIL = 1;
     private static final int PLUG = 2;
+    private static final int LIVED_IN = 4;
+    private static final int EMPTY = 8;
+    private static final int INDOORS = 16;
     /** Its smallest and largest x, y and z. */
     public final float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
     public final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -266,6 +269,16 @@ public final class PartMesh {
     /** Whether face {@code face} is a bit of a body's side that's cut out of it where a counter goes. */
     public boolean isPlug(int face) {
         return (flags[face] & PLUG) != 0;
+    }
+
+    /** Whether a face is one of the walls, or the floor, of a room to live in: what its lamps light. */
+    public boolean isIndoors(int face) {
+        return (flags[face] & INDOORS) != 0;
+    }
+
+    /** Whether a face isn't there, going by whether somebody {@code lives} in the back: a floor laid over the frame, or poles for passengers. */
+    public boolean isGone(int face, boolean lives) {
+        return (flags[face] & (lives ? EMPTY : LIVED_IN)) != 0;
     }
 
     /** The middle of it, along x, y or z. */

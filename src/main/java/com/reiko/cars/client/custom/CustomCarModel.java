@@ -58,7 +58,9 @@ final class CustomCarModel extends CarModel {
     /** Lamps that are on while a food truck's open, and those in the back that are on whenever there's somebody about. */
     private static final int SHOP = FLASH + 2;
     private static final int HOME = SHOP + 1;
-    private static final int PASSES = HOME + 1;
+    /** What those lamps light: the room in the back, and what's in it. */
+    private static final int ROOM = HOME + 1;
+    private static final int PASSES = ROOM + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -115,6 +117,7 @@ final class CustomCarModel extends CarModel {
     private boolean litUp;
     private boolean flashes;
     private boolean homely;
+    private boolean lampsOn;
     /** The sign that says where it's going, if it has one. */
     @Nullable
     private SignText sign;
@@ -386,7 +389,7 @@ final class CustomCarModel extends CarModel {
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
                 int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? SOUND
-                        : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone;
+                        : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
@@ -396,13 +399,17 @@ final class CustomCarModel extends CarModel {
                     faces.add(face, slot);
                     litUp |= as == SOUND;
                     flashes |= as == FLASH || as == FLASH + 1;
-                    homely |= as >= SHOP;
+                    homely |= as == SHOP || as == HOME;
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
                 }
             }
         }
+    }
+
+    private static boolean isIndoors(Piece piece, int face) {
+        return piece.mesh.isIndoors(face) || piece.slot != null && piece.slot.isHome() && piece.slot != PartSlot.AWNING && piece.slot != PartSlot.MENU_BOARD;
     }
 
     /** What the lamp that {@code piece}'s face {@code face} is part of is drawn with: the rest of the lights, or one or the other lot that flash. */
@@ -543,6 +550,7 @@ final class CustomCarModel extends CarModel {
         this.driven = null;
         this.standing = null;
         this.run[0] = this.run[1] = 0.0F;
+        this.lampsOn = false;
         move(Moves.STILL);
     }
 
@@ -632,6 +640,16 @@ final class CustomCarModel extends CarModel {
     /** Has its kickstand down, whether or not it's on stands: it isn't being ridden. (After {@link #prepare}.) */
     void park() {
         parked = true;
+    }
+
+    /** The lamps in its back are on. (After {@link #prepare}.) */
+    void light(boolean lampsOn) {
+        this.lampsOn = lampsOn;
+    }
+
+    /** How light it is in there: as {@code light} as it is outside, or as light as the lamps make it. */
+    private int indoors(int light) {
+        return lampsOn ? com.reiko.cars.home.Home.lit(light) : light;
     }
 
     /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
@@ -831,6 +849,7 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderTrim(PoseStack poseStack, VertexConsumer consumer, VertexConsumer wheelConsumer, int light, int overlay) {
         pass(PartMesh.TRIM, poseStack, consumer, light, overlay, -1);
+        pass(ROOM, poseStack, consumer, indoors(light), overlay, -1);
         if (wheelConsumer != CarWreck.SINK) {
             drawMovers(poseStack, wheelConsumer, light, overlay, false, false);
         }
@@ -883,6 +902,7 @@ final class CustomCarModel extends CarModel {
     @Override
     public void renderTrimOnly(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
         pass(PartMesh.TRIM, poseStack, consumer, light, overlay, color);
+        pass(ROOM, poseStack, consumer, light, overlay, color);
     }
 
     @Override
@@ -916,9 +936,8 @@ final class CustomCarModel extends CarModel {
         if (homely && near) {
             com.reiko.cars.home.Home home = ((CustomCar) car).home();
             boolean open = home.isServing();
-            boolean about = open || home.isCamped() || home.isCooking() || !((CustomCar) car).sleepers().isEmpty();
             for (int lamps = SHOP; lamps <= HOME; lamps++) {
-                boolean on = lamps == SHOP ? open : about;
+                boolean on = lamps == SHOP ? open : home.isLit();
                 pass(lamps, poseStack, buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
                         on ? LightTexture.FULL_BRIGHT : light, overlay, on ? -1 : UNLIT_LAMP);
             }

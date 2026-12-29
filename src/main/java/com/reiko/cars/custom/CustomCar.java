@@ -1784,6 +1784,16 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return getYRot() + (sleepsInBack() ? 180.0F : 90.0F);
     }
 
+    @Override
+    public float headroom(int bed) {
+        if (!sleepsInBack()) {
+            return 1.0F;
+        }
+        List<float[]> spots = Room.points(layout(), "bed_spots");
+        boolean under = bed == 0 && beds() > 1 && spots.size() > 1;
+        return ((under ? spots.get(1)[1] : Room.roof(frame(), build()) + layout().rise(spots.getFirst()[2])) - 2.2F - spots.get(under ? 0 : Mth.clamp(bed, 0, spots.size() - 1))[1]) / 16.0F;
+    }
+
     /** (A van's narrower than somebody lying down is long.) */
     @Override
     public float bedLength() {
