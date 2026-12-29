@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 public final class DriverControls {
     /** Where these keys do anything: at the wheel of a car that has what they work, so they can be other things everywhere else. */
     private enum AtTheWheel implements IKeyConflictContext {
-        GEARS, SUSPENSION, TOP, LIGHTS, WING, ENGINE, VALVE;
+        GEARS, SUSPENSION, TOP, LIGHTS, WING, ENGINE, VALVE, DRIVE, REGEN;
 
         @Override
         public boolean isActive() {
@@ -46,6 +46,8 @@ public final class DriverControls {
                 case WING -> car.openings().has(Leaf.Opens.WING);
                 case ENGINE -> !car.isElectric();
                 case VALVE -> car.hasValve();
+                case DRIVE -> car.electricDrive().stats() != null;
+                case REGEN -> car.electricDrive().isElectrified();
             };
         }
 
@@ -82,7 +84,11 @@ public final class DriverControls {
     public static final KeyMapping WING = key("wing", InputConstants.KEY_SEMICOLON, AtTheWheel.WING);
     public static final KeyMapping REV = key("rev", InputConstants.KEY_PERIOD, AtTheWheel.ENGINE);
     public static final KeyMapping VALVE = key("valve", InputConstants.KEY_COMMA, AtTheWheel.VALVE);
-    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING, REV, VALVE);
+    public static final KeyMapping DRIVE_MODE = key("drive_mode", InputConstants.KEY_M, AtTheWheel.DRIVE);
+    public static final KeyMapping REGEN_MORE = key("regen_more", InputConstants.KEY_PAGEUP, AtTheWheel.REGEN);
+    public static final KeyMapping REGEN_LESS = key("regen_less", InputConstants.KEY_PAGEDOWN, AtTheWheel.REGEN);
+    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING, REV, VALVE,
+            DRIVE_MODE, REGEN_MORE, REGEN_LESS);
     /** Held this long (in ticks), the headlights' key winks one of them at somebody instead. */
     private static final int WINKS = 7;
 
@@ -92,6 +98,7 @@ public final class DriverControls {
     private static int toldGears;
     private static int toldStance;
     private static boolean toldRevving;
+    private static boolean toldGas;
     /** Whether the gas was down when the suspension switches were taken hold of: it stays as it was. */
     private static boolean cruising;
     private static boolean switching;
@@ -125,6 +132,7 @@ public final class DriverControls {
             told = null;
             switching = false;
             toldRevving = false;
+            toldGas = false;
             return;
         }
         if (car != told) {
@@ -132,6 +140,7 @@ public final class DriverControls {
             toldGears = 0;
             toldStance = car.stance().pack();
             toldRevving = false;
+            toldGas = false;
         }
         shift(minecraft, car);
         work(minecraft, car);
@@ -143,7 +152,26 @@ public final class DriverControls {
         while (VALVE.consumeClick()) {
             PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.VALVE));
         }
+        motors(car);
         open();
+    }
+
+    /** A hybrid's to know whether there's a foot on the gas: it's that that says when its engine's wanted. And the switches for how it's driven. */
+    private static void motors(CustomCar car) {
+        boolean gas = car.isGasDown() && car.electricDrive().stats() != null;
+        if (gas != toldGas) {
+            toldGas = gas;
+            PacketDistributor.sendToServer(new CarActionPayload(gas ? CarActionPayload.GAS_ON : CarActionPayload.GAS_OFF));
+        }
+        while (DRIVE_MODE.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.DRIVE_MODE));
+        }
+        while (REGEN_MORE.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.REGEN_MORE));
+        }
+        while (REGEN_LESS.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.REGEN_LESS));
+        }
     }
 
     /** The top's switch, the wing's and the headlights': tapped, those go up or down, and held, one winks. */

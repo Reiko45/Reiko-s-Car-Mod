@@ -52,7 +52,9 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
          "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16),
          "siren": (-36, 16), "siren_rumbler": (-36, -14), "pumper": (-140, 24), "gun": (-50, 14), "rescue": (-140, 26), "radar": (-152, 22), "graphics": (-40, 12),
-         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6)}
+         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6),
+         "pack_tray": (-38, 32), "pack_skateboard": (-38, 36), "pack_floor": (-38, 36), "module": (-38, 30), "bms": (-142, 30), "cooler": (-34, 24), "port": (-62, 10),
+         "assist": (-52, 16), "hybrid": (-38, 32), "generator": (-34, 24), "windings": (-40, 20), "rotor": (-44, 18), "inverter": (-38, 28), "jacket": (-44, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -61,6 +63,7 @@ BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "ba
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
+BUILT_ELECTRIC = ("windings_round", "rotor_magnet", "inverter_silicon", "jacket_water")
 
 
 def built(id):
@@ -68,7 +71,7 @@ def built(id):
     import custom
     family = id[6:]
     pieces = [load(id)]
-    for part in BUILT_ROTARY if family == "rotary" else BUILT:
+    for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") else BUILT:
         pieces.append(load(part, family if os.path.exists(RES + "custom/%s/%s.mesh" % (part, family)) else "one"))
     return custom.together([(m, (0, 0, 0)) for m in pieces])
 

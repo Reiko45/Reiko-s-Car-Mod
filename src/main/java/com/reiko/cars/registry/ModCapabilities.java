@@ -53,5 +53,7 @@ public final class ModCapabilities {
             com.reiko.cars.charge.ChargingStationBlockEntity station = com.reiko.cars.charge.ChargingStationBlock.stationAt(level, pos, state);
             return station == null ? null : station.capabilities().getCapability(capability);
         }, ModBlocks.CHARGING_STATION.get());
+        // A home charger puts what it's given in the car on the end of its cable, before it takes any off the grid.
+        event.registerBlockEntity(capability, ModBlockEntities.HOME_CHARGER.get(), (charger, side) -> charger.capabilities().getCapability(capability));
     }
 }

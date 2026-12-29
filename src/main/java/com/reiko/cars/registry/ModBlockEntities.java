@@ -21,6 +21,10 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<com.reiko.cars.charge.ChargingStationBlockEntity>> CHARGING_STATION =
             BLOCK_ENTITIES.register("charging_station", () -> BlockEntityType.Builder.of(com.reiko.cars.charge.ChargingStationBlockEntity::new,
                     ModBlocks.CHARGING_STATION.get()).build(null));
+    /** The plain home charger and the fast one. */
+    public static final Supplier<BlockEntityType<com.reiko.cars.electric.HomeChargerBlockEntity>> HOME_CHARGER =
+            BLOCK_ENTITIES.register("home_charger", () -> BlockEntityType.Builder.of(com.reiko.cars.electric.HomeChargerBlockEntity::new,
+                    ModBlocks.HOME_CHARGER.get(), ModBlocks.FAST_CHARGER.get()).build(null));
     public static final Supplier<BlockEntityType<GasPumpBlockEntity>> GAS_PUMP = BLOCK_ENTITIES.register("gas_pump",
             () -> BlockEntityType.Builder.of(GasPumpBlockEntity::new, ModBlocks.GAS_PUMP.get(), ModBlocks.DIESEL_PUMP.get()).build(null));
 

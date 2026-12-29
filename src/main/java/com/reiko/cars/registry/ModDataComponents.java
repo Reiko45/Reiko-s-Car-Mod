@@ -163,6 +163,11 @@ public final class ModDataComponents {
             builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
     public static final Supplier<DataComponentType<Float>> NITROUS = COMPONENTS.registerComponentType("nitrous",
             builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
+    /** How full a hybrid's little battery pack, or a range extender's tank, is; and how its driver had set its electric motors. */
+    public static final Supplier<DataComponentType<Float>> RESERVE = COMPONENTS.registerComponentType("reserve",
+            builder -> builder.persistent(Codec.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final Supplier<DataComponentType<Integer>> DRIVE_SETTINGS = COMPONENTS.registerComponentType("drive_settings",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** The car a blueprint's of. A blank one has none. */
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Blueprint>> BLUEPRINT = COMPONENTS.registerComponentType("blueprint",

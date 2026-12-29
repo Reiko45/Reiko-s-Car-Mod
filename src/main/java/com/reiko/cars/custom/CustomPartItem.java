@@ -175,6 +175,10 @@ public final class CustomPartItem extends Item {
         }
         Float charge = part.kind() == PartKind.BATTERY ? stack.get(ModDataComponents.CHARGE.get()) : part.kind() == PartKind.NITROUS
                 ? stack.get(ModDataComponents.NITROUS.get()) : null;
+        double holds = part.stat("store") * com.reiko.cars.car.FuelType.ELECTRIC.bucketEnergy;
+        if (holds > 0.0) {
+            charge = (float) Math.min(1.0, stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0) / holds);
+        }
         if (charge != null) {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }

@@ -47,6 +47,13 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     /** The siren key of a custom car that has one, held down (rather than pressed and let go, which is {@link #SIREN}), and let go of. */
     public static final int SIREN_HOLD = 40;
     public static final int SIREN_LET_GO = 41;
+    /** The driver of one that's partly electric puts their foot down, or takes it off: what its engine and its motors do goes by that. */
+    public static final int GAS_ON = 45;
+    public static final int GAS_OFF = 46;
+    /** What it's to run on; and how hard its motors brake it. */
+    public static final int DRIVE_MODE = 47;
+    public static final int REGEN_MORE = 48;
+    public static final int REGEN_LESS = 49;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

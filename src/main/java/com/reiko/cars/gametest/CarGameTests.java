@@ -130,7 +130,7 @@ public final class CarGameTests {
 
     // ---- helpers ----
 
-    private static Fluid bc(String name) {
+    static Fluid bc(String name) {
         Fluid fluid = BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("buildcraftreborn", name));
         if (fluid == Fluids.EMPTY) {
             throw new IllegalStateException("BuildCraft Reborn has no fluid " + name);

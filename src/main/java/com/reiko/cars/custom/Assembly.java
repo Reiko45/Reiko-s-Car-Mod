@@ -78,6 +78,34 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.engine_unfinished", left.getFirst().text());
                 }
             }
+            case HYBRID_PACK, ASSIST_MOTOR -> {
+                if (Engines.isMotor(build.part(PartSlot.ENGINE))) {
+                    return Component.translatable("custom.reikocars.not_electric", part.displayName());
+                }
+                if (part.stat("across") > 0.0F) {
+                    CustomPart drive = build.part(PartSlot.DRIVETRAIN);
+                    if (!drive.is("drive_front") && !drive.id().startsWith("drive_rear")) {
+                        return Component.translatable("custom.reikocars.drives_all", part.displayName(), drive.displayName());
+                    }
+                    if (frame.places(part.id() + (drive.is("drive_front") ? "_rear" : "_front")).isEmpty()) {
+                        return Component.translatable("custom.reikocars.no_place", part.displayName());
+                    }
+                }
+            }
+            case GENERATOR -> {
+                if (!Engines.isMotor(build.part(PartSlot.ENGINE))) {
+                    return Component.translatable("custom.reikocars.only_electric", part.displayName());
+                }
+            }
+            case MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10, MODULE_11, MODULE_12, PACK_MANAGER, PACK_COOLER -> {
+                CustomPart pack = build.part(PartSlot.FUEL_TANK);
+                if (pack.stat("modules") <= 0.0F) {
+                    return Component.translatable(pack.isPack() ? "custom.reikocars.sealed_pack" : "custom.reikocars.needs_case", part.displayName());
+                }
+                if (PartSlot.MODULES.indexOf(slot) >= pack.stat("modules")) {
+                    return Component.translatable("custom.reikocars.case_full", pack.displayName(), (int) pack.stat("modules"));
+                }
+            }
             case BOOST, INTAKE, IGNITION, EXHAUST, ALTERNATOR -> {
                 if (build.part(PartSlot.ENGINE).stat("fuel") == 2.0F) {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
@@ -560,6 +588,8 @@ public final class Assembly {
             }
             case TIRE -> condition = condition.with(Part.TIRES, share(car, PartSlot.TIRES, condition.tires(), worn));
             case TANK -> car.setFuel(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
+            case PACK_MODULE -> car.setFuel(car.fuel() + stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
+            case HYBRID_PACK, GENERATOR -> car.electricDrive().setReserve(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case BATTERY -> car.setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
             case NITROUS -> car.setNitrous(stack.getOrDefault(ModDataComponents.NITROUS.get(), 1.0F));
             // New glass and new lamps: nothing's cracked in them yet.
@@ -603,8 +633,20 @@ public final class Assembly {
         }
         switch (slot.kind) {
             case TANK -> {
-                if (car.fuel() >= 1.0) {
+                // (What's in a pack that's built up out of modules is in them.)
+                if (car.fuel() >= 1.0 && (car.stats().pack == null || !car.stats().pack.isBuilt())) {
                     stack.set(ModDataComponents.FUEL.get(), car.fuel());
+                }
+            }
+            case PACK_MODULE -> {
+                double in = charge(car, slot);
+                if (in >= 1.0) {
+                    stack.set(ModDataComponents.FUEL.get(), in);
+                }
+            }
+            case HYBRID_PACK, GENERATOR -> {
+                if (car.electricDrive().reserve() >= 1.0) {
+                    stack.set(ModDataComponents.FUEL.get(), car.electricDrive().reserve());
                 }
             }
             case BATTERY -> {
@@ -621,6 +663,12 @@ public final class Assembly {
             }
         }
         return stack;
+    }
+
+    /** How much of what's in its battery pack is in the module in {@code slot}, in MJ. */
+    private static double charge(CustomCar car, PartSlot slot) {
+        com.reiko.cars.electric.PowerPack pack = car.stats().pack;
+        return pack == null ? 0.0 : Math.min(car.fuel() * pack.share(slot), com.reiko.cars.electric.PowerPack.holds(car.build().get(slot)));
     }
 
     /** Turns one of {@code slot}'s bolts. */
@@ -687,7 +735,11 @@ public final class Assembly {
             out.addAll(takeOff(car, PartSlot.TIRES.get(slot.corner())));
         }
         out.add(asItem(car, slot));
+        double left = slot.kind == PartKind.PACK_MODULE ? car.fuel() - charge(car, slot) : -1.0;
         car.setBuild(car.build().without(slot));
+        if (left >= 0.0) {
+            car.setFuel(left);
+        }
         // What's left of a set is what it was; with none left, there's nothing worn.
         CarCondition condition = car.condition();
         if (slot == PartSlot.ENGINE) {

@@ -837,7 +837,8 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 544 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), and 34 for
-[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles).
+[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), and 29 for
+[electric cars and hybrids](#electric-and-hybrid-builds).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -958,6 +959,15 @@ diamond gears).
 | Backup Cameras | Parking Sensors, Old Tube Backup Camera, Backup Camera, Night Vision Camera |
 | Heaters and Air Conditioning | Under-Dash Heater, Air Conditioner, Climate Control, Dash Fan, Window Swamp Cooler |
 | Wipers | Chrome Wipers, Single-Arm Wiper, Winter Wipers, Heavy-Duty Wipers |
+| Battery Cases | Four-Module Battery Case, Eight-Module Battery Case, Twelve-Module Battery Case |
+| Battery Modules | Lead-Acid Module, Nickel Module, Iron-Phosphate Module, Lithium Module, Race Module, Solid-State Module |
+| Pack Managers | Basic Pack Manager, Smart Pack Manager, Race Pack Manager |
+| Pack Coolers | Pack Fans, Pack Cold Plate, Pack Chiller |
+| Charge Ports | Charge Port, Fast-Charge Port, Light-Ring Charge Port |
+| Hybrid Motors | Belt Starter-Generator, Flywheel Motor, Electric Axle, Hub Motors |
+| Hybrid Packs | Nickel Hybrid Pack, Lithium Hybrid Pack, Supercapacitors, Plug-In Hybrid Pack |
+| Range Extenders | Two-Cylinder Range Extender, Turbine Range Extender |
+| Solar | Solar Roof Panels |
 
 - **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat.
@@ -970,7 +980,7 @@ diamond gears).
   the car.
 - **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
 - **Electric builds:** a motor, a **battery pack** where the tank goes, and a **Single-Speed Drive**. Charge it at a
-  Charging Station.
+  Charging Station, or at home. There are [hybrids](#electric-and-hybrid-builds) too.
 - **Widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each a set of fenders, bumpers and skirts. The fenders
   push the wheels out under them, on any frame, and the pieces mix with other parts.
 - **Exhaust tips** go on the ends of whatever pipes the car has, and change how loud it is. Flame-Thrower Tips and Dragon
@@ -1439,7 +1449,8 @@ pickup, delivery van, mail van, ice cream truck and ambulance, and the electric 
 ### Building an engine
 
 An engine from the Parts Bench comes in one piece. One you build yourself starts as a bare **block** and can end up as
-anything: 11 blocks and 50 parts to go in them, on the bench's **Engine** page.
+anything: 14 blocks and 50 parts to go in them, on the bench's **Engine** page, and 3 housings and 13 parts for [electric
+motors](#electric-and-hybrid-builds), on the Electric one.
 
 1. Craft an **Engine Stand** and right-click it with a block.
 2. Parts go in by hand, as on a car: hold one and look at the engine, right-click where the green ghost is, and do its bolts
@@ -1454,7 +1465,7 @@ flywheel. Diesels take pistons of their own.)
 
 | Parts | |
 | --- | --- |
-| Engine Blocks | Inline-Three Block, Flat-Four Block, Inline-Four Block, Rotary Block, V6 Block, Inline-Six Block, V8 Block, Big-Block V8 Block, V12 Block, Diesel Four Block, Diesel Six Block |
+| Engine Blocks | Inline-Three Block, Flat-Four Block, Inline-Four Block, Rotary Block, V6 Block, Inline-Six Block, V8 Block, Big-Block V8 Block, V12 Block, Diesel Four Block, Diesel Six Block, and three for [big rigs](#big-rigs-and-buses) |
 | Crankshafts | Cast Crankshaft, Forged Crankshaft, Stroker Crankshaft, Lightened Crankshaft, Eccentric Shaft |
 | Connecting Rods | Stock Rods, Forged H-Beam Rods, Titanium Rods |
 | Pistons | Cast Pistons, High-Compression Pistons, Forged Pistons, Race Pistons, Diesel Pistons, Forged Diesel Pistons, Cast Rotors, Lightened Rotors |
@@ -1477,9 +1488,85 @@ flywheel. Diesels take pistons of their own.)
   weakest part is scrap: take the engine to the stand and put in a better one. An engine in one piece needs a Repair Bench.
 - **Grades** work inside an engine as they do outside it, part by part. The block takes paint, and so do most valve covers.
 - **An engine in one piece** can go on the stand too: it opens up into its block and stock parts. A rusty one off a wreck has
-  rusty parts in it, to brush clean one by one, or all at once in the car. Electric motors are sealed.
+  rusty parts in it, to brush clean one by one, or all at once in the car.
 
 Engines in cars from before 1.46.0 are as they were.
+
+### Electric and hybrid builds
+
+A custom car can run on electricity, or on both. Everything for that is on the Parts Bench's **Electric** page.
+
+**All electric:** a motor, a battery pack where the tank goes, and a **Single-Speed Drive**. The Small and Large Battery Packs are sealed, and just work. Or build one
+up: put in a **battery case**, fill it with **modules** one at a time, and add a **pack manager**, which it won't run without. The panel says what it adds up to.
+
+| Module | Holds | Gives | Takes, kept cold | |
+| --- | --- | --- | --- | --- |
+| Lead-Acid | 8,000 MJ | 45 hp | 3 MJ a tick | Cheap and very heavy |
+| Nickel | 10,000 MJ | 90 hp | 8 | Light, and nothing special |
+| Iron-Phosphate | 15,000 MJ | 110 hp | 16 | Charges well for its price |
+| Lithium | 20,000 MJ | 170 hp | 12 | What the sealed packs are full of |
+| Race | 13,000 MJ | 320 hp | 30 | Everything at once, and not for long |
+| Solid-State | 30,000 MJ | 260 hp | 24 | The best there is, and it costs diamonds |
+
+- **Cases** have room for 4, 8 or 12. They needn't be full, and each module comes out with its charge in it.
+- **Managers:** with a **Basic** one, the worst module sets the pace for all of them, so don't mix them. A **Smart** one works each by itself. A **Race** one gets a
+  quarter more out of them as well.
+- **Coolers:** a pack with nothing to cool it only charges at 60% of its best. Fans, a cold plate or a chiller make up the rest, and then some.
+- **Too small a pack** for the motor holds it back, and the panel says so.
+- **Motors** can be built [on an Engine Stand](#building-an-engine): a **housing** (one, two or three motors), then the **windings**, a **rotor**, an **inverter** and, if you
+  like, cooling. With stock parts it's the same as the one in one piece. A carbon-sleeved rotor spins half as fast again, axial windings pull harder from a stop, and a
+  carbide inverter wastes less and brakes harder. Too much for it, and it burns out.
+
+**Hybrids** have an engine, a gearbox and a tank like any car, and an electric motor and a **hybrid pack** besides.
+
+| Electric side | Power | |
+| --- | --- | --- |
+| Belt Starter-Generator | 25 hp | Goes where the alternator does. Helps the engine along, and stops it at the lights, but can't move the car alone |
+| Flywheel Motor | 70 hp | Between the engine and the gearbox |
+| Hub Motors | 100 hp | Inside the wheels the engine doesn't turn, so it's all-wheel drive |
+| Electric Axle | 140 hp | The same, and stronger |
+
+Of the packs, the **Nickel** one is small, the **Lithium** one goes twice as far, **Supercapacitors** fill in one stop and empty in one start, and the **Plug-In** one goes a
+long way on its own and can be charged at home, through a charge port. Press **M** to choose who does the work:
+
+- **Auto:** the motors move it off, the engine starts when they can't keep up, both push while it's gaining speed, and it stops again when you lift off. On the open road
+  the engine tops the pack up.
+- **Electric:** the engine stays off as long as there's charge.
+- **Sport:** both, all the time.
+- **Charge:** the engine fills the pack as you drive, or standing still.
+
+**Range extenders** go the other way about it: an electric car with a little engine that only makes electricity. The **Two-Cylinder** one keeps it from going flat; the
+**Turbine** can keep up with most cars, and can be heard from the next village. They burn gasoline from a tank of their own, filled like any other. In Auto one starts when the
+pack's down to about a third.
+
+**Braking that charges the car:** lift off the gas and the motors slow it down and put what they get back in the pack. **Page Up** and **Page Down** set how hard: Off,
+Light, Strong or **One Pedal**, which brings it to a stop by itself. Braking with the pedal charges it too, and spares the pads. The bar on the dashboard goes green when
+it's charging and amber when it's drawing. A full pack has no room for any more.
+
+**Solar Roof Panels** make a little all day under the open sky, driving or parked: a full day's sun is about 14,000 MJ.
+
+#### Charging at home
+
+A **Home Charger** goes on a wall. Right-click it to take the plug, walk to the car and right-click that. The cable reaches 6 blocks
+(`pumps.hoseLength`). Click the charger again to put the plug back, and **sneak** and click for its screen. It works with any electric car, workbench ones and mopeds too, and
+with plug-in hybrids. You can't drive off while it's in.
+
+| | Speed | Keeps |
+| --- | --- | --- |
+| Home Charger | 15 MJ a tick: 18,000 a minute | 20,000 MJ |
+| Fast Home Charger | 60 MJ a tick: 72,000 a minute | 100,000 MJ |
+
+- **Whose power:** it takes what BuildCraft **engines**, **kinesis pipes** and other mods' cables bring it first, for nothing. Past that it buys power from the grid, on its owner's
+  **bank account**: 6 cents per 1,000 MJ, half that at night. **Own power only** turns that off.
+- **Only at night** has it wait for sundown, and it stops charging at whatever share you set. When it's done, it tells you.
+- **How fast** also goes by the car: a custom car's **charge port** (30 MJ a tick, or 120 for a fast one; without one, 12), and what its pack takes. All of them slow down
+  past 80%. The **Light-Ring** port glows green while it charges, and blue when it's done.
+- **Its owner** can let anyone use it, or nobody else; only they can break it.
+
+A [Charging Station](#electric-cars-and-charging-stations) still fills any of them at once, for a price.
+
+Three finished cars in the creative menu show what there is: the **Silent Runner** (all electric, with everything in it built by hand), the **Plug-In Wagon** and the
+**Long Way Round** (a truck with a range extender and twelve modules).
 
 ### The dyno
 
@@ -1499,6 +1586,7 @@ screen too, for anyone standing by.
 | --- | --- | --- | --- |
 | Gearing | the differential | 25% shorter to 25% longer | Short gears pull harder, long ones go faster if there's the power for it |
 | Boost | a turbo or a supercharger | 30% less to 60% more (superchargers 20% to 40%) | More power, heat, pressure and knock |
+| Motor Current | an electric motor built by hand, where others have boost | 15% less to 20% more | More power and more heat, and past what it takes it burns out |
 | Timing | the ignition | 4° to 8° either way, by the ignition | A little early makes more power, too early knocks |
 | Fuel Mixture | the fuel pump | 12% to 24% either way, by the pump | Rich runs cool and burns more, lean saves fuel and runs hot |
 | Front and Rear Height | coilovers, air suspension or hydraulics | 9 cm either way, 13 cm down to 16 cm up on air, or 13 cm either way on hydraulics | Low grips the road, high clears the rough |
@@ -1917,6 +2005,8 @@ front shows the price and how full the station is, or NO POWER.
 
 A full charge costs much less than a tank of gasoline at the default prices (5 cents per 1,000 MJ: about $4 for the
 City EV, $8 for the Electric Sedan).
+
+To charge one on your own wall while you sleep, there are [home chargers](#charging-at-home).
 
 ## Wear and repairs
 
@@ -2498,7 +2588,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 139 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 145 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2526,6 +2616,7 @@ before it (or the one before that) is done.
 | All Year Round (goal) | Drive in spring, summer, fall and winter; 50 experience | Reiko's Cars |
 | Fill 'Er Up | Fill up a car at a gas or diesel pump | Reiko's Cars |
 | Plugged In | Charge an electric car at a charging station | Fill 'Er Up |
+| Full by Morning | Plug a car in at a charger on your own wall | Reiko's Cars |
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
 | Off the Lot | Buy a car from a dealership or from its owner | Reiko's Cars |
 | Fleet Owner (goal) | Own five cars at once | Off the Lot |
@@ -2641,6 +2732,11 @@ before it (or the one before that) is done.
 | Eyes in the Back | Wire a backup camera to come on in reverse | Live Wire |
 | Vanishing Act (goal) | Lose something that was after you in a smoke screen | Live Wire |
 | Mission Control (goal) | Have ten working circuits in one car; 50 experience | Live Wire |
+| Batteries Included (goal) | Get a custom car running on a battery pack you filled a module at a time | Some Assembly Required |
+| Something for Nothing | Put 2,000 MJ back in the pack by slowing down | Batteries Included |
+| Range Anxiety | Run an electric custom car flat on the way somewhere | Batteries Included |
+| Sneaking Out (goal) | Drive a hybrid 300 blocks without waking its engine | Some Assembly Required |
+| Wound Up | Put an electric motor together on an Engine Stand | Block Party |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -2654,7 +2750,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
-`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
+`wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
 `bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
 `sideways`, `drift`, `drift_links`, `doughnuts`, `crushed_car`, `car_crusher`, `amphibious`, `jet_car`, `jet_fast`) with an
@@ -2915,6 +3011,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `pumps.hoseLength` | `6.0` | How close a car must be to a pump (or a charging station) |
 | `charging.defaultPricePer1000MJ` | `0.05` | Starting price of a new charging station, per 1,000 MJ |
 | `charging.capacityMJ` | `500000` | MJ a charging station stores |
+| `charging.homeChargerSpeed` | `1.0` | How fast home chargers charge |
+| `charging.homePowerPer1000MJ` | `0.06` | What a home charger's owner pays for power off the grid, per 1,000 MJ (0 makes it free) |
+| `charging.homePowerAtNight` | `0.5` | What that costs at night, as a share |
 | `fireTruck.waterTankBuckets` | `10` | Buckets of water a fire truck holds |
 | `fireTruck.hoseLength` | `16.0` | How far from its fire truck a fire hose sprays |
 | `fireTruck.hoseFlow` | `10` | Millibuckets the hose sprays a tick |
@@ -3111,6 +3210,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
 ./gradlew runClient -Pshowcase=collection # cars going up on the Storage Lift, four high, keys on the Key Rack, a car's Logbook, the list of cars and the odometer (or collection:lift,rack,book,list,drive for some of it; collection:on drives onto a lift and off it, collection:hero is a garage with all of it)
@@ -3270,8 +3370,9 @@ frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowriders' parts, pumps and ornaments included; `tools/rods/stripes.py` pulls the pinstripes on the ready-made ones, and
 `tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
-`client/custom/CustomCarModel.java` lays round the track frame's wheels.
+`client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
+extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
 `custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
@@ -3303,6 +3404,7 @@ src/main/java/com/reiko/cars/
 ├── keyrack/              the Key Rack, and carrying out what its list and a Logbook's buttons ask for
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
+├── electric/             electric and hybrid custom cars: what a pack's modules add up to (PowerPack), what a hybrid's or a range extender's two halves can do (HybridStats), which of them is at work and braking that charges it (ElectricDrive), and the home chargers: the block, whose power it uses (HomeChargerBlockEntity) and its plug (HomeCharger). client/electric has the gauges, the sounds, the plug, cable and lights, and the charger's screen
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering

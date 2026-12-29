@@ -254,6 +254,8 @@ public final class DevShowcase {
             DevShowcaseCollection.script();
         } else if (MODE.startsWith("emergency")) {
             DevShowcaseEmergency.script();
+        } else if (MODE.startsWith("electric")) {
+            DevShowcaseElectric.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {
@@ -3305,7 +3307,7 @@ public final class DevShowcase {
 
     // ---- building engines on stands, through the player's own keys, and every kind of engine: ./gradlew runClient -Pshowcase=engines ----
 
-    private static com.reiko.cars.custom.EngineStandBlockEntity stand(ServerLevel level, int x, int z, com.reiko.cars.custom.Fitted engine) {
+    static com.reiko.cars.custom.EngineStandBlockEntity stand(ServerLevel level, int x, int z, com.reiko.cars.custom.Fitted engine) {
         BlockPos pos = new BlockPos(x, -60, z);
         level.setBlockAndUpdate(pos, ModBlocks.ENGINE_STAND.get().defaultBlockState().setValue(com.reiko.cars.custom.EngineStandBlock.FACING, Direction.SOUTH));
         var stand = (com.reiko.cars.custom.EngineStandBlockEntity) level.getBlockEntity(pos);
@@ -3316,7 +3318,7 @@ public final class DevShowcase {
     }
 
     /** The engine block {@code id} with its first {@code count} parts in it, as they come from the factory. */
-    private static com.reiko.cars.custom.Fitted engineStage(String id, int count) {
+    static com.reiko.cars.custom.Fitted engineStage(String id, int count) {
         com.reiko.cars.custom.Fitted whole = com.reiko.cars.custom.Engines.stock(com.reiko.cars.custom.CustomParts.get(id), com.reiko.cars.custom.Grade.STOCK);
         com.reiko.cars.custom.Build inside = com.reiko.cars.custom.Build.EMPTY;
         for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.Engines.slots(whole.part())) {

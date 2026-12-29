@@ -163,11 +163,12 @@ public final class ModNetwork {
     private static void handleWear(CarWearPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !(player.getVehicle() instanceof CarEntity car)
                 || !Float.isFinite(payload.braked()) || !Float.isFinite(payload.skidded()) || !Float.isFinite(payload.impact())
-                || !Float.isFinite(payload.angle())) {
+                || !Float.isFinite(payload.angle()) || !Float.isFinite(payload.coasted())) {
             return;
         }
         car.applyWearReport(player, Math.max(0.0F, payload.braked()), Math.max(0.0F, payload.skidded()), Math.max(0.0F, payload.impact()),
                 payload.angle());
+        car.applyCoasting(player, payload.coasted());
     }
 
     private static void handleTires(TiresPayload payload, IPayloadContext context) {
@@ -683,6 +684,16 @@ public final class ModNetwork {
             case CarActionPayload.REV_ON, CarActionPayload.REV_OFF -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
                     custom.setRevving(player, payload.action() == CarActionPayload.REV_ON);
+                }
+            }
+            case CarActionPayload.GAS_ON, CarActionPayload.GAS_OFF, CarActionPayload.DRIVE_MODE, CarActionPayload.REGEN_MORE, CarActionPayload.REGEN_LESS -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    com.reiko.cars.electric.ElectricDrive drive = custom.electricDrive();
+                    switch (payload.action()) {
+                        case CarActionPayload.GAS_ON, CarActionPayload.GAS_OFF -> drive.setPedal(payload.action() == CarActionPayload.GAS_ON);
+                        case CarActionPayload.DRIVE_MODE -> drive.nextMode(player);
+                        default -> drive.changeBraking(player, payload.action() == CarActionPayload.REGEN_MORE ? 1 : -1);
+                    }
                 }
             }
             case CarActionPayload.VALVE -> {

@@ -42,7 +42,9 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private static final int RIGHT_WIDTH = WIDTH - 8 - RIGHT_X;
     private static final int DIALS_Y = 18;
     private static final int DIAL_HEIGHT = 21;
-    private static final int GAUGES_Y = DIALS_Y + Dial.ALL.size() * DIAL_HEIGHT + 2;
+    /** One to a row; but where an engine has its boost, an electric motor has its current. */
+    private static final List<Dial> ROWS = Dial.ALL.stream().filter(dial -> dial != Dial.CURRENT).toList();
+    private static final int GAUGES_Y = DIALS_Y + ROWS.size() * DIAL_HEIGHT + 2;
     private static final int TRACK_X = RIGHT_X + 13;
     private static final int TRACK_WIDTH = RIGHT_WIDTH - 26;
     private static final int DIM = 0xFF5B6470;
@@ -50,8 +52,8 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private static final int WARN = 0xFFC77700;
     private static final int BAD = 0xFFB3261E;
 
-    private final Button[] less = new Button[Dial.ALL.size()];
-    private final Button[] more = new Button[Dial.ALL.size()];
+    private final Button[] less = new Button[ROWS.size()];
+    private final Button[] more = new Button[ROWS.size()];
     private Button go;
     /** The dial being dragged, or -1; and what it was last sent as. */
     private int dragging = -1;
@@ -64,11 +66,11 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     @Override
     protected void init() {
         super.init();
-        for (Dial dial : Dial.ALL) {
-            int i = dial.ordinal();
+        for (int row = 0; row < ROWS.size(); row++) {
+            int i = row;
             int y = topPos + DIALS_Y + i * DIAL_HEIGHT + 9;
-            less[i] = addRenderableWidget(Button.builder(Component.literal("-"), button -> nudge(dial, -1)).bounds(leftPos + RIGHT_X, y, 11, 11).build());
-            more[i] = addRenderableWidget(Button.builder(Component.literal("+"), button -> nudge(dial, 1))
+            less[i] = addRenderableWidget(Button.builder(Component.literal("-"), button -> nudge(i, -1)).bounds(leftPos + RIGHT_X, y, 11, 11).build());
+            more[i] = addRenderableWidget(Button.builder(Component.literal("+"), button -> nudge(i, 1))
                     .bounds(leftPos + RIGHT_X + RIGHT_WIDTH - 11, y, 11, 11).build());
         }
         go = addRenderableWidget(Button.builder(Component.empty(), button -> PacketDistributor.sendToServer(new DynoActionPayload(DynoActionPayload.RUN, 0)))
@@ -86,9 +88,15 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         return minecraft.level != null && menu.carId() >= 0 && minecraft.level.getEntity(menu.carId()) instanceof CustomCar car ? car : null;
     }
 
-    private void nudge(Dial dial, int by) {
+    private static Dial dial(int row, @Nullable CustomCar car) {
+        Dial dial = ROWS.get(row);
+        return dial == Dial.BOOST && car != null && car.isElectric() ? Dial.CURRENT : dial;
+    }
+
+    private void nudge(int row, int by) {
         CustomCar car = car();
         if (car != null) {
+            Dial dial = dial(row, car);
             send(dial, dial.get(car.build()) + by);
         }
     }
@@ -106,10 +114,11 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     private void refresh() {
         CustomCar car = car();
         Build build = car == null ? Build.EMPTY : car.build();
-        for (Dial dial : Dial.ALL) {
+        for (int row = 0; row < ROWS.size(); row++) {
+            Dial dial = dial(row, car);
             boolean on = menu.canAdjust() && dial.isOn(build);
-            less[dial.ordinal()].active = on && dial.get(build) > dial.least(build);
-            more[dial.ordinal()].active = on && dial.get(build) < dial.most(build);
+            less[row].active = on && dial.get(build) > dial.least(build);
+            more[row].active = on && dial.get(build) < dial.most(build);
         }
         DynoBlockEntity.Status status = menu.status();
         boolean running = status == DynoBlockEntity.Status.RUNNING;
@@ -256,8 +265,9 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
 
     private void drawDials(GuiGraphics graphics, @Nullable CustomCar car) {
         Build build = car == null ? Build.EMPTY : car.build();
-        for (Dial dial : Dial.ALL) {
-            int y = topPos + DIALS_Y + dial.ordinal() * DIAL_HEIGHT;
+        for (int row = 0; row < ROWS.size(); row++) {
+            Dial dial = dial(row, car);
+            int y = topPos + DIALS_Y + row * DIAL_HEIGHT;
             boolean on = dial.isOn(build);
             graphics.drawString(font, dial.displayName(), leftPos + RIGHT_X, y, on ? LABEL_COLOR : MUTED_COLOR, false);
             Component value = on ? dial.text(build) : Component.literal("-");
@@ -276,7 +286,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             }
             int at = stepX(least, most, dial.get(build));
             graphics.fill(at - 3, y + 10, at + 4, y + 20, 0xFF202020);
-            graphics.fill(at - 2, y + 11, at + 3, y + 19, dragging == dial.ordinal() ? 0xFFFFFFFF : 0xFFD8D8D8);
+            graphics.fill(at - 2, y + 11, at + 3, y + 19, dragging == row ? 0xFFFFFFFF : 0xFFD8D8D8);
         }
     }
 
@@ -289,7 +299,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         EnginePower engine = car == null ? null : car.stats().engine;
         double strain = engine == null ? 0.0 : engine.strain;
         double knock = engine == null ? 0.0 : engine.knock;
-        gauge(graphics, 0, "gui.reikocars.dyno.pressure", strain, EnginePower.BREAKS, strain <= 0.0 ? null : strain > EnginePower.BREAKS
+        gauge(graphics, 0, car != null && car.isElectric() ? "gui.reikocars.dyno.load" : "gui.reikocars.dyno.pressure", strain, EnginePower.BREAKS, strain <= 0.0 ? null : strain > EnginePower.BREAKS
                 ? "gui.reikocars.dyno.pressure_bad" : strain > 1.0 ? "gui.reikocars.dyno.pressure_high" : null);
         gauge(graphics, 1, "gui.reikocars.dyno.knock", knock, 1.0, knock > 1.0 ? "gui.reikocars.dyno.knock_bad" : null);
     }
@@ -316,8 +326,8 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         }
         CustomCar car = car();
         int row = Math.floorDiv(y - DIALS_Y, DIAL_HEIGHT);
-        if (row >= 0 && row < Dial.ALL.size()) {
-            Dial dial = Dial.ALL.get(row);
+        if (row >= 0 && row < ROWS.size()) {
+            Dial dial = dial(row, car);
             List<Component> lines = new java.util.ArrayList<>(List.of(dial.displayName(), dial.about().copy().withStyle(net.minecraft.ChatFormatting.GRAY)));
             if (car != null && !dial.isOn(car.build())) {
                 lines.add(Component.translatable("dial.reikocars." + dial.id() + ".needs").withStyle(net.minecraft.ChatFormatting.RED));
@@ -325,9 +335,10 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             wrapped(graphics, lines, mouseX, mouseY);
         } else if (y >= GAUGES_Y && y < GAUGES_Y + 34) {
             boolean pressure = y < GAUGES_Y + 17;
+            String gauge = !pressure ? "gui.reikocars.dyno.knock" : car != null && car.isElectric() ? "gui.reikocars.dyno.load" : "gui.reikocars.dyno.pressure";
             EnginePower engine = car == null ? null : car.stats().engine;
-            List<Component> lines = new java.util.ArrayList<>(List.of(Component.translatable(pressure ? "gui.reikocars.dyno.pressure" : "gui.reikocars.dyno.knock"),
-                    Component.translatable(pressure ? "gui.reikocars.dyno.pressure.about" : "gui.reikocars.dyno.knock.about").withStyle(net.minecraft.ChatFormatting.GRAY)));
+            List<Component> lines = new java.util.ArrayList<>(List.of(Component.translatable(gauge),
+                    Component.translatable(gauge + ".about").withStyle(net.minecraft.ChatFormatting.GRAY)));
             if (pressure && engine != null && engine.weakest != null) {
                 lines.add(Component.translatable("gui.reikocars.dyno.weakest", engine.weakest.displayName()).withStyle(net.minecraft.ChatFormatting.GOLD));
             }
@@ -347,10 +358,10 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         double x = mouseX - leftPos - TRACK_X;
         double y = mouseY - topPos - DIALS_Y;
         int row = (int) Math.floor(y / DIAL_HEIGHT);
-        if (button == 0 && car != null && menu.canAdjust() && x >= 0 && x < TRACK_WIDTH && row >= 0 && row < Dial.ALL.size() && y - row * DIAL_HEIGHT >= 8
-                && Dial.ALL.get(row).isOn(car.build())) {
+        if (button == 0 && car != null && menu.canAdjust() && x >= 0 && x < TRACK_WIDTH && row >= 0 && row < ROWS.size() && y - row * DIAL_HEIGHT >= 8
+                && dial(row, car).isOn(car.build())) {
             dragging = row;
-            sent = Dial.ALL.get(row).get(car.build());
+            sent = dial(row, car).get(car.build());
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             drag(car, mouseX);
             return true;
@@ -359,7 +370,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
     }
 
     private void drag(CustomCar car, double mouseX) {
-        Dial dial = Dial.ALL.get(dragging);
+        Dial dial = dial(dragging, car);
         int least = dial.least(car.build());
         int most = dial.most(car.build());
         int to = Mth.clamp((int) Math.round(least + (mouseX - leftPos - TRACK_X - 3.0) / (TRACK_WIDTH - 7.0) * (most - least)), least, most);

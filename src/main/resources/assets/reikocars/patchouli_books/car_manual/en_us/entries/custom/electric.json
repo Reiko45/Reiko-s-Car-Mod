@@ -1,0 +1,40 @@
+{
+  "name": "Packs and Motors",
+  "icon": "reikocars:pack_skateboard",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An electric car takes a motor, a single-speed drive, and a $(l)battery pack$() where the tank goes. The sealed packs just work.$(br2)Or build one: fit a $(l)battery case$(), and fill it with $(l)modules$() by hand, one at a time. It won't run without a $(l)pack manager$(). It's all on the Electric page of the $(l:custom/parts_bench)Parts Bench$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/electric_pack.png"
+      ],
+      "border": true,
+      "text": "One of each. That needs a smart manager."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Modules:$()$(li)$(l)Lead-acid:$() cheap and very heavy$(li)$(l)Nickel:$() light$(li)$(l)Iron-phosphate:$() charges fast for its price$(li)$(l)Lithium:$() goes far$(li)$(l)Race:$() all the power there is, not for long$(li)$(l)Solid-state:$() the best at nearly everything$(br2)More of them go further, and give more horsepower too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Managers:$() with a basic one, the worst module holds the rest back. A smart one lets you mix them. A race one gets a quarter more out of them.$(br2)$(l)Coolers:$() a pack that's kept cold charges up to two and a half times as fast.$(br2)If the pack's too weak for the motor, the panel says so."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/electric_motor.png"
+      ],
+      "border": true,
+      "text": "Copper, magnets and a tin of electronics."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Motors$() can be built on an $(l:custom/engines)Engine Stand$(/l): a housing, windings, a rotor and an inverter, and cooling if you want it.$(br2)Hairpin windings make the most power. A carbon rotor spins faster. A carbide inverter goes further, and brakes harder.$(br2)The $(l:custom/dyno)Dyno$(/l) can give it more $(l)current$(), as far as it'll stand."
+    }
+  ]
+}

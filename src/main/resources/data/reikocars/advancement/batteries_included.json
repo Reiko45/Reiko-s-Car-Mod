@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:pack_tray"
+    },
+    "title": {
+      "translate": "advancements.reikocars.batteries_included.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.batteries_included.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pack_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "pack_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pack_builder"
+    ]
+  ]
+}

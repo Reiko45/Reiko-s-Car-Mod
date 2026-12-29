@@ -145,6 +145,16 @@ ADVANCEMENTS = [
     ('oil_change', 'under_the_hood', 'reikocars:motor_oil', 'Fresh Oil', 'Drain the old oil out of a custom car and pour in new', 'oil_change', 0, 'task', 0),
     ('you_forgot_the_pan', 'oil_change', 'reikocars:drain_pan', 'You Forgot the Pan', 'Drain the oil with no Drain Pan under the car', 'oil_on_the_floor', 0, 'task', 0),
 
+    # Electric and hybrid
+    ('batteries_included', 'some_assembly', 'reikocars:pack_tray', 'Batteries Included', 'Get a custom car running on a battery pack you filled a module at a time',
+     'pack_builder', 0, 'goal', 0),
+    ('wound_up', 'block_party', 'reikocars:windings_hairpin', 'Wound Up', 'Put an electric motor together on an Engine Stand', 'motor_builder', 0, 'task', 0),
+    ('something_for_nothing', 'batteries_included', 'reikocars:brake_sport', 'Something for Nothing', 'Put 2,000 MJ back in the pack by slowing down', 'regen', 0,
+     'task', 0),
+    ('range_anxiety', 'batteries_included', 'minecraft:redstone_torch', 'Range Anxiety', 'Run an electric custom car flat on the way somewhere', 'ran_flat', 0, 'task', 0),
+    ('full_by_morning', 'root', 'reikocars:home_charger', 'Full by Morning', 'Plug a car in at a charger on your own wall', 'home_charge', 0, 'task', 0),
+    ('sneaking_out', 'some_assembly', 'reikocars:assist_flywheel', 'Sneaking Out', 'Drive a hybrid 300 blocks without waking its engine', 'hybrid_quiet', 0, 'goal', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

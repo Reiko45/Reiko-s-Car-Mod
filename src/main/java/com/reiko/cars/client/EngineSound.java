@@ -47,7 +47,7 @@ public final class EngineSound extends AbstractTickableSoundInstance {
         x = car.getX();
         y = car.getY();
         z = car.getZ();
-        float target = car.isEngineRunning() ? 1.0F : 0.0F;
+        float target = car.isEngineRunning() && !(car instanceof com.reiko.cars.custom.CustomCar custom && custom.electricDrive().isSilent()) ? 1.0F : 0.0F;
         level += (target - level) * 0.15F;
         float loud = car.engineVolume() * CarsClientConfig.engineVolume();
         float pace = (float) Mth.clamp(car.enginePace(), 0.0, 1.2);

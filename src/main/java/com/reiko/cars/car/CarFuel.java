@@ -27,7 +27,8 @@ public final class CarFuel {
 
     /** Whether {@code car} runs on {@code stack}: for one built by hand, that's down to its engine. */
     public static boolean runs(CarEntity car, FluidStack stack) {
-        return FuelType.of(stack) == car.fuelType();
+        FuelType kind = FuelType.of(stack);
+        return kind != null && car.takesFuel(kind);
     }
 
     /** MJ in a bucket of {@code stack}'s fluid, or 0 if it isn't a fuel. Server side: BuildCraft's values are data. */

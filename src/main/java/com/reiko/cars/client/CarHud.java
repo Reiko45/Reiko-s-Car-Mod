@@ -140,7 +140,8 @@ public final class CarHud implements LayeredDraw.Layer {
         int bucket = com.reiko.cars.construction.Earthworks.capacity(car.carType()); // how much a digger's bucket holds
         boolean gauge = fireTruck || bucket > 0 || car.waterCapacity() > 0;
         com.reiko.cars.custom.CustomCar custom = car instanceof com.reiko.cars.custom.CustomCar built ? built : null;
-        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
+        int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0)
+                + com.reiko.cars.client.electric.DriveGauges.height(custom);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
         int y;
         boolean atBottom = fitsBesideHotbar(minecraft, graphics.guiWidth());
@@ -180,7 +181,7 @@ public final class CarHud implements LayeredDraw.Layer {
                 : car.getControllingPassenger() != null && !car.keyedIn() ? Component.translatable("hud.reikocars.no_key")
                 : custom != null && custom.getControllingPassenger() != null && !custom.canRun()
                         ? Component.translatable(custom.stats().canRun() && custom.isBatteryFlat() ? "hud.reikocars.flat_battery" : "hud.reikocars.wont_start")
-                : car.fuelFraction() <= 0 ? Component.translatable(car.isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
+                : car.fuelFraction() <= 0 && !car.hasFuel() ? Component.translatable(car.isElectric() ? "hud.reikocars.battery_flat" : "hud.reikocars.out_of_fuel")
                 : null;
         int unitX = x + 8 + font.width(number) * 2;
         int warningX = warning == null ? x + WIDTH : x + WIDTH - 6 - font.width(warning);
@@ -296,14 +297,18 @@ public final class CarHud implements LayeredDraw.Layer {
             if (byHand) {
                 drawRevs(graphics, font, custom, x + 5, under, (minecraft.player.tickCount / 2) % 2 == 0);
             }
-            drawEngineGauges(graphics, custom, x + 5, under + (byHand ? GEAR_ROW : 0), (minecraft.player.tickCount / 5) % 2 == 0);
+            under += byHand ? GEAR_ROW : 0;
+            boolean on = (minecraft.player.tickCount / 5) % 2 == 0;
+            com.reiko.cars.client.electric.DriveGauges.draw(graphics, font, custom, x + 5, under, WIDTH - 10, on);
+            drawEngineGauges(graphics, custom, x + 5, under + com.reiko.cars.client.electric.DriveGauges.height(custom), on);
         }
 
         // Warning lights
         boolean checked = custom != null && !custom.isElectric() && com.reiko.cars.service.Servicing.isOn(); // (one more, for its engine's computer)
         int spacing = checked ? 14 : LIGHT_SPACING;
         int lightsX = x + (WIDTH - (spacing * (LIGHTS.length - (checked ? 0 : 1)) + 9)) / 2;
-        int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0);
+        int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0)
+                + com.reiko.cars.client.electric.DriveGauges.height(custom);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
@@ -366,7 +371,7 @@ public final class CarHud implements LayeredDraw.Layer {
         graphics.drawString(font, name, x + (8 - font.width(name)) / 2, y, gear == 0 ? 0xFF9E9E9E : gearbox.isClutchIn() ? 0xFFFFD54F : 0xFFFFFFFF, true);
         int left = x + 11;
         int length = WIDTH - 10 - 11;
-        float revs = (float) gearbox.revs();
+        float revs = car.electricDrive().isSilent() ? 0.0F : (float) gearbox.revs();
         int redline = left + Math.round(length / REVS);
         graphics.fill(left, y, left + length, y + 7, 0xFF2A2A2A);
         graphics.fill(redline, y, left + length, y + 7, 0xFF5A1C1A);
@@ -510,6 +515,7 @@ public final class CarHud implements LayeredDraw.Layer {
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
             openingHints(hints, truck);
+            electricHints(hints, truck);
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {
@@ -560,6 +566,21 @@ public final class CarHud implements LayeredDraw.Layer {
         }
         hints.add(new Hint(Component.translatable(clutch ? "hud.reikocars.gears_clutch" : "hud.reikocars.gears", DriverControls.SHIFT_UP.getTranslatedKeyMessage(),
                 DriverControls.SHIFT_DOWN.getTranslatedKeyMessage(), DriverControls.CLUTCH.getTranslatedKeyMessage()), clutch && gearbox.isClutchIn() ? 0xFFFFD54F : 0xC0FFFFFF));
+    }
+
+    /** For one with electric motors, standing still: how to change what they do, and how hard they brake. */
+    private static void electricHints(List<Hint> hints, com.reiko.cars.custom.CustomCar car) {
+        com.reiko.cars.electric.ElectricDrive drive = car.electricDrive();
+        if (Math.abs(car.displaySpeed()) > 0.05) {
+            return;
+        }
+        if (!drive.modes().isEmpty()) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.drive_mode", DriverControls.DRIVE_MODE.getTranslatedKeyMessage(), drive.mode().displayName()), 0xC0FFFFFF));
+        }
+        if (drive.isElectrified()) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.regen", DriverControls.REGEN_MORE.getTranslatedKeyMessage(),
+                    DriverControls.REGEN_LESS.getTranslatedKeyMessage(), drive.braking().displayName()), 0xC0FFFFFF));
+        }
     }
 
     /** For a top, headlights that hide or a wing that moves, standing still: what works them. */

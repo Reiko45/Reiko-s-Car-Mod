@@ -153,13 +153,40 @@ public enum PartSlot {
     /** What's in the back for whoever's hurt, or under arrest. */
     RESCUE(PartKind.RESCUE, false),
     RADAR(PartKind.RADAR, false),
-    GRAPHICS(PartKind.GRAPHICS, false);
+    GRAPHICS(PartKind.GRAPHICS, false),
+    // The modules in a battery case, as many as it has room for, and what looks after them; what it's charged through; and what helps an
+    // engine along, or an electric car on its way. See the electric package.
+    MODULE_1(PartKind.PACK_MODULE, false),
+    MODULE_2(PartKind.PACK_MODULE, false),
+    MODULE_3(PartKind.PACK_MODULE, false),
+    MODULE_4(PartKind.PACK_MODULE, false),
+    MODULE_5(PartKind.PACK_MODULE, false),
+    MODULE_6(PartKind.PACK_MODULE, false),
+    MODULE_7(PartKind.PACK_MODULE, false),
+    MODULE_8(PartKind.PACK_MODULE, false),
+    MODULE_9(PartKind.PACK_MODULE, false),
+    MODULE_10(PartKind.PACK_MODULE, false),
+    MODULE_11(PartKind.PACK_MODULE, false),
+    MODULE_12(PartKind.PACK_MODULE, false),
+    PACK_MANAGER(PartKind.PACK_MANAGER, false),
+    PACK_COOLER(PartKind.PACK_COOLER, false),
+    CHARGE_PORT(PartKind.CHARGE_PORT, false),
+    ASSIST_MOTOR(PartKind.ASSIST_MOTOR, false),
+    HYBRID_PACK(PartKind.HYBRID_PACK, false),
+    GENERATOR(PartKind.GENERATOR, false),
+    // Places in an electric motor.
+    STATOR(PartKind.STATOR, false),
+    ROTOR(PartKind.ROTOR, false),
+    INVERTER(PartKind.INVERTER, false),
+    MOTOR_COOLING(PartKind.MOTOR_COOLING, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
     public static final List<PartSlot> RIMS = List.of(RIM_FL, RIM_FR, RIM_RL, RIM_RR);
     public static final List<PartSlot> TIRES = List.of(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR);
     public static final List<PartSlot> DOORS = List.of(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR);
+    public static final List<PartSlot> MODULES = List.of(MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10,
+            MODULE_11, MODULE_12);
 
     public final PartKind kind;
     /** Whether the car can't start with this off, or loose. */
@@ -251,6 +278,10 @@ public enum PartSlot {
             case BACKUP_CAMERA -> List.of(DASHBOARD, REAR_BODY);
             case HORN, SIREN, GRAPHICS -> List.of(FRONT_END);
             case WATER_GUN -> List.of(FIRE_PUMP);
+            case MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10, MODULE_11, MODULE_12, PACK_MANAGER, PACK_COOLER ->
+                    List.of(FUEL_TANK);
+            case ASSIST_MOTOR -> List.of(ENGINE, DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
+            case HYBRID_PACK, GENERATOR -> List.of(ENGINE);
             default -> List.of();
         };
     }
@@ -268,7 +299,8 @@ public enum PartSlot {
     public boolean falls() {
         return !core && switch (kind) {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
-                    FIRE_PUMP, RESCUE, RADAR, GRAPHICS -> false;
+                    FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
+                    PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK -> false;
             default -> true;
         };
     }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CDC",
+    "BHB",
+    "CKC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "B": {
+      "item": "reikocars:battery_pack"
+    },
+    "H": {
+      "item": "reikocars:home_charger"
+    },
+    "K": {
+      "tag": "c:gears/gold"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "reikocars:fast_charger"
+  }
+}

@@ -264,6 +264,7 @@ public final class ReikoCarsClient {
         }
         BlockEntityRenderers.register(ModBlockEntities.GAS_PUMP.get(), GasPumpRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CHARGING_STATION.get(), ChargingStationRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.HOME_CHARGER.get(), com.reiko.cars.client.electric.HomeChargerRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
@@ -287,6 +288,7 @@ public final class ReikoCarsClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.PUMP.get(), PumpScreen::new);
         event.register(ModMenus.CHARGER.get(), ChargerScreen::new);
+        event.register(ModMenus.HOME_CHARGER.get(), com.reiko.cars.client.electric.HomeChargerScreen::new);
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
@@ -524,7 +526,7 @@ public final class ReikoCarsClient {
             }
             float[] wear = car.takeWearReport();
             if (wear != null) {
-                PacketDistributor.sendToServer(new CarWearPayload(wear[0], wear[1], wear[2], wear[3]));
+                PacketDistributor.sendToServer(new CarWearPayload(wear[0], wear[1], wear[2], wear[3], wear[4]));
             }
         }
         while (HORN.consumeClick()) {
@@ -728,6 +730,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
         com.reiko.cars.client.service.ServiceClient.tick(minecraft);
         EngineSounds.tick(minecraft);
+        com.reiko.cars.client.electric.ElectricSounds.tick(minecraft);
         Boom.tick(minecraft);
         com.reiko.cars.client.interior.Cabin.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {

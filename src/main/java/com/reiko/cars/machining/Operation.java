@@ -42,7 +42,7 @@ public record Operation(String id, Machine machine, Look look) {
 
     /** Whether {@code part} can be made by hand: what comes in grades does, but for an engine in one piece, which is made of parts that do. */
     public static boolean makes(CustomPart part) {
-        return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part));
+        return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part) || Engines.isMotor(part));
     }
 
     /** The same for a motorcycle's, or null for those that are made as a car's are. */
@@ -63,7 +63,8 @@ public record Operation(String id, Machine machine, Look look) {
     public static List<Operation> of(CustomPart part) {
         List<Operation> bike = part.isBike() ? ofBike(part) : null;
         return bike != null ? bike : switch (part.kind()) {
-            case ENGINE -> part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
+            case ENGINE -> part.isBlock() && Engines.isMotor(part) ? List.of(lathe("can", Look.TURN), mill("bearings", Look.BORE), mill("fins", Look.TEETH))
+                    : part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
                     : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
             case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));
             case BOOST -> List.of(lathe("shaft", Look.TURN), mill("volute", Look.CURVE), lathe("wheel", Look.PORT));
@@ -93,6 +94,15 @@ public record Operation(String id, Machine machine, Look look) {
             case VALVETRAIN -> List.of(lathe("valves", Look.TURN), mill("rockers", Look.CURVE));
             case TIMING -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH));
             case FLYWHEEL -> List.of(lathe("face", Look.FACE), mill("gears", Look.TEETH));
+            case STATOR -> List.of(mill("windings", Look.TEETH), lathe("face", Look.FACE));
+            case ROTOR -> List.of(lathe("rotor", Look.TURN), lathe("balance", Look.FACE));
+            case INVERTER -> List.of(mill("case", Look.CURVE), mill("fins", Look.TEETH));
+            case MOTOR_COOLING -> List.of(mill("fins", Look.TEETH), mill("ports", Look.PORT));
+            case PACK_MODULE, HYBRID_PACK -> List.of(mill("case", Look.CURVE), lathe("posts", Look.TURN));
+            case PACK_MANAGER -> List.of(mill("case", Look.CURVE), mill("ports", Look.PORT));
+            case PACK_COOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
+            case ASSIST_MOTOR -> List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
+            case GENERATOR -> List.of(mill("cylinders", Look.BORE), lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
             case AXLE -> List.of(lathe("hubs", Look.TURN), mill("bearings", Look.BORE));
             case ROLLERS -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH), mill("beams", Look.CURVE));
             case WATER_DRIVE -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE));

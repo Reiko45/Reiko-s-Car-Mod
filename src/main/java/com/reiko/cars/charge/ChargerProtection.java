@@ -7,7 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
-/** Only a charging station's owner (or an admin) can break it, like the pumps. */
+/** Only a charging station's owner (or an admin) can break it, like the pumps; and a home charger's, which has the owner's power in it. */
 @EventBusSubscriber(modid = ReikoCars.MODID)
 public final class ChargerProtection {
     private ChargerProtection() {
@@ -16,6 +16,11 @@ public final class ChargerProtection {
     @SubscribeEvent
     static void onBreak(BlockEvent.BreakEvent event) {
         BlockState state = event.getState();
+        if (event.getLevel().getBlockEntity(event.getPos()) instanceof com.reiko.cars.electric.HomeChargerBlockEntity charger && !charger.canManage(event.getPlayer())) {
+            event.setCanceled(true);
+            event.getPlayer().displayClientMessage(Component.translatable("charge.reikocars.protected", charger.ownerName()), true);
+            return;
+        }
         if (!(state.getBlock() instanceof ChargingStationBlock)) {
             return;
         }

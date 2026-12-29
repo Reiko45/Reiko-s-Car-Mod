@@ -2,6 +2,7 @@ package com.reiko.cars.charge;
 
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.car.FuelType;
 import com.reiko.cars.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -108,9 +109,9 @@ public final class ChargerMenu extends AbstractContainerMenu {
         }
         data.set(STOCK, units(station.storedMj()));
         data.set(CAR_TYPE, car == null ? -1 : car.carType().ordinal());
-        data.set(CAR_CHARGE_PERMILLE, car == null ? 0 : Math.round(car.fuelFraction() * 1000));
+        data.set(CAR_CHARGE_PERMILLE, car == null ? 0 : Math.round(car.fuelFraction(car.takesFuel(FuelType.ELECTRIC) ? FuelType.ELECTRIC : car.fuelType()) * 1000));
         data.set(CAR_ROOM, car == null ? 0 : units(ChargerService.room(car)));
-        data.set(CAR_ELECTRIC, car != null && car.isElectric() ? 1 : 0);
+        data.set(CAR_ELECTRIC, car != null && car.takesFuel(FuelType.ELECTRIC) ? 1 : 0);
     }
 
     private static int units(long mj) {

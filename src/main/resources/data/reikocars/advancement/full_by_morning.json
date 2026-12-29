@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:home_charger"
+    },
+    "title": {
+      "translate": "advancements.reikocars.full_by_morning.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.full_by_morning.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "home_charge": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "home_charge"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "home_charge"
+    ]
+  ]
+}

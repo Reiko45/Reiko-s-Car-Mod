@@ -42,6 +42,7 @@ public final class Examples {
     private static final Map<String, Stripes> STRIPES = readStripes();
     private static final List<Wild> WEATHERED = new ArrayList<>();
     private static final List<Wild> DUTY = new ArrayList<>();
+    private static final List<Wild> ELECTRIC = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -218,6 +219,18 @@ public final class Examples {
         weathered("ice_road_truck", CarType.LONG_NOSE_FRAME, 0x7D8A96, RIG + "engine_long_v8 drive_four exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_moose "
                 + "hood_butterfly fenders_sweep door_rig windshield_split roof_hard cab_markers rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig "
                 + "mirror_west_coast rim_spoke_hub tank_saddle_square seat_air_ride wheel_rig dash_rig shifter_truck climate_auto wiper_heavy tire_snow");
+        electric("silent_runner", CarType.SPORT_FRAME, 0x1F6F78, "engine_electric_dual transmission_single drive_all diff_limited suspension_coilover brake_ceramic radiator_large "
+                + "pack_skateboard module_race bms_race cooler_chiller port_ring front_wedge grille_closed lights_slant bumper_front_smooth hood_vented fenders_wide "
+                + "door_sculpted windshield_tinted roof_glass rear_fastback taillights_bar bumper_rear_smooth skirts_sport spoiler_active mirror_camera rim_turbofan "
+                + "tire_sport seat_sport wheel_yoke dash_digital underglow_neon#3AF0D0 trim=leather/plain/E8ECEE/1B1E22/3AF0D0",
+                engine("block_electric_dual", Grade.RACE, 0x1F6F78, "windings_hairpin rotor_carbon inverter_carbide jacket_oil"));
+        electric("plug_in_wagon", CarType.MIDSIZE_FRAME, 0x7C9A5E, "engine_i4 alternator_hybrid assist_axle hybrid_plugin port_home drive_front front_oval grille_shutter lights_swept "
+                + "bumper_front_smooth hood_flat fenders_smooth door_sculpted windshield_clear roof_hard rear_wagon taillights_bar bumper_rear_smooth skirts_plain mirror_door "
+                + "roofext_solar rim_five_spoke seat_cloth dash_digital charm_spruce", null);
+        electric("long_way_round", CarType.OFF_ROAD_FRAME, 0xD8C49A, "engine_electric_dual transmission_single drive_four diff_locking suspension_lift radiator_large pack_floor "
+                + "module_iron bms_smart cooler_plate port_fast generator_twin front_boxy grille_punched lights_rally bumper_front_steel hood_louvered fenders_clad door_plain "
+                + "windshield_split roof_high rear_panel taillights_tall bumper_rear_steel skirts_rock mirror_truck roofext_solar rim_beadlock tire_all_terrain seat_cloth "
+                + "dash_basic winch_electric", null);
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -282,6 +295,20 @@ public final class Examples {
 
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
         WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
+    }
+
+    private static void electric(String id, CarType type, int color, String parts, @org.jetbrains.annotations.Nullable Fitted motor) {
+        Build build = build(type, color, parts);
+        ELECTRIC.add(new Wild(id, type, color, motor == null ? build : build.with(PartSlot.ENGINE, motor), Wiring.NONE));
+    }
+
+    /** One that's all electric, with everything in it built up by hand; one that's half; and one with an engine that only charges it. */
+    public static List<Wild> electric() {
+        return List.copyOf(ELECTRIC);
+    }
+
+    public static Wild electric(String id) {
+        return ELECTRIC.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** A circuit with the wire and the fuse it needs: nothing here draws more than a train horn. */
@@ -384,9 +411,10 @@ public final class Examples {
             all.removeIf(part -> part.kind() == PartKind.IGNITION);
         }
         EnumMap<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);
+        int room = all.stream().mapToInt(part -> (int) part.stat("modules")).max().orElse(0);
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (frame.takes(slot, part)) {
+                if (frame.takes(slot, part) && !(PartSlot.MODULES.contains(slot) && PartSlot.MODULES.indexOf(slot) >= room)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) || CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)).withCover(cover));
                 }
             }

@@ -80,12 +80,12 @@ public final class PumpService {
 
     /** Millibuckets of the pump's fuel that fit in the car's tank: none if the car doesn't run on it. */
     public static int room(GasPumpBlockEntity pump, CarEntity car) {
-        return runsOn(pump, car) ? CarFuel.millibucketsThatFit(pump.fuel(), car.fuelRoom()) : 0;
+        return runsOn(pump, car) ? CarFuel.millibucketsThatFit(pump.fuel(), car.fuelRoom(sells(pump))) : 0;
     }
 
     /** Whether the car runs on what the pump sells. */
     public static boolean runsOn(GasPumpBlockEntity pump, CarEntity car) {
-        return car.fuelType() == sells(pump);
+        return car.takesFuel(sells(pump));
     }
 
     /**
@@ -133,7 +133,7 @@ public final class PumpService {
         }
 
         FluidStack pumped = pump.tank().drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        car.addFuel(CarFuel.energyOf(pumped, pumped.getAmount()));
+        car.addFuel(FuelType.of(pumped), CarFuel.energyOf(pumped, pumped.getAmount()));
         com.reiko.cars.advancement.CarAdvancements.award(player, "fuel");
         return bill.finish(player, pump, pumped, payment, "pump.reikocars.pumped");
     }

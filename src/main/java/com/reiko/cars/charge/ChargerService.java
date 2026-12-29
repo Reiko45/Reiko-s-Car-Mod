@@ -1,6 +1,7 @@
 package com.reiko.cars.charge;
 
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.economy.api.EconomyApi;
@@ -54,7 +55,7 @@ public final class ChargerService {
         List<CarEntity> cars = level.getEntitiesOfClass(CarEntity.class, new AABB(station.getBlockPos()).inflate(cable + 2.0),
                 car -> car.isAlive() && car.canBeUsedBy(player) && inReach(station, car));
         // An electric car first, then the nearest of the rest (to say it doesn't run on electricity).
-        return cars.stream().min(Comparator.<CarEntity>comparingInt(car -> car.isElectric() ? 0 : 1)
+        return cars.stream().min(Comparator.<CarEntity>comparingInt(car -> car.takesFuel(FuelType.ELECTRIC) ? 0 : 1)
                 .thenComparingDouble(car -> distance(center, car))).orElse(null);
     }
 
@@ -72,9 +73,9 @@ public final class ChargerService {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    /** Whole MJ the car's battery can still take: none if it isn't electric. */
+    /** Whole MJ the car's battery can still take: none if it can't be plugged in. */
     public static long room(CarEntity car) {
-        return car.isElectric() ? (long) Math.floor(car.fuelRoom() + 1.0E-6) : 0;
+        return (long) Math.floor(car.fuelRoom(FuelType.ELECTRIC) + 1.0E-6);
     }
 
     /**
@@ -91,7 +92,7 @@ public final class ChargerService {
         if (station.price() != expectedPrice) {
             return ShopActionResult.fail("charge.reikocars.price_changed", EconomyApi.get().format(station.price()));
         }
-        if (!car.isElectric()) {
+        if (!car.takesFuel(FuelType.ELECTRIC)) {
             return ShopActionResult.fail("charge.reikocars.not_electric", car.getDisplayName(), car.fuelType().displayName());
         }
         long stored = station.storedMj();
@@ -123,7 +124,7 @@ public final class ChargerService {
         }
 
         station.drainMj(amount);
-        car.addFuel(amount);
+        car.addFuel(FuelType.ELECTRIC, amount);
         com.reiko.cars.advancement.CarAdvancements.award(player, "charge");
         if (!free) {
             station.recordSale(amount, total);

@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -218,7 +218,7 @@ def books():
 def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
     or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
-    Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
+    What goes in an electric motor's made for each housing the same way. Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
     for exhausts both: the back half's made for the frame, and the front half for the engine. "rear:h" is only the ones of that size."""
     kind, _, size = kind.partition(":")
     if size:
@@ -233,6 +233,9 @@ def variants(kind):
     if kind in ("bogie", "hull", "link") or kind.startswith("roller_"):
         import custom_wild
         return custom_wild.rollers(kind[7:]) if kind.startswith("roller_") else {"bogie": custom_wild.BOGIES, "hull": custom_wild.HULLS, "link": custom_wild.LINKS}[kind]
+    if kind == "motor":
+        import custom_electric
+        return {"one": None} | custom_electric.MOTORS
     if kind == "ready":
         import restomods
         return {id: id for id in restomods.TYPES}
@@ -400,7 +403,7 @@ def sizes():
             "seats": [[0, round(y, 3), round(z, 3)] for y, z in f.hips], "places": {k: spots(ps) for k, ps in bike_bits.places(f).items()},
             "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")}}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items() if "electric" not in k}}
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

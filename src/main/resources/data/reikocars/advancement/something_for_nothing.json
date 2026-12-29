@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:batteries_included",
+  "display": {
+    "icon": {
+      "id": "reikocars:brake_sport"
+    },
+    "title": {
+      "translate": "advancements.reikocars.something_for_nothing.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.something_for_nothing.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "regen": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "regen"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "regen"
+    ]
+  ]
+}

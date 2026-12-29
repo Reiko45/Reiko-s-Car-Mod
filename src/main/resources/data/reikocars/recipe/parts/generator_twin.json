@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 12
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 8
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:generator_twin"
+  }
+}

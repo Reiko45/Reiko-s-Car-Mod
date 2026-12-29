@@ -38,6 +38,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GAS_PUMP.get());
                 output.accept(ModItems.DIESEL_PUMP.get());
                 output.accept(ModItems.CHARGING_STATION.get());
+                output.accept(ModItems.HOME_CHARGER.get());
+                output.accept(ModItems.FAST_CHARGER.get());
                 output.accept(ModItems.REPAIR_BENCH.get());
                 output.accept(ModItems.TUNING_BENCH.get());
                 for (com.reiko.cars.tuning.TuningKit kit : com.reiko.cars.tuning.TuningKit.ORDER) {
@@ -210,6 +212,7 @@ public final class ModCreativeTabs {
                 Examples.weathered().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 Examples.duty().forEach(each -> output.accept(each.stack()));
+                Examples.electric().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

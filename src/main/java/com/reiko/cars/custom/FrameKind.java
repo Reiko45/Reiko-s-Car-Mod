@@ -506,6 +506,11 @@ public final class FrameKind {
             case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
             case EMERGENCY -> !places(slot == PartSlot.WATER_GUN ? "fire_pump" : slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
+            case ELECTRIC -> switch (slot.kind) {
+                case PACK_MODULE, PACK_MANAGER, PACK_COOLER -> !places("modules_pack_tray").isEmpty();
+                case ASSIST_MOTOR -> !places("assist_axle_front").isEmpty();
+                default -> !places(slot.id()).isEmpty();
+            };
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)
             case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;

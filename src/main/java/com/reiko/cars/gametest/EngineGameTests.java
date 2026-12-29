@@ -112,7 +112,7 @@ public final class EngineGameTests {
             EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, blocks().size() == 14, "a block for every engine that burns something");
+            check(helper, blocks().size() == 17, "a block for every engine, and a housing for every motor");
             for (CustomPart block : blocks()) {
                 Fitted wanted = Engines.stock(block, Grade.STOCK);
                 stand.put(new ItemStack(ModItems.customPart(block)));
@@ -177,7 +177,7 @@ public final class EngineGameTests {
                 check(helper, !goes || !pieces.isEmpty() && pieces.stream().allMatch(piece -> piece.mesh.faces > 0), part.id() + " has no shape in a " + block.id());
                 fits += goes ? 1 : 0;
             }
-            check(helper, fits >= (Engines.isRotary(block) ? 14 : 33), "there's a choice for a " + block.id() + ": " + fits);
+            check(helper, fits >= (Engines.isMotor(block) ? 13 : Engines.isRotary(block) ? 14 : 33), "there's a choice for a " + block.id() + ": " + fits);
         }
         helper.succeed();
     }
@@ -201,7 +201,7 @@ public final class EngineGameTests {
             EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             check(helper, stand.refusal(item("crank_cast")) != null, "a stand wants a block first");
-            check(helper, stand.refusal(item("engine_electric")) != null, "and a motor's sealed");
+            check(helper, stand.refusal(item("engine_electric")) == null, "a motor comes apart like any other");
             stand.put(item("block_v8"));
             check(helper, stand.refusal(item("block_v8")) != null, "one at a time");
             check(helper, !Assembly.fit(player, stand, item("rods_stock"), PartSlot.RODS), "no rods with no crank");
@@ -357,7 +357,7 @@ public final class EngineGameTests {
         check(helper, power(swapped(strong, "gasket_composite"), Build.EMPTY).weakest == PartSlot.GASKETS, "but not with paper gaskets");
         // Whatever's in it, it's worth more than its block; and no two parts of a kind are the same.
         List<CustomPart> inner = CustomParts.ALL.stream().filter(part -> part.group() == PartKind.Group.ENGINE && !part.isBlock()).toList();
-        check(helper, inner.size() == 50, "fifty parts to choose from: " + inner.size());
+        check(helper, inner.size() == 63, "sixty-three parts to choose from: " + inner.size());
         for (CustomPart one : inner) {
             for (CustomPart other : inner) {
                 check(helper, one == other || one.kind() != other.kind() || one.kind() == PartKind.COVERS || !one.stats().equals(other.stats()) || one.mass() != other.mass(),
@@ -414,6 +414,10 @@ public final class EngineGameTests {
                 .with(PartSlot.FRONT_SUSPENSION, Fitted.tight(part("suspension_coilover"))).with(PartSlot.REAR_SUSPENSION, Fitted.tight(part("suspension_coilover")));
         BuildStats stock = new BuildStats(frame, build);
         for (Dial dial : Dial.ALL) {
+            if (dial == Dial.CURRENT) {
+                check(helper, !dial.isOn(build), "a V8 has no current to turn up");
+                continue; // (see ElectricGameTests)
+            }
             check(helper, dial.isOn(build) && dial.get(build) == 0 && dial.least(build) < 0 && dial.most(build) > 0, dial.id() + " can be set");
             check(helper, dial.get(dial.set(build, 99)) == dial.most(build) && dial.get(dial.set(build, -99)) == dial.least(build), dial.id() + " only goes so far");
         }

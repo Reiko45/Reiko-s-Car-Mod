@@ -24,8 +24,10 @@ public final class PartText {
             power(new EnginePower(engine, Build.EMPTY)).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         } else {
             CustomPart block = engine.part();
-            out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
-                    (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
+            if (!Engines.isMotor(block)) {
+                out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
+                        (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
+            }
             stats(block, engine.grade(), engine.rust(), engine.craft().level()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         if (engine.inside().isEmpty()) {
@@ -62,6 +64,9 @@ public final class PartText {
         if (engine.compression > 0.0) {
             line(out, "compression", String.format(Locale.ROOT, "%.1f", engine.compression), Math.round(engine.goodFor));
         }
+        if (engine.regen > 0.0 && Math.abs(engine.regen - 1.0) > 0.01) {
+            share(out, "regen", (float) engine.regen - 1.0F);
+        }
         return out;
     }
 
@@ -96,7 +101,10 @@ public final class PartText {
         }
         share(out, "power", part.stat("power") * (part.stat("power") > 0 ? good : 1.0F));
         float strong = Math.max(part.stat("strong"), part.stat("seals"));
-        if (strong > 0) {
+        boolean motor = part.kind() == PartKind.STATOR || part.kind() == PartKind.ROTOR || part.kind() == PartKind.INVERTER || part.kind() == PartKind.MOTOR_COOLING;
+        if (strong > 0 && motor) {
+            line(out, "current", Math.round(strong * good * 100.0F));
+        } else if (strong > 0) {
             line(out, "strong", Math.round(Math.max(0.0F, strong * good - 1.0F) * EnginePower.PSI));
         }
         if (part.stat("squeeze") != 0) {
@@ -132,7 +140,7 @@ public final class PartText {
             line(out, "shots", Math.round(part.stat("shots") / 20.0F));
         }
         if (part.stat("tank") > 0 && part.group() != PartKind.Group.TRAILER) {
-            line(out, part.isPack() ? "pack" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
+            line(out, part.isPack() ? "pack" : part.stat("tank") == 1.0F ? "tank_one" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
         }
         if (part.stat("rating") > 0) {
             line(out, part.kind() == PartKind.PUMP ? "feeds" : "takes", Math.round(part.stat("rating") * good));
@@ -206,6 +214,7 @@ public final class PartText {
         if (part.stat("active") > 0) {
             line(out, "active", Component.keybind("key.reikocars.wing"));
         }
+        electric(out, part, good);
         share(out, "down", part.stat("press"));
         share(out, "drag", part.stat("drag"));
         share(out, "armor", part.stat("armor"));
@@ -266,6 +275,47 @@ public final class PartText {
         } else if (part.stat("hot") > 0) {
             line(out, "hot_days", Math.round(part.stat("hot") * 100));
         }
+    }
+
+    /** What it does in an electric car, or half of one: see {@code com.reiko.cars.electric}. */
+    private static void electric(List<Component> out, CustomPart part, float good) {
+        if (part.stat("modules") > 0) {
+            line(out, "modules", (int) part.stat("modules"));
+        }
+        if (part.stat("store") > 0) {
+            line(out, "pack", String.format(Locale.ROOT, "%,d", Math.round(part.stat("store") * good * 1000) * 10));
+        }
+        if (part.stat("push") > 0) {
+            line(out, "push", Math.round(part.stat("push") * good));
+        }
+        if (part.stat("fill") > 0) {
+            line(out, "fill", Math.round(part.stat("fill") * (part.kind() == PartKind.CHARGE_PORT ? 1.0F : good)));
+        }
+        if (part.stat("plug") > 0) {
+            line(out, "plug");
+        }
+        if (part.kind() == PartKind.PACK_MANAGER) {
+            line(out, part.stat("alone") > 0 ? "mixes" : "no_mixing");
+        }
+        share(out, "gives", part.stat("gives"));
+        share(out, "charges_faster", part.stat("takes") + part.stat("chill") * good / (float) com.reiko.cars.electric.PowerPack.WARM);
+        if (part.stat("ring") > 0) {
+            line(out, "ring");
+        }
+        if (part.stat("assist") > 0) {
+            line(out, "assist", Math.round(part.stat("assist") * good));
+            line(out, part.stat("belt") > 0 ? "belt" : part.stat("across") > 0 ? "across" : "alone");
+        }
+        if (part.stat("makes") > 0) {
+            line(out, "generates", Math.round(part.stat("makes") * good));
+        }
+        if (part.stat("solar") > 0) {
+            line(out, "solar", String.format(Locale.ROOT, "%.1f", part.stat("solar")));
+        }
+        if (part.stat("corner") != 0) {
+            line(out, "corner");
+        }
+        share(out, "regen", part.stat("regen"));
     }
 
     /** What it does where there isn't a road: see {@code com.reiko.cars.offroad}. */

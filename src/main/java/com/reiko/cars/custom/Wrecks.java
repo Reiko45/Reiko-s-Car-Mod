@@ -303,10 +303,8 @@ public final class Wrecks {
 
     /** Whether it's of a sort they had back then: not electric. */
     private static boolean isOld(CustomPart part) {
-        return switch (part.kind()) {
-            case ENGINE -> part.id().startsWith("engine_") && part.stat("fuel") != 2.0F;
-            case TANK -> !part.isPack();
-            case TRANSMISSION -> !part.isSingleSpeed();
+        return !part.isElectric() && switch (part.kind()) {
+            case ENGINE -> part.id().startsWith("engine_");
             case UNDERGLOW -> false;
             case DOOR_HINGES -> part.is("hinges_coach");
             case SPOILER -> part.stat("active") <= 0.0F;
@@ -394,6 +392,7 @@ public final class Wrecks {
         stack.set(ModDataComponents.RUST.get(), wreck.frameRust);
         stack.set(ModDataComponents.PAST.get(), Past.WRECK);
         stack.set(ModDataComponents.CHARGE.get(), 0.0F);
+        stack.set(ModDataComponents.RESERVE.get(), 0.0F);
         stack.set(ModDataComponents.DIRT.get(), wreck.dirt);
         stack.set(DataComponents.DYED_COLOR, new DyedItemColor(wreck.color, false));
         return CarItem.withCondition(stack, wreck.condition);

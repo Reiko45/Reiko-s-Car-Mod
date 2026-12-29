@@ -16,7 +16,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Building an engine up from its bare block: what goes in it, in what order, and what's still missing. A rotary has fewer parts,
- * of its own sorts; and a diesel takes diesel pistons.
+ * of its own sorts; a diesel takes diesel pistons; and an electric motor's built the same way, out of windings, a rotor, an
+ * inverter and what cools it.
  *
  * <p>An engine that comes in one piece is a finished one of the same sort, in stock parts. It can be used as it is; put it on an
  * Engine Stand, and it's {@link #opened} up into its block and what's in it.
@@ -27,7 +28,11 @@ public final class Engines {
             PartSlot.CAMSHAFT, PartSlot.VALVETRAIN, PartSlot.TIMING, PartSlot.COVERS, PartSlot.OIL_PAN, PartSlot.FLYWHEEL);
     private static final List<PartSlot> ROTARY = List.of(PartSlot.CRANKSHAFT, PartSlot.PISTONS, PartSlot.GASKETS, PartSlot.CAMSHAFT, PartSlot.OIL_PAN,
             PartSlot.FLYWHEEL);
+    /** What goes in an electric motor's housing. */
+    private static final List<PartSlot> MOTOR = List.of(PartSlot.STATOR, PartSlot.ROTOR, PartSlot.INVERTER, PartSlot.MOTOR_COOLING);
 
+    private static final Map<PartSlot, String> STOCK_MOTOR = Map.of(PartSlot.STATOR, "windings_round", PartSlot.ROTOR, "rotor_magnet",
+            PartSlot.INVERTER, "inverter_silicon", PartSlot.MOTOR_COOLING, "jacket_water");
     private static final Map<PartSlot, String> STOCK = Map.ofEntries(Map.entry(PartSlot.CRANKSHAFT, "crank_cast"), Map.entry(PartSlot.RODS, "rods_stock"),
             Map.entry(PartSlot.PISTONS, "pistons_cast"), Map.entry(PartSlot.GASKETS, "gasket_composite"), Map.entry(PartSlot.HEADS, "heads_iron"),
             Map.entry(PartSlot.CAMSHAFT, "cam_stock"), Map.entry(PartSlot.VALVETRAIN, "valves_stock"), Map.entry(PartSlot.TIMING, "timing_belt"),
@@ -51,9 +56,19 @@ public final class Engines {
         return engine.stat("fuel") == 1.0F;
     }
 
+    /** Whether it's an electric motor, or the housing of one. */
+    public static boolean isMotor(CustomPart engine) {
+        return engine.stat("fuel") == 2.0F;
+    }
+
     /** The places there are in {@code block}. */
     public static List<PartSlot> slots(CustomPart block) {
-        return isRotary(block) ? ROTARY : ORDER;
+        return isMotor(block) ? MOTOR : isRotary(block) ? ROTARY : ORDER;
+    }
+
+    /** What sort of place that is, among all the engines': an electric motor's part never goes in anything that burns something, or the other way about. */
+    private static boolean isMotorPart(PartSlot slot) {
+        return MOTOR.contains(slot);
     }
 
     /** Which of its models {@code part} has in {@code block}: what only goes in one sort of engine only has the one. */
@@ -65,6 +80,9 @@ public final class Engines {
 
     /** What must be in {@code block} before {@code slot}'s part can be. */
     static List<PartSlot> needs(CustomPart block, PartSlot slot) {
+        if (isMotor(block)) {
+            return slot == PartSlot.ROTOR || slot == PartSlot.INVERTER ? List.of(PartSlot.STATOR) : List.of();
+        }
         if (isRotary(block)) {
             return switch (slot) {
                 case PISTONS, OIL_PAN, FLYWHEEL -> List.of(PartSlot.CRANKSHAFT);
@@ -107,6 +125,9 @@ public final class Engines {
         CustomPart block = engine.part();
         if (!slot.isInside() || slot.kind != part.kind()) {
             return Component.translatable("custom.reikocars.not_in_engine", part.displayName());
+        }
+        if (isMotor(block) != isMotorPart(slot)) {
+            return Component.translatable(isMotor(block) ? "custom.reikocars.not_in_motor" : "custom.reikocars.only_motor", part.displayName());
         }
         if (!slots(block).contains(slot) || part.stat("rotary") > 0.0F != isRotary(block) && !isShared(part)) {
             return Component.translatable(isRotary(block) ? "custom.reikocars.not_rotary" : "custom.reikocars.only_rotary", part.displayName());
@@ -169,7 +190,7 @@ public final class Engines {
 
     /** Whether it's open at the top, for its oil to get out. */
     static boolean leaksOil(Fitted engine) {
-        return engine.part().isBlock() && !isRotary(engine.part()) && !engine.inside().has(PartSlot.COVERS);
+        return engine.part().isBlock() && !isMotor(engine.part()) && !isRotary(engine.part()) && !engine.inside().has(PartSlot.COVERS);
     }
 
     // ---- in one piece, and in many ----
@@ -191,7 +212,7 @@ public final class Engines {
         return opened.withInside(inside);
     }
 
-    /** Whether there's anything to get at in it: an electric motor's sealed. */
+    /** Whether there's anything to get at in it: a motorcycle's motor is sealed. */
     public static boolean opens(CustomPart engine) {
         return engine.isBlock() || CustomParts.byId("block_" + family(engine)) != null;
     }
@@ -205,7 +226,7 @@ public final class Engines {
     public static Fitted with(CustomPart block, Grade grade, CustomPart... parts) {
         Build inside = Build.EMPTY;
         for (PartSlot slot : slots(block)) {
-            String stock = slot == PartSlot.PISTONS && isDiesel(block) ? "pistons_diesel" : (isRotary(block) ? STOCK_ROTARY : STOCK).get(slot);
+            String stock = slot == PartSlot.PISTONS && isDiesel(block) ? "pistons_diesel" : (isMotor(block) ? STOCK_MOTOR : isRotary(block) ? STOCK_ROTARY : STOCK).get(slot);
             CustomPart part = CustomParts.get(stock);
             for (CustomPart other : parts) {
                 if (other.kind() == slot.kind) {

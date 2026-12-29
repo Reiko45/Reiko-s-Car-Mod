@@ -377,6 +377,34 @@ public final class Layout {
                 }
             }
             case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
+            // In the case, and on it, wherever there's room in that sort.
+            case PACK_MODULE -> {
+                List<Place> room = frame.places("modules_" + packCase());
+                int at = PartSlot.MODULES.indexOf(slot);
+                if (at < room.size()) {
+                    out.add(piece(slot, fitted, part.id(), room.get(at), Rides.BODY, 0, 0, 0));
+                }
+            }
+            // On whatever the front wing's skin is now.
+            case CHARGE_PORT -> {
+                for (Place place : frame.places(slot.id())) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, -Math.max(0.0F, skin(place.y(), place.z()) + place.x()), 0, 0));
+                }
+            }
+            case PACK_MANAGER, PACK_COOLER -> all(out, slot, fitted, part.id(), slot.id() + "_" + packCase(), Rides.BODY);
+            // Between the engine and its gearbox; or at whichever end of the car the engine doesn't drive.
+            case ASSIST_MOTOR -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (part.stat("across") > 0.0F) {
+                    boolean front = !build.has(PartSlot.DRIVETRAIN, "drive_front");
+                    for (Place place : frame.places(part.id() + (front ? "_front" : "_rear"))) {
+                        out.add(piece(slot, fitted, part.id(), place, front ? Rides.FRONT_AXLE : Rides.REAR_AXLE, Math.signum(place.x()) * wide, 0, 0));
+                    }
+                } else if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, 0, FrameKind.engine(engine).half() * (at.turned() ? -1.0F : 1.0F)));
+                }
+            }
             case DIFFERENTIAL -> {
                 boolean front = build.has(PartSlot.DRIVETRAIN, "drive_front");
                 all(out, slot, fitted, part.id(), front ? "front_differential" : slot.id(), front ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
@@ -591,6 +619,12 @@ public final class Layout {
         return out;
     }
 
+    /** Which battery case it has: the smallest, for showing where its modules would go, if it hasn't one yet. */
+    private String packCase() {
+        CustomPart pack = build.part(PartSlot.FUEL_TANK);
+        return pack == null || pack.stat("modules") <= 0.0F ? "pack_tray" : pack.id();
+    }
+
     /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */
     private boolean onRoof() {
         return build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel");
@@ -717,6 +751,43 @@ public final class Layout {
         };
     }
 
+    /** How far out to its left a car with fenders of its own is, round about {@code y} and {@code z}; 0 if they don't reach there. */
+    private float skin(float y, float z) {
+        Fitted fenders = build.get(PartSlot.FENDERS);
+        float most = 0.0F;
+        if (fenders == null) {
+            return most;
+        }
+        for (Piece piece : pieces(PartSlot.FENDERS, fenders)) {
+            for (int face = 0; face < piece.mesh.faces; face++) {
+                float[][] at = new float[4][];
+                for (int i = 0; i < 4; i++) {
+                    at[i] = piece.raw(piece.mesh.corners[face * 12 + i * 3], piece.mesh.corners[face * 12 + i * 3 + 1], piece.mesh.corners[face * 12 + i * 3 + 2]);
+                }
+                if (at[0][0] < 0.0F) {
+                    for (float[] spot : SPOTS) {
+                        most = Math.max(most, Math.max(over(at[0], at[1], at[2], y + spot[0], z + spot[1]), over(at[0], at[2], at[3], y + spot[0], z + spot[1])));
+                    }
+                }
+            }
+        }
+        return most;
+    }
+
+    /** The middle of a charge port, and four places round its edge. */
+    private static final float[][] SPOTS = {{0.0F, 0.0F}, {1.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {0.0F, -1.0F}};
+
+    /** How far left the triangle {@code a}, {@code b}, {@code c} is at (y, z), or 0 if it isn't there at all. */
+    private static float over(float[] a, float[] b, float[] c, float y, float z) {
+        float whole = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
+        if (Math.abs(whole) < 1.0E-4F) {
+            return 0.0F;
+        }
+        float v = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / whole;
+        float w = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / whole;
+        return v < 0.0F || w < 0.0F || v + w > 1.0F ? 0.0F : -(a[0] + v * (b[0] - a[0]) + w * (c[0] - a[0]));
+    }
+
     private void all(List<Piece> out, PartSlot slot, Fitted fitted, String part, String places, Rides rides) {
         for (Place place : frame.places(places)) {
             out.add(piece(slot, fitted, part, place, rides, 0, 0, 0));
@@ -820,6 +891,13 @@ public final class Layout {
         float[] out = new float[3];
         place(piece, piece.mesh.middle(0), piece.mesh.middle(1), piece.mesh.middle(2), out);
         return out;
+    }
+
+    /** Where the zero of what's in {@code slot} is, which for some parts means something: a charge port's is the middle of its face. Null if there's nothing. */
+    @Nullable
+    public float[] zero(PartSlot slot) {
+        List<Piece> on = pieces(slot);
+        return on.isEmpty() ? null : new float[] {on.getFirst().x, on.getFirst().y, on.getFirst().z};
     }
 
     /** The middle of what's in {@code slot} (or would be, with {@code part} there), or null if there's no such place. */

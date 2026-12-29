@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "reikocars:cooler_plate"
+  }
+}
