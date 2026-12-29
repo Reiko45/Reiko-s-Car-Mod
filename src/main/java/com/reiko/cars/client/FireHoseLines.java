@@ -159,6 +159,44 @@ public final class FireHoseLines {
         }
     }
 
+    /** One that lies where it's been put: through each of {@code way} in turn, in an easy curve. */
+    public static void cable(PoseStack poseStack, MultiBufferSource buffers, Level level, Vec3 origin, java.util.List<Vec3> way, float[] rgb, float thick) {
+        java.util.List<Vec3> points = new java.util.ArrayList<>();
+        double least = way.stream().mapToDouble(Vec3::y).min().orElse(0.0);
+        for (int i = 0; i < way.size() - 1; i++) {
+            Vec3 a = way.get(Math.max(0, i - 1));
+            Vec3 b = way.get(i);
+            Vec3 c = way.get(i + 1);
+            Vec3 d = way.get(Math.min(way.size() - 1, i + 2));
+            for (int step = 0; step < 8; step++) {
+                float t = step / 8.0F;
+                points.add(new Vec3(Mth.catmullrom(t, (float) (a.x - origin.x), (float) (b.x - origin.x), (float) (c.x - origin.x), (float) (d.x - origin.x)),
+                        Math.max(least - origin.y, Mth.catmullrom(t, (float) (a.y - origin.y), (float) (b.y - origin.y), (float) (c.y - origin.y), (float) (d.y - origin.y))),
+                        Mth.catmullrom(t, (float) (a.z - origin.z), (float) (b.z - origin.z), (float) (c.z - origin.z), (float) (d.z - origin.z))));
+            }
+        }
+        points.add(way.getLast().subtract(origin));
+        VertexConsumer consumer = buffers.getBuffer(RenderType.leash());
+        Matrix4f pose = poseStack.last().pose();
+        int n = points.size();
+        // There along it standing up, and back along it lying flat.
+        for (int i = 0; i < 2 * n; i++) {
+            boolean flat = i >= n;
+            int k = flat ? 2 * n - 1 - i : i;
+            Vec3 at = points.get(k);
+            Vec3 along = points.get(Math.min(n - 1, k + 1)).subtract(points.get(Math.max(0, k - 1)));
+            Vec3 side = along.cross(new Vec3(0.0, 1.0, 0.0));
+            side = side.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
+            Vec3 across = (flat ? side : side.cross(along).normalize()).scale(thick);
+            int light = light(level, at.add(origin).add(0.0, 0.1, 0.0));
+            float shade = k % 2 == 0 ? 1.0F : 0.82F;
+            for (int q = -1; q <= 1; q += 2) {
+                consumer.addVertex(pose, (float) (at.x + across.x * q), (float) (at.y + across.y * q), (float) (at.z + across.z * q))
+                        .setColor(rgb[0] * shade, rgb[1] * shade, rgb[2] * shade, 1.0F).setLight(light);
+            }
+        }
+    }
+
     private static void vertexPair(VertexConsumer consumer, Matrix4f pose, Vec3 start, Vec3 span, float sag, int i, int lightFrom, int lightTo,
                                    float dx, float dy, float dz, float[] rgb) {
         float t = i / (float) SEGMENTS;

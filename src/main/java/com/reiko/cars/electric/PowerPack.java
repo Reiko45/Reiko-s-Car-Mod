@@ -16,7 +16,7 @@ public final class PowerPack {
     /** MJ a tick a sealed pack can be filled with, for each ten thousand MJ it holds. */
     private static final double SEALED = 8.0;
     /** What a pack with nothing to cool it can be filled at, as a share of what one that's kept cold can. */
-    private static final double WARM = 0.6;
+    public static final double WARM = 0.6;
 
     /** How many modules there's room for (none, in a sealed one), and how many there are. */
     public final int room;

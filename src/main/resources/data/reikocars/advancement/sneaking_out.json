@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:assist_flywheel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.sneaking_out.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.sneaking_out.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hybrid_quiet": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hybrid_quiet"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hybrid_quiet"
+    ]
+  ]
+}

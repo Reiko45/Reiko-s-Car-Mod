@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:windings_hairpin"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wound_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wound_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "motor_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "motor_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "motor_builder"
+    ]
+  ]
+}

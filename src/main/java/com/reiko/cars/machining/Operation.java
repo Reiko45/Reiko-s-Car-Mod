@@ -63,7 +63,7 @@ public record Operation(String id, Machine machine, Look look) {
     public static List<Operation> of(CustomPart part) {
         List<Operation> bike = part.isBike() ? ofBike(part) : null;
         return bike != null ? bike : switch (part.kind()) {
-            case ENGINE -> part.isBlock() && Engines.isMotor(part) ? List.of(lathe("housing", Look.TURN), mill("bearings", Look.BORE), mill("fins", Look.TEETH))
+            case ENGINE -> part.isBlock() && Engines.isMotor(part) ? List.of(lathe("can", Look.TURN), mill("bearings", Look.BORE), mill("fins", Look.TEETH))
                     : part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
                     : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
             case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));

@@ -182,6 +182,7 @@ public final class ModCreativeTabs {
                 }
                 Examples.wild().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
+                Examples.electric().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

@@ -220,6 +220,9 @@ final class Bodywork {
             if (isPack(name)) {
                 return shifted(ahead, frontShift);
             }
+            if (name.equals("charge_port")) {
+                return socket(ahead, behind);
+            }
             if (name.equals("roof_extra")) {
                 List<Place> out = new ArrayList<>();
                 for (Place place : ahead) {
@@ -233,13 +236,29 @@ final class Bodywork {
         for (boolean side : new boolean[] {true, false}) {
             for (Place place : side ? ahead : behind) {
                 if (kept(side, place.z())) {
-                    float[] at = {place.x(), place.y(), place.z()};
-                    bend(side, at);
-                    out.add(new Place(place.model(), at[0], at[1], at[2], place.mirrored(), place.turned(), place.tilt()));
+                    out.add(moved(side, place, place.z()));
                 }
             }
         }
         return List.copyOf(out);
+    }
+
+    /** Where it's plugged in: the one place, on whichever end brought its own; or, if that's been cut off both, as far back as the front end goes. */
+    private List<Place> socket(List<Place> ahead, List<Place> behind) {
+        for (boolean side : new boolean[] {true, false}) {
+            for (Place place : side ? ahead : behind) {
+                if (kept(side, place.z())) {
+                    return List.of(moved(side, place, place.z()));
+                }
+            }
+        }
+        return ahead.stream().map(place -> moved(true, place, front.cut - 2.0F)).toList();
+    }
+
+    private Place moved(boolean side, Place place, float z) {
+        float[] at = {place.x(), place.y(), z};
+        bend(side, at);
+        return new Place(place.model(), at[0], at[1], at[2], place.mirrored(), place.turned(), place.tilt());
     }
 
     /** Whether that's the place of a battery pack, or of something in or on one: they're all under the front seats. */
@@ -403,6 +422,16 @@ final class Bodywork {
                 (tankAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, tankShift())));
                 return out;
             }
+            if (slot == PartSlot.CHARGE_PORT) { // (just the one, wherever that is)
+                for (boolean side : new boolean[] {true, false}) {
+                    for (Piece piece : side ? ahead : behind) {
+                        if (kept(side, piece.at(2))) {
+                            return List.of(at(piece, side, piece.at(2)));
+                        }
+                    }
+                }
+                return ahead.stream().map(piece -> at(piece, true, front.cut - 2.0F)).toList();
+            }
             if (slot == PartSlot.MUFFLER) { // (its pipes come to it from the front, wherever that's got to)
                 behind.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, rearShift)));
                 return out;
@@ -461,6 +490,13 @@ final class Bodywork {
             }
         }
         return slot == PartSlot.ROOF && !out.isEmpty() ? folded(out) : out;
+    }
+
+    /** {@code piece} where its own place is now, if that were at {@code z} on the end that's {@code ahead} or the other one. */
+    private Piece at(Piece piece, boolean ahead, float z) {
+        float[] to = {piece.at(0), piece.at(1), z};
+        bend(ahead, to);
+        return piece.moved(to[0] - piece.at(0), to[1] - piece.at(1), to[2] - piece.at(2));
     }
 
     /** Whether what's between the halves is made along with a part's own shape on the back one, or without it, or is all there is. */

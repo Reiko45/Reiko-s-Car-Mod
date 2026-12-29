@@ -11,6 +11,7 @@ import numpy as np
 import custom_dims as D
 import mats as M
 import parts as P
+from custom_bits import feet
 from custom_mech import ALU, HV, IRON, cable, coated, fins
 
 BLACK = M.flat((38, 39, 43), 0.06)
@@ -366,11 +367,12 @@ def roofext_solar(m, s):
     """Two dark panels on rails, along the roof."""
     w, L = s.xr - 1.3, 5.4 if s.id in ("n", "c", "s") else 6.4
     glassy = M.on(M.flat((24, 38, 74), 0.03, edged=False), grid((24, 38, 74), (116, 132, 164), 1.45))
+    feet(m, s, (-L + 1.6, L - 1.6), 0.45)
     for q in (-1, 1):
-        m.box("trim", q * w * 0.72 - 0.2, 0, -L, q * w * 0.72 + 0.2, 0.55, L, M.steel, name="solar_rail")
+        m.box("trim", q * w * 0.72 - 0.2, 0.4, -L, q * w * 0.72 + 0.2, 0.95, L, M.steel, name="solar_rail")
     for z0, z1 in ((-L, -0.15), (0.15, L)):
-        m.box("trim", -w, 0.5, z0, w, 0.9, z1, {"*": ALU, "up": glassy}, name="solar_panel", split=16)
-    m.box("trim", w * 0.3, 0.0, L - 0.4, w * 0.3 + 0.9, 0.55, L + 0.5, BLACK, name="solar_box")
+        m.box("trim", -w, 0.9, z0, w, 1.3, z1, {"*": ALU, "up": glassy}, name="solar_panel", split=16)
+    m.box("trim", w * 0.3, -0.4, L - 0.4, w * 0.3 + 0.9, 0.95, L + 0.5, BLACK, name="solar_box")
 
 
 def grid(c, line, size):

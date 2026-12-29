@@ -430,6 +430,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             if (stats.letter().equals("F")) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "rust_bucket");
             }
+            if (stats.pack != null && stats.pack.isBuilt()) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "pack_builder");
+            }
             player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
         }
     }

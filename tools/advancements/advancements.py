@@ -114,6 +114,16 @@ ADVANCEMENTS = [
     ('next_town_over', 'eighteen_wheels', 'reikocars:roofext_train_horns', 'The Next Town Over', 'Blow a train horn from behind the wheel', 'train_horn', 0, 'task', 0),
     ('all_aboard', 'some_assembly', 'reikocars:school_bus_frame', 'All Aboard', 'Open the doors at a bus stop, in a bus you put together', 'own_bus', 0, 'goal', 0),
 
+    # Electric and hybrid
+    ('batteries_included', 'some_assembly', 'reikocars:pack_tray', 'Batteries Included', 'Get a custom car running on a battery pack you filled a module at a time',
+     'pack_builder', 0, 'goal', 0),
+    ('wound_up', 'block_party', 'reikocars:windings_hairpin', 'Wound Up', 'Put an electric motor together on an Engine Stand', 'motor_builder', 0, 'task', 0),
+    ('something_for_nothing', 'batteries_included', 'reikocars:brake_sport', 'Something for Nothing', 'Put 2,000 MJ back in the pack by slowing down', 'regen', 0,
+     'task', 0),
+    ('range_anxiety', 'batteries_included', 'minecraft:redstone_torch', 'Range Anxiety', 'Run an electric custom car flat on the way somewhere', 'ran_flat', 0, 'task', 0),
+    ('full_by_morning', 'root', 'reikocars:home_charger', 'Full by Morning', 'Plug a car in at a charger on your own wall', 'home_charge', 0, 'task', 0),
+    ('sneaking_out', 'some_assembly', 'reikocars:assist_flywheel', 'Sneaking Out', 'Drive a hybrid 300 blocks without waking its engine', 'hybrid_quiet', 0, 'goal', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

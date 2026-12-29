@@ -296,6 +296,9 @@ public final class ElectricDrive {
         } else if (hybrid != null && driven && hybrid.isHybrid()) {
             state = share(hybrid, blocks);
         }
+        if (driven && blocks > 0.05 && car.isElectric() && car.fuel() <= 0.0 && (hybrid == null || !is(EXTENDING)) && car.getControllingPassenger() instanceof ServerPlayer driver) {
+            CarAdvancements.award(driver, "ran_flat");
+        }
         int now = car.driveState() & ~STATE | state;
         if (now != car.driveState()) {
             car.setDriveState(now);

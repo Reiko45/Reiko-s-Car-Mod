@@ -7,6 +7,9 @@ import com.reiko.cars.client.FireHoseLines;
 import com.reiko.cars.electric.HomeCharger;
 import com.reiko.cars.electric.HomeChargerBlock;
 import com.reiko.cars.electric.HomeChargerBlockEntity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -39,6 +42,7 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
         Vec3 from = charger.socket();
         Vec3 to = null;
         Vec3 into = Vec3.ZERO;
+        CarEntity plugged = null;
         if (charger.carrier() != null) {
             Player holder = charger.getLevel().getPlayerByUUID(charger.carrier());
             if (holder != null) {
@@ -48,6 +52,7 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
         } else if (charger.hasCar()) {
             for (CarEntity car : charger.getLevel().getEntitiesOfClass(CarEntity.class, new AABB(charger.getBlockPos()).inflate(HomeCharger.reach() + 4.0),
                     car -> charger.getBlockPos().equals(car.pluggedIn()))) {
+                plugged = car;
                 to = car.plugPoint().subtract(car.position()).add(car.getPosition(partialTick));
                 Vec3 side = to.subtract(car.getPosition(partialTick)).multiply(1.0, 0.0, 1.0);
                 Vec3 out = car.forward().cross(new Vec3(0.0, 1.0, 0.0));
@@ -57,17 +62,53 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
         if (to == null) {
             return;
         }
-        boolean held = charger.carrier() != null;
-        Vec3 grip = held ? to : to.add(into).add(0.0, -0.03, 0.0);
-        Vec3 nose = held ? to.add(into) : to;
+        if (plugged != null) {
+            Vec3 at = plugged.getPosition(partialTick);
+            FireHoseLines.cable(pose, buffers, charger.getLevel(), origin, around(plugged, at, from, to, into), RUBBER, charger.isFast() ? 0.034F : 0.022F);
+            Vec3 grip = to.add(into).add(0.0, -0.03, 0.0);
+            int there = FireHoseLines.light(charger.getLevel(), grip);
+            FireHoseLines.hose(pose, buffers, origin, grip, to, there, there, PLUG, 0.0F, charger.isFast() ? 0.085F : 0.06F);
+            return;
+        }
         int near = FireHoseLines.light(charger.getLevel(), from);
-        int far = FireHoseLines.light(charger.getLevel(), grip);
-        double reach = from.distanceTo(grip);
-        float thick = charger.isFast() ? 0.034F : 0.022F;
-        // It lies on the ground, if there's enough of it to.
-        float sag = (float) Math.min(Math.min(from.y, grip.y) - charger.getLevel().getMinBuildHeight(), 0.12 + 0.55 * Math.max(0.0, 1.0 - reach / (HomeCharger.reach() + 1.0)));
-        FireHoseLines.hose(pose, buffers, origin, from, grip, near, far, RUBBER, sag, thick);
-        FireHoseLines.hose(pose, buffers, origin, grip, nose, far, far, PLUG, 0.0F, charger.isFast() ? 0.085F : 0.06F);
+        int far = FireHoseLines.light(charger.getLevel(), to);
+        double reach = from.distanceTo(to);
+        // It hangs lower, the more of it there is to spare.
+        float sag = (float) (0.12 + 0.55 * Math.max(0.0, 1.0 - reach / (HomeCharger.reach() + 1.0)));
+        FireHoseLines.hose(pose, buffers, origin, from, to, near, far, RUBBER, sag, charger.isFast() ? 0.034F : 0.022F);
+        FireHoseLines.hose(pose, buffers, origin, to, to.add(into), far, far, PLUG, 0.0F, charger.isFast() ? 0.085F : 0.06F);
+    }
+
+    /** The way its cable lies: down to the ground, round whichever corners of the car are in the way, and up to where it goes in. */
+    private static List<Vec3> around(CarEntity car, Vec3 at, Vec3 from, Vec3 port, Vec3 into) {
+        Vec3 ahead = car.forward();
+        Vec3 out = into.normalize();
+        double ground = Math.min(at.y + 0.03, Math.min(from.y, port.y) - 0.05);
+        double lane = port.subtract(at).dot(out) + 0.38;
+        double half = car.length() / 2.0 + 0.3;
+        Vec3 box = from.subtract(at);
+        double x = box.dot(out);
+        double z = box.dot(ahead);
+        List<Vec3> way = new ArrayList<>();
+        way.add(from);
+        Function<double[], Vec3> on = spot -> new Vec3(at.x + out.x * spot[0] + ahead.x * spot[1], ground, at.z + out.z * spot[0] + ahead.z * spot[1]);
+        double along = port.subtract(at).dot(ahead);
+        if (Math.abs(z) > half) {
+            double end = Math.signum(z) * half;
+            way.add(on.apply(new double[] {x + (Math.clamp(x, -lane, lane) - x) * 0.3, z + (end - z) * 0.4}));
+            if (x < lane) {
+                way.add(on.apply(new double[] {lane, end}));
+            }
+        } else if (x < -lane) { // it's on the car's other side: round the nearer end of it
+            double end = (z + along < 0.0 ? -1.0 : 1.0) * half;
+            way.add(on.apply(new double[] {-lane, end}));
+            way.add(on.apply(new double[] {lane, end}));
+        } else {
+            way.add(on.apply(new double[] {Math.max(lane, x * 0.7 + lane * 0.3), z + (along - z) * 0.25}));
+        }
+        way.add(on.apply(new double[] {lane + 0.06, along + (z < along ? -0.35 : 0.35)}));
+        way.add(port.add(into).add(0.0, -0.03, 0.0));
+        return way;
     }
 
     /** How full the car is, on the fast one's screen, or under the plain one's green line. */
@@ -84,8 +125,8 @@ public final class HomeChargerRenderer implements BlockEntityRenderer<HomeCharge
         pose.translate(0.5F, 0.5F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         // The box is a bit to one side of the middle, the holster being on the other. (From in front, the model's left is on the right.)
-        pose.translate((fast ? 1.7F : 0.8F) / 16.0F, (fast ? -0.0F : -2.4F) / 16.0F, -(fast ? 3.25F : 5.05F) / 16.0F + 0.5F);
-        float scale = fast ? 0.0125F : 0.0105F;
+        pose.translate((fast ? 0.55F : 0.8F) / 16.0F, (fast ? 4.2F : -1.75F) / 16.0F, -(fast ? 3.36F : 5.16F) / 16.0F);
+        float scale = fast ? 0.011F : 0.0105F;
         pose.scale(scale, -scale, scale);
         font.drawInBatch(text, -font.width(text) / 2.0F, -font.lineHeight / 2.0F, color, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();

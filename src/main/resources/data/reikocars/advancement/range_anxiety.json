@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:batteries_included",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone_torch"
+    },
+    "title": {
+      "translate": "advancements.reikocars.range_anxiety.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.range_anxiety.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ran_flat": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "ran_flat"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ran_flat"
+    ]
+  ]
+}

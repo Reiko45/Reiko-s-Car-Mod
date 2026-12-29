@@ -329,6 +329,9 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
             player.displayClientMessage(Component.translatable("custom.reikocars.engine_ready", Engines.name(engine)), true);
             if (player instanceof ServerPlayer builder) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "engine_builder");
+                if (Engines.isMotor(engine.part())) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "motor_builder");
+                }
             }
         }
     }

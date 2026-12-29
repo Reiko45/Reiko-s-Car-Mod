@@ -957,11 +957,11 @@ PARTS |= {
 # And what an electric motor's built from by hand, on an Engine Stand, as engines are. A housing with stock parts in it is the whole motor
 # of the same sort, to the horsepower.
 PARTS |= {
-    "block_electric": ("Electric Motor Housing", 32, "7 iron, 2 copper",
+    "block_electric": ("Electric Motor Housing", 60, "7 iron, 2 copper",
         dict(hp=190, size=1, heat=.2, fuel=2, redline=1.1, rpm=9000, scale=.4, paint=0xB4B8BE, up=4, down=3, housing=1), "A finned can with nothing in it. Windings, a rotor and an inverter go in by hand."),
-    "block_electric_dual": ("Dual-Motor Housing", 58, "10 iron, 4 copper, 1 iron_gear",
+    "block_electric_dual": ("Dual-Motor Housing", 113, "10 iron, 4 copper, 1 iron_gear",
         dict(hp=440, size=2, burn=1.5, heat=.2, fuel=2, redline=1.3, rpm=9500, scale=.75, paint=0xB4B8BE, up=4, down=3, housing=1), "Two cans end to end, for two motors on one shaft."),
-    "block_electric_rig": ("Triple-Motor Rig Housing", 236, "2 iron_block, 10 copper, 2 iron_gear",
+    "block_electric_rig": ("Triple-Motor Rig Housing", 412, "2 iron_block, 10 copper, 2 iron_gear",
         dict(hp=680, size=5, burn=1.9, heat=.2, fuel=2, redline=.8, carry=.5, rpm=7000, scale=2.2, paint=0x50565F, up=4, down=3, housing=1), "Three of them, each as big as a barrel, in a cradle for a big rig."),
     "windings_hand": ("Hand-Wound Stator", 20, "2 iron, 8 copper", dict(power=-.22, strong=1.15), "Copper wire, wound on by hand over a long evening. Nearly even."),
     "windings_round": ("Round-Wire Stator", 21, "3 iron, 10 copper", dict(strong=1.3), "Wound by a machine. What most motors have."),
