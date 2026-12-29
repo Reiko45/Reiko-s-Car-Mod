@@ -93,7 +93,11 @@ public enum PartKind {
     TRACK(Group.WILD, 2, false),
     HULL(Group.WILD, 6, false),
     WATER_DRIVE(Group.WILD, 4, true),
-    JET(Group.WILD, 4, true);
+    JET(Group.WILD, 4, true),
+    // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
+    SHIFTER(Group.INTERIOR, 2, false),
+    GAUGES(Group.INTERIOR, 2, false),
+    CHARM(Group.INTERIOR, 0, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -135,7 +139,8 @@ public enum PartKind {
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
-                && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER;
+                && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
+                && this != SHIFTER && this != GAUGES && this != CHARM;
     }
 
     static PartKind byId(String id) {

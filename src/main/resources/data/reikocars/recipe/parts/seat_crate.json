@@ -4,6 +4,10 @@
     {
       "item": "minecraft:barrel",
       "count": 3
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 1
     }
   ],
   "result": {

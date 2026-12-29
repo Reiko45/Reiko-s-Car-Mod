@@ -448,8 +448,10 @@ public final class PaintGameTests {
                     continue;
                 }
                 long on = PaintScope.Group.ALL.stream().skip(1).filter(group -> PaintScope.of(group).spots(car).stream().anyMatch(spot -> spot.slot() == slot)).count();
-                check(helper, on == 1, type.id() + ": " + slot.id() + " is on " + on + " buttons");
-                check(helper, slot == PartSlot.ENGINE || PaintScope.WHOLE.spots(car).stream().anyMatch(spot -> spot.slot() == slot), slot.id() + " is part of the whole car");
+                // (What's inside keeps the color it was given, unless it's done by itself.)
+                boolean inside = com.reiko.cars.custom.Build.isOwnColor(slot, type.isBike());
+                check(helper, on == (inside ? 0 : 1), type.id() + ": " + slot.id() + " is on " + on + " buttons");
+                check(helper, slot == PartSlot.ENGINE || inside || PaintScope.WHOLE.spots(car).stream().anyMatch(spot -> spot.slot() == slot), slot.id() + " is part of the whole car");
                 check(helper, PaintScope.of(slot).spots(car).size() == 1 && PaintScope.of(slot).slot() == slot && PaintScope.of(slot).pots(car) == 1, slot.id() + " on its own");
             }
             mechanical += PaintScope.of(PaintScope.Group.MECHANICAL).spots(car).size();

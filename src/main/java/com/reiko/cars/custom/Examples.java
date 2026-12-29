@@ -4,6 +4,9 @@ import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.interior.Fabric;
+import com.reiko.cars.interior.Stitch;
+import com.reiko.cars.interior.Upholstery;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -28,48 +31,53 @@ public final class Examples {
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
-                + "windshield_clear roof_soft rear_round taillights_round bumper_rear_chrome skirts_boards mirror_chrome");
+                + "windshield_clear roof_soft rear_round taillights_round bumper_rear_chrome skirts_boards mirror_chrome shifter_lever charm_spruce");
         add(CarType.COMPACT_FRAME, 0x2E6FB0, "turbo_single radiator_large front_round grille_mesh lights_square bumper_front_smooth hood_scoop fenders_flared "
                 + "door_sculpted windshield_tinted roof_scoop rear_fastback taillights_smoked bumper_rear_sport skirts_sport spoiler_whale mirror_door "
-                + "roofext_lightbar rim_turbofan drive_front");
+                + "roofext_lightbar rim_turbofan drive_front seat_rally shifter_short gauges_triple charm_disco trim=suede/ribs/24262B/2E6FB0/DDE6F0");
         add(CarType.MIDSIZE_FRAME, 0x2E8F50, "front_boxy grille_bars lights_quad bumper_front_chrome hood_flat fenders_smooth door_wood windshield_clear roof_ribbed "
-                + "rear_wagon taillights_tall bumper_rear_chrome skirts_plain mirror_chrome roofext_surf rim_hubcap tire_whitewall");
+                + "rear_wagon taillights_tall bumper_rear_chrome skirts_plain mirror_chrome roofext_surf rim_hubcap tire_whitewall seat_lowback shifter_column "
+                + "charm_catcher trim=cloth/pleats/5A4632/B08A58/EADCC0");
         add(CarType.CRUISER_FRAME, 0x7FB7C9, "engine_v8 radiator_large front_shark grille_waterfall lights_quad bumper_front_chrome hood_dome fenders_smooth "
                 + "door_two_tone windshield_split roof_open rear_notchback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_wire tire_whitewall "
-                + "seat_tuck transmission_auto3");
+                + "seat_tuck transmission_auto3 shifter_column gauges_brass charm_dice trim=flake/pleats/7FB7C9/F2F0E6/FFFFFF");
         add(CarType.SPORT_FRAME, 0xD8202E, "engine_v12 intake_stock transmission_sequential pump_high_flow radiator_race exhaust_titanium diff_locking brake_ceramic "
                 + "front_wedge grille_closed lights_popup bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_glass rear_fastback "
-                + "taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged tire_slick seat_race wheel_sport dash_race");
+                + "taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged tire_slick seat_sport wheel_sport dash_race shifter_gated "
+                + "trim=leather/diamonds/1E1F23/1E1F23/D8202E");
         add(CarType.HOT_ROD_FRAME, 0x24262B, "engine_big_v8 supercharger_roots intake_stacks transmission_sequential pump_high_flow radiator_race exhaust_side front_retro "
                 + "grille_waterfall lights_round bumper_front_tube hood_cutout fenders_cycle door_plain windshield_split roof_hard rear_tube taillights_trailer "
-                + "bumper_rear_tube skirts_plain mirror_chrome roofext_steer rim_muscle tire_slick seat_tuck wheel_wood dash_wood");
+                + "bumper_rear_tube skirts_plain mirror_chrome roofext_steer rim_muscle tire_slick seat_tuck wheel_wood dash_wood shifter_skull "
+                + "gauges_tach charm_skull trim=leather/pleats/8E1F22/8E1F22/F0D8B0");
         add(CarType.BUGGY_FRAME, 0xF08A24, "engine_flat4 front_bug grille_closed lights_rally bumper_front_tube fenders_cycle door_tube windshield_low roof_open "
-                + "rear_tube taillights_smoked bumper_rear_tube skirts_rock cage_full rim_beadlock tire_all_terrain seat_crate nitrous_single");
+                + "rear_tube taillights_smoked bumper_rear_tube skirts_rock cage_rally#F08A24 rim_beadlock tire_all_terrain seat_crate nitrous_single "
+                + "shifter_sword gauges_led");
         add(CarType.LIMO_FRAME, 0x16181C, "engine_v8 radiator_large transmission_auto8 front_boxy grille_waterfall lights_led bumper_front_smooth hood_flat "
                 + "fenders_smooth door_plain windshield_tinted roof_vinyl rear_notchback taillights_block bumper_rear_smooth skirts_plain mirror_door rim_mesh "
-                + "seat_leather wheel_wood dash_digital tank_long_range");
+                + "seat_captain wheel_wood dash_digital tank_long_range shifter_column charm_pearl trim=velvet/buttons/5E1026/5E1026/D8AE4E");
         add(CarType.PICKUP_FRAME, 0x9C3B2E, "engine_v8 radiator_large transmission_auto3 front_boxy grille_egg_crate lights_square bumper_front_steel hood_cowl "
                 + "fenders_clad door_plain windshield_visor roof_hard rear_bed taillights_block bumper_rear_steel skirts_steps mirror_truck roofext_lightbar "
-                + "tire_all_terrain drive_four suspension_leaf");
+                + "tire_all_terrain drive_four suspension_leaf seat_lowback shifter_truck charm_horseshoe trim=plaid/plain/9C3B2E/24302A/F0E2B0");
         add(CarType.OFF_ROAD_FRAME, 0x6E7B4F, "engine_diesel_i4 transmission_heavy drive_four diff_locking suspension_lift front_boxy grille_mesh lights_rally "
                 + "bumper_front_steel hood_flat fenders_wide door_armored windshield_clear roof_high rear_wagon taillights_trailer bumper_rear_steel skirts_rock "
-                + "mirror_truck roofext_rack rim_steel tire_mud");
+                + "mirror_truck roofext_rack rim_steel tire_mud cage_half shifter_truck gauges_under charm_creeper seat_bomber");
         add(CarType.HAULER_FRAME, 0x2A4F7A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy "
                 + "front_boxy grille_billet lights_quad bumper_front_plow hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed "
-                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range");
+                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain "
+                + "shifter_eight charm_beads trim=leather/biscuits/2A4F7A/C9CED6/F2F4F8");
         add(CarType.TRIKE_FRAME, 0xD9480F, "engine_flat4 front_oval grille_closed lights_led bumper_front_sport hood_louvered fenders_cycle door_tube "
                 + "windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_tube mirror_race exhaust_straight tips_megaphone rim_ten_spoke "
-                + "tire_sport seat_race wheel_sport drive_rear_carbon suspension_coilover underglow_chase#FF8A1E");
+                + "tire_sport seat_race wheel_sport drive_rear_carbon suspension_coilover underglow_chase#FF8A1E shifter_short gauges_tach");
         add(CarType.ROADSTER_FRAME, 0x1F4D36, "engine_i6 front_oval grille_waterfall lights_round bumper_front_chrome hood_louvered fenders_pontoon door_retro "
                 + "windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome exhaust_dual tips_fishtail rim_wire "
-                + "tire_whitewall seat_leather wheel_wood dash_wood");
+                + "tire_whitewall seat_leather wheel_wood dash_wood shifter_lever gauges_nixie trim=leather/biscuits/8A4E26/A8683A/F2E2BE");
         add(CarType.VAN_FRAME, 0x4FA39A, "engine_electric transmission_single pack_large front_round grille_split lights_round bumper_front_split hood_flat "
                 + "fenders_smooth door_two_tone windshield_clear roof_sunroof rear_panel taillights_round bumper_rear_chrome skirts_boards mirror_door roofext_surf "
-                + "rim_hubcap");
+                + "rim_hubcap seat_captain shifter_column charm_axolotl trim=fur/plain/F2EDE2/D8E8E4/4FA39A");
         add(CarType.MONSTER_FRAME, 0x4FA61E, "engine_big_v8 supercharger_roots intake_stacks transmission_heavy pump_high_flow radiator_race exhaust_straight tips_megaphone "
                 + "drive_four diff_locking tank_long_range suspension_monster brake_sport steering_quick front_boxy grille_billet lights_quad bumper_front_tube hood_cutout fenders_wide "
-                + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_bar roofext_lightbar rim_monster "
-                + "tire_monster seat_race wheel_sport dash_race");
+                + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_show roofext_lightbar rim_monster "
+                + "tire_monster seat_race wheel_sport dash_race shifter_pistol gauges_tach charm_beads trim=scales/hexes/1E3A1A/6CBF2E/C8F080");
         wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
                 + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
                 + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");
@@ -149,7 +157,13 @@ public final class Examples {
         // (One with a color of its own has it after a #.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
+        Upholstery cover = null;
         for (String name : parts.split(" ")) {
+            if (name.startsWith("trim=")) { // everything inside it, covered: fabric, pattern, and its three colors
+                String[] trim = name.substring(5).split("/");
+                cover = new Upholstery(Fabric.byId(trim[0]), Stitch.byId(trim[1]), Integer.parseInt(trim[2], 16), Integer.parseInt(trim[3], 16), Integer.parseInt(trim[4], 16));
+                continue;
+            }
             String[] id = name.split("#");
             own.add(CustomParts.get(id[0]));
             if (id.length > 1) {
@@ -176,7 +190,7 @@ public final class Examples {
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
                 if (frame.takes(slot, part)) {
-                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), color)));
+                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) ? part.factoryColor() : color)).withCover(cover));
                 }
             }
         }

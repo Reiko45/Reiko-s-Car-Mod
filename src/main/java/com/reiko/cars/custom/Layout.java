@@ -483,6 +483,22 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, -rise(place.z()), 0));
                 }
             }
+            case SHIFTER -> all(out, slot, fitted, part.id(), part.stat("column") > 0.0F ? "shifter_column" : slot.id(), Rides.BODY);
+            // Up the windshield's pillar; or on top of the dashboard, or under it, wherever the one that's there leaves room.
+            case GAUGES -> {
+                if (part.stat("pillar") > 0.0F) {
+                    all(out, slot, fitted, part.id(), "gauges_pillar", Rides.BODY);
+                } else {
+                    boolean under = part.stat("under") > 0.0F;
+                    boolean hooded = build.has(PartSlot.DASHBOARD, "dash_digital");
+                    boolean race = build.has(PartSlot.DASHBOARD, "dash_race");
+                    float up = under ? race ? 0.7F : 0.0F : hooded ? 1.95F : race ? -0.5F : 0.0F;
+                    float back = under ? hooded ? 2.1F : race ? -1.2F : 0.0F : 0.0F;
+                    for (Place place : frame.places(slot.id())) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, back));
+                    }
+                }
+            }
             // On the front edge (or whichever) of every door there is, and made for that.
             case DOOR_HINGES -> {
                 for (PartSlot door : PartSlot.DOORS) {

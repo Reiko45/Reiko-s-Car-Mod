@@ -92,7 +92,7 @@ public final class CustomPartItem extends Item {
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
-                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack));
+                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()));
     }
 
     /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
@@ -111,6 +111,9 @@ public final class CustomPartItem extends Item {
         }
         if (fitted.setting() != 0) {
             stack.set(ModDataComponents.SETTING.get(), fitted.setting());
+        }
+        if (fitted.cover() != null) {
+            stack.set(ModDataComponents.UPHOLSTERY.get(), fitted.cover());
         }
         return withCraft(stack, fitted.craft());
     }
@@ -143,6 +146,13 @@ public final class CustomPartItem extends Item {
             PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         Paint.addTo(tooltip, stack);
+        com.reiko.cars.interior.Upholstery cover = stack.get(ModDataComponents.UPHOLSTERY.get());
+        if (cover != null && part.isCovered()) {
+            tooltip.add(Component.translatable("item.reikocars.part.covered", cover.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            cover.addTo(tooltip);
+        } else if (part.isCovered()) {
+            tooltip.add(Component.translatable("item.reikocars.part.can_cover").withStyle(ChatFormatting.DARK_GRAY));
+        }
         Integer setting = stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));

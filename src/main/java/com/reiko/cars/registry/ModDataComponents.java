@@ -150,6 +150,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.badge.Badges>> BADGES = COMPONENTS.registerComponentType("badges",
             builder -> builder.persistent(com.reiko.cars.badge.Badges.CODEC).networkSynchronized(com.reiko.cars.badge.Badges.STREAM_CODEC).cacheEncoding());
 
+    /** What a part's covered in, when that isn't what it came in; or what a roll of upholstery is. */
+    public static final Supplier<DataComponentType<com.reiko.cars.interior.Upholstery>> UPHOLSTERY = COMPONENTS.registerComponentType("upholstery",
+            builder -> builder.persistent(com.reiko.cars.interior.Upholstery.CODEC).networkSynchronized(com.reiko.cars.interior.Upholstery.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

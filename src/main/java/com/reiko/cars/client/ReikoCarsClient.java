@@ -268,6 +268,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
+        event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
@@ -364,6 +365,8 @@ public final class ReikoCarsClient {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.BADGE.get(), ReikoCars.id("drawn"),
                     (stack, level, entity, seed) -> com.reiko.cars.badge.BadgeItem.of(stack) == null ? 0.0F : 1.0F);
+            ItemProperties.register(ModItems.UPHOLSTERY.get(), ReikoCars.id("stitch"),
+                    (stack, level, entity, seed) -> com.reiko.cars.interior.UpholsteryItem.of(stack).stitch().ordinal() / 8.0F);
             ItemProperties.register(ModItems.MACHINIST_BLANK.get(), ReikoCars.id("cut"),
                     (stack, level, entity, seed) -> com.reiko.cars.machining.BlankItem.progress(stack));
             for (net.minecraft.world.item.Item tool : java.util.List.of(ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get())) {
@@ -405,6 +408,11 @@ public final class ReikoCarsClient {
             com.reiko.cars.paint.SprayGunItem.Load load = com.reiko.cars.paint.SprayGunItem.load(stack);
             return tintIndex == 1 ? load == null ? 0xFF3A3E44 : FastColor.ARGB32.opaque(com.reiko.cars.paint.Paint.rgb(load.paint())) : -1;
         }, ModItems.SPRAY_GUN.get());
+        // A roll of upholstery: its core, and then its three colors.
+        event.register((stack, tintIndex) -> {
+            com.reiko.cars.interior.Upholstery cover = com.reiko.cars.interior.UpholsteryItem.of(stack);
+            return tintIndex == 0 ? -1 : FastColor.ARGB32.opaque(tintIndex == 1 ? cover.main() : tintIndex == 2 ? cover.insert() : cover.thread());
+        }, ModItems.UPHOLSTERY.get());
         // A key's fob in its car's paint.
         event.register((stack, tintIndex) -> {
             com.reiko.cars.key.CarKey key = stack.get(com.reiko.cars.registry.ModDataComponents.CAR_KEY.get());
@@ -658,6 +666,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         EngineSounds.tick(minecraft);
         Boom.tick(minecraft);
+        com.reiko.cars.client.interior.Cabin.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }

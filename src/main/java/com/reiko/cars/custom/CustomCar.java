@@ -1336,7 +1336,7 @@ public class CustomCar extends CarEntity implements Workpiece {
     /** Its gearbox, fitted to what's in it now: its driver's client works it, and everyone else's follows it. */
     public Gearbox gearbox() {
         BuildStats stats = stats();
-        gearbox.fit(stats.gears, stats.sequential, stats.balky);
+        gearbox.fit(stats.gears, stats.sequential, stats.balky, stats.quick);
         return gearbox;
     }
 

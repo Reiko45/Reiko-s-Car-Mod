@@ -60,6 +60,14 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where upholstery's sewn for a custom car. */
+    public static final DeferredBlock<com.reiko.cars.interior.SewingMachineBlock> SEWING_MACHINE = BLOCKS.register("sewing_machine",
+            () -> new com.reiko.cars.interior.SewingMachineBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 4.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+
     /** Holds an engine to build it, or take it apart. */
     public static final DeferredBlock<com.reiko.cars.custom.EngineStandBlock> ENGINE_STAND = BLOCKS.register("engine_stand",
             () -> new com.reiko.cars.custom.EngineStandBlock(BlockBehaviour.Properties.of()

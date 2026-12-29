@@ -118,7 +118,13 @@ public final class Wrecks {
             odds("brake_bike_drum", 3.0F), odds("brake_bike_radial", 0.05F), odds("rim_bike_wire", 4.0F), odds("rim_bike_race", 0.2F),
             odds("rim_bike_carbon", 0.04F), odds("tire_bike_worn", 12.0F), odds("tire_bike_slick", 0.1F), odds("clocks_digital", 0.1F),
             odds("clocks_race", 0.2F), odds("fairing_race", 0.2F), odds("lamp_round", 3.0F), odds("lamp_led", 0.05F), odds("brakelight_led", 0.1F),
-            odds("tank_jerry", 0.3F));
+            odds("tank_jerry", 0.3F),
+            // What was inside, and what somebody left hanging from the mirror.
+            odds("seat_leather", 2.0F), odds("seat_tuck", 0.8F), odds("seat_crate", 0.2F), odds("seat_sport", 0.5F), odds("seat_rally", 0.1F), odds("seat_lowback", 1.5F),
+            odds("seat_bomber", 0.1F), odds("cage_rally", 0.3F), odds("cage_show", 0.1F), odds("shifter_lever", 4.0F), odds("shifter_eight", 1.0F),
+            odds("shifter_pistol", 0.4F), odds("shifter_gated", 0.1F), odds("shifter_skull", 0.4F), odds("shifter_column", 3.0F), odds("shifter_short", 0.1F),
+            odds("shifter_sword", 0.05F), odds("gauges_under", 3.0F), odds("gauges_led", 0.2F), odds("gauges_nixie", 0.1F), odds("gauges_brass", 0.4F),
+            odds("charm_dice", 4.0F), odds("charm_spruce", 4.0F), odds("charm_disco", 0.3F), odds("charm_pearl", 0.1F), odds("charm_axolotl", 0.3F));
 
     /** Paint that's seen forty summers, and paint that's been indoors. */
     private static final int[] FADED = {0x7E3B2F, 0x6D8574, 0x8B9AA0, 0xC4B58E, 0x4A6580, 0x737650, 0x9C7538, 0x55565A, 0xB9B7AF, 0x3F5A4A, 0x7F5744, 0x84A29F};
@@ -198,7 +204,11 @@ public final class Wrecks {
             ends.remove(PartSlot.STEERING_WHEEL); // (its mirrors are on that)
         }
         while (new BuildStats(frame, build).problems.size() < LEAST_PROBLEMS && !ends.isEmpty()) {
-            build = build.without(ends.remove(random.nextInt(ends.size())));
+            PartSlot gone = ends.remove(random.nextInt(ends.size()));
+            build = build.without(gone);
+            if (gone == PartSlot.STEERING_WHEEL && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") > 0.0F) {
+                build = build.without(PartSlot.SHIFTER); // (that was on its column)
+            }
         }
         int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
         float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);
@@ -228,6 +238,9 @@ public final class Wrecks {
             case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL -> 0.0F;
             case BOOST, SPEAKERS -> 0.06F;
             case SUBWOOFER, AMPLIFIER -> 0.03F;
+            case SHIFTER -> 0.22F;
+            case GAUGES -> 0.06F;
+            case CHARM -> 0.12F;
             case MUFFLER -> 0.1F;
             case NITROUS -> 0.02F;
             case CAGE -> 0.06F;
@@ -248,7 +261,7 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK -> even;
+            case SHIFTER, GAUGES, CHARM, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

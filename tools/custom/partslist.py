@@ -44,6 +44,10 @@ What an exhaust, a muffler and an intake make of the engine's sound (com.reiko.c
   can      1 for an exhaust that comes with a muffler you can see, till another's fitted (its shape's called "<exhaust>_can")
   valve    1 if there's a valve in it that opens from the wheel       roar    how much of an intake you hear, 0 to 1
 
+Inside:
+
+  quick    1 for a shifter that gets from gear to gear in less time    lamp   1 for something hanging from the mirror that's lit
+
 What a sound system's made of (com.reiko.cars.custom.SoundSystem):
 
   watts    what speakers and a subwoofer take, and an amplifier gives eff     how much louder it is for each, in decibels
@@ -128,6 +132,9 @@ MATERIALS = {
     "iron_gear": "#c:gears/iron", "gold_gear": "#c:gears/gold",
     "diamond_gear": "#c:gears/diamond", "tire": "reikocars:tire", "battery": "reikocars:battery_pack", "white": "#c:dyes/white",
     "black": "#c:dyes/black", "yellow": "#c:dyes/yellow", "red": "#c:dyes/red",
+    "lime": "#c:dyes/lime", "pink": "#c:dyes/pink", "diamond": "#c:gems/diamond", "stick": "#c:rods/wooden", "cobble": "#c:cobblestones",
+    "compass": "minecraft:compass", "paper": "minecraft:paper", "spruce": "minecraft:spruce_sapling", "feather": "#c:feathers",
+    "lantern": "minecraft:lantern", "honeycomb": "minecraft:honeycomb", "pearl": "#c:ender_pearls",
 }
 
 # What each is worth, in dollars. A part's worth what it's made of, and a dealership goes by that when it's offered a custom car.
@@ -136,6 +143,8 @@ VALUES = {
     "planks": .1, "coal": .6, "slime": 1, "string": .3, "chain": 2.5, "kelp": .1, "bars": .75, "glowstone": .5, "blaze": 1, "bucket": 6,
     "chest": .8, "crate": .7, "bone": .2, "amethyst": .5, "piston": 3.5, "clock": 21, "iron_gear": 9, "gold_gear": 30, "diamond_gear": 80,
     "tire": 4, "battery": 30, "white": .3, "black": .3, "yellow": .3, "red": .3,
+    "lime": .3, "pink": .3, "diamond": 20, "stick": .05, "cobble": .05, "compass": 9, "paper": .1, "spruce": .3, "feather": .2, "lantern": 2.4,
+    "honeycomb": .6, "pearl": 4,
 }
 
 # The frames: name, kilograms, materials, the line about it.
@@ -388,8 +397,11 @@ PARTS |= {
     "skirts_steps": ("Step Bars", 14, "4 iron", dict(), "Something to climb up on."),
     "skirts_boards": ("Running Boards", 16, "4 iron, 1 slime", dict(), "Long flat boards between the fenders."),
     "skirts_rock": ("Rock Sliders", 22, "6 iron", dict(armor=.06, rough=.05), "Heavy tube that takes the knocks."),
-    "cage_bar": ("Roll Bar", 16, "6 bars", dict(armor=.10), "One hoop behind the seats."),
-    "cage_full": ("Full Roll Cage", 38, "14 bars", dict(armor=.24, turn=.02), "Ties the whole car together, and saves it in a crash."),
+    "cage_bar": ("Roll Bar", 16, "6 bars", dict(armor=.10, paint=0x2C2D31), "One hoop behind the seats."),
+    "cage_half": ("Half Cage", 24, "9 bars", dict(armor=.16, turn=.01, paint=0xB9BDC4), "The hoop, crossed behind you, and a low rail along each door."),
+    "cage_full": ("Full Roll Cage", 38, "14 bars", dict(armor=.24, turn=.02, paint=0xCE2824), "Ties the whole car together, and saves it in a crash."),
+    "cage_rally": ("Rally Cage", 46, "18 bars, 4 iron, 2 string", dict(armor=.30, turn=.03, paint=0xE8E9EC), "Every corner braced and plated, crossed bars in the doors and a net at each window."),
+    "cage_show": ("Padded Show Cage", 42, "14 bars, 4 leather, 4 nugget", dict(armor=.22, turn=.02), "Chrome tube, with stitched pads wherever a head could meet it."),
     "rear_notchback": ("Notchback Rear", 46, "10 iron, 2 glass", dict(rows=2, opens=1), "A trunk with a proper lid. Two rows of storage."),
     "rear_fastback": ("Fastback Rear", 44, "9 iron, 3 glass", dict(rows=1, drag=-.05, opens=2), "One long slope down to the tail. A row of storage."),
     "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02, opens=2), "Long roof, big back door. Three rows of storage."),
@@ -435,7 +447,12 @@ PARTS |= {
     "seat_leather": ("Leather Seats", 48, "6 leather, 4 iron", dict(), "Smells expensive."),
     "seat_race": ("Bucket Seats", 20, "4 wool, 4 iron, 4 coal", dict(turn=.02), "Hold you in place, and weigh half as much."),
     "seat_tuck": ("Tuck-and-Roll Seats", 52, "8 leather, 4 iron, 2 white", dict(), "Pleated by hand, in two colors."),
-    "seat_crate": ("Crate Seats", 16, "3 crate", dict(), "Better than the floor."),
+    "seat_crate": ("Crate Seats", 16, "3 crate, 1 wool", dict(), "Better than the floor."),
+    "seat_sport": ("Sport Bucket Seats", 30, "4 leather, 5 iron, 2 string", dict(turn=.015), "One deep piece from hips to head, quilted down the middle."),
+    "seat_rally": ("Rally Bucket Seats", 18, "3 wool, 3 iron, 6 coal", dict(turn=.03), "A carbon shell with a wing either side of your head, and a harness that means it."),
+    "seat_lowback": ("Low-Back Bucket Seats", 22, "4 leather, 3 iron, 2 nugget", dict(), "Round little ones off a hot rod, with a strip of chrome round the edge."),
+    "seat_bomber": ("Bomber Seats", 12, "6 iron, 2 leather, 4 nugget", dict(turn=.01), "Riveted aluminum out of a warplane, drilled for lightness. The pads strap on."),
+    "seat_captain": ("Captain's Chairs", 58, "8 wool, 5 iron, 2 planks, 1 gold", dict(), "Armchairs. Buttoned, on a post, with somewhere for your elbows."),
     "wheel_standard": ("Steering Wheel", 3, "2 iron, 1 leather", dict(), "Round. Turns things."),
     "wheel_wood": ("Wood-Rim Steering Wheel", 3, "2 iron, 1 planks", dict(), "Three drilled spokes and a varnished rim."),
     "wheel_sport": ("Sport Steering Wheel", 2, "2 iron, 1 leather, 1 red", dict(turn=.01), "Small and thick, with a red mark at the top."),
@@ -444,6 +461,34 @@ PARTS |= {
     "dash_wood": ("Wood Dashboard", 15, "2 iron, 4 planks, 1 glass, 1 clock", dict(), "Walnut, with a clock in it."),
     "dash_digital": ("Digital Dashboard", 11, "3 iron, 2 glass, 4 redstone, 1 quartz", dict(), "Screens from door to door."),
     "dash_race": ("Race Dashboard", 6, "2 iron, 1 glass, 3 redstone, 2 coal", dict(), "Switches, and one big dial."),
+    "shifter_lever": ("Floor Shifter", 3, "2 iron, 1 leather", dict(), "A chromed lever in a leather boot."),
+    "shifter_eight": ("Eight-Ball Shifter", 3, "2 iron, 1 leather, 1 black", dict(), "Will it go into second? Ask again later."),
+    "shifter_pistol": ("Pistol Grip Shifter", 3, "2 iron, 1 leather, 1 planks", dict(), "A flat bright blade with a walnut grip."),
+    "shifter_gated": ("Gated Shifter", 4, "4 iron, 1 leather", dict(), "An open metal gate that clicks at every gear."),
+    "shifter_skull": ("Skull Shifter", 3, "2 iron, 1 leather, 1 bone, 1 redstone", dict(), "Its eyes are on the road, at least."),
+    "shifter_column": ("Column Shifter", 2, "2 iron", dict(column=1), "On the steering column, out of everybody's way."),
+    "shifter_truck": ("Truck Shifter", 5, "4 iron, 1 leather, 1 redstone", dict(), "As long as your arm, with a splitter on the knob."),
+    "shifter_short": ("Short-Throw Shifter", 2, "2 iron, 1 iron_gear, 3 coal", dict(quick=1), "Low, stiff and quick: half the way between gears, so a shift takes less time."),
+    "shifter_sword": ("Sword Shifter", 6, "1 diamond, 1 stick, 2 cobble", dict(), "Whoever can pull it out of the stone gets to drive."),
+    "gauges_triple": ("Triple Gauge Pod", 2, "2 iron, 1 glass, 2 redstone", dict(), "Oil, water and volts, on top of the dash."),
+    "gauges_tach": ("Monster Tach", 2, "2 iron, 1 glass, 2 redstone, 1 glowstone", dict(), "Revs, on a dial as big as a plate, and a light that says when to shift."),
+    "gauges_under": ("Under-Dash Gauges", 2, "3 iron, 1 glass, 2 redstone", dict(under=1), "Fuel, oil and water in a brushed panel, hung under the dash."),
+    "gauges_pillar": ("Pillar Pods", 1, "1 iron, 1 glass, 3 redstone", dict(pillar=1), "Boost, oil and nitrous, up the windshield's pillar."),
+    "gauges_led": ("LED Display", 1, "1 iron, 1 glass, 4 redstone, 2 glowstone", dict(), "Your speed in bright green figures, and bars for everything else."),
+    "gauges_nixie": ("Nixie Speedometer", 2, "2 planks, 3 glass, 2 gold, 2 redstone", dict(), "Three glass tubes with glowing figures in them, on a walnut block."),
+    "gauges_brass": ("Brass Clock and Compass", 3, "3 copper, 1 clock, 1 compass", dict(), "Off a ship. One tells you when you are, and the other where you're going."),
+    "charm_dice": ("Fuzzy Dice", 0.2, "2 wool, 1 string", dict(paint=0xC8322C), "Dye them any color you like."),
+    "charm_spruce": ("Spruce Air Freshener", 0.1, "1 paper, 1 spruce, 1 string", dict(paint=0x3C8C46), "New car smell, by way of the taiga. Dye it any color you like."),
+    "charm_catcher": ("Dream Catcher", 0.2, "2 stick, 2 string, 3 feather", dict(), "Keeps the phantoms off."),
+    "charm_disco": ("Mirror Ball", 0.4, "2 glass, 1 nugget, 1 chain", dict(), "Throws a bit of light about."),
+    "charm_skull": ("Little Skull", 0.3, "2 bone, 1 chain", dict(), "It's seen how you drive."),
+    "charm_lantern": ("Tiny Lantern", 0.4, "1 lantern, 1 chain", dict(lamp=1), "Really lit."),
+    "charm_creeper": ("Creeper Plush", 0.2, "1 wool, 1 lime, 1 string", dict(), "Harmless, unlike most things that get in your car."),
+    "charm_bee": ("Bee Plush", 0.2, "1 wool, 1 honeycomb, 1 string", dict(), "Doesn't sting. Doesn't pay for gas either."),
+    "charm_horseshoe": ("Lucky Horseshoe", 0.6, "3 nugget, 1 string", dict(), "Points up, to keep the luck in."),
+    "charm_beads": ("Parade Beads", 0.2, "2 glass, 1 string", dict(paint=0x9A3CC8), "Three strings of them. Dye them any color you like."),
+    "charm_pearl": ("Pearl in a Net", 0.3, "1 pearl, 2 gold", dict(), "Don't let it drop, or you'll be somewhere else."),
+    "charm_axolotl": ("Axolotl Plush", 0.2, "1 wool, 1 pink, 1 string", dict(), "Pleased to be going anywhere at all."),
     # ---- the sound system ----
     "speaker_paper": ("Paper-Cone Speakers", 3, "2 iron, 1 copper, 1 redstone", dict(watts=40, eff=0), "Out of an old sedan. They crackle a little."),
     "speaker_coaxial": ("Coaxial Speakers", 4, "2 iron, 2 copper, 2 redstone", dict(watts=120, eff=1), "A tweeter in the middle of the cone. Clear and simple."),
@@ -701,6 +746,33 @@ PARTS |= {
     "lightbar_lanterns": ("Barn Lanterns", 8, "3 iron, 3 glass, 2 planks, 2 glowstone", dict(beam=14, current=0), "Three on a beam. They won't blind anybody."),
 }
 
+# What parts come covered in, till somebody sews them something else (see tools/models/covers.py): the fabric, the pattern on what's let into
+# them, and the colors of the rest, of that, and of the thread.
+COVERS = {
+    "seat_cloth": ("cloth", "plain", 0x464A54, 0x62687A, 0x9AA0AE), "seat_leather": ("leather", "pleats", 0x92623A, 0xA47246, 0xE0BC8A),
+    "seat_race": ("cloth", "plain", 0x2A2B2F, 0xBA2224, 0xF0C41E), "seat_tuck": ("leather", "pleats", 0xB0282A, 0xE2DCCE, 0xB8B0A0),
+    "seat_crate": ("plaid", "plain", 0x963C34, 0x566E4E, 0xE8E0C8), "seat_sport": ("suede", "diamonds", 0x2C2D32, 0x3A3C42, 0xD8322E),
+    "seat_rally": ("suede", "ribs", 0x2A2B2F, 0x2F4A8C, 0xE6E8EC), "seat_lowback": ("flake", "pleats", 0x1F5FA8, 0xE8E6DE, 0xE8E6DE),
+    "seat_bomber": ("leather", "plain", 0x6E4424, 0x7E4E2A, 0xD8B27C), "seat_captain": ("velvet", "buttons", 0x6A1E2E, 0x7C2438, 0xD0A54A),
+    "wheel": ("leather", "plain", 0x26272B, 0x26272B, 0x8A8E98), "wheel_sport": ("suede", "plain", 0x2A2B30, 0x2A2B30, 0xD8322E),
+    "dash": ("leather", "plain", 0x2E2F34, 0x2E2F34, 0x6A6E78), "dash_wood": ("leather", "plain", 0x4C3222, 0x74492C, 0xC8A06C),
+    "dash_digital": ("leather", "plain", 0x26272C, 0x2E3036, 0x4AA0FF), "shifter": ("leather", "plain", 0x2A2B2F, 0x2A2B2F, 0x8A8E98),
+    "shifter_gated": ("leather", "plain", 0x7A2A24, 0x7A2A24, 0xE8D8C0), "shifter_pistol": ("leather", "plain", 0x3A2418, 0x3A2418, 0xB08A5A),
+    "shifter_short": ("suede", "plain", 0x2A2B2F, 0x2A2B2F, 0xD8322E),
+    "cage_show": ("leather", "plain", 0x8E1E22, 0x8E1E22, 0xE8E6DE), "door": ("leather", "plain", 0x3A3B40, 0x46484E, 0x7A7E88),
+    "roof": ("cloth", "plain", 0x969592, 0x969592, 0xB8B7B2),
+    "saddle": ("leather", "plain", 0x2A2B2F, 0x34353A, 0x8A8E98), "sissy": ("leather", "plain", 0x2A2B2F, 0x2A2B2F, 0x8A8E98),
+    "saddle_spring": ("leather", "plain", 0x7E4E2A, 0x7E4E2A, 0xD8B27C), "saddle_king": ("leather", "buttons", 0x5C221E, 0x5C221E, 0xD0A54A),
+    "saddle_banana": ("flake", "pleats", 0xE6E2D6, 0xE6E2D6, 0xB0AA9C), "saddle_cafe": ("leather", "ribs", 0x7E4E2A, 0x7E4E2A, 0xD8B27C),
+    "saddle_motocross": ("suede", "plain", 0x243C8C, 0x243C8C, 0xE6E8EC), "saddle_touring": ("leather", "biscuits", 0x2E2F34, 0x2E2F34, 0x6A6E78),
+}
+
+
+def cover(id):
+    """What it comes covered in: its own, or what its kind of part does."""
+    return COVERS.get(id) or COVERS.get("_".join(id.split("_")[:2])) or COVERS.get(id.split("_")[0]) or COVERS["seat_cloth"]
+
+
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)
     "engine": ("engine", "Engines"), "block": ("engine", "Engines"), "crank": ("crankshaft", "Crankshafts"), "rods": ("rods", "Connecting Rods"),
@@ -720,6 +792,7 @@ KINDS = {
     "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "taillights": ("taillights", "Taillights"),
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
+    "shifter": ("shifter", "Shifters"), "gauges": ("gauges", "Gauges"), "charm": ("charm", "Mirror Hangers"),
     "tips": ("exhaust_tips", "Exhaust Tips"), "underglow": ("underglow", "Underglow"),
     "coupler": ("coupler", "Couplers"), "jack": ("jack", "Jacks and Legs"), "axle": ("axle", "Axles"), "tbrake": ("trailer_brakes", "Trailer Brakes"),
     "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),

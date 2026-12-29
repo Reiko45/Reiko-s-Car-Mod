@@ -315,6 +315,12 @@ def places(f):
     x = s.W * 0.46
     out["seats"] = [("", q * x, s.seat, f.cowl + z, q > 0, False) for z in c.rows for q in (-1, 1)]
     out["steering_wheel"] = [("", -x, min(s.seat + 6.2, s.belt + 0.6), f.cowl + max(6.0, c.rows[0] - 6.0), False, False)]
+    out["shifter"] = [("", 0, s.floor, f.cowl + c.rows[0] - 4.0, False, False)]
+    out["shifter_column"] = [("", out["steering_wheel"][0][1], out["steering_wheel"][0][2] - 0.9, out["steering_wheel"][0][3] - 1.4, False, False)]
+    # The gauges' zero is on top of the dashboard (or, for ones that go up its pillar, the cabin's own).
+    out["gauges"] = [("", 0, s.belt + 0.3, f.cowl, False, False)]
+    out["gauges_pillar"] = [(c.id, 0, 0, f.cowl, False, False)]
+    out["charm"] = [("", 0, c.head[1] - 1.9, f.cowl + c.head[0] + 0.75, False, False)]  # (off the bottom of the mirror)
     out["exhaust"] = out["drivetrain"] = out["underglow"] = [(f.id, 0, 0, 0, False, False)]
     out["engine"] = [("", 0, sump(s), f.engine, False, f.rear_engine)]
     out["radiator"] = [("", 0, fr.nose - 6.6, f.nose + 3.0, False, False)]

@@ -8,6 +8,7 @@ import com.reiko.cars.client.CarGlass;
 import com.reiko.cars.client.CarRenderer;
 import com.reiko.cars.client.PlateMounts;
 import com.reiko.cars.client.badge.BadgeSpots;
+import com.reiko.cars.client.interior.Tailor;
 import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
@@ -21,6 +22,7 @@ import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
 import java.io.IOException;
@@ -190,6 +192,13 @@ public final class CustomLook {
             if (slot.kind == PartKind.SUSPENSION && fitted.setting() != 0) {
                 key.add(-100 - fitted.setting()); // how high it rides
             }
+            Upholstery cover = fitted.cover();
+            if (cover != null) {
+                key.add(-2_000_000 - (cover.fabric().ordinal() | cover.stitch().ordinal() << 4));
+                key.add(cover.main());
+                key.add(cover.insert());
+                key.add(cover.thread());
+            }
             add(key, fitted.inside());
         }
     }
@@ -228,6 +237,7 @@ public final class CustomLook {
         OF_ENGINE.clear();
         PICTURES.clear();
         CustomCarIcons.forgetAll();
+        com.reiko.cars.client.interior.Dressed.forgetAll();
     }
 
     private void close() {
@@ -272,7 +282,7 @@ public final class CustomLook {
             }
         }
         PartMesh stand = stand(frameRust);
-        pictures.put(key(stand, null, Finish.PLAIN), picture(stand));
+        pictures.put(key(stand, null, Finish.PLAIN), picture(stand, null));
         List<String> order = new ArrayList<>(pictures.keySet());
         order.sort(Comparator.comparingInt((String key) -> -pictures.get(key).height));
         long area = pictures.values().stream().mapToLong(picture -> (picture.width + 2L) * (picture.height + 2L)).sum();
@@ -352,7 +362,7 @@ public final class CustomLook {
     }
 
     private Picture finish(Piece piece, Finish finish) {
-        Picture picture = picture(piece.mesh);
+        Picture picture = picture(piece.mesh, piece.fitted);
         int rust = rust(frameRust, piece.fitted);
         return switch (finish) {
             case PLAIN -> isJunk(piece.fitted) ? rusty(picture) : picture;
@@ -367,7 +377,7 @@ public final class CustomLook {
     }
 
     private String key(PartMesh mesh, @Nullable Fitted fitted, Finish finish) {
-        String key = isJunk(fitted) ? mesh + "!" : mesh.toString();
+        String key = isJunk(fitted) ? name(mesh, fitted) + "!" : name(mesh, fitted);
         return finish == Finish.PLAIN ? key : key + "#" + finish.ordinal() + rust(frameRust, fitted);
     }
 
@@ -381,8 +391,16 @@ public final class CustomLook {
         }
     }
 
-    private static Picture picture(PartMesh mesh) {
-        SoftReference<Picture> kept = PICTURES.get(mesh.toString());
+    /** Which picture's on it, and what that's covered in. */
+    private static String name(PartMesh mesh, @Nullable Fitted fitted) {
+        Upholstery cover = fitted == null ? null : fitted.covering();
+        return cover == null ? mesh.toString() : mesh + "@" + cover;
+    }
+
+    /** Its picture, with whatever it's upholstered in on it. */
+    private static Picture picture(PartMesh mesh, @Nullable Fitted fitted) {
+        String name = name(mesh, fitted);
+        SoftReference<Picture> kept = PICTURES.get(name);
         Picture picture = kept == null ? null : kept.get();
         if (picture == null) {
             ResourceLocation id = ReikoCars.id(mesh.picture());
@@ -392,7 +410,11 @@ public final class CustomLook {
                 ReikoCars.LOGGER.warn("Couldn't read the custom car part's picture {}", id, e);
                 picture = new Picture(1, 1, new int[] {0xFFFF00FF});
             }
-            PICTURES.put(mesh.toString(), new SoftReference<>(picture));
+            int[] map = fitted == null || fitted.covering() == null ? null : Tailor.map(mesh.picture());
+            if (map != null) {
+                picture = new Picture(picture.width, picture.height, Tailor.dress(picture.texels, map, fitted.covering()));
+            }
+            PICTURES.put(name, new SoftReference<>(picture));
         }
         return picture;
     }
@@ -699,6 +721,9 @@ public final class CustomLook {
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
         if (model.isLitUp()) {
             model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
+        }
+        if (distance < 22.0) {
+            model.renderNeedles(pose, buffers, light, overlay);
         }
         if (build.has(PartSlot.UNDERGLOW)) {
             model.renderGlow(new Underglow(layout, build, 0.0F, 1.0F), pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);

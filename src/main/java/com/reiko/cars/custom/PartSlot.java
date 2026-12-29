@@ -122,7 +122,12 @@ public enum PartSlot {
     TRACK_RIGHT(PartKind.TRACK, false),
     HULL(PartKind.HULL, false),
     WATER_DRIVE(PartKind.WATER_DRIVE, false),
-    JET(PartKind.JET, false);
+    JET(PartKind.JET, false),
+    // What's nice to have inside: see the interior package.
+    SHIFTER(PartKind.SHIFTER, false),
+    GAUGES(PartKind.GAUGES, false),
+    /** Something hanging from the mirror. */
+    CHARM(PartKind.CHARM, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -205,7 +210,9 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM -> List.of(WINDSHIELD);
+            case SHIFTER -> List.of(TRANSMISSION);
+            case GAUGES -> List.of(DASHBOARD);
             case ROOF_EXTRA -> List.of(ROOF);
             case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
@@ -229,7 +236,7 @@ public enum PartSlot {
     /** Whether it can fall off on the road when its bolts are loose. */
     public boolean falls() {
         return !core && switch (kind) {
-            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER -> false;
+            case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, SHIFTER, GAUGES, CHARM -> false;
             default -> true;
         };
     }

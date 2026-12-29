@@ -9,6 +9,7 @@ import custom_dims as D
 import mats as M
 import parts as P
 from body import Body, Cabin, clip, inside
+from covers import INSERT, MAIN, hide
 from custom_front import CARBON, HOLE, SATIN
 from kit import noise
 
@@ -229,12 +230,13 @@ def edges(m, d, extra=()):
 
 def card(m, d, mat=None, arm=None):
     s = d.size
-    mat = mat or M.leather((58, 59, 64))
     x, y0, y1 = -s.W + 2.6, s.floor + 0.6, s.belt - 0.1
     z0, z1 = d.z0 + 0.5, min(d.z1 - 0.5, d.z0 + 14)
-    m.box("trim", x - 0.5, y0, d.z0 + 0.5, x, y1, d.z1 - 0.5, {"*": M.soft, "east": mat}, name="door_card", split=13)
+    m.box("trim", x - 0.5, y0, d.z0 + 0.5, x, y1, d.z1 - 0.5, {"*": M.soft, "east": mat or hide(MAIN)}, name="door_card", split=13)
     zc = (z0 + z1) / 2
-    m.box("trim", x, y0 + 4.2, zc - 3.4, x + 1.1, y0 + 5.0, zc + 2.8, arm or M.black, name="armrest")
+    if mat is None:  # upholstered: with a panel let into it, over the armrest
+        m.box("trim", x, y0 + 3.5, d.z0 + 1.6, x + 0.18, y1 - 0.7, d.z1 - 1.6, {"*": hide(MAIN, tone=0.8), "east": hide(INSERT, puff=0.08)}, name="door_insert", split=13)
+    m.box("trim", x, y0 + 4.2, zc - 3.4, x + 1.1, y0 + 5.0, zc + 2.8, arm or hide(MAIN), name="armrest")
     m.box("trim", x - 0.1, y0 + 6.0, zc - 3.2, x + 0.4, y0 + 6.5, zc - 1.6, M.chrome, name="inner_handle")
     m.box("trim", x - 0.1, y0 + 0.6, z0 + 0.8, x + 0.2, y0 + 3.0, z0 + 3.2, M.mesh((22, 22, 24), (62, 63, 68)), name="speaker")
 
@@ -402,7 +404,7 @@ def roof_skin(m, c, mat=None, bone="body", cut=None, liner=None, lift=0.0, edge=
         m.panel(bone, [(k * x, y, z0), (k * (x - edge), q, ze), (k * b, s.roof + lift, ze)], mat, out=(0, 1, 0), name=name, grow=0.25)
     if liner is not False:
         y = s.eave - 0.35
-        m.panel("trim", [(-s.xr + 0.5, y, z0 + 0.7), (s.xr - 0.5, y, z0 + 0.7), (s.xr - 0.5, y, z1), (-s.xr + 0.5, y, z1)], liner or M.flat((150, 149, 146), 0.04, edged=False), out=(0, -1, 0), cut=cut, name="headliner")
+        m.panel("trim", [(-s.xr + 0.5, y, z0 + 0.7), (s.xr - 0.5, y, z0 + 0.7), (s.xr - 0.5, y, z1), (-s.xr + 0.5, y, z1)], liner or hide(INSERT), out=(0, -1, 0), cut=cut, name="headliner")
         m.pair("trim", 2.6, y - 0.4, z0 + 0.6, s.xr - 1.6, y - 0.05, z0 + 2.8, M.flat((140, 139, 136), 0.04), rot=(8, 0, 0), name="sun_visor")
     return pts
 
@@ -549,7 +551,7 @@ def roof_high(m, c):
     m.panel("trim", [(-s.xr + 2.4, yb + 1.5, z0 + 0.72), (s.xr - 2.4, yb + 1.5, z0 + 0.72), (x - 2.0, yt - 1.3, z0 + 2.45), (-x + 2.0, yt - 1.3, z0 + 2.45)], M.glass((44, 54, 64), 190), out=(0, 0.5, -1), name="high_window")
     m.panel("body", [(-x, yt, z0 + 3.4), (x, yt, z0 + 3.4), (x, yt + 0.4, z1), (-x, yt + 0.4, z1)], M.paint, out=(0, 1, 0), name="high_roof")
     m.panel("body", [(-s.xr, yb, z1), (s.xr, yb, z1), (x, yt + 0.4, z1), (-x, yt + 0.4, z1)], M.paint, out=(0, 0, 1), name="high_roof")
-    m.panel("trim", [(-x + 0.4, yt - 0.3, z0 + 3.6), (x - 0.4, yt - 0.3, z0 + 3.6), (x - 0.4, yt - 0.3, z1 - 0.2), (-x + 0.4, yt - 0.3, z1 - 0.2)], M.flat((150, 149, 146), 0.04, edged=False), out=(0, -1, 0), name="headliner")
+    m.panel("trim", [(-x + 0.4, yt - 0.3, z0 + 3.6), (x - 0.4, yt - 0.3, z0 + 3.6), (x - 0.4, yt - 0.3, z1 - 0.2), (-x + 0.4, yt - 0.3, z1 - 0.2)], hide(INSERT), out=(0, -1, 0), name="headliner")
     drip(m, c)
 
 
@@ -630,7 +632,9 @@ def skirts_rock(m, c):
 
 # ---------------------------------------------------------------- cages
 
-def cage(m, c, r, mat, full):
+def cage(m, c, r, mat, kind, pads=None, bone="body"):
+    """`kind`: "bar" (a hoop behind the seats), "half" (that, crossed, and a rail along each door), "full" (round the whole cabin) or
+    "rally" (with crossed bars in the doors, and gussets in the corners)."""
     s = c.size
     h = house(m, c)
     lo, hi, fl = s.belt, s.eave - 1.0, s.floor
@@ -638,34 +642,75 @@ def cage(m, c, r, mat, full):
     zb = c.rows[-1] + 4.6 if len(c.rows) < 3 else c.rows[1] + 4.0
     zb = min(zb, c.len - 1.2)
     zf = c.head[0] + 1.4
-    t = lambda a, b, rr=r: m.rod("trim", a, b, rr, mat, "roll_cage", square=False)
+    full = kind in ("full", "rally")
+
+    def t(a, b, rr=r, pad=None):
+        m.rod(bone, a, b, rr, mat, "roll_cage", square=False)
+        if pads is not None and pad:
+            a, b = np.array(a, float), np.array(b, float)
+            u, v = a + (b - a) * pad[0], a + (b - a) * pad[1]
+            m.rod("trim", tuple(u), tuple(v), rr + 0.42, pads, "cage_pad", square=False)
+
     for q in (-1, 1):
         t((q * xb, fl, zb), (q * xb, lo, zb))
-        t((q * xb, lo, zb), (q * xt, hi, zb))
-        t((q * xt, hi, zb), (q * xt, hi - 0.4, zf))
+        t((q * xb, lo, zb), (q * xt, hi, zb), pad=(0.25, 0.9))
+        if kind in ("bar",):
+            t((q * xt, hi, zb), (q * xt, hi - 0.4, zf))
         if full:
-            t((q * xt, hi - 0.4, zf), (q * xb, lo - 0.2, 2.2))
+            t((q * xt, hi, zb), (q * xt, hi - 0.4, zf), pad=(0.12, 0.88))
+            t((q * xt, hi - 0.4, zf), (q * xb, lo - 0.2, 2.2), pad=(0.15, 0.7))
             t((q * xb, lo - 0.2, 2.2), (q * xb, fl, 2.0))
             t((q * xb, fl + 1.0, 2.6), (q * xb, lo - 1.4, zb), r * 0.8)
             t((q * xb, lo - 2.4, 2.4), (q * xb, fl + 2.0, zb), r * 0.8)
-    t((-xt, hi, zb), (xt, hi, zb))
+        if kind == "half":
+            t((q * xb, fl + 4.6, zb), (q * xb, fl + 2.2, 3.4), r * 0.9, pad=(0.2, 0.8))
+            t((q * xb, fl + 2.2, 3.4), (q * xb, fl, 2.4), r * 0.9)
+    t((-xt, hi, zb), (xt, hi, zb), pad=(0.12, 0.88))
     t((-xb, lo - 0.6, zb), (xb, lo - 0.6, zb), r * 0.8)
     t((-xb, fl + 0.6, zb + 0.1), (xt, hi - 0.4, zb + 0.1), r * 0.8)
+    if kind in ("half", "rally"):
+        t((xb, fl + 0.6, zb - 0.1), (-xt, hi - 0.4, zb - 0.1), r * 0.8)
     if full:
-        t((-xt, hi - 0.4, zf), (xt, hi - 0.4, zf))
+        t((-xt, hi - 0.4, zf), (xt, hi - 0.4, zf), pad=(0.2, 0.8))
         for a, b in ((-1, 1), (1, -1)):
             t((a * xt, hi, zb), (b * xt, hi - 0.4, zf), r * 0.8)
-    else:
+    if kind == "rally":
+        plate = M.on(M.paint_edged, M.dots((24, 25, 28), [(0.5, 0.5)], 0.62))
+        t((-xb, lo - 1.0, 2.2), (xb, lo - 1.0, 2.2), r * 0.8)
+        for q in (-1, 1):
+            up = (q * (xt - 0.05), hi, zb)
+            m.panel("body", [up, (q * xt, hi - 0.1, zb - 3.4), (q * (xt + (xb - xt) * 0.22), hi - 2.8, zb)], plate, out=(-q, 0, 0), back=plate, name="gusset")
+            m.panel("body", [(q * xt, hi, zb - 0.1), (q * (xt - 3.2), hi, zb - 0.1), (q * (xt + (xb - xt) * 0.22), hi - 2.8, zb - 0.1)], plate, out=(0, 0, -1), back=plate, name="gusset")
+            m.panel("body", [(q * xt, hi - 0.4, zf), (q * (xt - 2.8), hi - 0.4, zf), (q * (xt + (xb - xt) * 0.18), hi - 2.4, zf - 1.0)], plate, out=(0, 0, 1), back=plate, name="gusset")
+            # A net across the window, for the arms.
+            m.panel("trim", [(q * (xb - 0.1), lo + 0.4, zb - 5.4), (q * (xb - 0.1), lo + 0.4, zb - 0.6), (q * (xt + 0.15), hi - 0.9, zb - 0.7), (q * (xt + 0.15), hi - 0.9, zb - 5.0)],
+                    M.mesh((20, 20, 22), (196, 34, 32), 1.0, cut=True), out=(-q, 0, 0), name="window_net")
+    if kind == "bar":
         for q in (-1, 1):
             m.rod("trim", (q * xt * 0.6, hi - 0.05, zb), (q * xt * 0.98, hi - 0.05, zb), r + 0.35, M.rubber, "cage_pad", square=False)
 
 
 def cage_bar(m, c):
-    cage(m, c, 0.45, M.flat((40, 41, 45), 0.05), False)
+    cage(m, c, 0.45, M.paint_edged, "bar")
+
+
+def cage_half(m, c):
+    """The hoop, crossed behind the seats, with a low rail along each door."""
+    cage(m, c, 0.45, M.paint_edged, "half")
 
 
 def cage_full(m, c):
-    cage(m, c, 0.45, M.flat((206, 40, 36), 0.05), True)
+    cage(m, c, 0.45, M.paint_edged, "full")
+
+
+def cage_rally(m, c):
+    """Everything braced to everything else, with drilled plates in its corners and a net at each window."""
+    cage(m, c, 0.5, M.paint_edged, "rally")
+
+
+def cage_show(m, c):
+    """Chromed, and padded wherever a head could meet it."""
+    cage(m, c, 0.42, M.chrome, "full", pads=hide(MAIN, puff=0.08, seam=[("b", 0.9)]), bone="trim")
 
 
 PARTS = {k: ("cabin", v) for k, v in dict(globals()).items() if k.split("_")[0] in ("windshield", "roof", "skirts", "cage") and "_" in k and callable(v) and k != "roof_skin"}

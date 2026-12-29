@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.CarWreck;
+import com.reiko.cars.client.interior.Cabin;
+import com.reiko.cars.client.interior.Needles;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.custom.Build;
@@ -105,6 +107,8 @@ final class CustomCarModel extends CarModel {
 
     private boolean litUp;
 
+    /** What moves on its gauges, on its dashboard and wherever else they are. */
+    private final Needles needles = new Needles();
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
     private Moves moves = Moves.STILL;
@@ -113,7 +117,7 @@ final class CustomCarModel extends CarModel {
     /** Where each of those is this frame, from where it's made: null in it if it's out of sight. (And whether that's been worked out yet.) */
     private final Map<Leaf, Matrix4f> open = new IdentityHashMap<>();
     /** From the model's blocks to the layout's pixels, and back. */
-    private static final Matrix4f TO_PIXELS = new Matrix4f().scale(16.0F).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -1.5F, 0.0F);
+    static final Matrix4f TO_PIXELS = new Matrix4f().scale(16.0F).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -1.5F, 0.0F);
     private static final Matrix4f TO_BLOCKS = TO_PIXELS.invertAffine(new Matrix4f());
 
     /**
@@ -222,6 +226,9 @@ final class CustomCarModel extends CarModel {
         }
         for (Piece piece : layout.pieces) {
             add(piece, sheets);
+            if (piece.slot == PartSlot.DASHBOARD || piece.slot == PartSlot.GAUGES) {
+                needles.add(layout, piece);
+            }
         }
         for (int corner = 0; corner < 4; corner++) {
             if (layout.needsStand(corner)) {
@@ -533,7 +540,8 @@ final class CustomCarModel extends CarModel {
                 if (paint) {
                     paint(faces, shine, poseStack.last(), consumer, light, overlay);
                 } else {
-                    write(faces, poseStack.last(), consumer, light, overlay, mover.slot == PartSlot.LIGHT_BAR && !lit ? UNLIT : -1);
+                    write(faces, poseStack.last(), consumer, mover.part.stat("lamp") > 0.0F ? LightTexture.FULL_BRIGHT : light, overlay,
+                            mover.slot == PartSlot.LIGHT_BAR && !lit ? UNLIT : -1);
                 }
             }
             poseStack.popPose();
@@ -813,6 +821,10 @@ final class CustomCarModel extends CarModel {
             renderSound(bright, poseStack, buffers.getBuffer(bright > 0.0F ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
                     bright > 0.0F ? LightTexture.FULL_BRIGHT : light, overlay);
         }
+        Cabin cabin = nearer && !needles.isEmpty() ? Cabin.of((CustomCar) car, partialTick) : null;
+        if (cabin != null) {
+            needles.draw(poseStack.last(), buffers, cabin, light, overlay);
+        }
         if (layout.build.has(PartSlot.UNDERGLOW) && near) {
             boolean on = ((CustomCar) car).isGlowing();
             renderGlow(on ? Underglow.of((CustomCar) car, partialTick) : null, poseStack,
@@ -833,6 +845,13 @@ final class CustomCarModel extends CarModel {
             float k = bright > 0.0F ? bright : 0.42F;
             return FastColor.ARGB32.color((int) (FastColor.ARGB32.red(color) * k), (int) (FastColor.ARGB32.green(color) * k), (int) (FastColor.ARGB32.blue(color) * k));
         });
+    }
+
+    /** Its gauges, for a picture of it. */
+    void renderNeedles(PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        if (!needles.isEmpty()) {
+            needles.draw(poseStack.last(), buffers, Needles.Reading.STILL, light, overlay);
+        }
     }
 
     /** Whether there's anything in it that {@link #renderSound} draws. */

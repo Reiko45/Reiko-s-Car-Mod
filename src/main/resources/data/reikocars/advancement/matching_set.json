@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:fresh_threads",
+  "display": {
+    "icon": {
+      "id": "reikocars:seat_tuck"
+    },
+    "title": {
+      "translate": "advancements.reikocars.matching_set.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.matching_set.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "matching_interior": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "matching_interior"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "matching_interior"
+    ]
+  ]
+}

@@ -1,14 +1,17 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.interior.Upholstery;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One part of a custom car: which kind it is, what it weighs in kilograms, what it's worth new in dollars (to each grade), and its
- * numbers, each by name. What the names mean is in {@code tools/custom/partslist.py}, which the game's list of parts is made from.
+ * numbers, each by name; and what it comes covered in, if any of it is. What the names mean is in {@code tools/custom/partslist.py}, which the game's list of parts is made from.
  */
-public record CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats) {
+public record CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats,
+        @Nullable Upholstery cover) {
     /** What one made to {@code grade} is worth new, in dollars. */
     public float value(Grade grade) {
         return values.get(grade.ordinal());
@@ -98,6 +101,11 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** What it's painted when it's new. */
     public int factoryColor() {
         return (int) stat("paint", Fitted.PRIMER);
+    }
+
+    /** Whether any of it's upholstered, and can be covered again. */
+    public boolean isCovered() {
+        return cover != null;
     }
 
     /** Whether what dye does to it is change the color of its light: underglow, and speakers that light up. */

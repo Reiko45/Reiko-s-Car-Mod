@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:lantern",
+      "count": 1
+    },
+    {
+      "item": "minecraft:chain",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:charm_lantern"
+  }
+}

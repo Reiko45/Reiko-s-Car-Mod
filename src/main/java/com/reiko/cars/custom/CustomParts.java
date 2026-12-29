@@ -35,7 +35,7 @@ public final class CustomParts {
             List<Float> values = new ArrayList<>();
             object.getAsJsonArray("value").forEach(value -> values.add(value.getAsFloat()));
             CustomPart part = new CustomPart(all.size(), object.get("id").getAsString(), PartKind.byId(object.get("kind").getAsString()),
-                    object.get("mass").getAsFloat(), List.copyOf(values), Map.copyOf(stats));
+                    object.get("mass").getAsFloat(), List.copyOf(values), Map.copyOf(stats), object.has("cover") ? cover(object.getAsJsonArray("cover")) : null);
             all.add(part);
             BY_ID.put(part.id(), part);
         }
@@ -48,6 +48,11 @@ public final class CustomParts {
     }
 
     private CustomParts() {
+    }
+
+    private static com.reiko.cars.interior.Upholstery cover(com.google.gson.JsonArray json) {
+        return new com.reiko.cars.interior.Upholstery(com.reiko.cars.interior.Fabric.byId(json.get(0).getAsString()), com.reiko.cars.interior.Stitch.byId(json.get(1).getAsString()),
+                json.get(2).getAsInt(), json.get(3).getAsInt(), json.get(4).getAsInt());
     }
 
     /** The part called {@code id}, or null if there's none. */

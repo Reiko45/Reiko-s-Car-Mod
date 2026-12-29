@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:wool",
+      "count": 2
+    },
+    {
+      "tag": "c:strings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:charm_dice"
+  }
+}

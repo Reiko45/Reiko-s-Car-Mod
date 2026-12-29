@@ -426,7 +426,8 @@ final class Bodywork {
                 }
                 float[] at = piece.raw(piece.mesh.middle(0), piece.mesh.middle(1), piece.mesh.middle(2));
                 if (kept(side, at[2])) {
-                    float foot = at[1] - (piece.mesh.max[1] - piece.mesh.min[1]) / 2.0F;
+                    // (What hangs from the mirror goes where that does, and all else by its foot.)
+                    float foot = slot == PartSlot.CHARM ? piece.at(1) : at[1] - (piece.mesh.max[1] - piece.mesh.min[1]) / 2.0F;
                     float[] to = {at[0], foot, at[2]};
                     bend(side, to);
                     out.add(piece.moved(to[0] - at[0], to[1] - foot, to[2] - at[2]));

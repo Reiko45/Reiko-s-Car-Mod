@@ -11,7 +11,8 @@ glass, rear pillars); and `move` and `move_paint` for the piece of it that moves
 What opens about a hinge is on `leaf_paint`, `leaf_trim` and `leaf_lights`, and what turns on that again on `tip_paint` and
 `tip_trim`: how they go is for com.reiko.cars.custom.Leaves to say. (`up_leaf_paint` and so on both open and are only there under a roof.)
 It's written as a little mesh and a texture of its own, assets/reikocars/custom/<part>/<variant>, which the game puts together
-into one model and one texture for each car (client/custom/CustomLook.java).
+into one model and one texture for each car (client/custom/CustomLook.java). What can be upholstered has another picture beside it,
+<variant>.cover.png, which says where on its panels each texel is: see covers.py.
 """
 import argparse
 import importlib
@@ -28,13 +29,14 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bike_dims as B  # noqa: E402
+import covers  # noqa: E402
 import custom_dims as D  # noqa: E402
 import kit  # noqa: E402
 import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -81,6 +83,9 @@ class Part(kit.Model):
                 block = self.tex[y:y + F.nv, x:x + F.nu]
                 if not (block[..., 3] > 0).any():
                     continue
+                mat = c.mat.get(name, c.mat.get("*")) if isinstance(c.mat, dict) else c.mat
+                cover = mat.cover(F) * (block[..., 3:] > 0) if hasattr(mat, "cover") else np.zeros(block.shape[:2] + (3,), np.uint8)
+                block = np.concatenate([block, cover], -1)
                 uv = np.array([[u2, v1], [u1, v1], [u1, v2], [u2, v2]], float) - [x, y]
                 k, flip = self._same(block, blocks, byshape)
                 if flip & 1:
@@ -101,11 +106,14 @@ class Part(kit.Model):
             if best is None or W * H < best[0] * best[1]:
                 best = (W, H, places)
         W, H, places = best
-        self.sheet = np.zeros((H, W, 4), np.uint8)
+        self.sheet, self.cover = np.zeros((H, W, 4), np.uint8), np.zeros((H, W, 3), np.uint8)
         for i, b in enumerate(blocks):
             x, y = places[i]
-            self.sheet[y:y + b.shape[0], x:x + b.shape[1]] = b
-        self.faces = [(bone, detail, p, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
+            self.sheet[y:y + b.shape[0], x:x + b.shape[1]] = b[..., :4]
+            self.cover[y:y + b.shape[0], x:x + b.shape[1]] = b[..., 4:]
+        # (What hangs from the mirror is made bigger than it is, so that there are texels enough for faces and spots.)
+        size = 0.68 if self.id.startswith("charm_") else 1.0
+        self.faces = [(bone, detail, p * size, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
         if self.bend is not None:
             self.faces = [(bone, detail, *piece) for bone, detail, p, n, uv in self.faces for piece in self._bent(p, n, uv)]
 
@@ -136,16 +144,18 @@ class Part(kit.Model):
             f = f[::-1] if flip & 2 else f
             for i, other in mine:
                 d = np.abs(f - other)
+                if d[..., 4:].any():
+                    continue  # (its cover's sewn another way)
                 if d[..., 3].max() < 9 and d[..., :3][other[..., 3] > 0].mean() < 5:
                     return i, flip
         blocks.append(block)
         mine.append((len(blocks) - 1, b))
         return len(blocks) - 1, 0
 
-    def picture(self):
-        """As a view.Mesh."""
+    def picture(self, cover=None):
+        """As a view.Mesh, in `cover` (what `covers.dress` takes), or in what it comes in."""
         m = view.Mesh()
-        m.tex = self.sheet
+        m.tex = covers.dress(self.sheet, self.cover, *(cover or factory(self.id))) if self.cover.any() else self.sheet
         for bone, _, p, n, uv in self.faces:
             m.pos.append(p)
             m.nrm.append(n)
@@ -157,9 +167,19 @@ class Part(kit.Model):
     def write(self, path):
         """The mesh: for each bone its name's number, whether it's small detail, and its faces: four corners in 1/128 pixels
         and texels (in 1/8s), and the way it faces. A bumper's ends with where its license plate goes: how high, how far back, how
-        wide and how tall."""
+        wide and how tall. What its gauges' needles go on is beside it, in <variant>.dials.json (custom_gauges.py)."""
         os.makedirs(os.path.dirname(path), exist_ok=True)
         kit.compact(Image.fromarray(self.sheet)).save(path + ".png", optimize=True)
+        if self.cover.any():
+            Image.fromarray(self.cover).save(path + ".cover.png", optimize=True)
+        elif os.path.exists(path + ".cover.png"):
+            os.remove(path + ".cover.png")
+        dials = path + ".dials.json"
+        if getattr(self, "dials", None):
+            json.dump([{k: [round(q, 3) for q in v] if isinstance(v, list) else round(v, 3) if isinstance(v, float) else v for k, v in d.items()} for d in self.dials],
+                      open(dials, "w"), separators=(",", ":"))
+        elif os.path.exists(dials):
+            os.remove(dials)
         groups = {}
         for bone, detail, p, n, uv in self.faces:
             groups.setdefault((BONES.index(bone), detail), []).append((p, n, uv))
@@ -175,6 +195,13 @@ class Part(kit.Model):
                 _, y, z = self.bend(np.array([[0, y, z]], float))[0]
             out.append(struct.pack(">4h", *(int(round(v * 128)) for v in (y, z, w, h))))
         open(path + ".mesh", "wb").write(b"".join(out))
+
+
+def factory(id):
+    """What a part comes covered in: tools/custom/partslist.py says."""
+    sys.path.insert(1, os.path.join(kit.ROOT, "tools/custom"))
+    import partslist
+    return partslist.cover(id)
 
 
 def books():
@@ -221,6 +248,9 @@ def make(id, kind, fn, variant, **k):
         fn(m) if arg is None else fn(m, arg)
     finally:
         shapes.SNUG = False
+    if m.bend is not None:
+        for d in getattr(m, "dials", ()):
+            d["at"] = [float(v) for v in m.bend(np.array([d["at"]]))[0]]
     return m.finish(**k)
 
 
