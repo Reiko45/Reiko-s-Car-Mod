@@ -74,7 +74,7 @@ public final class Headlights {
         if (beams || beacons || far > 0.0) {
             dark = isDark(level, BlockPos.containing(car.getX(), car.getY() + 0.6, car.getZ()), dark);
             // In rain, snow or a storm they light the road by day too.
-            boolean gloomy = (beams || far > 0.0) && CarsConfig.WEATHER_HEADLIGHTS.get() && com.reiko.cars.weather.RoadWeather.precipitation(car);
+            boolean gloomy = (beams || far > 0.0) && CarsConfig.WEATHER_HEADLIGHTS.get() && com.reiko.cars.weather.RoadWeather.wantsLights(car);
             // Smashed headlights light nothing; with one left, the road's dimmer.
             int working = car.condition().damage().workingHeadlights();
             if ((dark || gloomy) && beams && working > 0) {

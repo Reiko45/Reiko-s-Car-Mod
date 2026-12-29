@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "reikos_weather:volcanic_ash",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:desert_dust",
+      "required": false
+    }
+  ]
+}

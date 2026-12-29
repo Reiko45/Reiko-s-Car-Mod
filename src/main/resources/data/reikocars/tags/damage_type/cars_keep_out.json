@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "reikos_weather:hail",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:acid_rain",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:icicle",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:ball_lightning",
+      "required": false
+    }
+  ]
+}

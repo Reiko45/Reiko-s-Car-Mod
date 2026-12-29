@@ -3,6 +3,7 @@ package com.reiko.cars.climate;
 import com.reiko.cars.advancement.CarAdvancements;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.weather.Outside;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
@@ -130,9 +131,14 @@ public final class Coolant {
         return Component.translatable("climate.reikocars.coolant", Math.round(car.coolant() * 100.0F), Air.describeBoth(Mth.floor(freezesAt(car.antifreeze()))));
     }
 
+    /** Whether {@code air} is what a desert's like. */
+    static boolean isHot(float air) {
+        return air > (Outside.isShared() ? 26.0F : 28.0F);
+    }
+
     /** An engine's just overheated: {@code driver} finds out what the desert's like. */
     public static void boiledOver(CustomCar car, ServerPlayer driver) {
-        if (driver != null && car.climate().air() > 28.0F) {
+        if (driver != null && isHot(car.climate().air())) {
             CarAdvancements.award(driver, "boiled_over");
         }
     }

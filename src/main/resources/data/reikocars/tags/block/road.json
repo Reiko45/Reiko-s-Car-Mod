@@ -2,6 +2,10 @@
   "values": [
     "reikocars:asphalt",
     "reikocars:asphalt_slab",
-    "reikocars:asphalt_stairs"
+    "reikocars:asphalt_stairs",
+    {
+      "id": "reikos_weather:asphalt",
+      "required": false
+    }
   ]
 }

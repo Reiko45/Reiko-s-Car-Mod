@@ -1,6 +1,7 @@
 package com.reiko.cars.climate;
 
 import com.reiko.cars.client.CarsClientConfig;
+import com.reiko.cars.weather.Outside;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BiomeTags;
@@ -35,8 +36,12 @@ public final class Air {
         return BIOMES[BIOMES.length - 1][1];
     }
 
-    /** How warm it is at {@code pos}. */
+    /** How warm it is at {@code pos}: what another mod that does the weather says, if there's one. */
     public static float at(Level level, BlockPos pos) {
+        float shared = Outside.air(level, pos);
+        if (!Float.isNaN(shared)) {
+            return shared;
+        }
         if (level.dimensionType().ultraWarm()) {
             return 58.0F; // (the Nether)
         }

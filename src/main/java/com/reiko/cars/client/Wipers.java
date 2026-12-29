@@ -240,7 +240,7 @@ final class Wipers {
         boolean falling = RoadWeather.precipitation(car);
         BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
         boolean snow = falling && RoadWeather.snowingAt(car.level(), top);
-        boolean storm = falling && !snow && car.level().isThundering();
+        boolean storm = falling && !snow && RoadWeather.isStorming(car);
         boolean wiping = car.climate().isWiping();
         Glass glass = car.climate().glass();
         boolean squirting = glass.washing() && glass.fluid() > 0.0F && car.isEngineRunning();

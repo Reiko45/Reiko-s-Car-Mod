@@ -9,6 +9,34 @@
     "minecraft:soul_soil",
     "minecraft:podzol",
     "minecraft:mycelium",
-    "minecraft:rooted_dirt"
+    "minecraft:rooted_dirt",
+    {
+      "id": "reikos_weather:soft_mud",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:muddy_path",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:quicksand",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:quaking_mat",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:peat",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:tar",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:slush",
+      "required": false
+    }
   ]
 }

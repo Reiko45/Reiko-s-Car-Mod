@@ -7,7 +7,9 @@ import com.reiko.cars.climate.Glass.WiperSetting;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.tuning.Upgrades;
+import com.reiko.cars.weather.Outside;
 import com.reiko.cars.weather.RoadWeather;
+import com.reiko.cars.weather.Sky;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The weather, as one car has it: how warm it is out, and what that does to its tires; what's on its windows, which fog up with people
@@ -36,6 +39,9 @@ public final class CarClimate {
     private final CarEntity car;
     private float air = Air.MILD;
     private long airAt = Long.MIN_VALUE;
+    @Nullable
+    private Sky sky;
+    private long skyAt = Long.MIN_VALUE;
     // On the server:
     private float fog;
     private float frost;
@@ -76,6 +82,23 @@ public final class CarClimate {
         return air;
     }
 
+    /** What the sky's throwing at it besides the rain, or null when it's the game's own weather. */
+    @Nullable
+    public Sky sky() {
+        long now = car.level().getGameTime();
+        if (skyAt == Long.MIN_VALUE || now - skyAt >= 20 || now < skyAt) {
+            skyAt = now;
+            sky = Outside.sky(car.level(), BlockPos.containing(car.getX(), car.getY() + 1.0, car.getZ()));
+        }
+        return sky;
+    }
+
+    /** For trying things out: that's what it's like, until it's next looked at, {@code ticks} from now. */
+    public void setSky(@Nullable Sky is, int ticks) {
+        sky = is;
+        skyAt = car.level().getGameTime() - 20 + Math.min(20, ticks);
+    }
+
     /** For trying things out: the temperature's {@code degrees}, until it's next looked at, {@code ticks} from now. */
     public void setAir(float degrees, int ticks) {
         air = degrees;
@@ -103,7 +126,9 @@ public final class CarClimate {
 
     /** How many degrees hotter the air makes an engine that's working: nothing till it's hotter out than most places get. */
     public double heatsEngine(float bears) {
-        return Math.max(0.0, air() - 28.0F) * 1.8 * CarsConfig.get(CarsConfig.TEMPERATURE) * (1.0 - bears);
+        // (Another mod's deserts aren't as hot as this one's, for people's sake. Engines boil in them all the same.)
+        double over = !Outside.isShared() ? air() - 28.0 : (car.level().dimensionType().ultraWarm() ? Math.max(air(), 50.0F) : air()) - 23.0;
+        return Math.max(0.0, over) * 1.8 * CarsConfig.get(CarsConfig.TEMPERATURE) * (1.0 - bears);
     }
 
     /** Whether it's on ice nobody can see: on a bridge, in the cold, at night or in the wet. Patches of it. */
@@ -118,12 +143,16 @@ public final class CarClimate {
     /** Whether the road at {@code pos} would have it, were it cold enough: there's nothing under it to keep it warm, and it's dark, or wet. */
     static boolean isBlackIce(Level level, BlockPos pos) {
         BlockState road = level.getBlockState(pos);
-        if (road.isAir() || !level.isRaining() && Mth.cos(level.getTimeOfDay(1.0F) * Mth.TWO_PI) > 0.1F || level.getBrightness(LightLayer.SKY, pos.above()) < 12
+        if (road.isAir() || Mth.cos(level.getTimeOfDay(1.0F) * Mth.TWO_PI) > 0.1F && !Outside.falling(level, pos.above()) || level.getBrightness(LightLayer.SKY, pos.above()) < 12
                 || !isOpen(level, pos.below(2)) || !isOpen(level, pos.below()) && !isOpen(level, pos.below(3))) {
             return false;
         }
-        // Three blocks by three of it here, and none there.
-        long spot = Math.floorDiv(pos.getX(), 3) * 73_428_767L ^ Math.floorDiv(pos.getZ(), 3) * 912_931L;
+        return isPatch(pos.getX(), pos.getZ());
+    }
+
+    /** Three blocks by three of it here, and none there: about half of a bridge, and always the same places. */
+    public static boolean isPatch(int x, int z) {
+        long spot = Math.floorDiv(x, 3) * 73_428_767L ^ Math.floorDiv(z, 3) * 912_931L;
         spot = (spot ^ spot >>> 13) * 0x5BD1E995L;
         return ((spot ^ spot >>> 15) & 7) < 4;
     }
@@ -209,8 +238,9 @@ public final class CarClimate {
         float blows = doing == Climate.WARM ? unit.warms() * (unit.fan() ? 1.0F : 0.15F + 0.85F * warm) : 0.0F;
         float dries = doing == Climate.COOL && !unit.dry() ? unit.cools() : 0.0F;
         float airy = car.airy();
-        fog(out, falling, riders, blows, dries, airy);
-        frost(out, moved, running, blows * (unit.fan() ? 0.1F : 1.0F));
+        Sky sky = sky();
+        fog(out, falling || sky != null && sky.fog() > 0.5F && sky.grit() <= 0.0F && sky.ash() <= 0.0F, riders, blows, dries, airy);
+        frost(out, moved, running, blows * (unit.fan() ? 0.1F : 1.0F), sky == null ? 0.0F : sky.sleet());
         wipe(falling, running);
         driver();
     }
@@ -226,7 +256,9 @@ public final class CarClimate {
 
     private void cabin(float out, Climate doing, ClimateUnit unit, float warm) {
         boolean sun = out > 18.0F && car.level().isDay() && !car.level().isRaining() && car.level().canSeeSky(car.blockPosition().above(2));
-        float settles = out + (sun ? 8.0F : 1.0F) * (1.0F - car.airy());
+        // (Where the heat's something people can die of, they'll have wound the windows down.)
+        boolean theirs = Outside.warmsPeople();
+        float settles = out + (sun ? theirs ? 3.0F : 8.0F : 1.0F) * (1.0F - car.airy());
         if (doing == Climate.COOL) {
             boolean damp = unit.dry() && car.level().getBiome(car.blockPosition()).value().hasPrecipitation();
             settles = Mth.lerp(Math.min(1.0F, unit.cools() * (damp ? 0.15F : 0.9F)), settles, Math.min(settles, 20.0F));
@@ -236,7 +268,7 @@ public final class CarClimate {
         }
         cabin += (settles - cabin) * 0.03F;
         // Sitting in an oven's hard work.
-        if (cabin > 40.0F && car.hasCab() && car.tickCount % 40 < STEP && CarsConfig.get(CarsConfig.TEMPERATURE) > 0.0) {
+        if (cabin > 40.0F && !theirs && car.hasCab() && car.tickCount % 40 < STEP && CarsConfig.get(CarsConfig.TEMPERATURE) > 0.0) {
             for (Entity rider : car.getPassengers()) {
                 if (rider instanceof Player player && !player.getAbilities().invulnerable) {
                     player.causeFoodExhaustion(0.10F + 0.012F * (cabin - 40.0F));
@@ -257,13 +289,17 @@ public final class CarClimate {
         fog = Math.max(0.0F, fog - SECONDS * (0.16F * blows + 0.22F * dries + 0.10F * airy));
     }
 
-    private void frost(float out, double moved, boolean running, float blows) {
+    /** ({@code sleet} is rain that freezes where it lands, and that's on the windshield, driving or not.) */
+    private void frost(float out, double moved, boolean running, float blows, float sleet) {
         boolean open = car.level().getBrightness(LightLayer.SKY, BlockPos.containing(car.getX(), car.getY() + 1.0, car.getZ())) > 11;
         if (!running && moved < 0.01 && out <= 1.0F && open) {
             float most = Mth.clamp(0.45F - out * 0.09F, 0.0F, 1.0F);
             if (frost < most) {
                 frost = Math.min(most, frost + SECONDS * 0.006F * Mth.clamp(0.4F - out / 12.0F, 0.4F, 1.2F));
             }
+        }
+        if (sleet > 0.0F && open && out <= 3.0F) {
+            frost = Math.max(frost, Math.min(0.9F, frost + SECONDS * 0.03F * sleet));
         }
         float thaws = Math.max(0.0F, out - 1.0F) * 0.004F + (running ? 0.004F : 0.0F) + 0.055F * blows + (washing > 0 && fluid > 0.0F ? 0.03F : 0.0F);
         frost = Math.max(0.0F, frost - SECONDS * thaws);
@@ -334,7 +370,7 @@ public final class CarClimate {
             hottest = heat;
         } else if (hottest > 0.0F && heat < CustomCar.HOT) {
             hottest = 0.0F;
-            if (air() > 28.0F && custom.getControllingPassenger() instanceof ServerPlayer driver) {
+            if (Coolant.isHot(air()) && custom.getControllingPassenger() instanceof ServerPlayer driver) {
                 CarAdvancements.award(driver, "heater_trick");
             }
         }

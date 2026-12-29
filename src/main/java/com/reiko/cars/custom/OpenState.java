@@ -372,7 +372,7 @@ public final class OpenState implements Leaf.Openings {
                 ran = running;
             }
             dark = Headlights.isDark(car.level(), car.blockPosition().above(), dark);
-            moveLights(lights != null ? lights : running && (dark || RoadWeather.precipitation(car)));
+            moveLights(lights != null ? lights : running && (dark || RoadWeather.wantsLights(car)));
         }
         // (Smoothed out: what a driver's client says it did can come two ticks at a time.)
         pace += (blocks - pace) * 0.35;

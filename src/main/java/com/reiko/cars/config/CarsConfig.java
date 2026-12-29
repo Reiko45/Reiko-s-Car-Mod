@@ -120,6 +120,11 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue FOGGY_WINDOWS;
     public static final ModConfigSpec.BooleanValue BLACK_ICE;
     public static final ModConfigSpec.DoubleValue CHAIN_WEAR;
+    /** With Reiko's Terrain and Weather: whether cars go by it, and what its wind, its tornadoes and its hail do to them. */
+    public static final ModConfigSpec.BooleanValue TERRAIN_AND_WEATHER;
+    public static final ModConfigSpec.DoubleValue WIND;
+    public static final ModConfigSpec.DoubleValue TORNADOES;
+    public static final ModConfigSpec.DoubleValue HAIL_DENTS;
     public static final ModConfigSpec.DoubleValue DIRT_RATE;
     public static final ModConfigSpec.DoubleValue FILTHY_BODY_WEAR;
     public static final ModConfigSpec.DoubleValue DIRTY_TRADE_IN_CUT;
@@ -599,6 +604,20 @@ public final class CarsConfig {
         CHAIN_WEAR = builder
                 .comment("How fast tire chains wear out: 1 is normal, about 1,200 blocks on a bare road and 10,000 on snow. 0 and they never wear or snap.")
                 .defineInRange("chainWear", 1.0, 0.0, 10.0);
+        TERRAIN_AND_WEATHER = builder
+                .comment("With Reiko's Terrain and Weather installed, whether cars go by it: its seasons, temperature, snow and storms instead of the",
+                        "ones above, and its wind, hail and tornadoes. Off, each mod goes its own way.")
+                .define("terrainAndWeather", true);
+        WIND = builder
+                .comment("How hard a gale blows cars sideways, with Reiko's Terrain and Weather: tall and light ones most. 1 is normal, 0 turns it off.")
+                .defineInRange("wind", 1.0, 0.0, 5.0);
+        TORNADOES = builder
+                .comment("How strong its tornadoes are to a car. At 1 a car's dragged about by most, and an EF2 or EF3 picks it up; trucks and buses take",
+                        "more. 0 and they leave cars alone.")
+                .defineInRange("tornadoes", 1.0, 0.0, 5.0);
+        HAIL_DENTS = builder
+                .comment("How much its hail dents cars left out in it, and cracks their windows. 1 is normal, 0 turns it off.")
+                .defineInRange("hailDents", 1.0, 0.0, 10.0);
         builder.pop();
 
         builder.push("carWash");

@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.reiko.cars.mixin.weather",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TemperatureMixin",
+    "TornadoMixin",
+    "WeatherHazardsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

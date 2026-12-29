@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "reikos_weather:puddle",
+      "required": false
+    },
+    {
+      "id": "reikos_weather:meltwater_rill",
+      "required": false
+    }
+  ]
+}
