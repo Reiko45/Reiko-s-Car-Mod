@@ -1,0 +1,49 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.trailer.TrailerType;
+
+/**
+ * What to put a part on to show it by itself, on the Parts Bench, in JEI or in a machine: a middling sort of frame it goes on, with
+ * whatever it needs there, and which of its places to see it in.
+ */
+public record Showing(PartSlot slot, Layout layout) {
+    public static Showing of(CustomPart part) {
+        PartKind.Group group = part.kind().group;
+        PartSlot first = PartSlot.of(part.kind()).getFirst();
+        if (group == PartKind.Group.TRAILER) {
+            return new Showing(first, Layout.of(trailerFor(part), Build.EMPTY));
+        }
+        if (first.isInside()) {
+            return new Showing(first, Layout.of(FrameKind.of(CarType.MIDSIZE_FRAME), Build.EMPTY)); // (no frame takes those: they go in an engine)
+        }
+        FrameKind frame = FrameKind.of(part.isBike() ? CarType.CAFE_FRAME
+                : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
+        PartSlot slot = PartSlot.of(part.kind()).stream().filter(each -> frame.takes(each, part)).findFirst().orElseThrow();
+        // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
+        Build under = Build.EMPTY;
+        for (PartSlot need : frame.needs(slot)) {
+            String with = switch (need) {
+                case ENGINE -> part.isBike() ? "engine_parallel_twin" : "engine_v8";
+                case EXHAUST -> "exhaust_stock";
+                case STEERING_WHEEL -> part.isBike() ? "bars_street" : null;
+                case REAR_BODY -> part.isBike() ? "tail_classic" : null;
+                case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
+                default -> null;
+            };
+            under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
+        }
+        if (slot == PartSlot.DOOR_HINGES) {
+            for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
+                under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;
+            }
+        }
+        return new Showing(slot, Layout.of(frame, under));
+    }
+
+    /** A trailer to see {@code part} on: a short one if it's any use there. */
+    private static TrailerFrame trailerFor(CustomPart part) {
+        TrailerFrame tandem = TrailerFrame.of(TrailerType.TANDEM_TRAILER_FRAME);
+        return tandem.goesOn(part) ? tandem : TrailerFrame.of(TrailerType.GOOSENECK_TRAILER_FRAME);
+    }
+}

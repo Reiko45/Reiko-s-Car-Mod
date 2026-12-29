@@ -55,7 +55,7 @@ public final class MovingPartsGameTests {
     }
 
     /** Ready for the road. */
-    private static CustomCar ready(CustomCar car, Build build) {
+    static CustomCar ready(CustomCar car, Build build) {
         car.setBuild(build);
         car.setFuel(car.tankCapacity());
         car.setCharge(1.0F);
@@ -255,12 +255,24 @@ public final class MovingPartsGameTests {
             check(helper, open.has(Opens.WING) && !open.isOpen(Opens.WING), "down, standing still");
             drive(car, 0.5, 6);
             check(helper, !open.isOpen(Opens.WING), "and in town");
+            for (int i = 0; i < 4; i++) { // (two ticks' worth at once, as happens over a network)
+                drive(car, 0.0, 1);
+                drive(car, 1.0, 1);
+            }
+            check(helper, !open.isOpen(Opens.WING), "however unevenly it's heard from");
             drive(car, 0.95, 6);
             check(helper, open.isOpen(Opens.WING) && !open.isOpen(Opens.FLAP), "up at speed");
+            open.flap(driver, true);
+            drive(car, 0.9, 2);
+            check(helper, open.isOpen(Opens.FLAP), "on end, while the driver brakes");
+            open.flap(driver, false);
+            check(helper, !open.isOpen(Opens.FLAP), "and down again");
             drive(car, 0.6, 40);
             check(helper, open.isOpen(Opens.WING), "not down the moment it slows a little");
             drive(car, 0.1, 40);
             check(helper, !open.isOpen(Opens.WING), "down in town again");
+            open.flap(driver, true);
+            check(helper, !open.isOpen(Opens.FLAP), "it can't stand on end while it's down");
             open.key(driver, Opens.WING);
             check(helper, open.isWingHeld() && open.isOpen(Opens.WING), "up for good, if the driver likes");
             drive(car, 0.0, 40);

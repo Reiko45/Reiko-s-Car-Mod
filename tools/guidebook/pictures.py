@@ -107,6 +107,8 @@ CROPS = {
     'custom_worth': ('trade_04_trade_in', 430, 28, 854, 450),
     'parts_bench': ('bench_02_frames', 124, 14, 730, 466),
     'shifting': ('gearbox_midsize_frame_clutch_redline', 554, 200, 854, 480),  # -Pshowcase=gearbox, and suspension
+    'drift': ('drift_drive_160', 242, 82, 594, 434),  # -Pshowcase=drift
+    'doughnuts': ('drift_doughnuts_90', 140, 100, 640, 434),
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'engine_build': ('engine_03_crank_loose', 340, 100, 780, 338),  # -Pshowcase=engines, and dyno

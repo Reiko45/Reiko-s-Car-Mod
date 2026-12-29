@@ -21,6 +21,12 @@ ADVANCEMENTS = [
     ('cross_country', 'first_road_trip', 'reikocars:off_roader', 'Cross Country', 'Drive 10,000 blocks without getting out', 'trip', 10000,
      'challenge', 100),
 
+    # Drifting
+    ('sideways', 'root', 'reikocars:muscle_car', 'Sideways', 'Drift: steer, pull the handbrake, let it go and keep your foot down', 'sideways', 0, 'task', 0),
+    ('side_to_side', 'sideways', 'reikocars:sports_car', 'Side to Side', 'Swing from one side to the other five times in one drift', 'drift_links', 5, 'goal', 0),
+    ('drift_king', 'side_to_side', 'minecraft:golden_helmet', 'Drift King', 'Score 20,000 in one drift', 'drift', 20000, 'challenge', 100),
+    ('doughnuts', 'sideways', 'reikocars:tire_sport', 'Fresh Doughnuts', 'Spin a car round on the spot three times over', 'doughnuts', 0, 'task', 0),
+
     # Fuel
     ('fill_up', 'root', 'reikocars:gas_pump', "Fill 'Er Up", 'Fill up a car at a gas or diesel pump', 'fuel', 0, 'task', 0),
     ('plugged_in', 'fill_up', 'reikocars:charging_station', 'Plugged In', 'Charge an electric car at a charging station', 'charge', 0, 'task', 0),

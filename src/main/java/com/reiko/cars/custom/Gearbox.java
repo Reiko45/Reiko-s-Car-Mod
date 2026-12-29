@@ -83,6 +83,7 @@ public final class Gearbox {
     private int cranked;
     private int lugging;
     private int spinning;
+    private boolean kicked;
     private boolean overRevving;
     private boolean gasDown;
     private boolean inHand;
@@ -187,6 +188,11 @@ public final class Gearbox {
         return spinning > 0;
     }
 
+    /** Whether the clutch has just come out with the engine turning a good deal faster than the wheels: enough to break them loose, in a turn. */
+    public boolean isKicked() {
+        return kicked;
+    }
+
     public boolean isGasDown() {
         return gasDown;
     }
@@ -282,6 +288,7 @@ public final class Gearbox {
         double way = gear < 0 ? -1.0 : 1.0;
         boolean rolling = Math.abs(speed) > 1.0E-4;
         boolean pulls = feet.gas && on && isJoined() && revs < 1.0 && wheels < 1.0;
+        kicked = pulls && bite <= 1.0 / BITE + 1.0E-6 && revs > DUMP && revs - wheels > 0.2;
         if (pulls) {
             if (bite <= 1.0 / BITE + 1.0E-6 && Math.abs(speed) < 0.05 && revs > DUMP && car.traction < 2.0) {
                 spinning = 14;

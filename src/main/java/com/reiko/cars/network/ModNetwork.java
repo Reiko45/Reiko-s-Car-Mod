@@ -66,6 +66,7 @@ public final class ModNetwork {
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
+        registrar.playToServer(TiresPayload.TYPE, TiresPayload.STREAM_CODEC, ModNetwork::handleTires);
         registrar.playToServer(RepairActionPayload.TYPE, RepairActionPayload.STREAM_CODEC, ModNetwork::handleRepair);
         registrar.playToServer(MailActionPayload.TYPE, MailActionPayload.STREAM_CODEC, ModNetwork::handleMail);
         registrar.playToServer(FareActionPayload.TYPE, FareActionPayload.STREAM_CODEC, ModNetwork::handleFare);
@@ -150,6 +151,12 @@ public final class ModNetwork {
         }
         car.applyWearReport(player, Math.max(0.0F, payload.braked()), Math.max(0.0F, payload.skidded()), Math.max(0.0F, payload.impact()),
                 payload.angle());
+    }
+
+    private static void handleTires(TiresPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {
+            car.setTires(payload.tires());
+        }
     }
 
     private static void handleMeter(MeterActionPayload payload, IPayloadContext context) {
@@ -656,7 +663,8 @@ public final class ModNetwork {
                     }
                 }
             }
-            case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING -> {
+            case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING,
+                    CarActionPayload.FLAP_UP, CarActionPayload.FLAP_DOWN -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom) {
                     com.reiko.cars.custom.OpenState open = custom.openings();
                     switch (payload.action()) {
@@ -664,6 +672,7 @@ public final class ModNetwork {
                         case CarActionPayload.TOP -> open.key(player, com.reiko.cars.custom.Leaf.Opens.TOP);
                         case CarActionPayload.WING -> open.key(player, com.reiko.cars.custom.Leaf.Opens.WING);
                         case CarActionPayload.WINK -> open.wink(player);
+                        case CarActionPayload.FLAP_UP, CarActionPayload.FLAP_DOWN -> open.flap(player, payload.action() == CarActionPayload.FLAP_UP);
                         default -> open.key(player, com.reiko.cars.custom.Leaf.Opens.LIGHT_L);
                     }
                 }

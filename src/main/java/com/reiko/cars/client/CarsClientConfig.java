@@ -13,6 +13,9 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
+    public static final ModConfigSpec.BooleanValue SHOW_DRIFT_SCORE;
+    public static final ModConfigSpec.IntValue SKID_MARK_SECONDS;
+    public static final ModConfigSpec.BooleanValue DRIFT_CAMERA;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -32,6 +35,12 @@ public final class CarsClientConfig {
         PAINT_REFLECTIONS = builder.comment("Draw what shiny paint finishes mirror, and the glitter in them. Turn it off to go easier on a slow computer, or",
                         "if a shader pack doesn't draw them right: the colors still change with where you look from.")
                 .define("paintReflections", true);
+        SHOW_DRIFT_SCORE = builder.comment("Show the score over the middle of the screen while the car you're in is drifting.")
+                .define("showDriftScore", true);
+        DRIFT_CAMERA = builder.comment("Turn your view some of the way toward where the car's going, rather than where its nose points, while it's sliding.")
+                .define("driftCamera", true);
+        SKID_MARK_SECONDS = builder.comment("How long the marks sliding tires leave on the road stay there, in seconds; 0 for none at all.")
+                .defineInRange("skidMarkSeconds", 90, 0, 600);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -75,6 +84,18 @@ public final class CarsClientConfig {
 
     public static boolean showHud() {
         return !SPEC.isLoaded() || SHOW_HUD.get();
+    }
+
+    public static boolean showDriftScore() {
+        return !SPEC.isLoaded() || SHOW_DRIFT_SCORE.get();
+    }
+
+    public static int skidMarkSeconds() {
+        return SPEC.isLoaded() ? SKID_MARK_SECONDS.get() : 90;
+    }
+
+    public static boolean driftCamera() {
+        return !SPEC.isLoaded() || DRIFT_CAMERA.get();
     }
 
     public static boolean gpsOnMinimap() {

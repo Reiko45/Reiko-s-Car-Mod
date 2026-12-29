@@ -156,7 +156,11 @@ public final class CarHud implements LayeredDraw.Layer {
 
         // Speed
         CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();
-        int speed = (int) Math.round(Math.abs(car.displaySpeed()) * unit.perBlockPerTick);
+        // (Sideways, how fast it's going over the ground.)
+        double slip = Math.abs(car.slipAngle());
+        boolean sideways = slip > 10.0 && slip < 170.0;
+        double pace = sideways ? Math.max(car.groundSpeed(), Math.abs(car.displaySpeed())) : Math.abs(car.displaySpeed());
+        int speed = (int) Math.round(pace * unit.perBlockPerTick);
         String number = Integer.toString(speed);
         graphics.pose().pushPose();
         graphics.pose().translate(x + 6, y + 5, 0);
@@ -184,7 +188,7 @@ public final class CarHud implements LayeredDraw.Layer {
         if (unitX + font.width(unitLabel) < warningX - 2 || warning == null) {
             graphics.drawString(font, unitLabel, unitX, y + 12, 0xB0B0B0, false);
         }
-        if (car.displaySpeed() < -0.01 && !car.shiftsByHand()) {
+        if (car.displaySpeed() < -0.01 && !sideways && !car.shiftsByHand()) {
             graphics.drawString(font, "R", x + WIDTH - 12, y + 6, 0xFFD54F, false);
         }
         long meter = car.meterCents();

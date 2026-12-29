@@ -54,7 +54,7 @@ public final class DriversSeatGameTests {
     private static final Gearbox.Feet GAS_AND_CLUTCH = new Gearbox.Feet(true, false, false, true);
 
     /** A gearbox and how fast its car's going. */
-    private static final class Drive {
+    static final class Drive {
         final Gearbox box = new Gearbox();
         double speed;
         int ticks;
@@ -101,6 +101,17 @@ public final class DriversSeatGameTests {
             }
             return ticks;
         }
+    }
+
+    /** Gets {@code drive} going in {@code gear}, at {@code revs} of what the engine can do in it. */
+    static void rolling(Drive drive, int gear, double revs) {
+        for (int i = 0; i < 10 && drive.box.gear() < gear; i++) {
+            drive.go(CLUTCH, 3).shift(true).go(CLUTCH, 1);
+            drive.speed = drive.box.speedIn(drive.box.gear(), CAR.topGear()) * revs;
+        }
+        drive.go(CLUTCH, 1);
+        drive.speed = drive.box.speedIn(gear, CAR.topGear()) * revs;
+        drive.go(GAS, 5);
     }
 
     @GameTest(template = EMPTY)
