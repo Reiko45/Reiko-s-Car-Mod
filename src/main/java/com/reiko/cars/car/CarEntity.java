@@ -472,6 +472,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return type.hornPitch();
     }
 
+    /** Whether its headlights are where they light the road: not while they're hidden in the nose. */
+    protected boolean showsHeadlights() {
+        return true;
+    }
+
     /** Whether its riders sit in the open. */
     public boolean openTop() {
         return type.openTop();
@@ -1754,6 +1759,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     // ---- passengers ----
+
+    /** Which seat {@code rider}'s in, from 0 for the driver's, or -1 for none (as a trailer hasn't). */
+    public int seatOf(Entity rider) {
+        return riders().indexOf(rider);
+    }
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
     private List<Entity> riders() {

@@ -63,6 +63,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             };
         }
 
+        @Override
+        public float open(com.reiko.cars.custom.Leaf.Opens what) {
+            return car.openings().of(what, partialTick);
+        }
+
         /** (An amber one goes on and off.) */
         @Override
         public boolean isLit(PartSlot slot) {

@@ -26,6 +26,13 @@ meaning something to com.reiko.cars.custom.BuildStats:
   glow     underglow: 1 steady, 2 slow pulse, 3 running round the car, 4 rainbow, 5 brighter with speed
   flames   1 if it spits flames when the driver lifts off (exhaust tips)
 
+What opens, and how (com.reiko.cars.custom.OpenState and Leaves; the shapes are in tools/models/custom_moving.py):
+
+  swing    how doors go on a set of hinges, or hinges of a door's own: 1 scissor, 2 butterfly, 3 gullwing, 4 from the back edge
+  pops     1 for headlights in pods that tip up           shutters 1 for ones behind a shutter
+  folds    1 for a canvas top that folds away             flips    1 for one in one piece that turns over onto the deck
+  slides   1 for a sunroof                                active   1 for a wing that comes up at speed, and stands on end to brake
+
 What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
 
   speeds   gears a manual gearbox has     sequential   1 if it goes up and down one gear at a time, without the clutch
@@ -272,7 +279,8 @@ PARTS |= {
     "lights_square": ("Square Headlights", 4, "1 iron, 1 glass, 1 glowstone", dict(), "Sealed beams."),
     "lights_led": ("LED Headlights", 3, "1 iron, 1 glass, 1 quartz, 1 glowstone", dict(), "Thin bright strips."),
     "lights_slant": ("Slanted Headlights", 3, "1 iron, 1 glass, 1 glowstone", dict(), "A bit of a scowl."),
-    "lights_popup": ("Pop-Up Headlights", 6, "2 iron, 1 glass, 1 glowstone, 1 iron_gear", dict(), "Up when the engine's running."),
+    "lights_popup": ("Pop-Up Headlights", 6, "2 iron, 1 glass, 1 glowstone, 1 iron_gear", dict(pops=1), "Up when it's dark, down when it isn't, and a wink for whoever you like."),
+    "lights_shutter": ("Hidden Headlights", 7, "2 iron, 2 glass, 1 glowstone, 1 iron_gear", dict(shutters=1), "Two behind a shutter each. By day, there's nobody home."),
     "lights_rally": ("Rally Lights", 6, "2 iron, 2 glass, 2 glowstone", dict(), "Big yellow lamps with covers' clips still on."),
     "bumper_front_chrome": ("Chrome Front Bumper", 14, "5 iron", dict(armor=.08), "Heavy, shiny and square."),
     "bumper_front_smooth": ("Smooth Front Bumper", 8, "3 iron, 1 slime", dict(armor=.05), "Painted to match, or not."),
@@ -308,15 +316,21 @@ PARTS |= {
     "door_two_tone": ("Two-Tone Door", 17, "3 iron, 1 glass, 1 white", dict(), "A cream flash behind a chrome strip."),
     "door_tube": ("Tube Door", 5, "3 bars", dict(), "Three bars. Mind your elbow."),
     "door_armored": ("Armored Door", 46, "1 iron_block, 1 glass", dict(armor=.05), "Riveted plate and a slit to see through."),
-    "door_retro": ("Retro Door", 18, "4 iron, 1 glass", dict(), "Rounded, with an old chrome handle."),
+    "door_retro": ("Retro Door", 18, "4 iron, 1 glass", dict(swing=4), "Rounded, with an old chrome handle. The front ones hang on their back edge."),
+    "hinges_scissor": ("Scissor Door Hinges", 9, "4 iron, 1 iron_gear, 1 piston", dict(swing=1), "The doors go straight up on end. For low cars and tight garages."),
+    "hinges_butterfly": ("Butterfly Door Hinges", 9, "4 iron, 1 gold_gear, 1 piston", dict(swing=2), "The doors go out and up at once, like something about to fly."),
+    "hinges_gullwing": ("Gullwing Door Hinges", 12, "6 iron, 2 iron_gear, 1 piston", dict(swing=3), "Hinged along the edge of the roof, so it takes a closed one."),
+    "hinges_coach": ("Coach Door Hinges", 6, "4 iron, 2 nugget", dict(swing=4), "Hung on their back edge: both of two doors, or the back pair of four."),
     "roof_hard": ("Hard Top", 20, "5 iron", dict(armor=.03), "A plain steel roof."),
     "roof_carbon": ("Carbon Roof", 7, "2 iron, 6 coal", dict(armor=.02), "Takes weight off the top."),
     "roof_ribbed": ("Ribbed Roof", 21, "6 iron", dict(armor=.04), "Pressed with long ribs."),
-    "roof_sunroof": ("Sunroof", 24, "5 iron, 2 glass", dict(armor=.02), "A pane that slides."),
+    "roof_sunroof": ("Sunroof", 24, "5 iron, 2 glass", dict(armor=.02, slides=1), "A pane that slides."),
     "roof_glass": ("Glass Roof", 26, "2 iron, 6 glass", dict(), "Nothing but sky."),
     "roof_t_top": ("T-Top", 18, "4 iron, 3 glass", dict(), "Two panes and a bar between."),
     "roof_vinyl": ("Vinyl Top", 23, "5 iron, 2 leather", dict(armor=.03), "Padded, like a good chair."),
     "roof_soft": ("Soft Top", 11, "2 iron, 4 wool", dict(drag=.01), "Canvas over hoops."),
+    "roof_folding": ("Convertible Top", 19, "3 iron, 6 wool, 1 iron_gear, 1 piston", dict(drag=.01, folds=1), "Canvas, on a motor: up in the rain, down in the sun, and folded away behind the seats."),
+    "roof_flip": ("Flip-Over Roof", 24, "4 iron, 5 glass, 2 iron_gear, 1 piston", dict(armor=.01, flips=1), "One pane, which turns right over and lies down on the trunk. It takes a long one."),
     "roof_open": ("Folded Top", 9, "2 iron, 2 wool", dict(drag=.05), "The roof, put away."),
     "roof_targa": ("Targa Bar", 13, "4 iron, 1 glass", dict(drag=.04, armor=.04), "One bright hoop behind the seats."),
     "roof_high": ("High Roof", 34, "8 iron, 2 glass", dict(drag=.08, rows=1), "Stand up inside. A row more storage."),
@@ -353,6 +367,7 @@ PARTS |= {
     "spoiler_ducktail": ("Ducktail Spoiler", 5, "2 iron", dict(press=.035), "Kicks up at the back."),
     "spoiler_wing": ("Wing", 7, "3 iron", dict(press=.05, drag=.01), "On two legs."),
     "spoiler_gt": ("GT Wing", 8, "3 iron, 4 coal, 1 gold", dict(press=.09, drag=.03), "Carbon, on swan-neck stands, and very serious."),
+    "spoiler_active": ("Active Wing", 11, "3 iron, 2 iron_gear, 2 redstone", dict(press=.07, active=1), "Comes up out of the trunk as you speed up, and stands on end when you brake hard."),
     "spoiler_whale": ("Whale Tail", 9, "4 iron", dict(press=.05, drag=.01), "A shelf with a rubber edge."),
     "spoiler_box": ("Box Wing", 10, "5 iron", dict(press=.07, drag=.03), "Two planes and side plates."),
     "mirror_door": ("Door Mirrors", 2, "1 iron, 1 glass", dict(), "Painted shells."),
@@ -611,7 +626,7 @@ KINDS = {
     "steering": ("steering", "Steering"), "suspension": ("suspension", "Suspension"), "sway_bar": ("sway_bar", "Sway Bars"),
     "brake": ("brake", "Brakes"), "rim": ("rim", "Wheels"), "tire": ("tire", "Tires"), "front": ("front", "Front Ends"), "grille": ("grille", "Grilles"),
     "lights": ("headlights", "Headlights"), "bumper_front": ("front_bumper", "Front Bumpers"), "hood": ("hood", "Hoods"),
-    "fenders": ("fenders", "Fenders"), "windshield": ("windshield", "Windshields and Windows"), "door": ("door", "Doors"), "roof": ("roof", "Roofs"),
+    "fenders": ("fenders", "Fenders"), "windshield": ("windshield", "Windshields and Windows"), "door": ("door", "Doors"), "hinges": ("door_hinges", "Door Hinges"), "roof": ("roof", "Roofs"),
     "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "taillights": ("taillights", "Taillights"),
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),

@@ -65,7 +65,7 @@ public final class Headlights {
         countdown = UPDATE_EVERY;
         Level level = car.level();
         boolean on = CarsConfig.REAL_HEADLIGHTS.get();
-        boolean beams = on && car.isEngineRunning() && !car.isPassenger();
+        boolean beams = on && car.isEngineRunning() && !car.isPassenger() && car.showsHeadlights();
         boolean amber = on && car.flashesAmber();
         boolean beacons = on && car.sirenOn() || amber;
         double far = on && !car.isPassenger() ? car.longBeam() : 0.0;

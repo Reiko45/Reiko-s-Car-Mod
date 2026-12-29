@@ -6,7 +6,9 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Gearbox;
+import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.Stance;
+import com.reiko.cars.network.CarActionPayload;
 import com.reiko.cars.network.GearboxPayload;
 import com.reiko.cars.network.StancePayload;
 import java.util.List;
@@ -25,18 +27,24 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What there is to do at the wheel of a custom car besides driving it: shifting, for one with a manual gearbox, and raising, dropping,
- * leaning and bouncing one on air suspension or hydraulics.
+ * What there is to do at the wheel of a custom car besides driving it: shifting, for one with a manual gearbox, raising, dropping,
+ * leaning and bouncing one on air suspension or hydraulics, and opening what opens on it.
  */
 public final class DriverControls {
     /** Where these keys do anything: at the wheel of a car that has what they work, so they can be other things everywhere else. */
     private enum AtTheWheel implements IKeyConflictContext {
-        GEARS, SUSPENSION;
+        GEARS, SUSPENSION, TOP, LIGHTS, WING;
 
         @Override
         public boolean isActive() {
             CustomCar car = driving(Minecraft.getInstance());
-            return car != null && Minecraft.getInstance().screen == null && (this == GEARS ? car.stats().gears > 0 : car.stance().moves());
+            return car != null && Minecraft.getInstance().screen == null && switch (this) {
+                case GEARS -> car.stats().gears > 0;
+                case SUSPENSION -> car.stance().moves();
+                case TOP -> car.openings().has(Leaf.Opens.TOP);
+                case LIGHTS -> car.openings().has(Leaf.Opens.LIGHT_L);
+                case WING -> car.openings().has(Leaf.Opens.WING);
+            };
         }
 
         @Override
@@ -45,13 +53,34 @@ public final class DriverControls {
         }
     }
 
+    /** Where the door key does anything: in a custom car with a door by you, or looking at something on one that opens. */
+    private static final IKeyConflictContext BY_A_DOOR = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            Minecraft minecraft = Minecraft.getInstance();
+            return minecraft.screen == null && minecraft.player != null
+                    && (minecraft.player.getVehicle() instanceof CustomCar car ? !car.carType().isBike() : HandTools.opens(minecraft) != null);
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other instanceof AtTheWheel;
+        }
+    };
+
     public static final KeyMapping SHIFT_UP = key("shift_up", InputConstants.KEY_X, AtTheWheel.GEARS);
     public static final KeyMapping SHIFT_DOWN = key("shift_down", InputConstants.KEY_Z, AtTheWheel.GEARS);
     public static final KeyMapping CLUTCH = key("clutch", InputConstants.KEY_C, AtTheWheel.GEARS);
     public static final KeyMapping SHIFTING = key("shifting", InputConstants.KEY_J, AtTheWheel.GEARS);
     public static final KeyMapping SUSPENSION = key("suspension", InputConstants.KEY_V, AtTheWheel.SUSPENSION);
     public static final KeyMapping BOUNCE = key("bounce", InputConstants.KEY_B, AtTheWheel.SUSPENSION);
-    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE);
+    public static final KeyMapping DOOR = key("door", InputConstants.KEY_O, BY_A_DOOR);
+    public static final KeyMapping TOP = key("top", InputConstants.KEY_U, AtTheWheel.TOP);
+    public static final KeyMapping POP_UPS = key("pop_ups", InputConstants.KEY_Y, AtTheWheel.LIGHTS);
+    public static final KeyMapping WING = key("wing", InputConstants.KEY_N, AtTheWheel.WING);
+    public static final List<KeyMapping> KEYS = List.of(SHIFT_UP, SHIFT_DOWN, CLUTCH, SHIFTING, SUSPENSION, BOUNCE, DOOR, TOP, POP_UPS, WING);
+    /** Held this long (in ticks), the headlights' key winks one of them at somebody instead. */
+    private static final int WINKS = 7;
 
     /** What the server was last told about the car we're driving. */
     @Nullable
@@ -64,6 +93,8 @@ public final class DriverControls {
     /** How long a direction's been held at the switches, and whether that was for a hop instead. */
     private static int leaning;
     private static boolean hopping;
+    /** How long the headlights' key's been down. */
+    private static int winking;
 
     private DriverControls() {
     }
@@ -81,6 +112,9 @@ public final class DriverControls {
     // ---- every tick, before the car's ----
 
     public static void tick(Minecraft minecraft) {
+        while (DOOR.consumeClick()) {
+            HandTools.open(minecraft);
+        }
         CustomCar car = driving(minecraft);
         if (car == null) {
             told = null;
@@ -94,6 +128,31 @@ public final class DriverControls {
         }
         shift(minecraft, car);
         work(minecraft, car);
+        open();
+    }
+
+    /** The top's switch, the wing's and the headlights': tapped, those go up or down, and held, one winks. */
+    private static void open() {
+        while (TOP.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.TOP));
+        }
+        while (WING.consumeClick()) {
+            PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.WING));
+        }
+        boolean tapped = POP_UPS.consumeClick();
+        while (POP_UPS.consumeClick()) {
+            // (one at a time)
+        }
+        if (POP_UPS.isDown()) {
+            if (++winking == WINKS) {
+                PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.WINK));
+            }
+        } else {
+            if (tapped || winking > 0 && winking < WINKS) {
+                PacketDistributor.sendToServer(new CarActionPayload(CarActionPayload.LIGHTS));
+            }
+            winking = 0;
+        }
     }
 
     private static void shift(Minecraft minecraft, CustomCar car) {
