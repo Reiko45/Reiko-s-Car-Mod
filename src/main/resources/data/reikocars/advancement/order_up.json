@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:counter_awning"
+    },
+    "title": {
+      "translate": "advancements.reikocars.order_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.order_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "food_truck": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "food_truck"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "food_truck"
+    ]
+  ]
+}

@@ -102,8 +102,10 @@ public final class CamperClient {
         float reach = sleeper.getEyeHeight(net.minecraft.world.entity.Pose.STANDING) - 0.1F;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(feet.x * reach, 0.0, feet.z * reach);
+        float length = bed.camper().bedLength();
+        pose.translate(feet.x * reach * length, 0.0, feet.z * reach * length);
         pose.mulPose(Axis.YP.rotation((float) Math.atan2(-feet.z, feet.x)));
+        pose.scale(length, length, length);
         TURNED.add(sleeper.getId());
     }
 

@@ -246,6 +246,9 @@ public final class Layout {
             List<Piece> on = pieces(slot, build.get(slot));
             pieces.addAll(slot == PartSlot.SEATS && halves == null && covered && !frame.bike ? Bodywork.seated(frame, on) : on);
         }
+        if (Room.isLivedIn(build)) { // (the seats in the back have gone)
+            pieces.removeIf(piece -> piece.slot == PartSlot.SEATS && Room.isGone(frame, build, middle(piece)[2]));
+        }
         this.pieces = List.copyOf(pieces);
         this.leaves = new Leaves(this);
     }
@@ -425,7 +428,7 @@ public final class Layout {
                 Place at = frame.places(slot.id()).getFirst();
                 if (onRoof()) {
                     // Up at the back edge of the roof, there being no trunk.
-                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, frame.roof - at.y(), frame.tail - 1.8F - at.z()));
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, Room.roof(frame, build) - at.y(), frame.tail - 1.8F - at.z()));
                 } else {
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, onDeck(), 0));
                 }
@@ -439,9 +442,15 @@ public final class Layout {
                 }
             }
             case ROOF_EXTRA -> {
-                float up = build.has(PartSlot.ROOF, "roof_high") ? 5.6F : 0.0F;
-                for (Place place : frame.places(slot.id())) {
+                float up = build.has(PartSlot.ROOF, "roof_high") && !Room.isBox(build) ? 5.6F : 0.0F;
+                List<Place> over = Room.overhead(frame, build, part);
+                for (Place place : over == null ? frame.places(slot.id()) : over) {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
+                }
+            }
+            case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> {
+                for (Place place : Room.places(frame, build, slot.id())) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
                 }
             }
             case ROLLERS -> {
@@ -473,7 +482,7 @@ public final class Layout {
             }
             case JET -> {
                 Place at = frame.places(slot.id()).getFirst();
-                float up = part.stat("axis") + (onRoof() ? frame.roof - at.y() + 0.2F : onDeck());
+                float up = part.stat("axis") + (onRoof() ? Room.roof(frame, build) - at.y() + 0.2F : onDeck());
                 float back = onRoof() ? -3.0F : 0.0F;
                 float apart = part.stat("pair");
                 if (apart > 0.0F) {
@@ -533,7 +542,7 @@ public final class Layout {
 
     /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */
     private boolean onRoof() {
-        return build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel");
+        return build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel") || Room.isBox(build);
     }
 
     /** How far under the deck taillights are, on everything with sides that high. */
@@ -551,8 +560,8 @@ public final class Layout {
 
     /** The same, on a car that's been cut about. */
     private List<Piece> joined(PartSlot slot, Fitted fitted) {
-        List<Piece> ahead = halves[0].pieces(slot, fitted);
         List<Piece> behind = halves[1].pieces(slot, fitted);
+        List<Piece> ahead = slot == PartSlot.ROOF_EXTRA && Room.overhead(halves[1].frame, build, fitted.part()) != null ? List.of() : halves[0].pieces(slot, fitted);
         List<Piece> out = frame.bodywork.join(slot, fitted.part(), ahead, behind);
         if (slot.kind != PartKind.PLOW && slot.kind != PartKind.TOW_GEAR) {
             return out;
@@ -686,9 +695,9 @@ public final class Layout {
         return roof != null && roof.isConvertible();
     }
 
-    /** Whether {@code piece}'s face {@code face} isn't there at all on this car: a window frame, or a rear pillar, with no roof over it. */
+    /** Whether {@code piece}'s face {@code face} isn't there at all on this car: a window frame, or a rear pillar, with no roof over it; or a bit of its side where there's a counter. */
     public boolean hides(Piece piece, int face) {
-        return !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
+        return piece.mesh.isPlug(face) && build.has(PartSlot.COUNTER) || !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
     }
 
     /** Works out where corner {@code corner} of {@code piece}'s face {@code face} is, into {@code out}. */

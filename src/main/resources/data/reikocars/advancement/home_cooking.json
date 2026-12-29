@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:van_life",
+  "display": {
+    "icon": {
+      "id": "reikocars:kitchen_galley"
+    },
+    "title": {
+      "translate": "advancements.reikocars.home_cooking.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.home_cooking.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "home_cooking": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "home_cooking"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "home_cooking"
+    ]
+  ]
+}

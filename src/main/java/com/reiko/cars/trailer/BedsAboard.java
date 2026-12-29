@@ -15,6 +15,11 @@ public interface BedsAboard {
     /** The way the sleeper in bed {@code bed}'s feet point, flat. */
     Vec3 feetWay(int bed);
 
+    /** How long somebody lying in it looks, out of how long they are: less in a bed that's shorter than they are. */
+    default float bedLength() {
+        return 1.0F;
+    }
+
     /** On the ground outside its door: where sleepers get up, and their spawn point. */
     Vec3 bedDoor();
 

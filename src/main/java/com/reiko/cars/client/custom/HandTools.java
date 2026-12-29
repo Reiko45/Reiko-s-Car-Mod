@@ -97,7 +97,7 @@ public final class HandTools {
 
     /** What a bare hand works. */
     private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.SLEEPER,
-            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL);
+            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.BED, PartSlot.KITCHEN, PartSlot.CUPBOARDS, PartSlot.NOOK, PartSlot.COUNTER, PartSlot.MENU_BOARD, PartSlot.AWNING);
 
     /** (There's nothing to do to a headache rack.) */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
@@ -329,6 +329,9 @@ public final class HandTools {
         // (A mirror's on its door, and the hinges are what the door hangs on.)
         CustomPart part = opening.build().part(nearest.slot());
         com.reiko.cars.custom.Leaf.Opens door = com.reiko.cars.custom.Leaf.Opens.door(nearest.slot());
+        if (nearest.slot() == PartSlot.REAR_BODY) {
+            return opening.openings().hasBackDoor() ? nearest : null;
+        }
         return part != null && com.reiko.cars.custom.OpenState.opens(part) && (door == null || opening.openings().has(door)) ? nearest : null;
     }
 
@@ -359,8 +362,31 @@ public final class HandTools {
             case FUSE_BOX, SWITCH_PANEL -> List.of(Component.translatable("custom.reikocars.panel.wiring"));
             case SUBWOOFER -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
             case SLEEPER -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
+            case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> home(truck, slot);
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
+        };
+    }
+
+    /** The same for what's in a home, or on the side of a food truck. */
+    private static List<Component> home(CustomCar car, PartSlot slot) {
+        com.reiko.cars.home.Home home = car.home();
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean staff = player == null || home.isStaff(player);
+        if (home.isServing() && !staff) {
+            return List.of(Component.translatable("custom.reikocars.panel.buy"));
+        }
+        return switch (slot) {
+            case BED -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
+            case KITCHEN -> List.of(Component.translatable("custom.reikocars.panel.cook"));
+            case CUPBOARDS -> List.of(Component.translatable("custom.reikocars.panel.cupboards"));
+            case MENU_BOARD -> List.of(Component.translatable("custom.reikocars.panel.prices"));
+            case COUNTER -> !home.isServing() ? List.of(Component.translatable("custom.reikocars.panel.open_up"))
+                    : List.of(Component.translatable("custom.reikocars.panel.prices"), Component.translatable("custom.reikocars.panel.shut_up"));
+            case AWNING -> !home.isCamped() ? List.of(Component.translatable("custom.reikocars.panel.awning_out"))
+                    : List.of(Component.translatable("custom.reikocars.panel.sit"), Component.translatable("custom.reikocars.panel.awning_in"));
+            default -> List.of(Component.translatable(car.build().part(slot).stat("crafts") > 0.0F ? "custom.reikocars.panel.craft"
+                    : car.build().part(slot).stat("sits") > 0.0F ? "custom.reikocars.panel.booth" : "custom.reikocars.panel.warm"));
         };
     }
 

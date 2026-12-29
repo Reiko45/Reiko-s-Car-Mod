@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 18
+    },
+    {
+      "item": "minecraft:campfire",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:kitchen_smoker"
+  }
+}

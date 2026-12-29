@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "item": "minecraft:hay_block",
+      "count": 1
+    },
+    {
+      "tag": "c:dyes/red",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_pizza"
+  }
+}

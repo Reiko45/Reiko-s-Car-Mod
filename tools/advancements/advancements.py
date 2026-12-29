@@ -114,6 +114,13 @@ ADVANCEMENTS = [
     ('next_town_over', 'eighteen_wheels', 'reikocars:roofext_train_horns', 'The Next Town Over', 'Blow a train horn from behind the wheel', 'train_horn', 0, 'task', 0),
     ('all_aboard', 'some_assembly', 'reikocars:school_bus_frame', 'All Aboard', 'Open the doors at a bus stop, in a bus you put together', 'own_bus', 0, 'goal', 0),
 
+    # Campers and food trucks
+    ('van_life', 'some_assembly', 'reikocars:bed_platform', 'Van Life', 'Spend the night in a camper you put together', 'van_life', 0, 'task', 0),
+    ('happy_campers', 'van_life', 'reikocars:awning_canvas', 'Happy Campers', 'Roll out an awning beside a custom camper', 'camped', 0, 'task', 0),
+    ('home_cooking', 'van_life', 'reikocars:kitchen_galley', 'Home Cooking', 'Cook something in the back of a custom camper or food truck', 'home_cooking', 0, 'task', 0),
+    ('order_up', 'some_assembly', 'reikocars:counter_awning', 'Order Up', 'Open a food truck, with something on its menu', 'food_truck', 0, 'task', 0),
+    ('first_dollar', 'order_up', 'reikocars:burger', 'The First Dollar', 'Sell something from your food truck, to a player or a villager', 'first_sale', 0, 'goal', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

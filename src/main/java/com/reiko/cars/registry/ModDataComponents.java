@@ -134,6 +134,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.wiring.Wiring>> WIRING = COMPONENTS.registerComponentType("wiring",
             builder -> builder.persistent(com.reiko.cars.wiring.Wiring.CODEC).networkSynchronized(com.reiko.cars.wiring.Wiring.STREAM_CODEC).cacheEncoding());
 
+    /** What a picked-up food truck sells, and for how much. Missing means nothing. */
+    public static final Supplier<DataComponentType<net.minecraft.world.item.component.CustomData>> FOOD_MENU = COMPONENTS.registerComponentType("food_menu",
+            builder -> builder.persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC));
+
     /** How a custom car's part has been adjusted, in steps from how it came (see {@link com.reiko.cars.custom.Dial}). */
     public static final Supplier<DataComponentType<Integer>> SETTING = COMPONENTS.registerComponentType("setting",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

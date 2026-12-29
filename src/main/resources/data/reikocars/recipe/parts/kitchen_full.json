@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 10
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 10
+    },
+    {
+      "item": "minecraft:furnace",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 6
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:kitchen_full"
+  }
+}

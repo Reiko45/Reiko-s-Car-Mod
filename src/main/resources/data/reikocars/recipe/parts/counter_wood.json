@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 7
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 8
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:counter_wood"
+  }
+}

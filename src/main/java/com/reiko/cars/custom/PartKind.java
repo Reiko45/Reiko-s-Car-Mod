@@ -110,11 +110,19 @@ public enum PartKind {
     // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
     SHIFTER(Group.INTERIOR, 2, false),
     GAUGES(Group.INTERIOR, 2, false),
-    CHARM(Group.INTERIOR, 0, false);
+    CHARM(Group.INTERIOR, 0, false),
+    // What makes a home of a van, or a shop: see the home package.
+    BED(Group.CAMPER, 4, false),
+    KITCHEN(Group.CAMPER, 4, false),
+    CUPBOARDS(Group.CAMPER, 4, false),
+    NOOK(Group.CAMPER, 4, false),
+    COUNTER(Group.CAMPER, 4, false),
+    MENU_BOARD(Group.CAMPER, 2, false),
+    AWNING(Group.CAMPER, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
-        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING,
+        FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, CAMPER,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY;
 
@@ -154,7 +162,8 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM;
+                && this != SHIFTER && this != GAUGES && this != CHARM
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
     }
 
     static PartKind byId(String id) {

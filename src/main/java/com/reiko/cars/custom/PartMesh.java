@@ -55,8 +55,10 @@ public final class PartMesh {
     public final float[] uvs;
     /** Which bone each face is on, by its number in the file. */
     private final byte[] bones;
-    /** Whether each face is small enough to leave out from far away. */
-    private final boolean[] details;
+    /** Whether each face is small enough to leave out from far away ({@link #DETAIL}), or is only there without a counter ({@link #PLUG}). */
+    private final byte[] flags;
+    private static final int DETAIL = 1;
+    private static final int PLUG = 2;
     /** Its smallest and largest x, y and z. */
     public final float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
     public final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -76,22 +78,22 @@ public final class PartMesh {
         float[] normals = new float[0];
         float[] uvs = new float[0];
         byte[] bones = new byte[0];
-        boolean[] details = new boolean[0];
+        byte[] flags = new byte[0];
         int faces = 0;
         boolean painted = false;
         for (int group = 0; group < groups; group++) {
             byte bone = in.readByte();
-            boolean detail = in.readBoolean();
+            byte flag = in.readByte();
             int count = in.readUnsignedShort();
             corners = java.util.Arrays.copyOf(corners, (faces + count) * 12);
             normals = java.util.Arrays.copyOf(normals, (faces + count) * 3);
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
-            details = java.util.Arrays.copyOf(details, faces + count);
+            flags = java.util.Arrays.copyOf(flags, faces + count);
             painted |= BONES[bone] == BODY || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !OWN_COLORS.contains(part);
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
-                details[face] = detail;
+                flags[face] = flag;
                 for (int i = 0; i < 12; i++) {
                     float at = in.readShort() / 128.0F;
                     corners[face * 12 + i] = at;
@@ -112,7 +114,7 @@ public final class PartMesh {
         this.normals = normals;
         this.uvs = uvs;
         this.bones = bones;
-        this.details = details;
+        this.flags = flags;
         this.painted = painted;
         ByteBuffer rest = ByteBuffer.wrap(in.readAllBytes());
         this.plate = rest.remaining() < 8 ? null
@@ -130,7 +132,7 @@ public final class PartMesh {
         this.normals = java.util.Arrays.copyOf(made.normals, faces * 3);
         this.uvs = java.util.Arrays.copyOf(made.uvs, faces * 8);
         this.bones = java.util.Arrays.copyOf(made.bones, faces);
-        this.details = java.util.Arrays.copyOf(made.details, faces);
+        this.flags = java.util.Arrays.copyOf(made.flags, faces);
         this.painted = like.painted;
         this.plate = plate;
         for (int i = 0; i < corners.length; i++) {
@@ -147,7 +149,7 @@ public final class PartMesh {
         private float[] normals;
         private float[] uvs;
         private byte[] bones;
-        private boolean[] details;
+        private byte[] flags;
         private int corner;
 
         Maker(PartMesh like) {
@@ -157,7 +159,7 @@ public final class PartMesh {
             normals = new float[room * 3];
             uvs = new float[room * 8];
             bones = new byte[room];
-            details = new boolean[room];
+            flags = new byte[room];
         }
 
         void corner(float[] at, float u, float v) {
@@ -167,7 +169,7 @@ public final class PartMesh {
                 normals = java.util.Arrays.copyOf(normals, room * 3);
                 uvs = java.util.Arrays.copyOf(uvs, room * 8);
                 bones = java.util.Arrays.copyOf(bones, room);
-                details = java.util.Arrays.copyOf(details, room);
+                flags = java.util.Arrays.copyOf(flags, room);
             }
             System.arraycopy(at, 0, corners, faces * 12 + corner * 3, 3);
             uvs[faces * 8 + corner * 2] = u;
@@ -179,7 +181,7 @@ public final class PartMesh {
         void face(PartMesh of, int face, float x, float y, float z) {
             corner = 0;
             bones[faces] = of.bones[face];
-            details[faces] = of.details[face];
+            flags[faces] = of.flags[face];
             // The way it looks now, by its corners, unless it's too thin to say.
             int i = faces * 12;
             float ax = corners[i + 6] - corners[i];
@@ -258,7 +260,12 @@ public final class PartMesh {
     }
 
     public boolean isDetail(int face) {
-        return details[face];
+        return (flags[face] & DETAIL) != 0;
+    }
+
+    /** Whether face {@code face} is a bit of a body's side that's cut out of it where a counter goes. */
+    public boolean isPlug(int face) {
+        return (flags[face] & PLUG) != 0;
     }
 
     /** The middle of it, along x, y or z. */

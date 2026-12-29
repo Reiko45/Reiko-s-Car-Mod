@@ -60,7 +60,8 @@ public final class BenchSeatEntity extends Entity {
     /** Whether the camper whose chair this is still has its camp set up. */
     private boolean campNear() {
         return !level().getEntitiesOfClass(com.reiko.cars.trailer.TrailerEntity.class, getBoundingBox().inflate(4.0),
-                com.reiko.cars.trailer.TrailerEntity::campOut).isEmpty();
+                com.reiko.cars.trailer.TrailerEntity::campOut).isEmpty()
+                || !level().getEntitiesOfClass(com.reiko.cars.custom.CustomCar.class, getBoundingBox().inflate(4.0), car -> car.home().isCamped()).isEmpty();
     }
 
     @Override

@@ -124,6 +124,8 @@ final class Leaves {
                     first.put(piece, new Leaf[] {new Leaf(Opens.STOP_ARM, null, false,
                             (open, pose) -> Leaf.turn(pose, hinge, -88.0F * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F))});
                 }
+                case COUNTER -> hatch(piece);
+                case AWNING -> awning(piece);
                 case AMPLIFIER -> {
                     if (lid != null && piece.mesh.model.equals("under")) {
                         whole.put(piece, lid);
@@ -569,6 +571,44 @@ final class Leaves {
 
     /** How far a subwoofer's cones come out, in pixels. */
     private static final float THROW = 0.55F;
+
+    // ---- counters and awnings ----
+
+    /** What shuts a counter's made shut: it swings up from its top edge till it's a roof over whoever's buying, or a shutter goes up into its box. */
+    private void hatch(Piece piece) {
+        float[][] box = bounds(piece, 1);
+        if (box == null) {
+            return;
+        }
+        float[] hinge = {box[0][0], box[1][1], 0.0F};
+        first.put(piece, new Leaf[] {new Leaf(Opens.HATCH, null, false, piece.fitted.part().stat("shutter") > 0.0F
+                ? (open, pose) -> pose.translate(0.0F, hinge[1], 0.0F).scale(1.0F, 1.0F - 0.95F * Leaf.ease(open, 0.0F, 1.0F), 1.0F).translate(0.0F, -hinge[1], 0.0F)
+                : (open, pose) -> Leaf.turn(pose, hinge, LIFTS_TO * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 0.0F, 1.0F))});
+    }
+
+    /** How far a counter's hatch swings, in degrees: not quite level, so the rain runs off. */
+    private static final float LIFTS_TO = 82.0F;
+
+    /** An awning's made all the way out: it rolls back to the wall. What stands under it, on the ground, comes out after it, and is put away before. */
+    private void awning(Piece piece) {
+        float[][] cloth = bounds(piece, 1);
+        if (cloth == null) {
+            return;
+        }
+        float wall = cloth[1][0];
+        first.put(piece, new Leaf[] {new Leaf(Opens.AWNING, null, false, (open, pose) ->
+                pose.translate(wall, 0.0F, 0.0F).scale(0.02F + 0.98F * Leaf.ease(open, 0.0F, 0.7F), 1.0F, 1.0F).translate(-wall, 0.0F, 0.0F))});
+        float[][] camp = bounds(piece, 2);
+        if (camp != null) {
+            float z = (camp[0][2] + camp[1][2]) / 2.0F;
+            float x = (camp[0][0] + camp[1][0]) / 2.0F;
+            float up = layout.rise(z);
+            second.put(piece, new Leaf(Opens.AWNING, null, false, (open, pose) -> {
+                float t = Math.max(0.002F, Leaf.ease(open, 0.5F, 1.0F));
+                pose.translate(x + (wall - x) * (1.0F - t), 0.0F, z).scale(t).translate(-x, -up, -z);
+            }));
+        }
+    }
 
     // ---- wings ----
 

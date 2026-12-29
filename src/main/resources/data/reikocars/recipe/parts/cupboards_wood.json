@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:planks",
+      "count": 12
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bamboo",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:cupboards_wood"
+  }
+}

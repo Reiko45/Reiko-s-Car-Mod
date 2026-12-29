@@ -298,6 +298,8 @@ public final class ReikoCarsClient {
         event.register(ModMenus.RADIO.get(), RadioScreen::new);
         event.register(ModMenus.INSURANCE.get(), InsuranceScreen::new);
         event.register(ModMenus.ICE_CREAM.get(), IceCreamScreen::new);
+        event.register(ModMenus.HOME.get(), com.reiko.cars.client.home.HomeScreen::new);
+        event.register(ModMenus.FOOD_TRUCK.get(), com.reiko.cars.client.home.CounterScreen::new);
         event.register(ModMenus.GARAGE.get(), GarageScreen::new);
         event.register(ModMenus.PAVER.get(), PaverScreen::new);
         event.register(ModMenus.PARKING.get(), ParkingScreen::new);

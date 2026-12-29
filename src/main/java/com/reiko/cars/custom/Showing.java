@@ -21,6 +21,9 @@ public record Showing(PartSlot slot, Layout layout) {
                 : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD ? CarType.PICKUP_FRAME
                 : part.stat("bus") > 0.0F || part.kind() == PartKind.STOP_ARM ? CarType.SCHOOL_BUS_FRAME
                 : part.stat("rig") > 0.0F ? CarType.LONG_NOSE_FRAME : CarType.MIDSIZE_FRAME);
+        if (group == PartKind.Group.CAMPER || part.stat("box") > 0.0F) {
+            return home(part, first);
+        }
         PartSlot slot = PartSlot.of(part.kind()).stream().filter(each -> frame.takes(each, part)).findFirst().orElseThrow();
         // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
         Build under = Build.EMPTY;
@@ -42,6 +45,13 @@ public record Showing(PartSlot slot, Layout layout) {
             }
         }
         return new Showing(slot, Layout.of(frame, under));
+    }
+
+    /** What goes in a home, in the sort that has the most room for it. */
+    private static Showing home(CustomPart part, PartSlot slot) {
+        boolean bus = part.kind() == PartKind.NOOK;
+        Build under = slot == PartSlot.REAR_BODY ? Build.EMPTY : Build.EMPTY.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get(bus ? "rear_school" : "rear_panel")));
+        return new Showing(slot, Layout.of(FrameKind.of(bus ? CarType.SCHOOL_BUS_FRAME : slot == PartSlot.REAR_BODY ? CarType.HAULER_FRAME : CarType.VAN_FRAME), under));
     }
 
     /** A trailer to see {@code part} on: a short one if it's any use there. */

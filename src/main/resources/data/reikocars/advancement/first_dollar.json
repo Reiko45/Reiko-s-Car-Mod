@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:order_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:burger"
+    },
+    "title": {
+      "translate": "advancements.reikocars.first_dollar.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.first_dollar.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "first_sale": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "first_sale"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "first_sale"
+    ]
+  ]
+}

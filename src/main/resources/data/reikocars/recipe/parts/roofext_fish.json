@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:bones",
+      "count": 1
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:roofext_fish"
+  }
+}

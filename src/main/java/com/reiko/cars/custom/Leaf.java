@@ -21,7 +21,9 @@ public final class Leaf {
         /** The trunk of a car whose sound system's being shown off, with the subwoofer coming up out of it; and how far out its cones are. */
         TRUNK, CONES,
         /** A bus's stop arm: out while people get on and off. */
-        STOP_ARM;
+        STOP_ARM,
+        /** What shuts a counter, up while it's open for business; and an awning, out while it's camped. See the home package. */
+        HATCH, AWNING;
 
         public static final Opens[] ALL = values();
 

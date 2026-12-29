@@ -55,7 +55,10 @@ final class CustomCarModel extends CarModel {
     private static final int SOUND = PartMesh.GLOW + 1;
     /** Lamps that flash, on what warns people: the left ones and the right ones take turns, or on a stop arm the top one and the bottom one. */
     private static final int FLASH = SOUND + 1;
-    private static final int PASSES = FLASH + 2;
+    /** Lamps that are on while a food truck's open, and those in the back that are on whenever there's somebody about. */
+    private static final int SHOP = FLASH + 2;
+    private static final int HOME = SHOP + 1;
+    private static final int PASSES = HOME + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -63,6 +66,8 @@ final class CustomCarModel extends CarModel {
     private static final List<CustomLook.Finish> RUSTY_PAINT = List.of(CustomLook.Finish.FADED, CustomLook.Finish.RUST);
     /** Underglow that's switched off: pale glass. */
     private static final int OFF = 0x8A9096;
+    /** And any other lamp that's off. */
+    private static final int UNLIT_LAMP = 0xFFB8B4AC;
     /** A light bar's lamps, switched off. */
     private static final int UNLIT = 0xFF6E747B;
 
@@ -109,6 +114,7 @@ final class CustomCarModel extends CarModel {
 
     private boolean litUp;
     private boolean flashes;
+    private boolean homely;
     /** The sign that says where it's going, if it has one. */
     @Nullable
     private SignText sign;
@@ -389,7 +395,8 @@ final class CustomCarModel extends CarModel {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     litUp |= as == SOUND;
-                    flashes |= as >= FLASH;
+                    flashes |= as == FLASH || as == FLASH + 1;
+                    homely |= as >= SHOP;
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
@@ -400,8 +407,11 @@ final class CustomCarModel extends CarModel {
 
     /** What the lamp that {@code piece}'s face {@code face} is part of is drawn with: the rest of the lights, or one or the other lot that flash. */
     private int lamp(Piece piece, int face) {
+        if (piece.slot != null && piece.slot.isHome()) {
+            return piece.slot == PartSlot.COUNTER || piece.slot == PartSlot.MENU_BOARD ? SHOP : HOME;
+        }
         float warns = piece.fitted == null ? 0.0F : piece.fitted.part().stat("warns") + piece.fitted.part().stat("beacons");
-        boolean says = piece.fitted != null && piece.fitted.part().stat("sign") > 0.0F;
+        boolean says = piece.slot == PartSlot.CAB_LIGHTS && piece.fitted != null && piece.fitted.part().stat("sign") > 0.0F;
         if (warns <= 0.0F && !says) {
             return PartMesh.LIGHTS;
         }
@@ -902,6 +912,16 @@ final class CustomCarModel extends CarModel {
             float bright = com.reiko.cars.client.Boom.light((CustomCar) car, partialTick);
             renderSound(bright, poseStack, buffers.getBuffer(bright > 0.0F ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
                     bright > 0.0F ? LightTexture.FULL_BRIGHT : light, overlay);
+        }
+        if (homely && near) {
+            com.reiko.cars.home.Home home = ((CustomCar) car).home();
+            boolean open = home.isServing();
+            boolean about = open || home.isCamped() || home.isCooking() || !((CustomCar) car).sleepers().isEmpty();
+            for (int lamps = SHOP; lamps <= HOME; lamps++) {
+                boolean on = lamps == SHOP ? open : about;
+                pass(lamps, poseStack, buffers.getBuffer(on ? RenderType.entityTranslucentEmissive(texture) : RenderType.entityCutoutNoCull(texture)),
+                        on ? LightTexture.FULL_BRIGHT : light, overlay, on ? -1 : UNLIT_LAMP);
+            }
         }
         Cabin cabin = nearer && !needles.isEmpty() ? Cabin.of((CustomCar) car, partialTick) : null;
         if (cabin != null) {

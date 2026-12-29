@@ -168,7 +168,7 @@ final class Bodywork {
             return form.half() == Half.WHOLE && !com.reiko.cars.wild.Tracks.joined(front, 0.0F, rear, 0.0F).isEmpty();
         }
         if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER
-                || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA) {
+                || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA || slot.isHome()) {
             return behind && rear.has(slot);
         }
         if (slot == PartSlot.CAB_LIGHTS) {
@@ -371,7 +371,7 @@ final class Bodywork {
     private static boolean bends(@Nullable PartSlot slot) {
         return slot == null || slot.kind.group == PartKind.Group.EXTERIOR && slot != PartSlot.ROOF_EXTRA && slot != PartSlot.MIRRORS && slot != PartSlot.SPOILER && slot != PartSlot.STOP_ARM
                 || slot == PartSlot.ROLL_CAGE || slot == PartSlot.EXHAUST || slot == PartSlot.DRIVETRAIN || slot == PartSlot.UNDERGLOW
-                || slot == PartSlot.HULL;
+                || slot == PartSlot.HULL || slot.isHome();
     }
 
     /** What there is of a part that would be {@code ahead} on the front half's frame, and {@code behind} on the back one's. */
@@ -394,7 +394,7 @@ final class Bodywork {
                 behind.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, rearShift)));
                 return out;
             }
-            if (slot == PartSlot.ROOF_EXTRA) {
+            if (slot == PartSlot.ROOF_EXTRA && !ahead.isEmpty()) { // (with none of it ahead, it's over the room in the back, and goes where that does)
                 for (Piece piece : ahead) {
                     float[] at = overhead(0.0F, front.roof, piece.at(2));
                     out.add(piece.moved(0.0F, at[1] - front.roof, at[2] - piece.at(2)));

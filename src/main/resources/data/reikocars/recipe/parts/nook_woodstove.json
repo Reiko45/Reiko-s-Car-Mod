@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 14
+    },
+    {
+      "item": "minecraft:brick",
+      "count": 6
+    },
+    {
+      "item": "minecraft:campfire",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:nook_woodstove"
+  }
+}

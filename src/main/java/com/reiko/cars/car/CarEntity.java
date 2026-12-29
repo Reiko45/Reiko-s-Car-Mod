@@ -312,7 +312,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         super(entityType, level);
         this.type = type;
         this.blocksBuilding = true;
-        this.bed = new SimpleContainer((type.isCustom() ? 6 : Math.max(1, type.storageRows)) * 9) {
+        this.bed = new SimpleContainer((type.isCustom() ? com.reiko.cars.custom.BuildStats.MOST_ROWS : Math.max(1, type.storageRows)) * 9) {
             @Override
             public boolean stillValid(Player player) {
                 return CarEntity.this.isAlive() && player.distanceToSqr(CarEntity.this) < 64.0;
@@ -2059,7 +2059,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
-    private void openBed(ServerPlayer player) {
+    /** Shows them what's kept in it. */
+    protected void openBed(ServerPlayer player) {
         Component title = Component.translatable(storageKey());
         int rows = storageRows();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> chest(id, inventory, bed, rows), title));
@@ -2153,7 +2154,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
-    private List<Entity> riders() {
+    protected final List<Entity> riders() {
         return getPassengers().stream().filter(passenger -> !(passenger instanceof TrailerEntity) && !(passenger instanceof CarEntity)).toList();
     }
 
@@ -2314,12 +2315,18 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             passenger.setYHeadRot(passenger.getYRot());
             return;
         }
-        passenger.setYBodyRot(getYRot());
-        float relative = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float ahead = getYRot() + seatTurn(passenger);
+        passenger.setYBodyRot(ahead);
+        float relative = Mth.wrapDegrees(passenger.getYRot() - ahead);
         float clamped = Mth.clamp(relative, -120.0F, 120.0F);
         passenger.yRotO += clamped - relative;
         passenger.setYRot(passenger.getYRot() + clamped - relative);
         passenger.setYHeadRot(passenger.getYRot());
+    }
+
+    /** How far round from the way the car's facing {@code passenger}'s seat is, in degrees. */
+    protected float seatTurn(Entity passenger) {
+        return 0.0F;
     }
 
     @Override

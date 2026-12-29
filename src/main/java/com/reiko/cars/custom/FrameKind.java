@@ -505,6 +505,8 @@ public final class FrameKind {
             case ENGINE, TRAILER -> false;
             case ADDONS -> !places(slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
+            // (If there's room behind for it with some rear body or other on.)
+            case CAMPER -> !places(slot.id()).isEmpty() || !places(slot.id() + "_box").isEmpty();
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)
             case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;
@@ -546,6 +548,9 @@ public final class FrameKind {
         }
         if (part.stat("bunk") > 0.0F && sleeper <= 0.0F) {
             return Component.translatable("custom.reikocars.no_room_for_sleeper", part.displayName());
+        }
+        if (part.stat("box") > 0.0F && places("home_front_box").isEmpty()) {
+            return Component.translatable("custom.reikocars.no_room_for_box", part.displayName());
         }
         return null;
     }
