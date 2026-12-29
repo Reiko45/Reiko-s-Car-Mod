@@ -199,6 +199,13 @@ CROPS = {
     'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
     'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),
     'machine_signed': ('shop_07_part', 330, 243, 812, 480),
+    'own_rim': ('wheels_foundry_3mesh', 95, 48, 375, 292),  # -Pshowcase=wheels:foundry,press,mount,balance,cars -PwindowSize=854x480
+    'pour_rim': ('wheels_foundry_5pouring', 115, 52, 450, 352),
+    'own_tire': ('wheels_press_3paws', 98, 50, 492, 345),
+    'cure_tire': ('wheels_press_4curing', 115, 60, 460, 350),
+    'tire_machine': ('wheels_mount_7air_good', 186, 25, 566, 405),
+    'wheel_balancer': ('wheels_balance_5top', 262, 125, 562, 425),
+    'own_wheels': ('wheels_car_sport_frame_close', 190, 10, 620, 360),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

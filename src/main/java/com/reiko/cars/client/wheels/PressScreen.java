@@ -53,6 +53,8 @@ public final class PressScreen extends WheelScreen<TireDesign> {
     private Button sign;
     private final java.util.List<Button> tools = new java.util.ArrayList<>();
     private static boolean signed = true;
+    /** Whether whoever's here has drawn on one yet: till then they're told how. */
+    private static boolean drawn;
     /** Whether what's drawn on one half's drawn on the other too. */
     private static int mirror = 1;
     private final Deque<TreadPattern> undo = new ArrayDeque<>();
@@ -234,6 +236,7 @@ public final class PressScreen extends WheelScreen<TireDesign> {
         if (phase == Phase.DRAWING && button <= 1) {
             drawing = button == 1;
             if (drawAt(mouseX, mouseY, true)) {
+                drawn = true;
                 return true;
             }
             drawing = null;
@@ -345,6 +348,9 @@ public final class PressScreen extends WheelScreen<TireDesign> {
         int column = (WIDTH - 8 - VIEW_X) / 2;
         if (y >= 0 && y < 4 && x >= 0 && x < column * 2) {
             graphics.renderTooltip(font, font.split(Component.translatable("gui.reikocars.wheels.bar." + BARS[y * 2 + x / (column + 1)] + ".hint"), 180), mouseX, mouseY);
+        }
+        if (!drawn && mouseX >= leftPos + GRID_X && mouseX < leftPos + GRID_X + GRID && mouseY >= topPos + GRID_Y && mouseY < topPos + GRID_Y + GRID) {
+            graphics.renderTooltip(font, font.split(Component.translatable("gui.reikocars.wheels.draw.hint"), 180), mouseX, mouseY);
         }
     }
 

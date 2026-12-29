@@ -100,6 +100,7 @@ final class WheelShowcase {
     }
 
     private static void snap(int time, String name) {
+        at(time - 4, mc -> DevShowcase.hover(mc, 1.0, 1.0));
         at(time - 1, mc -> {
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(false);
@@ -258,8 +259,10 @@ final class WheelShowcase {
         before(t, MACHINE, 0.8, 0.5, 1.5);
         hold(t, ItemStack.EMPTY);
         at(t, mc -> server(mc, player -> {
+            player.getInventory().clearContent();
             put(player.serverLevel(), MACHINE, net.minecraft.world.level.block.Blocks.AIR);
             put(player.serverLevel(), MACHINE, ModBlocks.TIRE_MACHINE.get());
+            player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
         }));
         snap(t + 12, "mount_1empty");
         hold(t + 13, CustomPartItem.fresh(part(STAR)));
@@ -282,8 +285,10 @@ final class WheelShowcase {
         DevShowcase.showHand = true;
         at(t, mc -> server(mc, player -> {
             player.setGameMode(GameType.SURVIVAL);
+            player.getInventory().clearContent();
             put(player.serverLevel(), BALANCER, net.minecraft.world.level.block.Blocks.AIR);
             put(player.serverLevel(), BALANCER, ModBlocks.WHEEL_BALANCER.get());
+            player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
         }));
         before(t, BALANCER, 0.95, 0.35, 1.7);
         hold(t, Mounting.wheel(CustomPartItem.fresh(part(MESH)), CustomPartItem.fresh(part(GRIPPY.withSize(Size.BIG))), 45));

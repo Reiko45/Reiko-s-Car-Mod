@@ -1,0 +1,44 @@
+{
+  "name": "Rims of Your Own",
+  "icon": "reikocars:wheel_foundry",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Wheel Foundry$() you draw up a rim, and then you cast it. There are 9 kinds of $(l)spokes$(), from stars to moon discs, and you pick how many, how thick, how deep they sit and how they curve, the lip, the cap, the metal and the finish.$(br2)Drag the wheel to turn it, and see it with a tire on or bare."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wheel_foundry"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_rim.png"
+      ],
+      "border": true,
+      "text": "Ten thin spokes in gold: pretty, heavy, and not very tough."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Metals:$() magnesium's the lightest, and a light rim gets a car rolling sooner. Steel's heavy and tough. Gold is soft, and shows off.$(li)More and thicker spokes are $(l)tougher$().$(li)A $(l)Beadlock$() lip holds a tire that's run soft, off the road.$(li)$(l)Fan$() spokes cool the brakes.$(li)The $(l)size$() has to be the tire's, too. Ordinary tires go on Standard."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Casting it:$() hold $(k:key.attack) for the burner till the heat's in the green, and press $(l)Start Pouring$(). Then tip the ladle with the mouse, up and down: keep the light on the green band, which wants more metal for the wide parts of the mold than for the thin ones.$(br2)Stop when it's full. Too fast, too slow, too hot, too cold: it all shows."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/pour_rim.png"
+      ],
+      "border": true,
+      "text": "Halfway up the spokes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "What comes out is a rough casting. Take it to $(l:custom/machine_shop)the Machine Shop$(/l): turn it on the Lathe, mill the spokes and drill the holes, and sign it. The pouring counts for as much as a step there.$(br2)$(l)Copy$() gives you a code for the rim, to keep or give away; $(l)Paste$() draws up somebody else's."
+    }
+  ]
+}

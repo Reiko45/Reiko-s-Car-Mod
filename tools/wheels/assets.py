@@ -32,7 +32,7 @@ WORDS = [
     ("machining.reikocars.lug_holes", "Drill the lug holes"),
     ("part_stat.reikocars.wears", "%s%% wear"),
     ("part_stat.reikocars.tough", "Toughness: %s of 100"),
-    ("part_stat.reikocars.rolls", "%s%% quicker to get rolling"),
+    ("part_stat.reikocars.rolls", "Getting rolling: %s%%"),
     ("wheels.reikocars.shaking", "The steering wheel shakes at this speed: a wheel needs balancing"),
     ("wheels.reikocars.knocked", "That knocked a wheel out of balance"),
     ("part_stat.reikocars.tire_size", "Fits rims of size: %s"),
@@ -238,6 +238,7 @@ WORDS = [
     ("gui.reikocars.wheels.tool.undo", "Undo"),
     ("gui.reikocars.wheels.tool.undo.hint", "Takes back the last thing you drew"),
     ("gui.reikocars.wheels.bar.dry", "Dry"),
+    ("gui.reikocars.wheels.draw.hint", "Draw the tread here: left-click cuts a groove, right-click fills it in again"),
     ("gui.reikocars.wheels.bar.dry.hint", "Grip on a dry road: plenty of rubber on the ground, not much groove. The white mark is an ordinary tire"),
     ("gui.reikocars.wheels.bar.wet", "Wet"),
     ("gui.reikocars.wheels.bar.wet.hint", "Grip in the rain: grooves that let the water out, along the tire and to its sides"),
@@ -282,6 +283,8 @@ WORDS = [
     ("jei.reikocars.about.tire_press", "Draw your own tread, square by square, or start from one of 13. What you draw decides how the tire grips in the dry, the wet, snow, mud and sand, and how long it lasts. Pick the rubber and what's written on the side, and cure it with steam."),
     ("jei.reikocars.about.tire_machine", "Puts a tire on a rim. Right-click with a rim, then with a tire, and hold right-click to work it over the edge. Hold again to put air in: both beads pop into place, and it wants 32 to 38 psi. Past 52 it bursts! A wheel put on it comes apart again."),
     ("jei.reikocars.about.wheel_balancer", "Right-click with a wheel and spin it: it says how many grams it's out, and where. Turn the wheel by hand till the mark is at the top, tap Wheel Weights on there, and spin it again. A wheel that's out shakes the car at speed, grips a little less and wears its tire faster."),
+    ("jei.reikocars.about.rim_handmade", "A rim of somebody's own design. Draw it up and cast it at a Wheel Foundry, then finish the casting on a Lathe and a Milling Machine."),
+    ("jei.reikocars.about.tire_handmade", "A tire of somebody's own design. Draw its tread and cure it in a Tire Press, then put it on a rim with a Tire Machine and balance the wheel."),
     ("jei.reikocars.about.wheel_weights", "Little lumps of steel, 20 grams each, that balance a wheel on a Wheel Balancer."),
 ]
 

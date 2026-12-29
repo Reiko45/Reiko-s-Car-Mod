@@ -741,6 +741,58 @@ entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
     image('machine_signed', 'Somebody\'s best work.'),
 ], sort=2)
 
+entry('custom', 'rims', 'Rims of Your Own', 'reikocars:wheel_foundry', [
+    text(f'At a {I("wheel_foundry")} you draw up a rim, and then you cast it. There are 9 kinds of $(l)spokes$(), from stars to moon discs, and you pick how many, '
+         'how thick, how deep they sit and how they curve, the lip, the cap, the metal and the finish.$(br2)Drag the wheel to turn it, and see it '
+         'with a tire on or bare.'),
+    craft('wheel_foundry'),
+    image('own_rim', 'Ten thin spokes in gold: pretty, heavy, and not very tough.'),
+    text('$(l)Metals:$() magnesium\'s the lightest, and a light rim gets a car rolling sooner. Steel\'s heavy and tough. Gold is soft, and shows off.$(li)More '
+         'and thicker spokes are $(l)tougher$().$(li)A $(l)Beadlock$() lip holds a tire that\'s run soft, off the road.$(li)$(l)Fan$() spokes cool the brakes.'
+         '$(li)The $(l)size$() has to be the tire\'s, too. Ordinary tires go on Standard.'),
+    text(f'$(l)Casting it:$() hold {ATTACK} for the burner till the heat\'s in the green, and press $(l)Start Pouring$(). Then tip the ladle with the mouse, up and down: '
+         'keep the light on the green band, which wants more metal for the wide parts of the mold than for the thin ones.$(br2)Stop when it\'s full. '
+         'Too fast, too slow, too hot, too cold: it all shows.'),
+    image('pour_rim', 'Halfway up the spokes.'),
+    text('What comes out is a rough casting. Take it to ' + L('custom/machine_shop', 'the Machine Shop') + ': turn it on the Lathe, mill the spokes and drill the holes, and '
+         'sign it. The pouring counts for as much as a step there.$(br2)$(l)Copy$() gives you a code for the rim, to keep or give away; '
+         '$(l)Paste$() draws up somebody else\'s.'),
+], sort=2)
+
+entry('custom', 'tires', 'Tires of Your Own', 'reikocars:tire_press', [
+    text(f'A {I("tire_press")} makes a tire with $(l)your own tread$(). Draw it square by square: {ATTACK} cuts a groove, {USE} fills it in again. It '
+         'goes on round the tire, over and over. Draw one side and have the other the same, or start from one of 13 there are.'),
+    craft('tire_press'),
+    image('own_tire', 'Paw prints, in winter rubber with studs.'),
+    text('$(l)What you draw is how it drives.$() The bars show it, against an ordinary tire\'s at the little mark.$(li)Lots of $(l)rubber$() holds a dry road, and '
+         'lasts$(li)$(l)Grooves$() along it let water out$(li)$(l)Edges$() and thin cuts bite in snow$(li)Big $(l)blocks$() with wide gaps throw out mud, and climb '
+         'rocks'),
+    text('Then pick the $(l)rubber$(), from hard, which lasts, to soft, which sticks; how deep the grooves are, how wide it is, and whether it has $(l)studs$() for ice. '
+         'Put a $(l)name$() on its side, in white or gold if you like.'),
+    text(f'$(l)Curing it:$() hold {ATTACK} for steam. Keep the heat in the green, and mind that it goes on rising for a bit after you let go. When the '
+         'clock says it\'s cured, $(l)open the press$(): too soon and it\'s soft in the middle, too late and it\'s gone hard.$(br2)Better tires grip a little '
+         'more and last longer. How good yours can be goes by your rank as a machinist.'),
+    image('cure_tire', 'Just hot enough, and halfway there.'),
+], sort=2)
+
+entry('custom', 'wheels', 'Wheels, Put Together', 'reikocars:tire_machine', [
+    text(f'A tire from the press goes on its rim with a {I("tire_machine")}.$(li)Click {USE} with the rim, then with the tire.$(li)Hold {USE} to work the tire '
+         'over the edge.$(li)Let go, and hold it again for $(l)air$(). Both beads pop into place, and it wants 32 to 38 psi: let go in the green. Over 52, it '
+         '$(l)bursts$().'),
+    craft('tire_machine', 'wheel_balancer'),
+    image('tire_machine', 'Two pops, and the needle in the green.'),
+    text(f'Sneak and click {USE} with an empty hand to take the wheel off. It bolts to a car in $(l)one piece$(), and comes off in one, so you can have a winter set on '
+         f'the shelf.$(br2)To get the tire off again, put the wheel back on the machine and hold {USE}. Ordinary rims and tires can go on it as well.'),
+    text(f'$(l)Balancing:$() a new wheel\'s never quite even all round. Put it on a {I("wheel_balancer")}, and click {USE} with an empty hand to $(l)spin$() it. It says '
+         f'how many grams it\'s out.$(li)Turn it by hand, left or right, till the mark\'s at the $(l)top$()$(li)Click with {I("wheel_weights")} to clip them on$(li)Spin it '
+         'again, to see if you got it'),
+    image('wheel_balancer', 'The light side\'s at the top: three weights go on there.'),
+    text('Out of balance, a wheel $(l)shakes the car$() from about 35 mph, worst at 55. You feel it in the wheel, the car holds on a little less, and the tires wear faster. '
+         'Balanced to 5 grams, they last longer than any.$(br2)A crash knocks weights off, and so does a drop of more than three blocks. A tough rim minds it less.'),
+    image('own_wheels', 'Drawn, poured, cured, balanced.'),
+    craft('wheel_weights'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '

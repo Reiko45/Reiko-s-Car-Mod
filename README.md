@@ -110,6 +110,8 @@ or a metal **roller shutter**), paint it, and open it by hand, with a **remote**
 to it. A car shut in a garage can't be stolen, towed or impounded. Or run it as a **parking garage**, charging drivers
 by the hour or the day.
 
+**Wheels of your own:** draw a rim and cast it, draw a tread and cure the tire, put them together and balance the wheel, or feel it shake at speed.
+
 **A collection:** every car keeps a **logbook** of its miles, its owners, its drivers and everything that's happened to it. Park cars up to
 four high on a **Storage Lift**, and hang their keys on a **Key Rack** that knows where each one is.
 
@@ -1458,6 +1460,42 @@ for junk ones and engines that come in one piece (their blocks and what goes in 
 - **One at a time:** only whoever started a blank can go on with it, but anyone can clear a machine that's been left with one on
   it. A blank that comes off in the middle of a step keeps the step as it is.
 
+### Rims and tires of your own
+
+Four machines make wheels nobody else has: a rim you've drawn and cast, with a tire you've drawn and cured on it.
+
+1. **Draw a rim** at a **Wheel Foundry**: 9 kinds of spokes, how many, how thick, how deep they sit and how they curve, the size, the lip, the cap, the
+   metal, the finish and a color for the cap. Drag the wheel to turn it.
+2. **Cast it.** Hold the mouse for the burner till the heat's in the green, start pouring, and tip the ladle with the mouse (or W and S) to keep the light on the green
+   band. Stop when it's full.
+3. **Finish it** in the [machine shop](#the-machine-shop): the barrel on the Lathe, the spokes and the lug holes on the Milling Machine. How it was cast counts for as much as
+   each of those.
+4. **Draw a tire** at a **Tire Press**: left-click cuts a groove, right-click fills it in again. There are 13 treads to start from. Pick the rubber, how
+   deep the grooves are, the width, studs, and what it says on the side.
+5. **Cure it.** Hold the mouse for steam, keep the heat in the green, and open the press when it's done.
+6. **Put them together** on a **Tire Machine**: right-click with the rim, then with the tire, and hold right-click to work it over the edge. Hold it
+   again for air. It wants 32 to 38 psi and both beads home; past 52 it bursts.
+7. **Balance the wheel** on a **Wheel Balancer**: spin it, turn the mark to the top, right-click with **Wheel Weights**, and spin it again.
+
+| What you draw | What it does |
+| --- | --- |
+| A light metal, few spokes | Gets rolling sooner, but goes out of balance easily |
+| Steel, thick spokes, a disc | Heavy, and stands up to knocks |
+| A Beadlock lip | Holds on to a tire that's run soft |
+| Lots of rubber | Holds a dry road, and lasts |
+| Grooves along the tire | Let water out |
+| Edges and thin cuts | Bite in snow |
+| Blocks with wide gaps | Throw out mud, and climb rocks |
+| Soft rubber, or hard | Sticks, or lasts |
+
+- **Sizes:** a rim and its tire have to be the same size, Small, Standard or Big. Tires off the Parts Bench are Standard.
+- **In one piece:** a wheel off the Tire Machine bolts on and comes off whole. Put it back on the machine to change its tire.
+- **Out of balance,** a wheel shakes the car from about 35 mph, worst at 55, costs it a little grip and wears its tires faster. To within 5 grams, tires last longer
+  than on any other wheel. A crash knocks weights off, and so does dropping more than three blocks; a tough rim minds it less.
+- **Codes:** Copy puts a code for the design on the clipboard (`RKR1-...` or `RKT1-...`), and Paste draws up somebody else's.
+- **Cars:** custom cars and [restomods](#restomods). Motorcycles and trailers keep to the wheels off the bench. Those go on by hand as they always have, and
+  never need balancing.
+
 ### The Car Lift and the Engine Hoist
 
 A **Car Lift** raises a car two blocks, to work on what's under it. It has two posts, four blocks apart: put it down on clear, level
@@ -2689,7 +2727,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 150 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 155 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2790,6 +2828,11 @@ before it (or the one before that) is done.
 | Signature Move | Fit a part with your own name on it | Chips Fly |
 | Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
+| Hot Metal | Cast a rim of your own at a Wheel Foundry | Some Assembly Required |
+| New Tire Smell | Cure a tire of your own in a Tire Press | Some Assembly Required |
+| Leave Your Mark (goal) | Make a tire with a tread you drew yourself | New Tire Smell |
+| Pop, Pop | Put a tire on a rim with a Tire Machine | Hot Metal |
+| A Balanced Life (goal) | Balance a wheel to within 5 grams; 25 experience | Pop, Pop |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
@@ -2888,6 +2931,11 @@ optional `min`, so a datapack can add its own.
 | Engine Hoist | red dye, iron ingot, chain on top, iron ingot, piston across the middle, iron ingot, iron gear, iron ingot along the bottom |
 | Lathe | iron gear, diamond, iron ingot on top, redstone block, green dye, iron ingot across the middle, iron blocks along the bottom |
 | Milling Machine | iron gear, redstone block, iron ingot on top, iron ingot, diamond, green dye across the middle, iron block, iron block, iron ingot along the bottom |
+| Wheel Foundry | brick, cauldron, brick on top, brick, blast furnace, brick across the middle, smooth stone along the bottom |
+| Tire Press | iron ingot, piston, iron ingot on top, iron ingot, heavy weighted pressure plate, iron ingot across the middle, iron block, furnace, iron block along the bottom |
+| Tire Machine | iron ingot in the top right, lever, iron gear, iron ingot across the middle, iron block, piston, iron block along the bottom |
+| Wheel Balancer | glass pane and redstone on top, iron ingot, iron gear, iron ingot across the middle, iron ingot, iron block, iron ingot along the bottom |
+| Wheel Weights ×8 | iron ingot and iron nugget |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
 | Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
@@ -3266,6 +3314,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.soundSystemReach` | `64` | How far off the loudest sound system is heard, at most, in blocks |
 | `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
+| `customCars.wheelBalance` | `true` | Whether wheels put together on a Tire Machine shake a car at speed until they're balanced, and go out of balance again in crashes |
 | `customCars.servicing` | `true` | Whether custom cars want servicing: plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. If false, they only wear as ready-made cars do |
 | `customCars.servicingWear` | `1.0` | How fast plugs, belts and filters wear, on top of `wear.wearMultiplier` (0 and they never do) |
 | `customCars.faults` | `1.0` | How often something goes wrong all of a sudden, against about every 30,000 blocks (0 and nothing ever does) |
@@ -3278,7 +3327,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
-and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
+and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`) or on unbalanced wheels (`wheelsShake`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
@@ -3312,7 +3361,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3357,6 +3406,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
+./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
@@ -3472,7 +3522,7 @@ of `car/CarType.java`.
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
 cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers) and
-`machining.py` (the lathe and the milling machine); `doors.py` draws the garage doors' textures. What's drawn in code
+`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
@@ -3544,6 +3594,7 @@ src/main/java/com/reiko/cars/
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
+├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
@@ -3605,6 +3656,7 @@ tools/wiring/             draws the wire, the fuse, the strippers and the soap b
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py) and the sirens' (emergency.py; it needs numpy and ffmpeg)
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
+tools/wheels/             writes the wheel machines' names, texts, recipes and block states, and draws the wheel weights (assets.py); their sounds are tools/sounds/wheels.py
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
