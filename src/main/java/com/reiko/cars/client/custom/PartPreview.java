@@ -196,7 +196,7 @@ public final class PartPreview {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
-        CustomCarIcons.pose(pose, FrameKind.of(type), build, width, yaw);
+        CustomCarIcons.pose(pose, FrameKind.of(type).shaped(build.work()), build, width, yaw);
         Lighting.setupForEntityInInventory();
         CustomLook.of(type, build).draw(pose, graphics.bufferSource(), build, color, livery, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();

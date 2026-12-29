@@ -98,7 +98,7 @@ public final class DevShowcase {
     private DevShowcase() {
     }
 
-    private static void at(int time, Consumer<Minecraft> action) {
+    static void at(int time, Consumer<Minecraft> action) {
         STEPS.add(new Step(time, action));
     }
 
@@ -224,6 +224,8 @@ public final class DevShowcase {
             trailersScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("addons")) {
             addOnsScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("welding")) {
+            WeldingShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
@@ -279,7 +281,7 @@ public final class DevShowcase {
         }
     }
 
-    private static void server(Minecraft minecraft, Consumer<ServerPlayer> action) {
+    static void server(Minecraft minecraft, Consumer<ServerPlayer> action) {
         MinecraftServer server = minecraft.getSingleplayerServer();
         java.util.UUID id = minecraft.player.getUUID();
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));
@@ -293,7 +295,7 @@ public final class DevShowcase {
         });
     }
 
-    private static void shot(Minecraft minecraft, String name) {
+    static void shot(Minecraft minecraft, String name) {
         Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(),
                 message -> ReikoCars.LOGGER.info("Showcase screenshot: {}", message.getString()));
     }
@@ -1064,7 +1066,7 @@ public final class DevShowcase {
     private static final int GALLERY_SPAN = 150;
 
     /** A camera at (dx, dy, dz) blocks from (tx, ty, tz), looking at it. */
-    private static void aim(Minecraft minecraft, double tx, double ty, double tz, double dx, double dy, double dz) {
+    static void aim(Minecraft minecraft, double tx, double ty, double tz, double dx, double dy, double dz) {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
         float pitch = (float) Math.toDegrees(Math.atan2(dy, horizontal));
@@ -1239,7 +1241,7 @@ public final class DevShowcase {
 
     // ---- a finished custom car on every frame, and one going together: ./gradlew runClient -Pshowcase=custom:sport_frame,stages ----
 
-    private static com.reiko.cars.custom.CustomCar custom(ServerLevel level, CarType type, com.reiko.cars.custom.Build build, double x, double z, float yaw) {
+    static com.reiko.cars.custom.CustomCar custom(ServerLevel level, CarType type, com.reiko.cars.custom.Build build, double x, double z, float yaw) {
         com.reiko.cars.custom.CustomCar car = (com.reiko.cars.custom.CustomCar) ModEntities.car(type).create(level);
         car.moveTo(x, -60.0, z, yaw, 0.0F);
         car.setBuild(build);

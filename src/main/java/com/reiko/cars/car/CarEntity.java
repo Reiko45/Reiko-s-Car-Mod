@@ -395,6 +395,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return type.seatCount();
     }
 
+    /** How long it is, in blocks. */
+    public float length() {
+        return type.length;
+    }
+
     /** Where seat {@code index}'s passenger is attached: see {@link CarType#seatOffset}. */
     public Vec3 seatOffset(int index) {
         return type.seatOffset(index);
@@ -858,7 +863,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 (float) Math.min(1.2, 0.3 + impact), 0.7F + (float) Math.min(0.3, impact * 0.2));
         if (level() instanceof ServerLevel server) {
             // Sparks where it hit.
-            Vec3 at = position().add(forward().scale(Math.cos(angle) * type.length * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
+            Vec3 at = position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
             server.sendParticles(ParticleTypes.CRIT, at.x, getY() + type.height * 0.4, at.z, (int) (6 + impact * 12),
                     type.width * 0.3, 0.2, type.width * 0.3, 0.2);
         }
@@ -2275,11 +2280,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      * curbs) to its roof. Ordinary cars are short enough that their hitbox does the job.
      */
     private boolean endsBlocked() {
-        if (type.length < type.width + 2.0F) {
+        if (length() < type.width + 2.0F) {
             return false;
         }
         double half = type.width * 0.45;
-        double reach = type.length / 2.0 - half;
+        double reach = length() / 2.0 - half;
         Vec3 forward = forward();
         for (double sign : new double[] {1.0, -1.0}) {
             double x = getX() + forward.x * reach * sign;
@@ -2508,7 +2513,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (random.nextFloat() > 0.25F + 0.75F * badness) {
             return;
         }
-        Vec3 hood = position().add(forward().scale(type.length / 2.0 - Math.min(0.9, type.length * 0.18)))
+        Vec3 hood = position().add(forward().scale(length() / 2.0 - Math.min(0.9, length() * 0.18)))
                 .add(left().scale((random.nextDouble() - 0.5) * type.width * 0.5));
         double y = getY() + type.height * (type.isBike() ? 0.35 : 0.6);
         Vec3 drift = getDeltaMovement().scale(0.4);
@@ -2553,7 +2558,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                     level().addParticle(ParticleTypes.SMOKE, getX() + stack.x, getY() + stack.y, getZ() + stack.z, 0.0, 0.06, 0.0);
                 }
             } else {
-                Vec3 tail = forward().scale(-type.length / 2.0 - 0.1);
+                Vec3 tail = forward().scale(-length() / 2.0 - 0.1);
                 Vec3 side = new Vec3(type.isBike() ? -0.25 : -0.35, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD);
                 level().addParticle(ParticleTypes.SMOKE, getX() + tail.x + side.x, getY() + 0.3, getZ() + tail.z + side.z,
                         tail.x * 0.02, 0.02, tail.z * 0.02);
@@ -2578,7 +2583,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (isElectric()) {
             // A worn electric motor sparks rather than smokes.
-            double along = type.isBike() ? 0.3 : type.length * 0.3;
+            double along = type.isBike() ? 0.3 : length() * 0.3;
             Vec3 at = forward().scale(along);
             var random = level().getRandom();
             level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX() + at.x + (random.nextDouble() - 0.5) * type.width * 0.5,
@@ -2586,7 +2591,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         // Over the engine: under the bonnet, the bus's at its back, a motorcycle's low in the middle.
-        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : type.length * 0.32;
+        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : length() * 0.32;
         Vec3 at = forward().scale(along);
         double up = type.isBike() ? 0.55 : Math.min(type.height * 0.55, 1.4);
         var random = level().getRandom();
@@ -2641,7 +2646,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How far behind its middle its back wheel stands, in blocks. */
     public double rearWheel() {
-        return type.length * 0.33;
+        return length() * 0.33;
     }
 
     /** Front wheels' steering angle in radians, positive to the left. */
@@ -2702,7 +2707,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** The semi is longer than its hitbox: keep drawing it while its ends could be on screen. */
     @Override
     public AABB getBoundingBoxForCulling() {
-        AABB box = getBoundingBox().inflate(type.length / 2.0, 0.5, type.length / 2.0);
+        AABB box = getBoundingBox().inflate(length() / 2.0, 0.5, length() / 2.0);
         if (machine != null) {
             return box.inflate(machine.drawnWithin()); // wherever its arm's reaching
         }

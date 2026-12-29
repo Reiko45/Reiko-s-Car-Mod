@@ -1,7 +1,9 @@
 package com.reiko.cars.custom;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.reiko.cars.paint.Paint;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
@@ -16,11 +18,11 @@ import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Everything fitted to a custom car's frame, slot by slot; or everything in an engine's block. It never changes: fitting a part
- * makes a new one.
+ * Everything fitted to a custom car's frame, slot by slot, and what's been done to the car with a welder; or everything in an
+ * engine's block. It never changes: fitting a part makes a new one.
  */
 public final class Build {
-    public static final Build EMPTY = new Build(new EnumMap<>(PartSlot.class));
+    public static final Build EMPTY = new Build(new EnumMap<>(PartSlot.class), Metalwork.NONE);
 
     private static final Codec<PartSlot> SLOT = Codec.STRING.comapFlatMap(id -> Arrays.stream(PartSlot.values()).filter(slot -> slot.id().equals(id)).findFirst()
             .map(DataResult::success).orElseGet(() -> DataResult.error(() -> "No place on a custom car called " + id)), PartSlot::id);
@@ -29,8 +31,26 @@ public final class Build {
     static final Codec<Build> INNER_CODEC = Codec.unboundedMap(SLOT, Fitted.INNER_CODEC).xmap(Build::of, build -> build.parts);
     static final StreamCodec<ByteBuf, Build> INNER_STREAM_CODEC = streamed(Fitted.INNER_STREAM_CODEC);
 
-    public static final Codec<Build> CODEC = Codec.unboundedMap(SLOT, Fitted.CODEC).xmap(Build::of, build -> build.parts);
-    public static final StreamCodec<ByteBuf, Build> STREAM_CODEC = streamed(Fitted.STREAM_CODEC);
+    /** What the cutting and welding done to the car is saved as, among its parts. */
+    static final String METALWORK = "metalwork";
+
+    public static final Codec<Build> CODEC = new Codec<>() {
+        private final Codec<Build> parts = Codec.unboundedMap(SLOT, Fitted.CODEC).xmap(Build::of, build -> build.parts);
+
+        @Override
+        public <T> DataResult<T> encode(Build build, DynamicOps<T> ops, T prefix) {
+            DataResult<T> out = parts.encode(build, ops, prefix);
+            return build.work.isNone() ? out : out.flatMap(map -> Metalwork.CODEC.encodeStart(ops, build.work).flatMap(work -> ops.mergeToMap(map, ops.createString(METALWORK), work)));
+        }
+
+        @Override
+        public <T> DataResult<Pair<Build, T>> decode(DynamicOps<T> ops, T input) {
+            Metalwork work = ops.get(input, METALWORK).result().flatMap(saved -> Metalwork.CODEC.parse(ops, saved).result()).orElse(Metalwork.NONE);
+            return parts.decode(ops, ops.remove(input, METALWORK)).map(read -> read.mapFirst(build -> build.withWork(work)));
+        }
+    };
+    public static final StreamCodec<ByteBuf, Build> STREAM_CODEC = StreamCodec.composite(streamed(Fitted.STREAM_CODEC), build -> build,
+            Metalwork.STREAM_CODEC, Build::work, Build::withWork);
 
     private static StreamCodec<ByteBuf, Build> streamed(StreamCodec<ByteBuf, Fitted> parts) {
         return ByteBufCodecs.<ByteBuf, PartSlot, Fitted, Map<PartSlot, Fitted>>map(size -> new EnumMap<>(PartSlot.class),
@@ -39,11 +59,17 @@ public final class Build {
     }
 
     private final EnumMap<PartSlot, Fitted> parts;
+    private final Metalwork work;
     private final int hash;
 
-    private Build(EnumMap<PartSlot, Fitted> parts) {
+    private Build(EnumMap<PartSlot, Fitted> parts, Metalwork work) {
         this.parts = parts;
-        this.hash = parts.hashCode();
+        this.work = work;
+        this.hash = work == Metalwork.NONE ? parts.hashCode() : parts.hashCode() * 31 + work.hashCode();
+    }
+
+    private static Build of(EnumMap<PartSlot, Fitted> own, Metalwork work) {
+        return own.isEmpty() && work.isNone() ? EMPTY : new Build(own, work.isNone() ? Metalwork.NONE : work);
     }
 
     /** What's in {@code parts}, less anything that's in the wrong sort of slot. */
@@ -54,7 +80,16 @@ public final class Build {
                 own.put(slot, fitted);
             }
         });
-        return own.isEmpty() ? EMPTY : new Build(own);
+        return of(own, Metalwork.NONE);
+    }
+
+    /** What's been done to the car itself with a grinder and a welder. */
+    public Metalwork work() {
+        return work;
+    }
+
+    public Build withWork(Metalwork work) {
+        return work.equals(this.work) ? this : of(new EnumMap<>(parts), work);
     }
 
     @Nullable
@@ -79,6 +114,7 @@ public final class Build {
         return part != null && part.is(id);
     }
 
+    /** Whether there's nothing fitted. (Its frame may still have been cut about.) */
     public boolean isEmpty() {
         return parts.isEmpty();
     }
@@ -164,7 +200,7 @@ public final class Build {
         EnumMap<PartSlot, Fitted> own = new EnumMap<>(PartSlot.class);
         own.putAll(parts);
         change.accept(own);
-        return own.isEmpty() ? EMPTY : new Build(own);
+        return of(own, work);
     }
 
     /** Whether there's a closed roof over the seats. */
@@ -175,7 +211,7 @@ public final class Build {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof Build build && hash == build.hash && parts.equals(build.parts);
+        return this == other || other instanceof Build build && hash == build.hash && parts.equals(build.parts) && work.equals(build.work);
     }
 
     @Override
@@ -185,6 +221,6 @@ public final class Build {
 
     @Override
     public String toString() {
-        return parts.toString();
+        return work.isNone() ? parts.toString() : parts + " " + work;
     }
 }

@@ -53,7 +53,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.glass = new CarGlass(texture);
         this.grime = new CarGrime(texture, glass);
         this.snowCover = new CarGrime(texture, glass, true);
-        this.wreck = new CarWreck(texture, glass, model, type);
+        this.wreck = new CarWreck(texture, glass, model, type, type.length);
         this.wipers = type.isBike() || type.isMachine() ? null : new Wipers(model, glass, texture);
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
@@ -62,15 +62,15 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         model.shine.shape(0.0F, 1.5F - type.height / 2.0F, 0.0F, type.width, type.height, type.length);
     }
 
-    /** One that draws {@code model}, a custom car put together from its parts, with {@code plates} on its bumpers. */
-    public CarRenderer(EntityRendererProvider.Context context, CarType type, CarModel model, ResourceLocation texture, PlateMounts.Mount[] plates) {
+    /** One that draws {@code model}, a custom car put together from its parts, {@code length} blocks long, with {@code plates} on its bumpers. */
+    public CarRenderer(EntityRendererProvider.Context context, CarType type, float length, CarModel model, ResourceLocation texture, PlateMounts.Mount[] plates) {
         super(context);
         this.model = model;
         this.texture = texture;
         this.glass = new CarGlass(texture);
         this.grime = new CarGrime(texture, glass);
         this.snowCover = new CarGrime(texture, glass, true);
-        this.wreck = new CarWreck(texture, glass, model, type);
+        this.wreck = new CarWreck(texture, glass, model, type, length);
         this.wipers = new Wipers(model, glass, texture);
         this.font = context.getFont();
         this.plates = plates;
@@ -254,7 +254,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
-        float scale = width / Math.max(2.4F, Math.max(car.carType().length * 0.94F, car.carType().height * 1.9F));
+        float scale = width / Math.max(2.4F, Math.max(car.length() * 0.94F, car.carType().height * 1.9F));
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));

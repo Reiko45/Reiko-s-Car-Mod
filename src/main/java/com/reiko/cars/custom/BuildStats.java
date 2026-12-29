@@ -18,7 +18,7 @@ public final class BuildStats {
     public static final double FASTEST = 1.75;
 
     /** Something between the car and the road: a part it lacks, one that's loose, or one that doesn't go with the rest; and what the place it's in is called. */
-    public record Problem(Component where, PartSlot slot, Reason reason) {
+    public record Problem(Component where, @Nullable PartSlot slot, Reason reason) {
         public Component text() {
             return Component.translatable("custom.reikocars.problem." + reason.name().toLowerCase(java.util.Locale.ROOT), where);
         }
@@ -31,7 +31,9 @@ public final class BuildStats {
         /** An engine that burns fuel needs a fuel tank and a gearbox. */
         NEEDS_TANK, NEEDS_GEARS,
         /** What an engine built by hand still needs before it's one. */
-        UNFINISHED
+        UNFINISHED,
+        /** It's half a car, or it's been cut open and not welded up again: at the roof, or in the middle. */
+        HALF, ROOF_CUT, FRAME_CUT
     }
 
     /** What it's all on. */
@@ -55,6 +57,8 @@ public final class BuildStats {
     public final double acceleration;
     public final double braking;
     public final double turnRate;
+    /** How well its welds hold it straight: 1, or a little less if they're not very good. */
+    public final double stiffness;
     public final double grip;
     /** Grip gained in the wet, and on snow and ice, as shares; and pressed onto the road at speed. */
     public final double wet;
@@ -97,7 +101,8 @@ public final class BuildStats {
     public final int score;
     public final List<Problem> problems;
 
-    public BuildStats(FrameKind frame, Build build) {
+    public BuildStats(FrameKind plain, Build build) {
+        FrameKind frame = plain.shaped(build.work());
         this.frame = frame;
         boolean bike = frame.bike;
         Sums sums = new Sums(build);
@@ -131,7 +136,7 @@ public final class BuildStats {
         this.wheelPower = power * (1.0 - stat(build, PartSlot.DRIVETRAIN, "loss"));
 
         // ---- weight and shape ----
-        this.mass = CustomParts.frameMass(frame.type.id()) + sums.mass + 75.0;
+        this.mass = frame.mass + sums.mass + 75.0;
         double bluff = frame.width / 13.0 * frame.roof / 28.8;
         double open = (build.has(PartSlot.FRONT_END) ? 0.0 : 0.08) + (build.has(PartSlot.HOOD) ? 0.0 : 0.02) + (build.has(PartSlot.WINDSHIELD) ? 0.0 : 0.05)
                 + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)
@@ -150,9 +155,9 @@ public final class BuildStats {
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = build.part(tire);
             if (part != null && frame.has(tire)) {
-                tireGrip += part.stat("grip", 1.0F) / frame.type.wheels;
-                wet += part.stat("wet") / frame.type.wheels;
-                snow += part.stat("snow") / frame.type.wheels;
+                tireGrip += part.stat("grip", 1.0F) / frame.wheels;
+                wet += part.stat("wet") / frame.wheels;
+                snow += part.stat("snow") / frame.wheels;
             }
         }
         this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
@@ -193,7 +198,9 @@ public final class BuildStats {
         // Riding low, it leans less in a corner; and nose down, the air holds it to the road.
         this.downforce = sums.down + 0.012 * Mth.clamp(rear - front, 0.0, 5.0);
         this.rough = Mth.clamp(rough + 0.02 * height, 0.0, 1.0);
-        this.turnRate = frame.type.turnRate * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
+        // A frame that's badly welded together bends as it goes round a corner.
+        this.stiffness = 1.0 - 0.12 * (1.0 - build.work().strength(Metalwork.Seam.MIDDLE)) - 0.05 * (1.0 - build.work().strength(Metalwork.Seam.ROOF));
+        this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12);
 
         // ---- fuel, heat and electrics ----
@@ -222,10 +229,10 @@ public final class BuildStats {
         this.drivesRear = drive != null && !drive.is("drive_front");
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
-        boolean hauler = frame.type == com.reiko.cars.car.CarType.HAULER_FRAME;
+        boolean hauler = frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
         this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
-                && (frame.type == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.type == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
-                        || frame.type == com.reiko.cars.car.CarType.VAN_FRAME);
+                && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
+                        || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
         this.carry = Mth.clamp(sums.carry + (hauler ? 0.35 : 0.0) + Math.min(0.3, wheelPower / 1500.0), 0.0, 1.0);
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
@@ -298,6 +305,15 @@ public final class BuildStats {
     /** What keeps it from driving: every part it can't do without that's missing, loose or the wrong sort. */
     private static List<Problem> problems(FrameKind frame, Build build) {
         List<Problem> out = new ArrayList<>();
+        if (frame.isHalf()) {
+            // Whatever else it wants for, it'll have when it's a car.
+            return List.of(new Problem(Component.translatable("entity.reikocars." + frame.type.id()), null, Reason.HALF));
+        }
+        for (Metalwork.Seam seam : Metalwork.Seam.values()) {
+            if (com.reiko.cars.welding.Seams.isOpen(frame, build, seam)) {
+                out.add(new Problem(Component.empty(), null, seam == Metalwork.Seam.ROOF ? Reason.ROOF_CUT : Reason.FRAME_CUT));
+            }
+        }
         CustomPart engine = build.part(PartSlot.ENGINE);
         boolean electric = engine != null && engine.stat("fuel") == 2.0F;
         boolean diesel = engine != null && engine.stat("fuel") == 1.0F;

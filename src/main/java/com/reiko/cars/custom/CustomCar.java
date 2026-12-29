@@ -90,6 +90,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     private static final double NITROUS_PULL = 1.5;
 
     // Worked out again whenever the build changes. (Not set here: the entity's own constructor asks for some of them first.)
+    private FrameKind frame;
     private Layout layout;
     private BuildStats stats;
     private Build statsFor;
@@ -159,8 +160,18 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     // ---- what's on it ----
 
+    /** Its frame, as it is now if it's been cut about. */
     public FrameKind frame() {
-        return FrameKind.of(carType());
+        Metalwork.Form form = build().work().form();
+        if (frame == null || !frame.form.equals(form)) {
+            frame = FrameKind.of(carType()).shaped(build().work());
+        }
+        return frame;
+    }
+
+    @Override
+    public float length() {
+        return frame().length();
     }
 
     @Override
@@ -236,7 +247,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public boolean isInReach(Player player) {
-        double reach = player.blockInteractionRange() + carType().length / 2.0 + 1.5;
+        double reach = player.blockInteractionRange() + length() / 2.0 + 1.5;
         return player.distanceToSqr(this) <= reach * reach;
     }
 
@@ -616,14 +627,22 @@ public final class CustomCar extends CarEntity implements Workpiece {
     }
 
     /** How far a seated player's eyes are above their hips, in pixels. */
-    private static final float EYES = 16.3F;
+    private static final float EYES = Bodywork.EYES;
+
+    /** How far back whoever's in seat {@code index} is lying, in degrees: only under a roof that's been lowered. */
+    public float laidBack(int index) {
+        List<float[]> seats = frame().seats;
+        float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
+        return hips.length > 3 ? hips[3] : 0.0F;
+    }
 
     @Override
     public Vec3 seatOffset(int index) {
         List<float[]> seats = frame().seats;
         float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
         // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
-        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES, hips[2], 1.0F);
+        float back = laidBack(index) * Mth.DEG_TO_RAD;
+        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES * Mth.cos(back), hips[2] + EYES * Mth.sin(back), 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
         return new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
     }
@@ -688,7 +707,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
         if (trailer.isSemiTrailer() && hasGear("fifth")) {
             return new Vec3(0.0, trailer.couplerHeight(), -frame().places("fifth_wheel").getFirst().z() / 16.0);
         }
-        float back = frame().tail + (carType() == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
+        float back = frame().tail + (frame().rearType == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
         return new Vec3(0.0, TrailerType.BALL_HEIGHT / 16.0, -back / 16.0);
     }
 
@@ -706,7 +725,7 @@ public final class CustomCar extends CarEntity implements Workpiece {
     /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler anything there is. */
     @Override
     public boolean canTow(TrailerType trailer) {
-        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || carType() == CarType.HAULER_FRAME) : hasTowBall();
+        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME) : hasTowBall();
     }
 
     /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */

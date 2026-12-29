@@ -41,7 +41,7 @@ public final class TollService {
     @Nullable
     public static BlockPos gateAhead(CarEntity car) {
         Level level = car.level();
-        Vec3 front = car.position().add(car.forward().scale(car.carType().length / 2.0 + 1.0));
+        Vec3 front = car.position().add(car.forward().scale(car.length() / 2.0 + 1.0));
         BlockPos center = BlockPos.containing(front);
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;

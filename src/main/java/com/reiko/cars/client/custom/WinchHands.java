@@ -71,7 +71,7 @@ final class WinchHands {
 
     /** How far along the line it comes to {@code vehicle}, turned as it is; or {@code most} if it's not within that. */
     private static double through(Entity vehicle, Vec3 eye, Vec3 way, double most) {
-        double length = vehicle instanceof CarEntity car ? car.carType().length : ((TrailerEntity) vehicle).trailerType().length;
+        double length = vehicle instanceof CarEntity car ? car.length() : ((TrailerEntity) vehicle).trailerType().length;
         double width = vehicle instanceof CarEntity car ? car.carType().width : ((TrailerEntity) vehicle).trailerType().width;
         double height = vehicle instanceof CarEntity car ? car.carType().height : ((TrailerEntity) vehicle).trailerType().height;
         Vec3 from = PartPicker.toModel(vehicle, eye);

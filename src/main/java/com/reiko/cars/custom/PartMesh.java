@@ -110,6 +110,96 @@ public final class PartMesh {
                 : new float[] {rest.getShort() / 128.0F, rest.getShort() / 128.0F, rest.getShort() / 128.0F, rest.getShort() / 128.0F};
     }
 
+    /** One that's {@code like} another, with its picture, but {@code made} differently. */
+    private PartMesh(PartMesh like, Maker made, @Nullable float[] plate) {
+        this.part = like.part;
+        this.model = like.model;
+        this.sheetWidth = like.sheetWidth;
+        this.sheetHeight = like.sheetHeight;
+        this.faces = made.faces;
+        this.corners = java.util.Arrays.copyOf(made.corners, faces * 12);
+        this.normals = java.util.Arrays.copyOf(made.normals, faces * 3);
+        this.uvs = java.util.Arrays.copyOf(made.uvs, faces * 8);
+        this.bones = java.util.Arrays.copyOf(made.bones, faces);
+        this.details = java.util.Arrays.copyOf(made.details, faces);
+        this.painted = like.painted;
+        this.plate = plate;
+        for (int i = 0; i < corners.length; i++) {
+            min[i % 3] = Math.min(min[i % 3], corners[i]);
+            max[i % 3] = Math.max(max[i % 3], corners[i]);
+        }
+    }
+
+    /** Makes a part another shape, a face at a time: its four corners, and then what's the same all over it. */
+    static final class Maker {
+        private final PartMesh like;
+        private int faces;
+        private float[] corners;
+        private float[] normals;
+        private float[] uvs;
+        private byte[] bones;
+        private boolean[] details;
+        private int corner;
+
+        Maker(PartMesh like) {
+            this.like = like;
+            int room = like.faces + 16;
+            corners = new float[room * 12];
+            normals = new float[room * 3];
+            uvs = new float[room * 8];
+            bones = new byte[room];
+            details = new boolean[room];
+        }
+
+        void corner(float[] at, float u, float v) {
+            if (faces == bones.length) {
+                int room = faces * 2;
+                corners = java.util.Arrays.copyOf(corners, room * 12);
+                normals = java.util.Arrays.copyOf(normals, room * 3);
+                uvs = java.util.Arrays.copyOf(uvs, room * 8);
+                bones = java.util.Arrays.copyOf(bones, room);
+                details = java.util.Arrays.copyOf(details, room);
+            }
+            System.arraycopy(at, 0, corners, faces * 12 + corner * 3, 3);
+            uvs[faces * 8 + corner * 2] = u;
+            uvs[faces * 8 + corner * 2 + 1] = v;
+            corner++;
+        }
+
+        /** Done with the four corners of one that's as face {@code face} of {@code of} is, which looked along {@code x}, {@code y}, {@code z}. */
+        void face(PartMesh of, int face, float x, float y, float z) {
+            corner = 0;
+            bones[faces] = of.bones[face];
+            details[faces] = of.details[face];
+            // The way it looks now, by its corners, unless it's too thin to say.
+            int i = faces * 12;
+            float ax = corners[i + 6] - corners[i];
+            float ay = corners[i + 7] - corners[i + 1];
+            float az = corners[i + 8] - corners[i + 2];
+            float bx = corners[i + 9] - corners[i + 3];
+            float by = corners[i + 10] - corners[i + 4];
+            float bz = corners[i + 11] - corners[i + 5];
+            float nx = ay * bz - az * by;
+            float ny = az * bx - ax * bz;
+            float nz = ax * by - ay * bx;
+            float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            if (length > 1.0E-4F) {
+                float way = nx * x + ny * y + nz * z < 0.0F ? -length : length;
+                x = nx / way;
+                y = ny / way;
+                z = nz / way;
+            }
+            normals[faces * 3] = x;
+            normals[faces * 3 + 1] = y;
+            normals[faces * 3 + 2] = z;
+            faces++;
+        }
+
+        PartMesh make(@Nullable float[] plate) {
+            return new PartMesh(like, this, plate);
+        }
+    }
+
     /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything). */
     public static PartMesh of(String part, String model) {
         return LOADED.computeIfAbsent(part + "/" + model, key -> {

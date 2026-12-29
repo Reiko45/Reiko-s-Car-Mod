@@ -89,6 +89,71 @@ public final class Layout {
             return mesh.normals[face * 3 + 1] * tiltSin + mesh.normals[face * 3 + 2] * flipZ * tiltCos;
         }
 
+        /** The same, moved. */
+        Piece moved(float x, float y, float z) {
+            return new Piece(this, mesh, this.x + x, this.y + y, this.z + z, false);
+        }
+
+        /** The same part made into {@code mesh}, which is already where it goes, the right way round. */
+        Piece with(PartMesh mesh) {
+            return new Piece(this, mesh, 0.0F, 0.0F, 0.0F, true);
+        }
+
+        private Piece(Piece like, PartMesh mesh, float x, float y, float z, boolean straight) {
+            this.slot = like.slot;
+            this.own = like.own;
+            this.fitted = like.fitted;
+            this.mesh = mesh;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.flipX = straight ? 1.0F : like.flipX;
+            this.flipZ = straight ? 1.0F : like.flipZ;
+            this.tiltSin = straight ? 0.0F : like.tiltSin;
+            this.tiltCos = straight ? 1.0F : like.tiltCos;
+            this.rides = like.rides;
+            this.wheel = like.wheel;
+            this.rolls = like.rolls;
+        }
+
+        /** The same seat at {@code hips}: x, y, z, and how many degrees it's laid back. */
+        Piece laidBack(float[] hips) {
+            return new Piece(this, hips);
+        }
+
+        private Piece(Piece seat, float[] hips) {
+            this.slot = seat.slot;
+            this.own = seat.own;
+            this.fitted = seat.fitted;
+            this.mesh = seat.mesh;
+            this.x = hips[0];
+            this.y = hips[1];
+            this.z = hips[2];
+            this.flipX = seat.flipX;
+            this.flipZ = seat.flipZ;
+            this.tiltSin = (float) Math.sin(Math.toRadians(hips[3]));
+            this.tiltCos = (float) Math.cos(Math.toRadians(hips[3]));
+            this.rides = seat.rides;
+            this.wheel = seat.wheel;
+            this.rolls = seat.rolls;
+        }
+
+        /** Its own zero, along x, y or z. */
+        float at(int axis) {
+            return axis == 0 ? x : axis == 1 ? y : z;
+        }
+
+        /** Where it is and which way round, in short. */
+        String where() {
+            return x + "," + y + "," + z + (flipX < 0.0F ? "m" : "") + (flipZ < 0.0F ? "t" : "");
+        }
+
+        /** Where a point of its own is on the car, before the suspension lifts that: x, y, z. */
+        float[] raw(float x, float y, float z) {
+            z *= flipZ;
+            return new float[] {this.x + x * flipX, this.y + y * tiltCos - z * tiltSin, this.z + y * tiltSin + z * tiltCos};
+        }
+
         /** Whether it turns with a motorcycle's handlebars. (Its front wheel's {@link #wheel} 0, as a car's front left one is.) */
         public boolean isTurning() {
             return rides == Rides.FORK || rides == Rides.FRONT_AXLE && tiltSin != 0.0F;
@@ -120,9 +185,15 @@ public final class Layout {
     /** A motorcycle that's still in bits, and would fall over without something under it. */
     private final boolean inBits;
     private float lies = -1.0F;
+    /** On a car that's been cut about: its parts as they'd be on the frame each half came off, before they're bent to fit; or null. */
+    @Nullable
+    private final Layout[] halves;
 
-    private Layout(FrameKind frame, Build build) {
+    private Layout(FrameKind plain, Build build) {
+        FrameKind frame = plain.shaped(build.work());
         this.frame = frame;
+        this.halves = frame.bodywork == null ? null : new Layout[] {new Layout(frame.bodywork.front, build.withWork(Metalwork.NONE)),
+                new Layout(frame.bodywork.rear, build.withWork(Metalwork.NONE))};
         this.trailer = null;
         this.engine = null;
         this.build = build;
@@ -133,19 +204,26 @@ public final class Layout {
             this.frontAxle = this.rearAxle = 0.0F;
             this.frontBody = fork * (float) Math.cos(Math.toRadians(frame.rake));
             this.reach = fork * (float) Math.sin(Math.toRadians(frame.rake));
+            this.rearBody = frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
             this.inBits = frame.slots.stream().anyMatch(slot -> slot.core && !build.has(slot));
         } else {
             this.frontAxle = frame.frontWheel - frame.radius;
-            this.rearAxle = frame.rearWheel - frame.radius;
-            this.frontBody = frontAxle + frame.lift + fork;
+            this.rearAxle = frame.rearWheel - frame.rearRadius;
+            float front = frontAxle + frame.lift + fork;
+            float back = rearAxle + frame.rearLift + lift(build, PartSlot.REAR_SUSPENSION);
+            this.frontBody = frame.form.half() == Metalwork.Half.REAR ? back : front; // (half a car stands level)
+            this.rearBody = frame.form.half() == Metalwork.Half.FRONT ? front : back;
             this.reach = 0.0F;
             this.inBits = false;
         }
-        this.rearBody = rearAxle + frame.lift + lift(build, PartSlot.REAR_SUSPENSION);
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
-        for (Place place : frame.places("frame")) {
-            pieces.add(piece(null, null, frame.bike ? "bike_frame" : "frame", place, Rides.BODY, 0, 0, 0));
+        if (halves != null) {
+            pieces.addAll(frame.bodywork.join(null, false, halves[0].pieces(null), halves[1].pieces(null)));
+        } else {
+            for (Place place : frame.places("frame")) {
+                pieces.add(piece(null, null, frame.bike ? "bike_frame" : "frame", place, Rides.BODY, 0, 0, 0));
+            }
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
@@ -154,6 +232,7 @@ public final class Layout {
     }
 
     private Layout(Fitted engine) {
+        this.halves = null;
         this.frame = null;
         this.trailer = null;
         this.engine = engine;
@@ -170,6 +249,7 @@ public final class Layout {
     }
 
     private Layout(TrailerFrame trailer, Build build) {
+        this.halves = null;
         this.frame = null;
         this.trailer = trailer;
         this.engine = null;
@@ -207,6 +287,11 @@ public final class Layout {
         return fitted == null ? 0.0F : fitted.part().stat("lift") + fitted.setting() * Dial.HEIGHT_STEP;
     }
 
+    /** The pieces of what's in {@code slot}, or of the frame, for null. */
+    private List<Piece> pieces(@Nullable PartSlot slot) {
+        return pieces.stream().filter(piece -> piece.slot == slot).toList();
+    }
+
     /** Where {@code part} goes (or would go) in {@code slot}: nothing if this frame has no such place. */
     public List<Piece> pieces(PartSlot slot, CustomPart part) {
         return pieces(slot, new Fitted(part, Grade.STOCK, 0, part.factoryColor()));
@@ -225,6 +310,9 @@ public final class Layout {
         }
         if (frame == null || !frame.takes(slot, part)) {
             return out;
+        }
+        if (halves != null) {
+            return joined(slot, fitted);
         }
         if (frame.bike) {
             onBike(out, slot, part, fitted);
@@ -302,6 +390,22 @@ public final class Layout {
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    /** The same, on a car that's been cut about. */
+    private List<Piece> joined(PartSlot slot, Fitted fitted) {
+        List<Piece> ahead = halves[0].pieces(slot, fitted);
+        List<Piece> behind = halves[1].pieces(slot, fitted);
+        List<Piece> out = frame.bodywork.join(slot, fitted.part().isPack(), ahead, behind);
+        if (slot.kind != PartKind.PLOW && slot.kind != PartKind.TOW_GEAR) {
+            return out;
+        }
+        // What stands at a height of its own has that worked in already, for a body that isn't leaning as this one may be.
+        return out.stream().map(piece -> {
+            boolean first = piece.z < frame.cut;
+            float was = piece.z - (first ? frame.bodywork.frontShift : frame.bodywork.rearShift);
+            return piece.moved(0.0F, halves[first ? 0 : 1].rise(was) - rise(piece.z), 0.0F);
+        }).toList();
     }
 
     private void onTrailer(List<Piece> out, PartSlot slot, Fitted fitted) {
@@ -494,12 +598,12 @@ public final class Layout {
         if (trailer != null) {
             return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
         }
-        return new float[] {side(wheel) * (frame.track + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
+        return new float[] {side(wheel) * ((wheel < 2 ? frame.track : frame.rearTrack) + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
     }
 
     /** How high the body's skin is over wheel {@code wheel}, {@code z} back from the car's middle, for a tire to stay under; a long way up if it's bare there. */
     public float skin(int wheel, float z) {
-        return build.has(wheel < 2 ? PartSlot.FENDERS : PartSlot.REAR_BODY) ? (wheel < 2 ? frame.hoodAt(z) : frame.belt) + rise(z) - 1.0F : Float.MAX_VALUE;
+        return build.has(wheel < 2 ? PartSlot.FENDERS : PartSlot.REAR_BODY) ? (wheel < 2 ? frame.hoodAt(z) : frame.rearBelt) + rise(z) - 1.0F : Float.MAX_VALUE;
     }
 
     /** Where each exhaust pipe ends, with whatever's on the end of it: x, y, z, and 1 if it points up instead of back. */

@@ -236,6 +236,7 @@ public final class DriverControls {
         float partialTick = event.getPartialTick();
         float nose = car.stance().nose(partialTick);
         float side = car.stance().side(partialTick);
+        nose += car.laidBack(car.getPassengers().indexOf(rider)) * Mth.DEG_TO_RAD; // (nose up and lying back are the same way over)
         if (nose == 0.0F && side == 0.0F) {
             return;
         }

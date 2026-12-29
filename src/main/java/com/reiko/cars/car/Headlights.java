@@ -130,7 +130,7 @@ public final class Headlights {
     @Nullable
     private BlockPos beam(Level level, double reach) {
         Vec3 forward = car.forward();
-        Vec3 lamp = car.position().add(forward.scale(car.carType().length / 2.0)).add(0.0, 0.6, 0.0);
+        Vec3 lamp = car.position().add(forward.scale(car.length() / 2.0)).add(0.0, 0.6, 0.0);
         Vec3 aim = lamp.add(forward.scale(reach));
         BlockHitResult hit = level.clip(new ClipContext(lamp, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, car));
         Vec3 end = aim;

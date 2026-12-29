@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One of the frames a custom car is built on: how big it is, and where on it everything goes. Measured in model pixels (16 to a
@@ -45,6 +46,11 @@ public final class FrameKind {
     public final float frontWheel;
     public final float rearWheel;
     public final float radius;
+    /** The same at its back, which came off another sort of car if it's been made out of two. */
+    public final float rearLift;
+    public final float rearRadius;
+    public final float rearTrack;
+    public final float rearBelt;
     public final boolean rearEngine;
     public final float nose;
     public final float tail;
@@ -61,7 +67,7 @@ public final class FrameKind {
     public final float deck;
     /** The hood's height at the nose, its height at the cowl, and its length. */
     private final float[] hood;
-    /** Each seat's hips. */
+    /** Each seat's hips: x, y, z, and under a roof that's been lowered, how many degrees it's laid back. */
     public final List<float[]> seats;
     public final int doors;
     /** Whether it has one back wheel, in the middle. That one's fitted in the rear left slots, and there are no rear right ones. */
@@ -70,6 +76,23 @@ public final class FrameKind {
     public final float rake;
     final float[] neck;
     final float[] pivot;
+    /** How many wheels it stands on, what it weighs in kilograms, and how fast it turns, in degrees a tick. */
+    public final int wheels;
+    public final float mass;
+    public final float turnRate;
+    /** What sort of frame its back half came off: {@link #type}, unless it's been made out of two. */
+    public final CarType rearType;
+    /**
+     * How a grinder goes through it, across its middle: how far back that is; the outline there, {height, half the width}, from the
+     * bottom up; and each     * pillar that holds its roof up, halfway up its window: {x on the car's right, y, z}.
+     */
+    final float cut;
+    final float[][] section;
+    final float[][] posts;
+    /** What's been done to its shape with a grinder and a welder, and how that bends what's on it; null if nothing has. */
+    public final Metalwork.Form form;
+    @Nullable
+    final Bodywork bodywork;
     /** Every place it has for a part, each after what it needs. */
     public final List<PartSlot> slots;
     private final Map<PartSlot, List<PartSlot>> needs = new EnumMap<>(PartSlot.class);
@@ -113,6 +136,23 @@ public final class FrameKind {
         this.roof = json.get("roof").getAsFloat();
         this.floor = json.get("floor").getAsFloat();
         this.track = number(json, "track", 0.0F);
+        this.rearLift = lift;
+        this.rearRadius = radius;
+        this.rearTrack = track;
+        this.rearBelt = belt;
+        this.rearType = type;
+        this.wheels = type.wheels;
+        this.mass = CustomParts.frameMass(type.id());
+        this.turnRate = (float) type.turnRate;
+        this.form = Metalwork.Form.PLAIN;
+        this.bodywork = null;
+        this.cut = number(json, "cut", 0.0F);
+        this.section = bike ? new float[0][] : json.getAsJsonArray("section").asList().stream().map(FrameKind::floats).toArray(float[][]::new);
+        float[] posts = bike ? new float[0] : floats(json.get("posts"));
+        this.posts = new float[posts.length][];
+        for (int i = 0; i < posts.length; i++) {
+            this.posts[i] = new float[] {(section[6][1] + section[7][1]) / 2.0F, (section[6][0] + section[7][0]) / 2.0F, posts[i]};
+        }
         this.deck = number(json, "deck", belt);
         this.hood = bike ? new float[] {belt, belt, 1.0F} : floats(json.get("hood"));
         this.rake = number(json, "rake", 0.0F);
@@ -125,6 +165,68 @@ public final class FrameKind {
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
         this.single = places("rim_rr").isEmpty();
+        this.slots = order();
+    }
+
+    /** {@code kind} after {@code work}, which isn't nothing. */
+    private FrameKind(FrameKind kind, Metalwork.Form form) {
+        Bodywork work = new Bodywork(kind, form);
+        FrameKind front = work.front;
+        FrameKind rear = work.rear;
+        this.form = form;
+        this.bodywork = work;
+        this.type = kind.type;
+        this.rearType = rear.type;
+        this.bike = false;
+        this.rearEngine = work.hasEngineBehind();
+        this.bay = rearEngine && !front.rearEngine ? rear.bay : front.bay;
+        this.lift = front.lift;
+        this.rearLift = rear.lift;
+        this.frontWheel = front.frontWheel;
+        this.rearWheel = rear.rearWheel;
+        this.radius = front.radius;
+        this.rearRadius = rear.radius;
+        this.nose = work.nose;
+        this.tail = work.tail;
+        this.cowl = form.half() == Metalwork.Half.REAR ? nose - 1.0F : front.cowl + work.frontShift;
+        this.bulkhead = form.half() == Metalwork.Half.FRONT ? tail : rear.bulkhead + work.rearShift;
+        // (A half has a jack stand under its cut end, where Layout.stand puts one for a missing wheel.)
+        this.frontAxle = form.half() == Metalwork.Half.REAR ? nose - 3.4F : front.frontAxle + work.frontShift;
+        this.rearAxle = form.half() == Metalwork.Half.FRONT ? tail + 3.4F : rear.rearAxle + work.rearShift;
+        this.wheels = 2 + rear.wheels - 2;
+        this.mass = form.half() == Metalwork.Half.WHOLE ? (front.mass + rear.mass) / 2.0F + form.stretch() * Bodywork.HEAVY : kind.mass / 2.0F;
+        // The further apart its axles, the wider it turns.
+        float usual = (front.rearAxle - front.frontAxle + rear.rearAxle - rear.frontAxle) / 2.0F;
+        this.turnRate = (front.turnRate + rear.turnRate) / 2.0F * (float) Math.sqrt(usual / Math.max(8.0F, rearAxle - frontAxle));
+        this.width = Math.max(front.width, rear.width);
+        this.belt = front.belt;
+        this.rearBelt = rear.belt;
+        this.roof = Math.max(front.roof - form.chop(), rear.roof - form.rearChop());
+        this.floor = front.floor;
+        this.track = front.track;
+        this.rearTrack = rear.track;
+        this.deck = rear.deck;
+        this.hood = front.hood;
+        this.rake = 0.0F;
+        this.neck = new float[2];
+        this.pivot = new float[2];
+        this.single = rear.single;
+        this.cut = work.cutFront;
+        this.section = work.section();
+        this.posts = work.posts();
+        this.doors = (form.half() == Metalwork.Half.REAR ? 0 : 2) + (form.half() != Metalwork.Half.FRONT && rear.has(PartSlot.DOOR_RL) ? 2 : 0);
+        java.util.Set<String> names = new java.util.LinkedHashSet<>(front.places.keySet());
+        names.addAll(rear.places.keySet());
+        names.forEach(name -> places.put(name, work.places(name, front.places(name), rear.places(name))));
+        names = new java.util.LinkedHashSet<>(front.tips.keySet());
+        names.addAll(rear.tips.keySet());
+        names.forEach(name -> tips.put(name, work.places("tips", front.tips.getOrDefault(name, List.of()), rear.tips.getOrDefault(name, List.of()))));
+        this.seats = work.seats();
+        this.slots = order();
+    }
+
+    /** Works out what each place needs, and puts them in an order that goes by that. */
+    private List<PartSlot> order() {
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
             if (has(slot)) {
@@ -138,7 +240,73 @@ public final class FrameKind {
                 }
             });
         }
-        this.slots = List.copyOf(slots);
+        return List.copyOf(slots);
+    }
+
+    /** The ones that have been cut about: only as many as were wanted lately. */
+    private static final Map<Map.Entry<CarType, Metalwork.Form>, FrameKind> SHAPED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Map.Entry<CarType, Metalwork.Form>, FrameKind> eldest) {
+            return size() > 96;
+        }
+    });
+
+    /** This frame after everything that {@code work} says has been done to one. */
+    public FrameKind shaped(Metalwork work) {
+        Metalwork.Form wanted = work.form();
+        if (bike || wanted.equals(form)) {
+            return this;
+        }
+        FrameKind plain = of(type);
+        return wanted.isPlain() ? plain : SHAPED.computeIfAbsent(Map.entry(type, wanted), key -> new FrameKind(plain, wanted));
+    }
+
+    /** How long it is, in blocks: as long as any on its frame, and whatever more or less it's been made. */
+    public float length() {
+        return bodywork == null ? type.length : type.length + ((tail - nose) - (bodywork.front.tail - bodywork.front.nose)) / 16.0F;
+    }
+
+    /** Whether there are tubes over its seats that are part of the frame itself. */
+    boolean hasCage() {
+        return PartMesh.of("frame", type.id()).max[1] > belt + 4.0F;
+    }
+
+    /** How far back a cut across its middle is, or where one was. */
+    public float cut() {
+        return cut;
+    }
+
+    /** What the body's outline is there: {height, half the width}, from the bottom up to the edge of the roof. */
+    public float[][] section() {
+        return section;
+    }
+
+    /** The pillars that hold its roof up, front to back, halfway up the windows: {half the width there, y, z}. */
+    public float[][] posts() {
+        return posts;
+    }
+
+    /** How many pixels have been let in behind the front doors. */
+    public int stretch() {
+        return form.stretch();
+    }
+
+    /** How far its roof can come down, all told. */
+    public int mostChop() {
+        return bodywork == null ? Bodywork.most(this) : Math.max(Bodywork.most(bodywork.front), Bodywork.most(bodywork.rear));
+    }
+
+    /** Its shape with its roof {@code by} pixels lower (or higher, for less than none), as far as either half of it goes. */
+    public Metalwork.Form lowered(int by) {
+        FrameKind front = bodywork == null ? this : bodywork.front;
+        FrameKind rear = bodywork == null ? this : bodywork.rear;
+        return new Metalwork.Form(Math.clamp(form.chop() + by, 0, Bodywork.most(front)), Math.clamp(form.rearChop() + by, 0, Bodywork.most(rear)), form.stretch(),
+                form.half(), form.rear());
+    }
+
+    /** Whether it's half a car, on its own. */
+    public boolean isHalf() {
+        return form.half() != Metalwork.Half.WHOLE;
     }
 
     private static float number(JsonObject json, String name, float otherwise) {
@@ -202,6 +370,9 @@ public final class FrameKind {
         }
         if (slot.kind == PartKind.PEGS || slot.kind == PartKind.KICKSTAND) {
             return false;
+        }
+        if (bodywork != null) {
+            return bodywork.has(slot);
         }
         return switch (slot.kind.group) {
             case ENGINE, TRAILER -> false;

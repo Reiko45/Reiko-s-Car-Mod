@@ -239,6 +239,37 @@ def line(s, z, w=None, deck=None, belt=True, sill=None):
     return (z, [(w - 1.0, y0), (w - 0.25, y0 + 1.6), (w, s.mid), (w - 0.35, deck - sh), (w - edge, deck), (0, deck + (0.2 if tall else 0.35))])
 
 
+# ---------------------------------------------------------------- where it's cut in half
+
+def cut(f):
+    """Where a grinder goes through a frame, and what the body's cross-section is there: how far back that is, and up one side of it
+    (height, half the width). It's just ahead of the front doors' back edges, through their glass, so whatever's behind the cut has the
+    door's end and the pillar after it, and any front half closes up against any back one. The game bends the front doors of one car to
+    meet the other's section (custom/Metalwork.java); every frame's has the same number of steps."""
+    c, s = f.cabin, f.size
+    z = DOORS[c.id + "f"].z1 - 1.1
+    side = line(s, z)[1][:5]
+    at = [(side[0][0], 0.0)] + side + [(s.xb, s.belt + 0.9), (s.xr, s.eave), (s.xr - 0.8, s.roof)]
+    if c.bend is not None:
+        at = [(x, y) for x, y, _ in c.bend(np.array([[x, y, z] for x, y in at], float))]
+    return round(f.cowl + z, 3), [[round(float(y), 3), round(float(x), 3)] for x, y in at]
+
+
+def posts(f):
+    """What holds the roof up, front to back, for a grinder to cut through: how far back each pillar is, halfway up its window."""
+    from custom_cabin import limo, pillar
+    c, s = f.cabin, f.size
+    front, out = DOORS[c.id + "f"], [pillar(c, (s.belt + s.eave) / 2) + 0.4]
+    if len(c.rows) > 1:
+        back = DOORS[c.id + "r"]
+        out += [front.z1, *limo(back)[1:2], back.z1 + 1.1]
+    else:
+        out += [front.z1 + 1.1]
+    if f.rear.box:  # its sides go all the way up at the back, too
+        out += [c.len + f.rear.len - 1.4]
+    return [round(float(f.cowl + z), 2) for z in out]
+
+
 # ---------------------------------------------------------------- where everything goes
 
 FRONT_SLOTS = ("front_end", "grille", "headlights", "front_bumper", "hood", "fenders")

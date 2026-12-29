@@ -14,6 +14,7 @@ import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
@@ -173,6 +174,10 @@ public final class CustomLook {
 
     /** What there is about {@code build} that can be seen, but for its paint. */
     private static void add(List<Integer> key, Build build) {
+        Metalwork.Form form = build.work().form();
+        if (!form.isPlain()) {
+            key.add(-1_000_000 - (form.chop() | form.rearChop() << 4 | form.stretch() << 8 | form.half().ordinal() << 14 | (form.rear() == null ? 0 : form.rear().ordinal() + 1) << 16));
+        }
         for (PartSlot slot : build.slots()) {
             Fitted fitted = build.get(slot);
             key.add(slot.ordinal() << 20 | seen(fitted));
@@ -585,7 +590,7 @@ public final class CustomLook {
     /** The renderer that draws cars with this look; {@code frameColor} and the rest are for the car it's about to draw. */
     CarRenderer renderer(EntityRendererProvider.Context context, Build build, int frameColor, Livery livery, double distance, boolean onStands) {
         if (renderer == null) {
-            renderer = new CarRenderer(context, layout.frame.type, model, texture, plates);
+            renderer = new CarRenderer(context, layout.frame.type, layout.frame.length(), model, texture, plates);
         }
         model.prepare(build, frameColor, skin(livery), distance, onStands);
         return renderer;

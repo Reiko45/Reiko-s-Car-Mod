@@ -225,10 +225,10 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         TrailerFrame frame = frame();
         float used = 0.0F;
         for (CarEntity other : cars()) {
-            used += other.carType().length * 16.0F + GAP;
+            used += other.length() * 16.0F + GAP;
         }
         return stats.deck > 0.0F && car != tractor() && !car.carType().isTractor() && car.trailer() == null && animals().isEmpty()
-                && used + car.carType().length * 16.0F <= stats.deck + 4.0F && car.carType().width * 16.0F <= frame.width * 2.0F + OVERHANG
+                && used + car.length() * 16.0F <= stats.deck + 4.0F && car.carType().width * 16.0F <= frame.width * 2.0F + OVERHANG
                 && (!stats.shut || car.carType().height * 16.0F <= frame.tall) && load() + car.mass() <= stats.payload * MOST;
     }
 
@@ -242,7 +242,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     protected Vec3 carPosition(CarEntity car) {
         float z = frame().front;
         for (CarEntity other : cars()) {
-            float length = other.carType().length * 16.0F;
+            float length = other.length() * 16.0F;
             if (other == car) {
                 z += length / 2.0F;
                 break;
@@ -258,7 +258,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         weigh();
         float left = stats().deck + 4.0F;
         for (CarEntity other : cars()) {
-            left -= other.carType().length * 16.0F + GAP;
+            left -= other.length() * 16.0F + GAP;
         }
         driver.displayClientMessage(isOverloaded() ? overloadedText()
                 : Component.translatable("custom_trailer.reikocars.loaded", String.format(java.util.Locale.ROOT, "%.1f", Math.max(0.0F, left) / 16.0F)), true);

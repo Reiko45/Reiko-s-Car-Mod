@@ -526,7 +526,7 @@ public final class ReikoCarsClient {
     private static void pullCameraBack(CalculateDetachedCameraDistanceEvent event) {
         Entity viewer = event.getCamera().getEntity();
         if (viewer.getRootVehicle() instanceof CarEntity car && car != viewer) {
-            double reach = car.carType().length * 0.75 + 1.0;
+            double reach = car.length() * 0.75 + 1.0;
             if (car.machine() != null) {
                 // Far enough to see its arm too: an excavator's reaches eight blocks, a crane's boom twenty.
                 reach = Math.max(reach, car.carType().isCrane() ? (car.machine().working() ? 16.0 : 8.0) : 8.0);
