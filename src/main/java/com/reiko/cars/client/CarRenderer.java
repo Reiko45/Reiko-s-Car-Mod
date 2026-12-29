@@ -178,6 +178,17 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (badges.wheels() != null && near) {
             drawCaps(badges.wheels(), badges.level(), poseStack, buffers, light);
         }
+        if (near && wrecked && wreck.damage().bags() != 0) {
+            com.reiko.cars.client.crash.AirbagLook.draw(car, model, partialTick, poseStack, buffers, light, (window, front, back) -> {
+                WindowPanes.Pane pane = wreck.panes(consumer -> {
+                    model.renderBody(poseStack, consumer, light, overlay, CarWreck.PAINTWORK);
+                    model.renderTrim(poseStack, consumer, CarWreck.SINK, light, overlay);
+                }).side(window, front, back);
+                return pane == null ? null : new float[] {pane.s0, pane.s1, pane.h0, pane.h1, pane.foot, pane.head};
+            });
+        } else if (near) {
+            com.reiko.cars.client.crash.AirbagLook.watch(car);
+        }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
             wreck.drawOverlays(onTop, consumer -> {

@@ -624,6 +624,7 @@ public final class Assembly {
             case REAR -> condition = condition.withDamage(condition.damage().withWindow(CarDamage.BACK_WINDOW, CarDamage.WHOLE));
             case DOOR -> condition = condition.withDamage(condition.damage().withWindow(
                     slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_RL ? CarDamage.LEFT_WINDOW : CarDamage.RIGHT_WINDOW, CarDamage.WHOLE));
+            case AIRBAGS -> condition = condition.withDamage(condition.damage().withBags(0));
             case HEADLIGHTS -> condition = condition.withDamage(condition.damage().withLight(CarDamage.FRONT_LEFT, false)
                     .withLight(CarDamage.FRONT_RIGHT, false));
             case TAILLIGHTS -> condition = condition.withDamage(condition.damage().withLight(CarDamage.REAR_LEFT, false)

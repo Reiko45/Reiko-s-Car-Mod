@@ -50,6 +50,7 @@ public final class Crashes {
         if (!(car.level() instanceof ServerLevel level)) {
             return;
         }
+        Occupants.shaken(car, level, impact, angle);
         glass(car, level, before);
     }
 

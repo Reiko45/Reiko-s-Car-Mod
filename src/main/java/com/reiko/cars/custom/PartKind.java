@@ -144,7 +144,10 @@ public enum PartKind {
     NOOK(Group.CAMPER, 4, false),
     COUNTER(Group.CAMPER, 4, false),
     MENU_BOARD(Group.CAMPER, 2, false),
-    AWNING(Group.CAMPER, 2, false);
+    AWNING(Group.CAMPER, 2, false),
+    // What a crash is survived with: see the crash package.
+    BELTS(Group.INTERIOR, 4, false),
+    AIRBAGS(Group.INTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -191,7 +194,7 @@ public enum PartKind {
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING;
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != BELTS && this != AIRBAGS;
     }
 
     static PartKind byId(String id) {

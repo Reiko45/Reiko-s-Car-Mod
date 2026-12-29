@@ -112,6 +112,7 @@ public final class ReikoCarsClient {
         container.registerConfig(ModConfig.Type.CLIENT, CarsClientConfig.SPEC);
         modBus.addListener(ReikoCarsClient::registerLayers);
         modBus.addListener(ReikoCarsClient::registerRenderers);
+        modBus.addListener((EntityRenderersEvent.AddLayers event) -> com.reiko.cars.client.crash.BeltLayer.addTo(event));
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
@@ -172,6 +173,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.logbook.LogbookItem.openList = com.reiko.cars.client.logbook.CollectionScreen::open;
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         com.reiko.cars.client.service.ServiceClient.register();
+        com.reiko.cars.network.CrashPayload.felt = com.reiko.cars.client.crash.Jolt::felt;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
 
@@ -343,6 +345,7 @@ public final class ReikoCarsClient {
         event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
         com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
+        event.register(com.reiko.cars.client.crash.SeatBelts.KEY);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -502,6 +505,8 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
+        com.reiko.cars.client.crash.SeatBelts.tick(minecraft);
+        com.reiko.cars.client.crash.Jolt.tick();
         com.reiko.cars.client.emergency.DutyKeys.tick(minecraft, SIREN);
         holdNitrous(minecraft);
         openJet(minecraft);
@@ -715,6 +720,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
         Boom.shakeCamera(minecraft, event);
         com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
+        com.reiko.cars.client.crash.Jolt.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

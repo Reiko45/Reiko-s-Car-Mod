@@ -487,12 +487,7 @@ public final class CarWreck {
         if (sorter.cracked.count + sorter.shattered.count == 0) {
             return;
         }
-        if (panes == null) {
-            WindowPanes found = new WindowPanes();
-            draw.accept(new PaneFinder(found));
-            found.join();
-            panes = found;
-        }
+        panes(draw);
         for (int q = 0; q < sorter.cracked.count; q++) {
             Crack crack = damage.crack(sorter.cracked.window[q], seed);
             float[] start = panes.start(sorter.cracked.window[q], crack);
@@ -525,6 +520,17 @@ public final class CarWreck {
             }
             shards.drawGlassQuad(buffers, sorter.paneUv, 0, sorter.shattered.ints, q * 12);
         }
+    }
+
+    /** Where its panes of glass are: {@code draw} draws the body and trim, and the wheels into {@link #SINK}. */
+    WindowPanes panes(Consumer<VertexConsumer> draw) {
+        if (panes == null) {
+            WindowPanes found = new WindowPanes();
+            draw.accept(new PaneFinder(found));
+            found.join();
+            panes = found;
+        }
+        return panes;
     }
 
     /** Copies face {@code q} of {@code from}, to be drawn with something across its whole pane; and which pane that is. */
@@ -1213,15 +1219,19 @@ public final class CarWreck {
             float s1 = -Float.MAX_VALUE;
             float h0 = Float.MAX_VALUE;
             float h1 = -Float.MAX_VALUE;
+            float foot = 0.0F;
+            float head = 0.0F;
             for (int i = 0; i < 4; i++) {
                 toModel.transformPosition(floats[i * 8], floats[i * 8 + 1], floats[i * 8 + 2], corner);
+                foot = 1.501F - corner.y < h0 ? Math.abs(corner.x) : foot;
+                head = 1.501F - corner.y > h1 ? Math.abs(corner.x) : head;
                 float s = along(window, corner);
                 s0 = Math.min(s0, s);
                 s1 = Math.max(s1, s);
                 h0 = Math.min(h0, 1.501F - corner.y);
                 h1 = Math.max(h1, 1.501F - corner.y);
             }
-            found.add(window, s0, s1, h0, h1, Math.abs(normal.y));
+            found.add(window, s0, s1, h0, h1, foot, head, Math.abs(normal.y));
         }
     }
 

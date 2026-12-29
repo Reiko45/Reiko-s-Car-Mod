@@ -55,6 +55,9 @@ For the weather (com.reiko.cars.climate):
   warm     how well a heater blows on the windshield (1)              cold   the same for an air conditioner
   fan      1 for one that only moves the air there is                 dry    1 for one that cools by wetting it, for dry places
   auto     1 for one that sees to itself                              current  what it takes out of the battery (and a radiator's fans)
+  belt     how whoever's in the car is held in: 1 across the lap, 2 over the shoulder too, 3 by a harness (seats, belts)
+  tight    how much of a crash belts that wind themselves in take up, as a share
+  bags     which airbags there are: 1 the driver's, 2 the other front one, 4 and 8 down the sides, added up
   hot      how much of a hot day's air a radiator shrugs off, 0 to 1  studs  how well a tire holds on to ice
   sweep    how well wipers wipe (1)                                   ice    how well they break ice off, 0 to 1
 
@@ -528,11 +531,11 @@ PARTS |= {
     # ---- the interior ----
     "seat_cloth": ("Cloth Seats", 40, "6 wool, 4 iron", dict(), "A seat for everyone the frame has room for."),
     "seat_leather": ("Leather Seats", 48, "6 leather, 4 iron", dict(), "Smells expensive."),
-    "seat_race": ("Bucket Seats", 20, "4 wool, 4 iron, 4 coal", dict(turn=.02), "Hold you in place, and weigh half as much."),
+    "seat_race": ("Bucket Seats", 20, "4 wool, 4 iron, 4 coal", dict(turn=.02, belt=3), "Hold you in place, harness and all, and weigh half as much."),
     "seat_tuck": ("Tuck-and-Roll Seats", 52, "8 leather, 4 iron, 2 white", dict(), "Pleated by hand, in two colors."),
     "seat_crate": ("Crate Seats", 16, "3 crate, 1 wool", dict(), "Better than the floor."),
     "seat_sport": ("Sport Bucket Seats", 30, "4 leather, 5 iron, 2 string", dict(turn=.015), "One deep piece from hips to head, quilted down the middle."),
-    "seat_rally": ("Rally Bucket Seats", 18, "3 wool, 3 iron, 6 coal", dict(turn=.03), "A carbon shell with a wing either side of your head, and a harness that means it."),
+    "seat_rally": ("Rally Bucket Seats", 18, "3 wool, 3 iron, 6 coal", dict(turn=.03, belt=3), "A carbon shell with a wing either side of your head, and a harness that means it."),
     "seat_lowback": ("Low-Back Bucket Seats", 22, "4 leather, 3 iron, 2 nugget", dict(), "Round little ones off a hot rod, with a strip of chrome round the edge."),
     "seat_bomber": ("Bomber Seats", 12, "6 iron, 2 leather, 4 nugget", dict(turn=.01), "Riveted aluminum out of a warplane, drilled for lightness. The pads strap on."),
     "seat_captain": ("Captain's Chairs", 58, "8 wool, 5 iron, 2 planks, 1 gold", dict(), "Armchairs. Buttoned, on a post, with somewhere for your elbows."),
@@ -560,6 +563,13 @@ PARTS |= {
     "gauges_led": ("LED Display", 1, "1 iron, 1 glass, 4 redstone, 2 glowstone", dict(), "Your speed in bright green figures, and bars for everything else."),
     "gauges_nixie": ("Nixie Speedometer", 2, "2 planks, 3 glass, 2 gold, 2 redstone", dict(), "Three glass tubes with glowing figures in them, on a walnut block."),
     "gauges_brass": ("Brass Clock and Compass", 3, "3 copper, 1 clock, 1 compass", dict(), "Off a ship. One tells you when you are, and the other where you're going."),
+    # What a crash is survived with. (See the crash package, and tools/models/custom_crash.py.)
+    "belts_three": ("Three-Point Seat Belts", 6, "4 wool, 2 iron, 1 iron_gear", dict(belt=2), "Over the shoulder and across the lap. The best thing in any car."),
+    "belts_tension": ("Tensioning Seat Belts", 8, "4 wool, 3 iron, 2 redstone, 1 iron_gear", dict(belt=2, tight=.3), "A little charge in each reel winds you back into your seat before you've noticed anything's wrong."),
+    "belts_harness": ("Racing Harnesses", 7, "6 wool, 4 iron, 1 red", dict(belt=3, turn=.01), "Four straps and one buckle. You won't be reaching the radio."),
+    "airbag_driver": ("Driver's Airbag", 4, "2 wool, 2 iron, 2 redstone", dict(bags=1), "Folded up in the steering wheel, waiting for the worst day of its life."),
+    "airbag_front": ("Front Airbags", 8, "4 wool, 3 iron, 3 redstone", dict(bags=3), "One for you, and one for whoever's telling you how to drive."),
+    "airbag_curtains": ("Front Airbags and Side Curtains", 13, "8 wool, 4 iron, 4 redstone, 1 quartz", dict(bags=15), "Two in front, and one down each side from the roof. Like hitting a wall in a bouncy castle."),
     # What warms and cools whoever's inside, and keeps the windows clear; wipers. (See the climate package, and tools/models/custom_weather.py.)
     "climate_heater": ("Under-Dash Heater", 7, "4 iron, 2 copper, 1 redstone", dict(warm=1, current=.1), "Two hoses off the engine and a brass fan. Clears the glass, once the engine's warm."),
     "climate_ac": ("Air Conditioner", 14, "5 iron, 3 copper, 2 redstone", dict(warm=1, cold=1, current=.4), "Warm or cold, three vents, and a snowflake to show off about. Dries the glass in no time."),
@@ -1184,6 +1194,7 @@ KINDS = {
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
     "shifter": ("shifter", "Shifters"), "gauges": ("gauges", "Gauges"), "charm": ("charm", "Mirror Hangers"),
     "climate": ("climate", "Heaters and Air Conditioning"), "wiper": ("wipers", "Wipers"),
+    "belts": ("belts", "Seat Belts"), "airbag": ("airbags", "Airbags"),
     "tips": ("exhaust_tips", "Exhaust Tips"), "underglow": ("underglow", "Underglow"),
     "coupler": ("coupler", "Couplers"), "jack": ("jack", "Jacks and Legs"), "axle": ("axle", "Axles"), "tbrake": ("trailer_brakes", "Trailer Brakes"),
     "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),

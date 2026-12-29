@@ -49,6 +49,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.FOOT_PUMP.get());
                 output.accept(ModItems.TIRE_CHAINS.get());
                 output.accept(ModItems.ICE_SCRAPER.get());
+                output.accept(ModItems.AIRBAG_CHARGE.get());
                 output.accept(ModItems.COOLANT.get());
                 output.accept(ModItems.WASHER_FLUID.get());
                 output.accept(ModItems.AIR_COMPRESSOR.get());

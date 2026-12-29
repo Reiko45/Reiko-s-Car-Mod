@@ -175,6 +175,8 @@ public final class ModItems {
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> WASHER_FLUID = ITEMS.register("washer_fluid",
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
+    /** Packs away an airbag that's gone off, ready to go again. */
+    public static final DeferredItem<Item> AIRBAG_CHARGE = ITEMS.registerSimpleItem("airbag_charge", new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> SHEET_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.SHEET_BENCH);

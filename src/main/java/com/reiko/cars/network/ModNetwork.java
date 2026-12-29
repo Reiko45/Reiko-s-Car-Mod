@@ -79,6 +79,11 @@ public final class ModNetwork {
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
+        registrar.playToServer(BeltPayload.TYPE, BeltPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.reiko.cars.crash.Occupants.buckle(player, payload.on());
+            }
+        });
         registrar.playToServer(TiresPayload.TYPE, TiresPayload.STREAM_CODEC, ModNetwork::handleTires);
         registrar.playToServer(RepairActionPayload.TYPE, RepairActionPayload.STREAM_CODEC, ModNetwork::handleRepair);
         registrar.playToServer(MailActionPayload.TYPE, MailActionPayload.STREAM_CODEC, ModNetwork::handleMail);
@@ -103,6 +108,7 @@ public final class ModNetwork {
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openBook.accept(payload));
         registrar.playToClient(CollectionPayload.TYPE, CollectionPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openList.accept(payload));
+        registrar.playToClient(CrashPayload.TYPE, CrashPayload.STREAM_CODEC, (payload, context) -> CrashPayload.felt.accept(payload));
         registrar.playToClient(RadarPayload.TYPE, RadarPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.emergency.Radar.receive(payload));
         registrar.playToClient(GpsCarsPayload.TYPE, GpsCarsPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.gps.GpsInbox.receive(payload));

@@ -186,7 +186,10 @@ public enum PartSlot {
     NOOK(PartKind.NOOK, false),
     COUNTER(PartKind.COUNTER, false),
     MENU_BOARD(PartKind.MENU_BOARD, false),
-    AWNING(PartKind.AWNING, false);
+    AWNING(PartKind.AWNING, false),
+    // What keeps whoever's in it in one piece: see the crash package.
+    SEAT_BELTS(PartKind.BELTS, false),
+    AIRBAGS(PartKind.AIRBAGS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -273,6 +276,8 @@ public enum PartSlot {
             case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS -> List.of(WINDSHIELD);
             case SHIFTER -> List.of(TRANSMISSION);
+            case SEAT_BELTS -> List.of(SEATS);
+            case AIRBAGS -> List.of(STEERING_WHEEL, DASHBOARD);
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
@@ -314,7 +319,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, BELTS, AIRBAGS -> false;
             default -> true;
         };
     }

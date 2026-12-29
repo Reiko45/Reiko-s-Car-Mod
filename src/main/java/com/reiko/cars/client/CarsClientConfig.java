@@ -29,6 +29,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.IntValue BACKUP_CAMERA_PICTURES;
     public static final ModConfigSpec.BooleanValue BACKUP_CAMERA_ON_SCREEN;
     public static final ModConfigSpec.BooleanValue CALM_FLASHERS;
+    public static final ModConfigSpec.BooleanValue AUTO_BUCKLE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -85,6 +86,8 @@ public final class CarsClientConfig {
         CALM_FLASHERS = builder.comment("Make the lights of police cars, fire engines, ambulances and tow trucks that players build fade slowly from side to side,",
                         "rather than flash. (They do that with Minecraft's Hide Lightning Flashes on too.)")
                 .define("calmFlashers", false);
+        AUTO_BUCKLE = builder.comment("Do your seat belt up by itself whenever you get into a car. (A key does it up and undoes it too: see Controls.)")
+                .define("autoBuckle", false);
         builder.comment("With Xaero's Minimap installed.").push("minimap");
         GPS_ON_MINIMAP = builder.comment("Show where the GPS is taking you as a waypoint on the minimap, in the world and on the world map.")
                 .define("gpsDestination", true);
@@ -173,6 +176,10 @@ public final class CarsClientConfig {
 
     public static boolean calmFlashers() {
         return SPEC.isLoaded() && CALM_FLASHERS.get();
+    }
+
+    public static boolean autoBuckle() {
+        return SPEC.isLoaded() && AUTO_BUCKLE.get();
     }
 
     public static boolean gpsOnMinimap() {

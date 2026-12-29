@@ -14,15 +14,24 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.crash.Crack;
 import com.reiko.cars.crash.Hit;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.PartSlot;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
-/** Crashes: ./gradlew runClient -Pshowcase=crashes (or crashes:bent, glass, people, drive). */
+/** Crashes: ./gradlew runClient -Pshowcase=crashes (or crashes:bent, people, drive). */
 final class CrashShowcase {
     private static final List<CarEntity> CARS = new ArrayList<>();
 
@@ -94,11 +103,148 @@ final class CrashShowcase {
         return t;
     }
 
+    private static void sit(ServerLevel level, CarEntity car, EntityType<? extends Mob> kind, int seats) {
+        for (int i = 0; i < Math.min(seats, car.seatCount()); i++) {
+            Mob mob = kind.create(level);
+            mob.moveTo(car.getX(), -60.0, 6.0, 180.0F, 0.0F);
+            mob.setNoAi(true);
+            level.addFreshEntity(mob);
+            mob.startRiding(car, true);
+        }
+    }
+
+    private static Build fit(Build build, Object... parts) {
+        for (int i = 0; i < parts.length; i += 2) {
+            build = build.with((PartSlot) parts[i], Fitted.tight(CustomParts.get((String) parts[i + 1])));
+        }
+        return build;
+    }
+
+    /** Who's held in by what; and airbags just gone off, going soft and hanging limp. */
+    private static int people(int t) {
+        List<One> cars = List.of(new One(CarType.CONVERTIBLE, 0x2E5EAA, CarDamage.NONE), new One(CarType.ROADSTER_FRAME, 0xB03A2E, CarDamage.NONE),
+                new One(CarType.HOT_ROD_FRAME, 0x37474F, CarDamage.NONE), new One(CarType.SEDAN, 0x4C8C4A, CarDamage.NONE), new One(CarType.MINIVAN, 0xB0BEC5, CarDamage.NONE),
+                new One(CarType.MIDSIZE_FRAME, 0xE9E9E4, CarDamage.NONE));
+        t = row(t, cars, 5.0);
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.EASY, true); // (or there'd be no husks)
+            CustomCar racer = (CustomCar) CARS.get(1);
+            racer.setBuild(fit(racer.build(), PartSlot.SEATS, "seat_race", PartSlot.SEAT_BELTS, "belts_harness"));
+            CustomCar midsize = (CustomCar) CARS.get(5);
+            midsize.setBuild(fit(midsize.build(), PartSlot.SEAT_BELTS, "belts_tension", PartSlot.AIRBAGS, "airbag_curtains"));
+            sit(level, CARS.get(0), EntityType.VILLAGER, 1);
+            sit(level, CARS.get(0), EntityType.HUSK, 1);
+            sit(level, racer, EntityType.HUSK, 2);
+            sit(level, CARS.get(2), EntityType.HUSK, 2);
+        }));
+        double[][] from = {{-0.5, 1.2, -1.6}, {-0.3, 1.1, -1.6}, {0.3, 1.1, -1.7}};
+        t += 14;
+        for (int i = 0; i < from.length; i++) {
+            double x = (i - 2.5) * 5.0;
+            int n = i;
+            at(t, mc -> aim(mc, x, -59.0, 0.7, from[n][0], from[n][1], from[n][2]));
+            at(t + 8, mc -> shot(mc, "crash_03_belts_" + n));
+            t += 9;
+        }
+        for (int i = 3; i < 6; i++) {
+            double x = (i - 2.5) * 5.0;
+            int n = i;
+            // (Low, so the glass is still there to see through.)
+            at(t, mc -> server(mc, player -> {
+                CARS.get(n).crash(0.6, 0.0, null);
+                CARS.get(n).crash(0.5, Math.PI / 2.0, null);
+            }));
+            at(t, mc -> aim(mc, x, -58.9, 0.3, -1.9, 0.6, -1.7));
+            at(t + 8, mc -> shot(mc, "crash_04_bags_" + n));
+            at(t + 60, mc -> shot(mc, "crash_05_soft_" + n));
+            t += 61;
+        }
+        at(t, mc -> server(mc, player -> player.startRiding(CARS.get(3), true)));
+        at(t + 12, mc -> {
+            mc.player.setXRot(12.0F);
+            mc.options.hideGui = false;
+        });
+        at(t + 16, mc -> shot(mc, "crash_06_seat"));
+        at(t + 17, mc -> server(mc, player -> {
+            player.stopRiding();
+            CARS.get(4).setBuckled(0, true);
+            player.startRiding(CARS.get(5), true);
+        }));
+        at(t + 28, mc -> shot(mc, "crash_06_seat_custom"));
+        return t + 29;
+    }
+
+    /** Driven into a wall by whoever's playing: belted in a sedan, then with nothing on in a car from before airbags, and on a motorcycle. */
+    private static int drive(int t) {
+        CarType[] what = {CarType.SEDAN, CarType.MUSCLE_CAR, CarType.SPORT_BIKE};
+        for (int i = 0; i < what.length; i++) {
+            int n = i;
+            t = row(t, List.of(new One(what[i], 0x2E5EAA, CarDamage.NONE)), 5.0);
+            at(t, mc -> server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                for (int z = -90; z <= 10; z++) {
+                    for (int x = -6; x <= 6; x++) {
+                        level.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState());
+                        for (int y = 0; y < 3; y++) {
+                            level.setBlockAndUpdate(new BlockPos(x, -60 + y, z), z < -87 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                }
+                player.setGameMode(GameType.SURVIVAL);
+                player.setHealth(20.0F);
+                player.startRiding(CARS.getFirst(), true);
+            }));
+            at(t + 6, mc -> {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.player.setYRot(180.0F);
+                mc.player.setXRot(8.0F);
+                if (n == 0) {
+                    KeyMapping.click(com.reiko.cars.client.crash.SeatBelts.KEY.getKey());
+                }
+                mc.options.keyUp.setDown(true);
+            });
+            at(t + 40, mc -> shot(mc, "crash_07_going_" + n));
+            for (int k = 0; k < 260; k++) {
+                int tick = k;
+                at(t + 41 + k, mc -> {
+                    CarEntity car = CARS.getFirst();
+                    boolean hit = !car.condition().damage().equals(CarDamage.NONE);
+                    if (hit && crashed < 0) {
+                        crashed = tick;
+                        mc.options.keyUp.setDown(false);
+                    }
+                    if (hit && tick - crashed == 1 || hit && tick - crashed == 5 || hit && tick - crashed == 30) {
+                        shot(mc, "crash_08_hit_" + n + "_" + (tick - crashed));
+                        com.reiko.cars.ReikoCars.LOGGER.info("crash {} +{}: riding {}, buckled {}, health {}, at {}, {}", n, tick - crashed, mc.player.isPassenger(), car.isBuckled(0),
+                                mc.player.getHealth(), mc.player.position(), car.condition().damage());
+                    }
+                });
+            }
+            t += 302;
+            at(t, mc -> {
+                crashed = -1;
+                mc.options.keyUp.setDown(false);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.setGameMode(GameType.SPECTATOR);
+                });
+            });
+            t += 2;
+        }
+        return t;
+    }
+
+    private static int crashed = -1;
+
     static void script() {
         String what = DevShowcase.MODE.contains(":") ? DevShowcase.MODE.substring(DevShowcase.MODE.indexOf(':') + 1) : "";
         int t = 40;
-        for (String one : what.isEmpty() ? new String[] {"bent"} : what.split(",")) {
+        for (String one : what.isEmpty() ? new String[] {"bent", "people", "drive"} : what.split(",")) {
             t = switch (one) {
+                case "people" -> people(t);
+                case "drive" -> drive(t);
                 default -> bent(t);
             };
         }
