@@ -361,7 +361,7 @@ public final class ReikoCarsClient {
         }
         // A custom car's parts in their own paint (or light).
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
-            boolean glows = part.kind() == com.reiko.cars.custom.PartKind.UNDERGLOW;
+            boolean glows = part.isLight();
             event.register((stack, tintIndex) -> {
                 int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {

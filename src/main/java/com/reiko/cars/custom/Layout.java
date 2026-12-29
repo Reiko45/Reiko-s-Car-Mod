@@ -272,6 +272,35 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
                 }
             }
+            case EXHAUST -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                if (part.stat("can") > 0.0F && !build.has(PartSlot.MUFFLER)) { // the muffler it comes with
+                    all(out, slot, fitted, part.id() + "_can", slot.id(), Rides.BODY);
+                }
+            }
+            case MUFFLER -> {
+                if (build.has(PartSlot.EXHAUST)) {
+                    for (Place place : frame.mufflers(build.part(PartSlot.EXHAUST))) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+            }
+            // One in each corner of the windshield, and one in each front door there is.
+            case SPEAKERS -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                for (PartSlot door : new PartSlot[] {PartSlot.DOOR_FL, PartSlot.DOOR_FR}) {
+                    if (build.has(door)) {
+                        all(out, slot, fitted, part.id(), door.id(), Rides.BODY);
+                    }
+                }
+            }
+            // Wherever there's room in this sort of trunk.
+            case SUBWOOFER, AMPLIFIER -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                if (rear != null) {
+                    all(out, slot, fitted, part.id(), (part.stat("flat") > 0.0F ? "speaker_wall" : slot.id()) + "_" + rear.id(), Rides.BODY);
+                }
+            }
             case EXHAUST_TIPS -> {
                 if (build.has(PartSlot.EXHAUST)) {
                     for (Place place : frame.pipes(build.part(PartSlot.EXHAUST))) {

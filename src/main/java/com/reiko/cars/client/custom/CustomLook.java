@@ -666,6 +666,9 @@ public final class CustomLook {
         coated(pose, buffers, solid, frameColor, true, light, overlay,
                 () -> model.renderLivery(pose, painted -> buffers.getBuffer(RenderType.entityCutoutNoCull(painted)), light, overlay));
         glass.draw(buffers, solid, consumer -> model.renderLights(pose, consumer, light, overlay));
+        if (model.isLitUp()) {
+            model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
+        }
         if (build.has(PartSlot.UNDERGLOW)) {
             model.renderGlow(new Underglow(layout, build, 0.0F, 1.0F), pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
         }

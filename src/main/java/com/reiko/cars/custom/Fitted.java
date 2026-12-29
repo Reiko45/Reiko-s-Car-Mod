@@ -84,7 +84,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
 
     public Fitted {
         bolts = Mth.clamp(bolts, 0, part.kind().bolts);
-        color = part.kind() == PartKind.UNDERGLOW ? Paint.rgb(color) : Paint.tidy(color); // (a light has no finish)
+        color = part.isLight() ? Paint.rgb(color) : Paint.tidy(color); // (a light has no finish)
         if (!part.kind().graded) {
             grade = Grade.STOCK;
             craft = Craft.NONE;

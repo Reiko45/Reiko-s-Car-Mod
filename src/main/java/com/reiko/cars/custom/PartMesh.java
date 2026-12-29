@@ -6,6 +6,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +22,7 @@ public final class PartMesh {
     public static final int LIGHTS = 2;
     public static final int SIGNAL_LEFT = 3;
     public static final int SIGNAL_RIGHT = 4;
-    /** Underglow: it shines, in its paint's color. */
+    /** Underglow, and what lights up in a sound system: it shines, in its paint's color. */
     public static final int GLOW = 5;
     /** What moves on its own: a gate, a jack's leg, a plow's blade. And the same, in the part's paint. */
     public static final int MOVE = 6;
@@ -30,8 +31,13 @@ public final class PartMesh {
     private static final int GLOW_IN_FILE = 8;
     private static final int MOVE_PAINT_IN_FILE = 10;
     /** What each of the files' bones is, from the first; and which of the part's leaves it's on, 0 for none: see {@link #leaf}. */
-    private static final int[] BONES = {BODY, TRIM, LIGHTS, SIGNAL_LEFT, SIGNAL_RIGHT, BODY, TRIM, LIGHTS, GLOW, MOVE, MOVE_PAINT, BODY, TRIM, LIGHTS, BODY, TRIM};
-    private static final int[] LEAVES = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2};
+    private static final int[] BONES = {BODY, TRIM, LIGHTS, SIGNAL_LEFT, SIGNAL_RIGHT, BODY, TRIM, LIGHTS, GLOW, MOVE, MOVE_PAINT, BODY, TRIM, LIGHTS, BODY, TRIM,
+            BODY, TRIM, LIGHTS};
+    private static final int[] LEAVES = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 1, 1, 1};
+    /** What opens but is only there under a roof: a hatch. */
+    private static final int UP_LEAF = 16;
+    /** What glows in colors of its own, and takes no dye. */
+    private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube");
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 
@@ -82,7 +88,7 @@ public final class PartMesh {
             uvs = java.util.Arrays.copyOf(uvs, (faces + count) * 8);
             bones = java.util.Arrays.copyOf(bones, faces + count);
             details = java.util.Arrays.copyOf(details, faces + count);
-            painted |= BONES[bone] == BODY || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !part.endsWith("_rainbow");
+            painted |= BONES[bone] == BODY || bone == MOVE_PAINT_IN_FILE || bone == GLOW_IN_FILE && !OWN_COLORS.contains(part);
             for (int face = faces; face < faces + count; face++) {
                 bones[face] = bone;
                 details[face] = detail;
@@ -158,7 +164,7 @@ public final class PartMesh {
 
     /** Whether face {@code face} is only there under a closed roof. */
     public boolean isUpper(int face) {
-        return bones[face] >= UP_PAINT && bones[face] < GLOW_IN_FILE;
+        return bones[face] >= UP_PAINT && bones[face] < GLOW_IN_FILE || bones[face] >= UP_LEAF;
     }
 
     public boolean isDetail(int face) {

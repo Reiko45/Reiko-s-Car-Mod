@@ -32,6 +32,7 @@ What opens, and how (com.reiko.cars.custom.OpenState and Leaves; the shapes are 
   pops     1 for headlights in pods that tip up           shutters 1 for ones behind a shutter
   folds    1 for a canvas top that folds away             flips    1 for one in one piece that turns over onto the deck
   slides   1 for a sunroof                                active   1 for a wing that comes up at speed, and stands on end to brake
+  opens    a rear body's trunk: 1 with a lid, 2 a hatch, 3 a pair of doors
 
 What an exhaust, a muffler and an intake make of the engine's sound (com.reiko.cars.custom.ExhaustNote):
 
@@ -40,12 +41,14 @@ What an exhaust, a muffler and an intake make of the engine's sound (com.reiko.c
   pipe     how long the pipes are, in meters                          split   how far apart the two banks are kept, 0 to 1
   deep     how much bottom end it has, 0 to 1                         rasp    how harsh it is, 0 to 1
   chop     how much it chops it into beats, 0 to 1                    whistle how much it whistles, 0 to 1
+  can      1 for an exhaust that comes with a muffler you can see, till another's fitted (its shape's called "<exhaust>_can")
   valve    1 if there's a valve in it that opens from the wheel       roar    how much of an intake you hear, 0 to 1
 
 What a sound system's made of (com.reiko.cars.custom.SoundSystem):
 
   watts    what speakers and a subwoofer take, and an amplifier gives eff     how much louder it is for each, in decibels
-  main     1 for a subwoofer with speakers of its own in it           lit     1 if it lights up with the music
+  flat     1 for one that lies on its back in the trunk, and stands up
+  main     1 for a subwoofer with speakers of its own in it           lit     1 if it lights up with the music, 2 if it does in colors of its own
   current  what an amplifier takes out of the battery, turned right up
 
 What the driver works at the wheel (com.reiko.cars.custom.Gearbox and Stance):
@@ -228,13 +231,13 @@ PARTS = {
     "diff_open": ("Open Differential", 24, "5 iron, 2 iron_gear", dict(up=5, down=5), "Lets the wheels turn as they like."),
     "diff_limited": ("Limited-Slip Differential", 27, "6 iron, 2 iron_gear, 1 gold_gear", dict(traction=.08, turn=.03, up=5, down=5), "Puts the power down out of corners."),
     "diff_locking": ("Locking Differential", 32, "8 iron, 4 iron_gear", dict(traction=.12, rough=.15, turn=-.05, up=5, down=5), "Both wheels turn together, whatever's under them."),
-    "exhaust_stock": ("Stock Exhaust", 18, "6 iron", dict(loud=1, bare=1.5, free=.18, pipe=2.8, deep=.3, rasp=.05), "One pipe and a big quiet muffler."),
-    "exhaust_dual": ("Dual Exhaust", 24, "10 iron", dict(power=.04, loud=1.15, bare=1.6, free=.3, pipe=2.8, split=.9, deep=.25, rasp=.15), "A pipe for each side."),
+    "exhaust_stock": ("Stock Exhaust", 18, "6 iron", dict(loud=1, bare=1.5, free=.18, pipe=2.8, deep=.3, rasp=.05, can=1), "One pipe and a big quiet muffler."),
+    "exhaust_dual": ("Dual Exhaust", 24, "10 iron", dict(power=.04, loud=1.15, bare=1.6, free=.3, pipe=2.8, split=.9, deep=.25, rasp=.15, can=1), "A pipe for each side."),
     "exhaust_straight": ("Straight Pipe", 11, "7 iron, 1 copper", dict(power=.07, loud=1.6, bare=1.6, free=.92, pipe=2.6, rasp=.6), "No muffler at all. Your neighbors will know."),
     "exhaust_side": ("Side Pipes", 20, "10 iron, 2 copper", dict(power=.06, loud=1.45, bare=1.75, free=.7, pipe=1.0, split=1, rasp=.45), "Out by the doors, where you can hear them."),
     "exhaust_stacks": ("Exhaust Stacks", 26, "12 iron", dict(power=.05, loud=1.35, carry=.05, bare=1.65, free=.55, pipe=2.0, split=.8, deep=.35, rasp=.3), "Two chrome chimneys behind the cab."),
-    "exhaust_titanium": ("Titanium Exhaust", 8, "6 iron, 1 gold, 2 amethyst", dict(power=.10, loud=1.3, bare=1.6, free=.6, pipe=2.2, split=.2, rasp=.75), "Weighs nothing and turns blue."),
-    "exhaust_x_pipe": ("X-Pipe Exhaust", 15, "8 iron, 1 gold_gear", dict(power=.08, loud=1.25, bare=1.65, free=.5, pipe=2.4, split=.1, rasp=.5), "Both banks cross over under the floor and come out in step: a higher, sharper note."),
+    "exhaust_titanium": ("Titanium Exhaust", 8, "6 iron, 1 gold, 2 amethyst", dict(power=.10, loud=1.3, bare=1.6, free=.6, pipe=2.2, split=.2, rasp=.75, can=1), "Weighs nothing and turns blue."),
+    "exhaust_x_pipe": ("X-Pipe Exhaust", 15, "8 iron, 1 gold_gear", dict(power=.08, loud=1.25, bare=1.65, free=.5, pipe=2.4, split=.1, rasp=.5, can=1), "Both banks cross over under the floor and come out in step: a higher, sharper note."),
     "exhaust_zoomies": ("Zoomies", 9, "8 iron, 2 copper", dict(power=.09, loud=2, bare=2, free=1, pipe=.5, split=1, rasp=.9, short=1), "One short pipe for each cylinder, straight up and out. There's nowhere to put a muffler."),
     # ---- what goes on the pipes: a muffler ----
     "muffler_stock": ("Stock Muffler", 9, "4 iron, 1 wool", dict(hush=.68, free=.18, deep=.3), "An oval can full of baffles. It's what your neighbors would pick."),
@@ -371,11 +374,11 @@ PARTS |= {
     "skirts_rock": ("Rock Sliders", 22, "6 iron", dict(armor=.06, rough=.05), "Heavy tube that takes the knocks."),
     "cage_bar": ("Roll Bar", 16, "6 bars", dict(armor=.10), "One hoop behind the seats."),
     "cage_full": ("Full Roll Cage", 38, "14 bars", dict(armor=.24, turn=.02), "Ties the whole car together, and saves it in a crash."),
-    "rear_notchback": ("Notchback Rear", 46, "10 iron, 2 glass", dict(rows=2), "A trunk with a proper lid. Two rows of storage."),
-    "rear_fastback": ("Fastback Rear", 44, "9 iron, 3 glass", dict(rows=1, drag=-.05), "One long slope down to the tail. A row of storage."),
-    "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02), "Long roof, big back door. Three rows of storage."),
-    "rear_panel": ("Panel Rear", 68, "16 iron", dict(rows=5, drag=.06), "No windows, all cargo. Five rows of storage."),
-    "rear_round": ("Rounded Rear", 42, "9 iron, 2 glass", dict(rows=1, drag=-.02), "Curves right down to the bumper. A row of storage."),
+    "rear_notchback": ("Notchback Rear", 46, "10 iron, 2 glass", dict(rows=2, opens=1), "A trunk with a proper lid. Two rows of storage."),
+    "rear_fastback": ("Fastback Rear", 44, "9 iron, 3 glass", dict(rows=1, drag=-.05, opens=2), "One long slope down to the tail. A row of storage."),
+    "rear_wagon": ("Wagon Rear", 62, "12 iron, 4 glass", dict(rows=3, drag=.02, opens=2), "Long roof, big back door. Three rows of storage."),
+    "rear_panel": ("Panel Rear", 68, "16 iron", dict(rows=5, drag=.06, opens=3), "No windows, all cargo. Five rows of storage."),
+    "rear_round": ("Rounded Rear", 42, "9 iron, 2 glass", dict(rows=1, drag=-.02, opens=2), "Curves right down to the bumper. A row of storage."),
     "rear_bed": ("Pickup Bed", 58, "14 iron", dict(rows=3, drag=.05), "Ribbed floor, open top. Three rows of storage."),
     "rear_flatbed": ("Flatbed", 52, "8 iron, 6 planks", dict(rows=4, drag=.05), "Oak planks on a steel deck. Four rows of storage."),
     "rear_tube": ("Tube Rear", 18, "8 bars", dict(drag=.04), "Bent tube around whatever's back there."),
@@ -436,13 +439,13 @@ PARTS |= {
     "sub_tube": ("Bass Tube", 11, "3 iron, 1 wool, 2 copper, 2 redstone", dict(watts=300, eff=2), "A long round one, for a trunk you still want to use."),
     "sub_twin": ("Twin Twelves", 32, "5 iron, 4 planks, 4 copper, 3 redstone", dict(watts=900, eff=2, rows=-1), "Two of them, side by side. The mirrors shake."),
     "sub_ported": ("Ported Fifteen", 38, "6 iron, 5 planks, 4 copper, 4 redstone", dict(watts=1200, eff=5, rows=-1), "One great big cone and a hole that blows your hat off."),
-    "sub_quad": ("Four Tens", 41, "7 iron, 5 planks, 6 copper, 4 redstone", dict(watts=1600, eff=4, rows=-1), "Four quick ones in a square. Hits like a drum."),
+    "sub_quad": ("Four Tens", 41, "7 iron, 5 planks, 6 copper, 4 redstone", dict(watts=1600, eff=4, rows=-1), "Four quick ones in a row. Hits like a drum."),
     "sub_glass": ("Glass Show Box", 35, "6 iron, 4 glass, 4 copper, 4 redstone, 2 glowstone", dict(watts=1200, eff=3, rows=-1, lit=1), "Clear sides, mirrors and lights, so everyone can see what's making that noise. Dye it for the color."),
-    "sub_jukebox": ("Jukebox Trunk", 44, "4 iron, 6 planks, 4 glass, 3 copper, 3 redstone, 2 glowstone", dict(watts=900, eff=3, rows=-1, lit=1, main=1), "Bubble tubes, chrome and speakers of its own. All it wants is a dance floor."),
-    "sub_wall": ("Speaker Wall", 120, "16 iron, 8 planks, 16 copper, 12 redstone, 2 gold_gear", dict(watts=5000, eff=8, rows=-6, main=1), "The whole trunk is speakers. There's no room left for anything, least of all quiet."),
+    "sub_jukebox": ("Jukebox Trunk", 44, "4 iron, 6 planks, 4 glass, 3 copper, 3 redstone, 2 glowstone", dict(watts=900, eff=3, rows=-1, lit=2, main=1), "Bubble tubes, chrome and speakers of its own. All it wants is a dance floor."),
+    "sub_wall": ("Speaker Wall", 120, "16 iron, 8 planks, 16 copper, 12 redstone, 2 gold_gear", dict(watts=5000, eff=8, rows=-6, main=1, flat=1), "The whole trunk is speakers. There's no room left for anything, least of all quiet."),
     "amp_small": ("Two-Channel Amp", 3, "2 iron, 2 copper, 2 redstone", dict(watts=200, current=.003), "Small enough to hide, loud enough to notice."),
     "amp_four": ("Four-Channel Amp", 5, "3 iron, 4 copper, 3 redstone", dict(watts=600, current=.008), "Runs all your speakers, and a small subwoofer too."),
-    "amp_tube": ("Tube Amp", 9, "3 iron, 3 copper, 2 redstone, 2 glass, 1 gold", dict(watts=400, eff=3, current=.008, lit=1), "Glowing glass tubes and a warm, fat sound."),
+    "amp_tube": ("Tube Amp", 9, "3 iron, 3 copper, 2 redstone, 2 glass, 1 gold", dict(watts=400, eff=3, current=.008, lit=2), "Glowing glass tubes and a warm, fat sound."),
     "amp_mono": ("Monoblock Amp", 8, "5 iron, 6 copper, 4 redstone, 1 gold", dict(watts=1600, current=.018), "Fins, bolts and more current than your headlights."),
     "amp_rack": ("Amp Rack", 34, "12 iron, 14 copper, 10 redstone, 2 gold_gear", dict(watts=5600, current=.05), "Four big ones on a chrome rack, with their own fans. Get a better alternator."),
 }
@@ -484,7 +487,7 @@ PARTS |= {
     "underglow_rev": ("Speed Underglow", 3, "2 iron, 3 glowstone, 2 copper, 2 redstone, 1 quartz", dict(glow=5), "Brighter the faster you go. Dye it for the color."),
     "front_oval": ("Oval-Mouth Front End", 21, "7 iron, 1 quartz", dict(drag=-.04), "One chrome-ringed mouth, and a pod for each lamp."),
     "windshield_aero": ("Aero Screens", 4, "2 glass, 2 nugget", dict(drag=-.02), "A little curved screen for each seat. Only for cars with no roof."),
-    "rear_boat": ("Boat-Tail Rear", 47, "10 iron, 3 glass", dict(rows=1, drag=-.05), "The roof runs back to a point, with a spine down the middle. A row of storage."),
+    "rear_boat": ("Boat-Tail Rear", 47, "10 iron, 3 glass", dict(rows=1, drag=-.05, opens=2), "The roof runs back to a point, with a spine down the middle. A row of storage."),
     "roofext_bars": ("Crossbars", 5, "3 iron", dict(drag=.01), "Two bare bars, ready for anything."),
     "roofext_ski": ("Ski Rack", 12, "3 iron, 2 planks, 1 red", dict(drag=.03), "Skis and poles, clamped down for the mountains."),
     "roofext_bikes": ("Bicycle Rack", 24, "8 iron, 1 leather", dict(drag=.05), "Two bicycles, standing up. Mind the garage door."),

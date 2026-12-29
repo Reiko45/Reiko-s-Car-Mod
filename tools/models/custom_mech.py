@@ -672,42 +672,45 @@ def low(f):
     return f.size.rail - 0.2 if f.size.id != "l" else f.size.rail + 0.6
 
 
-def exhaust_run(m, f, x, r, mat, sides=(1,), muffler=None, tip=None, tip_r=0.8):
+def exhaust_run(m, f, x, r, mat, sides=(1,), tip=None, tip_r=0.8, cross=False):
+    """All the way to the back. (What it comes with for a muffler is a piece of its own, "_can": it goes when a better one's fitted.)"""
     s = f.size
     ze, y0 = f.engine, heights(f) + 0.6
     if f.rear_engine:
         for q in sides:
             y = heights(f)
             pipe(m, [(q * 4.8, y + 0.6, ze + 1.0), (q * 4.8, y + 0.2, f.tail - 1.0)], r, mat)
-            if muffler:
-                muffler(m, q * 4.8, y + 0.2, f.tail - 3.6, 2.0)
             P.exhaust(m, q * 4.8, y + 0.4, f.tail + 0.8, tip_r, 2.4, tip)
         return
     y, zb = low(f), f.axles[1]
     up = s.r + 1.2
     end = f.tail - 1.0
+    if cross:  # both sides meet, and go on
+        P.tube(m, "trim", (0, y, f.cowl + 6.4), (0, y, f.cowl + 9.6), r * 1.9, mat, 8, "x_pipe", None)
+        m.box("trim", -1.7, y - 0.12, f.cowl + 6.0, 1.7, y + 0.12, f.cowl + 10.0, mat, name="x_plate")
     for q in sides:
-        pts = [(q * 4.8, y0, ze + 5.4), (q * x, y, f.cowl + 2.0), (q * x, y, zb - 6.6), (q * x, up - 0.4, zb - 1.0), (q * x, up - 0.6, zb + 1.4), (q * x, s.sill + 1.4, zb + 5.0), (q * x, s.sill + 1.4, end)]
+        meet = [(q * 0.7, y, f.cowl + 6.4), (q * 0.7, y, f.cowl + 9.6), (q * x, y, f.cowl + 13.4)] if cross else []
+        pts = [(q * 4.8, y0, ze + 5.4), (q * x, y, f.cowl + 2.0)] + meet + [(q * x, y, zb - 6.6), (q * x, up - 0.4, zb - 1.0), (q * x, up - 0.6, zb + 1.4), (q * x, s.sill + 1.4, zb + 5.0), (q * x, s.sill + 1.4, end)]
         if f.rear.len - f.rear.axle < 7.6:
-            pts = pts[:5] + [(q * x, s.sill + 1.6, end)]
+            pts = pts[:-2] + [(q * x, s.sill + 1.6, end)]
         pipe(m, pts, r, mat)
-        if muffler:
-            z = zb - 9.6
-            if z - f.cowl > 8:
-                muffler(m, q * x, y, z, 2.6)
-        for z in (f.cowl + 5, zb - 7.6):
+        for z in (f.cowl + (3.4 if cross else 5), zb - 7.6):
             m.box("trim", q * x - 0.7, y + r, z - 0.2, q * x + 0.7, y + r + 0.9, z + 0.2, M.rubber, name="exhaust_hanger")
         P.exhaust(m, q * x, s.sill + 1.5, f.tail + 0.4, tip_r, 2.6, tip)
 
 
-def can(c, r=1.35, square=True):
-    def f(m, x, y, z, half):
+def can(m, f, x, c, sides=(1,), r=1.35, square=True):
+    if f.rear_engine:
+        x, y, z, half = 4.8, heights(f) + 0.2, f.tail - 3.6, 2.0
+    else:
+        y, z, half = low(f), f.axles[1] - 9.6, 2.6
+    for q in sides:
+        x1 = q * x
         if square:
-            m.box("trim", x - 1.9, y - 0.9, z - half, x + 1.9, y + 0.9, z + half, c, name="muffler")
-            m.box("trim", x - 1.6, y - 1.15, z - half + 0.2, x + 1.6, y + 1.15, z + half - 0.2, c, name="muffler")
+            m.box("trim", x1 - 1.9, y - 0.9, z - half, x1 + 1.9, y + 0.9, z + half, c, name="muffler")
+            m.box("trim", x1 - 1.6, y - 1.15, z - half + 0.2, x1 + 1.6, y + 1.15, z + half - 0.2, c, name="muffler")
         else:
-            P.tube(m, "trim", (x, y, z - half), (x, y, z + half), r, c, 10, "muffler", "muffler%s%s" % (r, half))
-    return f
+            P.tube(m, "trim", (x1, y, z - half), (x1, y, z + half), r, c, 10, "muffler", "muffler%s%s" % (r, half))
 
 
 def RUSTY(F, rgba):
@@ -717,27 +720,77 @@ def RUSTY(F, rgba):
 
 def exhaust_stock(m, f):
     headers(m, f, M.flat((104, 88, 78), 0.12), 0.5)
-    exhaust_run(m, f, 4.8, 0.45, RUSTY, (1,), can(M.flat((132, 134, 140), 0.08)), tip_r=0.65)
+    exhaust_run(m, f, 4.8, 0.45, RUSTY, (1,), tip_r=0.65)
+
+
+def exhaust_stock_can(m, f):
+    can(m, f, 4.8, M.flat((132, 134, 140), 0.08))
 
 
 def exhaust_dual(m, f):
     headers(m, f, M.brushed((190, 193, 200)), 0.42, (-1, 1))
-    exhaust_run(m, f, 4.8, 0.5, M.brushed((176, 179, 186)), (-1, 1), can(M.brushed((196, 199, 206)), 1.4, False), tip_r=0.95)
+    exhaust_run(m, f, 4.8, 0.5, M.brushed((176, 179, 186)), (-1, 1), tip_r=0.95)
+
+
+def exhaust_dual_can(m, f):
+    can(m, f, 4.8, M.brushed((196, 199, 206)), (-1, 1), 1.4, False)
+
+
+def exhaust_x_pipe(m, f):
+    c = M.brushed((206, 209, 216))
+    headers(m, f, c, 0.45, (-1, 1))
+    exhaust_run(m, f, 4.8, 0.55, c, (-1, 1), M.brushed((176, 179, 186)), 1.05, cross=True)
+
+
+def exhaust_x_pipe_can(m, f):
+    can(m, f, 4.8, M.brushed((168, 172, 180)), (-1, 1), 1.15, False)
 
 
 def exhaust_straight(m, f):
     headers(m, f, M.flat((62, 64, 70), 0.08), 0.5)
-    exhaust_run(m, f, 4.8, 0.62, M.flat((74, 76, 82), 0.08), (1,), None, M.flat((58, 60, 66), 0.05), 1.25)
+    exhaust_run(m, f, 4.8, 0.62, M.flat((74, 76, 82), 0.08), (1,), M.flat((58, 60, 66), 0.05), 1.25)
 
 
-def exhaust_titanium(m, f):
+def blued(f):
     def blue(F, rgba):
         M.brushed((186, 184, 190), 0.07)(F, rgba)
         t = np.clip((F.z - f.engine) / max(1.0, f.tail - f.engine), 0, 1)
         k = 0.5 + 0.5 * np.sin(F.z * 0.55)
         rgba[..., :3] = rgba[..., :3] * (1 - 0.35 * k[..., None]) + np.array([112, 88, 176.0]) * 0.35 * k[..., None] + 8 * t[..., None]
-    headers(m, f, blue, 0.45, (-1, 1))
-    exhaust_run(m, f, 3.4, 0.6, blue, (-1, 1), can(blue, 1.3, False), M.flat((206, 122, 60), 0.05), 1.2)
+    return blue
+
+
+def exhaust_titanium(m, f):
+    headers(m, f, blued(f), 0.45, (-1, 1))
+    exhaust_run(m, f, 3.4, 0.6, blued(f), (-1, 1), M.flat((206, 122, 60), 0.05), 1.2)
+
+
+def exhaust_titanium_can(m, f):
+    can(m, f, 3.4, blued(f), (-1, 1), 1.3, False)
+
+
+def zoomies(f):
+    """Where each pipe leaves the engine, its bend, and where it ends, on the right: four a side, up and out over the hood."""
+    s, y = f.size, heights(f) + 4.2
+    for i in range(4):
+        z = f.engine - 3.3 + i * 2.1
+        yield (4.6, y, z), (6.6, y + 0.9, z + 0.2), (8.8, s.belt + 3.0, z + 1.7)
+
+
+def exhaust_zoomies(m, f):
+    """A pipe for every cylinder, straight up and out through the hood."""
+    c = M.on(M.chrome, lambda F, rgba: rgba.__setitem__((..., slice(0, 3)), rgba[..., :3] * np.array([1.0, 0.97, 0.92])))
+    for a, b, e in zoomies(f):
+        for q in (-1, 1):
+            a1, b1, e1 = [(q * p[0], p[1], p[2]) for p in (a, b, e)]
+            m.box("trim", a1[0] - 0.3, a1[1] - 0.8, a1[2] - 0.8, a1[0] + 0.3, a1[1] + 0.8, a1[2] + 0.8, M.iron, name="port_flange", share="flange")
+            m.rod("trim", a1, b1, 0.62, c, "zoomie", square=False)
+            P.tube(m, "trim", b1, e1, 0.66, c, 8, "zoomie", None)
+            k = np.array(e1) - np.array(b1)
+            k = k / np.linalg.norm(k)
+            u = np.cross(k, (0, 0, 1.0))
+            u, v = u / np.linalg.norm(u), np.cross(k, u / np.linalg.norm(u))
+            m.panel("trim", [tuple(np.array(e1) + k * 0.04 + (u * math.cos(t) + v * math.sin(t)) * 0.5) for t in (math.pi * (j + 0.5) / 4 for j in range(8))], M.void, out=tuple(k), name="zoomie_end")
 
 
 def exhaust_side(m, f):
@@ -992,7 +1045,8 @@ PARTS |= {
     "drive_front": ("frame", drive_front), "drive_rear": ("frame", drive_rear), "drive_rear_carbon": ("frame", drive_rear_carbon), "drive_all": ("frame", drive_all), "drive_four": ("frame", drive_four),
     "diff_open": one(differential, IRON, IRON), "diff_limited": one(differential, CAST, M.flat((176, 34, 36), 0.05)), "diff_locking": one(differential, ALU, M.brushed((200, 203, 210)), True),
     "exhaust_stock": ("frame", exhaust_stock), "exhaust_dual": ("frame", exhaust_dual), "exhaust_straight": ("frame", exhaust_straight), "exhaust_side": ("frame", exhaust_side),
-    "exhaust_stacks": ("frame", exhaust_stacks), "exhaust_titanium": ("frame", exhaust_titanium),
+    "exhaust_stacks": ("frame", exhaust_stacks), "exhaust_titanium": ("frame", exhaust_titanium), "exhaust_x_pipe": ("frame", exhaust_x_pipe), "exhaust_zoomies": ("frame", exhaust_zoomies),
+    "exhaust_stock_can": ("frame", exhaust_stock_can), "exhaust_dual_can": ("frame", exhaust_dual_can), "exhaust_titanium_can": ("frame", exhaust_titanium_can), "exhaust_x_pipe_can": ("frame", exhaust_x_pipe_can),
     "steering_manual": ("size", lambda m, s: steering(m, s, IRON, M.iron, box=True)), "steering_power": ("size", lambda m, s: steering(m, s, ALU, M.iron, True)),
     "steering_quick": ("size", lambda m, s: steering(m, s, M.brushed((206, 209, 216)), M.flat((40, 90, 200), 0.04))),
     "suspension_leaf": ("axle", suspension_leaf), "suspension_stock": ("axle", suspension_stock), "suspension_lowered": ("axle", suspension_lowered),

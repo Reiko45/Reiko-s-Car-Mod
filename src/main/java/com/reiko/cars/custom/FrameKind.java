@@ -76,6 +76,8 @@ public final class FrameKind {
     private final Map<String, List<Place>> places = new HashMap<>();
     /** Where each exhaust's pipes end, for what goes on the ends of them. */
     private final Map<String, List<Place>> tips = new HashMap<>();
+    /** And where along them there's room for a muffler, or for one each side. */
+    private final Map<String, List<Place>> mufflers = new HashMap<>();
 
     static {
         JsonObject json = CustomParts.json("frames").getAsJsonObject();
@@ -124,6 +126,9 @@ public final class FrameKind {
         this.doors = (int) number(json, "doors", 0.0F);
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
+        if (json.has("mufflers")) {
+            json.getAsJsonObject("mufflers").entrySet().forEach(entry -> mufflers.put(entry.getKey(), list(entry.getValue())));
+        }
         this.single = places("rim_rr").isEmpty();
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
@@ -187,6 +192,11 @@ public final class FrameKind {
         return tips.getOrDefault(exhaust.id(), List.of());
     }
 
+    /** Where a muffler goes on {@code exhaust}: none on one that's too short. */
+    List<Place> mufflers(CustomPart exhaust) {
+        return mufflers.getOrDefault(exhaust.id(), List.of());
+    }
+
     /**
      * Whether it has {@code slot} at all: a two-door frame has no back doors, and a three-wheeler has one back wheel; a
      * motorcycle has no doors, no hood and only two wheels; only a truck's has anywhere for what a truck works with; and what goes in
@@ -206,6 +216,8 @@ public final class FrameKind {
         return switch (slot.kind.group) {
             case ENGINE, TRAILER -> false;
             case ADDONS -> !places(slot.id()).isEmpty();
+            // (A three-wheeler has its wheel where its trunk would be.)
+            case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;
             default -> slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty();
         };
     }

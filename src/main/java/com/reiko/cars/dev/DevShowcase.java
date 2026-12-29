@@ -232,6 +232,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("sound")) {
+            DevShowcaseSound.script();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
         } else if (MODE.startsWith("gearbox")) {

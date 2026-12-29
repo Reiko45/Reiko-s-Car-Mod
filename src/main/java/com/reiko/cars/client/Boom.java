@@ -37,6 +37,11 @@ public final class Boom {
                 * (car.stats().sound.hasBass() ? CarRadio.bass(radio) / 10.0F * 0.5F + 0.5F : 1.0F);
     }
 
+    /** How bright what lights up in {@code car}'s sound system is: 0.45 to 1 with the music, or 0 if there isn't any. */
+    public static float light(CustomCar car, float partialTick) {
+        return CarRadio.on(car.radioState()) ? 0.45F + 0.55F * of(car, partialTick) : 0.0F;
+    }
+
     /** Every client tick. */
     static void tick(Minecraft minecraft) {
         float most = 0.0F;

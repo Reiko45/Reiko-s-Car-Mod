@@ -32,6 +32,11 @@ final class Leaves {
     private final Map<Piece, Leaf> second = new IdentityHashMap<>();
     /** The windows of a door that go down into it, when what's over them is a top that folds. */
     private final Map<Piece, Leaf> windows = new IdentityHashMap<>();
+    /** The trunk's lid, or its hatch; null if it hasn't one. */
+    @Nullable
+    private Leaf lid;
+    /** The front edge of a lid that stands up when it's open, or a long way ahead of everything: what comes up out of the trunk comes up behind it. */
+    private float stands = -Float.MAX_VALUE;
     /** Where a folding top's folds are: its front edge, and how far it is from one to the next. */
     private float foldFrom;
     private float fold = 1.0F;
@@ -50,6 +55,11 @@ final class Leaves {
                     float down = layout.frame.roof - layout.frame.belt;
                     windows.put(piece, new Leaf(Opens.TOP, door, true, (open, pose) -> pose.translate(0.0F, -down * Leaf.ease(open, 0.0F, WINDOWS), 0.0F)));
                 }
+            }
+        }
+        for (Piece piece : layout.pieces) { // (first: things are on it)
+            if (piece.slot == PartSlot.REAR_BODY) {
+                trunk(piece);
             }
         }
         for (Piece piece : layout.pieces) {
@@ -72,7 +82,25 @@ final class Leaves {
                 }
                 case HEADLIGHTS -> lights(piece);
                 case ROOF -> top(piece);
-                case SPOILER -> wing(piece);
+                case SPOILER -> {
+                    boolean up = layout.build.part(PartSlot.REAR_BODY) != null && layout.build.part(PartSlot.REAR_BODY).stat("opens") >= DOORS
+                            || layout.build.has(PartSlot.REAR_BODY, "rear_wagon"); // on the roof, not on the lid
+                    if (lid != null && !up) {
+                        whole.put(piece, lid);
+                    }
+                    wing(piece, up ? null : lid);
+                }
+                case SPEAKERS -> {
+                    if (!piece.mesh.model.equals("pod")) {
+                        whole.put(piece, doors.get(layout.middle(piece)[0] < 0.0F ? PartSlot.DOOR_FL : PartSlot.DOOR_FR));
+                    }
+                }
+                case SUBWOOFER -> subwoofer(piece);
+                case AMPLIFIER -> {
+                    if (lid != null && piece.mesh.model.equals("under")) {
+                        whole.put(piece, lid);
+                    }
+                }
                 default -> {
                 }
             }
@@ -101,14 +129,14 @@ final class Leaves {
     }
 
     boolean opens(Piece piece) {
-        return whole.containsKey(piece) || first.containsKey(piece);
+        return whole.containsKey(piece) || first.containsKey(piece) || second.containsKey(piece);
     }
 
-    /** Which of a piece's {@code many} leaves a face is on: headlights have one on each side, and a top one for every fold. */
+    /** Which of a piece's {@code many} leaves a face is on: headlights and a van's doors have one on each side, and a top one for every fold. */
     private int part(Piece piece, int face, int many) {
         float[] corners = piece.mesh.corners;
         int i = face * 12;
-        if (piece.slot == PartSlot.HEADLIGHTS) {
+        if (piece.slot == PartSlot.HEADLIGHTS || piece.slot == PartSlot.REAR_BODY) {
             return corners[i] + corners[i + 6] < 0.0F ? 0 : 1;
         }
         float z = (corners[i + 2] + corners[i + 5] + corners[i + 8] + corners[i + 11]) / 4.0F;
@@ -186,14 +214,14 @@ final class Leaves {
 
     // ---- headlights ----
 
-    /** The faces of {@code piece} on its leaf bone {@code leaf}: their smallest and largest x, y and z on the car, or null if there are none. */
+    /** The faces of {@code piece} on its leaf bone {@code leaf} that are there on this car: their smallest and largest x, y and z on it, or null if there are none. */
     @Nullable
     private float[][] bounds(Piece piece, int leaf) {
         float[][] out = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
         float[] at = new float[3];
         boolean any = false;
         for (int face = 0; face < piece.mesh.faces; face++) {
-            if (piece.mesh.leaf(face) == leaf) {
+            if (piece.mesh.leaf(face) == leaf && !layout.hides(piece, face)) {
                 any = true;
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, at);
@@ -324,17 +352,112 @@ final class Leaves {
         return folds;
     }
 
+    // ---- trunks ----
+
+    /** How a trunk opens: what the rear body's {@code opens} says, or 0 if it doesn't. */
+    private static final int LID = 1;
+    private static final int HATCH = 2;
+    private static final int DOORS = 3;
+
+    /** The corner of {@code piece}'s leaf {@code leaf} that's furthest back (or if not, furthest to the front) of those as high as any, or as far forward. */
+    private float[] edge(Piece piece, int leaf, boolean highest) {
+        float[] at = new float[3];
+        float[] best = {0.0F, -Float.MAX_VALUE, Float.MAX_VALUE};
+        for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+            if (piece.mesh.leaf(corner / 4) == leaf && !layout.hides(piece, corner / 4)) {
+                layout.corner(piece, corner / 4, corner % 4, at);
+                if (highest ? at[1] > best[1] + 0.05F : at[2] < best[2] - 0.05F || at[2] < best[2] + 0.05F && at[1] > best[1]) {
+                    best = new float[] {0.0F, at[1], at[2]};
+                }
+            }
+        }
+        return best;
+    }
+
+    private void trunk(Piece piece) {
+        int opens = (int) piece.fitted.part().stat("opens");
+        float[][] box = bounds(piece, 1);
+        float[][] cover = bounds(piece, 2);
+        if (opens == DOORS) {
+            if (box != null) {
+                Leaf[] two = new Leaf[2];
+                for (int i = 0; i < 2; i++) {
+                    float side = i * 2 - 1.0F;
+                    float[] hinge = {side * box[1][0], 0.0F, box[1][2]};
+                    two[i] = new Leaf(Opens.TRUNK, null, false, (open, pose) -> Leaf.turn(pose, hinge, side * 112.0F * Leaf.ease(open, 0.0F, 0.6F), 0.0F, 1.0F, 0.0F));
+                }
+                first.put(piece, two);
+            }
+            return;
+        }
+        if (opens == HATCH && layout.covered && box != null) { // up from its top edge, till it's a roof over what's in there
+            float[] hinge = edge(piece, 1, true);
+            float[] back = furthestBack(piece);
+            double slope = Math.atan2(hinge[1] - back[1], back[2] - hinge[2]);
+            float angle = (float) (Math.toDegrees(slope) + 5.0 + 22.0 * Math.cos(slope));
+            lid = new Leaf(Opens.TRUNK, null, false, (open, pose) -> Leaf.turn(pose, hinge, -angle * Leaf.ease(open, 0.0F, 0.6F), 1.0F, 0.0F, 0.0F));
+            first.put(piece, new Leaf[] {lid});
+            if (cover != null) { // and what's under its glass rolls up out of the way
+                float from = cover[0][2];
+                second.put(piece, new Leaf(Opens.TRUNK, null, true, (open, pose) ->
+                        pose.translate(0.0F, 0.0F, from).scale(1.0F, 1.0F, 1.0F - 0.97F * Leaf.ease(open, 0.0F, 0.4F)).translate(0.0F, 0.0F, -from)));
+            }
+            return;
+        }
+        if ((opens == LID || opens == HATCH) && (box != null || cover != null)) { // (with no roof over it, a hatch's deck is a lid like any other)
+            float[] hinge = box == null ? edge(piece, 2, false) : edge(piece, 1, false);
+            if (cover != null && cover[0][2] < hinge[2]) {
+                hinge = edge(piece, 2, false);
+            }
+            float[] about = hinge;
+            stands = hinge[2];
+            lid = new Leaf(Opens.TRUNK, null, false, (open, pose) -> Leaf.turn(pose, about, -80.0F * Leaf.ease(open, 0.0F, 0.6F), 1.0F, 0.0F, 0.0F));
+            if (box != null) {
+                first.put(piece, new Leaf[] {lid});
+            }
+            if (cover != null) {
+                second.put(piece, lid);
+            }
+        }
+    }
+
+    /**
+     * A subwoofer rides up out of the trunk on a rack till it can be seen over the back, clear of the lid, and leans back a little; one that
+     * lies flat stands up. Its cones go in and out with the bass.
+     */
+    private void subwoofer(Piece piece) {
+        float[] foot = layout.point(piece, 0.0F, 0.0F, 0.0F);
+        float up = Math.max(2.5F, layout.frame.deck + layout.rise(foot[2]) + 0.5F - foot[1]);
+        boolean flat = piece.fitted.part().stat("flat") > 0.0F;
+        float deep = piece.mesh.max[2];
+        float[] heel = {0.0F, foot[1], foot[2] + deep};
+        // Its front, once it's up: on a flat one, that's its foot's.
+        float front = flat ? heel[2] : foot[2];
+        float want = flat ? Math.min(layout.frame.tail - piece.mesh.max[1] - 0.8F, heel[2]) : foot[2];
+        float back = Math.max(want, stands + 2.6F) - front;
+        Leaf rack = new Leaf(Opens.TRUNK, null, false, (open, pose) -> {
+            float t = Leaf.ease(open, 0.4F, flat ? 0.75F : 1.0F);
+            pose.translate(0.0F, up * t, back * t);
+            Leaf.turn(pose, heel, flat ? 84.0F * Leaf.ease(open, 0.6F, 1.0F) : -14.0F * Leaf.ease(open, 0.7F, 1.0F), 1.0F, 0.0F, 0.0F);
+        });
+        whole.put(piece, rack);
+        second.put(piece, new Leaf(Opens.CONES, rack, false, (open, pose) -> pose.translate(0.0F, flat ? THROW * open : 0.0F, flat ? 0.0F : THROW * open)));
+    }
+
+    /** How far a subwoofer's cones come out, in pixels. */
+    private static final float THROW = 0.55F;
+
     // ---- wings ----
 
     /** How far an active wing rises, in pixels, and how far it leans into the wind up there. */
     private static final float RISES = 4.2F;
 
-    private void wing(Piece piece) {
+    private void wing(Piece piece, @Nullable Leaf on) {
         float[][] box = bounds(piece, 1);
         if (box == null) {
             return;
         }
-        Leaf up = new Leaf(Opens.WING, null, false, (open, pose) -> {
+        Leaf up = new Leaf(Opens.WING, on, false, (open, pose) -> {
             float t = Leaf.ease(open, 0.0F, 1.0F);
             pose.translate(0.0F, RISES * t, 0.6F * t);
         });
