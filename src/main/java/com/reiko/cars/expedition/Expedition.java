@@ -172,6 +172,8 @@ public final class Expedition {
             case DRAWERS -> {
                 if (other || !isDrawn()) {
                     draw(player, !isDrawn());
+                } else if (hasTap() && fill(player)) {
+                    return; // (there's a sink in it)
                 } else if (stat(PartSlot.DRAWERS, "crafts") > 0.0F) {
                     craft(player);
                 } else {
@@ -270,6 +272,11 @@ public final class Expedition {
     /** Millibuckets its water tank holds: not counting a fire pump's. */
     public int waterCapacity() {
         return (int) stat(PartSlot.WATER_TANK, "holds") * 1000;
+    }
+
+    /** Whether there's a sink in its drawer, for what's in its tank to come out of. */
+    public boolean hasTap() {
+        return stat(PartSlot.DRAWERS, "tap") > 0.0F && car.build().has(PartSlot.WATER_TANK);
     }
 
     /** Whether its tank fills itself out of what it's standing in. */

@@ -39,8 +39,8 @@ PARTS = {
     "water_tank_steel": ("Steel Tank and Pump", 58, "16 iron, 1 iron_gear, 2 redstone, 1 copper", dict(trip=1, holds=24, pumps=1), "Twenty-four buckets. Park it in a river and it fills itself, and it keeps the radiator topped up. For wagons, vans, and pickups' beds."),
     # ---- drawer kitchens ----
     "drawers_chuck": ("Chuck Box", 46, "12 planks, 1 iron, 1 campfire, 1 blue", dict(trip=1, drawer=1, burners=1, rows=1), "Oak, brass knobs, and a coffee pot on one ring. The front lets down for a table. A row of storage."),
-    "drawers_slide": ("Slide-Out Camp Kitchen", 58, "14 iron, 1 furnace, 1 bucket", dict(trip=1, drawer=1, burners=2, rows=1), "Two rings, a board and a sink that slide out over the tailgate, with a lid to keep the wind off. A row of storage."),
-    "drawers_chef": ("Chef's Drawer", 84, "20 iron, 2 furnace, 3 copper, 1 quartz", dict(trip=1, drawer=1, burners=3, cook=1.4, rows=1), "Stainless all over, three rings, and a tool for everything on hooks in the lid. Cooks nearly half as fast again. A row of storage."),
+    "drawers_slide": ("Slide-Out Camp Kitchen", 58, "14 iron, 1 furnace, 1 bucket", dict(trip=1, drawer=1, burners=2, tap=1, rows=1), "Two rings, a board and a sink that slide out over the tailgate, with a lid to keep the wind off. A row of storage."),
+    "drawers_chef": ("Chef's Drawer", 84, "20 iron, 2 furnace, 3 copper, 1 quartz", dict(trip=1, drawer=1, burners=3, cook=1.4, tap=1, rows=1), "Stainless all over, three rings, and a tool for everything on hooks in the lid. Cooks nearly half as fast again. A row of storage."),
     "drawers_fridge": ("Fridge Slide", 62, "14 iron, 2 ice, 1 redstone, 2 planks", dict(trip=1, drawer=1, rows=3), "Runs off the car, and cold enough for ice cream. Three rows of storage in it and the larder beside it."),
     "drawers_tools": ("Tool Drawers", 74, "16 iron, 4 planks, 1 bench, 1 red", dict(trip=1, drawer=1, crafts=1, rows=2), "Spanners in their roll, a vise, and a bench to craft at. Two rows of storage."),
 }

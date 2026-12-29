@@ -73,6 +73,9 @@ public final class Assembly {
                 if (part.stat("size") > frame.bay) {
                     return Component.translatable("custom.reikocars.too_big", (int) part.stat("size"), frame.bay);
                 }
+                if (Engines.isMotor(part) && build.has(PartSlot.SNORKEL)) { // (it's got nothing to breathe)
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.SNORKEL));
+                }
                 List<BuildStats.Problem> left = Engines.problems(fitted);
                 if (!left.isEmpty()) {
                     return Component.translatable("custom.reikocars.engine_unfinished", left.getFirst().text());
@@ -332,7 +335,7 @@ public final class Assembly {
                 }
             }
             case SNORKEL -> {
-                if (Engines.isMotor(build.part(PartSlot.ENGINE))) {
+                if (build.has(PartSlot.ENGINE) && Engines.isMotor(build.part(PartSlot.ENGINE))) {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
                 }
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {

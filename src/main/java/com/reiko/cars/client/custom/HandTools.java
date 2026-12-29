@@ -111,7 +111,7 @@ public final class HandTools {
         boolean can = com.reiko.cars.expedition.JerryCanItem.isCan(held);
         return held.isEmpty() ? isByHand(car, slot)
                 : slot == PartSlot.CAN_RACK ? can
-                : slot == PartSlot.WATER_TANK && (held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE)
+                : (slot == PartSlot.WATER_TANK || slot == PartSlot.DRAWERS && car.trip().hasTap() && car.trip().isDrawn()) && (held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE)
                         || can && com.reiko.cars.expedition.JerryCanItem.bucketsThatFit(held, new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)) > 0);
     }
 
@@ -406,7 +406,8 @@ public final class HandTools {
         return switch (slot) {
             case ROOF_EXTRA -> !trip.isPitched() ? List.of(Component.translatable("custom.reikocars.panel.tent_up"))
                     : List.of(Component.translatable("custom.reikocars.panel.sleep"), Component.translatable("custom.reikocars.panel.tent_down"));
-            case DRAWERS -> !trip.isDrawn() ? List.of(Component.translatable("custom.reikocars.panel.drawer_out"))
+            case DRAWERS -> !held.isEmpty() ? List.of(Component.translatable("fire.reikocars.water_level", car.water() / 1000, car.waterCapacity() / 1000), Component.translatable("custom.reikocars.panel.fill"))
+                    : !trip.isDrawn() ? List.of(Component.translatable("custom.reikocars.panel.drawer_out"))
                     : List.of(Component.translatable(car.build().part(slot).stat("crafts") > 0.0F ? "custom.reikocars.panel.craft" : car.build().part(slot).stat("burners") > 0.0F ? "custom.reikocars.panel.cook"
                             : "custom.reikocars.panel.cupboards"), Component.translatable("custom.reikocars.panel.drawer_in"));
             case WATER_TANK -> {

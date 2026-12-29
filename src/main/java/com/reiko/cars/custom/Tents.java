@@ -21,9 +21,11 @@ public final class Tents {
     private static final float OVERHANG = 13.0F;
 
     /** How far somebody lying down goes past the point they lie at, over their head and down to their feet, and how wide they are, in pixels. */
-    public static final float HEAD = 4.5F;
+    public static final float HEAD = 6.2F;
     public static final float FEET = 24.3F;
     private static final float WIDE = 16.0F;
+    /** How long they are in one that lies along the car, which is only just as long as they'd be. */
+    private static final float SNUG = 0.9F;
 
     private Tents() {
     }
@@ -187,13 +189,13 @@ public final class Tents {
                 out.add(bed(layout, piece, in + WIDE / 2.0F * fit, 4.3F, 1.4F + HEAD * fit, 0, 1, fit));
             }
             case "roofext_wedge" -> { // (feet first, under the low end of the lid)
-                out.add(bed(layout, piece, -w / 2.0F, 3.8F, LONG - 3.0F, 0, -1, 1.0F));
-                out.add(bed(layout, piece, w / 2.0F, 3.8F, LONG - 3.0F, 0, -1, 1.0F));
+                out.add(bed(layout, piece, -w / 2.0F, 3.8F, LONG - 5.8F, 0, -1, SNUG));
+                out.add(bed(layout, piece, w / 2.0F, 3.8F, LONG - 5.8F, 0, -1, SNUG));
             }
-            case "roofext_tarp" -> out.add(bed(layout, piece, 0.0F, 4.3F, 4.6F, 0, 1, 1.0F));
+            case "roofext_tarp" -> out.add(bed(layout, piece, 0.0F, 4.3F, 7.2F, 0, 1, SNUG));
             default -> {
-                out.add(bed(layout, piece, -w / 2.0F, 4.3F, 4.6F, 0, 1, 1.0F));
-                out.add(bed(layout, piece, w / 2.0F, 4.3F, 4.6F, 0, 1, 1.0F));
+                out.add(bed(layout, piece, -w / 2.0F, 4.3F, 7.2F, 0, 1, SNUG));
+                out.add(bed(layout, piece, w / 2.0F, 4.3F, 7.2F, 0, 1, SNUG));
             }
         }
         return out.subList(0, Math.min(out.size(), (int) tent.stat("tent")));

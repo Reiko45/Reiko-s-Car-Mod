@@ -447,6 +447,9 @@ public final class PartText {
         }
         if (part.stat("drawer") > 0) {
             lived(out, part);
+            if (part.stat("tap") > 0) {
+                line(out, "tap");
+            }
         }
     }
 
