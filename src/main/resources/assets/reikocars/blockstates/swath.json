@@ -1,0 +1,548 @@
+{
+  "variants": {
+    "kind=grass,layers=1": [
+      {
+        "model": "reikocars:block/swath_grass_1"
+      },
+      {
+        "model": "reikocars:block/swath_grass_1",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_1",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_1",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=2": [
+      {
+        "model": "reikocars:block/swath_grass_2"
+      },
+      {
+        "model": "reikocars:block/swath_grass_2",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_2",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_2",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=3": [
+      {
+        "model": "reikocars:block/swath_grass_3"
+      },
+      {
+        "model": "reikocars:block/swath_grass_3",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_3",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_3",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=4": [
+      {
+        "model": "reikocars:block/swath_grass_4"
+      },
+      {
+        "model": "reikocars:block/swath_grass_4",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_4",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_4",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=5": [
+      {
+        "model": "reikocars:block/swath_grass_5"
+      },
+      {
+        "model": "reikocars:block/swath_grass_5",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_5",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_5",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=6": [
+      {
+        "model": "reikocars:block/swath_grass_6"
+      },
+      {
+        "model": "reikocars:block/swath_grass_6",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_6",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_6",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=7": [
+      {
+        "model": "reikocars:block/swath_grass_7"
+      },
+      {
+        "model": "reikocars:block/swath_grass_7",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_7",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_7",
+        "y": 270
+      }
+    ],
+    "kind=grass,layers=8": [
+      {
+        "model": "reikocars:block/swath_grass_8"
+      },
+      {
+        "model": "reikocars:block/swath_grass_8",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_grass_8",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_grass_8",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=1": [
+      {
+        "model": "reikocars:block/swath_hay_1"
+      },
+      {
+        "model": "reikocars:block/swath_hay_1",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_1",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_1",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=2": [
+      {
+        "model": "reikocars:block/swath_hay_2"
+      },
+      {
+        "model": "reikocars:block/swath_hay_2",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_2",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_2",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=3": [
+      {
+        "model": "reikocars:block/swath_hay_3"
+      },
+      {
+        "model": "reikocars:block/swath_hay_3",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_3",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_3",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=4": [
+      {
+        "model": "reikocars:block/swath_hay_4"
+      },
+      {
+        "model": "reikocars:block/swath_hay_4",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_4",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_4",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=5": [
+      {
+        "model": "reikocars:block/swath_hay_5"
+      },
+      {
+        "model": "reikocars:block/swath_hay_5",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_5",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_5",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=6": [
+      {
+        "model": "reikocars:block/swath_hay_6"
+      },
+      {
+        "model": "reikocars:block/swath_hay_6",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_6",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_6",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=7": [
+      {
+        "model": "reikocars:block/swath_hay_7"
+      },
+      {
+        "model": "reikocars:block/swath_hay_7",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_7",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_7",
+        "y": 270
+      }
+    ],
+    "kind=hay,layers=8": [
+      {
+        "model": "reikocars:block/swath_hay_8"
+      },
+      {
+        "model": "reikocars:block/swath_hay_8",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_hay_8",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_hay_8",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=1": [
+      {
+        "model": "reikocars:block/swath_straw_1"
+      },
+      {
+        "model": "reikocars:block/swath_straw_1",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_1",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_1",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=2": [
+      {
+        "model": "reikocars:block/swath_straw_2"
+      },
+      {
+        "model": "reikocars:block/swath_straw_2",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_2",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_2",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=3": [
+      {
+        "model": "reikocars:block/swath_straw_3"
+      },
+      {
+        "model": "reikocars:block/swath_straw_3",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_3",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_3",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=4": [
+      {
+        "model": "reikocars:block/swath_straw_4"
+      },
+      {
+        "model": "reikocars:block/swath_straw_4",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_4",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_4",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=5": [
+      {
+        "model": "reikocars:block/swath_straw_5"
+      },
+      {
+        "model": "reikocars:block/swath_straw_5",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_5",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_5",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=6": [
+      {
+        "model": "reikocars:block/swath_straw_6"
+      },
+      {
+        "model": "reikocars:block/swath_straw_6",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_6",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_6",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=7": [
+      {
+        "model": "reikocars:block/swath_straw_7"
+      },
+      {
+        "model": "reikocars:block/swath_straw_7",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_7",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_7",
+        "y": 270
+      }
+    ],
+    "kind=straw,layers=8": [
+      {
+        "model": "reikocars:block/swath_straw_8"
+      },
+      {
+        "model": "reikocars:block/swath_straw_8",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_straw_8",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_straw_8",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=1": [
+      {
+        "model": "reikocars:block/swath_wheat_1"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_1",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_1",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_1",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=2": [
+      {
+        "model": "reikocars:block/swath_wheat_2"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_2",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_2",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_2",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=3": [
+      {
+        "model": "reikocars:block/swath_wheat_3"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_3",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_3",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_3",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=4": [
+      {
+        "model": "reikocars:block/swath_wheat_4"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_4",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_4",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_4",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=5": [
+      {
+        "model": "reikocars:block/swath_wheat_5"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_5",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_5",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_5",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=6": [
+      {
+        "model": "reikocars:block/swath_wheat_6"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_6",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_6",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_6",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=7": [
+      {
+        "model": "reikocars:block/swath_wheat_7"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_7",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_7",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_7",
+        "y": 270
+      }
+    ],
+    "kind=wheat,layers=8": [
+      {
+        "model": "reikocars:block/swath_wheat_8"
+      },
+      {
+        "model": "reikocars:block/swath_wheat_8",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/swath_wheat_8",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/swath_wheat_8",
+        "y": 270
+      }
+    ]
+  }
+}

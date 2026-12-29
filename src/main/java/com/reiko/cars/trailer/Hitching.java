@@ -65,7 +65,9 @@ public final class Hitching {
         CRANE_START,
         CRANE_STOP,
         MAN_GUN,
-        LEAVE_GUN
+        LEAVE_GUN,
+        TOOL_DOWN,
+        TOOL_UP
     }
 
     private Hitching() {
@@ -149,7 +151,8 @@ public final class Hitching {
         }
         if (car.canTowTrailers()) {
             if (car.trailer() != null) {
-                return Action.UNHITCH;
+                com.reiko.cars.farm.Implement tool = com.reiko.cars.farm.FarmGear.pulled(car);
+                return tool == null ? Action.UNHITCH : tool.isDown() ? Action.TOOL_UP : Action.TOOL_DOWN;
             }
             if (car.towed() == null && hitchable(car, driver) != null) {
                 return Action.HITCH;
@@ -158,7 +161,7 @@ public final class Hitching {
         if (car.towRig() != null && (car.towed() != null || Towing.towable(car, driver) != null)) {
             return car.towed() != null ? Action.DROP : Action.TOW;
         }
-        return haulerFor(car, driver) != null ? Action.LOAD : car instanceof CustomCar truck && truck.build().has(PartSlot.PLOW)
+        return haulerFor(car, driver) != null ? Action.LOAD : car instanceof CustomCar truck && truck.build().has(PartSlot.PLOW) && !car.carType().isFarmFrame()
                 ? truck.isPlowDown() ? Action.BLADE_UP : Action.BLADE_DOWN : gun(car, driver);
     }
 
@@ -201,6 +204,20 @@ public final class Hitching {
 
     private static double horizontalDistance(Vec3 a, Vec3 b) {
         return Math.sqrt(Mth.square(a.x - b.x) + Mth.square(a.z - b.z));
+    }
+
+    /** The hitch key held down, behind the wheel of something with a farm tool on it: lets go of that. (Only pressed, it works it.) On the server. */
+    public static void letGo(ServerPlayer player) {
+        if (player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player && com.reiko.cars.farm.FarmGear.pulled(car) != null) {
+            unhitch(player, car);
+        }
+    }
+
+    private static void unhitch(ServerPlayer player, CarEntity car) {
+        TrailerEntity hitched = car.trailer();
+        hitched.stopRiding();
+        clank(car, 0.8F);
+        player.displayClientMessage(Component.translatable("trailer.reikocars.unhitched", hitched.getDisplayName()), true);
     }
 
     /** The hitch key, on the server. */
@@ -276,9 +293,12 @@ public final class Hitching {
                 && (car.trailer() != null || car.towed() == null && hitchable(car, player) != null))) {
             TrailerEntity hitched = car.trailer();
             if (hitched != null) {
-                hitched.stopRiding();
-                clank(car, 0.8F);
-                player.displayClientMessage(Component.translatable("trailer.reikocars.unhitched", hitched.getDisplayName()), true);
+                com.reiko.cars.farm.Implement tool = com.reiko.cars.farm.FarmGear.pulled(car);
+                if (tool != null) {
+                    tool.set(!tool.isDown());
+                } else {
+                    unhitch(player, car);
+                }
                 return;
             }
             TrailerEntity trailer = hitchable(car, player);
@@ -304,7 +324,7 @@ public final class Hitching {
         }
         if (car instanceof CustomCar truck && !(car.getVehicle() instanceof TrailerEntity)) {
             // With something to tow cars with, a car on it or behind it comes first; and its plow last of all.
-            boolean plow = truck.build().has(PartSlot.PLOW);
+            boolean plow = truck.build().has(PartSlot.PLOW) && !car.carType().isFarmFrame();
             boolean loads = haulerFor(car, player) != null;
             if (!plow && !loads && gun(car, player) != null && truck.towed() == null && (truck.towRig() == null || Towing.towable(truck, player) == null)) {
                 truck.duty().gun.take(player);

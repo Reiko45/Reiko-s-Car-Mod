@@ -66,15 +66,16 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int GOLD = 0xFFFFC83D;
 
     // What was picked last, for the next time it's opened.
-    /** The pages for cars, and the ones for motorcycles. */
+    /** The pages for cars, the ones for motorcycles, and the ones for tractors and what they pull. */
     private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.WHEELS,
             PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS, PartKind.Group.WILD, PartKind.Group.WIRING,
             PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER);
     private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
+    private static final List<PartKind.Group> FARM_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.FARM, PartKind.Group.FARM_BODY, PartKind.Group.FARM_TOOLS, PartKind.Group.IMPLEMENT);
 
     private static PartKind.Group group = PartKind.Group.FRAMES;
-    /** Whether it's showing what's for motorcycles, instead of what's for cars. */
-    private static boolean bikes;
+    /** What it's showing the parts of: cars (0), motorcycles (1) or tractors (2). */
+    private static int side;
     @Nullable
     private static ResourceLocation picked;
     private static Grade grade = Grade.STOCK;
@@ -135,17 +136,17 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     protected void init() {
         super.init();
         if (index() >= 0) {
-            bikes = recipe(index()).isBike();
+            side = recipe(index()).side();
         }
-        // Cars' pages in two rows, and motorcycles', of which there are only three, in one as high as both.
+        // Cars' pages in two rows, and the others', of which there are only a few, in one as high as both.
         List<PartKind.Group> pages = pages();
         tabs = new Button[pages.size()];
-        int across = bikes ? tabs.length : evenly(pages);
-        addTabRow(pages, 0, across, TABS_Y, bikes ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
+        int across = side > 0 ? tabs.length : evenly(pages);
+        addTabRow(pages, 0, across, TABS_Y, side > 0 ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
         addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
-        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles"}, i -> {
-            if (bikes != (i == 1)) {
-                bikes = i == 1;
+        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.tractors"}, i -> {
+            if (side != i) {
+                side = i;
                 openPage(PartKind.Group.FRAMES);
                 rebuildWidgets();
             }
@@ -221,7 +222,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     }
 
     private static List<PartKind.Group> pages() {
-        return bikes ? BIKE_PAGES : CAR_PAGES;
+        return side == 2 ? FARM_PAGES : side == 1 ? BIKE_PAGES : CAR_PAGES;
     }
 
     /** A row of tabs, each as wide as what's written on it. */
@@ -231,7 +232,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
 
     /** Whether {@code recipe} is one that {@code page} shows. */
     private static boolean isOn(PartKind.Group page, PartRecipe recipe) {
-        return recipe.group() == page && recipe.isBike() == bikes;
+        return recipe.group() == page && recipe.side() == side;
     }
 
     private void openPlan() {
@@ -561,6 +562,10 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         if (stack.getItem() instanceof CustomTrailerItem trailer) {
             TrailerFrame frame = TrailerFrame.of(trailer.trailerType());
+            if (trailer.trailerType().isImplement()) {
+                return List.of(Component.translatable("custom_trailer.reikocars.frame." + trailer.trailerType().id()),
+                        Component.translatable(trailer.trailerType().isCarried() ? "custom_trailer.reikocars.frame.arms" : "custom_trailer.reikocars.frame.drawbar"));
+            }
             return List.of(Component.translatable("custom_trailer.reikocars.frame.bed", String.format(java.util.Locale.ROOT, "%.1f", (frame.back - frame.front) / 16.0F)),
                     Component.translatable(frame.axles.length == frame.needed ? "custom_trailer.reikocars.frame.axle" : "custom_trailer.reikocars.frame.axles", frame.needed, frame.axles.length),
                     Component.translatable(frame.ball ? "custom_trailer.reikocars.frame.ball" : "custom_trailer.reikocars.frame.fifth"));
@@ -578,7 +583,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
         drawSelectedTab(graphics, planned ? plan : tabs[pages().indexOf(group)]);
-        drawSelectedTab(graphics, sorts[bikes ? 1 : 0]);
+        drawSelectedTab(graphics, sorts[side]);
     }
 
     private void tooltips(GuiGraphics graphics, int mouseX, int mouseY) {

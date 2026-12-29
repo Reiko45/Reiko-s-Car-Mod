@@ -872,5 +872,59 @@
       }
     ],
     "subtitle": "subtitles.reikocars.service.check_engine"
+  },
+  "farm.soil": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_soil",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.soil"
+  },
+  "farm.sow": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_sow",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.sow"
+  },
+  "farm.mow": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_mow",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.mow"
+  },
+  "farm.bale": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_bale",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.bale"
+  },
+  "farm.harvest": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_harvest",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.harvest"
+  },
+  "farm.bale_drop": {
+    "sounds": [
+      {
+        "name": "reikocars:farm_bale_drop",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.reikocars.farm.bale_drop"
   }
 }

@@ -929,7 +929,7 @@
 {"id": "lightbar_visor", "kind": "light_bar", "mass": 2, "value": [4.55, 8.7, 38.7, 118.7], "stats": {"duty": 5, "emergency": 1, "beat": 1, "inside": 1, "tint": 1, "paint": 2490146, "flash": 2490146, "current": 0.008}},
 {"id": "lightbar_tow", "kind": "light_bar", "mass": 10, "value": [7.0, 12.8, 72.8, 152.8], "stats": {"duty": 5, "emergency": 1, "beat": 5, "tint": 1, "paint": 16392097, "flash": 16392097, "current": 0.012}},
 {"id": "farm_beacon", "kind": "light_bar", "mass": 3, "value": [2.85, 2.85, 32.85, 112.85], "stats": {"amber": 1, "current": 0.005}},
-{"id": "farm_worklights", "kind": "light_bar", "mass": 12, "value": [5.2, 8.0, 38.0, 118.0], "stats": {"current": 0.012, "works": 1}},
+{"id": "farm_worklights", "kind": "light_bar", "mass": 12, "value": [5.2, 8.0, 38.0, 118.0], "stats": {"current": 0.012, "beam": 28}},
 {"id": "rollers_tank", "kind": "rollers", "mass": 340, "value": [57, 105, 165, 245], "stats": {"drag": 0.05, "armor": 0.05}},
 {"id": "rollers_sport", "kind": "rollers", "mass": 230, "value": [36, 72, 132, 292], "stats": {"drag": 0.03, "turn": 0.1, "rough": 0.1}},
 {"id": "rollers_half", "kind": "rollers", "mass": 170, "value": [30, 51, 81, 161], "stats": {"drag": 0.03}},

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "reikocars:block/straw_bale_top",
+    "side": "reikocars:block/straw_bale_side"
+  }
+}

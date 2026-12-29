@@ -1,0 +1,22 @@
+{
+  "values": {
+    "reikocars:grass_clippings": {
+      "chance": 0.3
+    },
+    "reikocars:loose_hay": {
+      "chance": 0.5
+    },
+    "reikocars:straw": {
+      "chance": 0.5
+    },
+    "reikocars:meadow_bale": {
+      "chance": 0.85
+    },
+    "reikocars:straw_bale": {
+      "chance": 0.85
+    },
+    "reikocars:mown_grass": {
+      "chance": 0.3
+    }
+  }
+}

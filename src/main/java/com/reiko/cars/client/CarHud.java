@@ -470,7 +470,10 @@ public final class CarHud implements LayeredDraw.Layer {
         }
         // What the hitch key would do here.
         Hitching.Action action = driving ? Hitching.available(car, minecraft.player) : Hitching.gun(car, minecraft.player);
-        if (action != null) {
+        if (driving && com.reiko.cars.farm.FarmGear.isTractor(car)) {
+            com.reiko.cars.client.farm.FarmKeys.hints(car, ReikoCarsClient.HITCH.getTranslatedKeyMessage(), (text, color) -> hints.add(new Hint(text, color)));
+        }
+        if (action != null && action != Hitching.Action.TOOL_UP && action != Hitching.Action.TOOL_DOWN) {
             hints.add(new Hint(Component.translatable("hud.reikocars.hitch." + action.name().toLowerCase(java.util.Locale.ROOT),
                     ReikoCarsClient.HITCH.getTranslatedKeyMessage()), 0xFFFFD54F));
         }

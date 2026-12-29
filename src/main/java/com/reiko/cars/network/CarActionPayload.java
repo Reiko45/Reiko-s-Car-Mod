@@ -54,6 +54,13 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int DRIVE_MODE = 47;
     public static final int REGEN_MORE = 48;
     public static final int REGEN_LESS = 49;
+    /** At the wheel of a tractor or a combine: lets go of the tool behind it; moves what's in front, tips a loader's bucket out, moves a mowing deck; unloads; and steers itself. */
+    public static final int LET_GO = 60;
+    public static final int FRONT_TOOL = 61;
+    public static final int TIP_OUT = 62;
+    public static final int DECK = 63;
+    public static final int UNLOAD = 64;
+    public static final int GUIDE = 65;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

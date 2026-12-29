@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/round_wheat_bale",
+    "particle": "reikocars:block/round_wheat_bale"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/round_bale_3.obj",
+  "render_type": "minecraft:solid"
+}

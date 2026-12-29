@@ -2,6 +2,12 @@
   "values": {
     "reikocars:used_oil": {
       "burn_time": 800
+    },
+    "reikocars:straw": {
+      "burn_time": 100
+    },
+    "reikocars:loose_hay": {
+      "burn_time": 100
     }
   }
 }

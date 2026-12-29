@@ -125,19 +125,19 @@ PARTS = {
     "farm_tire_steel": ("Cleated Steel Wheel", 90, "8 iron, 1 iron_gear", dict(grip=.5, snow=.2, rough=.2, mud=.9, sand=.6, rock=.2, patch=.8, bite=.95, packs=1.6, clank=1), "Iron, with cleats bolted across. It was here before rubber, and it never goes flat."),
     # ---- on the roof ----
     "farm_beacon": ("Orange Beacon", 3, "1 iron, 1 glass, 1 yellow, 1 redstone", dict(amber=1, current=.005), "So nobody drives into you on the way home."),
-    "farm_worklights": ("Field Lights", 12, "3 iron, 4 glass, 2 glowstone, 1 redstone", dict(current=.012, works=1), "Six in front and two behind, for when there's rain tomorrow."),
+    "farm_worklights": ("Field Lights", 12, "3 iron, 4 glass, 2 glowstone, 1 redstone", dict(current=.012, beam=28), "Six in front and two behind, for when there's rain tomorrow."),
     "farm_guidance": ("Auto-Steer Globe", 5, "2 iron, 1 glass, 4 redstone, 1 compass, 1 pearl", dict(steers=1, current=.004), "It knows where it is to the inch. Put a tool down and it holds the tractor dead straight, row beside row."),
     # ---- hitches ----
     "farm_hitch_drawbar": ("Drawbar", 24, "5 iron", dict(), "A bar, a hole and a pin. It pulls anything on wheels."),
     "farm_hitch_three_point": ("Three-Point Hitch", 85, "10 iron, 1 piston", dict(arms=1), "Two arms and a top link that pick a tool up and carry it, and a drawbar under them."),
     "farm_hitch_quick": ("Quick Hitch", 110, "14 iron, 1 piston, 1 iron_gear", dict(arms=2), "A frame of three hooks: it takes tools from further off, and lifts twice as fast."),
     # ---- in front ----
-    "farm_blade": ("Front Blade", 120, "12 iron, 1 piston", dict(ahead=1, span=3, clear=3, throw=2, deep=.6), "Clears snow off a path and pushes gravel back where it was."),
+    "farm_blade": ("Front Blade", 120, "12 iron, 1 piston", dict(ahead=1, span=3, clear=3, throw=2, deep=.6), "Clears a path three blocks wide, and piles the snow to one side."),
     "farm_blower": ("Snow Blower", 170, "10 iron, 4 iron_gear, 1 red", dict(ahead=2, span=3, clear=3, throw=6, deep=.9), "An auger that eats a drift, and a chute that throws it over the hedge, six blocks off."),
     "farm_loader": ("Front Loader", 260, "1 iron_block, 10 iron, 3 piston", dict(ahead=3, span=2), "A bucket that digs, carries and tips, and two spears for picking up bales."),
     "farm_deck_side": ("Side-Discharge Deck", 70, "8 iron, 2 iron_gear", dict(cuts=3), "Two blades and a chute. Three blocks at a pass."),
     "farm_deck_stripe": ("Striping Deck", 95, "10 iron, 3 iron_gear", dict(cuts=3, stripes=1), "Three blades and a roller that lays the grass over, light one way and dark the other."),
-    "farm_deck_mulch": ("Mulching Deck", 85, "10 iron, 2 iron_gear, 1 gold_gear", dict(cuts=3, mulch=1), "What goes in comes out too small to rake, and feeds what's under it."),
+    "farm_deck_mulch": ("Mulching Deck", 85, "10 iron, 2 iron_gear, 1 gold_gear", dict(cuts=3, mulch=1), "What goes in comes out too small to rake. There's nothing to pick up after it."),
     "farm_bagger_twin": ("Twin Bagger", 22, "3 iron, 4 wool", dict(holds=9), "Two cloth bags on a fat hose. Nine stacks of clippings."),
     "farm_bagger_hopper": ("Tipping Hopper", 60, "9 iron, 1 piston", dict(holds=18, tips=1), "A steel bin behind the seat. Eighteen stacks, and it tips itself out."),
     # ---- a combine's ----

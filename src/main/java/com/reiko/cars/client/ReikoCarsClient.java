@@ -340,6 +340,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
         com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
+        com.reiko.cars.client.farm.FarmKeys.KEYS.forEach(event::register);
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
     }
 
@@ -456,6 +457,8 @@ public final class ReikoCarsClient {
             com.reiko.cars.paint.SprayGunItem.Load load = com.reiko.cars.paint.SprayGunItem.load(stack);
             return tintIndex == 1 ? load == null ? 0xFF3A3E44 : FastColor.ARGB32.opaque(com.reiko.cars.paint.Paint.rgb(load.paint())) : -1;
         }, ModItems.SPRAY_GUN.get());
+        // Mown grass is as green as grass is in the hand.
+        event.register((stack, tintIndex) -> tintIndex == 0 ? FastColor.ARGB32.opaque(net.minecraft.world.level.GrassColor.getDefaultColor()) : -1, ModItems.MOWN_GRASS.get());
         // A roll of upholstery: its core, and then its three colors.
         event.register((stack, tintIndex) -> {
             com.reiko.cars.interior.Upholstery cover = com.reiko.cars.interior.UpholsteryItem.of(stack);
@@ -473,8 +476,10 @@ public final class ReikoCarsClient {
                 ModItems.ROLLER_SHUTTER.get());
     }
 
-    /** A loose garage door panel takes its paint (its block entity's), as its block model's tint. */
+    /** A loose garage door panel takes its paint (its block entity's), as its block model's tint; and mown grass is as green as what grows round it. */
     private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> level == null || pos == null ? net.minecraft.world.level.GrassColor.getDefaultColor()
+                : net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos), com.reiko.cars.registry.ModBlocks.MOWN_GRASS.get());
         event.register((state, level, pos, tintIndex) -> {
             if (tintIndex != 0 || level == null || pos == null) {
                 return -1;
@@ -501,6 +506,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
         com.reiko.cars.client.emergency.DutyKeys.tick(minecraft, SIREN);
+        com.reiko.cars.client.farm.FarmKeys.tick(minecraft, HITCH);
         holdNitrous(minecraft);
         openJet(minecraft);
         if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {

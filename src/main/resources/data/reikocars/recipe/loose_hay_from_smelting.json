@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "reikocars:grass_clippings"
+  },
+  "result": {
+    "id": "reikocars:loose_hay"
+  },
+  "experience": 0.0,
+  "cookingtime": 200
+}

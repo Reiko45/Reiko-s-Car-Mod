@@ -60,6 +60,10 @@ public final class FarmGear {
     private static final int GUIDED = 4;
     private static final int CUTTING = 8;
     private static final int POURING = 16;
+    /** Over those, how full its tank or its grass catcher is, out of 100; and over that how many blocks it's done. */
+    private static final int FULL = 8;
+    private static final int DONE = 15;
+    private static final int MOST_DONE = (1 << 17) - 1;
 
     /** How fast things are done, in blocks a tick, by a tractor that has pull to spare: in the order of {@link Implement}'s tools, from 1. */
     private static final double[] PACE = {0.20, 0.17, 0.21, 0.13, 0.19, 0.17, 0.20, 0.24, 0.15, 0.16, 0.16, 0.15, 0.22, 0.22, 0.20};
@@ -202,8 +206,25 @@ public final class FarmGear {
         return isFrontDown() || isDeckDown() || tool != null && tool.isDown();
     }
 
+    /** How many blocks have been worked since what's down was let down; and how full its tank or its grass catcher is, 0 to 1. As everyone's told. */
     public int done() {
-        return done;
+        return car.farmFlags() >>> DONE;
+    }
+
+    public float full() {
+        return (car.farmFlags() >> FULL & 0x7F) / 100.0F;
+    }
+
+    private void report() {
+        Implement tool = pulled(car);
+        int used = 0;
+        int slots = binSlots();
+        for (int slot = 0; slot < slots; slot++) {
+            used += car.bed().getItem(slot).isEmpty() ? 0 : 1;
+        }
+        int percent = slots == 0 ? 0 : 100 * used / slots;
+        int all = Math.min(MOST_DONE, done + (tool == null ? 0 : tool.done()));
+        car.setFarmFlags(car.farmFlags() & (1 << FULL) - 1 | percent << FULL | all << DONE);
     }
 
     // ---- how hard it is ----
@@ -388,6 +409,9 @@ public final class FarmGear {
         }
         if (flag(CUTTING) && car.tickCount >= cutTill) {
             flag(CUTTING, false);
+        }
+        if (car.tickCount % 10 == 0) {
+            report();
         }
         ServerPlayer driver = car.getControllingPassenger() instanceof ServerPlayer player ? player : null;
         boolean running = car.isEngineRunning();

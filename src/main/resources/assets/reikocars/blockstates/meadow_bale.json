@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "reikocars:block/meadow_bale_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "reikocars:block/meadow_bale"
+    },
+    "axis=z": {
+      "model": "reikocars:block/meadow_bale_horizontal",
+      "x": 90
+    }
+  }
+}
