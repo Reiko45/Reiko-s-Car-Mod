@@ -106,6 +106,13 @@
     },
     {
       "type": "patchouli:entity",
+      "entity": "reikocars:monster_frame",
+      "scale": 0.72,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Drives over cars"
+    },
+    {
+      "type": "patchouli:entity",
       "entity": "reikocars:trike_frame",
       "scale": 0.603,
       "rotate": true,

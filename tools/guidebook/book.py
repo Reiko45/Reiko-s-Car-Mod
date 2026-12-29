@@ -534,7 +534,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)14 frames$() and over 330 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
+         'you put in it.$(br2)There are $(l)15 frames$() and over 360 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
@@ -556,7 +556,7 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
 ], sort=0, priority=True)
 
 entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
-    text(f'A {I("parts_bench")} makes every frame and part. It has a tab for each sort, with trailers and truck add-ons last. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
+    text(f'A {I("parts_bench")} makes every frame and part. It has a tab for each sort, with trailers, truck add-ons and the wild ones last. Click a part to see it turn, what it does and what it takes; the bench uses what you\'re carrying. A green '
          'square means you have enough.$(br2)$(l)Make 4$() makes a set: tires, rims, brakes or doors.'),
     craft('parts_bench'),
     image('parts_bench', 'What it takes is along the bottom, in red if you\'re short.'),
@@ -1133,6 +1133,7 @@ FRAME_TEXT = {
     'off_road_frame': 'Tall, on big wheels; tows',
     'hauler_frame': 'Made for towing trailers',
     'van_frame': 'The rest is for cargo',
+    'monster_frame': 'Drives over cars',
     'trike_frame': 'Three wheels; light and quick to turn',
     'roadster_frame': 'Long hood, no roof, any engine',
 }
@@ -1270,6 +1271,56 @@ entry('custom', 'tow_gear', 'Tow Gear and Lights', 'reikocars:tow_hook', [
          'flatten it with the engine off. $(l)Barn lanterns$() don\'t. The $(l)amber$() one flashes.'),
     image('addon_lights', 'Rally lamps.'),
 ], sort=18)
+
+# -- Monster trucks, tracks, hulls and jets --
+
+entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
+    text('Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck\'s: any '
+         'engine, a bed or a van\'s back, whatever front you like.$(br2)It climbs a block and a half without a run-up, wades, and leans back on '
+         'its springs as its nose goes up.'),
+    image('wild_crush', 'Two down, two to go.'),
+    text('$(l)Crushing cars:$() drive at one, and it goes up over it instead of into it. The car\'s flattened a little more by each wheel and each pass, '
+         'and most of all if you come down on it from a jump. Whoever\'s in it gets out unhurt.$(br2)Anything taller than a van it runs into, like '
+         'anyone else.'),
+    text('It only crushes cars that are yours, or nobody\'s. Other people\'s stop it as a wall would.$(br2)A flattened car '
+         'can\'t be driven. New $(l)body panels$() at the ' + L('care/repair_bench', 'Repair Bench') + ' push its roof back up.'),
+    image('wild_flat', 'It\'ll buff out.'),
+], sort=19)
+
+entry('custom', 'tracks', 'Tracks', 'reikocars:track_steel', [
+    text('Tracks go where wheels would, on any custom car but the three-wheeler. Fit a $(l)track frame$() to each side\'s suspension, then put a '
+         '$(l)track$() round it. Both sides take the same kind.$(br2)On tracks it climbs a block and a half, and mud, sand and snow hardly slow it. The road '
+         'does: they\'re heavy to drag round.'),
+    image('wild_tank', 'An off-roader, once.'),
+    text('$(li)$(l)Tank$() and $(l)sprung$() frames take the place of both wheels on their side. It steers by its tracks, so it turns on the spot, like a '
+         'bulldozer.$(li)A $(l)half-track$() frame takes the back wheel\'s place. The front ones stay, and steer.$(br2)Sprung ones turn quicker.'),
+    text('$(li)$(l)Rubber:$() the quickest, and good on roads$(li)$(l)Snowcat:$() twice the grip on snow$(li)$(l)Steel:$() slow, and drives over cars as a '
+         + L('custom/monsters', 'monster truck') + ' does$(li)$(l)Spiked:$() slower still, and flatter still$(br2)With steel or spikes on, mind where you park.'),
+    image('wild_snow_cat', 'A compact, and winter.'),
+], sort=20)
+
+entry('custom', 'hulls', 'Cars That Swim', 'reikocars:hull_boat', [
+    text('Bolt a $(l)hull$() or some $(l)floats$() to a custom car and it drives off the bank and keeps going. Each says how heavy a car it keeps up. If '
+         'yours weighs more, it sinks, as cars do. The panel says which.'),
+    image('wild_swim', 'No bridge? No matter.'),
+    text('$(li)$(l)Inflatable collar:$() light, for light cars$(li)$(l)Boat hull:$() slips through the air best$(li)$(l)Pontoons:$() for something heavier$(li)$(l)Oil '
+         'drums:$() float anything$(br2)With nothing else, its wheels paddle it along slowly. Paddle Tires do it better.'),
+    text('A $(l)water drive$() on the back does it properly, off the engine: a propeller or two, an outboard, a paddle wheel, or a $(l)water jet$(), the '
+         'quickest at 30 mph. It steers with the same keys, and backs up.$(br2)To get out, drive at a bank no higher than a block.'),
+    image('wild_paddle', 'It gets there.'),
+], sort=21)
+
+entry('custom', 'jets', 'Jet Engines', 'reikocars:jet_fighter', [
+    text(f'A $(l)jet$() goes on the back, in the bed or on the roof, wherever there\'s room, and pushes the car whatever its wheels are doing. It needs a '
+         f'tank of gas or diesel, and no spoiler in the way.$(br2)With the engine running, {K("jet")} lights it. Give it time to wind up, then hold '
+         f'{K("key.forward")}. {K("jet")} again shuts it off.'),
+    image('wild_jet', 'Afterburning.'),
+    text('$(li)$(l)Pulse jet:$() cheap, instant and very loud$(li)$(l)Turbojet$() and $(l)twins:$() a good shove$(li)$(l)Turbofan:$() slow to wind up, and '
+         'easiest on fuel$(li)$(l)Fighter jet:$() past 100 mph, if you can feed it$(br2)A jet drinks a tank dry in minutes. The dashboard says how far it\'s wound up.'),
+    text('$(l)Stand clear.$() What comes out blows over whoever\'s behind it, sets them on fire, and melts snow. It pushes in the air too, so jumps go '
+         'further.$(br2)Brakes aren\'t part of the kit. Buy good ones.'),
+    image('wild_jets', 'A turbofan, on a van.'),
+], sort=22)
 
 
 # ---- writing it out ----

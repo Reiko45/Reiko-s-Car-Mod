@@ -38,6 +38,9 @@ fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 and tops for cargo, cars, animals, grain, logs or fuel. And the custom trucks that pull them take **working add-ons**: a winch
 that pulls a car out of a ditch, a snow plow, tow gear and light bars.
 
+And then there are the **wild builds**: a **monster truck** that drives over other cars and flattens them, **tank tracks**, half-tracks
+and snowcats, cars with a **hull** and a propeller that drive into the water and keep going, and a **jet engine** bolted to the back.
+
 A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
 **color-shift** paint that turns from one color to another as you walk by.
 
@@ -709,8 +712,8 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 14 frames and 337 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), and 21 [add-ons for trucks](#truck-add-ons).
+are 15 frames and 341 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), and 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -755,6 +758,7 @@ are 14 frames and 337 parts, 8 more frames and 177 more parts for [motorcycles](
 | Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
 | Three-Wheeler Frame | 2 | 2 | Two wheels in front, one behind on a chain, and two seats. Light and quick to turn. |
 | Classic Roadster Frame | 2 | 4 | A long nose, a short tail and curves all over. Two seats, and room for any engine. |
+| Monster Truck Frame | 2 | 4 | A truck's frame hung in a cage of tubes, on axles made for tires as tall as you are. |
 
 The mechanical parts, all but the tanks and nitrous, come in four **grades**: **Junk** (half the materials; weak, heavy
 and soon worn out), **Stock**, **Sport** (12% better, for gold gears) and **Race** (25% better and lighter, for gold and
@@ -778,11 +782,11 @@ diamond gears).
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Heavy-Duty Springs, Monster Suspension |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake |
-| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel |
-| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire |
+| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Studded Winter Tire, Monster Tire, Paddle Tire |
 | Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End |
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Rally Lights |
@@ -1004,6 +1008,61 @@ Add-Ons** tab: a winch and a plow at the front, tow gear at the back, and a ligh
 - **Light bars:** **K** at the wheel, or a right-click with empty hands, switches one on and off. It lights the road for real, up
   to three times as far out as headlights do, so mobs don't spawn there. All but the Barn Lanterns run on the battery, which goes
   flat if they're left on with the engine off. The Amber Warning Light flashes, and only lights up what's round the truck.
+
+### Wild builds
+
+**Monster trucks.** Put **Monster Suspension** and **Monster Tires** on a **Monster Truck Frame**, and the rest of a truck on top.
+
+- **It drives over cars.** Each wheel climbs up onto a car and flattens it, more with every pass, and most of all if you come down
+  on it from a jump. Its windows go, its roof comes down, and nobody can get in it. Whoever was in it hops out unhurt. New
+  **body panels** at the Repair Bench push the roof back up.
+- Only cars that are yours or nobody's give way like that. Somebody else's stops you as it always has, unless a server sets
+  `customCars.crushAnyonesCars`. So does anything taller than a van, and anything with a digger's arm.
+- It climbs a block and a half, wades, and leans on its springs with the ground under it.
+
+**Tracks** go where wheels would, on any frame but the three-wheeler. A **track frame** goes on the suspension at each side, and a
+**track** goes round it. Both sides take the same.
+
+| Track frame | Takes the place of | |
+| --- | --- | --- |
+| Tank Track Frame | Both wheels on its side | Turns on the spot |
+| Sprung Track Frame | Both wheels on its side | Turns on the spot; lighter, and turns quicker |
+| Half-Track Frame | The back wheel on its side | The front wheels stay, and steer |
+
+| Track | |
+| --- | --- |
+| Rubber Track | The quickest, and grips best on a road |
+| Snowcat Track | Made for snow |
+| Steel Tank Track | Slow. Drives over cars, as a monster truck does |
+| Spiked War Track | Slower, and worse for the cars |
+
+**Cars that swim.** Any car with a hull or floats that can bear its weight drives into the water and keeps going. The panel says
+whether yours will. By itself it paddles along on its wheels; a **water drive** at the back does it properly.
+
+| Hull | Floats up to | | Water drive | Goes about |
+| --- | --- | --- | --- | --- |
+| Inflatable Collar | 1,750 kg | | Paddle Wheel | 14 mph |
+| Boat Hull | 2,300 kg | | Propeller | 18 mph |
+| Pontoons | 2,900 kg | | Outboard Motor | 21 mph |
+| Oil Drum Raft | 3,400 kg | | Twin Propellers | 22 mph |
+| | | | Water Jet | 30 mph |
+
+(A bigger frame's hull floats more than that, and a smaller one's less.)
+
+**Jet engines** go on the back, in the bed or on the roof, and push the car whatever its wheels are doing, even in the air. **U** at
+the wheel, with the engine running, lights one and shuts it off; hold forward to open it up once it's wound up.
+
+| Jet | Pushes up to | Winds up in | A bucket of gas lasts | |
+| --- | --- | --- | --- | --- |
+| Pulse Jet | 67 mph | under a second | 27 seconds | Cheap, and very loud |
+| Turbojet | 81 mph | 2.5 seconds | 22 seconds | |
+| Twin Turbojets | 87 mph | 2 seconds | 17 seconds | |
+| Airliner Turbofan | 85 mph | 4.5 seconds | 29 seconds | |
+| Afterburning Fighter Jet | 107 mph | 3 seconds | 10 seconds | Pushes hardest |
+
+- It needs a tank that burns gas or diesel, and there's no room for a spoiler as well.
+- **Stand clear of it.** What comes out blows mobs and players over and sets them on fire, and melts snow. `customCars.jetBlast`
+  turns that off.
 
 ### The machine shop
 
@@ -1793,6 +1852,11 @@ before it (or the one before that) is done.
 | What Could Go Wrong? | Set off with more on a trailer than it can bear | Hitch It Yourself |
 | Reeled In | Winch a car or a trailer in from 8 blocks off | Some Assembly Required |
 | Snow Day | Plow the snow off a good stretch of road | Some Assembly Required |
+| Flattened | Drive a monster truck, or a tank, over a car | Some Assembly Required |
+| Making Room | Flatten five cars with the same truck | Flattened |
+| It Floats! | Drive a custom car into the water, and keep going | Some Assembly Required |
+| Light It Up | Light the jet on a custom car | Some Assembly Required |
+| Hold My Drink | Do 70 mph with a jet behind you | Light It Up |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -2123,6 +2187,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.trailerWeight` | `true` | Whether a custom trailer's as hard to pull, and to stop, as it and what's on it are heavy |
 | `customCars.trailerSpills` | `true` | Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground |
 | `customCars.plows` | `true` | Whether a snow plow on a custom truck clears snow, and piles it up beside the road |
+| `customCars.crushing` | `true` | Whether monster trucks, and steel tracks, drive over cars and flatten them |
+| `customCars.crushAnyonesCars` | `false` | Whether they flatten other people's cars too, not only their driver's own and nobody's |
+| `customCars.jetBlast` | `true` | Whether a jet on a custom car blows over and burns what's behind it, and melts snow |
 | `customCars.machinistPractice` | `1.0` | How many points machinists get for practice, against the usual (0 and nobody gets any better) |
 | `customCars.paintCosts` | `true` | Whether a Paint Booth uses up dyes, and what each finish is made with |
 | `customCars.wreckSites` | `true` | Whether junkyards, old barns and lone wrecks turn up in new parts of the world |
@@ -2174,6 +2241,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
+./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=gearbox    # a custom car in every shifting mode against the clock (the times are in the log), a missed shift and a money shift (or gearbox:superbike_frame, for any frames)
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
@@ -2314,10 +2382,11 @@ python3 tools/custom/build.py                           write what parts do and 
 python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
 ```
 
-`custom_dims.py` has the 14 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+`custom_dims.py` has the 15 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
-plows, tow gear and light bars.
+plows, tow gear and light bars. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
+`client/custom/CustomCarModel.java` lays round the track frame's wheels.
 Each part is written as a small mesh and a texture (`assets/reikocars/custom/<part>/`), which `client/custom/CustomLook.java`
 puts together, one texture to a car. Rust isn't drawn anywhere: the same class works it out from each part's own picture.
 
@@ -2331,6 +2400,7 @@ src/main/java/com/reiko/cars/
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
+├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun

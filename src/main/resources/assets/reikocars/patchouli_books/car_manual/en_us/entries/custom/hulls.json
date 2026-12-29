@@ -1,0 +1,36 @@
+{
+  "name": "Cars That Swim",
+  "icon": "reikocars:hull_boat",
+  "category": "reikocars:custom",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Bolt a $(l)hull$() or some $(l)floats$() to a custom car and it drives off the bank and keeps going. Each says how heavy a car it keeps up. If yours weighs more, it sinks, as cars do. The panel says which."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_swim.png"
+      ],
+      "border": true,
+      "text": "No bridge? No matter."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Inflatable collar:$() light, for light cars$(li)$(l)Boat hull:$() slips through the air best$(li)$(l)Pontoons:$() for something heavier$(li)$(l)Oil drums:$() float anything$(br2)With nothing else, its wheels paddle it along slowly. Paddle Tires do it better."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)water drive$() on the back does it properly, off the engine: a propeller or two, an outboard, a paddle wheel, or a $(l)water jet$(), the quickest at 30 mph. It steers with the same keys, and backs up.$(br2)To get out, drive at a bank no higher than a block."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_paddle.png"
+      ],
+      "border": true,
+      "text": "It gets there."
+    }
+  ]
+}

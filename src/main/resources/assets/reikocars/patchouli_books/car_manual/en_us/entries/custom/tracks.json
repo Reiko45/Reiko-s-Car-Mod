@@ -1,0 +1,36 @@
+{
+  "name": "Tracks",
+  "icon": "reikocars:track_steel",
+  "category": "reikocars:custom",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Tracks go where wheels would, on any custom car but the three-wheeler. Fit a $(l)track frame$() to each side's suspension, then put a $(l)track$() round it. Both sides take the same kind.$(br2)On tracks it climbs a block and a half, and mud, sand and snow hardly slow it. The road does: they're heavy to drag round."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_tank.png"
+      ],
+      "border": true,
+      "text": "An off-roader, once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Tank$() and $(l)sprung$() frames take the place of both wheels on their side. It steers by its tracks, so it turns on the spot, like a bulldozer.$(li)A $(l)half-track$() frame takes the back wheel's place. The front ones stay, and steer.$(br2)Sprung ones turn quicker."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Rubber:$() the quickest, and good on roads$(li)$(l)Snowcat:$() twice the grip on snow$(li)$(l)Steel:$() slow, and drives over cars as a $(l:custom/monsters)monster truck$(/l) does$(li)$(l)Spiked:$() slower still, and flatter still$(br2)With steel or spikes on, mind where you park."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_snow_cat.png"
+      ],
+      "border": true,
+      "text": "A compact, and winter."
+    }
+  ]
+}

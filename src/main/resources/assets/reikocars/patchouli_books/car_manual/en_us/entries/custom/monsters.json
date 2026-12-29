@@ -1,0 +1,36 @@
+{
+  "name": "Monster Trucks",
+  "icon": "reikocars:monster_frame",
+  "category": "reikocars:custom",
+  "sortnum": 19,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck's: any engine, a bed or a van's back, whatever front you like.$(br2)It climbs a block and a half without a run-up, wades, and leans back on its springs as its nose goes up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_crush.png"
+      ],
+      "border": true,
+      "text": "Two down, two to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Crushing cars:$() drive at one, and it goes up over it instead of into it. The car's flattened a little more by each wheel and each pass, and most of all if you come down on it from a jump. Whoever's in it gets out unhurt.$(br2)Anything taller than a van it runs into, like anyone else."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It only crushes cars that are yours, or nobody's. Other people's stop it as a wall would.$(br2)A flattened car can't be driven. New $(l)body panels$() at the $(l:care/repair_bench)Repair Bench$(/l) push its roof back up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_flat.png"
+      ],
+      "border": true,
+      "text": "It'll buff out."
+    }
+  ]
+}

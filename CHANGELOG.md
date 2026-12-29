@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.52.0
+
+- **Monster trucks.** A fifteenth frame, hung in a cage of tubes, with suspension and tires to match. It drives **over cars** and flattens
+  them: roof down, windows out, more with every pass and most from a jump. New body panels bring a flattened car back.
+  It only crushes cars that are yours or nobody's, unless a server says otherwise.
+- **Tank tracks** for any custom car with four wheels: three kinds of track frame (full tracks turn it on the spot; a half-track
+  keeps its front wheels) and four kinds of track, for roads, for snow, and two that crush cars.
+- **Cars that swim.** A boat hull, pontoons, an inflatable collar or a raft of oil drums keeps a car up, if it isn't too heavy, and a
+  propeller or two, an outboard, a paddle wheel or a water jet drives it along.
+- **Jet engines**, from a pulse jet to a fighter's afterburner. **U** lights one, and holding forward opens it up. Don't stand behind it.
+- Also a Planetary Wheel, and Paddle Tires for sand, snow and water: 25 parts in all, and a **Wild** tab on the Parts Bench. Six
+  finished examples and the monster truck are in the creative menu.
+- Monster trucks and cars on tracks climb a block and a half, and lean with the ground.
+- Five advancements (Flattened, Making Room, It Floats!, Light It Up and Hold My Drink), four entries in the Car Manual, and three
+  settings: `customCars.crushing`, `customCars.crushAnyonesCars` and `customCars.jetBlast`.
+
 ## 1.51.0
 
 - **Custom trailers**, built by hand from a bare frame like a custom car. Six frames: small, tandem, deck-over, gooseneck, semi

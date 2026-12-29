@@ -87,6 +87,14 @@ CROPS = {
     'addon_v_plow': ('addon_plow_v_1front', 160, 80, 700, 460),
     'addon_wrecker': ('addon_tow_2_1', 60, 100, 620, 440),
     'addon_lights': ('addon_crane_3night', 200, 60, 640, 440),
+    'wild_crush': ('wild_crush_1side17', 30, 140, 700, 480),  # -Pshowcase=wild, with -Pclean
+    'wild_flat': ('wild_crush_3after', 290, 150, 590, 350),
+    'wild_tank': ('wild_tank_1front', 250, 40, 560, 360),
+    'wild_snow_cat': ('wild_snow_cat_5drive05', 270, 130, 650, 400),
+    'wild_swim': ('wild_amphibian_7swim6', 280, 150, 700, 390),
+    'wild_paddle': ('wild_paddle_wagon_9still', 270, 80, 580, 290),
+    'wild_jet': ('wild_jet_4behind', 365, 172, 600, 407),
+    'wild_jets': ('wild_jet_7turbofan', 270, 130, 560, 330),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),

@@ -1,0 +1,36 @@
+{
+  "name": "Jet Engines",
+  "icon": "reikocars:jet_fighter",
+  "category": "reikocars:custom",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)jet$() goes on the back, in the bed or on the roof, wherever there's room, and pushes the car whatever its wheels are doing. It needs a tank of gas or diesel, and no spoiler in the way.$(br2)With the engine running, $(k:key.reikocars.jet) lights it. Give it time to wind up, then hold $(k:key.forward). $(k:key.reikocars.jet) again shuts it off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_jet.png"
+      ],
+      "border": true,
+      "text": "Afterburning."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Pulse jet:$() cheap, instant and very loud$(li)$(l)Turbojet$() and $(l)twins:$() a good shove$(li)$(l)Turbofan:$() slow to wind up, and easiest on fuel$(li)$(l)Fighter jet:$() past 100 mph, if you can feed it$(br2)A jet drinks a tank dry in minutes. The dashboard says how far it's wound up."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Stand clear.$() What comes out blows over whoever's behind it, sets them on fire, and melts snow. It pushes in the air too, so jumps go further.$(br2)Brakes aren't part of the kit. Buy good ones."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wild_jets.png"
+      ],
+      "border": true,
+      "text": "A turbofan, on a van."
+    }
+  ]
+}
