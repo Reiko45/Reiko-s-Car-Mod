@@ -3,7 +3,11 @@ package com.reiko.cars.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.bodyshop.BodyShop;
+import com.reiko.cars.bodyshop.PanelWork;
+import com.reiko.cars.bodyshop.Panels;
 import com.reiko.cars.car.CarDamage;
+import com.reiko.cars.car.CarDamage.Zone;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.model.CarModel;
@@ -27,6 +31,8 @@ import org.joml.Vector3f;
  *       every face, so the boxes stay joined): a crumpled front or back is pushed in and buckled, a side caved in along
  *       its length. Wheels are left round. Scrapes, chipped paint and creases are drawn over the dented faces, more the
  *       worse the dent. A roof that's been driven over is folded down toward the wheels, everything in the car with it.</li>
+ *   <li><b>Bodywork:</b> where someone's mending a dent by hand (see {@link com.reiko.cars.bodyshop.PanelWork}), each spot's
+ *       bent as far as it still is, with bare metal round it where the paint's gone, and filler on that.</li>
  *   <li><b>Glass:</b> a cracked window has cracks drawn over it; a shattered one isn't drawn, only the shards left round
  *       its frame.</li>
  *   <li><b>Lamps:</b> a smashed lamp cluster (a corner's headlight or taillight, and its turn signal) is dark: it doesn't
@@ -52,6 +58,9 @@ public final class CarWreck {
     /** A turn signal blinking: smashed corners left out. */
     static final int SIGNAL = 4;
 
+    /** The color to draw the paintwork in for {@link #drawOverlays}, white near enough: bare metal and filler only go where there was paint. */
+    static final int PAINTWORK = 0xFFFEFEFE;
+
     /** Takes whatever it's given and draws nothing: for the wheels, in the passes that draw over the bodywork. */
     public static final VertexConsumer SINK = new Sink();
 
@@ -69,6 +78,9 @@ public final class CarWreck {
     /** The car's texture with its glass taken out, for a shattered window's frame. */
     private CarGlass paneless;
     private ResourceLocation frameTexture;
+    /** Bare metal and body filler, all over the car's texture: drawn as far as either goes. Only made once somebody needs them. */
+    private ResourceLocation[] shop;
+    private CarGlass[] lateShop;
     private boolean failed;
 
     // The car being drawn.
@@ -84,6 +96,16 @@ public final class CarWreck {
     /** How tall it is. */
     private float top;
     private long seed;
+    /** Where on it its dents are worked on, and for each of those spots: how far in it is, how scraped, how bare, how filled, and how smooth that is. */
+    private Panels panels;
+    private final float[] deep = new float[PanelWork.SPOTS];
+    private final float[] scrapedAt = new float[PanelWork.SPOTS];
+    private final float[] bare = new float[PanelWork.SPOTS];
+    private final float[] filled = new float[PanelWork.SPOTS];
+    private final float[] dust = new float[PanelWork.SPOTS];
+    /** Which sides are dented at all, and which have been worked on. */
+    private final boolean[] dented = new boolean[Zone.values().length];
+    private final boolean[] worked = new boolean[Zone.values().length];
 
     private final Bend bend = new Bend();
     private final Sorter sorter = new Sorter();
@@ -108,8 +130,49 @@ public final class CarWreck {
         if (ends == null) {
             measure();
         }
-        seed = car.getUUID().getLeastSignificantBits() ^ car.getUUID().getMostSignificantBits();
+        seed = BodyShop.seed(car);
+        panels = Panels.of(car);
+        if (panels == null) {
+            panels = Panels.box(ends[0] * 16.0F, ends[1] * 16.0F, ends[2] * 16.0F, ends[3] * 16.0F, top * 16.0F);
+        }
+        for (Zone zone : Zone.values()) {
+            boolean open = damage.work().isOpen(zone);
+            dented[zone.ordinal()] = open || damage.dent(zone) > 0.0F;
+            worked[zone.ordinal()] = open;
+            for (int i = PanelWork.first(zone); dented[zone.ordinal()] && i < PanelWork.first(zone) + PanelWork.count(zone); i++) {
+                PanelWork.Spot spot = PanelWork.at(damage, i, seed);
+                boolean down = spot.coat() == PanelWork.Coat.BARE && panels.has(i);
+                deep[i] = spot.shown();
+                scrapedAt[i] = spot.coat() == PanelWork.Coat.SCRAPED ? Math.max(0.0F, spot.metal()) : 0.0F;
+                bare[i] = down ? 1.0F : 0.0F;
+                filled[i] = down ? Mth.clamp(spot.fill() / 0.02F, 0.0F, 1.0F) : 0.0F;
+                dust[i] = down ? spot.smooth() : 0.0F;
+            }
+        }
         return true;
+    }
+
+    /** What {@code values} come to on {@code zone}'s side at a place on the car: {@code a} along it, {@code b} across, {@code h} up. */
+    private float at(Zone zone, float[] values, float a, float b, float h) {
+        return dented[zone.ordinal()] ? panels.blend(zone, values, -b * 16.0F, h * 16.0F, -a * 16.0F) : 0.0F;
+    }
+
+    /** How deep {@code zone}'s dent is there: a bowl round each of its spots, and creased up between them, not one smooth hollow. */
+    private float dentAt(Zone zone, float a, float b, float h, float creased) {
+        float deep = at(zone, this.deep, a, b, h);
+        if (deep == 0.0F) {
+            return 0.0F;
+        }
+        float off = 3.0F * (noise(h * 1.9F, (a + b) * 1.9F, seed + 67) - 0.5F);
+        return deep * (1.0F + creased * (0.4F - panels.between(zone, -b * 16.0F + off, h * 16.0F, -a * 16.0F + off)));
+    }
+
+    /** Whether a dent could move the metal at {@code m}, in the model's frame. */
+    private boolean isInDent(Vector3f m) {
+        float a = m.z * frontSign;
+        float b = m.x * leftSign;
+        float reach = Mth.clamp(halfLength * 2.0F * 0.22F, 0.35F, 1.1F);
+        return dented[0] && a > ends[0] - reach || dented[1] && -a > ends[1] - reach || dented[2] && b > ends[2] - 0.45F || dented[3] && -b > ends[3] - 0.45F;
     }
 
     /** Measures how far the model's paintwork reaches each way, in its own frame. */
@@ -170,12 +233,12 @@ public final class CarWreck {
         float reach = Mth.clamp(length * 0.22F, 0.35F, 1.1F);
         float depth = Math.min(0.42F, length * 0.11F);
         for (int end = 0; end < 2; end++) {
-            float dent = end == 0 ? damage.front() : damage.rear();
             float along = end == 0 ? a : -a;
-            float edge = ends == null ? halfLength : ends[end];
-            if (dent <= 0.0F || along <= edge - reach) {
+            float edge = ends[end];
+            if (!dented[end] || along <= edge - reach) {
                 continue;
             }
+            float dent = dentAt(end == 0 ? Zone.FRONT : Zone.REAR, a, b, h, 0.5F);
             float t = Math.min(1.0F, (along - (edge - reach)) / reach);
             float w = (float) Math.pow(t, 1.3) * dent;
             long s = seed + end * 101;
@@ -194,18 +257,18 @@ public final class CarWreck {
             da += (h - foot) * damage.roof() * 0.14F * (noise(b * 1.1F, h * 1.3F, seed + 727) - 0.5F);
         }
         float sideReach = 0.45F;
-        float sideDepth = Math.min(0.28F, halfWidth * 0.25F);
+        float sideDepth = Math.min(0.3F, halfWidth * 0.36F);
         for (int side = 0; side < 2; side++) {
-            float dent = side == 0 ? damage.left() : damage.right();
             float across = side == 0 ? b : -b;
-            float edge = ends == null ? halfWidth : ends[2 + side];
-            if (dent <= 0.0F || across <= edge - sideReach) {
+            float edge = ends[2 + side];
+            if (!dented[2 + side] || across <= edge - sideReach) {
                 continue;
             }
+            float dent = dentAt(side == 0 ? Zone.LEFT : Zone.RIGHT, a, b, h, 1.1F);
             float t = Math.min(1.0F, (across - (edge - sideReach)) / sideReach);
             float w = t * dent;
             long s = seed + 307 + side * 53;
-            float caved = w * sideDepth * (0.25F + 1.1F * noise(a * 1.6F, h * 1.5F, s));
+            float caved = w * sideDepth * (0.6F + 0.7F * noise(a * 1.6F, h * 1.5F, s));
             db += side == 0 ? -caved : caved;
             dh += w * 0.03F * (noise(a * 2.1F, 3.7F, s + 3) - 0.5F);
         }
@@ -319,6 +382,7 @@ public final class CarWreck {
                 lateScrapes[stage - 1].drawGlassQuad(buffers, late.floats, q * 32, late.ints, q * 12);
             }
         }
+        drawShop(buffers);
         for (int q = 0; q < sorter.cracked.count; q++) {
             if (acrossFace(sorter.cracked.floats, q * 32, sorter.paneUv)) {
                 cracks[sorter.crackVariant[q]].drawGlassQuad(buffers, sorter.paneUv, 0, sorter.cracked.ints, q * 12);
@@ -331,6 +395,51 @@ public final class CarWreck {
                 shards.drawGlassQuad(buffers, sorter.paneUv, 0, sorter.shattered.ints, q * 12);
             }
         }
+    }
+
+    /** Draws the bare metal where dents are being mended, and the filler on it. */
+    private void drawShop(MultiBufferSource buffers) {
+        for (int what = 0; what < 2; what++) {
+            Quads quads = sorter.shop[what];
+            if (quads.count + sorter.shopLate[what].count == 0 || !loadShop()) {
+                continue;
+            }
+            VertexConsumer consumer = quads.count == 0 ? null : buffers.getBuffer(RenderType.entityTranslucent(shop[what]));
+            for (int i = 0; i < quads.count * 4; i++) {
+                int f = i * 8;
+                int n = i * 3;
+                consumer.addVertex(quads.floats[f], quads.floats[f + 1], quads.floats[f + 2], quads.ints[n], quads.floats[f + 3], quads.floats[f + 4], quads.ints[n + 1], quads.ints[n + 2],
+                        quads.floats[f + 5], quads.floats[f + 6], quads.floats[f + 7]);
+            }
+            for (int q = 0; q < sorter.shopLate[what].count; q++) {
+                lateShop[what].drawGlassQuad(buffers, sorter.shopLate[what].floats, q * 32, sorter.shopLate[what].ints, q * 12);
+            }
+        }
+    }
+
+    /**
+     * How much there is of one of the things on worked spots at the place {@code m} on the paintwork (in the model's frame), on a face looking
+     * {@code n}: a patch round each spot that has {@code values} of it, {@code wide} across for the size of that spot, with a ragged edge.
+     */
+    private float patch(float[] values, Vector3f m, Vector3f n, float wide) {
+        float x = -m.x * leftSign * 16.0F;
+        float y = (1.501F - m.y) * 16.0F;
+        float z = -m.z * frontSign * 16.0F;
+        float ragged = 0.82F + 0.36F * noise((x + z) * 0.42F, y * 0.42F + (x - z) * 0.13F, seed + 41);
+        float most = 0.0F;
+        for (Zone zone : Zone.values()) {
+            int side = zone.ordinal();
+            float toward = side == 0 ? n.z * frontSign : side == 1 ? -n.z * frontSign : side == 2 ? n.x * leftSign : -n.x * leftSign;
+            float on = worked[side] ? Mth.clamp((Math.max(toward, side < 2 ? -n.y : 0.0F) - 0.2F) * 3.0F, 0.0F, 1.0F) : 0.0F;
+            for (int i = PanelWork.first(zone); on > 0.0F && i < PanelWork.first(zone) + PanelWork.count(zone); i++) {
+                if (values[i] > 0.0F) {
+                    float[] at = panels.at(i);
+                    float away = Mth.sqrt(Mth.square(at[0] - x) + Mth.square(at[1] - y) + Mth.square(at[2] - z)) / (panels.size(i) * wide * ragged);
+                    most = Math.max(most, on * values[i] * Mth.clamp((1.0F - away) * 3.2F, 0.0F, 1.0F));
+                }
+            }
+        }
+        return most;
     }
 
     /**
@@ -363,16 +472,16 @@ public final class CarWreck {
      * How scraped a face is, 0 to 1: its side's dent, by how near it is to that end or side (in the model's frame:
      * {@code a} along, {@code b} across) and how much it faces that way.
      */
-    private float scraped(float a, float b, Vector3f n) {
+    private float scraped(float a, float b, float h, Vector3f n) {
         float most = 0.0F;
         float length = halfLength * 2.0F;
         float reach = Mth.clamp(length * 0.3F, 0.45F, 1.4F);
         float na = n.z * frontSign;
         float nb = n.x * leftSign;
-        most = Math.max(most, damage.front() * near(a, ends[0], reach) * facing(na));
-        most = Math.max(most, damage.rear() * near(-a, ends[1], reach) * facing(-na));
-        most = Math.max(most, damage.left() * near(b, ends[2], 0.5F) * facing(nb));
-        most = Math.max(most, damage.right() * near(-b, ends[3], 0.5F) * facing(-nb));
+        most = Math.max(most, at(Zone.FRONT, scrapedAt, a, b, h) * near(a, ends[0], reach) * facing(na));
+        most = Math.max(most, at(Zone.REAR, scrapedAt, a, b, h) * near(-a, ends[1], reach) * facing(-na));
+        most = Math.max(most, at(Zone.LEFT, scrapedAt, a, b, h) * near(b, ends[2], 0.5F) * facing(nb));
+        most = Math.max(most, at(Zone.RIGHT, scrapedAt, a, b, h) * near(-b, ends[3], 0.5F) * facing(-nb));
         most = Math.max(most, damage.roof() * facing(-n.y));
         return most;
     }
@@ -392,6 +501,10 @@ public final class CarWreck {
     /** Lets its textures go: nothing's drawn with it again. */
     void close() {
         CarTextures.release(scrapes);
+        if (shop != null) {
+            CarTextures.release(shop);
+        }
+        shop = null;
         if (frameTexture != null) {
             CarTextures.release(new ResourceLocation[] {frameTexture});
         }
@@ -477,6 +590,42 @@ public final class CarWreck {
             ReikoCars.LOGGER.warn("Couldn't make the crash damage for {}", source, e);
             failed = true;
             scrapes = null;
+            return false;
+        }
+    }
+
+    /** Makes the bare metal and the filler, wherever the car's texture has metal. */
+    private boolean loadShop() {
+        if (shop != null || failed) {
+            return shop != null;
+        }
+        try (NativeImage image = CarTextures.readForLayer(source)) {
+            int w = image.getWidth();
+            int h = image.getHeight();
+            long noiseSeed = source.hashCode() * 17L + 3;
+            NativeImage metal = new NativeImage(w, h, true);
+            NativeImage filler = new NativeImage(w, h, true);
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    boolean on = image.getPixelRGBA(x, y) >>> 24 == 255;
+                    // Steel that's been sanded bright, in strokes, a little blotchy; and filler, chalky, with pinholes in it.
+                    float stroke = hash((x + y * 3) / 5, x - y, noiseSeed);
+                    int gray = 146 + (int) (34.0F * smooth(x, y, 6, noiseSeed + 1) + 30.0F * stroke);
+                    metal.setPixelRGBA(x, y, on ? 0xFF000000 | Math.min(255, gray + 5) << 16 | gray << 8 | gray - 3 : 0);
+                    int chalk = 226 + (int) (18.0F * smooth(x, y, 5, noiseSeed + 2) + 11.0F * hash(x, y, noiseSeed + 3));
+                    chalk = hash(x, y, noiseSeed + 4) > 0.985F ? chalk * 3 / 4 : chalk;
+                    filler.setPixelRGBA(x, y, on ? 0xFF000000 | chalk << 16 | chalk << 8 | chalk : 0);
+                }
+            }
+            String name = source.getPath().replace('/', '_').replace(".png", "");
+            shop = new ResourceLocation[] {ReikoCars.id("dynamic/bodyshop/" + name + "_metal"), ReikoCars.id("dynamic/bodyshop/" + name + "_filler")};
+            Minecraft.getInstance().getTextureManager().register(shop[0], new DynamicTexture(metal));
+            Minecraft.getInstance().getTextureManager().register(shop[1], new DynamicTexture(filler));
+            lateShop = new CarGlass[] {new CarGlass(source, shop[0]), new CarGlass(source, shop[1])};
+            return true;
+        } catch (IOException | RuntimeException e) {
+            ReikoCars.LOGGER.warn("Couldn't make the bare metal for {}", source, e);
+            failed = true;
             return false;
         }
     }
@@ -733,8 +882,10 @@ public final class CarWreck {
         }
     }
 
-    /** The size of the pieces a dented panel is bent in, in blocks. */
+    /** The size of the pieces a dented panel is bent in, in blocks; and on a car that's being worked on. */
     private static final float PIECE = 3.0F / 16.0F;
+    private static final float FINE_PIECE = 1.6F / 16.0F;
+    private static final float LEANS = 2.2F;
 
     /** Bends each face by the dents on its way to the target, and leaves out (or holds back, or darkens) what its mode says. */
     private final class Bend extends QuadCollector {
@@ -748,6 +899,9 @@ public final class CarWreck {
         private final Vector3f normal = new Vector3f();
         private final Vector3f[] corners = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
         private final float[] piece = new float[32];
+        /** The corners of what's just been handed on, in the model's frame, before they were bent. */
+        final Vector3f[] before = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+        private final Vector3f bent = new Vector3f();
 
         Bend to(VertexConsumer target, int mode) {
             this.target = target;
@@ -763,12 +917,15 @@ public final class CarWreck {
         void quad() {
             centre.set(0.0F);
             float moved = 0.0F;
+            boolean inDent = false;
             for (int i = 0; i < 4; i++) {
                 int f = i * 8;
                 Vector3f corner = toModel.transformPosition(floats[f], floats[f + 1], floats[f + 2], corners[i]);
                 centre.add(corner);
                 displacement(corner.x, corner.y, corner.z, shift);
                 moved = Math.max(moved, shift.lengthSquared());
+                inDent |= isInDent(corner); // (a dent can be in the middle of a panel, with its corners straight)
+                before[i].set(corner);
                 scratch.set(corner).add(shift);
                 modelPose.transformPosition(scratch);
                 floats[f] = scratch.x;
@@ -807,8 +964,8 @@ public final class CarWreck {
                 default -> {
                 }
             }
-            int across = moved == 0.0F ? 1 : pieces(0, 1, 3, 2);
-            int down = moved == 0.0F ? 1 : pieces(1, 2, 0, 3);
+            int across = moved == 0.0F && !inDent ? 1 : pieces(0, 1, 3, 2);
+            int down = moved == 0.0F && !inDent ? 1 : pieces(1, 2, 0, 3);
             if (across * down > 1 && !isGlassFace(glass)) {
                 inPieces(across, down);
                 return;
@@ -823,7 +980,7 @@ public final class CarWreck {
 
         /** How many pieces to bend a face in along its sides a-b and c-d. */
         private int pieces(int a, int b, int c, int d) {
-            return Math.max(1, Mth.ceil(Math.max(corners[a].distance(corners[b]), corners[c].distance(corners[d])) / PIECE - 0.01F));
+            return Math.max(1, Mth.ceil(Math.max(corners[a].distance(corners[b]), corners[c].distance(corners[d])) / (damage.work().isNone() ? PIECE : FINE_PIECE) - 0.01F));
         }
 
         /**
@@ -847,6 +1004,7 @@ public final class CarWreck {
                         scratch.add(corners[2].x * w2, corners[2].y * w2, corners[2].z * w2);
                         scratch.add(corners[3].x * w3, corners[3].y * w3, corners[3].z * w3);
                         int f = k * 8;
+                        before[k].set(scratch);
                         displacement(scratch.x, scratch.y, scratch.z, shift);
                         scratch.add(shift);
                         modelPose.transformPosition(scratch);
@@ -860,14 +1018,33 @@ public final class CarWreck {
                                 corners[0].z * w0 + corners[1].z * w1 + corners[2].z * w2 + corners[3].z * w3);
                     }
                     centre.div(4.0F); // scraped by where this piece is
+                    lean();
                     for (int k = 0; k < 4; k++) {
                         int f = k * 8;
-                        target.addVertex(piece[f], piece[f + 1], piece[f + 2], ints[0], piece[f + 3], piece[f + 4], ints[1], ints[2], floats[5], floats[6],
-                                floats[7]);
+                        target.addVertex(piece[f], piece[f + 1], piece[f + 2], ints[0], piece[f + 3], piece[f + 4], ints[1], ints[2], bent.x, bent.y, bent.z);
                     }
                 }
             }
             centre.set(whole);
+        }
+
+        /** Works out which way the piece looks now that it's bent, so the light falls on it that way: that's what shows up a panel that isn't quite straight. */
+        private void lean() {
+            float ax = piece[16] - piece[0];
+            float ay = piece[17] - piece[1];
+            float az = piece[18] - piece[2];
+            float bx = piece[24] - piece[8];
+            float by = piece[25] - piece[9];
+            float bz = piece[26] - piece[10];
+            bent.set(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
+            float size = bent.length();
+            if (size < 1.0E-9F) {
+                bent.set(floats[5], floats[6], floats[7]);
+                return;
+            }
+            bent.div(bent.dot(floats[5], floats[6], floats[7]) < 0.0F ? -size : size);
+            // (More than it really does: on a car this small, a hand's depth of dent would hardly show.)
+            bent.mul(LEANS).sub(floats[5] * (LEANS - 1.0F), floats[6] * (LEANS - 1.0F), floats[7] * (LEANS - 1.0F)).normalize();
         }
     }
 
@@ -875,6 +1052,9 @@ public final class CarWreck {
     private final class Sorter extends QuadCollector {
         final Quads[] scraped = new Quads[STAGES + 1];
         final Quads[] scrapedLate = new Quads[STAGES + 1];
+        /** Bare metal, and filler, each corner as see-through as there's little of it there; and the same for faces drawn with the glass. */
+        final Quads[] shop = {new Quads(), new Quads()};
+        final Quads[] shopLate = {new Quads(), new Quads()};
         final Quads cracked = new Quads();
         final Quads shattered = new Quads();
         /** Which crack pattern each cracked face gets (by its window, so they aren't all alike). */
@@ -897,6 +1077,10 @@ public final class CarWreck {
                 scraped[i].count = 0;
                 scrapedLate[i].count = 0;
             }
+            for (int i = 0; i < 2; i++) {
+                shop[i].count = 0;
+                shopLate[i].count = 0;
+            }
             cracked.count = 0;
             shattered.count = 0;
         }
@@ -905,8 +1089,9 @@ public final class CarWreck {
         void quad() {
             // Where the face was before it was bent (the bend hands each face on as it works it out).
             centre.set(bend.centre);
-            toModel.transformDirection(floats[5], floats[6], floats[7], normal);
+            toModel.transformDirection(bend.floats[5], bend.floats[6], bend.floats[7], normal);
             normal.normalize();
+            boolean paintwork = ints[0] == PAINTWORK;
             for (int i = 0; i < 4; i++) {
                 ints[i * 3] = 0xFFFFFFFF;
             }
@@ -924,11 +1109,30 @@ public final class CarWreck {
                 }
                 return;
             }
-            float how = scraped(centre.z * frontSign, centre.x * leftSign, normal);
+            float how = scraped(centre.z * frontSign, centre.x * leftSign, 1.501F - centre.y, normal);
             int stage = Math.min(STAGES, (int) Math.ceil(how * STAGES - 0.25F));
             if (stage > 0) {
                 // A panel with a pane's seal on it is drawn with the glass, so its scrapes wait with it.
                 (isGlassFace(glass) ? scrapedLate : scraped)[stage].add(floats, ints);
+            }
+            if (paintwork && (worked[0] || worked[1] || worked[2] || worked[3])) {
+                shop();
+            }
+        }
+
+        private void shop() {
+            for (int what = 0; what < 2; what++) {
+                boolean any = false;
+                for (int i = 0; i < 4; i++) {
+                    // (Filler stops short of where the paint does: there's a ring of metal round it.)
+                    int alpha = (int) (255.0F * patch(what == 0 ? bare : filled, bend.before[i], normal, what == 0 ? 1.2F : 0.85F));
+                    any |= alpha > 0;
+                    float dusty = what == 0 || alpha == 0 ? 0.0F : Math.min(1.0F, patch(dust, bend.before[i], normal, 1.4F));
+                    ints[i * 3] = alpha << 24 | (what == 0 ? 0xFFFFFF : (int) Mth.lerp(dusty, 214.0F, 233.0F) << 16 | (int) Mth.lerp(dusty, 138.0F, 188.0F) << 8 | (int) Mth.lerp(dusty, 128.0F, 176.0F));
+                }
+                if (any) {
+                    (isGlassFace(glass) ? shopLate : shop)[what].add(floats, ints);
+                }
             }
         }
     }

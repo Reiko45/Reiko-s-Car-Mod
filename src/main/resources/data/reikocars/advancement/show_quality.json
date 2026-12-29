@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:panel_beater",
+  "display": {
+    "icon": {
+      "id": "reikocars:sanding_block"
+    },
+    "title": {
+      "translate": "advancements.reikocars.show_quality.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.show_quality.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "flawless_bodywork": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "flawless_bodywork"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flawless_bodywork"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

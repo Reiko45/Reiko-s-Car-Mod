@@ -2457,7 +2457,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
-        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem) {
+        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
             return InteractionResult.PASS; // that's up to the tool: see HeldToolItem.use (and an empty other hand gets nobody in)
         }
         if (held.getItem() instanceof BlueprintItem) {

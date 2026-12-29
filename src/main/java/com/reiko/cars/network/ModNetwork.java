@@ -55,6 +55,7 @@ public final class ModNetwork {
         registrar.playToServer(OffRoadPayload.TYPE, OffRoadPayload.STREAM_CODEC, ModNetwork::handleOffRoad);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
+        registrar.playToServer(BodyHammerPayload.TYPE, BodyHammerPayload.STREAM_CODEC, ModNetwork::handleBodyHammer);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(WiringPayload.TYPE, WiringPayload.STREAM_CODEC, ModNetwork::handleWiring);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
@@ -725,6 +726,12 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
                 && car.getControllingPassenger() == player) {
             car.setStance(player, payload.stance(), payload.hop());
+        }
+    }
+
+    private static void handleBodyHammer(BodyHammerPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.level().getEntity(payload.car()) instanceof CarEntity car) {
+            com.reiko.cars.bodyshop.HandWork.strike(player, car, payload.spot(), payload.power());
         }
     }
 

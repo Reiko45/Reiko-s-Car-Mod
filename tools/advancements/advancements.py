@@ -109,6 +109,13 @@ ADVANCEMENTS = [
     ('next_town_over', 'eighteen_wheels', 'reikocars:roofext_train_horns', 'The Next Town Over', 'Blow a train horn from behind the wheel', 'train_horn', 0, 'task', 0),
     ('all_aboard', 'some_assembly', 'reikocars:school_bus_frame', 'All Aboard', 'Open the doors at a bus stop, in a bus you put together', 'own_bus', 0, 'goal', 0),
 
+    # Bodywork by hand
+    ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
+     'task', 0),
+    ('dead_flat', 'panel_beater', 'minecraft:iron_ingot', 'Dead Flat', 'Hammer a dent out so well that it needs no filler', 'metal_finish', 0, 'goal', 0),
+    ('show_quality', 'panel_beater', 'reikocars:sanding_block', 'Show Quality', 'Mend a side with nothing on it less than Flawless', 'flawless_bodywork', 0, 'challenge', 100),
+    ('good_from_afar', 'panel_beater', 'reikocars:body_filler', 'Good From Afar', 'Paint over bodywork that is far from good', 'bad_bodywork', 0, 'task', 0),
+
     # Cutting and welding
     ('chop_shop', 'some_assembly', 'reikocars:angle_grinder', 'Chop Shop', 'Cut the roof off a custom car and weld it back on lower', 'chopped', 0, 'task', 0),
     ('stretch_goals', 'chop_shop', 'reikocars:body_section', 'Stretch Goals', 'Stretch a custom car by all of 225 centimeters', 'stretched', 36, 'goal', 0),

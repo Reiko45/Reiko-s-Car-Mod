@@ -1853,7 +1853,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public InteractionResult interactAt(Player player, Vec3 at, InteractionHand hand) {
         Item held = player.getItemInHand(hand).getItem();
-        boolean tool = held instanceof ForSaleSignItem || held instanceof com.reiko.cars.key.BlankKeyItem || held instanceof com.reiko.cars.key.CarKeyItem;
+        boolean tool = held instanceof ForSaleSignItem || held instanceof com.reiko.cars.key.BlankKeyItem || held instanceof com.reiko.cars.key.CarKeyItem
+                || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem;
         if (type == CarType.ICE_CREAM_TRUCK && !player.isSecondaryUseActive() && !hasPassenger(player) && !isForSale() && !tool
                 && (WorkVehicles.atHatch(this, at) || !canBeUsedBy(player))) {
             if (player instanceof ServerPlayer serverPlayer) {
@@ -1867,6 +1868,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
+            return InteractionResult.PASS; // that's up to the tool (and an empty other hand gets nobody in)
+        }
         if (held.getItem() instanceof com.reiko.cars.license.TicketBookItem) {
             // A police officer's plate check.
             if (player instanceof ServerPlayer officer) {

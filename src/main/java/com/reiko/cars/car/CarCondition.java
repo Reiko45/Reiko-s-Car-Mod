@@ -283,7 +283,8 @@ public record CarCondition(float oil, float engine, float tires, float brakes, f
         if (damage <= 0) {
             return this;
         }
-        return with(Part.BODY, (float) (body - (0.01 + 0.03 * speed) * damage));
+        float lost = (float) ((0.01 + 0.03 * speed) * damage);
+        return new CarCondition(oil, engine, tires, brakes, body - lost, this.damage.dented(CarDamage.Zone.FRONT, lost * CarDamage.DENT_PER_BODY, Double.doubleToLongBits(speed)));
     }
 
     // ---- effects, used by whichever side drives the car ----

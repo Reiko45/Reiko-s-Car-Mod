@@ -102,6 +102,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BODY_PANEL.get());
                 output.accept(ModItems.CAR_WINDOW.get());
                 output.accept(ModItems.CAR_LIGHT.get());
+                output.accept(ModItems.BODY_HAMMER.get());
+                output.accept(ModItems.BODY_FILLER.get());
+                output.accept(ModItems.SANDING_BLOCK.get());
+                output.accept(ModItems.TOUCH_UP_PAINT.get());
                 for (CarType type : CarType.PRESETS) {
                     for (CarPart part : CarPart.values()) {
                         output.accept(ModItems.part(type, part));

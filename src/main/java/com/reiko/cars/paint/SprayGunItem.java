@@ -108,8 +108,9 @@ public final class SprayGunItem extends Item {
             }
             return InteractionResult.sidedSuccess(car.level().isClientSide);
         }
-        if (!car.level().isClientSide && car.color() != load.paint) {
+        if (!car.level().isClientSide && (car.color() != load.paint || com.reiko.cars.bodyshop.BodyShop.wantsPaint(car))) {
             car.setColor(load.paint);
+            com.reiko.cars.bodyshop.BodyShop.paintedOver(car);
             spend(gun, player, FULL);
             for (int i = -1; i <= 1; i++) {
                 puff(car.level(), car.position().add(car.forward().scale(i * car.length() * 0.3)).add(0.0, car.carType().height * 0.6, 0.0), load.paint);

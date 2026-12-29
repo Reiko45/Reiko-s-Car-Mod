@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:panel_beater",
+  "display": {
+    "icon": {
+      "id": "reikocars:body_filler"
+    },
+    "title": {
+      "translate": "advancements.reikocars.good_from_afar.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.good_from_afar.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bad_bodywork": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "bad_bodywork"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bad_bodywork"
+    ]
+  ]
+}

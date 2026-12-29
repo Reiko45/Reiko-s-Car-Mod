@@ -1778,7 +1778,7 @@ only looks:
 Motorcycles have no glass, and their lamps break in pairs. Body Panels take the dents out as they mend the body; a
 **Car Window** mends one cracked or shattered window (the shattered ones first) and a **Car Light** puts back one
 smashed lamp. The Repair Bench shows the glass and the lamps as two more rows, and a car's tooltip says when they're
-broken. Bumps too gentle to dent the body leave no mark.
+broken. Bumps too gentle to dent the body leave no mark. Dents can also be [taken out by hand](#bodywork-by-hand).
 
 **Trailers** wear too, though they have no oil or engine: their **tires** wear as they're towed (faster loaded or
 off-road), their **brakes** whenever the semi brakes, and their **body** when the rig crashes (the load shoves the
@@ -1813,6 +1813,30 @@ Whoever places the bench owns it, and only they (or an admin) can break it. The 
 to load the bench with parts (hoppers and pipes can fill it too, but nothing comes back out), and **Prices**, to set
 the price of each part. The owner repairs from their own stock for free, so a bench works as a garage at home or a
 mechanic's shop for other players.
+
+### Bodywork by hand
+
+Body Panels take dents out at a stroke. Doing it by hand costs next to nothing, and how well it comes out is up to you. It works on any
+dented car but motorcycles, trailers and construction machines, and any that's unlocked, standing still and empty.
+
+Each side of a car has up to twelve **spots**, and a dent is as deep at each as it looks there. With one of the four tools in hand, a **ring**
+marks each spot that wants doing: orange where it's in, blue where it's out, pink while its filler's wet, green when it's ready for paint. Look
+at one, and there's a cut through the panel beside the crosshair, with a line where it should be, and how many millimeters it's off.
+
+1. **Body Hammer:** hold use to swing back and let go to hit. The further back it is, the harder it hits: up to 87 mm. Held longer, it comes
+   forward again. A white line shows where the metal would end up. Too hard, and it goes out **past flat**, and has to be tapped back. The spots
+   beside it come out a little too. After six hits a spot's metal **stretches**, and won't lie quite flat again.
+2. **Body Filler:** hold use to spread it over what the hammer left, to just over flat. It goes on any dent under 62 mm, and takes ten seconds
+   to set. More than 40 mm of it is never better than Fair, and **cracks out in the next crash** on that side, as thin filler only does where it's hit.
+3. **Sanding Block:** hold use and sweep the crosshair to and fro. That takes filler down until it's flush, and makes it smooth. **Held still, it
+   digs a hole.** It also takes the paint off a spot, to do it again.
+4. **Touch-Up Paint:** hold use for a second. It comes out in the car's own color and finish. Spraying the whole car, with a Spray Gun or at a
+   Paint Booth, does every bare spot at once.
+
+Each spot comes out **Rough**, **Fair**, **Good** or **Flawless** by how flat and how smooth it was when it was painted, and a side is as good as its
+worst one. A Good side is as good as new. Anything less leaves ripples you can see, and takes something off the car's body. The body mends in step
+with the dents, all the way to 100% once there are none left. A crushed roof takes Body Panels first, and glass and lamps go to the Repair Bench as
+before. On someone else's car, each side pays the Mechanic job for one to three parts, by how good it is.
 
 ## Dirt and car washes
 
@@ -2300,6 +2324,10 @@ optional `min`, so a datapack can add its own.
 | Booth Floor ×6 | three iron bars over three wool |
 | Booth Wall ×8 | two iron ingots and two white wool, in a checkerboard |
 | Booth Light | a glass pane over glowstone dust over a Booth Wall |
+| Body Hammer | iron ingot, iron nugget, with a stick under the ingot |
+| Body Filler | clay ball, two bone meal and an iron nugget, in any order |
+| Sanding Block | any planks, paper, any sand, one above another |
+| Touch-Up Paint | any dye, two iron nuggets and a glass bottle, in any order |
 | Angle Grinder | redstone and iron ingot on top, iron ingot, diamond, flint across the middle, iron ingot below |
 | Welder | iron ingot, lightning rod, iron ingot on top, copper ingot, redstone block, copper ingot across the middle, iron ingots below |
 | Welding Rod ×8 | a copper ingot over two iron nuggets |
@@ -2499,6 +2527,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `fireTruck.paidFiresPerDay` | `64` | Fires a day the Firefighter job pays each player for |
 | `wear.wearMultiplier` | `1.0` | How fast oil, engines, tires and brakes wear (0 turns wear off) |
 | `wear.crashDamageMultiplier` | `1.0` | Crash damage: to the body, and the dents, broken glass and smashed lamps (0 turns it off) |
+| `wear.handBodywork` | `true` | Whether dents can be taken out by hand, with a Body Hammer, Body Filler, a Sanding Block and Touch-Up Paint |
+| `wear.fillerSeconds` | `10` | How long Body Filler takes to set |
 | `wear.breakdowns` | `true` | A part at 0% breaks the car down. If false, worn parts only make it drive worse |
 | `wear.repairBenchReach` | `6.0` | How close a car must be to a repair bench |
 | `wear.defaultPricePerPart` | `20.0` | Starting price of each part at a new repair bench |
@@ -2647,7 +2677,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, semis and buses, moving parts, players' badges, drifting, going off the road, sound systems and exhausts, wiring, fuses and gadgets, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2657,6 +2687,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=cars2      # the same for the hatchback, muscle car, convertible, minivan, van, bus, 4x4, tractor
 ./gradlew runClient -Pshowcase=repair     # the Repair Bench, paying for repairs, its owner's tabs, a worn car's dashboard and smoke, a worn trailer
 ./gradlew runClient -Pshowcase=damage     # crashed cars: crumpled fronts, caved-in sides, cracked and shattered glass, smashed lamps, one headlight at night, the repair bench
+./gradlew runClient -Pshowcase=bodyshop   # dents being mended by hand: each stage of it on a car (or bodyshop:tools for each tool in hand, bodyshop:outside, or bodyshop:kinds for the rings on all sorts of cars)
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
 ./gradlew runClient -Pshowcase=machines   # the construction machines at work: digging and loading a truck, levelling a bank, scooping gravel, lifting a car, their seats and the workbench
 ./gradlew runClient -Pshowcase=custom     # a custom car on every frame, front and back, one going together, and their icons (custom:sport_frame,stages,lineup for some of it)
@@ -2844,6 +2875,7 @@ src/main/java/com/reiko/cars/
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
+├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
@@ -2905,6 +2937,7 @@ tools/offroad/            draws the tire gauge, the foot pump, the locking diffe
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)
+tools/bodyshop/           draws the body shop's tools and makes their sounds (assets.py); where each car's dents can be worked on is tools/models/panels.py
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)

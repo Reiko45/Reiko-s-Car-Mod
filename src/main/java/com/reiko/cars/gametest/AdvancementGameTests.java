@@ -28,7 +28,7 @@ import java.util.Map;
 public final class AdvancementGameTests {
     private static final String EMPTY = "empty";
     /** How many there are (tools/advancements/advancements.py). */
-    private static final int COUNT = 101;
+    private static final int COUNT = 105;
 
     private AdvancementGameTests() {
     }

@@ -169,7 +169,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
             wreck.drawOverlays(buffers, consumer -> {
-                model.renderBody(poseStack, consumer, light, overlay, 0xFFFFFFFF);
+                model.renderBody(poseStack, consumer, light, overlay, CarWreck.PAINTWORK);
                 model.renderTrim(poseStack, consumer, CarWreck.SINK, light, overlay);
             });
         }
@@ -337,9 +337,14 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             poseStack.pushPose();
             poseStack.translate(0.0F, mount.y() / 16.0F, (mount.z() + (back ? 0.01F : -0.01F)) / 16.0F);
             if (wrecked) {
-                // Moved with the bumper it's on (this pose has the model's x and y turned over).
+                // Moved and turned with the bumper it's on (this pose has the model's x and y turned over).
                 Vector3f shift = wreck.displacement(0.0F, 1.501F - mount.y() / 16.0F, mount.z() / 16.0F, new Vector3f());
-                poseStack.translate(-shift.x, -shift.y, shift.z);
+                float half = mount.width() / 32.0F;
+                float one = wreck.displacement(-half, 1.501F - mount.y() / 16.0F, mount.z() / 16.0F, new Vector3f()).z;
+                float other = wreck.displacement(half, 1.501F - mount.y() / 16.0F, mount.z() / 16.0F, new Vector3f()).z;
+                float ends = (one + other) / 2.0F;
+                poseStack.translate(-shift.x, -shift.y, back ? Math.max(shift.z, ends) + 0.012F : Math.min(shift.z, ends) - 0.012F);
+                poseStack.mulPose(Axis.YP.rotation((float) Math.atan2(other - one, half * 2.0F)));
             }
             if (!back) {
                 poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));

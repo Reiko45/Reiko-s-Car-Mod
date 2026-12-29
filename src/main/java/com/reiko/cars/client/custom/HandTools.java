@@ -71,9 +71,9 @@ import org.joml.Vector3f;
  * are and what the car still needs.
  */
 public final class HandTools {
-    static final int GOOD = 0xFF5BE37D;
-    static final int BAD = 0xFFFF5A4A;
-    static final int LOOSE = 0xFFFFB43C;
+    public static final int GOOD = 0xFF5BE37D;
+    public static final int BAD = 0xFFFF5A4A;
+    public static final int LOOSE = 0xFFFFB43C;
 
     /**
      * What the use key would do: {@code action} (one of {@link CustomCarActionPayload}'s) to what's in {@code slot}, or to the frame
@@ -545,7 +545,7 @@ public final class HandTools {
 
     // ---- the panel ----
 
-    record Line(FormattedCharSequence text, int color) {
+    public record Line(FormattedCharSequence text, int color) {
     }
 
     /** {@code key}, for a car; a motorcycle has one of its own. */
@@ -735,7 +735,7 @@ public final class HandTools {
     }
 
     /** The same, {@code down} further than usual. */
-    static void drawLines(GuiGraphics graphics, Font font, List<Line> lines, int down, int color) {
+    public static void drawLines(GuiGraphics graphics, Font font, List<Line> lines, int down, int color) {
         int x = graphics.guiWidth() / 2 + 14;
         int height = lines.size() * 10 + 3;
         int y = graphics.guiHeight() / 2 - 14 + down;
@@ -779,7 +779,7 @@ public final class HandTools {
         }
     }
 
-    static void add(List<Line> lines, Font font, int widest, Component text, int color) {
+    public static void add(List<Line> lines, Font font, int widest, Component text, int color) {
         for (FormattedCharSequence line : font.split(text, widest)) {
             lines.add(new Line(line, color));
         }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:panel_beater",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dead_flat.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dead_flat.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "metal_finish": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "metal_finish"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "metal_finish"
+    ]
+  ]
+}
