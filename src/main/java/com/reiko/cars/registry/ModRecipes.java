@@ -38,6 +38,10 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<com.reiko.cars.badge.BadgeCopyRecipe>> BADGE_COPYING_SERIALIZER = SERIALIZERS.register("badge_copying",
             () -> new SimpleCraftingRecipeSerializer<>(com.reiko.cars.badge.BadgeCopyRecipe::new));
 
+    /** A drawn car wrap and blank ones, crafted into copies. */
+    public static final Supplier<RecipeSerializer<com.reiko.cars.wrap.WrapCopyRecipe>> WRAP_COPYING_SERIALIZER = SERIALIZERS.register("wrap_copying",
+            () -> new SimpleCraftingRecipeSerializer<>(com.reiko.cars.wrap.WrapCopyRecipe::new));
+
     private ModRecipes() {
     }
 }

@@ -149,6 +149,9 @@ public final class ModDataComponents {
     /** The badges on a picked-up car. */
     public static final Supplier<DataComponentType<com.reiko.cars.badge.Badges>> BADGES = COMPONENTS.registerComponentType("badges",
             builder -> builder.persistent(com.reiko.cars.badge.Badges.CODEC).networkSynchronized(com.reiko.cars.badge.Badges.STREAM_CODEC).cacheEncoding());
+    /** The design on a car wrap (a blank one has none), or the one on a picked-up car. */
+    public static final Supplier<DataComponentType<com.reiko.cars.wrap.Wrap>> WRAP = COMPONENTS.registerComponentType("wrap",
+            builder -> builder.persistent(com.reiko.cars.wrap.Wrap.CODEC).networkSynchronized(com.reiko.cars.wrap.Wrap.STREAM_CODEC).cacheEncoding());
 
     private ModDataComponents() {
     }

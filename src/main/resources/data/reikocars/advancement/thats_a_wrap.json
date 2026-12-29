@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_wrap"
+    },
+    "title": {
+      "translate": "advancements.reikocars.thats_a_wrap.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.thats_a_wrap.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_wrap": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_wrap"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_wrap"
+    ]
+  ]
+}

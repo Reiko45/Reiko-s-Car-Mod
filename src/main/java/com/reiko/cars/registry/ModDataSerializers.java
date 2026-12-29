@@ -23,7 +23,11 @@ public final class ModDataSerializers {
     /** The badges on a car. */
     public static final EntityDataSerializer<com.reiko.cars.badge.Badges> BADGES = EntityDataSerializer.forValueType(com.reiko.cars.badge.Badges.STREAM_CODEC);
 
+    /** The wrap on a car. */
+    public static final EntityDataSerializer<com.reiko.cars.wrap.Wrap> WRAP = EntityDataSerializer.forValueType(com.reiko.cars.wrap.Wrap.STREAM_CODEC);
+
     static {
+        SERIALIZERS.register("wrap", () -> WRAP);
         SERIALIZERS.register("badges", () -> BADGES);
         SERIALIZERS.register("winch_hook", () -> WINCH_HOOK);
         SERIALIZERS.register("custom_build", () -> BUILD);

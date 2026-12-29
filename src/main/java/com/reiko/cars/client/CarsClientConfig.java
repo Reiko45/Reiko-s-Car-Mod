@@ -17,6 +17,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue BASS_SHAKES;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
+    public static final ModConfigSpec.BooleanValue DRAWN_WRAPS;
     public static final ModConfigSpec.BooleanValue SHOW_DRIFT_SCORE;
     public static final ModConfigSpec.IntValue SKID_MARK_SECONDS;
     public static final ModConfigSpec.BooleanValue DRIFT_CAMERA;
@@ -49,6 +50,8 @@ public final class CarsClientConfig {
         PAINT_REFLECTIONS = builder.comment("Draw what shiny paint finishes mirror, and the glitter in them. Turn it off to go easier on a slow computer, or",
                         "if a shader pack doesn't draw them right: the colors still change with where you look from.")
                 .define("paintReflections", true);
+        DRAWN_WRAPS = builder.comment("Show the wraps players have drawn for their cars. Turn it off to see every car in its own paint instead.")
+                .define("drawnWraps", true);
         SHOW_DRIFT_SCORE = builder.comment("Show the score over the middle of the screen while the car you're in is drifting.")
                 .define("showDriftScore", true);
         DRIFT_CAMERA = builder.comment("Turn your view some of the way toward where the car's going, rather than where its nose points, while it's sliding.")
@@ -122,6 +125,10 @@ public final class CarsClientConfig {
 
     public static boolean paintReflections() {
         return !SPEC.isLoaded() || PAINT_REFLECTIONS.get();
+    }
+
+    public static boolean drawnWraps() {
+        return !SPEC.isLoaded() || DRAWN_WRAPS.get();
     }
 
     /** 1 at the normal car alarm volume. */

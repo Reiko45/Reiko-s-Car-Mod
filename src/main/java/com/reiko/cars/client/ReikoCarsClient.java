@@ -127,6 +127,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wrap.WrapHands::onUse);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
@@ -152,6 +153,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(GpsHud::onFrame);
         NeoForge.EVENT_BUS.addListener(GpsHud::onBossBar);
         com.reiko.cars.badge.BadgeItem.hands = new com.reiko.cars.client.badge.BadgeHands();
+        com.reiko.cars.wrap.WrapItem.hands = new com.reiko.cars.client.wrap.WrapHands();
         BlueprintItem.openScreen = com.reiko.cars.client.custom.BlueprintScreen::open;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
@@ -323,12 +325,14 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wrap_hint"), com.reiko.cars.client.wrap.WrapHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
+        event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
@@ -435,6 +439,7 @@ public final class ReikoCarsClient {
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
+        com.reiko.cars.client.wrap.WrapHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);

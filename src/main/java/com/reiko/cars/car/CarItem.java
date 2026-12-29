@@ -164,6 +164,7 @@ public class CarItem extends Item {
             car.setUpgrades(stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK));
             car.setLivery(stack.getOrDefault(ModDataComponents.LIVERY.get(), com.reiko.cars.tuning.Livery.PLAIN));
             car.setBadges(stack.getOrDefault(ModDataComponents.BADGES.get(), com.reiko.cars.badge.Badges.NONE));
+            car.setWrap(stack.getOrDefault(ModDataComponents.WRAP.get(), com.reiko.cars.wrap.Wrap.BLANK));
             car.setDirt(stack.getOrDefault(ModDataComponents.DIRT.get(), 0.0F));
             String plate = stack.get(ModDataComponents.PLATE.get());
             if (plate != null && !plate.isEmpty() && level.getServer() != null) {
@@ -184,6 +185,7 @@ public class CarItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         com.reiko.cars.badge.Badges.addTo(tooltip, stack);
+        com.reiko.cars.wrap.Wrap.addTo(tooltip, stack);
         double tankSize = stack.getOrDefault(ModDataComponents.UPGRADES.get(), com.reiko.cars.tuning.Upgrades.STOCK).tankSize();
         com.reiko.cars.custom.FrameKind places = com.reiko.cars.custom.FrameKind.restomod(type);
         com.reiko.cars.custom.Build swapped = places == null ? null : stack.get(ModDataComponents.BUILD.get());

@@ -32,7 +32,7 @@ raise, drop, lean and **bounce** a car on hydraulics while you drive.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
-it's made of, a **sound system** fills the trunk, and your own **badge** goes on the grille. Then slide it sideways: **drifting** scores points.
+it's made of, a **sound system** fills the trunk, your own **badge** goes on the grille, and a **wrap** you've drawn pixel by pixel goes over all of it. Then slide it sideways: **drifting** scores points.
 
 A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
@@ -1451,6 +1451,31 @@ cars, trucks and vans too.
 - The car's tooltip gives its **make**. Badges stay on a car when it's picked up, sold or towed, and only its owner can change
   them. Construction machines and the Road Paver don't take any, and motorcycles' wheels have no room for one.
 
+### Your own wrap
+
+Draw a **wrap** for a whole car, pixel by pixel, and put it on over the paint: on custom cars and motorcycles, and on ready-made cars,
+trucks, vans and buses.
+
+1. Craft **Car Wraps** (eight paper round a slimeball makes 2) and right-click in the air, or on a car, with them to draw one.
+2. Draw it **right on the car**. In **3D**, drag beside the car to turn it, and use the mouse wheel to get closer. **Left**, **Right**, **Top**,
+   **Front** and **Back** show every pixel of that side, 128 by 64 on the sides and the top and 64 by 64 on the ends. The faint ones aren't on this
+   car's bodywork, but they may be on others: a wrap stretches to fit whatever it's put on. The arrows at the top show it on every other car there is.
+3. There's a pen, an eraser, lines, boxes, circles, fill, a spray can and a color picker, and a hand to slide a whole side over. The left mouse button
+   draws in color 1 and the right one in color 2. **Both sides** draws on the car's left and right at once.
+4. Pick one of 16 **patterns** (stripes, flames, camouflage, checkers, a tiger and more), stamp on one of 24 **emblems**, type some **words**, or
+   **drop a picture** (a PNG or a JPG) on the game's window. Shift and the mouse wheel makes a stamp bigger or smaller, **R** turns it and **F** flips it.
+5. 31 **colors**, each of which you can mix yourself. Changing one changes it everywhere it's used. The **finish** is for the whole wrap: standard,
+   high gloss, matte, metallic, metal flake or chrome.
+6. Press **Put on** to put it on the car beside you, or **Done**, and right-click any car with it.
+
+- It rolls out over the car from the nose to the tail. A race number, stripes and badges stay on top of it. Wherever you've drawn nothing, the paint shows.
+- **Sneak and right-click** takes a wrap off, and you get it back. Putting another one on gives you the old one back too.
+- **More of them:** craft a wrap with blank ones to copy it.
+- **Share it:** **Copy** on its screen puts it on your clipboard as a line of text, 100 to 2,000 letters for most. A friend, on any server, presses **Paste**
+  on a blank one's screen, and it still says who drew it. A badge's code works there too: you can stamp the badge on.
+- Wraps stay on a car when it's picked up, sold or towed, and only its owner can change them. Rusty parts, construction machines and the Road Paver don't
+  take any. If you'd sooner not see other players' wraps, turn off `drawnWraps` in the mod's client settings.
+
 ### Selling a custom car
 
 A custom car is worth what's in it. Each part has a value, more for a better grade, and so has the frame. Then:
@@ -2049,6 +2074,7 @@ before it (or the one before that) is done.
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
 | Badge of Honor | Put a badge of your own design on a car | Reiko's Cars |
+| That's a Wrap | Put a wrap on a car | Reiko's Cars |
 | Hitch It Yourself (goal) | Build a trailer from the frame up, ready for the road | Some Assembly Required |
 | What Could Go Wrong? | Set off with more on a trailer than it can bear | Hitch It Yourself |
 | Reeled In | Winch a car or a trailer in from 8 blocks off | Some Assembly Required |
@@ -2075,7 +2101,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
-`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
+`restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`) with an
 optional `min`, so a datapack can add its own.
 
 ## Recipes
@@ -2417,7 +2443,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
+(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
 in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
@@ -2470,6 +2496,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
+./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, ready, bikes, worn, open, hands, hero)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
@@ -2630,6 +2657,7 @@ src/main/java/com/reiko/cars/
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly); and restomods: what can be changed on a ready-made car (Restomod) and what that does to it (RestomodStats)
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
+├── wrap/                 players' own wraps: the drawing (Wrap, its code, packed by Squeeze), its five sides (View), drawing one (Sketch, Pattern, Motif, Picture), and the item that puts them on; client/wrap has the designer and how one's laid over a car's faces (WrapMap, WrapSkin, WrapLook)
 ├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints)
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow

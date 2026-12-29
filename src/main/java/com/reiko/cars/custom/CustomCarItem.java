@@ -39,6 +39,7 @@ public final class CustomCarItem extends CarItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         com.reiko.cars.badge.Badges.addTo(tooltip, stack);
+        com.reiko.cars.wrap.Wrap.addTo(tooltip, stack);
         Build build = build(stack);
         FrameKind frame = FrameKind.of(carType());
         BuildStats stats = new BuildStats(frame, build);

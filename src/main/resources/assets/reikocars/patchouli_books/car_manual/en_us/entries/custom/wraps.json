@@ -1,0 +1,44 @@
+{
+  "name": "Your Own Wrap",
+  "icon": "reikocars:car_wrap",
+  "category": "reikocars:custom",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Car Wrap$() is vinyl for a whole car, with whatever you draw on it. It goes over the paint of any car, truck or motorcycle.$(br2)Click $(k:key.use) in the air, or on a car, with blank wraps to draw on them. The car's right there to draw on: drag beside it to turn it, and use the wheel to get closer."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:car_wrap"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wrap_screen.png"
+      ],
+      "border": true,
+      "text": "Two colors at a time, one on each mouse button."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Left$(), $(l)Right$(), $(l)Top$(), $(l)Front$() and $(l)Back$() show every pixel of one side. Pixels that miss this car's bodywork are faint: other cars may have some there.$(br2)There are 16 patterns, 24 emblems and your own words to stamp on, and pictures: drop a PNG or a JPG on the window."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Putting it on:$() click $(k:key.use) on the car, or press $(l)Put on$() on the screen. Hold $(k:key.sneak) to take one off. You get it back.$(br2)$(l)Colors:$() the sliders mix color 1, and change it everywhere it's used. $(l)Finish$() makes the whole wrap matte, metallic or even chrome."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wrap_cars.png"
+      ],
+      "border": true,
+      "text": "Flames, stripes and a tiger."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Copies:$() craft a wrap with blank ones.$(br2)$(l)Sharing:$() press $(l)Copy$() on its screen and send the text to a friend, on any server. They press $(l)Paste$() on a blank one's screen.$(br2)Wraps stay on when a car's picked up or sold. Rusty parts and construction machines take none."
+    }
+  ]
+}

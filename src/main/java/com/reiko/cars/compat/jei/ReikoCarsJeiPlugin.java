@@ -116,9 +116,9 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
             registration.addRecipes(PARTS, PartJob.all(level.getRecipeManager()));
         }
         registration.addRecipes(MACHINING, MachiningCategory.all());
-        // What no recipe says: where junk comes from, what a brush is for, what a machine shop does, how a car's painted or cut up, and what to do with a badge.
+        // What no recipe says: where junk comes from, what a brush is for, what a machine shop does, how a car's painted or cut up, and what to do with a badge or a wrap.
         for (ItemLike thing : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP, ModBlocks.LATHE,
-                ModBlocks.MILLING_MACHINE, ModBlocks.PAINT_BOOTH, ModBlocks.BOOTH_FLOOR, ModItems.SPRAY_GUN, ModItems.BADGE,
+                ModBlocks.MILLING_MACHINE, ModBlocks.PAINT_BOOTH, ModBlocks.BOOTH_FLOOR, ModItems.SPRAY_GUN, ModItems.BADGE, ModItems.CAR_WRAP,
                 ModItems.ANGLE_GRINDER, ModItems.WELDER, ModItems.WELDING_ROD, ModItems.WELDING_MASK, ModItems.BODY_SECTION)) {
             ItemStack stack = new ItemStack(thing);
             registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));

@@ -3,6 +3,17 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Draw your own wraps.** A **Car Wrap** is vinyl for a whole car, with your own design on it. Draw it right on the car, turning it as you go, or
+  one side at a time with every pixel in view, and it stretches to fit any car, truck, bus or motorcycle.
+  - Pens, shapes, fill and a spray can; 16 **patterns**, 24 **emblems**, your own **words**, and **pictures** dropped on the window.
+  - 31 colors you can mix yourself, and six finishes, from matte to chrome.
+  - **Copy** it as a code to share with a friend, on any server, or craft it with blank wraps for more of them.
+  - It goes over the paint and under race numbers, badges, dirt and snow, bends with the car in a crash, and opens with the doors. Take it off
+    and you get it back.
+- An advancement (That's a Wrap), an entry in the Car Manual, and a setting for each player, `drawnWraps`, to hide everyone's wraps.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on
