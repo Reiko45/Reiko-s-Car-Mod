@@ -64,6 +64,7 @@ public final class ModNetwork {
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
+        registrar.playToServer(TiresPayload.TYPE, TiresPayload.STREAM_CODEC, ModNetwork::handleTires);
         registrar.playToServer(RepairActionPayload.TYPE, RepairActionPayload.STREAM_CODEC, ModNetwork::handleRepair);
         registrar.playToServer(MailActionPayload.TYPE, MailActionPayload.STREAM_CODEC, ModNetwork::handleMail);
         registrar.playToServer(FareActionPayload.TYPE, FareActionPayload.STREAM_CODEC, ModNetwork::handleFare);
@@ -148,6 +149,12 @@ public final class ModNetwork {
         }
         car.applyWearReport(player, Math.max(0.0F, payload.braked()), Math.max(0.0F, payload.skidded()), Math.max(0.0F, payload.impact()),
                 payload.angle());
+    }
+
+    private static void handleTires(TiresPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {
+            car.setTires(payload.tires());
+        }
     }
 
     private static void handleMeter(MeterActionPayload payload, IPayloadContext context) {

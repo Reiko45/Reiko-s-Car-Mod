@@ -82,6 +82,7 @@ final class CustomCarModel extends CarModel {
     private boolean onStands;
     private boolean parked;
     private float roll;
+    private float rearRoll;
     private float steer;
     /** Which wheels are turning, on a dyno; null if they all are. */
     private boolean[] driven;
@@ -429,8 +430,13 @@ final class CustomCarModel extends CarModel {
 
     @Override
     public void pose(float roll, float steer) {
-        this.roll = roll;
+        this.roll = rearRoll = roll;
         this.steer = steer;
+    }
+
+    @Override
+    public void poseRear(float roll) {
+        rearRoll = roll;
     }
 
     @Override
@@ -488,7 +494,7 @@ final class CustomCarModel extends CarModel {
             }
             draw.draw(wheel, false);
             if (driven == null || driven[wheel]) {
-                poseStack.mulPose(Axis.XP.rotation(roll));
+                poseStack.mulPose(Axis.XP.rotation(wheel < 2 || layout.frame == null ? roll : rearRoll));
             }
             draw.draw(wheel, true);
             poseStack.popPose();

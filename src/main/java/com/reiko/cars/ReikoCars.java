@@ -39,11 +39,14 @@ public final class ReikoCars {
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        com.reiko.cars.registry.ModParticles.PARTICLES.register(modBus);
+        com.reiko.cars.registry.ModStats.STATS.register(modBus);
         com.reiko.cars.advancement.CarAdvancements.TRIGGERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         com.reiko.cars.registry.ModWorldgen.STRUCTURES.register(modBus);
         com.reiko.cars.registry.ModWorldgen.PIECES.register(modBus);
         com.reiko.cars.registry.ModWorldgen.LOOT_FUNCTIONS.register(modBus);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(com.reiko.cars.registry.ModStats::setUp));
         container.registerConfig(ModConfig.Type.SERVER, CarsConfig.SPEC);
     }
 

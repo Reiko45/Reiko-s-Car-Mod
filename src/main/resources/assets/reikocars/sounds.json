@@ -323,6 +323,15 @@
     ],
     "subtitle": "subtitles.reikocars.car.hop"
   },
+  "car.tire_screech": {
+    "sounds": [
+      {
+        "name": "reikocars:tire_screech",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.tire_screech"
+  },
   "spray_gun.spray": {
     "sounds": [
       {

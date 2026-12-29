@@ -167,6 +167,18 @@ public class CarModel {
         }
     }
 
+    /** The back wheels turned {@code roll} instead: after {@link #pose}, for a car that's locked or spinning them. */
+    public void poseRear(float roll) {
+        for (int i = 2; i < wheels.length; i++) {
+            if (wheels[i] != null) {
+                wheels[i].xRot = roll;
+            }
+        }
+        for (ModelPart wheel : twins) {
+            wheel.xRot = roll;
+        }
+    }
+
     /**
      * @param bedTilt how far the dump truck's bed is tipped up, in radians
      * @param drumSpin how far the mixer's drum has turned, in radians

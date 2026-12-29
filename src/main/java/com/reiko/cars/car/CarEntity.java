@@ -16,6 +16,8 @@ import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.repair.Repairable;
 import com.reiko.cars.tow.Towing;
+import com.reiko.cars.drift.DriftScore;
+import com.reiko.cars.drift.Slide;
 import com.reiko.cars.trailer.TrailerEntity;
 import java.util.List;
 import java.util.Optional;
@@ -157,6 +159,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Integer> DATA_BUS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** A city bus's next stop's name ("" for none). */
     private static final EntityDataAccessor<String> DATA_NEXT_STOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
+    /** What its tires are doing: {@link #TIRES_LOCKED} and {@link #TIRES_SPINNING}. */
+    private static final EntityDataAccessor<Byte> DATA_TIRES = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    /** The drift its driver's on, for the score on the screen: see {@link DriftScore#pack}. */
+    private static final EntityDataAccessor<Long> DATA_DRIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
+    /** The back wheels are locked by the handbrake, on the move; and the wheels it drives are spinning. */
+    public static final int TIRES_LOCKED = 1;
+    public static final int TIRES_SPINNING = 2;
     /** Wear smaller than this isn't sent to clients straight away (warning levels always are). */
     private static final float CONDITION_SYNC_STEP = 0.005F;
     /** The fewest ticks between a driver's wear reports, so a client can't flood the server. */
@@ -211,6 +220,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private float steering;
     /** How much the car turned this tick, which turns its passengers with it. */
     private float deltaRotation;
+    /** How far to turn the view of this client's player next, over and above the car's turning, in degrees. */
+    private float viewTurn;
+    /** Its tires, once they've let go of the road; and whether it's standing on the handbrake with its wheels spinning. */
+    private final Slide slide = new Slide();
+    private boolean burning;
+    private double burnTurn;
     /** This tick's sideways shift from turning about a point behind the middle (see {@link CarType#pivotBack}). */
     private Vec3 pivotShift = Vec3.ZERO;
 
@@ -240,6 +255,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private float wheelAngleO;
     private float steerAngle;
     private float steerAngleO;
+    /** How fast it's going sideways, to its left; and its back wheels, which the handbrake locks and the engine spins. */
+    private double sideSpeed;
+    private float rearAngle;
+    private float rearAngleO;
+    private double revUp;
     /** A motorcycle's lean, in degrees: positive to its right. Client-side, for drawing. */
     private float lean;
     private float leanO;
@@ -316,6 +336,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_SNOW, 0.0F);
         builder.define(DATA_BUS, 0);
         builder.define(DATA_NEXT_STOP, "");
+        builder.define(DATA_TIRES, (byte) 0);
+        builder.define(DATA_DRIFT, 0L);
     }
 
     public CarType carType() {
@@ -513,6 +535,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** The rest of a car's tick on the server, once it's burned its fuel and worn its parts driving {@code moved} blocks. */
     protected void afterDriving(double moved) {
+    }
+
+    /** Which wheels its engine turns, as far as sliding goes. */
+    public Slide.Drive slideDrive() {
+        return com.reiko.cars.drift.Drifting.driveOf(type);
+    }
+
+    /** Whether something its driver's just done with the engine has kicked its back wheels loose. */
+    protected boolean kicksLoose() {
+        return false;
     }
 
     /** The rest of a car's tick on a client. */
@@ -840,6 +872,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (impact <= CarCondition.CRASH_THRESHOLD) {
             return;
         }
+        com.reiko.cars.drift.Drifting.crashed(this);
         double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
         if (damage > 0.0) {
             CarCondition after = condition.afterCrash(impact, damage);
@@ -1899,6 +1932,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (level().isClientSide) {
             passenger.setYRot(passenger.getYRot() + deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + deltaRotation);
+            if (passenger instanceof Player player && player.isLocalPlayer()) {
+                passenger.setYRot(passenger.getYRot() + viewTurn);
+                viewTurn = 0.0F;
+            }
         }
         clampRotation(passenger);
     }
@@ -2013,11 +2050,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 noteImpact(Math.abs(speed), speed >= 0.0 ? 0.0F : Mth.PI);
                 setPos(before.x, getY(), before.z);
                 setYRot(yawBefore);
+                slide.grip();
                 speed = 0.0;
                 setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
             }
             afterMove(before, intended);
         } else {
+            slide.grip();
+            burning = false;
             setDeltaMovement(Vec3.ZERO);
         }
         deltaRotation = Mth.wrapDegrees(getYRot() - yawBefore);
@@ -2158,6 +2198,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 driver.displayClientMessage(Component.translatable("fire.reikocars.ladder_blocks_driving"), true);
             }
         }
+        if (goesSideways(accel, brakes, top, grip, tires, engine)) {
+            return;
+        }
         double before = speed;
         boolean byHand = shiftsByHand();
         boolean braking = onGround() && (byHand ? inputBack || inputBrake : (inputForward && speed < 0) || (inputBack && speed > 0.001) || inputBrake);
@@ -2229,6 +2272,155 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setDeltaMovement(vx, vy, vz);
     }
 
+    /** How much speed sideways the tires of a slide take off in a tick, on a dry road; and that share of it off the road. */
+    private static final double HOLD = 0.036;
+    private static final double LOOSE_GROUND = 0.72;
+    /** Going slower than this with the gas and the handbrake both down, its wheels spin where it stands. */
+    private static final double STANDING = 0.12;
+    /** Too heavy (in kilograms) to spin its wheels. */
+    private static final double HEAVY = 4500.0;
+
+    /** Whether its tires can let go at all: not pulling or carrying anything, nor as a machine. */
+    private boolean canSlide() {
+        return machine == null && !type.isTracked() && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed() && !isInWater()
+                && CarsConfig.get(CarsConfig.DRIFTING);
+    }
+
+    /**
+     * A tick of it going sideways, or spinning its wheels on the handbrake, instead of driving as usual: true if it is. The handbrake
+     * lets the back wheels go in a turn, and the {@link Slide} has it until they take hold again.
+     */
+    private boolean goesSideways(double accel, double brakes, double top, double grip, double tires, boolean engine) {
+        boolean can = canSlide();
+        if (!can) {
+            slide.grip();
+        }
+        Vec3 current = getDeltaMovement();
+        double pace = current.horizontalDistance();
+        boolean gas = inputForward && engine;
+        burning = can && onGround() && !slide.isLoose() && gas && inputBrake && pace < STANDING && mass() < HEAVY && spinsStanding();
+        if (burning) {
+            burnRubber(current);
+            return true;
+        }
+        burnTurn = 0.0;
+        if (!can || !onGround()) {
+            return false; // (off the ground, it goes on as it was)
+        }
+        double rate = turnRate() * upgrades().turning() * (0.75 + 0.25 * tires) * Mth.clamp(pace / 0.15, 0.0, 1.0)
+                * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
+        if (!slide.isLoose()) {
+            if (speed < Slide.SLOWEST || Math.abs(steering) < 0.3F || !inputBrake && !kicksLoose()) {
+                return false;
+            }
+            slide.breakLoose(steering * rate * Slide.YANK * 0.8);
+        }
+        steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.3F;
+        double pulls = !gas ? 0.0 : shiftsByHand() ? Math.max(0.0, driveByHand(speed, true, false, false, accel, brakes, top, grip, engine) - speed) : accel * grip;
+        if (!gas && shiftsByHand()) {
+            driveByHand(speed, false, false, false, accel, brakes, top, grip, engine); // (its revs still come and go)
+        }
+        double hold = HOLD * (0.25 + 0.75 * Math.min(1.0, grip)) * Math.sqrt(tires) * (isOffRoad() ? LOOSE_GROUND : 1.0);
+        double drag = (gas ? 0.0 : 0.004) + (inputBack ? brakes * 0.7 * grip : 0.0) + (inputBrake ? brakes * 0.25 * grip : 0.0) + Math.max(0.0, Math.min(0.03, pace - top));
+        slide.tick(getYRot(), current.x, current.z, slideDrive(), new Slide.Forces(steering, rate, hold, Slide.pull(pulls, pace / top), drag, gas, inputBrake));
+        setYRot(slide.yaw());
+        pivotShift = Vec3.ZERO;
+        Vec3 way = new Vec3(slide.vx(), isNoGravity() ? 0.0 : (current.y - 0.08) * 0.98, slide.vz());
+        speed = way.dot(forward());
+        setDeltaMovement(way);
+        if (level().isClientSide) {
+            skidWork += SCRUB * Math.abs(way.dot(left()));
+        }
+        return true;
+    }
+
+    /** How hard sliding, and spinning its wheels, are on its tires: speed they'd wear as much skidding off, for each tick and block of it. */
+    private static final double SCRUB = 0.05;
+    private static final double BURN = 0.05;
+
+    /** Whether it's got what it takes to spin its wheels standing still: any gear will do, if its driver's shifting it. */
+    protected boolean spinsStanding() {
+        return true;
+    }
+
+    /** A tick of its wheels spinning where it stands: with the back ones turning, it swings round its front end. */
+    private void burnRubber(Vec3 current) {
+        steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.3F;
+        if (shiftsByHand()) {
+            driveByHand(0.0, true, false, true, 0.0, 1.0, topSpeed(), 1.0, true);
+        }
+        double most = slideDrive() == Slide.Drive.FRONT ? 0.0 : Math.min(5.0, turnRate()) * (slideDrive() == Slide.Drive.ALL ? 1.1 : 1.6);
+        burnTurn += (steering * most - burnTurn) * 0.12;
+        Vec3 front = forward().scale(rearWheel());
+        setYRot((float) (getYRot() - burnTurn));
+        pivotShift = front.subtract(forward().scale(rearWheel()));
+        speed = 0.0;
+        setDeltaMovement(current.x * 0.6, isNoGravity() ? 0.0 : (current.y - 0.08) * 0.98, current.z * 0.6);
+        if (level().isClientSide) {
+            skidWork += BURN;
+        }
+    }
+
+    /** What its tires are doing ({@link #TIRES_LOCKED}, {@link #TIRES_SPINNING}): as its driver's client has it there, and as it's told everybody else. */
+    public int tires() {
+        if (!level().isClientSide || !(isControlledByLocalInstance() && getControllingPassenger() instanceof Player)) {
+            return entityData.get(DATA_TIRES);
+        }
+        boolean gas = inputForward && isEngineRunning();
+        return (inputBrake && !burning && onGround() && groundSpeed() > STANDING ? TIRES_LOCKED : 0)
+                | (burning || slide.isLoose() && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
+    }
+
+    /** From the driver's client: see {@link #tires()}. */
+    public void setTires(int tires) {
+        entityData.set(DATA_TIRES, (byte) (tires & (TIRES_LOCKED | TIRES_SPINNING)));
+    }
+
+    /** Whether it's standing still with its wheels spinning. */
+    public boolean isBurningRubber() {
+        return burning || (tires() & TIRES_SPINNING) != 0 && groundSpeed() < STANDING * 1.6;
+    }
+
+    /** How fast it's going sideways, in blocks a tick: positive to its left. As seen on this client. */
+    public double sideSpeed() {
+        return sideSpeed;
+    }
+
+    /** How fast it's going over the ground, whichever way it's pointed, in blocks a tick. As seen on this client. */
+    public double groundSpeed() {
+        return Math.abs(sideSpeed) < 0.03 ? Math.abs(measuredSpeed) : Math.hypot(measuredSpeed, sideSpeed);
+    }
+
+    /** How far its nose is round from the way it's going, in degrees: positive to the left of it. As seen on this client; 0 at a crawl. */
+    public double slipAngle() {
+        return groundSpeed() < 0.1 ? 0.0 : Mth.wrapDegrees(Mth.atan2(-sideSpeed, measuredSpeed) * Mth.RAD_TO_DEG);
+    }
+
+    /** Turns the view of this client's player, who's in it, by {@code degrees} as they next ride along. */
+    public void turnView(float degrees) {
+        viewTurn = degrees;
+    }
+
+    /** The drift its driver's on, packed: see {@link DriftScore#pack}. */
+    public long drift() {
+        return entityData.get(DATA_DRIFT);
+    }
+
+    public void setDrift(long packed) {
+        entityData.set(DATA_DRIFT, packed);
+    }
+
+    /** Its score so far, on the server. */
+    private final DriftScore driftScore = new DriftScore();
+
+    public DriftScore driftScore() {
+        return driftScore;
+    }
+
+    /** Which way it was pointed last tick, and how far it's gone round standing on the handbrake, for {@link com.reiko.cars.drift.Drifting}. */
+    public float yawBefore;
+    public double turnedStanding;
+
     /** Counts speed the brakes took off, for the wear report, and squeals if they're worn. Driver's client only. */
     private void noteBraking(double lost, CarCondition wear) {
         if (lost <= 0.0) {
@@ -2265,6 +2457,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Stops the car where it is, for when it's carried or moved. */
     public void stopDead() {
+        slide.grip();
+        burning = false;
         speed = 0.0;
         setDeltaMovement(Vec3.ZERO);
     }
@@ -2300,6 +2494,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (horizontalCollision) {
             Vec3 moved = position().subtract(before);
             double along = moved.dot(forward());
+            if (slide.isLoose()) {
+                // Sideways into something, as likely as not: what it's lost is what hit.
+                Vec3 lost = new Vec3(intended.x - moved.x, 0.0, intended.z - moved.z);
+                noteImpact(lost.horizontalDistance(), (float) Mth.atan2(lost.dot(left()), lost.dot(forward())));
+                speed = along;
+                setDeltaMovement(moved.x, getDeltaMovement().y, moved.z);
+                return;
+            }
             if (Math.abs(along) < Math.abs(speed)) {
                 Vec3 lost = new Vec3(intended.x - moved.x, 0.0, intended.z - moved.z);
                 float angle = lost.lengthSqr() < 1.0E-6 ? (speed >= 0.0 ? 0.0F : Mth.PI)
@@ -2398,6 +2600,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             com.reiko.cars.traffic.TrafficCameras.check(this, previous, pos, speed);
         }
         LivingEntity driver = getControllingPassenger();
+        if (driver == null && entityData.get(DATA_TIRES) != 0) {
+            setTires(0);
+        }
+        com.reiko.cars.drift.Drifting.tick(this, driver instanceof ServerPlayer player ? player : null, previous == null ? Vec3.ZERO : pos.subtract(previous));
         if (driver instanceof net.minecraft.server.level.ServerPlayer player && moved > 0.0) {
             com.reiko.cars.advancement.CarAdvancements.drove(player, this, moved);
         }
@@ -2523,8 +2729,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         smokeFromEngine();
         Vec3 delta = position().subtract(xo, yo, zo);
         measuredSpeed = delta.dot(forward());
+        sideSpeed = delta.dot(left());
+        int tires = tires();
+        boolean spinning = (tires & TIRES_SPINNING) != 0;
+        boolean burns = isBurningRubber();
+        double spun = burns ? 0.55 : spinning ? groundSpeed() * 1.2 : wheelSpeed();
         wheelAngleO = wheelAngle;
-        wheelAngle += (float) (wheelSpeed() / wheelRadius());
+        wheelAngle += (float) ((spinning && slideDrive().front() ? spun : wheelSpeed()) / wheelRadius());
+        rearAngleO = rearAngle;
+        rearAngle += (float) ((tires & TIRES_LOCKED) != 0 ? 0.0 : (spinning && slideDrive().rear() ? spun : wheelSpeed()) / wheelRadius());
+        revUp += ((burns ? 0.85 : spinning ? Math.min(1.1, groundSpeed() / Math.max(0.01, topSpeed()) + 0.25) : 0.0) - revUp) * 0.25;
         steerAngleO = steerAngle;
         float target;
         if (isControlledByLocalInstance()) {
@@ -2532,6 +2746,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         } else {
             // Other players' cars: guess the steering from how fast the car is turning.
             target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / turnRate() * 0.5F, -0.5F, 0.5F);
+        }
+        double slip = slipAngle();
+        if (Math.abs(slip) > 8.0 && Math.abs(slip) < 100.0 && !type.isTracked() && !burns) {
+            target = (float) Mth.clamp(-slip * Mth.DEG_TO_RAD * 0.85 + target * 0.3, -0.65, 0.65); // sideways: turned the way it's going
         }
         steerAngle += (target - steerAngle) * 0.4F;
         leanO = lean;
@@ -2607,7 +2825,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How hard its engine's turning, by how fast it's going: 0 standing still, 1 at its top speed. */
     public double enginePace() {
-        return Math.abs(displaySpeed()) / Math.max(0.01, topSpeed());
+        return Math.max(Math.abs(displaySpeed()) / Math.max(0.01, topSpeed()), revUp); // (more, with its wheels spinning)
     }
 
     /** How fast its wheels are going round, in blocks a tick, on this client. */
@@ -2622,6 +2840,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     public float wheelAngle(float partialTick) {
         return Mth.lerp(partialTick, wheelAngleO, wheelAngle);
+    }
+
+    /** The same for its back wheels, which don't always turn when the front ones do: see {@link #tires()}. */
+    public float rearWheelAngle(float partialTick) {
+        return Mth.lerp(partialTick, rearAngleO, rearAngle);
     }
 
     /** A motorcycle's lean in degrees, positive to its right; 0 for a car. */

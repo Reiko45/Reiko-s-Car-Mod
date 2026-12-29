@@ -118,6 +118,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
 
         model.pose(car.wheelAngle(partialTick), car.steerAngle(partialTick));
+        model.poseRear(car.rearWheelAngle(partialTick));
         model.poseWork(car.bedTilt(partialTick) * WorkVehicles.TIP_DEGREES * Mth.DEG_TO_RAD, car.drumSpin(partialTick));
         model.poseScreed(car.paving() ? 1.5F : 0.0F);
         if (car.carType().isFireTruck()) {

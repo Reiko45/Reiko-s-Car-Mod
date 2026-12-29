@@ -4104,5 +4104,16 @@
   "advancements.reikocars.breaking_ground.title": "Breaking Ground",
   "advancements.reikocars.breaking_ground.description": "Dig with an excavator, a bulldozer or a wheel loader",
   "advancements.reikocars.heavy_lifting.title": "Heavy Lifting",
-  "advancements.reikocars.heavy_lifting.description": "Pick something up with a crane"
+  "advancements.reikocars.heavy_lifting.description": "Pick something up with a crane",
+  "subtitles.reikocars.car.tire_screech": "Tires screech",
+  "hud.reikocars.drift.crashed": "Crashed!",
+  "hud.reikocars.drift.spun": "Spun out!",
+  "hud.reikocars.drift.best": "New best drift!",
+  "hud.reikocars.drift.rank1": "Nice drift",
+  "hud.reikocars.drift.rank2": "Great drift!",
+  "hud.reikocars.drift.rank3": "Awesome drift!",
+  "hud.reikocars.drift.rank4": "Insane drift!",
+  "hud.reikocars.drift.rank5": "Legendary drift!",
+  "stat.reikocars.best_drift": "Best Drift Score",
+  "stat.reikocars.drift_distance": "Distance Drifted"
 }
