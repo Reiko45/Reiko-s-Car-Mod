@@ -116,6 +116,9 @@ public final class Needles {
         for (Dial dial : dials) {
             if (dial.kind == Kind.NEEDLE) {
                 needle(dull, dial, reading);
+            } else if (dial.kind == Kind.DIGITS && on) {
+                // Solid first, or a glass tube's own glass, which is drawn after all this, would go over them.
+                figures(dull, dial, text(dial, reading));
             }
         }
         if (!on) {
@@ -133,11 +136,15 @@ public final class Needles {
                         bright.quad(dial, dial.color, -dial.r, -dial.r, dial.r, dial.r);
                     }
                 }
-                case DIGITS -> figures(bright, dial, dial.what.equals("speed") ? Integer.toString(reading.figures()) : figure(dial.what, reading.figures()));
+                case DIGITS -> figures(bright, dial, text(dial, reading));
                 default -> {
                 }
             }
         }
+    }
+
+    private static String text(Dial dial, Reading reading) {
+        return dial.what.equals("speed") ? Integer.toString(reading.figures()) : figure(dial.what, reading.figures());
     }
 
     /** One figure of {@code number}: "speed0" is its units, "speed1" its tens; nothing for a nought at the front. */

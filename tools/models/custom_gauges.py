@@ -156,7 +156,7 @@ def gauges_nixie(m):
         m.box("trim", x - 0.62, 1.2, 2.3, x + 0.62, 2.9, 3.3, tube, name="nixie_tube", share="tube")
         m.box("trim", x - 0.2, 2.9, 2.6, x + 0.2, 3.15, 3.0, M.flat((150, 140, 132), 0.03), name="nixie_tip", share="tip")
     for i, x in enumerate((-1.8, 0, 1.8)):
-        digits(m, "speed%d" % (2 - i), (x, 2.05, 2.82), 1.4, (255, 132, 40))
+        digits(m, "speed%d" % (2 - i), (x, 2.05, 3.34), 1.4, (255, 132, 40))  # (on the glass: seen through it they hardly glow)
 
 
 def gauges_brass(m):

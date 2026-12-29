@@ -283,7 +283,7 @@ final class DevShowcaseInterior {
     /** At the wheel: pulling away, through the gears, round a bend and stopping. */
     private static int drive(int t) {
         CarType type = CarType.MIDSIZE_FRAME;
-        t = row(t, 5000, type, with(type, Upholstery.SAMPLES.get(1), "seat_sport", "shifter_eight", "gauges_triple", "charm_dice", "windshield_clear", "-roof", "-roof_extra", "cage_bar"));
+        t = row(t, 5000, type, with(type, Upholstery.SAMPLES.get(1), "seat_sport", "shifter_eight", "gauges_nixie", "charm_dice", "windshield_clear", "-roof", "-roof_extra", "cage_bar"));
         at(t, mc -> server(mc, player -> {
             for (int z = 0; z < 300; z++) {
                 for (int x = -8; x <= 40; x++) {

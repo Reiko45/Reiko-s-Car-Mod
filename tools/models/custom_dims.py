@@ -234,6 +234,9 @@ FRAMES = {f.id: f for f in (
 )}
 WHEELS = (5, 6, 7, 14)  # radii
 TREAD = {5: 3.6, 6: 4.4, 7: 5.0, 14: 9.6}
+# How far the tunnel down the middle of each frame's floor comes up (custom_frames.py's pan), for what stands on it. None: a flat floor.
+TUNNEL = {"micro_frame": 1.8, "compact_frame": 2.0, "midsize_frame": 2.2, "cruiser_frame": 2.8, "sport_frame": 2.6, "hot_rod_frame": 2.6, "limo_frame": 2.2,
+          "pickup_frame": 2.0, "off_road_frame": 2.0, "hauler_frame": 2.0, "van_frame": 2.0, "trike_frame": 1.8, "roadster_frame": 1.8, "monster_frame": 2.0}
 
 
 def line(s, z, w=None, deck=None, belt=True, sill=None):
@@ -315,7 +318,8 @@ def places(f):
     x = s.W * 0.46
     out["seats"] = [("", q * x, s.seat, f.cowl + z, q > 0, False) for z in c.rows for q in (-1, 1)]
     out["steering_wheel"] = [("", -x, min(s.seat + 6.2, s.belt + 0.6), f.cowl + max(6.0, c.rows[0] - 6.0), False, False)]
-    out["shifter"] = [("", 0, s.floor, f.cowl + c.rows[0] - 4.0, False, False)]
+    # On the tunnel, sunk in far enough that the lowest console just shows.
+    out["shifter"] = [("", 0, round(s.floor + max(0.0, TUNNEL.get(f.id, 0.0) - 0.8), 2), f.cowl + c.rows[0] - 4.0, False, False)]
     out["shifter_column"] = [("", out["steering_wheel"][0][1], out["steering_wheel"][0][2] - 0.9, out["steering_wheel"][0][3] - 1.4, False, False)]
     # The gauges' zero is on top of the dashboard (or, for ones that go up its pillar, the cabin's own).
     out["gauges"] = [("", 0, s.belt + 0.3, f.cowl, False, False)]
