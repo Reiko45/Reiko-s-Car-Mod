@@ -1522,6 +1522,11 @@ public final class CustomCar extends CarEntity implements Workpiece {
 
     /** Steam from under the hood of an engine that's too hot, and flames out of the back on nitrous. */
     @Override
+    protected void braked(double lost) {
+        open.braked(lost);
+    }
+
+    @Override
     protected void afterClientTick() {
         float up = isPlowDown() ? 0.0F : 1.0F;
         plowUpO = plowUp < 0.0F ? up : plowUp;

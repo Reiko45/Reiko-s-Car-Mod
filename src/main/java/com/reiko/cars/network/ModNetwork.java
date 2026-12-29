@@ -654,7 +654,8 @@ public final class ModNetwork {
                     custom.winch().key(player);
                 }
             }
-            case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING -> {
+            case CarActionPayload.DOOR, CarActionPayload.TOP, CarActionPayload.LIGHTS, CarActionPayload.WINK, CarActionPayload.WING,
+                    CarActionPayload.FLAP_UP, CarActionPayload.FLAP_DOWN -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom) {
                     com.reiko.cars.custom.OpenState open = custom.openings();
                     switch (payload.action()) {
@@ -662,6 +663,7 @@ public final class ModNetwork {
                         case CarActionPayload.TOP -> open.key(player, com.reiko.cars.custom.Leaf.Opens.TOP);
                         case CarActionPayload.WING -> open.key(player, com.reiko.cars.custom.Leaf.Opens.WING);
                         case CarActionPayload.WINK -> open.wink(player);
+                        case CarActionPayload.FLAP_UP, CarActionPayload.FLAP_DOWN -> open.flap(player, payload.action() == CarActionPayload.FLAP_UP);
                         default -> open.key(player, com.reiko.cars.custom.Leaf.Opens.LIGHT_L);
                     }
                 }

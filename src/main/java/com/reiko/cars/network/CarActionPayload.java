@@ -33,6 +33,9 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int LIGHTS = 32;
     public static final int WINK = 33;
     public static final int WING = 34;
+    /** An active wing stands on end while the driver's braking hard, and lies back down. */
+    public static final int FLAP_UP = 35;
+    public static final int FLAP_DOWN = 36;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

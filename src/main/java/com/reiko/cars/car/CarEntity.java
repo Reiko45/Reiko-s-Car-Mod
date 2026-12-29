@@ -2446,11 +2446,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public float yawBefore;
     public double turnedStanding;
 
+    /** The brakes just took {@code lost} off its speed. Driver's client only. */
+    protected void braked(double lost) {
+    }
+
     /** Counts speed the brakes took off, for the wear report, and squeals if they're worn. Driver's client only. */
     private void noteBraking(double lost, CarCondition wear) {
         if (lost <= 0.0) {
             return;
         }
+        braked(lost);
         brakeWork += lost;
         if (inputBrake) {
             skidWork += lost;
