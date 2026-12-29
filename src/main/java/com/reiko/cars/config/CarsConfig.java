@@ -153,6 +153,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue CRUSH_ANYONES;
     public static final ModConfigSpec.BooleanValue JET_BLAST;
     public static final ModConfigSpec.DoubleValue MACHINIST_PRACTICE;
+    public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
 
     public static final ModConfigSpec.DoubleValue STOP_REACH;
@@ -687,6 +688,9 @@ public final class CarsConfig {
         MACHINIST_PRACTICE = builder
                 .comment("How fast players get better at making parts on the lathe and milling machine, against the usual.")
                 .defineInRange("machinistPractice", 1.0, 0.0, 100.0);
+        WELD_FAILURES = builder
+                .comment("Whether a custom car that's been badly welded together may break in two in a hard crash.")
+                .define("weldFailures", true);
         PAINT_COSTS = builder
                 .comment("Whether a Paint Booth uses up dyes, and what each finish is made with, for the paint it mixes.")
                 .define("paintCosts", true);

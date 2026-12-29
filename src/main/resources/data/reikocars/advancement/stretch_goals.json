@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:chop_shop",
+  "display": {
+    "icon": {
+      "id": "reikocars:body_section"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stretch_goals.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stretch_goals.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stretched": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stretched",
+        "min": 36
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stretched"
+    ]
+  ]
+}

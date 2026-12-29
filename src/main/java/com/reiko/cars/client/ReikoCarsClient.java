@@ -115,6 +115,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) ->
+                event.registerSpriteSet(com.reiko.cars.registry.ModParticles.METAL_SPARK.get(), SparkParticle.Provider::new));
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
@@ -127,6 +129,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -307,10 +310,13 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
+        event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
+        event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
@@ -347,6 +353,9 @@ public final class ReikoCarsClient {
                     (stack, level, entity, seed) -> com.reiko.cars.badge.BadgeItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.MACHINIST_BLANK.get(), ReikoCars.id("cut"),
                     (stack, level, entity, seed) -> com.reiko.cars.machining.BlankItem.progress(stack));
+            for (net.minecraft.world.item.Item tool : java.util.List.of(ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get())) {
+                ItemProperties.register(tool, ReikoCars.id("working"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
             for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
                 if (part.isBlock()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
@@ -413,6 +422,7 @@ public final class ReikoCarsClient {
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
+        com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);
@@ -559,7 +569,7 @@ public final class ReikoCarsClient {
     private static void pullCameraBack(CalculateDetachedCameraDistanceEvent event) {
         Entity viewer = event.getCamera().getEntity();
         if (viewer.getRootVehicle() instanceof CarEntity car && car != viewer) {
-            double reach = car.carType().length * 0.75 + 1.0;
+            double reach = car.length() * 0.75 + 1.0;
             if (car.machine() != null) {
                 // Far enough to see its arm too: an excavator's reaches eight blocks, a crane's boom twenty.
                 reach = Math.max(reach, car.carType().isCrane() ? (car.machine().working() ? 16.0 : 8.0) : 8.0);
@@ -629,6 +639,8 @@ public final class ReikoCarsClient {
             RadioPlayer.tick(minecraft);
         }
         keepHosesGoing(minecraft);
+        ToolSound.tick(minecraft);
+        com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }

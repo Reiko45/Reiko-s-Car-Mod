@@ -1,0 +1,90 @@
+{
+  "name": "Cutting and Welding",
+  "icon": "reikocars:welder",
+  "category": "reikocars:custom",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Chop the roof lower, stretch the frame, or make one car out of two halves. It takes an $(item)Angle Grinder$(), a $(item)Welder$() and $(item)Welding Rod$()s.$(br2)Look at a car with one in your hand, and $(l)chalk lines$() show where it can be cut: through the $(l)pillars$() of its roof, and right around its $(l)middle$(), behind the front doors."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:angle_grinder",
+      "recipe2": "reikocars:welder"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:welding_rod",
+      "recipe2": "reikocars:welding_mask"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Cutting:$() hold $(k:key.use) on a line with the grinder, bit by bit, till you're through all of it.$(br2)$(l)Welding:$() hold $(k:key.use) on a cut with the welder. Each bit takes a rod. Wear a $(item)Welding Mask$(), or the glare spoils your work. Until every cut is welded, the car won't start."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/weld_grinder.png"
+      ],
+      "border": true,
+      "text": "Mind the sparks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A good weld:$() the bar shows how $(l)hot$() it is. Too cold won't stick; too hot burns a hole. Let go now and then to keep it in the blue, and it's perfect.$(br2)A weld that isn't can be gone over with the welder, for another rod. Sneak with the grinder cuts one open again. Without sneaking, it grinds it $(l)flat$(): nobody will ever know."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/weld_heat.png"
+      ],
+      "border": true,
+      "text": "Through the mask. That's hot enough."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Chop the roof:$() cut every pillar. Then $(k:key.use) with the grinder lets the roof down 6 centimeters at a time, and sneaking puts it back up. How far it goes depends on the frame. A lower car slips through the air, so it's faster. Whoever drives it will have to lie back a bit."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/weld_chopped.png"
+      ],
+      "border": true,
+      "text": "Four notches down."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Stretch it:$() cut all around the middle. Each $(item)Body Section$() you put in makes it 25 centimeters longer, up to 225, and there's another row of seats for every 75 or so. It weighs more and turns wider.$(br2)Sneak with the grinder to take one out."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:body_section"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/weld_long.png"
+      ],
+      "border": true,
+      "text": "A Micro Car, for the whole family."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pull it apart:$() with the middle cut and no sections in it, $(k:key.use) with the grinder makes two halves. Every part goes with its own half. Then put the front of one near the back of $(l)any other$(), and $(k:key.use) on one with the welder joins them. What there'd be two of is left on the ground."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/weld_mixed.png"
+      ],
+      "border": true,
+      "text": "Half a Midsize and half a Pickup."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Halves$() turn up in $(l:custom/junkyards)junkyards$(/l) too, going cheap.$(br2)$(l)Will it hold?$() A car with poor welds around its middle can break in two in a hard crash. Fair ones may, good ones don't. Good, flat welds add to what a car's worth; bad ones take some off."
+    }
+  ]
+}

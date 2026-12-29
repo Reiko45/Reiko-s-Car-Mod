@@ -58,7 +58,7 @@ public final class MeterService {
     @Nullable
     public static ParkingMeterBlockEntity nearestMeter(CarEntity car) {
         Level level = car.level();
-        int reach = (int) Math.ceil(car.carType().length / 2.0 + REACH) + 1;
+        int reach = (int) Math.ceil(car.length() / 2.0 + REACH) + 1;
         BlockPos at = car.blockPosition();
         ParkingMeterBlockEntity best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -80,7 +80,7 @@ public final class MeterService {
     private static double flat(CarEntity car, Vec3 point) {
         // A car is long: measure to the nearest point on its centre line, not its middle.
         Vec3 forward = car.forward();
-        double half = car.carType().length / 2.0;
+        double half = car.length() / 2.0;
         double dx = point.x - car.getX();
         double dz = point.z - car.getZ();
         double along = Math.max(-half, Math.min(half, dx * forward.x + dz * forward.z));

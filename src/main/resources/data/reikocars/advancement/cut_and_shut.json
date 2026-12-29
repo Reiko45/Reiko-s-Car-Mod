@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:chop_shop",
+  "display": {
+    "icon": {
+      "id": "reikocars:welder"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cut_and_shut.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cut_and_shut.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "two_halves": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "two_halves"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "two_halves"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

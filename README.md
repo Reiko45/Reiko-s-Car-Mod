@@ -1065,6 +1065,33 @@ apostrophe) at the wheel, with the engine running, lights one and shuts it off; 
 - **Stand clear of it.** What comes out blows mobs and players over and sets them on fire, and melts snow. `customCars.jetBlast`
   turns that off.
 
+### Cutting and welding
+
+A custom car's shape isn't fixed. With an **Angle Grinder** and a **Welder** you can chop its roof lower, make it longer, or weld the
+front of one car to the back of another. Look at a car with either in your hand, and chalk lines show where it can be cut: through
+the **pillars** that hold up its roof, and right around its **middle**, just behind the front doors.
+
+- **Cutting:** hold right-click on a line with the grinder. Each pillar, and each side's sill, door, window frame and roof, is a cut
+  of its own. When all of a line is through, the panel beside the crosshair says what you can do with it.
+- **Chopping the roof:** with every pillar cut, right-click lowers the roof 6 cm at a time, and sneaking raises it again. How far it
+  comes down depends on the frame, 19 to 31 cm. The doors, the windows and the glass come down with it, and whoever's in it leans
+  back. It's faster at the top end, too: there's less of it in the wind.
+- **Stretching:** with the middle cut all around, each **Body Section** you put in makes it 25 cm longer, up to 225 cm. Every 75 cm
+  makes room for another row of seats. A longer car weighs more and turns wider. Sneak and right-click with the grinder to take one out.
+- **Two halves:** with the middle cut and nothing let into it, right-click with the grinder pulls the car apart. Each half keeps the
+  parts, bolts and paint on it. Put a front half within 5 blocks of a back half, of the same frame or any other, and right-click one with the welder:
+  they're one car, on the front half's frame. What there'd be two of is left on the ground. The back half brings its own wheels, track, height and
+  body, so there are 196 different pairs. Now and then a junkyard has half a car, too.
+- **Welding:** a car won't start until every cut is welded. Hold right-click on one with the welder, with **Welding Rods** on you: each
+  bit takes one. The bar beside the crosshair shows how hot it is. Too cold and nothing happens, too hot and it burns a hole. Let go for a
+  moment now and then to keep it in the blue. Welds are **Poor**, **Fair**, **Good** or **Perfect**, and can be gone over
+  for a better one. Without a **Welding Mask**, the glare costs you a grade.
+- **Grinding flat:** right-click a weld with the grinder and the bead's gone. Sneak to cut it open again instead.
+- **Will it hold?** With poor welds around its middle, a hard crash can break a car in two (`customCars.weldFailures` turns that off).
+  With good ones it can't. Good welds, ground flat, add to what a car's worth, and poor ones take some off.
+
+A blueprint draws the shape along with everything else. Motorcycles and trailers can't be cut.
+
 ### The machine shop
 
 The Parts Bench's parts are as good as their grade says. On a **Lathe** and a **Milling Machine** you can make better ones by
@@ -1347,7 +1374,7 @@ Three places turn up in new parts of the world (chunks nobody had been to before
 - **Lone wrecks:** on what's left of a road, in the weeds, or against the tree that stopped them.
 
 A wreck is a custom car (or, now and then, a custom motorcycle) on any of the frames, with some of its parts gone, worn out or off another car, and always at least
-three things to put right before it'll drive. It's nobody's, so anyone can take parts off it. Whoever first works on it (fits a
+three things to put right before it'll drive. About one car in seven, in junkyards and by the road, is only [half of one](#cutting-and-welding). It's nobody's, so anyone can take parts off it. Whoever first works on it (fits a
 part, does up a bolt, brushes it or paints it) has it for their own.
 
 - **Rust** comes in three levels: Weathered, Rusty and Rusted-Out. It makes a part do its job worse (4%, 10% and 20%), seizes its
@@ -1900,6 +1927,11 @@ before it (or the one before that) is done.
 | It Floats! | Drive a custom car into the water, and keep going | Some Assembly Required |
 | Light It Up | Light the jet on a custom car | Some Assembly Required |
 | Hold My Drink | Do 70 mph with a jet behind you | Light It Up |
+| Chop Shop | Cut the roof off a custom car and weld it back on lower | Some Assembly Required |
+| Stretch Goals (goal) | Stretch a custom car by all of 225 centimeters | Chop Shop |
+| Stack of Dimes (goal) | Close a whole cut with nothing but perfect welds; 50 experience | Chop Shop |
+| Cut and Shut (goal) | Weld the front of one car to the back of another; 50 experience | Chop Shop |
+| Parting Ways | Be in a badly welded car when it breaks in two | Cut and Shut |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 
@@ -1909,7 +1941,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`) with an
@@ -1945,6 +1977,11 @@ optional `min`, so a datapack can add its own.
 | Booth Floor ×6 | three iron bars over three wool |
 | Booth Wall ×8 | two iron ingots and two white wool, in a checkerboard |
 | Booth Light | a glass pane over glowstone dust over a Booth Wall |
+| Angle Grinder | redstone and iron ingot on top, iron ingot, diamond, flint across the middle, iron ingot below |
+| Welder | iron ingot, lightning rod, iron ingot on top, copper ingot, redstone block, copper ingot across the middle, iron ingots below |
+| Welding Rod ×8 | a copper ingot over two iron nuggets |
+| Welding Mask | iron ingot, leather, iron ingot on top, iron ingot, green stained glass pane, iron ingot below |
+| Body Section ×2 | four body panels in the corners, iron ingots between them |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
@@ -2228,6 +2265,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.batteries` | `true` | Whether a custom car's battery runs down with too small an alternator to charge it, or none |
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take may break (it wears out fast either way) |
+| `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
 | `customCars.trailerWeight` | `true` | Whether a custom trailer's as hard to pull, and to stop, as it and what's on it are heavy |
 | `customCars.trailerSpills` | `true` | Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground |
 | `customCars.plows` | `true` | Whether a snow plow on a custom truck clears snow, and piles it up beside the road |
@@ -2264,7 +2302,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, moving parts, players' badges, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2280,6 +2318,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=custombikes # a custom motorcycle on every frame, odd mixes of their parts, one going together, by hand too, riding, wrecks, a blueprint and the Parts Bench (or custombikes:chopper_frame,mixes,liveries,stages,lineup,ride,wrecks,hand,paper,bench for some of it)
 ./gradlew runClient -Pshowcase=trailers   # every example custom trailer, front and back, then loaded, one going together, and on the road (or trailers:horses,tank,stages,loaded,road for some of it)
 ./gradlew runClient -Pshowcase=addons     # trucks with each kind of add-on, by day and at night, and winching, plowing, towing and fitting them (or addons:looks,winch,plow,tow,night,hands)
+./gradlew runClient -Pshowcase=welding    # custom cars that have been chopped, stretched and made out of two (or welding:tools for doing it by hand, welding:work, welding:lineup, welding:riders)
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
@@ -2448,6 +2487,7 @@ src/main/java/com/reiko/cars/
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
 ├── addon/                what trucks work with: the Winch and its hook (WinchHook), and the Plow
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
+├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
@@ -2502,6 +2542,7 @@ tools/garage/             draws the garage remote and writes the garage doors' b
 tools/sounds/             makes the gearbox's and the suspension's sounds (driving.py; it needs numpy and ffmpeg)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
+tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)

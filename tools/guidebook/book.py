@@ -777,6 +777,36 @@ entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
          'to class $(l)S$(). An ordinary car from the workbench would be about a C.'),
 ], sort=9)
 
+entry('custom', 'welding', 'Cutting and Welding', 'reikocars:welder', [
+    text(f'Chop the roof lower, stretch the frame, or make one car out of two halves. It takes an {I("angle_grinder")}, a {I("welder")} and '
+         f'{I("welding_rod")}s.$(br2)Look at a car with one in your hand, and $(l)chalk lines$() show where it can be cut: through the '
+         '$(l)pillars$() of its roof, and right around its $(l)middle$(), behind the front doors.'),
+    craft('angle_grinder', 'welder'),
+    craft('welding_rod', 'welding_mask'),
+    text(f'$(l)Cutting:$() hold {USE} on a line with the grinder, bit by bit, till you\'re through all of it.$(br2)$(l)Welding:$() hold {USE} on a '
+         f'cut with the welder. Each bit takes a rod. Wear a {I("welding_mask")}, or the glare spoils your work. Until every cut is welded, the car won\'t '
+         'start.'),
+    image('weld_grinder', 'Mind the sparks.'),
+    text('$(l)A good weld:$() the bar shows how $(l)hot$() it is. Too cold won\'t stick; too hot burns a hole. Let go now and then to keep it in '
+         'the blue, and it\'s perfect.$(br2)A weld that isn\'t can be gone over with the welder, for another rod. Sneak with the grinder cuts one open again. '
+         'Without sneaking, it grinds it $(l)flat$(): nobody will ever know.'),
+    image('weld_heat', 'Through the mask. That\'s hot enough.'),
+    text(f'$(l)Chop the roof:$() cut every pillar. Then {USE} with the grinder lets the roof down 6 centimeters at a time, and sneaking puts it back '
+         'up. How far it goes depends on the frame. A lower car slips through the air, so it\'s faster. Whoever drives it will have to lie back a bit.'),
+    image('weld_chopped', 'Four notches down.'),
+    text(f'$(l)Stretch it:$() cut all around the middle. Each {I("body_section")} you put in makes it 25 centimeters longer, up to 225, and there\'s '
+         'another row of seats for every 75 or so. It weighs more and turns wider.$(br2)Sneak with the grinder to take one out.'),
+    craft('body_section'),
+    image('weld_long', 'A Micro Car, for the whole family.'),
+    text(f'$(l)Pull it apart:$() with the middle cut and no sections in it, {USE} with the grinder makes two halves. Every part goes with its own '
+         f'half. Then put the front of one near the back of $(l)any other$(), and {USE} on one with the welder joins them. What there\'d be two of '
+         'is left on the ground.'),
+    image('weld_mixed', 'Half a Midsize and half a Pickup.'),
+    text('$(l)Halves$() turn up in ' + L('custom/junkyards', 'junkyards') + ' too, going cheap.$(br2)$(l)Will it hold?$() A car with poor welds '
+         'around its middle can break in two in a hard crash. Fair ones may, good ones don\'t. Good, flat welds add to what a car\'s worth; bad ones '
+         'take some off.'),
+], sort=9)
+
 entry('custom', 'junkyards', 'Junkyards and Wrecks', 'reikocars:crushed_car', [
     text('Out in the country there are $(l)junkyards$(): a fence of rusty iron, a wall of crushed cars, and rows of wrecks nobody '
          'wants. Help yourself. Mind the dog, or bring it a bone.$(br2)A Cartographer sells a $(thing)Junkyard Map$() to one, and any '

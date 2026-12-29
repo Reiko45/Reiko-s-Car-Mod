@@ -182,7 +182,7 @@ public final class Hitching {
     /** The car hauler {@code car} could drive onto: one with room, whose back end its front is up against. */
     @Nullable
     public static TrailerEntity haulerFor(CarEntity car, Player driver) {
-        Vec3 front = car.position().add(car.forward().scale(car.carType().length / 2.0));
+        Vec3 front = car.position().add(car.forward().scale(car.length() / 2.0));
         return car.level().getEntitiesOfClass(TrailerEntity.class, car.getBoundingBox().inflate(TrailerType.MAX_LENGTH),
                         hauler -> hauler.isAlive() && hauler.canBeUsedBy(driver) && hauler.takes(car) && car.trailer() == null
                                 && horizontalDistance(hauler.rear(), front) <= LOAD_REACH
@@ -323,7 +323,7 @@ public final class Hitching {
     /** Rolls {@code car} off the back of {@code hauler}, turned to drive away. */
     private static void unload(ServerPlayer player, CarEntity car, TrailerEntity hauler) {
         Vec3 back = hauler.forward().scale(-1.0);
-        Vec3 spot = hauler.rear().add(back.scale(car.carType().length / 2.0 + 0.75));
+        Vec3 spot = hauler.rear().add(back.scale(car.length() / 2.0 + 0.75));
         AABB room = car.getType().getDimensions().makeBoundingBox(spot);
         if (!car.level().noBlockCollision(car, room)) {
             player.displayClientMessage(Component.translatable("trailer.reikocars.no_room_behind"), true);

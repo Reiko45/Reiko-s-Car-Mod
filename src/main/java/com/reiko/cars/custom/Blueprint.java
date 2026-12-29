@@ -68,7 +68,8 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
     public Blueprint {
         name = tidy(name);
         author = tidy(author);
-        build = build.tightened().clean().unsigned(); // (of the car as it should be, whoever makes its parts)
+        // (Of the car as it should be, whoever makes its parts, or welds it.)
+        build = build.tightened().clean().unsigned().withWork(build.work().form().half() == Metalwork.Half.WHOLE ? build.work().finished() : Metalwork.NONE);
         color = Paint.tidy(color);
     }
 
@@ -88,7 +89,7 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
 
     /** What it's called: its own name, or what sort of car it is. */
     public Component title() {
-        return name.isEmpty() ? Component.translatable("entity.reikocars." + frame.id()) : Component.literal(name);
+        return name.isEmpty() ? CustomCar.kindName(frame, build, Past.NEW) : Component.literal(name);
     }
 
     public BuildStats stats() {
@@ -170,7 +171,7 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
             if (blueprint == null || blueprint.build.isEmpty()) {
                 return Reading.failed("newer");
             }
-            int gone = tag.getCompound("build").size() - blueprint.build.size();
+            int gone = tag.getCompound("build").size() - (tag.getCompound("build").contains(Build.METALWORK) ? 1 : 0) - blueprint.build.size();
             return new Reading(blueprint, gone <= 0 ? null : Component.translatable("blueprint.reikocars.code.missing", gone));
         } catch (IOException | RuntimeException e) {
             return Reading.failed("damaged"); // (NBT that's too big or too deep throws the second sort)

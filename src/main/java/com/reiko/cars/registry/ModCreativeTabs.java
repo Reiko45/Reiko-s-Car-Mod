@@ -126,6 +126,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BOOTH_WALL.get());
                 output.accept(ModItems.BOOTH_LIGHT.get());
                 output.accept(ModItems.SPRAY_GUN.get());
+                output.accept(ModItems.ANGLE_GRINDER.get());
+                output.accept(ModItems.WELDER.get());
+                output.accept(ModItems.WELDING_ROD.get());
+                output.accept(ModItems.WELDING_MASK.get());
+                output.accept(ModItems.BODY_SECTION.get());
                 output.accept(ModItems.CAR_WRENCH.get());
                 output.accept(ModItems.BLUEPRINT.get());
                 output.accept(ModItems.BADGE.get());

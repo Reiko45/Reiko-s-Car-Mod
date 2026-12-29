@@ -78,7 +78,7 @@ public final class ParkingService {
     @Nullable
     public static GarageDoorBlockEntity doorAhead(CarEntity car) {
         Level level = car.level();
-        Vec3 front = car.position().add(car.forward().scale(car.carType().length / 2.0 + 1.0));
+        Vec3 front = car.position().add(car.forward().scale(car.length() / 2.0 + 1.0));
         BlockPos center = BlockPos.containing(front);
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 2, 2))) {
             BlockState state = level.getBlockState(pos);

@@ -88,7 +88,7 @@ public final class DevShowcase {
     private static final BlockPos PUMP2 = new BlockPos(8, -60, 6);
     private static boolean worldRequested;
     /** Whether the player's hand's in the pictures. */
-    private static boolean showHand;
+    static boolean showHand;
     private static int tick = -1;
     private static final List<Step> STEPS = new ArrayList<>();
 
@@ -226,6 +226,8 @@ public final class DevShowcase {
             addOnsScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("wild")) {
             wildScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("welding")) {
+            WeldingShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("styles")) {
             stylesScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.equals("engines")) {
@@ -450,7 +452,7 @@ public final class DevShowcase {
     }
 
     /** Puts the mouse over a point of the open screen, in GUI coordinates, so its tooltip shows. */
-    private static void hover(Minecraft minecraft, double guiX, double guiY) {
+    static void hover(Minecraft minecraft, double guiX, double guiY) {
         double scale = minecraft.getWindow().getGuiScale();
         try {
             for (String name : new String[] {"xpos", "ypos"}) {

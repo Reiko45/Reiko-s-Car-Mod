@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:chop_shop",
+  "display": {
+    "icon": {
+      "id": "reikocars:welding_mask"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stack_of_dimes.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stack_of_dimes.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "perfect_welds": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "perfect_welds"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_welds"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

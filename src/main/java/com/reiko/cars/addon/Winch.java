@@ -161,7 +161,7 @@ public final class Winch {
             return nose ? new Vec3(0.0, trailer.trailerType().couplerHeight() * 16.0, -trailer.trailerType().couplerForward() * 16.0)
                     : new Vec3(0.0, 9.0, trailer.trailerType().length * 8.0);
         }
-        double half = vehicle instanceof CarEntity car ? car.carType().length * 8.0 : vehicle.getBbWidth() * 8.0;
+        double half = vehicle instanceof CarEntity car ? car.length() * 8.0 : vehicle.getBbWidth() * 8.0;
         return new Vec3(0.0, 8.0, nose ? -half : half);
     }
 

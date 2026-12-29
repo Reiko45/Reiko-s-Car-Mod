@@ -102,6 +102,9 @@ public class CustomCar extends CarEntity implements Workpiece {
     private static final double NITROUS_PULL = 1.5;
 
     // Worked out again whenever the build changes. (Not set here: the entity's own constructor asks for some of them first.)
+    private FrameKind frame;
+    private java.util.Set<PartSlot> offcuts;
+    private Build offcutsFor;
     private Layout layout;
     private BuildStats stats;
     private Build statsFor;
@@ -185,8 +188,18 @@ public class CustomCar extends CarEntity implements Workpiece {
 
     // ---- what's on it ----
 
+    /** Its frame, as it is now if it's been cut about. */
     public FrameKind frame() {
-        return FrameKind.of(carType());
+        Metalwork.Form form = build().work().form();
+        if (frame == null || !frame.form.equals(form)) {
+            frame = FrameKind.of(carType()).shaped(build().work());
+        }
+        return frame;
+    }
+
+    @Override
+    public float length() {
+        return frame().length();
     }
 
     @Override
@@ -266,7 +279,7 @@ public class CustomCar extends CarEntity implements Workpiece {
 
     @Override
     public boolean isInReach(Player player) {
-        double reach = player.blockInteractionRange() + carType().length / 2.0 + 1.5;
+        double reach = player.blockInteractionRange() + length() / 2.0 + 1.5;
         return player.distanceToSqr(this) <= reach * reach;
     }
 
@@ -301,7 +314,26 @@ public class CustomCar extends CarEntity implements Workpiece {
         if (slot == PartSlot.WINCH && !winchHook().isStowed()) {
             return Component.translatable("custom.reikocars.still_hooked");
         }
-        return Assembly.stuck(frame(), build(), slot);
+        if (offcuts().contains(slot)) {
+            return Component.translatable("custom.reikocars.weld.offcut");
+        }
+        Build whole = build();
+        for (PartSlot offcut : offcuts()) {
+            whole = whole.without(offcut); // (they hold nothing on)
+        }
+        return Assembly.stuck(frame(), whole, slot);
+    }
+
+    /** On the back half of a car: what's only the end of a part that's on the front half. */
+    public java.util.Set<PartSlot> offcuts() {
+        if (!frame().isHalf()) {
+            return java.util.Set.of();
+        }
+        if (offcuts == null || offcutsFor != build()) {
+            offcutsFor = build();
+            offcuts = com.reiko.cars.welding.Welding.offcuts(frame(), offcutsFor);
+        }
+        return offcuts;
     }
 
     @Override
@@ -642,18 +674,32 @@ public class CustomCar extends CarEntity implements Workpiece {
     @Override
     public int seatCount() {
         CustomPart seat = build().part(PartSlot.SEATS);
-        return seat == null ? 0 : seat.stat("solo") > 0.0F ? 1 : frame().seats.size();
+        return seat == null || frame().isHalf() ? 0 : seat.stat("solo") > 0.0F ? 1 : frame().seats.size();
     }
 
     /** How far a seated player's eyes are above their hips, in pixels. */
-    private static final float EYES = 16.3F;
+    private static final float EYES = Bodywork.EYES;
+
+    /** How far back whoever's in seat {@code index} is lying, in degrees: only under a roof that's been lowered. */
+    public float laidBack(int index) {
+        List<float[]> seats = frame().seats;
+        if (seats.isEmpty()) {
+            return 0.0F;
+        }
+        float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
+        return hips.length > 3 ? hips[3] : 0.0F;
+    }
 
     @Override
     public Vec3 seatOffset(int index) {
         List<float[]> seats = frame().seats;
+        if (seats.isEmpty()) {
+            return Vec3.ZERO; // (only half a car)
+        }
         float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
         // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
-        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES, hips[2], 1.0F);
+        float back = laidBack(index) * Mth.DEG_TO_RAD;
+        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES * Mth.cos(back), hips[2] + EYES * Mth.sin(back), 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
         Vec3 seat = new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
         return ride != null && ride.isRiding() ? ride.move(seat.add(0.0, EYES / 16.0, 0.0)).subtract(0.0, EYES / 16.0, 0.0) : seat;
@@ -719,7 +765,7 @@ public class CustomCar extends CarEntity implements Workpiece {
         if (trailer.isSemiTrailer() && hasGear("fifth")) {
             return new Vec3(0.0, trailer.couplerHeight(), -frame().places("fifth_wheel").getFirst().z() / 16.0);
         }
-        float back = frame().tail + (carType() == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
+        float back = frame().tail + (frame().rearType == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
         return new Vec3(0.0, TrailerType.BALL_HEIGHT / 16.0, -back / 16.0);
     }
 
@@ -737,7 +783,7 @@ public class CustomCar extends CarEntity implements Workpiece {
     /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler anything there is. */
     @Override
     public boolean canTow(TrailerType trailer) {
-        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || carType() == CarType.HAULER_FRAME) : hasTowBall();
+        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME) : hasTowBall();
     }
 
     /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */
@@ -842,13 +888,29 @@ public class CustomCar extends CarEntity implements Workpiece {
     /** An empty frame's called what its item is; with anything on it, it's somebody's custom car. */
     @Override
     public Component kindName() {
-        return build().isEmpty() ? Component.translatable("item.reikocars." + carType().id())
-                : past() == Past.WRECK ? Component.translatable("custom.reikocars.wreck", super.kindName()) : super.kindName();
+        return kindName(carType(), build(), past());
+    }
+
+    /** What a car like that is called: after both of the cars it's been made out of, if it has. */
+    public static Component kindName(CarType type, Build build, Past past) {
+        Metalwork.Form form = build.work().form();
+        if (build.isEmpty() && form.isPlain()) {
+            return Component.translatable("item.reikocars." + type.id());
+        }
+        Component name = form.half() != Metalwork.Half.WHOLE ? Component.translatable("custom.reikocars.weld.half_" + form.half().getSerializedName(), shortName(type))
+                : form.rear() != null ? Component.translatable("custom.reikocars.weld.two_halves", shortName(type), shortName(form.rear()))
+                : Component.translatable("entity.reikocars." + type.id());
+        return past == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
+    }
+
+    /** "Midsize". */
+    public static Component shortName(CarType type) {
+        return Component.translatable("custom.reikocars.weld.name." + type.id());
     }
 
     @Override
     protected Component getTypeName() {
-        return past() == Past.WRECK ? kindName() : super.getTypeName();
+        return past() == Past.WRECK || !build().work().form().isPlain() ? kindName() : super.getTypeName();
     }
 
     /** Whether it's moving too fast to work on. */
@@ -1697,6 +1759,9 @@ public class CustomCar extends CarEntity implements Workpiece {
                 setBuild(build().with(slot, fitted.withBolts(Math.max(0, bolts))));
             }
         }
+        if (CarsConfig.get(CarsConfig.WELD_FAILURES) && com.reiko.cars.welding.Welding.breaks(this, hard, random.nextDouble())) {
+            com.reiko.cars.welding.Welding.snap(this);
+        }
     }
 
     /** Steam from under the hood of an engine that's too hot, and flames out of the back on nitrous. */
@@ -1827,6 +1892,9 @@ public class CustomCar extends CarEntity implements Workpiece {
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
+        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem) {
+            return InteractionResult.PASS; // that's up to the tool: see HeldToolItem.use (and an empty other hand gets nobody in)
+        }
         if (held.getItem() instanceof BlueprintItem) {
             return BlueprintItem.useOn(this, player, hand);
         }
@@ -1849,7 +1917,7 @@ public class CustomCar extends CarEntity implements Workpiece {
         InteractionResult result = super.interact(player, hand);
         if (result == InteractionResult.PASS && seatCount() == 0 && hand == InteractionHand.MAIN_HAND && !player.isSecondaryUseActive()) {
             if (!client) {
-                player.displayClientMessage(Component.translatable("custom.reikocars.no_seats"), true);
+                player.displayClientMessage(Component.translatable(frame().isHalf() ? "custom.reikocars.weld.no_ride" : "custom.reikocars.no_seats"), true);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -1888,7 +1956,7 @@ public class CustomCar extends CarEntity implements Workpiece {
     }
 
     private void dress(ItemStack stack) {
-        if (!build().isEmpty()) {
+        if (!build().isEmpty() || !build().work().isNone()) {
             stack.set(ModDataComponents.BUILD.get(), build());
         }
         if (frameRust() > Rust.CLEAN) {

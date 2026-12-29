@@ -66,6 +66,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             keepDry(car, poseStack, buffers);
             poseStack.popPose();
         }
+        SeamLines.draw(car, entityYaw, partialTick, poseStack, buffers, light, distance);
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         AddOnLines.draw(car, partialTick, poseStack, buffers);
     }

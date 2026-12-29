@@ -95,6 +95,11 @@ CROPS = {
     'wild_paddle': ('wild_paddle_wagon_9still', 270, 80, 580, 290),
     'wild_jet': ('wild_jet_4behind', 365, 172, 600, 407),
     'wild_jets': ('wild_jet_7turbofan', 270, 130, 560, 330),
+    'weld_grinder': ('weld_work_angle_grinder_3right', 250, 40, 800, 420),  # -Pshowcase=welding:work,shapes,lineup, one at a time
+    'weld_heat': ('weld_work_welder_5own', 200, 150, 675, 335),
+    'weld_chopped': ('weld_chop_rod_1front', 195, 110, 605, 420),
+    'weld_long': ('weld_long_micro_1front', 205, 150, 575, 380),
+    'weld_mixed': ('weld_lineup_3mix', 280, 95, 670, 355),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),

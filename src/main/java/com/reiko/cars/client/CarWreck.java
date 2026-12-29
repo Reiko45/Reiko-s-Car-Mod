@@ -88,12 +88,12 @@ public final class CarWreck {
     private final Bend bend = new Bend();
     private final Sorter sorter = new Sorter();
 
-    CarWreck(ResourceLocation source, CarGlass glass, CarModel model, CarType type) {
+    CarWreck(ResourceLocation source, CarGlass glass, CarModel model, CarType type, float length) {
         this.source = source;
         this.glass = glass;
         this.model = model;
         this.type = type;
-        this.halfLength = type.length / 2.0F;
+        this.halfLength = length / 2.0F;
         this.halfWidth = type.width / 2.0F;
     }
 

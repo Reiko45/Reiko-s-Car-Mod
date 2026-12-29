@@ -138,6 +138,16 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BOOTH_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.BOOTH_LIGHT);
     public static final DeferredItem<com.reiko.cars.paint.SprayGunItem> SPRAY_GUN = ITEMS.register("spray_gun",
             () -> new com.reiko.cars.paint.SprayGunItem(new Item.Properties().stacksTo(1)));
+    /** What it takes to cut a custom car up and weld it back together, lower, longer or out of two. */
+    public static final DeferredItem<com.reiko.cars.welding.GrinderItem> ANGLE_GRINDER = ITEMS.register("angle_grinder",
+            () -> new com.reiko.cars.welding.GrinderItem(new Item.Properties().durability(512)));
+    public static final DeferredItem<com.reiko.cars.welding.WelderItem> WELDER = ITEMS.register("welder",
+            () -> new com.reiko.cars.welding.WelderItem(new Item.Properties().durability(768)));
+    public static final DeferredItem<Item> WELDING_ROD = ITEMS.registerSimpleItem("welding_rod");
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> WELDING_MASK = ITEMS.register("welding_mask",
+            () -> new net.minecraft.world.item.ArmorItem(ModArmor.WELDING_MASK, net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties().durability(220)));
+    public static final DeferredItem<com.reiko.cars.welding.BodySectionItem> BODY_SECTION = ITEMS.register("body_section",
+            () -> new com.reiko.cars.welding.BodySectionItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);

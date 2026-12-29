@@ -48,38 +48,56 @@ public final class Tracks {
         /** How long it is all round, and how many links that takes. */
         public final float length;
         public final int links;
+        private final float pitch;
         /** The wheels it's stretched round, (z, y, radius) each, the way its top goes: toward the front. */
         private final float[][] hull;
         /** From each of those to the next: the way the straight between them faces (y, z), and how long that is; then how far the belt goes round the next. */
         private final double[][] runs;
 
         Loop(String kind, JsonObject json) {
-            this.kind = kind;
-            this.x = json.get("x").getAsFloat();
-            this.width = json.get("width").getAsFloat();
-            this.hub = json.get("hub").getAsFloat();
-            this.top = json.get("top").getAsFloat();
-            this.lift = json.get("lift").getAsFloat();
-            this.size = json.get("size").getAsString();
+            this(kind, json.get("x").getAsFloat(), json.get("width").getAsFloat(), json.get("hub").getAsFloat(), json.get("top").getAsFloat(), json.get("lift").getAsFloat(),
+                    json.get("size").getAsString(), json.get("pitch").getAsFloat(), hull(json), wheels(json));
+        }
+
+        private static float[][] hull(JsonObject json) {
             JsonArray round = json.getAsJsonArray("hull");
-            this.hull = new float[round.size()][];
-            float front = Float.MAX_VALUE;
-            float back = -Float.MAX_VALUE;
+            float[][] hull = new float[round.size()][];
             for (int i = 0; i < hull.length; i++) {
                 JsonArray at = round.get(i).getAsJsonArray();
                 hull[i] = new float[] {at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat()};
-                if (hull[i][1] - hull[i][2] < 0.1F) { // (it stands on this one)
-                    front = Math.min(front, hull[i][0]);
-                    back = Math.max(back, hull[i][0]);
-                }
             }
-            this.front = front;
-            this.back = back;
+            return hull;
+        }
+
+        private static List<Wheel> wheels(JsonObject json) {
             List<Wheel> wheels = new ArrayList<>();
             for (JsonElement element : json.getAsJsonArray("wheels")) {
                 JsonArray at = element.getAsJsonArray();
                 wheels.add(new Wheel(at.get(0).getAsString(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), at.get(3).getAsFloat()));
             }
+            return wheels;
+        }
+
+        private Loop(String kind, float x, float width, float hub, float top, float lift, String size, float pitch, float[][] hull, List<Wheel> wheels) {
+            this.kind = kind;
+            this.x = x;
+            this.width = width;
+            this.hub = hub;
+            this.top = top;
+            this.lift = lift;
+            this.size = size;
+            this.pitch = pitch;
+            this.hull = hull;
+            float front = Float.MAX_VALUE;
+            float back = -Float.MAX_VALUE;
+            for (float[] round : hull) {
+                if (round[1] - round[2] < 0.1F) { // (it stands on this one)
+                    front = Math.min(front, round[0]);
+                    back = Math.max(back, round[0]);
+                }
+            }
+            this.front = front;
+            this.back = back;
             this.wheels = List.copyOf(wheels);
             this.runs = new double[hull.length][];
             for (int i = 0; i < hull.length; i++) {
@@ -100,8 +118,46 @@ public final class Tracks {
                 all += runs[i][2] + runs[i][3];
             }
             this.length = (float) all;
-            this.links = Math.max(3, Math.round(length / json.get("pitch").getAsFloat()));
+            this.links = Math.max(3, Math.round(length / pitch));
         }
+
+        /**
+         * The same on a frame that's been cut about, with its front end {@code ahead} further back than it was and its back end
+         * {@code behind}, {@code x} out from the middle, holding the body {@code lift} up. A longer one gets more wheels.
+         */
+        public Loop reach(float ahead, float behind, float x, float lift) {
+            float[][] hull = new float[this.hull.length][];
+            for (int i = 0; i < hull.length; i++) {
+                hull[i] = new float[] {move(this.hull[i][0], ahead, behind), this.hull[i][1], this.hull[i][2]};
+            }
+            List<Wheel> wheels = new ArrayList<>();
+            Wheel last = null;
+            for (Wheel wheel : this.wheels) {
+                Wheel next = new Wheel(wheel.role, move(wheel.z, ahead, behind), wheel.y, wheel.radius);
+                if (last != null && !isHalf() && wheel.role.equals("road") && last.role.equals("road")) {
+                    int more = (int) ((next.z - last.z) / (2.0F * wheel.radius + 2.6F)) - 1;
+                    for (int i = 1; i <= more; i++) {
+                        wheels.add(new Wheel("road", last.z + (next.z - last.z) * i / (more + 1), wheel.y, wheel.radius));
+                    }
+                }
+                wheels.add(next);
+                last = next;
+            }
+            return new Loop(kind, x, width, hub, top, lift, size, pitch, hull, wheels);
+        }
+
+        /** Where what was at {@code z} along it is on one that's {@link #reach}ed: near its ends it's only moved, and between them it's spread out. */
+        public float move(float z, float ahead, float behind) {
+            if (isHalf()) {
+                return z + behind;
+            }
+            float from = hull[1][0] + END * hull[1][2];
+            float to = hull[0][0] - END * hull[0][2];
+            return z + ahead + (behind - ahead) * Math.clamp((z - from) / (to - from), 0.0F, 1.0F);
+        }
+
+        /** How much of each end only moves, in the radius of the wheel there. */
+        private static final float END = 1.0F;
 
         /** Where the belt is, {@code along} pixels round it from the top of its back wheel. */
         public Link at(double along) {
@@ -136,6 +192,24 @@ public final class Tracks {
         }
         Map<String, Loop> out = new java.util.HashMap<>();
         json.getAsJsonObject("tracks").entrySet().forEach(entry -> out.put(entry.getKey(), new Loop(entry.getKey(), entry.getValue().getAsJsonObject())));
+        return Map.copyOf(out);
+    }
+
+    /**
+     * What there's room for on a car whose front half came off {@code front} and its back half off {@code rear}, each moved back by
+     * so much: a half-track goes by the back alone, and one that goes the whole way needs both to be about as big.
+     */
+    public static Map<String, Loop> joined(FrameKind front, float ahead, FrameKind rear, float behind) {
+        Map<String, Loop> out = new java.util.HashMap<>();
+        rear.tracks.forEach((kind, loop) -> {
+            Loop other = front.tracks.get(kind);
+            if (loop.isHalf()) {
+                out.put(kind, loop.reach(behind, behind, loop.x, loop.lift));
+            } else if (other != null && loop.size.equals("x") == other.size.equals("x")) {
+                float from = front.frontAxle + ahead - rear.frontAxle; // (from where this one's front end was, on its own frame)
+                out.put(kind, loop.reach(from, behind, Math.max(loop.x, other.x), Math.max(loop.lift, other.lift)));
+            }
+        });
         return Map.copyOf(out);
     }
 

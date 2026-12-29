@@ -61,10 +61,14 @@ public final class CustomCarIcons {
             return car != null ? CustomLook.of(car, build, rust) : CustomLook.of(trailer, build);
         }
 
+        private FrameKind frame() {
+            return FrameKind.of(car).shaped(build.work());
+        }
+
         /** Sets {@code pose} up to draw it on a screen, as {@link CustomCarIcons#pose(PoseStack, FrameKind, Build, float, float)} does. */
         void pose(PoseStack pose, float size, float yaw) {
             if (car != null) {
-                CustomCarIcons.pose(pose, FrameKind.of(car), build, size, yaw);
+                CustomCarIcons.pose(pose, frame(), build, size, yaw);
                 return;
             }
             CustomCarIcons.pose(pose, Math.max(2.4F, trailer.length * 0.94F), height(), middle(), size, yaw);
@@ -72,7 +76,7 @@ public final class CustomCarIcons {
 
         /** How long and high it is, and how far back its middle is from its own zero, in blocks. */
         float length() {
-            return car != null ? car.length : trailer.length;
+            return car != null ? frame().length() : trailer.length;
         }
 
         float height() {
@@ -80,7 +84,7 @@ public final class CustomCarIcons {
         }
 
         float middle() {
-            return car != null ? (FrameKind.of(car).nose + FrameKind.of(car).tail) / 32.0F : (TrailerFrame.of(trailer).nose + TrailerFrame.of(trailer).tail) / 32.0F;
+            return car != null ? (frame().nose + frame().tail) / 32.0F : (TrailerFrame.of(trailer).nose + TrailerFrame.of(trailer).tail) / 32.0F;
         }
     }
 
@@ -173,7 +177,7 @@ public final class CustomCarIcons {
             pose(pose, Math.max(1.0F, (bare.max[2] - bare.min[2]) / 16.0F * 1.12F), (bare.max[1] + bare.min[1]) / 16.0F, (bare.max[2] + bare.min[2]) / 32.0F, size, yaw);
             return;
         }
-        pose(pose, Math.max(frame.bike ? 1.75F : 2.4F, frame.type.length * 0.94F), frame.type.height, (frame.nose + frame.tail) / 32.0F, size, yaw);
+        pose(pose, Math.max(frame.bike ? 1.75F : 2.4F, frame.length() * 0.94F), frame.type.height, (frame.nose + frame.tail) / 32.0F, size, yaw);
     }
 
     /** The same for something {@code across} blocks from end to end and {@code height} high, with its middle that far back from its own zero. */

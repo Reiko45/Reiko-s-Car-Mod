@@ -153,6 +153,7 @@ public final class BlueprintItem extends Item {
         }
         tooltip.add(Component.translatable("item.reikocars.blueprint.parts", Component.translatable("item.reikocars." + blueprint.frame().id()),
                 blueprint.build().size()).withStyle(ChatFormatting.GRAY));
+        tooltip.addAll(com.reiko.cars.welding.Welding.lines(blueprint.frame(), blueprint.build()));
         blueprint.stats().lines().forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         tooltip.add(Component.translatable("item.reikocars.blueprint.look").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:cut_and_shut",
+  "display": {
+    "icon": {
+      "id": "reikocars:welding_rod"
+    },
+    "title": {
+      "translate": "advancements.reikocars.parting_ways.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.parting_ways.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "snapped": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "snapped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snapped"
+    ]
+  ]
+}

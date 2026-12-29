@@ -67,6 +67,11 @@ public record ShoppingList(List<Line> lines) {
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(null, blueprint.frame(), Grade.STOCK, 1, started ? 1 : 0, started ? 0
                 : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == blueprint.frame()).count()));
+        CarType rear = blueprint.build().work().form().rear();
+        if (rear != null) { // it's half of another one
+            lines.add(new Line(null, rear, Grade.STOCK, 1, started && on.frame().rearType == rear ? 1 : 0, started && on.frame().rearType == rear ? 0
+                    : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == rear).count()));
+        }
         // How many of each, and how many of those are on it.
         for (PartSlot slot : blueprint.build().slots()) {
             Fitted wanted = blueprint.build().get(slot);

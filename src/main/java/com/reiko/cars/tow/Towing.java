@@ -102,7 +102,7 @@ public final class Towing {
 
     /** How far the car's end is from the pickup point: its front for the wrecker, either end for the flatbed. */
     private static double reach(CarEntity truck, CarEntity car, Vec3 point) {
-        Vec3 half = car.forward().scale(car.carType().length / 2.0);
+        Vec3 half = car.forward().scale(car.length() / 2.0);
         double front = horizontal(car.position().add(half), point);
         if (!truck.towRig().deck) {
             // facing the same way as the truck, more or less, so its front is toward the truck's back
@@ -166,7 +166,7 @@ public final class Towing {
         float yaw;
         if (truck.towRig() != null && truck.towRig().deck) {
             Vec3 back = truck.forward().scale(-1.0);
-            spot = pickupPoint(truck).add(back.scale(car.carType().length / 2.0 + 0.5));
+            spot = pickupPoint(truck).add(back.scale(car.length() / 2.0 + 0.5));
             yaw = truck.getYRot();
         } else {
             spot = new Vec3(car.getX(), truck.getY(), car.getZ());
@@ -209,7 +209,7 @@ public final class Towing {
             return; // it's just come off: see CustomCar.setBuild
         }
         if (rig.deck) {
-            double middle = Math.max(DECK_MIDDLE, -DECK_HEAD + car.carType().length / 2.0);
+            double middle = Math.max(DECK_MIDDLE, -DECK_HEAD + car.length() / 2.0);
             Vec3 at = truck.position().add(truck.forward().scale(-middle));
             move.accept(car, at.x, truck.getY() + DECK_TOP, at.z);
             car.setYRot(truck.getYRot());
@@ -219,7 +219,7 @@ public final class Towing {
         Vec3 lift = pickupPoint(truck);
         double axle = frontAxle(car.carType());
         // (A strap's hooked to its very front.)
-        double front = rig.strap ? car.carType().length / 2.0 : axle;
+        double front = rig.strap ? car.length() / 2.0 : axle;
         // The back axle trails: the car points from where its back axle was toward the lift.
         Vec3 rear = car.position().subtract(car.forward().scale(axle));
         double dx = lift.x - rear.x;

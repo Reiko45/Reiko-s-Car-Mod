@@ -111,7 +111,7 @@ public final class PaintBoothBlockEntity extends BlockEntity {
     /** Whether {@code car} stands on the booth's floor, front, middle and back, near enough to this. */
     private boolean isIn(CarEntity car) {
         for (int i = -1; i <= 1; i++) {
-            Vec3 at = car.position().add(car.forward().scale(i * car.carType().length * 0.3));
+            Vec3 at = car.position().add(car.forward().scale(i * car.length() * 0.3));
             BlockPos under = BlockPos.containing(at.x, at.y + 0.25, at.z);
             boolean floor = false;
             for (BlockPos pos : BlockPos.betweenClosed(under.offset(-ASIDE, -1, -ASIDE), under.offset(ASIDE, 0, ASIDE))) {
@@ -142,7 +142,7 @@ public final class PaintBoothBlockEntity extends BlockEntity {
     /** Whether there's a roof of some sort over the whole of {@code car} (glass will do), for the dust to land on instead of the paint. */
     private static boolean isCovered(CarEntity car) {
         for (int i = -1; i <= 1; i++) {
-            Vec3 at = car.position().add(car.forward().scale(i * car.carType().length * 0.35));
+            Vec3 at = car.position().add(car.forward().scale(i * car.length() * 0.35));
             if (car.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) <= at.y + 1.0) {
                 return false;
             }
@@ -181,7 +181,7 @@ public final class PaintBoothBlockEntity extends BlockEntity {
         boolean whole = !(car instanceof CustomCar) || scope.group() == PaintScope.Group.WHOLE;
         float from = whole ? 0.0F : spots.getFirst().along();
         float to = whole ? 1.0F : spots.getLast().along();
-        job = new Job(car.getUUID(), paint, scope, car.color(), from, to, START + Math.round((to - from) * car.carType().length * PER_BLOCK));
+        job = new Job(car.getUUID(), paint, scope, car.color(), from, to, START + Math.round((to - from) * car.length() * PER_BLOCK));
         ticks = 0;
         missing = 0;
         startedBy = player.getUUID();
@@ -268,7 +268,7 @@ public final class PaintBoothBlockEntity extends BlockEntity {
     /** Fine drops of paint from both sides and from above, {@code along} the way from its nose to its tail; and the haze they leave. */
     private void mist(ServerLevel level, CarEntity car, float along) {
         boolean custom = car instanceof CustomCar;
-        double length = custom ? (((CustomCar) car).frame().tail - ((CustomCar) car).frame().nose) / 16.0 : car.carType().length;
+        double length = custom ? (((CustomCar) car).frame().tail - ((CustomCar) car).frame().nose) / 16.0 : car.length();
         double front = custom ? -((CustomCar) car).frame().nose / 16.0 : length / 2.0;
         Vec3 forward = car.forward();
         Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
