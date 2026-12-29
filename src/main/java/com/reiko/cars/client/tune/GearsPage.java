@@ -28,7 +28,7 @@ final class GearsPage extends TuningScreen.Page {
         box.fit(stats.box);
         double[] out = new double[Math.max(0, stats.box.gears())];
         for (int i = 0; i < out.length; i++) {
-            out[i] = box.has(Gearbox.FIRST + i) ? box.speedIn(Gearbox.FIRST + i, stats.gearSpeed) : 0.0;
+            out[i] = box.has(i + 1) ? box.speedIn(i + 1, stats.gearSpeed) : 0.0;
         }
         return out;
     }

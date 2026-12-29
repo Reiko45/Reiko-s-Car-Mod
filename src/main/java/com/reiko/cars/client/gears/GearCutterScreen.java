@@ -28,7 +28,7 @@ public final class GearCutterScreen extends Screen {
     private static final int WIDTH = 248;
     private static final int HEIGHT = 196;
     /** How far apart the middles of the two gears are drawn. */
-    private static final float APART = 78.0F;
+    private static final float APART = 68.0F;
 
     private final BlockPos pos;
     private int teeth;
@@ -153,12 +153,12 @@ public final class GearCutterScreen extends Screen {
         turned += minecraft.getTimer().getRealtimeDeltaTicks() * 0.02F;
         float small = teeth * pitch;
         float big = other * pitch;
-        float x0 = left + 82 - (big + APART + small) / 2.0F + small;
+        float x0 = left + 84 - (big + APART + small) / 2.0F + small;
         // Where they touch, one's tooth is the other's gap.
         gear(graphics, x0, top + 79, small, teeth, turned * Mth.TWO_PI * 11.0F / teeth % Mth.TWO_PI, 0xFFE0A94E, 0xFFB98232);
         gear(graphics, x0 + APART, top + 79, big, other, Mth.PI + Mth.PI / other - turned * Mth.TWO_PI * 11.0F / other % Mth.TWO_PI, 0xFFB9C3CF, 0xFF8C97A5);
         Component stamp = Component.literal(Teeth.stamp(part, teeth));
-        int x = left + 162;
+        int x = left + 164;
         graphics.drawString(font, stamp, x, top + 28, 0xFF8D9AAA, false);
         graphics.pose().pushPose();
         graphics.pose().translate(x, top + 42, 0);
@@ -167,7 +167,7 @@ public final class GearCutterScreen extends Screen {
         graphics.pose().popPose();
         graphics.drawString(font, Component.translatable("gui.reikocars.gear_cutter.to_one"), x, top + 61, 0xFF8D9AAA, false);
         int y = top + 78;
-        for (FormattedCharSequence line : font.split(Component.translatable("gui.reikocars.gear_cutter." + (axle ? "axle" : "pair")), WIDTH - 162 - 12)) {
+        for (FormattedCharSequence line : font.split(Component.translatable("gui.reikocars.gear_cutter." + (axle ? "axle" : "pair")), WIDTH - 164 - 12)) {
             graphics.drawString(font, line, x, y, 0xFF8D9AAA, false);
             y += 10;
         }

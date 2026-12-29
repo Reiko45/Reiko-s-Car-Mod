@@ -23,6 +23,8 @@ final class WirePage extends TuningScreen.Page {
     private static final int PLUG_Y = 4;
     private static final int PIN = 16;
     private static final int PIN_STEP = 23;
+    /** Where in a pin its contact is. */
+    private static final int HOLE = 11;
     private static final int PAPER_X = 188;
     private static final int PAPER_WIDTH = TuningScreen.PAGE_WIDTH - PAPER_X;
     private static final int PAPER_ROW = 11;
@@ -73,9 +75,7 @@ final class WirePage extends TuningScreen.Page {
             int top = y + pinY(pin);
             boolean over = held != null && pinAt(mouseX, mouseY) == pin;
             graphics.fill(left, top, left + PIN, top + PIN, over ? 0xFF6D7887 : 0xFF14171B);
-            graphics.fill(left + 5, top + 5, left + PIN - 5, top + PIN - 5, 0xFFC9A24A);
-            String number = Integer.toString(pin + 1);
-            graphics.drawString(font, number, left + 1, top - 1, TuningScreen.MUTED, false);
+            graphics.fill(left + HOLE - 3, top + HOLE - 3, left + HOLE + 3, top + HOLE + 3, 0xFFC9A24A);
         }
         // The diagram, on paper.
         graphics.fill(x + PAPER_X, y, x + PAPER_X + PAPER_WIDTH, y + 14 + PAPER_ROW * Harness.PINS, 0xFFEDE8DA);
@@ -109,8 +109,13 @@ final class WirePage extends TuningScreen.Page {
                 wire(graphics, x + STRAND_X - 18, from, x + STRAND_X, from, color);
                 graphics.fill(x + STRAND_X, from - 1, x + STRAND_X + 5, from + 1, 0xFFD98A4A);
             } else {
-                wire(graphics, x + STRAND_X - 18, from, x + pinX(pin) + PIN / 2, y + pinY(pin) + PIN / 2, color);
+                wire(graphics, x + STRAND_X - 18, from, x + pinX(pin) + HOLE, y + pinY(pin) + HOLE, color);
             }
+        }
+        for (int pin = 0; pin < Harness.PINS; pin++) { // (over whatever wires go by)
+            String number = Integer.toString(pin + 1);
+            graphics.fill(x + pinX(pin) - 1, y + pinY(pin) - 3, x + pinX(pin) + font.width(number) + 1, y + pinY(pin) + 6, 0xFF14171B);
+            graphics.drawString(font, number, x + pinX(pin), y + pinY(pin) - 2, 0xFFB6C0CC, false);
         }
         if (held != null) {
             int color = colors.get(held.ordinal());

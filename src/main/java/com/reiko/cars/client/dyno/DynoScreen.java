@@ -190,6 +190,12 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             graphics.fill(at, y0 + 10, at + 8, y0 + 11, DynoGraph.TORQUE_BEFORE);
             graphics.drawString(font, Component.translatable("gui.reikocars.dyno.before"), at + 11, y0 + 5, DynoGraph.MUTED, false);
         }
+        if (run.knocked() && !dyno.isRunning()) {
+            Component knocks = Component.translatable("gui.reikocars.dyno.knocks");
+            int at = x0 + GRAPH_WIDTH - 5 - font.width(knocks);
+            graphics.fill(at - 11, y0 + 8, at - 3, y0 + 11, DynoGraph.CRITICAL);
+            graphics.drawString(font, knocks, at, y0 + 5, DynoGraph.INK, false);
+        }
         if (dyno.isRunning()) {
             String revs = PartText.rpm(run.redline() * dyno.needle(partialTick)) + " rpm";
             graphics.drawString(font, revs, x0 + GRAPH_WIDTH - 5 - font.width(revs), y0 + 5, DynoGraph.INK, false);
@@ -270,7 +276,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             int y = topPos + DIALS_Y + row * DIAL_HEIGHT;
             boolean on = dial.isOn(build);
             graphics.drawString(font, dial.displayName(), leftPos + RIGHT_X, y, on ? LABEL_COLOR : MUTED_COLOR, false);
-            Component value = on ? dial.text(build) : Component.literal("-");
+            Component value = on ? dial.text(build) : dial.isManaged(build) ? Component.translatable("gui.reikocars.dyno.by_laptop") : Component.literal("-");
             graphics.drawString(font, value, leftPos + RIGHT_X + RIGHT_WIDTH - font.width(value), y, on ? DIM : MUTED_COLOR, false);
             int x = leftPos + TRACK_X;
             int middle = y + 14;
@@ -330,7 +336,9 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             Dial dial = dial(row, car);
             List<Component> lines = new java.util.ArrayList<>(List.of(dial.displayName(), dial.about().copy().withStyle(net.minecraft.ChatFormatting.GRAY)));
             if (car != null && !dial.isOn(car.build())) {
-                lines.add(Component.translatable("dial.reikocars." + dial.id() + ".needs").withStyle(net.minecraft.ChatFormatting.RED));
+                lines.add(dial.isManaged(car.build()) ? Component.translatable("gui.reikocars.dyno.by_laptop.about").withStyle(net.minecraft.ChatFormatting.AQUA)
+                        : dial == Dial.GEARING && car.build().has(dial.slot) && car.build().part(dial.slot).isCase() ? Component.translatable("dial.reikocars.gearing.built").withStyle(net.minecraft.ChatFormatting.AQUA)
+                        : Component.translatable("dial.reikocars." + dial.id() + ".needs").withStyle(net.minecraft.ChatFormatting.RED));
             }
             wrapped(graphics, lines, mouseX, mouseY);
         } else if (y >= GAUGES_Y && y < GAUGES_Y + 34) {

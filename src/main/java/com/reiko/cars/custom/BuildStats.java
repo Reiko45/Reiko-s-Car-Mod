@@ -178,7 +178,7 @@ public final class BuildStats {
         double gearbox = train.hasBox() ? train.clutch : good(build, PartSlot.TRANSMISSION, "rating"); // (one built by hand takes what its clutch holds)
         if (gearbox > 0.0 && power > gearbox) {
             power = gearbox;
-            limit = PartSlot.TRANSMISSION;
+            limit = train.hasBox() ? PartSlot.CLUTCH : PartSlot.TRANSMISSION;
         }
         this.limitedBy = limit;
         this.passes = limit == null ? Double.MAX_VALUE : power;

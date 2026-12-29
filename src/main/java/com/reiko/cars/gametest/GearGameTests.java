@@ -27,22 +27,20 @@ public final class GearGameTests {
 
     @GameTest(template = "empty")
     public static void gearsCalibrate(GameTestHelper helper) {
-        for (String id : new String[] {"compact_frame", "roadster_frame", "long_nose_frame"}) {
-            var type = java.util.Arrays.stream(com.reiko.cars.car.CarType.values()).filter(t -> t.id().equals(id)).findFirst().orElse(null);
-            if (type == null) { ReikoCars.LOGGER.info("CAL none " + id); continue; }
-            String example = id;
-            Build build = Examples.of(type);
-            var frame = com.reiko.cars.custom.FrameKind.of(type);
-            show(example + " manual5", new BuildStats(frame, build.with(PartSlot.TRANSMISSION, Fitted.tight(part("transmission_manual5")))));
-            show(example + " seq", new BuildStats(frame, build.with(PartSlot.TRANSMISSION, Fitted.tight(part("transmission_sequential")))));
-            Fitted five = Cases.with(part("gearcase_5"), Grade.STOCK, part("clutch_twin"), part("pressureplate_race"));
-            Fitted dog = Cases.with(part("gearcase_dog"), Grade.STOCK, part("clutch_twin"), part("pressureplate_race"), part("synchro_dog"), part("gear_straight"), part("gearbearings_ceramic"));
-            Fitted heavy = Cases.with(part("gearcase_heavy"), Grade.STOCK, part("clutch_twin"), part("pressureplate_race"));
-            for (int teeth = 7; teeth <= 17; teeth += 2) {
-                Fitted axle = Cases.cut(Cases.with(part("axlehousing_iron"), Grade.STOCK), teeth);
-                show(example + " five " + teeth, new BuildStats(frame, build.with(PartSlot.TRANSMISSION, five).with(PartSlot.DIFFERENTIAL, axle)));
-                show(example + " dog " + teeth, new BuildStats(frame, build.with(PartSlot.TRANSMISSION, dog).with(PartSlot.DIFFERENTIAL, axle)));
-                show(example + " heavy " + teeth, new BuildStats(frame, build.with(PartSlot.TRANSMISSION, heavy).with(PartSlot.DIFFERENTIAL, axle)));
+        for (Examples.Wild each : Examples.geared()) {
+            var frame = com.reiko.cars.custom.FrameKind.of(each.type());
+            BuildStats stats = new BuildStats(frame, each.build());
+            show(each.id(), stats);
+            BuildStats plain = new BuildStats(frame, each.build().without(PartSlot.ENGINE_COMPUTER));
+            show(each.id() + " no computer", plain);
+            ReikoCars.LOGGER.info("CAL problems " + stats.problems + " strain " + stats.engine.strain + " risk " + stats.engine.risk() + " redline " + stats.engine.redline + " safe " + stats.engine.safeRevs + " tops "
+                    + java.util.Arrays.toString(stats.tops) + " fuel " + stats.fuelPerBlock + " vs " + plain.fuelPerBlock);
+            for (int i = 1; i <= 8; i++) {
+                double rpm = stats.engine.redline * i / 8.0;
+                ReikoCars.LOGGER.info(String.format(Locale.ROOT, "CAL   rpm %.0f hp %.0f vs %.0f knock %.2f rich %.1f early %.1f load %.1f", rpm, stats.engine.power(rpm), plain.engine.power(rpm), stats.engine.knockAt(rpm), stats.engine.richAt(rpm), stats.engine.earlyAt(rpm), stats.engine.loadAt(rpm)));
+            }
+            for (int gear = 1; gear <= stats.box.gears(); gear++) {
+                ReikoCars.LOGGER.info("CAL   gear " + gear + " " + stats.train.loads(stats.horsepower, stats.box.steps()[gear - 1], gear).stream().map(l -> l.slot().id() + String.format(Locale.ROOT, " %.2f", l.load())).toList());
             }
         }
         helper.succeed();

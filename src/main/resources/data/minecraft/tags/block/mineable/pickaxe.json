@@ -50,6 +50,7 @@
     "reikocars:air_compressor",
     "reikocars:storage_lift",
     "reikocars:home_charger",
-    "reikocars:fast_charger"
+    "reikocars:fast_charger",
+    "reikocars:gear_cutter"
   ]
 }

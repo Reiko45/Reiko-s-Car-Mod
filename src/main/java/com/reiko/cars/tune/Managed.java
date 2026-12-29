@@ -145,6 +145,26 @@ public final class Managed {
         return diesel || computer.stat("saves") <= 0.0F || knock <= SAFE ? early : early - Math.min(SAVES, (knock - SAFE) / 0.035);
     }
 
+    /**
+     * What somebody who'd spent a week at the dyno with {@code engine} would have in {@code computer}: all wired up, near the best it can be in every cell, but richer and
+     * later with boost than makes the most of it, by {@code careful} degrees with all of that.
+     */
+    public static EngineTune dialedIn(CustomPart computer, CustomPart engine, int boost, int limit, int launch, int careful) {
+        EngineTune start = EngineTune.base(EngineTune.NEW, engine).withWires(Harness.diagram(computer, engine));
+        Managed wants = new Managed(start, computer, engine);
+        Table fuel = Table.FACTORY;
+        Table spark = Table.FACTORY;
+        for (int row = 0; row < Table.ROWS; row++) {
+            for (int column = 0; column < Table.COLUMNS; column++) {
+                double revs = (column + 1.0) / Table.COLUMNS;
+                int boosted = Math.max(0, row - Table.FULL);
+                fuel = fuel.with(column, row, row == Table.CRUISE ? -2 : (int) Math.round(wants.bestFuel(revs, row)) + boosted / 2);
+                spark = spark.with(column, row, (int) Math.round(wants.bestSpark(revs, row) - careful * boosted / 2.0 - (row >= Table.FULL ? 4.0 * Math.max(0.0, 0.6 - revs) : 0.0)));
+            }
+        }
+        return start.written(start.withFuel(fuel).withSpark(spark).withLimits(boost, limit, launch), computer);
+    }
+
     // ---- and the rest ----
 
     /** What it burns rolling along, against the factory's maps: a lean map goes further, until it's so lean that it misses. */

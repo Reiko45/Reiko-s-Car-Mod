@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "reikocars:wire"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "CRC",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:plug_in_harness"
+  }
+}

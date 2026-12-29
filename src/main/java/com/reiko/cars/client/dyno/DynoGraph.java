@@ -79,6 +79,7 @@ final class DynoGraph {
         }
         curve(graphics, run, false, progress, most, revs, TORQUE, 2);
         curve(graphics, run, true, progress, most, revs, POWER, 2);
+        knock(graphics, run, progress, revs);
         if (mouseX >= x0 && mouseX <= x1 && mouseY >= y0 && mouseY <= y1) {
             hover(graphics, font, run, progress, most, revs, mouseX, mouseY);
         }
@@ -120,6 +121,19 @@ final class DynoGraph {
         }
     }
 
+    /** A red bar along the bottom, wherever it knocked. */
+    private void knock(GuiGraphics graphics, DynoRun run, double progress, float revs) {
+        for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
+            if (knock(run, (x - x0) * revs / (x1 - x0)) > 1.0F) {
+                graphics.fill(x, y1 - 3, x + 1, y1, CRITICAL);
+            }
+        }
+    }
+
+    private static float knock(DynoRun run, float rpm) {
+        return run.knock()[Mth.clamp(Math.round(rpm / run.redline() * (DynoRun.POINTS - 1)), 0, DynoRun.POINTS - 1)];
+    }
+
     private void hover(GuiGraphics graphics, Font font, DynoRun run, double progress, float most, float revs, int mouseX, int mouseY) {
         float rpm = (mouseX - x0) * revs / (x1 - x0);
         if (rpm < run.rpm(run.first()) || rpm > last(run, progress)) {
@@ -130,9 +144,14 @@ final class DynoGraph {
         graphics.fill(mouseX, y0, mouseX + 1, y1, 0x60FFFFFF);
         dot(graphics, mouseX, y(torque, most), TORQUE);
         dot(graphics, mouseX, y(power, most), POWER);
-        graphics.renderComponentTooltip(font, List.of(net.minecraft.network.chat.Component.literal(com.reiko.cars.custom.PartText.rpm(rpm) + " rpm"),
+        List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(List.of(net.minecraft.network.chat.Component.literal(com.reiko.cars.custom.PartText.rpm(rpm) + " rpm"),
                 net.minecraft.network.chat.Component.literal(Math.round(power) + " hp").withColor(0x7FB4F2),
-                net.minecraft.network.chat.Component.literal(Math.round(torque) + " Nm").withColor(0xF08E63)), mouseX, mouseY);
+                net.minecraft.network.chat.Component.literal(Math.round(torque) + " Nm").withColor(0xF08E63)));
+        float knock = knock(run, rpm);
+        if (knock > 0.0F) {
+            lines.add(net.minecraft.network.chat.Component.translatable("gui.reikocars.dyno.knock_at", Math.round(knock * 100.0F)).withColor(knock > 1.0F ? 0xFF5A4A : 0x98A1AD));
+        }
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 
     /** With a ring of the background round it, to stand clear of the line. */

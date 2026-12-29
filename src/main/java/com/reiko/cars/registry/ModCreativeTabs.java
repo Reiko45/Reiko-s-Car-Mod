@@ -162,6 +162,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.HOP_STICK.get());
                 output.accept(ModItems.LATHE.get());
                 output.accept(ModItems.MILLING_MACHINE.get());
+                output.accept(ModItems.GEAR_CUTTER.get());
+                output.accept(ModItems.TUNING_LAPTOP.get());
+                output.accept(ModItems.PLUG_IN_HARNESS.get());
                 output.accept(ModItems.SEWING_MACHINE.get());
                 for (com.reiko.cars.interior.Upholstery cover : com.reiko.cars.interior.Upholstery.SAMPLES) {
                     output.accept(com.reiko.cars.interior.UpholsteryItem.roll(cover, 1));
@@ -217,6 +220,7 @@ public final class ModCreativeTabs {
                 Examples.duty().forEach(each -> output.accept(each.stack()));
                 Examples.electric().forEach(each -> output.accept(each.stack()));
                 Examples.homes().forEach(each -> output.accept(each.stack()));
+                Examples.geared().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

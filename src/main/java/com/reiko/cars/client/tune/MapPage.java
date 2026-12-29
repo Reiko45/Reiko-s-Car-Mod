@@ -108,7 +108,7 @@ final class MapPage extends TuningScreen.Page {
 
     /** How dangerous, or how careful, a cell is against the factory's: orange and blue, more of either the further it is. */
     private int color(int steps) {
-        float far = Mth.clamp((spark ? steps : -steps) / Math.max(4.0F, 0.8F * screen.part().stat("trims")), -1.0F, 1.0F);
+        float far = Mth.clamp((spark ? steps : -steps) / 10.0F, -1.0F, 1.0F);
         int to = far > 0.0F ? 0xC25E1C : 0x2C67B4;
         return 0xFF000000 | net.minecraft.util.FastColor.ARGB32.lerp(0.12F * Math.signum(Math.abs(far)) + 0.88F * Math.abs(far), 0xFF232C38, 0xFF000000 | to) & 0xFFFFFF;
     }
