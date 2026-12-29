@@ -162,6 +162,19 @@ ADVANCEMENTS = [
     ('order_up', 'some_assembly', 'reikocars:counter_awning', 'Order Up', 'Open a food truck, with something on its menu', 'food_truck', 0, 'task', 0),
     ('first_dollar', 'order_up', 'reikocars:burger', 'The First Dollar', 'Sell something from your food truck, to a player or a villager', 'first_sale', 0, 'goal', 0),
 
+    # On the farm
+    ('built_tractor', 'built_not_bought', 'reikocars:utility_tractor_frame', 'Farm Strong', 'Build a custom tractor or a combine from the frame up', 'built_tractor', 0, 'goal', 0),
+    ('field_work', 'some_assembly', 'reikocars:farm_tool_disc', 'Field Day', 'Hitch a tool to a tractor, let it down and work a field with it', 'field_work', 0, 'task', 0),
+    ('plowed_up', 'field_work', 'minecraft:friend_pottery_sherd', 'What Turned Up', 'Plow up something that somebody lost a long time ago', 'plowed_up', 0, 'task', 0),
+    ('nine_wide', 'field_work', 'reikocars:farm_imp_wings', 'Wingspan', 'Work nine blocks at once', 'nine_wide', 0, 'goal', 0),
+    ('baled', 'field_work', 'reikocars:meadow_bale', 'Make Hay', 'Tie up a bale with a Square Baler', 'baled', 0, 'task', 0),
+    ('round_bale', 'baled', 'reikocars:round_hay_bale', 'On a Roll', 'Roll up a round bale', 'round_bale', 0, 'task', 0),
+    ('harvested', 'built_tractor', 'reikocars:farm_header_grain', 'Bring It In', 'Harvest a crop with a combine', 'harvested', 0, 'goal', 0),
+    ('unloaded', 'harvested', 'reikocars:farm_auger_long', 'Pouring It On', "Empty a combine's grain tank through its auger", 'unloaded', 0, 'task', 0),
+    ('mowed_lawn', 'some_assembly', 'reikocars:grass_clippings', 'Get Off My Lawn', 'Mow grass with a deck under a tractor', 'mowed_lawn', 0, 'task', 0),
+    ('striped_lawn', 'mowed_lawn', 'reikocars:farm_deck_stripe', 'Earning Your Stripes', 'Mow 100 blocks of lawn in stripes without lifting the deck', 'striped_lawn', 0, 'goal', 0),
+    ('loader', 'some_assembly', 'reikocars:farm_loader', 'Heavy Bucket', 'Dig something up with a Front Loader', 'loader', 0, 'task', 0),
+
     # Bodywork by hand
     ('panel_beater', 'root', 'reikocars:body_hammer', 'Panel Beater', 'Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint', 'bodywork', 0,
      'task', 0),

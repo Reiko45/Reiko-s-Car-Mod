@@ -120,6 +120,13 @@ def main():
             filt = (e.wide * 0.6, 1.4, -e.half - 0.2)
         put(id, plugs=ps, coils=[((x * 0.8, y + 1.1, z + 0.9), None) for x, y, z in e.plugs], filter=filt, filler=(e.wide + 0.1, 3.7, e.half * 0.55), dipstick=(e.wide + 0.1, 2.3, e.half * 0.75),
             drain=(0.0, 0.1, 0.4))
+    # A tractor's own two (farm_wheels.py): a V-twin with its plugs up in its heads, and two cylinders lying down with theirs in front.
+    s, c = math.sin(math.radians(50)), math.cos(math.radians(50))
+    ps = [((q * 6.1 * s, 2.0 + 4.1 * c, -1.1), (q * s, c, 0.0)) for q in (-1, 1)]
+    put("farm_engine_twin", plugs=ps, coils=[((q * 1.8, 5.2, -1.6), None) for q in (-1, 1)], belt=(0.0, 2.3, -2.95, 1.6), filter=(-3.8, 1.2, 0.8), filler=(1.0, 2.6, 2.3), dipstick=(3.2, 4.4, 1.6),
+        drain=(0.0, 0.0, 1.0))
+    put("farm_engine_popper", plugs=[((q * 1.3, 5.2, -4.4), (0.0, 1.0, 0.0)) for q in (-1, 1)], coils=[((q * 0.6, 6.1, 0.2), None) for q in (-1, 1)], belt=(3.3, 2.8, 0.0, 2.0), filter=(2.6, 1.2, -2.6),
+        filler=(1.6, 6.4, 2.6), dipstick=(-1.6, 5.4, 2.8), drain=(0.0, 0.0, 2.4))
     lines = ",\n".join('"%s": %s' % (k, json.dumps(v)) for k, v in engines.items())
     open(OUT, "w").write("{\n" + lines + "\n}\n")
     print(len(engines), "engines")

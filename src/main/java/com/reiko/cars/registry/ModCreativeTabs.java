@@ -226,7 +226,9 @@ public final class ModCreativeTabs {
                 Examples.duty().forEach(each -> output.accept(each.stack()));
                 Examples.electric().forEach(each -> output.accept(each.stack()));
                 Examples.homes().forEach(each -> output.accept(each.stack()));
+                Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
+                ExampleTrailers.TOOLS.forEach(tool -> output.accept(tool.stack()));
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);
                 for (com.reiko.cars.custom.Wrecks.Kind kind : com.reiko.cars.custom.Wrecks.Kind.values()) {

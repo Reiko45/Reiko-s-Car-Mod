@@ -117,7 +117,7 @@ public final class CustomCarGameTests {
                 }
                 check(helper, car.build().equals(asItems), type.id() + " is what was built");
                 check(helper, car.stats().problems.isEmpty() && car.canRun(), type.id() + " runs: " + car.stats().problems);
-                check(helper, car.seatCount() >= (type.isBike() ? 1 : 2), type.id() + " has seats");
+                check(helper, car.seatCount() >= (type.isBike() || type.isFarmFrame() ? 1 : 2), type.id() + " has seats");
                 // And off again, down to the frame.
                 for (int round = 0; round < 12 && !car.build().isEmpty(); round++) {
                     for (PartSlot slot : List.copyOf(car.build().slots())) {
@@ -191,7 +191,7 @@ public final class CustomCarGameTests {
                     .formatted(type.id(), stats.letter(), stats.score, stats.horsepower, stats.wheelPower, stats.mass, stats.topSpeed, stats.acceleration,
                             stats.braking, stats.turnRate, stats.grip, stats.heat, stats.tank, stats.fuelPerBlock, stats.storageRows, stats.carry, stats.towBall);
             com.mojang.logging.LogUtils.getLogger().info(line);
-            check(helper, stats.topSpeed > 0.5 && stats.topSpeed <= BuildStats.FASTEST && stats.acceleration > 0.004 && stats.braking > 0.015
+            check(helper, stats.topSpeed > (type.isFarmFrame() ? 0.3 : 0.5) && stats.acceleration > (type.isFarmFrame() ? 0.0015 : 0.004) && stats.topSpeed <= BuildStats.FASTEST && stats.braking > 0.015
                     && stats.turnRate > 1.5 && stats.heat < 1.15 && stats.tank / stats.fuelPerBlock > 1000.0, line);
         }
         Build sedan = Examples.of(CarType.MIDSIZE_FRAME);

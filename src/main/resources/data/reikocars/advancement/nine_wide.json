@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:field_work",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_imp_wings"
+    },
+    "title": {
+      "translate": "advancements.reikocars.nine_wide.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.nine_wide.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "nine_wide": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "nine_wide"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nine_wide"
+    ]
+  ]
+}

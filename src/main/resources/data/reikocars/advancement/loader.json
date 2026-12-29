@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_loader"
+    },
+    "title": {
+      "translate": "advancements.reikocars.loader.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.loader.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "loader": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "loader"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "loader"
+    ]
+  ]
+}

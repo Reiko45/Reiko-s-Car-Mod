@@ -183,7 +183,8 @@ public final class BuildStats {
                 + (Math.min(Math.max(gearbox, power), power + hybrid.assist * hybrid.belted) - power) * (1.0 - loss) : Math.min(Math.max(gearbox, power), power + hybrid.assist) * (1.0 - loss);
 
         // ---- weight and shape ----
-        this.mass = frame.mass + sums.mass + 75.0;
+        // (What goes on a garden tractor is a small one of its sort.)
+        this.mass = frame.mass + sums.mass * (frame.type == com.reiko.cars.car.CarType.GARDEN_TRACTOR_FRAME ? 0.35 : 1.0) + 75.0;
         double bluff = frame.width / 13.0 * frame.roof / 28.8;
         double open = (build.has(PartSlot.FRONT_END) ? 0.0 : 0.08) + (build.has(PartSlot.HOOD) ? 0.0 : 0.02) + (build.has(PartSlot.WINDSHIELD) ? 0.0 : 0.05)
                 + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)

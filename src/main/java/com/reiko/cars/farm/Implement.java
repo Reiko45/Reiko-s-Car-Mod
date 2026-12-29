@@ -421,7 +421,7 @@ public final class Implement {
                 ItemStack fence = nextPost();
                 if (fence.isEmpty()) {
                     tell(driver(), Component.translatable("farm.reikocars.no_posts"));
-                } else if (ground != null && soil.post(ground, fence)) {
+                } else if (ground != null && soil.post(ground, fence, one -> one == trailer || one == trailer.tractor())) {
                     if (!driver().getAbilities().instabuild) {
                         fence.shrink(1);
                     }

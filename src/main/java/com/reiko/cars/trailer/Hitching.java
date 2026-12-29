@@ -216,6 +216,9 @@ public final class Hitching {
     private static void unhitch(ServerPlayer player, CarEntity car) {
         TrailerEntity hitched = car.trailer();
         hitched.stopRiding();
+        if (hitched instanceof com.reiko.cars.custom.CustomTrailer custom && custom.trailerType().isImplement()) {
+            custom.implement().unhitched();
+        }
         clank(car, 0.8F);
         player.displayClientMessage(Component.translatable("trailer.reikocars.unhitched", hitched.getDisplayName()), true);
     }

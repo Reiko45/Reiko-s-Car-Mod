@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:baled",
+  "display": {
+    "icon": {
+      "id": "reikocars:round_hay_bale"
+    },
+    "title": {
+      "translate": "advancements.reikocars.round_bale.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.round_bale.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "round_bale": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "round_bale"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "round_bale"
+    ]
+  ]
+}

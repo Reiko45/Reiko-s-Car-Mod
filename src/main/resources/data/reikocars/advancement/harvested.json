@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_tractor",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_header_grain"
+    },
+    "title": {
+      "translate": "advancements.reikocars.harvested.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.harvested.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "harvested": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "harvested"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "harvested"
+    ]
+  ]
+}

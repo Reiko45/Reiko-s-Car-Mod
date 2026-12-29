@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:field_work",
+  "display": {
+    "icon": {
+      "id": "reikocars:meadow_bale"
+    },
+    "title": {
+      "translate": "advancements.reikocars.baled.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.baled.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "baled": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "baled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "baled"
+    ]
+  ]
+}

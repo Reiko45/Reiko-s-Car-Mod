@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:field_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:friend_pottery_sherd"
+    },
+    "title": {
+      "translate": "advancements.reikocars.plowed_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.plowed_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "plowed_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "plowed_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "plowed_up"
+    ]
+  ]
+}

@@ -34,6 +34,11 @@ public final class Examples {
     private static final String ORDINARY_BIKE = "fork_telescopic clamps_steel swingarm_twin_shock engine_parallel_twin gearbox_5 intake_airbox ignition_cdi stator_stock pipes_stock "
             + "chain_steel sprocket_standard rim_bike_wire tire_bike_street brake_bike_disc pegs_mid kickstand_side battery_bike pump_petcock";
 
+    /** What tractors have in common: it's the frame that says how much of it there is. */
+    private static final String ORDINARY_TRACTOR = "farm_axle_wide farm_final_plain farm_steer_drag farm_brake_band farm_drive_two farm_gearbox_crash farm_diff_open farm_tank_dash "
+            + "engine_diesel_i4 intake_stock alternator_stock radiator_standard battery_standard pump_mechanical farm_exhaust_stack farm_rim_disc farm_tire_lug farm_seat_spring farm_dash_vintage "
+            + "wheel_standard farm_tail_lamps";
+
     private static final Map<CarType, Build> BUILDS = new EnumMap<>(CarType.class);
     private static final Map<CarType, Integer> COLORS = new EnumMap<>(CarType.class);
     private static final List<Wild> WILD = new ArrayList<>();
@@ -44,6 +49,7 @@ public final class Examples {
     private static final List<Wild> DUTY = new ArrayList<>();
     private static final List<Wild> ELECTRIC = new ArrayList<>();
     private static final List<Wild> HOMES = new ArrayList<>();
+    private static final List<Wild> FARM = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -116,6 +122,30 @@ public final class Examples {
                 + "suspension_hydraulic pumps_show front_boulevard grille_tooth lights_quad bumper_front_bullet hood_peaked fenders_skirted door_two_tone windshield_clear roof_vinyl "
                 + "rear_notchback taillights_triple bumper_rear_continental mirror_chrome rim_wire_gold tire_thin_white seat_tuck wheel_chain dash_wood shifter_column "
                 + "charm_beads ornament_lady trim=velvet/buttons/7A1230/7A1230/E0B050");
+        add(CarType.GARDEN_TRACTOR_FRAME, 0xD9A21B, "farm_engine_twin ignition_coils farm_gearbox_hydro farm_nose_square farm_hood_square farm_lamps_grille farm_exhaust_low farm_fenders_flat "
+                + "farm_tire_turf farm_deck_stripe farm_bagger_twin wheel_sport farm_hitch_drawbar farm_rim_disc#F2F0E6");
+        add(CarType.ROW_CROP_FRAME, 0xB03A2E, "farm_engine_popper ignition_coils farm_axle_tight farm_nose_vintage farm_hood_vintage farm_lamps_round farm_fenders_shell farm_seat_pan farm_rim_spoke#E3B23C "
+                + "front:farm_tire_rib farm_hitch_drawbar wheel_wood");
+        add(CarType.UTILITY_TRACTOR_FRAME, 0x2F6FB0, "farm_axle_drive farm_drive_four farm_brake_wet farm_nose_square farm_hood_square farm_lamps_grille farm_exhaust_can farm_fenders_flat farm_roof_canopy "
+                + "farm_hitch_three_point farm_loader farm_mirrors_round farm_tail_triangle farm_rim_disc#F2F0E6 radiator_large farm_steer_ram");
+        add(CarType.FIELD_TRACTOR_FRAME, 0x3E8E41, "engine_diesel_i6 farm_axle_sprung farm_final_planetary farm_steer_ram farm_brake_wet farm_drive_four farm_gearbox_powershift farm_diff_lock farm_tank_saddle "
+                + "radiator_large turbo_single farm_nose_modern farm_hood_modern farm_sides_panels farm_lamps_led farm_exhaust_chrome farm_fenders_full farm_roof_cab_round farm_glass_cab farm_door_glass "
+                + "farm_seat_air farm_dash_modern farm_mirrors_long farm_weights_suitcase farm_worklights farm_guidance farm_hitch_quick farm_rim_dual#E3B23C front:farm_rim_cast farm_tire_deep");
+        add(CarType.COMBINE_FRAME, 0xC0392B, "engine_big_six farm_axle_combine farm_final_combine farm_steer_ram farm_brake_wet farm_gearbox_hydro farm_tank_saddle radiator_large farm_hood_square "
+                + "farm_exhaust_can farm_sides_panels farm_lamps_led farm_roof_cab_round farm_glass_cab farm_door_glass farm_seat_air farm_dash_modern farm_mirrors_long farm_beacon "
+                + "farm_header_grain farm_thresher_drum farm_bin_tall farm_auger_long farm_straw_chute farm_rim_disc#E3B23C farm_guidance");
+        farm("hay_tractor", CarType.UTILITY_TRACTOR_FRAME, 0xD9682B, "farm_nose_vintage farm_hood_louvered farm_lamps_round farm_exhaust_stack farm_fenders_shell farm_roof_umbrella#F2E2BE farm_seat_pan "
+                + "farm_hitch_three_point farm_rim_spoke#F2E2BE front:farm_tire_rib farm_drive_two wheel_wood farm_mirrors_round farm_weights_block");
+        farm("puller", CarType.FIELD_TRACTOR_FRAME, Paint.of(0x5A1FA0, PaintFinish.CANDY, null), "engine_big_six turbo_twin farm_final_planetary farm_brake_wet farm_steer_ram farm_gearbox_powershift "
+                + "farm_diff_lock radiator_race farm_nose_open farm_hood_louvered farm_sides_screen farm_lamps_led farm_exhaust_pulling farm_fenders_shell farm_roof_rollbar farm_seat_air "
+                + "farm_weights_suitcase farm_hitch_drawbar farm_rim_cast#D4D8DE farm_tire_wide front:farm_tire_rib wheel_sport ornament_ram");
+        farm("snow_tractor", CarType.GARDEN_TRACTOR_FRAME, 0xC23B22, "farm_engine_twin ignition_coils farm_gearbox_hydro farm_nose_open farm_hood_louvered farm_lamps_led farm_exhaust_low farm_fenders_flat "
+                + "farm_roof_cab farm_glass_cab farm_door_glass farm_blower farm_beacon farm_tire_lug");
+        farm("yard_tractor", CarType.GARDEN_TRACTOR_FRAME, 0x3A7D34, "farm_engine_twin ignition_coils farm_gearbox_hydro farm_nose_modern farm_hood_modern farm_lamps_led farm_exhaust_low farm_fenders_shell "
+                + "farm_roof_canopy farm_deck_mulch farm_loader farm_tire_turf farm_seat_spring farm_hitch_three_point farm_rim_disc#F2C230");
+        farm("corn_combine", CarType.COMBINE_FRAME, 0xE0B020, "engine_big_six farm_axle_combine farm_final_combine farm_steer_ram farm_brake_wet farm_gearbox_hydro farm_tank_saddle radiator_large "
+                + "farm_hood_louvered farm_exhaust_stack farm_sides_screen farm_lamps_grille farm_roof_cab farm_glass_cab farm_door_half farm_mirrors_round farm_worklights "
+                + "farm_header_corn farm_thresher_rotor farm_bin_standard farm_auger_short farm_straw_chopper farm_rim_cast#24262B farm_tire_wide front:farm_tire_deep");
         rod("deuce_coupe", CarType.HIGHBOY_FRAME, 0xF2B51D, "engine_flathead intake_triple radiator_large transmission_auto3 exhaust_lakes diff_quick_change suspension_dropped front_deuce "
                 + "grille_deuce lights_bullet bumper_front_nerf hood_center fenders_sides door_plain windshield_clear roof_hard rear_coupe taillights_teardrop bumper_rear_nerf "
                 + "mirror_peep rim_wire_thirties#B3261E tire_thin_white seat_tuck wheel_banjo dash_engine_turned shifter_eight gauges_brass charm_dice ornament_rocket "
@@ -316,6 +346,19 @@ public final class Examples {
         HOMES.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
     }
 
+    private static void farm(String id, CarType type, int color, String parts) {
+        FARM.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    /** More tractors and combines: for hay, for snow, for show and for corn. */
+    public static List<Wild> farm() {
+        return List.copyOf(FARM);
+    }
+
+    public static Wild farm(String id) {
+        return FARM.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
     /** Vans, trucks and buses to live in, or to sell lunch out of. */
     public static List<Wild> homes() {
         return List.copyOf(HOMES);
@@ -408,6 +451,7 @@ public final class Examples {
         // (One with a color of its own has it after a #.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
+        List<CustomPart> front = new ArrayList<>(); // (what only the front wheels have, after a "front:")
         Upholstery cover = null;
         int chop = 0;
         for (String name : parts.split(" ")) {
@@ -420,6 +464,10 @@ public final class Examples {
                 chop = Integer.parseInt(name.substring(5));
                 continue;
             }
+            if (name.startsWith("front:")) {
+                front.add(CustomParts.get(name.substring(6)));
+                continue;
+            }
             String[] id = name.split("#");
             own.add(CustomParts.get(id[0]));
             if (id.length > 1) {
@@ -427,8 +475,8 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
-        for (CustomPart part : parts(frame.bike ? ORDINARY_BIKE : ORDINARY)) {
-            if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork())) {
+        for (CustomPart part : parts(frame.bike ? ORDINARY_BIKE : frame.farm ? ORDINARY_TRACTOR : ORDINARY)) {
+            if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork() && isFrontAxle(other) == isFrontAxle(part))) {
                 all.add(part);
             }
         }
@@ -451,6 +499,13 @@ public final class Examples {
                 }
             }
         }
+        for (CustomPart part : front) {
+            for (PartSlot slot : PartSlot.of(part.kind())) {
+                if (slot.corner() < 2 && frame.takes(slot, part)) {
+                    build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)));
+                }
+            }
+        }
         // Tracks go where the wheels would.
         Build wheels = Build.of(build);
         for (int corner = 0; corner < 4; corner++) {
@@ -461,6 +516,10 @@ public final class Examples {
         }
         Build made = Build.of(build);
         return chop == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop), 0L, 0L));
+    }
+
+    private static boolean isFrontAxle(CustomPart part) {
+        return part.id().startsWith("farm_axle_");
     }
 
     private static List<CustomPart> parts(String ids) {

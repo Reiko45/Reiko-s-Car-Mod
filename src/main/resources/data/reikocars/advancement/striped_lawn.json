@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:mowed_lawn",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_deck_stripe"
+    },
+    "title": {
+      "translate": "advancements.reikocars.striped_lawn.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.striped_lawn.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "striped_lawn": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "striped_lawn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "striped_lawn"
+    ]
+  ]
+}

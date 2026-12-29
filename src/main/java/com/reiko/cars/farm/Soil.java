@@ -376,15 +376,15 @@ final class Soil {
         return stack.getItem() instanceof BlockItem item && (item.getBlock().defaultBlockState().is(BlockTags.FENCES) || item.getBlock().defaultBlockState().is(BlockTags.WALLS));
     }
 
-    /** Drives a post of {@code fence} in on top of {@code ground}, joined to what's beside it. */
-    boolean post(BlockPos ground, ItemStack fence) {
+    /** Drives a post of {@code fence} in on top of {@code ground}, joined to what's beside it. Only what's {@code driving} it isn't in its own way. */
+    boolean post(BlockPos ground, ItemStack fence, java.util.function.Predicate<net.minecraft.world.entity.Entity> driving) {
         BlockPos above = ground.above();
         BlockState there = level.getBlockState(above);
         if (!(fence.getItem() instanceof BlockItem item) || !there.isAir() && !clears(above) || !level.getBlockState(above).isAir() || !allowed(above, level.getBlockState(above))) {
             return false;
         }
         BlockState post = item.getBlock().defaultBlockState();
-        if (!level.isUnobstructed(post, above, net.minecraft.world.phys.shapes.CollisionContext.empty())) {
+        if (!level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(above), one -> one.isAlive() && one.blocksBuilding && !driving.test(one)).isEmpty()) {
             return false;
         }
         level.setBlock(above, Block.updateFromNeighbourShapes(post, level, above), Block.UPDATE_ALL);

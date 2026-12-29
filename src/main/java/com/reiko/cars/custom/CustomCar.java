@@ -486,6 +486,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                     log().built(builder);
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
                     switch (carType()) {
+                        case GARDEN_TRACTOR_FRAME, ROW_CROP_FRAME, UTILITY_TRACTOR_FRAME, FIELD_TRACTOR_FRAME, COMBINE_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_tractor");
                         case HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_rod");
                         default -> {
                             if (carType().isBike()) {
