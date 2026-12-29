@@ -3148,6 +3148,7 @@ public final class DevShowcase {
             player.serverLevel().setDayTime(5000);
             player.getInventory().clearContent();
         }));
+        at(12, mc -> mc.options.hideGui = true);
         int time = 20;
         for (String what : only) {
             time = switch (what) {
@@ -3251,7 +3252,7 @@ public final class DevShowcase {
         for (int i = 0; i < READY_MADE.length; i += 2) {
             int from = i;
             double x = Math.min(i + 0.5, READY_MADE.length - 1) * 5 + 0.5;
-            at(step, mc -> aim(mc, x, -59.0, 121.6, 0.9, 2.3, 4.4));
+            at(step, mc -> aim(mc, x, -59.3, 121.6, 0.3, 1.9, 3.3));
             at(step + 14, mc -> shot(mc, "hoods_" + String.format("%02d", from / 2 + 1)));
             step += 15;
         }
@@ -3303,18 +3304,18 @@ public final class DevShowcase {
         }));
         at(t + 5, mc -> aim(mc, 0.5, -59.3, 181.5, 0.0, 1.6, 7.0));
         at(t + 25, mc -> shot(mc, "restomod_01"));
-        at(t + 26, mc -> aim(mc, -4.0, -59.0, 181.4, 1.2, 1.9, 3.6));
+        at(t + 26, mc -> aim(mc, -4.0, -59.2, 181.6, 0.7, 1.7, 2.1));
         at(t + 40, mc -> shot(mc, "restomod_02_v8_sedan"));
-        at(t + 41, mc -> aim(mc, 0.5, -59.0, 180.5, 3.4, 0.4, 4.6));
+        at(t + 41, mc -> aim(mc, 0.7, -59.0, 180.7, 2.3, 0.3, 3.4));
         at(t + 55, mc -> shot(mc, "restomod_03_minivan"));
-        at(t + 56, mc -> aim(mc, 5.0, -59.2, 181.0, 2.6, 1.0, 4.0));
+        at(t + 56, mc -> aim(mc, 5.0, -59.3, 181.2, 1.7, 0.9, 2.9));
         at(t + 70, mc -> shot(mc, "restomod_04_muscle"));
         at(t + 71, mc -> aim(mc, 15.5, -59.3, 181.5, 0.0, 1.6, 7.0));
         at(t + 85, mc -> shot(mc, "restomod_05"));
-        at(t + 86, mc -> aim(mc, 15.5, -59.2, 181.0, 2.6, 1.3, 3.8));
+        at(t + 86, mc -> aim(mc, 15.5, -59.4, 181.2, 1.9, 1.2, 2.6));
         at(t + 100, mc -> shot(mc, "restomod_06_bare"));
         at(t + 101, mc -> server(mc, player -> lifts[0].press(player)));
-        at(t + 102, mc -> aim(mc, 30.5, -58.3, 180.5, 4.4, -0.4, 4.6));
+        at(t + 102, mc -> aim(mc, 30.8, -57.6, 180.9, 1.4, -1.4, 2.4));
         at(t + 200, mc -> shot(mc, "restomod_07_lift"));
         return t + 201;
     }
