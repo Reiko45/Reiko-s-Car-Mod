@@ -44,6 +44,7 @@ final class WeldingShowcase {
 
     private static final List<Shape> SHAPES = List.of(
             new Shape("plain", CarType.MIDSIZE_FRAME, 0x2A5CAA, 0, 0, null),
+            new Shape("plain_sport", CarType.SPORT_FRAME, 0xF2B21B, 0, 0, null),
             new Shape("chop_mid", CarType.MIDSIZE_FRAME, 0x2A5CAA, 5, 0, null),
             new Shape("chop_rod", CarType.HOT_ROD_FRAME, 0xA31D22, 4, 0, null),
             new Shape("chop_truck", CarType.PICKUP_FRAME, 0x3F6B57, 5, 0, null),
@@ -71,7 +72,7 @@ final class WeldingShowcase {
             changed(OPEN, only);
         }
         if (only.contains("riders")) {
-            riders();
+            riders(only);
         }
         if (only.contains("tools")) {
             tools();
@@ -334,9 +335,12 @@ final class WeldingShowcase {
     }
 
     /** Someone at the wheel under a lowered roof, from outside and through their own eyes. */
-    private static void riders() {
+    private static void riders(List<String> only) {
         int t = 20;
-        for (String name : List.of("plain", "chop_mid", "chop_rod", "chop_truck", "chop_sport")) {
+        for (String name : List.of("plain", "chop_mid", "chop_rod", "chop_truck", "chop_sport", "plain_sport", "chop_van")) {
+            if (only.size() > 1 && !only.contains(name)) {
+                continue;
+            }
             Shape shape = SHAPES.stream().filter(one -> one.name.equals(name)).findFirst().orElseThrow();
             double x = t;
             at(t, mc -> {
@@ -358,7 +362,7 @@ final class WeldingShowcase {
                     mc.player.setXRot(6.0F);
                 });
                 String view = List.of("side", "front", "own").get(i);
-                at(t + 18 + i * 8, mc -> shot(mc, "weld_rider_" + name + "_" + view));
+                at(t + 19 + i * 8, mc -> shot(mc, "weld_rider_" + name + "_" + view));
             }
             t += 40;
         }

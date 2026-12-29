@@ -310,8 +310,16 @@ public final class DriverControls {
         float partialTick = event.getPartialTick();
         float nose = car.stance().nose(partialTick);
         float side = car.stance().side(partialTick);
-        nose += car.laidBack(car.getPassengers().indexOf(rider)) * Mth.DEG_TO_RAD; // (nose up and lying back are the same way over)
-        if (nose == 0.0F && side == 0.0F) {
+        int seat = car.getPassengers().indexOf(rider);
+        float back = car.laidBack(seat);
+        float room = car.elbowRoom(seat);
+        if (Math.abs(room) < 1.0F && event.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> model) {
+            (room > 0.0F ? model.leftArm : model.rightArm).xScale = Math.abs(room); // or it'd stick out through the door
+        }
+        if (back > 0.0F && event.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> model) {
+            model.leftLeg.yScale = model.rightLeg.yScale = car.legRoom(seat); // or their feet would be in the engine
+        }
+        if (nose == 0.0F && side == 0.0F && back == 0.0F) {
             return;
         }
         PoseStack pose = event.getPoseStack();
@@ -321,8 +329,36 @@ public final class DriverControls {
         float eyes = rider.getEyeHeight();
         pose.translate(0.0F, eyes, 0.0F);
         pose.mulPose(new org.joml.Quaternionf().rotateY(turn).rotateX(nose).rotateZ(side).rotateY(-turn));
+        if (back > 0.0F) { // lying back, about their neck, with their chin on their chest
+            float neck = CustomCar.TO_NECK;
+            pose.translate(0.0F, -neck, 0.0F);
+            pose.mulPose(new org.joml.Quaternionf().rotateY(turn).rotateX(back * Mth.DEG_TO_RAD).rotateY(-turn));
+            pose.translate(0.0F, neck, 0.0F);
+            float nod = Mth.clamp(back, 0.0F, Math.max(0.0F, 80.0F - rider.getXRot()));
+            NODDING.put(rider.getId(), new float[] {rider.getXRot(), rider.xRotO});
+            rider.setXRot(rider.getXRot() + nod);
+            rider.xRotO += nod;
+        }
         pose.translate(0.0F, -eyes, 0.0F);
         tipped.add(rider.getId());
+    }
+
+    /** How far up or down the ones being drawn lying back were really looking, now and a tick ago. */
+    private static final java.util.Map<Integer, float[]> NODDING = new java.util.HashMap<>();
+
+    /** Puts back what {@link #tipRider} changed on them. */
+    public static void untip(RenderLivingEvent.Post<?, ?> event, LivingEntity rider) {
+        if (rider.getVehicle() instanceof CustomCar && event.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> model) {
+            model.leftArm.xScale = 1.0F;
+            model.rightArm.xScale = 1.0F;
+            model.leftLeg.yScale = 1.0F;
+            model.rightLeg.yScale = 1.0F;
+        }
+        float[] was = NODDING.remove(rider.getId());
+        if (was != null) {
+            rider.setXRot(was[0]);
+            rider.xRotO = was[1];
+        }
     }
 
     /** In first person, the view tips with the car, most of the way. */

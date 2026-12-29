@@ -704,6 +704,40 @@ public class CustomCar extends CarEntity implements Workpiece {
     /** How far a seated player's eyes are above their hips, in pixels. */
     private static final float EYES = Bodywork.EYES;
 
+    /**
+     * How much of the thickness of their outside arm there's room for between whoever's in seat {@code index} and the door, all of it being 1;
+     * less than nothing if that's their right arm.
+     */
+    public float elbowRoom(int index) {
+        List<float[]> seats = frame().seats;
+        float x = seats.isEmpty() ? 0.0F : seats.get(Mth.clamp(index, 0, seats.size() - 1))[0];
+        // A player's drawn at 15/16 of the size they're made; their arms start 5 pixels out, and are 3 more across from there.
+        float room = Mth.clamp(((frame().width - 0.6F - Math.abs(x)) / 0.9375F - 5.0F) / 3.0F, 0.3F, 1.0F);
+        return x == 0.0F ? 1.0F : x < 0.0F ? room : -room;
+    }
+
+    /** How much of the length of their legs there's room for ahead of whoever's in seat {@code index}, all of it being 1: under a low roof they slide forward. */
+    public float legRoom(int index) {
+        float back = laidBack(index);
+        if (back == 0.0F) {
+            return 1.0F;
+        }
+        List<float[]> seats = frame().seats;
+        float hips = seats.get(Mth.clamp(index, 0, seats.size() - 1))[2];
+        float ahead = frame().cowl + 1.0F;
+        for (float[] seat : seats) {
+            if (seat[2] < hips - 1.0F) {
+                ahead = Math.max(ahead, seat[2] + 3.0F); // (the back of the seat in front)
+            }
+        }
+        // Sitting, their legs point 9 degrees down and 18 out; they're 11.25 pixels long, and lie back with the rest of them.
+        float reach = 11.25F * Mth.cos((back - 9.0F) * Mth.DEG_TO_RAD) * 0.95F;
+        return Mth.clamp((hips - ahead) / reach, 0.4F, 1.0F);
+    }
+
+    /** How far under a seated player's eyes their neck is, in blocks: that's what they lie back from, with their head level. */
+    public static final float TO_NECK = (Bodywork.EYES - Bodywork.NECK) / 16.0F;
+
     /** How far back whoever's in seat {@code index} is lying, in degrees: only under a roof that's been lowered. */
     public float laidBack(int index) {
         List<float[]> seats = frame().seats;
@@ -723,7 +757,8 @@ public class CustomCar extends CarEntity implements Workpiece {
         float[] hips = seats.get(Mth.clamp(index, 0, seats.size() - 1));
         // Their eyes go where the car leaning over puts them, as they do the looking out; they're drawn leaning from there.
         float back = laidBack(index) * Mth.DEG_TO_RAD;
-        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + EYES * Mth.cos(back), hips[2] + EYES * Mth.sin(back), 1.0F);
+        float neck = Bodywork.NECK;
+        Vec3 at = stance().move(hips[0], hips[1] + layout().rise(hips[2]) + neck * Mth.cos(back) + EYES - neck, hips[2] + neck * Mth.sin(back), 1.0F);
         // A seated player hangs 1.65 pixels below where they're attached.
         Vec3 seat = new Vec3(-at.x / 16.0, (at.y - EYES - 1.65) / 16.0, -at.z / 16.0);
         return ride != null && ride.isRiding() ? ride.move(seat.add(0.0, EYES / 16.0, 0.0)).subtract(0.0, EYES / 16.0, 0.0) : seat;

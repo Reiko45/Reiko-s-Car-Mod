@@ -267,27 +267,33 @@ final class Bodywork {
         return out.toArray(float[][]::new);
     }
 
-    /** How high a seated player's eyes and the top of their head are over their hips, in pixels. */
+    /** How high a seated player's eyes, the top of their head and their neck are over their hips, in pixels. */
     static final float EYES = 16.3F;
     private static final float HEAD = 20.3F;
+    static final float NECK = 12.7F;
 
     /**
      * How someone fits under a roof that's lower than it was: how far their seat's sunk into the floor, how far it's slid forward,
-     * and for what that doesn't do, how many degrees it's laid back.
+     * and for what that doesn't do, how many degrees it's laid back. (Their head stays level.)
      */
-    private static float[] slouch(FrameKind kind, int chop, float hips) {
-        float need = chop - (kind.roof - hips - HEAD);
+    private static float[] slouch(FrameKind kind, int chop, float[] hips) {
+        float need = chop - (kind.roof - hips[1] - HEAD);
         if (chop == 0 || need <= 0.0F) {
             return new float[3];
         }
-        float sink = Math.clamp(hips - kind.floor - 1.4F, 0.0F, need * 0.45F);
-        double lean = Math.acos(1.0 - (need - sink) / HEAD);
-        return new float[] {sink, Math.min(2.5F, HEAD * 0.4F * (float) Math.sin(lean)), (float) Math.toDegrees(lean)};
+        float sink = Math.clamp(hips[1] - kind.floor - 1.4F, 0.0F, need * 0.45F);
+        double lean = Math.acos(1.0 - (need - sink) / NECK);
+        // Far enough forward for the back of their head to miss the back window; but not over the wheel, or the row in front.
+        float back = NECK * (float) Math.sin(lean);
+        float over = hips[2] + back + 5.0F - kind.bulkhead;
+        boolean behind = kind.seats.stream().anyMatch(seat -> seat[2] < hips[2] - 1.0F);
+        float slide = Math.clamp(over, Math.min(2.5F, back * 0.6F), behind ? 3.0F : 6.0F);
+        return new float[] {sink, slide, (float) Math.toDegrees(lean)};
     }
 
     /** Someone's hips on one of the frames, {@code at}, where they are now: x, y, z, and how far they're laid back, in degrees. */
     private float[] seat(boolean ahead, float[] at) {
-        float[] slouch = slouch(ahead ? front : rear, ahead ? form.chop() : form.rearChop(), at[1]);
+        float[] slouch = slouch(ahead ? front : rear, ahead ? form.chop() : form.rearChop(), at);
         float[] out = {at[0], at[1], at[2], 0.0F};
         bend(ahead, out);
         out[1] -= slouch[0];
@@ -464,7 +470,7 @@ final class Bodywork {
             for (Piece piece : side ? ahead : behind) {
                 if (kept(side, piece.at(2))) {
                     float[] to = seat(side, new float[] {piece.at(0), piece.at(1), piece.at(2)});
-                    out.add(piece.laidBack(to));
+                    out.add(to[3] == 0.0F ? piece.moved(to[0] - piece.at(0), to[1] - piece.at(1), to[2] - piece.at(2)) : laidBack(piece, to));
                 }
             }
             if (side && form.half() == Half.WHOLE) {
@@ -475,6 +481,29 @@ final class Bodywork {
             }
         }
         return out;
+    }
+
+    /** A seat with whoever's in it at {@code hips}, and its back as far over as theirs. What they sit on stays as it was. */
+    private Piece laidBack(Piece seat, float[] hips) {
+        return seat.with(bent.computeIfAbsent(seat.mesh + "@" + seat.where() + "~" + hips[3], key -> {
+            PartMesh mesh = seat.mesh;
+            PartMesh.Maker made = new PartMesh.Maker(mesh);
+            for (int face = 0; face < mesh.faces; face++) {
+                for (int i = 0; i < 4; i++) {
+                    int corner = seat.isMirrored() ? 3 - i : i;
+                    float[] at = seat.raw(mesh.corners[face * 12 + corner * 3], mesh.corners[face * 12 + corner * 3 + 1], mesh.corners[face * 12 + corner * 3 + 2]);
+                    float up = at[1] - seat.at(1);
+                    float back = at[2] - seat.at(2);
+                    double over = Math.toRadians(hips[3]) * Math.clamp((up - 0.8F) / 2.4F, 0.0F, 1.0F);
+                    at[0] += hips[0] - seat.at(0);
+                    at[1] = hips[1] + up * (float) Math.cos(over) - back * (float) Math.sin(over);
+                    at[2] = hips[2] + up * (float) Math.sin(over) + back * (float) Math.cos(over);
+                    made.corner(at, mesh.uvs[face * 8 + corner * 2], mesh.uvs[face * 8 + corner * 2 + 1]);
+                }
+                made.face(mesh, face, seat.normalX(face), seat.normalY(face), seat.normalZ(face));
+            }
+            return made.make(null);
+        }));
     }
 
     // ---------------------------------------------------------------- bending one

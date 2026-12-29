@@ -141,30 +141,6 @@ public final class Layout {
             this.turns = like.turns;
         }
 
-        /** The same seat at {@code hips}: x, y, z, and how many degrees it's laid back. */
-        Piece laidBack(float[] hips) {
-            return new Piece(this, hips);
-        }
-
-        private Piece(Piece seat, float[] hips) {
-            this.slot = seat.slot;
-            this.own = seat.own;
-            this.fitted = seat.fitted;
-            this.mesh = seat.mesh;
-            this.x = hips[0];
-            this.y = hips[1];
-            this.z = hips[2];
-            this.flipX = seat.flipX;
-            this.flipZ = seat.flipZ;
-            this.tiltSin = (float) Math.sin(Math.toRadians(hips[3]));
-            this.tiltCos = (float) Math.cos(Math.toRadians(hips[3]));
-            this.rides = seat.rides;
-            this.wheel = seat.wheel;
-            this.rolls = seat.rolls;
-            this.track = -1;
-            this.turns = 0.0F;
-        }
-
         /** Its own zero, along x, y or z. */
         float at(int axis) {
             return axis == 0 ? x : axis == 1 ? y : z;

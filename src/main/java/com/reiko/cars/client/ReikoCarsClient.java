@@ -627,6 +627,7 @@ public final class ReikoCarsClient {
     }
 
     private static void unleanRider(RenderLivingEvent.Post<?, ?> event) {
+        com.reiko.cars.client.custom.DriverControls.untip(event, event.getEntity());
         if (LEANING.remove(event.getEntity().getId())) {
             event.getPoseStack().popPose();
         }
