@@ -357,15 +357,20 @@ public final class Assembly {
         if (other != null) {
             return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
         }
-        if (needsCab(part) && (!build.has(PartSlot.ROOF) || build.part(PartSlot.ROOF).stat("cab") <= 0.0F)) {
+        CustomPart roof = build.part(PartSlot.ROOF);
+        if (needsCab(frame, part) && (roof == null || roof.stat("cab") <= 0.0F)) {
             return Component.translatable("custom.reikocars.needs_cab", part.displayName());
+        }
+        // (There's no standing anything on an umbrella; and a roll bar has room for a beacon, not for a row of lamps.)
+        if ((slot == PartSlot.LIGHT_BAR || slot == PartSlot.GUIDANCE) && (roof == null || roof.stat("perch") < part.stat("perch", 1.0F))) {
+            return Component.translatable(part.stat("perch", 1.0F) > 1.0F ? "custom.reikocars.needs_roof" : "custom.reikocars.needs_perch", part.displayName());
         }
         return slot == PartSlot.HOOD && tooTall(frame, build, part) > 0.0F ? Component.translatable("custom.reikocars.wont_clear", part.displayName()) : null;
     }
 
-    /** Whether it's hung on a cab's posts: its doors, and its windshield. */
-    private static boolean needsCab(CustomPart part) {
-        return part.kind() == PartKind.DOOR || part.is("farm_glass_cab");
+    /** Whether it's hung on a cab's posts: its doors, and its windshield; and a combine's mirrors, there being no hood to put those on. */
+    private static boolean needsCab(FrameKind frame, CustomPart part) {
+        return part.kind() == PartKind.DOOR || part.is("farm_glass_cab") || part.kind() == PartKind.MIRRORS && frame.type == com.reiko.cars.car.CarType.COMBINE_FRAME;
     }
 
     /** Whether it goes on the windshield's own mirror, or up its pillar: a low or a bubble one has neither. */
@@ -458,6 +463,9 @@ public final class Assembly {
         }
         if (frame.farm && slot == PartSlot.ROOF && build.has(PartSlot.WINDSHIELD, "farm_glass_cab")) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.WINDSHIELD));
+        }
+        if (slot == PartSlot.ROOF && frame.type == com.reiko.cars.car.CarType.COMBINE_FRAME && build.has(PartSlot.MIRRORS)) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.MIRRORS));
         }
         if (slot == PartSlot.ROOF && build.has(PartSlot.DOOR_HINGES) && build.part(PartSlot.DOOR_HINGES).stat("swing") == Leaves.GULLWING) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.DOOR_HINGES));

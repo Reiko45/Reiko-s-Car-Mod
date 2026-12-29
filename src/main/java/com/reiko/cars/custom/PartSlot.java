@@ -274,8 +274,8 @@ public enum PartSlot {
     List<PartSlot> farmNeeds() {
         return switch (this) {
             case HEADLIGHTS, HOOD, SKIRTS, ORNAMENT -> List.of(FRONT_END);
-            case WINDSHIELD, ROOF, MIRRORS, TAILLIGHTS, FENDERS, FRONT_BUMPER, GUIDANCE, LIGHT_BAR -> List.of();
-            case DOOR_FL, DOOR_FR -> List.of(ROOF);
+            case WINDSHIELD, ROOF, MIRRORS, TAILLIGHTS, FENDERS, FRONT_BUMPER -> List.of();
+            case DOOR_FL, DOOR_FR, GUIDANCE, LIGHT_BAR -> List.of(ROOF);
             case TOW_GEAR -> List.of(REAR_SUSPENSION);
             case PLOW -> List.of(FRONT_SUSPENSION);
             case BELLY -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);

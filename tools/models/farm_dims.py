@@ -116,6 +116,11 @@ def places(t):
         out["plow"] = whole
         out["snow_plow"] = [("", 0, 0, t.end - 1.0, False, False)]  # (the ones trucks have)
         out["ornament"] = [("", 0, t.yn + 0.1, t.nose + 1.6, False, False)]
+    # A roll bar's further back than a roof's front, and lower: its beacon and its globe go along. (The same sums as roof_rollbar in farm_cabs.py.)
+    k = 0.68 if t.garden else 1.0 if t.f.r < 9 else 1.25
+    x, y, z = t.C - 1.6 if t.combine else min(t.C - 1.6, t.tr - t.b.w / 2 - 1.0), t.roof - 4.25 * k, (t.c1 - 1.6 if t.combine else t.hips[1] + 4.6 * k) + 0.4
+    out["light_bar_bar"] = [(t.id, x - 3.6 * k - (t.C - 2.4 * k), y - (t.roof - 0.3), z - (t.c1 - 3.0 * k), False, False)]
+    out["guidance_bar"] = [(t.id, 0, y - (t.roof - 0.2), z - (t.c0 + 1.0 - 0.1 * k), False, False)]
     out["door_fl"], out["door_fr"] = whole, [(t.id, 0, 0, 0, True, False)]
     ey, ez = t.eng
     out["engine"] = [("", 0, ey, ez, False, False)]

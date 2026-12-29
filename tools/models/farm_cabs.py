@@ -786,11 +786,9 @@ def bumper_bull(m, t):
 # ---------------------------------------------------------------- on the roof
 
 def beacon(m, t):
-    """One orange beacon, on a stalk if there's no roof to stand it on. (Its lamp's on `move`: it's there when it's lit.)"""
+    """One orange beacon, at a back corner of the roof. (Its lamp's on `move`: it's there when it's lit.)"""
     k = kk(t)
     x, y, z = t.C - 2.4 * k, t.roof - 0.3, t.c1 - 3.0 * k
-    if t.combine:
-        y += 0.0
     P.tube(m, "trim", (x, y, z), (x, y + 1.0 * k, z), 1.3 * k, BLACK, 12, "beacon_base")
     amber = M.glass((255, 150, 24), 190, seal=0)
     P.tube(m, "trim", (x, y + 1.0 * k, z), (x, y + 3.4 * k, z), 1.1 * k, amber, 12, "beacon")

@@ -7303,7 +7303,7 @@
   "subtitles.reikocars.farm.harvest": "Crops thresh",
   "subtitles.reikocars.farm.bale_drop": "Bale thuds",
   "custom.reikocars.for_tractors": "The %s only goes on a tractor, a combine, or a tool one pulls",
-  "custom.reikocars.needs_cab": "The %s needs a cab over it: a Square Cab or a Round Cab",
+  "custom.reikocars.needs_cab": "The %s needs a cab over it: a Square Cab or a Panorama Cab",
   "custom.reikocars.combines_only": "The %s only goes on a combine",
   "custom.reikocars.tractors_only": "The %s goes on a tractor, not on a combine",
   "custom.reikocars.row_crops_only": "Only a Row-Crop Tractor stands tall enough for the %s",
@@ -7424,5 +7424,8 @@
   "advancements.reikocars.striped_lawn.description": "Mow 100 blocks of lawn in stripes without lifting the deck",
   "advancements.reikocars.loader.title": "Heavy Bucket",
   "advancements.reikocars.loader.description": "Dig something up with a Front Loader",
-  "hud.reikocars.farm.catcher": "Grass catcher %s%% full"
+  "hud.reikocars.farm.catcher": "Grass catcher %s%% full",
+  "custom.reikocars.weld.no_tractors": "There's nothing to cut on this one",
+  "custom.reikocars.needs_roof": "The %s needs a cab or a canopy to stand on",
+  "custom.reikocars.needs_perch": "The %s needs a cab, a canopy or a roll bar to stand on"
 }

@@ -56,6 +56,12 @@ final class DevShowcaseWraps {
         return sketch.wrap(name, "Reiko45");
     }
 
+    /** What's drawn here, for another showcase. */
+    static List<Wrap> drawn() {
+        designs();
+        return designs;
+    }
+
     private static void designs() {
         Stamps stamps = Stamps.read();
         designs = List.of(design("Wildfire", PaintFinish.GLOSS, sketch -> {

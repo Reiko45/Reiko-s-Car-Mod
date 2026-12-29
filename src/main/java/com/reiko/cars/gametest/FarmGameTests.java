@@ -296,6 +296,20 @@ public final class FarmGameTests {
         check(helper, Assembly.refusal(garden, bare, PartSlot.ENGINE, CustomParts.get("engine_big_six")) != null, "nor does everything go in a garden tractor");
         check(helper, FrameKind.of(CarType.ROW_CROP_FRAME).takes(PartSlot.FRONT_SUSPENSION, CustomParts.get("farm_axle_tight")) && !utility.takes(PartSlot.FRONT_SUSPENSION, CustomParts.get("farm_axle_tight")),
                 "a tricycle front goes under a row-crop tractor");
+        // What stands on the roof needs one that'll hold it up, and goes along when that's a roll bar; and it has to come off first.
+        CustomPart beacon = CustomParts.get("farm_beacon");
+        CustomPart lights = CustomParts.get("farm_worklights");
+        Build canopy = bare.with(PartSlot.ROOF, Fitted.tight(CustomParts.get("farm_roof_canopy")));
+        Build rollbar = bare.with(PartSlot.ROOF, Fitted.tight(CustomParts.get("farm_roof_rollbar")));
+        Build umbrella = bare.with(PartSlot.ROOF, Fitted.tight(CustomParts.get("farm_roof_umbrella")));
+        check(helper, Assembly.refusal(utility, bare, PartSlot.LIGHT_BAR, beacon) != null && Assembly.refusal(utility, umbrella, PartSlot.LIGHT_BAR, beacon) != null, "a beacon doesn't hang in the air");
+        check(helper, Assembly.refusal(utility, canopy, PartSlot.LIGHT_BAR, beacon) == null && Assembly.refusal(utility, rollbar, PartSlot.LIGHT_BAR, beacon) == null, "it stands on a canopy, or a roll bar");
+        check(helper, Assembly.refusal(utility, canopy, PartSlot.LIGHT_BAR, lights) == null && Assembly.refusal(utility, rollbar, PartSlot.LIGHT_BAR, lights) != null, "a row of lamps takes a whole roof");
+        float high = Layout.of(utility, canopy.with(PartSlot.LIGHT_BAR, Fitted.tight(beacon))).middle(PartSlot.LIGHT_BAR, beacon)[1];
+        float low = Layout.of(utility, rollbar.with(PartSlot.LIGHT_BAR, Fitted.tight(beacon))).middle(PartSlot.LIGHT_BAR, beacon)[1];
+        check(helper, low < high - 2.0F, "it's lower down on a roll bar: " + low + " under " + high);
+        check(helper, Assembly.refusal(combine, bare, PartSlot.MIRRORS, CustomParts.get("farm_mirrors_long")) != null && Assembly.refusal(utility, bare, PartSlot.MIRRORS, CustomParts.get("farm_mirrors_long")) == null,
+                "a combine's mirrors are on its cab");
         // Four wheels drive only if the front ones can.
         Build four = with(Examples.of(CarType.UTILITY_TRACTOR_FRAME), "farm_drive_four").with(PartSlot.FRONT_SUSPENSION, tight("farm_axle_wide"));
         check(helper, new BuildStats(utility, four).problems.stream().anyMatch(problem -> problem.reason() == BuildStats.Reason.NEEDS_DRIVEN_AXLE), "a driven front needs an axle to drive");

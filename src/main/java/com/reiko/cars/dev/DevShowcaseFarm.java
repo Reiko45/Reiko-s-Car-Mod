@@ -12,6 +12,8 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.CustomTrailer;
 import com.reiko.cars.custom.ExampleTrailers;
 import com.reiko.cars.custom.Examples;
@@ -41,7 +43,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Tractors, combines and what they pull: ./gradlew runClient -Pshowcase=farm (or farm:frames, tools, soil, hay, grain, lawn, loader, eyes, blocks, bench, and hero). */
+/** Tractors, combines and what they pull: ./gradlew runClient -Pshowcase=farm (or farm:frames, tools, soil, hay, grain, lawn, loader, eyes, blocks, bench, mods, and hero). */
 final class DevShowcaseFarm {
     private static final List<Entity> HERE = new ArrayList<>();
     /** The tractor that's driven, on the server. */
@@ -82,6 +84,106 @@ final class DevShowcaseFarm {
                 level.setBlock(at.set(x, -61, z), in ? ground : Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
+        if (pretty) {
+            farm(level);
+        }
+    }
+
+    /** Whether there's a farm round the field: a barn, a silo, fences and trees. For the nice pictures. */
+    private static boolean pretty;
+
+    private static void box(ServerLevel level, int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
+        for (BlockPos at : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) {
+            level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    /** A red barn with its doors open to the west, and white trim. */
+    private static void barn(ServerLevel level, int x, int z) {
+        BlockState red = Blocks.RED_TERRACOTTA.defaultBlockState();
+        BlockState white = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
+        BlockState roof = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        box(level, x, -61, z, x + 11, -61, z + 14, Blocks.PACKED_MUD.defaultBlockState());
+        for (int i = 0; i <= 14; i++) {
+            int top = -55 + Math.min(i, 14 - i) * 5 / 7;
+            box(level, x, -60, z + i, x, top, z + i, i == 0 || i == 14 ? white : red);
+            box(level, x + 11, -60, z + i, x + 11, top, z + i, i == 0 || i == 14 ? white : red);
+            box(level, x + 1, -60, z + i, x + 10, top, z + i, i == 0 || i == 14 ? red : Blocks.AIR.defaultBlockState());
+            box(level, x - 1, top + 1, z + i, x + 12, top + 1, z + i, roof);
+        }
+        box(level, x - 1, -55, z - 1, x + 12, -55, z - 1, roof);
+        box(level, x - 1, -55, z + 15, x + 12, -55, z + 15, roof);
+        box(level, x, -60, z + 3, x, -55, z + 11, white);
+        box(level, x, -60, z + 4, x, -56, z + 10, Blocks.AIR.defaultBlockState());
+        box(level, x, -52, z + 6, x, -51, z + 8, Blocks.BLACK_TERRACOTTA.defaultBlockState());
+        for (int i = 0; i < 6; i++) {
+            box(level, x + 7, -60, z + 2 + i * 2, x + 9, -59 + i % 2, z + 2 + i * 2, Blocks.HAY_BLOCK.defaultBlockState());
+        }
+        box(level, x + 3, -54, z + 7, x + 3, -54, z + 7, Blocks.GLOWSTONE.defaultBlockState());
+    }
+
+    private static void silo(ServerLevel level, int x, int z) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                double away = Math.sqrt(dx * dx + dz * dz);
+                if (away < 3.3) {
+                    for (int y = 0; y < 14; y++) {
+                        level.setBlock(new BlockPos(x + dx, -60 + y, z + dz), (y % 4 == 3 ? Blocks.LIGHT_GRAY_CONCRETE : Blocks.SMOOTH_QUARTZ).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                }
+                if (away < 2.4) {
+                    level.setBlock(new BlockPos(x + dx, -46, z + dz), Blocks.GRAY_CONCRETE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+    }
+
+    private static void tree(ServerLevel level, int x, int z, int high, Block log, Block leaf) {
+        BlockState leaves = leaf.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        for (int y = high - 3; y <= high + 1; y++) {
+            int wide = y >= high ? 1 : y == high - 3 ? 2 : 3;
+            for (int dx = -wide; dx <= wide; dx++) {
+                for (int dz = -wide; dz <= wide; dz++) {
+                    if (dx * dx + dz * dz <= wide * wide + 1) {
+                        level.setBlock(new BlockPos(x + dx, -60 + y, z + dz), leaves, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                }
+            }
+        }
+        box(level, x, -60, z, x, -60 + high - 1, z, log.defaultBlockState());
+    }
+
+    private static void farm(ServerLevel level) {
+        for (int z = -42; z <= 22; z++) {
+            for (int side = -1; side <= 1; side += 2) {
+                level.setBlock(new BlockPos(side * 17, -60, z), Blocks.SPRUCE_FENCE.defaultBlockState().setValue(net.minecraft.world.level.block.FenceBlock.NORTH, true)
+                        .setValue(net.minecraft.world.level.block.FenceBlock.SOUTH, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        barn(level, 22, -36);
+        silo(level, 26, -14);
+        java.util.Random random = new java.util.Random(7L);
+        for (int i = 0; i < 17; i++) {
+            boolean birch = random.nextInt(4) == 0;
+            tree(level, -50 + i * 6 + random.nextInt(3), -54 - random.nextInt(8), 6 + random.nextInt(4), birch ? Blocks.BIRCH_LOG : Blocks.OAK_LOG, birch ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES);
+        }
+        for (int i = 0; i < 7; i++) {
+            tree(level, -25 - random.nextInt(8), -42 + i * 9, 6 + random.nextInt(3), Blocks.OAK_LOG, Blocks.OAK_LEAVES);
+        }
+        for (int i = 0; i < 160; i++) {
+            BlockPos at = new BlockPos(-24 + random.nextInt(49), -60, -50 + random.nextInt(72));
+            if ((Math.abs(at.getX()) > 17 || at.getZ() < -42) && level.getBlockState(at).isAir() && level.getBlockState(at.below()).is(Blocks.GRASS_BLOCK)) {
+                level.setBlock(at, (random.nextInt(9) == 0 ? Blocks.OXEYE_DAISY : random.nextInt(9) == 0 ? Blocks.CORNFLOWER : Blocks.SHORT_GRASS).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+    }
+
+    private static final BlockState MOIST = Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7);
+
+    /** Puts {@code ground}, and {@code on} on it, on the field from x0 to x1: what's been worked already. */
+    private static void strip(ServerLevel level, int x0, int x1, BlockState ground, BlockState on) {
+        box(level, x0, -61, -40, x1, -61, 20, ground);
+        box(level, x0, -60, -40, x1, -60, 20, on);
     }
 
     private static CustomCar place(ServerLevel level, Examples.Wild one, double x, double z, float yaw) {
@@ -528,6 +630,183 @@ final class DevShowcaseFarm {
         return t + 2;
     }
 
+    /** What every car can have, on tractors: badges and plates, paint in patterns, wraps, dents, chains, rust, and an engine on a hoist. */
+    private static int mods(int t) {
+        String[] ids = {"garden_tractor_frame", "row_crop_frame", "utility_tractor_frame", "field_tractor_frame", "combine_frame"};
+        String[] looks = {"bars", "badges", "livery", "wrap", "hurt", "rust"};
+        for (String look : looks) {
+            if (!ONE.isEmpty() && !ONE.contains(look)) {
+                continue;
+            }
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                var wraps = DevShowcaseWraps.drawn();
+                var badges = DevShowcaseBadges.drawn();
+                server(mc, player -> {
+                    field(player, 4000, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.AIR.defaultBlockState());
+                    for (int i = 0; i < ids.length; i++) {
+                        double x = (i - 2) * 5.6;
+                        if (look.equals("rust")) {
+                            CarType type = one(ids[i]).type();
+                            CustomCar wreck = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), com.reiko.cars.custom.Wrecks.of(type,
+                                    i % 2 == 0 ? com.reiko.cars.custom.Wrecks.Kind.BARN : com.reiko.cars.custom.Wrecks.Kind.JUNKYARD, net.minecraft.util.RandomSource.create(i + 3L)), new Vec3(x, -60.0, 0.0), 180.0F);
+                            player.serverLevel().addFreshEntity(wreck);
+                            HERE.add(wreck);
+                            continue;
+                        }
+                        CustomCar car = place(player.serverLevel(), one(ids[i]), x, 0.0, 180.0F);
+                        switch (look) {
+                            case "bars" -> {
+                                Build build = car.build().without(com.reiko.cars.custom.PartSlot.WINDSHIELD).without(com.reiko.cars.custom.PartSlot.DOOR_FL).without(com.reiko.cars.custom.PartSlot.DOOR_FR);
+                                for (String part : new String[] {"farm_roof_rollbar", "farm_beacon", "farm_guidance"}) {
+                                    CustomPart what = CustomParts.get(part);
+                                    build = build.with(com.reiko.cars.custom.PartSlot.of(what.kind()).getFirst(), com.reiko.cars.custom.Fitted.tight(what));
+                                }
+                                car.setBuild(i == 4 ? build.without(com.reiko.cars.custom.PartSlot.MIRRORS) : build);
+                            }
+                            case "badges" -> {
+                                car.setBadges(com.reiko.cars.badge.Badges.all(badges.get(i % badges.size())));
+                                car.setPlate("FARM " + i);
+                            }
+                            case "livery" -> car.setLivery(new com.reiko.cars.tuning.Livery(7, 1, com.reiko.cars.tuning.Livery.Stripes.values()[i % 4], com.reiko.cars.tuning.Livery.FIRE,
+                                    com.reiko.cars.tuning.Livery.Flames.values()[i % 3], 5, com.reiko.cars.tuning.Livery.TwoTone.values()[i % 4]));
+                            case "wrap" -> car.setWrap(wraps.get(i % wraps.size()));
+                            default -> {
+                                car.setChains(com.reiko.cars.climate.Chains.pack(com.reiko.cars.climate.Chains.NEW, com.reiko.cars.climate.Chains.NEW));
+                                car.setDirt(i % 2 == 0 ? 0.9F : 0.0F);
+                                var was = car.condition();
+                                car.setCondition(new com.reiko.cars.car.CarCondition(was.oil(), was.engine(), was.tires(), was.brakes(), 0.2F, was.damage()
+                                        .withDent(com.reiko.cars.car.CarDamage.Zone.FRONT, 1.0F).withDent(com.reiko.cars.car.CarDamage.Zone.LEFT, 1.0F).withDent(com.reiko.cars.car.CarDamage.Zone.RIGHT, 1.0F)));
+                            }
+                        }
+                    }
+                });
+            });
+            t += 24;
+            for (int i = 0; i < ids.length; i++) {
+                double x = (i - 2) * 5.6;
+                float far = i == 0 ? 0.6F : i == 4 ? 1.4F : 1.0F;
+                at(t, mc -> aim(mc, x, -59.2 + far * 0.3, 0.0, -2.9 * far, 1.9 * far, -4.4 * far));
+                at(t + 8, mc -> shot(mc, "farm_mods_" + look + "_" + ids[(int) Math.round(x / 5.6 + 2)]));
+                t += 10;
+            }
+        }
+        if (ONE.isEmpty() || ONE.contains("hoist")) {
+            var hoist = new com.reiko.cars.hoist.EngineHoist[1];
+            at(t, mc -> server(mc, player -> {
+                field(player, 4000, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.AIR.defaultBlockState());
+                Examples.Wild one = one("utility_tractor_frame");
+                Build build = one.build();
+                for (com.reiko.cars.custom.PartSlot slot : one.build().slots()) {
+                    if (slot == com.reiko.cars.custom.PartSlot.PLOW || slot == com.reiko.cars.custom.PartSlot.HOOD || slot == com.reiko.cars.custom.PartSlot.SKIRTS || slot == com.reiko.cars.custom.PartSlot.EXHAUST
+                            || slot == com.reiko.cars.custom.PartSlot.DRIVETRAIN || slot == com.reiko.cars.custom.PartSlot.EXHAUST_TIPS || slot == com.reiko.cars.custom.PartSlot.DIFFERENTIAL) {
+                        build = build.without(slot);
+                    }
+                }
+                tractor = place(player.serverLevel(), new Examples.Wild(one.id(), one.type(), one.color(), build, one.wiring()), 0.5, 0.0, 0.0F);
+                hoist[0] = DevShowcase.hoist(player.serverLevel(), 0.5, 2.6, 180.0F);
+                HERE.add(hoist[0]);
+            }));
+            at(t + 10, mc -> aim(mc, 0.6, -59.0, 2.0, 3.4, 1.6, 3.0));
+            at(t + 20, mc -> shot(mc, "farm_mods_hoist_1"));
+            at(t + 21, mc -> server(mc, player -> {
+                ReikoCars.LOGGER.info("Farm: hoist: {}", com.reiko.cars.hoist.EngineSwap.stuck(tractor.workpiece(), player));
+                hoist[0].work(player);
+            }));
+            at(t + 60, mc -> shot(mc, "farm_mods_hoist_2"));
+            at(t + 130, mc -> shot(mc, "farm_mods_hoist_3"));
+            t += 132;
+        }
+        return t;
+    }
+
+    /** The pictures: a farm, and everything at work on it. */
+    private static int hero(int t) {
+        BlockState hay = ModBlocks.SWATH.get().defaultBlockState().setValue(SwathBlock.KIND, SwathBlock.Kind.HAY).setValue(SwathBlock.LAYERS, 4);
+        BlockState straw = ModBlocks.SWATH.get().defaultBlockState().setValue(SwathBlock.KIND, SwathBlock.Kind.STRAW).setValue(SwathBlock.LAYERS, 3);
+        at(t, mc -> {
+            pretty = true;
+            server(mc, player -> player.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(0, player.server)); // (or the ground dries out in patches)
+        });
+        for (Work work : List.of(
+                new Work("hero_plow", "field_tractor_frame", "big_plow", GRASS, AIR, 110, -6.5, 3.4, -5.5, 1.5, (player, car) -> strip(player.serverLevel(), 5, 14, Blocks.FARMLAND.defaultBlockState(), AIR)),
+                new Work("hero_plant", "hay_tractor", "planter", MOIST, AIR, 100, -5.5, 3.0, 4.5, 2.0, (player, car) -> {
+                    fill(car, new ItemStack(Items.WHEAT_SEEDS, 64), new ItemStack(Items.TORCHFLOWER_SEEDS, 64), new ItemStack(Items.BEETROOT_SEEDS, 64));
+                    strip(player.serverLevel(), 2, 14, MOIST, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 4));
+                }),
+                new Work("hero_combine", "combine_frame", null, MOIST, grown(Blocks.WHEAT), 120, -7.0, 4.4, -7.5, -1.0, (player, car) -> {
+                    strip(player.serverLevel(), 3, 14, MOIST, AIR);
+                    strip(player.serverLevel(), 6, 6, MOIST, straw);
+                    strip(player.serverLevel(), 11, 11, MOIST, straw);
+                    car.gear().moveFront(player);
+                }),
+                new Work("hero_hay", "hay_tractor", "round_baler", GRASS, AIR, 130, -6.0, 3.2, 6.0, 4.0, (player, car) -> {
+                    for (int x = -10; x <= 0; x += 5) {
+                        strip(player.serverLevel(), x, x, GRASS, hay);
+                    }
+                    for (int i = 0; i < 9; i++) {
+                        player.serverLevel().setBlockAndUpdate(new BlockPos(4 + i * 5 % 9, -60, 10 - i * 6), ModBlocks.ROUND_HAY_BALE.get().defaultBlockState());
+                    }
+                }),
+                new Work("hero_lawn", "garden_tractor_frame", null, GRASS, Blocks.SHORT_GRASS.defaultBlockState(), 110, -3.0, 2.2, -3.4, 0.0, (player, car) -> {
+                    for (int x = 2; x < 14; x++) {
+                        strip(player.serverLevel(), x, x, ModBlocks.MOWN_GRASS.get().defaultBlockState().setValue(com.reiko.cars.farm.MownGrassBlock.STRIPE,
+                                Math.floorDiv(x, 2) % 2 == 0 ? com.reiko.cars.farm.MownGrassBlock.Stripe.LIGHT : com.reiko.cars.farm.MownGrassBlock.Stripe.DARK), AIR);
+                    }
+                    car.gear().moveDeck(player);
+                }))) {
+            t = work(t, work);
+        }
+        // Everything there is, in front of the barn.
+        if (ONE.isEmpty() || ONE.contains("hero_all")) {
+            at(t, mc -> server(mc, player -> {
+                field(player, 3000, GRASS, AIR);
+                ServerLevel level = player.serverLevel();
+                String[] ids = {"garden_tractor_frame", "row_crop_frame", "hay_tractor", "field_tractor_frame", "combine_frame"};
+                double[] at = {-7.0, -4.0, -0.4, 4.0, 9.6};
+                for (int i = 0; i < ids.length; i++) {
+                    place(level, one(ids[i]), at[i], -22.0 - i * 1.1, 28.0F);
+                }
+            }));
+            at(t + 24, mc -> aim(mc, 0.4, -59.0, -24.0, -3.4, 2.0, 10.4));
+            at(t + 40, mc -> shot(mc, "farm_hero_all"));
+            t += 42;
+        }
+        if (ONE.isEmpty() || ONE.contains("hero_tools")) {
+            at(t, mc -> server(mc, player -> {
+                field(player, 3000, GRASS, AIR);
+                String[] ids = {"square_baler", "round_baler", "bale_wagon", "sprayer", "disc", "rake", "drill", "big_plow", "planter", "tiller", "mower", "plow"};
+                for (int i = 0; i < ids.length; i++) {
+                    tool(player.serverLevel(), ids[i], new double[] {-7.6, -2.6, 2.6, 7.6}[i % 4] * (i / 4 == 0 ? 1.0 : i / 4 == 1 ? 1.15 : 0.62), -30.0 + i / 4 * 5.2, 25.0F);
+                }
+            }));
+            at(t + 24, mc -> aim(mc, 0.0, -59.8, -23.4, -0.6, 5.2, 9.6));
+            at(t + 40, mc -> shot(mc, "farm_hero_tools"));
+            t += 42;
+        }
+        // Something under forty years of dust, in the back of the barn.
+        if (ONE.isEmpty() || ONE.contains("hero_find")) {
+            at(t, mc -> server(mc, player -> {
+                field(player, 3000, GRASS, AIR);
+                CustomCar find = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), com.reiko.cars.custom.Wrecks.of(CarType.ROW_CROP_FRAME, com.reiko.cars.custom.Wrecks.Kind.BARN,
+                        net.minecraft.util.RandomSource.create(98L)), new Vec3(27.0, -60.0, -28.6), 50.0F);
+                player.serverLevel().addFreshEntity(find);
+                HERE.add(find);
+                box(player.serverLevel(), 23, -60, -26, 23, -60, -26, Blocks.LANTERN.defaultBlockState());
+                box(player.serverLevel(), 25, -60, -32, 25, -60, -32, Blocks.LANTERN.defaultBlockState());
+                box(player.serverLevel(), 31, -60, -28, 31, -60, -28, Blocks.LANTERN.defaultBlockState());
+            }));
+            at(t + 24, mc -> aim(mc, 26.8, -59.2, -28.6, -3.3, 0.9, 1.5));
+            at(t + 40, mc -> shot(mc, "farm_hero_find"));
+            t += 42;
+        }
+        at(t, mc -> {
+            pretty = false;
+            server(mc, player -> player.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(3, player.server));
+        });
+        return t + 1;
+    }
+
     static void script() {
         List<String> only = DevShowcase.MODE.contains(":") ? List.of(DevShowcase.MODE.substring(5).split(",")) : List.of("frames", "tools", "soil", "hay", "grain", "lawn", "loader", "eyes", "blocks", "bench");
         int t = 20;
@@ -543,6 +822,8 @@ final class DevShowcaseFarm {
                 case "eyes" -> eyes(t);
                 case "blocks" -> blocks(t);
                 case "bench" -> bench(t);
+                case "mods" -> mods(t);
+                case "hero" -> hero(t);
                 default -> t;
             };
         }

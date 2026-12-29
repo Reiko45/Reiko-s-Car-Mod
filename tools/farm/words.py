@@ -36,7 +36,7 @@ WORDS = {
     "subtitles": {"farm.soil": "Soil turns", "farm.sow": "Seed drops", "farm.mow": "Blades cut", "farm.bale": "Baler packs", "farm.harvest": "Crops thresh", "farm.bale_drop": "Bale thuds"},
     # why something doesn't go on
     "custom": {
-        "for_tractors": "The %s only goes on a tractor, a combine, or a tool one pulls", "needs_cab": "The %s needs a cab over it: a Square Cab or a Round Cab", "combines_only": "The %s only goes on a combine",
+        "for_tractors": "The %s only goes on a tractor, a combine, or a tool one pulls", "needs_cab": "The %s needs a cab over it: a Square Cab or a Panorama Cab", "needs_roof": "The %s needs a cab or a canopy to stand on", "needs_perch": "The %s needs a cab, a canopy or a roll bar to stand on", "combines_only": "The %s only goes on a combine",
         "tractors_only": "The %s goes on a tractor, not on a combine", "row_crops_only": "Only a Row-Crop Tractor stands tall enough for the %s", "drawbar": "Puts %s hp into the ground",
         "problem.needs_shaft": "%s has nothing to turn it: it takes a Tongue and Drive Shaft", "problem.needs_driven_axle": "%s needs a front axle it can turn: a Driven or a Suspended one"},
     "custom_trailer": {

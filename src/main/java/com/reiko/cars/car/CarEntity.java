@@ -3427,9 +3427,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (random.nextFloat() > 0.25F + 0.75F * badness) {
             return;
         }
-        Vec3 hood = position().add(forward().scale(length() / 2.0 - Math.min(0.9, length() * 0.18)))
+        Vec3 hood = position().add(forward().scale((length() / 2.0 - Math.min(0.9, length() * 0.18)) * (engineBehind() ? -1.0 : 1.0)))
                 .add(left().scale((random.nextDouble() - 0.5) * type.width * 0.5));
-        double y = getY() + type.height * (type.isBike() ? 0.35 : 0.6);
+        double y = getY() + type.height * (type.isBike() ? 0.35 : type.isFarmFrame() && !engineBehind() ? 0.45 : 0.6);
         Vec3 drift = getDeltaMovement().scale(0.4);
         level().addParticle(badness > 0.55F ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, hood.x, y, hood.z, drift.x,
                 0.03 + 0.04 * badness, drift.z);

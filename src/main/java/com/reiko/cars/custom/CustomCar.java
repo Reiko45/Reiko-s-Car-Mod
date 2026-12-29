@@ -1098,7 +1098,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected boolean engineBehind() {
-        return frame().rearEngine;
+        return frame().rearEngine || carType() == CarType.COMBINE_FRAME;
     }
 
     /** (A ball in a receiver sits further out than a hauler's own.) */

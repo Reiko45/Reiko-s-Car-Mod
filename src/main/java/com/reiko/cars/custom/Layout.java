@@ -656,7 +656,9 @@ public final class Layout {
                 }
             }
             case DIFFERENTIAL -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
-            case SUSPENSION, STEERING, DRIVETRAIN, TANK, LIGHT_BAR, TAILLIGHTS, FENDERS, TOW_GEAR -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+            // On top of whatever it has for a roof, or on its roll bar, further back and lower.
+            case LIGHT_BAR, GUIDANCE -> all(out, slot, fitted, part.id(), slot.id() + (build.has(PartSlot.ROOF, "farm_roof_rollbar") ? "_bar" : ""), Rides.BODY);
+            case SUSPENSION, STEERING, DRIVETRAIN, TANK, TAILLIGHTS, FENDERS, TOW_GEAR -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
             // (A truck's plow goes on brackets in front, further out than its own.)
             case PLOW -> all(out, slot, fitted, part.id(), part.isFarm() ? slot.id() : "snow_plow", Rides.BODY);
             default -> {

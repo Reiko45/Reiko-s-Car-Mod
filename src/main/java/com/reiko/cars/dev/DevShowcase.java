@@ -3501,7 +3501,7 @@ public final class DevShowcase {
         return (com.reiko.cars.lift.CarLiftBlockEntity) level.getBlockEntity(pos);
     }
 
-    private static com.reiko.cars.hoist.EngineHoist hoist(ServerLevel level, double x, double z, float yaw) {
+    static com.reiko.cars.hoist.EngineHoist hoist(ServerLevel level, double x, double z, float yaw) {
         com.reiko.cars.hoist.EngineHoist hoist = com.reiko.cars.registry.ModEntities.ENGINE_HOIST.get().create(level);
         hoist.moveTo(x, -60.0, z, yaw, 0.0F);
         level.addFreshEntity(hoist);

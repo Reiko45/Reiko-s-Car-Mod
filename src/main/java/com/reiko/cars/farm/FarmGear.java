@@ -967,6 +967,11 @@ public final class FarmGear {
 
     // ---- what moves on it, on a client ----
 
+    /** On the client: how fast it went a tick ago, how far it's rolled since a cleat last rang, and how far apart those come down, in blocks. */
+    private double wasPace;
+    private double rung;
+    private static final double CLEATS = 0.55;
+
     public void clientTick() {
         if (!isFarm()) {
             return;
@@ -997,6 +1002,32 @@ public final class FarmGear {
             before[reel] -= 1000.0F;
         }
         seen = true;
+        if (car.isRemoved()) {
+            return;
+        }
+        double pace = car.displaySpeed();
+        boolean working = isWorking() && Math.abs(pace) > 0.02;
+        // A pulling stack throws its smoke straight up: a lot of it, when there's something to pull or it's getting going.
+        if (running && stat(PartSlot.EXHAUST, "puff") > 0.0F && (working || pace - wasPace > 0.002)) {
+            for (Vec3 local : car.exhaustStacks()) {
+                Vec3 at = car.position().add(local.yRot(-car.getYRot() * Mth.DEG_TO_RAD));
+                car.level().addParticle(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.1, at.z, 0.0, 0.16 + car.getRandom().nextDouble() * 0.08, 0.0);
+                if (car.tickCount % 3 == 0) {
+                    car.level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.2, at.z, 0.0, 0.07, 0.0);
+                }
+            }
+        }
+        wasPace = pace;
+        // And iron wheels ring on anything harder than a field.
+        if (stat(PartSlot.TIRE_RL, "clank") > 0.0F && car.onGround()) {
+            rung += Math.abs(pace);
+            if (rung > CLEATS) {
+                rung %= CLEATS;
+                boolean soft = car.getBlockStateOn().is(BlockTags.DIRT) || car.getBlockStateOn().is(Blocks.FARMLAND) || car.getBlockStateOn().is(BlockTags.SAND);
+                car.level().playLocalSound(car.getX(), car.getY(), car.getZ(), soft ? SoundEvents.ROOTED_DIRT_STEP : SoundEvents.CHAIN_STEP, SoundSource.NEUTRAL, soft ? 0.3F : 0.5F,
+                        0.6F + car.getRandom().nextFloat() * 0.15F, false);
+            }
+        }
     }
 
     private void move(Leaf.Opens what, float to, float by) {
