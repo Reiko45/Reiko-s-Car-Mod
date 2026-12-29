@@ -35,12 +35,19 @@ public final class PartPreview {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
+    /** Rims and tires of people's own: there's no end of those, so only the last few. */
+    private static final Map<CustomPart, Shape> OWN = new java.util.LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<CustomPart, Shape> oldest) {
+            return size() > 24;
+        }
+    };
 
     private PartPreview() {
     }
 
     private static Shape shape(CustomPart part) {
-        return SHAPES.computeIfAbsent(part, key -> {
+        return (part.isHandmade() ? OWN : SHAPES).computeIfAbsent(part, key -> {
             Showing on = Showing.of(key);
             return shape(key, on.slot(), on.layout());
         });

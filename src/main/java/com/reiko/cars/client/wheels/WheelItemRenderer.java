@@ -1,0 +1,97 @@
+package com.reiko.cars.client.wheels;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.reiko.cars.client.interior.Dressed;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.custom.Rust;
+import com.reiko.cars.wheels.Mounting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import org.jetbrains.annotations.Nullable;
+
+/** Draws rims and tires of people's own, and wheels that have been put together, as items and in the machines that make them. */
+public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
+    /** What the items' extensions hand out. (It can't be made until the game's further on.) */
+    public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
+        private WheelItemRenderer renderer;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            if (renderer == null) {
+                renderer = new WheelItemRenderer();
+            }
+            return renderer;
+        }
+    };
+    /** The size of wheel to show one as, and how many of the model's pixels its tire is across. */
+    public static final String MODEL = "6";
+    public static final float ACROSS = 12.0F;
+
+    private WheelItemRenderer() {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    }
+
+    @Override
+    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        CustomPart part = CustomPartItem.of(stack);
+        if (part == null) {
+            return;
+        }
+        Fitted tire = Mounting.tire(stack);
+        pose.pushPose();
+        pose.translate(0.5F, 0.5F, 0.5F);
+        float scale = 0.94F / ACROSS;
+        if (part.kind() == PartKind.RIM && tire == null) {
+            scale *= 1.3F; // (a rim by itself is smaller)
+        }
+        pose.scale(scale, scale, scale);
+        int rust = 0xFF000000 | Rust.tint(CustomPartItem.rust(stack));
+        draw(part, CustomPartItem.color(stack), rust, pose, buffers, light, overlay);
+        if (tire != null) {
+            draw(tire.part(), tire.color(), -1, pose, buffers, light, overlay);
+        }
+        pose.popPose();
+    }
+
+    /** Draws a rim or a tire about its middle, in the model's pixels: its outside towards -x. */
+    public static void draw(CustomPart part, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        draw(part, MODEL, paint, tint, pose, buffers, light, overlay);
+    }
+
+    public static void draw(CustomPart part, String model, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        PartMesh mesh = PartMesh.of(part.shape(), model);
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(Dressed.texture(mesh, null)));
+        PoseStack.Pose last = pose.last();
+        int painted = FastColor.ARGB32.multiply(0xFF000000 | paint, tint);
+        for (int face = 0; face < mesh.faces; face++) {
+            int color = mesh.bone(face) == PartMesh.BODY ? painted : tint;
+            for (int i = 0; i < 4; i++) {
+                int at = face * 12 + i * 3;
+                consumer.addVertex(last, mesh.corners[at], mesh.corners[at + 1], mesh.corners[at + 2]).setColor(color)
+                        .setUv(mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight)
+                        .setOverlay(overlay).setLight(light).setNormal(last, mesh.normals[face * 3], mesh.normals[face * 3 + 1], mesh.normals[face * 3 + 2]);
+            }
+        }
+    }
+
+    /** The same for a wheel: a rim and, unless it's null, the tire on it. */
+    public static void draw(@Nullable Fitted rim, @Nullable Fitted tire, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (rim != null) {
+            draw(rim.part(), rim.color(), 0xFF000000 | Rust.tint(rim.rust()), pose, buffers, light, overlay);
+        }
+        if (tire != null) {
+            draw(tire.part(), tire.color(), -1, pose, buffers, light, overlay);
+        }
+    }
+}

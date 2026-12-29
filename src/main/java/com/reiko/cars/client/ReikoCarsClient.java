@@ -382,6 +382,11 @@ public final class ReikoCarsClient {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
             }
         }
+        for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+            if (part.isHandmade() || part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+                event.registerItem(com.reiko.cars.client.wheels.WheelItemRenderer.EXTENSIONS, ModItems.customPart(part));
+            }
+        }
         for (TrailerType type : TrailerType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.trailer(type));
@@ -422,6 +427,10 @@ public final class ReikoCarsClient {
                 if (part.isBlock()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
                             (stack, level, entity, seed) -> com.reiko.cars.custom.CustomPartItem.isBuilt(stack) ? 1.0F : 0.0F);
+                }
+                if (part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+                    ItemProperties.register(ModItems.customPart(part), ReikoCars.id("mounted"),
+                            (stack, level, entity, seed) -> com.reiko.cars.wheels.Mounting.isWheel(stack) ? 1.0F : 0.0F);
                 }
             }
         });

@@ -427,7 +427,7 @@ public final class Layout {
             }
             case BRAKE, RIM, TIRE -> {
                 for (Place place : frame.places(slot.id())) {
-                    out.add(piece(slot, fitted, part.id(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
+                    out.add(piece(slot, fitted, part.shape(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
                 }
             }
             case EXHAUST -> {

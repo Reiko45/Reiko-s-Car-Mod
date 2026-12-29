@@ -88,8 +88,13 @@ def main():
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
         table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) else {}))
-        write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
+        if id not in P.BY_HAND:
+            write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)
+        if P.kind(id) == "rim":  # with a tire on it, it's drawn as it is
+            model["overrides"] = [{"predicate": {"reikocars:mounted": 1}, "model": "reikocars:item/mounted_wheel"}]
+        if id in P.BY_HAND:
+            model = {"parent": "reikocars:item/mounted_wheel"}
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
             write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
             model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
@@ -100,7 +105,7 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     names |= {"part_kind.reikocars.battery_pack": "Battery Packs", "part_kind.reikocars.electric_motor": "Electric Motors"}  # (kinds of tank and engine: see CustomPart)
-    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id)]})
+    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id == "rim_handmade"]})
     write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.
     kinds = list(dict.fromkeys(part["kind"] for part in table))

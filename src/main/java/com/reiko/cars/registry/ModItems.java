@@ -361,7 +361,7 @@ public final class ModItems {
 
     /** A custom car's {@code part}, like {@code engine_v8}. */
     public static com.reiko.cars.custom.CustomPartItem customPart(com.reiko.cars.custom.CustomPart part) {
-        return CUSTOM_PARTS.get(part).get();
+        return CUSTOM_PARTS.get(part.design() == null ? part : com.reiko.cars.custom.CustomParts.get(part.id())).get();
     }
 
     public static CarPartItem part(CarType type, CarPart part) {

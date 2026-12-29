@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.wheels.Mounting;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,16 @@ public final class CustomPartItem extends Item {
     /** The part in {@code stack}, or null if it's something else. */
     @org.jetbrains.annotations.Nullable
     public static CustomPart of(ItemStack stack) {
-        return stack.getItem() instanceof CustomPartItem item ? item.part : null;
+        return !(stack.getItem() instanceof CustomPartItem item) ? null : item.part.isHandmade() ? item.part.with(stack.get(ModDataComponents.WHEEL_DESIGN.get())) : item.part;
+    }
+
+    /** One of {@code part}, new; made to its design, if it has one. */
+    public static ItemStack fresh(CustomPart part) {
+        ItemStack stack = new ItemStack(com.reiko.cars.registry.ModItems.customPart(part));
+        if (part.design() != null && part != CustomParts.get(part.id())) {
+            stack.set(ModDataComponents.WHEEL_DESIGN.get(), part.design());
+        }
+        return stack;
     }
 
     public static Grade grade(ItemStack stack) {
@@ -97,7 +107,12 @@ public final class CustomPartItem extends Item {
     /** {@code stack}'s part as it goes on a car, with {@code bolts} of its bolts tight. */
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
-                stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()));
+                setting(stack), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()));
+    }
+
+    /** A rim's says how its tire was put on it, and there has to be one for that. */
+    private static int setting(ItemStack stack) {
+        return of(stack).kind() == PartKind.RIM && !Mounting.isWheel(stack) ? 0 : stack.getOrDefault(ModDataComponents.SETTING.get(), 0);
     }
 
     /** Whether {@code stack} is an engine built up from its block, with nothing missing or loose. */
@@ -107,14 +122,14 @@ public final class CustomPartItem extends Item {
 
     /** {@code fitted}, taken off, as an item. */
     public static ItemStack stack(Fitted fitted) {
-        ItemStack stack = withRust(withGrade(new ItemStack(com.reiko.cars.registry.ModItems.customPart(fitted.part())), fitted.grade()), fitted.rust());
+        ItemStack stack = withRust(withGrade(fresh(fitted.part()), fitted.grade()), fitted.rust());
         if (fitted.color() != fitted.part().factoryColor() && (stack.is(net.minecraft.tags.ItemTags.DYEABLE) || isTwoColored(fitted.part()))) { // (a bare one stacks with others like it)
             Paint.put(stack, fitted.color());
         }
         if (!fitted.inside().isEmpty()) {
             stack.set(ModDataComponents.BUILD.get(), fitted.inside());
         }
-        if (fitted.setting() != 0) {
+        if (fitted.setting() != 0 && fitted.part().kind() != PartKind.RIM) { // (a rim's is how its tire's on it: see Mounting)
             stack.set(ModDataComponents.SETTING.get(), fitted.setting());
         }
         if (fitted.cover() != null) {
@@ -126,17 +141,20 @@ public final class CustomPartItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         Grade grade = grade(stack);
-        Component name = stack.has(ModDataComponents.BUILD.get()) ? Engines.name(fitted(stack, 0)) : super.getName(stack);
+        Component name = stack.has(ModDataComponents.BUILD.get()) ? Engines.name(fitted(stack, 0)) : part.isHandmade() ? of(stack).displayName() : super.getName(stack);
         if (grade != Grade.STOCK) {
             name = Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
         }
         name = craft(stack).on(name);
         int rust = rust(stack);
-        return rust == Rust.CLEAN ? name : Component.translatable("item.reikocars.graded", Rust.describe(part.kind(), rust), name);
+        name = rust == Rust.CLEAN ? name : Component.translatable("item.reikocars.graded", Rust.describe(part.kind(), rust), name);
+        Fitted tire = Mounting.tire(stack);
+        return tire == null ? name : Component.translatable("wheels.reikocars.wheel", name, tire.part().displayName());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        CustomPart part = of(stack);
         tooltip.add(part.about().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         Craft craft = craft(stack);
         if (craft.isSigned()) {
@@ -162,7 +180,11 @@ public final class CustomPartItem extends Item {
         } else if (part.isCovered()) {
             tooltip.add(Component.translatable("item.reikocars.part.can_cover").withStyle(ChatFormatting.DARK_GRAY));
         }
-        Integer setting = stack.get(ModDataComponents.SETTING.get());
+        Fitted tire = Mounting.tire(stack);
+        if (tire != null) {
+            PartText.wheel(tooltip, tire.part(), Mounting.grams(stack));
+        }
+        Integer setting = part.kind() == PartKind.RIM ? null : stack.get(ModDataComponents.SETTING.get());
         if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }

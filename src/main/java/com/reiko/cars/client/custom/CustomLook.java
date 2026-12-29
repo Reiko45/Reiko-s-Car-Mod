@@ -196,6 +196,9 @@ public final class CustomLook {
         for (PartSlot slot : build.slots()) {
             Fitted fitted = build.get(slot);
             key.add(slot.ordinal() << 20 | seen(fitted));
+            if (fitted.part().design() != null) {
+                key.add(fitted.part().design().hashCode()); // (somebody's own rim or tire)
+            }
             if (slot.kind == PartKind.SUSPENSION && fitted.setting() != 0) {
                 key.add(-100 - fitted.setting()); // how high it rides
             }
@@ -415,6 +418,11 @@ public final class CustomLook {
         String name = name(mesh, fitted);
         SoftReference<Picture> kept = PICTURES.get(name);
         Picture picture = kept == null ? null : kept.get();
+        int[] painted = picture != null ? null : mesh.painted();
+        if (painted != null) {
+            picture = new Picture(mesh.sheetWidth, mesh.sheetHeight, painted);
+            PICTURES.put(name, new SoftReference<>(picture));
+        }
         if (picture == null) {
             ResourceLocation id = ReikoCars.id(mesh.picture());
             try (InputStream in = Minecraft.getInstance().getResourceManager().open(id); NativeImage image = NativeImage.read(in)) {

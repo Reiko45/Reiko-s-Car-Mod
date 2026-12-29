@@ -37,7 +37,7 @@ public record ShoppingList(List<Line> lines) {
         }
 
         public ItemStack stack() {
-            return part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(new ItemStack(ModItems.customPart(part)), grade);
+            return part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
         }
 
         public Component name() {
@@ -90,7 +90,7 @@ public record ShoppingList(List<Line> lines) {
             int have = 0;
             for (int j = 0; line.part != null && j < left.length; j++) {
                 ItemStack stack = carried.get(j);
-                if (CustomPartItem.of(stack) == line.part && CustomPartItem.grade(stack).ordinal() >= line.grade.ordinal()) {
+                if (line.part.equals(CustomPartItem.of(stack)) && CustomPartItem.grade(stack).ordinal() >= line.grade.ordinal()) {
                     int taken = Math.min(left[j], line.needed - line.fitted - have);
                     left[j] -= taken;
                     have += taken;
@@ -109,7 +109,7 @@ public record ShoppingList(List<Line> lines) {
         int fitted = satisfies(there, wanted) ? 1 : 0;
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
-            if (line.part == wanted.part() && line.grade == wanted.grade()) {
+            if (wanted.part().equals(line.part) && line.grade == wanted.grade()) {
                 lines.set(i, new Line(line.part, line.frame, line.grade, line.needed + 1, line.fitted + fitted, 0));
                 return;
             }
@@ -120,6 +120,9 @@ public record ShoppingList(List<Line> lines) {
     /** {@code stack}, and if it's an engine built by hand, what's in it. */
     private static Stream<ItemStack> opened(ItemStack stack) {
         CustomPart part = CustomPartItem.of(stack);
+        if (com.reiko.cars.wheels.Mounting.isWheel(stack)) {
+            return Stream.of(com.reiko.cars.wheels.Mounting.rim(stack), com.reiko.cars.wheels.Mounting.tireOf(stack));
+        }
         return part == null || !part.isBlock() ? Stream.of(stack)
                 : Stream.concat(Stream.of(stack), CustomPartItem.fitted(stack, 0).inside().fitted().stream().map(CustomPartItem::stack));
     }
@@ -134,7 +137,7 @@ public record ShoppingList(List<Line> lines) {
 
     /** Whether what's fitted will do: the same part, made as well or better. */
     private static boolean satisfies(@Nullable Fitted fitted, Fitted wanted) {
-        return fitted != null && fitted.part() == wanted.part() && fitted.grade().ordinal() >= wanted.grade().ordinal();
+        return fitted != null && fitted.part().equals(wanted.part()) && fitted.grade().ordinal() >= wanted.grade().ordinal();
     }
 
     /** The same, with what's still to be made at the top. */

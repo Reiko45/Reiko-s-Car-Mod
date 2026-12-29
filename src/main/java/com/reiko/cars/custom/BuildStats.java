@@ -5,6 +5,8 @@ import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.electric.PowerPack;
+import com.reiko.cars.wheels.Balance;
+import com.reiko.cars.wheels.TireDesign;
 import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wild.WildStats;
 import java.util.ArrayList;
@@ -69,6 +71,9 @@ public final class BuildStats {
     /** Grip gained in the wet, and on snow and ice, as shares; and pressed onto the road at speed. */
     public final double wet;
     public final double snow;
+    /** How much its wheels shake it at speed, for not being balanced (see {@link Balance#shakes}); and how fast its tires wear for that, and for what they're made of. */
+    public final double shake;
+    public final double wears;
     /** And how much better it holds on to ice, for the studs in its tires. */
     public final double studs;
     public final double downforce;
@@ -192,6 +197,7 @@ public final class BuildStats {
 
         // ---- going, stopping and turning ----
         double tireGrip = 0.0;
+        double wears = 0.0;
         double wet = 0.0;
         boolean across = hybrid != null && hybrid.across;
         double snow = Math.max(stat(build, PartSlot.DRIVETRAIN, "snow"), across ? 0.12 : 0.0);
@@ -200,13 +206,16 @@ public final class BuildStats {
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = Tracks.underneath(build, tire.corner());
             if (part != null && frame.has(tire)) {
-                tireGrip += part.stat("grip", 1.0F) / frame.wheels;
+                tireGrip += part.stat("grip", 1.0F) * TireDesign.made(build.get(tire)) / frame.wheels;
+                wears += TireDesign.wears(build.get(tire)) / frame.wheels;
                 wet += part.stat("wet") / frame.wheels;
                 snow += part.stat("snow") / frame.wheels;
                 studs += part.stat("studs") / frame.wheels;
             }
         }
         this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
+        this.shake = Balance.shakes(build);
+        this.wears = (wears <= 0.0 ? 1.0 : wears) * Balance.wears(build);
         this.wet = wet;
         this.snow = snow;
         this.studs = studs;
@@ -354,6 +363,9 @@ public final class BuildStats {
                 }
                 if (part.kind() != PartKind.RADIATOR) {
                     cool += part.stat("cool");
+                }
+                if (part.kind() == PartKind.RIM) {
+                    spin += part.stat("spin") / 4.0; // (a light wheel's quicker to get going than a heavy one)
                 }
                 for (Fitted in : fitted.inside().fitted()) {
                     cool += in.part().stat("cool");

@@ -198,6 +198,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.interior.Upholstery>> UPHOLSTERY = COMPONENTS.registerComponentType("upholstery",
             builder -> builder.persistent(com.reiko.cars.interior.Upholstery.CODEC).networkSynchronized(com.reiko.cars.interior.Upholstery.STREAM_CODEC));
 
+    /** What somebody's drawn up for a rim they've cast, or a tire they've pressed; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.wheels.WheelDesign>> WHEEL_DESIGN = COMPONENTS.registerComponentType("wheel_design",
+            builder -> builder.persistent(com.reiko.cars.wheels.WheelDesign.CODEC).networkSynchronized(com.reiko.cars.wheels.WheelDesign.STREAM_CODEC));
+    /** The tire that's been mounted on a rim, before it's on a car: see {@link com.reiko.cars.wheels.Mounting}. */
+    public static final Supplier<DataComponentType<com.reiko.cars.custom.Fitted>> MOUNTED_TIRE = COMPONENTS.registerComponentType("mounted_tire",
+            builder -> builder.persistent(com.reiko.cars.custom.Fitted.CODEC).networkSynchronized(com.reiko.cars.custom.Fitted.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

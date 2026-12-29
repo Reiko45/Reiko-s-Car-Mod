@@ -162,12 +162,21 @@ public final class PartText {
         if (part.kind() == PartKind.TIRE || part.kind() == PartKind.TRACK) {
             line(out, "grip", Math.round(part.stat("grip", 1.0F) * 100));
             share(out, "wet", part.stat("wet"));
+            if (part.design() != null) {
+                share(out, "wears", part.stat("wears", 1.0F) * level.wear - 1.0F);
+            }
         } else {
             share(out, "grip_more", part.stat("grip"));
         }
         share(out, "snow", part.stat("snow"));
         if (part.stat("studs") > 0) {
             line(out, "studs");
+        }
+        if (part.stat("tough") > 0) {
+            line(out, "tough", Math.round(Math.min(1.0F, part.stat("tough") * level.quality) * 100));
+        }
+        if (part.design() != null) {
+            line(out, part.kind() == PartKind.TIRE ? "tire_size" : "rim_size", com.reiko.cars.wheels.Size.of(part).displayName());
         }
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         offRoad(out, part);
@@ -592,6 +601,16 @@ public final class PartText {
 
     private static String kilos(double kilos) {
         return String.format(Locale.ROOT, "%,d", Math.round(kilos / 10.0) * 10);
+    }
+
+    /** What there is to say about a wheel that's more than its rim: which tire's on it, and how it's balanced. */
+    static void wheel(List<Component> out, CustomPart tire, int grams) {
+        out.add(Component.translatable("wheels.reikocars.has_tire", tire.displayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        for (Component line : stats(tire, Grade.STOCK)) {
+            out.add(Component.literal(" ").append(line).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+        }
+        boolean good = grams <= com.reiko.cars.wheels.Balance.GOOD;
+        out.add(Component.translatable(good ? "wheels.reikocars.balanced" : "wheels.reikocars.unbalanced", grams).withStyle(good ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GOLD));
     }
 
     private static void line(List<Component> out, String name, Object... values) {

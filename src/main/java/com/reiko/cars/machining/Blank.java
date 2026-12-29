@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
-import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.registry.ModItems;
@@ -38,7 +37,7 @@ public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional
     ).apply(instance, Blank::new));
 
     public static final StreamCodec<ByteBuf, Blank> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT.map(index -> CustomParts.ALL.get(Mth.clamp(index, 0, CustomParts.ALL.size() - 1)), CustomPart::index), Blank::part,
+            Fitted.PART_STREAM, Blank::part,
             Grade.STREAM_CODEC, Blank::grade,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), Blank::scores,
             ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Blank::maker,
@@ -106,6 +105,6 @@ public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional
 
     /** The part it's on its way to being, as it'd come off the bench. */
     public ItemStack finished() {
-        return CustomPartItem.withGrade(new ItemStack(ModItems.customPart(part)), grade);
+        return CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
     }
 }

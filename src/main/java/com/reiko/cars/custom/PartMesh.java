@@ -70,6 +70,9 @@ public final class PartMesh {
     /** Where a bumper's license plate goes: how high, how far back, how wide and how tall; or null. */
     @Nullable
     public final float[] plate;
+    /** What paints its picture, for one that isn't among the mod's own: a rim or a tire somebody's made. */
+    @Nullable
+    private java.util.function.Supplier<int[]> painter;
 
     private PartMesh(String part, String model, DataInputStream in) throws IOException {
         this.part = part;
@@ -137,11 +140,54 @@ public final class PartMesh {
         this.bones = java.util.Arrays.copyOf(made.bones, faces);
         this.flags = java.util.Arrays.copyOf(made.flags, faces);
         this.painted = like.painted;
+        this.painter = like.painter;
         this.plate = plate;
         for (int i = 0; i < corners.length; i++) {
             min[i % 3] = Math.min(min[i % 3], corners[i]);
             max[i % 3] = Math.max(max[i % 3], corners[i]);
         }
+    }
+
+    /** One that isn't in the mod's jar, with everything there is to know about it. */
+    private PartMesh(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
+            java.util.function.Supplier<int[]> painter) {
+        this.part = part;
+        this.model = model;
+        this.sheetWidth = sheetWidth;
+        this.sheetHeight = sheetHeight;
+        this.faces = bones.length;
+        this.corners = corners;
+        this.normals = normals;
+        this.uvs = uvs;
+        this.bones = bones;
+        this.flags = flags;
+        this.painter = painter;
+        this.plate = null;
+        boolean painted = false;
+        for (byte bone : bones) {
+            painted |= BONES[bone] == BODY;
+        }
+        this.painted = painted;
+        for (int i = 0; i < corners.length; i++) {
+            min[i % 3] = Math.min(min[i % 3], corners[i]);
+            max[i % 3] = Math.max(max[i % 3], corners[i]);
+        }
+    }
+
+    public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
+            java.util.function.Supplier<int[]> painter) {
+        return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, painter);
+    }
+
+    /** Whether it's a rim or a tire of somebody's own, whose picture isn't a file. */
+    public boolean isMade() {
+        return painter != null;
+    }
+
+    /** Its picture, as ABGR texels, if it's one that somebody's made; or null, if it's a file among the mod's assets. */
+    @Nullable
+    public int[] painted() {
+        return painter == null ? null : painter.get();
     }
 
     /** Makes a part another shape, a face at a time: its four corners, and then what's the same all over it. */
@@ -214,8 +260,11 @@ public final class PartMesh {
         }
     }
 
-    /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything). */
+    /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything); see {@link CustomPart#shape}. */
     public static PartMesh of(String part, String model) {
+        if (part.indexOf('#') > 0) {
+            return com.reiko.cars.wheels.WheelShapes.of(part, model);
+        }
         return LOADED.computeIfAbsent(part + "/" + model, key -> {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(CustomParts.open(folder() + key + ".mesh")))) {
                 return new PartMesh(part, model, in);
