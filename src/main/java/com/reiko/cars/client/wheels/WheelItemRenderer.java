@@ -66,7 +66,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** Draws a rim or a tire about its middle, in the model's pixels: its outside towards -x. */
     public static void draw(CustomPart part, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        draw(part, MODEL, paint, tint, pose, buffers, light, overlay);
+        draw(part, part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL, paint, tint, pose, buffers, light, overlay); // (a size each of those comes in)
     }
 
     public static void draw(CustomPart part, String model, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {

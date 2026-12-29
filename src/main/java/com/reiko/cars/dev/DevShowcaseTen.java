@@ -1,0 +1,244 @@
+package com.reiko.cars.dev;
+
+import static com.reiko.cars.dev.DevShowcase.aim;
+import static com.reiko.cars.dev.DevShowcase.at;
+import static com.reiko.cars.dev.DevShowcase.custom;
+import static com.reiko.cars.dev.DevShowcase.server;
+import static com.reiko.cars.dev.DevShowcase.shot;
+
+import com.reiko.cars.ReikoCars;
+import com.reiko.cars.car.CarCondition;
+import com.reiko.cars.car.CarDamage;
+import com.reiko.cars.car.CarDamage.Zone;
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.crash.Hit;
+import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.sheet.PanelShape;
+import com.reiko.cars.sheet.Samples;
+import com.reiko.cars.sheet.SheetMetal;
+import com.reiko.cars.wheels.BalancerBlockEntity;
+import com.reiko.cars.wheels.Mounting;
+import com.reiko.cars.wheels.RimDesign;
+import com.reiko.cars.wheels.TireDesign;
+import com.reiko.cars.wheels.Size;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+/**
+ * Where the ten ideas of December 29 meet: ./gradlew runClient -Pshowcase=ten (or ten:stands, toys, mixes): motorcycles' and quads' wheels
+ * on the tire machine, quads and buggies that have crashed, and cars with a bit of everything.
+ */
+final class DevShowcaseTen {
+    private static final List<CustomCar> CARS = new ArrayList<>();
+
+    private DevShowcaseTen() {
+    }
+
+    private record One(CarType type, Build build, int color) {
+    }
+
+    /** {@code build} with {@code parts} on it as well, or a note of why not. */
+    static Build and(CarType type, Build build, String parts) {
+        FrameKind frame = FrameKind.of(type);
+        for (String id : parts.split(" ")) {
+            CustomPart part = CustomParts.get(id);
+            String no = "no place for it";
+            for (PartSlot slot : PartSlot.of(part.kind())) {
+                Build without = build.without(slot);
+                var refusal = Assembly.refusal(frame, without, slot, part);
+                if (refusal == null) {
+                    build = without.with(slot, Fitted.tight(part));
+                    no = null;
+                    if (slot.corner() < 0) {
+                        break;
+                    }
+                } else if (no != null) {
+                    no = refusal.getString();
+                }
+            }
+            if (no != null) {
+                ReikoCars.LOGGER.info("Ten, {} won't take {}: {}", type, id, no);
+            }
+        }
+        return build;
+    }
+
+    private static Build panels(Build build, PanelShape hood, PanelShape fenders, int color) {
+        return build.with(PartSlot.HOOD, SheetShowcase.panel(hood, color)).with(PartSlot.FENDERS, SheetShowcase.panel(fenders, color));
+    }
+
+    private static int row(int t, List<One> cars, double apart) {
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                CrashShowcase.floor(player.serverLevel());
+                player.getInventory().clearContent();
+                CARS.forEach(CustomCar::discard);
+                CARS.clear();
+                for (int i = 0; i < cars.size(); i++) {
+                    One one = cars.get(i);
+                    CustomCar car = custom(player.serverLevel(), one.type, one.build, (i - (cars.size() - 1) / 2.0) * apart, 0.5, 180.0F);
+                    car.setColor(one.color);
+                    CARS.add(car);
+                }
+            });
+        });
+        at(t + 3, mc -> CARS.forEach(car -> ReikoCars.LOGGER.info("Ten, {}: runs {}, {} hp, problems {}", car.carType(), car.stats().canRun(), Math.round(car.stats().horsepower),
+                car.stats().problems.stream().map(problem -> problem.where().getString() + " " + problem.reason()).toList())));
+        return t + 4;
+    }
+
+    private static int look(int t, String name, int count, double apart, double y, double back) {
+        for (int i = 0; i < count; i++) {
+            double x = (i - (count - 1) / 2.0) * apart;
+            int n = i;
+            at(t, mc -> aim(mc, x, y, 0.2, -0.65 * back, 0.35 * back, -back));
+            at(t + 8, mc -> shot(mc, "ten_" + name + "_front_" + n));
+            at(t + 9, mc -> aim(mc, x, y, 0.8, 0.65 * back, 0.38 * back, back));
+            at(t + 17, mc -> shot(mc, "ten_" + name + "_back_" + n));
+            t += 18;
+        }
+        return t;
+    }
+
+    private static void sit(ServerLevel level, CustomCar car) {
+        for (int i = 0; i < car.seatCount(); i++) {
+            Mob mob = EntityType.HUSK.create(level);
+            mob.moveTo(car.getX(), -60.0, 6.0, 180.0F, 0.0F);
+            mob.setNoAi(true);
+            level.addFreshEntity(mob);
+            mob.startRiding(car, true);
+        }
+    }
+
+    /** Off-road toys that have hit something, and who's strapped into them. */
+    private static int toys(int t) {
+        CarType[] types = {CarType.QUAD_FRAME, CarType.UTILITY_QUAD_FRAME, CarType.KART_FRAME, CarType.CROSSKART_FRAME, CarType.SANDRAIL_FRAME, CarType.BEACH_BUGGY_FRAME, CarType.MOUNTAIN_SLED_FRAME};
+        List<One> cars = new ArrayList<>();
+        for (CarType type : types) {
+            cars.add(new One(type, Examples.of(type), Examples.color(type)));
+        }
+        t = row(t, cars, 3.5);
+        at(t, mc -> server(mc, player -> {
+            player.server.setDifficulty(net.minecraft.world.Difficulty.EASY, true); // (or there'd be no husks)
+            for (int i = 0; i < CARS.size(); i++) {
+                CarDamage hit = i % 2 == 0 ? CarDamage.NONE.dented(Zone.FRONT, 0.7F, Hit.at(Zone.FRONT, 0.4F, 0.3F, 1.0F, 1.0F), 99L)
+                        : CarDamage.NONE.dented(Zone.LEFT, 0.7F, Hit.at(Zone.LEFT, 0.5F, 0.2F, 1.0F, 1.0F), 99L).dented(Zone.REAR, 0.5F, Hit.at(Zone.REAR, 0.5F, 1.0F, 1.0F, 1.0F), 7L);
+                CARS.get(i).setCondition(new CarCondition(1.0F, 1.0F, 1.0F, 1.0F, 0.6F, hit));
+            }
+        }));
+        t = look(t + 12, "dent", types.length, 3.5, -59.5, 2.0);
+        at(t, mc -> server(mc, player -> CARS.forEach(car -> sit(player.serverLevel(), car))));
+        t += 8;
+        for (int i = 2; i < types.length; i++) {
+            double x = (i - (types.length - 1) / 2.0) * 3.5;
+            int n = i;
+            at(t, mc -> aim(mc, x, -59.2, 0.6, -0.3, 1.0, -1.7));
+            at(t + 8, mc -> shot(mc, "ten_belt_" + n));
+            t += 9;
+        }
+        return t;
+    }
+
+    private static ItemStack wheel(String rim, String tire) {
+        return Mounting.wheel(new ItemStack(com.reiko.cars.registry.ModItems.customPart(CustomParts.get(rim))), new ItemStack(com.reiko.cars.registry.ModItems.customPart(CustomParts.get(tire))), 25);
+    }
+
+    /** Wheels off a car, a motorcycle and a quad on the Tire Machine and the Wheel Balancer. */
+    private static int stands(int t) {
+        String[][] wheels = {{"rim_wire", "tire_whitewall"}, {"rim_bike_mag", "tire_bike_street"}, {"rim_quad_beadlock", "tire_quad_mud"}};
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                CrashShowcase.floor(level);
+                for (int i = 0; i < wheels.length; i++) {
+                    for (int row = 0; row < 2; row++) {
+                        Block block = row == 0 ? ModBlocks.TIRE_MACHINE.get() : ModBlocks.WHEEL_BALANCER.get();
+                        BlockPos pos = new BlockPos(i * 2 - 2, -60, row * -3);
+                        level.setBlockAndUpdate(pos, block.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                        ItemStack held = wheel(wheels[i][0], wheels[i][1]);
+                        if (level.getBlockEntity(pos) instanceof BalancerBlockEntity balancer) {
+                            balancer.put(held);
+                        } else {
+                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+                            var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), Direction.NORTH, pos, false);
+                            level.getBlockState(pos).useItemOn(held, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                        }
+                        player.getInventory().clearContent();
+                    }
+                }
+            });
+        });
+        at(t + 6, mc -> aim(mc, 0.5, -59.2, 0.5, 0.0, 2.0, -2.4));
+        at(t + 16, mc -> shot(mc, "ten_stands_machine"));
+        at(t + 17, mc -> aim(mc, 0.5, -59.2, -2.5, 0.0, 1.0, -2.8));
+        at(t + 26, mc -> shot(mc, "ten_stands_balancer"));
+        return t + 27;
+    }
+
+    private static final String ALL = "ecu_standalone alarm_pager immobilizer_chip remote_start_long locks_deadbolt dashcam_dual screen_tower belts_tension airbag_curtains";
+
+    /** Cars with a bit of everything: gears cut by hand, panels and wheels of their own, a computer, an alarm, a screen, belts and airbags. */
+    private static int mixes(int t) {
+        RimDesign star = RimDesign.PLAIN.withFace(RimDesign.Face.MACHINED);
+        TireDesign rain = TireDesign.PLAIN;
+        List<One> cars = new ArrayList<>();
+        Examples.Wild quick = Examples.geared("quick_shift");
+        cars.add(new One(quick.type(), WheelShowcase.wheels(panels(and(quick.type(), quick.build(), ALL), Samples.shaker(SheetMetal.STEEL), Samples.boxes(SheetMetal.STEEL), quick.color()),
+                star, 0x1D1D21, rain), quick.color()));
+        Examples.Wild legs = Examples.geared("long_legs");
+        cars.add(new One(legs.type(), WheelShowcase.wheels(panels(and(legs.type(), legs.build(), ALL), Samples.spear(SheetMetal.COPPER), Samples.hips(SheetMetal.COPPER), SheetMetal.COPPER.bare),
+                star.withSize(Size.BIG).withMetal(RimDesign.Metal.GOLD), 0xFFFFFF, rain.withSize(Size.BIG)), legs.color()));
+        Examples.Wild stump = Examples.geared("stump_puller");
+        cars.add(new One(stump.type(), WheelShowcase.wheels(panels(and(stump.type(), stump.build(), ALL), Samples.bulge(SheetMetal.ALLOY), Samples.flares(SheetMetal.ALLOY), SheetMetal.ALLOY.bare),
+                star.withSize(Size.SMALL).withMetal(RimDesign.Metal.STEEL), 0xB02E26, rain.withSize(Size.SMALL).withWidth(3)), stump.color()));
+        for (CarType type : new CarType[] {CarType.HIGHBOY_FRAME, CarType.LONG_NOSE_FRAME}) {
+            cars.add(new One(type, and(type, Examples.of(type), ALL + " gearcase_6 driveline_rear axlehousing_iron"), Examples.color(type)));
+        }
+        t = row(t, cars, 6.0);
+        t = look(t + 14, "mix", cars.size(), 6.0, -59.2, 3.6);
+
+        at(t, mc -> server(mc, player -> player.startRiding(CARS.get(0), true)));
+        at(t + 12, mc -> {
+            mc.player.setXRot(14.0F);
+            mc.options.hideGui = false;
+        });
+        at(t + 24, mc -> shot(mc, "ten_mix_seat"));
+        return t + 26;
+    }
+
+    static void script() {
+        String mode = DevShowcase.MODE;
+        List<String> only = mode.contains(":") ? List.of(mode.substring(mode.indexOf(':') + 1).split(",")) : List.of("stands", "toys", "mixes");
+        int t = 50;
+        for (String part : only) {
+            t = switch (part) {
+                case "stands" -> stands(t);
+                case "toys" -> toys(t);
+                default -> mixes(t);
+            };
+        }
+        at(t + 4, net.minecraft.client.Minecraft::stop);
+    }
+}

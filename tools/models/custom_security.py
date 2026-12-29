@@ -209,7 +209,7 @@ def places(f):
     return {
         "alarm": [at(-s.W * 0.70, s.belt + 0.3, f.cowl + 1.6, v="led"), at(-s.W * 0.80, under - 0.1, f.cowl + 2.6, v="box")],
         "immobilizer": [at(-x + 1.5, wheel - 1.7, f.cowl + max(6.0, c.rows[0] - 6.0) - 2.6)],
-        "remote_start": [at(s.W * 0.20, under - 0.1, f.cowl + 1.9)],
+        "remote_start": [at(s.W * 0.20 - 0.5, under - 0.1, f.cowl + 1.9)],  # (clear of an engine computer)
         "door_locks": [at(q * (s.W - 1.5), s.mid + 0.6, f.cowl + D.DOORS[c.id + "f"].z1 - 1.8, mirrored=q > 0) for q in (-1, 1)],
         "dash_screen": [at(-0.9, s.belt + 0.3, f.cowl + 4.2)],
         "dashcam": [at(s.W * 0.60, s.belt + 0.3, f.cowl + 1.9)],

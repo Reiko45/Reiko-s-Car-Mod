@@ -477,7 +477,7 @@ def places(f):
     front = lambda x, y, z: (fr.bend(np.array([[x, y, z]], float))[0] if fr.bend is not None else (x, y, z))
     back = lambda x, y, z: (r.bend(np.array([[x, y, z]], float))[0] if r.bend is not None else (x, y, z))
     out = {"switch_panel": [at(0, under, f.cowl + 4.2)], "fuse_box": [at(s.W * 0.5, under, f.cowl + 3.9)],
-           "engine_computer": [at(s.W * 0.5, max(s.floor + 2.2, under - 4.2), f.cowl + 0.7)]}  # on the firewall, over the passenger's feet
+           "engine_computer": [at(s.W * 0.5 + (0.0 if s.id == "k" else 1.2), max(s.floor + 2.2, under - 4.2), f.cowl + 0.7)]}  # on the firewall, over the passenger's feet
     x, y, z = front(s.W * 0.72, fr.deck(-3.4), -3.4)
     out["horn"] = [at(x, y, z + f.cowl)]
     if fr.open:  # beside the hood, bolted to the firewall
