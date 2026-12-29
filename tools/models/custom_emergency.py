@@ -22,6 +22,7 @@ from custom_front import wrap as front_wrap
 from custom_rear import FRONT, cab_back, span
 from custom_rear import wrap as rear_wrap
 from custom_rigs import deck_y, trumpet, words
+from custom_wiring import bracket
 from vans import heart
 
 BLACK = M.flat((36, 37, 41), 0.06)
@@ -183,6 +184,7 @@ def siren_electronic(m):
 
 def siren_two_tone(m):
     """Two trumpets a fourth apart. The rest of the world knows what it means."""
+    bracket(m)
     for x, L, r, y in ((-1.1, 6.2, 1.15, 1.5), (1.2, 4.8, 1.0, 1.5)):
         trumpet(m, x, y, -3.0, -3.0 + L, r, RED, "trim")
     m.box("trim", -2.0, -0.2, -0.4, 2.0, 0.5, 0.6, M.steel, name="horn_foot")
@@ -192,6 +194,7 @@ def siren_two_tone(m):
 
 def siren_growler(m):
     """A chrome drum with a fan in it that takes ten seconds to wind up and a minute to forgive you."""
+    bracket(m)
     P.lathe(m, "trim", (0, 2.3, 0), [(-3.0, 1.9), (-2.7, 2.1), (-0.6, 2.1), (-0.2, 1.7), (2.2, 1.55), (3.0, 0.7)], 14, M.chrome, "growler")
     P.roundel(m, "trim", (0, 2.3, 3.0), 2, 1, 0.75, M.chrome, "growler", "grb")
 
@@ -215,6 +218,7 @@ def siren_rumbler(m):
 
 def siren_hand(m):
     """Turn the handle. Turn it faster. No battery, no wires, no volume knob."""
+    bracket(m)
     P.tube(m, "trim", (0, 2.2, -1.5), (0, 2.2, 0.5), 1.9, RED, 12, "hand_siren")
     P.roundel(m, "trim", (0, 2.2, -1.56), 2, -1, 1.5, M.slats((214, 60, 54), (20, 20, 22), 0.75, 0.36), "hand_siren_mouth")
     P.tube(m, "trim", (0, 2.2, 0.5), (0, 2.2, 1.7), 1.1, M.steel, 10, "hand_gearbox")
@@ -976,6 +980,7 @@ def tow_rotator(m):
 
 def whip(m, h, tip=None, coil=True):
     P.tube(m, "trim", (0, -0.4, 0), (0, 0.3, 0), 0.55, BLACK, 8, "antenna_foot")
+    m.box("trim", -0.35, -0.4, 0.0, 0.35, -0.1, 1.3, M.steel, name="antenna_bracket")  # (to the firewall: a fender hides it)
     if coil:
         P.tube(m, "trim", (0, 0.3, 0), (0, 1.8, 0), 0.32, M.on(M.steel, M.slats((180, 183, 190), (70, 72, 78), 0.3, 0.12)), 8, "antenna_coil")
     m.rod("trim", (0, 1.0, 0), (0, h, h * 0.10), 0.12, BLACK, "antenna")
@@ -1017,6 +1022,8 @@ def places(f):
     # sirens: on the left fender, as an air horn's on the right one; behind the grille's foot; and under the nose
     x, y, z = front(-s.W * 0.72, fr.deck(-3.4), -3.4)
     out["siren"] = [at(x, y, z + f.cowl)]
+    if fr.open:  # beside the hood, bolted to the firewall
+        out["siren"] = [at(-s.W * 0.94, s.belt - 0.6, f.cowl - 3.4)]
     if fr.flat:
         out["siren"] = [at(-s.xr * 0.55, s.roof - 0.1, f.cowl + c.head[0] + (14.6 if c.coach else 11.2))]
     x, y, z = front(0, fr.lo - 1.0, -fr.len)
@@ -1038,6 +1045,8 @@ def places(f):
     out["radar"] = [at(s.W * 0.30, s.belt + 0.3, f.cowl + 3.4)]
     x, y, z = front(s.W * 0.80, s.belt, -1.0)
     out["graphics"] = [at(x, y + 0.1, z + f.cowl)]
+    if fr.open:  # on the cowl's side, ahead of the door
+        out["graphics"] = [at(s.W * 0.985, s.belt - 1.4, f.cowl + 0.75)]
     if fr.flat:
         out["graphics"] = [at(s.xr * 0.80, s.roof - 0.5, f.cowl + c.head[0] + 2.0)]
     if r.id in ROLL:

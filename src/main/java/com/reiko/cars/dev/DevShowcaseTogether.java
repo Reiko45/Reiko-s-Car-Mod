@@ -59,7 +59,7 @@ final class DevShowcaseTogether {
                     }
                 }
             }
-            if (no != null && !name.startsWith("module")) {
+            if (no != null && !name.startsWith("module") && !name.startsWith("tire")) {
                 ReikoCars.LOGGER.info("Showcase: {} won't take {}: {}", id, name, no.getString());
             }
         }
@@ -133,22 +133,78 @@ final class DevShowcaseTogether {
                             "engine_electric_dual transmission_single pack_skateboard bms_race module_race cooler_plate port_ring"),
                     plain(CarType.HIGHBOY_FRAME, "hybrid", "HOOD", "assist_axle hybrid_plugin port_fast climate_swamp tire_snow"),
                     plain(CarType.LOWRIDER_FRAME, "sled", "", "lightbar_vee siren_two_tone rescue_first_aid graphics_rescue wiper_heavy climate_auto"),
-                    rod("lead_sled", "electric_sled", "INTAKE EXHAUST EXHAUST_TIPS IGNITION ALTERNATOR ENGINE FUEL_TANK TRANSMISSION SUBWOOFER",
-                            "engine_electric transmission_single pack_floor bms_smart module_iron cooler_fan port_home pumps_quad"),
+                    rod("lead_sled", "electric_sled", "HOOD INTAKE EXHAUST EXHAUST_TIPS IGNITION ALTERNATOR ENGINE FUEL_TANK TRANSMISSION SUBWOOFER",
+                            "engine_electric transmission_single pack_floor bms_smart module_iron cooler_fan port_home pumps_quad hood_peaked"),
+                    rod("deuce_coupe", "no engine", "HOOD INTAKE EXHAUST TRANSMISSION ENGINE", "hood_louvered"),
             };
-            t = look(row(t, rods, new String[] {"highboy_frame", "lakes_roadster", "highboy_frame", "lowrider_frame", "lead_sled"}, 5.0, true) + 14, "mix_rods", rods.length, 5.0, -59.3, 3.7);
+            t = look(row(t, rods, new String[] {"highboy_frame", "lakes_roadster", "highboy_frame", "lowrider_frame", "lead_sled", "deuce_coupe"}, 5.0, true) + 14, "mix_rods", rods.length, 5.0, -59.3, 3.7);
+            double[][] near = { // x, y, z of what to look at, and from how far off
+                    {-12.5, -59.4, -0.4, -2.0, 0.7, -1.4}, {-7.5, -59.4, -0.9, -1.5, 0.8, -1.2}, {-2.5, -59.5, -0.8, -1.7, 0.5, -1.0}, {2.5, -59.2, -1.4, -1.6, 1.3, -1.5},
+                    {2.5, -59.2, 2.6, -1.0, 1.5, 1.3}, {7.5, -59.2, -1.3, -1.6, 1.3, -1.5}, {7.5, -59.2, 2.6, 1.0, 1.5, 1.3}, {2.5, -59.4, 0.9, -2.6, 0.4, 0.3}};
+            for (int i = 0; i < near.length; i++) {
+                double[] at = near[i];
+                int n = i;
+                at(t, mc -> aim(mc, at[0], at[1], at[2], at[3], at[4], at[5]));
+                at(t + 8, mc -> shot(mc, "mix_near_" + n));
+                t += 9;
+            }
         }
         if (only.contains("homes")) {
             Examples.Wild van = Examples.home("camper_van");
             Examples.Wild taco = Examples.home("taco_truck");
             Examples.Wild bus = Examples.home("skoolie");
             One[] homes = {
-                    mix("electric van", van.type(), van.build(), van.color(), "INTAKE EXHAUST IGNITION ALTERNATOR ENGINE FUEL_TANK TRANSMISSION",
+                    mix("electric van", van.type(), van.build(), van.color(), "HOOD INTAKE EXHAUST IGNITION ALTERNATOR ENGINE FUEL_TANK TRANSMISSION",
                             "engine_electric_dual transmission_single pack_floor bms_smart module_lithium port_fast climate_auto wiper_winter pumps_double rescue_stretcher rescue_first_aid"),
                     mix("hybrid tacos", taco.type(), taco.build(), taco.color(), "", "assist_hubs hybrid_lithium radiator_desert lightbar_tow graphics_tow tire_snow pumps_double"),
                     mix("skoolie", bus.type(), bus.build(), bus.color(), "", "assist_axle hybrid_plugin port_home rescue_first_aid climate_auto rescue_life_support"),
             };
             t = look(row(t, homes, null, 7.0, true) + 14, "mix_homes", homes.length, 7.0, -58.9, 6.5);
+            double[][] near = {{-7.0, -59.0, 0.2, 0.3, 0.9, 3.3}, {0.0, -58.6, 0.2, 0.3, 0.7, 3.8}, {7.0, -58.6, 0.0, 0.0, 0.8, 5.2}, {-7.0, -59.9, 0.5, -2.6, 0.15, 0.6}, {-7.0, -59.9, 0.5, 2.6, 0.15, 0.6}};
+            for (int i = 0; i < near.length; i++) {
+                double[] at = near[i];
+                int n = i;
+                at(t, mc -> aim(mc, at[0], at[1], at[2], at[3], at[4], at[5]));
+                at(t + 8, mc -> shot(mc, "mix_inside_" + n));
+                t += 9;
+            }
+        }
+        if (only.contains("up")) { // the ornaments, with the hoods up
+            One[] up = {plain(CarType.LOWRIDER_FRAME, "sled", "", "graphics_rescue"), rod("lead_sled", "patrol sled", "", "graphics_police"), rod("deuce_coupe", "coupe", "HOOD", "hood_louvered horn_air graphics_tow")};
+            t = row(t, up, null, 5.0, true) + 14;
+            for (int i = 0; i < up.length; i++) {
+                double x = (i - 1) * 5.0;
+                int n = i;
+                at(t, mc -> aim(mc, x, -59.2, -1.9, -1.0, 0.7, -1.5));
+                at(t + 8, mc -> shot(mc, "mix_up_" + n));
+                t += 9;
+            }
+        }
+        if (only.contains("shut")) {
+            One[] shut = {
+                    plain(CarType.LOWRIDER_FRAME, "sled", "", "lightbar_vee siren_two_tone rescue_first_aid graphics_rescue wiper_heavy climate_auto"),
+                    plain(CarType.HIGHBOY_FRAME, "patrol", "", "lightbar_patrol siren_rumbler radar_plates graphics_fire bumper_front_push climate_ac wiper_chrome"),
+                    rod("lead_sled", "patrol sled", "", "lightbar_visor siren_growler radar_gun graphics_police bumper_front_push climate_swamp wiper_winter"),
+                    rod("rat_rod", "fire rod", "", "lightbar_rotators siren_two_tone horn_air graphics_fire"),
+                    rod("t_bucket", "bucket brigade", "", "pumper_skid gun_bumper siren_hand graphics_fire"),
+            };
+            t = row(t, shut, null, 5.0, false) + 14;
+            for (int i = 0; i < shut.length; i++) {
+                double x = (i - 2) * 5.0;
+                int n = i;
+                at(t, mc -> aim(mc, x, -59.3, -0.4, -1.7, 1.0, -2.0));
+                at(t + 8, mc -> shot(mc, "mix_shut_front_" + n));
+                at(t + 9, mc -> aim(mc, x, -59.3, 0.8, 2.0, 0.9, 2.4));
+                at(t + 17, mc -> shot(mc, "mix_shut_back_" + n));
+                t += 18;
+                if (i > 0) { // where the antenna and the horns stand, on a car with nothing over its engine
+                    at(t, mc -> aim(mc, x + 0.55, -59.1, -0.6, 0.9, 0.7, -1.2));
+                    at(t + 8, mc -> shot(mc, "mix_foot_antenna_" + n));
+                    at(t + 9, mc -> aim(mc, x - 0.55, -59.1, -0.6, -0.9, 0.7, -1.2));
+                    at(t + 17, mc -> shot(mc, "mix_foot_siren_" + n));
+                    t += 18;
+                }
+            }
         }
         int end = t;
         at(end + 5, mc -> mc.stop());

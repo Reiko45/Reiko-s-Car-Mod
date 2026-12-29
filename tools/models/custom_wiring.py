@@ -167,6 +167,11 @@ def trumpet(m, x, y, z, L, r, mat=M.chrome, name="trumpet", n=12):
     P.roundel(m, "trim", (x, y, z - L * 0.955), 2, -1, r * 0.82, DARK, name + "_mouth", "wmouth%.2f" % r)
 
 
+def bracket(m, w=0.6):
+    """What it's bolted to the firewall by, on a car with no fender to stand on. A fender hides it."""
+    m.box("trim", -w, -0.4, 0.0, w, -0.1, 3.7, M.steel, name="horn_bracket")
+
+
 def horn_twin(m):
     """Two red snails, high and low, on a bracket behind the grille."""
     m.box("trim", -3.4, -0.3, -0.4, 3.4, 0.1, 0.1, M.steel, name="horn_bracket")
@@ -179,6 +184,7 @@ def horn_twin(m):
 
 def horn_aooga(m):
     """A brass Klaxon with a rubber mount. It says what it says."""
+    bracket(m)
     m.box("trim", -0.4, -0.2, -0.6, 0.4, 1.0, 0.6, BLACK, name="klaxon_foot")
     P.lathe(m, "trim", (0, 2.2, 0.6), [(-6.0, 1.75), (-5.7, 1.4), (-4.8, 0.85), (-3.0, 0.5), (-1.2, 0.42)], 14, BRASS, "klaxon")
     P.roundel(m, "trim", (0, 2.2, -5.1), 2, -1, 1.4, DARK, "klaxon_mouth", "wkmouth")
@@ -188,6 +194,7 @@ def horn_aooga(m):
 
 def horn_air(m):
     """A pair of chrome trumpets a truck driver would nod at."""
+    bracket(m)
     m.box("trim", -1.6, -0.2, -1.0, 1.6, 0.3, 0.8, BLACK, name="horn_foot")
     trumpet(m, -0.85, 1.35, 0.8, 8.4, 1.0)
     trumpet(m, 0.95, 1.15, 0.8, 6.6, 0.85)
@@ -198,6 +205,7 @@ def horn_air(m):
 
 def horn_train(m):
     """Five chimes off a locomotive, and the tank to feed them. It wants thirty amps and an apology."""
+    bracket(m)
     red = M.flat((168, 36, 34), 0.08)
     m.box("trim", -1.9, -0.2, -1.6, 1.9, 0.4, 1.8, M.iron, name="horn_foot")
     P.tube(m, "trim", (-1.8, 1.7, 0.9), (1.8, 1.7, 0.9), 0.62, M.iron, 10, "horn_manifold")
@@ -209,6 +217,7 @@ def horn_train(m):
 
 def horn_musical(m):
     """Six little trumpets and a compressor that only knows one tune."""
+    bracket(m)
     red = M.flat((214, 44, 40), 0.03)
     m.box("trim", -1.9, -0.2, -0.6, 1.9, 0.3, 1.0, BLACK, name="horn_foot")
     for i in range(6):
@@ -219,6 +228,7 @@ def horn_musical(m):
 
 def horn_beeper(m):
     """A yellow box off a forklift that only knows one word."""
+    bracket(m)
     m.box("trim", -1.5, -0.2, -0.9, 1.5, 0.2, 0.9, BLACK, name="beeper_foot")
     m.box("trim", -1.3, 0.2, -0.9, 1.3, 2.4, 0.6, YELLOW, name="beeper")
     P.roundel(m, "trim", (0, 1.3, -0.95), 2, -1, 0.9, M.on(BLACK, M.dots((90, 92, 98), [(0.3, 0.3), (0.7, 0.3), (0.5, 0.5), (0.3, 0.7), (0.7, 0.7)], 0.12)), "beeper_grille", "wbeep")
@@ -469,6 +479,8 @@ def places(f):
     out = {"switch_panel": [at(0, under, f.cowl + 4.2)], "fuse_box": [at(s.W * 0.5, under, f.cowl + 3.9)]}
     x, y, z = front(s.W * 0.72, fr.deck(-3.4), -3.4)
     out["horn"] = [at(x, y, z + f.cowl)]
+    if fr.open:  # beside the hood, bolted to the firewall
+        out["horn"] = [at(s.W * 0.94, s.belt - 0.6, f.cowl - 3.4)]
     if fr.flat:  # no hood to stand them on: up on the roof
         out["horn"] = [at(s.xr * 0.55, s.roof - 0.1, f.cowl + c.head[0] + (13.4 if c.coach else 9.6))]
     out["horn_inside"] = [at(0, fr.nose - 7.0, f.nose + 2.2)]
