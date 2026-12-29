@@ -28,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * be. A ready-made car's computer has only its wear to tell of.
  */
 public final class ScanScreen extends Screen {
-    private static final int WIDTH = 256;
+    private static final int WIDTH = 284;
     private static final int HEIGHT = 208;
     private static final int SHELL = 0xFF25282D;
     private static final int GRIP = 0xFFE07B1A;
@@ -100,9 +100,9 @@ public final class ScanScreen extends Screen {
         top = (height - HEIGHT) / 2;
         if (car instanceof CustomCar custom) {
             int y = top + HEIGHT - 22;
-            addRenderableWidget(new Key(left + 14, y, 72, text("codes"), () -> !live, () -> turn(false)));
-            addRenderableWidget(new Key(left + 90, y, 72, text("live"), () -> live, () -> turn(true)));
-            Key clear = new Key(left + 166, y, 76, text("clear"), () -> false, () -> {
+            addRenderableWidget(new Key(left + 14, y, 82, text("codes"), () -> !live, () -> turn(false)));
+            addRenderableWidget(new Key(left + 100, y, 82, text("live"), () -> live, () -> turn(true)));
+            Key clear = new Key(left + 186, y, 84, text("clear"), () -> false, () -> {
                 PacketDistributor.sendToServer(new ServicePayload(custom.getId(), ServicePayload.CLEAR));
                 scroll = 0;
             });

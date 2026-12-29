@@ -6,20 +6,39 @@ import static com.reiko.cars.dev.DevShowcase.custom;
 import static com.reiko.cars.dev.DevShowcase.server;
 import static com.reiko.cars.dev.DevShowcase.shot;
 
+import com.reiko.cars.car.CarCondition;
+import com.reiko.cars.car.CarCondition.Part;
+import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.client.service.ScanScreen;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.service.Code;
 import com.reiko.cars.service.Fault;
+import com.reiko.cars.service.Places;
+import com.reiko.cars.service.Places.Place;
+import com.reiko.cars.service.Places.What;
 import com.reiko.cars.service.Plug;
 import com.reiko.cars.service.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** DEV ONLY: custom cars being serviced: {@code ./gradlew runClient -Pshowcase=service}, or service:hoods and some frames' names. */
 final class ServiceShowcase {
@@ -36,9 +55,217 @@ final class ServiceShowcase {
             });
         });
         switch (one) {
+            case "work" -> work();
+            case "scan" -> scan();
+            case "drive" -> drive();
             case "engines" -> engines(only.subList(1, only.size()));
             default -> hoods(only.size() < 2 ? List.of() : only.subList(1, only.size()));
         }
+    }
+
+    // ---------------------------------------------------------------- help
+
+    private static CustomCar nearest(Minecraft mc) {
+        CustomCar out = null;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof CustomCar car && (out == null || car.distanceTo(mc.player) < out.distanceTo(mc.player))) {
+                out = car;
+            }
+        }
+        return out;
+    }
+
+    /** Takes a picture, without the toasts and the chat that may be up. */
+    private static void snap(int time, String name) {
+        at(time - 1, mc -> {
+            mc.getToasts().clear();
+            mc.gui.getChat().clearMessages(false);
+        });
+        at(time, mc -> shot(mc, name));
+    }
+
+    /** Looks at {@code what} of the nearest car, standing on the ground ({@code dx}, {@code dz}) off it. */
+    private static void look(int time, What what, int index, double dx, double dz) {
+        at(time, mc -> {
+            CustomCar car = nearest(mc);
+            for (Place place : Places.of(car)) {
+                if (place.is(what, index)) {
+                    Vec3 at = (what == What.PADS ? car.spot().wheels() : car.spot()).toWorld(new float[] {(float) place.at().x, (float) place.at().y, (float) place.at().z});
+                    aim(mc, at.x, at.y, at.z, dx, -60.0 + 1.62 - at.y, dz);
+                }
+            }
+        });
+    }
+
+    private static void hold(int time, ItemLike item, int count) {
+        at(time, mc -> server(mc, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, count))));
+    }
+
+    private static void press(int from, int to) {
+        at(from, mc -> {
+            mc.options.keyUse.setDown(true);
+            KeyMapping.click(mc.options.keyUse.getKey());
+        });
+        at(to, mc -> mc.options.keyUse.setDown(false));
+    }
+
+    private static void change(int time, Consumer<CustomCar> how) {
+        at(time, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(12.0)).stream()
+                .min(java.util.Comparator.comparingDouble(player::distanceTo)).ifPresent(how)));
+    }
+
+    private static void spawn(int time, CarType type, @Nullable String engine, Service is, CarCondition condition) {
+        at(time, mc -> server(mc, player -> {
+            player.setGameMode(GameType.SURVIVAL);
+            Build build = Examples.of(type);
+            CustomCar car = custom(player.serverLevel(), type, engine == null ? build : build.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get(engine))), 0.0, 0.0, 0.0F);
+            car.setColor(Examples.color(type));
+            car.setOwner(player);
+            car.setCondition(condition);
+            car.setService(is);
+            car.setHeat(88.0F);
+        }));
+    }
+
+    // ---------------------------------------------------------------- by hand
+
+    private static final Service NEGLECTED = Service.NEW.withPlug(2, new Plug(Plug.Kind.STOCK, 0.0F)).withPlug(5, new Plug(Plug.Kind.STOCK, 0.1F)).withBelt(0.06F).withOilFilter(0.05F).withAirFilter(0.4F)
+            .withFault(Fault.HOSE, true).withFault(Fault.TERMINALS, true);
+
+    private static void work() {
+        DevShowcase.showHand = true;
+        spawn(22, CarType.PICKUP_FRAME, "engine_v8", NEGLECTED, CarCondition.NEW.with(Part.OIL, 0.3F));
+        hold(30, ModItems.SOCKET_WRENCH.get(), 1);
+        look(34, What.PLUG, 2, 1.3, 0.35);
+        snap(44, "service_work_01_shut");
+        press(45, 48);
+        snap(62, "service_work_02_open");
+        press(66, 96);
+        snap(80, "service_work_03_plug");
+        snap(94, "service_work_04_out");
+        hold(98, ModItems.IRIDIUM_SPARK_PLUG.get(), 8);
+        snap(106, "service_work_05_new_plug");
+        press(108, 132);
+        look(134, What.BELT, 0, 0.6, 0.7);
+        hold(134, ModItems.DRIVE_BELT.get(), 1);
+        snap(144, "service_work_06_belt");
+        hold(146, ModItems.SCAN_TOOL.get(), 1);
+        look(146, What.FAULT, Fault.HOSE.ordinal(), 1.1, 0.35);
+        press(154, 190);
+        snap(170, "service_work_07_probing");
+        snap(194, "service_work_08_bad");
+        look(196, What.COIL, 2, 1.1, 0.35);
+        press(202, 236);
+        snap(238, "service_work_09_good");
+        // Its oil, from beside it.
+        hold(240, ModItems.DRAIN_PAN.get(), 1);
+        look(240, What.DRAIN, 0, 2.0, 0.5);
+        snap(250, "service_work_10_pan");
+        press(252, 268);
+        hold(270, ModItems.SOCKET_WRENCH.get(), 1);
+        press(276, 316);
+        snap(290, "service_work_11_undoing");
+        at(318, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 0.0, -59.75, 1.35, 1.75, 0.12, 0.75);
+            server(mc, player -> {
+                player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+            });
+        });
+        at(320, mc -> aim(mc, 0.0, -59.75, 1.35, 1.75, 0.12, 0.75));
+        snap(330, "service_work_12_draining");
+        at(332, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> player.setGameMode(GameType.SURVIVAL));
+        });
+        look(345, What.OIL_FILTER, 0, -2.0, 0.4);
+        hold(345, ModItems.OIL_FILTER.get(), 1);
+        snap(354, "service_work_13_filter");
+        change(356, car -> car.setService(car.service().withDrain(Service.TIGHT).withOilFilter(1.0F)));
+        change(357, car -> car.setCondition(car.condition().with(Part.OIL, 0.0F)));
+        hold(358, ModItems.MOTOR_OIL.get(), 3);
+        look(358, What.FILLER, 0, 1.2, 0.35);
+        press(366, 420);
+        snap(390, "service_work_14_pouring");
+        snap(424, "service_work_15_poured");
+        at(426, mc -> server(mc, player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
+        look(426, What.DIPSTICK, 0, 1.2, 0.35);
+        snap(434, "service_work_16_dipstick");
+        press(435, 437);
+        snap(444, "service_work_17_oil");
+        // Its brakes, with a wheel off.
+        change(446, car -> {
+            car.setBuild(car.build().without(PartSlot.TIRES.get(0)).without(PartSlot.RIMS.get(0)));
+            car.setCondition(car.condition().with(Part.BRAKES, 0.15F));
+        });
+        hold(446, ModItems.BRAKE_PADS.get(), 2);
+        look(450, What.PADS, 0, 1.7, 0.9);
+        snap(460, "service_work_18_pads");
+        at(466, mc -> mc.stop());
+    }
+
+    // ---------------------------------------------------------------- the scan tool's screen
+
+    private static void scan() {
+        spawn(22, CarType.PICKUP_FRAME, "engine_v8", NEGLECTED.withFault(Fault.SENSOR, true).withCodes(Code.LEAN.bit() | Code.OIL_PRESSURE.bit() | Code.CHARGING.bit(), 1 << 2 | 1 << 5), CarCondition.NEW.with(Part.OIL, 0.15F));
+        hold(24, ModItems.SCAN_TOOL.get(), 1);
+        at(30, mc -> aim(mc, 0.0, -59.0, 0.6, 2.6, 0.9, 2.2));
+        String[] names = {"codes", "live"};
+        for (int i = 0; i < 2; i++) {
+            boolean live = i == 1;
+            String name = names[i];
+            at(40 + i * 20, mc -> mc.setScreen(new ScanScreen(nearest(mc), live)));
+            snap(50 + i * 20, "service_scan_" + name);
+            at(51 + i * 20, mc -> mc.screen.mouseScrolled(0.0, 0.0, 0.0, -20.0));
+            snap(55 + i * 20, "service_scan_" + name + "_down");
+            at(56 + i * 20, mc -> mc.setScreen(null));
+        }
+        change(80, car -> car.setService(Service.NEW));
+        change(81, car -> car.setCondition(CarCondition.NEW));
+        at(88, mc -> mc.setScreen(new ScanScreen(nearest(mc), false)));
+        snap(94, "service_scan_well");
+        at(95, mc -> mc.setScreen(null));
+        change(96, car -> car.setBuild(car.build().with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_diesel_i6")))));
+        change(97, car -> car.setService(Service.NEW.withPlug(1, new Plug(Plug.Kind.STOCK, 0.0F)).withPlug(4, new Plug(Plug.Kind.STOCK, 0.0F))));
+        change(97, car -> car.setHeat(21.0F));
+        at(104, mc -> mc.setScreen(new ScanScreen(nearest(mc), true)));
+        snap(110, "service_scan_diesel");
+        at(111, mc -> mc.setScreen(null));
+        at(112, mc -> server(mc, player -> {
+            CarEntity sedan = DevShowcase.spawned(player.serverLevel(), CarType.SEDAN, 8.0, 0.0, 0.0F, 0.8);
+            sedan.setCondition(new CarCondition(0.32F, 0.8F, 0.55F, 0.1F, 0.9F));
+        }));
+        at(122, mc -> {
+            for (Entity entity : mc.level.entitiesForRendering()) {
+                if (entity instanceof CarEntity car && car.carType() == CarType.SEDAN) {
+                    mc.setScreen(new ScanScreen(car, false));
+                }
+            }
+        });
+        snap(128, "service_scan_ready_made");
+        at(134, mc -> mc.stop());
+    }
+
+    // ---------------------------------------------------------------- at the wheel
+
+    /** The light on the dashboard, and black smoke from behind. */
+    private static void drive() {
+        spawn(22, CarType.PICKUP_FRAME, "engine_v8", Service.NEW.withFault(Fault.SENSOR, true).withCoil(1, true).withPlug(6, new Plug(Plug.Kind.STOCK, 0.0F)), CarCondition.NEW);
+        at(26, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(40.0)).forEach(player::startRiding)));
+        at(60, mc -> mc.options.keyUp.setDown(true));
+        snap(130, "service_drive_1seat");
+        at(131, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        snap(150, "service_drive_2smoke");
+        at(151, mc -> {
+            mc.options.keyUp.setDown(false);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        hold(151, ModItems.SCAN_TOOL.get(), 1);
+        press(166, 168);
+        snap(180, "service_drive_3scan");
+        at(186, mc -> mc.stop());
     }
 
     // ---------------------------------------------------------------- every kind of hood, up

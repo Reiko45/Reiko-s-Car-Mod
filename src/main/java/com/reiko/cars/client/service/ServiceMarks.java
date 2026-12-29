@@ -77,7 +77,7 @@ public final class ServiceMarks {
             VertexConsumer buffer = buffers.getBuffer(pass == 0 ? THROUGH : SHOWN);
             int alpha = pass == 0 ? on ? 0xA0 : 0x50 : on ? 0xFF : 0xC8;
             for (int k = 0; k < 4; k++) {
-                float x = k == 0 || k == 3 ? 1.0F : -1.0F;
+                float x = k == 0 || k == 3 ? -1.0F : 1.0F; // (round the way it's seen from the front)
                 float y = k < 2 ? 1.0F : -1.0F;
                 buffer.addVertex(pose, (float) at.x + (left.x * x + up.x * y) * half, (float) at.y + (left.y * x + up.y * y) * half, (float) at.z + (left.z * x + up.z * y) * half)
                         .setColor(alpha << 24 | color).setUv((1.0F - x) / 2.0F, (1.0F - y) / 2.0F).setLight(LightTexture.FULL_BRIGHT);

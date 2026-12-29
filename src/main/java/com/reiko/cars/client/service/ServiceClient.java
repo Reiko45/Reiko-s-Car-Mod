@@ -7,6 +7,7 @@ import com.reiko.cars.network.ServicePayload;
 import com.reiko.cars.registry.ModParticles;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.service.Places.What;
+import com.reiko.cars.service.ServiceHands;
 import com.reiko.cars.service.ServiceItem;
 import com.reiko.cars.service.ServiceWork.Job;
 import com.reiko.cars.service.Symptoms;
@@ -32,6 +33,8 @@ public final class ServiceClient {
     /** How hard the car we're in shakes. */
     private static float shaking;
     private static float shakingO;
+    /** Whether the use key's still down from doing something: when the last new part's gone out of their hand, that's not to take it off again, nor get them in the car. */
+    private static boolean busy;
 
     private ServiceClient() {
     }
@@ -50,16 +53,23 @@ public final class ServiceClient {
         if (event.isCanceled() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || minecraft.player == null || !minecraft.player.getMainHandItem().isEmpty()) {
             return;
         }
+        if (busy) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         Job at = ServiceHud.aimed();
         if (at != null && at.place() != null && !at.car().isRemoved()) {
             event.setCanceled(true);
             event.setSwingHand(true);
+            busy = true;
             PacketDistributor.sendToServer(new ServicePayload(at.car().getId(), at.place().what() == What.DIPSTICK ? ServicePayload.DIPSTICK : ServicePayload.TAKE_PAN));
         }
     }
 
     public static void tick(Minecraft minecraft) {
         shakingO = shaking;
+        busy = minecraft.options.keyUse.isDown() && (busy || minecraft.player != null && ServiceHands.working(minecraft.player) != null);
         if (minecraft.level == null || minecraft.player == null || minecraft.isPaused()) {
             shaking = 0.0F;
             return;
