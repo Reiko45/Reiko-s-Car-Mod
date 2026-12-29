@@ -104,6 +104,11 @@ CROPS = {
     'food_truck': ('campers_11_taco_truck', 130, 30, 600, 440),
     'food_truck_coffee': ('campers_02_coffee_van_near', 180, 0, 800, 480),
     'food_truck_prices': ('campers_04_prices', 184, 14, 668, 466),
+    'trip_camp': ('expedition_09_camp', 0, 120, 440, 340, 414, 120, 854, 340),  # -Pshowcase=expedition:near,banks,hero, with -Pclean
+    'trip_tent': ('expedition_09_desert_rig', 250, 60, 660, 440),
+    'trip_drawer': ('expedition_04_drawers_chef', 60, 30, 700, 450),
+    'trip_river': ('expedition_06_deep', 250, 110, 650, 480),
+    'trip_cans': ('expedition_04_cans_four_desert_rig', 50, 80, 440, 440),
     'weld_grinder': ('weld_work_angle_grinder_3right', 250, 40, 800, 420),  # -Pshowcase=welding:work,shapes,lineup, one at a time
     'weld_heat': ('weld_work_welder_5own', 200, 150, 675, 335),
     'weld_chopped': ('weld_chop_rod_1front', 195, 110, 605, 420),

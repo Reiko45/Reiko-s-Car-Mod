@@ -366,7 +366,7 @@ final class DevShowcaseExpedition {
                 car.moveTo(0.5, -62.0, 6.0, 180.0F, 0.0F);
                 put(player.serverLevel(), Shown.of("overlander"), -5.0, -4.0, 150.0F).setOwner(player);
             });
-            aim(mc, -0.6, -59.3, 4.0, 5.0, 1.4, -4.8);
+            aim(mc, 0.6, -59.6, 5.4, 3.9, 1.3, -4.4);
         });
         at(t + 40, mc -> shot(mc, "expedition_06_deep"));
         at(t + 41, mc -> server(mc, player -> {
@@ -386,7 +386,7 @@ final class DevShowcaseExpedition {
         t = row(t, 4000, 5.0, true, Shown.of("adventure_van"));
         at(t + 1, mc -> mc.options.hideGui = false);
         PartSlot[] slots = {PartSlot.DRAWERS, PartSlot.CAN_RACK, PartSlot.ROOF_EXTRA};
-        double[][] from = {{1.2, 0.9, 1.6}, {0.6, 0.7, 2.0}, {2.2, 0.5, 0.8}};
+        double[][] from = {{1.2, 0.9, 1.6}, {0.6, 0.7, 2.0}, {1.3, -1.1, 0.5}};
         for (int i = 0; i < slots.length; i++) {
             PartSlot slot = slots[i];
             double[] way = from[i];
@@ -399,7 +399,7 @@ final class DevShowcaseExpedition {
                         org.joml.Vector3f out = car().layout().rackLeaf().pose(what -> 1.0F).transformPosition(new org.joml.Vector3f(at[0], at[1] + 3.0F, at[2]));
                         at = new float[] {out.x, out.y, out.z};
                     } else {
-                        at = new float[] {at[0] - 9.0F, 18.0F, at[2]};
+                        at = Tents.reaches(car().layout()).get(24); // (from beside its ladder, up at its door)
                     }
                     Vec3 to = PartPicker.toWorld(car(), at);
                     aim(mc, to.x, to.y, to.z, way[0], way[1], way[2]);
@@ -508,7 +508,7 @@ final class DevShowcaseExpedition {
         }));
         at(t + 8, mc -> {
             camp(mc, true);
-            aim(mc, 0.4, -58.7, -0.6, 0.4, 2.0, 10.6);
+            aim(mc, 0.6, -58.5, -0.6, 0.6, 1.7, 9.4);
         });
         at(t + 60, mc -> shot(mc, "expedition_09_camp"));
         at(t + 61, mc -> aim(mc, -3.6, -58.2, 0.0, 3.0, 0.9, 5.4));
