@@ -6,6 +6,7 @@ import static com.reiko.cars.dev.DevShowcase.custom;
 import static com.reiko.cars.dev.DevShowcase.server;
 import static com.reiko.cars.dev.DevShowcase.shot;
 
+import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.wheels.FoundryScreen;
 import com.reiko.cars.client.wheels.PressScreen;
@@ -14,11 +15,15 @@ import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.CustomTrailer;
+import com.reiko.cars.custom.ExampleTrailers;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.registry.ModEntities;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.BalancerBlockEntity;
 import com.reiko.cars.wheels.Curing;
@@ -45,6 +50,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -89,6 +95,8 @@ final class WheelShowcase {
                 case "mount" -> mount(t);
                 case "balance" -> balance(t);
                 case "cars" -> cars(t);
+                case "others" -> others(t);
+                case "wall" -> wall(t);
                 default -> shop(t);
             };
         }
@@ -151,7 +159,7 @@ final class WheelShowcase {
                 }
             });
         });
-        at(t + 2, mc -> aim(mc, 5.0, -59.3, 0.5, -1.2, 1.1, 5.4));
+        at(t + 2, mc -> aim(mc, 4.6, -59.4, 0.5, -0.6, 1.0, 4.7));
         snap(t + 12, "shop");
         String[] names = {"foundry", "press", "machine", "balancer"};
         for (int i = 0; i < 4; i++) {
@@ -347,5 +355,61 @@ final class WheelShowcase {
             snap(now + 22, "car_" + type.id() + "_close");
         }
         return t + 6 + types.length * 24;
+    }
+
+    /** On a ready-made car, and on a trailer. */
+    private static int others(int t) {
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.setGameMode(GameType.CREATIVE);
+                CarEntity sedan = ModEntities.car(CarType.SEDAN).create(level);
+                sedan.moveTo(80.0, -60.0, 0.0, 0.0F, 0.0F);
+                sedan.restomod().setBuild(wheels(sedan.restomod().build(), MESH.withMetal(Metal.COPPER), 0xFFFFFF, GRIPPY.withSize(Size.BIG).withWall(Wall.WHITEWALL)));
+                level.addFreshEntity(sedan);
+                ExampleTrailers.Example box = ExampleTrailers.ALL.stream().filter(one -> one.type() == TrailerType.TANDEM_TRAILER_FRAME).findFirst().orElseThrow();
+                CustomTrailer trailer = (CustomTrailer) ModEntities.trailer(box.type()).create(level);
+                trailer.moveTo(92.0, -60.0, 0.0, 0.0F, 0.0F);
+                trailer.setBuild(wheels(box.build(), STAR.withSpokes(Spokes.TURBINE).withCount(9), 0xFFFFFF, GRIPPY));
+                trailer.setColor(box.color());
+                level.addFreshEntity(trailer);
+            });
+        });
+        at(t + 6, mc -> aim(mc, 80.0, -59.4, 0.0, 2.6, 0.5, 2.6));
+        snap(t + 20, "other_sedan");
+        at(t + 21, mc -> aim(mc, 92.0, -59.4, 0.0, 3.4, 0.6, 1.6));
+        snap(t + 35, "other_trailer");
+        return t + 37;
+    }
+
+    /** Every kind of spokes there is, three of each. */
+    private static int wall(int t) {
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.setGameMode(GameType.CREATIVE);
+                Preset[] treads = {Preset.RAIN, Preset.MUD, Preset.PAWS};
+                Metal[] metals = {Metal.ALUMINUM, Metal.GOLD, Metal.STEEL};
+                for (Spokes spokes : Spokes.values()) {
+                    for (int row = 0; row < 3; row++) {
+                        BlockPos back = new BlockPos(110 + spokes.ordinal(), -60 + row, 0);
+                        level.setBlock(back, net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState(), 3);
+                        RimDesign rim = RimDesign.PLAIN.withSpokes(spokes).withCount(new int[] {5, 10, 7}[row]).withWidth(new int[] {2, 1, 3}[row]).withDepth(row)
+                                .withLip(Lip.values()[(row + 1) % 3]).withCap(Cap.values()[(spokes.ordinal() + row) % 5]).withMetal(metals[row])
+                                .withFace(row == 2 ? Face.PAINTED : Face.POLISHED).withAccent(DyeColor.byId(spokes.ordinal() * 3 % 16));
+                        ItemStack wheel = Mounting.wheel(CustomPartItem.stack(Fitted.tight(part(rim)).withColor(row == 2 ? DyeColor.byId(spokes.ordinal() * 5 % 15).getTextureDiffuseColor() & 0xFFFFFF : 0xFFFFFF)), CustomPartItem.fresh(part(GRIPPY.withTread(treads[row].pattern).withWall(Wall.values()[row]))), 0);
+                        ItemFrame frame = new ItemFrame(level, back.south(), Direction.SOUTH);
+                        frame.setItem(wheel, false);
+                        frame.setInvisible(true);
+                        level.addFreshEntity(frame);
+                    }
+                }
+            });
+        });
+        at(t + 4, mc -> aim(mc, 114.5, -58.5, 1.0, 0.0, 0.0, 3.6));
+        snap(t + 24, "wall");
+        return t + 26;
     }
 }

@@ -16,7 +16,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   been put together goes on a car, and comes off it, in one piece.
 - **The Wheel Balancer** spins a wheel and says how far out it is. Turn its light side to the top and clip on **Wheel Weights**. Wheels that are out **shake the car** from about 35 mph,
   grip a little less and wear their tires faster; well balanced ones last longer. Crashes and long drops put them out again, a weak rim the most.
-- On custom cars and restomods. Rims and tires off the Parts Bench go on by hand as they always did, and don't need balancing.
+- On custom cars, custom trailers and restomods. Rims and tires off the Parts Bench go on by hand as they always did, and don't need balancing.
 - Settings: `customCars.wheelBalance`, and `wheelsShake` for each player.
 - Five advancements (Hot Metal, New Tire Smell, Leave Your Mark, Pop, Pop and A Balanced Life) and three entries in the Car Manual.
 

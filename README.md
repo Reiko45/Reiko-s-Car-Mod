@@ -1493,8 +1493,8 @@ Four machines make wheels nobody else has: a rim you've drawn and cast, with a t
 - **Out of balance,** a wheel shakes the car from about 35 mph, worst at 55, costs it a little grip and wears its tires faster. To within 5 grams, tires last longer
   than on any other wheel. A crash knocks weights off, and so does dropping more than three blocks; a tough rim minds it less.
 - **Codes:** Copy puts a code for the design on the clipboard (`RKR1-...` or `RKT1-...`), and Paste draws up somebody else's.
-- **Cars:** custom cars and [restomods](#restomods). Motorcycles and trailers keep to the wheels off the bench. Those go on by hand as they always have, and
-  never need balancing.
+- **Cars:** custom cars and [restomods](#restomods), and [custom trailers](#custom-trailers), which don't mind a wheel that's out. Motorcycles keep to the wheels off
+  the bench. Those go on by hand as they always have, and never need balancing.
 
 ### The Car Lift and the Engine Hoist
 
