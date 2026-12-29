@@ -60,6 +60,10 @@ public final class ModSounds {
     /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
     public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
     public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");
+    /** A Sheet Metal Bench's: metal between two wheels, cut, and pressed. */
+    public static final Supplier<SoundEvent> SHEET_ROLL = register("sheet.roll");
+    public static final Supplier<SoundEvent> SHEET_SNIP = register("sheet.snip");
+    public static final Supplier<SoundEvent> SHEET_PRESS = register("sheet.press");
     public static final Supplier<SoundEvent> SIGNAL_TICK = register("car.signal_tick");
     public static final Supplier<SoundEvent> SIGNAL_TOCK = register("car.signal_tock");
     public static final Supplier<SoundEvent> ALARM = register("car.alarm");
@@ -153,6 +157,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> PHONE_UP = register("car.phone_up");
     public static final Supplier<SoundEvent> SCREEN_TAP = register("car.screen_tap");
     public static final Supplier<SoundEvent> DASHCAM_SAVES = register("car.dashcam_saves");
+
+    /** Crashes: glass going, metal folding, and what keeps the people in it whole. */
+    public static final Supplier<SoundEvent> GLASS_BURST = register("crash.glass_burst");
+    public static final Supplier<SoundEvent> GLASS_CRACK = register("crash.glass_crack");
+    public static final Supplier<SoundEvent> CRUMPLE_LIGHT = register("crash.crumple_light");
+    public static final Supplier<SoundEvent> CRUMPLE_HEAVY = register("crash.crumple_heavy");
+    public static final Supplier<SoundEvent> AIRBAG = register("crash.airbag");
+    public static final Supplier<SoundEvent> BELT_CLICK = register("crash.belt_click");
+    public static final Supplier<SoundEvent> BELT_OFF = register("crash.belt_off");
+    public static final Supplier<SoundEvent> BELT_CHIME = register("crash.belt_chime");
 
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");

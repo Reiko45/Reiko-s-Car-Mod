@@ -116,14 +116,15 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
             registration.addRecipes(PARTS, PartJob.all(level.getRecipeManager()));
         }
         registration.addRecipes(MACHINING, MachiningCategory.all());
-        // What no recipe says: where junk comes from, what a brush is for, what a machine shop does, how a car's painted or cut up, and what to do with a badge or a wrap.
+        // What no recipe says: where junk comes from, what a brush is for, what a machine shop does, how a car's painted, cut up or crashed, and what to do with a badge or a wrap.
         for (ItemLike thing : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP, ModBlocks.LATHE,
                 ModBlocks.MILLING_MACHINE, ModBlocks.PAINT_BOOTH, ModBlocks.BOOTH_FLOOR, ModItems.SPRAY_GUN, ModItems.BADGE, ModItems.CAR_WRAP,
                 ModItems.ANGLE_GRINDER, ModItems.WELDER, ModItems.WELDING_ROD, ModItems.WELDING_MASK, ModItems.BODY_SECTION, ModItems.WIRE, ModItems.HEAVY_WIRE,
                 ModItems.FUSE, ModItems.WIRE_STRIPPERS, ModItems.LOCK_PICKS,
                 ModItems.BODY_HAMMER, ModItems.BODY_FILLER, ModItems.SANDING_BLOCK, ModItems.TOUCH_UP_PAINT, ModBlocks.SEWING_MACHINE, ModItems.UPHOLSTERY,
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL,
-                ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS)) {
+                ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
+                ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE)) {
             ItemStack stack = new ItemStack(thing);
             registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));
         }

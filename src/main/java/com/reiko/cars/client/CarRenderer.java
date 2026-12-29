@@ -121,7 +121,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         sit(poseStack, car, partialTick);
         boolean near = near(entityRenderDispatcher, car);
         model.showDetail(near);
-        boolean wrecked = wreck.setup(car);
+        boolean wrecked = wreck.setup(car, near);
         float hood = com.reiko.cars.client.custom.RestomodLook.setUp(car, model, trying == null ? car.color() : trying, partialTick, poseStack, buffers,
                 inGui() ? 0.0 : Math.sqrt(entityRenderDispatcher.distanceToSqr(car)), light);
         if (car.carType() == com.reiko.cars.car.CarType.EXCAVATOR) {
@@ -177,6 +177,17 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
         if (badges.wheels() != null && near) {
             drawCaps(badges.wheels(), badges.level(), poseStack, buffers, light);
+        }
+        if (near && wrecked && wreck.damage().bags() != 0) {
+            com.reiko.cars.client.crash.AirbagLook.draw(car, model, partialTick, poseStack, buffers, light, (window, front, back) -> {
+                WindowPanes.Pane pane = wreck.panes(consumer -> {
+                    model.renderBody(poseStack, consumer, light, overlay, CarWreck.PAINTWORK);
+                    model.renderTrim(poseStack, consumer, CarWreck.SINK, light, overlay);
+                }).side(window, front, back);
+                return pane == null ? null : new float[] {pane.s0, pane.s1, pane.h0, pane.h1, pane.foot, pane.head};
+            });
+        } else if (near) {
+            com.reiko.cars.client.crash.AirbagLook.watch(car);
         }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.

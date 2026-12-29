@@ -99,7 +99,7 @@ public final class CustomPartItem extends Item {
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
                 stack.getOrDefault(ModDataComponents.SETTING.get(), 0), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()),
-                stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW));
+                stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), stack.get(ModDataComponents.PANEL_SHAPE.get()));
     }
 
     /** Whether {@code stack} is an engine built up from its block (or a gearbox, a driveline or an axle from its case), with nothing missing or loose. */
@@ -124,6 +124,9 @@ public final class CustomPartItem extends Item {
         }
         if (!fitted.tune().equals(EngineTune.NEW)) {
             stack.set(ModDataComponents.TUNE.get(), fitted.tune());
+        }
+        if (fitted.shape() != null) {
+            stack.set(ModDataComponents.PANEL_SHAPE.get(), fitted.shape());
         }
         return withCraft(stack, fitted.craft());
     }
@@ -153,7 +156,12 @@ public final class CustomPartItem extends Item {
         if (part.takesParts()) {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
-            PartText.stats(part, grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            com.reiko.cars.sheet.PanelShape shape = com.reiko.cars.sheet.Panel.of(part) == null ? null : fitted(stack, 0).shape();
+            if (shape != null) {
+                tooltip.add((shape.strokes.isEmpty() ? Component.translatable("item.reikocars.panel.flat", shape.metal.displayName())
+                        : Component.translatable("item.reikocars.panel.shaped", shape.metal.displayName(), shape.evenness())).withStyle(ChatFormatting.AQUA));
+            }
+            PartText.stats(shape == null ? part : shape.tailored(part), grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         if (isTwoColored(part)) {
             tooltip.add(com.reiko.cars.emergency.LampColors.swatch(Paint.rgb(color(stack))));

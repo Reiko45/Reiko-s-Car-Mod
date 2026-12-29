@@ -320,20 +320,11 @@ public final class MachineBlockEntity extends BlockEntity {
         off = how;
         fresh();
         if (player != null) {
-            Machinists machinists = Machinists.get(player.server);
-            Rank before = machinists.rank(player.getUUID());
-            machinists.practice(player.getUUID(), score / 10.0 * switch (blank.grade()) {
+            Machinists.learned(player, score / 10.0 * switch (blank.grade()) {
                 case SPORT -> 1.25;
                 case RACE -> 1.5;
                 default -> 1.0;
             });
-            Rank rank = machinists.rank(player.getUUID());
-            if (rank != before) {
-                player.sendSystemMessage(Component.translatable("gui.reikocars.machine.promoted", rank.displayName(), rank.best.displayName())
-                        .withStyle(net.minecraft.ChatFormatting.GOLD));
-                player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.0F);
-                CarAdvancements.reach(player, "machinist", rank.ordinal());
-            }
         }
         on = user != null && step() != null;
         if (level != null) {

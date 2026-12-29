@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:from_a_flat_sheet",
+  "display": {
+    "icon": {
+      "id": "reikocars:hood_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.one_of_one.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.one_of_one.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "one_of_one": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "one_of_one"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "one_of_one"
+    ]
+  ]
+}

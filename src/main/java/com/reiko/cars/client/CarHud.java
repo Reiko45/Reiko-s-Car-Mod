@@ -453,6 +453,10 @@ public final class CarHud implements LayeredDraw.Layer {
             return hints; // (they'd be in each other's way)
         }
         boolean driving = car.getControllingPassenger() == minecraft.player;
+        if (com.reiko.cars.client.crash.SeatBelts.isReminding(minecraft, car)) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.buckle_up", com.reiko.cars.client.crash.SeatBelts.KEY.getTranslatedKeyMessage()),
+                    minecraft.level.getGameTime() / 10 % 2 == 0 ? 0xFFFF8A80 : 0xFFFFCDD2));
+        }
         weather(minecraft, car, driving, hints);
         if (car.carType().runsRoutes()) {
             int route = car.busRoute();

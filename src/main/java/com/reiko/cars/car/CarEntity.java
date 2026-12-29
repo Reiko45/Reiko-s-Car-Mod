@@ -167,6 +167,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final byte FLASH_EVENT = 101;
     /** It's hit something, with a dashcam running: whoever's in it has that to save. */
     private static final byte DASHCAM_EVENT = 102;
+    /** Whose seat belts are done up: a bit for each seat. */
+    private static final EntityDataAccessor<Integer> DATA_BELTS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
     /** How dirty it is, 0 to 1 (see {@link com.reiko.cars.wash.Dirt}). */
     private static final EntityDataAccessor<Float> DATA_DIRT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
@@ -394,6 +396,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_RADIO_DISC, ItemStack.EMPTY);
         builder.define(DATA_RADIO_START, 0L);
         builder.define(DATA_CONDITION, CarCondition.NEW);
+        builder.define(DATA_BELTS, 0);
         builder.define(DATA_DIRT, 0.0F);
         builder.define(DATA_SNOW, 0.0F);
         builder.define(DATA_BUS, 0);
@@ -1309,12 +1312,25 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (impact <= CarCondition.CRASH_THRESHOLD) {
             return;
         }
+        com.reiko.cars.crash.Contact contact = com.reiko.cars.crash.Contact.find(this, angle);
+        crash(impact, angle, contact == null ? null : contact.hit());
+        if (contact != null && contact.struck() instanceof CarEntity other) {
+            com.reiko.cars.crash.Crashes.struck(this, other, impact, angle, contact);
+        }
+    }
+
+    /** The same, with {@code hit} saying where on it that was, if anything's known of that; and nothing about what it hit. */
+    public void crash(double impact, double angle, @Nullable com.reiko.cars.crash.Hit hit) {
+        if (impact <= CarCondition.CRASH_THRESHOLD) {
+            return;
+        }
         com.reiko.cars.drift.Drifting.crashed(this);
+        com.reiko.cars.car.CarDamage whole = condition.damage();
         double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
         if (damage > 0.0) {
             CarCondition after = condition.afterCrash(impact, damage);
             setCondition(after.withDamage(after.damage().afterCrash(impact * Math.min(1.0, damage), angle, condition.body() - after.body(),
-                    type.isLittle(), random)));
+                    type.isLittle(), hit, com.reiko.cars.bodyshop.BodyShop.seed(this), random)));
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
@@ -1325,15 +1341,18 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             crashed(impact, angle);
         }
+        com.reiko.cars.crash.Crashes.shaken(this, impact, angle, hit, whole);
         TrailerEntity towed = trailer();
         if (towed != null) {
             towed.crash(impact * TrailerEntity.CRASH_SHARE, false); // the load shoves the trailer into the cab
         }
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.NEUTRAL,
-                (float) Math.min(1.2, 0.3 + impact), 0.7F + (float) Math.min(0.3, impact * 0.2));
+        boolean hard = impact > 0.55;
+        level().playSound(null, getX(), getY(), getZ(), hard ? ModSounds.CRUMPLE_HEAVY.get() : ModSounds.CRUMPLE_LIGHT.get(), SoundSource.NEUTRAL,
+                (float) Math.min(1.4, 0.35 + impact), 1.12F - (float) Math.min(0.3, impact * 0.2));
         if (level() instanceof ServerLevel server) {
             // Sparks where it hit.
-            Vec3 at = position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
+            Vec3 at = hit != null ? position().add(forward().scale(hit.z() * length() * 0.45)).add(left().scale(-hit.x() * type.width * 0.45))
+                    : position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
             server.sendParticles(ParticleTypes.CRIT, at.x, getY() + type.height * 0.4, at.z, (int) (6 + impact * 12),
                     type.width * 0.3, 0.2, type.width * 0.3, 0.2);
         }
@@ -2101,6 +2120,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected void removePassenger(Entity passenger) {
+        int seat = seatOf(passenger);
+        if (!level().isClientSide && seat >= 0) {
+            // Everyone behind them moves up one, belts and all.
+            int belts = entityData.get(DATA_BELTS);
+            int before = belts & (1 << seat) - 1;
+            entityData.set(DATA_BELTS, before | (belts >>> seat + 1) << seat);
+        }
         super.removePassenger(passenger);
         if (!level().isClientSide) {
             fares.riderLeft(passenger);
@@ -2230,6 +2256,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         InteractionResult dug = com.reiko.cars.offroad.Recovery.useOn(this, player, hand);
         if (dug != InteractionResult.PASS) {
             return dug;
+        }
+        InteractionResult packed = com.reiko.cars.crash.Airbags.useOn(this, player, hand);
+        if (packed != InteractionResult.PASS) {
+            return packed;
         }
         InteractionResult weathered = com.reiko.cars.climate.WeatherWork.useOn(this, player, hand);
         if (weathered != InteractionResult.PASS) {
@@ -2457,6 +2487,26 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Which seat {@code rider}'s in, from 0 for the driver's, or -1 for none (as a trailer hasn't). */
     public int seatOf(Entity rider) {
         return riders().indexOf(rider);
+    }
+
+    /** Whether the belt on seat {@code seat} is done up. */
+    public boolean isBuckled(int seat) {
+        return seat >= 0 && (entityData.get(DATA_BELTS) & 1 << seat) != 0;
+    }
+
+    public void setBuckled(int seat, boolean on) {
+        int belts = entityData.get(DATA_BELTS);
+        entityData.set(DATA_BELTS, on ? belts | 1 << seat : belts & ~(1 << seat));
+    }
+
+    /** Everyone in a seat, the driver first. */
+    public final List<Entity> riding() {
+        return riders();
+    }
+
+    /** Whether there's a windshield in front of whoever's driving. */
+    public boolean hasWindshield() {
+        return hasPart(Part.GLASS) && !type.isMachine();
     }
 
     /** The passengers in seats: everyone but the trailer, or a car being towed. */
@@ -3444,6 +3494,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             runOver(driver, moved);
         }
         afterDriving(moved);
+        com.reiko.cars.crash.Crashes.drove(this, moved);
     }
 
     /** Blocks driven with a loaded trailer since the last Trucker pay (not saved). */
@@ -3489,7 +3540,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (entity.hurt(source, (float) (moved * perSpeed))) {
                 entity.push(heading.x * moved * 0.8, 0.25 + moved * 0.2, heading.z * moved * 0.8);
                 entity.hurtMarked = true;
-                setCondition(condition.afterHitting(moved, CarsConfig.get(CarsConfig.CRASH_DAMAGE)));
+                com.reiko.cars.crash.Hit hitAt = com.reiko.cars.crash.Contact.on(this, entity.position(), 0.1F, 1.0F, entity.getBbHeight() > 1.2F ? 1.0F : 0.0F);
+                setCondition(condition.afterHitting(moved, CarsConfig.get(CarsConfig.CRASH_DAMAGE),
+                        new com.reiko.cars.crash.Hit(hitAt.x(), (float) Math.signum(speedAlong(moved)), hitAt.width(), hitAt.low(), hitAt.high()),
+                        com.reiko.cars.bodyshop.BodyShop.seed(this)));
             }
         }
     }
@@ -3827,9 +3881,18 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Entity.MovementEmission.EVENTS;
     }
 
+    /** How fast it was coming down a tick ago, in blocks a tick. */
+    private double falling;
+
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
         fallDistance = 0.0F; // cars land on their suspension; the people inside don't take the fall either
+        if (!level().isClientSide) {
+            if (onGround && falling > 0.0) {
+                com.reiko.cars.crash.Crashes.landed(this, falling); // (its glass does, if it's cracked)
+            }
+            falling = onGround || isInWater() ? 0.0 : Math.max(0.0, -y);
+        }
     }
 
     // ---- damage and dropping ----
@@ -4015,6 +4078,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             tag.put("Machine", work);
         }
         tag.putInt("Color", color());
+        tag.putInt("Belts", entityData.get(DATA_BELTS));
         tag.putBoolean("Locked", isLocked());
         if (hasWiresOut()) {
             tag.putBoolean("WiresOut", true);
@@ -4134,6 +4198,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setTirePressure(tag.contains("TirePressure") ? tag.getFloat("TirePressure") : com.reiko.cars.offroad.TirePressure.RIGHT);
         setGearing(tag.getByte("Gearing"));
         climate.load(tag);
+        entityData.set(DATA_BELTS, tag.getInt("Belts"));
         setFuel(tag.getDouble("Fuel")); // (once it's known what tank it has)
         entityData.set(DATA_FUEL, (float) fuel);
         if (tag.contains("Color", Tag.TAG_INT)) {

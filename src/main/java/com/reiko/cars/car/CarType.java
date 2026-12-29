@@ -401,6 +401,11 @@ public enum CarType {
         return this == SLED_FRAME || this == MOUNTAIN_SLED_FRAME;
     }
 
+    /** Ridden sat across, with nothing to hold you on: a motorcycle, a quad or a snowmobile. */
+    public boolean isAstride() {
+        return isBike() || isSled() || this == QUAD_FRAME || this == UTILITY_QUAD_FRAME;
+    }
+
     /** What's too small for the things a car has room for: a motorcycle, or an off-road toy. */
     public boolean isLittle() {
         return isBike() || isToy();

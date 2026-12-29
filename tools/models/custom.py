@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_sheet", "custom_crash", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
@@ -267,7 +267,7 @@ def books():
                 kind, bike = out[id]
                 out[id] = (kind + "+toy", lambda m, what, bike=bike, toy=fn: (toy if hasattr(what, "astride") else bike)(m, what))
     opened = importlib.import_module("custom_rods").opened  # (what a set of fenders is where the wheels are out in the open)
-    return {id: (kind, opened(id, fn)) if id.startswith("fenders_") else (kind, fn) for id, (kind, fn) in out.items()}
+    return {id: (kind, opened(id, fn)) if id.startswith("fenders_") and not id.startswith("fenders_handmade") else (kind, fn) for id, (kind, fn) in out.items()}
 
 
 def variants(kind):

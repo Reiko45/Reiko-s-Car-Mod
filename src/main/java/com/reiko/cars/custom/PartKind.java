@@ -169,7 +169,10 @@ public enum PartKind {
     REMOTE_START(Group.SECURITY, 2, false),
     DOOR_LOCKS(Group.SECURITY, 4, false),
     DASHCAM(Group.SECURITY, 1, false),
-    DASH_SCREEN(Group.WIRING, 2, false);
+    DASH_SCREEN(Group.WIRING, 2, false),
+    // What a crash is survived with: see the crash package.
+    BELTS(Group.INTERIOR, 4, false),
+    AIRBAGS(Group.INTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -225,7 +228,7 @@ public enum PartKind {
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
-                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER
+                && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN;
     }
 

@@ -116,6 +116,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.security.SecurityInbox.lock = com.reiko.cars.client.security.LockPickScreen::receive;
         com.reiko.cars.security.SecurityInbox.wires = com.reiko.cars.client.security.HotwireScreen::receive;
         modBus.addListener(ReikoCarsClient::registerRenderers);
+        modBus.addListener((EntityRenderersEvent.AddLayers event) -> com.reiko.cars.client.crash.BeltLayer.addTo(event));
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
@@ -183,6 +184,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.service.ServiceClient.register();
         com.reiko.cars.tune.LaptopItem.openScreen = com.reiko.cars.client.tune.TuningScreen::open;
         com.reiko.cars.gears.GearCutterBlock.openScreen = com.reiko.cars.client.gears.GearCutterScreen::open;
+        com.reiko.cars.network.CrashPayload.felt = com.reiko.cars.client.crash.Jolt::felt;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
 
@@ -278,6 +280,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.HOME_CHARGER.get(), com.reiko.cars.client.electric.HomeChargerRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.STORAGE_LIFT.get(), com.reiko.cars.client.lift.StorageLiftRenderer::new);
@@ -304,6 +307,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
+        event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
@@ -353,6 +357,7 @@ public final class ReikoCarsClient {
         event.register(com.reiko.cars.client.dash.DashClient.KEY);
         com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
+        event.register(com.reiko.cars.client.crash.SeatBelts.KEY);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -514,6 +519,8 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
+        com.reiko.cars.client.crash.SeatBelts.tick(minecraft);
+        com.reiko.cars.client.crash.Jolt.tick();
         com.reiko.cars.client.emergency.DutyKeys.tick(minecraft, SIREN);
         holdNitrous(minecraft);
         openJet(minecraft);
@@ -721,6 +728,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
         Boom.shakeCamera(minecraft, event);
         com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
+        com.reiko.cars.client.crash.Jolt.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

@@ -231,6 +231,9 @@ public final class Wrecks {
             if (gone == PartSlot.STEERING_WHEEL && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") > 0.0F) {
                 build = build.without(PartSlot.SHIFTER); // (that was on its column)
             }
+            if (gone == PartSlot.STEERING_WHEEL || gone == PartSlot.SEATS) {
+                build = build.without(gone == PartSlot.SEATS ? PartSlot.SEAT_BELTS : PartSlot.AIRBAGS); // (and those go with them)
+            }
         }
         int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
         float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);
@@ -270,6 +273,8 @@ public final class Wrecks {
             case GAUGES -> 0.06F;
             case CHARM -> 0.12F;
             case CLIMATE, WIPERS -> 0.3F;
+            case BELTS -> 0.3F;
+            case AIRBAGS -> 0.04F;
             case MUFFLER -> 0.1F;
             case NITROUS -> 0.02F;
             case CAGE -> 0.06F;
@@ -298,7 +303,7 @@ public final class Wrecks {
         return switch (slot.kind) {
             case SHIFTER, GAUGES, CHARM, CLIMATE, WIPERS, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING,
-                    ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN -> even;
+                    ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }
@@ -326,9 +331,9 @@ public final class Wrecks {
             "front_coach", "grille_rig", "grille_punched", "lights_pod", "bumper_front_texas", "bumper_front_bus", "hood_butterfly", "fenders_sweep", "door_rig", "door_school",
             "door_coach", "skirts_rig", "mirror_west_coast", "mirror_bus", "taillights_bus", "taillights_rig", "bumper_rear_bus");
 
-    /** Whether it's of a sort they had back then: not electric. */
+    /** Whether it's of a sort they had back then: not electric. (Nor a panel somebody shaped by hand: nobody throws those out.) */
     private static boolean isOld(CustomPart part) {
-        return !part.isElectric() && switch (part.kind()) {
+        return !part.isElectric() && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> !part.isCase();
             case UNDERGLOW, ENGINE_COMPUTER -> false;

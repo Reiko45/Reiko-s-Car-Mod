@@ -3,6 +3,28 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.75.0
+
+- **Shape your own body panels.** At the new **Sheet Metal Bench** you make a **hood** or a set of **fenders** out of flat sheets, by hand: roll curves, fold
+  creases, run beads, cut holes, weld on scoops and fins, press louvers and set rivets, up to 40 pieces of work to a panel. It shows on a car beside it as you
+  work, and what comes off goes on any of the 22 frames that takes one, chopped and stretched ones too.
+  - Every stroke is judged by how steady your hand is, and the **Planishing Hammer** evens out what isn't. A finished panel is signed with your name and your
+    shop's, and shares the machine shop's grades and ranks.
+  - **Steel, copper or alloy sheets**, which stretch and weigh differently. Panels come off in bare metal: paint them, or don't.
+  - The shape counts: scoops, louvers and holes cool the engine, tall shapes catch the wind, a bulge or a hole makes room for a tall engine, and wide fenders
+    push the wheels out.
+- **Deeper crashes**, for every car, ready-made or custom.
+  - **Metal crumples where it's hit**, and by what: a post leaves a notch, a wall flattens the whole front, a corner takes it all if that's what you clip.
+    When two cars meet, both are damaged.
+  - **Cracks** spread from the side of the glass that was hit, and run on as you drive, faster off the road and with every hard landing, till the glass comes down.
+  - **Crashes hurt people now.** From about 14 mph with nothing on. **Seat belts** (**Enter**) hold you in: a lap belt, a three-point belt or a harness.
+    Without one, past about 43 mph, you go out **through the windshield**. Riders come off motorcycles.
+  - **Airbags** go off in front and down the sides, once each; an **Airbag Charge** packs one away again. Most ready-made cars have them.
+  - Six new parts for custom cars: three kinds of **seat belts** and three sets of **airbags**. Racing seats come with a harness.
+  - New settings: `wear.crashInjuries`, `wear.thrownFromCrashes` and `wear.crashDamagesBoth`, and in each player's own, `autoBuckle`.
+- **Fixed:** custom cars' doors, hoods and trunks were drawn much too dark on screens and in icons.
+- 7 advancements, and two new pages in the Car Manual.
+
 ## 1.74.0
 
 - **Alarms and locks** for custom cars, on a new **Security** tab of the Parts Bench.

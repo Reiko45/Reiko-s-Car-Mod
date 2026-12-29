@@ -114,6 +114,11 @@ CROPS = {
     'weld_chopped': ('weld_chop_rod_1front', 195, 110, 605, 420),
     'weld_long': ('weld_long_micro_1front', 205, 150, 575, 380),
     'weld_mixed': ('weld_lineup_3mix', 280, 95, 670, 355),
+    'crash_cracks': ('crash_09_cracks', 247, 60, 607, 420),  # -Pshowcase=crashes:guide
+    'crash_belts': ('crash_09_belts_three', 120, 0, 600, 480),
+    'crash_airbag': ('crash_09_airbag', 60, 0, 540, 480),
+    'sheet_bench': ('sheets_05_hood', 14, 8, 838, 472),  # -Pshowcase=sheets:bench
+    'sheet_cars': ('sheets_02_front_3', 150, 40, 570, 460),  # -Pshowcase=sheets:shapes
     'body_dents': ('body_crashed_side', 120, 40, 640, 410),  # -Pshowcase=bodyshop:stages, tools and outside, one at a time
     'body_gauge': ('body_tool_2swing', 192, 150, 460, 350),
     'body_filler': ('body_at_work_side', 80, 40, 640, 420),

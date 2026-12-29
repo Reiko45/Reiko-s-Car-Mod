@@ -209,6 +209,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<java.util.List<com.reiko.cars.tune.TuneFile>>> TUNE_FILES = COMPONENTS.registerComponentType("tune_files",
             builder -> builder.persistent(com.reiko.cars.tune.TuneFile.CODEC.listOf(0, com.reiko.cars.tune.TuneFile.MOST)).networkSynchronized(com.reiko.cars.tune.TuneFile.LIST).cacheEncoding());
 
+    /** What a panel made at a Sheet Metal Bench has been worked into. */
+    public static final Supplier<DataComponentType<com.reiko.cars.sheet.PanelShape>> PANEL_SHAPE = COMPONENTS.registerComponentType("panel_shape",
+            builder -> builder.persistent(com.reiko.cars.sheet.PanelShape.CODEC).networkSynchronized(com.reiko.cars.sheet.PanelShape.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

@@ -7,6 +7,7 @@
     "reikocars:dyno",
     "reikocars:lathe",
     "reikocars:milling_machine",
+    "reikocars:sheet_metal_bench",
     "reikocars:engine_stand",
     "reikocars:car_lift",
     "reikocars:diesel_pump",

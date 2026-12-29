@@ -77,11 +77,17 @@ public final class ModNetwork {
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
+        registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
         registrar.playToServer(SewPayload.TYPE, SewPayload.STREAM_CODEC, ModNetwork::handleSewing);
         registrar.playToServer(PaintBoothPayload.TYPE, PaintBoothPayload.STREAM_CODEC, ModNetwork::handlePaintBooth);
         registrar.playToServer(MachineInputPayload.TYPE, MachineInputPayload.STREAM_CODEC, ModNetwork::handleMachine);
         registrar.playToServer(TrailerActionPayload.TYPE, TrailerActionPayload.STREAM_CODEC, ModNetwork::handleTrailer);
         registrar.playToServer(CarWearPayload.TYPE, CarWearPayload.STREAM_CODEC, ModNetwork::handleWear);
+        registrar.playToServer(BeltPayload.TYPE, BeltPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.reiko.cars.crash.Occupants.buckle(player, payload.on());
+            }
+        });
         registrar.playToServer(TiresPayload.TYPE, TiresPayload.STREAM_CODEC, ModNetwork::handleTires);
         registrar.playToServer(RepairActionPayload.TYPE, RepairActionPayload.STREAM_CODEC, ModNetwork::handleRepair);
         registrar.playToServer(MailActionPayload.TYPE, MailActionPayload.STREAM_CODEC, ModNetwork::handleMail);
@@ -106,6 +112,7 @@ public final class ModNetwork {
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openBook.accept(payload));
         registrar.playToClient(CollectionPayload.TYPE, CollectionPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.logbook.LogbookItem.openList.accept(payload));
+        registrar.playToClient(CrashPayload.TYPE, CrashPayload.STREAM_CODEC, (payload, context) -> CrashPayload.felt.accept(payload));
         registrar.playToClient(RadarPayload.TYPE, RadarPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.emergency.Radar.receive(payload));
         registrar.playToClient(PhonePayload.TYPE, PhonePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.phone.accept(payload));
         registrar.playToClient(PhoneTextPayload.TYPE, PhoneTextPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.text.accept(payload));
@@ -944,6 +951,12 @@ public final class ModNetwork {
 
     private static void handleMachining(MachiningPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.machining.MachineMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleSheetWork(SheetWorkPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.sheet.SheetBenchMenu menu) {
             menu.act(player, payload);
         }
     }

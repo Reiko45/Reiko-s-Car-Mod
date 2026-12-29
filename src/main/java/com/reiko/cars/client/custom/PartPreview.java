@@ -7,8 +7,10 @@ import com.mojang.math.Axis;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.interior.Dressed;
 import com.reiko.cars.client.interior.Needles;
+import com.reiko.cars.client.sheet.PanelSkins;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.Layout;
@@ -31,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 /** Draws a custom car's frame or a part on a screen, turning, as it is on a middling sort of car: for the Parts Bench and JEI. */
 public final class PartPreview {
     /** One of {@link #at} for each corner: where it is about the part's middle, in units of its size, y up. */
-    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles) {
+    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles, boolean half) {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
@@ -42,17 +44,29 @@ public final class PartPreview {
     private static Shape shape(CustomPart part) {
         return SHAPES.computeIfAbsent(part, key -> {
             Showing on = Showing.of(key);
-            return shape(key, on.slot(), on.layout());
+            return shape(on.layout().pieces(on.slot(), key), on.layout(), key, false);
         });
     }
 
-    private static Shape shape(CustomPart key, PartSlot slot, Layout layout) {
-        List<Piece> pieces = layout.pieces(slot, key);
+    /** Or a panel that's been made by hand, which is a shape of its own; {@code lone} for just one, if it's a set. */
+    private static Shape shape(Fitted fitted, boolean lone) {
+        return fitted.shape() == null ? shape(fitted.part().plain()) : fitted.shape().made(lone ? "alone" : "preview", () -> {
+            Showing on = Showing.of(fitted.part());
+            List<Piece> pieces = on.layout().pieces(on.slot(), Fitted.tight(fitted.part()).withShape(fitted.shape()));
+            boolean half = lone && fitted.shape().panel == com.reiko.cars.sheet.Panel.FENDERS;
+            return shape(half ? pieces.subList(0, 1) : pieces, on.layout(), fitted.part(), half);
+        });
+    }
+
+    private static Shape shape(List<Piece> pieces, Layout layout, CustomPart key, boolean half) {
         float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
         float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         float[] at = new float[3];
         for (Piece piece : pieces) {
             for (int corner = 0; corner < piece.mesh.faces * 4; corner++) {
+                if (half && !isLeft(piece.mesh, corner / 4)) {
+                    continue;
+                }
                 layout.corner(piece, corner / 4, corner % 4, at);
                 for (int i = 0; i < 3; i++) {
                     min[i] = Math.min(min[i], at[i]);
@@ -66,10 +80,15 @@ public final class PartPreview {
         // As big as it gets, turning: wide enough lying down, tall enough standing up.
         float size = Math.max((float) Math.sqrt(x * x + z * z) * 0.55F, y * 1.05F + 0.3F * Math.max(x, z));
         Needles needles = new Needles();
-        if (slot == PartSlot.DASHBOARD || slot == PartSlot.GAUGES) {
+        if (key.kind() == com.reiko.cars.custom.PartKind.DASHBOARD || key.kind() == com.reiko.cars.custom.PartKind.GAUGES) {
             pieces.forEach(piece -> needles.add(layout, piece));
         }
-        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size, needles);
+        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size, needles, half);
+    }
+
+    /** Whether a face is on the one side of the car, going by all of its corners. */
+    private static boolean isLeft(PartMesh mesh, int face) {
+        return mesh.corners[face * 12] + mesh.corners[face * 12 + 3] + mesh.corners[face * 12 + 6] + mesh.corners[face * 12 + 9] > 0.0F;
     }
 
     /** Draws {@code part} about (cx, cy), no more than {@code width} by {@code height}, turned to {@code yaw} degrees. */
@@ -100,9 +119,12 @@ public final class PartPreview {
         float[] at = new float[3];
         for (Piece piece : shape.pieces) {
             PartMesh mesh = piece.mesh;
-            VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(Dressed.texture(mesh, cover)));
+            VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(mesh.shape() != null ? PanelSkins.of(mesh) : Dressed.texture(mesh, cover)));
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
+                if (shape.half && !isLeft(mesh, face)) {
+                    continue;
+                }
                 int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | paint : -1;
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
@@ -119,6 +141,28 @@ public final class PartPreview {
             shape.needles.draw(pose.last(), buffers, Needles.Reading.STILL, light, overlay);
             pose.popPose();
         }
+    }
+
+    /**
+     * Draws a hand-made panel in the world, lying flat with its outside up and its middle where {@code pose} is, no more than {@code across} blocks
+     * wide: a hood, or one of a set of fenders. Says how thick it came out.
+     */
+    public static float drawPanel(Fitted panel, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float across) {
+        Shape shape = shape(panel, true);
+        float[] size = shape.extent;
+        boolean hood = panel.shape() != null && panel.shape().panel == com.reiko.cars.sheet.Panel.HOOD;
+        float scale = across / (hood ? Math.max(size[0], size[2]) : Math.max(size[1], size[2]));
+        float thick = (hood ? size[1] : size[0]) * scale;
+        pose.pushPose();
+        pose.translate(0.0F, thick / 2.0F, 0.0F);
+        if (!hood) { // (whichever side of the car it's for)
+            pose.mulPose(Axis.ZP.rotationDegrees(shape.middle[0] > 0.0F ? 90.0F : -90.0F));
+        }
+        pose.scale(scale, scale, scale);
+        pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
+        mesh(shape, com.reiko.cars.paint.Paint.rgb(panel.color()), null, pose, buffers, light, overlay);
+        pose.popPose();
+        return thick;
     }
 
     /** Which way through {@code part} a lathe would turn it: along its length, or for a disc, through it. 0 is across the car, 1 up, 2 along it. */

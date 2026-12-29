@@ -1454,6 +1454,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return hasWipers() && build().has(PartSlot.ROOF) && !openTop();
     }
 
+    @Override
+    public boolean hasWindshield() {
+        return !carType().isBike() && build().has(PartSlot.WINDSHIELD);
+    }
+
     /** (Through where a door's missing, or open, or the top's down.) */
     @Override
     public float airy() {

@@ -1,0 +1,48 @@
+{
+  "name": "Belts and Airbags",
+  "icon": "reikocars:belts_three",
+  "category": "reikocars:care",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A hard crash hurts the people in the car. From about 14 mph with nothing on; the faster, the worse.$(br2)Press $(k:key.reikocars.belt) to $(l)buckle up$(), and again to undo it. The dashboard reminds you, and the car chimes if you drive off without. (Your own settings can do it up for you.) Animals and villagers are always strapped in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "What gets through to you, head on:$(li)$(l)No belt:$() all of it$(li)$(l)Lap belt:$() under half$(li)$(l)Three-point belt:$() a fifth$(li)$(l)Harness:$() a tenth$(br2)With no belt on in the front, past about 43 mph, you go $(4)out through the windshield$(). On a motorcycle, a quad or a snowmobile there's nothing to hold you on at all."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crash_belts.png"
+      ],
+      "border": true,
+      "text": "Three-point belts, across the chest and the lap."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Airbags$() go off by themselves in a hit over about 20 mph: the front two when it's head on, and a curtain down the side windows when it's from the side. They help whether or not you're belted in, and keep you out of the windshield.$(br2)Most newer cars have them. The muscle car and the machines don't."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crash_airbag.png"
+      ],
+      "border": true,
+      "text": "The driver's airbag, just after."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "An airbag only goes off $(l)once$(). After that it hangs there limp until somebody packs it away: get out, and right-click the car with an $(item)Airbag Charge$() for each."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:airbag_charge"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Custom cars$() have a lap belt in every seat, and a harness if the seats are racing or rally ones. For more, fit:$(li)$(item)Three-Point Seat Belts$(), $(item)Tensioning Seat Belts$() or $(item)Racing Harnesses$(). The second kind pull tight as you hit$(li)$(item)Driver's Airbag$(), $(item)Front Airbags$() or $(item)Front Airbags and Side Curtains$(), for one, two or all four airbags$(br2)Go-karts and buggies go by their seats: $(item)Suspension Seat$() has a harness, $(item)Padded Buggy Seat$() a lap belt."
+    }
+  ]
+}

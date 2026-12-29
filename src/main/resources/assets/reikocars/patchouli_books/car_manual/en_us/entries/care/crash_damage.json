@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A crash shows where it hit: the front crumples, a side caves in, the back gets dented, and the paint scrapes off there. The harder the hit, the worse it gets: the glass nearest it $(l)cracks$(), then $(l)shatters$(), and the lamps there get smashed."
+      "text": "The metal folds up $(l)where it was hit$(): a post leaves a notch, a wall flattens the whole nose, and a corner takes it all if that's what you clip. The harder the hit, the deeper. The glass nearest it cracks, then shatters, and the lamps there get smashed.$(br2)Hit another car and $(l)both$() are bent."
     },
     {
       "type": "patchouli:image",
@@ -15,6 +15,18 @@
       ],
       "border": true,
       "text": "Head on: the hood crumpled, the windshield in pieces, both headlights out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)crack$() starts at the side of the window nearest the hit, and it doesn't stop there. It runs on as you drive, faster off the road, and hard landings make it worse. Once it's all the way across, the next jolt brings the glass down.$(br2)So does a head: see $(l:care/belts)Belts and Airbags$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crash_cracks.png"
+      ],
+      "border": true,
+      "text": "It started small."
     },
     {
       "type": "patchouli:text",

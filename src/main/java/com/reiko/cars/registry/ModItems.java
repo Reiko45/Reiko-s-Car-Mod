@@ -51,6 +51,15 @@ public final class ModItems {
     /** A part on its way to being made by hand. */
     public static final DeferredItem<com.reiko.cars.machining.BlankItem> MACHINIST_BLANK = ITEMS.register("machinist_blank",
             () -> new com.reiko.cars.machining.BlankItem(new Item.Properties().stacksTo(16)));
+    /** What a Sheet Metal Bench works. */
+    public static final Map<com.reiko.cars.sheet.SheetMetal, DeferredItem<Item>> SHEETS = new EnumMap<>(com.reiko.cars.sheet.SheetMetal.class);
+
+    static {
+        for (com.reiko.cars.sheet.SheetMetal metal : com.reiko.cars.sheet.SheetMetal.values()) {
+            SHEETS.put(metal, ITEMS.registerSimpleItem(metal.id() + "_sheet"));
+        }
+    }
+
     public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
     public static final DeferredItem<BlockItem> SCRAP_HEAP = ITEMS.registerSimpleBlockItem(ModBlocks.SCRAP_HEAP);
     public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
@@ -166,6 +175,8 @@ public final class ModItems {
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> WASHER_FLUID = ITEMS.register("washer_fluid",
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
+    /** Packs away an airbag that's gone off, ready to go again. */
+    public static final DeferredItem<Item> AIRBAG_CHARGE = ITEMS.registerSimpleItem("airbag_charge", new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
@@ -174,6 +185,7 @@ public final class ModItems {
             () -> new com.reiko.cars.tune.LaptopItem(false, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> PLUG_IN_HARNESS = ITEMS.register("plug_in_harness",
             () -> new com.reiko.cars.tune.LaptopItem(true, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<BlockItem> SHEET_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.SHEET_BENCH);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);
     public static final DeferredItem<BlockItem> MILLING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.MILLING_MACHINE);
     public static final DeferredItem<BlockItem> PAINT_BOOTH = ITEMS.registerSimpleBlockItem(ModBlocks.PAINT_BOOTH);
@@ -369,7 +381,7 @@ public final class ModItems {
 
     /** A custom car's {@code part}, like {@code engine_v8}. */
     public static com.reiko.cars.custom.CustomPartItem customPart(com.reiko.cars.custom.CustomPart part) {
-        return CUSTOM_PARTS.get(part).get();
+        return CUSTOM_PARTS.get(part.plain()).get();
     }
 
     public static CarPartItem part(CarType type, CarPart part) {

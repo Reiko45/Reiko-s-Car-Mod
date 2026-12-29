@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:click_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_window"
+    },
+    "title": {
+      "translate": "advancements.reikocars.should_have_buckled_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.should_have_buckled_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "through_the_glass": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "through_the_glass"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "through_the_glass"
+    ]
+  ]
+}

@@ -85,6 +85,15 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
 
+    /** Where sheet metal's worked into panels for a custom car. */
+    public static final DeferredBlock<com.reiko.cars.sheet.SheetBenchBlock> SHEET_BENCH = BLOCKS.register("sheet_metal_bench",
+            () -> new com.reiko.cars.sheet.SheetBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
     /** Holds an engine to build it, or take it apart. */
     public static final DeferredBlock<com.reiko.cars.custom.EngineStandBlock> ENGINE_STAND = BLOCKS.register("engine_stand",
             () -> new com.reiko.cars.custom.EngineStandBlock(BlockBehaviour.Properties.of()

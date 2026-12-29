@@ -232,7 +232,7 @@ final class DevShowcaseWraps {
                     } else if (i < 4) {
                         car.setSnow(1.0F);
                     } else {
-                        car.setCondition(car.condition().withDamage(new com.reiko.cars.car.CarDamage(0.9F, 0.4F, 0.9F, 0.5F, 0.4F, 0, 0, com.reiko.cars.bodyshop.PanelWork.NONE)));
+                        car.setCondition(car.condition().withDamage(new com.reiko.cars.car.CarDamage(0.9F, 0.4F, 0.9F, 0.5F, 0, 0).withRoof(0.4F)));
                     }
                 }
             }));

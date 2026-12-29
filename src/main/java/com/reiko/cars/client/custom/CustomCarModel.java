@@ -603,6 +603,10 @@ final class CustomCarModel extends CarModel {
             return false;
         }
         pose.mulPose(at);
+        // (That can work the normals out again from the pose, as long as the pose is small: on a screen, where a block's many pixels, no
+        // light would fall on them.)
+        Matrix3f normals = pose.last().normal();
+        normals.scale(1.0F / (float) Math.cbrt(Math.abs(normals.determinant())));
         return true;
     }
 

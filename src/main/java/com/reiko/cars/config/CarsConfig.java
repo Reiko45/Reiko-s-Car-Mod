@@ -79,6 +79,9 @@ public final class CarsConfig {
 
     public static final ModConfigSpec.DoubleValue WEAR;
     public static final ModConfigSpec.DoubleValue CRASH_DAMAGE;
+    public static final ModConfigSpec.BooleanValue CRASH_BOTH;
+    public static final ModConfigSpec.DoubleValue CRASH_INJURIES;
+    public static final ModConfigSpec.BooleanValue CRASH_EJECTS;
     public static final ModConfigSpec.BooleanValue BREAKDOWNS;
     public static final ModConfigSpec.BooleanValue HAND_BODYWORK;
     public static final ModConfigSpec.IntValue FILLER_SECONDS;
@@ -459,6 +462,16 @@ public final class CarsConfig {
                 .comment("Multiplies the body damage cars take hitting walls, other vehicles and mobs (and trailers in crashes and",
                         "jackknifes). At 1, a sedan driven into a wall at full speed loses 45% of its body. 0 turns crash damage off.")
                 .defineInRange("crashDamageMultiplier", 1.0, 0.0, 10.0);
+        CRASH_BOTH = builder
+                .comment("Whether a car that's run into by another is damaged too (and the people in it hurt), and not only the one that ran into it.")
+                .define("crashDamagesBoth", true);
+        CRASH_INJURIES = builder
+                .comment("Multiplies how badly crashes hurt the people in the car. At 1, running into a wall at 36 mph takes about 5 hearts off somebody",
+                        "with no seat belt on, and 1 heart off somebody with one. 0 turns that off: nobody's ever hurt.")
+                .defineInRange("crashInjuries", 1.0, 0.0, 10.0);
+        CRASH_EJECTS = builder
+                .comment("Whether people with no seat belt on can go through the windshield in a hard crash, and riders come off motorcycles, quads and snowmobiles.")
+                .define("thrownFromCrashes", true);
         HAND_BODYWORK = builder
                 .comment("Whether dents can be taken out by hand, with a body hammer, filler, a sanding block and touch-up paint. (New Body Panels always do.)")
                 .define("handBodywork", true);
