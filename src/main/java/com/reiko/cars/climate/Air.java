@@ -36,6 +36,11 @@ public final class Air {
         return BIOMES[BIOMES.length - 1][1];
     }
 
+    /** How much of the year there is to notice where it's {@code usual} degrees in spring: a desert's hot and a glacier's cold whatever month it is. */
+    public static float swing(float usual) {
+        return usual >= 28.0F ? 0.35F : usual >= 24.0F ? 0.2F : usual <= -4.0F ? 0.4F : 1.0F;
+    }
+
     /** How warm it is at {@code pos}: what another mod that does the weather says, if there's one. */
     public static float at(Level level, BlockPos pos) {
         float shared = Outside.air(level, pos);
@@ -54,14 +59,15 @@ public final class Air {
         if (where.is(BiomeTags.IS_SAVANNA)) {
             degrees -= 5.0F;
         }
-        boolean dry = !biome.hasPrecipitation() && degrees > 25.0F;
-        // The year makes the most of itself in between: a desert's hot and a glacier's cold whatever month it is.
-        degrees += Seasons.warmer(level) * (degrees >= 28.0F ? 0.35F : degrees >= 24.0F ? 0.2F : degrees <= -4.0F ? 0.4F : 1.0F);
+        // (Not what the biome itself says: with Serene Seasons there, that's one thing on the client and another on the server.)
+        Biome.Precipitation falls = Seasons.precipitation(level, pos);
+        boolean dry = falls == Biome.Precipitation.NONE && degrees > 25.0F;
+        degrees += Seasons.warmer(level, pos, degrees);
         degrees -= Math.max(0, pos.getY() - 80) * 0.08F;
         degrees += Mth.cos(level.getTimeOfDay(1.0F) * Mth.TWO_PI) * (dry ? 11.0F : 5.0F);
-        if (level.isRaining() && biome.hasPrecipitation()) {
+        if (level.isRaining() && falls != Biome.Precipitation.NONE) {
             degrees -= level.isThundering() ? 6.0F : 4.0F;
-            if (Seasons.precipitation(level, pos) == Biome.Precipitation.SNOW) {
+            if (falls == Biome.Precipitation.SNOW) {
                 degrees = Math.min(degrees, -1.0F);
             }
         }

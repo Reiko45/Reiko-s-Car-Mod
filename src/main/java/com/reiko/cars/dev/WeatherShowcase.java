@@ -39,7 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** DEV ONLY: the seasons, and what they do to cars: {@code ./gradlew runClient -Pshowcase=weather[:frost,fog,mud,wipers,chains,units,winter,desert,bridge,cars,items]}, and with {@code -PweatherMod} weather:glaze,hail,sand,blizzard,gale,twister. */
+/** DEV ONLY: the seasons, and what they do to cars: {@code ./gradlew runClient -Pshowcase=weather[:frost,fog,mud,wipers,chains,units,winter,desert,bridge,cars,items]}, and with {@code -PweatherMod} weather:glaze,hail,sand,blizzard,gale,twister; with {@code -PsereneSeasons} weather:serene_winter,serene_fall,serene_wet. */
 final class WeatherShowcase {
     private static CarEntity car;
 
@@ -68,6 +68,7 @@ final class WeatherShowcase {
                 case "items" -> items(t);
                 case "glaze", "hail", "sand", "blizzard", "twister", "gale" -> shared(t, each);
                 case "thrown" -> thrown(t);
+                case "serene_winter", "serene_fall", "serene_wet" -> serene(t, each);
                 default -> throw new IllegalArgumentException(each);
             };
         }
@@ -548,6 +549,72 @@ final class WeatherShowcase {
         at(t + 200, WeatherShowcase::out);
         at(t + 201, mc -> server(mc, player -> say(player, "kill @e[type=reikos_weather:tornado]", "rweather set clear 600")));
         return t + 203;
+    }
+
+    /** A drive in Serene Seasons' year: snow in the middle of winter, trees that have turned, and rain in the desert in the wet season. */
+    private static int serene(int t, String which) {
+        boolean winter = which.equals("serene_winter");
+        boolean desert = which.equals("serene_wet");
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            CarsConfig.SEASONS.set(Season.Rule.CHANGING);
+            level.setDayTime(5000);
+            player.teleportTo(level, 230.0, -58.0, 0.0, 0.0F, 0.0F);
+            ground(level, 200, -40, 260, 90, -61, (desert ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState());
+            for (int y = -60; y < -52; y++) {
+                ground(level, 200, -40, 260, 90, y, Blocks.AIR.defaultBlockState());
+            }
+            ground(level, 227, -40, 233, 90, -61, com.reiko.cars.registry.ModBlocks.ASPHALT.get().defaultBlockState());
+            String biome = desert ? "desert" : "plains";
+            say(player, "fillbiome 204 -64 -40 252 -52 -1 minecraft:" + biome, "fillbiome 204 -64 0 252 -52 40 minecraft:" + biome,
+                    "season set " + (winter ? "mid_winter" : desert ? "early_spring" : "mid_autumn"), "give @s sereneseasons:calendar");
+            if (com.reiko.cars.weather.Outside.isInstalled()) {
+                say(player, "rweather storms clear", "rweather set " + (which.equals("serene_fall") ? "clear" : winter ? "snow" : "rain") + " 600", "give @s reikos_weather:thermometer");
+            } else {
+                say(player, which.equals("serene_fall") ? "weather clear 600s" : "weather rain 600s");
+            }
+            if (!desert) {
+                for (int i = 0; i < 40; i++) {
+                    int x = 206 + level.random.nextInt(48);
+                    int z = -20 + level.random.nextInt(100);
+                    if (Math.abs(x - 230) > 7) {
+                        say(player, "place feature minecraft:" + (i % 3 == 0 ? "birch " : "oak ") + x + " -60 " + z);
+                    }
+                }
+            }
+        }));
+        at(t + 60, mc -> server(mc, player -> {
+            // (As the weather would, by and by.)
+            for (int x = 200; winter && x <= 260; x++) {
+                for (int z = -40; z <= 90; z++) {
+                    BlockPos top = player.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, -60, z));
+                    if (player.serverLevel().getBiome(top).value().shouldSnow(player.serverLevel(), top) && player.getRandom().nextInt(Math.abs(x - 230) < 4 ? 3 : 20) != 0) {
+                        player.serverLevel().setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
+                    }
+                }
+            }
+        }));
+        at(t + 70, mc -> drive(mc, winter ? "snow_wagon" : "sedan", 230.5, -30.0, 0.0F, CameraType.THIRD_PERSON_BACK, made -> {
+        }));
+        at(t + 76, mc -> head(mc, 30.0F, 10.0F));
+        at(t + 78, mc -> keys(mc, "w"));
+        for (int i = 90; i <= 130; i += 20) {
+            int now = i;
+            note(t + i, which);
+            at(t + i, mc -> {
+                CarEntity ours = OffRoadKeys.driving(mc);
+                if (ours != null) {
+                    ReikoCars.LOGGER.info("Serene {} +{}: air {} here and {} on the server, {}, road {}", which, now, ours.climate().air(), car == null ? 0.0F : car.climate().air(),
+                            com.reiko.cars.climate.Seasons.name(ours.level(), ours.blockPosition()), com.reiko.cars.weather.RoadWeather.at(ours));
+                }
+            });
+        }
+        at(t + 130, mc -> shot(mc, "weather_" + which + "_1"));
+        at(t + 132, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        at(t + 134, mc -> head(mc, 0.0F, 4.0F));
+        at(t + 146, mc -> shot(mc, "weather_" + which + "_2"));
+        at(t + 148, WeatherShowcase::out);
+        return t + 150;
     }
 
     /** Three parked cars and a bus, a big tornado, and somebody watching from a good way off. */

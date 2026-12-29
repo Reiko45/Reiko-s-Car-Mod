@@ -126,7 +126,7 @@ public final class Terrain {
         } else if (ground.is(SOFT)) {
             depth = SAND * (ground.is(Blocks.SOUL_SAND) || ground.is(Blocks.SOUL_SOIL) ? 1.6 : 1.0);
             bite = tread.sand();
-        } else if (ground.is(WHEN_WET) && level.isRainingAt(pos)) {
+        } else if (ground.is(WHEN_WET) && com.reiko.cars.weather.RoadWeather.rainingAt(level, pos)) {
             depth = WET_DIRT;
             bite = tread.mud() + 0.15;
         } else {

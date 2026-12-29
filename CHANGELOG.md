@@ -1,7 +1,15 @@
 # Changelog
 
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
-JEI, Patchouli, Xaero's Minimap and Reiko's Terrain and Weather are optional.
+JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
+
+## 1.64.2
+
+- **Works with Serene Seasons** (10.1 or newer). With both installed the year is Serene Seasons', and so is the snow.
+  - The dashboard shows the time of year as its calendar has it, "Mid Winter", and it's freezing where and when it snows: for tires, bridges, windows
+    and radiators.
+  - Deserts, savannas and jungles have a **Wet Season** and a **Dry Season**, and wet roads in the rain it brings to the desert.
+  - All three get on: with Reiko's Terrain and Weather too, the calendar's Serene Seasons' and the storms are the weather mod's.
 
 ## 1.64.1
 

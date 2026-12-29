@@ -124,6 +124,8 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
   and its World Map, for the [GPS](#gps) on the map
 - Optional: [Reiko's Terrain and Weather](https://github.com/Reiko45/Reiko-s-Terrain-and-Weather) 1.30 or newer: cars go by its
   seasons and storms (see [below](#with-reikos-terrain-and-weather))
+- Optional: [Serene Seasons](https://www.curseforge.com/minecraft/mc-mods/serene-seasons) 10.1 or newer (made with 10.1.0.9): cars go by
+  its year (see [below](#with-serene-seasons))
 - Optional: [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli) 1.21-80 or newer (made with
   1.21.1-93), for the [Car Manual](#the-car-manual)
 
@@ -1983,8 +1985,24 @@ hot whatever the month, and a glacier never is.
 - **Snow Tires** are a custom car's best tires in snow, and **Studded Winter Tires** the best on ice, though **Spiked War Tracks**
   hold on better still.
 
-With **Reiko's Terrain and Weather** the year is that mod's: see below. If another mod has seasons of its own, turn these off with
-`weather.seasons`, or only the snow with `weather.winterSnow`.
+With **Serene Seasons** or **Reiko's Terrain and Weather** the year is that mod's: see below. If some other mod has seasons of its own, turn
+these off with `weather.seasons`, or only the snow with `weather.winterSnow`.
+
+### With Serene Seasons
+
+With [Serene Seasons](https://www.curseforge.com/minecraft/mc-mods/serene-seasons) 10.1 or newer installed too, cars go by its year, and there's
+nothing to set up:
+
+- **Its calendar.** Over the dashboard is the time of year as its calendar has it, "Mid Winter", and as long as its settings make it. The car mod's own
+  year and winter snow stand aside, and `weather.seasonDays` and `weather.winterSnow` do nothing.
+- **Its snow and ice.** Where it snows, it's freezing: tires slip, bridges ice over, windows frost up and plain water in a radiator freezes. If you
+  change how cold it makes a season in its settings, cars notice. Rivers and beaches don't freeze over in its winter, but the bridges across them do.
+- **The tropics**, which have no winter there, have a **Wet Season** and a **Dry Season**. Deserts get rain in the middle of the wet one, and it's a few
+  degrees hotter in the dry one.
+- **With Reiko's Terrain and Weather as well**, that mod goes by Serene Seasons' calendar too, and does the storms. Its thermometer leaves the time of
+  year out then, so in winter the dashboard shows it colder than the thermometer does.
+
+`weather.seasons` set to `OFF` has cars take no notice of the time of year, though snow's still snow.
 
 ### With Reiko's Terrain and Weather
 
@@ -2851,6 +2869,9 @@ Car Manual's pages are written by `tools/guidebook/book.py` (`python3 tools/guid
 the workbench recipes and the car table above; edit that and run it rather than the book's JSON. Its pictures are
 cropped from showcase screenshots by `tools/guidebook/pictures.py` (it needs Pillow).
 
+Serene Seasons is optional too, and not ours to share, so it comes from Modrinth's Maven, with GlitchCore, which it needs. `-PsereneSeasons` puts
+them in a dev run, with `-PweatherMod` or without it: run the game tests all four ways.
+
 `-PnoOptionalMods` leaves JEI and Patchouli out of a dev run, to check the mod works without them (the Car Manual's
 game test then checks there's no manual and no recipe for one).
 
@@ -2890,6 +2911,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
 ./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
 ./gradlew runClient -Pshowcase=offroad    # getting stuck and unstuck in mud, over rocks, up a ledge, and what it all takes (or offroad:mud,rocks,climb,rigs,parts,kit,bench,seat for some of it; offroad:holes looks for mud holes in a real swamp and a real jungle)
+./gradlew runClient -PsereneSeasons -Pshowcase=weather:serene_winter,serene_fall,serene_wet  # driving in Serene Seasons' year (with -PweatherMod too, all three)
 ./gradlew runClient -PweatherMod -Pshowcase=weather:glaze,hail,sand,blizzard,gale,twister,thrown  # cars in Reiko's Terrain and Weather's storms
 ./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
@@ -3094,7 +3116,7 @@ src/main/java/com/reiko/cars/
 ├── gps/                  the GPS: the places it knows of (PlacesRegistry, PlaceKind), where every car is (CarLocator), GpsService (gas stations and their prices, your cars) and GpsMath
 ├── climate/              the year (Season, Seasons, and WinterSnow, which remembers where it fell), how warm it is (Air), and what that does to a car (CarClimate): what's on its windows (Glass), its heater (ClimateUnit), its Coolant and its tire Chains, and doing something about it by hand (WeatherWork)
 ├── mixin/                the few places the game asks whether it's rain or snow that's coming down, so that it's snow in winter; and in weather/, what Reiko's Terrain and Weather leaves to cars
-├── weather/              the road's grip in rain, storms, snow and ice (RoadWeather), snow on cars and lightning (CarWeather), and spray off the tires (TireSpray); whose weather it is (Outside), and what wind, hail and tornadoes do to a car (Blown)
+├── weather/              the road's grip in rain, storms, snow and ice (RoadWeather), snow on cars and lightning (CarWeather), and spray off the tires (TireSpray); whose weather and whose year it is (Outside), and what wind, hail and tornadoes do to a car (Blown)
 ├── wash/                 dirt (Dirt), washing by hand (HandWash), the Car Wash arch and the Wash Bay with their block entities and menus, CarWashService and WashBayService (paying, washing, spraying), and the Pressure Washer
 ├── tuning/               upgrades (Upgrades) and the tuning kits, the Tuning Bench block, block entity and menu, TuningService, and liveries (Livery)
 ├── racing/               race flags and their registry, the Race Control block, block entity and menu, and RaceService (time trials, races, the board)
@@ -3110,6 +3132,7 @@ src/main/java/com/reiko/cars/
 ├── toll/                 the toll booth and toll gate blocks, their block entities and menus, protection, and TollService (paying and the gate)
 ├── mail/                 the mailbox block, block entity, menu and protection, parcels, the address list (MailRegistry), and MailService (sending and the mail van)
 ├── compat/jei/           the JEI plugin (only loaded when JEI is installed)
+├── compat/seasons/       Serene Seasons' year, as cars see it (only touched, by Outside, when it's installed)
 ├── compat/weather/       Reiko's Terrain and Weather, as cars see it (only touched, by Outside, when it's installed)
 ├── compat/patchouli/     the Car Manual's book, through Patchouli's API (only touched when Patchouli is installed)
 ├── guide/                the Car Manual: giving it on first join, and opening it (Guide)

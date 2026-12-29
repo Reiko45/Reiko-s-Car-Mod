@@ -300,6 +300,10 @@ entry('driving', 'seasons', 'Seasons and Ice', 'reikocars:tire_chains', [
     text('Keep it $(l)under 35 mph$(): faster, and they snap. On a bare road they wear out, grip less, and rattle. A pair lasts about 1,200 blocks on '
          'the road, and eight times that on snow.$(br2)They go on every car with tires, but not on a motorcycle.'),
     craft('tire_chains'),
+    # (Only with Serene Seasons installed.)
+    text('With Serene Seasons in this world, the year is the one on its $(l)Calendar$(), and the dashboard says the same: "Mid Winter". Where it snows, '
+         'it\'s freezing.$(br2)Deserts, savannas and jungles have no winter, but a $(l)wet season$() and a $(l)dry season$(). It rains in the desert '
+         'in the middle of the wet one, and engines run hottest in the dry one.', 'Serene Seasons') | {'flag': 'mod:sereneseasons'},
 ], sort=6)
 
 entry('driving', 'windows', 'Clear Windows', 'reikocars:ice_scraper', [

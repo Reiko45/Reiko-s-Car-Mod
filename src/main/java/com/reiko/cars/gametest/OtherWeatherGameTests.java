@@ -171,11 +171,16 @@ public final class OtherWeatherGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         if (!Outside.isInstalled()) {
-            check(helper, !Outside.isShared() && Float.isNaN(Outside.air(level, pos)) && Outside.sky(level, pos) == null && Outside.season(level) == null, "nobody else's weather");
+            check(helper, !Outside.isShared() && Float.isNaN(Outside.air(level, pos)) && Outside.sky(level, pos) == null
+                    && (Outside.season(level) == null || Outside.hasYear()), "nobody else's weather");
             helper.succeed();
             return;
         }
         check(helper, Outside.isShared(), "it's the other mod's weather");
+        if (net.neoforged.fml.ModList.get().isLoaded(Outside.SERENE_SEASONS)) {
+            helper.succeed(); // (then the year's neither's: see SereneSeasonsGameTests)
+            return;
+        }
         for (Season season : Season.values()) {
             TheOtherMod.in(level, season, () -> {
                 check(helper, Seasons.of(level) == season, "it's " + season + " by both of them, not " + Seasons.of(level));

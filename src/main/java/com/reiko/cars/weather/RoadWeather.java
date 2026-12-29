@@ -77,7 +77,7 @@ public final class RoadWeather {
             if (snowingAt(level, top)) {
                 return Condition.SNOW;
             }
-            if (level.isRainingAt(top) || level.isRainingAt(top.above())) {
+            if (rainingAt(level, top) || rainingAt(level, top.above())) {
                 return isStorming(car) ? Condition.STORM : Condition.WET;
             }
         }
@@ -110,11 +110,17 @@ public final class RoadWeather {
 
     /** Whether snow's falling on {@code pos}: as {@link Level#isRainingAt}, but for snow. */
     public static boolean snowingAt(Level level, BlockPos pos) {
-        if (!Outside.falling(level, pos) || !level.canSeeSky(pos)
-                || level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
-            return false;
-        }
-        return com.reiko.cars.climate.Seasons.precipitation(level, pos) == Biome.Precipitation.SNOW;
+        return fallsOn(level, pos, Biome.Precipitation.SNOW);
+    }
+
+    /** Whether rain's falling on {@code pos}: {@link Level#isRainingAt}, and storms that are only over some places, which that doesn't always know of. */
+    public static boolean rainingAt(Level level, BlockPos pos) {
+        return level.isRainingAt(pos) || !level.isRaining() && fallsOn(level, pos, Biome.Precipitation.RAIN);
+    }
+
+    private static boolean fallsOn(Level level, BlockPos pos, Biome.Precipitation what) {
+        return Outside.falling(level, pos) && level.canSeeSky(pos) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() <= pos.getY()
+                && com.reiko.cars.climate.Seasons.precipitation(level, pos) == what;
     }
 
     /** Whether rain or snow is falling on {@code car}. */
@@ -124,7 +130,7 @@ public final class RoadWeather {
         if (!Outside.falling(level, top)) {
             return false;
         }
-        return level.isRainingAt(top) || level.isRainingAt(top.above()) || snowingAt(level, top) || snowingAt(level, top.above());
+        return rainingAt(level, top) || rainingAt(level, top.above()) || snowingAt(level, top) || snowingAt(level, top.above());
     }
 
     /** What's left of a car's grip on {@code road} with {@code tires} (1 on a dry road). Ice is {@link #iceGrip}. */

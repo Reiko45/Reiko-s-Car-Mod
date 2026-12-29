@@ -5631,6 +5631,8 @@
   "season.reikocars.turned.summer": "It's summer. Watch your engine's temperature in the desert.",
   "season.reikocars.turned.autumn": "It's fall. The nights are getting cold.",
   "season.reikocars.turned.winter": "It's winter. Time for snow tires.",
+  "season.reikocars.dry": "Dry Season",
+  "season.reikocars.wet": "Wet Season",
   "climate.reikocars.chains_too_fast": "Slow down, or the tire chains will snap!",
   "climate.reikocars.chains_snapped_front": "The chains on the front tires snapped",
   "climate.reikocars.chains_snapped_back": "The chains on the back tires snapped",

@@ -260,7 +260,7 @@ public final class CarClimate {
         boolean theirs = Outside.warmsPeople();
         float settles = out + (sun ? theirs ? 3.0F : 8.0F : 1.0F) * (1.0F - car.airy());
         if (doing == Climate.COOL) {
-            boolean damp = unit.dry() && car.level().getBiome(car.blockPosition()).value().hasPrecipitation();
+            boolean damp = unit.dry() && Seasons.precipitation(car.level(), car.blockPosition()) != net.minecraft.world.level.biome.Biome.Precipitation.NONE;
             settles = Mth.lerp(Math.min(1.0F, unit.cools() * (damp ? 0.15F : 0.9F)), settles, Math.min(settles, 20.0F));
         } else if (doing == Climate.WARM && !unit.fan()) {
             settles += 25.0F * warm * Math.min(1.0F, unit.warms()) * (out > 24.0F ? 0.5F : 1.0F);

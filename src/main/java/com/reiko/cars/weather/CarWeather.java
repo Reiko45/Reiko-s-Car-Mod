@@ -56,12 +56,12 @@ public final class CarWeather {
             if (CarsConfig.SNOW_ON_CARS.get() && RoadWeather.snowingAt(level, top)) {
                 snow = Math.min(1.0F, snow + SNOWFALL);
             } else if (snow > 0.0F) {
-                boolean rain = level.isRainingAt(top) || level.isRainingAt(top.above());
-                boolean cold = car.climate().air() < 1.0F || level.getBiome(top).value().getPrecipitationAt(top) == Biome.Precipitation.SNOW;
+                boolean rain = RoadWeather.rainingAt(level, top) || RoadWeather.rainingAt(level, top.above());
+                boolean cold = car.climate().air() < 1.0F || com.reiko.cars.climate.Seasons.precipitation(level, top) == Biome.Precipitation.SNOW;
                 snow = Math.max(0.0F, snow - (rain ? RAIN_MELT : cold ? COLD_MELT : WARM_MELT));
             }
             double perHour = CarsConfig.get(CarsConfig.LIGHTNING_PER_HOUR);
-            if (perHour > 0.0 && RoadWeather.isStorming(car) && (level.isRainingAt(top) || level.isRainingAt(top.above()))
+            if (perHour > 0.0 && RoadWeather.isStorming(car) && (RoadWeather.rainingAt(level, top) || RoadWeather.rainingAt(level, top.above()))
                     && car.getRandom().nextDouble() < perHour / 3600.0) {
                 strike(car);
             }

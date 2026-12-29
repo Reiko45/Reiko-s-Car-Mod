@@ -96,6 +96,14 @@ repositories {
             includeGroup "vazkii.patchouli"
         }
     }
+    // Serene Seasons, and GlitchCore, which it needs. Not ours to share, so they aren't in libs/.
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 dependencies {
@@ -140,6 +148,15 @@ dependencies {
         localRuntime files("libs/${weather_jar}")
     }
 
+    // Serene Seasons is optional too: with it, cars go by its year (compat/seasons). -PsereneSeasons puts it on the dev runs'
+    // classpath, with or without -PweatherMod: ./gradlew runGameTestServer -PsereneSeasons
+    compileOnly "maven.modrinth:serene-seasons:${serene_seasons_version}"
+    compileOnly "maven.modrinth:glitchcore:${glitchcore_version}"
+    if (project.hasProperty('sereneSeasons')) {
+        localRuntime "maven.modrinth:serene-seasons:${serene_seasons_version}"
+        localRuntime "maven.modrinth:glitchcore:${glitchcore_version}"
+    }
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -160,6 +177,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             economy_version_range   : economy_version_range,
             buildcraft_version_range: buildcraft_version_range,
             weather_version_range   : weather_version_range,
+            serene_version_range    : serene_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
