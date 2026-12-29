@@ -332,7 +332,7 @@ public final class CrashGameTests {
     public static void theyFitEveryFrame(GameTestHelper helper) {
         int frames = 0;
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isLittle()) {
+            if (!type.isCustom() || type.isLittle() || type.isFarmFrame()) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);

@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** What a construction machine's holding: the heap in its bucket or before its blade, and what's on the crane's hook. */
-final class MachineLoads {
+public final class MachineLoads {
     private MachineLoads() {
     }
 
@@ -33,10 +33,7 @@ final class MachineLoads {
             return;
         }
         float full = Mth.clamp((float) car.machineLoad() / capacity, 0.05F, 1.0F);
-        TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(block);
-        int tint = Minecraft.getInstance().getBlockColors().getColor(block, car.level(), car.blockPosition(), 0);
-        Heap heap = new Heap(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), sprite,
-                tint == -1 ? 0xFFFFFFFF : 0xFF000000 | tint, light);
+        Heap heap = heapOf(car, block, poseStack, buffers, light);
         // Each part's own space, in pixels: -z the way it points, y down.
         switch (car.carType()) {
             case EXCAVATOR -> model.onMachinePart("bucket", poseStack,
@@ -56,6 +53,17 @@ final class MachineLoads {
             default -> {
             }
         }
+    }
+
+    private static Heap heapOf(CarEntity car, BlockState block, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(block);
+        int tint = Minecraft.getInstance().getBlockColors().getColor(block, car.level(), car.blockPosition(), 0);
+        return new Heap(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), sprite, tint == -1 ? 0xFFFFFFFF : 0xFF000000 | tint, light);
+    }
+
+    /** A mound of {@code block} in something else that carries it: see {@link Heap#draw}. */
+    public static void heap(CarEntity car, BlockState block, PoseStack poseStack, MultiBufferSource buffers, int light, float half, float front, float back, float floor, float rim, float peak, float up) {
+        heapOf(car, block, poseStack, buffers, light).draw(half, front, back, floor, rim, peak, up);
     }
 
     /** A rounded mound of a block, lying in some part of a vehicle. */

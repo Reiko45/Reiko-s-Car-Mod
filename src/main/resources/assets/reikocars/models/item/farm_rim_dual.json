@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/farm_rim_dual_paint",
+    "layer1": "reikocars:item/part/farm_rim_dual_rest"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:mounted": 1
+      },
+      "model": "reikocars:item/mounted_wheel"
+    }
+  ]
+}

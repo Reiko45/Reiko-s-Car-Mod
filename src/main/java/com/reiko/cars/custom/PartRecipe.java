@@ -72,22 +72,25 @@ public final class PartRecipe implements Recipe<RecipeInput> {
     /** Which of the bench's pages it's on. */
     public PartKind.Group group() {
         CustomPart part = CustomPartItem.of(result);
-        return part != null ? part.group() : result.getItem() instanceof TrailerItem ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
+        return part != null ? part.group() : result.getItem() instanceof TrailerItem trailer && !trailer.trailerType().isImplement() ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
     }
 
-    /** What the bench makes things for: cars (and what they pull), motorcycles, and off-road toys. */
+    /** What the bench makes things for: cars (and what they pull), motorcycles, off-road toys, and tractors (and what they pull). */
     public enum Side {
-        CARS, MOTORCYCLES, TOYS
+        CARS, MOTORCYCLES, TOYS, TRACTORS
     }
 
     /** What it's for; first of all, if it goes on more than one of them. */
     public Side side() {
         CustomPart part = CustomPartItem.of(result);
         if (part != null) {
-            return part.isToyOnly() ? Side.TOYS : part.isBike() ? Side.MOTORCYCLES : Side.CARS;
+            return part.isFarm() ? Side.TRACTORS : part.isToyOnly() ? Side.TOYS : part.isBike() ? Side.MOTORCYCLES : Side.CARS;
+        }
+        if (result.getItem() instanceof TrailerItem trailer) {
+            return trailer.trailerType().isImplement() ? Side.TRACTORS : Side.CARS;
         }
         FrameKind frame = result.getItem() instanceof CarItem car ? FrameKind.of(car.carType()) : null;
-        return frame == null || !frame.bike ? Side.CARS : frame.toy != null ? Side.TOYS : Side.MOTORCYCLES;
+        return frame == null ? Side.CARS : frame.farm ? Side.TRACTORS : !frame.bike ? Side.CARS : frame.toy != null ? Side.TOYS : Side.MOTORCYCLES;
     }
 
     /** Which page it's on of those for {@code side}, or null if it's nothing to do with that. */

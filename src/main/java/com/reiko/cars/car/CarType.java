@@ -231,7 +231,18 @@ public enum CarType {
     SLED_FRAME(1.2f, 1.5f, 2.45f, 7, 0.90f, 0.012f, 0.040f, 0.08f, 4.4f, 6, 144, 0xA7ABB0, 12, false, 0, 3, GASOLINE, noFifthWheel(),
             seat(0, 5), seat(0, 11)),
     MOUNTAIN_SLED_FRAME(1.1f, 1.55f, 2.7f, 7, 0.90f, 0.012f, 0.040f, 0.08f, 4.1f, 6, 144, 0xA7ABB0, 13, false, 0, 3, GASOLINE, noFifthWheel(),
-            seat(0, 4));
+            seat(0, 4)),
+    // And the ones for what works on a farm: four tractors, small to big, and a combine harvester (see com.reiko.cars.farm).
+    GARDEN_TRACTOR_FRAME(1.5f, 1.8f, 2.2f, 6, 0.50f, 0.012f, 0.040f, 0.14f, 6.5f, 6, 144, 0xA7ABB0, 12, true, 0, 4, GASOLINE, noFifthWheel(),
+            seat(0, 6)),
+    ROW_CROP_FRAME(2.4f, 2.6f, 3.4f, 12, 0.50f, 0.012f, 0.040f, 0.14f, 4.6f, 6, 144, 0xA7ABB0, 20, true, 0, 4, DIESEL, noFifthWheel(),
+            seat(0, 12)),
+    UTILITY_TRACTOR_FRAME(2.4f, 2.8f, 3.6f, 12, 0.50f, 0.012f, 0.040f, 0.14f, 4.4f, 6, 144, 0xA7ABB0, 20, true, 0, 4, DIESEL, noFifthWheel(),
+            seat(0, 10)),
+    FIELD_TRACTOR_FRAME(2.9f, 3.3f, 4.5f, 15, 0.50f, 0.012f, 0.040f, 0.14f, 3.6f, 6, 144, 0xA7ABB0, 24, true, 0, 4, DIESEL, noFifthWheel(),
+            seat(0, 10)),
+    COMBINE_FRAME(3.0f, 3.7f, 5.2f, 14, 0.50f, 0.012f, 0.040f, 0.12f, 3.4f, 6, 144, 0xA7ABB0, 30, true, 0, 4, DIESEL, noFifthWheel(),
+            seat(0, -20));
 
     /** Every finished vehicle, in order: all but the frames for building your own. */
     public static final CarType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(CarType[]::new);
@@ -341,6 +352,11 @@ public enum CarType {
         return isRigFrame() || isBusFrame();
     }
 
+    /** One of the frames for a tractor of the sort that works in a field, or for a combine harvester. */
+    public boolean isFarmFrame() {
+        return ordinal() >= GARDEN_TRACTOR_FRAME.ordinal() && ordinal() <= COMBINE_FRAME.ordinal();
+    }
+
     /** The registry name, like {@code sedan}. */
     public String id() {
         return id;
@@ -383,7 +399,7 @@ public enum CarType {
 
     /** Whether its riders sit in the open, so people nearby hear its radio better: the convertible, the tractor, the bikes. */
     public boolean openTop() {
-        return this == CONVERTIBLE || this == FARM_TRACTOR || isBike() || isToy();
+        return this == CONVERTIBLE || this == FARM_TRACTOR || isBike() || isToy() || isFarmFrame();
     }
 
     /** A motorcycle: two wheels, leans into turns. */

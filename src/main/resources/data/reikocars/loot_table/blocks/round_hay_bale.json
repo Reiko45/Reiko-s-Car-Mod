@@ -1,0 +1,91 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:round_hay_bale",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:round_hay_bale",
+                  "properties": {
+                    "eaten": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:meadow_bale",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:round_hay_bale",
+                  "properties": {
+                    "eaten": "1"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:meadow_bale",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:round_hay_bale",
+                  "properties": {
+                    "eaten": "2"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:meadow_bale",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:round_hay_bale",
+                  "properties": {
+                    "eaten": "3"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "reikocars:blocks/round_hay_bale"
+}

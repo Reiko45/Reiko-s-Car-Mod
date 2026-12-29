@@ -204,6 +204,15 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CRUSHED_CAR.get());
                 output.accept(ModItems.TIRE_STACK.get());
                 output.accept(ModItems.CORRUGATED_FENCE.get());
+                output.accept(ModItems.GRASS_CLIPPINGS.get());
+                output.accept(ModItems.LOOSE_HAY.get());
+                output.accept(ModItems.STRAW.get());
+                output.accept(ModItems.MEADOW_BALE.get());
+                output.accept(ModItems.STRAW_BALE.get());
+                output.accept(ModItems.ROUND_HAY_BALE.get());
+                output.accept(ModItems.ROUND_WHEAT_BALE.get());
+                output.accept(ModItems.ROUND_STRAW_BALE.get());
+                output.accept(ModItems.MOWN_GRASS.get());
                 for (CarType type : CarType.values()) {
                     if (type.isCustom()) {
                         output.accept(ModItems.car(type));
@@ -232,7 +241,9 @@ public final class ModCreativeTabs {
                 Examples.homes().forEach(each -> output.accept(each.stack()));
                 Examples.geared().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
+                Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
+                ExampleTrailers.TOOLS.forEach(tool -> output.accept(tool.stack()));
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);
                 for (com.reiko.cars.custom.Wrecks.Kind kind : com.reiko.cars.custom.Wrecks.Kind.values()) {

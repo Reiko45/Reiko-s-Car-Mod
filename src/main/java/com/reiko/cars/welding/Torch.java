@@ -119,7 +119,7 @@ public final class Torch {
     @Nullable
     private static Job nowhere(Player player, String key) {
         CustomCar car = Seams.carAt(player);
-        return car == null ? null : car.frame().bike ? hint(car, "no_bikes") : hint(car, key);
+        return car == null ? null : car.frame().bike ? hint(car, "no_bikes") : car.frame().farm ? hint(car, "no_tractors") : hint(car, key);
     }
 
     @Nullable
@@ -178,7 +178,7 @@ public final class Torch {
         if (car == null) {
             return null;
         }
-        return !Seams.isWhole(car) ? hint(car, car.frame().bike ? "no_bikes" : "is_half")
+        return !Seams.isWhole(car) ? hint(car, car.frame().bike ? "no_bikes" : car.frame().farm ? "no_tractors" : "is_half")
                 : !Seams.isThrough(car, Seam.MIDDLE) ? hint(car, "cut_middle_first")
                 : car.frame().stretch() + Metalwork.SECTION > Metalwork.LONGEST ? hint(car, "no_longer")
                 : new Job(car, Does.EXTEND, null, null, null);

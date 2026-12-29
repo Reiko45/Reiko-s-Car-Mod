@@ -145,6 +145,7 @@ public final class Panels {
             int columns = PanelWork.columns(zone);
             float middle = (PanelWork.column(i) + 0.5F) / columns;
             float reach = end ? Mth.clamp(longest / 16.0F * 0.22F, 0.35F, 1.1F) * 16.0F * 0.55F : 6.0F;
+            reach = layout.frame.farm ? end ? 14.0F : widest / 2.0F : reach; // (a tractor's sides are its hood's, a long way in from its fenders)
             java.util.List<float[]> here = new java.util.ArrayList<>();
             for (float[] at : paint) {
                 float deep = ends[zone.ordinal()] - (end ? at[2] : at[0]) * sign;

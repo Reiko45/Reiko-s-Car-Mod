@@ -33,7 +33,7 @@ public final class TirePressure {
         if (type == CarType.FARM_TRACTOR || type == CarType.MONSTER_FRAME) {
             return 20;
         }
-        return type.isToy() ? type == CarType.KART_FRAME || type == CarType.YARD_KART_FRAME ? 14 : 8 : type.isBike() ? 30 : type.isMachine() || type.isPaver() ? 60 : car.mass() > 4_500.0 ? 90 : 32;
+        return type.isToy() ? type == CarType.KART_FRAME || type == CarType.YARD_KART_FRAME ? 14 : 8 : type.isBike() ? 30 : type.isFarmFrame() ? 16 : type.isMachine() || type.isPaver() ? 60 : car.mass() > 4_500.0 ? 90 : 32;
     }
 
     public static int psi(CarEntity car) {
@@ -52,7 +52,9 @@ public final class TirePressure {
 
     /** Whether {@code car} has tires with air in them at all. */
     public static boolean has(CarEntity car) {
-        return CarsConfig.get(CarsConfig.TIRE_PRESSURE) && car.isOnTires();
+        // (There's no air in an iron wheel.)
+        return CarsConfig.get(CarsConfig.TIRE_PRESSURE) && car.isOnTires()
+                && !(car instanceof CustomCar custom && custom.build().has(PartSlot.TIRE_RL) && custom.build().part(PartSlot.TIRE_RL).stat("clank") > 0.0F);
     }
 
     /** How far down they are, 0 to 1. */

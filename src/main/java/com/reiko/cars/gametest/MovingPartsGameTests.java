@@ -138,7 +138,7 @@ public final class MovingPartsGameTests {
     @GameTest(template = EMPTY)
     public static void hingesAndTopsNeedRoom(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isLittle()) {
+            if (!type.isCustom() || type.isLittle() || type.isFarmFrame()) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);
@@ -206,7 +206,7 @@ public final class MovingPartsGameTests {
     @GameTest(template = EMPTY)
     public static void windowsAndTopsStayInTheCar(GameTestHelper helper) {
         for (CarType type : CarType.values()) {
-            FrameKind frame = type.isCustom() && !type.isLittle() ? FrameKind.of(type) : null;
+            FrameKind frame = type.isCustom() && !type.isLittle() && !type.isFarmFrame() ? FrameKind.of(type) : null;
             if (frame == null || !frame.has(PartSlot.ROOF) || !frame.has(PartSlot.DOOR_FL)) {
                 continue;
             }
@@ -215,7 +215,7 @@ public final class MovingPartsGameTests {
                     continue;
                 }
                 for (CustomPart door : CustomParts.of(PartKind.DOOR)) {
-                    if (door.isBike()) {
+                    if (door.isBike() || door.isFarm()) {
                         continue;
                     }
                     Build build = with(Examples.of(type).without(PartSlot.DOOR_HINGES), "windshield_clear", top);

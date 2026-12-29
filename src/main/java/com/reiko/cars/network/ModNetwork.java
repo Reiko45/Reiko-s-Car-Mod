@@ -687,6 +687,22 @@ public final class ModNetwork {
                 }
             }
             case CarActionPayload.HITCH -> Hitching.use(player);
+            case CarActionPayload.LET_GO -> Hitching.letGo(player);
+            case CarActionPayload.FRONT_TOOL, CarActionPayload.TIP_OUT, CarActionPayload.DECK, CarActionPayload.UNLOAD, CarActionPayload.GUIDE -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar tractor && tractor.gear().isFarm() && car.getControllingPassenger() == player) {
+                    com.reiko.cars.farm.FarmGear gear = tractor.gear();
+                    switch (payload.action()) {
+                        case CarActionPayload.FRONT_TOOL -> gear.moveFront(player);
+                        case CarActionPayload.TIP_OUT -> gear.tip(player);
+                        case CarActionPayload.DECK -> gear.moveDeck(player);
+                        case CarActionPayload.UNLOAD -> gear.unload(player);
+                        default -> gear.guide(player);
+                    }
+                } else if (payload.action() == CarActionPayload.UNLOAD && car.getControllingPassenger() == player
+                        && car.trailer() instanceof com.reiko.cars.custom.CustomTrailer wagon && wagon.trailerType().isImplement()) {
+                    wagon.implement().unload(player);
+                }
+            }
             case CarActionPayload.SIREN -> com.reiko.cars.car.WorkVehicles.toggleSiren(player, car);
             case CarActionPayload.SIGNAL_LEFT -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.LEFT);
             case CarActionPayload.SIGNAL_RIGHT -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.RIGHT);

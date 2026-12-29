@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/swath_straw",
+    "particle": "reikocars:block/swath_straw"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/swath_4.obj",
+  "render_type": "minecraft:cutout"
+}

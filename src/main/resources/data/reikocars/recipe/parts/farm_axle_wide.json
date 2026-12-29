@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 7
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_axle_wide"
+  }
+}

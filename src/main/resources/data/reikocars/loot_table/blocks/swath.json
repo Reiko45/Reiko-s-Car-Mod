@@ -1,0 +1,440 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:grass_clippings",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:swath",
+                  "properties": {
+                    "kind": "grass"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 5,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 6,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 7,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 8,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "8"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:loose_hay",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:swath",
+                  "properties": {
+                    "kind": "hay"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 5,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 6,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 7,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 8,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "8"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "reikocars:straw",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:swath",
+                  "properties": {
+                    "kind": "straw"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 5,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 6,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 7,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 8,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "8"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:wheat",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "reikocars:swath",
+                  "properties": {
+                    "kind": "wheat"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 5,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 6,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 7,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "7"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 8,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "reikocars:swath",
+                      "properties": {
+                        "layers": "8"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "reikocars:blocks/swath"
+}

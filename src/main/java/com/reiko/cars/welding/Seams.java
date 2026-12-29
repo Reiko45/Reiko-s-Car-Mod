@@ -81,7 +81,7 @@ public final class Seams {
 
     /** Whether there's metal at bit {@code index} of {@code seam}. */
     private static boolean exists(FrameKind frame, Build build, Seam seam, int index) {
-        if (frame.bike || frame.isHalf()) {
+        if (frame.bike || frame.farm || frame.isHalf()) {
             return false;
         }
         if (seam == Seam.ROOF) {
@@ -221,7 +221,7 @@ public final class Seams {
         Aim out = null;
         double best = Double.MAX_VALUE;
         for (CustomCar car : player.level().getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 6.0))) {
-            if (car.frame().bike || car.frame().isHalf()) {
+            if (car.frame().bike || car.frame().farm || car.frame().isHalf()) {
                 continue;
             }
             Spot spot = Spot.of(car);
@@ -263,8 +263,8 @@ public final class Seams {
         return new double[] {from.add(along.scale(s)).distanceTo(a.add(span.scale(t))), s, t};
     }
 
-    /** Whether it's one car, all in one piece: neither a half nor a motorcycle. */
+    /** Whether it's one car, all in one piece: not a half, nor a motorcycle, nor a tractor. */
     public static boolean isWhole(CustomCar car) {
-        return !car.frame().bike && car.frame().form.half() == Half.WHOLE;
+        return !car.frame().bike && !car.frame().farm && car.frame().form.half() == Half.WHOLE;
     }
 }

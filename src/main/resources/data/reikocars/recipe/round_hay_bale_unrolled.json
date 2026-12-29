@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "reikocars:round_hay_bale"
+    }
+  ],
+  "result": {
+    "id": "reikocars:meadow_bale",
+    "count": 4
+  }
+}

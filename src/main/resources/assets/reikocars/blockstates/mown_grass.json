@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "stripe=none": [
+      {
+        "model": "reikocars:block/mown_grass"
+      },
+      {
+        "model": "reikocars:block/mown_grass",
+        "y": 90
+      },
+      {
+        "model": "reikocars:block/mown_grass",
+        "y": 180
+      },
+      {
+        "model": "reikocars:block/mown_grass",
+        "y": 270
+      }
+    ],
+    "stripe=light": [
+      {
+        "model": "reikocars:block/mown_grass_light"
+      }
+    ],
+    "stripe=dark": [
+      {
+        "model": "reikocars:block/mown_grass_dark"
+      }
+    ]
+  }
+}

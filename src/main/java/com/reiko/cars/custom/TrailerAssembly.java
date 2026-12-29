@@ -32,6 +32,13 @@ public final class TrailerAssembly {
         if (part.isBike()) {
             return Component.translatable("custom.reikocars.for_bikes", part.displayName());
         }
+        if (frame.type.isImplement() != part.isFarm()) {
+            return Component.translatable(part.isFarm() ? "custom.reikocars.for_tractors" : "custom_trailer.reikocars.for_trailers", part.displayName());
+        }
+        if (!frame.goesOn(part) && frame.type.isImplement()) {
+            return Component.translatable("custom_trailer.reikocars." + (part.kind() == PartKind.COUPLER ? frame.type.isCarried() ? "for_tongues" : "for_arms"
+                    : part.stat("tool") >= TrailerFrame.FIRST_ON_CHASSIS ? "for_chassis" : frame.axles.length > 0 && part.stat("tool") == 9.0F ? "for_arms" : "for_bars"), part.displayName());
+        }
         if (!frame.goesOn(part)) {
             return Component.translatable(frame.ball ? "custom_trailer.reikocars.for_fifth_wheels" : "custom_trailer.reikocars.for_tow_balls", part.displayName());
         }

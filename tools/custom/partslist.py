@@ -204,6 +204,7 @@ import emergencylist
 import gearlist
 import securitylist
 import expeditionlist
+import farmlist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1244,6 +1245,8 @@ BY_HAND = ("rim_handmade", "tire_handmade")
 
 def kind(id):
     """What kind of part `id` is, as the game names it."""
+    if id.startswith("farm_"):
+        return farmlist.kind(id)
     for n in (2, 1):
         k = "_".join(id.split("_")[:n])
         if k in KINDS:
@@ -1277,3 +1280,11 @@ CAR_NAMES |= toyslist.CAR_NAMES
 PARTS = toyslist.share(PARTS) | toyslist.PARTS
 KINDS |= {k: (kind, None) for k, kind in toyslist.KINDS.items()}
 KIND_NAMES |= {"toy_" + k: name for k, name in toyslist.KIND_NAMES.items()}
+
+# And tractors, combines, and what they pull.
+FRAMES |= farmlist.FRAMES
+TRAILERS |= farmlist.IMPLEMENTS
+CAR_NAMES |= farmlist.CAR_NAMES
+PARTS |= farmlist.PARTS
+KIND_NAMES |= farmlist.KIND_NAMES
+COVERS |= farmlist.COVERS

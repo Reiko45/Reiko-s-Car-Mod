@@ -39,7 +39,8 @@ from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
 BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_sheet", "custom_crash", "restomods", "custom_expedition",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
-         "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits")
+         "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
+         "farm_parts")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights")  # numbered in this order in the files
@@ -284,6 +285,9 @@ def variants(kind):
         return toy_bits.variants(kind, size)
     if size:
         return {k: arg for k, arg in variants(kind).items() if arg.size.id == size}
+    farm = importlib.import_module("farm_parts").variants(kind)
+    if farm:
+        return farm
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
@@ -456,6 +460,56 @@ def assemble_toy(frame, parts, known, rays=12, cache=None):
     return out
 
 
+def assemble_farm(frame, parts, known, rays=12, cache=None, up=lambda slot: 0.0):
+    """The same for a tractor or a combine, or (when `frame` is one of theirs) for what one pulls: `parts` is {slot: part}, with one for every
+    wheel at rim, tire and brakes ("rim_front" and so on for those in front, where they differ)."""
+    import farm_dims as FD
+    import farm_wheels
+    import custom_mech
+    pulled = frame in FD.IMPLEMENTS
+    t = (FD.IMPLEMENTS if pulled else FD.TRACTORS)[frame]
+    at = FD.implement_places(t) if pulled else FD.places(t)
+    cache, out = {} if cache is None else cache, []
+    parts = dict(parts, frame="farm_imp_frame" if pulled else "farm_frame")
+    for k in ("rim", "tire", "brakes"):
+        front, rear = parts.pop(k + "_front", None) or parts.get(k), parts.pop(k, None)
+        for c in ("fl", "fr", "rl", "rr"):
+            v = front if c[0] == "f" else rear
+            if v and k + "_" + c in at:
+                parts[k + "_" + c] = v
+    if "door" in parts:
+        parts["door_fl"] = parts["door_fr"] = parts.pop("door")
+    engines = custom_mech.ENGINES | farm_wheels.ENGINES
+    for slot, id in parts.items():
+        if slot in ("intake", "boost", "ignition", "alternator", "transmission"):
+            v, x, y, z, m, a = at["engine"][0]
+            dx, dy, dz = D.on_engine(engines[parts["engine"]], slot, id, parts.get("boost") == "supercharger_roots")
+            spots = [(v, x + dx, y + dy, z + dz, m, a)]
+        else:
+            spots = list(at.get("snow_plow" if slot == "plow" and not id.startswith("farm_") else slot, ()))
+        if slot == "axle_front" or slot == "front_suspension" and id == "farm_axle_tight":
+            pass
+        for v, x, y, z, m, a in spots:
+            if slot[-3:] in ("_fl", "_fr") and slot[:4] != "door" and parts.get("front_suspension") == "farm_axle_tight":
+                x = math.copysign(t.tight, x)
+            v = v or "one"
+            more = [(x, m)]
+            if slot.startswith("tire_") and parts.get("rim" + slot[4:]) == "farm_rim_dual":
+                w = FD.WHEELS[v]
+                more.append((x + math.copysign(w.w + FD.DUAL, x), m))
+            if slot == "tool" and parts.get("wings"):
+                out += [(piece, (0, y, z), mirrored, False) for mirrored in (False, True) for piece in [_made(cache, known, id, "wing", rays)]]
+            for xx, mm in more:
+                out.append((_made(cache, known, id, v, rays), (xx, y + up(slot), z), mm, a))
+    return out
+
+
+def _made(cache, known, id, v, rays):
+    if (id, v) not in cache:
+        cache[id, v] = make(id, *known[id], v, rays=rays).picture()
+    return cache[id, v]
+
+
 def sizes():
     """frames.json: what the game needs to know of all this; and trailers.json (custom_trailers.py)."""
     import custom_trailers
@@ -499,7 +553,15 @@ def sizes():
             "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in toy_bits.pipe_ends(t, k)]) for k in toy_engines.PIPES}}
         if skid:
             frames[t.id]["tracks"] = {"skid": skid.loop()}
-    data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
+    import farm_dims as FD
+    import farm_wheels
+    for t in FD.TRACTORS.values():
+        frames[t.id] = {
+            "farm": True, "bay": t.bay, "wheels": [t.f.r, t.b.r], "wide": [t.f.w, t.b.w], "axles": [t.a, t.z], "nose": t.nose, "tail": t.tail if not t.combine else FD.BODY[1] + 6.0, "cowl": t.cowl, "bulkhead": t.cowl, "front": round(t.end, 3),
+            "width": round(t.wide, 3), "tight": t.tight, "belt": t.yc, "roof": t.roof, "floor": t.floor, "track": t.tf, "rear_track": round(t.tr, 3), "hood": [t.yn, t.yc, round(t.cowl - t.nose, 3)], "seats": [[0, t.hips[0], t.hips[1]]], "doors": 2,
+            "lift": 0.0, "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.places(t).items()},
+            "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in FD.tips(t).items()}}
+    data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
         k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in custom_gears.SIZES.items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")

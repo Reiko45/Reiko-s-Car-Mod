@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_tool_moldboard"
+  }
+}

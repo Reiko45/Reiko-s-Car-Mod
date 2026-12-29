@@ -15,6 +15,10 @@ public final class ExampleTrailers {
     private static final String ON_BALL = "coupler_latch jack_crank axle_leaf rim_steel tire_standard deck_planks tlight_square";
     private static final String ON_FIFTH = "coupler_kingpin jack_legs axle_heavy rim_steel tire_standard deck_dark tlight_truck tbrake_air tfender_flaps";
 
+    /** What goes with a tractor: what's carried on three points, what's pulled by its bar, and what's pulled by its bar and turned by its shaft. */
+    private static final String CARRIED = "farm_imp_links";
+    private static final String PULLED = "farm_imp_clevis farm_imp_jack farm_imp_axle farm_rim_disc farm_tire_rib farm_imp_lights";
+
     /** One of them: what it's for, the frame it's on, its paint and its parts. */
     public record Example(String id, TrailerType type, int color, Build build) {
         public ItemStack stack() {
@@ -44,13 +48,40 @@ public final class ExampleTrailers {
             example("logs", TrailerType.SEMI_TRAILER_FRAME, 0x3C4A3E, 3, "side_logs tongue_headboard tlight_beehive"),
             example("lowboy", TrailerType.LOWBOY_TRAILER_FRAME, 0xC23B22, 3, "deck_dark gate_ramps tongue_winch jack_hydraulic"));
 
+    /** What to work a field with, in the order it's needed. */
+    public static final List<Example> TOOLS = List.of(
+            tool("plow", TrailerType.THREE_POINT_BAR_FRAME, 0x2F6FB0, "farm_tool_moldboard farm_imp_lights"),
+            tool("big_plow", TrailerType.DRAWN_BAR_FRAME, 0xB03A2E, "farm_tool_moldboard"),
+            tool("disc", TrailerType.DRAWN_BAR_FRAME, 0x3E8E41, "farm_tool_disc farm_imp_wings farm_roller_cage"),
+            tool("tiller", TrailerType.THREE_POINT_BAR_FRAME, 0xD9682B, "farm_tool_tiller farm_roller_cage"),
+            tool("drill", TrailerType.DRAWN_BAR_FRAME, 0x2E8F50, "farm_tool_drill farm_hopper_tubs farm_roller_chain"),
+            tool("planter", TrailerType.THREE_POINT_BAR_FRAME, 0xE3B23C, "farm_tool_planter farm_hopper_box"),
+            tool("mower", TrailerType.THREE_POINT_BAR_FRAME, 0xC0392B, "farm_tool_mower"),
+            tool("rake", TrailerType.DRAWN_BAR_FRAME, 0xE3B23C, "farm_tool_rake"),
+            tool("box_blade", TrailerType.THREE_POINT_BAR_FRAME, 0x505A5F, "farm_tool_box"),
+            tool("post_driver", TrailerType.THREE_POINT_BAR_FRAME, 0xD9A321, "farm_tool_post"),
+            tool("square_baler", TrailerType.FIELD_CHASSIS_FRAME, 0xB03A2E, "farm_imp_shaft farm_tool_baler_square"),
+            tool("round_baler", TrailerType.FIELD_CHASSIS_FRAME, 0x3E8E41, "farm_imp_shaft farm_tool_baler_round farm_tire_lug"),
+            tool("spreader", TrailerType.FIELD_CHASSIS_FRAME, 0xD9682B, "farm_imp_shaft farm_tool_spreader"),
+            tool("sprayer", TrailerType.FIELD_CHASSIS_FRAME, 0x2F6FB0, "farm_imp_shaft farm_tool_sprayer farm_rim_spoke"),
+            tool("bale_wagon", TrailerType.FIELD_CHASSIS_FRAME, 0x6E4A2A, "farm_tool_wagon farm_tire_wide"));
+
+    private static Example tool(String id, TrailerType type, int color, String parts) {
+        return example(id, type, color, 1, (type.isCarried() ? CARRIED : PULLED) + " " + parts);
+    }
+
+    /** The one called {@code id} of what a tractor pulls. */
+    public static Example tool(String id) {
+        return TOOLS.stream().filter(example -> example.id.equals(id)).findFirst().orElseThrow();
+    }
+
     private ExampleTrailers() {
     }
 
     private static Example example(String id, TrailerType type, int color, int axles, String parts) {
         TrailerFrame frame = TrailerFrame.of(type);
         Map<PartKind, CustomPart> on = new EnumMap<>(PartKind.class);
-        for (String part : ((frame.ball ? ON_BALL : ON_FIFTH) + " " + parts).split(" ")) {
+        for (String part : (type.isImplement() ? parts : (frame.ball ? ON_BALL : ON_FIFTH) + " " + parts).split(" ")) {
             on.put(CustomParts.get(part).kind(), CustomParts.get(part));
         }
         Map<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);

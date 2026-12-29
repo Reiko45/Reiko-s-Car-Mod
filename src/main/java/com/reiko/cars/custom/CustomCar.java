@@ -116,6 +116,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Integer> DATA_GUNNER = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<java.util.Optional<java.util.UUID>> DATA_PATIENT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.OPTIONAL_UUID);
     /** What its electric motors are doing and how they're set (see {@link ElectricDrive}), and how full its other pack, or tank, is. */
+    /** What a tractor's or a combine's own gear is doing: see FarmGear. */
+    private static final EntityDataAccessor<Integer> DATA_FARM = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_DRIVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_RESERVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     /** MJ a tick that goes in through nothing better than the lead that came with it. */
@@ -220,6 +222,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final JetRun jet = new JetRun(this);
     private final Ride ride = new Ride(this);
     private final ElectricDrive electricDrive = new ElectricDrive(this);
+    private final com.reiko.cars.farm.FarmGear gear = new com.reiko.cars.farm.FarmGear(this);
     /** On a client: how far round each side's track has gone, in pixels, and how far round its propeller, now and a tick ago. */
     private final float[] trackRun = new float[2];
     private final float[] trackRunO = new float[2];
@@ -261,6 +264,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_DRIVE, ElectricDrive.NEW);
         builder.define(DATA_RESERVE, 0.0F);
         builder.define(DATA_HOME, (byte) 0);
+        builder.define(DATA_FARM, 0);
         builder.define(DATA_MENU, new CompoundTag());
         builder.define(DATA_SECURITY, (byte) 0);
         builder.define(DATA_DASH, new CompoundTag());
@@ -499,6 +503,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                     log().built(builder);
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
                     switch (carType()) {
+                        case GARDEN_TRACTOR_FRAME, ROW_CROP_FRAME, UTILITY_TRACTOR_FRAME, FIELD_TRACTOR_FRAME, COMBINE_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_tractor");
                         case HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_rod");
                         default -> {
                             if (carType().isLittle()) {
@@ -835,7 +840,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * symptoms().fuel * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
+        return stats().fuelPerBlock * (1.0 + gear.works()) * symptoms().fuel * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -1088,6 +1093,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 default -> "container.reikocars.cargo_racks";
             };
         }
+        if (carType().isFarmFrame()) {
+            return carType() == CarType.COMBINE_FRAME ? "container.reikocars.grain_tank" : "container.reikocars.grass_catcher";
+        }
         CustomPart rear = build().part(PartSlot.REAR_BODY);
         return switch (rear == null ? "" : rear.id()) {
             case "rear_bed", "rear_flatbed" -> "container.reikocars.truck_bed";
@@ -1110,6 +1118,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean hasTowBall() {
+        if (carType().isFarmFrame()) {
+            return build().has(PartSlot.TOW_GEAR);
+        }
         return stats().towBall || hasGear("ball");
     }
 
@@ -1131,17 +1142,29 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** (The long ones turn about their back wheels, so what's on a rig's fifth wheel follows it round instead of being flung out.) */
     @Override
     public double pivotBack() {
+        if (carType() == CarType.COMBINE_FRAME) {
+            return frame().frontAxle / 16.0; // (it steers with its back wheels, about the front ones: less than nothing)
+        }
         return carType().isHeavyFrame() ? Math.max(0.0, frame().rearAxle / 16.0) : 0.0;
     }
 
     @Override
     protected boolean engineBehind() {
-        return frame().rearEngine || frame().turned || carType().isToy() && frame().toy == FrameKind.Toy.KART;
+        return frame().rearEngine || frame().turned || carType().isToy() && frame().toy == FrameKind.Toy.KART || carType() == CarType.COMBINE_FRAME;
     }
 
     /** (A ball in a receiver sits further out than a hauler's own.) */
     @Override
     public Vec3 hitchOffset(TrailerType trailer) {
+        if (carType().isFarmFrame()) {
+            // (A drawbar sticks out behind; what's on a hitch's arms sits right up against it.)
+            float k = frame().farmScale();
+            float out = trailer.isCarried() ? frame().tail + 9.0F * k - 2.4F : frame().tail + 3.6F * k;
+            return new Vec3(0.0, trailer.couplerHeight(), -out / 16.0);
+        }
+        if (trailer.isImplement()) {
+            return new Vec3(0.0, trailer.couplerHeight(), -(frame().tail + 4.0F) / 16.0);
+        }
         if (trailer.isSemiTrailer() && hasGear("fifth")) {
             return new Vec3(0.0, trailer.couplerHeight(), -frame().places("fifth_wheel").getFirst().z() / 16.0);
         }
@@ -1157,12 +1180,21 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean canTowTrailers() {
+        if (carType().isFarmFrame()) {
+            return build().has(PartSlot.TOW_GEAR);
+        }
         return hasTowBall() || hasGear("fifth");
     }
 
     /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler or a rig anything there is. */
     @Override
     public boolean canTow(TrailerType trailer) {
+        if (carType().isFarmFrame()) {
+            return build().has(PartSlot.TOW_GEAR) && (trailer.isCarried() ? hasGear("arms") : !trailer.isSemiTrailer());
+        }
+        if (trailer.isImplement()) {
+            return false;
+        }
         return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME || frame().rearType.isRigFrame()) : hasTowBall();
     }
 
@@ -1460,7 +1492,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean hasCab() {
-        return hasWipers() && build().has(PartSlot.ROOF) && !openTop();
+        return hasWipers() && build().has(PartSlot.ROOF) && !openTop() && (!carType().isFarmFrame() || build().part(PartSlot.ROOF).stat("cab") > 0.0F);
     }
 
     @Override
@@ -1471,7 +1503,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** (Through where a door's missing, or open, or the top's down.) */
     @Override
     public float airy() {
-        if (openTop() || carType().isLittle() || !build().has(PartSlot.ROOF)) {
+        if (openTop() || carType().isLittle() || !build().has(PartSlot.ROOF) || carType().isFarmFrame() && !hasCab()) {
             return 1.0F;
         }
         float airy = 0.0F;
@@ -1741,12 +1773,36 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public float raised(PartSlot slot) {
-        return slot == PartSlot.PLOW ? Plow.UP * plowUp(1.0F) : 0.0F;
+        return slot == PartSlot.PLOW && !carType().isFarmFrame() ? Plow.UP * plowUp(1.0F) : 0.0F;
     }
 
     @Override
     protected double workPace() {
-        return isPlowDown() ? Plow.PACE : 1.0;
+        return carType().isFarmFrame() ? com.reiko.cars.farm.FarmGear.pace(this, topSpeed()) : isPlowDown() ? Plow.PACE : 1.0;
+    }
+
+    /** (Auto-steer holds a tractor to its row, while its driver's hands are off the wheel.) */
+    @Override
+    protected float steersItself(double speed) {
+        return gear.guide(speed);
+    }
+
+    // ---- what a tractor or a combine does: see the farm package ----
+
+    public com.reiko.cars.farm.FarmGear gear() {
+        return gear;
+    }
+
+    public int farmFlags() {
+        return entityData.get(DATA_FARM);
+    }
+
+    public void setFarmFlags(int flags) {
+        entityData.set(DATA_FARM, flags);
+    }
+
+    public static boolean isBogged(CarEntity tractor) {
+        return com.reiko.cars.farm.FarmGear.isBogged(tractor);
     }
 
     /** Whether its light bar's switched on, and has something to burn on. */
@@ -2263,6 +2319,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             setAddOn(BAR_LIT, false);
         }
         duty.drop(build);
+        gear.drop(build);
         if (towed() != null && towRig() == null) {
             towed().stopRiding();
         }
@@ -2332,6 +2389,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             if (reason.shouldDestroy()) {
                 home.spill();
                 trip.spill();
+                gear.spill();
             }
         }
         super.remove(reason);
@@ -2968,7 +3026,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electricDrive.tick(blocks, running);
         driveline.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
-        if (isPlowDown() && driver() != null) {
+        gear.serverTick(blocks);
+        if (isPlowDown() && driver() != null && build().part(PartSlot.PLOW).stat("clear") > 0.0F) {
             plow.tick(driver());
         }
         if (addOn(BAR_LIT) && build().has(PartSlot.LIGHT_BAR)) {
@@ -3122,6 +3181,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 : carType().isToy() ? ahead > 0.6 ? List.of(PartSlot.ROLL_CAGE, PartSlot.FRONT_END, PartSlot.HEADLIGHTS, PartSlot.WINDSHIELD, PartSlot.FENDERS)
                         : ahead < -0.6 ? List.of(PartSlot.TAILLIGHTS, PartSlot.REAR_BODY, PartSlot.SPOILER, PartSlot.ROOF_EXTRA, PartSlot.EXHAUST)
                         : List.of(PartSlot.MIRRORS, PartSlot.PEGS, PartSlot.SKIRTS, PartSlot.FENDERS)
+                : carType().isFarmFrame() ? ahead > 0.6 ? List.of(PartSlot.PLOW, PartSlot.FRONT_BUMPER, PartSlot.FRONT_END, PartSlot.HEADLIGHTS, PartSlot.HOOD)
+                : ahead < -0.6 ? List.of(PartSlot.TOW_GEAR, PartSlot.TAILLIGHTS, PartSlot.BAGGER, PartSlot.STRAW_GEAR)
+                : List.of(PartSlot.MIRRORS, PartSlot.SKIRTS, PartSlot.FENDERS, PartSlot.EXHAUST, left > 0.0 ? PartSlot.DOOR_FL : PartSlot.DOOR_FR)
                 : ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
                 : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST_TIPS,
                         PartSlot.EXHAUST)
@@ -3171,6 +3233,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         plowUpO = plowUp < 0.0F ? up : plowUp;
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
         open.clientTick();
+        gear.clientTick();
         braking = Math.max(0, braking - 1);
         electricDrive.read();
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
@@ -3463,6 +3526,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         tag.putBoolean("PlowDown", isPlowDown());
         tag.putBoolean("BarLit", addOn(BAR_LIT));
+        gear.save(tag, registryAccess());
         if (dutyFlags() != 0) {
             tag.putInt("Duty", dutyFlags());
         }
@@ -3523,6 +3587,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));
         setAddOn(BAR_LIT, tag.getBoolean("BarLit"));
+        gear.load(tag, registryAccess());
         setDutyFlags(tag.getInt("Duty"));
         setPatient(tag.hasUUID("Patient") ? java.util.Optional.of(tag.getUUID("Patient")) : java.util.Optional.empty());
         setSounds(VALVE_OPEN, tag.getBoolean("ValveOpen"));

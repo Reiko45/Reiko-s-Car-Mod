@@ -168,6 +168,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> BELT_OFF = register("crash.belt_off");
     public static final Supplier<SoundEvent> BELT_CHIME = register("crash.belt_chime");
 
+    // Tools working a field: earth turning over, seed running down, grass and corn being cut, hay being packed; and a bale coming down.
+    public static final Supplier<SoundEvent> FIELD_SOIL = register("farm.soil");
+    public static final Supplier<SoundEvent> FIELD_SOW = register("farm.sow");
+    public static final Supplier<SoundEvent> FIELD_MOW = register("farm.mow");
+    public static final Supplier<SoundEvent> FIELD_BALE = register("farm.bale");
+    public static final Supplier<SoundEvent> FIELD_HARVEST = register("farm.harvest");
+    public static final Supplier<SoundEvent> BALE_DROP = register("farm.bale_drop");
+
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");

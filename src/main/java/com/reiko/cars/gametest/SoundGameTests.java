@@ -61,7 +61,7 @@ public final class SoundGameTests {
     }
 
     private static List<CustomPart> all(PartKind kind) {
-        return CustomParts.ALL.stream().filter(part -> part.kind() == kind && !part.isBike()).toList();
+        return CustomParts.ALL.stream().filter(part -> part.kind() == kind && !part.isBike() && (!part.isFarm() || kind == PartKind.ENGINE)).toList();
     }
 
     // ---- sound systems ----
@@ -125,7 +125,7 @@ public final class SoundGameTests {
     public static void trunksFullOfSpeakers(GameTestHelper helper) {
         Set<String> seen = new HashSet<>();
         for (CarType type : CarType.values()) {
-            if (!type.isCustom() || type.isLittle()) {
+            if (!type.isCustom() || type.isLittle() || type.isFarmFrame()) {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);

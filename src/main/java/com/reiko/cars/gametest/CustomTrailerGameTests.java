@@ -68,7 +68,7 @@ public final class CustomTrailerGameTests {
     }
 
     private static List<TrailerType> frames() {
-        return Arrays.stream(TrailerType.values()).filter(TrailerType::isCustom).toList();
+        return Arrays.stream(TrailerType.values()).filter(type -> type.isCustom() && !type.isImplement()).toList();
     }
 
     /** A trailer on {@code type}'s frame in the yard, its middle at ({@code x}, {@code z}), facing south as {@link CarGameTests#vehicle} does. */

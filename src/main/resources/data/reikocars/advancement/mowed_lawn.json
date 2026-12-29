@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:grass_clippings"
+    },
+    "title": {
+      "translate": "advancements.reikocars.mowed_lawn.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.mowed_lawn.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mowed_lawn": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "mowed_lawn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mowed_lawn"
+    ]
+  ]
+}

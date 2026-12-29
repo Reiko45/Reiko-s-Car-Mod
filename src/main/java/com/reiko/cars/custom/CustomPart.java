@@ -101,6 +101,21 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return stat("toy") == 1.0F;
     }
 
+    /** Made for a tractor, a combine, or what they work a field with: it goes on nothing else. */
+    public boolean isFarm() {
+        return id.startsWith("farm_");
+    }
+
+    /** Whether it's a car's part that goes on a tractor just as well: what's under the hood, and a few things round the driver. */
+    public boolean isForTractors() {
+        return !isBike() && !isElectric() && !isCase() && stat("rig") <= 0.0F && switch (kind) {
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, RADIATOR, BATTERY, PUMP, NITROUS, DIFFERENTIAL, BRAKE, STEERING_WHEEL, ORNAMENT -> true;
+            case SHIFTER -> !id.equals("shifter_column"); // (a tractor's column has nothing round it to hang one on)
+            case PLOW -> !isFarm();
+            default -> false;
+        };
+    }
+
     /** What holds the front wheels of something that size (a fork, or a pair of arms), rather than its back ones. */
     public boolean isFork() {
         return id.startsWith("fork_") || id.startsWith("arms_");
@@ -125,7 +140,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     public Component kindName() {
         return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : "axle_housing"))
                 : isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
-                : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : kind.displayName();
+                : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : isFarm() ? kind.farmName() : kind.displayName();
     }
 
     /** A battery pack, which goes where the fuel tank would. */
@@ -202,6 +217,15 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         }
         if (isBike()) {
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
+        }
+        if (isFarm()) {
+            return switch (kind) {
+                case COUPLER, JACK, AXLE, TRAILER_LIGHTS -> PartKind.Group.IMPLEMENT;
+                case TOW_GEAR, PLOW -> PartKind.Group.FARM_TOOLS;
+                case LIGHT_BAR -> PartKind.Group.FARM_BODY;
+                default -> kind.group == PartKind.Group.EXTERIOR || kind.group == PartKind.Group.INTERIOR ? PartKind.Group.FARM_BODY
+                        : kind.group == PartKind.Group.MECHANICAL || kind.group == PartKind.Group.WHEELS ? PartKind.Group.FARM : kind.group;
+            };
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
         return isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;

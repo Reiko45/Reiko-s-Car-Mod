@@ -114,7 +114,7 @@ public final class ServiceGameTests {
         boolean under = place.what() == What.DRAIN || place.what() == What.OIL_FILTER;
         Vec3 at = inWorld(car, place, 0.0);
         double side = car.getBbWidth() / 2.0 + 0.4;
-        Vec3 eye = place.what() == What.PADS ? inWorld(car, place, 1.5).add(0.0, 0.6, 0.0) : at.add(under ? side : 0.25, under ? 0.7 : 1.5, 0.0);
+        Vec3 eye = place.what() == What.PADS ? inWorld(car, place, 1.5).add(0.0, 0.6, 0.0) : at.add(under ? side : 0.25, under ? 0.7 : car.carType() == CarType.COMBINE_FRAME ? 0.4 : 1.5, 0.0); // (a combine's engine is up under the test's ceiling)
         player.moveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, 0.0F, 0.0F);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, at);
     }

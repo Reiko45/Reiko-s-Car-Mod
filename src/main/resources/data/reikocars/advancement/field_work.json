@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_tool_disc"
+    },
+    "title": {
+      "translate": "advancements.reikocars.field_work.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.field_work.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "field_work": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "field_work"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "field_work"
+    ]
+  ]
+}

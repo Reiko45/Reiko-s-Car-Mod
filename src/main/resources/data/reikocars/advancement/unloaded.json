@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:harvested",
+  "display": {
+    "icon": {
+      "id": "reikocars:farm_auger_long"
+    },
+    "title": {
+      "translate": "advancements.reikocars.unloaded.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.unloaded.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unloaded": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "unloaded"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "unloaded"
+    ]
+  ]
+}

@@ -49,6 +49,11 @@ public final class FrameKind {
     public final boolean bare;
     /** Whether it's a motorcycle's. Those take no parts made for cars, and the other way round. */
     public final boolean bike;
+    /** Whether it's a tractor's, or a combine harvester's: those have parts of their own too, and take some of a car's. */
+    public final boolean farm;
+    /** On a tractor: how wide its front and back tires are; and how far out its front wheels stand with a tricycle's front end, or 0 if it takes none. */
+    public final float[] tires;
+    public final float tight;
     /** How big an engine it has room for: 1 to 5. */
     public final int bay;
     /** How far its frame rides above its axles' ordinary height. */
@@ -170,6 +175,9 @@ public final class FrameKind {
         this.bike = type.isBike() || toy != null;
         this.turned = json.has("turned") && json.get("turned").getAsBoolean();
         this.rail = number(json, "rail", 0.0F);
+        this.farm = type.isFarmFrame();
+        this.tires = farm ? floats(json.get("wide")) : new float[2];
+        this.tight = number(json, "tight", 0.0F);
         this.bay = json.get("bay").getAsInt();
         this.lift = number(json, "lift", 0.0F);
         float[] wheels = floats(json.get("wheels"));
@@ -192,7 +200,7 @@ public final class FrameKind {
         this.floor = json.get("floor").getAsFloat();
         this.track = number(json, "track", 0.0F);
         this.rearLift = lift;
-        this.rearRadius = toy != null ? rearWheel : radius;
+        this.rearRadius = toy != null || farm ? rearWheel : radius;
         this.rearTrack = number(json, "rear_track", track);
         this.rearBelt = belt;
         this.rearType = type;
@@ -217,7 +225,7 @@ public final class FrameKind {
         List<float[]> seats = new ArrayList<>();
         json.getAsJsonArray("seats").forEach(seat -> seats.add(floats(seat)));
         this.upright = List.copyOf(seats);
-        this.seats = bike ? upright : upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
+        this.seats = bike || farm ? upright : upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
         this.doors = (int) number(json, "doors", 0.0F);
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), list(entry.getValue())));
         json.getAsJsonObject("tips").entrySet().forEach(entry -> tips.put(entry.getKey(), list(entry.getValue())));
@@ -254,6 +262,9 @@ public final class FrameKind {
         this.toy = null;
         this.turned = false;
         this.rail = 0.0F;
+        this.farm = false;
+        this.tires = new float[2];
+        this.tight = 0.0F;
         this.rearEngine = work.hasEngineBehind();
         this.bay = rearEngine && !front.rearEngine ? rear.bay : front.bay;
         this.lift = front.lift;
@@ -313,7 +324,7 @@ public final class FrameKind {
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
             if (has(slot)) {
-                needs.put(slot, (toy != null ? slot.toyNeeds(toy) : bike ? slot.bikeNeeds() : slot.needs()).stream().filter(this::has).toList());
+                needs.put(slot, (toy != null ? slot.toyNeeds(toy) : bike ? slot.bikeNeeds() : farm ? slot.farmNeeds() : slot.needs()).stream().filter(this::has).toList());
             }
         }
         while (slots.size() < needs.size()) {
@@ -337,7 +348,7 @@ public final class FrameKind {
     /** This frame after everything that {@code work} says has been done to one. */
     public FrameKind shaped(Metalwork work) {
         Metalwork.Form wanted = work.form();
-        if (bike || wanted.equals(form)) {
+        if (bike || farm || wanted.equals(form)) {
             return this;
         }
         FrameKind plain = of(type);
@@ -397,9 +408,19 @@ public final class FrameKind {
                 form.half(), form.rear());
     }
 
+    /** How big what's bolted to a tractor is, against the same on an ordinary one: {@code kk} in farm_cabs.py. */
+    public float farmScale() {
+        return type == CarType.GARDEN_TRACTOR_FRAME ? 0.68F : frontWheel < 9.0F ? 1.0F : 1.25F;
+    }
+
+    /** How far forward a tractor goes, in the layout's pixels: to its nose, or to its front wheels if they're past that. */
+    public float farmEnd() {
+        return Math.min(nose - 0.6F, frontAxle - frontWheel);
+    }
+
     /** Whether it can be cut across its middle: not one that has its front wheels behind there, under its first row of windows. */
     public boolean comesApart() {
-        return bodywork != null || !bike && frontAxle + radius * 0.5F < cut;
+        return bodywork != null || !bike && !farm && frontAxle + radius * 0.5F < cut;
     }
 
     /** Whether it's half a car, on its own. */
@@ -508,6 +529,13 @@ public final class FrameKind {
                 default -> !places(slot.id()).isEmpty();
             };
         }
+        if (farm) {
+            return !slot.isInside() && switch (slot) {
+                case INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION -> !places("engine").isEmpty();
+                case EXHAUST_TIPS -> !tips.isEmpty();
+                default -> !places(slot.id()).isEmpty();
+            };
+        }
         if (slot.kind == PartKind.PEGS || slot.kind == PartKind.KICKSTAND) {
             return false;
         }
@@ -515,7 +543,7 @@ public final class FrameKind {
             return bodywork.has(slot);
         }
         return switch (slot.kind.group) {
-            case ENGINE, TRAILER, GEARS -> false;
+            case ENGINE, TRAILER, GEARS, FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT -> false;
             case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
             case EMERGENCY -> !places(slot == PartSlot.WATER_GUN ? "fire_pump" : slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
@@ -554,8 +582,8 @@ public final class FrameKind {
      * on motorcycles, and a fork doesn't go at the back.
      */
     public boolean takes(PartSlot slot, CustomPart part) {
-        return has(slot) && slot.kind == part.kind() && bike == part.isBike() && unfit(part) == null
-                && !(bike && slot.kind == PartKind.SUSPENSION && part.isFork() != (slot == PartSlot.FRONT_SUSPENSION));
+        return has(slot) && slot.kind == part.kind() && bike == part.isBike() && (farm ? part.isFarm() || part.isForTractors() : !part.isFarm()) && unfit(part) == null
+                && !((bike || farm) && slot.kind == PartKind.SUSPENSION && (part.isFork() || part.id().startsWith("farm_axle_")) != (slot == PartSlot.FRONT_SUSPENSION));
     }
 
     /** Why {@code part} would never go on this frame, though there's a place on it for ones like it; or null if it might. */
@@ -567,6 +595,13 @@ public final class FrameKind {
         }
         if (bike && part.isToyOnly()) {
             return Component.translatable("custom.reikocars.for_toys", part.displayName());
+        }
+        if (farm) {
+            // (A combine's put together the other way round: it drives in front and steers behind.)
+            boolean combine = part.kind() == PartKind.SUSPENSION && part.id().endsWith("_combine") || part.stat("header") > 0.0F;
+            return part.kind() != PartKind.SUSPENSION && part.kind() != PartKind.PLOW ? null
+                    : combine != (type == CarType.COMBINE_FRAME) ? Component.translatable(combine ? "custom.reikocars.combines_only" : "custom.reikocars.tractors_only", part.displayName())
+                    : part.stat("tricky") > 0.0F && type != CarType.ROW_CROP_FRAME ? Component.translatable("custom.reikocars.row_crops_only", part.displayName()) : null;
         }
         if ((part.stat("rig") > 0.0F || part.stat("saddle") > 0.0F) && !rearType.isRigFrame()) {
             return Component.translatable("custom.reikocars.rigs_only", part.displayName());
@@ -597,6 +632,10 @@ public final class FrameKind {
         return bodywork == null ? tail - bulkhead : bodywork.rear.rearLength();
     }
 
+    /** What's called something else on a tractor: its nose, its hitch, its side panels. */
+    private static final java.util.Set<PartSlot> FARM_NAMES = java.util.EnumSet.of(PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION, PartSlot.FRONT_END, PartSlot.SKIRTS, PartSlot.FRONT_BUMPER,
+            PartSlot.TOW_GEAR, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.DOOR_FL, PartSlot.DOOR_FR, PartSlot.DRIVETRAIN, PartSlot.TRANSMISSION, PartSlot.DASHBOARD, PartSlot.SEATS, PartSlot.ROOF);
+
     /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */
     public Component slotName(PartSlot slot) {
         if (toy != null) {
@@ -608,6 +647,9 @@ public final class FrameKind {
         }
         if (bike) {
             return Component.translatable("part_slot.reikocars.bike_" + slot.id());
+        }
+        if (farm && FARM_NAMES.contains(slot)) {
+            return Component.translatable("part_slot.reikocars.farm_" + (type == CarType.COMBINE_FRAME && (slot == PartSlot.PLOW || slot == PartSlot.SKIRTS) ? "combine_" : "") + slot.id());
         }
         if (rearType.isBusFrame() && (slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR)) {
             return Component.translatable("part_slot.reikocars.bus_" + slot.id()); // (a whole side, with all its windows)

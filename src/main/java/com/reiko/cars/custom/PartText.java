@@ -126,6 +126,9 @@ public final class PartText {
 
     /** What's in a gearbox, a driveline or an axle, or goes in one: see {@code com.reiko.cars.gears}. And what a computer can do. */
     private static void train(List<Component> out, CustomPart part, float good) {
+        if (part.isFarm()) {
+            return; // (a grain tank holds something else)
+        }
         if (part.stat("holds") > 0) {
             line(out, part.isCase() ? "case_holds" : "holds_hp", Math.round(part.stat("holds") * good));
         }
@@ -372,6 +375,7 @@ public final class PartText {
             line(out, "horn", Component.keybind("key.reikocars.horn"));
         }
         wild(out, part, good);
+        farm(out, part);
         sound(out, part);
         wired(out, part);
         weather(out, part);
@@ -761,6 +765,52 @@ public final class PartText {
         }
         if (part.stat("truck") > 0) {
             line(out, part.stat("bed") > 50 ? "for_long_rigs" : "for_trucks");
+        }
+    }
+
+    /** What it does on a farm: see {@code com.reiko.cars.farm}. */
+    private static void farm(List<Component> out, CustomPart part) {
+        if (!part.isFarm()) {
+            return;
+        }
+        if (part.kind() == PartKind.TIRE) {
+            line(out, "farm_bite", Math.round(part.stat("bite") * 100));
+            if (part.stat("packs") > 1.0F) {
+                line(out, "farm_packs");
+            }
+        }
+        share(out, "farm_hubs", part.stat("hubs"));
+        for (String does : List.of("arms", "ahead", "header", "tool", "firms", "pins")) {
+            if (part.stat(does) > 0) {
+                line(out, "farm_" + does + "." + (int) part.stat(does), Component.keybind(does.equals("ahead") || does.equals("header") ? "key.reikocars.farm_front" : "key.reikocars.hitch"));
+            }
+        }
+        if (part.stat("cuts") > 0) {
+            line(out, "farm_cuts", (int) part.stat("cuts"), Component.keybind("key.reikocars.farm_deck"));
+        }
+        if (part.stat("header") > 0) {
+            line(out, "farm_wide", (int) part.stat("span"));
+        } else if (part.kind() == PartKind.WINGS) {
+            line(out, "farm_wings", 5 + (int) part.stat("span"));
+        }
+        for (String does : List.of("stripes", "mulch", "tips", "chops", "steers", "shaft", "tricky", "drives", "four", "creeps", "stands", "watch")) {
+            if (part.stat(does) > 0) {
+                line(out, "farm_" + does + (does.equals("shaft") && part.kind() == PartKind.TOOL ? "_needed" : ""), Component.keybind("key.reikocars.farm_guide"));
+            }
+        }
+        int stacks = Math.round(part.stat("holds") + part.stat("sows"));
+        if (stacks > 0) {
+            line(out, "farm_holds", stacks);
+        }
+        if (part.stat("thresh") > 0) {
+            share(out, "farm_thresh", part.stat("thresh") - 1.0F);
+            line(out, "farm_greedy", Math.round(part.stat("greedy") * 5.0F));
+        }
+        if (part.stat("pours") > 0) {
+            line(out, "farm_pours", Math.round(part.stat("pours") * 20.0F / 64.0F), (int) part.stat("out"), Component.keybind("key.reikocars.farm_unload"));
+        }
+        if (part.stat("draft") > 0) {
+            line(out, "farm_draft", Math.round(part.stat("draft")));
         }
     }
 

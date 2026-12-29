@@ -372,7 +372,7 @@ final class CustomCarModel extends CarModel {
             int bone = mesh.bone(i);
             Mover mover = null;
             float[] zero = hub;
-            if (mesh.moves(i)) {
+            if (mesh.moves(i) && !layout.movesAsLeaf(piece)) {
                 int side = piece.fitted.part().is("gate_doors") ? mesh.corners[i * 12] + mesh.corners[i * 12 + 6] < 0.0F ? -1 : 1 : 0;
                 mover = moving[side + 1];
                 if (mover == null) {
@@ -406,7 +406,7 @@ final class CustomCarModel extends CarModel {
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
                 int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : piece.slot == PartSlot.SPOILER ? WHIP : SOUND
-                        : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
+                        : bone == PartMesh.MOVE_PAINT ? PartMesh.BODY : bone == PartMesh.MOVE ? PartMesh.TRIM : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {

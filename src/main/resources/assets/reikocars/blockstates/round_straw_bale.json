@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,eaten=0": {
+      "model": "reikocars:block/round_straw_bale"
+    },
+    "axis=z,eaten=0": {
+      "model": "reikocars:block/round_straw_bale",
+      "y": 90
+    },
+    "axis=x,eaten=1": {
+      "model": "reikocars:block/round_straw_bale_1"
+    },
+    "axis=z,eaten=1": {
+      "model": "reikocars:block/round_straw_bale_1",
+      "y": 90
+    },
+    "axis=x,eaten=2": {
+      "model": "reikocars:block/round_straw_bale_2"
+    },
+    "axis=z,eaten=2": {
+      "model": "reikocars:block/round_straw_bale_2",
+      "y": 90
+    },
+    "axis=x,eaten=3": {
+      "model": "reikocars:block/round_straw_bale_3"
+    },
+    "axis=z,eaten=3": {
+      "model": "reikocars:block/round_straw_bale_3",
+      "y": 90
+    }
+  }
+}

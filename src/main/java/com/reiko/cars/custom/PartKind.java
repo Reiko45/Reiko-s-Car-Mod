@@ -177,7 +177,20 @@ public enum PartKind {
     SNORKEL(Group.EXPEDITION, 3, false),
     CAN_RACK(Group.EXPEDITION, 4, false),
     WATER_TANK(Group.EXPEDITION, 4, false),
-    DRAWERS(Group.EXPEDITION, 4, false);
+    DRAWERS(Group.EXPEDITION, 4, false),
+    // What only a tractor or a combine has: see the farm package. (Its blade, its loader and a combine's header are PLOWs, and its hitch is TOW_GEAR.)
+    BELLY(Group.FARM_TOOLS, 4, false),
+    BAGGER(Group.FARM_TOOLS, 2, false),
+    THRESHER(Group.FARM_TOOLS, 6, true),
+    GRAIN_TANK(Group.FARM_TOOLS, 4, false),
+    AUGER(Group.FARM_TOOLS, 4, false),
+    STRAW_GEAR(Group.FARM_TOOLS, 3, false),
+    GUIDANCE(Group.FARM_TOOLS, 1, false),
+    // And what goes on the frames they pull and carry, that nothing else on wheels has.
+    TOOL(Group.IMPLEMENT, 6, true),
+    HOPPER(Group.IMPLEMENT, 4, false),
+    WINGS(Group.IMPLEMENT, 6, false),
+    FINISHER(Group.IMPLEMENT, 4, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -191,7 +204,9 @@ public enum PartKind {
         /** What gets an engine's power to the wheels, when it's built up by hand. */
         GEARS,
         /** What's for long trips, and tents for the roof. */
-        EXPEDITION;
+        EXPEDITION,
+        /** What moves a tractor or a combine; what's round its driver; what it works with; and what goes on what it pulls. */
+        FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -229,6 +244,11 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars.toy_" + id());
     }
 
+    /** What a tractor's parts of this kind are called: "Noses", for its front ends. */
+    public Component farmName() {
+        return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
+    }
+
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
     public boolean isMetal() {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
@@ -237,7 +257,8 @@ public enum PartKind {
                 && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS && this != RADAR && this != GRAPHICS && this != PACK_MANAGER && this != CHARGE_PORT
                 && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN
-                && this != SNORKEL && this != WATER_TANK && this != DRAWERS;
+                && this != SNORKEL && this != WATER_TANK && this != DRAWERS
+                && this != GUIDANCE && this != BAGGER;
     }
 
     static PartKind byId(String id) {

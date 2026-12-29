@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/grass_block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "top": "reikocars:block/mown_grass_top"
+  }
+}

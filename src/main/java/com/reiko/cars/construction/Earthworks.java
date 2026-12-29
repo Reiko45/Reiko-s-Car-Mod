@@ -51,7 +51,8 @@ public final class Earthworks {
     public static boolean leaves(Level level, BlockPos pos, BlockState state) {
         float hardness = state.getDestroySpeed(level, pos);
         return state.hasBlockEntity() || hardness < 0.0F || hardness > CarsConfig.get(CarsConfig.MACHINE_MAX_HARDNESS) || state.is(KEPT)
-                || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(ReikoCars.MODID) && !state.is(Asphalt.ROAD);
+                || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(ReikoCars.MODID) && !state.is(Asphalt.ROAD)
+                && !state.is(com.reiko.cars.registry.ModBlocks.MOWN_GRASS.get()) && !state.is(com.reiko.cars.registry.ModBlocks.SWATH.get());
     }
 
     /** Whether there's something here to dig: not air, and not water (nor a plant standing in it). */

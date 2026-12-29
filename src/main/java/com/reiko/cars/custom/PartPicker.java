@@ -189,7 +189,7 @@ public final class PartPicker {
                 }
                 for (int i = 0; i < 4; i++) {
                     layout.corner(piece, face, i, corners[i]);
-                    corners[i][1] += piece.mesh.moves(face) ? up : 0.0F;
+                    corners[i][1] += piece.mesh.moves(face) && leaf == null ? up : 0.0F;
                     if (leaf != null) {
                         poses.move(leaf, corners[i]);
                     }

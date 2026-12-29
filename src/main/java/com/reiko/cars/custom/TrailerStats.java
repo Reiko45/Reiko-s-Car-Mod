@@ -79,8 +79,9 @@ public final class TrailerStats {
             least = deck;
             weakest = PartSlot.DECK;
         }
-        this.payload = Math.max(0.0, least);
-        this.weakest = on == 0 ? null : weakest;
+        boolean farm = frame.type.isImplement(); // (those are as strong as they need to be)
+        this.payload = farm ? 6000.0 : Math.max(0.0, least);
+        this.weakest = on == 0 || farm ? null : weakest;
         this.smooth = Mth.clamp((on == 0 ? 0.0 : smooth / on) + stat(build, PartSlot.COUPLER, "smooth") + stat(build, PartSlot.DECK, "smooth"), 0.0, 0.95);
         this.steady = (on == 0 ? 0.0 : steady / on) + stat(build, PartSlot.COUPLER, "sway");
         this.reach = stat(build, PartSlot.JACK, "reach");
@@ -92,15 +93,15 @@ public final class TrailerStats {
         this.shut = sides != null && sides.stat("shut") > 0.0F;
         double rows = sides != null ? sides.stat("rows") : build.has(PartSlot.DECK) ? 0.8 : 0.0;
         rows = (rows + stat(build, PartSlot.TRAILER_TOP, "rows")) * frame.length();
-        this.rows = Mth.clamp((int) Math.round(rows) + (int) stat(build, PartSlot.TONGUE, "rows"), 0, 6);
-        this.buckets = sides == null ? 0 : Math.round(sides.stat("tank") * frame.length());
+        this.rows = farm ? com.reiko.cars.farm.Implement.rows(build) : Mth.clamp((int) Math.round(rows) + (int) stat(build, PartSlot.TONGUE, "rows"), 0, 6);
+        this.buckets = farm ? com.reiko.cars.farm.Implement.buckets(build) : sides == null ? 0 : Math.round(sides.stat("tank") * frame.length());
         this.pens = sides != null && gate != null && sides.stat("stock") > 0.0F ? Mth.clamp(Math.round(3.2F * frame.length()), 1, 6) : 0;
         boolean open = sides == null || sides.stat("tank") <= 0.0F && sides.stat("logs") <= 0.0F;
         this.deck = build.has(PartSlot.DECK) && open && gate != null && gate.stat("ramp") > 0.0F ? frame.back - frame.front : 0.0F;
         this.winch = build.has(PartSlot.TONGUE) && build.part(PartSlot.TONGUE).stat("shift") > 0.0F;
         this.spare = build.has(PartSlot.TONGUE, "tongue_spare");
         this.power = good(build, PartSlot.TONGUE, "tops_up");
-        this.height = (sides == null ? frame.floor : shut ? frame.floor + frame.tall - 1.4F : sides.is("side_stock") ? frame.floor + STOCK
+        this.height = farm ? frame.type.height : (sides == null ? frame.floor : shut ? frame.floor + frame.tall - 1.4F : sides.is("side_stock") ? frame.floor + STOCK
                 : sides.stat("tank") > 0.0F ? frame.floor + 2.0F * Math.min(frame.width - 2.2F, 13.6F) + 1.4F : frame.floor) / 16.0F;
         this.problems = problems(frame, build);
     }
@@ -124,7 +125,13 @@ public final class TrailerStats {
     private static List<Problem> problems(TrailerFrame frame, Build build) {
         List<Problem> out = new ArrayList<>();
         for (PartSlot slot : List.of(PartSlot.COUPLER, PartSlot.JACK)) {
-            check(out, frame, build, slot);
+            if (frame.has(slot)) {
+                check(out, frame, build, slot);
+            }
+        }
+        CustomPart tool = build.part(PartSlot.TOOL);
+        if (tool != null && tool.stat("shaft") > 0.0F && !frame.type.isCarried() && build.has(PartSlot.COUPLER) && stat(build, PartSlot.COUPLER, "shaft") <= 0.0F) {
+            out.add(new Problem(tool.displayName(), PartSlot.COUPLER, Reason.NEEDS_SHAFT));
         }
         for (int i = 0; i < frame.axles.length; i++) {
             PartSlot axle = TrailerFrame.axle(i);

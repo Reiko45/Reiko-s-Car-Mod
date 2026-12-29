@@ -1,0 +1,29 @@
+{
+  "values": [
+    "minecraft:wheat",
+    {
+      "id": "farmersdelight:rice_panicles",
+      "required": false
+    },
+    {
+      "id": "croptopia:barley_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rice_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:oat_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rye_crop",
+      "required": false
+    },
+    {
+      "id": "supplementaries:flax",
+      "required": false
+    }
+  ]
+}

@@ -39,6 +39,8 @@ final class Leaves {
     /** What a rack of cans swings out of the way on. */
     @Nullable
     Leaf rack;
+    /** On a farm: for each piece, which leaf each of its faces is on. */
+    private final Map<Piece, java.util.function.IntFunction<Leaf>> chosen = new IdentityHashMap<>();
     /** The windows of a door that go down into it, when what's over them is a top that folds. */
     private final Map<Piece, Leaf> windows = new IdentityHashMap<>();
     /** The trunk's lid, or its hatch; null if it hasn't one. */
@@ -54,8 +56,14 @@ final class Leaves {
 
     Leaves(Layout layout) {
         this.layout = layout;
+        if (layout.trailer != null && layout.trailer.type.isImplement()) {
+            FarmLeaves.onImplement(layout, chosen::put);
+        }
         if (layout.frame == null || layout.frame.bike) {
             return;
+        }
+        if (layout.frame.farm) {
+            FarmLeaves.onCar(layout, chosen::put);
         }
         for (PartSlot slot : PartSlot.DOORS) {
             if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.rearType.isBusFrame()) {
@@ -178,6 +186,10 @@ final class Leaves {
     /** What {@code piece}'s face {@code face} is on, or null for the car itself. */
     @Nullable
     Leaf of(Piece piece, int face) {
+        java.util.function.IntFunction<Leaf> on = chosen.get(piece);
+        if (on != null) {
+            return on.apply(face);
+        }
         if (piece.mesh.isUpper(face)) {
             Leaf window = windows.get(piece);
             if (window != null) {
@@ -214,7 +226,7 @@ final class Leaves {
     }
 
     boolean opens(Piece piece) {
-        return whole.containsKey(piece) || first.containsKey(piece) || second.containsKey(piece);
+        return chosen.containsKey(piece) || whole.containsKey(piece) || first.containsKey(piece) || second.containsKey(piece);
     }
 
     /** Which of a piece's {@code many} leaves a face is on: headlights and a van's doors have one on each side, and a top one for every fold. */

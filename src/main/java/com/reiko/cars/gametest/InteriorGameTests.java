@@ -88,8 +88,8 @@ public final class InteriorGameTests {
                     continue;
                 }
                 PartSlot slot = PartSlot.of(part.kind()).getFirst();
-                if (frame.bike) {
-                    check(helper, !frame.takes(slot, part), "no " + part.id() + " on a " + type.id());
+                if (frame.bike || frame.farm) { // (a tractor takes a shifter's knob, and that's all)
+                    check(helper, !frame.takes(slot, part) || frame.farm && part.kind() == PartKind.SHIFTER, "no " + part.id() + " on a " + type.id());
                     continue;
                 }
                 Build whole = with(Examples.of(type), "windshield_clear").without(slot);

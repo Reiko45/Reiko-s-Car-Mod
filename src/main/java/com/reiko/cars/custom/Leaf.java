@@ -31,7 +31,13 @@ public final class Leaf {
         /** What shuts a counter, up while it's open for business; and an awning, out while it's camped. See the home package. */
         HATCH, AWNING,
         /** A tent on the roof, once it's pitched; and what slides out over the tailgate. See the expedition package. */
-        TENT, DRAWERS;
+        TENT, DRAWERS,
+        /** On a tractor or a combine (see the farm package): how far up its hitch's arms are, what's in front of it, and what's slung under it. */
+        HITCH, FRONT_TOOL, DECK,
+        /** How far out a combine's auger is; how far round its reel is; and how far open the flap on a stack is. */
+        AUGER, REEL, RAIN_CAP,
+        /** On what a tractor pulls: how far up out of the ground it is, how far its wings are folded, how far round what turns on it is, and how far open its back is. */
+        IMPLEMENT, WINGS, WORKS, GAPE;
 
         public static final Opens[] ALL = values();
 
@@ -39,6 +45,11 @@ public final class Leaf {
         @Nullable
         public static Opens door(@Nullable PartSlot slot) {
             return slot == null || slot.kind != PartKind.DOOR ? null : ALL[slot.ordinal() - PartSlot.DOOR_FL.ordinal()];
+        }
+
+        /** Whether it's something on a farm: those go by what's being done with them, and not by a hand on them. */
+        public boolean isFarm() {
+            return ordinal() >= HITCH.ordinal() && ordinal() <= GAPE.ordinal();
         }
 
         public boolean isDoor() {
@@ -68,7 +79,7 @@ public final class Leaf {
     /** What it's on, or null for the body. */
     @Nullable
     public final Leaf on;
-    /** How far open it's out of sight altogether; more than 1 if it never is. */
+    /** How far open it's out of sight altogether; more than it ever opens if it never is. (What turns goes on and on.) */
     private final float gone;
     /** How far open it has to be before there's anything of it to see. */
     private final float from;
@@ -76,11 +87,11 @@ public final class Leaf {
 
     /** {@code goes}: whether it's out of sight once it's all the way open. */
     public Leaf(Opens what, @Nullable Leaf on, boolean goes, Motion motion) {
-        this(what, on, goes ? 1.0F : 2.0F, motion);
+        this(what, on, goes ? 1.0F : Float.MAX_VALUE, motion);
     }
 
     public Leaf(Opens what, @Nullable Leaf on, float gone, Motion motion) {
-        this(what, on, 0.0F, gone, motion);
+        this(what, on, -Float.MAX_VALUE, gone, motion);
     }
 
     public Leaf(Opens what, @Nullable Leaf on, float from, float gone, Motion motion) {

@@ -675,7 +675,7 @@ public final class HandTools {
                     poses.move(leaf, at);
                 }
                 float ax = at[0] * size;
-                float ay = (mesh.moves(face) ? at[1] + raised : at[1]) * size;
+                float ay = (mesh.moves(face) && leaf == null ? at[1] + raised : at[1]) * size;
                 float az = at[2] * size;
                 consumer.addVertex(pose, zero.x + x.x * ax + y.x * ay + z.x * az, zero.y + x.y * ax + y.y * ay + z.y * az,
                                 zero.z + x.z * ax + y.z * ay + z.z * az).setColor(color)

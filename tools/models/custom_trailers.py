@@ -1626,6 +1626,12 @@ def sizes():
             "ball": t.ball, "width": t.W, "floor": t.top, "bed": [t.z0, t.z1], "nose": t.nose, "tail": t.tail, "back": t.back + 0.9, "coupler": t.coupler, "axles": list(t.axles), "need": t.need,
             "wheel": t.r, "track": t.track, "tall": t.tall, "ramp": round(ramp_len(t), 2), "legs": 5.0 if t.ball else 4.4, "heap": round(t.floor + 0.2 + min(24.0, t.tall - 8.0) - t.top - (14.0 if t.len < 60 else 16.6) + 3.4, 2),
             "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in places(t).items()}}
+    import farm_dims as FD
+    for t in FD.IMPLEMENTS.values():
+        data[t.id] = {
+            "farm": t.kind, "ball": False, "width": t.W, "floor": t.floor, "bed": [t.z0, t.z1], "nose": t.nose, "tail": t.tail, "back": t.floor - 3.0, "coupler": t.coupler, "axles": list(t.axles), "need": len(t.axles),
+            "wheel": t.wheel.r if t.wheel else 0.0, "track": t.track, "tall": 24.0, "ramp": 0.0, "legs": 0.0, "heap": 0.0, "wings": t.wings, "bar": FD.BAR,
+            "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.implement_places(t).items()}}
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/trailers.json")
     open(path, "w").write(json.dumps(data).replace('}, "', '},\n"') + "\n")
     print("trailers.json")

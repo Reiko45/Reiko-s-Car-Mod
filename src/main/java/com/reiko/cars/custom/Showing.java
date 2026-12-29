@@ -12,6 +12,9 @@ public record Showing(PartSlot slot, Layout layout) {
     public static Showing of(CustomPart part) {
         PartKind.Group group = part.kind().group;
         PartSlot first = PartSlot.of(part.kind()).getFirst();
+        if (part.isFarm()) {
+            return farm(part, first);
+        }
         if (group == PartKind.Group.TRAILER) {
             return new Showing(first, Layout.of(trailerFor(part), Build.EMPTY));
         }
@@ -80,6 +83,24 @@ public record Showing(PartSlot slot, Layout layout) {
             under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
         }
         return new Showing(slot, Layout.of(frame, under));
+    }
+
+    /** On a middling tractor, a combine, or what's pulled behind one. */
+    private static Showing farm(CustomPart part, PartSlot first) {
+        for (TrailerType type : new TrailerType[] {TrailerType.THREE_POINT_BAR_FRAME, TrailerType.DRAWN_BAR_FRAME, TrailerType.FIELD_CHASSIS_FRAME}) {
+            if (part.group() == PartKind.Group.IMPLEMENT && TrailerFrame.of(type).has(first) && TrailerFrame.of(type).goesOn(part)) {
+                return new Showing(first, Layout.of(TrailerFrame.of(type), Build.EMPTY));
+            }
+        }
+        for (CarType type : new CarType[] {CarType.UTILITY_TRACTOR_FRAME, CarType.ROW_CROP_FRAME, CarType.GARDEN_TRACTOR_FRAME, CarType.COMBINE_FRAME}) {
+            FrameKind frame = FrameKind.of(type);
+            PartSlot slot = PartSlot.of(part.kind()).stream().filter(each -> frame.takes(each, part)).findFirst().orElse(null);
+            if (slot != null) {
+                Build under = frame.needs(slot).contains(PartSlot.ENGINE) || slot == PartSlot.TRANSMISSION ? Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_diesel_i4"))) : Build.EMPTY;
+                return new Showing(slot, Layout.of(frame, under));
+            }
+        }
+        throw new IllegalStateException(part.id() + " goes on nothing");
     }
 
     /** What goes in a home, in the sort that has the most room for it. */

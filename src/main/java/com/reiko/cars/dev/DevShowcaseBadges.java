@@ -65,6 +65,12 @@ final class DevShowcaseBadges {
         return Ink.of(color);
     }
 
+    /** What's drawn here, for another showcase. */
+    static List<Badge> drawn() {
+        designs();
+        return designs;
+    }
+
     private static void designs() {
         Stamps stamps = Stamps.read();
         designs = List.of(design(stamps, "Nova", "circle", dye(DyeColor.BLUE), Ink.CHROME, "star", Ink.CHROME, 1.0F),

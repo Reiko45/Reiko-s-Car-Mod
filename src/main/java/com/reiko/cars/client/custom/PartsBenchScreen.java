@@ -66,12 +66,13 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int GOLD = 0xFFFFC83D;
 
     // What was picked last, for the next time it's opened.
-    /** The pages for cars, the ones for motorcycles, and the ones for off-road toys. */
+    /** The pages for cars, the ones for motorcycles, the ones for off-road toys, and the ones for tractors and what they pull. */
     private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.GEARS, PartKind.Group.WHEELS,
             PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS, PartKind.Group.WILD, PartKind.Group.WIRING,
             PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER, PartKind.Group.SECURITY, PartKind.Group.EXPEDITION);
     private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
     private static final List<PartKind.Group> TOY_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.TOY, PartKind.Group.TOY_WHEELS, PartKind.Group.TOY_BODY);
+    private static final List<PartKind.Group> FARM_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.FARM, PartKind.Group.FARM_BODY, PartKind.Group.FARM_TOOLS, PartKind.Group.IMPLEMENT);
 
     private static PartKind.Group group = PartKind.Group.FRAMES;
     /** Which of those it's showing. */
@@ -145,7 +146,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         int across = few ? tabs.length : evenly(pages);
         addTabRow(pages, 0, across, TABS_Y, few ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
         addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
-        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.toys"}, i -> {
+        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.toys", "gui.reikocars.parts_bench.tractors"}, i -> {
             if (side.ordinal() != i) {
                 side = PartRecipe.Side.values()[i];
                 openPage(PartKind.Group.FRAMES);
@@ -227,6 +228,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             case CARS -> CAR_PAGES;
             case MOTORCYCLES -> BIKE_PAGES;
             case TOYS -> TOY_PAGES;
+            case TRACTORS -> FARM_PAGES;
         };
     }
 
@@ -571,6 +573,10 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         if (stack.getItem() instanceof CustomTrailerItem trailer) {
             TrailerFrame frame = TrailerFrame.of(trailer.trailerType());
+            if (trailer.trailerType().isImplement()) {
+                return List.of(Component.translatable("custom_trailer.reikocars.frame." + trailer.trailerType().id()),
+                        Component.translatable(trailer.trailerType().isCarried() ? "custom_trailer.reikocars.frame.arms" : "custom_trailer.reikocars.frame.drawbar"));
+            }
             return List.of(Component.translatable("custom_trailer.reikocars.frame.bed", String.format(java.util.Locale.ROOT, "%.1f", (frame.back - frame.front) / 16.0F)),
                     Component.translatable(frame.axles.length == frame.needed ? "custom_trailer.reikocars.frame.axle" : "custom_trailer.reikocars.frame.axles", frame.needed, frame.axles.length),
                     Component.translatable(frame.ball ? "custom_trailer.reikocars.frame.ball" : "custom_trailer.reikocars.frame.fifth"));

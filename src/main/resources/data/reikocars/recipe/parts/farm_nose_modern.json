@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "item": "minecraft:iron_bars",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_nose_modern"
+  }
+}

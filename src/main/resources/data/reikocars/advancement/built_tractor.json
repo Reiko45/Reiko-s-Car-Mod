@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:utility_tractor_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.built_tractor.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.built_tractor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_tractor": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_tractor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_tractor"
+    ]
+  ]
+}

@@ -247,12 +247,12 @@ public final class Layout {
             pieces.addAll(frame.bodywork.join(null, null, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
-                pieces.add(piece(null, null, frame.toy != null ? "toy_frame" : frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
+                pieces.add(piece(null, null, frame.toy != null ? "toy_frame" : frame.bike ? "bike_frame" : frame.farm ? "farm_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
             }
         }
         for (PartSlot slot : build.slots()) {
             List<Piece> on = pieces(slot, build.get(slot));
-            pieces.addAll(slot == PartSlot.SEATS && halves == null && covered && !frame.bike ? Bodywork.seated(frame, on) : on);
+            pieces.addAll(slot == PartSlot.SEATS && halves == null && covered && !frame.bike && !frame.farm ? Bodywork.seated(frame, on) : on);
         }
         if (livedIn) { // (the seats in the back have gone)
             pieces.removeIf(piece -> piece.slot == PartSlot.SEATS && Room.isGone(frame, build, middle(piece)[2]));
@@ -292,7 +292,7 @@ public final class Layout {
         this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
         for (Place place : trailer.places("frame")) {
-            pieces.add(piece(null, null, "trailer_frame", place, Rides.BODY, 0, 0, 0));
+            pieces.add(piece(null, null, trailer.type.isImplement() ? "farm_imp_frame" : "trailer_frame", place, Rides.BODY, 0, 0, 0));
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
@@ -381,6 +381,9 @@ public final class Layout {
         }
         if (frame.bike) {
             onBike(out, slot, part, fitted);
+            return out;
+        }
+        if (frame.farm && onFarm(out, slot, part, fitted)) {
             return out;
         }
         switch (part.kind()) {
@@ -670,6 +673,47 @@ public final class Layout {
         return out;
     }
 
+    /** How much further out than its own tire's width the second of a pair of wheels is. (The same as {@code DUAL} in farm_dims.py.) */
+    private static final float DUAL = 1.0F;
+
+    /** The same, on a tractor or a combine: what goes on there otherwise than on a car. False if this doesn't. */
+    private boolean onFarm(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
+        switch (part.kind()) {
+            case BRAKE, RIM, TIRE -> {
+                int wheel = slot.corner();
+                Rides rides = wheel < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE;
+                CustomPart rim = part.kind() == PartKind.RIM ? part : build.part(PartSlot.RIMS.get(wheel));
+                for (Place place : frame.places(slot.id())) {
+                    float in = wheel < 2 && isTight() ? side(wheel) * (frame.tight - frame.track) : 0.0F;
+                    out.add(piece(slot, fitted, part.id(), place, rides, in, 0, 0));
+                    if (part.kind() == PartKind.TIRE && rim != null && rim.stat("twin") > 0.0F) {
+                        out.add(piece(slot, fitted, part.id(), place, rides, in + side(wheel) * (frame.tires[wheel / 2] + DUAL), 0, 0));
+                    }
+                }
+            }
+            case DIFFERENTIAL -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+            // On top of whatever it has for a roof, or on its roll bar, further back and lower.
+            case LIGHT_BAR, GUIDANCE -> all(out, slot, fitted, part.id(), slot.id() + (build.has(PartSlot.ROOF, "farm_roof_rollbar") ? "_bar" : ""), Rides.BODY);
+            case SUSPENSION, STEERING, DRIVETRAIN, TANK, TAILLIGHTS, FENDERS, TOW_GEAR -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+            // (A truck's plow goes on brackets in front, further out than its own.)
+            case PLOW -> all(out, slot, fitted, part.id(), part.isFarm() ? slot.id() : "snow_plow", Rides.BODY);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether a tractor's front wheels are side by side under its nose. */
+    private boolean isTight() {
+        return frame.tight > 0.0F && build.has(PartSlot.FRONT_SUSPENSION) && build.part(PartSlot.FRONT_SUSPENSION).stat("tricky") > 0.0F;
+    }
+
+    /** Whether {@code piece}'s faces that move do it as part of the car's leaves, as everything on a farm does but its lamps and its jack: see {@link Leaves}. */
+    public boolean movesAsLeaf(Piece piece) {
+        return piece.fitted != null && piece.fitted.part().isFarm() && piece.slot != PartSlot.LIGHT_BAR && piece.slot != PartSlot.JACK;
+    }
+
     /** Which battery case it has: the smallest, for showing where its modules would go, if it hasn't one yet. */
     private String packCase() {
         CustomPart pack = build.part(PartSlot.FUEL_TANK);
@@ -769,6 +813,11 @@ public final class Layout {
             return;
         }
         for (Place place : trailer.places(slot.id())) {
+            if (slot == PartSlot.TOOL && build.has(PartSlot.WINGS)) { // more of the same, out on the wings
+                for (int side = 0; side < 2; side++) {
+                    out.add(piece(slot, fitted, part.id(), new Place("wing", 0.0F, 0.0F, 0.0F, side == 0, false), Rides.BODY, 0, 0, 0));
+                }
+            }
             // Fenders come as long as the row of axles they go over, and a tarp goes over the top of what's under it.
             Place at = slot == PartSlot.TRAILER_FENDERS ? new Place(place.model() + "_" + trailer.axlesUnder(build), place.x(), place.y(), place.z(), false, false) : place;
             float up = slot == PartSlot.TRAILER_TOP && build.has(PartSlot.SIDES) && build.part(PartSlot.SIDES).stat("heap") > 0.0F ? trailer.heap : 0.0F;
@@ -1220,13 +1269,13 @@ public final class Layout {
     /** Wheel {@code wheel}'s hub: x, y, z. */
     public float[] hub(int wheel) {
         if (trailer != null) {
-            return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
+            return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles.length == 0 ? 0.0F : trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
         }
         Tracks.Loop loop = frame.isMotorcycle() || !Tracks.covers(build, wheel) ? null : Tracks.loop(frame, build, wheel % 2);
         if (loop != null) {
             return new float[] {side(wheel) * loop.x, loop.hub, wheel < 2 ? frame.frontAxle : frame.rearAxle};
         }
-        return new float[] {side(wheel) * ((wheel < 2 ? frame.track : frame.rearTrack) + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
+        return new float[] {side(wheel) * ((wheel < 2 ? frame.farm && isTight() ? frame.tight : frame.track : frame.rearTrack) + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
     }
 
     /** How high the body's skin is over wheel {@code wheel}, {@code z} back from the car's middle, for a tire to stay under; a long way up if it's bare there. */

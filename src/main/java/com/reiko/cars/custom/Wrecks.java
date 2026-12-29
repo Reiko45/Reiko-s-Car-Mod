@@ -177,6 +177,10 @@ public final class Wrecks {
             case LONG_NOSE_FRAME, COACH_FRAME -> kind == Kind.ROADSIDE ? 0.3 : 0.0;
             case DAY_CAB_FRAME, CABOVER_FRAME -> kind == Kind.BARN ? 0.0 : 0.3;
             case MONSTER_FRAME -> 0.08; // somebody's old one
+            // (A barn's where an old tractor ends up; and a combine's too big for anywhere but the edge of its last field.)
+            case ROW_CROP_FRAME -> kind == Kind.BARN ? 2.5 : 0.7;
+            case UTILITY_TRACTOR_FRAME, GARDEN_TRACTOR_FRAME -> kind == Kind.BARN ? 1.2 : 0.5;
+            case FIELD_TRACTOR_FRAME, COMBINE_FRAME -> kind == Kind.ROADSIDE ? 0.35 : 0.0;
             case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
             case SUPERBIKE_FRAME -> 0.15;
             case TOURER_FRAME, MOTOCROSS_FRAME, ADVENTURE_FRAME, MINI_BIKE_FRAME -> 0.35;
@@ -245,6 +249,21 @@ public final class Wrecks {
         if (kind == Kind.BARN && (KEEPERS.contains(slot) && !(frame.bike && slot == PartSlot.FRONT_END) || frame.bike && (slot == PartSlot.STEERING || slot == PartSlot.FUEL_TANK))) {
             return 1.0F;
         }
+        if (frame.farm) {
+            switch (slot.kind) {
+                case ROOF, WINDSHIELD, DOOR, GUIDANCE, ORNAMENT, FRONT_BUMPER -> {
+                    return 0.12F; // most sat out in the open
+                }
+                case PLOW, BELLY, STRAW_GEAR -> {
+                    return 0.3F;
+                }
+                case TOW_GEAR, THRESHER, GRAIN_TANK, AUGER -> {
+                    return 0.8F;
+                }
+                default -> {
+                }
+            }
+        }
         if (frame.bike) {
             switch (slot.kind) {
                 // Most were never given these.
@@ -287,7 +306,7 @@ public final class Wrecks {
             case PLOW, DOOR_HINGES -> 0.02F;
             case JET, HULL, WATER_DRIVE -> 0.012F;
             case ROLLERS, TRACK -> 0.0F;
-            case HORN, GADGET_LIGHTS -> 0.04F;
+            case HORN, GADGET_LIGHTS, BAGGER -> 0.04F;
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> 0.03F;
             case SNORKEL, CAN_RACK, WATER_TANK, DRAWERS -> 0.03F;
             case FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN -> 0.02F;
@@ -304,7 +323,7 @@ public final class Wrecks {
         return switch (slot.kind) {
             case SHIFTER, GAUGES, CHARM, CLIMATE, WIPERS, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING,
-                    ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SNORKEL, CAN_RACK, WATER_TANK, DRAWERS -> even;
+                    ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SNORKEL, CAN_RACK, WATER_TANK, DRAWERS, BAGGER -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

@@ -758,7 +758,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public boolean canTow(com.reiko.cars.trailer.TrailerType trailer) {
-        return trailer.isSemiTrailer() ? type.isTractor() : hasTowBall();
+        return trailer.isImplement() ? type == CarType.FARM_TRACTOR : trailer.isSemiTrailer() ? type.isTractor() : hasTowBall();
     }
 
     /** How much of its speed it keeps pulling a trailer, and how much of its acceleration. */
@@ -779,6 +779,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Where one of {@code trailer}'s sort does. (It's the same place for them all, unless it has a fifth wheel and a ball.) */
     public Vec3 hitchOffset(com.reiko.cars.trailer.TrailerType trailer) {
+        if (trailer.isImplement()) {
+            return new Vec3(0.0, trailer.couplerHeight(), -type.length / 2.0 - (trailer.isCarried() ? 0.42 : 0.2)); // (a farm tractor's drawbar)
+        }
         return hitchOffset();
     }
 
@@ -2871,7 +2874,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** How much of its top speed what it's working with leaves it: less with a plow down. */
     protected double workPace() {
-        return 1.0;
+        return trailer() != null && trailer().trailerType().isImplement() ? com.reiko.cars.farm.FarmGear.pace(this, topSpeed()) : 1.0;
+    }
+
+    /** The turn it makes by itself with its driver's hands off the wheel, in degrees to the left; or NaN if it's theirs to steer. */
+    protected float steersItself(double speed) {
+        return Float.NaN;
     }
 
     /** How far ahead the lamps on its roof reach, in blocks, if there are any and they're lit; or 0. */
@@ -3076,9 +3084,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 turn = Math.abs(off) <= 0.6F ? -off : -Mth.clamp(off * 0.25F, -1.5F, 1.5F);
             }
         }
+        float held = steerTarget == 0.0F && Math.abs(steering) < 0.08F ? steersItself(speed) : Float.NaN;
+        if (!Float.isNaN(held)) {
+            turn = held;
+        }
         Vec3 pivotBefore = forward().scale(-pivotBack());
         setYRot(getYRot() - turn);
-        pivotShift = pivotBack() > 0.0 ? pivotBefore.subtract(forward().scale(-pivotBack())) : Vec3.ZERO;
+        pivotShift = pivotBack() != 0.0 ? pivotBefore.subtract(forward().scale(-pivotBack())) : Vec3.ZERO;
 
         Vec3 forward = forward();
         Vec3 current = getDeltaMovement();
@@ -3585,9 +3597,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (random.nextFloat() > 0.25F + 0.75F * badness) {
             return;
         }
-        Vec3 hood = position().add(forward().scale(length() / 2.0 - Math.min(0.9, length() * 0.18)))
+        Vec3 hood = position().add(forward().scale((length() / 2.0 - Math.min(0.9, length() * 0.18)) * (engineBehind() ? -1.0 : 1.0)))
                 .add(left().scale((random.nextDouble() - 0.5) * type.width * 0.5));
-        double y = getY() + type.height * (type.isBike() ? 0.35 : 0.6);
+        double y = getY() + type.height * (type.isBike() ? 0.35 : type.isFarmFrame() && !engineBehind() ? 0.45 : 0.6);
         Vec3 drift = getDeltaMovement().scale(0.4);
         level().addParticle(badness > 0.55F ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, hood.x, y, hood.z, drift.x,
                 0.03 + 0.04 * badness, drift.z);
