@@ -148,7 +148,7 @@ public final class EngineSounds {
         boolean silent = minecraft.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.NEUTRAL) <= 0.0F
                 || minecraft.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER) <= 0.0F;
         List<CustomCar> near = CarsClientConfig.builtEngines() && !silent ? new ArrayList<>(minecraft.level.getEntitiesOfClass(CustomCar.class,
-                minecraft.player.getBoundingBox().inflate(FARTHEST), car -> car.isEngineRunning() && !car.isSilent() && car.note().voice != null)) : new ArrayList<>();
+                minecraft.player.getBoundingBox().inflate(FARTHEST), car -> car.isEngineRunning() && !car.isSilent() && !car.electricDrive().isSilent() && car.note().voice != null)) : new ArrayList<>();
         near.sort(Comparator.comparingDouble(minecraft.player::distanceToSqr));
         if (near.size() > MOST) {
             near.subList(MOST, near.size()).clear();

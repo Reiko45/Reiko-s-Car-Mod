@@ -9,6 +9,8 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.electric.ElectricDrive;
+import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.radio.CarRadio;
 import com.reiko.cars.registry.ModDataComponents;
@@ -102,6 +104,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<com.reiko.cars.wiring.Wiring> DATA_WIRING = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.WIRING);
     private static final EntityDataAccessor<Integer> DATA_SOURCES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_POWERED = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** What its electric motors are doing and how they're set (see {@link ElectricDrive}), and how full its other pack, or tank, is. */
+    private static final EntityDataAccessor<Integer> DATA_DRIVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_RESERVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
+    /** MJ a tick that goes in through nothing better than the lead that came with it. */
+    private static final double NO_PORT = 12.0;
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -175,6 +182,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final Afloat afloat = new Afloat(this);
     private final JetRun jet = new JetRun(this);
     private final Ride ride = new Ride(this);
+    private final ElectricDrive electricDrive = new ElectricDrive(this);
     /** On a client: how far round each side's track has gone, in pixels, and how far round its propeller, now and a tick ago. */
     private final float[] trackRun = new float[2];
     private final float[] trackRunO = new float[2];
@@ -207,6 +215,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_WIRING, com.reiko.cars.wiring.Wiring.NONE);
         builder.define(DATA_SOURCES, 0);
         builder.define(DATA_POWERED, 0);
+        builder.define(DATA_DRIVE, ElectricDrive.NEW);
+        builder.define(DATA_RESERVE, 0.0F);
     }
 
     // ---- what's on it ----
@@ -239,6 +249,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return;
         }
         setFuel(fuelType() == fuelBefore ? fuel() : 0.0);
+        electricDrive.setReserve(electricDrive.reserve());
         if (!build.has(PartSlot.BATTERY)) {
             setCharge(0.0F);
         }
@@ -573,19 +584,122 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** An engine that burns fuel needs something in the battery to turn it over and keep its spark going. */
     public boolean isBatteryFlat() {
-        return !isElectric() && build().has(PartSlot.BATTERY) && charge() <= 0.0F && CarsConfig.get(CarsConfig.CAR_BATTERIES);
+        return !isElectric() && build().has(PartSlot.BATTERY) && charge() <= 0.0F && CarsConfig.get(CarsConfig.CAR_BATTERIES)
+                && !(electricDrive.stats() != null && electricDrive.stats().goesAlone() && electricDrive.reserveFraction() > 0.0F); // (its other one will do)
+    }
+
+    // ---- its electric motors, its battery pack, and what goes in where: see ElectricDrive ----
+
+    public ElectricDrive electricDrive() {
+        return electricDrive;
+    }
+
+    /** For {@link ElectricDrive}: how it's set and what it's doing, all in one, wherever it's asked. */
+    public int driveState() {
+        return entityData.get(DATA_DRIVE);
+    }
+
+    public void setDriveState(int state) {
+        entityData.set(DATA_DRIVE, state);
+    }
+
+    /** For {@link ElectricDrive}: how full its other pack or tank is, 0 to 1, as clients know it. */
+    public float reserveShare() {
+        return entityData.get(DATA_RESERVE);
+    }
+
+    public void setReserveShare(float share) {
+        sync(DATA_RESERVE, share);
+    }
+
+    /** Whether it's a hybrid that can be plugged in, with something to plug in to. */
+    private boolean plugsIn() {
+        HybridStats hybrid = electricDrive.stats();
+        return hybrid != null && hybrid.isHybrid() && hybrid.plugs && build().has(PartSlot.CHARGE_PORT);
+    }
+
+    /** Whether {@code kind} goes in its second pack or tank, and not the main one. */
+    private boolean goesInReserve(FuelType kind) {
+        HybridStats hybrid = electricDrive.stats();
+        return hybrid != null && (kind == FuelType.ELECTRIC ? plugsIn() : kind == FuelType.GASOLINE && hybrid.isExtended());
+    }
+
+    @Override
+    public boolean takesFuel(FuelType kind) {
+        return super.takesFuel(kind) || goesInReserve(kind);
+    }
+
+    @Override
+    public double fuelRoom(FuelType kind) {
+        return goesInReserve(kind) ? electricDrive.reserveRoom() : super.fuelRoom(kind);
+    }
+
+    @Override
+    public double addFuel(FuelType kind, double mj) {
+        return goesInReserve(kind) ? electricDrive.addReserve(mj) : super.addFuel(kind, mj);
+    }
+
+    @Override
+    public float fuelFraction(FuelType kind) {
+        return goesInReserve(kind) ? electricDrive.reserveFraction() : super.fuelFraction(kind);
+    }
+
+    @Override
+    public boolean hasFuel() {
+        return super.hasFuel() || electricDrive.runsWithoutFuel();
+    }
+
+    @Override
+    protected boolean idles() {
+        return super.idles() && !electricDrive.isSilent();
+    }
+
+    @Override
+    protected boolean hasExhaustSmoke() {
+        return isElectric() ? electricDrive.isExtending() : !electricDrive.isSilent();
+    }
+
+    @Override
+    protected void recover(double braked) {
+        electricDrive.recover(braked);
+    }
+
+    @Override
+    protected double padsSpared() {
+        return electricDrive.spares();
+    }
+
+    @Override
+    protected double coasts() {
+        return electricDrive.coasts();
+    }
+
+    /** As fast as what it's plugged in by and what's to be charged both allow. */
+    @Override
+    public double chargesAt() {
+        if (!takesFuel(FuelType.ELECTRIC)) {
+            return 0.0;
+        }
+        CustomPart port = build().part(PartSlot.CHARGE_PORT);
+        double takes = !isElectric() ? electricDrive.stats().fill : stats().pack == null ? 0.0 : stats().pack.fill;
+        return Math.min(port == null ? NO_PORT : port.stat("fill"), takes) * com.reiko.cars.electric.HomeCharger.eases(fuelFraction(FuelType.ELECTRIC));
+    }
+
+    @Override
+    public Vec3 plugPoint() {
+        return build().has(PartSlot.CHARGE_PORT) ? partPosition(PartSlot.CHARGE_PORT) : super.plugPoint();
     }
 
     // ---- what the parts make of it ----
 
     @Override
     public double topSpeed() {
-        return stats().topSpeed * cooked() * (isBoosting() ? NITROUS_SPEED : 1.0);
+        return stats().topSpeed * cooked() * (isBoosting() ? NITROUS_SPEED : 1.0) * electricDrive.pace();
     }
 
     @Override
     public double acceleration() {
-        return stats().acceleration * cooked() * (isBoosting() ? NITROUS_PULL : 1.0);
+        return stats().acceleration * cooked() * (isBoosting() ? NITROUS_PULL : 1.0) * electricDrive.pull();
     }
 
     @Override
@@ -601,7 +715,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
+        return stats().fuelPerBlock * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -685,7 +799,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected double engineWear() {
-        return build().has(PartSlot.ENGINE) ? stats().engine.wear * (isBoosting() ? 3.0 : 1.0) : 1.0;
+        return build().has(PartSlot.ENGINE) ? stats().engine.wear * (isBoosting() ? 3.0 : 1.0) * (electricDrive.isSilent() ? 0.1 : 1.0) : 1.0;
     }
 
     /** With no valve covers on it, an engine throws its oil out of the top. */
@@ -960,6 +1074,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     private void turnEngine() {
         EnginePower engine = stats().engine;
+        if (electricDrive.isSilent()) {
+            revs.set(0.0, false); // stopped, for as long as nobody needs it
+            return;
+        }
         if (!isEngineRunning() || isElectric() || engine.redline <= 0.0) {
             revs.set(engine.idle, false);
             return;
@@ -2167,7 +2285,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (afloat.isAfloat() && running && blocks > 0.05) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "amphibious");
         }
-        warmUp(stats, running, boosting, blocks);
+        electricDrive.tick(blocks, running);
+        warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         if (isPlowDown() && driver() != null) {
             plow.tick(driver());
         }
@@ -2186,7 +2305,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         if (blocks > 0.08 && tickCount % 20 == 0) {
             shakeLoose(blocks);
-            if (running && !isElectric()) {
+            if (running && !electricDrive.isSilent()) {
                 double load = Math.min(1.0, blocks / Math.max(0.1, stats.topSpeed * CarsConfig.get(CarsConfig.SPEED)));
                 strainEngine(0.05 * load * load);
             }
@@ -2323,6 +2442,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         plowUpO = plowUp < 0.0F ? up : plowUp;
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
         open.clientTick();
+        electricDrive.read();
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
         if (!own) {
             followGears(displaySpeed());
@@ -2393,7 +2513,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private void backfire() {
         double pace = Math.abs(displaySpeed());
         CustomPart tips = build().part(PartSlot.EXHAUST_TIPS);
-        if (tips == null || tips.stat("flames") <= 0.0F || !isEngineRunning() || isElectric()) {
+        if (tips == null || tips.stat("flames") <= 0.0F || !isEngineRunning() || isElectric() || electricDrive.isSilent()) {
             pulling = 0;
         } else if (pace > paceBefore + 1.0E-4) {
             pulling = Math.min(pulling + 1, 40);
@@ -2453,6 +2573,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
+        InteractionResult plugged = com.reiko.cars.electric.HomeCharger.useOn(this, player, hand);
+        if (plugged != null) {
+            return plugged;
+        }
         if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
@@ -2507,6 +2631,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (build().has(PartSlot.NITROUS)) {
             stack.set(ModDataComponents.NITROUS.get(), nitrous());
         }
+        if (electricDrive.capacity() > 0.0) {
+            stack.set(ModDataComponents.RESERVE.get(), electricDrive.reserveFraction());
+        }
         return stack;
     }
 
@@ -2533,6 +2660,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!wiring().isNone()) {
             stack.set(ModDataComponents.WIRING.get(), wiring());
         }
+        if (electricDrive.settings() != ElectricDrive.NEW) {
+            stack.set(ModDataComponents.DRIVE_SETTINGS.get(), electricDrive.settings());
+        }
     }
 
     /** Puts on what {@code stack} was picked up with. Before its fuel, which needs a tank to go in. */
@@ -2547,6 +2677,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (build().has(PartSlot.NITROUS)) {
             setNitrous(stack.getOrDefault(ModDataComponents.NITROUS.get(), 1.0F));
         }
+        setDriveState(stack.getOrDefault(ModDataComponents.DRIVE_SETTINGS.get(), ElectricDrive.NEW));
+        electricDrive.setReserve(electricDrive.capacity() * stack.getOrDefault(ModDataComponents.RESERVE.get(), 1.0F));
     }
 
     @Override
@@ -2579,6 +2711,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (electrics.thrown() != 0) {
             tag.putInt("Switches", electrics.thrown());
         }
+        tag.putInt("Drive", electricDrive.settings());
+        if (electricDrive.capacity() > 0.0) {
+            tag.putDouble("Reserve", electricDrive.reserve());
+        }
     }
 
     @Override
@@ -2602,5 +2738,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setWiring(tag.contains("Wiring") ? com.reiko.cars.wiring.Wiring.CODEC.parse(NbtOps.INSTANCE, tag.get("Wiring")).resultOrPartial().orElse(com.reiko.cars.wiring.Wiring.NONE)
                 : com.reiko.cars.wiring.Wiring.NONE);
         electrics.setThrown(tag.getInt("Switches"));
+        setDriveState(tag.contains("Drive") ? tag.getInt("Drive") : ElectricDrive.NEW);
+        electricDrive.setReserve(tag.getDouble("Reserve"));
     }
 }

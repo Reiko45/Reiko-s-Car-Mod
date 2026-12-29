@@ -171,7 +171,7 @@ final class Bodywork {
                 || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA) {
             return behind && rear.has(slot);
         }
-        if (slot == PartSlot.CAB_LIGHTS) {
+        if (slot == PartSlot.CAB_LIGHTS || slot.kind.group == PartKind.Group.ELECTRIC) {
             return ahead && front.has(slot);
         }
         return ahead && front.has(slot) || behind && rear.has(slot);
@@ -214,8 +214,11 @@ final class Bodywork {
             if (name.equals("engine")) {
                 return shifted(engineAhead() ? ahead : behind, engineShift());
             }
-            if (name.equals("fuel_tank")) {
+            if (name.equals("fuel_tank") || name.equals("generator")) {
                 return shifted(tankAhead() ? ahead : behind, tankShift());
+            }
+            if (isPack(name)) {
+                return shifted(ahead, frontShift);
             }
             if (name.equals("roof_extra")) {
                 List<Place> out = new ArrayList<>();
@@ -237,6 +240,11 @@ final class Bodywork {
             }
         }
         return List.copyOf(out);
+    }
+
+    /** Whether that's the place of a battery pack, or of something in or on one: they're all under the front seats. */
+    private static boolean isPack(String name) {
+        return name.equals("battery_pack") || name.equals("hybrid_pack") || name.startsWith("modules_") || name.startsWith("pack_");
     }
 
     private static List<Place> shifted(List<Place> places, float by) {
@@ -378,7 +386,7 @@ final class Bodywork {
     List<Piece> join(@Nullable PartSlot slot, @Nullable CustomPart part, List<Piece> ahead, List<Piece> behind) {
         List<Piece> out = new ArrayList<>();
         if (form.half() == Half.WHOLE) {
-            if (ON_ENGINE.contains(slot)) {
+            if (ON_ENGINE.contains(slot) || slot == PartSlot.ASSIST_MOTOR && part.stat("across") <= 0.0F) {
                 (engineAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, engineShift())));
                 return out;
             }
@@ -386,7 +394,12 @@ final class Bodywork {
                 behind.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, rearShift)));
                 return out;
             }
-            if (slot == PartSlot.FUEL_TANK && !part.isPack()) {
+            if (slot != null && (slot.kind == PartKind.TANK || slot.kind == PartKind.PACK_MODULE || slot.kind == PartKind.PACK_MANAGER || slot.kind == PartKind.PACK_COOLER
+                    || slot.kind == PartKind.HYBRID_PACK) && (part.isPack() || slot.kind != PartKind.TANK)) {
+                ahead.forEach(piece -> out.add(piece.moved(0.0F, 0.0F, frontShift)));
+                return out;
+            }
+            if (slot == PartSlot.FUEL_TANK || slot == PartSlot.GENERATOR) {
                 (tankAhead() ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, tankShift())));
                 return out;
             }

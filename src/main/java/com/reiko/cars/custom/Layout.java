@@ -365,6 +365,28 @@ public final class Layout {
                 }
             }
             case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
+            // In the case, and on it, wherever there's room in that sort.
+            case PACK_MODULE -> {
+                List<Place> room = frame.places("modules_" + packCase());
+                int at = PartSlot.MODULES.indexOf(slot);
+                if (at < room.size()) {
+                    out.add(piece(slot, fitted, part.id(), room.get(at), Rides.BODY, 0, 0, 0));
+                }
+            }
+            case PACK_MANAGER, PACK_COOLER -> all(out, slot, fitted, part.id(), slot.id() + "_" + packCase(), Rides.BODY);
+            // Between the engine and its gearbox; or at whichever end of the car the engine doesn't drive.
+            case ASSIST_MOTOR -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (part.stat("across") > 0.0F) {
+                    boolean front = !build.has(PartSlot.DRIVETRAIN, "drive_front");
+                    for (Place place : frame.places(part.id() + (front ? "_front" : "_rear"))) {
+                        out.add(piece(slot, fitted, part.id(), place, front ? Rides.FRONT_AXLE : Rides.REAR_AXLE, Math.signum(place.x()) * wide, 0, 0));
+                    }
+                } else if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, 0, FrameKind.engine(engine).half() * (at.turned() ? -1.0F : 1.0F)));
+                }
+            }
             case DIFFERENTIAL -> {
                 boolean front = build.has(PartSlot.DRIVETRAIN, "drive_front");
                 all(out, slot, fitted, part.id(), front ? "front_differential" : slot.id(), front ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
@@ -529,6 +551,12 @@ public final class Layout {
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    /** Which battery case it has: the smallest, for showing where its modules would go, if it hasn't one yet. */
+    private String packCase() {
+        CustomPart pack = build.part(PartSlot.FUEL_TANK);
+        return pack == null || pack.stat("modules") <= 0.0F ? "pack_tray" : pack.id();
     }
 
     /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */

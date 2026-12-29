@@ -32,6 +32,23 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.charge.ChargingStationBlock> CHARGING_STATION = BLOCKS.register("charging_station",
             () -> new com.reiko.cars.charge.ChargingStationBlock(pump(MapColor.COLOR_LIGHT_BLUE)));
 
+    /** The one for a garage wall, which charges a car slowly for as long as it's plugged in; and a big one that's four times as quick. */
+    public static final DeferredBlock<com.reiko.cars.electric.HomeChargerBlock> HOME_CHARGER = BLOCKS.register("home_charger",
+            () -> new com.reiko.cars.electric.HomeChargerBlock(false, onWall(MapColor.SNOW)));
+    public static final DeferredBlock<com.reiko.cars.electric.HomeChargerBlock> FAST_CHARGER = BLOCKS.register("fast_charger",
+            () -> new com.reiko.cars.electric.HomeChargerBlock(true, onWall(MapColor.COLOR_BLACK)));
+
+    private static BlockBehaviour.Properties onWall(MapColor color) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .strength(2.5F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(PushReaction.DESTROY)
+                .lightLevel(state -> 4);
+    }
+
     private static BlockBehaviour.Properties pump(MapColor color) {
         return BlockBehaviour.Properties.of()
                 .mapColor(color)

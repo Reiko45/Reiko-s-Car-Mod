@@ -11,6 +11,9 @@ import org.jetbrains.annotations.Nullable;
  * they're said to, at the revs they're said to, plus what the intake, the ignition, the exhaust and a turbo or supercharger add.
  * Other parts move that: more squeeze, bigger valves and a longer stroke make more; a wilder camshaft makes it higher up, where
  * only light valves and strong rods can go; and the pressure of it all has to be less than the weakest part can take.
+ *
+ * <p>An electric motor's the same with other parts: thicker windings and a tougher rotor make more, a lighter rotor turns faster, and
+ * it's the current that has to be less than its windings, its inverter and its cooling can take.
  */
 public final class EnginePower {
     /** Torque in Nm is this much horsepower, over the revs a minute. */
@@ -30,6 +33,10 @@ public final class EnginePower {
     private static final double[] SHARES = {0.10, 0.05, 0.20, 0.20, 0.15, 0.05, 0.05};
     private static final PartSlot[] ROTARY_MAKES = {PartSlot.CRANKSHAFT, PartSlot.PISTONS, PartSlot.GASKETS, PartSlot.CAMSHAFT};
     private static final double[] ROTARY_SHARES = {0.10, 0.25, 0.10, 0.25};
+    private static final PartSlot[] MOTOR_MAKES = {PartSlot.STATOR, PartSlot.ROTOR, PartSlot.INVERTER};
+    private static final double[] MOTOR_SHARES = {0.35, 0.25, 0.15};
+    /** How far up its revs an ordinary electric motor's torque lasts: past that it's its power that stays the same. */
+    private static final double CORNER = 0.45;
 
     /** Horsepower at the flywheel, at its best; and the revs a minute it's made at. */
     public final double horsepower;
@@ -57,6 +64,8 @@ public final class EnginePower {
     public final double lope;
     /** How well it pulls over all its revs, not only at its best: 1 for an ordinary one. */
     public final double spread;
+    /** How well it brakes, for an electric motor, against an ordinary one. */
+    public final double regen;
 
     private final boolean electric;
     /** Its curve, without its boost and its bolt-ons: where the torque peaks, how fast it falls away, and where the power would peak. */
@@ -66,6 +75,7 @@ public final class EnginePower {
     private final double most;
     private final double extra;
     private final int blows;
+    private final double corner;
 
     /** An engine and what's bolted to it: {@code build} is a car's, or empty for one on a stand. {@code engine} may be null. */
     public EnginePower(@Nullable Fitted engine, Build build) {
@@ -99,7 +109,46 @@ public final class EnginePower {
         double burns = 1.0;
         double wears = part == null ? 1.0 : engine.wear();
         double lumps = 0.0;
-        if (built) {
+        double corner = CORNER;
+        double brakes = 1.0;
+        double amps = 1.0;
+        if (built && electric) {
+            int current = Dial.CURRENT.get(build.has(PartSlot.ENGINE) ? build : Build.EMPTY.with(PartSlot.ENGINE, engine));
+            double sum = 0.0;
+            quality = 0.0;
+            for (int i = 0; i < MOTOR_MAKES.length; i++) {
+                Fitted in = inside.get(MOTOR_MAKES[i]);
+                quality += in == null ? 0.0 : in.quality() * MOTOR_SHARES[i];
+                sum += MOTOR_SHARES[i];
+            }
+            quality += engine.quality() * (1.0 - sum);
+            strong = Double.MAX_VALUE;
+            wears = 0.0;
+            revs = 1.0;
+            for (PartSlot slot : Engines.slots(part)) {
+                Fitted in = inside.get(slot);
+                if (in == null) {
+                    continue;
+                }
+                float power = in.part().stat("power");
+                makes += power > 0.0F ? in.good("power") : power;
+                amps += Math.max(0.0F, power);
+                revs += in.part().stat("revs");
+                burns *= in.part().stat("burn", 1.0F);
+                corner *= 1.0 + in.part().stat("corner");
+                brakes += in.part().stat("regen");
+                wears += in.wear() / Engines.slots(part).size();
+                double holds = in.good("strong");
+                if (holds > 0.0 && holds < strong) {
+                    strong = holds;
+                    weak = slot;
+                }
+            }
+            strong = weak == null ? STOCK_STRONG : strong;
+            makes *= 1.0 + 0.05 * current;
+            amps *= 1.0 + 0.05 * current;
+            burns *= 1.0 + 0.02 * current;
+        } else if (built) {
             PartSlot[] slots = rotary ? ROTARY_MAKES : MAKES;
             double[] shares = rotary ? ROTARY_SHARES : SHARES;
             double sum = 0.0;
@@ -149,7 +198,8 @@ public final class EnginePower {
                 : Math.max(0.0, 0.45 + 0.8 * boost + 0.09 * squeeze + 0.035 * spark - 0.05 * mixture - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0));
         double knocking = Math.max(0.0, knock - 1.0);
         double pressure = (1.0 + boost) * (1.0 + 0.035 * squeeze) * (1.0 + 0.01 * spark) * (1.0 + knocking);
-        this.strain = part == null || electric ? 0.0 : pressure / strong;
+        // (An electric motor in one piece never minds: nobody can turn it up.)
+        this.strain = part == null || electric && !built ? 0.0 : electric ? amps / strong : pressure / strong;
         this.goodFor = part == null || electric ? 0.0 : Math.max(0.0, strong * (1.0 + boost) / pressure - 1.0) * PSI;
         this.weakest = weak;
 
@@ -158,7 +208,9 @@ public final class EnginePower {
         this.flat = flat;
         this.fall = 1.0 / ((1.0 - flat) * (3.0 - flat));
         this.peak = rpm * shift;
-        this.redline = part == null ? 0.0 : electric ? rpm : rpm * revs;
+        this.redline = part == null ? 0.0 : electric && !built ? rpm : rpm * revs;
+        this.corner = corner;
+        this.regen = electric ? Math.max(0.2, brakes) : 0.0;
         this.idle = part == null || electric ? 0.0 : (diesel ? 650.0 : 800.0) + 250.0 * lumps;
         this.peakRpm = Math.min(peak, redline);
         double whole = part == null ? 0.0 : part.stat("hp") * quality * makes * tuned * (1.0 - 0.6 * knocking);
@@ -167,9 +219,9 @@ public final class EnginePower {
         this.lope = lumps;
 
         this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture);
-        this.heat = (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
+        this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
         this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * knocking);
-        this.spread = !built ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+        this.spread = !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
     }
 
     private static double good(Build build, PartSlot slot) {
@@ -189,7 +241,7 @@ public final class EnginePower {
         }
         double r = rpm / peak;
         if (electric) {
-            return most * Math.min(1.0, r / 0.45); // all its torque from nothing, then all its power
+            return most * Math.min(1.0, r / corner); // all its torque from nothing, then all its power
         }
         return most * shape(r, flat, fall);
     }

@@ -44,6 +44,13 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     /** An active wing stands on end while the driver's braking hard, and lies back down. */
     public static final int FLAP_UP = 35;
     public static final int FLAP_DOWN = 36;
+    /** The driver of one that's partly electric puts their foot down, or takes it off: what its engine and its motors do goes by that. */
+    public static final int GAS_ON = 40;
+    public static final int GAS_OFF = 41;
+    /** What it's to run on; and how hard its motors brake it. */
+    public static final int DRIVE_MODE = 42;
+    public static final int REGEN_MORE = 43;
+    public static final int REGEN_LESS = 44;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

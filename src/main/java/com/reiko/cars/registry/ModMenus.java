@@ -25,6 +25,8 @@ public final class ModMenus {
     public static final Supplier<MenuType<PumpMenu>> PUMP = MENUS.register("gas_pump", () -> IMenuTypeExtension.create(PumpMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.charge.ChargerMenu>> CHARGER = MENUS.register("charging_station",
             () -> IMenuTypeExtension.create(com.reiko.cars.charge.ChargerMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.electric.HomeChargerMenu>> HOME_CHARGER = MENUS.register("home_charger",
+            () -> IMenuTypeExtension.create(com.reiko.cars.electric.HomeChargerMenu::new));
     public static final Supplier<MenuType<CarWorkbenchMenu>> CAR_WORKBENCH = MENUS.register("car_workbench",
             () -> new MenuType<>(CarWorkbenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 

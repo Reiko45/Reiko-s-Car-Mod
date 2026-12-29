@@ -155,6 +155,9 @@ public final class HandTools {
         if (wall.getType() != HitResult.Type.MISS) {
             reach = wall.getLocation().distanceTo(eye) + 0.05;
         }
+        if (held.isEmpty() && com.reiko.cars.electric.HomeCharger.seenWithPlug(player)) {
+            return null; // (there's a plug in it)
+        }
         if (held.isEmpty()) {
             return withBareHands(minecraft, player, eye, way, reach);
         }

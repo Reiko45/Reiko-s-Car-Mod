@@ -114,6 +114,8 @@ public final class ModItems {
     public static final DeferredItem<Item> BATTERY_PACK = ITEMS.registerSimpleItem("battery_pack");
     public static final DeferredItem<DoubleHighBlockItem> CHARGING_STATION = ITEMS.register("charging_station",
             () -> new DoubleHighBlockItem(ModBlocks.CHARGING_STATION.get(), new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> HOME_CHARGER = ITEMS.registerSimpleBlockItem(ModBlocks.HOME_CHARGER);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FAST_CHARGER = ITEMS.registerSimpleBlockItem(ModBlocks.FAST_CHARGER);
     public static final DeferredItem<DoubleHighBlockItem> GAS_PUMP = ITEMS.register("gas_pump",
             () -> new DoubleHighBlockItem(ModBlocks.GAS_PUMP.get(), new Item.Properties()));
     public static final DeferredItem<DoubleHighBlockItem> DIESEL_PUMP = ITEMS.register("diesel_pump",

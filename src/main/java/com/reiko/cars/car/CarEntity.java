@@ -176,6 +176,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public static final int TIRES_SPINNING = 2;
     /** The foot of the car lift that's holding it up, if one is (see {@link com.reiko.cars.lift.CarLiftBlockEntity}). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** The charger it's plugged in to. */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_PLUG = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** How far it's sunk into the ground, in blocks, and how much it's been dug out, 0 to 1; the air in its tires; and its low range and lockers: see {@link com.reiko.cars.offroad.Footing}. */
     private static final EntityDataAccessor<Float> DATA_SUNK = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_DUG = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
@@ -227,6 +229,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private CarCondition condition = CarCondition.NEW;
     private int lastBrakeReport = -REPORT_INTERVAL;
     private int lastCrashReport = -REPORT_INTERVAL;
+    private int lastCoastReport = -REPORT_INTERVAL;
 
     private double pace;
 
@@ -259,6 +262,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     // handbrake, in blocks per tick, and the hardest hit since the last report.
     private double brakeWork;
     private double skidWork;
+    /** And what an electric car's motors took off it with the driver's feet off everything. */
+    private double coastWork;
     private double crashImpact;
     /** Where the hardest crash since the last report hit: radians round from straight ahead, positive to the car's left. */
     private float crashAngle;
@@ -373,6 +378,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_TIRES, (byte) 0);
         builder.define(DATA_DRIFT, 0L);
         builder.define(DATA_LIFT, Optional.empty());
+        builder.define(DATA_PLUG, Optional.empty());
         builder.define(DATA_RESTOMOD, Build.EMPTY);
         builder.define(DATA_SHOP, (byte) 0);
         builder.define(DATA_SUNK, 0.0F);
@@ -807,6 +813,52 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Math.max(0.0, tankCapacity() - fuel());
     }
 
+    // (Some built by hand take two kinds: one that burns gasoline and can be plugged in as well, or an electric one with an engine to charge it.)
+
+    /** Whether there's anywhere on it for {@code kind} to go in. */
+    public boolean takesFuel(FuelType kind) {
+        return kind == fuelType();
+    }
+
+    /** MJ of {@code kind} there's room for, wherever that goes. */
+    public double fuelRoom(FuelType kind) {
+        return takesFuel(kind) ? fuelRoom() : 0.0;
+    }
+
+    /** Puts {@code mj} of {@code kind} in, as much as there's room for. Returns how much went in. */
+    public double addFuel(FuelType kind, double mj) {
+        return takesFuel(kind) ? addFuel(mj) : 0.0;
+    }
+
+    /** How full of {@code kind} it is, 0 to 1. */
+    public float fuelFraction(FuelType kind) {
+        return takesFuel(kind) ? fuelFraction() : 0.0F;
+    }
+
+    // ---- plugged in: see HomeCharger ----
+
+    /** The charger it's plugged in to, or null. */
+    @Nullable
+    public BlockPos pluggedIn() {
+        return entityData.get(DATA_PLUG).orElse(null);
+    }
+
+    public void setPluggedIn(@Nullable BlockPos charger) {
+        entityData.set(DATA_PLUG, Optional.ofNullable(charger));
+        restTicks = 0;
+    }
+
+    /** The most MJ a tick that can be put in it now: less and less, once it's nearly full. */
+    public double chargesAt() {
+        return isElectric() ? Math.max(20.0, 8.0 * tankCapacity() / FuelType.ELECTRIC.bucketEnergy) * com.reiko.cars.electric.HomeCharger.eases(fuelFraction()) : 0.0;
+    }
+
+    /** Where the plug goes in, in the world. */
+    public Vec3 plugPoint() {
+        float reach = type.isBike() ? 0.12F : (float) type.width / 2.0F + 0.02F;
+        return position().add(new Vec3(reach, type.isBike() ? 0.6 : 0.68, type.isBike() ? 0.0 : length() * 0.27).yRot(-getYRot() * Mth.DEG_TO_RAD));
+    }
+
     public boolean hasFuel() {
         return fuel() > 0.0;
     }
@@ -1041,10 +1093,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Nullable
     public float[] takeWearReport() {
         boolean crash = crashImpact > CarCondition.CRASH_THRESHOLD;
-        if (!crash && (tickCount % 20 != 0 || (brakeWork <= 0.0 && skidWork <= 0.0))) {
+        if (!crash && (tickCount % 20 != 0 || (brakeWork <= 0.0 && skidWork <= 0.0 && coastWork <= 0.0))) {
             return null;
         }
-        float[] report = {(float) brakeWork, (float) skidWork, (float) (crash ? crashImpact : 0.0), crashAngle};
+        float[] report = {(float) brakeWork, (float) skidWork, (float) (crash ? crashImpact : 0.0), crashAngle, (float) coastWork};
+        coastWork = 0.0;
         brakeWork = 0.0;
         skidWork = 0.0;
         crashImpact = 0.0;
@@ -1072,7 +1125,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             double braked = Mth.clamp(brakeSpeed, 0.0, most);
             double skidded = Mth.clamp(skidSpeed, 0.0, most);
             lastBrakeReport = tickCount;
-            setCondition(condition.afterBraking(braked, skidded, load, rate));
+            setCondition(condition.afterBraking(braked, skidded, load, rate * (1.0 - padsSpared())));
             regenerate(braked - skidded);
             TrailerEntity towed = trailer();
             if (towed != null) {
@@ -1093,10 +1146,34 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      * of driving take (8 blocks' worth per block-per-tick of speed). Not with the wheels locked.
      */
     private void regenerate(double braked) {
-        if (!isElectric() || braked <= 0.0 || !keyedIn()) {
-            return;
+        if (braked > 0.0 && keyedIn()) {
+            recover(braked);
         }
-        setFuel(fuel + braked * fuelPerBlock() * REGEN_BLOCKS_PER_SPEED * CarsConfig.get(CarsConfig.FUEL_USE));
+    }
+
+    /** What its motors get back out of {@code braked} blocks a tick of speed, if it has any that do. */
+    protected void recover(double braked) {
+        if (isElectric()) {
+            setFuel(fuel + braked * fuelPerBlock() * REGEN_BLOCKS_PER_SPEED * CarsConfig.get(CarsConfig.FUEL_USE));
+        }
+    }
+
+    /** The share of the braking that its motors do, and its brake pads don't. */
+    protected double padsSpared() {
+        return 0.0;
+    }
+
+    /** How much speed its motors take off it a tick, in blocks a tick, with the driver's feet off everything. */
+    protected double coasts() {
+        return 0.0;
+    }
+
+    /** From the driver's client: how much speed they've taken off that way since it last said. */
+    public void applyCoasting(ServerPlayer from, float coasted) {
+        if (getControllingPassenger() == from && !isPassenger() && coasted > 0.0F && tickCount - lastCoastReport >= REPORT_INTERVAL) {
+            lastCoastReport = tickCount;
+            regenerate(Mth.clamp(coasted, 0.0, coasts() * 40));
+        }
     }
 
     /** MJ a full stop gives back, in blocks' worth of driving per block-per-tick of speed taken off. */
@@ -1889,6 +1966,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        InteractionResult plugged = com.reiko.cars.electric.HomeCharger.useOn(this, player, hand);
+        if (plugged != null) {
+            return plugged;
+        }
         if (player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
             return InteractionResult.PASS; // that's up to the tool (and an empty other hand gets nobody in)
         }
@@ -1996,7 +2077,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (CarsConfig.get(CarsConfig.BUCKET_FUELING) && FluidUtil.getFluidContained(held).filter(CarFuel::isFuel).isPresent()) {
             FuelType poured = FuelType.of(FluidUtil.getFluidContained(held).get());
-            if (poured != fuelType()) {
+            if (!takesFuel(poured)) {
                 return refuse(player, Component.translatable("car.reikocars.wrong_fuel", fuelType().displayName(), poured.displayName()));
             }
             if (!level().isClientSide) {
@@ -2053,9 +2134,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         FluidActionResult result = FluidUtil.tryEmptyContainer(held, tank, Integer.MAX_VALUE, player, true);
         if (result.isSuccess()) {
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result.getResult()));
-            player.displayClientMessage(Component.translatable("car.reikocars.fuel_level", Math.round(fuelFraction() * 100)), true);
+            player.displayClientMessage(Component.translatable("car.reikocars.fuel_level", Math.round(tank.fraction() * 100)), true);
         } else {
-            player.displayClientMessage(Component.translatable(fuelRoom() <= 0 ? "car.reikocars.tank_full" : "car.reikocars.no_room_for_bucket"), true);
+            player.displayClientMessage(Component.translatable(tank.room() <= 0 ? "car.reikocars.tank_full" : "car.reikocars.no_room_for_bucket"), true);
         }
     }
 
@@ -2393,6 +2474,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!level().isClientSide && liftedBy() != null && (isPassenger() || !com.reiko.cars.lift.CarLiftBlockEntity.holds(level(), liftedBy(), this))) {
             setLift(null);
         }
+        if (!level().isClientSide && pluggedIn() != null && !com.reiko.cars.electric.HomeCharger.holds(level(), pluggedIn(), this)) {
+            setPluggedIn(null);
+        }
         if (isPassenger()) {
             stopDead(); // carried on a car hauler or a tow truck: that moves it
         } else if (isOnLift() && isControlledByLocalInstance()) {
@@ -2591,7 +2675,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             // A crane on its outriggers stays where it is.
             speed = approach(speed, 0, 0.05);
             if ((inputForward || inputBack) && level().isClientSide && tickCount % 40 == 0 && getControllingPassenger() instanceof Player driver) {
-                driver.displayClientMessage(Component.translatable(isHeld() ? "dyno.reikocars.strapped" : "machine.reikocars.crane.anchored"), true);
+                driver.displayClientMessage(isHeld() ? heldBy() : Component.translatable("machine.reikocars.crane.anchored"), true);
             }
         }
         if (ladderDeployed()) {
@@ -2630,6 +2714,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         } else {
             speed *= 0.995;
+        }
+        if (engine && onGround() && !inputForward && !inputBack && !inputBrake && Math.abs(speed) > 0.0) {
+            // An electric motor with nothing asked of it's a generator.
+            double rolling = Math.abs(speed);
+            speed = approach(speed, 0, coasts() * grip);
+            if (level().isClientSide) {
+                coastWork += rolling - Math.abs(speed);
+            }
         }
         if (onGround()) {
             speed = footing.work(before, speed, grip);
@@ -3032,13 +3124,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             com.reiko.cars.advancement.CarAdvancements.drove(player, this, moved);
         }
         double load = haulage();
-        if (driver != null && fuel > 0 && canRun() && !isBrokenDown() && keyedIn()) {
+        if (driver != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn()) {
             haul(driver, moved);
             // An electric car draws next to nothing standing still.
             double burn = moved * fuelPerBlock() * load * CarsConfig.get(CarsConfig.FUEL_USE) * condition.fuelUse() * upgrades().fuelUse()
-                    + (isElectric() ? 0.0 : CarsConfig.get(CarsConfig.IDLE_FUEL_USE));
+                    + (idles() ? CarsConfig.get(CarsConfig.IDLE_FUEL_USE) : 0.0);
+            boolean some = fuel > 0.0;
             setFuel(fuel - burn);
-            if (fuel <= 0 && driver instanceof Player player) {
+            if (some && fuel <= 0 && driver instanceof Player player) {
                 player.displayClientMessage(Component.translatable(isElectric() ? "car.reikocars.battery_flat" : "car.reikocars.out_of_fuel"),
                         true);
                 if (player instanceof net.minecraft.server.level.ServerPlayer driven) {
@@ -3238,6 +3331,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 getZ() + at.z + (random.nextDouble() - 0.5) * type.width * 0.5, 0.0, 0.04 + random.nextDouble() * 0.03, 0.0);
     }
 
+    /** Whether it burns anything just standing there with somebody at the wheel. */
+    protected boolean idles() {
+        return !isElectric();
+    }
+
+    /** How much harder it is to move with what it's pulling: 1 with nothing. */
+    public double towingLoad() {
+        return haulage();
+    }
+
+    /** Whether its driver's foot is on the gas: known where it's driven from. */
+    public boolean isGasDown() {
+        return inputForward;
+    }
+
     /** Someone's driving, there's fuel and nothing's worn out. */
     public boolean isEngineRunning() {
         return getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn();
@@ -3260,7 +3368,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether something's holding it where it stands, engine running or not: a dyno's straps, or a lift. */
     protected boolean isHeld() {
-        return isOnLift();
+        return isOnLift() || pluggedIn() != null;
+    }
+
+    /** What to tell a driver who tries to drive off held like that. */
+    protected Component heldBy() {
+        return Component.translatable(pluggedIn() != null ? "charger.reikocars.plugged_in" : "dyno.reikocars.strapped");
     }
 
     /** It, as something parts go on by hand; or null, if none do. */
@@ -3528,6 +3641,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (liftedBy() != null) {
             tag.put("Lift", net.minecraft.nbt.NbtUtils.writeBlockPos(liftedBy()));
         }
+        if (pluggedIn() != null) {
+            tag.put("Plug", net.minecraft.nbt.NbtUtils.writeBlockPos(pluggedIn()));
+        }
         if (isRestomod()) {
             Build.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, restomodBuild()).ifSuccess(build -> tag.put("Restomod", build));
         }
@@ -3635,6 +3751,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         setLift(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Lift").orElse(null));
+        setPluggedIn(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Plug").orElse(null));
         entityData.set(DATA_UPGRADES, tag.getInt("Upgrades")); // first: a bigger tank holds more
         if (tag.contains("Paver")) {
             com.reiko.cars.road.PaverSettings.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("Paver")).ifSuccess(settings -> paverSettings = settings);

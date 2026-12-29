@@ -389,6 +389,7 @@ public final class Wrecks {
         stack.set(ModDataComponents.RUST.get(), wreck.frameRust);
         stack.set(ModDataComponents.PAST.get(), Past.WRECK);
         stack.set(ModDataComponents.CHARGE.get(), 0.0F);
+        stack.set(ModDataComponents.RESERVE.get(), 0.0F);
         stack.set(ModDataComponents.DIRT.get(), wreck.dirt);
         stack.set(DataComponents.DYED_COLOR, new DyedItemColor(wreck.color, false));
         return CarItem.withCondition(stack, wreck.condition);

@@ -3,6 +3,8 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.electric.HybridStats;
+import com.reiko.cars.electric.PowerPack;
 import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wild.WildStats;
 import java.util.ArrayList;
@@ -30,6 +32,8 @@ public final class BuildStats {
         MISSING, LOOSE,
         /** An electric motor needs a battery pack where the fuel tank goes, and a single-speed drive. */
         NEEDS_PACK, NEEDS_SINGLE,
+        /** There's nothing in its battery case, or nothing looking after what is. */
+        EMPTY_PACK, NO_MANAGER,
         /** An engine that burns fuel needs a fuel tank and a gearbox. */
         NEEDS_TANK, NEEDS_GEARS,
         /** What an engine built by hand still needs before it's one. */
@@ -114,6 +118,11 @@ public final class BuildStats {
     public final int score;
     /** What its tracks, its hull, its monstrous wheels or its jet do for it. */
     public final WildStats wild;
+    /** Its battery pack, or null if it has a fuel tank; and what an electric motor does for its engine, or an engine for its electric motor, or null. */
+    @Nullable
+    public final PowerPack pack;
+    @Nullable
+    public final HybridStats hybrid;
     public final List<Problem> problems;
 
     public BuildStats(FrameKind plain, Build build) {
@@ -129,7 +138,9 @@ public final class BuildStats {
             default -> FuelType.GASOLINE;
         } : tankPart != null && tankPart.isPack() ? FuelType.ELECTRIC : FuelType.GASOLINE;
         boolean electric = fuel.isElectric();
-        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : tankPart.stat("tank") * fuel.bucketEnergy;
+        this.pack = electric ? PowerPack.of(build) : null;
+        this.hybrid = HybridStats.of(build, electric);
+        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : electric ? pack.holds : tankPart.stat("tank") * fuel.bucketEnergy;
 
         // ---- power ----
         this.engine = new EnginePower(engine, build);
@@ -141,6 +152,10 @@ public final class BuildStats {
             power = pump;
             limit = PartSlot.FUEL_PUMP;
         }
+        if (pack != null && pack.modules > 0 && power > pack.push) {
+            power = pack.push;
+            limit = PartSlot.FUEL_TANK;
+        }
         double gearbox = good(build, PartSlot.TRANSMISSION, "rating");
         if (gearbox > 0.0 && power > gearbox) {
             power = gearbox;
@@ -148,7 +163,11 @@ public final class BuildStats {
         }
         this.limitedBy = limit;
         this.passes = limit == null ? Double.MAX_VALUE : power;
-        this.wheelPower = power * (1.0 - stat(build, PartSlot.DRIVETRAIN, "loss"));
+        double loss = stat(build, PartSlot.DRIVETRAIN, "loss");
+        this.wheelPower = power * (1.0 - loss);
+        // What an electric motor adds goes through the gearbox too, unless it has wheels of its own to turn.
+        double helped = hybrid == null || !hybrid.isHybrid() ? wheelPower : hybrid.across ? wheelPower + hybrid.assist * (1.0 - hybrid.belted)
+                + (Math.min(Math.max(gearbox, power), power + hybrid.assist * hybrid.belted) - power) * (1.0 - loss) : Math.min(Math.max(gearbox, power), power + hybrid.assist) * (1.0 - loss);
 
         // ---- weight and shape ----
         this.mass = frame.mass + sums.mass + 75.0;
@@ -165,7 +184,8 @@ public final class BuildStats {
         // ---- going, stopping and turning ----
         double tireGrip = 0.0;
         double wet = 0.0;
-        double snow = stat(build, PartSlot.DRIVETRAIN, "snow");
+        boolean across = hybrid != null && hybrid.across;
+        double snow = Math.max(stat(build, PartSlot.DRIVETRAIN, "snow"), across ? 0.12 : 0.0);
         double rough = sums.rough;
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = Tracks.underneath(build, tire.corner());
@@ -185,18 +205,36 @@ public final class BuildStats {
         double height = (front + rear) / 2.0;
         double gears = build.has(PartSlot.TRANSMISSION) ? build.get(PartSlot.TRANSMISSION).part().stat("gears") * (0.5 + 0.5 * build.get(PartSlot.TRANSMISSION).made())
                 : 1.0;
-        this.gearSpeed = gears * (1.0 + 0.05 * gearing);
-        this.powerSpeed = 0.90 * Math.pow(wheelPower / 150.0 / drag, 0.36) * Math.pow(1200.0 / mass, 0.06);
+        // (With one gear, an electric motor that revs higher goes faster in it.)
+        double spins = electric && engine != null && this.engine.redline > 0.0 ? Math.sqrt(this.engine.redline / engine.part().stat("rpm", 9000.0F)) : 1.0;
+        this.gearSpeed = gears * (1.0 + 0.05 * gearing) * spins;
+        double weighs = Math.pow(1200.0 / mass, 0.06);
+        java.util.function.DoubleUnaryOperator goes = with -> 0.90 * Math.pow(Math.max(0.0, with) / 150.0 / drag, 0.36) * weighs;
+        this.powerSpeed = goes.applyAsDouble(helped);
         double flat = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
         this.wild = new WildStats(frame, build, mass, flat);
         this.topSpeed = flat * wild.pace;
         double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + good(build, PartSlot.DIFFERENTIAL, "traction"))
                 * (frame.rearEngine && !build.has(PartSlot.DRIVETRAIN, "drive_front") ? 1.1 : 1.0));
         // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
-        double pull = 0.012 * Math.pow(wheelPower / 150.0, 0.8) / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9) * stat(build, PartSlot.TRANSMISSION, "pull")
-                * this.engine.spread * (1.0 - 0.035 * gearing) * (1.0 + sums.spin);
-        double holds = 0.034 * traction * Math.max(0.3, grip);
+        double hauls = 1.0 / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9);
+        double geared = stat(build, PartSlot.TRANSMISSION, "pull") * this.engine.spread * (1.0 - 0.035 * gearing) * (1.0 + sums.spin);
+        java.util.function.DoubleUnaryOperator pulls = with -> 0.012 * Math.pow(Math.max(0.0, with) / 150.0, 0.8) * hauls;
+        double pull = pulls.applyAsDouble(helped) * geared;
+        double slides = 0.034 * Math.max(0.3, grip);
+        double holds = slides * (across ? Math.min(1.0, traction + 0.22) : traction);
         this.acceleration = Math.min(pull, holds);
+        if (hybrid != null) {
+            hybrid.perBlock = 36.5 * Math.pow(mass / 1300.0, 0.4) * Math.sqrt(drag);
+            if (hybrid.isHybrid()) {
+                double alone = hybrid.assist * (1.0 - hybrid.belted);
+                double unaided = Math.min(Math.min(FASTEST, gearSpeed), goes.applyAsDouble(wheelPower));
+                hybrid.engine = new HybridStats.Going(unaided / Math.max(1.0E-4, flat), Math.min(pulls.applyAsDouble(wheelPower) * geared, slides * traction) / Math.max(1.0E-5, acceleration));
+                // An electric motor on its own has all its pull from a standstill, and one gear to do it all in.
+                hybrid.motors = alone < 20.0 ? new HybridStats.Going(0.0, 0.0) : new HybridStats.Going(Math.min(flat, Math.min(0.85, goes.applyAsDouble(alone))) / Math.max(1.0E-4, flat),
+                        Math.min(1.0, Math.min(pulls.applyAsDouble(alone) * 1.3, slides * (across ? 0.66 : traction)) / Math.max(1.0E-5, acceleration)));
+            }
+        }
         this.spare = holds / Math.max(pull, 1.0E-4);
         Fitted box = build.get(PartSlot.TRANSMISSION);
         boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || Tracks.isHeldUp(build, slot.corner()));
@@ -245,8 +283,8 @@ public final class BuildStats {
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-        this.drivesFront = drive != null && !bike && !drive.id().startsWith("drive_rear");
-        this.drivesRear = drive != null && !drive.is("drive_front");
+        this.drivesFront = drive != null && !bike && (across || !drive.id().startsWith("drive_rear"));
+        this.drivesRear = drive != null && (across || !drive.is("drive_front"));
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, 6);
         boolean rig = frame.rearType.isRigFrame();
@@ -254,10 +292,10 @@ public final class BuildStats {
         this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
-        this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : hauler ? 0.35 : 0.0) + Math.min(0.3, wheelPower / 1500.0), 0.0, 1.0);
+        this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : hauler ? 0.35 : 0.0) + Math.min(0.3, helped / 1500.0), 0.0, 1.0);
         // One that revs higher sounds higher.
         this.pitch = engine == null ? 1.0F : engine.part().stat("redline", 1.0F)
-                * (float) Math.sqrt(electric ? 1.0 : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
+                * (float) Math.sqrt(electric ? spins : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
         this.note = new ExhaustNote(frame, build, this.engine, false);
         this.openNote = stat(build, PartSlot.MUFFLER, "valve") > 0.0F ? new ExhaustNote(frame, build, this.engine, true) : note;
         this.loudness = note.loudness;
@@ -360,6 +398,10 @@ public final class BuildStats {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
             } else if (slot.core && !fitted.isTight()) {
                 out.add(new Problem(frame.slotName(slot), slot, Reason.LOOSE));
+            } else if (slot == PartSlot.FUEL_TANK && electric && fitted.part().stat("modules") > 0.0F && PartSlot.MODULES.stream().noneMatch(build::has)) {
+                out.add(new Problem(fitted.part().displayName(), PartSlot.MODULE_1, Reason.EMPTY_PACK));
+            } else if (slot == PartSlot.FUEL_TANK && electric && fitted.part().stat("modules") > 0.0F && !build.has(PartSlot.PACK_MANAGER)) {
+                out.add(new Problem(fitted.part().displayName(), PartSlot.PACK_MANAGER, Reason.NO_MANAGER));
             } else if (slot == PartSlot.ENGINE) {
                 Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot().displayName(), problem.slot(), Reason.UNFINISHED)));
             }
@@ -399,6 +441,18 @@ public final class BuildStats {
             CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();
             out.add(Component.translatable("custom.reikocars.speed", Math.round(topSpeed * CarsConfig.get(CarsConfig.SPEED) * unit.perBlockPerTick),
                     Component.translatable(unit.translationKey)));
+            if (pack != null && pack.isBuilt()) {
+                out.add(Component.translatable("custom.reikocars.pack_line", pack.modules, pack.room, Math.round(pack.holds / 1000.0), Math.round(pack.push)));
+            }
+            if (pack != null && fuelPerBlock > 0.0) {
+                out.add(Component.translatable("custom.reikocars.range", blocks(pack.holds / fuelPerBlock)));
+            }
+            if (hybrid != null && hybrid.isHybrid()) {
+                out.add(hybrid.goesAlone() ? Component.translatable("custom.reikocars.hybrid", Math.round(hybrid.assist), blocks(hybrid.blocksAlone()))
+                        : Component.translatable("custom.reikocars.hybrid_mild", Math.round(hybrid.assist)));
+            } else if (hybrid != null) {
+                out.add(Component.translatable("custom.reikocars.extended", blocks(hybrid.tank * HybridStats.EXTENDS / Math.max(1.0, fuelPerBlock))));
+            }
             if (heat > 1.1) {
                 out.add(Component.translatable("custom.reikocars.runs_hot"));
             }
@@ -413,6 +467,12 @@ public final class BuildStats {
             }
         }
         return out;
+    }
+
+    /** A distance to tell somebody: to the nearest ten blocks, or hundred if it's a long way. */
+    public static long blocks(double far) {
+        long to = far < 1000.0 ? 10 : 100;
+        return Math.round(far / to) * to;
     }
 
     /** From F, a rust bucket, to S. */

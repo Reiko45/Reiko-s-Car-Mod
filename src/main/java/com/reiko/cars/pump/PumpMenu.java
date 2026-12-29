@@ -117,7 +117,7 @@ public final class PumpMenu extends AbstractContainerMenu {
         data.set(STOCK, clamp(pump.fuel().getAmount()));
         data.set(FLUID, pump.fuel().isEmpty() ? 0 : BuiltInRegistries.FLUID.getId(pump.fuel().getFluid()));
         data.set(CAR_TYPE, car == null ? -1 : car.carType().ordinal());
-        data.set(CAR_FUEL_PERMILLE, car == null ? 0 : Math.round(car.fuelFraction() * 1000));
+        data.set(CAR_FUEL_PERMILLE, car == null ? 0 : Math.round(car.fuelFraction(PumpService.runsOn(pump, car) ? PumpService.sells(pump) : car.fuelType()) * 1000));
         data.set(CAR_ROOM, car == null ? 0 : clamp(PumpService.room(pump, car)));
         data.set(CAR_RUNS, car != null && PumpService.runsOn(pump, car) ? 1 : 0);
     }

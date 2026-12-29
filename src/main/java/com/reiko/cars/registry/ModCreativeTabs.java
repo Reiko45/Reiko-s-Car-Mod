@@ -38,6 +38,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GAS_PUMP.get());
                 output.accept(ModItems.DIESEL_PUMP.get());
                 output.accept(ModItems.CHARGING_STATION.get());
+                output.accept(ModItems.HOME_CHARGER.get());
+                output.accept(ModItems.FAST_CHARGER.get());
                 output.accept(ModItems.REPAIR_BENCH.get());
                 output.accept(ModItems.TUNING_BENCH.get());
                 for (com.reiko.cars.tuning.TuningKit kit : com.reiko.cars.tuning.TuningKit.ORDER) {

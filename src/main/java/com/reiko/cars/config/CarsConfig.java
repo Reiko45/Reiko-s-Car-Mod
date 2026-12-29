@@ -34,6 +34,9 @@ public final class CarsConfig {
 
     public static final ModConfigSpec.DoubleValue DEFAULT_CHARGE_PRICE;
     public static final ModConfigSpec.IntValue CHARGER_CAPACITY;
+    public static final ModConfigSpec.DoubleValue HOME_CHARGER_SPEED;
+    public static final ModConfigSpec.DoubleValue HOME_POWER_PRICE;
+    public static final ModConfigSpec.DoubleValue HOME_POWER_NIGHT;
     public static final ModConfigSpec.IntValue WATER_TANK;
     public static final ModConfigSpec.DoubleValue HOSE_REACH;
     public static final ModConfigSpec.IntValue HOSE_FLOW;
@@ -262,6 +265,17 @@ public final class CarsConfig {
                         "charges cars from that store, so a few engines can keep it topped up between customers. Cars must be",
                         "within pumps.hoseLength blocks of it to charge.")
                 .defineInRange("capacityMJ", 500_000, 1_000, 100_000_000);
+        HOME_CHARGER_SPEED = builder
+                .comment("How fast home chargers charge. At 1, the plain one puts 15 MJ a tick in a car (18,000 a minute) and the fast one",
+                        "60 (72,000 a minute), if the car takes it that fast. Their cables reach as far as pumps.hoseLength.")
+                .defineInRange("homeChargerSpeed", 1.0, 0.1, 100.0);
+        HOME_POWER_PRICE = builder
+                .comment("What the charger's owner's bank pays per 1,000 MJ that a home charger takes off the grid. At 0, it's free. Power from",
+                        "BuildCraft engines, pipes or other mods' cables is always free, and is used first.")
+                .defineInRange("homePowerPer1000MJ", 0.06, 0.0, 1_000_000.0);
+        HOME_POWER_NIGHT = builder
+                .comment("What it costs at night, as a share of that.")
+                .defineInRange("homePowerAtNight", 0.5, 0.0, 1.0);
         builder.pop();
 
         builder.push("fireTruck");

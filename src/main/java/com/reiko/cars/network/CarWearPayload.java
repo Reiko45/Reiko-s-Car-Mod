@@ -14,14 +14,16 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param skidded the part of that taken off with the wheels locked by the handbrake
  * @param impact the hardest crash, in blocks per tick (0 for none)
  * @param angle where that crash hit, in radians round from straight ahead, positive to the car's left
+ * @param coasted speed an electric car's motors took off with the driver's feet off everything, summed
  */
-public record CarWearPayload(float braked, float skidded, float impact, float angle) implements CustomPacketPayload {
+public record CarWearPayload(float braked, float skidded, float impact, float angle, float coasted) implements CustomPacketPayload {
     public static final Type<CarWearPayload> TYPE = new Type<>(ReikoCars.id("car_wear"));
     public static final StreamCodec<ByteBuf, CarWearPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT, CarWearPayload::braked,
             ByteBufCodecs.FLOAT, CarWearPayload::skidded,
             ByteBufCodecs.FLOAT, CarWearPayload::impact,
             ByteBufCodecs.FLOAT, CarWearPayload::angle,
+            ByteBufCodecs.FLOAT, CarWearPayload::coasted,
             CarWearPayload::new);
 
     @Override

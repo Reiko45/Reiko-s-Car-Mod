@@ -5,13 +5,28 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * A car's tank as a fluid handler, so buckets, BuildCraft tanks and other mods' fluid items can fill it. It only
- * takes the car's own kind of fuel, turns it into energy on the way in, and can't be drained.
+ * takes the car's own kind of fuel, turns it into energy on the way in, and can't be drained. (An electric one with a range
+ * extender has a gasoline tank for that.)
  */
 public final class CarTank implements IFluidHandler {
     private final CarEntity car;
 
     public CarTank(CarEntity car) {
         this.car = car;
+    }
+
+    /** What goes in it. */
+    private FuelType kind() {
+        return car.isElectric() && car.takesFuel(FuelType.GASOLINE) ? FuelType.GASOLINE : car.fuelType();
+    }
+
+    /** MJ of room in it, and how full it is, 0 to 1. */
+    public double room() {
+        return car.fuelRoom(kind());
+    }
+
+    public float fraction() {
+        return car.fuelFraction(kind());
     }
 
     @Override
@@ -41,9 +56,9 @@ public final class CarTank implements IFluidHandler {
         if (!CarFuel.runs(car, resource) || car.level().isClientSide) {
             return 0;
         }
-        int amount = Math.min(resource.getAmount(), CarFuel.millibucketsThatFit(resource, car.fuelRoom()));
+        int amount = Math.min(resource.getAmount(), CarFuel.millibucketsThatFit(resource, room()));
         if (amount > 0 && action.execute()) {
-            car.addFuel(CarFuel.energyOf(resource, amount));
+            car.addFuel(kind(), CarFuel.energyOf(resource, amount));
         }
         return Math.max(0, amount);
     }
