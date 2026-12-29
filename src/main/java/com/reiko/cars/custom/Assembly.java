@@ -43,6 +43,9 @@ public final class Assembly {
         if (part.kind().group == PartKind.Group.ENGINE) {
             return Component.translatable("custom.reikocars.goes_in_engine", part.displayName());
         }
+        if (frame.isHalf()) {
+            return Component.translatable("custom.reikocars.weld.no_parts");
+        }
         if (part.isBike() != frame.bike) {
             return Component.translatable(frame.bike ? "custom.reikocars.for_cars" : "custom.reikocars.for_bikes", part.displayName());
         }
@@ -142,7 +145,7 @@ public final class Assembly {
     }
 
     /** How far (in pixels) the engine and what's on top of it stick up through {@code hood}; 0 or less if it shuts. */
-    static float tooTall(FrameKind frame, Build build, CustomPart hood) {
+    public static float tooTall(FrameKind frame, Build build, CustomPart hood) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (engine == null || frame.rearEngine) {
             return 0.0F;
@@ -284,7 +287,7 @@ public final class Assembly {
     }
 
     /** Brings what a part has in it (its wear, a tank's fuel, a battery's charge) to the car it's gone on. */
-    static void settle(CustomCar car, PartSlot slot, ItemStack stack) {
+    public static void settle(CustomCar car, PartSlot slot, ItemStack stack) {
         float worn = stack.getOrDefault(ModDataComponents.PART_CONDITION.get(), 1.0F);
         CarCondition condition = car.condition();
         switch (slot.kind) {
@@ -321,7 +324,7 @@ public final class Assembly {
     }
 
     /** What's in {@code slot} as an item, with its wear and whatever's in it. */
-    static ItemStack asItem(CustomCar car, PartSlot slot) {
+    public static ItemStack asItem(CustomCar car, PartSlot slot) {
         ItemStack stack = CustomPartItem.stack(car.build().get(slot));
         CarCondition condition = car.condition();
         float worn = switch (slot.kind) {
@@ -435,7 +438,7 @@ public final class Assembly {
     }
 
     /** {@code slot}'s part comes off the car on the road, and anything on it with it: bounced away as items. */
-    static void fallOff(CustomCar car, PartSlot slot) {
+    public static void fallOff(CustomCar car, PartSlot slot) {
         Vec3 at = car.partPosition(slot);
         for (PartSlot other : car.frame().holds(slot)) {
             if (car.build().has(other)) {

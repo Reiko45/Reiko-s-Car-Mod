@@ -22,6 +22,8 @@ import java.util.Map;
 public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long dirt) {
     /** What a worn-out part is still worth, against a new one: as for any trade-in. */
     public static final double WORN_OUT = 0.4;
+    /** What a body section that's been let in is worth, in dollars. */
+    private static final double SECTION = 9.0;
     /** What a car that won't run is worth against its parts: somebody has to finish it, or take it to bits. */
     public static final double UNFINISHED = 0.6;
     /** What one that was a wreck once and has been restored is worth, against a new one like it: there's a story to it. */
@@ -38,10 +40,19 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static Worth of(CarType frame, Build build, int frameRust, boolean restored, CarCondition condition, float dirt) {
         double each = 100.0 * CarsConfig.get(CarsConfig.PARTS_VALUE);
         Map<PartKind.Group, Double> parts = new EnumMap<>(PartKind.Group.class);
-        double bare = CustomParts.frameValue(frame.id()) * Rust.worth(frameRust) * each;
+        Metalwork work = build.work();
+        double bare = CustomParts.frameValue(frame.id());
+        if (work.form().rear() != null) {
+            bare = (bare + CustomParts.frameValue(work.form().rear().id())) / 2.0; // half of each
+        }
+        bare = (bare * (work.form().half() == Metalwork.Half.WHOLE ? 1.0 : 0.5) + work.form().stretch() / Metalwork.SECTION * SECTION) * Rust.worth(frameRust) * each;
+        java.util.Set<PartSlot> offcuts = com.reiko.cars.welding.Welding.offcuts(FrameKind.of(frame).shaped(work), build);
         parts.put(PartKind.Group.FRAMES, bare);
         double worn = bare * left(condition.body());
         for (PartSlot slot : build.slots()) {
+            if (offcuts.contains(slot)) {
+                continue; // (what's left of a part that's gone with the other half)
+            }
             Fitted fitted = build.get(slot);
             for (Fitted part : fitted.parts()) { // (an engine built by hand is a good many)
                 double value = part(part) * each;
@@ -50,7 +61,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
             }
         }
         double total = parts.values().stream().mapToDouble(Double::doubleValue).sum();
-        double built = worn * share(new BuildStats(FrameKind.of(frame), build)) * (restored ? RESTORED : 1.0);
+        double built = worn * share(new BuildStats(FrameKind.of(frame), build)) * (restored ? RESTORED : 1.0) * welds(work);
         double dirty = built * Dirt.tradeInShare(dirt);
         Map<PartKind.Group, Long> rounded = new EnumMap<>(PartKind.Group.class);
         parts.forEach((group, value) -> rounded.put(group, Math.round(value)));
@@ -64,6 +75,16 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static double part(Fitted fitted) {
         double paint = fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
         return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint;
+    }
+
+    /** What its welds do to a car's worth: a good job adds something, and one nobody'd trust their neck to takes some off. */
+    private static double welds(Metalwork work) {
+        double out = 1.0;
+        for (Metalwork.Seam seam : Metalwork.Seam.values()) {
+            out *= work.isWelded(seam) ? 0.92 + 0.14 * work.strength(seam) : 1.0;
+        }
+        int[] ground = work.ground();
+        return ground[1] == 0 ? out : out * (0.97 + 0.03 * ground[0] / ground[1]);
     }
 
     private static double left(float shape) {

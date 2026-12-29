@@ -125,6 +125,8 @@ public final class Wrecks {
     /** What can be missing without anything else having to be, to make sure there's always something to look for. */
     private static final List<PartSlot> LOOSE_ENDS = List.of(PartSlot.BATTERY, PartSlot.DIFFERENTIAL, PartSlot.FUEL_PUMP, PartSlot.STEERING_WHEEL,
             PartSlot.SEATS, PartSlot.IGNITION);
+    /** How many of them, outside a barn, are only half a car. */
+    private static final float HALVES = 0.14F;
     /** The fewest things a wreck needs before it'll drive. */
     private static final int LEAST_PROBLEMS = 3;
 
@@ -150,7 +152,14 @@ public final class Wrecks {
             case TOURER_FRAME, MOTOCROSS_FRAME, ADVENTURE_FRAME, MINI_BIKE_FRAME -> 0.35;
             default -> 1.0;
         }, random);
-        return of(type, kind, random);
+        Wreck wreck = of(type, kind, random);
+        // Somebody's been at some with a torch: there's only half of them left.
+        if (!type.isBike() && kind != Kind.BARN && random.nextFloat() < HALVES) {
+            Metalwork.Half half = random.nextBoolean() ? Metalwork.Half.FRONT : Metalwork.Half.REAR;
+            return new Wreck(type, com.reiko.cars.welding.Welding.half(type, wreck.build, half), wreck.frameRust, wreck.color, wreck.condition, wreck.dirt,
+                    half == Metalwork.Half.FRONT ? 0.0F : wreck.fuel);
+        }
+        return wreck;
     }
 
     /** A wreck of a car on frame {@code type}. */

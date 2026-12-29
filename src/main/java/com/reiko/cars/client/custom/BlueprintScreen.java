@@ -283,6 +283,10 @@ public final class BlueprintScreen extends Screen {
         if (blueprint != null) {
             graphics.drawString(font, fit(Component.translatable("item.reikocars." + blueprint.frame().id()), LEFT_WIDTH), x, y, LABEL, false);
             y += 10;
+            for (Component line : com.reiko.cars.welding.Welding.lines(blueprint.frame(), blueprint.build())) {
+                graphics.drawString(font, fit(line, LEFT_WIDTH), x, y, LABEL, false);
+                y += 10;
+            }
             if (!blueprint.author().isEmpty()) {
                 graphics.drawString(font, fit(Component.translatable("item.reikocars.blueprint.by", blueprint.author()), LEFT_WIDTH), x, y, MUTED, false);
                 y += 10;

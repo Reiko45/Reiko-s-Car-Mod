@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "L": {
+      "tag": "c:leathers"
+    },
+    "G": {
+      "item": "minecraft:green_stained_glass_pane"
+    }
+  },
+  "pattern": [
+    "ILI",
+    "IGI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:welding_mask"
+  }
+}

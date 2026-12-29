@@ -258,6 +258,12 @@ public final class FrameKind {
             return this;
         }
         FrameKind plain = of(type);
+        // (One that came out of a blueprint's code could say anything.)
+        FrameKind back = wanted.rear() == null || wanted.half() != Metalwork.Half.WHOLE ? plain : of(wanted.rear());
+        if (wanted.chop() > Bodywork.most(plain) || wanted.rearChop() > Bodywork.most(back)) {
+            return shaped(work.withForm(new Metalwork.Form(Math.min(wanted.chop(), Bodywork.most(plain)), Math.min(wanted.rearChop(), Bodywork.most(back)), wanted.stretch(),
+                    wanted.half(), wanted.rear())));
+        }
         return wanted.isPlain() ? plain : SHAPED.computeIfAbsent(Map.entry(type, wanted), key -> new FrameKind(plain, wanted));
     }
 

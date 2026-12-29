@@ -89,7 +89,7 @@ public record Blueprint(String name, String author, CarType frame, Build build, 
 
     /** What it's called: its own name, or what sort of car it is. */
     public Component title() {
-        return name.isEmpty() ? Component.translatable("entity.reikocars." + frame.id()) : Component.literal(name);
+        return name.isEmpty() ? CustomCar.kindName(frame, build, Past.NEW) : Component.literal(name);
     }
 
     public BuildStats stats() {

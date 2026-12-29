@@ -88,7 +88,7 @@ public final class DevShowcase {
     private static final BlockPos PUMP2 = new BlockPos(8, -60, 6);
     private static boolean worldRequested;
     /** Whether the player's hand's in the pictures. */
-    private static boolean showHand;
+    static boolean showHand;
     private static int tick = -1;
     private static final List<Step> STEPS = new ArrayList<>();
 

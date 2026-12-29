@@ -113,6 +113,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) ->
+                event.registerSpriteSet(com.reiko.cars.registry.ModParticles.METAL_SPARK.get(), SparkParticle.Provider::new));
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
@@ -124,6 +126,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -301,6 +304,8 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
+        event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
@@ -403,6 +408,7 @@ public final class ReikoCarsClient {
         LocalPlayer player = minecraft.player;
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
+        com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
         if (player == null || !(player.getVehicle() instanceof CarEntity car)) {
@@ -596,6 +602,8 @@ public final class ReikoCarsClient {
             RadioPlayer.tick(minecraft);
         }
         keepHosesGoing(minecraft);
+        ToolSound.tick(minecraft);
+        com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {
             return;
         }

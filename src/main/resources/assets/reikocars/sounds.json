@@ -331,5 +331,32 @@
       }
     ],
     "subtitle": "subtitles.reikocars.spray_gun.spray"
+  },
+  "angle_grinder.grind": {
+    "sounds": [
+      {
+        "name": "reikocars:angle_grinder",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.angle_grinder.grind"
+  },
+  "welder.arc": {
+    "sounds": [
+      {
+        "name": "reikocars:welder_arc",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.welder.arc"
+  },
+  "welder.halves_meet": {
+    "sounds": [
+      {
+        "name": "reikocars:halves_meet",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.welder.halves_meet"
   }
 }

@@ -29,6 +29,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HOSE_SPRAY = register("fire_hose.spray");
     /** A spray gun: one short hiss. A Paint Booth's are the same, one after another. */
     public static final Supplier<SoundEvent> SPRAY = register("spray_gun.spray");
+    /** A grinder on metal, and a welder's arc, looped; and two halves of cars coming together. */
+    public static final Supplier<SoundEvent> GRIND = register("angle_grinder.grind");
+    public static final Supplier<SoundEvent> ARC = register("welder.arc");
+    public static final Supplier<SoundEvent> HALVES_MEET = register("welder.halves_meet");
     /** The ice cream truck's jingle (Greensleeves). */
     public static final Supplier<SoundEvent> ICE_CREAM_JINGLE = register("car.ice_cream_jingle");
     /** The dump truck's bed going up or down. */

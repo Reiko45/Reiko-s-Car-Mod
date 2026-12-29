@@ -13,6 +13,10 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Form;
 import com.reiko.cars.custom.Metalwork.Half;
+import com.reiko.cars.custom.Metalwork.Seam;
+import com.reiko.cars.custom.PartPicker;
+import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.welding.Seams;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import org.jetbrains.annotations.Nullable;
@@ -57,6 +61,132 @@ final class WeldingShowcase {
         if (only.contains("riders")) {
             riders();
         }
+        if (only.contains("tools")) {
+            tools();
+        }
+    }
+
+    // ---- cutting and welding by hand ----
+
+    private static CustomCar mine(net.minecraft.client.Minecraft mc) {
+        CustomCar out = null;
+        for (net.minecraft.world.entity.Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof CustomCar car && (out == null || car.distanceTo(mc.player) < out.distanceTo(mc.player))) {
+                out = car;
+            }
+        }
+        return out;
+    }
+
+    private static float[] cell(CustomCar car, Seam seam, int index) {
+        for (Seams.Cell cell : Seams.of(car.layout(), seam)) {
+            if (cell.index() == index) {
+                return cell.bits().getFirst().at(0.5F);
+            }
+        }
+        throw new IllegalStateException(seam + " " + index);
+    }
+
+    /** Stands {@code away} blocks out from a bit of a seam, {@code back} along the car, and looks at it. */
+    private static void stand(int time, Seam seam, int index, double away, double back, double up) {
+        at(time, mc -> {
+            CustomCar car = mine(mc);
+            float[] bit = cell(car, seam, index);
+            net.minecraft.world.phys.Vec3 at = PartPicker.Spot.of(car).toWorld(bit);
+            double side = bit[0] < 0.0F ? 1.0 : -1.0; // (the car faces +z: its left is +x)
+            aim(mc, at.x, at.y, at.z, side * away, up, back);
+        });
+    }
+
+    private static void hold(int time, net.minecraft.world.item.ItemStack stack) {
+        at(time, mc -> server(mc, player -> player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy())));
+    }
+
+    private static void press(int from, int to) {
+        at(from, mc -> mc.options.keyUse.setDown(true));
+        at(from, mc -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()));
+        at(to, mc -> mc.options.keyUse.setDown(false));
+    }
+
+    private static void work(int time, java.util.function.UnaryOperator<Metalwork> change) {
+        at(time, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(12.0))
+                .forEach(car -> car.setBuild(car.build().withWork(change.apply(car.build().work()))))));
+    }
+
+    private static void tools() {
+        DevShowcase.showHand = true;
+        at(20, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                custom(player.serverLevel(), CarType.MIDSIZE_FRAME, Examples.of(CarType.MIDSIZE_FRAME).painted(0x2A5CAA), 0.0, 0.0, 0.0F).setColor(0x2A5CAA);
+            });
+        });
+        net.minecraft.world.item.ItemStack grinder = new net.minecraft.world.item.ItemStack(ModItems.ANGLE_GRINDER.get());
+        net.minecraft.world.item.ItemStack welder = new net.minecraft.world.item.ItemStack(ModItems.WELDER.get());
+        hold(30, grinder);
+        stand(40, Seam.ROOF, 0, 2.2, 0.9, 0.5);
+        at(50, mc -> shot(mc, "weld_tool_1chalk"));
+        press(52, 64);
+        at(62, mc -> shot(mc, "weld_tool_2cutting"));
+        press(70, 96);
+        at(100, mc -> shot(mc, "weld_tool_3cut"));
+        // The rest of the roof's cut, and it's let down.
+        work(102, now -> now.with(Seam.ROOF, List.of(0, 1, 2, 3, 4, 5, 6, 7), Metalwork.CUT));
+        at(110, mc -> shot(mc, "weld_tool_4through"));
+        press(112, 114);
+        press(124, 126);
+        press(136, 138);
+        at(144, mc -> shot(mc, "weld_tool_5lowered"));
+        hold(146, welder);
+        stand(148, Seam.ROOF, 0, 1.6, 0.6, 0.4);
+        press(156, 172);
+        at(170, mc -> shot(mc, "weld_tool_6glare"));
+        at(180, mc -> server(mc, player -> player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(ModItems.WELDING_MASK.get()))));
+        stand(182, Seam.ROOF, 2, 1.6, 0.6, 0.4);
+        press(190, 215);
+        at(206, mc -> shot(mc, "weld_tool_7mask"));
+        at(222, mc -> shot(mc, "weld_tool_8bead"));
+        // Every sort of weld, close up; and someone at work, seen from outside.
+        work(224, now -> now.with(Seam.ROOF, List.of(0, 1, 2, 3, 4, 5, 6, 7), Metalwork.PERFECT).with(Seam.MIDDLE, List.of(0, 1, 2, 3, 4, 5, 6, 7), Metalwork.POOR)
+                .with(Seam.MIDDLE, 1, Metalwork.FAIR).with(Seam.MIDDLE, 2, Metalwork.GOOD).with(Seam.MIDDLE, 3, Metalwork.PERFECT));
+        hold(224, net.minecraft.world.item.ItemStack.EMPTY);
+        stand(226, Seam.MIDDLE, 1, 1.5, 0.5, 0.8);
+        at(320, mc -> shot(mc, "weld_tool_9welds"));
+        stand(321, Seam.ROOF, 2, 1.0, 0.3, 0.25);
+        at(328, mc -> shot(mc, "weld_tool_10pillar"));
+        work(330, now -> now.with(Seam.MIDDLE, 1, Metalwork.CUT));
+        hold(330, welder);
+        stand(332, Seam.MIDDLE, 1, 1.3, -0.5, 0.75);
+        at(338, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        press(340, 366);
+        at(356, mc -> shot(mc, "weld_tool_11outside"));
+        at(358, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        at(364, mc -> shot(mc, "weld_tool_12behind"));
+        at(368, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        // Through the middle: pulled apart, and joined again.
+        work(370, now -> now.with(Seam.MIDDLE, List.of(0, 1, 2, 3, 4, 5, 6, 7), Metalwork.CUT));
+        at(371, mc -> server(mc, player -> player.serverLevel().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(12.0))
+                .forEach(car -> car.setBuild(car.build().without(com.reiko.cars.custom.PartSlot.ROOF_EXTRA)))));
+        hold(371, new net.minecraft.world.item.ItemStack(ModItems.BODY_SECTION.get(), 8));
+        stand(373, Seam.MIDDLE, 1, 2.6, 1.2, 1.2);
+        press(380, 382);
+        press(392, 394);
+        press(404, 406);
+        at(414, mc -> shot(mc, "weld_tool_13longer"));
+        hold(415, grinder);
+        stand(416, Seam.MIDDLE, 1, 2.6, 1.2, 1.2);
+        at(422, mc -> shot(mc, "weld_tool_14apart"));
+        press(424, 426);
+        at(440, mc -> aim(mc, 0.0, -59.0, 0.0, 6.0, 2.4, -2.0));
+        at(450, mc -> shot(mc, "weld_tool_15halves"));
+        hold(451, welder);
+        at(452, mc -> aim(mc, 0.4, -59.4, 1.4, 3.0, 0.9, -0.3));
+        at(462, mc -> shot(mc, "weld_tool_16join"));
+        press(463, 465);
+        at(480, mc -> shot(mc, "weld_tool_17joined"));
+        at(485, mc -> mc.stop());
     }
 
     /** Someone at the wheel under a lowered roof, from outside and through their own eyes. */

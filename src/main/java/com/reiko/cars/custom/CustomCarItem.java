@@ -32,11 +32,8 @@ public final class CustomCarItem extends CarItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        if (build(stack).isEmpty()) {
-            return super.getName(stack);
-        }
-        Component name = Component.translatable("entity.reikocars." + carType().id());
-        return past(stack) == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
+        Build build = build(stack);
+        return build.isEmpty() && build.work().form().isPlain() ? super.getName(stack) : CustomCar.kindName(carType(), build, past(stack));
     }
 
     @Override
@@ -58,6 +55,7 @@ public final class CustomCarItem extends CarItem {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
         }
+        com.reiko.cars.welding.Welding.lines(carType(), build).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.BLUE)));
         tooltip.addAll(Craft.lines(build));
         int rusty = build.rusty() + (rust(stack) > Rust.CLEAN ? 1 : 0);
         if (rusty > 0) {
