@@ -106,6 +106,22 @@
     },
     {
       "type": "patchouli:entity",
+      "entity": "reikocars:highboy_frame",
+      "scale": 0.635,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Narrow nose, wheels in the open",
+      "offset": -0.225
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "reikocars:lowrider_frame",
+      "scale": 0.471,
+      "rotate": true,
+      "text": "$(l)4$() seats · engine bay $(l)size 4$()$(br)Long and low, with a big trunk",
+      "offset": -0.325
+    },
+    {
+      "type": "patchouli:entity",
       "entity": "reikocars:monster_frame",
       "scale": 0.72,
       "rotate": true,

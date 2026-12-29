@@ -275,6 +275,7 @@ def flames(pen, top, licks, end, inner=None):
         one.line((u1, v1), (u0 + (u1 - u0) * 0.7, v1 - (v1 - v0) * 0.35 + by * 0.5), (u0 + (u1 - u0) * 0.35, v0 + by), (u0, v0 + by))
 
 
+BRIGHT = 0xE2382A
 CREAM, WHITE, BLACK, RED, MAROON, ORANGE, YELLOW, TEAL, SKY, NAVY, LILAC = 0xF4EEE0, 0xFFFFFF, 0x17181B, 0xB3201F, 0x7A1426, 0xF26A1B, 0xF6B21B, 0x1F9E97, 0x6FB7E8, 0x14234F, 0xB79BE6
 GOLD, SILVER = 0xE8B93E, 0xDDE2E8
 
@@ -323,14 +324,14 @@ def t_bucket(d):
 
 
 def rat_rod(d):
-    red = d.pen(LEFT, RED, 0.28)
+    red = d.pen(LEFT, BRIGHT, 0.28)
     bone = d.pen(LEFT, CREAM, 0.16)
     flourish(red, 5.0, 9.6, 180, 3.0, second=bone)
     red.line((12.4, 12.4), (18, 12.9), (24, 12.4), (28, 11.8))
     bone.line((12.4, 11.8), (18, 12.3), (24, 11.8), (28, 11.2))
-    flourish(d.pen(TOP, RED, 0.3), 21.0, 0, 0, 2.9, halves=(1,), second=d.pen(TOP, CREAM, 0.17), tail=0.6)
-    flourish(d.pen(TOP, RED, 0.3), 5.2, 0, 180, 3.4, halves=(1,), second=d.pen(TOP, CREAM, 0.17), tail=0.7)
-    flourish(d.pen(BACK, RED, 0.26), 0, 11.6, -90, 2.3, halves=(1,), second=d.pen(BACK, CREAM, 0.16), tail=0.6)
+    flourish(d.pen(TOP, BRIGHT, 0.3), 21.0, 0, 0, 2.9, halves=(1,), second=d.pen(TOP, CREAM, 0.17), tail=0.6)
+    flourish(d.pen(TOP, BRIGHT, 0.3), 5.2, 0, 180, 3.4, halves=(1,), second=d.pen(TOP, CREAM, 0.17), tail=0.7)
+    flourish(d.pen(BACK, BRIGHT, 0.26), 0, 11.6, -90, 2.3, halves=(1,), second=d.pen(BACK, CREAM, 0.16), tail=0.6)
 
 
 def lakes_roadster(d):

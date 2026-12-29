@@ -34,8 +34,6 @@ import org.jetbrains.annotations.Nullable;
 public final class StripingBrushItem extends Item {
     /** How far off a car a player can be to paint on it, in blocks. */
     public static final double REACH = 8.0;
-    /** How many lines it takes to be known for it. */
-    private static final int STEADY = 60;
 
     /** How one's set: what's on it, how wide a line it's held for, whether it's done on both sides at once; or whether there's a rag round its handle. */
     public record Dip(int color, Line.Sort sort, int width, boolean mirrored, boolean rag) {
@@ -130,9 +128,7 @@ public final class StripingBrushItem extends Item {
         car.setStripes(car.stripes().with(own));
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         CarAdvancements.award(player, "pinstripes");
-        if (car.stripes().pulls() >= STEADY) {
-            CarAdvancements.award(player, "steady_hand");
-        }
+        CarAdvancements.reach(player, "steady_hand", held.getDamageValue()); // (a line, a hair)
         return true;
     }
 

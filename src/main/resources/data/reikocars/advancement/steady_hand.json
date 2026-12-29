@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:pull_a_line",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.steady_hand.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.steady_hand.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "steady_hand": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "steady_hand",
+        "min": 60
+      }
+    }
+  },
+  "requirements": [
+    [
+      "steady_hand"
+    ]
+  ]
+}

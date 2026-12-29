@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:this_high",
+  "display": {
+    "icon": {
+      "id": "reikocars:pumps_show"
+    },
+    "title": {
+      "translate": "advancements.reikocars.sky_high.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.sky_high.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sky_high": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sky_high"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sky_high"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -251,7 +251,7 @@ final class DevShowcaseHotRods {
         float[] most = {-9.0F, 9.0F};
         at(t + 2, mc -> {
             aim(mc, 0.0, -59.3, -1.1, -1.5, 0.55, -1.9);
-            lookOn(mc, true, 0.0, -59.3, -1.0, -0.5, 0.6, -2.4);
+            lookOn(mc, true, 0.0, -59.35, -0.9, -1.5, 0.55, -0.9);
             server(mc, player -> player.startRiding(CARS.getFirst(), true));
         });
         for (int tick = 30; tick < 110; tick++) {

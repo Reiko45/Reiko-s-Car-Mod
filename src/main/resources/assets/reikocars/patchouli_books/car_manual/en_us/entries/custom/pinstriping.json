@@ -1,0 +1,40 @@
+{
+  "name": "Pinstriping",
+  "icon": "reikocars:striping_brush",
+  "category": "reikocars:custom",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Striping Brush$() paints fine lines on any car, truck or motorcycle, by hand. Look at the bodywork, hold $(k:key.use) and $(l)pull$(): the line follows, over seams and curves, till you let go.$(br2)The wheel makes it finer or wider. Hold $(k:key.sneak) for a steadier hand, and press $(k:key.attack) to wipe the last line off."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:striping_brush"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/stripe_pull.png"
+      ],
+      "border": true,
+      "text": "Slow and steady."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The paint box:$() $(k:key.use) in the air. It has lettering enamel, $(l)metal leaf$() that shines, and $(l)glow paint$() for the night; or give it any color you like.$(br2)$(l)Both Sides Alike$() paints the other side of the car as you paint this one. The $(l)rag$() rubs lines off again."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/stripe_box.png"
+      ],
+      "border": true,
+      "text": "33 pots, or a color of your own."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Lines go on over paint and wraps, up to 500 a car, and dirt covers them. They stay on when it's picked up, sold or cut in two.$(br2)$(l)Sharing:$() $(l)Copy$() makes a code of all the lines on the nearest car. Send it to a friend, who presses $(l)Paste$() beside their own.$(br2)Only a car's owner can stripe it."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Rods and Lowriders",
+  "icon": "reikocars:highboy_frame",
+  "category": "reikocars:custom",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)Highboy Frame$() has a nose as narrow as its grille, all four wheels out in the open, and room for any engine. Leave the hood off: the engine $(l)rocks$() on its mounts as you blip the gas.$(br2)Give it a $(l)Deuce$() or a $(l)Track-Nose Front End$(), a $(l)Dropped Axle$() and $(l)Lakes Pipes$(), and $(l:custom/welding)chop its roof$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/rods_bucket.png"
+      ],
+      "border": true,
+      "text": "A T-bucket. Not much car, a lot of engine."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)Lowrider Frame$() is long, wide and low, with two long doors. It wants $(l)Skirted Fenders$(), a $(l)Toothy Grille$(), a $(l)Continental Kit$() behind and $(l)Knock-Off Wire Wheels$() with a hundred spokes.$(br2)Put it on $(l:custom/hydraulics)hydraulics$(/l), with a rack of $(l:custom/hopping)pumps$(/l) in the trunk."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/rods_low.png"
+      ],
+      "border": true,
+      "text": "Candy, gold leaf and a hundred spokes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "All of it goes on other frames too, and other parts on these.$(br2)$(l)Hood ornaments:$() there are nine, from a ram to an ender dragon. They go on nearly any nose.$(br2)$(l)Carburetors$() by threes and a $(l)Bug Catcher Scoop$() stand up through the hood, or where it was.$(br2)To finish it off, $(l:custom/pinstriping)pinstripe$(/l) it."
+    }
+  ]
+}

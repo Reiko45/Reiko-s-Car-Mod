@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:striping_brush"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pull_a_line.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pull_a_line.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pinstripes": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "pinstripes"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pinstripes"
+    ]
+  ]
+}

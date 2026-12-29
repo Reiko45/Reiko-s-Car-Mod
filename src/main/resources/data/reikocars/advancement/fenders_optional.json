@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:built_not_bought",
+  "display": {
+    "icon": {
+      "id": "reikocars:highboy_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fenders_optional.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fenders_optional.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_rod": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "built_rod"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built_rod"
+    ]
+  ]
+}

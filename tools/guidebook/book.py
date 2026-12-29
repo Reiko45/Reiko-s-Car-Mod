@@ -789,6 +789,19 @@ entry('custom', 'hydraulics', 'Air and Hydraulics', 'reikocars:suspension_hydrau
     image('hydraulics_hop', 'In time, that\'s about a block.'),
 ], sort=5)
 
+entry('custom', 'hopping', 'Hopping Higher', 'reikocars:hop_stick', [
+    text(f'A $(l)rack of pumps$() in the trunk throws a car on ' + L('custom/hydraulics', 'hydraulics') + f' up harder: the {I("pumps_double")} a '
+         f'little, the {I("pumps_quad")} a lot, and the {I("pumps_show")} most of all. It needs hydraulics at one end or both.$(br2)Pumps drink the '
+         'battery. A bigger one, and a better alternator, keep you hopping.'),
+    text('A $(l)Hop Stick$() measures how high. Stand it beside the car, by the front wheels or the back. Its red slider goes up with the wheels, and '
+         f'the board says how far, and who\'s done best.$(br2){USE} on it for the five best hops there. Sneak to wipe it clean.$(br2)A comparator reads it: '
+         'one more for every 20 centimeters or so.'),
+    craft('hop_stick'),
+    image('hop_stick', 'Six feet and change.'),
+    text(f'$(l)Show them off:$() pumps are made to be looked at. Park, open the radio with {K("radio")} and press $(l)SHOW$(), or put the trunk on a '
+         + L('custom/wiring', 'switch') + '.$(br2)In a small trunk there\'s room for pumps or a subwoofer, not both. A Lowrider\'s takes the two.'),
+], sort=5)
+
 entry('custom', 'sound_systems', 'Sound Systems', 'reikocars:sub_twin', [
     text('A custom car\'s radio plays through what you fit:$(li)$(l)Speakers$() in the doors, for the music$(li)A $(l)subwoofer$() in the trunk, for the '
          'bass$(li)An $(l)amplifier$(), to drive them$(br2)Without an amp there\'s hardly any power, and an amp does no more than its speakers can take: '
@@ -973,6 +986,21 @@ entry('custom', 'wraps', 'Your Own Wrap', 'reikocars:car_wrap', [
     text('$(l)Copies:$() craft a wrap with blank ones.$(br2)$(l)Sharing:$() press $(l)Copy$() on its screen and send the text to a friend, on '
          'any server. They press $(l)Paste$() on a blank one\'s screen.$(br2)Wraps stay on when a car\'s picked up or sold. Rusty parts and '
          'construction machines take none.'),
+], sort=9)
+
+entry('custom', 'pinstriping', 'Pinstriping', 'reikocars:striping_brush', [
+    text(f'A {I("striping_brush")} paints fine lines on any car, truck or motorcycle, by hand. Look at the bodywork, hold {USE} and $(l)pull$(): the line '
+         f'follows, over seams and curves, till you let go.$(br2)The wheel makes it finer or wider. Hold {K("key.sneak")} for a steadier hand, and press '
+         f'{ATTACK} to wipe the last line off.'),
+    craft('striping_brush'),
+    image('stripe_pull', 'Slow and steady.'),
+    text(f'$(l)The paint box:$() {USE} in the air. It has lettering enamel, $(l)metal leaf$() that shines, and $(l)glow paint$() for the night; or give it '
+         'any color you like.$(br2)$(l)Both Sides Alike$() paints the other side of the car as you paint this one. The $(l)rag$() rubs lines off '
+         'again.'),
+    image('stripe_box', '33 pots, or a color of your own.'),
+    text('Lines go on over paint and wraps, up to 500 a car, and dirt covers them. They stay on when it\'s picked up, sold or cut in two.$(br2)'
+         '$(l)Sharing:$() $(l)Copy$() makes a code of all the lines on the nearest car. Send it to a friend, who presses $(l)Paste$() beside their own.'
+         '$(br2)Only a car\'s owner can stripe it.'),
 ], sort=9)
 
 entry('custom', 'loose_parts', 'Loose Parts', 'reikocars:car_wrench', [
@@ -1400,6 +1428,8 @@ FRAME_TEXT = {
     'off_road_frame': 'Tall, on big wheels; tows',
     'hauler_frame': 'Made for towing trailers',
     'van_frame': 'The rest is for cargo',
+    'highboy_frame': 'Narrow nose, wheels in the open',
+    'lowrider_frame': 'Long and low, with a big trunk',
     'monster_frame': 'Drives over cars',
     'trike_frame': 'Three wheels; light and quick to turn',
     'roadster_frame': 'Long hood, no roof, any engine',
@@ -1567,6 +1597,20 @@ entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
 ], sort=25)
 
 # -- Monster trucks, tracks, hulls and jets --
+
+entry('custom', 'hot_rods', 'Rods and Lowriders', 'reikocars:highboy_frame', [
+    text('A $(l)Highboy Frame$() has a nose as narrow as its grille, all four wheels out in the open, and room for any engine. Leave the hood off: the engine '
+         '$(l)rocks$() on its mounts as you blip the gas.$(br2)Give it a $(l)Deuce$() or a $(l)Track-Nose Front End$(), a $(l)Dropped Axle$() and '
+         '$(l)Lakes Pipes$(), and ' + L('custom/welding', 'chop its roof') + '.'),
+    image('rods_bucket', 'A T-bucket. Not much car, a lot of engine.'),
+    text('A $(l)Lowrider Frame$() is long, wide and low, with two long doors. It wants $(l)Skirted Fenders$(), a $(l)Toothy Grille$(), a '
+         '$(l)Continental Kit$() behind and $(l)Knock-Off Wire Wheels$() with a hundred spokes.$(br2)Put it on ' + L('custom/hydraulics', 'hydraulics') +
+         ', with a rack of ' + L('custom/hopping', 'pumps') + ' in the trunk.'),
+    image('rods_low', 'Candy, gold leaf and a hundred spokes.'),
+    text('All of it goes on other frames too, and other parts on these.$(br2)$(l)Hood ornaments:$() there are nine, from a ram to an ender dragon. They '
+         'go on nearly any nose.$(br2)$(l)Carburetors$() by threes and a $(l)Bug Catcher Scoop$() stand up through the hood, or where it was.$(br2)To '
+         'finish it off, ' + L('custom/pinstriping', 'pinstripe') + ' it.'),
+], sort=17)
 
 entry('custom', 'monsters', 'Monster Trucks', 'reikocars:monster_frame', [
     text('Start with a $(l)Monster Truck Frame$(), and give it $(l)Monster Suspension$() and four $(l)Monster Tires$(). The rest is a truck\'s: any '

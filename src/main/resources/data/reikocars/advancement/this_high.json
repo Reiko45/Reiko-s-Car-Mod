@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hop",
+  "display": {
+    "icon": {
+      "id": "reikocars:hop_stick"
+    },
+    "title": {
+      "translate": "advancements.reikocars.this_high.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.this_high.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hop_stick": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hop_stick"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hop_stick"
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Hopping Higher",
+  "icon": "reikocars:hop_stick",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)rack of pumps$() in the trunk throws a car on $(l:custom/hydraulics)hydraulics$(/l) up harder: the $(item)Two-Pump Rack$() a little, the $(item)Four-Pump Rack$() a lot, and the $(item)Competition Pump Rack$() most of all. It needs hydraulics at one end or both.$(br2)Pumps drink the battery. A bigger one, and a better alternator, keep you hopping."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)Hop Stick$() measures how high. Stand it beside the car, by the front wheels or the back. Its red slider goes up with the wheels, and the board says how far, and who's done best.$(br2)$(k:key.use) on it for the five best hops there. Sneak to wipe it clean.$(br2)A comparator reads it: one more for every 20 centimeters or so."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:hop_stick"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/hop_stick.png"
+      ],
+      "border": true,
+      "text": "Six feet and change."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Show them off:$() pumps are made to be looked at. Park, open the radio with $(k:key.reikocars.radio) and press $(l)SHOW$(), or put the trunk on a $(l:custom/wiring)switch$(/l).$(br2)In a small trunk there's room for pumps or a subwoofer, not both. A Lowrider's takes the two."
+    }
+  ]
+}

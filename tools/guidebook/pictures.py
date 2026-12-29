@@ -126,6 +126,11 @@ CROPS = {
     'rocks': ('offroad_rocks_110', 262, 104, 632, 434),
     'crawler': ('offroad_climb_125', 215, 120, 585, 434),
     'hydraulics_lean': ('suspension_03_limo_frame', 270, 95, 540, 365),
+    'rods_bucket': ('close_t_bucket_1side', 290, 90, 800, 470),  # -Pshowcase=hotrods
+    'rods_low': ('rods_02_front_6', 215, 130, 560, 400),
+    'stripe_pull': ('stripes_02_pulling', 0, 60, 540, 460),
+    'stripe_box': ('stripes_04_box', 185, 46, 670, 432),
+    'hop_stick': ('hop_01_3', 240, 0, 600, 360),
     'hydraulics_hop': ('suspension_05_hop_3', 385, 110, 605, 330),
     'sound_glass': ('sound_13_glass', 210, 0, 610, 400),  # -Pshowcase=sound:close,screens
     'sound_wall': ('sound_12_wall', 265, 90, 615, 440),

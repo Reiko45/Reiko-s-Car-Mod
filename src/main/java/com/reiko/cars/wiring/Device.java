@@ -25,7 +25,7 @@ public enum Device {
     HAZARDS(null, true, 4),
     DOORS_LEFT(PartSlot.DOOR_OPENERS, true, 0),
     DOORS_RIGHT(PartSlot.DOOR_OPENERS, true, 0),
-    /** A trunk with a subwoofer in it, and what that does. */
+    /** A trunk with a subwoofer in it, and what that does; or one with a rack of pumps to look at. */
     TRUNK(PartSlot.SUBWOOFER, true, 8),
     TOP(PartSlot.ROOF, true, 20),
     POP_UPS(PartSlot.HEADLIGHTS, true, 8),
@@ -81,6 +81,7 @@ public enum Device {
             case LIGHT_BAR -> build.has(slot) && build.part(slot).stat("current") > 0.0F; // (not a row of lanterns)
             case DOORS_LEFT -> build.has(slot) && (build.has(PartSlot.DOOR_FL) || build.has(PartSlot.DOOR_RL));
             case DOORS_RIGHT -> build.has(slot) && (build.has(PartSlot.DOOR_FR) || build.has(PartSlot.DOOR_RR));
+            case TRUNK -> car.hasSomethingToShow();
             case TOP -> car.openings().has(Opens.TOP);
             case POP_UPS -> car.openings().has(Opens.LIGHT_L);
             case WING -> car.openings().has(Opens.WING);

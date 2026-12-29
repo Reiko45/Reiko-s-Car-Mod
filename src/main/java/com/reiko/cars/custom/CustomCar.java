@@ -417,8 +417,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             switch (past()) {
                 case NEW -> {
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "built_by_hand");
-                    if (carType().isBike()) {
-                        com.reiko.cars.advancement.CarAdvancements.award(builder, "built_bike");
+                    switch (carType()) {
+                        case HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_rod");
+                        default -> {
+                            if (carType().isBike()) {
+                                com.reiko.cars.advancement.CarAdvancements.award(builder, "built_bike");
+                            }
+                        }
                     }
                 }
                 case WRECK -> {
@@ -1007,7 +1012,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     /** Whether there's anything in its trunk worth opening it for: a subwoofer, or a rack of pumps. */
-    private boolean hasSomethingToShow() {
+    public boolean hasSomethingToShow() {
         return build().has(PartSlot.SUBWOOFER) || build().has(PartSlot.PUMPS);
     }
 

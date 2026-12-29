@@ -242,7 +242,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STOP_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.STOP_SIGN);
     public static final DeferredItem<BlockItem> BUS_STOP_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.BUS_STOP_SIGN);
     public static final DeferredItem<BlockItem> BUS_SHELTER = ITEMS.registerSimpleBlockItem(ModBlocks.BUS_SHELTER);
-    public static final DeferredItem<BlockItem> HOP_STICK = ITEMS.registerSimpleBlockItem(ModBlocks.HOP_STICK);
+    public static final DeferredItem<BlockItem> HOP_STICK = ITEMS.register("hop_stick", () -> new BlockItem(ModBlocks.HOP_STICK.get(), new Item.Properties()) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+            tooltip.add(net.minecraft.network.chat.Component.translatable("block.reikocars.hop_stick.about").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     public static final DeferredItem<BlockItem> SPEED_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.SPEED_SIGN);
     public static final DeferredItem<BlockItem> STREET_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.STREET_LAMP);
     /** Paints lines, crosswalks and arrows on asphalt. */
