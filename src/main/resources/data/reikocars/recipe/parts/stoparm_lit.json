@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:dyes/red",
+      "count": 1
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:stoparm_lit"
+  }
+}

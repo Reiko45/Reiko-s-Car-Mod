@@ -70,7 +70,7 @@ public final class WeldingGameTests {
     }
 
     private static List<CarType> frames() {
-        return Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isBike()).toList();
+        return Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isBike() && FrameKind.of(type).comesApart()).toList();
     }
 
     private static Metalwork shape(int chop, int stretch, Half half, @Nullable CarType rear) {
@@ -217,7 +217,7 @@ public final class WeldingGameTests {
                         "nothing comes off with it");
 
                 player.getInventory().clearContent();
-                Vec3 at = car.position().add(0.0, 0.5, 0.0);
+                Vec3 at = car.position().add(0.0, type.isHeavyFrame() ? 1.1 : 0.5, 0.0); // (a truck's sides start higher up)
                 stand(player, at.add(3.0, 0.4, 0.0), at);
                 check(helper, use(player, ModItems.WELDER.get().getDefaultInstance()), type.id() + " goes together: " + job(player));
                 check(helper, rear.isRemoved() && car.build().equals(build), type.id() + " is what it was: " + car.build().work() + " after " + build.work());

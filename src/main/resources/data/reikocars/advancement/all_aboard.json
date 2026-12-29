@@ -1,8 +1,8 @@
 {
-  "parent": "reikocars:live_wire",
+  "parent": "reikocars:some_assembly",
   "display": {
     "icon": {
-      "id": "reikocars:horn_train"
+      "id": "reikocars:school_bus_frame"
     },
     "title": {
       "translate": "advancements.reikocars.all_aboard.title"
@@ -10,22 +10,22 @@
     "description": {
       "translate": "advancements.reikocars.all_aboard.description"
     },
-    "frame": "task",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
   },
   "criteria": {
-    "train_horn": {
+    "own_bus": {
       "trigger": "reikocars:car",
       "conditions": {
-        "event": "train_horn"
+        "event": "own_bus"
       }
     }
   },
   "requirements": [
     [
-      "train_horn"
+      "own_bus"
     ]
   ]
 }

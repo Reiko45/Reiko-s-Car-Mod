@@ -28,6 +28,9 @@ final class Leaves {
     private final Layout layout;
     /** The leaf of a whole piece; and of the faces on its first and second leaf bones, for each side or fold of it. */
     private final Map<PartSlot, Leaf> doors = new EnumMap<>(PartSlot.class);
+    /** The back half of each door that folds in two, and where it folds. */
+    private final Map<PartSlot, Leaf> backs = new EnumMap<>(PartSlot.class);
+    private final Map<PartSlot, Float> folds = new EnumMap<>(PartSlot.class);
     private final Map<Piece, Leaf> whole = new IdentityHashMap<>();
     private final Map<Piece, Leaf[]> first = new IdentityHashMap<>();
     private final Map<Piece, Leaf> second = new IdentityHashMap<>();
@@ -48,6 +51,9 @@ final class Leaves {
             return;
         }
         for (PartSlot slot : PartSlot.DOORS) {
+            if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.rearType.isBusFrame()) {
+                continue; // that's the bus's whole side
+            }
             // (One on a car that's been cut through is in two pieces, and there may be some that doesn't move with it.)
             List<Piece> bits = layout.pieces.stream().filter(piece -> piece.slot == slot).toList();
             List<Piece> moving = bits.stream().filter(piece -> !piece.still).toList();
@@ -55,10 +61,17 @@ final class Leaves {
             if (door != null) {
                 doors.put(slot, door);
             }
+            Leaf fold = door == null || !isFolding(moving) ? null : fold(moving, door);
+            if (fold != null) {
+                backs.put(slot, fold);
+            }
             for (Piece piece : bits) {
                 Leaf on = piece.still ? null : door;
                 if (on != null) {
                     whole.put(piece, on);
+                }
+                if (on != null && fold != null) {
+                    first.put(piece, new Leaf[] {fold});
                 }
                 if (layout.folds()) {
                     Leaf window = window(piece, on);
@@ -100,10 +113,17 @@ final class Leaves {
                 }
                 case SPEAKERS -> {
                     if (!piece.mesh.model.equals("pod")) {
-                        whole.put(piece, doors.get(layout.middle(piece)[0] < 0.0F ? PartSlot.DOOR_FL : PartSlot.DOOR_FR));
+                        PartSlot door = layout.middle(piece)[0] < 0.0F ? PartSlot.DOOR_FL : PartSlot.DOOR_FR;
+                        Leaf back = backs.get(door);
+                        whole.put(piece, back != null && layout.middle(piece)[2] > folds.get(door) ? back : doors.get(door));
                     }
                 }
                 case SUBWOOFER -> subwoofer(piece);
+                case STOP_ARM -> { // made flat against the side, hinged at its front
+                    float[] hinge = layout.point(piece, 0.0F, 0.0F, 0.0F);
+                    first.put(piece, new Leaf[] {new Leaf(Opens.STOP_ARM, null, false,
+                            (open, pose) -> Leaf.turn(pose, hinge, -88.0F * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F))});
+                }
                 case AMPLIFIER -> {
                     if (lid != null && piece.mesh.model.equals("under")) {
                         whole.put(piece, lid);
@@ -156,6 +176,24 @@ final class Leaves {
     /** How far each sort of door opens, in degrees. */
     private static final float SWINGS = 64.0F;
     private static final float LIFTS = 76.0F;
+    /** And each half of one that folds. */
+    private static final float DOUBLES = 81.0F;
+
+    /** Whether a door folds in half, as a bus's do: not with hinges of some other sort on it, nor with a window that goes down into it. */
+    private boolean isFolding(List<Piece> bits) {
+        return bits.getFirst().fitted.part().stat("folding") > 0.0F && !layout.build.has(PartSlot.DOOR_HINGES) && !layout.folds() && bounds(bits, 1, 1) != null;
+    }
+
+    /** The back half of one that does: it folds up flat behind the front half. */
+    private Leaf fold(List<Piece> bits, Leaf front) {
+        float[][] box = bounds(bits, 1, 1);
+        PartSlot slot = bits.getFirst().slot;
+        float side = slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_RL ? -1.0F : 1.0F;
+        // (On the inside, so that's how they come together.)
+        float[] edge = {side * (Math.max(-box[0][0], box[1][0]) - 1.9F), 0.0F, box[0][2]};
+        folds.put(slot, box[0][2]);
+        return new Leaf(front.what, front, false, (open, pose) -> Leaf.turn(pose, edge, -side * 2.0F * DOUBLES * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F));
+    }
 
     private Leaf door(List<Piece> bits) {
         // Its edges: how far out it is at the bottom and at the top, and its front and back.
@@ -213,7 +251,8 @@ final class Leaves {
             default -> {
                 boolean behind = swing == COACH && (hinges == null ? fore : !fore || !layout.frame.has(PartSlot.DOOR_RL));
                 float[] edge = {side * (out - 0.5F), belt, behind ? back - 0.4F : front + 0.4F};
-                yield (open, pose) -> Leaf.turn(pose, edge, (behind ? -side : side) * SWINGS * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F);
+                float far = isFolding(bits) ? DOUBLES : SWINGS;
+                yield (open, pose) -> Leaf.turn(pose, edge, (behind ? -side : side) * far * Leaf.ease(open, 0.0F, 1.0F), 0.0F, 1.0F, 0.0F);
             }
         });
     }

@@ -607,5 +607,23 @@
       }
     ],
     "subtitle": "subtitles.reikocars.car.door_pop"
+  },
+  "car.horn_air_blast": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_air_blast",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_air_blast"
+  },
+  "car.horn_train_blast": {
+    "sounds": [
+      {
+        "name": "reikocars:horn_train_blast",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.horn_train_blast"
   }
 }

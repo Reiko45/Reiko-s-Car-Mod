@@ -191,8 +191,9 @@ public final class MachineShopGameTests {
         helper.succeed();
     }
 
+    // (These two go by the real clock too, so they're in a batch of their own, away from tests that hold the server up for seconds.)
     /** A set of pistons from blank to car: turned, grooved and milled, held to what a beginner can do, signed, and fitted. */
-    @GameTest(template = EMPTY, timeoutTicks = 700)
+    @GameTest(template = EMPTY, timeoutTicks = 700, batch = "lathe")
     public static void makesAPartByHand(GameTestHelper helper) {
         ServerPlayer player = join(helper);
         player.setGameMode(GameType.SURVIVAL);
@@ -288,7 +289,7 @@ public final class MachineShopGameTests {
     }
 
     /** Nobody gets a line done before the table's been along it, or goes on with somebody else's work, or gets a second go at a step. */
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @GameTest(template = EMPTY, timeoutTicks = 200, batch = "lathe")
     public static void noShortCuts(GameTestHelper helper) {
         ServerPlayer player = join(helper);
         ServerPlayer other = join(helper);

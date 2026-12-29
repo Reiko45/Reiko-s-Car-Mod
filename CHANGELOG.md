@@ -17,7 +17,7 @@ JEI, Patchouli and Xaero's Minimap are optional.
   television, one sees in the dark, and one's only a row of lamps.
 - 29 parts on a new tab of the Parts Bench, four items (Wire, Heavy Wire, Fuse and Wire Strippers), and three finished cars in the creative menu
   with everything wired.
-- Eight advancements, from Live Wire to Mission Control, two entries in the Car Manual, and new settings: `customCars.fusesBlow`, and for each player
+- Seven advancements, from Live Wire to Mission Control, two entries in the Car Manual, and new settings: `customCars.fusesBlow`, and for each player
   `backupCameraPicture`, `backupCameraPicturesPerSecond` and `backupCameraOnScreen`.
 - Fixed tire smoke that looked torn to pieces with Fabulous graphics.
 

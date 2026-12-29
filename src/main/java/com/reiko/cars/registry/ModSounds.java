@@ -84,6 +84,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HORN_MUSICAL = register("car.horn_musical");
     public static final Supplier<SoundEvent> HORN_AIR = register("car.horn_air");
     public static final Supplier<SoundEvent> HORN_TRAIN = register("car.horn_train");
+    /** One blast of either, for the trumpets on a big rig's roof. */
+    public static final Supplier<SoundEvent> HORN_AIR_BLAST = register("car.horn_air_blast");
+    public static final Supplier<SoundEvent> HORN_TRAIN_BLAST = register("car.horn_train_blast");
     public static final Supplier<SoundEvent> BACKUP_BEEP = register("car.backup_beep");
     /** What a parking sensor says, over and over, faster the closer it is to something. */
     public static final Supplier<SoundEvent> SENSOR_BEEP = register("car.sensor_beep");

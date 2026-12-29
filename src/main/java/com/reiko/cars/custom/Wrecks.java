@@ -151,6 +151,10 @@ public final class Wrecks {
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
+            // (The long ones don't fit in a junkyard's bays, nor in a barn: they're left where they stopped.)
+            case SCHOOL_BUS_FRAME -> kind == Kind.ROADSIDE ? 0.8 : 0.0;
+            case LONG_NOSE_FRAME, COACH_FRAME -> kind == Kind.ROADSIDE ? 0.3 : 0.0;
+            case DAY_CAB_FRAME, CABOVER_FRAME -> kind == Kind.BARN ? 0.0 : 0.3;
             case MONSTER_FRAME -> 0.08; // somebody's old one
             case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
             case SUPERBIKE_FRAME -> 0.15;
@@ -159,7 +163,7 @@ public final class Wrecks {
         }, random);
         Wreck wreck = of(type, kind, random);
         // Somebody's been at some with a torch: there's only half of them left.
-        if (!type.isBike() && kind != Kind.BARN && random.nextFloat() < HALVES) {
+        if (!type.isBike() && FrameKind.of(type).comesApart() && kind != Kind.BARN && random.nextFloat() < HALVES) {
             Metalwork.Half half = random.nextBoolean() ? Metalwork.Half.FRONT : Metalwork.Half.REAR;
             return new Wreck(type, com.reiko.cars.welding.Welding.half(type, wreck.build, half), wreck.frameRust, wreck.color, wreck.condition, wreck.dirt,
                     half == Metalwork.Half.FRONT ? 0.0F : wreck.fuel);
@@ -232,7 +236,9 @@ public final class Wrecks {
             case NITROUS -> 0.02F;
             case CAGE -> 0.06F;
             case SPOILER -> 0.14F;
-            case ROOF_EXTRA -> 0.12F;
+            case ROOF_EXTRA, CAB_LIGHTS -> 0.12F;
+            case SLEEPER -> 0.4F;
+            case STOP_ARM -> 0.5F;
             case WINCH, TOW_GEAR, LIGHT_BAR -> 0.05F;
             case PLOW, DOOR_HINGES -> 0.02F;
             case JET, HULL, WATER_DRIVE -> 0.012F;
@@ -250,7 +256,7 @@ public final class Wrecks {
             default -> 0.6F;
         };
         return switch (slot.kind) {
-            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK,
+            case BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
@@ -260,12 +266,24 @@ public final class Wrecks {
     @Nullable
     private static CustomPart part(FrameKind frame, Build build, PartSlot slot, RandomSource random) {
         List<CustomPart> fits = CustomParts.of(slot.kind).stream().filter(part -> isOld(part) && Assembly.refusal(frame, build, slot, part) == null).toList();
-        return fits.isEmpty() ? null : pick(fits, Wrecks::oddsOf, random);
+        return fits.isEmpty() ? null : pick(fits, part -> oddsOf(part) * onWhat(frame, part), random);
     }
 
     private static double oddsOf(CustomPart part) {
         return ODDS.getOrDefault(part.id(), 1.0F);
     }
+
+    /** How much likelier {@code part} is on a semi or a bus than on a car, if it's made for them; and the other way round. */
+    private static double onWhat(FrameKind frame, CustomPart part) {
+        boolean heavy = part.stat("rig") > 0.0F || part.stat("bus") > 0.0F || HEAVY.contains(part.id());
+        return !heavy ? 1.0 : frame.type.isHeavyFrame() ? 8.0 : 0.25;
+    }
+
+    /** What was made for semis and buses, but goes on anything. */
+    private static final java.util.Set<String> HEAVY = java.util.Set.of("engine_big_six", "engine_screamer", "transmission_13_speed", "transmission_auto_bus",
+            "exhaust_single_stack", "suspension_long_haul", "brake_air", "rim_ten_hole", "rim_spoke_hub", "rim_bus", "tire_highway", "tire_drive", "front_rig", "front_bus",
+            "front_coach", "grille_rig", "grille_punched", "lights_pod", "bumper_front_texas", "bumper_front_bus", "hood_butterfly", "fenders_sweep", "door_rig", "door_school",
+            "door_coach", "skirts_rig", "mirror_west_coast", "mirror_bus", "taillights_bus", "taillights_rig", "bumper_rear_bus");
 
     /** Whether it's of a sort they had back then: not electric. */
     private static boolean isOld(CustomPart part) {

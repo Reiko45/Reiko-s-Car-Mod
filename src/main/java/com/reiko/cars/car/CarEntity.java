@@ -39,6 +39,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -555,6 +556,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Where one of {@code trailer}'s sort does. (It's the same place for them all, unless it has a fifth wheel and a ball.) */
     public Vec3 hitchOffset(com.reiko.cars.trailer.TrailerType trailer) {
         return hitchOffset();
+    }
+
+    /** How far behind its middle it turns about, in blocks: see {@link CarType#pivotBack}. */
+    public double pivotBack() {
+        return type.pivotBack();
+    }
+
+    /** Whether its engine's in its tail. */
+    protected boolean engineBehind() {
+        return false;
     }
 
     /** Where its exhaust stacks' tops are, if it has any: see {@link CarType#exhaustStacks}. */
@@ -1931,6 +1942,26 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return bed;
     }
 
+    /** Holds its door open for a moment for whoever's getting on and off, if it has one that opens. */
+    public void openForRiders() {
+    }
+
+    /** Whether the lamps on it that warn whoever's behind are flashing: a bus's with its doors open, or a wide load's. */
+    public boolean warnsNow() {
+        return false;
+    }
+
+    /** How loud its horn is: at 2, it's heard for 32 blocks. */
+    protected float hornVolume() {
+        return 2.0F;
+    }
+
+    /** What it sounds instead of an ordinary horn, if it has something else. */
+    @Nullable
+    protected SoundEvent otherHorn() {
+        return null;
+    }
+
     /** The horn, sent from the driver's key. */
     public void honk() {
         if (hornCooldown <= 0) {
@@ -1940,8 +1971,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 return;
             }
             hornCooldown = HORN_COOLDOWN;
-            level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN.get(), SoundSource.NEUTRAL, 2.0F,
-                    hornPitch());
+            SoundEvent other = otherHorn();
+            level().playSound(null, getX(), getY(), getZ(), other == null ? ModSounds.HORN.get() : other, SoundSource.NEUTRAL, hornVolume(),
+                    other == null ? hornPitch() : 1.0F);
         }
     }
 
@@ -2477,9 +2509,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 turn = Math.abs(off) <= 0.6F ? -off : -Mth.clamp(off * 0.25F, -1.5F, 1.5F);
             }
         }
-        Vec3 pivotBefore = forward().scale(-type.pivotBack());
+        Vec3 pivotBefore = forward().scale(-pivotBack());
         setYRot(getYRot() - turn);
-        pivotShift = type.pivotBack() > 0.0 ? pivotBefore.subtract(forward().scale(-type.pivotBack())) : Vec3.ZERO;
+        pivotShift = pivotBack() > 0.0 ? pivotBefore.subtract(forward().scale(-pivotBack())) : Vec3.ZERO;
 
         Vec3 forward = forward();
         Vec3 current = getDeltaMovement();
@@ -3041,7 +3073,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         // Over the engine: under the bonnet, the bus's at its back, a motorcycle's low in the middle.
-        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : length() * 0.32;
+        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : engineBehind() ? length() * -0.32 : length() * 0.32;
         Vec3 at = forward().scale(along);
         double up = type.isBike() ? 0.55 : Math.min(type.height * 0.55, 1.4);
         var random = level().getRandom();

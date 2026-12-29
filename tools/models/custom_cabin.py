@@ -31,9 +31,9 @@ def pillar(c, y):
 
 def scuttle(m, c):
     s = c.size
-    b = Body(m, [D.line(s, 0.0), D.line(s, c.door0 - 0.05)])
+    b = Body(m, [D.line(s, 0.0), D.line(s, c.door0 - 0.05)], c.arches)
     b.skin(bands=(1, 2, 3))
-    e = s.W - (1.0 if s.id == "l" else 1.3)
+    e = s.W - (1.0 if s.tall else 1.3)
     m.box("trim", -e, s.belt - 0.6, -0.6, e, s.belt + 0.12, 0.6, {"*": M.black, "up": M.slats((40, 41, 45), (16, 16, 18), 1.0, 0.5, vertical=True)}, name="cowl")
     for q in (-1, 1):
         m.panel("body", [(q * (e + 0.05), s.belt, 0), (q * s.xb * 0.9, s.belt + 0.1, 0), (q * s.xb * 0.9, s.belt + 0.1, c.door0), (q * (e + 0.05), s.belt, c.door0)], M.paint, out=(0, 1, 0), name="cowl_top")
@@ -155,6 +155,18 @@ def windshield_aero(m, c):
 
 # ---------------------------------------------------------------- doors
 
+class Side(Body):
+    """A door's own skin, for laying things over: whatever's laid there stops at a wheel arch, too."""
+
+    def __init__(self, m, d):
+        super().__init__(m, [D.line(d.size, d.z0), D.line(d.size, d.z1)], d.arches)
+
+    def patch(self, *a, **k):
+        if self.arches:
+            k.setdefault("cut", self.cut)
+        super().patch(*a, **k)
+
+
 def poly(c, z0, z1, front, inset=(0.0, 0.0, 0.0, 0.0)):
     """The outline above the belt: (z, y) corners, `inset` from the bottom, the back, the top and the front."""
     s = c.size
@@ -199,21 +211,41 @@ def upper(m, d, frame=None, frame_bone="up_paint", glass=None, wide=0.8, bars=()
 
 
 def lower(m, d, mat=None, bands=(1, 2, 3), bone="body"):
-    """The door's skin below the window, its edges, top and lining."""
+    """The door's skin below the window, its edges, top and lining; cut away over a wheel that's under it."""
     c, s = d.cabin, d.size
-    b = Body(m, [D.line(s, d.z0), D.line(s, d.z1)])
+    b = Body(m, [D.line(s, d.z0), D.line(s, d.z1)], d.arches)
+    cut = b.cut if d.arches else None
     pts = b.section(d.z0)
     n = max(1, math.ceil((d.z1 - d.z0) / 13))
     for i in range(n):
         za, zb = d.z0 + (d.z1 - d.z0) * i / n, d.z0 + (d.z1 - d.z0) * (i + 1) / n
         for j in bands:
             p, q = pts[j], pts[j + 1]
-            m.surface(bone, [(-p[0], p[1], za), (-q[0], q[1], za), (-q[0], q[1], zb), (-p[0], p[1], zb)], mat or M.paint, name="door", out=(-1, 0.2 if j == 3 else 0, 0))
-    y0 = s.sill + 1.7
+            m.surface(bone, [(-p[0], p[1], za), (-q[0], q[1], za), (-q[0], q[1], zb), (-p[0], p[1], zb)], mat or M.paint, cut, name="door", out=(-1, 0.2 if j == 3 else 0, 0))
+    for y, z, R in d.arches:
+        eyebrow(m, s, y, z, R, d.z0, d.z1)
     for z, w in ((d.z0, 1), (d.z1, -1)):
+        y0 = max(s.sill + 1.7, over(d, z) + 0.2)
         m.panel("trim", [(-s.W + 0.3, y0, z + 0.05 * w), (-s.W + 0.4, s.belt - 1.0, z + 0.05 * w), (-s.W + 2.2, s.belt - 0.4, z + 0.05 * w), (-s.W + 2.2, y0, z + 0.05 * w)], M.flat((30, 31, 34), 0.05, edged=False), out=(0, 0, -w), name="door_edge")
     m.box("trim", -s.W + 1.0, s.belt - 0.45, d.z0 + 0.1, -s.W + 2.6, s.belt + 0.05, d.z1 - 0.1, M.black, name="door_top", split=15)
     return b
+
+
+def over(d, z):
+    """How high the arch of a wheel under the door comes, z back from the cowl; 0 clear of it."""
+    return max([y + math.sqrt(R * R - (z - at) ** 2) for y, at, R in d.arches if abs(z - at) < R] or [0.0])
+
+
+def eyebrow(m, s, y, z, R, z0, z1):
+    """The rolled lip round an arch that's cut in a door or a bus's side, and the wheel's house behind it."""
+    n = 14
+    at = [math.radians(a) for a in np.linspace(-20, 200, n + 1)]
+    pts = [(z + (R + 0.05) * math.cos(a), y + (R + 0.05) * math.sin(a)) for a in at]
+    for (za, ya), (zb, yb) in zip(pts, pts[1:]):
+        if min(ya, yb) > s.sill - 0.2 and min(za, zb) > z0 - 0.01 and max(za, zb) < z1 + 0.01:
+            x = s.W + 0.12 if (ya + yb) / 2 > s.sill + 1.6 else s.W - 0.4
+            m.rod("body", (-x, ya, za), (-x, yb, zb), (0.32, 0.32), M.paint_edged, "arch_lip")
+            m.panel("trim", [(-x, ya, za), (-x, yb, zb), (-x + 5.4, yb, zb), (-x + 5.4, ya, za)], M.dark, out=(0, y - (ya + yb) / 2, z - (za + zb) / 2), name="wheel_house")
 
 
 def edges(m, d, extra=()):
@@ -230,16 +262,21 @@ def edges(m, d, extra=()):
 def card(m, d, mat=None, arm=None):
     s = d.size
     mat = mat or M.leather((58, 59, 64))
-    x, y0, y1 = -s.W + 2.6, s.floor + 0.6, s.belt - 0.1
+    x, y0, y1 = -s.W + 2.6, max(s.floor + 0.6, max([y + R + 0.5 for y, _, R in d.arches] or [0])), s.belt - 0.1
     z0, z1 = d.z0 + 0.5, min(d.z1 - 0.5, d.z0 + 14)
     m.box("trim", x - 0.5, y0, d.z0 + 0.5, x, y1, d.z1 - 0.5, {"*": M.soft, "east": mat}, name="door_card", split=13)
     zc = (z0 + z1) / 2
+    if d.cabin.coach and not d.front:  # there's a wall there, not a door: a heater runs along the bottom of it
+        m.box("trim", x, s.floor + 0.2, d.z0 + 0.6, x + 1.0, s.floor + 2.0, d.z1 - 0.6, M.on(M.steel, M.slats((150, 153, 160), (60, 62, 68), 0.75, 0.3)), name="heater", split=13)
+        return
     m.box("trim", x, y0 + 4.2, zc - 3.4, x + 1.1, y0 + 5.0, zc + 2.8, arm or M.black, name="armrest")
     m.box("trim", x - 0.1, y0 + 6.0, zc - 3.2, x + 0.4, y0 + 6.5, zc - 1.6, M.chrome, name="inner_handle")
     m.box("trim", x - 0.1, y0 + 0.6, z0 + 0.8, x + 0.2, y0 + 3.0, z0 + 3.2, M.mesh((22, 22, 24), (62, 63, 68)), name="speaker")
 
 
 def handle(m, d, mat=None, y=None, L=2.6, front=False):
+    if d.cabin.coach and not d.front:
+        return
     s = d.size
     y = s.belt - 2.4 if y is None else y
     z = d.z1 - 2.6 if not front else d.z0 + 2.8
@@ -248,6 +285,9 @@ def handle(m, d, mat=None, y=None, L=2.6, front=False):
 
 def limo(d):
     """The windows' extra pillars, in a long car."""
+    if d.cabin.coach and not d.front:
+        n = max(1, round((d.z1 - d.z0) / 11.2))
+        return tuple(round(d.z0 + (d.z1 - d.z0) * i / n, 2) for i in range(1, n))
     return (d.z0 + 9.0, d.z0 + 18.4, d.z1 - 9.0) if d.z1 - d.z0 > 24 else ()
 
 
@@ -257,7 +297,7 @@ def full(m, d, seat=None, **k):
 
 
 def molding(m, d, y0, y1, mat, bone="trim", out=0.14, z0=None, z1=None):
-    b = Body(m, [D.line(d.size, d.z0), D.line(d.size, d.z1)])
+    b = Side(m, d)
     b.patch(bone, d.z0 + 0.4 if z0 is None else z0, d.z1 - 0.4 if z1 is None else z1, y0, y1, mat, out, sides=(-1,), name="molding", step=13)
 
 
@@ -277,7 +317,7 @@ def door_sculpted(m, d):
     k = (d.z1 - d.z0) * 0.12
     edges(m, d, [[(d.z0, s.mid - 0.6), (d.z1, s.mid + 1.0)], [(d.z0 + k, s.sill + 3.0), (d.z1 - k, s.sill + 3.6)]])
     full(m, d, frame=SATIN, frame_bone="up_trim", glass=M.glass((64, 78, 90), 130))
-    b = Body(m, [D.line(s, d.z0), D.line(s, d.z1)])
+    b = Side(m, d)
     b.patch("body", d.z0 + 0.3, d.z1 - 0.3, s.mid + 0.1, s.mid + 0.7, M.paint_edged, 0.3, sides=(-1,), y0b=s.mid + 1.2, y1b=s.mid + 1.9, name="blade", step=13)
     m.box("trim", -s.W + 0.05, s.belt - 2.5, d.z1 - 3.8, -s.W + 0.35, s.belt - 2.0, d.z1 - 1.4, M.brushed((196, 199, 206)), name="handle")
 
@@ -288,7 +328,7 @@ def door_wood(m, d):
     lower(m, d)
     edges(m, d)
     full(m, d, M.leather((118, 82, 50)))
-    b = Body(m, [D.line(s, d.z0), D.line(s, d.z1)])
+    b = Side(m, d)
     y0, y1 = s.sill + 2.6, s.belt - 1.4
     b.patch("trim", d.z0 + 0.5, d.z1 - 0.5, y0, y1, M.wood((112, 66, 36)), 0.14, sides=(-1,), name="wood_panel", step=13)
     light = M.wood((190, 146, 90))
@@ -352,7 +392,7 @@ def door_armored(m, d):
     for a, b in zip(slit, slit[1:] + slit[:1]):
         m.rod("up_trim", h.at(*a, 0.3, -1), h.at(*b, 0.3, -1), (0.35, 0.3), M.iron, "slit_frame")
     y0, y1 = s.sill + 2.4, s.belt - 1.4
-    b = Body(m, [D.line(s, d.z0), D.line(s, d.z1)])
+    b = Side(m, d)
     k = max(2, round((d.z1 - d.z0) / 3.2))
     for i in range(k + 1):
         z = d.z0 + 0.7 + (d.z1 - d.z0 - 1.4) * i / k
@@ -376,7 +416,7 @@ def door_retro(m, d):
     edges(m, d, [pts])
     full(m, d, M.leather((150, 116, 78), seam=1.5))
     y = [p[1] for p in pts]
-    bd = Body(m, [D.line(s, d.z0), D.line(s, d.z1)])
+    bd = Side(m, d)
     for (z0, q0), (z1, q1) in zip(pts, pts[1:]):
         bd.patch("trim", z0 + (0.4 if z0 == d.z0 else 0), z1 - (0.4 if z1 == d.z1 else 0), q0 - 0.2, q0 + 0.25, M.chrome, 0.22, sides=(-1,), y0b=q1 - 0.2, y1b=q1 + 0.25, name="sweep")
     for yy in (s.sill + 3.0, s.belt - 1.6):
@@ -577,7 +617,7 @@ def skirt(m, c, y0, y1, x0, x1, mat, bone="trim", name="skirt", inset=0.0):
 
 def rocker(m, c):
     s = c.size
-    b = Body(m, [D.line(s, 0.0), D.line(s, c.len)])
+    b = Body(m, [D.line(s, 0.0), D.line(s, c.len)], c.arches)
     b.skin(bands=(0,))
 
 

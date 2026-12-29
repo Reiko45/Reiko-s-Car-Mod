@@ -94,6 +94,11 @@ public enum PartKind {
     HULL(Group.WILD, 6, false),
     WATER_DRIVE(Group.WILD, 4, true),
     JET(Group.WILD, 4, true),
+    // What only goes on big ones: a row of lamps or a sign over the windshield (any car can have that), what's on a semi's frame
+    // behind its cab, and the arm a school bus stops the traffic with.
+    CAB_LIGHTS(Group.EXTERIOR, 2, false),
+    SLEEPER(Group.EXTERIOR, 6, false),
+    STOP_ARM(Group.EXTERIOR, 2, false),
     // What there is to wire up, and to wire it with: see the wiring package.
     FUSE_BOX(Group.WIRING, 2, false),
     SWITCH_PANEL(Group.WIRING, 2, false),

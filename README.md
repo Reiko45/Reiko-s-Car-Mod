@@ -2122,7 +2122,6 @@ before it (or the one before that) is done.
 | Do You Smell Smoke? | Let so much current through a wire that it burns | That's What It's For |
 | Eyes in the Back | Wire a backup camera to come on in reverse | Live Wire |
 | Vanishing Act (goal) | Lose something that was after you in a smoke screen | Live Wire |
-| All Aboard | Sound a train horn from something that isn't a train | Live Wire |
 | Mission Control (goal) | Have ten working circuits in one car; 50 experience | Live Wire |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |

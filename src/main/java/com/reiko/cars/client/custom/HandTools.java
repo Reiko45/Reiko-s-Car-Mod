@@ -93,8 +93,13 @@ public final class HandTools {
     }
 
     /** What a bare hand works. */
-    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.FUSE_BOX,
-            PartSlot.SWITCH_PANEL);
+    private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.SLEEPER,
+            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL);
+
+    /** (There's nothing to do to a headache rack.) */
+    private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
+        return BY_HAND.contains(slot) && (slot != PartSlot.SLEEPER || car.beds() > 0);
+    }
 
     @Nullable
     private static Target target;
@@ -259,7 +264,7 @@ public final class HandTools {
         return new Target(car, CustomCarActionPayload.TIGHTEN, loose != null ? loose : first, null, null, 0, 1);
     }
 
-    /** With nothing in hand: a truck's winch, plow or light bar, or a subwoofer, if that's the nearest thing on it they're pointing at. */
+    /** With nothing in hand: a truck's winch, plow or light bar, a subwoofer, or somewhere to sleep, if that's the nearest thing on it they're pointing at. */
     @Nullable
     private static Target withBareHands(Minecraft minecraft, LocalPlayer player, Vec3 eye, Vec3 way, double reach) {
         for (CustomCar truck : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
@@ -267,7 +272,7 @@ public final class HandTools {
                 continue;
             }
             List<Hit> on = PartPicker.along(truck, truck.layout(), eye, way, reach);
-            if (!on.isEmpty() && BY_HAND.contains(on.getFirst().slot())) {
+            if (!on.isEmpty() && isByHand(truck, on.getFirst().slot())) {
                 return new Target(truck, player.isShiftKeyDown() ? CustomCarActionPayload.USE_OTHER : CustomCarActionPayload.USE, on.getFirst().slot(), null, null, 0, 1);
             }
         }
@@ -316,7 +321,8 @@ public final class HandTools {
         }
         // (A mirror's on its door, and the hinges are what the door hangs on.)
         CustomPart part = opening.build().part(nearest.slot());
-        return part != null && com.reiko.cars.custom.OpenState.opens(part) ? nearest : null;
+        com.reiko.cars.custom.Leaf.Opens door = com.reiko.cars.custom.Leaf.Opens.door(nearest.slot());
+        return part != null && com.reiko.cars.custom.OpenState.opens(part) && (door == null || opening.openings().has(door)) ? nearest : null;
     }
 
     /** The door key: opens or shuts the door by our seat, or what we're looking at from outside. */
@@ -345,6 +351,7 @@ public final class HandTools {
             }
             case FUSE_BOX, SWITCH_PANEL -> List.of(Component.translatable("custom.reikocars.panel.wiring"));
             case SUBWOOFER -> List.of(Component.translatable(truck.isShowing() ? "custom.reikocars.panel.show_end" : "custom.reikocars.panel.show"));
+            case SLEEPER -> List.of(Component.translatable("custom.reikocars.panel.sleep"));
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
         };

@@ -51,7 +51,9 @@ final class CustomCarModel extends CarModel {
     private static final double BURIED_DISTANCE = 22.0;
     /** What lights up in a sound system, which underglow isn't. */
     private static final int SOUND = PartMesh.GLOW + 1;
-    private static final int PASSES = SOUND + 1;
+    /** Lamps that flash, on what warns people: the left ones and the right ones take turns, or on a stop arm the top one and the bottom one. */
+    private static final int FLASH = SOUND + 1;
+    private static final int PASSES = FLASH + 2;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -104,6 +106,10 @@ final class CustomCarModel extends CarModel {
     private final float[] wheelUp = new float[4];
 
     private boolean litUp;
+    private boolean flashes;
+    /** The sign that says where it's going, if it has one. */
+    @Nullable
+    private SignText sign;
 
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
@@ -366,7 +372,8 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
-                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? SOUND : bone;
+                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? SOUND
+                        : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone;
                 if (mover != null) {
                     (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
@@ -375,12 +382,48 @@ final class CustomCarModel extends CarModel {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     litUp |= as == SOUND;
+                    flashes |= as >= FLASH;
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
                     }
                 }
             }
         }
+    }
+
+    /** What the lamp that {@code piece}'s face {@code face} is part of is drawn with: the rest of the lights, or one or the other lot that flash. */
+    private int lamp(Piece piece, int face) {
+        float warns = piece.fitted == null ? 0.0F : piece.fitted.part().stat("warns") + piece.fitted.part().stat("beacons");
+        boolean says = piece.fitted != null && piece.fitted.part().stat("sign") > 0.0F;
+        if (warns <= 0.0F && !says) {
+            return PartMesh.LIGHTS;
+        }
+        float[] corner = new float[3];
+        float across = 0.0F;
+        float up = 0.0F;
+        for (int c = 0; c < 4; c++) {
+            layout.corner(piece, face, c, corner);
+            across += corner[0] / 4.0F;
+            up += corner[1] / 4.0F;
+            if (says) {
+                sign = sign == null ? new SignText() : sign;
+                sign.add(corner);
+            }
+        }
+        if (piece.slot == PartSlot.STOP_ARM) {
+            return up > layout.point(piece, 0.0F, 0.0F, 0.0F)[1] ? FLASH : FLASH + 1;
+        }
+        return says || Math.abs(across) < 1.0F ? PartMesh.LIGHTS : across < 0.0F ? FLASH : FLASH + 1; // (what's in the middle is a sign)
+    }
+
+    @Override
+    public boolean hasBeacons() {
+        return flashes;
+    }
+
+    @Override
+    public void renderBeacons(boolean first, PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        pass(first ? FLASH : FLASH + 1, poseStack, consumer, light, overlay, -1);
     }
 
     /** The point a moving piece moves about: its own zero, but for a trailer's gate, which is hinged somewhere along its edge. */
@@ -817,6 +860,12 @@ final class CustomCarModel extends CarModel {
             VertexConsumer lamps = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
             drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, false, true);
             drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, true, true);
+        }
+        if (sign != null && near) {
+            String says = ((CustomCar) car).signText();
+            if (says != null && !says.isBlank()) {
+                sign.draw(says, car.isEngineRunning(), poseStack, buffers, light);
+            }
         }
         if (litUp && near) {
             float bright = com.reiko.cars.client.Boom.light((CustomCar) car, partialTick);

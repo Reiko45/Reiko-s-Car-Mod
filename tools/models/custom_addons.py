@@ -498,9 +498,12 @@ FIFTH = {"pickup_frame": 1.0, "hauler_frame": 7.0}  # how far behind the back ax
 
 def places(f):
     """{slot: [...]} for a truck's frame, as in custom_dims.places."""
+    at = lambda y, z: [("", 0, y, z, False, False)]
+    if f.rig:  # its fifth wheel is just ahead of the middle of its back axles
+        return {"winch": at(14.4, f.nose), "plow": at(0, f.nose), "tow_gear": at(0, f.tail), "light_bar": at(f.size.eave + 0.6, f.cowl + f.cabin.head[0] - 0.8),
+                "fifth_wheel": at(0, round((f.back[0] + f.back[-1]) / 2 - 1.0, 2))}
     if f.id not in TRUCKS:
         return {}
-    at = lambda y, z: [("", 0, y, z, False, False)]
     out = {"winch": at(8.6, f.nose), "plow": at(0, f.nose), "tow_gear": at(0, f.tail), "light_bar": at(f.size.eave + 0.6, f.cowl + 6.4)}
     if f.id in FIFTH:
         out["fifth_wheel"] = at(0, f.axles[1] + FIFTH[f.id])

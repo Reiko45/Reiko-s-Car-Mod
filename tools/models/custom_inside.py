@@ -1,6 +1,7 @@
 """Custom cars' interiors: seats, steering wheels and dashboards."""
 import numpy as np
 
+import custom_dims as D
 import mats as M
 import parts as P
 from custom_front import CARBON
@@ -91,7 +92,7 @@ def slab(m, s, mat, top=None, z1=4.2, h=4.6, drop=0.0):
 
 
 def driver(s):
-    return -round(s.W * 0.46, 2)
+    return -round(D.seat_x(s), 2)
 
 
 def cluster(m, x, y, z, w=5.0, h=2.4, kind="round", shell=None):

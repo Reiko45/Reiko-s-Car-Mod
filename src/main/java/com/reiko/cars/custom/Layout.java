@@ -236,7 +236,7 @@ public final class Layout {
         this.wide = build.has(PartSlot.FENDERS) ? build.part(PartSlot.FENDERS).stat("wide") : 0.0F;
         List<Piece> pieces = new ArrayList<>();
         if (halves != null) {
-            pieces.addAll(frame.bodywork.join(null, false, halves[0].pieces(null), halves[1].pieces(null)));
+            pieces.addAll(frame.bodywork.join(null, null, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
                 pieces.add(piece(null, null, frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
@@ -364,7 +364,7 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, offset[0] * turn, offset[1], offset[2] * turn));
                 }
             }
-            case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : slot.id(), Rides.BODY);
+            case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
             case DIFFERENTIAL -> {
                 boolean front = build.has(PartSlot.DRIVETRAIN, "drive_front");
                 all(out, slot, fitted, part.id(), front ? "front_differential" : slot.id(), front ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
@@ -427,7 +427,15 @@ public final class Layout {
                     // Up at the back edge of the roof, there being no trunk.
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, frame.roof - at.y(), frame.tail - 1.8F - at.z()));
                 } else {
-                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, 0, 0));
+                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, onDeck(), 0));
+                }
+            }
+            // On the ends of the frame, on a semi with nothing but a deck there, they're as low as that is.
+            case TAILLIGHTS -> {
+                CustomPart rear = build.part(PartSlot.REAR_BODY);
+                float lamps = rear == null ? 0.0F : rear.stat("lamps");
+                for (Place place : frame.places(slot.id())) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, lamps > 0.0F ? lamps - (frame.deck - LAMPS) : 0.0F, 0));
                 }
             }
             case ROOF_EXTRA -> {
@@ -465,7 +473,7 @@ public final class Layout {
             }
             case JET -> {
                 Place at = frame.places(slot.id()).getFirst();
-                float up = part.stat("axis") + (onRoof() ? frame.roof - at.y() + 0.2F : 0.0F);
+                float up = part.stat("axis") + (onRoof() ? frame.roof - at.y() + 0.2F : onDeck());
                 float back = onRoof() ? -3.0F : 0.0F;
                 float apart = part.stat("pair");
                 if (apart > 0.0F) {
@@ -512,6 +520,15 @@ public final class Layout {
         return build.has(PartSlot.REAR_BODY, "rear_wagon") || build.has(PartSlot.REAR_BODY, "rear_panel");
     }
 
+    /** How far under the deck taillights are, on everything with sides that high. */
+    private static final float LAMPS = 4.4F;
+
+    /** How much lower than usual what goes on the trunk is, on a semi with only a deck there: that's down between its wheels. */
+    private float onDeck() {
+        CustomPart rear = build.part(PartSlot.REAR_BODY);
+        return rear == null || rear.stat("lamps") <= 0.0F ? 0.0F : rear.stat("lamps") + 4.0F - frame.deck;
+    }
+
     private static Piece onTrack(PartSlot slot, Fitted fitted, String part, Place place, int side, float turns) {
         return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x(), place.y(), place.z(), place, Rides.GROUND, -1, false, side, turns);
     }
@@ -520,7 +537,7 @@ public final class Layout {
     private List<Piece> joined(PartSlot slot, Fitted fitted) {
         List<Piece> ahead = halves[0].pieces(slot, fitted);
         List<Piece> behind = halves[1].pieces(slot, fitted);
-        List<Piece> out = frame.bodywork.join(slot, fitted.part().isPack(), ahead, behind);
+        List<Piece> out = frame.bodywork.join(slot, fitted.part(), ahead, behind);
         if (slot.kind != PartKind.PLOW && slot.kind != PartKind.TOW_GEAR) {
             return out;
         }

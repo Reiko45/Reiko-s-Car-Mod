@@ -29,7 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 
-/** Custom cars' wiring: ./gradlew runClient -Pshowcase=wiring (or wiring:cabin, look, lights, smoke, screen, camera, keys, trouble). */
+/** Custom cars' wiring: ./gradlew runClient -Pshowcase=wiring (or wiring:cabin, look, lights, smoke, screen, camera, keys, horns, trouble, rigs, cars, guide). */
 final class DevShowcaseWiring {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final CarType[] FIVE = {CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME, CarType.HOT_ROD_FRAME, CarType.PICKUP_FRAME, CarType.LIMO_FRAME};
@@ -262,6 +262,9 @@ final class DevShowcaseWiring {
             }
             t += 86;
         }
+        if (only.isEmpty() || only.contains("rigs")) {
+            t = rigs(t);
+        }
         if (only.isEmpty() || only.contains("cars")) {
             t = cars(t);
         }
@@ -304,6 +307,66 @@ final class DevShowcaseWiring {
         at(t + 48, mc -> aim(mc, 0.5, -59.2, 1.5, 5.0, 3.0, 9.5));
         at(t + 58, mc -> shot(mc, "wiring_23_dusk_back"));
         return t + 60;
+    }
+
+    /** The big ones: outside, at the wheel, by night, and backing up. */
+    private static int rigs(int t) {
+        CarType[] types = {CarType.DAY_CAB_FRAME, CarType.LONG_NOSE_FRAME, CarType.CABOVER_FRAME, CarType.SCHOOL_BUS_FRAME, CarType.COACH_FRAME};
+        String[][] kits = {KITS[4], KITS[3], {"fuse_blade", "switches_rocker", "horn_train", "smoke_machine", "glight_strobe", "opener_motors", "camera_sonar"},
+                {"fuse_glass", "switches_toggle", "horn_aooga", "smoke_bubbles", "glight_search", "opener_poppers", "camera_tube"}, {"fuse_relay", "switches_cockpit", "horn_musical", "smoke_fog",
+                "glight_beacon", "opener_motors", "camera_color"}};
+        Build[] builds = new Build[5];
+        for (int i = 0; i < 5; i++) {
+            builds[i] = DevShowcaseMoving.with(types[i], kits[i]);
+        }
+        t = row(t, 5000, types, builds, 8.0, 0);
+        at(t, mc -> aim(mc, 0.0, -58.5, 0.5, -5.0, 6.0, -17.0));
+        at(t + 24, mc -> shot(mc, "wiring_40_rigs"));
+        t += 25;
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            double x = -16.0 + n * 8.0;
+            at(t, mc -> {
+                mc.options.fov().set(42);
+                aim(mc, x, -58.4, -1.5, 3.4, 2.6, -5.6);
+            });
+            at(t + 8, mc -> shot(mc, "wiring_41_rig_" + n + "_front"));
+            at(t + 9, mc -> aim(mc, x, -59.2, 4.0, 2.4, 0.6, 5.0));
+            at(t + 17, mc -> {
+                shot(mc, "wiring_41_rig_" + n + "_back");
+                mc.options.fov().set(70);
+            });
+            at(t + 18, mc -> server(mc, player -> player.startRiding(CARS.get(n), true)));
+            at(t + 23, mc -> DevShowcase.turnHead(mc, 180.0F + 6.0F, 14.0F));
+            at(t + 28, mc -> shot(mc, "wiring_42_wheel_" + n + "_ahead"));
+            at(t + 29, mc -> DevShowcase.turnHead(mc, 180.0F + 34.0F, 36.0F));
+            at(t + 32, mc -> shot(mc, "wiring_42_wheel_" + n + "_panel"));
+            at(t + 33, mc -> server(mc, player -> player.stopRiding()));
+            t += 35;
+        }
+        t = row(t, 18000, types, builds, 8.0, 0b0001);
+        at(t, mc -> aim(mc, 0.0, -58.5, 0.5, -5.0, 6.0, -17.0));
+        at(t + 24, mc -> shot(mc, "wiring_43_night"));
+        t += 25;
+        for (int i = 0; i < 2; i++) {
+            int n = i == 0 ? 1 : 4;
+            t = row(t, 5000, new CarType[] {types[n]}, new Build[] {builds[n]}, 8.0, 0);
+            at(t, mc -> server(mc, player -> {
+                player.serverLevel().setBlockAndUpdate(new BlockPos(-2, -60, 9), Blocks.RED_CONCRETE.defaultBlockState());
+                player.startRiding(CARS.getFirst(), true);
+            }));
+            at(t + 8, mc -> {
+                mc.options.hideGui = false;
+                DevShowcase.turnHead(mc, 180.0F + 8.0F, 14.0F);
+            });
+            at(t + 20, mc -> mc.options.keyDown.setDown(true));
+            at(t + 40, mc -> {
+                mc.options.keyDown.setDown(false);
+                shot(mc, "wiring_44_backing_" + n);
+            });
+            t += 44;
+        }
+        return t;
     }
 
     /** For the Car Manual's pictures: with -PwindowSize=854x480. */

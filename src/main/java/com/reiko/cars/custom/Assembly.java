@@ -51,6 +51,9 @@ public final class Assembly {
             return Component.translatable(frame.bike ? "custom.reikocars.for_cars" : "custom.reikocars.for_bikes", part.displayName());
         }
         if (!frame.takes(slot, part)) {
+            if (frame.unfit(part) != null) {
+                return frame.unfit(part);
+            }
             return Component.translatable("custom.reikocars.no_place", part.displayName());
         }
         if (build.has(slot)) {
@@ -90,7 +93,10 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
                 // (It comes down as far behind the seats as it was over them.)
-                if (part.stat("flips") > 0.0F && (frame.type == com.reiko.cars.car.CarType.VAN_FRAME || frame.bulkhead - frame.cowl > frame.tail - frame.bulkhead + 8.0F)) {
+                if (part.isConvertible() && build.has(PartSlot.SLEEPER)) {
+                    return Component.translatable("custom.reikocars.no_room_to_flip", part.displayName());
+                }
+                if (part.stat("flips") > 0.0F && (frame.type == com.reiko.cars.car.CarType.VAN_FRAME || frame.type.isHeavyFrame() || frame.bulkhead - frame.cowl > frame.tail - frame.bulkhead + 8.0F)) {
                     return Component.translatable("custom.reikocars.no_room_to_flip", part.displayName());
                 }
             }
@@ -102,6 +108,9 @@ public final class Assembly {
             case LIGHT_BAR -> {
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {
                     return Component.translatable("custom.reikocars.light_bar_low");
+                }
+                if (build.has(PartSlot.CAB_LIGHTS)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.CAB_LIGHTS));
                 }
             }
             case GADGET_LIGHTS -> {
@@ -121,6 +130,9 @@ public final class Assembly {
                 }
             }
             case REAR_BODY -> {
+                if (build.has(PartSlot.SLEEPER) && !leavesRoom(part, build.part(PartSlot.SLEEPER))) {
+                    return Component.translatable("custom.reikocars.sleeper_needs_deck", build.part(PartSlot.SLEEPER).displayName(), part.displayName());
+                }
                 if (build.has(PartSlot.TOW_GEAR) && !makesRoom(part, build.part(PartSlot.TOW_GEAR))) {
                     return Component.translatable("custom.reikocars.gear_needs_bed", build.part(PartSlot.TOW_GEAR).displayName(), part.displayName());
                 }
@@ -156,6 +168,22 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.no_roof");
                 }
             }
+            case CAB_LIGHTS -> {
+                if (!build.isCovered()) {
+                    return Component.translatable("custom.reikocars.no_roof");
+                }
+                if (build.has(PartSlot.LIGHT_BAR)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.LIGHT_BAR));
+                }
+            }
+            case SLEEPER -> {
+                if (build.has(PartSlot.REAR_BODY) && !leavesRoom(build.part(PartSlot.REAR_BODY), part)) {
+                    return Component.translatable("custom.reikocars.sleeper_needs_deck", part.displayName(), build.part(PartSlot.REAR_BODY).displayName());
+                }
+                if (build.has(PartSlot.ROOF) && build.part(PartSlot.ROOF).isConvertible()) { // (that comes down just there)
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.ROOF));
+                }
+            }
             case HOOD -> {
                 float over = tooTall(frame, build, part);
                 if (over > 0.0F) {
@@ -170,7 +198,13 @@ public final class Assembly {
 
     /** Whether {@code gear} for towing fits with {@code rear}: a crane and a fifth wheel stand in an open bed. */
     private static boolean makesRoom(CustomPart rear, CustomPart gear) {
-        return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_tube");
+        return gear.stat("hoist") <= 0.0F && gear.stat("fifth") <= 0.0F || rear.is("rear_bed") || rear.is("rear_flatbed") || rear.is("rear_tube")
+                || rear.is("rear_deck");
+    }
+
+    /** Whether {@code sleeper}, or whatever's there instead of one, can stand behind the cab with {@code rear} on the frame. */
+    private static boolean leavesRoom(CustomPart rear, CustomPart sleeper) {
+        return rear.is("rear_deck") || sleeper.stat("bunk") <= 0.0F && (rear.is("rear_flatbed") || rear.is("rear_tube"));
     }
 
     /**

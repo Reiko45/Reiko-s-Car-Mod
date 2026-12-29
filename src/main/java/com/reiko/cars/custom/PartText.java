@@ -207,6 +207,15 @@ public final class PartText {
         } else if (part.stat("rows") != 0) {
             line(out, part.stat("rows") > 0 ? "rows" : "rows_less", Math.abs((int) part.stat("rows")) * 9);
         }
+        if (part.stat("bunk") > 0) {
+            line(out, part.stat("bunk") > 1 ? "bunks" : "bunk", (int) part.stat("bunk"));
+        }
+        if (part.stat("warns") > 0 || part.stat("beacons") > 0) {
+            line(out, part.stat("warns") > 0 ? "warns" : "beacons");
+        }
+        if (part.stat("horn") > 0) {
+            line(out, "horn", Component.keybind("key.reikocars.horn"));
+        }
         wild(out, part, good);
         sound(out, part);
         wired(out, part);

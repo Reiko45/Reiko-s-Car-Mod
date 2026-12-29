@@ -14,6 +14,7 @@ It's written as a little mesh and a texture of its own, assets/reikocars/custom/
 into one model and one texture for each car (client/custom/CustomLook.java).
 """
 import argparse
+import contextlib
 import importlib
 import json
 import math
@@ -34,7 +35,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_wiring", "restomods",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "restomods",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
 BONES = ("body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim", "up_lights", "glow", "move", "move_paint",
@@ -190,7 +191,10 @@ def variants(kind):
     """What a part is made once for: everything (one size fits all), or each front, cabin, rear, size of car, axle, tail, frame
     or wheel, or way it points; or, for what goes inside an engine, each sort of block it fits, with "one" for how it looks by itself.
     Or, for a motorcycle's, each of their frames (or those with springs behind), engines (or those that burn something) or wheels, and
-    for exhausts both: the back half's made for the frame, and the front half for the engine."""
+    for exhausts both: the back half's made for the frame, and the front half for the engine. "rear:h" is only the ones of that size."""
+    kind, _, size = kind.partition(":")
+    if size:
+        return {k: arg for k, arg in variants(kind).items() if arg.size.id == size}
     if kind in ("engine", "piston", "diesel", "rotary"):
         import custom_engine
         fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
@@ -205,7 +209,7 @@ def variants(kind):
         import restomods
         return {id: id for id in restomods.TYPES}
     return {"one": {"one": None}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
-            "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k != "t"}, "axle": D.AXLES, "tail": D.AXLES, "way": {"back": None, "up": None},
+            "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k not in "td"}, "axle": D.AXLES, "tail": {k: s for k, s in D.AXLES.items() if k != "d"}, "way": {"back": None, "up": None},
             "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
@@ -215,10 +219,13 @@ def variants(kind):
 def make(id, kind, fn, variant, **k):
     m = Part(id)
     arg = variants(kind)[variant]
+    kind = kind.partition(":")[0]
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind != "frame" else None)
     shapes.SNUG = True
     try:
-        fn(m) if arg is None else fn(m, arg)
+        for z, what in [(0.0, arg)] if arg is None else D.goes(id, kind, variant, arg):
+            with m.placed((0, 0, 0), (0, 0, 0), (0, 0, z)) if z else contextlib.nullcontext():
+                fn(m) if arg is None else fn(m, what)
     finally:
         shapes.SNUG = False
     return m.finish(**k)
@@ -344,9 +351,9 @@ def sizes():
         s, c, r = f.size, f.cabin, f.rear
         frames[f.id] = {
             "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": f.on.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
-            "axles": list(f.axles), "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
-            "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(s.W * 0.46, 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
-            "deck": r.deck, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
+            "axles": [f.axles[0], round(sum(f.back) / len(f.back), 2)], "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
+            "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(D.seat_x(s), 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
+            "deck": r.deck, "sleeper": r.sleeper, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()},
             "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}}
         if custom_wild.loops(f):
@@ -385,7 +392,7 @@ if __name__ == "__main__":
         sizes()
         sys.exit()
     ids = list(known) if o.ids == ["all"] else [k for i in o.ids for k in known if k == i or i.endswith("*") and k.startswith(i[:-1])]
-    jobs = [(i, v) for i in ids for v in variants(known[i][0]) if not o.only or v in o.only.split(",")]
+    jobs = [(i, v) for i in ids for v, arg in variants(known[i][0]).items() if (not o.only or v in o.only.split(",")) and (arg is None or D.goes(i, known[i][0], v, arg))]
     part, parts = (int(x) for x in o.part.split("/"))
     ims, faces, texels = [], 0, 0
     for id, v in jobs[part - 1::parts]:

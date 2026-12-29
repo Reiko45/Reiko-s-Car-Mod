@@ -18,7 +18,9 @@ public record Showing(PartSlot slot, Layout layout) {
             return new Showing(first, Layout.of(FrameKind.of(CarType.MIDSIZE_FRAME), Build.EMPTY)); // (no frame takes those: they go in an engine)
         }
         FrameKind frame = FrameKind.of(part.isBike() ? CarType.CAFE_FRAME
-                : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD ? CarType.PICKUP_FRAME : CarType.MIDSIZE_FRAME);
+                : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD ? CarType.PICKUP_FRAME
+                : part.stat("bus") > 0.0F || part.kind() == PartKind.STOP_ARM ? CarType.SCHOOL_BUS_FRAME
+                : part.stat("rig") > 0.0F ? CarType.LONG_NOSE_FRAME : CarType.MIDSIZE_FRAME);
         PartSlot slot = PartSlot.of(part.kind()).stream().filter(each -> frame.takes(each, part)).findFirst().orElseThrow();
         // An engine for the ones that bolt to it, pipes for exhaust tips, and whatever else it goes by where it is.
         Build under = Build.EMPTY;

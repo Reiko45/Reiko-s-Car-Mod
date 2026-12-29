@@ -49,7 +49,7 @@ public final class FrameKind {
     public final boolean bare;
     /** Whether it's a motorcycle's. Those take no parts made for cars, and the other way round. */
     public final boolean bike;
-    /** How big an engine it has room for: 1 to 4. */
+    /** How big an engine it has room for: 1 to 5. */
     public final int bay;
     /** How far its frame rides above its axles' ordinary height. */
     public final float lift;
@@ -99,6 +99,8 @@ public final class FrameKind {
     public final float turnRate;
     /** What sort of frame its back half came off: {@link #type}, unless it's been made out of two. */
     public final CarType rearType;
+    /** How much room there is behind its cab for a sleeper, in pixels: none on anything but a semi, nor on one that's too short. */
+    public final float sleeper;
     /**
      * How a grinder goes through it, across its middle: how far back that is; the outline there, {height, half the width}, from the
      * bottom up; and each pillar that holds its roof up, halfway up its window: {x on the car's right, y, z}.
@@ -198,6 +200,7 @@ public final class FrameKind {
             this.posts[i] = new float[] {(section[6][1] + section[7][1]) / 2.0F, (section[6][0] + section[7][0]) / 2.0F, posts[i]};
         }
         this.deck = number(json, "deck", belt);
+        this.sleeper = number(json, "sleeper", 0.0F);
         this.hood = bike ? new float[] {belt, belt, 1.0F} : floats(json.get("hood"));
         this.rake = number(json, "rake", 0.0F);
         this.neck = bike ? floats(json.get("neck")) : new float[2];
@@ -268,6 +271,7 @@ public final class FrameKind {
         this.track = front.track;
         this.rearTrack = rear.track;
         this.deck = rear.deck;
+        this.sleeper = form.half() == Metalwork.Half.FRONT ? 0.0F : rear.sleeper;
         this.hood = front.hood;
         this.rake = 0.0F;
         this.neck = new float[2];
@@ -326,6 +330,10 @@ public final class FrameKind {
         }
         FrameKind plain = of(type);
         // (One that came out of a blueprint's code could say anything.)
+        if (!wanted.isPlain() && (!plain.comesApart() || wanted.rear() != null && !of(wanted.rear()).comesApart())
+                && (wanted.stretch() != 0 || wanted.half() != Metalwork.Half.WHOLE || wanted.rear() != null)) {
+            return shaped(work.withForm(new Metalwork.Form(wanted.chop(), wanted.chop(), 0, Metalwork.Half.WHOLE, null)));
+        }
         FrameKind back = wanted.rear() == null || wanted.half() != Metalwork.Half.WHOLE ? plain : of(wanted.rear());
         if (wanted.chop() > Bodywork.most(plain) || wanted.rearChop() > Bodywork.most(back)) {
             return shaped(work.withForm(new Metalwork.Form(Math.min(wanted.chop(), Bodywork.most(plain)), Math.min(wanted.rearChop(), Bodywork.most(back)), wanted.stretch(),
@@ -375,6 +383,11 @@ public final class FrameKind {
         FrameKind rear = bodywork == null ? this : bodywork.rear;
         return new Metalwork.Form(Math.clamp(form.chop() + by, 0, Bodywork.most(front)), Math.clamp(form.rearChop() + by, 0, Bodywork.most(rear)), form.stretch(),
                 form.half(), form.rear());
+    }
+
+    /** Whether it can be cut across its middle: not one that has its front wheels behind there, under its first row of windows. */
+    public boolean comesApart() {
+        return bodywork != null || frontAxle + radius * 0.5F < cut;
     }
 
     /** Whether it's half a car, on its own. */
@@ -495,7 +508,11 @@ public final class FrameKind {
             case WILD -> slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? !tracks.isEmpty() : !places(slot.id()).isEmpty();
             // (A three-wheeler has its wheel where its trunk would be.)
             case INTERIOR -> !single || slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER;
-            default -> slot.kind != PartKind.DOOR && slot.corner() < 0 || !places(slot.id()).isEmpty();
+            // (A bus or a cabover is flat in front: it has no hood, and its fenders are part of its sides.)
+            default -> switch (slot.kind) {
+                case DOOR, HOOD, FENDERS, CAB_LIGHTS, SLEEPER, STOP_ARM -> !places(slot.id()).isEmpty();
+                default -> slot.corner() < 0 || !places(slot.id()).isEmpty();
+            };
         };
     }
 
@@ -514,14 +531,32 @@ public final class FrameKind {
      * on motorcycles, and a fork doesn't go at the back.
      */
     public boolean takes(PartSlot slot, CustomPart part) {
-        return has(slot) && slot.kind == part.kind() && bike == part.isBike()
+        return has(slot) && slot.kind == part.kind() && bike == part.isBike() && unfit(part) == null
                 && !(bike && slot.kind == PartKind.SUSPENSION && part.isFork() != (slot == PartSlot.FRONT_SUSPENSION));
+    }
+
+    /** Why {@code part} would never go on this frame, though there's a place on it for ones like it; or null if it might. */
+    @Nullable
+    Component unfit(CustomPart part) {
+        if ((part.stat("rig") > 0.0F || part.stat("saddle") > 0.0F) && !rearType.isRigFrame()) {
+            return Component.translatable("custom.reikocars.rigs_only", part.displayName());
+        }
+        if (part.stat("bus") > 0.0F && !rearType.isBusFrame()) {
+            return Component.translatable("custom.reikocars.buses_only", part.displayName());
+        }
+        if (part.stat("bunk") > 0.0F && sleeper <= 0.0F) {
+            return Component.translatable("custom.reikocars.no_room_for_sleeper", part.displayName());
+        }
+        return null;
     }
 
     /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */
     public Component slotName(PartSlot slot) {
         if (bike) {
             return Component.translatable("part_slot.reikocars.bike_" + slot.id());
+        }
+        if (rearType.isBusFrame() && (slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR)) {
+            return Component.translatable("part_slot.reikocars.bus_" + slot.id()); // (a whole side, with all its windows)
         }
         return single && slot.corner() == 2 ? Component.translatable("part_slot.reikocars." + slot.kind.id() + "_rear") : slot.displayName();
     }

@@ -142,7 +142,7 @@ public final class MovingPartsGameTests {
                 continue;
             }
             FrameKind frame = FrameKind.of(type);
-            Build build = Examples.of(type).without(PartSlot.DOOR_HINGES);
+            Build build = Examples.of(type).without(PartSlot.DOOR_HINGES).without(PartSlot.CAB_LIGHTS).without(PartSlot.SLEEPER);
             if (!build.has(PartSlot.DOOR_FL) || !build.has(PartSlot.ROOF) || !build.has(PartSlot.WINDSHIELD)) {
                 continue;
             }

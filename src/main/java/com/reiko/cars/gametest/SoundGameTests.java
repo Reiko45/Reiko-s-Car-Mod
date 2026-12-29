@@ -135,6 +135,9 @@ public final class SoundGameTests {
                 continue;
             }
             for (CustomPart rear : all(PartKind.REAR)) {
+                if (!frame.takes(PartSlot.REAR_BODY, rear)) {
+                    continue; // (some only go on a semi, or a bus)
+                }
                 for (String roof : new String[] {"roof_hard", "no roof"}) {
                     Build body = Examples.of(type).without(PartSlot.ROOF).with(PartSlot.REAR_BODY, Fitted.tight(rear));
                     if (roof.equals("roof_hard")) {
@@ -157,7 +160,7 @@ public final class SoundGameTests {
                 }
             }
         }
-        check(helper, seen.size() == 9, "nine backs: " + seen);
+        check(helper, seen.size() == 12, "twelve backs: " + seen);
         helper.succeed();
     }
 

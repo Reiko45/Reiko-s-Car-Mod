@@ -210,7 +210,8 @@ def engine_electric_dual(m):
 ENGINES = {"engine_i3": (6.2, 2.4, 3.0, 4.4), "engine_i4": (6.2, 2.6, 3.8, 4.4), "engine_flat4": (5.0, 5.4, 3.1, 1.6), "engine_i6": (6.2, 2.6, 5.2, 4.4),
            "engine_v6": (4.9, 5.0, 3.1, 3.6), "engine_v8": (4.9, 5.0, 3.9, 3.6), "engine_big_v8": (5.4, 5.4, 4.4, 3.8), "engine_v12": (5.0, 4.6, 5.8, 4.2),
            "engine_rotary": (5.6, 2.9, 2.8, 2.3), "engine_diesel_i4": (6.8, 2.9, 4.0, 5.0), "engine_diesel_i6": (7.2, 3.1, 5.5, 5.4),
-           "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6)}
+           "engine_electric": (6.4, 2.7, 2.7, 2.6), "engine_electric_dual": (6.6, 2.9, 4.4, 2.6),
+           "engine_big_six": (8.0, 3.4, 7.2, 6.2), "engine_long_v8": (6.3, 5.8, 5.4, 4.4), "engine_screamer": (8.0, 5.2, 5.1, 4.2), "engine_electric_rig": (8.2, 2.9, 5.6, 2.6)}
 
 
 # ---------------------------------------------------------------- on the engine; zero is the middle of its top
@@ -568,6 +569,8 @@ def drive_shaft(m, f, r, mat):
     a, b = f.engine + 12.4, f.diff - 2.4
     if f.single:
         chain(m, f)
+    if f.tandem:
+        between_axles(m, f, r, mat)
     if b - a > 24:  # in two halves, with a bearing between
         mid = (a + b) / 2
         shaft(m, (0, y, a), (0, y - 0.6, mid), r, mat)
@@ -593,6 +596,12 @@ def drive_front(m, f):
     y, z = f.hub, f.axles[0]
     m.box("trim", -2.0, y - 1.4, z - 1.4, 2.0, y + 1.2, z + 1.4, ALU, name="transaxle")
     P.tube(m, "trim", (-2.2, y, z), (2.2, y, z), 1.7, ALU, 10, "transaxle", "transaxle")
+
+
+def between_axles(m, f, r, mat):
+    """On from one back axle to the next."""
+    for a, b in zip(f.back, f.back[1:]):
+        shaft(m, (0, f.hub + 1.2, a + 2.4), (0, f.hub, b - 2.4), r, mat)
 
 
 def drive_rear(m, f):
@@ -669,7 +678,23 @@ def headers(m, f, mat, r=0.42, sides=(1,)):
 
 
 def low(f):
-    return f.size.rail - 0.2 if f.size.id != "l" else f.size.rail + 0.6
+    """How high the exhaust runs: under the rails of anything heavy, between those of the rest."""
+    if f.size.heavy:
+        return f.size.rail - (5.0 if f.rig else 2.8)
+    return f.size.rail - 0.2 if not f.size.tall else f.size.rail + 0.6
+
+
+def tail_y(f):
+    """And where it comes out at the back."""
+    return low(f) + 0.2 if f.size.heavy else f.size.sill + 1.5
+
+
+def side_run(f):
+    """Where a pipe along each side starts and ends: along the sills, or whatever's between the wheels of something with some under its cabin."""
+    if not f.flat:
+        return f.cowl + 3.0, f.bulk - 3.2
+    a = f.cowl + f.cabin.wheel + f.size.R + 2.0
+    return (a, f.bulk - 1.0) if f.rear_engine else (f.bulk + 1.0, f.back[0] - f.size.R - 3.6)
 
 
 def exhaust_run(m, f, x, r, mat, sides=(1,), tip=None, tip_r=0.8, cross=False):
@@ -685,18 +710,21 @@ def exhaust_run(m, f, x, r, mat, sides=(1,), tip=None, tip_r=0.8, cross=False):
     y, zb = low(f), f.axles[1]
     up = s.r + 1.2
     end = f.tail - 1.0
+    z0 = max(f.cowl + 2.0, ze + 7.0) if f.flat else f.cowl + 2.0
     if cross:  # both sides meet, and go on
         P.tube(m, "trim", (0, y, f.cowl + 6.4), (0, y, f.cowl + 9.6), r * 1.9, mat, 8, "x_pipe", None)
         m.box("trim", -1.7, y - 0.12, f.cowl + 6.0, 1.7, y + 0.12, f.cowl + 10.0, mat, name="x_plate")
     for q in sides:
         meet = [(q * 0.7, y, f.cowl + 6.4), (q * 0.7, y, f.cowl + 9.6), (q * x, y, f.cowl + 13.4)] if cross else []
-        pts = [(q * 4.8, y0, ze + 5.4), (q * x, y, f.cowl + 2.0)] + meet + [(q * x, y, zb - 6.6), (q * x, up - 0.4, zb - 1.0), (q * x, up - 0.6, zb + 1.4), (q * x, s.sill + 1.4, zb + 5.0), (q * x, s.sill + 1.4, end)]
+        pts = [(q * 4.8, y0, ze + 5.4), (q * x, y, z0)] + meet + [(q * x, y, zb - 6.6), (q * x, up - 0.4, zb - 1.0), (q * x, up - 0.6, zb + 1.4), (q * x, s.sill + 1.4, zb + 5.0), (q * x, s.sill + 1.4, end)]
         if f.rear.len - f.rear.axle < 7.6:
             pts = pts[:-2] + [(q * x, s.sill + 1.6, end)]
+        if s.heavy:
+            pts = pts[:-5] + [(q * x, y, end)]
         pipe(m, pts, r, mat)
         for z in (f.cowl + (3.4 if cross else 5), zb - 7.6):
             m.box("trim", q * x - 0.7, y + r, z - 0.2, q * x + 0.7, y + r + 0.9, z + 0.2, M.rubber, name="exhaust_hanger")
-        P.exhaust(m, q * x, s.sill + 1.5, f.tail + 0.4, tip_r, 2.6, tip)
+        P.exhaust(m, q * x, tail_y(f), f.tail + 0.4, tip_r, 2.6, tip)
 
 
 def can(m, f, x, c, sides=(1,), r=1.35, square=True):
@@ -798,24 +826,32 @@ def exhaust_side(m, f):
     s = f.size
     headers(m, f, M.chrome, 0.45, (-1, 1))
     y, x = low(f) + 0.3, s.W + 0.3
-    a, b = f.cowl + 3.0, f.bulk - 3.2
+    a, b = side_run(f)
     ze = f.engine
     for q in (-1, 1):
-        pipe(m, [(q * 4.8, heights(f) + 0.6, ze + 5.4), (q * (s.W - 1.6), y, f.cowl + 1.0), (q * x, y, a)], 0.55, M.chrome)
+        pipe(m, [(q * 4.8, heights(f) + 0.6, ze + 5.4), (q * (s.W - 1.6), y, a - 2.0), (q * x, y, a)], 0.55, M.chrome)
         P.tube(m, "trim", (q * x, y, a), (q * x, y, b), 1.0, M.on(M.chrome, lambda F, c: c.__setitem__((np.mod(F.z, 1.5) < 0.5) & (np.abs(F.n[0]) > 0.3), (40, 41, 45, 255))), 8, "side_pipe", None)
         P.exhaust(m, q * x, y, b + 1.0, 0.85, 2.4, M.chrome)
         for z in (a + 1.0, b - 1.0):
             m.box("trim", q * (x - 1.2) - 1.0, y - 0.3, z - 0.3, q * (x - 1.2) + 1.0, y + 0.3, z + 0.3, M.black, name="exhaust_hanger")
 
 
+def stack_at(f, by=0.0):
+    """Where a stack stands on the right: how far out, and how far back. Behind the cab, or with nothing but cab or glass there, beside it."""
+    if f.size.heavy:
+        return f.size.W + 1.5 + by, f.bulk + 1.6
+    return f.size.W - 2.0, f.bulk + 1.6
+
+
 def exhaust_stacks(m, f):
     """Straight up behind the cab, one each side."""
     s = f.size
     headers(m, f, M.flat((104, 88, 78), 0.12), 0.5, (-1, 1))
-    y, z, x = low(f), f.bulk + 1.6, s.W - 2.0
+    y, (x, z) = low(f), stack_at(f)
     top = s.roof + 5.0
+    z0 = max(f.cowl + 2.0, f.engine + 7.0) if f.flat else f.cowl + 2.0
     for q in (-1, 1):
-        pipe(m, [(q * 4.8, heights(f) + 0.6, f.engine + 5.4), (q * 4.8, y, f.cowl + 2.0), (q * 4.8, y, z - 1.6), (q * x, y + 1.6, z), (q * x, s.belt, z)], 0.55, M.chrome)
+        pipe(m, [(q * 4.8, heights(f) + 0.6, f.engine + 5.4), (q * 4.8, y, z0), (q * 4.8, y, z - 1.6), (q * x, y + 1.6, z), (q * x, s.belt, z)], 0.55, M.chrome)
         P.tube(m, "trim", (q * x, s.belt - 3.0, z), (q * x, top - 5.0, z), 1.2, M.on(M.chrome, M.dots((44, 45, 50), [(i / 4, j / 9 + 0.05) for i in range(1, 4) for j in range(9)], 0.22)), 10, "stack_shield", "shield%s" % s.id)
         P.tube(m, "trim", (q * x, top - 5.0, z), (q * x, top, z), 0.8, M.chrome, 8, "stack", "stackpipe")
         P.roundel(m, "trim", (q * x, top + 0.02, z), 1, 1, 0.62, M.void, "stack")
@@ -864,11 +900,11 @@ def knuckle(m, s, mat=None):
 
 
 def top(s):
-    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6, "x": 13.0}[s.id]
+    return {"n": 4.8, "m": 5.6, "s": 4.8, "l": 6.6, "c": 4.6, "x": 13.0, "h": 6.0, "b": 5.4}[s.id]
 
 
 def shock(m, s, spring, body, h, r=0.95, turns=5, adjust=None, foot=-1.0):
-    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1, "x": 8.8}[s.id]
+    x, xt = s.track - 3.2, {"n": 5.9, "m": 6.9, "s": 6.9, "l": 8.0, "c": 6.1, "x": 8.8, "h": 8.8, "b": 9.6}[s.id]
     for q in (-1, 1):
         m.rod("trim", (q * x, foot, 0), (q * xt, h, 0), 0.42, body, "shock", square=False)
         lean = (x - xt) * q * ((h - 0.3) - (foot + 1.0)) / (h - foot)
@@ -1045,7 +1081,7 @@ def one(fn, *a, **k):
     return ("one", lambda m: fn(m, *a, **k))
 
 
-PARTS = {k: ("one", globals()[k]) for k in ENGINES}
+PARTS = {k: ("one", globals()[k]) for k in ENGINES if k in globals()}  # (the rest are in custom_rigs.py)
 PARTS |= {
     "intake_stock": one(intake_stock), "intake_cold_air": one(intake_cold_air), "intake_carburetors": one(intake_carburetors), "intake_stacks": one(intake_stacks),
     "turbo_single": one(turbo_single), "turbo_twin": one(turbo_twin), "supercharger_roots": one(supercharger_roots), "supercharger_centrifugal": one(supercharger_centrifugal),

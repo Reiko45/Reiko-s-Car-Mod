@@ -2,9 +2,8 @@ package com.reiko.cars.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.reiko.cars.trailer.BedsAboard;
 import com.reiko.cars.trailer.CamperLife;
-import com.reiko.cars.trailer.CampLayout;
-import com.reiko.cars.trailer.TrailerEntity;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -20,7 +19,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Sleeping in a camper, as the client sees it. Minecraft draws a sleeper lying the way their bed block points; a
+ * Sleeping in a camper, or in a semi, as the client sees it. Minecraft draws a sleeper lying the way their bed block points; a
  * camper's beds aren't blocks, so this lies them along the camper's mattress instead, holds the local sleeper there
  * (there's no bed block under them to lie on), and points their view along the bed.
  */
@@ -39,13 +38,13 @@ public final class CamperClient {
     }
 
     /** A camper and one of its beds. */
-    private record InBed(TrailerEntity camper, int bed) {
+    private record InBed(BedsAboard camper, int bed) {
         Vec3 head() {
-            return CamperLife.bedSpot(camper, bed);
+            return camper.bedSpot(bed);
         }
 
         Vec3 feet() {
-            return CamperLife.feetWay(camper, bed);
+            return camper.feetWay(bed);
         }
     }
 
@@ -58,11 +57,10 @@ public final class CamperClient {
         }
         InBed best = null;
         double nearest = Double.MAX_VALUE;
-        for (TrailerEntity camper : sleeper.level().getEntitiesOfClass(TrailerEntity.class, sleeper.getBoundingBox().inflate(6.0),
-                trailer -> trailer.trailerType().camper)) {
-            for (int bed = 0; bed < CampLayout.beds(camper.trailerType()).size(); bed++) {
+        for (BedsAboard camper : CamperLife.near(sleeper)) {
+            for (int bed = 0; bed < camper.beds(); bed++) {
                 if (CamperLife.bedPos(camper, bed).equals(at)) {
-                    double distance = CamperLife.bedSpot(camper, bed).distanceToSqr(sleeper.position());
+                    double distance = camper.bedSpot(bed).distanceToSqr(sleeper.position());
                     if (distance < nearest) {
                         nearest = distance;
                         best = new InBed(camper, bed);

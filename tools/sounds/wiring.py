@@ -47,6 +47,18 @@ def horn_train():
     return soft(chimes * 0.55 + noise(t, 400, 6000) * 0.12, 1.3)
 
 
+def horn_air_blast():
+    """One pull on the cord."""
+    t = time(1.1)
+    return horn_air()[:len(t)] * fade(t, 0.03, 0.24)
+
+
+def horn_train_blast():
+    """The same, on a locomotive's."""
+    t = time(1.7)
+    return horn_train()[:len(t)] * fade(t, 0.05, 0.4)
+
+
 def horn_aooga():
     """A motor winds up, and down again."""
     t = time(1.35)
@@ -142,6 +154,7 @@ def door_pop():
 # How loud each file is, how far off it's heard in blocks, and what the subtitles say; None for nothing.
 SOUNDS = {
     "horn_twin": (0.75, 48, "Car honks"), "horn_air": (0.85, 80, "Air horn blasts"), "horn_train": (0.9, 128, "Train horn blares"),
+    "horn_air_blast": (0.85, 16, "Air horn blasts"), "horn_train_blast": (0.9, 16, "Train horn blares"),
     "horn_aooga": (0.8, 48, "Aooga!"), "horn_musical": (0.75, 56, "Car plays a tune"), "backup_beep": (0.55, 28, "Backing vehicle beeps"),
     "sensor_beep": (0.4, 8, None), "smoke_hiss": (0.5, 24, "Smoke machine hisses"), "bubble_pops": (0.5, 20, "Bubbles pop"),
     "switch_click": (0.6, 10, "Switch clicks"), "switch_beep": (0.4, 10, "Button beeps"), "fuse_blow": (0.85, 20, "Fuse blows"),

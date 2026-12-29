@@ -493,14 +493,14 @@ def lid(m, f, mat=None, bone="body", cut=None, name="hood"):
     a, c = -f.len + f.join, -0.5
     zs = [a + (c - a) * i / n for i in range(n + 1)]
     m.loft(bone, [(z, D.line(s, z, deck=f.deck(z))[1]) for z in zs], [None] * 4 + [mat or M.paint], cut, name=name, out=(0, 1, 0))
-    e = s.W - (1.0 if s.id == "l" else 1.3)
+    e = s.W - (1.0 if s.tall else 1.3)
     m.loft("trim", [(z, [(e - 0.4, f.deck(z) - 0.35), (0, f.deck(z) - 0.05)]) for z in zs], M.flat((58, 60, 65), 0.10, edged=False), cut, name="hood_under", out=(0, -1, 0))
     return a, c, e
 
 
 def hood_y(f, z, x=0.0):
     e = f.size.W - 1.3
-    return f.deck(z) + (0.2 if f.size.id == "l" else 0.35) * (1 - abs(x) / e)
+    return f.deck(z) + (0.2 if f.size.tall else 0.35) * (1 - abs(x) / e)
 
 
 def creases(m, f, x0=0.55, x1=0.45):
@@ -629,7 +629,7 @@ def side(m, f, cut=True, mat=None, step=12.0):
     zs = [z0, -f.axle - f.R, -f.axle + f.R, 0.0]
     b = Body(m, [D.line(s, z, deck=f.deck(z)) for z in sorted({round(z, 2) for z in zs if z0 - 1e-6 <= z <= 0})], [(wheel_y(f), -f.axle, f.R)] if cut else ())
     b.skin(bands=(0, 1, 2, 3), step=step)
-    P.well(m, s.W - 5.4, s.W - 0.3, wheel_y(f), -f.axle, f.R + 0.1)
+    P.well(m, s.W - 5.4, s.W - 0.3, wheel_y(f), -f.axle, f.R + 0.1, low=s.sill + 0.4 if s.heavy else None)
     # the inner fender's top edge, that the hood closes on
     return b
 
@@ -774,7 +774,7 @@ def cycle(m, z, r, y, track, tread, mat=None):
 def fenders_cycle(m, f):
     """No sides at all: just a guard over each wheel, and the engine in the open."""
     s = f.size
-    cycle(m, -f.axle, 5 if s.id != "l" else 6.6, wheel_y(f), s.track, s.tread)
+    cycle(m, -f.axle, 5 if not s.tall else s.r + 0.6, wheel_y(f), s.track, s.tread)
     z0 = -f.len + f.join
     for q in (-1, 1):  # a slim rail for the hood to rest on
         m.rod("trim", (q * (s.W - 1.5), f.deck(z0) - 0.5, z0), (q * (s.W - 1.5), s.belt - 0.5, 0), 0.35, M.chrome, "hood_rail", square=False)

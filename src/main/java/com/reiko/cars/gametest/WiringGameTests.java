@@ -231,7 +231,7 @@ public final class WiringGameTests {
             act(player, car, WiringPayload.FUSE, 0, 30);
             check(helper, car.wiring().circuit(0).isLive() && player.getInventory().countItem(ModItems.FUSE.get()) == 1, "a new one, bigger");
             check(helper, until(car, () -> !car.wiring().circuit(0).isLive()) == 10_000 && car.isPowered(Device.HORN), "and thirty through a thirty is fine, on heavy wire");
-            check(helper, earned(player, "all_aboard"), "choo choo");
+            check(helper, earned(player, "next_town_over"), "choo choo");
 
             // Breakers trip, and are reset for nothing.
             CustomCar other = wired(helper, CarType.MIDSIZE_FRAME, "fuse_relay", "switches_toggle", "horn_train");
@@ -246,6 +246,31 @@ public final class WiringGameTests {
             check(helper, other.wiring().circuit(0).isLive() && player.getInventory().countItem(ModItems.FUSE.get()) == 1, "and reset");
             car.discard();
             other.discard();
+        });
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    /** Semis and buses have a place for all of it, and what's wired up beats the trumpets on the roof. */
+    @GameTest(template = EMPTY)
+    public static void bigOnesToo(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            for (CarType type : CarType.values()) {
+                if (!type.isHeavyFrame()) {
+                    continue;
+                }
+                CustomCar car = wired(helper, type, "fuse_glass", "switches_toggle", "horn_air", "smoke_fog", "glight_beacon", "opener_motors", "camera_color", "roofext_train_horns");
+                for (PartSlot slot : new PartSlot[] {PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.HORN, PartSlot.SMOKE_MAKER, PartSlot.GADGET_LIGHTS, PartSlot.DOOR_OPENERS, PartSlot.BACKUP_CAMERA}) {
+                    check(helper, car.build().has(slot) && car.layout().pieces.stream().anyMatch(piece -> piece.slot == slot), type + " has nowhere for its " + slot);
+                }
+                car.setOwner(player);
+                player.startRiding(car, true);
+                wire(car, circuit(Source.HORN_BUTTON, 30, true, Device.HORN));
+                car.honk();
+                check(helper, !earned(player, "next_town_over"), "the wired ones sound instead");
+                car.discard();
+            }
         });
         leave(helper, player);
         helper.succeed();

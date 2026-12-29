@@ -77,7 +77,7 @@ class Bogie:
 
 BOGIES = {}
 for _f in D.FRAMES.values():
-    if not _f.single:
+    if not _f.single and not _f.size.heavy:
         BOGIES[_f.id] = _f
 
 

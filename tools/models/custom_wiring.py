@@ -11,6 +11,7 @@ import math
 import numpy as np
 
 import custom_dims as D
+from custom_rigs import LAMPS
 import mats as M
 import parts as P
 
@@ -468,10 +469,12 @@ def places(f):
     out = {"switch_panel": [at(0, under, f.cowl + 4.2)], "fuse_box": [at(s.W * 0.5, under, f.cowl + 3.9)]}
     x, y, z = front(s.W * 0.72, fr.deck(-3.4), -3.4)
     out["horn"] = [at(x, y, z + f.cowl)]
+    if fr.flat:  # no hood to stand them on: up on the roof
+        out["horn"] = [at(s.xr * 0.55, s.roof - 0.1, f.cowl + c.head[0] + (13.4 if c.coach else 9.6))]
     out["horn_inside"] = [at(0, fr.nose - 7.0, f.nose + 2.2)]
     x, y, z = back(0, s.sill, r.len)
-    out["smoke_maker"] = [at(0, y - 0.1, z + f.bulk - 0.2)]
-    out["beacon"] = [at(-s.xr * 0.45, s.roof - 0.1, f.cowl + c.head[0] + 3.4)]
+    out["smoke_maker"] = [at(0, y - 0.1 if not f.rig else s.rail - 2.0, z + f.bulk - 0.2)]  # (under the end of a big rig's frame)
+    out["beacon"] = [at(-s.xr * 0.45, s.roof - 0.1, f.cowl + c.head[0] + (6.4 if c.coach else 3.4))]  # (a bus has a sign there)
     out["searchlight"] = [at(-s.xb - 1.4, s.belt + 1.4, f.cowl + 0.6)]
     out["rock_lights"] = [at(q * (s.W - 1.6), s.sill + 0.05, f.cowl + z, mirrored=q < 0) for z in (1.6, c.len - 2.0) for q in (-1, 1)]
     out["strobes"] = []
@@ -480,9 +483,9 @@ def places(f):
         out["strobes"].append(at(x, y, z + f.cowl - 0.4))
     for q in (-1, 1):
         x, y, z = back(q * s.W * 0.30, r.lo - 1.3, r.len)
-        out["strobes"].append(at(x, y, z + f.bulk + 0.4, turned=True))
-    out["door_openers"] = [at(q * (s.W - 2.5), s.mid - 1.6, f.cowl + D.DOORS[c.id + e].z1 - 1.6, mirrored=q > 0) for e in ("f", "r")[:min(2, len(c.rows))] for q in (-1, 1)]
-    x, y, z = back(0, r.deck - 1.9, r.len)
+        out["strobes"].append(at(x, y if not f.rig else s.rail - 1.2, z + f.bulk + 0.4, turned=True))
+    out["door_openers"] = [at(q * (s.W - 2.5), s.mid - 1.6, f.cowl + D.DOORS[c.id + e].z1 - 1.6, mirrored=q > 0) for e in ("f", "r")[:1 if c.coach else min(2, len(c.rows))] for q in (-1, 1)]
+    x, y, z = back(0, r.deck - 1.9 if not f.rig else LAMPS + (r.hi - r.lo) / 2, r.len)  # (on what a big rig's taillights are on)
     out["backup_camera"] = [at(0, y, z + f.bulk + 0.2, v="cam"), at(0.6, s.belt + 0.3, f.cowl + 3.0, v="screen")]
     return out
 
