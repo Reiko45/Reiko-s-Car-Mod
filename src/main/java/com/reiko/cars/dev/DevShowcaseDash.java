@@ -14,6 +14,7 @@ import com.reiko.cars.client.dash.DashClient;
 import com.reiko.cars.client.dash.Waypoints;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Examples;
 import com.reiko.cars.dash.DashInbox;
 import com.reiko.cars.network.ContactsPayload;
 import com.reiko.cars.network.DashPayload;
@@ -38,7 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Dash screens and car security: ./gradlew runClient -Pshowcase=dash (or dash:cabin, big, tower, drive, phone, cam). */
+/** Dash screens and car security: ./gradlew runClient -Pshowcase=dash (or dash:cabin, big, tower, drive, list, cam, back,
+ * security, cars, bench, guide). */
 final class DevShowcaseDash {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final UUID GWEN = new UUID(1L, 1L);
@@ -204,7 +206,102 @@ final class DevShowcaseDash {
         if (only.isEmpty() || only.contains("security")) {
             t = security(t);
         }
+        if (only.contains("cars")) {
+            t = cars(t);
+        }
+        if (only.contains("bench")) {
+            t = bench(t);
+        }
+        if (only.contains("guide")) {
+            t = guide(t);
+        }
         at(t + 5, mc -> mc.stop());
+    }
+
+    /** The finished ones: side by side by day and in the evening, and what's in front of whoever's driving each. */
+    private static int cars(int t) {
+        List<Examples.Wild> all = List.of(Examples.wired("night_coupe"), Examples.wired("road_tripper"), Examples.wired("first_car"));
+        for (int time : new int[] {5000, 13400}) {
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(50);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, player -> {
+                    player.stopRiding();
+                    player.serverLevel().setDayTime(time);
+                    CARS.forEach(CustomCar::discard);
+                    CARS.clear();
+                    for (int i = 0; i < 3; i++) {
+                        CustomCar car = custom(player.serverLevel(), all.get(i).type(), all.get(i).build(), 4.0 - i * 3.6, i * 0.8, 180.0F + 28.0F);
+                        car.setWiring(all.get(i).wiring());
+                        car.setColor(all.get(i).color());
+                        car.setOwner(player);
+                        CARS.add(car);
+                    }
+                });
+            });
+            at(t + 2, mc -> aim(mc, 0.5, -59.3, 0.5, -2.6, 2.6, -9.6));
+            at(t + 40, mc -> shot(mc, "dash_10_cars_" + time));
+            t += 42;
+        }
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            t = ride(t, 5000, all.get(i).type(), all.get(i).build(), 0.5);
+            at(t, mc -> {
+                DashClient.show(n == 1 ? DashClient.Page.MAP : DashClient.Page.HOME);
+                server(mc, player -> CARS.getFirst().setColor(all.get(n).color()));
+            });
+            at(t + 30, mc -> shot(mc, "dash_11_" + all.get(n).id()));
+            t += 32;
+        }
+        return t;
+    }
+
+    /** The Parts Bench's page of these. */
+    private static int bench(int t) {
+        BlockPos bench = new BlockPos(2, -60, 3);
+        at(t, mc -> server(mc, player -> {
+            CARS.forEach(CustomCar::discard);
+            CARS.clear();
+            player.stopRiding();
+            player.serverLevel().setBlockAndUpdate(bench, ModBlocks.PARTS_BENCH.get().defaultBlockState().setValue(com.reiko.cars.custom.PartsBenchBlock.FACING, net.minecraft.core.Direction.NORTH));
+        }));
+        at(t + 3, mc -> aim(mc, 2.5, -59.2, 3.5, 1.2, 1.0, -2.2));
+        at(t + 16, mc -> {
+            mc.options.hideGui = false;
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        });
+        com.reiko.cars.custom.PartKind.Group[] pages = {com.reiko.cars.custom.PartKind.Group.SECURITY, com.reiko.cars.custom.PartKind.Group.SECURITY, com.reiko.cars.custom.PartKind.Group.WIRING};
+        String[] parts = {"alarm_talking", "dashcam_dual", "screen_tower"};
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            at(t + 24 + i * 12, mc -> {
+                DevShowcase.showPart(mc, parts[n], pages[n], com.reiko.cars.custom.Grade.STOCK);
+                DevShowcase.hover(mc, 4.0, 4.0);
+            });
+            at(t + 34 + i * 12, mc -> shot(mc, "dash_12_bench_" + parts[n]));
+        }
+        at(t + 62, mc -> mc.setScreen(null));
+        return t + 64;
+    }
+
+    /** For the Car Manual's pictures: with -PwindowSize=854x480. */
+    private static int guide(int t) {
+        t = security(t);
+        at(t, mc -> mc.options.fov().set(70));
+        t = ride(t, 5000, CarType.SPORT_FRAME, Examples.wired("night_coupe").build(), 0.5);
+        at(t, mc -> {
+            DashClient.show(DashClient.Page.MAP);
+            GpsClient.navigate(Component.literal("Lakeside Diner"), mc.level.dimension(), new Vec3(74.0, -60.0, -90.0), false, null, 0xFF4CC38A, "LD");
+        });
+        at(t + 40, mc -> shot(mc, "dash_20_cabin"));
+        at(t + 41, mc -> mc.setScreen(new DashBigScreen()));
+        at(t + 60, mc -> shot(mc, "dash_20_map"));
+        at(t + 61, mc -> {
+            mc.setScreen(null);
+            GpsClient.stop();
+        });
+        return cam(t + 62);
     }
 
     /** Following the way there, from the outside and at the wheel. */
@@ -360,11 +457,22 @@ final class DevShowcaseDash {
             });
         });
         at(t + 44, mc -> aim(mc, 0.5, -59.0, 0.0, -2.2, 1.0, -2.6));
-        for (int i = 0; i < 6; i++) {
-            int n = i;
-            at(t + 60 + i * 5, mc -> shot(mc, "security_04_lamp_" + n));
+        lampShot(t + 60, "security_04_lamp");
+        at(t + 100, mc -> aim(mc, 0.5, -59.0, 0.0, -5.2, 1.4, -7.0));
+        lampShot(t + 110, "security_04_lamp_far");
+        return t + 150;
+    }
+
+    /** A picture of the alarm's light when it's lit, whenever that is in the second and a half from {@code t}. */
+    private static void lampShot(int t, String name) {
+        for (int i = 0; i < 30; i++) {
+            at(t + i, mc -> {
+                CustomCar car = mc.level.getEntitiesOfClass(CustomCar.class, new net.minecraft.world.phys.AABB(-40, -70, -60, 40, -40, 60)).getFirst();
+                if ((mc.level.getGameTime() + (car.getId() & 31)) % 30L == 1L) {
+                    shot(mc, name);
+                }
+            });
         }
-        return t + 92;
     }
 
     /** Every page, with something on each. */

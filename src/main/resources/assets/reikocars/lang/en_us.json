@@ -7226,5 +7226,6 @@
   "dash.reikocars.camera.kept": "Kept: %s",
   "hud.reikocars.dash_screen": "[%s] Dash screen",
   "hud.reikocars.dash_screen_touch": "[%s] Tap the screen   [%s] Make it bigger",
-  "dash.reikocars.map.turn_around": "Turn around when you can"
+  "dash.reikocars.map.turn_around": "Turn around when you can",
+  "jei.reikocars.about.lock_picks": "Opens a locked car without its key, once you've set each of its pins: raise one until it gives, and let go there. It always works on your own cars. Whether it works on other people's is up to the server."
 }

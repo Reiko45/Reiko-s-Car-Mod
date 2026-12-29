@@ -1575,12 +1575,18 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return security.fobRange();
     }
 
-    /** With an immobilizer that asks for one, it wants its key whatever the server says: a hidden switch lets those who know about it start it, but a chip doesn't. */
+    /**
+     * With an immobilizer that asks for one, it wants its key whatever the server says: a hidden switch lets those who know about it start it, but
+     * a chip doesn't, once there's been a key cut for it.
+     */
     @Override
     protected boolean startsWithout(net.minecraft.world.entity.player.Player driver) {
         int immobilizer = security.kind(PartSlot.IMMOBILIZER);
-        return super.startsWithout(driver) && (owner() == null || immobilizer != com.reiko.cars.security.CarSecurity.CHIP
-                && (immobilizer != com.reiko.cars.security.CarSecurity.KILL_SWITCH || holdsKeyFor(driver)));
+        return super.startsWithout(driver) && (owner() == null || switch (immobilizer) {
+            case com.reiko.cars.security.CarSecurity.CHIP -> lockCode() == 0L && holdsKeyFor(driver);
+            case com.reiko.cars.security.CarSecurity.KILL_SWITCH -> holdsKeyFor(driver);
+            default -> true;
+        });
     }
 
     // ---- on a dyno ----

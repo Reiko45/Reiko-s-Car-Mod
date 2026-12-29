@@ -275,7 +275,7 @@ final class DevShowcaseWiring {
     }
 
     private static int examples(int t, long time, double apart, int thrown) {
-        List<Examples.Wild> all = Examples.wired();
+        List<Examples.Wild> all = Examples.wired().subList(0, 3); // (the rest are DevShowcaseDash's)
         t = row(t, time, all.stream().map(Examples.Wild::type).toArray(CarType[]::new), all.stream().map(Examples.Wild::build).toArray(Build[]::new), apart, thrown);
         at(t, mc -> server(mc, player -> {
             for (int i = 0; i < all.size(); i++) {

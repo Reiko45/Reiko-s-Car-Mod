@@ -120,7 +120,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         for (ItemLike thing : List.of(ModItems.WIRE_BRUSH, ModItems.SCRAP_METAL, ModBlocks.CRUSHED_CAR, ModBlocks.SCRAP_HEAP, ModBlocks.LATHE,
                 ModBlocks.MILLING_MACHINE, ModBlocks.PAINT_BOOTH, ModBlocks.BOOTH_FLOOR, ModItems.SPRAY_GUN, ModItems.BADGE, ModItems.CAR_WRAP,
                 ModItems.ANGLE_GRINDER, ModItems.WELDER, ModItems.WELDING_ROD, ModItems.WELDING_MASK, ModItems.BODY_SECTION, ModItems.WIRE, ModItems.HEAVY_WIRE,
-                ModItems.FUSE, ModItems.WIRE_STRIPPERS,
+                ModItems.FUSE, ModItems.WIRE_STRIPPERS, ModItems.LOCK_PICKS,
                 ModItems.BODY_HAMMER, ModItems.BODY_FILLER, ModItems.SANDING_BLOCK, ModItems.TOUCH_UP_PAINT, ModBlocks.SEWING_MACHINE, ModItems.UPHOLSTERY,
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL)) {
             ItemStack stack = new ItemStack(thing);

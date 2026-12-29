@@ -180,6 +180,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WIRE.get());
                 output.accept(ModItems.HEAVY_WIRE.get());
                 output.accept(ModItems.FUSE.get());
+                output.accept(ModItems.LOCK_PICKS.get());
                 output.accept(ModItems.CAR_WRENCH.get());
                 output.accept(ModItems.BLUEPRINT.get());
                 output.accept(ModItems.BADGE.get());

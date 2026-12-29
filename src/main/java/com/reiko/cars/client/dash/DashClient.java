@@ -417,14 +417,14 @@ public final class DashClient {
             return;
         }
         Layout.Piece screen = of.build().has(PartSlot.DASH_SCREEN) && of.dash().isOn() ? ScreenFace.piece(of, PartSlot.DASH_SCREEN) : null;
-        Layout.Piece alarm = AlarmLamp.isLit(of, partialTick) ? ScreenFace.piece(of, PartSlot.ALARM) : null;
+        Layout.Piece alarm = AlarmLamp.isLit(of, partialTick) ? AlarmLamp.piece(of) : null;
         if (screen == null && alarm == null) {
             return;
         }
         pose.pushPose();
         PanelView.toLayout(of, partialTick, pose);
         if (alarm != null) {
-            AlarmLamp.draw(of, alarm, pose.last(), buffers);
+            AlarmLamp.draw(of, alarm, pose.last(), buffers, distance);
         }
         if (screen != null) {
             float[][] corners = ScreenFace.of(of.build().part(PartSlot.DASH_SCREEN)).corners(of.layout(), screen);

@@ -1,7 +1,7 @@
 """Custom cars' alarms, immobilizers, remote starters and locks, the screen on their dash, and dashcams.
 
 What moves on them isn't here: the game draws what's on a screen, at the places SCREEN below gives (the same as those in
-com.reiko.cars.dash.ScreenFace), and an alarm's red light (client/security/SecurityLights.java).
+com.reiko.cars.dash.ScreenFace), and an alarm's red light (client/dash/AlarmLamp.java).
 
 A screen's zero is the front edge of the top of the dashboard, a little to the driver's side of the middle; it leans back TILT degrees
 about that. An alarm's made twice: "led" is the light on top of the dash, for people to see through the windshield, and "box" is what's
@@ -207,7 +207,7 @@ def places(f):
     wheel = min(s.seat + 6.2, s.belt + 0.6)
     x = D.seat_x(s)
     return {
-        "alarm": [at(-s.W * 0.80, s.belt + 0.3, f.cowl + 1.4, v="led"), at(-s.W * 0.80, under - 0.1, f.cowl + 2.6, v="box")],
+        "alarm": [at(-s.W * 0.70, s.belt + 0.3, f.cowl + 1.6, v="led"), at(-s.W * 0.80, under - 0.1, f.cowl + 2.6, v="box")],
         "immobilizer": [at(-x + 1.5, wheel - 1.7, f.cowl + max(6.0, c.rows[0] - 6.0) - 2.6)],
         "remote_start": [at(s.W * 0.20, under - 0.1, f.cowl + 1.9)],
         "door_locks": [at(q * (s.W - 1.5), s.mid + 0.6, f.cowl + D.DOORS[c.id + "f"].z1 - 1.8, mirrored=q > 0) for q in (-1, 1)],
