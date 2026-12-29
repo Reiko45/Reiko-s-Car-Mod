@@ -117,6 +117,8 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PARTS_BENCH.get());
                 output.accept(ModItems.ENGINE_STAND.get());
+                output.accept(ModItems.CAR_LIFT.get());
+                output.accept(ModItems.ENGINE_HOIST.get());
                 output.accept(ModItems.DYNO.get());
                 output.accept(ModItems.DYNO_ROLLERS.get());
                 output.accept(ModItems.LATHE.get());

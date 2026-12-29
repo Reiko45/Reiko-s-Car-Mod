@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "B": {
+      "tag": "c:dyes/blue"
+    }
+  },
+  "pattern": [
+    "IBI",
+    "PGP",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:car_lift"
+  }
+}

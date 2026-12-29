@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/car_lift_far",
+    "particle": "reikocars:block/car_lift_far"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -1.81,
+        -2.74,
+        0.0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.3,
+        1.2
+      ],
+      "scale": [
+        0.098,
+        0.098,
+        0.098
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -3.9,
+        2.75
+      ],
+      "scale": [
+        0.225,
+        0.225,
+        0.225
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        1.27,
+        0.61,
+        -2.14
+      ],
+      "scale": [
+        0.148,
+        0.148,
+        0.148
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        1.36,
+        -2.73,
+        1.36
+      ],
+      "scale": [
+        0.158,
+        0.158,
+        0.158
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -1.36,
+        -2.73,
+        -1.36
+      ],
+      "scale": [
+        0.158,
+        0.158,
+        0.158
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/car_lift_far.obj",
+  "render_type": "minecraft:cutout"
+}

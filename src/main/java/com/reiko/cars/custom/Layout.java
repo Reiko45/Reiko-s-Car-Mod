@@ -444,6 +444,17 @@ public final class Layout {
         return new float[] {frame.neck[0] + frontBody, frame.neck[1]};
     }
 
+    /** Where an engine stands on it: x, y, z, and 1 if its front's to the back of the car; or null if it has no such place. */
+    @Nullable
+    public float[] engineMount() {
+        List<Place> places = frame == null ? List.of() : frame.places("engine");
+        if (places.isEmpty()) {
+            return null;
+        }
+        Place at = places.getFirst();
+        return new float[] {at.x(), at.y() + rise(at.z()), at.z(), at.turned() ? 1.0F : 0.0F};
+    }
+
     /** Where a point of {@code piece}'s own is on the car: x, y, z. */
     public float[] point(Piece piece, float x, float y, float z) {
         float[] out = new float[3];

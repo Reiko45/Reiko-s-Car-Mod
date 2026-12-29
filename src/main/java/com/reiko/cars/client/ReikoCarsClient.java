@@ -118,6 +118,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         modBus.addListener(ReikoCarsClient::registerItemProperties);
         modBus.addListener(com.reiko.cars.client.machining.MachineRenderer::registerModels);
+        modBus.addListener(com.reiko.cars.client.lift.CarLiftRenderer::registerModels);
+        modBus.addListener(com.reiko.cars.client.hoist.EngineHoistRenderer::registerModels);
         modBus.addListener(ReikoCarsClient::registerItemDecorations);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.CustomCarIcons::beforeFrame);
         NeoForge.EVENT_BUS.addListener(HandTools::onUse);
@@ -236,6 +238,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TOLL_GATE.get(), TollGateRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SPEED_SIGN.get(), SpeedSignRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TRAFFIC_CONE.get(), TrafficConeRenderer::new);
@@ -245,6 +248,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.BUS_STOP.get(), BusStopRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.GARAGE_DOOR.get(), GarageDoorRenderer::new);
         event.registerEntityRenderer(ModEntities.BENCH_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.ENGINE_HOIST.get(), com.reiko.cars.client.hoist.EngineHoistRenderer::new);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {

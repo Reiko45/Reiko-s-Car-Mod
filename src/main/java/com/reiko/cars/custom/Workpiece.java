@@ -99,6 +99,12 @@ public interface Workpiece {
     /** Its own middle. */
     Vec3 middle();
 
+    /** Why an engine can't be swung in or out of it right now, whatever's bolted to what; or null if it can: a hood that's shut. */
+    @Nullable
+    default Component closed() {
+        return null;
+    }
+
     /** Told on the server when somebody puts some work into it (taking things off it doesn't count). */
     default void claim(Player player) {
     }

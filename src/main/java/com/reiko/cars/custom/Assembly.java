@@ -141,6 +141,13 @@ public final class Assembly {
         return null;
     }
 
+    /** Why {@code slot} can't be got at, or null if it can. */
+    @Nullable
+    public static Component reachable(FrameKind frame, Build build, PartSlot slot) {
+        PartSlot way = inTheWay(frame, build, slot);
+        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
+    }
+
     /** How far (in pixels) the engine and what's on top of it stick up through {@code hood}; 0 or less if it shuts. */
     static float tooTall(FrameKind frame, Build build, CustomPart hood) {
         CustomPart engine = build.part(PartSlot.ENGINE);
@@ -162,8 +169,7 @@ public final class Assembly {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
             }
         }
-        PartSlot way = inTheWay(frame, build, slot);
-        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
+        return reachable(frame, build, slot);
     }
 
     /**

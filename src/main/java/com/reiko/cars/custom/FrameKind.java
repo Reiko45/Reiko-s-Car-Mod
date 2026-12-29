@@ -33,8 +33,14 @@ public final class FrameKind {
 
     private static final Map<CarType, FrameKind> ALL = new EnumMap<>(CarType.class);
     private static final Map<String, EngineSize> ENGINES = new HashMap<>();
+    /** What an engine hangs from on an Engine Hoist: nowhere for anything but the engine, and what's bolted to it. */
+    public static final FrameKind HOIST;
 
     public final CarType type;
+    /** Tells it from every other one: a type's own frame has its type's number. */
+    public final int number;
+    /** Whether it only has places for what's in its file: there's no frame there to build a whole car on. */
+    public final boolean bare;
     /** Whether it's a motorcycle's. Those take no parts made for cars, and the other way round. */
     public final boolean bike;
     /** How big an engine it has room for: 1 to 4. */
@@ -81,17 +87,22 @@ public final class FrameKind {
         JsonObject json = CustomParts.json("frames").getAsJsonObject();
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
-                ALL.put(type, new FrameKind(type, json.getAsJsonObject("frames").getAsJsonObject(type.id())));
+                ALL.put(type, new FrameKind(type, type.ordinal(), false, json.getAsJsonObject("frames").getAsJsonObject(type.id())));
             }
         }
         json.getAsJsonObject("engines").entrySet().forEach(entry -> {
             float[] n = floats(entry.getValue());
             ENGINES.put(entry.getKey(), new EngineSize(n[0], n[1], n[2], n[3]));
         });
+        HOIST = new FrameKind(CarType.MIDSIZE_FRAME, 1000, true, com.google.gson.JsonParser.parseString("""
+                {"bay": 9, "wheels": [5, 5], "nose": -10, "tail": 10, "axles": [-10, 10], "width": 10, "belt": 20, "roof": 20, "floor": 0, "hood": [20, 20, 1],
+                 "seats": [], "tips": {}, "places": {"engine": [["", 0, 0, 0, 0, 0]], "transmission": [["", 0, 0, 0, 0, 0]]}}""").getAsJsonObject());
     }
 
-    private FrameKind(CarType type, JsonObject json) {
+    private FrameKind(CarType type, int number, boolean bare, JsonObject json) {
         this.type = type;
+        this.number = number;
+        this.bare = bare;
         this.bike = type.isBike();
         this.bay = json.get("bay").getAsInt();
         this.lift = number(json, "lift", 0.0F);
@@ -173,7 +184,7 @@ public final class FrameKind {
         return kind;
     }
 
-    static EngineSize engine(CustomPart engine) {
+    public static EngineSize engine(CustomPart engine) {
         return ENGINES.get(engine.id());
     }
 
@@ -193,6 +204,12 @@ public final class FrameKind {
      * an engine or on a trailer doesn't go on a frame.
      */
     public boolean has(PartSlot slot) {
+        if (bare) {
+            return !slot.isInside() && switch (slot) {
+                case INTAKE, BOOST, IGNITION, ALTERNATOR -> !places("engine").isEmpty();
+                default -> !places(slot.id()).isEmpty();
+            };
+        }
         if (bike) {
             return !slot.isInside() && switch (slot) {
                 // (Where these go depends on what's there already.)

@@ -129,13 +129,18 @@ public final class CustomLook {
 
     /** The look of a car on {@code type} with {@code build} on it, its frame as rusty as {@code frameRust} says. */
     public static CustomLook of(CarType type, Build build, int frameRust) {
+        return of(FrameKind.of(type), build, frameRust);
+    }
+
+    /** The look of whatever {@code frame} is, with {@code build} on it. */
+    public static CustomLook of(FrameKind frame, Build build, int frameRust) {
         // (Two frames can have equal builds: a look is only right for its own.)
         CustomLook look = OF.get(build);
-        if (look == null || look.gone || look.layout.frame == null || look.layout.frame.type != type || look.frameRust != frameRust) {
+        if (look == null || look.gone || look.layout.frame != frame || look.frameRust != frameRust) {
             List<Integer> key = new ArrayList<>();
-            key.add(type.ordinal() << 2 | frameRust);
+            key.add(frame.number << 2 | frameRust);
             add(key, build);
-            look = made(key, () -> Layout.of(FrameKind.of(type), build), frameRust);
+            look = made(key, () -> Layout.of(frame, build), frameRust);
             OF.put(build, look);
         }
         look.lastUsed = Util.getMillis();

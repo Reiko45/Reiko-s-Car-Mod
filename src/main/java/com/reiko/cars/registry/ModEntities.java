@@ -48,6 +48,14 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build(ReikoCars.id("bench_seat").toString()));
 
+    /** A crane on casters, for swinging engines in and out of cars. */
+    public static final Supplier<EntityType<com.reiko.cars.hoist.EngineHoist>> ENGINE_HOIST = ENTITIES.register("engine_hoist",
+            () -> EntityType.Builder.<com.reiko.cars.hoist.EngineHoist>of(com.reiko.cars.hoist.EngineHoist::new, MobCategory.MISC)
+                    .sized(0.95F, 1.9F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build(ReikoCars.id("engine_hoist").toString()));
+
     private ModEntities() {
     }
 

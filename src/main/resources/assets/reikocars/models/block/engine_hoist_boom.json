@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/engine_hoist_boom",
+    "particle": "reikocars:block/engine_hoist_boom"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -6.19,
+        8.94,
+        0.0
+      ],
+      "scale": [
+        0.829,
+        0.829,
+        0.829
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.75,
+        2.21
+      ],
+      "scale": [
+        0.207,
+        0.207,
+        0.207
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.0,
+        5.05
+      ],
+      "scale": [
+        0.472,
+        0.472,
+        0.472
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        2.34,
+        0.91,
+        3.14
+      ],
+      "scale": [
+        0.31,
+        0.31,
+        0.31
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        2.5,
+        2.8,
+        2.5
+      ],
+      "scale": [
+        0.331,
+        0.331,
+        0.331
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -2.5,
+        2.8,
+        -2.5
+      ],
+      "scale": [
+        0.331,
+        0.331,
+        0.331
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/engine_hoist_boom.obj",
+  "render_type": "minecraft:cutout"
+}

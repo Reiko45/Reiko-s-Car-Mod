@@ -814,8 +814,13 @@ public final class CustomCar extends CarEntity implements Workpiece {
     }
 
     @Override
+    public Workpiece workpiece() {
+        return this;
+    }
+
+    @Override
     protected boolean isHeld() {
-        return isOnDyno();
+        return isOnDyno() || super.isHeld();
     }
 
     @Override
