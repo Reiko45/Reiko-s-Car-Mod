@@ -120,6 +120,8 @@ public final class Layout {
     /** A motorcycle that's still in bits, and would fall over without something under it. */
     private final boolean inBits;
     private float lies = -1.0F;
+    /** What opens on it: see {@link #leaf}. */
+    private final Leaves leaves;
 
     private Layout(FrameKind frame, Build build) {
         this.frame = frame;
@@ -151,6 +153,7 @@ public final class Layout {
             pieces.addAll(pieces(slot, build.get(slot)));
         }
         this.pieces = List.copyOf(pieces);
+        this.leaves = new Leaves(this);
     }
 
     private Layout(Fitted engine) {
@@ -167,6 +170,7 @@ public final class Layout {
             pieces.addAll(pieces(slot, build.get(slot)));
         }
         this.pieces = List.copyOf(pieces);
+        this.leaves = new Leaves(this);
     }
 
     private Layout(TrailerFrame trailer, Build build) {
@@ -185,6 +189,7 @@ public final class Layout {
             pieces.addAll(pieces(slot, build.get(slot)));
         }
         this.pieces = List.copyOf(pieces);
+        this.leaves = new Leaves(this);
     }
 
     private static final Place NOWHERE = new Place("one", 0.0F, 0.0F, 0.0F, false, false);
@@ -299,6 +304,14 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, -rise(place.z()), 0));
                 }
             }
+            // On the front edge (or whichever) of every door there is, and made for that.
+            case DOOR_HINGES -> {
+                for (PartSlot door : PartSlot.DOORS) {
+                    if (build.has(door)) {
+                        all(out, slot, fitted, part.id(), door.id(), Rides.BODY);
+                    }
+                }
+            }
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
         }
         return out;
@@ -406,6 +419,28 @@ public final class Layout {
         int wheel = slot == null ? -1 : slot.corner();
         return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
+    }
+
+    /** What {@code piece}'s face {@code face} opens with (a door, a top's fold, a headlight that pops up), or null if it's part of the car itself. */
+    @Nullable
+    public Leaf leaf(Piece piece, int face) {
+        return leaves.of(piece, face);
+    }
+
+    /** Whether any of {@code piece} opens. */
+    boolean opens(Piece piece) {
+        return leaves.opens(piece);
+    }
+
+    /** Whether its top folds away, or goes over the back: its doors' windows go down with it, and nothing else that's only there under a roof is. */
+    public boolean folds() {
+        CustomPart roof = frame == null || frame.bike ? null : build.part(PartSlot.ROOF);
+        return roof != null && roof.isConvertible();
+    }
+
+    /** Whether {@code piece}'s face {@code face} isn't there at all on this car: a window frame, or a rear pillar, with no roof over it. */
+    public boolean hides(Piece piece, int face) {
+        return !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
     }
 
     /** Works out where corner {@code corner} of {@code piece}'s face {@code face} is, into {@code out}. */

@@ -14,6 +14,7 @@ import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
@@ -22,7 +23,10 @@ import com.reiko.cars.custom.Stance;
 import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.paint.Paint;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.client.renderer.LightTexture;
@@ -93,6 +97,13 @@ final class CustomCarModel extends CarModel {
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
     private Moves moves = Moves.STILL;
+    /** What's on something that opens, as {@link #body} is: a door, a top's folds, headlights that pop up. */
+    private final Map<Leaf, Faces[][]> leaves = new LinkedHashMap<>();
+    /** Where each of those is this frame, from where it's made: null in it if it's out of sight. (And whether that's been worked out yet.) */
+    private final Map<Leaf, Matrix4f> open = new IdentityHashMap<>();
+    /** From the model's blocks to the layout's pixels, and back. */
+    private static final Matrix4f TO_PIXELS = new Matrix4f().scale(16.0F).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -1.5F, 0.0F);
+    private static final Matrix4f TO_BLOCKS = TO_PIXELS.invertAffine(new Matrix4f());
 
     /**
      * A piece that moves: what's in {@code slot}, or of a pair of doors, the one on {@code side} (-1 left, 1 right; 0 if there's only
@@ -112,6 +123,11 @@ final class CustomCarModel extends CarModel {
         /** Whether what's in {@code slot} is lit up. */
         default boolean isLit(PartSlot slot) {
             return false;
+        }
+
+        /** How far open {@code what} is, 0 to 1. */
+        default float open(Leaf.Opens what) {
+            return 0.0F;
         }
     }
 
@@ -192,6 +208,13 @@ final class CustomCarModel extends CarModel {
                 faces.trim();
             }
         }
+        for (Faces[][] leaf : leaves.values()) {
+            for (Faces[] pass : leaf) {
+                for (Faces faces : pass) {
+                    faces.trim();
+                }
+            }
+        }
         Arrays.fill(colors, Fitted.PRIMER);
         FrameKind frame = layout.frame;
         if (frame != null) {
@@ -222,7 +245,7 @@ final class CustomCarModel extends CarModel {
         Mover[] moving = new Mover[3];
         float[] held = new float[4];
         for (int i = 0; i < mesh.faces; i++) {
-            if (mesh.isUpper(i) && !layout.covered) {
+            if (layout.hides(piece, i)) {
                 continue;
             }
             int bone = mesh.bone(i);
@@ -237,6 +260,14 @@ final class CustomCarModel extends CarModel {
                 }
                 zero = mover.hinge;
             }
+            Leaf leaf = mover != null || hung || piece.wheel >= 0 ? null : layout.leaf(piece, i);
+            Faces[][] on = leaf == null ? hung ? between : into : leaves.computeIfAbsent(leaf, it -> {
+                Faces[][] faces = new Faces[PASSES][3];
+                for (Faces[] pass : faces) {
+                    Arrays.setAll(pass, k -> new Faces());
+                }
+                return faces;
+            });
             CustomLook.Finish finish = CustomLook.finish(frameRust, piece, bone);
             // (Rusty paintwork's drawn twice: its paint, tinted, and then the rust on it, with the trim.)
             for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
@@ -258,7 +289,7 @@ final class CustomCarModel extends CarModel {
                 } else if (piece.wheel >= 0) {
                     wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
                 } else {
-                    Faces faces = (hung ? between : into)[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
+                    Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
                     if (hung) {
                         faces.hold(held, (piece.rides == Layout.Rides.REAR_AXLE ? 2 : 0) + (face[0] < 0.0F ? 1 : 0));
@@ -366,13 +397,33 @@ final class CustomCarModel extends CarModel {
         this.parked = onStands;
         this.near = distance < 48.0;
         this.driven = null;
-        this.moves = Moves.STILL;
         this.standing = null;
+        move(Moves.STILL);
     }
 
     /** How its moving pieces are. (After {@link #prepare}.) */
     void move(Moves moves) {
         this.moves = moves;
+        open.clear();
+    }
+
+    /** Puts {@code pose} where {@code leaf} is this frame; false if that's out of sight. */
+    private boolean open(Leaf leaf, PoseStack pose) {
+        if (!open.containsKey(leaf)) {
+            Matrix4f at = leaf.pose(moves::open);
+            open.put(leaf, at == null ? null : TO_BLOCKS.mul(at, new Matrix4f()).mul(TO_PIXELS));
+        }
+        Matrix4f at = open.get(leaf);
+        if (at == null) {
+            return false;
+        }
+        pose.mulPose(at);
+        return true;
+    }
+
+    /** Whether lamps on {@code leaf} are out where they can shine. */
+    private boolean shows(Leaf leaf) {
+        return leaf.what != Leaf.Opens.LIGHT_L && leaf.what != Leaf.Opens.LIGHT_R || moves.open(leaf.what) > 0.25F;
     }
 
     /** Draws the moving pieces: their paint, or the rest of them; or only what's lit up of them. */
@@ -504,6 +555,16 @@ final class CustomCarModel extends CarModel {
             if (near) {
                 write(livery.faces[DETAIL], poseStack.last(), consumer, light, overlay, -1);
             }
+            livery.leaves.forEach((leaf, faces) -> {
+                poseStack.pushPose();
+                if (open(leaf, poseStack)) {
+                    write(faces[ALWAYS], poseStack.last(), consumer, light, overlay, -1);
+                    if (near) {
+                        write(faces[DETAIL], poseStack.last(), consumer, light, overlay, -1);
+                    }
+                }
+                poseStack.popPose();
+            });
             if (fork != null) {
                 poseStack.pushPose();
                 turn(poseStack);
@@ -623,6 +684,16 @@ final class CustomCarModel extends CarModel {
     /** Draws what doesn't roll, as much of it as can be seen from here; {@code colors} has each face's color, for any list of them. */
     private void pass(int bone, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Function<Faces, IntUnaryOperator> colors) {
         pass(body[bone], poseStack, consumer, light, overlay, colors);
+        for (Map.Entry<Leaf, Faces[][]> leaf : leaves.entrySet()) {
+            Faces[] on = leaf.getValue()[bone];
+            if (on[ALWAYS].count + on[DETAIL].count + on[BURIED].count > 0 && (bone != PartMesh.LIGHTS || shows(leaf.getKey()))) {
+                poseStack.pushPose();
+                if (open(leaf.getKey(), poseStack)) {
+                    pass(on, poseStack, consumer, light, overlay, colors);
+                }
+                poseStack.popPose();
+            }
+        }
         for (int how = ALWAYS; how <= BURIED; how++) {
             if (isSeen(how)) {
                 Faces hung = between[bone][how];

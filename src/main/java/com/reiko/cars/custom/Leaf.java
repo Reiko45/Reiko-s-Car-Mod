@@ -1,0 +1,91 @@
+package com.reiko.cars.custom;
+
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+
+/**
+ * A piece of a car that opens: a door, a headlight that pops up, one fold of a convertible's top, a wing that rises. Everything on
+ * it moves with it, paint, glass, lamps and livery (which faces those are is for {@link Leaves} to say), and one leaf can be on another
+ * and go where that goes.
+ */
+public final class Leaf {
+    /** What there is on a car to open. Each opens by itself, and may have several leaves that move with it. */
+    public enum Opens {
+        DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR,
+        /** A convertible's top: 0 with it up, 1 folded away. Its windows are down by the time it's moving. */
+        TOP,
+        /** Headlights that hide: 0 down in the nose, 1 up. */
+        LIGHT_L, LIGHT_R,
+        /** An active wing: 0 down on the trunk, 1 up; and how far it's stood on end to brake. */
+        WING, FLAP;
+
+        public static final Opens[] ALL = values();
+
+        /** The door in {@code slot}, or null if it isn't one. */
+        @Nullable
+        public static Opens door(@Nullable PartSlot slot) {
+            return slot == null || slot.kind != PartKind.DOOR ? null : ALL[slot.ordinal() - PartSlot.DOOR_FL.ordinal()];
+        }
+
+        public boolean isDoor() {
+            return ordinal() <= DOOR_RR.ordinal();
+        }
+    }
+
+    /** How far open each of them is, 0 to 1. */
+    public interface Openings {
+        Openings SHUT = what -> 0.0F;
+
+        float of(Opens what);
+    }
+
+    /**
+     * How it gets from shut to open: puts how it is {@code open} of the way there into {@code pose}, in the layout's pixels (x to the
+     * car's right, y up, z to its back). {@code pose} is as it is when it's shut to begin with.
+     */
+    public interface Motion {
+        void move(float open, Matrix4f pose);
+    }
+
+    public final Opens what;
+    /** What it's on, or null for the body. */
+    @Nullable
+    public final Leaf on;
+    /** Whether it's out of sight altogether once it's all the way open. */
+    private final boolean goes;
+    private final Motion motion;
+
+    public Leaf(Opens what, @Nullable Leaf on, boolean goes, Motion motion) {
+        this.what = what;
+        this.on = on;
+        this.goes = goes;
+        this.motion = motion;
+    }
+
+    /** Where it is, from where it's made, in the layout's pixels; null if it can't be seen. */
+    @Nullable
+    public Matrix4f pose(Openings openings) {
+        float open = openings.of(what);
+        if (goes && open >= 1.0F) {
+            return null;
+        }
+        Matrix4f pose = on == null ? new Matrix4f() : on.pose(openings);
+        if (pose != null) {
+            motion.move(open, pose);
+        }
+        return pose;
+    }
+
+    /** From 0 to 1 as {@code open} goes from {@code a} to {@code b}, setting off and stopping gently. */
+    public static float ease(float open, float a, float b) {
+        float t = Math.clamp((open - a) / (b - a), 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    /** Turns {@code pose} about a line through {@code at}, the way x, y and z say, by {@code degrees}. */
+    public static void turn(Matrix4f pose, float[] at, float degrees, float x, float y, float z) {
+        if (degrees != 0.0F) {
+            pose.translate(at[0], at[1], at[2]).rotate((float) Math.toRadians(degrees), x, y, z).translate(-at[0], -at[1], -at[2]);
+        }
+    }
+}

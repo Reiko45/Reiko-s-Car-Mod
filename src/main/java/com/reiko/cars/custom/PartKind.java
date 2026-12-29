@@ -80,7 +80,9 @@ public enum PartKind {
     WINCH(Group.ADDONS, 4, true),
     PLOW(Group.ADDONS, 4, false),
     TOW_GEAR(Group.ADDONS, 4, false),
-    LIGHT_BAR(Group.ADDONS, 2, false);
+    LIGHT_BAR(Group.ADDONS, 2, false),
+    /** What makes a car's doors open some other way. */
+    DOOR_HINGES(Group.EXTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {

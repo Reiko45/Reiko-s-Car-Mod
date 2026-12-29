@@ -15,6 +15,7 @@ import com.reiko.cars.custom.EngineStandBlockEntity;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartPicker;
@@ -412,13 +413,15 @@ public final class HandTools {
         float size = (float) spot.pixel();
         float[] at = new float[3];
         float raised = piece.slot == null ? 0.0F : car.raised(piece.slot);
+        PartPicker.Poses poses = new PartPicker.Poses(car.openings());
         // Where the model's zero is, and which way it goes from there along each of its axes.
         Vector3f zero = spot.toWorld(at).subtract(eye).toVector3f();
         Vector3f x = spot.turned(1.0, 0.0, 0.0).toVector3f();
         Vector3f y = spot.turned(0.0, 1.0, 0.0).toVector3f();
         Vector3f z = spot.turned(0.0, 0.0, 1.0).toVector3f();
         for (int face = 0; face < mesh.faces; face++) {
-            if (mesh.isUpper(face) && !layout.covered) {
+            Leaf leaf = layout.leaf(piece, face);
+            if (layout.hides(piece, face) || leaf != null && !poses.isSeen(leaf)) {
                 continue;
             }
             float nx = piece.normalX(face);
@@ -426,6 +429,9 @@ public final class HandTools {
             float nz = piece.normalZ(face);
             for (int i = 0; i < 4; i++) {
                 layout.corner(piece, face, i, at);
+                if (leaf != null) {
+                    poses.move(leaf, at);
+                }
                 float ax = at[0] * size;
                 float ay = (mesh.moves(face) ? at[1] + raised : at[1]) * size;
                 float az = at[2] * size;

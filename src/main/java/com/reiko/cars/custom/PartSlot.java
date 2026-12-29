@@ -108,7 +108,9 @@ public enum PartSlot {
     WINCH(PartKind.WINCH, false),
     PLOW(PartKind.PLOW, false),
     TOW_GEAR(PartKind.TOW_GEAR, false),
-    LIGHT_BAR(PartKind.LIGHT_BAR, false);
+    LIGHT_BAR(PartKind.LIGHT_BAR, false),
+    /** What a car's doors turn on, all of them: with none, they open the way doors do. */
+    DOOR_HINGES(PartKind.DOOR_HINGES, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);

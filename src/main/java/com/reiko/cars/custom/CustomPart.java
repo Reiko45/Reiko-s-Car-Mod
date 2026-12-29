@@ -69,7 +69,12 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** A roof that leaves the car open over the seats: what's drawn only under a roof goes. */
     public boolean isOpenRoof() {
-        return is("roof_open") || is("roof_targa");
+        return is("roof_open") || is("roof_targa") || isConvertible();
+    }
+
+    /** A roof that folds away, or goes over the back, at the touch of a button: up, the car's as good as closed. */
+    public boolean isConvertible() {
+        return stat("folds") > 0.0F || stat("flips") > 0.0F;
     }
 
     /** A windshield that's too low to hold a closed roof up. */

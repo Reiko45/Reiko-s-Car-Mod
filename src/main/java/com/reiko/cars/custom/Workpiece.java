@@ -27,6 +27,11 @@ public interface Workpiece {
         return 0.0F;
     }
 
+    /** How far open its doors, its top and the rest of what opens on it are. */
+    default Leaf.Openings openings() {
+        return Leaf.Openings.SHUT;
+    }
+
     Level workLevel();
 
     /** Whether it's gone, and there's nothing to work on any more. */
