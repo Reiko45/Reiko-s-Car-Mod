@@ -291,7 +291,7 @@ public final class Torch {
 
     /** How good a weld is that was {@code share} as good as it gets; whoever can't see for the glare makes a worse one. */
     static int quality(float share, boolean masked) {
-        int out = share > 0.85F ? Metalwork.PERFECT : share > 0.68F ? Metalwork.GOOD : share > 0.42F ? Metalwork.FAIR : Metalwork.POOR;
+        int out = share > 0.8F ? Metalwork.PERFECT : share > 0.62F ? Metalwork.GOOD : share > 0.4F ? Metalwork.FAIR : Metalwork.POOR;
         return masked ? out : Math.max(Metalwork.POOR, out - 1);
     }
 

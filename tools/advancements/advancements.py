@@ -70,6 +70,13 @@ ADVANCEMENTS = [
     ('reeled_in', 'some_assembly', 'reikocars:winch_electric', 'Reeled In', 'Winch a car or a trailer in from 8 blocks off', 'winched', 0, 'task', 0),
     ('snow_day', 'some_assembly', 'reikocars:plow_straight', 'Snow Day', 'Plow the snow off a good stretch of road', 'plowed', 0, 'task', 0),
 
+    # Cutting and welding
+    ('chop_shop', 'some_assembly', 'reikocars:angle_grinder', 'Chop Shop', 'Cut the roof off a custom car and weld it back on lower', 'chopped', 0, 'task', 0),
+    ('stretch_goals', 'chop_shop', 'reikocars:body_section', 'Stretch Goals', 'Stretch a custom car by all of 225 centimeters', 'stretched', 36, 'goal', 0),
+    ('cut_and_shut', 'chop_shop', 'reikocars:welder', 'Cut and Shut', 'Weld the front of one car to the back of another', 'two_halves', 0, 'goal', 50),
+    ('stack_of_dimes', 'chop_shop', 'reikocars:welding_mask', 'Stack of Dimes', 'Close a whole cut with nothing but perfect welds', 'perfect_welds', 0, 'goal', 50),
+    ('parting_ways', 'cut_and_shut', 'reikocars:welding_rod', 'Parting Ways', 'Be in a badly welded car when it breaks in two', 'snapped', 0, 'task', 0),
+
     # Paint
     ('fresh_paint', 'tuned_up', 'reikocars:paint_booth', 'Fresh Paint', 'Paint a car at a Paint Booth or with a Spray Gun', 'paint', 0, 'task', 0),
     ('all_that_glitters', 'fresh_paint', 'reikocars:spray_gun', 'All That Glitters', 'Use every special finish: high gloss, matte, metallic, metal flake, candy, '

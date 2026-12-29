@@ -140,11 +140,15 @@ public final class Welding {
         if (form.stretch() > 0) {
             out.add(Component.translatable("custom.reikocars.weld.line.longer", centimeters(form.stretch())));
         }
-        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !work.isOpen()) {
+        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(type), build)) {
             int worst = Math.min(work.isWelded(Seam.ROOF) ? quality(work, Seam.ROOF) : Metalwork.PERFECT, work.isWelded(Seam.MIDDLE) ? quality(work, Seam.MIDDLE) : Metalwork.PERFECT);
             out.add(quality(worst));
         }
         return out;
+    }
+
+    private static boolean isOpen(FrameKind frame, Build build) {
+        return Seams.isOpen(frame.shaped(build.work()), build, Seam.ROOF) || Seams.isOpen(frame.shaped(build.work()), build, Seam.MIDDLE);
     }
 
     /** How many of the bits of the roof's seam are on the front half. */
@@ -241,8 +245,6 @@ public final class Welding {
         long roof = front.build().work().roof() | rear.build().work().roof() << ahead(front.carType()) * 4;
         Build build = front.build().withWork(new Metalwork(form, roof, 0L));
         FrameKind whole = FrameKind.of(front.carType()).shaped(build.work());
-        java.util.List<Integer> cells = java.util.stream.IntStream.range(0, 8).boxed().toList();
-        build = build.withWork(build.work().with(Seam.MIDDLE, cells, Metalwork.CUT));
 
         java.util.Map<PartSlot, ItemStack> moved = new java.util.EnumMap<>(PartSlot.class);
         java.util.List<ItemStack> left = new java.util.ArrayList<>();
@@ -262,6 +264,8 @@ public final class Welding {
                 left.add(Assembly.asItem(rear, slot));
             }
         }
+        // Open all the way round, wherever there's metal.
+        build = build.withWork(build.work().with(Seam.MIDDLE, Seams.indexes(whole, build, Seam.MIDDLE), Metalwork.CUT));
         // It goes together where the front half stands.
         double nose = half.nose - whole.nose;
         Vec3 at = along(front, nose);
@@ -318,7 +322,7 @@ public final class Welding {
         Metalwork work = set(car, car.build().work().smoothed(aim.cell().seam(), aim.cell().index()));
         wear(player, tool);
         int[] ground = work.ground();
-        if (ground[0] == ground[1] && !work.isOpen()) {
+        if (ground[0] == ground[1] && !isOpen(car.frame(), car.build())) {
             say(player, Component.translatable("custom.reikocars.weld.all_flat"));
         }
     }
