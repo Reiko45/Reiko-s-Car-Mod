@@ -198,7 +198,9 @@ public final class CameraView {
     /** Before each frame: takes another, if it's time. */
     public static void beforeFrame(RenderFrameEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (car == null || minecraft.level == null || minecraft.player == null || car.isRemoved() || !car.build().has(PartSlot.BACKUP_CAMERA) || minecraft.isPaused()) {
+        // (On the way out of a world, it's still there for a while, but can't be drawn any more.)
+        if (car == null || minecraft.level == null || minecraft.player == null || minecraft.getConnection() == null
+                || minecraft.getConnection().getLevel() != minecraft.level || car.isRemoved() || !car.build().has(PartSlot.BACKUP_CAMERA) || minecraft.isPaused()) {
             return;
         }
         int sees = sees(car);
