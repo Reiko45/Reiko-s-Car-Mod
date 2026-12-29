@@ -221,7 +221,7 @@ entry('driving', 'controls', 'Controls', 'reikocars:car_key', [
          f'$(br2){K("horn")} horn$(br){K("lock")} lock or unlock$(br){K("hitch")} hitch, load, tow, or a work vehicle\'s job'),
     text(f'{K("siren")} lights and siren (police, ambulance, fire)$(br){K("signal_left")} and {K("signal_right")} turn signals$(br)'
          f'{K("hazards")} hazards$(br){K("radio")} radio$(br){K("gps")} GPS$(br2)'
-         f'{K("wipers")} wipers: tap to set them, hold for the washers$(br){K("climate")} heater and air conditioning$(br2)'
+         f'{K("wipers")} wipers: tap to set them, hold for the washers$(br){K("climate")} heater and air conditioning$(br){K("belt")} seat belt$(br2)'
          'All of these can be changed under Controls, in the Reiko\'s Car Mod section.'),
     image('dashboard', 'The dashboard shows your speed, fuel, the road and any warning lights.'),
     text('$(l)Owning a car:$() whoever puts it down owns it. New cars start locked. A dye paints one. '
@@ -423,10 +423,12 @@ entry('care', 'repair_bench', 'The Repair Bench', 'reikocars:repair_bench', [
 ], sort=1)
 
 entry('care', 'crash_damage', 'Crash Damage', 'reikocars:car_window', [
-    text('A crash shows where it hit: the front crumples, a side caves in, the back gets dented, and the paint scrapes off '
-         'there. The harder the hit, the worse it gets: the glass nearest it $(l)cracks$(), then $(l)shatters$(), and the lamps '
-         'there get smashed.'),
+    text('The metal folds up $(l)where it was hit$(): a post leaves a notch, a wall flattens the whole nose, and a corner takes it all if that\'s what you clip. '
+         'The harder the hit, the deeper. The glass nearest it cracks, then shatters, and the lamps there get smashed.$(br2)Hit another car and $(l)both$() are bent.'),
     image('crash_head_on', 'Head on: the hood crumpled, the windshield in pieces, both headlights out.'),
+    text('A $(l)crack$() starts at the side of the window nearest the hit, and it doesn\'t stop there. It runs on as you drive, faster off the road, and hard landings make it worse. '
+         'Once it\'s all the way across, the next jolt brings the glass down.$(br2)So does a head: see ' + L('care/belts', 'Belts and Airbags') + '.'),
+    image('crash_cracks', 'It started small.'),
     text('It\'s not only looks:$(li)Smashed headlights don\'t light the road; with one left it\'s dimmer$(li)A smashed lamp\'s '
          'turn signal stops blinking$(li)A car bent badly on one side $(4)pulls$() toward it$(li)An engine worn below about a '
          'third smokes from under the hood'),
@@ -437,6 +439,21 @@ entry('care', 'crash_damage', 'Crash Damage', 'reikocars:car_window', [
     craft('car_window', 'car_light'),
     image('crash_night', 'One headlight left, and a smoking engine.'),
 ], sort=2)
+
+entry('care', 'belts', 'Belts and Airbags', 'reikocars:belts_three', [
+    text(f'A hard crash hurts the people in the car. From about 14 mph with nothing on; the faster, the worse.$(br2)Press {K("belt")} to $(l)buckle up$(), and again to undo it. The dashboard reminds '
+         'you, and the car chimes if you drive off without. (Your own settings can do it up for you.) Animals and villagers are always strapped in.'),
+    text('What gets through to you, head on:$(li)$(l)No belt:$() all of it$(li)$(l)Lap belt:$() under half$(li)$(l)Three-point belt:$() a fifth$(li)$(l)Harness:$() a tenth$(br2)With no belt on in the '
+         'front, past about 43 mph, you go $(4)out through the windshield$(). On a motorcycle there\'s nothing to hold you on at all.'),
+    image('crash_belts', 'Three-point belts, across the chest and the lap.'),
+    text('$(l)Airbags$() go off by themselves in a hit over about 20 mph: the front two when it\'s head on, and a curtain down the side windows when it\'s from the side. They help whether or not you\'re belted in, '
+         'and keep you out of the windshield.$(br2)Most newer cars have them. The muscle car and the machines don\'t.'),
+    image('crash_airbag', "The driver's airbag, just after."),
+    text(f'An airbag only goes off $(l)once$(). After that it hangs there limp until somebody packs it away: get out, and right-click the car with an {I("airbag_charge")} for each.'),
+    craft('airbag_charge'),
+    text('$(l)Custom cars$() have a lap belt in every seat, and a harness if the seats are racing or rally ones. For more, fit:$(li)' + I('belts_three') + ', ' + I('belts_tension') + ' or ' + I('belts_harness')
+         + '. The second kind pull tight as you hit$(li)' + I('airbag_driver') + ', ' + I('airbag_front') + ' or ' + I('airbag_curtains') + ', for one, two or all four airbags'),
+], sort=3)
 
 entry('care', 'bodywork', 'Bodywork by Hand', 'reikocars:body_hammer', [
     text(f'You can take a dent out yourself: $(l)hammer$() it, $(l)fill$() it, $(l)sand$() it and $(l)paint$() it. It costs next to nothing, and how it comes out '
@@ -739,6 +756,25 @@ entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
          'part for good, on or off a car, and a car says who made what\'s in it.$(br2)Well-made parts are worth more, so there\'s a living in '
          'making them for other people.'),
     image('machine_signed', 'Somebody\'s best work.'),
+], sort=2)
+
+entry('custom', 'sheet_metal', 'Shaping Panels', 'reikocars:sheet_metal_bench', [
+    text(f'At a {I("sheet_metal_bench")} you make a $(l)hood$() or a set of $(l)fenders$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by hand. Whatever you do to the '
+         'metal shows on your car in the picture beside it, and it fits every frame that takes one.'),
+    craft('sheet_metal_bench'),
+    craft('steel_sheet', 'copper_sheet'),
+    text('Choose a metal:$(li)$(l)Steel$() does as it\'s told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won\'t go as far$(br2)A hood takes four sheets and fenders '
+         'six. Every scoop or fin is one more. The arrows under the picture change which car it\'s shown on, and $(l)Bare$() whether it\'s painted.'),
+    image('sheet_bench', 'A bulge, folds, nostrils and louvers.'),
+    text('Pick a tool, set how high and how wide, and draw along the metal. The needle shows your pace: $(l)keep it in the gold$() and the work comes out even.$(li)$(l)Rollers:$() smooth curves$(li)$(l)Folding brake:$() sharp creases'
+         '$(li)$(l)Bead roller:$() thin ridges$(li)$(l)Snips:$() holes$(li)$(l)Scoop, louvers, fin, rivets:$() drag out where it goes'),
+    text('$(l)Planishing hammer:$() tap along what\'s uneven to smooth it out. It can make bad work decent, but not perfect.$(br2)Right-click any of it to take it out again; what was welded on comes back as a sheet. A finished panel can go '
+         'back on the bench too.'),
+    image('sheet_cars', 'One frame, and some of what can be done to it.'),
+    text('$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders let the wheels stand further out, and it '
+         'turns better$(li)Alloy saves weight'),
+    text('$(l)Sign and finish$() puts your name on it, and your shop\'s. How good it is goes by how even all of it came out, up to what your rank in ' + L('custom/machine_shop', 'the Machine Shop')
+         + ' allows: it\'s the same practice.$(br2)Panels come off bare. Paint them on the car, like any other, or don\'t.'),
 ], sort=2)
 
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [

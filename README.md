@@ -27,7 +27,8 @@ And **custom cars** are built by hand, part by part: put down a bare frame, bolt
 and seats from over 600 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
-practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
+practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
+**hoods and fenders** of your own out of flat sheets. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
@@ -62,6 +63,9 @@ and snowcats, cars with a **hull** and a propeller that drive into the water and
 
 A **Paint Booth** sprays any car in any color, in **chrome**, **matte**, **metallic**, **metal flake**, **candy**, **pearl** or
 **color-shift** paint that turns from one color to another as you walk by.
+
+**Crashes** bend a car just where it hit, and cracks run across the glass. **Buckle up**: with no seat belt on you get hurt, or go out through the
+windshield. Most cars have **airbags**, and custom ones can.
 
 **Junkyards**, old barns and lone wrecks at the roadside turn up as you explore: strip the wrecks for parts, or brush the
 rust off one, find what it's missing and bring it back to life.
@@ -839,7 +843,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 22 frames and 583 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), and 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds).
@@ -928,8 +932,8 @@ diamond gears).
 | Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille, Big Rig Grille, Punched Grille, Shutter Grille, Deuce Grille, Tube Grille, Toothy Grille |
 | Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights, Chrome Pod Headlights, Swept Headlights, Stacked Headlights, Bullet Headlights, Frenched Headlights, Brass Lamps |
 | Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper, Texas Square Bumper, Moose Bumper, Bus Front Bumper, Front Nerf Bars, Bullet Front Bumper, Front Roll Pan |
-| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood, Center-Hinged Hood, Peaked Hood |
-| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders, Skirted Fenders, Bobbed Fenders, Louvered Hood Sides |
+| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood, Center-Hinged Hood, Peaked Hood, Hand-Shaped Hood |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders, Skirted Fenders, Bobbed Fenders, Louvered Hood Sides, Hand-Shaped Fenders |
 | Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens, Bowtie Visor Windshield, Panorama Windshield, Raked V Windshield |
 | Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door, Shaved Door, Cut-Down Door |
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
@@ -946,6 +950,8 @@ diamond gears).
 | Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
 | Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats, Air-Ride Seats, Bus Bench Seats, Coach Seats, Sport Bucket Seats, Rally Bucket Seats, Low-Back Bucket Seats, Bomber Seats, Captain's Chairs |
 | Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke, Rig Steering Wheel, Bus Steering Wheel, Chain Steering Wheel, Banjo Steering Wheel |
+| Seat Belts | Three-Point Seat Belts, Tensioning Seat Belts, Racing Harnesses |
+| Airbags | Driver's Airbag, Front Airbags, Front Airbags and Side Curtains |
 | Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard, Rig Dashboard, Bus Driver's Desk, Engine-Turned Dashboard |
 | Shifters | Floor Shifter, Eight-Ball Shifter, Pistol Grip Shifter, Gated Shifter, Skull Shifter, Column Shifter, Truck Shifter, Short-Throw Shifter, Sword Shifter |
 | Gauges | Triple Gauge Pod, Monster Tach, Under-Dash Gauges, Pillar Pods, LED Display, Nixie Speedometer, Brass Clock and Compass |
@@ -1457,6 +1463,41 @@ for junk ones and engines that come in one piece (their blocks and what goes in 
   parts are in it. Well-made parts are worth more, too. A blueprint copies the parts, but not the workmanship.
 - **One at a time:** only whoever started a blank can go on with it, but anyone can clear a machine that's been left with one on
   it. A blank that comes off in the middle of a step keeps the step as it is.
+
+### The Sheet Metal Bench
+
+Here you make a **hood** or a set of **fenders** that nobody else has, out of flat sheets, by hand. What you do to the metal shows on a car in the
+picture beside it as you work: one of your own standing near, or any frame you like.
+
+1. Craft some **sheets**: steel (iron), copper, or alloy (iron and nether quartz). Right-click the bench, pick the metal and what it'll be, and
+   clamp it down. A hood takes four sheets, a set of fenders six.
+2. Pick a tool, set how high and how wide it works, and draw along the metal. The needle shows your pace: **keep it in the gold** and it comes
+   out even. What's laid on in one go is dragged from corner to corner, and then you stop the needle in the gold.
+3. Do as much as you like, up to 40 pieces of work. **Undo** takes back the last; right-click any of it, with any tool, to take it out again.
+4. Type your shop's name if you have one, and **Sign and finish**. Or take it off as it is, and put it back on the bench another day.
+
+| Tool | What it does |
+| --- | --- |
+| Rollers | Raises the metal in a smooth curve: bulges, flares, or a dip |
+| Folding Brake | Folds it along a sharp crease |
+| Bead Roller | A narrow ridge, or a groove |
+| Snips | Cuts a hole. The engine shows through it |
+| Scoop | Welds one on, facing front or back, squared or rounded. It takes a sheet |
+| Louvers | Presses a row of slots |
+| Fin | Welds one on. It takes a sheet |
+| Rivets | A row of them |
+| Planishing Hammer | Evens out what's lumpy, a tap at a time. It gets bad work to decent, but not to perfect |
+
+- **Both sides** does the same on the other half. On fenders, **Front and back** does all four wheels, and what stands out from the arch pushes the wheels
+  out under it.
+- **The metals:** steel does as it's told. **Copper** goes furthest, but shows every slip of the hand. **Alloy** weighs under half as much, but doesn't
+  stretch as far.
+- **It fits every frame** that takes a hood or fenders, stretched and chopped ones too: the shape is laid over that frame's own lines.
+- **The shape counts:** scoops, louvers and holes cool the engine; scoops, fins and tall shapes catch the wind, and so does rough work; a bulge or a hole
+  over the middle makes room for a tall engine; wide fenders turn better.
+- **How good it is** goes by how even all of it came out, and by your rank: it's the same practice as [the machine shop](#the-machine-shop)'s, with the same grades.
+- **Bare metal** is how it comes off the bench. Paint it on the car like any other panel, or don't. A blueprint shows
+  the shape, but whoever builds from it works their own metal.
 
 ### The Car Lift and the Engine Hoist
 
@@ -2083,11 +2124,12 @@ Cars wear out like real ones. Each car has five parts, each from 100% (new) down
 When any part reaches **0%, the car breaks down**: the engine won't start or run until it's repaired (the brakes
 still work). Cars are never destroyed.
 
-**Crash damage** shows where a car was hit. A head-on crash crumples the front, a side impact caves that side in, a
-knock from behind dents the back, and the paint scrapes off around the dents. Harder hits **crack** the nearest glass
-(the windshield, the back window or a side window), then **shatter** it, and smash the lamps at that corner. It isn't
-only looks:
+**Crash damage** shows where a car was hit, and what it hit. A post folds a notch in the front, a wall flattens all of it, and a corner takes the whole knock if
+that's what you clipped; the metal round about buckles and creases, and the paint scrapes off. Harder hits **crack** the nearest glass (the windshield, the
+back window or a side window), then **shatter** it, and smash the lamps at that corner. When two cars meet, **both** are bent. It isn't only looks:
 
+- **Cracks** start at the side of the glass nearest the hit, and **run on** as you drive, faster off the road. Coming down hard off something makes them
+  worse. A window that's cracked all the way across comes down with the next jolt.
 - **Smashed headlights** don't light the road at night; with one left, it's dimmer.
 - A smashed lamp's **turn signal** stops blinking.
 - A car bent much worse on one side than the other **pulls** toward that side as you drive.
@@ -2131,6 +2173,35 @@ Whoever places the bench owns it, and only they (or an admin) can break it. The 
 to load the bench with parts (hoppers and pipes can fill it too, but nothing comes back out), and **Prices**, to set
 the price of each part. The owner repairs from their own stock for free, so a bench works as a garage at home or a
 mechanic's shop for other players.
+
+### Seat belts and airbags
+
+A crash faster than about 14 mph hurts whoever's in the car: the faster, the worse. What there is to hold them decides how badly.
+
+Press **Enter** (it's a key binding) to **buckle up**, and again to undo it. The dashboard says when you haven't, and the car chimes if you drive off
+without. Getting out undoes it. Animals and villagers are strapped in by whoever puts them there. With `autoBuckle` in your own settings, it's done up for you.
+
+| | Head on | From the side |
+| --- | --- | --- |
+| No belt | all of it | most of it |
+| Lap belt | 45% | 50% |
+| Three-point belt | 20% | 34% |
+| Racing harness | 10% | 20% |
+
+At 36 mph into a wall, that's about five hearts with nothing on, and one with a three-point belt.
+
+- **Through the windshield:** with no belt on in the front, and no airbag, past about 43 mph you go out through the glass, and land where you land. On a
+  **motorcycle** there's no belt, and you come off at about 18 mph; the slower you go, the softer it is.
+- **Airbags** go off in a hit over about 20 mph: the front ones head on, and the curtains down the side windows from that side. They take off about
+  half of what's left, belted in or not.
+- **Each goes off once.** After that it hangs out of the wheel, limp, till it's packed away: right-click the car with an **Airbag Charge** for each.
+- **Which cars have what:** most have three-point belts, and airbags in front; the sedan, the taxi, the hatchback, the minivan, the police car, the
+  sports car and most electric cars have curtains too. The mail van, the ice cream truck and the semi have the driver's only. The muscle car and the
+  machines are from before all that: a lap belt and no airbags. A city bus only has a belt for its driver.
+- **Custom cars** have a lap belt in every seat, and a harness with Bucket Seats or Rally Bucket Seats. Fit Three-Point Seat Belts, Tensioning Seat Belts
+  (which pull tight as you hit, and take 30% off) or Racing Harnesses for more, and one, two or four airbags in the wheel and the dash.
+
+`wear.crashInjuries` sets how much crashes hurt (0 and they never do), and `wear.thrownFromCrashes` whether anybody's thrown out.
 
 ### Bodywork by hand
 
@@ -2689,7 +2760,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 150 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 157 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2732,6 +2803,11 @@ before it (or the one before that) is done.
 | Smile for the Camera | Get fined by a red-light or speed camera | Licensed to Drive |
 | Squeaky Clean | Wash a dirty car clean, at a car wash, a wash bay or with a bucket of water | Reiko's Cars |
 | Fender Bender | Dent a car in a crash | Squeaky Clean |
+| Click It | Do up your seat belt | Reiko's Cars |
+| Saved by the Belt (goal) | Live through a hard crash with your seat belt on | Click It |
+| Face First | Be at the wheel when the airbag goes off | Click It |
+| Should Have Buckled Up | Go through a windshield | Click It |
+| Over the Handlebars | Come off a motorcycle in a crash | Should Have Buckled Up |
 | Good as New | Have a car fixed up at a Repair Bench | Fender Bender |
 | Panel Beater | Mend a whole side of a crashed car by hand: hammer, filler, sandpaper and paint | Reiko's Cars |
 | Dead Flat (goal) | Hammer a dent out so well that it needs no filler | Panel Beater |
@@ -2790,6 +2866,8 @@ before it (or the one before that) is done.
 | Signature Move | Fit a part with your own name on it | Chips Fly |
 | Within a Hair (challenge) | Make a Masterpiece of a part; 100 experience | Chips Fly |
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
+| From a Flat Sheet | Shape a panel at a Sheet Metal Bench and put your name on it | Some Assembly Required |
+| One of One (goal) | Have a custom car with both a hood and fenders shaped by hand | From a Flat Sheet |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
@@ -2850,11 +2928,11 @@ A road trip is the blocks driven since getting in, until getting out (or logging
 that are yours, wherever they're parked (not rentals); cars you already own count when you log in. The advancements are
 in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`; each waits on the mod's trigger,
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
-`logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
+`logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `buckled_up`, `saved_by_the_belt`, `airbag`, `through_the_glass`, `off_a_bike`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
-`blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `blueprint`, `flames`, `strip`,
+`blown_engine`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
@@ -2898,6 +2976,11 @@ optional `min`, so a datapack can add its own.
 | Body Filler | clay ball, two bone meal and an iron nugget, in any order |
 | Sanding Block | any planks, paper, any sand, one above another |
 | Touch-Up Paint | any dye, two iron nuggets and a glass bottle, in any order |
+| Sheet Metal Bench | iron ingot, anvil, iron gear on top, iron blocks across the middle, an iron ingot at each end below |
+| Steel Sheet ×2 | three iron ingots in a row |
+| Copper Sheet ×2 | three copper ingots in a row |
+| Alloy Sheet ×2 | iron ingot, nether quartz, iron ingot in a row |
+| Airbag Charge | three wool on top, iron ingot, gunpowder, iron ingot across the middle, redstone below |
 | Scan Tool | iron ingot, glass pane, iron ingot on top, orange dye, redstone, orange dye across the middle, a Wire below |
 | Socket Wrench | iron nugget, iron ingot, iron nugget, with a stick under the ingot |
 | Drain Pan | two iron nuggets either side of a gap, over iron nugget, iron ingot, iron nugget |
@@ -3137,6 +3220,9 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `fireTruck.paidFiresPerDay` | `64` | Fires a day the Firefighter job pays each player for |
 | `wear.wearMultiplier` | `1.0` | How fast oil, engines, tires and brakes wear (0 turns wear off) |
 | `wear.crashDamageMultiplier` | `1.0` | Crash damage: to the body, and the dents, broken glass and smashed lamps (0 turns it off) |
+| `wear.crashDamagesBoth` | `true` | Whether a car that's run into by another is damaged too, and the people in it hurt, and not only the one that ran into it |
+| `wear.crashInjuries` | `1.0` | How badly crashes hurt the people in the car (0 and nobody's ever hurt) |
+| `wear.thrownFromCrashes` | `true` | Whether people with no seat belt on can go through the windshield in a hard crash, and riders come off motorcycles |
 | `wear.handBodywork` | `true` | Whether dents can be taken out by hand, with a Body Hammer, Body Filler, a Sanding Block and Touch-Up Paint |
 | `wear.fillerSeconds` | `10` | How long Body Filler takes to set |
 | `wear.breakdowns` | `true` | A part at 0% breaks the car down. If false, worn parts only make it drive worse |
@@ -3279,7 +3365,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
 and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
+(`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), have their seat belt done up for them (`autoBuckle`), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
@@ -3312,7 +3398,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3322,6 +3408,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=cars2      # the same for the hatchback, muscle car, convertible, minivan, van, bus, 4x4, tractor
 ./gradlew runClient -Pshowcase=repair     # the Repair Bench, paying for repairs, its owner's tabs, a worn car's dashboard and smoke, a worn trailer
 ./gradlew runClient -Pshowcase=damage     # crashed cars: crumpled fronts, caved-in sides, cracked and shattered glass, smashed lamps, one headlight at night, the repair bench
+./gradlew runClient -Pshowcase=crashes    # what each kind of hit does to every kind of car, cracks running, people with and without belts, airbags, and driving into a wall (or crashes:bent, people, drive, guide)
 ./gradlew runClient -Pshowcase=bodyshop   # dents being mended by hand: each stage of it on a car (or bodyshop:tools for each tool in hand, bodyshop:outside, or bodyshop:kinds for the rings on all sorts of cars)
 ./gradlew runClient -Pshowcase=service:work # a custom car being serviced through the player's own keys (or one of service:scan, drive, hoods, engines and bikes: the Scan Tool's screens, driving with faults, every hood up, engines close up, and motorcycles)
 ./gradlew runClient -Pshowcase=paver      # the road paver and its screen, paving a road through a hill, over a ravine and round a bend, a road at 45 degrees crossing it, at night
@@ -3357,6 +3444,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
+./gradlew runClient -Pshowcase=sheets     # hoods and fenders shaped by hand, on different frames (sheets:shapes on its own; or sheets:close, bench)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
@@ -3503,6 +3591,8 @@ plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowride
 `client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
+`custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
+frame, and writes that to `sheets.json`: run it again (`python3 tools/models/custom_sheet.py`) after changing a frame or adding one.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
 `custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
@@ -3541,8 +3631,10 @@ src/main/java/com/reiko/cars/
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
+├── crash/                what a crash does besides the dents: where a car touched what it hit (Contact, Hit), cracks and how they run (Crack), both cars in it (Crashes), seat belts (Belt), airbags (Airbags), and what happens to the people inside (Occupants). client/crash draws the belts and the bags
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
+├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
@@ -3612,6 +3704,8 @@ tools/welding/            draws the welder's tools, the mask, the arc and the sp
 tools/bodyshop/           draws the body shop's tools and makes their sounds (assets.py); where each car's dents can be worked on is tools/models/panels.py
 tools/service/            draws the scan tool, the socket wrench and the parts that go in, and writes their models (assets.py), and measures where everything is on each engine (spots.py: run it again after changing an engine's model); their sounds are tools/sounds/service.py
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
+tools/crash/              draws the airbags, the belts and the Airbag Charge (assets.py); their sounds are tools/sounds/crash.py
+tools/sheet/              draws the sheets and writes the Sheet Metal Bench's files (assets.py); how a panel lies on each frame is tools/models/custom_sheet.py, which writes data/reikocars/custom/sheets.json
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)
 src/xaeroStubs/java/       compile-time stand-ins for the few classes of Xaero's Minimap the GPS uses (not in the jar)

@@ -24,14 +24,17 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
-/** Crashes: ./gradlew runClient -Pshowcase=crashes (or crashes:bent, people, drive). */
+/** Crashes: ./gradlew runClient -Pshowcase=crashes (or crashes:bent, people, drive, and guide for the Car Manual). */
 final class CrashShowcase {
     private static final List<CarEntity> CARS = new ArrayList<>();
 
@@ -175,9 +178,44 @@ final class CrashShowcase {
         return t + 29;
     }
 
+    /** Somebody to sit in {@code car}, who's only there for the picture. */
+    private static void extra(Minecraft mc, CarEntity car, String name) {
+        Entity there = mc.level.getEntity(car.getId());
+        RemotePlayer player = new RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
+        player.setPos(there.position());
+        mc.level.addEntity(player);
+        player.startRiding(there, true);
+    }
+
+    /** The pictures for the Car Manual that aren't of driving. */
+    private static int guide(int t) {
+        t = row(t, List.of(new One(CarType.ROADSTER_FRAME, 0xB03A2E, CarDamage.NONE), new One(CarType.CONVERTIBLE, 0x26A69A, CarDamage.NONE),
+                new One(CarType.SEDAN, 0x2E5EAA, hit(CarDamage.NONE, Zone.FRONT, 0.45F, 0.3F, 0.1F, 1.0F, 1.0F).withCrack(CarDamage.WINDSHIELD, new Crack(0.35F, 0.08F, 13, false, 2)))), 5.0);
+        at(t, mc -> server(mc, player -> {
+            CustomCar racer = (CustomCar) CARS.getFirst();
+            racer.setBuild(fit(racer.build(), PartSlot.SEATS, "seat_race", PartSlot.SEAT_BELTS, "belts_harness"));
+            for (int i = 0; i < 2; i++) {
+                CARS.get(0).setBuckled(i, true);
+                CARS.get(1).setBuckled(i, true);
+            }
+        }));
+        at(t + 12, mc -> {
+            for (int i = 0; i < 2; i++) {
+                extra(mc, CARS.get(i), "Alex" + i);
+                extra(mc, CARS.get(i), "Robin" + i);
+            }
+            aim(mc, -5.2, -59.25, 0.75, 0.2, 0.42, -1.3);
+        });
+        at(t + 60, mc -> shot(mc, "crash_09_belts"));
+        at(t + 61, mc -> aim(mc, -0.2, -59.25, 0.45, 0.2, 0.42, -1.3));
+        at(t + 70, mc -> shot(mc, "crash_09_belts_three"));
+        at(t + 71, mc -> aim(mc, 5.0, -59.0, -0.1, -0.5, 0.75, -1.9));
+        at(t + 80, mc -> shot(mc, "crash_09_cracks"));
+        return t + 81;
+    }
+
     /** Driven into a wall by whoever's playing: belted in a sedan, then with nothing on in a car from before airbags, and on a motorcycle. */
-    private static int drive(int t) {
-        CarType[] what = {CarType.SEDAN, CarType.MUSCLE_CAR, CarType.SPORT_BIKE};
+    private static int drive(int t, CarType... what) {
         for (int i = 0; i < what.length; i++) {
             int n = i;
             t = row(t, List.of(new One(what[i], 0x2E5EAA, CarDamage.NONE)), 5.0);
@@ -216,7 +254,7 @@ final class CrashShowcase {
                         mc.options.keyUp.setDown(false);
                     }
                     if (hit && tick - crashed == 1 || hit && tick - crashed == 5 || hit && tick - crashed == 30) {
-                        shot(mc, "crash_08_hit_" + n + "_" + (tick - crashed));
+                        shot(mc, tick - crashed == 5 && n == 0 ? "crash_09_airbag" : "crash_08_hit_" + n + "_" + (tick - crashed));
                         com.reiko.cars.ReikoCars.LOGGER.info("crash {} +{}: riding {}, buckled {}, health {}, at {}, {}", n, tick - crashed, mc.player.isPassenger(), car.isBuckled(0),
                                 mc.player.getHealth(), mc.player.position(), car.condition().damage());
                     }
@@ -244,7 +282,9 @@ final class CrashShowcase {
         for (String one : what.isEmpty() ? new String[] {"bent", "people", "drive"} : what.split(",")) {
             t = switch (one) {
                 case "people" -> people(t);
-                case "drive" -> drive(t);
+                case "guide" -> drive(guide(t), CarType.SEDAN);
+                case "belts" -> guide(t);
+                case "drive" -> drive(t, CarType.SEDAN, CarType.MUSCLE_CAR, CarType.SPORT_BIKE);
                 default -> bent(t);
             };
         }

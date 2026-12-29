@@ -24,7 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, frames). */
+/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, close, bench). */
 final class SheetShowcase {
     private static final List<CustomCar> CARS = new ArrayList<>();
 

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:belts_three"
+    },
+    "title": {
+      "translate": "advancements.reikocars.click_it.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.click_it.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "buckled_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "buckled_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "buckled_up"
+    ]
+  ]
+}

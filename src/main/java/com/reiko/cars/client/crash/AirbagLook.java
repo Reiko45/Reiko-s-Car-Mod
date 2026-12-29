@@ -95,10 +95,10 @@ public final class AirbagLook {
         Cloth cloth = new Cloth(pose.last(), buffers.getBuffer(CLOTH), light, model.leftSign(), model.frontSign());
         // (A wheel's middle is about 6 pixels ahead of the hips behind it, and as far up; the dash is a little further.)
         if ((bags & Airbags.DRIVER) != 0) {
-            cloth.pillow(driver.add(0.0, 0.5, 0.29), 0.27F, 0.26F, 0.19F, now - seen.since[0]);
+            cloth.pillow(driver.add(0.0, 0.57, 0.3), 0.31F, 0.33F, 0.22F, now - seen.since[0]);
         }
         if ((bags & Airbags.PASSENGER) != 0 && Airbags.isBeside(car)) {
-            cloth.pillow(car.seatOffset(1).add(0.0, 0.54, 0.36), 0.31F, 0.3F, 0.24F, now - seen.since[1]);
+            cloth.pillow(car.seatOffset(1).add(0.0, 0.58, 0.38), 0.33F, 0.34F, 0.26F, now - seen.since[1]);
         }
         for (int side = 0; side < 2; side++) {
             if (glass[side] != null) {
@@ -141,7 +141,7 @@ public final class AirbagLook {
                     float fold = limp * (0.05F * Mth.sin(x * 9.0F + 1.0F) * (0.4F + 0.6F * Math.max(0.0F, -y)));
                     float flat = Mth.lerp(limp, 1.0F, 0.2F);
                     float narrow = Mth.lerp(limp, 1.0F, 0.78F - 0.16F * Math.max(0.0F, -y));
-                    float drop = limp * (high * 0.42F + (y < 0.0F ? -y * high * 0.35F : 0.0F));
+                    float drop = limp * (high * 0.62F + (y < 0.0F ? -y * high * 0.35F : 0.0F));
                     grid[j][i] = new Vector3f((float) at.x + x * wide * pucker * full * narrow, (float) at.y + y * high * pucker * full - drop,
                             (float) at.z + deep * (1.0F - full) + z * deep * full * flat + fold + limp * 0.05F);
                 }

@@ -1,0 +1,57 @@
+{
+  "name": "Shaping Panels",
+  "icon": "reikocars:sheet_metal_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Sheet Metal Bench$() you make a $(l)hood$() or a set of $(l)fenders$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by hand. Whatever you do to the metal shows on your car in the picture beside it, and it fits every frame that takes one."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:sheet_metal_bench"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:steel_sheet",
+      "recipe2": "reikocars:copper_sheet"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose a metal:$(li)$(l)Steel$() does as it's told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won't go as far$(br2)A hood takes four sheets and fenders six. Every scoop or fin is one more. The arrows under the picture change which car it's shown on, and $(l)Bare$() whether it's painted."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sheet_bench.png"
+      ],
+      "border": true,
+      "text": "A bulge, folds, nostrils and louvers."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Pick a tool, set how high and how wide, and draw along the metal. The needle shows your pace: $(l)keep it in the gold$() and the work comes out even.$(li)$(l)Rollers:$() smooth curves$(li)$(l)Folding brake:$() sharp creases$(li)$(l)Bead roller:$() thin ridges$(li)$(l)Snips:$() holes$(li)$(l)Scoop, louvers, fin, rivets:$() drag out where it goes"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Planishing hammer:$() tap along what's uneven to smooth it out. It can make bad work decent, but not perfect.$(br2)Right-click any of it to take it out again; what was welded on comes back as a sheet. A finished panel can go back on the bench too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sheet_cars.png"
+      ],
+      "border": true,
+      "text": "One frame, and some of what can be done to it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders let the wheels stand further out, and it turns better$(li)Alloy saves weight"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sign and finish$() puts your name on it, and your shop's. How good it is goes by how even all of it came out, up to what your rank in $(l:custom/machine_shop)the Machine Shop$(/l) allows: it's the same practice.$(br2)Panels come off bare. Paint them on the car, like any other, or don't."
+    }
+  ]
+}

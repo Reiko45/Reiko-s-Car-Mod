@@ -213,6 +213,9 @@ public final class Wrecks {
             if (gone == PartSlot.STEERING_WHEEL && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") > 0.0F) {
                 build = build.without(PartSlot.SHIFTER); // (that was on its column)
             }
+            if (gone == PartSlot.STEERING_WHEEL || gone == PartSlot.SEATS) {
+                build = build.without(gone == PartSlot.SEATS ? PartSlot.SEAT_BELTS : PartSlot.AIRBAGS); // (and those go with them)
+            }
         }
         int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
         float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);
@@ -304,9 +307,9 @@ public final class Wrecks {
             "front_coach", "grille_rig", "grille_punched", "lights_pod", "bumper_front_texas", "bumper_front_bus", "hood_butterfly", "fenders_sweep", "door_rig", "door_school",
             "door_coach", "skirts_rig", "mirror_west_coast", "mirror_bus", "taillights_bus", "taillights_rig", "bumper_rear_bus");
 
-    /** Whether it's of a sort they had back then: not electric. */
+    /** Whether it's of a sort they had back then: not electric. (Nor a panel somebody shaped by hand: nobody throws those out.) */
     private static boolean isOld(CustomPart part) {
-        return !part.isElectric() && switch (part.kind()) {
+        return !part.isElectric() && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
             case UNDERGLOW -> false;
             case DOOR_HINGES -> part.is("hinges_coach");

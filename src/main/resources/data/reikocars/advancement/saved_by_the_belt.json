@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:click_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:belts_harness"
+    },
+    "title": {
+      "translate": "advancements.reikocars.saved_by_the_belt.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.saved_by_the_belt.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "saved_by_the_belt": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "saved_by_the_belt"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "saved_by_the_belt"
+    ]
+  ]
+}

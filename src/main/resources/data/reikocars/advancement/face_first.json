@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:click_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:airbag_driver"
+    },
+    "title": {
+      "translate": "advancements.reikocars.face_first.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.face_first.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "airbag": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "airbag"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "airbag"
+    ]
+  ]
+}

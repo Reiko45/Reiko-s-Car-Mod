@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:should_have_buckled_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:sport_bike"
+    },
+    "title": {
+      "translate": "advancements.reikocars.over_the_handlebars.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.over_the_handlebars.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "off_a_bike": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "off_a_bike"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "off_a_bike"
+    ]
+  ]
+}
