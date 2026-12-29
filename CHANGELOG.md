@@ -20,6 +20,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Yard work:** mowing decks that leave **stripes** in a lawn, grass catchers, a **Snow Blower**, a **Front Blade**, and a **Front Loader** that digs, tips and carries bales.
 - An **Auto-Steer Globe** holds a tractor straight along the row. The dashboard shows how much pull a tool takes, and how much the tractor has: too little, and it bogs down.
 - Paint, wraps, badges, dents, snow chains, the Engine Hoist and the rest work on tractors as they do on cars, and rusty ones turn up in **old barns**, fields and junkyards.
+- The **Parts Bench** has its pages in three rows now, so their names fit.
 - 11 advancements, from Farm Strong to Wingspan, and six entries in the Car Manual. New settings: `farming.fieldWork`, `trampling`, `hayDries`, `grassRegrows` and `balesFeedAnimals`.
 
 ## 1.77.0

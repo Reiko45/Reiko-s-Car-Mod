@@ -24,7 +24,7 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 600 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 1,000 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
@@ -1566,7 +1566,8 @@ creative menu.
 
 They take a car's engines (your own from the [Engine Stand](#building-an-engine) too), turbos, batteries, pumps and radiators, and have the rest to themselves: axles, gearboxes, stacks, noses, hoods,
 fenders, canopies, cabs, seats, lamps, weights, wheels and tires. [Paint](#the-paint-booth), [wraps](#your-own-wrap), [badges](#your-own-badge), dirt, dents, snow chains, the
-[Engine Hoist](#the-car-lift-and-the-engine-hoist) and [servicing](#servicing-by-hand) are as on any custom car. They're not for cutting up, and too big for a Car Lift. Old ones turn up as
+[Engine Hoist](#the-car-lift-and-the-engine-hoist) and [servicing](#servicing-by-hand) are as on any custom car. They're not for cutting up, and too big for a Car Lift. What's made
+for cars alone stays off them: rooftop tents, alarms, dash screens, airbags, and gearboxes and rims you've made yourself. Old ones turn up as
 [wrecks](#junkyards-and-wrecks), in barns most of all.
 
 **Pull** is what counts: the horsepower that gets to the ground. The building panel shows it. **Lugged Tires** and **Rice Tires** bite, **Turf Tires** hardly do; **Front-Wheel Assist** (on a driven front
@@ -3879,6 +3880,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
 ./gradlew runClient -Pshowcase=dash       # dash screens in three cars and all their pages, a drive by the map, a crash on the dashcam, backing up, the key's screen, a lock and a steering column (or dash:cabin,big,tower,drive,cam,back,security; and dash:list,cars,bench,guide)
 ./gradlew runClient -Pshowcase=farm       # custom tractors, the combine and every field tool, standing and at work, from the seat, what every car can have on them, and the pictures (or farm:frames,tools,soil,hay,grain,lawn,loader,eyes,blocks,bench,mods,hero; and =plow for one job)
+./gradlew runClient -Pshowcase=ten        # one truck with some of everything on it, toys and tractors beside the cars, and every sort of page of the Parts Bench (or ten:rig,stands,toys,tractors,mixes,bench)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
