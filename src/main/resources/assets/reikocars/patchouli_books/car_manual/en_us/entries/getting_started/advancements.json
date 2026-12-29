@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 60 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
+      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 65 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
     },
     {
       "type": "patchouli:image",

@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.5X.0
+
+- **Cut custom cars up and weld them together again**, by hand. An **Angle Grinder** cuts where the chalk lines show, a **Welder** closes
+  it, and what's in between is up to you:
+  - **Chop the roof:** cut the pillars and let it down, 19 to 31 cm depending on the frame. Doors, windows and glass come down with it, the
+    driver leans back, and it's faster.
+  - **Stretch it:** let **Body Sections** into the middle, 25 cm each and up to 225. There's another row of seats for every 75.
+  - **Two halves of different cars:** pull a car apart, and weld its front to the back of any other. Every pair of the 14 frames fits
+    together, with its own wheels, bed or tail behind.
+- **Welding takes care.** Keep the arc hot, but not too hot, and wear a **Welding Mask**. Welds come out poor, fair, good or perfect, and
+  show on the car until they're ground flat. Badly welded, a car can break in two in a hard crash.
+- Junkyards and roadsides now and then have **half a car**.
+- Cut-up cars keep their shape in saves, blueprints, their item and their value.
+- Five advancements (Chop Shop, Stretch Goals, Stack of Dimes, Cut and Shut and Parting Ways), an entry in the Car Manual, JEI pages, and a
+  setting: `customCars.weldFailures`.
+
 ## 1.51.0
 
 - **Custom trailers**, built by hand from a bare frame like a custom car. Six frames: small, tandem, deck-over, gooseneck, semi

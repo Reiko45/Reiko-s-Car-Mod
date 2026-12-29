@@ -10,6 +10,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Form;
 import com.reiko.cars.custom.Metalwork.Half;
@@ -63,6 +64,12 @@ final class WeldingShowcase {
         }
         if (only.contains("tools")) {
             tools();
+        }
+        if (only.contains("lineup")) {
+            lineup();
+        }
+        if (only.contains("work")) {
+            atWork();
         }
     }
 
@@ -187,6 +194,132 @@ final class WeldingShowcase {
         press(463, 465);
         at(480, mc -> shot(mc, "weld_tool_17joined"));
         at(485, mc -> mc.stop());
+    }
+
+    /** {@code front}'s front half, welded to {@code rear}'s back half, each in its own color. */
+    private static Build cutAndShut(CarType front, int color, CarType rear, int other, int chop, int stretch) {
+        Build ahead = com.reiko.cars.welding.Welding.half(front, Examples.of(front).painted(color), Half.FRONT);
+        Build behind = com.reiko.cars.welding.Welding.half(rear, Examples.of(rear).painted(other), Half.REAR);
+        Metalwork work = new Metalwork(new Form(chop, chop, stretch, Half.WHOLE, front == rear ? null : rear), 0L, 0L);
+        FrameKind frame = FrameKind.of(front).shaped(work);
+        Build out = ahead;
+        for (com.reiko.cars.custom.PartSlot slot : behind.slots()) {
+            out = out.has(slot) || !frame.takes(slot, behind.part(slot)) ? out : out.with(slot, behind.get(slot));
+        }
+        out = out.withWork(work);
+        return out.withWork(work.with(Seam.MIDDLE, Seams.indexes(frame, out, Seam.MIDDLE), Metalwork.GOOD));
+    }
+
+    /** A few finished cars in a row, two cars made one close up, half a wreck; and what a tooltip and a blueprint say about them. */
+    private static void lineup() {
+        record One(CarType type, Build build, int color) {
+        }
+        List<One> cars = List.of(
+                new One(CarType.HOT_ROD_FRAME, new Shape("", CarType.HOT_ROD_FRAME, 0x2B1A4F, 4, 0, null).build(), 0x2B1A4F),
+                new One(CarType.MICRO_FRAME, new Shape("", CarType.MICRO_FRAME, 0xE8E4DA, 0, 36, null).build(), 0xE8E4DA),
+                new One(CarType.MIDSIZE_FRAME, cutAndShut(CarType.MIDSIZE_FRAME, 0xC8A21B, CarType.PICKUP_FRAME, 0x2F6B5A, 0, 0), 0xC8A21B),
+                new One(CarType.CRUISER_FRAME, new Shape("", CarType.CRUISER_FRAME, 0x7A1F2B, 5, 12, null).build(), 0x7A1F2B),
+                new One(CarType.VAN_FRAME, new Shape("", CarType.VAN_FRAME, 0x4FA39A, 5, 0, null).build(), 0x4FA39A));
+        at(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(4000);
+                player.getInventory().clearContent();
+                for (int i = 0; i < cars.size(); i++) {
+                    CustomCar car = custom(player.serverLevel(), cars.get(i).type, cars.get(i).build, (i - 2) * -3.4, Math.abs(i - 2) * -0.8, 0.0F);
+                    car.setColor(cars.get(i).color);
+                    car.setPlate("RKO 427");
+                }
+                // Halves of two wrecks, somewhere else.
+                for (Half half : List.of(Half.FRONT, Half.REAR)) {
+                    boolean front = half == Half.FRONT;
+                    CarType type = front ? CarType.SPORT_FRAME : CarType.MIDSIZE_FRAME;
+                    com.reiko.cars.custom.Wrecks.Wreck wreck = com.reiko.cars.custom.Wrecks.of(type, com.reiko.cars.custom.Wrecks.Kind.JUNKYARD, net.minecraft.util.RandomSource.create(7L));
+                    CustomCar car = com.reiko.cars.custom.Wrecks.create(player.serverLevel(), new com.reiko.cars.custom.Wrecks.Wreck(type, com.reiko.cars.welding.Welding.half(type, wreck.build(), half),
+                            wreck.frameRust(), wreck.color(), wreck.condition(), wreck.dirt(), 0.0F), new net.minecraft.world.phys.Vec3(front ? 40.0 : 43.2, -60.0, front ? 1.0 : 0.0), front ? 20.0F : -35.0F);
+                    player.serverLevel().addFreshEntity(car);
+                }
+            });
+        });
+        at(50, mc -> aim(mc, 0.0, -59.4, 0.0, 2.2, 1.7, 6.6));
+        at(62, mc -> shot(mc, "weld_lineup_1"));
+        at(63, mc -> aim(mc, 0.0, -59.4, -1.0, -2.4, 2.2, -7.6));
+        at(72, mc -> shot(mc, "weld_lineup_2"));
+        at(73, mc -> aim(mc, 0.0, -59.4, -0.4, -3.0, 0.7, 2.2));
+        at(80, mc -> shot(mc, "weld_lineup_3mix"));
+        at(81, mc -> aim(mc, 41.6, -59.4, 0.4, 0.6, 1.3, 3.6));
+        at(90, mc -> shot(mc, "weld_lineup_4halves"));
+        at(91, mc -> server(mc, player -> {
+            One one = cars.get(2);
+            Metalwork work = one.build.work().withForm(new Form(3, 3, 12, Half.WHOLE, CarType.PICKUP_FRAME));
+            CustomCar car = custom(player.serverLevel(), one.type, one.build.withWork(work), 60.0, 0.0, 0.0F);
+            car.setColor(one.color);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().setItem(0, com.reiko.cars.custom.BlueprintItem.stack(com.reiko.cars.custom.Blueprint.of(car, "Gearhead")));
+            player.getInventory().setItem(20, car.toItem());
+        }));
+        at(100, mc -> com.reiko.cars.client.custom.BlueprintScreen.open(net.minecraft.world.InteractionHand.MAIN_HAND, null));
+        at(112, mc -> shot(mc, "weld_lineup_5blueprint"));
+        at(114, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        at(118, mc -> {
+            var screen = (net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.screen; // (the third slot of the second row)
+            DevShowcase.hover(mc, screen.getGuiLeft() + 52.0, screen.getGuiTop() + 110.0);
+        });
+        at(124, mc -> shot(mc, "weld_lineup_6tooltip"));
+        at(128, mc -> mc.stop());
+    }
+
+    /** Looks at whoever's playing from {@code aside} blocks to their right and {@code ahead} in front, {@code up} over their feet. */
+    private static void watch(net.minecraft.client.Minecraft mc, double aside, double ahead, double up) {
+        net.minecraft.world.phys.Vec3 way = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, mc.player.getYRot());
+        net.minecraft.world.phys.Vec3 at = mc.player.position().add(way.scale(ahead)).add(new net.minecraft.world.phys.Vec3(-way.z, 0.0, way.x).scale(aside)).add(0.0, up, 0.0);
+        net.minecraft.world.phys.Vec3 to = mc.player.position().add(way.scale(0.5)).add(0.0, 1.05, 0.0).subtract(at);
+        var eye = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, at.x, at.y, at.z);
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        eye.moveTo(at.x, at.y - eye.getEyeHeight(), at.z, yaw, (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+        eye.setYHeadRot(yaw);
+        eye.yHeadRotO = yaw;
+        mc.setCameraEntity(eye);
+    }
+
+    /** Someone at work with each of the tools, seen from close by. */
+    private static void atWork() {
+        DevShowcase.showHand = true;
+        at(20, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(5000);
+                player.getInventory().clearContent();
+                Build build = Examples.of(CarType.HOT_ROD_FRAME).painted(0xA31D22).withWork(new Metalwork(new Form(4, 4, 0, Half.WHOLE, null), 0L, 0L));
+                custom(player.serverLevel(), CarType.HOT_ROD_FRAME, build, 0.0, 0.0, 0.0F).setColor(0xA31D22);
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(ModItems.WELDING_MASK.get()));
+            });
+        });
+        int t = 30;
+        for (var tool : List.of(ModItems.ANGLE_GRINDER, ModItems.WELDER)) {
+            String name = tool.getId().getPath();
+            hold(t, tool.get().getDefaultInstance());
+            int state = tool == ModItems.WELDER ? Metalwork.CUT : Metalwork.SOUND;
+            work(t, now -> now.with(Seam.MIDDLE, 1, state));
+            at(t + 1, mc -> mc.options.hideGui = false);
+            stand(t + 2, Seam.MIDDLE, 1, 1.4, 0.4, 0.75);
+            at(t + 12, mc -> shot(mc, "weld_work_" + name + "_1own"));
+            at(t + 13, mc -> mc.options.hideGui = true);
+            at(t + 14, mc -> watch(mc, 1.9, 0.3, 1.5));
+            at(t + 18, mc -> shot(mc, "weld_work_" + name + "_2still"));
+            press(t + 19, t + 44);
+            at(t + 27, mc -> shot(mc, "weld_work_" + name + "_3right"));
+            at(t + 28, mc -> watch(mc, -1.5, -1.6, 1.8));
+            at(t + 31, mc -> shot(mc, "weld_work_" + name + "_4left"));
+            at(t + 32, mc -> {
+                mc.setCameraEntity(mc.player);
+                mc.options.hideGui = false;
+            });
+            at(t + 34, mc -> shot(mc, "weld_work_" + name + "_5own"));
+            t += 50;
+        }
+        at(t, mc -> mc.stop());
     }
 
     /** Someone at the wheel under a lowered roof, from outside and through their own eyes. */

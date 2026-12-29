@@ -19,10 +19,14 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -30,6 +34,14 @@ import org.jetbrains.annotations.Nullable;
  * far along a cut is; how hot a weld is, and where it ought to be, on the other side of it; and what an arc looks like, through a mask or without one.
  */
 public final class WeldingHud {
+    /** Whoever's at work with one holds it out in front of them, in both hands. */
+    public static final IClientItemExtensions POSE = new IClientItemExtensions() {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+            return entity.isUsingItem() && entity.getUsedItemHand() == hand ? HumanoidModel.ArmPose.BOW_AND_ARROW : HumanoidModel.ArmPose.ITEM;
+        }
+    };
+
     private static final int GRAY = 0xFFA8B0BA;
     private static final int WIDE = 90;
 
@@ -146,7 +158,9 @@ public final class WeldingHud {
                 HandTools.add(lines, font, widest, Component.translatable("custom.reikocars.weld.wear_mask"), HandTools.LOOSE);
             }
         }
-        HandTools.drawLines(graphics, font, lines, at.does() == null ? HandTools.LOOSE : at.no() != null ? HandTools.BAD : HandTools.GOOD);
+        // (Clear of what's written over the hotbar.)
+        int down = Math.min(0, graphics.guiHeight() - 76 - (graphics.guiHeight() / 2 - 14 + lines.size() * 10 + 7));
+        HandTools.drawLines(graphics, font, lines, down, at.does() == null ? HandTools.LOOSE : at.no() != null ? HandTools.BAD : HandTools.GOOD);
     }
 
     /** How hot the weld is, from cold on the left to a hole on the right, with where it ought to be marked; and under it how much is done. */
@@ -174,7 +188,7 @@ public final class WeldingHud {
     public static void drawGlare(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         float now = Mth.lerp(deltaTracker.getGameTimeDeltaPartialTick(false), glareO, glare);
-        if (minecraft.player == null || now <= 0.0F || !minecraft.options.getCameraType().isFirstPerson()) {
+        if (minecraft.player == null || now <= 0.0F || minecraft.getCameraEntity() != minecraft.player || !minecraft.options.getCameraType().isFirstPerson()) {
             return;
         }
         int w = graphics.guiWidth();

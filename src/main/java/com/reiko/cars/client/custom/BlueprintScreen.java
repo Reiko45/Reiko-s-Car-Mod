@@ -6,6 +6,7 @@ import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.network.BlueprintPayload;
+import com.reiko.cars.welding.Welding;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -281,9 +282,10 @@ public final class BlueprintScreen extends Screen {
             graphics.drawString(font, fit(blueprint == null ? title : blueprint.title(), LEFT_WIDTH), x, top + 11, LABEL, false);
         }
         if (blueprint != null) {
-            graphics.drawString(font, fit(Component.translatable("item.reikocars." + blueprint.frame().id()), LEFT_WIDTH), x, y, LABEL, false);
+            graphics.drawString(font, fit(Welding.frameName(blueprint.frame(), blueprint.build()), LEFT_WIDTH), x, y, LABEL, false);
             y += 10;
-            for (Component line : com.reiko.cars.welding.Welding.lines(blueprint.frame(), blueprint.build())) {
+            List<Component> shape = Welding.shape(blueprint.build().work().form());
+            for (Component line : shape) {
                 graphics.drawString(font, fit(line, LEFT_WIDTH), x, y, LABEL, false);
                 y += 10;
             }
@@ -291,7 +293,7 @@ public final class BlueprintScreen extends Screen {
                 graphics.drawString(font, fit(Component.translatable("item.reikocars.blueprint.by", blueprint.author()), LEFT_WIDTH), x, y, MUTED, false);
                 y += 10;
             }
-            for (Component line : blueprint.stats().lines().stream().limit(3).toList()) {
+            for (Component line : blueprint.stats().lines().stream().limit(shape.isEmpty() ? 3 : 2).toList()) {
                 for (FormattedCharSequence part : font.split(line, LEFT_WIDTH)) {
                     graphics.drawString(font, part, x, y, MUTED, false);
                     y += 9;

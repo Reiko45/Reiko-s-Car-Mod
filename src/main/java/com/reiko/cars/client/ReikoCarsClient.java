@@ -309,6 +309,7 @@ public final class ReikoCarsClient {
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
@@ -343,6 +344,9 @@ public final class ReikoCarsClient {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.MACHINIST_BLANK.get(), ReikoCars.id("cut"),
                     (stack, level, entity, seed) -> com.reiko.cars.machining.BlankItem.progress(stack));
+            for (net.minecraft.world.item.Item tool : java.util.List.of(ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get())) {
+                ItemProperties.register(tool, ReikoCars.id("working"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
             for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
                 if (part.isBlock()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),

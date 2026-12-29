@@ -446,7 +446,7 @@ public final class DevShowcase {
     }
 
     /** Puts the mouse over a point of the open screen, in GUI coordinates, so its tooltip shows. */
-    private static void hover(Minecraft minecraft, double guiX, double guiY) {
+    static void hover(Minecraft minecraft, double guiX, double guiY) {
         double scale = minecraft.getWindow().getGuiScale();
         try {
             for (String name : new String[] {"xpos", "ypos"}) {

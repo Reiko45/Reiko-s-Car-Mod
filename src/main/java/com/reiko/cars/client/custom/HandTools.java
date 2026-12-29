@@ -615,9 +615,14 @@ public final class HandTools {
 
     /** Just some lines beside the crosshair, with a stripe of {@code color} down the side. */
     static void drawLines(GuiGraphics graphics, Font font, List<Line> lines, int color) {
+        drawLines(graphics, font, lines, 0, color);
+    }
+
+    /** The same, {@code down} further than usual. */
+    static void drawLines(GuiGraphics graphics, Font font, List<Line> lines, int down, int color) {
         int x = graphics.guiWidth() / 2 + 14;
         int height = lines.size() * 10 + 3;
-        int y = graphics.guiHeight() / 2 - 14;
+        int y = graphics.guiHeight() / 2 - 14 + down;
         graphics.fill(x, y, x + widest(font, lines) + 10, y + height + 4, 0xB0101216);
         graphics.fill(x, y, x + 2, y + height + 4, color);
         lines(graphics, font, lines, x + 6, y + 4);

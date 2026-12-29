@@ -134,17 +134,32 @@ public final class Welding {
         if (form.rear() != null) {
             out.add(Component.translatable("custom.reikocars.weld.line.halves", CustomCar.shortName(type), CustomCar.shortName(form.rear())));
         }
+        out.addAll(shape(form));
+        out.replaceAll(line -> line.copy().withStyle(net.minecraft.ChatFormatting.BLUE));
+        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(type), build)) {
+            int worst = Math.min(work.isWelded(Seam.ROOF) ? quality(work, Seam.ROOF) : Metalwork.PERFECT, work.isWelded(Seam.MIDDLE) ? quality(work, Seam.MIDDLE) : Metalwork.PERFECT);
+            out.add(quality(worst));
+        }
+        return out;
+    }
+
+    /** How much lower a car's been made, and how much longer; nothing if it's neither. */
+    public static java.util.List<Component> shape(Form form) {
+        java.util.List<Component> out = new java.util.ArrayList<>();
         if (form.lowest() > 0) {
             out.add(Component.translatable("custom.reikocars.weld.line.lower", centimeters(form.lowest())));
         }
         if (form.stretch() > 0) {
             out.add(Component.translatable("custom.reikocars.weld.line.longer", centimeters(form.stretch())));
         }
-        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(type), build)) {
-            int worst = Math.min(work.isWelded(Seam.ROOF) ? quality(work, Seam.ROOF) : Metalwork.PERFECT, work.isWelded(Seam.MIDDLE) ? quality(work, Seam.MIDDLE) : Metalwork.PERFECT);
-            out.add(quality(worst));
-        }
         return out;
+    }
+
+    /** "Midsize Frame", or of two halves, "Midsize/Pickup Frame". */
+    public static Component frameName(CarType type, Build build) {
+        CarType rear = build.work().form().rear();
+        return rear == null ? Component.translatable("item.reikocars." + type.id())
+                : Component.translatable("custom.reikocars.weld.line.frame", CustomCar.shortName(type), CustomCar.shortName(rear));
     }
 
     private static boolean isOpen(FrameKind frame, Build build) {
