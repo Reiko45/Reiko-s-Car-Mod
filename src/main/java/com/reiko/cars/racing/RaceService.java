@@ -515,6 +515,9 @@ public final class RaceService {
                 driver.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1.0F);
             }
             com.reiko.cars.advancement.CarAdvancements.award(server.getPlayerList().getPlayer(racer.id), "race_win");
+            if (carOf(server, racer) instanceof CarEntity winner) {
+                winner.log().won(racer.name, lapTime(time));
+            }
         } else if (driver != null) {
             driver.sendSystemMessage(Component.translatable("race.reikocars.finished", position, lapTime(time)).withStyle(ChatFormatting.AQUA));
         }
@@ -639,15 +642,22 @@ public final class RaceService {
     }
 
     private static void clearCar(MinecraftServer server, Racer racer) {
-        if (racer.car == null) {
-            return;
+        if (carOf(server, racer) instanceof CarEntity car) {
+            car.setRace(0, 0);
         }
-        for (ServerLevel level : server.getAllLevels()) {
-            if (level.getEntity(racer.car) instanceof CarEntity car) {
-                car.setRace(0, 0);
-                return;
+    }
+
+    /** The car {@code racer}'s in, or null if it isn't anywhere that's loaded. */
+    @Nullable
+    private static CarEntity carOf(MinecraftServer server, Racer racer) {
+        if (racer.car != null) {
+            for (ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(racer.car) instanceof CarEntity car) {
+                    return car;
+                }
             }
         }
+        return null;
     }
 
     private static void refund(MinecraftServer server, Racer racer) {

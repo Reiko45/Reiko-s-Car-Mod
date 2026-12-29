@@ -85,6 +85,23 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+    /** Four posts with decks between them, for parking cars one over the other. */
+    public static final DeferredBlock<com.reiko.cars.lift.StorageLiftBlock> STORAGE_LIFT = BLOCKS.register("storage_lift",
+            () -> new com.reiko.cars.lift.StorageLiftBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
+    /** Hooks for a garage's keys. */
+    public static final DeferredBlock<com.reiko.cars.keyrack.KeyRackBlock> KEY_RACK = BLOCKS.register("key_rack",
+            () -> new com.reiko.cars.keyrack.KeyRackBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 1200.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
     /** Off the road: mud a car goes down into, a board for getting it out again, and what pumps its tires back up afterwards. */
     public static final DeferredBlock<com.reiko.cars.offroad.DeepMudBlock> DEEP_MUD = BLOCKS.register("deep_mud",
             () -> new com.reiko.cars.offroad.DeepMudBlock(BlockBehaviour.Properties.of()

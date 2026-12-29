@@ -213,6 +213,7 @@ public final class LoanService {
 
     /** {@code car} becomes its lender's: on new locks, the loan done with. */
     static void foreclose(CarEntity car, Loan loan, LoanData data) {
+        car.log().changingHands(com.reiko.cars.logbook.Logbook.How.REPOSSESSED, -1L);
         car.setOwner(loan.lender, loan.lenderName);
         car.setLockCode(CarKeys.newCode());
         car.setLocked(true);

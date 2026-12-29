@@ -140,6 +140,10 @@ public final class ModItems {
     public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
             new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> CAR_LIFT = ITEMS.registerSimpleBlockItem(ModBlocks.CAR_LIFT);
+    /** For a garage with more than one car in it. */
+    public static final DeferredItem<BlockItem> STORAGE_LIFT = ITEMS.registerSimpleBlockItem(ModBlocks.STORAGE_LIFT, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> KEY_RACK = ITEMS.registerSimpleBlockItem(ModBlocks.KEY_RACK);
+    public static final DeferredItem<com.reiko.cars.logbook.LogbookItem> LOGBOOK = ITEMS.registerItem("logbook", com.reiko.cars.logbook.LogbookItem::new, new Item.Properties().stacksTo(1));
     /** For going off the road, and for getting back. */
     public static final DeferredItem<BlockItem> DEEP_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.DEEP_MUD);
     public static final DeferredItem<BlockItem> TRACTION_BOARD = ITEMS.registerSimpleBlockItem(ModBlocks.TRACTION_BOARD, new Item.Properties().stacksTo(16));

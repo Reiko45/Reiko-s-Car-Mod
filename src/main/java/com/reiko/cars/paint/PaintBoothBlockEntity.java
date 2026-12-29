@@ -307,6 +307,7 @@ public final class PaintBoothBlockEntity extends BlockEntity {
                 car.carType().height * 0.3, car.carType().width * 0.6, 0.01);
         ServerPlayer player = startedBy == null ? null : level.getServer().getPlayerList().getPlayer(startedBy);
         if (player != null) {
+            car.log().hands(player);
             sprayed(player, finish);
             if (whole && finish == PaintFinish.CHROME) {
                 CarAdvancements.award(player, "all_chrome");

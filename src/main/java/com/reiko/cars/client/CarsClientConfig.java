@@ -7,6 +7,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<SpeedUnit> SPEED_UNIT;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
+    public static final ModConfigSpec.BooleanValue SHOW_ODOMETER;
     public static final ModConfigSpec.BooleanValue GPS_ON_MINIMAP;
     public static final ModConfigSpec.BooleanValue CARS_ON_MINIMAP;
     public static final ModConfigSpec.IntValue SIREN_VOLUME;
@@ -30,6 +31,7 @@ public final class CarsClientConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         SPEED_UNIT = builder.comment("Speedometer units: MPH or KMH.").defineEnum("speedUnit", SpeedUnit.MPH);
         SHOW_HUD = builder.comment("Show the speedometer and fuel gauge while in a car.").define("showHud", true);
+        SHOW_ODOMETER = builder.comment("Show how far the car's been driven, under its speed.").define("showOdometer", true);
         SIREN_VOLUME = builder.comment("How loud police car, ambulance and fire truck sirens are, in percent: 100 is normal,",
                         "200 is about as loud as they were up close before 1.39.3, and 0 silences them. They're also turned down",
                         "with Minecraft's Friendly Creatures volume.")
@@ -116,6 +118,10 @@ public final class CarsClientConfig {
 
     public static boolean showHud() {
         return !SPEC.isLoaded() || SHOW_HUD.get();
+    }
+
+    public static boolean showOdometer() {
+        return !SPEC.isLoaded() || SHOW_ODOMETER.get();
     }
 
     public static boolean showOffRoadPanel() {

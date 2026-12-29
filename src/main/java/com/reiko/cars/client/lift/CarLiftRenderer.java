@@ -119,7 +119,7 @@ public final class CarLiftRenderer implements BlockEntityRenderer<CarLiftBlockEn
     }
 
     /** Draws one of the pieces where it's made to be, about where {@code pose} has the block's middle. */
-    private static void draw(ModelResourceLocation piece, PoseStack pose, MultiBufferSource buffers, int light) {
+    static void draw(ModelResourceLocation piece, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft minecraft = Minecraft.getInstance();
         BakedModel model = minecraft.getModelManager().getModel(piece);
         pose.pushPose();

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "NNN",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:key_rack"
+  }
+}

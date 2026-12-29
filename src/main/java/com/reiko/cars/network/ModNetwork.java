@@ -59,6 +59,7 @@ public final class ModNetwork {
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(WiringPayload.TYPE, WiringPayload.STREAM_CODEC, ModNetwork::handleWiring);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
+        registrar.playToServer(CollectionActionPayload.TYPE, CollectionActionPayload.STREAM_CODEC, ModNetwork::handleCollectionAction);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
         registrar.playToServer(BadgePlacePayload.TYPE, BadgePlacePayload.STREAM_CODEC, ModNetwork::handleBadgePlace);
@@ -91,6 +92,10 @@ public final class ModNetwork {
         // (Back to the client: kept in the GPS's inbox, for its screen and the minimap.)
         registrar.playToClient(GpsPlacesPayload.TYPE, GpsPlacesPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.gps.GpsInbox.receive(payload));
+        registrar.playToClient(LogbookPayload.TYPE, LogbookPayload.STREAM_CODEC,
+                (payload, context) -> com.reiko.cars.logbook.LogbookItem.openBook.accept(payload));
+        registrar.playToClient(CollectionPayload.TYPE, CollectionPayload.STREAM_CODEC,
+                (payload, context) -> com.reiko.cars.logbook.LogbookItem.openList.accept(payload));
         registrar.playToClient(GpsCarsPayload.TYPE, GpsCarsPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.gps.GpsInbox.receive(payload));
     }
@@ -743,6 +748,9 @@ public final class ModNetwork {
             net.minecraft.world.entity.Entity on = player.level().getEntity(payload.carId());
             com.reiko.cars.custom.Workpiece car = on instanceof CarEntity made ? made.workpiece() : on instanceof com.reiko.cars.custom.Workpiece piece ? piece : null;
             if (car != null) {
+                if (on instanceof CarEntity made) {
+                    made.log().hands(player);
+                }
                 com.reiko.cars.custom.Assembly.act(player, car, payload.action(), payload.partSlot());
             }
         }
@@ -751,6 +759,12 @@ public final class ModNetwork {
     private static void handleWiring(WiringPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.carId()) instanceof com.reiko.cars.custom.CustomCar car) {
             com.reiko.cars.wiring.WiringWork.act(player, car, payload);
+        }
+    }
+
+    private static void handleCollectionAction(CollectionActionPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.keyrack.KeyRackBlockEntity.act(player, payload);
         }
     }
 

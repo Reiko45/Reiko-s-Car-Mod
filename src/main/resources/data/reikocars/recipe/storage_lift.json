@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "H": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "O": {
+      "tag": "c:dyes/orange"
+    }
+  },
+  "pattern": [
+    "IOI",
+    "PHP",
+    "IGI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:storage_lift"
+  }
+}

@@ -68,6 +68,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.road.RoadMarking>> ROAD_MARKING = COMPONENTS.registerComponentType("road_marking",
             builder -> builder.persistent(com.reiko.cars.road.RoadMarking.CODEC).networkSynchronized(com.reiko.cars.road.RoadMarking.STREAM_CODEC));
 
+    /** What's written in a picked-up car's logbook. */
+    public static final Supplier<DataComponentType<com.reiko.cars.logbook.Logbook>> LOGBOOK = COMPONENTS.registerComponentType("logbook",
+            builder -> builder.persistent(com.reiko.cars.logbook.Logbook.CODEC).networkSynchronized(com.reiko.cars.logbook.Logbook.STREAM_CODEC).cacheEncoding());
+
     /** A picked-up car's license plate, so it keeps it when it's put down again. */
     public static final Supplier<DataComponentType<String>> PLATE = COMPONENTS.registerComponentType("plate",
             builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));

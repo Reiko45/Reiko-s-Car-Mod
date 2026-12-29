@@ -184,6 +184,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** What's in a ready-made car's places for parts, if it's {@link #CHANGED}; and whether it is, and whether its hood's up. */
     private static final EntityDataAccessor<Build> DATA_RESTOMOD = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.BUILD);
     private static final EntityDataAccessor<Byte> DATA_SHOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    /** How far it's been driven, in blocks, near enough for its dashboard: its {@link com.reiko.cars.logbook.CarLog} knows just how far. */
+    private static final EntityDataAccessor<Float> DATA_ODOMETER = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
+    /** The storage lift whose deck it's up on, if it's on one (see {@link com.reiko.cars.lift.StorageLiftBlockEntity}). */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_STORED = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final int CHANGED = 1;
     private static final int HOOD_UP = 2;
     /** Wear smaller than this isn't sent to clients straight away (warning levels always are). */
@@ -229,6 +233,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private int lastCrashReport = -REPORT_INTERVAL;
 
     private double pace;
+    /** What's written down about it. */
+    private final com.reiko.cars.logbook.CarLog log = new com.reiko.cars.logbook.CarLog(this);
 
     // Driving state, on whichever side simulates the car
     protected boolean inputForward;
@@ -375,6 +381,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_LIFT, Optional.empty());
         builder.define(DATA_RESTOMOD, Build.EMPTY);
         builder.define(DATA_SHOP, (byte) 0);
+        builder.define(DATA_ODOMETER, 0.0F);
+        builder.define(DATA_STORED, Optional.empty());
         builder.define(DATA_SUNK, 0.0F);
         builder.define(DATA_DUG, 0.0F);
         builder.define(DATA_PRESSURE, 1.0F);
@@ -388,6 +396,24 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** The light its headlights (and beacons) cast in the dark, on the server. */
     Headlights headlights() {
         return headlights;
+    }
+
+    // ---- its logbook ----
+
+    /** Its logbook, on the server: a client's asks for it. */
+    public com.reiko.cars.logbook.CarLog log() {
+        return log;
+    }
+
+    /** How far it's been driven, in blocks, as its dashboard has it. */
+    public float odometer() {
+        return entityData.get(DATA_ODOMETER);
+    }
+
+    public void setOdometer(double blocks) {
+        if (Math.abs(blocks - odometer()) >= 16.0 || blocks < 16.0) {
+            entityData.set(DATA_ODOMETER, (float) blocks);
+        }
     }
 
     // ---- off the road ----
@@ -1130,6 +1156,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }
+            log.crashed(impact, angle);
             crashed(impact, angle);
         }
         TrailerEntity towed = trailer();
@@ -1171,6 +1198,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         int glass = 0;
         for (int i = 0; i < CarDamage.WINDOWS; i++) {
             glass += hurt.window(i) == CarDamage.SHATTERED && condition.damage().window(i) != CarDamage.SHATTERED ? 1 : 0;
+        }
+        if (before <= NO_ROOM && flat > NO_ROOM) {
+            log.write(com.reiko.cars.logbook.Logbook.Kind.FLATTENED, Component.empty(), by instanceof Player player ? com.reiko.cars.logbook.CarLog.name(player) : "", -1.0);
         }
         float body = Math.min(condition.body(), Math.max(0.0F, 1.0F - flat * 1.03F));
         setCondition(condition.with(Part.BODY, body).withDamage(hurt));
@@ -1842,7 +1872,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     /** The lights flash twice: locked or unlocked with a key. */
-    private void flashLights() {
+    public void flashLights() {
         level().broadcastEntityEvent(this, FLASH_EVENT);
     }
 
@@ -1889,6 +1919,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        log.hands(player);
+        if (held.getItem() instanceof com.reiko.cars.logbook.LogbookItem) {
+            return com.reiko.cars.logbook.LogbookItem.useOn(this, player);
+        }
         if (player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
             return InteractionResult.PASS; // that's up to the tool (and an empty other hand gets nobody in)
         }
@@ -2007,7 +2041,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (isFlattened()) {
             return refuse(player, Component.translatable("car.reikocars.flattened"));
         }
-        if (isOnLift()) {
+        if (isOnLift() || isStored()) {
             return refuse(player, Component.translatable("lift.reikocars.up"));
         }
         if (!canAddPassenger(player)) {
@@ -2217,7 +2251,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        if (isOnLift()) {
+        if (isOnLift() || isStored()) {
             return false;
         }
         if (passenger instanceof TrailerEntity trailer) {
@@ -2393,9 +2427,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!level().isClientSide && liftedBy() != null && (isPassenger() || !com.reiko.cars.lift.CarLiftBlockEntity.holds(level(), liftedBy(), this))) {
             setLift(null);
         }
+        if (!level().isClientSide && storedOn() != null && (isPassenger() || !com.reiko.cars.lift.StorageLiftBlockEntity.holds(level(), storedOn(), this))) {
+            setStored(null);
+        }
         if (isPassenger()) {
             stopDead(); // carried on a car hauler or a tow truck: that moves it
-        } else if (isOnLift() && isControlledByLocalInstance()) {
+        } else if ((isOnLift() || isStored()) && isControlledByLocalInstance()) {
             parked = true;
             stopDead(); // the lift says where it is
         } else if (isControlledByLocalInstance() && restingNow()) {
@@ -2991,6 +3028,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         CarSignals.serverTick(this);
         com.reiko.cars.gps.CarLocator.carTick(this);
+        log.tick();
         boolean listener = playsToNobody();
         for (Entity passenger : getPassengers()) {
             listener |= passenger instanceof Player;
@@ -3030,6 +3068,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         com.reiko.cars.drift.Drifting.tick(this, driver instanceof ServerPlayer player ? player : null, previous == null ? Vec3.ZERO : pos.subtract(previous));
         if (driver instanceof net.minecraft.server.level.ServerPlayer player && moved > 0.0) {
             com.reiko.cars.advancement.CarAdvancements.drove(player, this, moved);
+            log.drove(player, moved);
         }
         double load = haulage();
         if (driver != null && fuel > 0 && canRun() && !isBrokenDown() && keyedIn()) {
@@ -3038,7 +3077,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             double burn = moved * fuelPerBlock() * load * CarsConfig.get(CarsConfig.FUEL_USE) * condition.fuelUse() * upgrades().fuelUse()
                     + (isElectric() ? 0.0 : CarsConfig.get(CarsConfig.IDLE_FUEL_USE));
             setFuel(fuel - burn);
+            log.burned(burn);
             if (fuel <= 0 && driver instanceof Player player) {
+                log.ranDry();
                 player.displayClientMessage(Component.translatable(isElectric() ? "car.reikocars.battery_flat" : "car.reikocars.out_of_fuel"),
                         true);
                 if (player instanceof net.minecraft.server.level.ServerPlayer driven) {
@@ -3260,7 +3301,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether something's holding it where it stands, engine running or not: a dyno's straps, or a lift. */
     protected boolean isHeld() {
-        return isOnLift();
+        return isOnLift() || isStored();
     }
 
     /** It, as something parts go on by hand; or null, if none do. */
@@ -3282,6 +3323,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     public boolean isOnLift() {
         return entityData.get(DATA_LIFT).isPresent();
+    }
+
+    /** The main post of the storage lift it's parked up on, or null: that's to put it away, not to work under it. */
+    @Nullable
+    public BlockPos storedOn() {
+        return entityData.get(DATA_STORED).orElse(null);
+    }
+
+    public void setStored(@Nullable BlockPos lift) {
+        entityData.set(DATA_STORED, Optional.ofNullable(lift));
+        restTicks = 0;
+    }
+
+    public boolean isStored() {
+        return entityData.get(DATA_STORED).isPresent();
     }
 
     public float wheelAngle(float partialTick) {
@@ -3462,6 +3518,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         if (!level().isClientSide) {
             com.reiko.cars.gps.CarLocator.carRemoved(this, reason);
+            com.reiko.cars.logbook.CarRegister.removed(this, reason);
         }
         super.remove(reason);
     }
@@ -3508,6 +3565,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (tirePressure() != com.reiko.cars.offroad.TirePressure.RIGHT) {
             stack.set(ModDataComponents.TIRE_PRESSURE.get(), tirePressure());
         }
+        if (!level().isClientSide) {
+            log.look();
+            com.reiko.cars.logbook.Logbook book = log.book();
+            if (!book.isBlank()) {
+                stack.set(ModDataComponents.LOGBOOK.get(), book);
+            }
+        }
         return stack;
     }
 
@@ -3525,6 +3589,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.put("Log", log.save(registryAccess()));
+        if (storedOn() != null) {
+            tag.put("Stored", net.minecraft.nbt.NbtUtils.writeBlockPos(storedOn()));
+        }
         if (liftedBy() != null) {
             tag.put("Lift", net.minecraft.nbt.NbtUtils.writeBlockPos(liftedBy()));
         }
@@ -3634,6 +3702,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        log.load(tag.get("Log"), registryAccess());
+        setStored(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Stored").orElse(null));
         setLift(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Lift").orElse(null));
         entityData.set(DATA_UPGRADES, tag.getInt("Upgrades")); // first: a bigger tank holds more
         if (tag.contains("Paver")) {

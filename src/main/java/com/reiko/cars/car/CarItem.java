@@ -167,6 +167,7 @@ public class CarItem extends Item {
             car.setWrap(stack.getOrDefault(ModDataComponents.WRAP.get(), com.reiko.cars.wrap.Wrap.BLANK));
             car.setDirt(stack.getOrDefault(ModDataComponents.DIRT.get(), 0.0F));
             car.setTirePressure(stack.getOrDefault(ModDataComponents.TIRE_PRESSURE.get(), com.reiko.cars.offroad.TirePressure.RIGHT));
+            car.log().setBook(stack.get(ModDataComponents.LOGBOOK.get()));
             String plate = stack.get(ModDataComponents.PLATE.get());
             if (plate != null && !plate.isEmpty() && level.getServer() != null) {
                 car.setPlate(plate); // the plate it had when it was picked up
@@ -250,6 +251,7 @@ public class CarItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.car.keyed").withStyle(ChatFormatting.DARK_GRAY));
         }
         Paint.addTo(tooltip, stack);
+        com.reiko.cars.logbook.LogbookItem.addTo(tooltip, stack);
         String plate = stack.get(ModDataComponents.PLATE.get());
         if (plate != null && !plate.isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.car.plate", plate).withStyle(ChatFormatting.GRAY));

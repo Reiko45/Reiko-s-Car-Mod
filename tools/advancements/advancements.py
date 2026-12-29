@@ -44,6 +44,11 @@ ADVANCEMENTS = [
     # Owning cars
     ('off_the_lot', 'root', 'reikocars:dealership', 'Off the Lot', 'Buy a car from a dealership or from its owner', 'buy_car', 0, 'task', 0),
     ('fleet_owner', 'off_the_lot', 'reikocars:car_key', 'Fleet Owner', 'Own five cars at once', 'fleet', 5, 'goal', 0),
+    ('for_the_record', 'off_the_lot', 'reikocars:logbook', 'For the Record', "Read a car's Logbook", 'logbook', 0, 'task', 0),
+    ('high_mileage', 'for_the_record', 'reikocars:taxi', 'High Mileage', 'Be at the wheel as a car gets to 100 miles', 'miles', 100, 'challenge', 100),
+    ('top_shelf', 'off_the_lot', 'reikocars:storage_lift', 'Top Shelf', 'Put a car up on a Storage Lift', 'storage_lift', 0, 'task', 0),
+    ('layer_cake', 'top_shelf', 'minecraft:cake', 'Layer Cake', 'Park three cars or more one over the other', 'car_stack', 0, 'goal', 0),
+    ('off_the_hook', 'top_shelf', 'reikocars:key_rack', 'Off the Hook', 'Have a key on every hook of a Key Rack', 'key_rack', 0, 'goal', 50),
     ('open_sesame', 'off_the_lot', 'reikocars:garage_remote', 'Open Sesame', 'Drive up to a garage door that opens for you', 'garage', 0, 'task', 0),
 
     # Custom cars

@@ -234,6 +234,7 @@ public final class SaleService {
         if (lot != null) {
             lot.recordSale(price);
         }
+        car.log().changingHands(com.reiko.cars.logbook.Logbook.How.BOUGHT, price);
         handOver(car, buyer);
         com.reiko.cars.advancement.CarAdvancements.award(buyer, "buy_car");
         if (terms != null) {
@@ -316,6 +317,7 @@ public final class SaleService {
             return ShopActionResult.fail(Component.translatable(paid.translationKey()));
         }
         lot.recordTradeIn(offer);
+        car.log().changingHands(com.reiko.cars.logbook.Logbook.How.TRADED, offer);
         car.setOwner(dealer, lot.ownerName());
         rekey(car);
         car.level().playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.0F);
