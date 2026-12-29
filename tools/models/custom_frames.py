@@ -527,6 +527,201 @@ def van(m, f):
         for q in (-1, 1):
             m.rod("trim", (q * x, up - 0.4, z), (q * (s.W - 2.0), up + 2.0, z), (0.5, 0.4), mat, "brace")
 
+def heavy_rails(m, f, x, y, hh, mat, holes=True):
+    """A big truck's: two deep channels, dead straight from one end to the other, with the crossmembers bolted in between."""
+    a, b = f.nose + 1.0, f.tail - 0.6
+    n = max(2, math.ceil((b - a) / 26))
+    for q in (-1, 1):
+        for i in range(n):
+            z0, z1 = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+            m.box("trim", q * x - 0.35, y - hh, z0, q * x + 0.35, y + hh, z1, mat, name="frame_rail")
+            for e in (-hh, hh):  # the channel's lips, turned in
+                m.box("trim", q * (x - 0.75) - 0.75, y + e - 0.25, z0, q * (x - 0.75) + 0.75, y + e + 0.25, z1, mat, name="frame_rail")
+    k = max(4, round((b - a) / 14))
+    for i in range(k):
+        z = a + 3.0 + (b - a - 6.0) * i / (k - 1)
+        if abs(z - f.engine) < 6 or any(abs(z - w) < 3 for w in f.back):
+            continue
+        m.box("trim", -x + 0.3, y - hh + 0.5, z - 0.6, x - 0.3, y + hh - 0.7, z + 0.6, mat, name="cross_member")
+        for q in (-1, 1):
+            m.box("trim", q * (x - 1.0) - 0.7, y - hh + 0.3, z - 1.1, q * (x - 1.0) + 0.7, y + hh - 0.3, z + 1.1, mat, name="gusset")
+            for dy in (-0.7, 0.7):
+                bolt(m, q * (x + 0.45), y + dy, z, 0, 0.26)
+
+
+def cab_floor(m, f, x, y, mat, plate):
+    """What the cab stands on, with room under it for its wheels if that's where they are, and a cover over the engine if that is."""
+    s, c = f.size, f.cabin
+    z1 = f.bulk - 0.6
+    W = s.W - 1.8
+    pan(m, W, s.floor, f.cowl, z1, plate, tunnel=not f.flat, th=2.0, sills=False)
+    for q in (-1, 1):
+        zs = [f.cowl, z1]
+        if c.wheel:
+            zs = [f.cowl, f.cowl + c.wheel - s.R - 0.4, f.cowl + c.wheel + s.R + 0.4, z1]
+        for a, b in list(zip(zs, zs[1:]))[::2]:
+            if b - a > 1:
+                m.box("trim", q * W - 0.7, s.sill + 0.4, a, q * W + 0.7, s.floor + 0.8, b, coated((92, 95, 100), holes=5.0), name="sill", split=15)
+    firewall(m, W, s.floor, s.belt, f.cowl + 0.4, mat)
+    for z in (f.cowl + 2.6, f.bulk - 3.4):
+        for q in (-1, 1):
+            m.box("trim", q * x - 1.0, y, z - 1.0, q * x + 1.0, s.floor - 0.5, z + 1.0, M.rubber, name="cab_mount")
+
+
+def cylinder(m, x, y, z0, z1, r, mat, name, bands=2):
+    """A tank along the frame, with its straps: air, or fuel."""
+    P.tube(m, "trim", (x, y, z0), (x, y, z1), r, mat, 12, name, None)
+    for i in range(bands):
+        z = z0 + (z1 - z0) * (i + 0.5) / bands
+        m.ring("trim", (x, y, z), r, r + 0.18, 0.4, 12, M.steel, 2, "tank_strap", "strap%s" % r)
+
+
+def fifth_plate(m, f, x, y, mat):
+    """Holes along the rails where a fifth wheel's bolted on: what goes there's for whoever's building it."""
+    z = (f.back[0] + f.back[-1]) / 2 - 1.0
+    for q in (-1, 1):
+        m.box("trim", q * x - 1.1, y, z - 7.0, q * x + 1.1, y + 0.5, z + 7.0, M.iron, name="slider_rail")
+        for i in range(7):
+            bolt(m, q * x, y + 0.55, z - 6.0 + i * 2.0, 1, 0.3, M.dark)
+
+
+def rig(m, f, c=(40, 41, 45)):
+    """A tractor's: as deep as they come, with its air tanks, batteries and springs' hangers on it."""
+    s = f.size
+    mat = coated(c, 0.07, holes=5.0)
+    x, y, hh = 5.4, s.rail - 0.1, 1.5
+    heavy_rails(m, f, x, y, hh, mat)
+    cab_floor(m, f, x, y + hh, mat, coated((86, 89, 95), ribs=3.4))
+    if not f.flat:
+        nose_hoop(m, s.W, y, f.front.nose - 1.6, f.nose + 3.0, mat, 0.6)
+    horns(m, x, y, f.nose + 0.9, -1, 2.4, mat)
+    mounts(m, f, x, y - 2.8, mat)
+    # each spring's hangers, and a tower for what stands on the axle
+    for i, z in enumerate((f.axles[0], *f.back)):
+        for q in (-1, 1):
+            xx = (s.track - 4.8) if i == 0 else x + 0.6
+            m.rod("trim", (q * x, y, z), (q * xx, y + 1.0, z), (0.8, 1.4), mat, "outrigger")
+            for d in (-7.4, 7.4) if i == 0 else ():
+                m.rod("trim", (q * x, y - 0.4, z + d), (q * (s.track - 4.6), y - 0.8, z + d), (0.6, 0.6), mat, "spring_hanger")
+    # brake air: a tank across, and one along each side of the frame
+    zb = f.bulk + (3.4 if f.rear.sleeper else 1.6)
+    for q in (-1, 1):
+        cylinder(m, q * 2.6, y - 0.2, f.back[0] - 14.5, f.back[0] - 8.6, 1.15, M.brushed((186, 189, 196)), "air_tank")
+    m.box("trim", s.W * 0.6 - 3.4, y - 3.4, zb, s.W * 0.6 + 3.4, y + 1.4, zb + 6.6, {"*": M.black, "up": M.tread_plate(), "east": M.on(M.tread_plate(), M.letters("24V", (240, 206, 40)))}, name="battery_box")
+    for z in (zb + 1.0, zb + 5.6):
+        m.rod("trim", (x, y, z), (s.W * 0.6, y - 3.5, z), (0.4, 0.4), mat, "battery_box_bracket")
+    fifth_plate(m, f, x, y + hh, mat)
+    lines(m, -x + 1.4, y + 0.8, f.cowl + 4.0, f.back[-1] + 4.0)
+    m.box("trim", -x, y - 1.2, f.tail - 1.4, x, y + 1.2, f.tail - 0.5, mat, name="end_member")
+    for q in (-1, 1):
+        P.tow_hook(m, q * (x - 1.4), y - 1.0, f.nose + 0.7, M.flat((206, 34, 34), 0.03))
+    return x, y, hh
+
+
+def day_cab(m, f):
+    rig(m, f, (108, 34, 30))
+
+
+def long_nose(m, f):
+    x, y, hh = rig(m, f, (40, 41, 45))
+    s = f.size
+    inner = coated((62, 64, 70), 0.08, holes=4.0)  # it's longer than one rail will carry
+    for q in (-1, 1):
+        m.box("trim", q * (x + 0.55) - 0.2, y - hh + 0.4, f.bulk - 6.0, q * (x + 0.55) + 0.2, y + hh - 0.4, f.back[0] + 2.0, inner, name="frame_liner", split=13)
+
+
+def cabover(m, f):
+    """The same, with its cab over the engine: that has a cover of its own up between the seats."""
+    x, y, hh = rig(m, f, (52, 62, 84))
+    s = f.size
+    quilt = M.leather((74, 70, 66), seam=2.0)
+    z0, z1 = f.engine - 9.6, min(f.engine + 9.6, f.bulk - 1.0)
+    m.box("trim", -4.6, s.floor - 0.4, z0, 4.6, s.floor + 5.0, z1, quilt, name="engine_cover", split=15)
+    m.box("trim", -3.9, s.floor + 5.0, z0 + 0.8, 3.9, s.floor + 5.7, z1 - 0.8, quilt, name="engine_cover", split=15)
+    for q in (-1, 1):
+        m.box("trim", q * 4.6 - 0.2, s.floor + 1.8, f.engine - 1.0, q * 4.6 + 0.2, s.floor + 3.0, f.engine + 1.0, M.chrome, name="cover_latch")
+        m.rod("trim", (q * (x + 0.6), y - 0.4, f.nose + 5.6), (q * (x + 2.2), s.floor - 0.6, f.cowl + 7.0), 0.55, M.chrome, "tilt_ram", square=False)
+
+
+def bus(m, f, c, floor):
+    """A bus's: rails to carry it, and all of its floor, with a box over every wheel that comes up through that."""
+    s = f.size
+    mat = coated(c, 0.08, holes=6.0)
+    x, y, hh = 6.0, s.rail - 0.2, 1.3
+    heavy_rails(m, f, x, y, hh, mat)
+    W = s.W - 1.6
+    end = f.tail - 1.4 if not f.rear_engine else f.axles[1] + s.R + 1.2
+    m.box("trim", -W, s.floor - 0.6, f.cowl, W, s.floor, end, {"*": mat, "down": M.flat((36, 37, 40), 0.1, edged=False), "up": floor}, name="floor", split=15)
+    m.box("trim", -2.4, s.floor, f.cowl + 3.0, 2.4, s.floor + 0.08, end - 1.0, {"*": M.black, "up": M.on(M.rubber, M.slats((70, 71, 76), (36, 37, 41), 0.75, 0.3))}, name="aisle", split=15)
+    for q in (-1, 1):
+        for e in (0.0, 2.4):
+            m.box("trim", q * (2.5 if e else 2.5) - 0.12, s.floor, f.cowl + 3.0, q * 2.5 + 0.12, s.floor + 0.12, end - 1.0, M.flat((232, 190, 44), 0.05), name="aisle_line", split=15)
+            break
+    firewall(m, W, s.floor, s.belt, f.cowl + 0.4, mat)
+    k = max(3, round((end - f.cowl) / 13))
+    for i in range(k + 1):
+        z = f.cowl + 1.4 + (end - f.cowl - 2.8) * i / k
+        m.box("trim", -W, s.sill + 0.9, z - 0.7, W, s.floor - 0.5, z + 0.7, mat, name="floor_beam")
+    tub = coated((70, 73, 79), 0.08)
+    for z in ((f.axles[0],) if f.flat else ()) + tuple(f.back):
+        deep = 5.2 if z == f.axles[0] else 11.6
+        for q in (-1, 1):
+            a, b = sorted((q * (W - 0.2), q * (W - 0.2 - deep)))
+            m.box("trim", a, s.floor, z - s.R + 0.6, b, s.r + s.R + 0.4, z + s.R - 0.6, {"*": tub, "up": M.tread_plate()}, name="wheel_box")
+    for z in (f.axles[0], *f.back):
+        for q in (-1, 1):
+            m.rod("trim", (q * x, y + 0.8, z), (q * (x + 2.6), s.floor - 0.7, z), (0.8, 1.2), mat, "outrigger")
+    if not f.flat:
+        nose_hoop(m, s.W, y + 1, f.front.nose - 1.6, f.nose + 3.0, mat, 0.6)
+    horns(m, x, y + 0.4, f.nose + 0.9, -1, 2.4, mat)
+    horns(m, x, y + 0.4, f.tail - 0.9, 1, 2.4, mat)
+    mounts(m, f, x, y - 2.0, mat)
+    lines(m, -x + 1.4, y + 0.6, f.cowl + 4.0, f.back[-1] - 4.0)
+    for q in (-1, 1):
+        cylinder(m, q * 2.4, y + 0.4, f.bulk - 22.0, f.bulk - 15.0, 1.1, M.brushed((186, 189, 196)), "air_tank")
+    # rails to hold on to, from the floor to the roof, all the way back
+    pole = M.chrome if f.rear_engine else M.flat((236, 196, 40), 0.04)
+    for i, z in enumerate(f.cabin.rows[1:]):
+        if i % 2 == 0 and f.cowl + z < end - 3:
+            for q in (-1, 1) if f.rear_engine else ():
+                m.rod("up_trim", (q * 3.6, s.floor, f.cowl + z - 5.4), (q * 3.6, s.eave - 0.4, f.cowl + z - 5.4), 0.28, pole, "grab_pole", square=False)
+    if f.rear_engine:
+        for q in (-1, 1):
+            m.rod("up_trim", (q * 3.6, s.eave - 1.6, f.cowl + 10.0), (q * 3.6, s.eave - 1.6, f.bulk - 1.0), 0.26, pole, "grab_rail", square=False)
+    return x, y, mat, end
+
+
+def school_bus(m, f):
+    x, y, mat, end = bus(m, f, (38, 39, 43), M.on(M.rubber, M.slats((66, 68, 74), (52, 54, 59), 1.5, 0.75)))
+    s = f.size
+    for q in (-1, 1):  # guards for the drive shaft, and the steps up inside the door
+        m.box("trim", q * 1.9 - 0.25, y - hh_(s), f.cowl + 14.0, q * 1.9 + 0.25, y - hh_(s) + 0.5, f.bulk - 4.0, mat, name="shaft_guard", split=15)
+    steps(m, f)
+
+
+def hh_(s):
+    return 1.7
+
+
+def steps(m, f):
+    """Down into the front door, on the right."""
+    s = f.size
+    for i, (y, a) in enumerate(((s.sill + 0.6, 0.0), (s.sill + 2.6, 2.4))):
+        m.box("trim", s.W - 8.4 + a - 1.0, y, f.cowl + 2.4, s.W - 1.4 - a * 0.2, y + 0.5, f.cowl + 13.2, {"*": M.steel, "up": M.tread_plate()}, name="bus_step")
+    m.rod("up_trim", (s.W - 9.0, s.floor, f.cowl + 3.0), (s.W - 9.0, s.belt + 7.0, f.cowl + 3.0), 0.3, M.chrome, "grab_pole", square=False)
+
+
+def coach(m, f):
+    x, y, mat, end = bus(m, f, (84, 88, 96), M.on(M.flat((92, 96, 106), 0.05), M.slats((104, 108, 118), (88, 92, 101), 3.0, 1.5)))
+    s = f.size
+    # the engine's bay, with a wall and a bench's step ahead of it
+    m.box("trim", -s.W + 1.8, s.floor - 0.6, end - 0.4, s.W - 1.8, s.belt - 4.6, end + 0.4, coated((112, 116, 124), 0.05), name="engine_wall", split=15)
+    m.box("trim", -s.W + 1.8, s.belt - 5.0, end, s.W - 1.8, s.belt - 4.4, f.tail - 1.6, coated((112, 116, 124), 0.05), name="engine_lid", split=15)
+    # and somewhere for the bags, between the axles
+    for q in (-1, 1):
+        m.box("trim", q * (s.W - 5.2) - 3.2, s.sill + 0.2, f.axles[0] + 14.0, q * (s.W - 5.2) + 3.2, s.sill + 0.8, f.axles[1] - 14.0, mat, name="luggage_floor", split=15)
+    steps(m, f)
+
 
 def trike(m, f):
     """A backbone: two tubes that run back from the front axle and close on the one wheel behind, with a fork to hold it."""
@@ -636,7 +831,8 @@ def cinder_blocks(m):
 
 
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
-          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster}
+          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster,
+          "day_cab_frame": day_cab, "long_nose_frame": long_nose, "cabover_frame": cabover, "school_bus_frame": school_bus, "coach_frame": coach}
 
 
 def frame(m, f):

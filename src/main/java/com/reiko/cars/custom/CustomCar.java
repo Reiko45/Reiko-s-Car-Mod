@@ -823,6 +823,17 @@ public class CustomCar extends CarEntity implements Workpiece {
         return hitchOffset(trailer() != null ? trailer().trailerType() : TrailerType.CAMPER);
     }
 
+    /** (The long ones turn about their back wheels, so what's on a rig's fifth wheel follows it round instead of being flung out.) */
+    @Override
+    public double pivotBack() {
+        return carType().isHeavyFrame() ? Math.max(0.0, frame().rearAxle / 16.0) : 0.0;
+    }
+
+    @Override
+    protected boolean engineBehind() {
+        return frame().rearEngine;
+    }
+
     /** (A ball in a receiver sits further out than a hauler's own.) */
     @Override
     public Vec3 hitchOffset(TrailerType trailer) {
@@ -844,10 +855,10 @@ public class CustomCar extends CarEntity implements Workpiece {
         return hasTowBall() || hasGear("fifth");
     }
 
-    /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler anything there is. */
+    /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler or a rig anything there is. */
     @Override
     public boolean canTow(TrailerType trailer) {
-        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME) : hasTowBall();
+        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME || frame().rearType.isRigFrame()) : hasTowBall();
     }
 
     /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */
@@ -1058,6 +1069,8 @@ public class CustomCar extends CarEntity implements Workpiece {
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
             case HAULER_FRAME -> 0.7F;
             case MONSTER_FRAME -> 0.62F;
+            case SCHOOL_BUS_FRAME, COACH_FRAME -> 0.6F;
+            case DAY_CAB_FRAME, LONG_NOSE_FRAME, CABOVER_FRAME -> 0.57F;
             case CHOPPER_FRAME, TOURER_FRAME -> 1.05F;
             case MINI_BIKE_FRAME -> 1.7F;
             default -> carType().isBike() ? 1.3F : 1.0F;
@@ -1462,7 +1475,7 @@ public class CustomCar extends CarEntity implements Workpiece {
     @Override
     public boolean picksUp(CarEntity car) {
         CarType kind = car.carType();
-        return !kind.isBike() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
+        return !kind.isBike() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
     }
 
     @Override

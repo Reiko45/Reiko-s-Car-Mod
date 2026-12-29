@@ -13,7 +13,7 @@ import custom_dims as D
 import mats as M
 import parts as P
 from custom_front import CARBON
-from custom_mech import heights, low
+from custom_mech import heights, low, side_run, stack_at, tail_y
 from kit import noise
 
 WHITE = M.flat((255, 255, 255), 0.0, edged=False)
@@ -23,7 +23,7 @@ STEEL = M.brushed((188, 191, 198))
 WALL = {False: (9.4, 3.2), True: (13.0, 4.0)}  # how long the speaker wall is, lying down, and how thick
 
 # half its width, how tall it is and how deep, in each size of car
-BOX = {"n": (5.9, 4.0, 4.0), "c": (5.7, 4.0, 4.0), "m": (7.3, 4.2, 4.2), "s": (7.4, 4.0, 4.0), "l": (8.8, 6.0, 5.0)}
+BOX = {"n": (5.9, 4.0, 4.0), "c": (5.7, 4.0, 4.0), "m": (7.3, 4.2, 4.2), "s": (7.4, 4.0, 4.0), "l": (8.8, 6.0, 5.0), "h": (10.4, 7.6, 6.0), "b": (10.8, 7.6, 6.0)}
 
 
 # ---------------------------------------------------------------- drivers
@@ -187,7 +187,7 @@ def sub_jukebox(m, s):
 def sub_wall(m, s):
     """Eight cones, a row of horns and lights round the edge. It lies on its back with its foot at the back, so what's up here faces back later."""
     w, h, d = BOX[s.id]
-    L, t = WALL[s.id == "l"]
+    L, t = WALL[s.tall]
     m.box("trim", -w, 0, 0, w, t, L, {"*": FELT, "up": M.flat((40, 41, 46), 0.05)}, name="speaker_wall", split=15)
     r = min(w * 0.205, L * 0.145)
     black = driver(rim=(196, 199, 206), part="basket")
@@ -462,13 +462,13 @@ def mufflers(f):
     if f.rear_engine:
         under = lambda x, sides: [("back", q * 4.8, heights(f) + 0.2, f.tail - 3.4) for q in sides]
     elif f.rear.len - f.rear.axle >= 10.5:
-        under = lambda x, sides: [("back", q * x, s.sill + 1.5, f.tail - 3.8) for q in sides]
+        under = lambda x, sides: [("back", q * x, tail_y(f), f.tail - 3.8) for q in sides]
     else:
         under = lambda x, sides: [("back", q * x, low(f), f.axles[1] - 9.6) for q in sides]
     return {"exhaust_stock": under(4.8, (1,)), "exhaust_straight": under(4.8, (1,)), "exhaust_dual": under(4.8, (-1, 1)), "exhaust_x_pipe": under(4.8, (-1, 1)),
             "exhaust_titanium": under(3.4, (-1, 1)),
-            "exhaust_side": [("back", q * (s.W + 0.3), low(f) + 0.3, f.cowl + 7.4) for q in (-1, 1)],
-            "exhaust_stacks": [("up", q * (s.W - 2.0), s.belt + 5.0, f.bulk + 1.6) for q in (-1, 1)]}
+            "exhaust_side": [("back", q * (s.W + 0.3), low(f) + 0.3, side_run(f)[0] + 4.4) for q in (-1, 1)],
+            "exhaust_stacks": [("up", q * stack_at(f)[0], s.belt + 5.0, stack_at(f)[1]) for q in (-1, 1)]}
 
 
 def trunk(f, rear):
@@ -477,7 +477,7 @@ def trunk(f, rear):
         return None
     s, r = f.size, f.rear
     w, h, d = BOX[s.id]
-    tall = s.belt - (8.0 if s.id == "l" else 5.7)  # the trunk's floor
+    tall = s.belt - (8.0 if s.tall else 5.7)  # the trunk's floor
     if f.rear_engine:  # between the seats and the engine
         return (tall if rear != "rear_tube" else s.belt - 4.0, f.bulk + 0.4), ("floor", s.belt - 0.1 if rear == "rear_tube" else tall + h + 0.1, f.bulk + 2.4)
     if rear == "rear_notchback":
@@ -485,7 +485,7 @@ def trunk(f, rear):
         mid = min(r.glass + (r.len - r.glass) * 0.68, r.len - 2.2)
         return (tall, f.bulk + z), ("under", s.belt + (r.deck - s.belt) * min(1.0, mid / (r.len * 0.6)) - 0.12, f.bulk + mid)
     if rear in ("rear_bed", "rear_flatbed"):
-        y = s.floor + (2.2 if s.id == "l" else 1.6) if rear == "rear_bed" else s.r + r.R + 0.76
+        y = s.floor + (2.2 if s.tall else 1.6) if rear == "rear_bed" else s.r + r.R + 0.76
         return (y, f.bulk + 3.0), ("floor", y, f.bulk + 3.0 + d + 2.4)
     if rear == "rear_tube":
         return (tall, f.bulk + 1.0), ("floor", tall, f.bulk + 1.0 + d + 2.2)
@@ -503,7 +503,7 @@ def wall(f, rear):
     if f.single:
         return None
     s, r = f.size, f.rear
-    long = WALL[s.id == "l"][0]
+    long = WALL[s.tall][0]
     y = trunk(f, rear)[0][0]
     if f.rear_engine:
         y = r.deck - 3.4 if rear != "rear_tube" else r.deck - 0.2

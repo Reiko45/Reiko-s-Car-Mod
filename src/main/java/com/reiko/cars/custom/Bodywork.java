@@ -393,6 +393,11 @@ final class Bodywork {
                 }
                 return out;
             }
+        } else if (ON_ENGINE.contains(slot)) { // (it all goes with the engine, even if some of it reaches past the cut)
+            if ((form.half() == Half.FRONT) != front.rearEngine) {
+                (form.half() == Half.FRONT ? ahead : behind).forEach(piece -> out.add(piece.moved(0.0F, 0.0F, form.half() == Half.FRONT ? frontShift : rearShift)));
+            }
+            return out;
         }
         boolean bends = bends(slot);
         if (slot == PartSlot.SEATS) {

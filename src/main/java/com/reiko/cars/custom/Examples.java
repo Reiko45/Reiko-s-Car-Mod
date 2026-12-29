@@ -19,6 +19,8 @@ public final class Examples {
     private static final String ORDINARY = "engine_i4 intake_stock ignition_coils alternator_stock transmission_manual5 radiator_standard battery_standard "
             + "exhaust_stock drive_rear diff_open tank_standard pump_electric steering_power suspension_stock sway_bar_steel brake_disc rim_five_spoke "
             + "tire_standard seat_cloth wheel_standard dash_basic";
+    /** And what moves something the size of a truck. */
+    private static final String RIG = "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical suspension_heavy brake_sport rim_steel tire_all_terrain tank_long_range ";
     private static final String ORDINARY_BIKE = "fork_telescopic clamps_steel swingarm_twin_shock engine_parallel_twin gearbox_5 intake_airbox ignition_cdi stator_stock pipes_stock "
             + "chain_steel sprocket_standard rim_bike_wire tire_bike_street brake_bike_disc pegs_mid kickstand_side battery_bike pump_petcock";
 
@@ -70,6 +72,16 @@ public final class Examples {
                 + "drive_four diff_locking tank_long_range suspension_monster brake_sport steering_quick front_boxy grille_billet lights_quad bumper_front_tube hood_cutout fenders_wide "
                 + "door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_bar roofext_lightbar rim_monster "
                 + "tire_monster seat_race wheel_sport dash_race");
+        add(CarType.DAY_CAB_FRAME, 0xB3261E, RIG + "exhaust_stacks front_boxy grille_bars lights_quad bumper_front_chrome hood_louvered fenders_smooth door_two_tone windshield_visor "
+                + "roof_hard rear_flatbed taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns");
+        add(CarType.LONG_NOSE_FRAME, 0x24408E, RIG + "exhaust_stacks front_retro grille_waterfall lights_round bumper_front_chrome hood_flat fenders_pontoon door_plain "
+                + "windshield_split roof_hard rear_flatbed taillights_trailer bumper_rear_steel skirts_boards mirror_chrome roofext_horns seat_leather wheel_wood dash_wood");
+        add(CarType.CABOVER_FRAME, 0xD98A1F, RIG + "exhaust_stacks front_boxy grille_billet lights_square bumper_front_smooth door_sculpted windshield_clear roof_hard rear_flatbed "
+                + "taillights_trailer bumper_rear_steel skirts_plain mirror_truck");
+        add(CarType.SCHOOL_BUS_FRAME, 0xF2A900, RIG + "exhaust_stock front_boxy grille_bars lights_round bumper_front_steel hood_flat fenders_smooth door_plain windshield_split "
+                + "roof_ribbed rear_wagon taillights_round bumper_rear_steel skirts_plain mirror_truck");
+        add(CarType.COACH_FRAME, 0x2C7A7B, RIG + "exhaust_stock front_round grille_closed lights_led bumper_front_smooth door_sculpted windshield_tinted roof_hard rear_wagon "
+                + "taillights_bar bumper_rear_smooth skirts_plain mirror_door seat_leather");
         wild("tank", CarType.OFF_ROAD_FRAME, 0x5B6340, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking "
                 + "suspension_heavy front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_riveted door_armored windshield_split roof_high "
                 + "rear_panel taillights_trailer bumper_rear_steel skirts_riveted mirror_truck roofext_rack rollers_tank track_steel");

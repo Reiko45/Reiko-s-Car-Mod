@@ -151,6 +151,10 @@ public final class Wrecks {
             case CRUISER_FRAME -> kind == Kind.BARN ? 2.5 : 1.0;
             case LIMO_FRAME, HAULER_FRAME, VAN_FRAME -> kind == Kind.BARN ? 0.3 : 0.6;
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
+            // (The long ones don't fit in a junkyard's bays, nor in a barn: they're left where they stopped.)
+            case SCHOOL_BUS_FRAME -> kind == Kind.ROADSIDE ? 0.8 : 0.0;
+            case LONG_NOSE_FRAME, COACH_FRAME -> kind == Kind.ROADSIDE ? 0.3 : 0.0;
+            case DAY_CAB_FRAME, CABOVER_FRAME -> kind == Kind.BARN ? 0.0 : 0.3;
             case MONSTER_FRAME -> 0.08; // somebody's old one
             case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
             case SUPERBIKE_FRAME -> 0.15;
@@ -159,7 +163,7 @@ public final class Wrecks {
         }, random);
         Wreck wreck = of(type, kind, random);
         // Somebody's been at some with a torch: there's only half of them left.
-        if (!type.isBike() && kind != Kind.BARN && random.nextFloat() < HALVES) {
+        if (!type.isBike() && FrameKind.of(type).comesApart() && kind != Kind.BARN && random.nextFloat() < HALVES) {
             Metalwork.Half half = random.nextBoolean() ? Metalwork.Half.FRONT : Metalwork.Half.REAR;
             return new Wreck(type, com.reiko.cars.welding.Welding.half(type, wreck.build, half), wreck.frameRust, wreck.color, wreck.condition, wreck.dirt,
                     half == Metalwork.Half.FRONT ? 0.0F : wreck.fuel);

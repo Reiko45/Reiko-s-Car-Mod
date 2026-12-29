@@ -48,6 +48,9 @@ final class Leaves {
             return;
         }
         for (PartSlot slot : PartSlot.DOORS) {
+            if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.rearType.isBusFrame()) {
+                continue; // that's the bus's whole side
+            }
             // (One on a car that's been cut through is in two pieces, and there may be some that doesn't move with it.)
             List<Piece> bits = layout.pieces.stream().filter(piece -> piece.slot == slot).toList();
             List<Piece> moving = bits.stream().filter(piece -> !piece.still).toList();

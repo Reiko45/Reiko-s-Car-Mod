@@ -178,6 +178,17 @@ public enum CarType {
             seat(6, 0), seat(-6, 0)),
     ROADSTER_FRAME(2.1f, 1.55f, 3.85f, 5, 0.90f, 0.012f, 0.040f, 0.20f, 4.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, 0), seat(-6, 0)),
+    // The big ones: three tractors for semi trailers, and two buses.
+    DAY_CAB_FRAME(2.5f, 3.1f, 5.45f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 3.5f, 6, 144, 0xA7ABB0, 21, false, 0, 4, DIESEL, noFifthWheel(),
+            seat(8, -4), seat(-8, -4)),
+    LONG_NOSE_FRAME(2.5f, 3.1f, 7.95f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 2.8f, 6, 144, 0xA7ABB0, 21, false, 0, 4, DIESEL, noFifthWheel(),
+            seat(8, -14), seat(-8, -14)),
+    CABOVER_FRAME(2.5f, 3.1f, 5.85f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 3.4f, 6, 144, 0xA7ABB0, 21, false, 0, 4, DIESEL, noFifthWheel(),
+            seat(8, -29), seat(-8, -29)),
+    SCHOOL_BUS_FRAME(2.6f, 3.15f, 7.25f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 2.8f, 6, 144, 0xA7ABB0, 15, false, 0, 4, DIESEL, noFifthWheel(),
+            rows(9, -22, -11, 0, 11, 22, 33, 44)),
+    COACH_FRAME(2.6f, 3.15f, 7.65f, 8, 0.90f, 0.012f, 0.040f, 0.20f, 2.9f, 6, 144, 0xA7ABB0, 15, false, 0, 4, DIESEL, noFifthWheel(),
+            rows(9, -44, -31, -20, -9, 2, 13, 24, 35)),
 
     // And the ones for motorcycles.
     CHOPPER_FRAME(1.1f, 1.5f, 2.85f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 3.3f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
@@ -275,9 +286,34 @@ public enum CarType {
         return new int[] {x, back};
     }
 
+    /** Two seats in every row, {@code x} pixels out from the middle, with each row {@code backs} pixels behind it. */
+    private static int[][] rows(int x, int... backs) {
+        int[][] seats = new int[backs.length * 2][];
+        for (int i = 0; i < backs.length; i++) {
+            seats[2 * i] = seat(x, backs[i]);
+            seats[2 * i + 1] = seat(-x, backs[i]);
+        }
+        return seats;
+    }
+
     /** A frame to build a car on by hand, rather than a finished vehicle. */
     public boolean isCustom() {
         return ordinal() >= MICRO_FRAME.ordinal();
+    }
+
+    /** One of the frames for a tractor: tall, with a deck behind the cab for a fifth wheel. */
+    public boolean isRigFrame() {
+        return this == DAY_CAB_FRAME || this == LONG_NOSE_FRAME || this == CABOVER_FRAME;
+    }
+
+    /** One of the frames for a bus: rows and rows of seats. */
+    public boolean isBusFrame() {
+        return this == SCHOOL_BUS_FRAME || this == COACH_FRAME;
+    }
+
+    /** A frame for something as big as a truck, with doubled back wheels and room for the biggest engines. */
+    public boolean isHeavyFrame() {
+        return isRigFrame() || isBusFrame();
     }
 
     /** The registry name, like {@code sedan}. */
@@ -371,14 +407,14 @@ public enum CarType {
         return truck == FLATBED || !isBike();
     }
 
-    /** Whether it takes fares from its passengers: the city bus (a flat fare) and the taxi (a meter). */
+    /** Whether it takes fares from its passengers: a bus (a flat fare) and the taxi (a meter). */
     public boolean takesFares() {
-        return this == CITY_BUS || this == TAXI;
+        return runsRoutes() || this == TAXI;
     }
 
-    /** Whether it runs a bus route, stopping at bus stops (the city bus). */
+    /** Whether it runs a bus route, stopping at bus stops: the city bus, and any that's been built on a bus's frame. */
     public boolean runsRoutes() {
-        return this == CITY_BUS;
+        return this == CITY_BUS || isBusFrame();
     }
 
     /** Whether its fare runs on a meter, by distance (the taxi), rather than a flat fare when boarding. */

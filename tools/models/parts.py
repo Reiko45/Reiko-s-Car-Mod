@@ -336,15 +336,18 @@ def exhaust(m, x, y, z, r=0.8, L=2.0, mat=None):
     m.box("trim", x - r * 0.75, y - r * 0.75, z - L / 2, x + r * 0.75, y + r * 0.75, z + L / 2 - 0.6, M.void, name="exhaust")
 
 
-def well(m, x_in, x_out, y, z, R, n=8, arc=200.0, mat=None, wall=True):
-    """The inside of a wheel arch, both sides: a dark tunnel round the wheel, and the wall behind it."""
+def well(m, x_in, x_out, y, z, R, n=8, arc=200.0, mat=None, wall=True, low=None):
+    """The inside of a wheel arch, both sides: a dark tunnel round the wheel, and the wall behind it. `low` is how far down it comes,
+    for a body that's high off its axles."""
+    if low is not None and low > y - R * 0.17:
+        arc = 2 * math.degrees(math.acos(min(1.0, (low - y) / R)))
     mat = mat or M.flat((22, 22, 25), 0.12, edged=False)
     half = (x_out - x_in) / 2
     for s in (-1, 1):
         m.ring("trim", (s * (x_in + half), y, z), R, R + 0.2, half, n, mat, 0, "wheel_well", "well%s" % R, start=-arc / 2, arc=arc)
         if wall:
             def cut(F, y=y, z=z):
-                return (np.hypot(F.y - y, F.z - z) < R + 0.3) & (F.y > y - R * 0.5)
+                return (np.hypot(F.y - y, F.z - z) < R + 0.3) & (F.y > (y - R * 0.5 if low is None else max(low, y - R * 0.5)))
             m.panel("trim", [(s * x_in, y - R, z - R), (s * x_in, y + R, z - R), (s * x_in, y + R, z + R), (s * x_in, y - R, z + R)], mat, out=(s, 0, 0), cut=cut, name="wheel_well")
 
 

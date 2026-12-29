@@ -557,6 +557,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return hitchOffset();
     }
 
+    /** How far behind its middle it turns about, in blocks: see {@link CarType#pivotBack}. */
+    public double pivotBack() {
+        return type.pivotBack();
+    }
+
+    /** Whether its engine's in its tail. */
+    protected boolean engineBehind() {
+        return false;
+    }
+
     /** Where its exhaust stacks' tops are, if it has any: see {@link CarType#exhaustStacks}. */
     public List<Vec3> exhaustStacks() {
         return type.exhaustStacks();
@@ -2477,9 +2487,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 turn = Math.abs(off) <= 0.6F ? -off : -Mth.clamp(off * 0.25F, -1.5F, 1.5F);
             }
         }
-        Vec3 pivotBefore = forward().scale(-type.pivotBack());
+        Vec3 pivotBefore = forward().scale(-pivotBack());
         setYRot(getYRot() - turn);
-        pivotShift = type.pivotBack() > 0.0 ? pivotBefore.subtract(forward().scale(-type.pivotBack())) : Vec3.ZERO;
+        pivotShift = pivotBack() > 0.0 ? pivotBefore.subtract(forward().scale(-pivotBack())) : Vec3.ZERO;
 
         Vec3 forward = forward();
         Vec3 current = getDeltaMovement();
@@ -3041,7 +3051,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         // Over the engine: under the bonnet, the bus's at its back, a motorcycle's low in the middle.
-        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : length() * 0.32;
+        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : engineBehind() ? length() * -0.32 : length() * 0.32;
         Vec3 at = forward().scale(along);
         double up = type.isBike() ? 0.55 : Math.min(type.height * 0.55, 1.4);
         var random = level().getRandom();

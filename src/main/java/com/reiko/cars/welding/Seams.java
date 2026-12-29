@@ -88,6 +88,9 @@ public final class Seams {
             CustomPart windshield = build.part(PartSlot.WINDSHIELD);
             return index / 2 < frame.posts().length && windshield != null && !windshield.isLowWindshield() && (index < 2 || build.isCovered());
         }
+        if (!frame.comesApart()) {
+            return false;
+        }
         boolean door = build.has(index < 4 ? PartSlot.DOOR_FL : PartSlot.DOOR_FR);
         return index < 8 && switch (index % 4) {
             case 0 -> true;

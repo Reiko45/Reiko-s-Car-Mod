@@ -90,7 +90,7 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
                 // (It comes down as far behind the seats as it was over them.)
-                if (part.stat("flips") > 0.0F && (frame.type == com.reiko.cars.car.CarType.VAN_FRAME || frame.bulkhead - frame.cowl > frame.tail - frame.bulkhead + 8.0F)) {
+                if (part.stat("flips") > 0.0F && (frame.type == com.reiko.cars.car.CarType.VAN_FRAME || frame.type.isHeavyFrame() || frame.bulkhead - frame.cowl > frame.tail - frame.bulkhead + 8.0F)) {
                     return Component.translatable("custom.reikocars.no_room_to_flip", part.displayName());
                 }
             }

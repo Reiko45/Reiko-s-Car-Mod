@@ -25,6 +25,15 @@ def deck(r, z):
     return b + (r.deck - b) * t
 
 
+def hem(r, z):
+    """The bottom of what stands above the belt, from z forward: it's tucked in behind the panels under it, whatever slope their edge has."""
+    s = r.size
+    if r.deck > s.belt - 0.9:
+        return [(z, s.belt - 0.9)]
+    k = r.len * 0.6
+    return [(z, deck(r, z) - 0.8)] + ([(k, r.deck - 0.8)] if z > k + 0.5 else [])
+
+
 def cab(m, r, head=2.0):
     s = r.size
     return Cabin(m, (FRONT, s.belt), (FRONT, s.eave), (head, s.eave - 0.1), (r.len, s.belt), s.xb, s.xr, s.belt, s.eave, s.roof)
@@ -34,15 +43,16 @@ def lower(m, r, z1=None, face=True, round_=0.0, bands=(0, 1, 2, 3), lift=0.0):
     """The sides, with their arch, and the back."""
     s, L = r.size, r.len if z1 is None else z1
     e = L >= r.len
-    zs = sorted({FRONT, 0.0, round(r.axle - r.R, 2), round(r.axle + r.R, 2)} | ({round(L - 1.6, 2)} if e else {L}))
+    zs = sorted({FRONT, 0.0} | {round(z, 2) for a in r.axles for z in (a - r.R, a + r.R)} | ({round(L - 1.6, 2)} if e else {L}))
     secs = [D.line(s, z, deck=deck(r, z) + lift * max(0, z) / r.len) for z in zs if z <= L + 1e-6]
     if e:
         d = r.deck + lift
         secs.append(sect(L, s.W * 0.95 - round_, d - 0.2, s.sill + 0.5, s.mid, 1.0, 0.9))
-    b = Body(m, secs, [] if r.single else [(s.r, r.axle, r.R)])
+    b = Body(m, secs, [] if r.single else [(s.r, a, r.R) for a in r.axles])
     b.skin(bands=bands)
     if not r.single:
-        P.well(m, s.W - 5.4, s.W - 0.3, s.r, r.axle, r.R + 0.1)
+        for a in r.axles:
+            P.well(m, s.W - (5.4 if not s.heavy else 12.0), s.W - 0.3, s.r, a, r.R + 0.1, low=s.sill + 0.4 if s.heavy else None)
     if e and face:
         b.cap(L)
         m.box("trim", -s.W * 0.62, s.sill + 0.8, L - 0.4, s.W * 0.62, s.sill + 2.8, L + 0.25, M.iron, name="bumper_beam")
@@ -68,7 +78,7 @@ def tray(m, r, z0):
     if r.single:
         return
     s, z1 = r.size, r.len - 1.0
-    y, x = s.belt - (8.0 if s.id == "l" else 5.7), s.W - 1.6
+    y, x = s.belt - (8.0 if s.tall else 5.7), s.W - 1.6
     m.panel("trim", [(-x, y, z0), (x, y, z0), (x * 0.96, y, z1), (-x * 0.96, y, z1)], M.carpet, out=(0, 1, 0), name="trunk_floor")
     for q in (-1, 1):
         m.panel("trim", [(q * x, y, z0), (q * x, y, z1), (q * x * 0.96, deck(r, z1) - 0.5, z1), (q * x * 0.96, deck(r, z0) - 0.5, z0)], INNER, out=(-q, 0, 0), name="trunk_side")
@@ -77,7 +87,8 @@ def tray(m, r, z0):
 
 def lining(m, r, z0, z1, x):
     """The underside of a lid."""
-    m.panel("leaf_trim", [(-x, deck(r, z0) - 0.1, z0), (x, deck(r, z0) - 0.1, z0), (x * 0.95, deck(r, z1) - 0.1, z1), (-x * 0.95, deck(r, z1) - 0.1, z1)], M.on(INNER, M.dots((92, 94, 100), [(i / 6, j) for i in range(1, 6) for j in (0.08, 0.92)], 0.16)), out=(0, -1, 0), name="lid_lining")
+    for z0, z1 in [(z0, r.len * 0.6), (r.len * 0.6, z1)] if r.size.heavy and z0 < r.len * 0.6 else [(z0, z1)]:  # (a big one's deck slopes, and then it doesn't)
+        m.panel("leaf_trim", [(-x, deck(r, z0) - 0.1, z0), (x, deck(r, z0) - 0.1, z0), (x * 0.95, deck(r, z1) - 0.1, z1), (-x * 0.95, deck(r, z1) - 0.1, z1)], M.on(INNER, M.dots((92, 94, 100), [(i / 6, j) for i in range(1, 6) for j in (0.08, 0.92)], 0.16)), out=(0, -1, 0), name="lid_lining")
 
 
 def cover(m, r, z0, z1):
@@ -166,7 +177,7 @@ def rear_notchback(m, r):
         top = (0.6, s.eave - 0.1)
     h = cab(m, r, top[0])
     roof_tail(m, r, top[0], min(2.0, top[0]))
-    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave), top, foot, (foot[0], s.belt - 0.9)]
+    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave), top, foot] + hem(r, foot[0])
     pillar(m, h, o, [[(FRONT + 0.9, s.belt + 1.4), (FRONT + 0.9, s.eave - 1.4), (0.2, s.eave - 1.4), (g * 0.5, s.belt + 1.4)]] if g > 5.5 else ())
     screen(m, h, foot, top)
     trunk_seams(m, r, g)
@@ -184,7 +195,7 @@ def rear_fastback(m, r):
     top, foot = (2.4, s.eave - 0.1), (g, deck(r, g) + 0.15)
     h = cab(m, r, top[0])
     roof_tail(m, r, top[0], 2.2)
-    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave), top, foot, (foot[0], s.belt - 0.9)]
+    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave), top, foot] + hem(r, foot[0])
     y = s.belt + (s.eave - s.belt) * 0.34
     zq = lambda yy: top[0] + (g - top[0]) * (s.eave - yy) / (s.eave - foot[1]) - 2.4
     pillar(m, h, o, [[(FRONT + 0.9, y - 1.6), (FRONT + 0.9, s.eave - 1.4), (max(FRONT + 1.8, zq(s.eave - 1.4)), s.eave - 1.4), (zq(y - 1.6), y - 1.6)]])
@@ -205,7 +216,7 @@ def box_back(m, r, windows, gate):
     top, foot = (L - 1.8, s.eave - 0.1), (L - 0.15, deck(r, L) + 0.1)
     h = cab(m, r, top[0])
     roof_tail(m, r, top[0], 1.8)
-    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (top[0], s.eave), foot, (foot[0], s.belt - 0.9)]
+    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (top[0], s.eave), foot] + hem(r, foot[0])
     holes = []
     if windows:
         z0, z1 = FRONT + 0.9, L - 2.6
@@ -268,7 +279,7 @@ def rear_round(m, r):
     shelf(m, r, pts[1][0])
     h = cab(m, r, pts[0][0])
     roof_tail(m, r, 2.0, 2.0)
-    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave)] + pts + [(L - 0.4, s.belt - 0.9)]
+    o = [(FRONT, s.belt - 0.9), (FRONT, s.eave), (0.0, s.eave)] + pts + hem(r, L - 0.4)
     pillar(m, h, o, [[(FRONT + 0.9, s.belt + 1.6), (FRONT + 0.9, s.eave - 1.4), (0.6, s.eave - 1.4), (pts[1][0] - 1.4, s.belt + H * 0.42), (pts[1][0] - 1.0, s.belt + 1.6)]])
     for i, (a, c) in enumerate(zip(pts[1:], pts)):
         if i == 0:
@@ -350,7 +361,7 @@ def rear_bed(m, r):
     s, L = r.size, r.len
     cab_back(m, r)
     b = lower(m, r)
-    fl = s.floor + (2.2 if s.id == "l" else 1.6)
+    fl = s.floor + (2.2 if s.tall else 1.6)
     x, z0 = s.W - 2.2, 1.6
     liner = M.flat((62, 64, 69), 0.10)
     m.box("trim", -x, fl - 0.4, z0, x, fl, L - 1.0, {"*": liner, "up": M.slats((74, 76, 82), (52, 54, 59), 1.5, 0.75, vertical=True)}, name="bed_floor", split=15)
@@ -362,11 +373,12 @@ def rear_bed(m, r):
             m.panel("body", [(q * x, da, a), (q * (s.W - 1.0), da, a), (q * (s.W - 1.0), dc, c), (q * x, dc, c)], M.paint, out=(0, 1, 0), name="bed_rail")
             m.rod("trim", (q * (x + 0.3), da + 0.15, a), (q * (x + 0.3), dc + 0.15, c), (0.2, 0.6), M.black, "bed_cap")
         h = min(s.r + r.R + 0.3, deck(r, r.axle) - 0.8)
-        lo, hi = max(z0 + 0.2, r.axle - r.R), min(L - 1.4, r.axle + r.R)
+        lo, hi = max(z0 + 0.2, r.arch0), min(L - 1.4, r.arch1)
         if r.single:
             m.box("trim", -4.6 if q < 0 else 0, fl, lo, 0 if q < 0 else 4.6, h, hi, liner, name="wheel_box")
             continue
-        m.box("trim", *sorted((q * (x - 2.6), q * x))[:1], fl, lo, sorted((q * (x - 2.6), q * x))[1], h, hi, liner, name="wheel_box")
+        if h > fl + 0.2:
+            m.box("trim", *sorted((q * (x - 2.6), q * x))[:1], fl, lo, sorted((q * (x - 2.6), q * x))[1], h, hi, liner, name="wheel_box", split=15)
     m.box("trim", -x, fl, z0 - 0.3, x, s.belt, z0, liner, name="bed_front", split=15)
     m.box("trim", -x, fl, L - 1.3, x, r.deck - 0.3, L - 0.9, liner, name="tailgate", split=15)
     m.box("body", -s.W * 0.9, r.deck - 0.35, L - 1.3, s.W * 0.9, r.deck + 0.12, L - 0.1, M.paint_edged, name="tailgate_top", split=15)
@@ -394,8 +406,8 @@ def rear_flatbed(m, r):
             z = z0 + 1.2 + i * (L - z0 - 2.4) / max(1, round(L / 6) - 1)
             m.box("trim", q * w - 0.15, y - 1.0, z - 0.5, q * w + 0.35, y + 0.1, z + 0.5, M.steel, name="stake_pocket")
         # mudguards
-        m.box("trim", q * (s.W - 2.6) - 2.0, y - 1.3, r.axle - r.R + 0.4, q * (s.W - 2.6) + 2.0, y - 0.9, r.axle + r.R - 0.4, M.black, name="mudguard")
-        m.box("trim", q * (s.W - 2.6) - 2.0, s.sill + 0.6, r.axle + r.R - 0.6, q * (s.W - 2.6) + 2.0, y - 0.9, r.axle + r.R - 0.3, M.rubber, name="mud_flap")
+        m.box("trim", q * (s.W - 2.6) - 2.0, y - 1.3, r.arch0 + 0.4, q * (s.W - 2.6) + 2.0, y - 0.9, r.arch1 - 0.4, M.black, name="mudguard", split=15)
+        m.box("trim", q * (s.W - 2.6) - 2.0, min(s.sill + 0.6, s.r - 2.0), r.arch1 - 0.6, q * (s.W - 2.6) + 2.0, y - 0.9, r.arch1 - 0.3, M.rubber, name="mud_flap")
     top = s.eave - 1.6
     for x in np.linspace(-w + 1.0, w - 1.0, 5):
         m.box("body", x - 0.4, y, z0, x + 0.4, top, z0 + 0.8, M.paint_edged, name="headboard", share="hb")
