@@ -26,7 +26,7 @@ public final class TireSpray {
             return;
         }
         RoadWeather.Condition road = RoadWeather.at(car);
-        if (road == RoadWeather.Condition.DRY || road == RoadWeather.Condition.ICE) {
+        if (road == RoadWeather.Condition.DRY || road == RoadWeather.Condition.ICE || road == RoadWeather.Condition.BLACK_ICE) {
             return;
         }
         boolean snow = road == RoadWeather.Condition.SNOW;

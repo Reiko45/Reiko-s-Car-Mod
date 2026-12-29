@@ -195,7 +195,7 @@ final class CarGrime {
     }
 
     /** Value noise: smooth blotches about {@code size} texels across, 0 to 1. */
-    private static float smooth(int x, int y, int size, long seed) {
+    static float smooth(int x, int y, int size, long seed) {
         float fx = x / (float) size;
         float fy = y / (float) size;
         int x0 = (int) Math.floor(fx);
@@ -211,7 +211,7 @@ final class CarGrime {
         return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
     }
 
-    private static float hash(int x, int y, long seed) {
+    static float hash(int x, int y, long seed) {
         long h = seed * 0x9E3779B97F4A7C15L + x * 0xC2B2AE3D27D4EB4FL + y * 0x165667B19E3779F9L;
         h ^= h >>> 29;
         h *= 0xBF58476D1CE4E5B9L;

@@ -181,6 +181,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Float> DATA_DUG = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_PRESSURE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> DATA_GEARING = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    /** What's on its windows, and what its wipers and its heater are set to; and the chains on its tires: see {@link com.reiko.cars.climate.CarClimate}. */
+    private static final EntityDataAccessor<Integer> DATA_GLASS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_CHAINS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** What's in a ready-made car's places for parts, if it's {@link #CHANGED}; and whether it is, and whether its hood's up. */
     private static final EntityDataAccessor<Build> DATA_RESTOMOD = SynchedEntityData.defineId(CarEntity.class, com.reiko.cars.registry.ModDataSerializers.BUILD);
     private static final EntityDataAccessor<Byte> DATA_SHOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
@@ -250,6 +253,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private final com.reiko.cars.offroad.Footing footing = new com.reiko.cars.offroad.Footing(this);
     /** How it sits on it, to look at. Client-side. */
     private final com.reiko.cars.offroad.Lean groundLean = new com.reiko.cars.offroad.Lean(this);
+    /** The weather, as it has it. */
+    private final com.reiko.cars.climate.CarClimate climate = new com.reiko.cars.climate.CarClimate(this);
     private boolean burning;
     private double burnTurn;
     /** This tick's sideways shift from turning about a point behind the middle (see {@link CarType#pivotBack}). */
@@ -379,6 +384,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_DUG, 0.0F);
         builder.define(DATA_PRESSURE, 1.0F);
         builder.define(DATA_GEARING, (byte) 0);
+        builder.define(DATA_GLASS, com.reiko.cars.climate.Glass.CLEAR.pack());
+        builder.define(DATA_CHAINS, 0);
     }
 
     public CarType carType() {
@@ -388,6 +395,58 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** The light its headlights (and beacons) cast in the dark, on the server. */
     Headlights headlights() {
         return headlights;
+    }
+
+    // ---- the weather (see com.reiko.cars.climate) ----
+
+    public com.reiko.cars.climate.CarClimate climate() {
+        return climate;
+    }
+
+    /** What's on its windows, packed: see {@link com.reiko.cars.climate.Glass}. */
+    public int glassState() {
+        return entityData.get(DATA_GLASS);
+    }
+
+    public void setGlassState(int packed) {
+        entityData.set(DATA_GLASS, packed);
+    }
+
+    /** The chains on its tires, packed: see {@link com.reiko.cars.climate.Chains}. */
+    public int chains() {
+        return entityData.get(DATA_CHAINS);
+    }
+
+    public void setChains(int packed) {
+        entityData.set(DATA_CHAINS, packed);
+    }
+
+    /** Whether whoever's in it sits behind glass, that can fog up. */
+    public boolean hasCab() {
+        return hasWipers() && !type.openTop();
+    }
+
+    public boolean hasWipers() {
+        return !type.isBike() && !type.isMachine() && !type.isPaver() && type != CarType.FARM_TRACTOR;
+    }
+
+    /** How much of the outside gets in: 0 with everything shut, 1 with no roof on it. */
+    public float airy() {
+        return type.openTop() ? 1.0F : 0.0F;
+    }
+
+    /** What it has to warm and cool whoever's in it. */
+    public com.reiko.cars.climate.ClimateUnit climateUnit() {
+        return hasCab() ? com.reiko.cars.climate.ClimateUnit.READY_MADE : com.reiko.cars.climate.ClimateUnit.NONE;
+    }
+
+    /** How well its wipers wipe, against ordinary ones; and how well they do on ice, which those don't. */
+    public float wiperReach() {
+        return 1.0F;
+    }
+
+    public float wiperBite() {
+        return 0.0F;
     }
 
     // ---- off the road ----
@@ -598,7 +657,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** What the tires grip with on a dry road, against ordinary ones. */
     protected double tireGrip() {
         RestomodStats mods = mods();
-        return mods == null ? 1.0 : com.reiko.cars.custom.CustomCar.weather(this, mods.wet, mods.snow);
+        return mods == null ? 1.0 : com.reiko.cars.custom.CustomCar.weather(this, mods.wet, mods.snow, mods.studs);
     }
 
     public int seatCount() {
@@ -1382,6 +1441,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (clamped < 0.001F) {
             clamped = 0.0F;
         }
+        if (!level().isClientSide && clamped < dirt()) {
+            climate.washed(dirt() - clamped, clamped == 0.0F);
+        }
         entityData.set(DATA_DIRT, clamped);
     }
 
@@ -1929,6 +1991,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         InteractionResult dug = com.reiko.cars.offroad.Recovery.useOn(this, player, hand);
         if (dug != InteractionResult.PASS) {
             return dug;
+        }
+        InteractionResult weathered = com.reiko.cars.climate.WeatherWork.useOn(this, player, hand);
+        if (weathered != InteractionResult.PASS) {
+            return weathered;
         }
         if (com.reiko.cars.wash.HandWash.holdsWater(held) && !isPassenger()
                 && (!type.isFireTruck() || player.isSecondaryUseActive() || water() >= com.reiko.cars.fire.FireTrucks.tankCapacity())) {
@@ -2553,12 +2619,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             // The block's grip, less for the weather (see RoadWeather).
             double surface = Mth.clamp((1.0 - friction) / 0.4, 0.1, 1.0);
             com.reiko.cars.weather.RoadWeather.Condition road = com.reiko.cars.weather.RoadWeather.at(this);
-            grip = road == com.reiko.cars.weather.RoadWeather.Condition.ICE || friction > 0.7F
-                    ? com.reiko.cars.weather.RoadWeather.iceGrip(surface, tireKind())
-                    : surface * com.reiko.cars.weather.RoadWeather.gripFactor(road, tireKind());
+            boolean icy = road == com.reiko.cars.weather.RoadWeather.Condition.ICE || friction > 0.7F;
+            grip = icy ? com.reiko.cars.weather.RoadWeather.iceGrip(surface, tireKind()) : surface * com.reiko.cars.weather.RoadWeather.gripFactor(road, tireKind());
+            grip = com.reiko.cars.climate.Chains.grip(com.reiko.cars.climate.Chains.share(this), icy ? com.reiko.cars.weather.RoadWeather.Condition.ICE : road, grip);
         }
         CarCondition wear = condition();
-        double tires = wear.grip() * tireGrip();
+        double tires = wear.grip() * tireGrip() * climate.tires();
         double top = topSpeed() * tuned.topSpeed() * speedScale * surfaceFactor() * wear.power() * wear.drag();
         if (isInWater()) {
             top = Math.min(top, wades());
@@ -3061,6 +3127,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         com.reiko.cars.wash.Dirt.tick(this, moved, driver != null);
         com.reiko.cars.weather.CarWeather.tick(this, moved);
+        climate.tick(moved);
         if (type.runsRoutes()) {
             busLine.tick(moved);
         }
@@ -3508,6 +3575,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (tirePressure() != com.reiko.cars.offroad.TirePressure.RIGHT) {
             stack.set(ModDataComponents.TIRE_PRESSURE.get(), tirePressure());
         }
+        if (chains() != 0) {
+            stack.set(ModDataComponents.CHAINS.get(), chains());
+        }
         return stack;
     }
 
@@ -3605,6 +3675,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (gearing() != 0) {
             tag.putByte("Gearing", (byte) (gearing() & ~com.reiko.cars.offroad.Footing.CLIMBING));
         }
+        climate.save(tag);
         if (type.isFireTruck()) {
             tag.putInt("Water", water());
             if (ladderUp()) {
@@ -3648,6 +3719,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setDug(tag.getFloat("Dug"));
         setTirePressure(tag.contains("TirePressure") ? tag.getFloat("TirePressure") : com.reiko.cars.offroad.TirePressure.RIGHT);
         setGearing(tag.getByte("Gearing"));
+        climate.load(tag);
         setFuel(tag.getDouble("Fuel")); // (once it's known what tank it has)
         entityData.set(DATA_FUEL, (float) fuel);
         if (tag.contains("Color", Tag.TAG_INT)) {

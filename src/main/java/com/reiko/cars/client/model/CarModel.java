@@ -489,6 +489,68 @@ public class CarModel {
         }
     }
 
+    private final float[][] tires = new float[4][];
+
+    /** How big wheel {@code wheel} is, tire and all, about its hub, in blocks: its radius, and how far it reaches each way along its axle. Null without one. */
+    @org.jetbrains.annotations.Nullable
+    public float[] tire(int wheel) {
+        ModelPart part = wheel < wheels.length ? wheels[wheel] : null;
+        if (part == null) {
+            return null;
+        }
+        if (tires[wheel] == null) {
+            float[] size = {0.0F, 0.0F, 0.0F};
+            float[] turned = {part.xRot, part.yRot, part.zRot};
+            part.setRotation(0.0F, 0.0F, 0.0F);
+            part.render(new PoseStack(), new Measure((x, y, z) -> {
+                size[0] = Math.max(size[0], (float) Math.hypot(y - part.y / 16.0F, z - part.z / 16.0F));
+                size[1] = Math.min(size[1], x - part.x / 16.0F);
+                size[2] = Math.max(size[2], x - part.x / 16.0F);
+            }), 0, 0);
+            part.setRotation(turned[0], turned[1], turned[2]);
+            tires[wheel] = size;
+        }
+        return tires[wheel];
+    }
+
+    private interface Corner {
+        void at(float x, float y, float z);
+    }
+
+    /** Tells {@code corner} where each corner that would be drawn is. */
+    private record Measure(Corner corner) implements VertexConsumer {
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            corner.at(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    }
+
     /** Which way along z the model's front is, 1 or -1: toward its front wheels from its back ones. */
     public float frontSign() {
         float front = fork != null ? fork.z + wheels[0].z : wheels[0].z;

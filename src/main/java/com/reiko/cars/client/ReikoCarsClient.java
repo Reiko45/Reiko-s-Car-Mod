@@ -319,6 +319,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.wiring.WiringClient.SWITCHES);
         com.reiko.cars.client.offroad.OffRoadKeys.KEYS.forEach(event::register);
+        com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -465,6 +466,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
+        com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);
         if (minecraft.player != null && minecraft.player.tickCount % 4 == 0) {

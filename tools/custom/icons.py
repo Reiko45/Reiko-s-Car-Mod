@@ -51,7 +51,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
          "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16),
-         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8)}
+         "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -85,9 +85,12 @@ def pipes(id):
 
 
 def dressed(id):
-    """A switch panel with its switches in, or a fuse box with its fuses: the game draws those on."""
+    """A switch panel with its switches in, a fuse box with its fuses, or wipers with their arms on: the game draws those on."""
     import custom
+    import custom_weather
     import custom_wiring
+    if id.startswith("wiper_"):
+        return custom.together([(custom.make(id, "one", lambda m: custom_weather.dressed(m, id), "one").picture(), (0, 0, 0))])
     return custom.together([(custom.make(id, "one", lambda m: custom_wiring.dressed(m, id), "one").picture(), (0, 0, 0))])
 
 
@@ -189,7 +192,7 @@ def underglow(id):
 def pictures(id, whole=False):
     if id.startswith("underglow"):
         return underglow(id)
-    m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_")) else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])

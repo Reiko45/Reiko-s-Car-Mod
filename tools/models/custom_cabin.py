@@ -55,26 +55,12 @@ def posts(m, c, bone="body", mat=None, w=1.0):
     return h
 
 
-def wipers(m, h, at=(-0.62, 0.06)):
-    a, b = np.array([0, h.cowl[1], h.cowl[0]]), np.array([0, h.head[1], h.head[0]])
-    d = (b - a) / np.linalg.norm(b - a)
-    n = np.array([0, d[2], -d[1]])
-    n = n if n[1] > 0 else -n
-    for t in at:
-        x = h.xb * t
-        p = a + d * 0.5 + n * 0.25 + [x, 0, 0]
-        q = a + d * 1.0 + n * 0.25 + [x + h.xb * 0.5, 0, 0]
-        m.rod("trim", p, q, 0.14, M.black, "wiper")
-        m.box("trim", p[0] - 0.3, p[1] - 0.3, p[2] - 0.3, p[0] + 0.3, p[1] + 0.2, p[2] + 0.3, M.black, name="wiper")
-
-
-def glazed(tint=None, band=2.0, wipe=True, **k):
+def glazed(tint=None, band=2.0, **k):
+    """(Its wipers are drawn by the game, which moves them: see `Wipers`.)"""
     def f(m, c):
         scuttle(m, c)
         h = posts(m, c, **k)
         h.across(h.cowl, h.head, "trim", tint or M.glass(band=band), inset=0.8, out=-0.12, name="windshield")
-        if wipe:
-            wipers(m, h)
         s = c.size
         m.box("trim", -2.0, c.head[1] - 2.0, c.head[0] + 0.4, 2.0, c.head[1] - 0.7, c.head[0] + 0.8, {"*": M.black, "south": P.looking}, rot=(-8, 0, 0), name="rearview_mirror")
         return h
@@ -108,7 +94,7 @@ def windshield_visor(m, c):
 
 def windshield_race(m, c):
     """Tinted along the top under a painted banner, held in with clips."""
-    h = glazed(M.glass((120, 140, 156), 70), 0.0, False)(m, c)
+    h = glazed(M.glass((120, 140, 156), 70), 0.0)(m, c)
     a, b = h.cowl, h.head
     t = 0.80
     p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
@@ -116,7 +102,6 @@ def windshield_race(m, c):
     for i in range(4):
         x = h.xb * (-0.6 + 0.4 * i)
         m.box("trim", x - 0.3, a[1] - 0.1, a[0] - 0.4, x + 0.3, a[1] + 0.9, a[0] + 0.3, M.steel, name="windshield_clip", share="clip")
-    m.rod("trim", (0, a[1] + 0.2, a[0] - 0.5), (h.xb * 0.35, a[1] + 5.4, a[0] + 2.5), 0.16, M.black, "wiper")
 
 
 def windshield_low(m, c):

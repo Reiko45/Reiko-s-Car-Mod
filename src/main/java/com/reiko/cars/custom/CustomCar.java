@@ -102,6 +102,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<com.reiko.cars.wiring.Wiring> DATA_WIRING = SynchedEntityData.defineId(CustomCar.class, ModDataSerializers.WIRING);
     private static final EntityDataAccessor<Integer> DATA_SOURCES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_POWERED = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** How full its radiator is, and how much of that's antifreeze: see {@link com.reiko.cars.climate.Coolant}. */
+    private static final EntityDataAccessor<Float> DATA_COOLANT = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_ANTIFREEZE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -207,6 +210,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_WIRING, com.reiko.cars.wiring.Wiring.NONE);
         builder.define(DATA_SOURCES, 0);
         builder.define(DATA_POWERED, 0);
+        builder.define(DATA_COOLANT, 1.0F);
+        builder.define(DATA_ANTIFREEZE, com.reiko.cars.climate.Coolant.MIXED);
     }
 
     // ---- what's on it ----
@@ -234,9 +239,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public void setBuild(Build build) {
         FuelType fuelBefore = fuelType();
+        CustomPart radiator = build().part(PartSlot.RADIATOR);
         entityData.set(DATA_BUILD, build);
         if (level().isClientSide) {
             return;
+        }
+        if (build.part(PartSlot.RADIATOR) != radiator) {
+            setCoolant(1.0F, com.reiko.cars.climate.Coolant.MIXED); // (it comes filled)
         }
         setFuel(fuelType() == fuelBefore ? fuel() : 0.0);
         if (!build.has(PartSlot.BATTERY)) {
@@ -531,6 +540,20 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
     }
 
+    /** How full its radiator is, 0 to 1; and what share of that's antifreeze. */
+    public float coolant() {
+        return entityData.get(DATA_COOLANT);
+    }
+
+    public float antifreeze() {
+        return entityData.get(DATA_ANTIFREEZE);
+    }
+
+    public void setCoolant(float full, float antifreeze) {
+        entityData.set(DATA_COOLANT, Mth.clamp(full, 0.0F, 1.0F));
+        entityData.set(DATA_ANTIFREEZE, Mth.clamp(antifreeze, 0.0F, 1.0F));
+    }
+
     public float charge() {
         return level().isClientSide ? entityData.get(DATA_CHARGE) : charge;
     }
@@ -652,17 +675,22 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     static Upgrades.Tires kindOf(CustomPart tire) {
         return switch (tire.id()) {
             case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick" -> Upgrades.Tires.SPORT;
-            case "tire_winter", "track_snow", "track_spiked" -> Upgrades.Tires.WINTER;
+            case "tire_winter", "tire_snow", "track_snow", "track_spiked" -> Upgrades.Tires.WINTER;
             case "tire_mud", "tire_all_terrain", "tire_monster", "tire_paddle", "track_rubber", "track_steel", "tire_bike_knobby", "tire_bike_dual_sport" -> Upgrades.Tires.OFF_ROAD;
             default -> Upgrades.Tires.STOCK;
         };
     }
 
     /** What tires that gain {@code wet} and {@code snow} on ordinary ones hold with where {@code car} is, in the weather there is, as a share. */
-    public static double weather(CarEntity car, double wet, double snow) {
-        return Math.max(0.3, switch (RoadWeather.at(car)) {
+    public static double weather(CarEntity car, double wet, double snow, double studs) {
+        return weather(RoadWeather.at(car), wet, snow, studs);
+    }
+
+    public static double weather(RoadWeather.Condition road, double wet, double snow, double studs) {
+        return Math.max(0.3, switch (road) {
             case WET, STORM -> 1.0 + wet;
-            case SNOW, ICE -> 1.0 + snow * (snow > 0.0 ? 0.35 : 1.0);
+            case SNOW -> 1.0 + snow * (snow > 0.0 ? 0.35 : 1.0);
+            case ICE, BLACK_ICE -> 1.0 + studs + snow * (snow > 0.0 ? 0.35 : 1.0);
             default -> 1.0;
         });
     }
@@ -671,7 +699,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     protected double tireGrip() {
         BuildStats stats = stats();
-        return weather(this, stats.wet, stats.snow) * Math.max(0.1, stance.footing()) * (1.0 + open.press(stats.downforce) * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
+        return weather(this, stats.wet, stats.snow, stats.studs) * Math.max(0.1, stance.footing()) * (1.0 + open.press(stats.downforce) * Math.min(1.0, sqr(getDeltaMovement().horizontalDistance())));
     }
 
     private static double sqr(double n) {
@@ -1113,6 +1141,51 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public boolean openTop() {
         return open.isTopDown();
+    }
+
+    // ---- the weather ----
+
+    @Override
+    public boolean hasWipers() {
+        return !carType().isBike() && build().has(PartSlot.WINDSHIELD);
+    }
+
+    @Override
+    public boolean hasCab() {
+        return hasWipers() && build().has(PartSlot.ROOF) && !openTop();
+    }
+
+    /** (Through where a door's missing, or open, or the top's down.) */
+    @Override
+    public float airy() {
+        if (openTop() || !build().has(PartSlot.ROOF)) {
+            return 1.0F;
+        }
+        float airy = 0.0F;
+        for (PartSlot door : PartSlot.DOORS) {
+            airy += frame().has(door) && !build().has(door) ? 0.4F : 0.0F;
+        }
+        for (int door = 0; door < 4; door++) {
+            airy += open.isOpen(Leaf.Opens.ALL[door]) ? 0.4F : 0.0F;
+        }
+        return Math.min(1.0F, airy);
+    }
+
+    @Override
+    public com.reiko.cars.climate.ClimateUnit climateUnit() {
+        return carType().isBike() ? com.reiko.cars.climate.ClimateUnit.NONE : com.reiko.cars.climate.ClimateUnit.of(build());
+    }
+
+    @Override
+    public float wiperReach() {
+        CustomPart wipers = build().part(PartSlot.WIPERS);
+        return wipers == null ? 1.0F : wipers.stat("sweep", 1.0F);
+    }
+
+    @Override
+    public float wiperBite() {
+        CustomPart wipers = build().part(PartSlot.WIPERS);
+        return wipers == null ? 0.0F : wipers.stat("ice");
     }
 
     // ---- its doors, its top, headlights that hide and a wing that moves ----
@@ -2224,7 +2297,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** The engine warms toward what it settles at, working as hard as it is; an idle one cools off. */
     private void warmUp(BuildStats stats, boolean running, boolean boosting, double blocks) {
-        if (!CarsConfig.get(CarsConfig.OVERHEATING) || !running && heat <= COLD + 0.5F) {
+        // (Left alone, it's as warm as the air is; that's how cold the coolant in it gets.)
+        float rests = CarsConfig.get(CarsConfig.TEMPERATURE) > 0.0 ? climate().air() : COLD;
+        if (!CarsConfig.get(CarsConfig.OVERHEATING) || !running && Math.abs(heat - rests) <= 0.5F) {
             return;
         }
         float before = heat;
@@ -2232,12 +2307,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (trailer() != null) {
             load *= 1.2;
         }
-        double target = running ? 40.0 + 60.0 * stats.heat * load * (boosting ? 1.3 : 1.0) : COLD;
+        double target = running ? 40.0 + 60.0 * stats.heat * load * (boosting ? 1.3 : 1.0) * com.reiko.cars.climate.Coolant.heating(this)
+                + climate().heatsEngine(build().has(PartSlot.RADIATOR) ? build().part(PartSlot.RADIATOR).stat("hot") : 0.0F) + climate().loadsEngine() : rests;
         setHeat((float) (heat + (target - heat) * (target > heat ? 0.0025 : 0.0015)));
         if (before < HOT && heat >= HOT) {
             tell(Component.translatable("custom.reikocars.hot"));
         } else if (before < OVERHEATED && heat >= OVERHEATED) {
             tell(Component.translatable("custom.reikocars.overheated"));
+            com.reiko.cars.climate.Coolant.boiledOver(this, driver());
             level().playSound(null, getX(), getY() + 0.5, getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.NEUTRAL, 0.8F, 0.8F);
         }
         if (running && heat > OVERHEATED) {
@@ -2554,6 +2631,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         super.addAdditionalSaveData(tag);
         Build.CODEC.encodeStart(NbtOps.INSTANCE, build()).result().ifPresent(saved -> tag.put("Build", saved));
         tag.putFloat("Heat", heat);
+        tag.putFloat("Coolant", coolant());
+        tag.putFloat("Antifreeze", antifreeze());
         tag.putFloat("Charge", charge);
         tag.putFloat("Nitrous", nitrous);
         if (frameRust() > Rust.CLEAN) {
@@ -2589,6 +2668,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         super.readAdditionalSaveData(tag);
         heat = tag.contains("Heat") ? tag.getFloat("Heat") : COLD;
+        if (tag.contains("Coolant")) {
+            setCoolant(tag.getFloat("Coolant"), tag.getFloat("Antifreeze"));
+        }
         entityData.set(DATA_HEAT, heat);
         setCharge(tag.getFloat("Charge"));
         setNitrous(tag.getFloat("Nitrous"));

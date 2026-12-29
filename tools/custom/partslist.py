@@ -50,6 +50,14 @@ Inside:
   column   1 for a shifter on the steering column                      pillar 1 for gauges up the windshield's pillar, which needs one
   under    1 for gauges hung below the dashboard
 
+For the weather (com.reiko.cars.climate):
+
+  warm     how well a heater blows on the windshield (1)              cold   the same for an air conditioner
+  fan      1 for one that only moves the air there is                 dry    1 for one that cools by wetting it, for dry places
+  auto     1 for one that sees to itself                              current  what it takes out of the battery (and a radiator's fans)
+  hot      how much of a hot day's air a radiator shrugs off, 0 to 1  studs  how well a tire holds on to ice
+  sweep    how well wipers wipe (1)                                   ice    how well they break ice off, 0 to 1
+
 What a sound system's made of (com.reiko.cars.custom.SoundSystem):
 
   watts    what speakers and a subwoofer take, and an amplifier gives eff     how much louder it is for each, in decibels
@@ -253,6 +261,7 @@ PARTS = {
     "radiator_small": ("Small Radiator", 5, "4 iron, 2 copper", dict(cool=150), "Enough for a small engine on a cool day."),
     "radiator_standard": ("Radiator", 9, "6 iron, 4 copper", dict(cool=300), "Keeps an ordinary engine happy."),
     "radiator_large": ("Large Radiator", 14, "8 iron, 8 copper", dict(cool=540), "Two fans and three rows of tube, for big engines."),
+    "radiator_desert": ("Desert Radiator", 16, "8 iron, 10 copper, 1 bucket, 1 lime", dict(cool=620, hot=.5, current=.25), "All copper, with two big fans, a bottle to boil into and a bag of water hung out front. Shrugs off half of a hot day."),
     "radiator_race": ("Race Radiator", 9, "6 iron, 10 copper, 1 gold_gear", dict(cool=900), "Polished aluminum. Cools almost anything."),
     "battery_standard": ("Car Battery", 15, "3 iron, 2 copper, 2 redstone", dict(charge=100), "Starts the engine and runs the lights."),
     "battery_heavy": ("Heavy-Duty Battery", 24, "5 iron, 4 copper, 4 redstone", dict(charge=220), "Twice the size, for lots of lights or no alternator."),
@@ -352,7 +361,8 @@ PARTS = {
     "tire_paddle": ("Paddle Tire", 16, "3 tire, 1 slime", dict(grip=.80, wet=-.04, snow=.24, rough=.26, paddles=.22, mud=.72, sand=1.25, patch=1.1), "Smooth, but for the scoops. Throws sand, snow and water behind it, and the car the other way."),
     "tire_mud": ("Mud Tire", 12, "2 tire, 1 slime", dict(grip=.88, wet=.04, snow=.1, rough=.16, mud=1.0, sand=.74, rock=.35, patch=1.1), "Great big lugs. They hum on asphalt."),
     "tire_crawler": ("Rock Crawling Tire", 16, "3 tire, 2 slime", dict(grip=.90, wet=.05, snow=.1, rough=.2, mud=.92, sand=.78, rock=1, patch=1.25), "Soft, sticky and wide, with lugs right down the sides. Let the air out and it takes hold of things."),
-    "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02, mud=.52, rock=.1), "Metal studs that bite into ice."),
+    "tire_winter": ("Studded Winter Tire", 9, "1 tire, 2 nugget", dict(grip=.95, wet=.06, snow=.3, rough=.02, mud=.52, rock=.1, studs=.35), "Metal studs that bite into ice."),
+    "tire_snow": ("Snow Tire", 9, "1 tire, 1 slime, 1 white", dict(grip=.97, wet=.12, snow=.46, rough=.03, mud=.58), "Soft rubber cut into a thousand little edges. Nothing's better in snow or slush, but ice wants studs."),
 }
 
 # The exterior: what they weigh, and what they do besides look good.
@@ -517,6 +527,16 @@ PARTS |= {
     "gauges_led": ("LED Display", 1, "1 iron, 1 glass, 4 redstone, 2 glowstone", dict(), "Your speed in bright green figures, and bars for everything else."),
     "gauges_nixie": ("Nixie Speedometer", 2, "2 planks, 3 glass, 2 gold, 2 redstone", dict(), "Three glass tubes with glowing figures in them, on a walnut block."),
     "gauges_brass": ("Brass Clock and Compass", 3, "3 copper, 1 clock, 1 compass", dict(), "Off a ship. One tells you when you are, and the other where you're going."),
+    # What warms and cools whoever's inside, and keeps the windows clear; wipers. (See the climate package, and tools/models/custom_weather.py.)
+    "climate_heater": ("Under-Dash Heater", 7, "4 iron, 2 copper, 1 redstone", dict(warm=1, current=.1), "Two hoses off the engine and a brass fan. Clears the glass, once the engine's warm."),
+    "climate_ac": ("Air Conditioner", 14, "5 iron, 3 copper, 2 redstone", dict(warm=1, cold=1, current=.4), "Warm or cold, three vents, and a snowflake to show off about. Dries the glass in no time."),
+    "climate_auto": ("Climate Control", 12, "4 iron, 3 copper, 1 glass, 4 redstone, 1 gold_gear", dict(warm=1.15, cold=1.15, auto=1, current=.4), "Tell it 68 and forget about it. It sees to the fog before you've noticed any."),
+    "climate_fan": ("Dash Fan", 1, "1 iron, 1 copper, 1 redstone", dict(warm=.4, fan=1, current=.1), "Stirs the air about, and some of the fog with it. Needs no hoses, and never gets warm."),
+    "climate_swamp": ("Window Swamp Cooler", 9, "4 iron, 2 wool, 1 bucket", dict(cold=.6, dry=1, drag=.01), "Hangs in the passenger's window, full of water. Lovely in a desert, and no use at all in a swamp."),
+    "wiper_chrome": ("Chrome Wipers", 2, "2 iron, 1 kelp", dict(sweep=1.05), "Polished arms that catch the light on their way past."),
+    "wiper_single": ("Single-Arm Wiper", 2, "3 iron, 1 kelp, 1 redstone", dict(sweep=1.2), "One long arm, right across the middle. Faster than a pair."),
+    "wiper_winter": ("Winter Wipers", 3, "2 iron, 2 kelp, 1 slime", dict(sweep=1.1, ice=1), "In rubber boots, so they can't freeze up. They break ice off the glass."),
+    "wiper_heavy": ("Heavy-Duty Wipers", 5, "4 iron, 3 kelp, 2 redstone", dict(sweep=1.5), "Three arms, a motor each, off a truck that never stops for weather."),
     "charm_dice": ("Fuzzy Dice", 0.2, "2 wool, 1 string", dict(paint=0xC8322C), "Dye them any color you like."),
     "charm_spruce": ("Spruce Air Freshener", 0.1, "1 paper, 1 spruce, 1 string", dict(paint=0x3C8C46), "New car smell, by way of the taiga. Dye it any color you like."),
     "charm_catcher": ("Dream Catcher", 0.2, "2 stick, 2 string, 3 feather", dict(), "Keeps the phantoms off."),
@@ -768,7 +788,7 @@ PARTS |= {
     "track_rubber": ("Rubber Track", 110, "5 tire, 2 slime", dict(grip=1.05, wet=.08, snow=.14, rough=.4, slow=.22), "One endless band. Easy on the road, and on the ears."),
     "track_steel": ("Steel Tank Track", 260, "2 iron_block, 8 iron, 4 nugget", dict(grip=.92, wet=.04, snow=.08, rough=.5, slow=.40, crush=.8, armor=.04), "Cast shoes pinned end to end. Drives over cars, and doesn't notice."),
     "track_snow": ("Snowcat Track", 120, "4 tire, 8 iron", dict(grip=.88, wet=.06, snow=.42, rough=.45, slow=.28, paddles=.12), "Wide belts with an aluminum bar across every one. Made for the top of a mountain."),
-    "track_spiked": ("Spiked War Track", 290, "3 iron_block, 12 nugget, 1 red", dict(grip=.98, wet=.05, snow=.30, rough=.5, slow=.44, crush=1.0, armor=.06), "Steel, and then more steel, pointing outward."),
+    "track_spiked": ("Spiked War Track", 290, "3 iron_block, 12 nugget, 1 red", dict(grip=.98, wet=.05, snow=.30, rough=.5, slow=.44, crush=1.0, armor=.06, studs=.5), "Steel, and then more steel, pointing outward."),
     "hull_boat": ("Boat Hull", 130, "16 iron, 2 slime, 1 white", dict(float=2300, drag=.06), "A tub under the whole car, with a bow on the front. Remember the drain plugs."),
     "hull_pontoons": ("Pontoons", 170, "18 iron, 1 iron_gear", dict(float=2900, drag=.10, turn=-.04), "A pair of aluminum floats off a party barge."),
     "hull_collar": ("Inflatable Collar", 45, "8 leather, 4 slime, 4 string", dict(float=1750, drag=.08, armor=.05), "All the way round, with a rope to hang on to. Keep it away from cacti."),
@@ -959,6 +979,7 @@ KINDS = {
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
     "shifter": ("shifter", "Shifters"), "gauges": ("gauges", "Gauges"), "charm": ("charm", "Mirror Hangers"),
+    "climate": ("climate", "Heaters and Air Conditioning"), "wiper": ("wipers", "Wipers"),
     "tips": ("exhaust_tips", "Exhaust Tips"), "underglow": ("underglow", "Underglow"),
     "coupler": ("coupler", "Couplers"), "jack": ("jack", "Jacks and Legs"), "axle": ("axle", "Axles"), "tbrake": ("trailer_brakes", "Trailer Brakes"),
     "tfender": ("trailer_fenders", "Trailer Fenders"), "deck": ("deck", "Decks"), "side": ("sides", "Sides and Bodies"), "gate": ("gate", "Gates and Ramps"),

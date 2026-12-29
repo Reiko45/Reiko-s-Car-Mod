@@ -23,6 +23,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * in the wet.
  */
 public final class RoadWeather {
+    /** What's left of the grip on black ice. */
+    private static final double BLACK_ICE_GRIP = 0.35;
+
     private RoadWeather() {
     }
 
@@ -32,7 +35,9 @@ public final class RoadWeather {
         WET(ChatFormatting.AQUA),
         STORM(ChatFormatting.BLUE),
         SNOW(ChatFormatting.WHITE),
-        ICE(ChatFormatting.AQUA);
+        ICE(ChatFormatting.AQUA),
+        /** A film of it on a bridge, that nobody sees coming: see {@link com.reiko.cars.climate.CarClimate#onBlackIce}. */
+        BLACK_ICE(ChatFormatting.AQUA);
 
         public final ChatFormatting color;
 
@@ -56,6 +61,9 @@ public final class RoadWeather {
         if (ground.is(BlockTags.SNOW) || here.is(Blocks.SNOW) || here.is(Blocks.POWDER_SNOW)) {
             return Condition.SNOW;
         }
+        if (car.climate().onBlackIce()) {
+            return Condition.BLACK_ICE;
+        }
         BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
         if (!level.isRaining()) {
             return Condition.DRY;
@@ -75,7 +83,7 @@ public final class RoadWeather {
                 || level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
             return false;
         }
-        return level.getBiome(pos).value().getPrecipitationAt(pos) == Biome.Precipitation.SNOW;
+        return com.reiko.cars.climate.Seasons.precipitation(level, pos) == Biome.Precipitation.SNOW;
     }
 
     /** Whether rain or snow is falling on {@code car}. */
@@ -94,12 +102,16 @@ public final class RoadWeather {
             case WET -> CarsConfig.get(CarsConfig.RAIN_GRIP);
             case STORM -> CarsConfig.get(CarsConfig.STORM_GRIP);
             case SNOW -> CarsConfig.get(CarsConfig.SNOW_GRIP);
+            case BLACK_ICE -> BLACK_ICE_GRIP;
             default -> 1.0;
         };
         if (base >= 1.0) {
             return 1.0;
         }
         boolean snow = road == Condition.SNOW;
+        if (road == Condition.BLACK_ICE) {
+            return tires == Upgrades.Tires.WINTER ? base + (1.0 - base) * 0.45 : base;
+        }
         // How much of the lost grip the tires win back (or, for sport tires in the wet, lose more of).
         double back = switch (tires) {
             case WINTER -> snow ? 0.8 : 0.5;

@@ -1,0 +1,49 @@
+{
+  "name": "Clear Windows",
+  "icon": "reikocars:ice_scraper",
+  "category": "reikocars:driving",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Fog:$() people breathing in a cold or wet car fog its windows up. The $(l)heater$() clears them, once the engine's warm, and the $(l)air conditioning$() dries them faster.$(br2)Press $(k:key.reikocars.climate) to go through off, warm and cold. With neither, it's a wipe with your sleeve."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/window_fog.png"
+      ],
+      "border": true,
+      "text": "It clears from the bottom, over the vents."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Frost:$() a car left outside in the cold freezes over. Scrape it with an $(l)Ice Scraper$(), or sit with the heater on till it melts. Ordinary wipers stay frozen to the glass until then.$(br2)Parked under a roof, it doesn't frost at all."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/window_frost.png"
+      ],
+      "border": true,
+      "text": "Three goes with a scraper."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Mud:$() driving through dirt covers the windshield. Hold $(k:key.reikocars.wipers) for the washers, and the wipers clean what they reach.$(br2)A tap of $(k:key.reikocars.wipers) sets the wipers: when it rains, off, slow or fast. The washers run dry in the end: right-click the car with $(l)Washer Fluid$(). A car wash fills them too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/window_mud.png"
+      ],
+      "border": true,
+      "text": "Two clean fans, and the rest can wait for the car wash."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:ice_scraper",
+      "recipe2": "reikocars:washer_fluid"
+    }
+  ]
+}

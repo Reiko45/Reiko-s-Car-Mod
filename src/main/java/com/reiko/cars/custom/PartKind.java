@@ -110,7 +110,10 @@ public enum PartKind {
     // More of what's inside: see the interior package. (What hangs from the mirror is only tied on.)
     SHIFTER(Group.INTERIOR, 2, false),
     GAUGES(Group.INTERIOR, 2, false),
-    CHARM(Group.INTERIOR, 0, false);
+    CHARM(Group.INTERIOR, 0, false),
+    // For the weather: see the climate package.
+    CLIMATE(Group.INTERIOR, 2, false),
+    WIPERS(Group.EXTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -154,7 +157,7 @@ public enum PartKind {
         return this != TIRE && this != SEATS && this != STEERING_WHEEL && this != DASHBOARD && this != WINDSHIELD && this != UNDERGLOW
                 && this != DECK && this != TRAILER_TOP && this != SPEAKERS && this != SUBWOOFER && this != AMPLIFIER
                 && this != FUSE_BOX && this != SWITCH_PANEL && this != BACKUP_CAMERA
-                && this != SHIFTER && this != GAUGES && this != CHARM;
+                && this != SHIFTER && this != GAUGES && this != CHARM && this != CLIMATE && this != WIPERS;
     }
 
     static PartKind byId(String id) {

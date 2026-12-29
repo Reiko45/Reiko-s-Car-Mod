@@ -110,6 +110,16 @@ public final class Assembly {
                     return Component.translatable(slot == PartSlot.CHARM ? "custom.reikocars.charm_low" : "custom.reikocars.pillar_low", part.displayName());
                 }
             }
+            case CLIMATE -> {
+                if (part.stat("dry") > 0.0F && !build.has(PartSlot.DOOR_FR)) {
+                    return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.DOOR_FR));
+                }
+            }
+            case WIPERS -> {
+                if (build.part(PartSlot.WINDSHIELD).isLowWindshield()) {
+                    return Component.translatable("custom.reikocars.wipers_low", part.displayName());
+                }
+            }
             case SHIFTER -> {
                 if (part.stat("column") > 0.0F && !build.has(PartSlot.STEERING_WHEEL)) {
                     return Component.translatable("custom.reikocars.needs_first", frame.slotName(PartSlot.STEERING_WHEEL));
@@ -278,6 +288,9 @@ public final class Assembly {
         }
         if (slot == PartSlot.WINDSHIELD && build.has(PartSlot.GAUGES) && needsMirror(build.part(PartSlot.GAUGES))) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.GAUGES));
+        }
+        if (slot == PartSlot.DOOR_FR && build.has(PartSlot.CLIMATE) && build.part(PartSlot.CLIMATE).stat("dry") > 0.0F) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.CLIMATE));
         }
         if (slot == PartSlot.STEERING_WHEEL && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") > 0.0F) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.SHIFTER));

@@ -35,6 +35,17 @@ ADVANCEMENTS = [
     ('off_the_rim', 'aired_down', 'reikocars:foot_pump', 'Off the Rim', 'Turn too hard on tires that are nearly flat', 'off_the_rim', 0, 'task', 0),
     ('crawled', 'unstuck', 'reikocars:tire_crawler', 'Rock Crawler', 'Crawl up a ledge a block and a half tall', 'crawled', 1.4, 'goal', 50),
 
+    # The weather
+    ('snowed_in', 'root', 'reikocars:tire_chains', 'Unchained Melody', 'Put chains on a car\'s tires', 'chains_fitted', 0, 'task', 0),
+    ('weakest_link', 'snowed_in', 'minecraft:chain', 'The Weakest Link', 'Drive too fast on tire chains, and snap them', 'chains_snapped', 0, 'task', 0),
+    ('early_start', 'root', 'reikocars:ice_scraper', 'Early Start', 'Scrape the frost off a car\'s windows', 'scraped', 0, 'task', 0),
+    ('clear_view', 'early_start', 'reikocars:climate_heater', 'Now I Can See', 'From the driver\'s seat, clear windows you couldn\'t see out of', 'windows_cleared', 0,
+     'task', 0),
+    ('boiling_point', 'root', 'reikocars:coolant', 'Boiling Point', 'Overheat an engine in the heat of the desert', 'boiled_over', 0, 'task', 0),
+    ('hot_stuff', 'boiling_point', 'reikocars:radiator_desert', 'An Old Desert Trick', 'Cool a boiling engine by turning the heater up in the heat', 'heater_trick', 0,
+     'goal', 50),
+    ('all_year_round', 'root', 'minecraft:snowball', 'All Year Round', 'Drive in spring, summer, fall and winter', 'seasons', 4, 'goal', 50),
+
     # Fuel
     ('fill_up', 'root', 'reikocars:gas_pump', "Fill 'Er Up", 'Fill up a car at a gas or diesel pump', 'fuel', 0, 'task', 0),
     ('plugged_in', 'fill_up', 'reikocars:charging_station', 'Plugged In', 'Charge an electric car at a charging station', 'charge', 0, 'task', 0),

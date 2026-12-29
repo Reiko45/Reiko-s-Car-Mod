@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:root",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_chains"
+    },
+    "title": {
+      "translate": "advancements.reikocars.snowed_in.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.snowed_in.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "chains_fitted": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "chains_fitted"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chains_fitted"
+    ]
+  ]
+}

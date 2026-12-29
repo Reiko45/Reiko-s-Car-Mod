@@ -1,0 +1,52 @@
+{
+  "name": "Heat and Cold",
+  "icon": "reikocars:radiator_desert",
+  "category": "reikocars:custom",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The hotter it is outside, the hotter an engine runs. By day in the $(l)desert$(), a big one that's worked hard boils, and its $(l)coolant$() boils away with it. The less there is, the worse it gets.$(br2)Ease off, drive by night, or fit a bigger radiator. The $(l)Desert Radiator$() shrugs off half the heat."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/desert_boiling.png"
+      ],
+      "border": true,
+      "text": "The desert, at noon, on an ordinary radiator."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Let it cool, then right-click the car with $(l)Coolant$(), or a bucket of water. Take the cap off a hot one and it scalds you.$(br2)Water does the job, but it $(l)freezes$() in the cold, and that splits a hose. Coolant doesn't.$(br2)An old trick: turn the $(l)heater$() up. It takes some of the heat out of the engine, and gives it to you.",
+      "title": "Coolant"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:coolant"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Under-Dash Heater:$() warm air$(li)$(l)Air Conditioner:$() warm or cold. Cold works the engine harder$(li)$(l)Climate Control:$() sees to it all by itself$(li)$(l)Dash Fan:$() no heat, but a little help with the fog$(li)$(l)Window Swamp Cooler:$() cold air for nothing, where it's dry",
+      "title": "Under the Dash"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/climate_parts.png"
+      ],
+      "border": true,
+      "text": "A digital one, at the end of the dash."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sitting in a hot car makes you hungry sooner. Something to cool it helps, and so does having no roof.$(br2)$(l)Wipers$() come in five sorts. Winter ones break the ice off the glass; heavy-duty ones, three to a windshield, clear it quickest. They want a full windshield.",
+      "title": "Comfort"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Snow Tires$() are best on snow$(li)$(l)Studded Winter Tires$() are best on ice$(li)$(l)Tire Chains$() beat both, slowly: see $(l:driving/seasons)Seasons and Ice$(/l)$(br2)Three finished cars in the creative tab show how it goes together: a snow wagon, a desert cruiser and an ice road truck.",
+      "title": "For the Snow"
+    }
+  ]
+}

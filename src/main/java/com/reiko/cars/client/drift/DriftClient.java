@@ -168,7 +168,7 @@ public final class DriftClient {
             BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
             BlockState on = minecraft.level.getBlockState(BlockPos.containing(ground.x, ground.y + 0.05, ground.z));
             boolean snowy = on.is(Blocks.SNOW);
-            Ground kind = road == RoadWeather.Condition.SNOW || road == RoadWeather.Condition.ICE || snowy ? Ground.SLICK
+            Ground kind = road == RoadWeather.Condition.SNOW || road == RoadWeather.Condition.ICE || road == RoadWeather.Condition.BLACK_ICE || snowy ? Ground.SLICK
                     : state.is(CarEntity.OFF_ROAD) ? Ground.SOFT : Ground.HARD;
             float width = width(car, hub);
             if (kind != Ground.SLICK) {

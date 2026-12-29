@@ -114,6 +114,7 @@ public final class Dirt {
                 added += (moved * car.sunk() * 0.06 + ((car.tires() & CarEntity.TIRES_SPINNING) != 0 ? 0.0015 : 0.0)) * rate;
             }
             dirt = (float) Math.min(1.0, dirt + added);
+            car.climate().splatter((float) added);
         }
         if (car.isInWater() && dirt > WATER_FLOOR) {
             dirt = Math.max(WATER_FLOOR, dirt - WATER_RINSE);

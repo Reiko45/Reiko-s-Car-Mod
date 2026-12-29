@@ -53,6 +53,7 @@ public final class ModNetwork {
         registrar.playToServer(ChargerActionPayload.TYPE, ChargerActionPayload.STREAM_CODEC, ModNetwork::handleCharger);
         registrar.playToServer(CarActionPayload.TYPE, CarActionPayload.STREAM_CODEC, ModNetwork::handleCar);
         registrar.playToServer(OffRoadPayload.TYPE, OffRoadPayload.STREAM_CODEC, ModNetwork::handleOffRoad);
+        registrar.playToServer(ClimatePayload.TYPE, ClimatePayload.STREAM_CODEC, ModNetwork::handleClimate);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(BodyHammerPayload.TYPE, BodyHammerPayload.STREAM_CODEC, ModNetwork::handleBodyHammer);
@@ -712,6 +713,18 @@ public final class ModNetwork {
                 case OffRoadPayload.LOW_RANGE -> footing.shiftRange(player);
                 case OffRoadPayload.LOCK -> footing.lock(player);
                 case OffRoadPayload.AIR_OUT, OffRoadPayload.AIR_IN -> footing.airFromWheel(player, payload.action() == OffRoadPayload.AIR_IN);
+                default -> {
+                }
+            }
+        }
+    }
+
+    private static void handleClimate(ClimatePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {
+            switch (payload.action()) {
+                case ClimatePayload.WIPERS -> car.climate().turnWipers(player);
+                case ClimatePayload.SQUIRT -> car.climate().squirt(player);
+                case ClimatePayload.CLIMATE -> car.climate().turnClimate(player);
                 default -> {
                 }
             }

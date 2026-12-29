@@ -68,6 +68,13 @@ def treadface(kind, half):
             k[(q % 2 == 0)] = 20
             k[np.abs(ax - half * 0.5) < 0.2] = 12
             k[(np.floor(y * S / 2).astype(int) % 3 == 1) & (np.abs(ax - half * 0.72) < 0.14)] = 190  # studs
+        elif kind == "flake":  # blocks in a V, each cut across with fine zigzags
+            v = y + ax * 0.8
+            k[np.mod(v * S / 7, 1.0) < 0.2] = 12
+            k[np.abs(ax - half * 0.55) < 0.16] = 14
+            k[ax < 0.12] = 14
+            fine = (np.floor((y + 0.18 * np.abs(np.mod(x * 1.6, 1.0) - 0.5)) * S).astype(int) % 3 == 0) & (k > 20)
+            k[fine] = 24
         rgba[..., :3] = (k * (1 + 0.05 * (grain(F.P, 9) - 0.5)))[..., None] * np.array([1, 1, 1.04])
     return f
 

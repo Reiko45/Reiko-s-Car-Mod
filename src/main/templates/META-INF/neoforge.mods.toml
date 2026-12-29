@@ -20,6 +20,10 @@ Sell gasoline, diesel and charge from your own pumps and charging stations. Cars
 Every car has keys, a license plate, turn signals, headlights, a radio and a GPS, and the Car Manual (with Patchouli) explains it all in game. 26 advancements to earn along the way.
 '''
 
+# Winter's snow (see com.reiko.cars.climate.Seasons).
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

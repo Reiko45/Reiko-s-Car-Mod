@@ -94,6 +94,10 @@ public final class ModDataComponents {
             builder -> builder.persistent(com.mojang.serialization.Codec.floatRange(0.0F, com.reiko.cars.offroad.TirePressure.HARDEST))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.FLOAT));
 
+    /** The chains on a picked-up car's tires: see {@link com.reiko.cars.climate.Chains}. */
+    public static final Supplier<DataComponentType<Integer>> CHAINS = COMPONENTS.registerComponentType("chains",
+            builder -> builder.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** The garage doors a remote opens. */
     public static final Supplier<DataComponentType<com.reiko.cars.garage.RemoteLinks>> GARAGE_LINKS = COMPONENTS.registerComponentType("garage_links",
             builder -> builder.persistent(com.reiko.cars.garage.RemoteLinks.CODEC).networkSynchronized(com.reiko.cars.garage.RemoteLinks.STREAM_CODEC));

@@ -31,6 +31,7 @@ public final class ReikoCars {
     public ReikoCars(IEventBus modBus, ModContainer container) {
         ModDataComponents.COMPONENTS.register(modBus);
         ModDataSerializers.SERIALIZERS.register(modBus);
+        com.reiko.cars.registry.ModAttachments.ATTACHMENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);

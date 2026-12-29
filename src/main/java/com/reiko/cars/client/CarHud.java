@@ -381,6 +381,44 @@ public final class CarHud implements LayeredDraw.Layer {
         return car instanceof com.reiko.cars.custom.CustomCar custom && com.reiko.cars.wiring.Wiring.switches(custom) > 0 && com.reiko.cars.client.wiring.WiringClient.isHandy();
     }
 
+    /** How warm it is out, and what the wipers and the heater are set to; and, for the driver, what the weather's up to that they can do something about. */
+    private static void weather(Minecraft minecraft, CarEntity car, boolean driving, List<Hint> hints) {
+        com.reiko.cars.climate.Glass glass = car.climate().glass();
+        float air = car.climate().air();
+        if (CarsClientConfig.showTemperature()) {
+            net.minecraft.network.chat.MutableComponent line = com.reiko.cars.climate.Air.describe(air).copy();
+            com.reiko.cars.climate.Season season = com.reiko.cars.climate.Seasons.of(minecraft.level);
+            if (season != null) {
+                line.append(" ").append(season.displayName());
+            }
+            if (glass.climate() != com.reiko.cars.climate.Glass.Climate.OFF) {
+                line.append(" \u00B7 ").append(Component.translatable("hud.reikocars.climate." + glass.climate().name().toLowerCase(java.util.Locale.ROOT)));
+            }
+            if (car.hasWipers() && glass.wipers() != com.reiko.cars.climate.Glass.WiperSetting.AUTO) {
+                line.append(" \u00B7 ").append(Component.translatable("hud.reikocars.wipers." + glass.wipers().name().toLowerCase(java.util.Locale.ROOT)));
+            }
+            hints.add(new Hint(line, air <= 3.0F ? 0xFFB3E5FC : air >= 35.0F ? 0xFFFFCC80 : 0xFFE0E0E0));
+        }
+        if (!driving) {
+            return;
+        }
+        if (car.climate().icyAhead()) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.bridges_freeze"), 0xFF90CAF9));
+        }
+        com.reiko.cars.climate.ClimateUnit unit = car.climateUnit();
+        if (Math.max(glass.fog(), glass.frost()) > 0.3F && glass.climate() == com.reiko.cars.climate.Glass.Climate.OFF) {
+            hints.add(new Hint(Component.translatable(unit.isNone() ? glass.frost() > glass.fog() ? "hud.reikocars.scrape" : "hud.reikocars.wipe" : "hud.reikocars.clear_windows",
+                    com.reiko.cars.client.climate.ClimateKeys.CLIMATE.getTranslatedKeyMessage()), 0xFFFFD54F));
+        }
+        if (glass.mess() > 0.25F && car.hasWipers()) {
+            hints.add(new Hint(glass.fluid() > 0.0F ? Component.translatable("hud.reikocars.wash_windshield", com.reiko.cars.client.climate.ClimateKeys.WIPERS.getTranslatedKeyMessage())
+                    : Component.translatable("hud.reikocars.no_washer_fluid"), 0xFFFFD54F));
+        }
+        if (car instanceof com.reiko.cars.custom.CustomCar custom && com.reiko.cars.climate.Coolant.isUsedBy(custom) && custom.coolant() < 0.4F) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.coolant_low", Math.round(custom.coolant() * 100)), 0xFFFF8A65));
+        }
+    }
+
     /** The lines over the dashboard, nearest it first. */
     private static List<Hint> hints(Minecraft minecraft, CarEntity car) {
         List<Hint> hints = new java.util.ArrayList<>();
@@ -388,6 +426,7 @@ public final class CarHud implements LayeredDraw.Layer {
             return hints; // (they'd be in each other's way)
         }
         boolean driving = car.getControllingPassenger() == minecraft.player;
+        weather(minecraft, car, driving, hints);
         if (car.carType().runsRoutes()) {
             int route = car.busRoute();
             if (route > 0) {

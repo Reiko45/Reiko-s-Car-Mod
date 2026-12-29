@@ -148,6 +148,15 @@ public final class ModItems {
             () -> new com.reiko.cars.offroad.TireToolItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.reiko.cars.offroad.TireToolItem> FOOT_PUMP = ITEMS.register("foot_pump",
             () -> new com.reiko.cars.offroad.TireToolItem(new Item.Properties().stacksTo(1)));
+    /** For the weather: chains for the tires, something to get the ice off with, and what goes in the radiator and the washers. */
+    public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> TIRE_CHAINS = ITEMS.register("tire_chains",
+            () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().durability(com.reiko.cars.climate.Chains.NEW)));
+    public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> ICE_SCRAPER = ITEMS.register("ice_scraper",
+            () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().durability(128)));
+    public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> COOLANT = ITEMS.register("coolant",
+            () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.reiko.cars.climate.WeatherToolItem> WASHER_FLUID = ITEMS.register("washer_fluid",
+            () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);
