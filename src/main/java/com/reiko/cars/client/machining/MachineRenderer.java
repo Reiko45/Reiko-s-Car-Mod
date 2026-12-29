@@ -104,7 +104,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
             pose.pushPose();
             pose.translate(FACE + 0.6F, 0.0F, 0.0F);
             pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-            if (blank.isUncut()) {
+            if (blank.isUncut() && !blank.isCast()) {
                 round = 2.2F + 0.006F * machine.left();
                 along = 7.4F;
                 billet(pose, buffers, light, round, along);
@@ -148,7 +148,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         draw(TABLE, pose, buffers, light);
         if (blank != null) {
             pose.translate(0.0F, FLOOR, MILL_Z);
-            if (blank.isUncut()) {
+            if (blank.isUncut() && !blank.isCast()) {
                 block(pose, buffers, light, 3.4F, 2.6F + 0.004F * machine.left(), 1.4F);
                 top = FLOOR + 2.6F;
             } else {

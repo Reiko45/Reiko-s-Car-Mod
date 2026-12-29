@@ -1,0 +1,57 @@
+{
+  "name": "Wheels, Put Together",
+  "icon": "reikocars:tire_machine",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A tire from the press goes on its rim with a $(item)Tire Machine$().$(li)Click $(k:key.use) with the rim, then with the tire.$(li)Hold $(k:key.use) to work the tire over the edge.$(li)Let go, and hold it again for $(l)air$(). Both beads pop into place, and it wants 32 to 38 psi: let go in the green. Over 52, it $(l)bursts$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:tire_machine",
+      "recipe2": "reikocars:wheel_balancer"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/tire_machine.png"
+      ],
+      "border": true,
+      "text": "Two pops, and the needle in the green."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak and click $(k:key.use) with an empty hand to take the wheel off. It bolts to a car in $(l)one piece$(), and comes off in one, so you can have a winter set on the shelf.$(br2)To get the tire off again, put the wheel back on the machine and hold $(k:key.use). Ordinary rims and tires can go on it as well."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Balancing:$() a new wheel's never quite even all round. Put it on a $(item)Wheel Balancer$(), and click $(k:key.use) with an empty hand to $(l)spin$() it. It says how many grams it's out.$(li)Turn it by hand, left or right, till the mark's at the $(l)top$()$(li)Click with $(item)Wheel Weights$() to clip them on$(li)Spin it again, to see if you got it"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/wheel_balancer.png"
+      ],
+      "border": true,
+      "text": "The light side's at the top: three weights go on there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Out of balance, a wheel $(l)shakes the car$() from about 35 mph, worst at 55. You feel it in the wheel, the car holds on a little less, and the tires wear faster. Balanced to 5 grams, they last longer than any.$(br2)A crash knocks weights off, and so does a drop of more than three blocks. A tough rim minds it less."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_wheels.png"
+      ],
+      "border": true,
+      "text": "Drawn, poured, cured, balanced."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:wheel_weights"
+    }
+  ]
+}

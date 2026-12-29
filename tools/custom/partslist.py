@@ -1136,6 +1136,9 @@ PARTS |= {
     "rim_salt": ("Moon Disc Wheel", 8, "4 iron", dict(drag=-.004), "One plain spun disc over all of it, for the salt flats."),
     "rim_artillery": ("Artillery Wheel", 13, "1 iron, 4 planks, 1 gold", dict(), "Ten turned spokes in a steel rim, as cannons had, and then cars."),
     "rim_smoothie": ("Smoothie Wheel", 9, "3 iron, 1 nugget", dict(), "Plain painted steel, a bright ring, and half a moon in the middle."),
+    # Somebody's own: what they are is up to whoever drew them (see com.reiko.cars.wheels), and no bench makes them.
+    "rim_handmade": ("Hand-Cast Rim", 5, "4 iron, 2 quartz", dict(), "Poured, turned and cut by somebody who wanted one like nobody else's."),
+    "tire_handmade": ("Hand-Cut Tire", 8, "1 tire", dict(grip=1), "Its tread was cut a square at a time."),
     "tire_thin_white": ("Pinstripe Whitewall Tire", 8, "1 tire, 1 white", dict(grip=.99), "One thin white line, for small wheels with a lot of spokes."),
     "tire_redline": ("Redline Tire", 8, "1 tire, 1 slime, 1 red", dict(grip=1.08, snow=-.08, mud=.36, sand=.44), "A red line, for cars that go past in one."),
     "tire_cheater": ("Cheater Slick", 9, "2 tire, 1 slime", dict(grip=1.2, wet=-.24, snow=-.2, rough=-.04, mud=.24, sand=.5, patch=1.1), "Just enough tread to be allowed on the road, with a shoulder like a pie crust."),
@@ -1233,6 +1236,10 @@ KINDS = {
     "kitchen": ("kitchen", "Kitchens"), "bed": ("bed", "Beds"), "cupboards": ("cupboards", "Cupboards"), "nook": ("nook", "Bus Nooks"),
     "counter": ("counter", "Serving Counters"), "menu": ("menu_board", "Menu Boards"), "awning": ("awning", "Awnings"),
 }
+
+
+# What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
+BY_HAND = ("rim_handmade", "tire_handmade")
 
 
 def kind(id):

@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/tire_press_lit",
+    "particle": "reikocars:block/tire_press_lit"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.1,
+        -1.84,
+        0.0
+      ],
+      "scale": [
+        0.484,
+        0.484,
+        0.484
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.06,
+        2.06,
+        -0.04
+      ],
+      "scale": [
+        0.195,
+        0.195,
+        0.195
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.14,
+        -2.14,
+        -0.1
+      ],
+      "scale": [
+        0.446,
+        0.446,
+        0.446
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.11,
+        2.12,
+        -1.35
+      ],
+      "scale": [
+        0.293,
+        0.293,
+        0.293
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.12,
+        -1.5,
+        0.02
+      ],
+      "scale": [
+        0.312,
+        0.312,
+        0.312
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.12,
+        -1.5,
+        -0.02
+      ],
+      "scale": [
+        0.312,
+        0.312,
+        0.312
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/tire_press_lit.obj",
+  "render_type": "minecraft:cutout"
+}

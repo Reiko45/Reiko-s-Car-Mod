@@ -41,6 +41,10 @@ public final class ModBlockEntities {
     /** An engine being built. */
     public static final Supplier<BlockEntityType<com.reiko.cars.custom.EngineStandBlockEntity>> ENGINE_STAND = BLOCK_ENTITIES.register(
             "engine_stand", () -> BlockEntityType.Builder.of(com.reiko.cars.custom.EngineStandBlockEntity::new, ModBlocks.ENGINE_STAND.get()).build(null));
+    public static final Supplier<BlockEntityType<com.reiko.cars.wheels.TireMachineBlockEntity>> TIRE_MACHINE = BLOCK_ENTITIES.register(
+            "tire_machine", () -> BlockEntityType.Builder.of(com.reiko.cars.wheels.TireMachineBlockEntity::new, ModBlocks.TIRE_MACHINE.get()).build(null));
+    public static final Supplier<BlockEntityType<com.reiko.cars.wheels.BalancerBlockEntity>> WHEEL_BALANCER = BLOCK_ENTITIES.register(
+            "wheel_balancer", () -> BlockEntityType.Builder.of(com.reiko.cars.wheels.BalancerBlockEntity::new, ModBlocks.WHEEL_BALANCER.get()).build(null));
     /** A car lift: the foot of its main post has it. */
     public static final Supplier<BlockEntityType<com.reiko.cars.lift.CarLiftBlockEntity>> CAR_LIFT = BLOCK_ENTITIES.register(
             "car_lift", () -> BlockEntityType.Builder.of(com.reiko.cars.lift.CarLiftBlockEntity::new, ModBlocks.CAR_LIFT.get()).build(null));

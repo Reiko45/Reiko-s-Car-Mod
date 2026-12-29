@@ -356,6 +356,7 @@ public final class Restomod implements Workpiece {
     @Override
     public List<ItemStack> takeOff(PartSlot slot) {
         List<ItemStack> out = new ArrayList<>();
+        Fitted on = build().get(slot);
         PartSlot tire = slot.kind == PartKind.RIM ? slot.wheelmate() : null;
         if (tire != null && build().has(tire)) {
             out.addAll(takeOff(tire));
@@ -374,7 +375,7 @@ public final class Restomod implements Workpiece {
         } else if (slot.kind == PartKind.TIRE && PartSlot.TIRES.stream().noneMatch(build()::has)) {
             car.setCondition(condition.with(CarCondition.Part.TIRES, 1.0F));
         }
-        return out;
+        return com.reiko.cars.wheels.Mounting.together(on, out);
     }
 
     /** What a Tuning Bench fitted to what's coming off {@code slot}: that was made for the part it's on, and comes off with it. */

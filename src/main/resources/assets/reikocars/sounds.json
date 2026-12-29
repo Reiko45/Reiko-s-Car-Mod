@@ -1132,5 +1132,95 @@
       }
     ],
     "subtitle": "subtitles.reikocars.crash.belt_chime"
+  },
+  "wheels.burner": {
+    "sounds": [
+      {
+        "name": "reikocars:wheel_burner",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.burner"
+  },
+  "wheels.pour": {
+    "sounds": [
+      {
+        "name": "reikocars:wheel_pour",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.pour"
+  },
+  "wheels.steam": {
+    "sounds": [
+      {
+        "name": "reikocars:wheel_steam",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.steam"
+  },
+  "wheels.turn": {
+    "sounds": [
+      {
+        "name": "reikocars:wheel_turn",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.turn"
+  },
+  "wheels.spin": {
+    "sounds": [
+      {
+        "name": "reikocars:wheel_spin",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.spin"
+  },
+  "wheels.bead": {
+    "sounds": [
+      {
+        "name": "reikocars:tire_bead",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.bead"
+  },
+  "wheels.air": {
+    "sounds": [
+      {
+        "name": "reikocars:tire_air",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.air"
+  },
+  "wheels.hiss": {
+    "sounds": [
+      {
+        "name": "reikocars:tire_hiss",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.hiss"
+  },
+  "wheels.burst": {
+    "sounds": [
+      {
+        "name": "reikocars:tire_burst",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.burst"
+  },
+  "wheels.clip": {
+    "sounds": [
+      {
+        "name": "reikocars:weight_clip",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.wheels.clip"
   }
 }

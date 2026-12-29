@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.76.0
+
+- **Rims of your own.** At a **Wheel Foundry**, pick from 9 kinds of spokes, how many there are, how thick, how deep they sit and how they curve,
+  the lip, the cap, the metal and the finish, and see the wheel turn as you go. Then melt the metal and pour it into the sand by hand. The rough casting is
+  finished on the Lathe and the Milling Machine, and signed.
+  - What you draw counts: magnesium is light and quick, steel stands up to knocks, a Beadlock lip holds a soft tire, and fan spokes cool the brakes.
+- **Tires of your own.** At a **Tire Press**, draw the tread square by square, or start from one of 13. What's drawn decides how it holds on in the dry, the wet, snow,
+  mud, sand and over rocks, and how long it lasts. Pick the rubber, the grooves, the width, studs, and a name for its side. Then cure it with steam.
+- **Codes** for both, to share (`RKR1-...` for a rim, `RKT1-...` for a tire).
+- **The Tire Machine** puts a tire on a rim: work it over the edge, then put in air until both beads pop. Too much, and it bursts. A wheel that's
+  been put together goes on a car, and comes off it, in one piece.
+- **The Wheel Balancer** spins a wheel and says how far out it is. Turn its light side to the top and clip on **Wheel Weights**. Wheels that are out **shake the car** from about 35 mph,
+  grip a little less and wear their tires faster; well balanced ones last longer. Crashes and long drops put them out again, a weak rim the most.
+- On custom cars, custom trailers and restomods. Rims and tires off the Parts Bench go on by hand as they always did, and don't need balancing.
+- Settings: `customCars.wheelBalance`, and `wheelsShake` for each player.
+- Five advancements (Hot Metal, New Tire Smell, Leave Your Mark, Pop, Pop and A Balanced Life) and three entries in the Car Manual.
+
 ## 1.75.0
 
 - **Shape your own body panels.** At the new **Sheet Metal Bench** you make a **hood** or a set of **fenders** out of flat sheets, by hand: roll curves, fold

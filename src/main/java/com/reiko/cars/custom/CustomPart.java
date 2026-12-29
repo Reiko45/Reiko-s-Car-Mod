@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.interior.Upholstery;
+import com.reiko.cars.wheels.WheelDesign;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -8,10 +9,45 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One part of a custom car: which kind it is, what it weighs in kilograms, what it's worth new in dollars (to each grade), and its
- * numbers, each by name; and what it comes covered in, if any of it is. What the names mean is in {@code tools/custom/partslist.py}, which the game's list of parts is made from.
+ * numbers, each by name; and what it comes covered in, if any of it is. A rim or a tire somebody's made themselves has a {@code design}
+ * too, and its numbers are what that comes to: see {@link #with}. What the names mean is in {@code tools/custom/partslist.py}, which the game's list of parts is made from.
  */
 public record CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats,
-        @Nullable Upholstery cover) {
+        @Nullable Upholstery cover, @Nullable WheelDesign design) {
+    /** Every design there's been lately, made up: they're asked for over and over. */
+    private static final Map<WheelDesign, CustomPart> MADE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats, @Nullable Upholstery cover) {
+        this(index, id, kind, mass, values, stats, cover, null);
+    }
+
+    /** Whether it's one that's made to somebody's design: a rim they've cast, or a tire they've pressed. */
+    public boolean isHandmade() {
+        return is(WheelDesign.RIM) || is(WheelDesign.TIRE);
+    }
+
+    /** The same part made to {@code design}; or as it is, if there's none, or it's for something else. */
+    public CustomPart with(@Nullable WheelDesign design) {
+        if (design == null || !is(design.part()) || design.equals(this.design)) {
+            return this;
+        }
+        if (MADE.size() > 2000) {
+            MADE.clear();
+        }
+        CustomPart plain = CustomParts.get(id);
+        return design.equals(plain.design) ? plain : MADE.computeIfAbsent(design, key -> key.on(plain));
+    }
+
+    /** What its shape goes by: see {@link PartMesh#of}. */
+    public String shape() {
+        return design == null ? id : id + "#" + design.code();
+    }
+
+    /** What it's saved as. */
+    String key() {
+        return design == null || this == CustomParts.byId(id) ? id : shape();
+    }
+
     /** What one made to {@code grade} is worth new, in dollars. */
     public float value(Grade grade) {
         return values.get(grade.ordinal());
@@ -28,12 +64,17 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** "V8 Engine". */
     public Component displayName() {
-        return Component.translatable("item.reikocars." + id);
+        return design != null ? design.displayName() : Component.translatable("item.reikocars." + id);
     }
 
     /** "The one with the rumble." */
     public Component about() {
         return Component.translatable("item.reikocars." + id + ".about");
+    }
+
+    /** What to ask for, to have another: any panel of its kind, whatever it's been shaped to, but the very rim or tire somebody designed. */
+    public CustomPart listed() {
+        return design == null ? plain() : this;
     }
 
     /** It as the list of parts has it: one that's been made to a shape has numbers of its own (see {@link com.reiko.cars.sheet.PanelShape}). */
@@ -183,16 +224,16 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     @Override
     public boolean equals(Object other) {
-        return this == other;
+        return this == other || design != null && other instanceof CustomPart part && id.equals(part.id) && design.equals(part.design);
     }
 
     @Override
     public int hashCode() {
-        return id.hashCode();
+        return design == null ? id.hashCode() : 31 * id.hashCode() + design.hashCode();
     }
 
     @Override
     public String toString() {
-        return id;
+        return shape();
     }
 }

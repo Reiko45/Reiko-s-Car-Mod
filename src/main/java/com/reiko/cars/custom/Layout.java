@@ -460,8 +460,12 @@ public final class Layout {
                 out.add(piece(slot, fitted, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
             }
             case BRAKE, RIM, TIRE -> {
+                // (Behind a deep rim, the brake sits further in.)
+                CustomPart rim = slot.kind == PartKind.BRAKE && slot.corner() < 4 ? build.part(PartSlot.RIMS.get(slot.corner())) : null;
+                List<Place> wheels = rim != null && rim.design() instanceof com.reiko.cars.wheels.RimDesign ? frame.places(PartSlot.RIMS.get(slot.corner()).id()) : List.of();
+                float in = wheels.size() != 1 ? 0.0F : com.reiko.cars.wheels.WheelShapes.inset((com.reiko.cars.wheels.RimDesign) rim.design(), wheels.getFirst().model());
                 for (Place place : frame.places(slot.id())) {
-                    out.add(piece(slot, fitted, part.id(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
+                    out.add(piece(slot, fitted, part.shape(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * (wide - in), 0, 0));
                 }
             }
             case EXHAUST -> {
@@ -727,7 +731,7 @@ public final class Layout {
             // Fenders come as long as the row of axles they go over, and a tarp goes over the top of what's under it.
             Place at = slot == PartSlot.TRAILER_FENDERS ? new Place(place.model() + "_" + trailer.axlesUnder(build), place.x(), place.y(), place.z(), false, false) : place;
             float up = slot == PartSlot.TRAILER_TOP && build.has(PartSlot.SIDES) && build.part(PartSlot.SIDES).stat("heap") > 0.0F ? trailer.heap : 0.0F;
-            out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, up, 0));
+            out.add(piece(slot, fitted, part.shape(), at, Rides.BODY, 0, up, 0));
         }
     }
 

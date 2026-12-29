@@ -150,6 +150,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
     public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
     public static final DeferredItem<BlockItem> SEWING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.SEWING_MACHINE);
+    public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
+    public static final DeferredItem<BlockItem> TIRE_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_PRESS);
+    public static final DeferredItem<BlockItem> TIRE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_MACHINE);
+    public static final DeferredItem<BlockItem> WHEEL_BALANCER = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_BALANCER);
+    /** Clipped on a rim at a Wheel Balancer, up to twenty grams of it at a time. */
+    public static final DeferredItem<Item> WHEEL_WEIGHTS = ITEMS.registerSimpleItem("wheel_weights");
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
     public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
             new Item.Properties().stacksTo(1));

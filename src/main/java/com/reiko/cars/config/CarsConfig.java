@@ -189,6 +189,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue WELD_FAILURES;
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
     public static final ModConfigSpec.BooleanValue FUSES_BLOW;
+    public static final ModConfigSpec.BooleanValue WHEEL_BALANCE;
     public static final ModConfigSpec.BooleanValue SERVICING;
     public static final ModConfigSpec.DoubleValue SERVICE_WEAR;
     public static final ModConfigSpec.DoubleValue FAULTS;
@@ -849,6 +850,9 @@ public final class CarsConfig {
         FUSES_BLOW = builder
                 .comment("Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in.")
                 .define("fusesBlow", true);
+        WHEEL_BALANCE = builder
+                .comment("Whether wheels put together on a Tire Machine shake a car at speed (and wear their tires out sooner) until they've been balanced, and go out of balance again in crashes.")
+                .define("wheelBalance", true);
         SERVICING = builder
                 .comment("Whether custom cars want servicing: their spark plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. (If not, they only wear as ready-made cars do.)")
                 .define("servicing", true);

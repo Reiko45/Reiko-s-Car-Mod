@@ -7,6 +7,7 @@ import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.SprayGunItem;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.wheels.Mounting;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +65,10 @@ public final class Assembly {
             if (!build.has(need)) {
                 return Component.translatable("custom.reikocars.needs_first", frame.slotName(need));
             }
+        }
+        Component sizes = Mounting.refusal(build, slot, part);
+        if (sizes != null) {
+            return sizes;
         }
         PartSlot way = inTheWay(frame, build, slot);
         if (way != null) {
@@ -449,6 +454,9 @@ public final class Assembly {
     /** Why what's in {@code slot} can't come off, or null if it can. */
     @Nullable
     public static Component stuck(FrameKind frame, Build build, PartSlot slot) {
+        if (Mounting.stuck(build, slot) != null) {
+            return Mounting.stuck(build, slot);
+        }
         for (PartSlot other : frame.holds(slot)) {
             if (build.has(other)) {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
@@ -603,13 +611,19 @@ public final class Assembly {
         boolean creative = player.hasInfiniteMaterials();
         Fitted fitted = CustomPartItem.fitted(held, creative ? part.kind().bolts : 0);
         Component no = car.refusal(slot, fitted);
+        if (no == null) {
+            no = Mounting.byHand(player, held);
+        }
         if (no != null) {
             say(player, no);
             return false;
         }
         car.claim(player);
-        car.setBuild(car.build().with(slot, fitted));
+        car.setBuild(Mounting.withTire(car.build().with(slot, fitted), slot, held));
         car.settle(slot, held);
+        if (Mounting.isWheel(held)) {
+            car.settle(slot.wheelmate(), held); // (its tire's wear)
+        }
         held.consume(1, player);
         sound(car, slot, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8F, 0.9F);
         if (!creative && part.kind().bolts > 0) {
@@ -770,7 +784,7 @@ public final class Assembly {
         }
         boolean crumbled = fitted.part().kind().isMetal() && fitted.inside().isEmpty() && !player.hasInfiniteMaterials() && player.getRandom().nextFloat() < Rust.crumbles(fitted.rust());
         for (ItemStack stack : car.takeOff(slot)) {
-            if (crumbled && CustomPartItem.of(stack) == fitted.part()) {
+            if (crumbled && fitted.part().equals(CustomPartItem.of(stack))) {
                 stack = new ItemStack(com.reiko.cars.registry.ModItems.SCRAP_METAL.get());
                 say(player, Component.translatable("custom.reikocars.crumbled", fitted.part().displayName()));
                 sound(car, slot, SoundEvents.ITEM_BREAK, 0.8F, 0.7F);
@@ -787,6 +801,7 @@ public final class Assembly {
     /** Takes what's in {@code slot} off the car, and a rim's tire with it, for something else to do with. */
     static List<ItemStack> takeOff(CustomCar car, PartSlot slot) {
         List<ItemStack> out = new ArrayList<>();
+        Fitted on = car.build().get(slot);
         if (slot.kind == PartKind.RIM && car.build().has(PartSlot.TIRES.get(slot.corner()))) {
             out.addAll(takeOff(car, PartSlot.TIRES.get(slot.corner())));
         }
@@ -806,7 +821,7 @@ public final class Assembly {
         }
         car.setCondition(condition);
         car.servicing().taken(slot);
-        return out;
+        return Mounting.together(on, out);
     }
 
     /** {@code slot}'s part comes off the car on the road, and anything on it with it: bounced away as items. */

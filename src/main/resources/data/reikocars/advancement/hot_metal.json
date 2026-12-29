@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:wheel_foundry"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hot_metal.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hot_metal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cast_rim": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cast_rim"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cast_rim"
+    ]
+  ]
+}

@@ -126,6 +126,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
         modBus.addListener(ReikoCarsClient::registerItemProperties);
         modBus.addListener(com.reiko.cars.client.machining.MachineRenderer::registerModels);
+        modBus.addListener(com.reiko.cars.client.wheels.WheelStandRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.lift.CarLiftRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.lift.StorageLiftRenderer::registerModels);
         modBus.addListener(com.reiko.cars.client.hoist.EngineHoistRenderer::registerModels);
@@ -282,6 +283,8 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.TIRE_MACHINE.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.WHEEL_BALANCER.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CAR_LIFT.get(), com.reiko.cars.client.lift.CarLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.STORAGE_LIFT.get(), com.reiko.cars.client.lift.StorageLiftRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.KEY_RACK.get(), com.reiko.cars.client.keyrack.KeyRackRenderer::new);
@@ -309,6 +312,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
+        event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
@@ -382,6 +386,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wheel_shop"), com.reiko.cars.client.wheels.WheelHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
@@ -398,6 +403,11 @@ public final class ReikoCarsClient {
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
+            }
+        }
+        for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+            if (part.isHandmade() || part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+                event.registerItem(com.reiko.cars.client.wheels.WheelItemRenderer.EXTENSIONS, ModItems.customPart(part));
             }
         }
         for (TrailerType type : TrailerType.values()) {
@@ -440,6 +450,10 @@ public final class ReikoCarsClient {
                 if (part.takesParts()) {
                     ItemProperties.register(ModItems.customPart(part), ReikoCars.id("built"),
                             (stack, level, entity, seed) -> com.reiko.cars.custom.CustomPartItem.isBuilt(stack) ? 1.0F : 0.0F);
+                }
+                if (part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+                    ItemProperties.register(ModItems.customPart(part), ReikoCars.id("mounted"),
+                            (stack, level, entity, seed) -> com.reiko.cars.wheels.Mounting.isWheel(stack) ? 1.0F : 0.0F);
                 }
             }
         });
@@ -729,6 +743,7 @@ public final class ReikoCarsClient {
         Boom.shakeCamera(minecraft, event);
         com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
         com.reiko.cars.client.crash.Jolt.shakeCamera(minecraft, event);
+        com.reiko.cars.client.wheels.Shudder.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

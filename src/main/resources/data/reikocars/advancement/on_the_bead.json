@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hot_metal",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_machine"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_the_bead.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_the_bead.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mounted_tire": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "mounted_tire"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mounted_tire"
+    ]
+  ]
+}

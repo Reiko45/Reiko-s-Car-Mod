@@ -13,6 +13,7 @@ import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.workbench.CarAssemblyRecipe;
 import com.reiko.cars.workbench.CarWorkbenchMenu;
+import com.reiko.cars.wheels.WheelDesign;
 import java.util.List;
 import java.util.function.Function;
 import mezz.jei.api.IModPlugin;
@@ -78,6 +79,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         for (CustomPart part : CustomParts.ALL) {
             if (part.kind().graded) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
+            } else if (part.isHandmade()) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.WHEEL_DESIGN.get()));
             }
         }
         registration.registerSubtypeInterpreter(ModItems.MACHINIST_BLANK.get(), new Subtype(ModDataComponents.BLANK.get()));
@@ -124,7 +127,9 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModItems.BODY_HAMMER, ModItems.BODY_FILLER, ModItems.SANDING_BLOCK, ModItems.TOUCH_UP_PAINT, ModBlocks.SEWING_MACHINE, ModItems.UPHOLSTERY,
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL,
                 ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
-                ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE)) {
+                ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE,
+                ModBlocks.WHEEL_FOUNDRY, ModBlocks.TIRE_PRESS, ModBlocks.TIRE_MACHINE, ModBlocks.WHEEL_BALANCER, ModItems.WHEEL_WEIGHTS,
+                ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)))) {
             ItemStack stack = new ItemStack(thing);
             registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));
         }

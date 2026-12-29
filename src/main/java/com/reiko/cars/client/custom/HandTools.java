@@ -2,7 +2,6 @@ package com.reiko.cars.client.custom;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
@@ -232,6 +231,7 @@ public final class HandTools {
             PartSlot slot = car.slotFor(part, spot.toModel(eye), spot.turn(way));
             Component far = slot == null ? null : car.outOfReach(player, slot, true);
             Component no = far != null ? far : car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, CustomPartItem.fitted(held, 0));
+            no = no != null ? no : com.reiko.cars.wheels.Mounting.byHand(player, held);
             return new Target(car, CustomCarActionPayload.FIT, slot, part, no, 0, 1);
         }
         if (brush) {
@@ -539,14 +539,19 @@ public final class HandTools {
         PoseStack.Pose pose = event.getPoseStack().last();
         Layout layout = at.car.layout();
         if (at.part != null) {
-            if (at.slot == null || CustomPartItem.of(minecraft.player.getMainHandItem()) != at.part) {
+            if (at.slot == null || !at.part.equals(CustomPartItem.of(minecraft.player.getMainHandItem()))) {
                 return;
             }
             float pulse = 0.5F + 0.12F * (float) Math.sin((minecraft.level.getGameTime() % 1000 + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.25);
             int color = (int) (pulse * 255.0F) << 24 | (at.no == null ? 0x9CFFB4 : 0xFF6A5A);
             MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-            for (Piece piece : layout.pieces(at.slot, CustomPartItem.fitted(minecraft.player.getMainHandItem(), 0))) {
-                RenderType type = RenderType.entityTranslucent(ReikoCars.id(piece.mesh.picture()));
+            List<Piece> ghost = new ArrayList<>(layout.pieces(at.slot, CustomPartItem.fitted(minecraft.player.getMainHandItem(), 0)));
+            Fitted tire = com.reiko.cars.wheels.Mounting.tire(minecraft.player.getMainHandItem());
+            if (tire != null) {
+                ghost.addAll(layout.pieces(at.slot.wheelmate(), tire));
+            }
+            for (Piece piece : ghost) {
+                RenderType type = RenderType.entityTranslucent(com.reiko.cars.client.interior.Dressed.texture(piece.mesh, null));
                 write(at.car, layout, piece, eye, pose, buffers.getBuffer(type), color);
                 buffers.endBatch(type);
             }
@@ -561,7 +566,7 @@ public final class HandTools {
         boolean any = false;
         for (Piece piece : layout.pieces) {
             if (at.action == CustomCarActionPayload.PAINT_ALL || (at.action == CustomCarActionPayload.COVER_ALL ? inAll(at, piece.slot) : piece.slot == at.slot)) {
-                write(at.car, layout, piece, eye, pose, outline.getBuffer(RenderType.outline(ReikoCars.id(piece.mesh.picture()))), -1);
+                write(at.car, layout, piece, eye, pose, outline.getBuffer(RenderType.outline(com.reiko.cars.client.interior.Dressed.texture(piece.mesh, null))), -1);
                 any = true;
             }
         }

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
-import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.registry.ModItems;
@@ -25,34 +24,48 @@ import org.jetbrains.annotations.Nullable;
  * cut it is its maker, and the only one who can go on with it: it's their name that goes on it.
  *
  * @param scores one for every step that's done, out of 100
+ * @param cast   how well it was poured, out of 100, or {@link #NOT_CAST} for one that's cut from the solid
  * @param maker  who's working on it, or empty before anyone is
  * @param name   what they're called
  */
-public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional<UUID> maker, String name) {
+public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional<UUID> maker, String name, int cast) {
+    public static final int NOT_CAST = -1;
     public static final Codec<Blank> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Fitted.PART.fieldOf("part").forGetter(Blank::part),
             Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Blank::grade),
             Codec.INT.listOf().optionalFieldOf("scores", List.of()).forGetter(Blank::scores),
             UUIDUtil.CODEC.optionalFieldOf("maker").forGetter(Blank::maker),
-            Codec.STRING.optionalFieldOf("name", "").forGetter(Blank::name)
+            Codec.STRING.optionalFieldOf("name", "").forGetter(Blank::name),
+            Codec.INT.optionalFieldOf("cast", NOT_CAST).forGetter(Blank::cast)
     ).apply(instance, Blank::new));
 
     public static final StreamCodec<ByteBuf, Blank> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT.map(index -> CustomParts.ALL.get(Mth.clamp(index, 0, CustomParts.ALL.size() - 1)), CustomPart::index), Blank::part,
+            Fitted.PART_STREAM, Blank::part,
             Grade.STREAM_CODEC, Blank::grade,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), Blank::scores,
             ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Blank::maker,
             ByteBufCodecs.STRING_UTF8, Blank::name,
+            ByteBufCodecs.VAR_INT, Blank::cast,
             Blank::new);
 
     public Blank {
         int steps = Operation.of(part).size();
         scores = scores.stream().limit(steps).map(score -> Mth.clamp(score, 0, 100)).toList();
+        cast = Mth.clamp(cast, NOT_CAST, 100);
     }
 
     /** An uncut one. */
     public Blank(CustomPart part, Grade grade) {
-        this(part, grade, List.of(), Optional.empty(), "");
+        this(part, grade, List.of(), Optional.empty(), "", NOT_CAST);
+    }
+
+    /** A casting, fresh out of its mold: it came out {@code score}, and it's {@code maker}'s. */
+    public static ItemStack casting(CustomPart part, int score, UUID maker, String name) {
+        return new Blank(part, Grade.STOCK, List.of(), Optional.of(maker), name, Math.max(0, score)).on(new ItemStack(ModItems.MACHINIST_BLANK.get()));
+    }
+
+    public boolean isCast() {
+        return cast >= 0;
     }
 
     public static ItemStack stack(CustomPart part, Grade grade) {
@@ -84,9 +97,11 @@ public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional
         return scores.isEmpty();
     }
 
-    /** How it's come out so far, on average. */
+    /** How it's come out so far, on average, with how it was cast. */
     public int average() {
-        return scores.isEmpty() ? 0 : (int) Math.round(scores.stream().mapToInt(Integer::intValue).average().orElse(0.0));
+        int all = scores.stream().mapToInt(Integer::intValue).sum() + Math.max(0, cast);
+        int count = scores.size() + (isCast() ? 1 : 0);
+        return count == 0 ? 0 : Math.round((float) all / count);
     }
 
     /** Whether it's {@code player}'s to work on: theirs, or nobody's yet. */
@@ -95,17 +110,17 @@ public record Blank(CustomPart part, Grade grade, List<Integer> scores, Optional
     }
 
     Blank startedBy(UUID player, String name) {
-        return maker.isPresent() ? this : new Blank(part, grade, scores, Optional.of(player), name);
+        return maker.isPresent() ? this : new Blank(part, grade, scores, Optional.of(player), name, cast);
     }
 
     Blank scored(int score) {
         List<Integer> more = new ArrayList<>(scores);
         more.add(score);
-        return new Blank(part, grade, more, maker, name);
+        return new Blank(part, grade, more, maker, name, cast);
     }
 
     /** The part it's on its way to being, as it'd come off the bench. */
     public ItemStack finished() {
-        return CustomPartItem.withGrade(new ItemStack(ModItems.customPart(part)), grade);
+        return CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
     }
 }

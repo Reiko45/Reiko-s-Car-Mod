@@ -890,6 +890,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** What {@code tire} is for. */
     static Upgrades.Tires kindOf(CustomPart tire) {
+        if (tire.design() instanceof com.reiko.cars.wheels.TireDesign own) {
+            return own.kind();
+        }
         return switch (tire.id()) {
             case "tire_sport", "tire_slick", "tire_bike_sport", "tire_bike_slick", "tire_quad_slick" -> Upgrades.Tires.SPORT;
             case "tire_winter", "tire_snow", "track_snow", "track_spiked", "tire_quad_studded", "runner_steel", "runner_carbide", "runner_ice", "snowtrack_trail", "snowtrack_powder",
@@ -927,7 +930,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected double tireWear() {
-        return 0.6 + 0.4 * Math.max(0.0, stats().grip); // the stickier, the sooner they're gone
+        return (0.6 + 0.4 * Math.max(0.0, stats().grip)) * stats().wears; // the stickier, the sooner they're gone
     }
 
     @Override

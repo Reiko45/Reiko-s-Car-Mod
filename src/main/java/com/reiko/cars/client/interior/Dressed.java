@@ -25,14 +25,15 @@ public final class Dressed {
 
     /** The texture for {@code mesh} covered in {@code cover}, or its own if none of it is. */
     public static ResourceLocation texture(PartMesh mesh, @Nullable Upholstery cover) {
-        ResourceLocation plain = ReikoCars.id(mesh.picture());
-        if (cover == null) {
+        boolean made = mesh.isMade();
+        ResourceLocation plain = made ? null : ReikoCars.id(mesh.picture());
+        if (cover == null && !made) {
             return plain;
         }
-        String key = mesh + "@" + cover;
+        String key = made ? mesh.toString() : mesh + "@" + cover;
         ResourceLocation texture = TEXTURES.get(key);
         if (texture == null) {
-            texture = make(plain, mesh, cover);
+            texture = made ? painted(mesh) : make(plain, mesh, cover);
             TEXTURES.put(key, texture);
             if (TEXTURES.size() > KEPT) {
                 Iterator<ResourceLocation> oldest = TEXTURES.values().iterator();
@@ -41,6 +42,18 @@ public final class Dressed {
             }
         }
         return texture;
+    }
+
+    /** The picture of one that somebody's made, which isn't among the mod's assets: a rim or a tire. */
+    private static ResourceLocation painted(PartMesh mesh) {
+        int[] texels = mesh.painted();
+        NativeImage image = new NativeImage(mesh.sheetWidth, mesh.sheetHeight, false);
+        for (int i = 0; i < texels.length; i++) {
+            image.setPixelRGBA(i % mesh.sheetWidth, i / mesh.sheetWidth, texels[i]);
+        }
+        ResourceLocation id = ReikoCars.id("dynamic/dressed/" + made++);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        return id;
     }
 
     private static ResourceLocation make(ResourceLocation plain, PartMesh mesh, Upholstery cover) {

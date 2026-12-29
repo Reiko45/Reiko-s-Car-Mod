@@ -94,6 +94,27 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
+    public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
+            () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)
+                    .lightLevel(state -> state.getValue(com.reiko.cars.wheels.WheelShopBlock.LIT) ? 13 : 0)));
+    public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> TIRE_PRESS = BLOCKS.register("tire_press",
+            () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.PRESS, wheelTool(MapColor.COLOR_BLUE)));
+    public static final DeferredBlock<com.reiko.cars.wheels.WheelStandBlock> TIRE_MACHINE = BLOCKS.register("tire_machine",
+            () -> new com.reiko.cars.wheels.WheelStandBlock(false, wheelTool(MapColor.COLOR_RED)));
+    public static final DeferredBlock<com.reiko.cars.wheels.WheelStandBlock> WHEEL_BALANCER = BLOCKS.register("wheel_balancer",
+            () -> new com.reiko.cars.wheels.WheelStandBlock(true, wheelTool(MapColor.COLOR_LIGHT_GRAY)));
+
+    private static BlockBehaviour.Properties wheelTool(MapColor color) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(PushReaction.BLOCK);
+    }
+
     /** Holds an engine to build it, or take it apart. */
     public static final DeferredBlock<com.reiko.cars.custom.EngineStandBlock> ENGINE_STAND = BLOCKS.register("engine_stand",
             () -> new com.reiko.cars.custom.EngineStandBlock(BlockBehaviour.Properties.of()

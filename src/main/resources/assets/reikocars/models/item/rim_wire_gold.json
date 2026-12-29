@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "reikocars:item/part/rim_wire_gold"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:mounted": 1
+      },
+      "model": "reikocars:item/mounted_wheel"
+    }
+  ]
 }

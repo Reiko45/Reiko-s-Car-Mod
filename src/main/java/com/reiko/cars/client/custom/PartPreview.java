@@ -37,12 +37,19 @@ public final class PartPreview {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
+    /** Rims and tires of people's own: there's no end of those, so only the last few. */
+    private static final Map<CustomPart, Shape> OWN = new java.util.LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<CustomPart, Shape> oldest) {
+            return size() > 24;
+        }
+    };
 
     private PartPreview() {
     }
 
     private static Shape shape(CustomPart part) {
-        return SHAPES.computeIfAbsent(part, key -> {
+        return (part.isHandmade() ? OWN : SHAPES).computeIfAbsent(part, key -> {
             Showing on = Showing.of(key);
             return shape(on.layout().pieces(on.slot(), key), on.layout(), key, false);
         });
@@ -50,7 +57,7 @@ public final class PartPreview {
 
     /** Or a panel that's been made by hand, which is a shape of its own; {@code lone} for just one, if it's a set. */
     private static Shape shape(Fitted fitted, boolean lone) {
-        return fitted.shape() == null ? shape(fitted.part().plain()) : fitted.shape().made(lone ? "alone" : "preview", () -> {
+        return fitted.shape() == null ? shape(fitted.part().listed()) : fitted.shape().made(lone ? "alone" : "preview", () -> {
             Showing on = Showing.of(fitted.part());
             List<Piece> pieces = on.layout().pieces(on.slot(), Fitted.tight(fitted.part()).withShape(fitted.shape()));
             boolean half = lone && fitted.shape().panel == com.reiko.cars.sheet.Panel.FENDERS;
@@ -186,7 +193,7 @@ public final class PartPreview {
         float scale;
         float along;
         if (lathe) {
-            int axle = axle(shape);
+            int axle = part.kind() == com.reiko.cars.custom.PartKind.RIM ? 0 : axle(shape);
             float round = (float) Math.hypot(size[(axle + 1) % 3], size[(axle + 2) % 3]);
             scale = Math.min(length / size[axle], across / round);
             along = size[axle] * scale;
@@ -196,6 +203,12 @@ public final class PartPreview {
             } else if (axle == 2) {
                 pose.mulPose(Axis.YP.rotationDegrees(90.0F));
             }
+        } else if (part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+            // Lying on its back.
+            scale = Math.min(Math.min(length / size[2], across / size[2]), high / size[0]);
+            along = size[2] * scale;
+            pose.translate(0.0F, size[0] * scale / 2.0F, 0.0F);
+            pose.mulPose(Axis.ZP.rotationDegrees(-90.0F));
         } else {
             boolean turned = size[2] > size[0];
             float x = turned ? size[2] : size[0];

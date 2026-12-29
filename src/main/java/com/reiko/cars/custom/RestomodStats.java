@@ -4,6 +4,8 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.tuning.Upgrades;
+import com.reiko.cars.wheels.Balance;
+import com.reiko.cars.wheels.TireDesign;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Mth;
@@ -54,6 +56,8 @@ public final class RestomodStats {
     public final double tireWear;
     public final double engineWear;
     public final double oilWear;
+    /** How much its wheels shake it at speed, for not being balanced: see {@link com.reiko.cars.wheels.Balance}. */
+    public final double shake;
     public final float pitch;
     /** Everything between it and the road. */
     public final List<BuildStats.Problem> problems;
@@ -83,6 +87,7 @@ public final class RestomodStats {
 
         double hold = 0.0;
         double held = 0.0;
+        double wears = 0.0;
         double wet = 0.0;
         double snow = 0.0;
         double studs = 0.0;
@@ -90,7 +95,8 @@ public final class RestomodStats {
         for (PartSlot slot : PartSlot.TIRES) {
             CustomPart tire = build.part(slot);
             CustomPart old = stock.part(slot);
-            hold += (tire == null ? 0.2 : tire.stat("grip", 1.0F)) / 4.0;
+            hold += (tire == null ? 0.2 : tire.stat("grip", 1.0F) * TireDesign.made(build.get(slot))) / 4.0;
+            wears += TireDesign.wears(build.get(slot)) / 4.0;
             held += old.stat("grip", 1.0F) / 4.0;
             wet += (stat(tire, "wet") - stat(old, "wet")) / 4.0;
             snow += (stat(tire, "snow") - stat(old, "snow")) / 4.0;
@@ -126,7 +132,8 @@ public final class RestomodStats {
         this.acceleration = Math.min(type.acceleration * Math.pow(power, 0.8) * Math.pow(light, 0.9), Math.max(type.acceleration, HOLDS) * grip);
         this.braking = type.braking * grip * Math.pow(light, 0.3);
         this.turnRate = type.turnRate * Math.sqrt(Math.max(0.1, grip)) * (1.0 + turn - 0.012 * high) * Math.pow(light, 0.12);
-        this.tireWear = (0.6 + 0.4 * hold) / (0.6 + 0.4 * held);
+        this.shake = Balance.shakes(build);
+        this.tireWear = (0.6 + 0.4 * hold) / (0.6 + 0.4 * held) * wears * Balance.wears(build);
         this.engineWear = engine.wear / was.wear;
         this.oilWear = in != null && Engines.leaksOil(in) ? 6.0 : 1.0;
         this.pitch = in == null ? 1.0F : (float) (sound(in.part(), engine) / sound(stock.part(PartSlot.ENGINE), was));

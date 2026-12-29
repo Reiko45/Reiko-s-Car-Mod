@@ -3,6 +3,7 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.wheels.Mounting;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -41,6 +42,10 @@ public final class TrailerAssembly {
             if (!build.has(need)) {
                 return Component.translatable("custom.reikocars.needs_first", frame.slotName(need));
             }
+        }
+        Component sizes = Mounting.refusal(build, slot, part);
+        if (sizes != null) {
+            return sizes;
         }
         // What's round the load all has to go together: does it with this in it?
         Build then = build.with(slot, fitted);
@@ -86,6 +91,9 @@ public final class TrailerAssembly {
     /** Why what's in {@code slot} can't come off, or null if it can. */
     @Nullable
     public static Component stuck(TrailerFrame frame, Build build, PartSlot slot) {
+        if (Mounting.stuck(build, slot) != null) {
+            return Mounting.stuck(build, slot);
+        }
         for (PartSlot other : holds(frame, slot)) {
             if (build.has(other)) {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
@@ -155,6 +163,7 @@ public final class TrailerAssembly {
     /** Takes what's in {@code slot} off, and a rim's tire with it. */
     static List<ItemStack> takeOff(CustomTrailer trailer, PartSlot slot) {
         List<ItemStack> out = new ArrayList<>();
+        Fitted on = trailer.build().get(slot);
         if (slot.kind == PartKind.RIM && trailer.build().has(slot.wheelmate())) {
             out.addAll(takeOff(trailer, slot.wheelmate()));
         }
@@ -166,7 +175,7 @@ public final class TrailerAssembly {
         } else if (slot.kind == PartKind.TRAILER_BRAKES) {
             trailer.setCondition(trailer.condition().with(Part.BRAKES, 1.0F));
         }
-        return out;
+        return Mounting.together(on, out);
     }
 
     /** {@code slot}'s part comes off on the road, bounced away as an item. */

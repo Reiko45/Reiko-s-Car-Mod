@@ -10,6 +10,8 @@ import com.reiko.cars.sheet.Panel;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.SheetMetal;
 import com.reiko.cars.tune.EngineTune;
+import com.reiko.cars.wheels.Balance;
+import com.reiko.cars.wheels.WheelDesign;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * A part on a car: how well it's made, how many of its bolts are tight, its paint (a {@link Paint}, for the parts that take any), and how rusty
  * it is (see {@link Rust}). An engine built by hand has parts of its own {@code inside} its block; and what can be adjusted on a
  * dyno has a {@code setting}, in steps up or down from how it came (see {@link Dial}); for a gear, that's how many teeth it's been cut with, and for a
- * clutch, how worn it is (see the gears package). One made by hand in a machine shop has its
+ * clutch, how worn it is (see the gears package); a rim's is how it was mounted (see {@link Balance}). One made by hand in a machine shop has its
  * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in; an
  * engine computer has a {@code tune} in it; and a panel made at a Sheet Metal Bench has the {@code shape} it was worked into, and its part's
  * numbers are that shape's own.
@@ -33,10 +35,22 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
+    /** (One that's made to somebody's design has that after its name.) */
     public static final Codec<CustomPart> PART = Codec.STRING.comapFlatMap(id -> {
-        CustomPart part = CustomParts.byId(id);
-        return part == null ? DataResult.error(() -> "No custom car part called " + id) : DataResult.success(part);
-    }, CustomPart::id);
+        int mark = id.indexOf('#');
+        CustomPart part = CustomParts.byId(mark < 0 ? id : id.substring(0, mark));
+        return part == null ? DataResult.error(() -> "No custom car part called " + id) : DataResult.success(mark < 0 ? part : part.with(WheelDesign.of(id.substring(mark + 1))));
+    }, CustomPart::key);
+
+    public static final StreamCodec<ByteBuf, CustomPart> PART_STREAM = StreamCodec.of((buffer, part) -> {
+        VarInt.write(buffer, part.index());
+        if (part.isHandmade()) {
+            WheelDesign.STREAM_CODEC.encode(buffer, part.design());
+        }
+    }, buffer -> {
+        CustomPart part = CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1));
+        return part.isHandmade() ? part.with(WheelDesign.STREAM_CODEC.decode(buffer)) : part;
+    });
 
     /** One with nothing inside it: what goes in an engine has no parts of its own. */
     static final Codec<Fitted> INNER_CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -51,7 +65,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             new Fitted(part, grade, bolts, color, rust, Build.EMPTY, setting, craft)));
 
     // (A build is made of these, so its own codec isn't there yet when this one's made.)
-    static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             PART.fieldOf("part").forGetter(Fitted::part),
             Grade.CODEC.optionalFieldOf("grade", Grade.STOCK).forGetter(Fitted::grade),
             Codec.INT.optionalFieldOf("bolts", 0).forGetter(Fitted::bolts),
@@ -75,7 +89,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         return read(buffer, Build.EMPTY, setting);
     });
 
-    static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
+    public static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
         buffer.writeByte(fitted.setting);
         Build.INNER_STREAM_CODEC.encode(buffer, fitted.inside);
         write(buffer, fitted);
@@ -85,7 +99,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     });
 
     private static void write(ByteBuf buffer, Fitted fitted) {
-        VarInt.write(buffer, fitted.part.index());
+        PART_STREAM.encode(buffer, fitted.part);
         Grade.STREAM_CODEC.encode(buffer, fitted.grade);
         VarInt.write(buffer, fitted.bolts);
         ByteBufCodecs.INT.encode(buffer, fitted.color);
@@ -109,7 +123,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     private static Fitted read(ByteBuf buffer, Build inside, int setting) {
-        CustomPart part = CustomParts.ALL.get(Mth.clamp(VarInt.read(buffer), 0, CustomParts.ALL.size() - 1));
+        CustomPart part = PART_STREAM.decode(buffer);
         return new Fitted(part, Grade.STREAM_CODEC.decode(buffer), VarInt.read(buffer), ByteBufCodecs.INT.decode(buffer), buffer.readByte(), inside, setting,
                 buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null,
                 part.isComputer() ? EngineTune.STREAM_CODEC.decode(buffer) : EngineTune.NEW,
@@ -126,14 +140,14 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         }
         if (!part.kind().graded) {
             grade = Grade.STOCK;
-            craft = shape == null ? Craft.NONE : craft;
+            craft = shape != null || part.isHandmade() ? craft : Craft.NONE;
         }
         // (Tires don't: what's left of them is in the car's condition.)
         rust = part.kind() == PartKind.TIRE ? Rust.CLEAN : Rust.clamp(rust);
         if (!part.takesParts()) {
             inside = Build.EMPTY;
         }
-        setting = Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
+        setting = part.kind() == PartKind.RIM ? Balance.tidy(setting) : Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
         if (cover != null && (!part.isCovered() || cover.equals(part.cover()))) {
             cover = null;
         }

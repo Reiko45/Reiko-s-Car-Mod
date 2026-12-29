@@ -1,0 +1,44 @@
+{
+  "name": "Tires of Your Own",
+  "icon": "reikocars:tire_press",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Tire Press$() makes a tire with $(l)your own tread$(). Draw it square by square: $(k:key.attack) cuts a groove, $(k:key.use) fills it in again. It goes on round the tire, over and over. Draw one side and have the other the same, or start from one of 13 there are."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:tire_press"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_tire.png"
+      ],
+      "border": true,
+      "text": "Paw prints, in winter rubber with studs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What you draw is how it drives.$() The bars show it, against an ordinary tire's at the little mark.$(li)Lots of $(l)rubber$() holds a dry road, and lasts$(li)$(l)Grooves$() along it let water out$(li)$(l)Edges$() and thin cuts bite in snow$(li)Big $(l)blocks$() with wide gaps throw out mud, and climb rocks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Then pick the $(l)rubber$(), from hard, which lasts, to soft, which sticks; how deep the grooves are, how wide it is, and whether it has $(l)studs$() for ice. Put a $(l)name$() on its side, in white or gold if you like."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Curing it:$() hold $(k:key.attack) for steam. Keep the heat in the green, and mind that it goes on rising for a bit after you let go. When the clock says it's cured, $(l)open the press$(): too soon and it's soft in the middle, too late and it's gone hard.$(br2)Better tires grip a little more and last longer. How good yours can be goes by your rank as a machinist."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cure_tire.png"
+      ],
+      "border": true,
+      "text": "Just hot enough, and halfway there."
+    }
+  ]
+}

@@ -242,9 +242,9 @@ public final class CustomCarGameTests {
             check(helper, recipes.stream().anyMatch(holder -> holder.value().result(Grade.STOCK).is(ModItems.car(type))), "the bench makes a " + type.id());
         }
         for (CustomPart part : CustomParts.ALL) {
-            // (A panel that's shaped by hand is made at the Sheet Metal Bench instead.)
-            check(helper, recipes.stream().anyMatch(holder -> CustomPartItem.of(holder.value().result(Grade.STOCK)) == part) == (com.reiko.cars.sheet.Panel.of(part) == null),
-                    "the bench makes a " + part.id());
+            // (A panel that's shaped by hand is made at the Sheet Metal Bench instead, and a rim or a tire of your own at its own machines.)
+            boolean elsewhere = part.isHandmade() || com.reiko.cars.sheet.Panel.of(part) != null;
+            check(helper, elsewhere != recipes.stream().anyMatch(holder -> CustomPartItem.of(holder.value().result(Grade.STOCK)) == part), "the bench makes a " + part.id());
         }
         for (var holder : recipes) {
             for (Grade grade : Grade.values()) {

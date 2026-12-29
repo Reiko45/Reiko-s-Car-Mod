@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:on_the_bead",
+  "display": {
+    "icon": {
+      "id": "reikocars:wheel_balancer"
+    },
+    "title": {
+      "translate": "advancements.reikocars.in_balance.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.in_balance.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "balanced_wheel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "balanced_wheel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "balanced_wheel"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

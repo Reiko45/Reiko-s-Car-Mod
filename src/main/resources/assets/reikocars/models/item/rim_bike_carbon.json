@@ -3,5 +3,13 @@
   "textures": {
     "layer0": "reikocars:item/part/rim_bike_carbon_paint",
     "layer1": "reikocars:item/part/rim_bike_carbon_rest"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:mounted": 1
+      },
+      "model": "reikocars:item/mounted_wheel"
+    }
+  ]
 }

@@ -328,7 +328,12 @@ public final class OtherWeatherGameTests {
             near(helper, felt, car.climate().cabin(), "as warm as the cabin");
             check(helper, felt > 5.0F, "the heater keeps them warm in a blizzard: " + felt);
             player.stopRiding();
-            check(helper, TheOtherMod.felt(player) < felt - 5.0F, "and it's cold out there: " + TheOtherMod.felt(player));
+            // (At midnight: the sun's worth ten degrees, and other tests leave the clock wherever they like.)
+            long time = level.getDayTime();
+            level.setDayTime(18000);
+            float outside = TheOtherMod.felt(player);
+            level.setDayTime(time);
+            check(helper, outside < felt - 5.0F, "and it's cold out there: " + outside);
         });
         leave(helper, player);
         helper.succeed();

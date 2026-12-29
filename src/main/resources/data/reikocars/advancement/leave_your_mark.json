@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:new_tire_smell",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_mud"
+    },
+    "title": {
+      "translate": "advancements.reikocars.leave_your_mark.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.leave_your_mark.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_tread": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_tread"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_tread"
+    ]
+  ]
+}

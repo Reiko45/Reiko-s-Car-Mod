@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/wheel_foundry",
+    "particle": "reikocars:block/wheel_foundry"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.28,
+        0.0
+      ],
+      "scale": [
+        0.515,
+        0.515,
+        0.515
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.96,
+        0.0
+      ],
+      "scale": [
+        0.182,
+        0.182,
+        0.182
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.38,
+        0.0
+      ],
+      "scale": [
+        0.417,
+        0.417,
+        0.417
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.1,
+        -1.51
+      ],
+      "scale": [
+        0.274,
+        0.274,
+        0.274
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.66,
+        0.0
+      ],
+      "scale": [
+        0.292,
+        0.292,
+        0.292
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.66,
+        0.0
+      ],
+      "scale": [
+        0.292,
+        0.292,
+        0.292
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/wheel_foundry.obj",
+  "render_type": "minecraft:cutout"
+}
