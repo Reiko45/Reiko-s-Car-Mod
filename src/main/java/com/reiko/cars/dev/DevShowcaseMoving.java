@@ -170,7 +170,7 @@ final class DevShowcaseMoving {
                 car.moveTo((i - 1) * 4.6, -60.0, i == 1 ? -0.8 : 0.6, 180.0F + (i - 1) * 14.0F, 0.0F);
             }
         }));
-        open(t + 2, true, Opens.DOOR_FL, Opens.DOOR_FR, Opens.LIGHT_L, Opens.LIGHT_R);
+        open(t + 6, true, Opens.DOOR_FL, Opens.DOOR_FR, Opens.LIGHT_L, Opens.LIGHT_R); // (moving them shuts their doors)
         at(t + 2, mc -> aim(mc, 0.0, -59.0, 0.2, -0.9, 0.9, -5.6));
         at(t + 34, mc -> shot(mc, "moving_12_three"));
         t += 36;
@@ -281,6 +281,7 @@ final class DevShowcaseMoving {
         at(t + 216, mc -> say("driving off"));
         at(t + 290, mc -> {
             say("at speed");
+            mc.options.hideGui = true;
             shot(mc, "moving_22_wing_up");
             mc.options.keyUp.setDown(false);
             mc.options.keyJump.setDown(true);
@@ -294,6 +295,7 @@ final class DevShowcaseMoving {
         }
         at(t + 370, mc -> {
             say("stopped");
+            mc.options.hideGui = false;
             mc.options.keyJump.setDown(false);
             press(mc, com.reiko.cars.client.custom.DriverControls.WING, true);
         });

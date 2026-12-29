@@ -115,8 +115,7 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerScreens);
         modBus.addListener(ReikoCarsClient::registerKeys);
         modBus.addListener(ReikoCarsClient::registerHud);
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) ->
-                event.registerSpriteSet(com.reiko.cars.registry.ModParticles.METAL_SPARK.get(), SparkParticle.Provider::new));
+        modBus.addListener(ReikoCarsClient::registerParticles);
         modBus.addListener(ReikoCarsClient::registerItemColors);
         modBus.addListener(ReikoCarsClient::registerBlockColors);
         modBus.addListener(ReikoCarsClient::registerItemRenderers);
@@ -134,6 +133,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::keepEnginesRunning);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.DriftClient::onTick);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.drift.SkidMarks::onRenderStage);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::pullCameraBack);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::leanRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ReikoCarsClient::unleanRider);
@@ -305,9 +306,15 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.KEYS.forEach(event::register);
     }
 
+    private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(com.reiko.cars.registry.ModParticles.METAL_SPARK.get(), SparkParticle.Provider::new);
+        event.registerSpriteSet(com.reiko.cars.registry.ModParticles.TIRE_SMOKE.get(), com.reiko.cars.client.drift.TireSmokeParticle.Provider::new);
+    }
+
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);

@@ -13,6 +13,9 @@ public final class ModParticles {
     /** Hot metal, off a grinder or a welder: a streak that falls, bounces and goes dark. */
     public static final Supplier<SimpleParticleType> METAL_SPARK = PARTICLES.register("metal_spark", () -> new SimpleParticleType(false));
 
+    /** Off a tire that's sliding or spinning: it comes up thick and white, spreads out and hangs there. */
+    public static final Supplier<SimpleParticleType> TIRE_SMOKE = PARTICLES.register("tire_smoke", () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 }

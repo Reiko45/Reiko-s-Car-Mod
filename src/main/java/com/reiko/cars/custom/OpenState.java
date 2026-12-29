@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.Headlights;
 import com.reiko.cars.custom.Leaf.Opens;
+import com.reiko.cars.network.CarActionPayload;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.cars.weather.RoadWeather;
 import java.util.List;
@@ -11,7 +12,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,7 +48,6 @@ public final class OpenState implements Leaf.Openings {
     private boolean shown;
     /** How fast it's going, with the bumps smoothed out. */
     private double pace;
-    private int braking;
 
     // On a client.
     private final float[] now = new float[Opens.ALL.length];
@@ -56,6 +58,9 @@ public final class OpenState implements Leaf.Openings {
     private final java.util.Map<Entity, Opens> seated = new java.util.HashMap<>();
     private int winks;
     private int winking;
+    /** On the driver's client: how long it's been braking hard, and whether it's asked for the wing to stand on end. */
+    private int braking;
+    private boolean flapping;
 
     OpenState(CustomCar car) {
         this.car = car;
@@ -222,7 +227,7 @@ public final class OpenState implements Leaf.Openings {
         }
         boolean held = !isWingHeld();
         car.setOpenFlags(held ? car.openFlags() | WING_HELD : car.openFlags() & ~WING_HELD);
-        moveWing(held || car.roadSpeed() > WING_UP);
+        moveWing(held || pace > WING_UP);
         say(player, held ? "custom.reikocars.wing_held" : "custom.reikocars.wing_auto");
     }
 
@@ -279,20 +284,23 @@ public final class OpenState implements Leaf.Openings {
             dark = Headlights.isDark(car.level(), car.blockPosition().above(), dark);
             moveLights(lights != null ? lights : running && (dark || RoadWeather.precipitation(car)));
         }
+        // (Smoothed out: what a driver's client says it did can come two ticks at a time.)
+        pace += (blocks - pace) * 0.35;
         if (has(Opens.WING) && !shown) {
             boolean up = isOpen(Opens.WING);
-            if (!isWingHeld() && (up ? blocks < WING_DOWN && car.tickCount % 20 == 0 : blocks > WING_UP)) {
+            if (!isWingHeld() && (up ? pace < WING_DOWN && car.tickCount % 20 == 0 : pace > WING_UP)) {
                 moveWing(!up);
             }
-            // Slowing down hard, it stands on end.
-            double before = pace;
-            pace += (blocks - pace) * 0.35;
-            boolean hard = before - pace > 0.45 * car.stats().braking;
-            braking = hard && (pace > AIR_BRAKE || isOpen(Opens.FLAP)) ? Math.min(braking + 2, 9) : Math.max(0, braking - 1);
-            boolean flap = braking >= 4 && isOpen(Opens.WING) && pace > SLOW * 0.5;
-            if (flap != isOpen(Opens.FLAP)) {
-                set(Opens.FLAP, flap);
+            if (isOpen(Opens.FLAP) && (!isOpen(Opens.WING) || car.getControllingPassenger() == null)) {
+                set(Opens.FLAP, false);
             }
+        }
+    }
+
+    /** The driver's braking hard, or not any more. */
+    public void flap(ServerPlayer player, boolean up) {
+        if (car.getControllingPassenger() == player && isOpen(Opens.FLAP) != up && (!up || isOpen(Opens.WING))) {
+            set(Opens.FLAP, up);
         }
     }
 
@@ -324,8 +332,28 @@ public final class OpenState implements Leaf.Openings {
 
     // ---- moving, on a client ----
 
+    /** The driver's brakes just took {@code lost} off its speed. */
+    void braked(double lost) {
+        if (lost > 0.45 * car.stats().braking) {
+            braking = Math.min(braking + 2, 9);
+        }
+    }
+
+    /** Slowing down hard, a wing that's up stands on end. Only the driver's client knows how hard. */
+    private void brakeWithWing() {
+        braking = Math.max(0, braking - 1);
+        boolean up = braking >= 4 && isOpen(Opens.WING) && Math.abs(car.displaySpeed()) > (flapping ? SLOW * 0.5 : AIR_BRAKE);
+        if (up != flapping) {
+            flapping = up;
+            PacketDistributor.sendToServer(new CarActionPayload(up ? CarActionPayload.FLAP_UP : CarActionPayload.FLAP_DOWN));
+        }
+    }
+
     void clientTick() {
         passBy();
+        if (car.isControlledByLocalInstance() && car.getControllingPassenger() instanceof Player) {
+            brakeWithWing();
+        }
         int flags = car.openFlags();
         if (flags / WINK % 4 != winks) {
             winks = flags / WINK % 4;

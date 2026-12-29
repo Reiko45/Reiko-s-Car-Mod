@@ -125,7 +125,7 @@ def entry(cat, eid, title, icon, pages, sort=0, priority=False):
 
 
 category('getting_started', 'Getting Started', 'What the mod is, building your first car, the Car Workbench, and the advancements.', 'reikocars:car_workbench', 0)
-category('driving', 'Driving', 'The controls, keys, turn signals, the radio, the GPS and the weather.', 'reikocars:car_key', 1)
+category('driving', 'Driving', 'The controls, keys, drifting, turn signals, the radio, the GPS and the weather.', 'reikocars:car_key', 1)
 category('vehicles', 'Vehicles', 'Every car, truck, motorcycle and trailer, and how to build each one.', 'reikocars:sedan', 2)
 category('vehicles/cars', 'Cars and Pickups', 'Everyday cars, SUVs and pickups.', 'reikocars:sedan', 0, 'vehicles')
 category('vehicles/electric', 'Electric Vehicles', 'Cars that run on BuildCraft MJ.', 'reikocars:city_ev', 1, 'vehicles')
@@ -275,6 +275,23 @@ entry('driving', 'weather', 'Weather', 'minecraft:snowball', [
     text('Lightning sometimes strikes a car in a storm, but the people inside are safe.$(br2)$(item)Winter Tires$(), fitted at a ' + L('tuning/tuning', 'Tuning Bench') + ', win back most of the grip on snow and ice '
          'and half of it in the rain. Headlights come on by themselves in bad weather.'),
 ], sort=5)
+
+entry('driving', 'drifting', 'Drifting', 'reikocars:muscle_car', [
+    text('Get up to speed, steer, and tap the handbrake ($(k:jump)): the back swings out. Let it go, keep your foot on the gas, and steer to '
+         'hold it there.$(br)$(li)Steer $(l)into$() the slide for more angle.$(li)Steer $(l)out$() of it to swing over to the other side.'
+         '$(li)Let go of the gas to straighten up.$(li)Hold the handbrake too long and you spin.'),
+    image('drift', 'Smoke, black marks on the road, and a score.'),
+    text('$(l)The score$() counts how far, how fast and how sideways you go. Every swing from one side to the other multiplies it, and so does '
+         'distance, up to eight times.$(br2)Drive straight for a second and a half and it\'s yours. Crash or spin out, and it\'s gone. Going round '
+         'and round in one circle soon stops paying.', 'Points'),
+    text('Your best is under $(thing)Statistics$(), as Best Drift Score.$(br2)The needle under the score shows your angle: keep it in the green, and '
+         'out of the red.$(br2)$(l)Which cars:$() rear-wheel drive hangs out furthest. All-wheel drive is steadier. Front-wheel drive pulls itself '
+         'straight again.'),
+    image('doughnuts', 'Gas and handbrake together, standing still, is a burnout. Steer, and it\'s doughnuts.'),
+    text('$(l)Dirt$() is looser than road, and throws up dust. Wet and snowy roads are looser still.$(br2)$(l)Clutch kick:$() in a custom car you shift '
+         'yourself with the clutch, hold the clutch and the gas in a turn, then let the clutch out.$(br2)It\'s hard on tires. Nothing drifts with '
+         'a trailer on.'),
+], sort=6)
 
 # -- Fuel --
 

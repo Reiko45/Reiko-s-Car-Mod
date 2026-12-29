@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:side_to_side",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.reikocars.drift_king.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.drift_king.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "drift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "drift",
+        "min": 20000
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drift"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

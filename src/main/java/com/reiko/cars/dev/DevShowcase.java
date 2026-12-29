@@ -240,6 +240,8 @@ public final class DevShowcase {
             DevShowcaseBadges.script();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
+        } else if (MODE.startsWith("drift")) {
+            driftScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("drive", "hold", "grass", "doughnuts", "crash"));
         } else if (MODE.startsWith("gearbox")) {
             gearboxScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("midsize_frame", "sport_frame"));
         } else if (MODE.equals("machineshop")) {
@@ -3582,6 +3584,182 @@ public final class DevShowcase {
         });
         at(512, mc -> shot(mc, "suspension_10_three_wheels"));
         at(513, mc -> mc.stop());
+    }
+
+    // ---- drifting: ./gradlew runClient -Pshowcase=drift[:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash] ----
+
+    private static CarEntity drifter;
+
+    /** Holds down just these keys: w, s, a, d and _ for the handbrake. */
+    private static void keys(Minecraft mc, String keys) {
+        mc.options.keyUp.setDown(keys.contains("w"));
+        mc.options.keyDown.setDown(keys.contains("s"));
+        mc.options.keyLeft.setDown(keys.contains("a"));
+        mc.options.keyRight.setDown(keys.contains("d"));
+        mc.options.keyJump.setDown(keys.contains("_"));
+    }
+
+    /** Puts the player at the wheel of a fresh {@code type} at (x, z). */
+    private static void drifter(Minecraft mc, CarType type, double x, double z, float yaw) {
+        keys(mc, "");
+        mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        server(mc, player -> {
+            player.stopRiding();
+            if (drifter != null) {
+                drifter.discard();
+            }
+            if (type.isCustom()) {
+                drifter = custom(player.serverLevel(), type, com.reiko.cars.custom.Examples.of(type), x, z, yaw);
+            } else {
+                CarEntity car = ModEntities.car(type).create(player.serverLevel());
+                car.moveTo(x, -60.0, z, yaw, 0.0F);
+                car.setFuel(type.tankCapacity());
+                player.serverLevel().addFreshEntity(car);
+                drifter = car;
+            }
+            player.startRiding(drifter, true);
+        });
+    }
+
+    /** How it's going, in the log. */
+    private static void note(Minecraft mc, String what) {
+        if (mc.player.getVehicle() instanceof CarEntity car) {
+            com.reiko.cars.drift.DriftScore.Shown shown = com.reiko.cars.drift.DriftScore.unpack(car.drift());
+            ReikoCars.LOGGER.info("Drift {} {} at {}: {} deg at {} over the ground, {} {} x{} ({} marks, tires {})", tick, what, car.blockPosition().toShortString(), Math.round(car.slipAngle()),
+                    String.format("%.2f", car.groundSpeed()), shown.state(), shown.points(), shown.multiplier(), com.reiko.cars.client.drift.SkidMarks.count(), car.tires());
+        }
+    }
+
+    /** A drive: each step is the keys held and for how many ticks; {@code shots} are ticks into it to take pictures at. */
+    private static int driven(int t, String name, String steps, int... shots) {
+        int at = t;
+        for (String step : steps.split(" ")) {
+            String[] split = step.split(":");
+            at(at, mc -> keys(mc, split[0]));
+            at += Integer.parseInt(split[1]);
+        }
+        for (int i = t; i < at; i += 5) {
+            at(i, mc -> note(mc, name));
+        }
+        for (int shot : shots) {
+            at(t + shot, mc -> {
+                note(mc, name + " (picture)");
+                shot(mc, "drift_" + name + "_" + shot);
+            });
+        }
+        return at;
+    }
+
+    private static void driftScript(List<String> which) {
+        at(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(4000);
+                player.getInventory().clearContent();
+                // A big paved lot, with grass to the west of it.
+                BlockState asphalt = ModBlocks.ASPHALT.get().defaultBlockState();
+                for (int x = -45; x <= 75; x++) {
+                    for (int z = -60; z <= 90; z++) {
+                        level.setBlock(new BlockPos(x, -61, z), asphalt, 2);
+                    }
+                }
+            });
+        });
+        int t = 90;
+        if (which.contains("drive")) {
+            at(t, mc -> drifter(mc, CarType.SPORTS_CAR, 0.5, -45.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 14.0F));
+            // Up to speed, round to the left, over to the right, and straight again.
+            t = driven(t + 10, "drive", "w:50 a_:8 aw:26 w:6 dw:46 w:30 :50", 57, 72, 80, 105, 125, 160, 190) + 10;
+        }
+        if (which.contains("hold")) {
+            // Round and round, from above.
+            at(t, mc -> drifter(mc, CarType.MUSCLE_CAR, 0.5, -10.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 42.0F));
+            t = driven(t + 10, "hold", "w:42 a_:8 aw:110 a_:30 :20", 60, 100, 150, 185) + 10;
+        }
+        if (which.contains("side")) {
+            // Held in a long one, seen from in front and from beside it.
+            at(t, mc -> drifter(mc, CarType.MUSCLE_CAR, 0.5, -10.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 10.0F));
+            at(t + 90, mc -> turnHead(mc, mc.player.getYRot() - 80.0F, 10.0F));
+            at(t + 112, mc -> turnHead(mc, mc.player.getYRot() - 30.0F, 6.0F));
+            at(t + 132, mc -> turnHead(mc, mc.player.getYRot() + 190.0F, 16.0F));
+            t = driven(t + 10, "side", "w:42 a_:8 aw:110 :20", 95, 110, 140) + 10;
+        }
+        if (which.contains("grass")) {
+            at(t, mc -> drifter(mc, CarType.OFF_ROADER, -95.0, -45.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 18.0F));
+            t = driven(t + 10, "grass", "w:60 a_:8 aw:40 :10", 90) + 10;
+        }
+        if (which.contains("doughnuts")) {
+            at(t, mc -> drifter(mc, CarType.CONVERTIBLE, 20.5, 30.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 30.0F, 24.0F));
+            t = driven(t + 10, "doughnuts", "w_:40 wa_:170 :20", 35, 90, 200) + 10;
+        }
+        if (which.contains("custom")) {
+            at(t, mc -> drifter(mc, CarType.SPORT_FRAME, 0.5, -45.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 14.0F));
+            t = driven(t + 10, "custom", "w:50 a_:8 aw:40 dw:40 :10", 90, 120) + 10;
+        }
+        if (which.contains("bike")) {
+            at(t, mc -> drifter(mc, CarType.SPORT_BIKE, 0.5, -45.0, 0.0F));
+            at(t + 8, mc -> turnHead(mc, 0.0F, 14.0F));
+            t = driven(t + 10, "bike", "w:36 a_:8 aw:40 :10", 60, 80) + 10;
+        }
+        if (which.contains("types")) {
+            // All sorts, for the numbers in the log.
+            for (CarType type : new CarType[] {CarType.SEDAN, CarType.CITY_BUS, CarType.SEMI_TRUCK, CarType.FARM_TRACTOR, CarType.DIRT_BIKE}) {
+                at(t, mc -> drifter(mc, type, 0.5, -45.0, 0.0F));
+                at(t + 8, mc -> turnHead(mc, 0.0F, 16.0F));
+                t = driven(t + 10, type.id(), "w:60 a_:8 aw:30 :30", 85) + 10;
+            }
+        }
+        if (which.contains("rain") || which.contains("snow")) {
+            for (boolean snow : which.contains("rain") && which.contains("snow") ? new boolean[] {false, true} : new boolean[] {which.contains("snow")}) {
+                at(t, mc -> {
+                    drifter(mc, CarType.SPORTS_CAR, 0.5, -45.0, 0.0F);
+                    server(mc, player -> {
+                        player.serverLevel().setWeatherParameters(0, 12000, !snow, false);
+                        for (int x = -45; snow && x <= 75; x++) {
+                            for (int z = -60; z <= 90; z++) {
+                                player.serverLevel().setBlock(new BlockPos(x, -60, z), Blocks.SNOW.defaultBlockState(), 2);
+                            }
+                        }
+                    });
+                });
+                at(t + 8, mc -> turnHead(mc, 0.0F, 16.0F));
+                t = driven(t + 10, snow ? "snow" : "rain", "w:60 a_:8 aw:40 dw:30 :40", 90, 130) + 10;
+            }
+        }
+        if (which.contains("seat")) {
+            // From the driver's seat.
+            at(t, mc -> drifter(mc, CarType.MUSCLE_CAR, 0.5, -45.0, 0.0F));
+            at(t + 8, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                turnHead(mc, 0.0F, 6.0F);
+            });
+            t = driven(t + 10, "seat", "w:44 a_:8 aw:40 dw:40 :10", 40, 80, 125) + 10;
+        }
+        if (which.contains("crash")) {
+            at(t, mc -> {
+                drifter(mc, CarType.SPORTS_CAR, 0.5, -45.0, 0.0F);
+                server(mc, player -> {
+                    for (int z = -25; z < 10; z++) {
+                        for (int y = -60; y < -57; y++) {
+                            player.serverLevel().setBlock(new BlockPos(17, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+                        }
+                    }
+                });
+            });
+            at(t + 8, mc -> turnHead(mc, 0.0F, 14.0F));
+            t = driven(t + 10, "crash", "w:50 a_:8 aw:46 :20", 80, 84, 90) + 10;
+        }
+        at(t, mc -> {
+            keys(mc, "");
+            mc.stop();
+        });
     }
 
     // ---- a manual gearbox, driven by somebody who knows how: ./gradlew runClient -Pshowcase=gearbox[:superbike_frame] ----

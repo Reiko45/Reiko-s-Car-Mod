@@ -166,7 +166,7 @@ BuildCraft MJ: a full charge takes the City EV about 2,500 blocks, the Electric 
 
 **Driving:** right-click a car to get in (the first person in drives), with one of its **keys** in your inventory
 (see [Car keys](#car-keys)). The movement keys drive and steer, **jump**
-is the handbrake and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
+is the handbrake (pull it in a turn to [drift](#drifting)) and **sneak** gets out. **H** sounds the horn, **L** locks or unlocks the car and **G** hitches a
 trailer, loads a car onto a car hauler, picks up or drops a car in a tow truck, stops the mail van for the mail, or
 does a work vehicle's job (a construction machine's is then worked with the mouse buttons). **K** works a police car's, ambulance's or fire truck's lights and siren,
 or a custom truck's [light bar](#truck-add-ons), and **I** its winch. The **left and right arrow
@@ -569,6 +569,31 @@ pick them up. Cars and people go through flags.
   the track's takings. They can call a race off, and everyone gets their fee back.
 
 Races aren't saved: a restart calls them off, with the fees refunded.
+
+## Drifting
+
+Any car or motorcycle drifts. Get up to 10 mph or more, steer, and tap the handbrake (**jump**): the back wheels let go and it
+swings out. Let the handbrake go, keep the gas down, and steer to hold it there:
+
+- Steer **into** the slide for more angle, and **out** of it to swing over to the other side. Off the gas, it straightens up. Hold the
+  handbrake too long and it spins right round.
+- **Rear-wheel drive** hangs out furthest, near 50 degrees. **All-wheel drive** (the off-roader, the heavy-duty and electric
+  pickups, the electric sedan) is steadier. **Front-wheel drive** (the hatchback, sedan, minivan, City EV and electric van) pulls itself
+  straight. A custom car goes by its drivetrain. A motorcycle swings out, but doesn't spin.
+- Dirt, rain, snow and ice are looser than a dry road. Nothing drifts while it's towing or being towed, and construction machines never do.
+- **Burnouts and doughnuts:** hold the gas and the handbrake together standing still, and the wheels spin; steer, and it goes round and
+  round its front wheels. (Front-wheel drive only smokes, and big trucks only sit there.)
+- **Clutch kick:** in a custom car on **Stick and clutch**, hold the clutch and the gas in a turn, then let the clutch out: with the revs
+  up, that breaks the back wheels loose too.
+- Sliding tires **smoke** on a road and throw up dirt and dust off it, **screech**, and leave **skid marks**: black on a road, ruts in the
+  dirt. The marks fade after a minute and a half. Everyone nearby sees and hears it all. It's hard on the tires.
+- Your view swings round toward where the car's going, so you see it slide (`driftCamera` turns that off).
+
+**The score** is over the middle of the screen, with a needle for your angle. It counts the blocks you go sideways, more the faster and
+the further round you are. Every swing straight from one side to the other adds one to the **multiplier**, and so does every 60 blocks, up
+to eight times. Drive straight for a second and a half and it's **banked**; crash or spin out and it's **lost**. More than once round
+the same way pays less and less, until you swing over. Your best score and how far you've drifted are under **Statistics**. The server keeps
+the score, from how your car really moved.
 
 ## Motorcycles
 
@@ -1855,7 +1880,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 63 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 67 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -1864,6 +1889,10 @@ before it (or the one before that) is done.
 | Reiko's Cars | Get behind the wheel and drive |  |
 | First Road Trip | Drive 1,000 blocks without getting out | Reiko's Cars |
 | Cross Country (challenge) | Drive 10,000 blocks without getting out; 100 experience | First Road Trip |
+| Sideways | Drift a car, and bank it | Reiko's Cars |
+| Side to Side (goal) | Swing from one side to the other five times in one drift | Sideways |
+| Drift King (challenge) | Score 20,000 in one drift; 100 experience | Side to Side |
+| Fresh Doughnuts | Spin a car round on the spot three times over | Sideways |
 | Fill 'Er Up | Fill up a car at a gas or diesel pump | Reiko's Cars |
 | Plugged In | Charge an electric car at a charging station | Fill 'Er Up |
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
@@ -2147,6 +2176,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `driving.lockNewCars` | `true` | New cars start locked |
 | `driving.requireKeys` | `true` | A car needs one of its keys to start, even for its owner. If false, keys only share locked cars |
 | `driving.alarmSeconds` | `30` | How long a locked car's alarm sounds (0 turns alarms off) |
+| `driving.drifting` | `true` | Whether the handbrake breaks a car's tires loose in a turn. If false, it only brakes |
 | `driving.realHeadlights` | `true` | Whether headlights (and police and ambulance beacons) light up the world in the dark |
 | `pumps.defaultPricePerBucket` | `4.0` | Starting price of a new pump |
 | `pumps.capacityBuckets` | `16` | Buckets a pump holds |
@@ -2278,7 +2308,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), turn off the shine of special paint
-(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), and (with Xaero's Minimap) choose
+(`paintReflections`), which saves drawing it, choose how to shift a manual gearbox (`shifting`, the same as **J**), turn off the drift score (`showDriftScore`) or the way the view swings round
+in a drift (`driftCamera`), set how many seconds skid marks last (`skidMarkSeconds`, 0 for none), and (with Xaero's Minimap) choose
 whether the GPS destination and their cars show on the minimap, in `config/reikocars-client.toml`.
 
 ## Building and testing
@@ -2302,7 +2333,7 @@ game test then checks there's no manual and no recipe for one).
 
 ```sh
 ./gradlew build             # build the jar into build/libs/
-./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, the road paver, the construction machines, custom cars, building engines and the dyno, shifting by hand, hydraulics, cutting and welding, moving parts, players' badges, drifting, the machine shop, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -2329,6 +2360,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
+./gradlew runClient -Pshowcase=drift      # drifting: side to side, on dirt, doughnuts, crashing out of one (or drift:drive,hold,side,grass,doughnuts,custom,bike,types,rain,snow,seat,crash for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -2489,6 +2521,7 @@ src/main/java/com/reiko/cars/
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
+├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
@@ -2531,7 +2564,7 @@ src/main/java/com/reiko/cars/
 ├── network/              packets: the GPS's places and cars, a bus stop's name and routes, a garage's settings and paying to park, pump, repair bench, mailbox, parking meter, toll, car wash, insurance, impound, rental, DMV, ice cream and road sign actions, horn, lock, hitch, siren, signals, hazards and radio, a construction machine's buttons, the driver's wear reports, tanker load and unload
 ├── registry/             blocks, items, entities, menus, recipes, sounds, data components, capabilities, creative tab
 ├── config/               server settings
-├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the construction machines' mouse buttons, outlines and loads (MachineControls, MachineLoads), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
+├── client/               car and trailer renderers and models (with the plates' numbers, PlateMounts, liveries, LiveryMounts, dirt and snow, CarGrime, the crash damage that CarWreck draws, and the wipers and raindrops on the windshield, Wipers), the car wash's brushes and the wash bay's hoses, traffic cones' and race flags' numbers, the race stopwatch, dashboard, pump, workbench, repair bench, mailbox, meter, toll, insurance, impound, rental, DMV, tuning bench, race control, ice cream, road sign, road paver and tanker screens, the speed sign's number, the radio's screen and RadioPlayer (which plays every radio in earshot), the GPS (GpsClient, its screen and panel, and GpsXaero for Xaero's Minimap), the bus stop's screen and lettering, the garage doors (GarageDoorRenderer) and the garage and parking screens, the camper's screen and its sleepers (CamperClient), the construction machines' mouse buttons, outlines and loads (MachineControls, MachineLoads), a drift's smoke, skid marks, screech and score (drift/), the toll gate's arm, pump display, engine, siren and alarm sounds, keys
 ├── gametest/             in-game tests
 └── dev/                  the showcases and the multiplayer play test (dev only, not in the jar)
 blockbench/               the car, motorcycle, truck and trailer models, and the blocks' in blocks/ (Blockbench projects, written by tools/models)
@@ -2539,7 +2572,8 @@ tools/models/             builds every vehicle and block model, and the vehicles
 tools/guidebook/          the Car Manual's writer (book.py) and its pictures' cropper (pictures.py)
 tools/custom/             custom cars' parts: what they do, cost and are called (partslist.py, build.py) and their icons (icons.py)
 tools/garage/             draws the garage remote and writes the garage doors' block states, models, loot tables and recipes (assets.py)
-tools/sounds/             makes the gearbox's and the suspension's sounds (driving.py; it needs numpy and ffmpeg)
+tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py; it needs numpy and ffmpeg)
+tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)
 tools/welding/            draws the welder's tools, the mask, the arc and the sparks, and makes their sounds (assets.py)

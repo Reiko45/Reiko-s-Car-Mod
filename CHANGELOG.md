@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.55.0
+
+- **Cut custom cars up and weld them together again**, by hand. An **Angle Grinder** cuts where the chalk lines show, a **Welder** closes
+  it, and what's in between is up to you:
+  - **Chop the roof:** cut the pillars and let it down, 19 to 31 cm depending on the frame. Doors, windows and glass come down with it, the
+    driver leans back, and it's faster.
+  - **Stretch it:** let **Body Sections** into the middle, 25 cm each and up to 225. There's another row of seats for every 75.
+  - **Two halves of different cars:** pull a car apart, and weld its front to the back of any other. Any two of the frames fit
+    together, with its own wheels, bed or tail behind.
+- **Welding takes care.** Keep the arc hot, but not too hot, and wear a **Welding Mask**. Welds come out poor, fair, good or perfect, and
+  show on the car until they're ground flat. Badly welded, a car can break in two in a hard crash.
+- Junkyards and roadsides now and then have **half a car**.
+- Cut-up cars keep their shape in saves, blueprints, their item and their value.
+- Five advancements (Chop Shop, Stretch Goals, Stack of Dimes, Cut and Shut and Parting Ways), an entry in the Car Manual, JEI pages, and a
+  setting: `customCars.weldFailures`.
+
 ## 1.54.0
 
 - **Monster trucks.** A fifteenth frame, hung in a cage of tubes, with suspension and tires to match. It drives **over cars** and flattens
@@ -35,22 +51,18 @@ JEI, Patchouli and Xaero's Minimap are optional.
 - A car's tooltip gives its make, once it has a badge.
 - Three advancements (Doors Up, Wink Wink and Badge of Honor), and two entries in the Car Manual.
 
+## 1.52.0
 
-## 1.5X.0
-
-- **Cut custom cars up and weld them together again**, by hand. An **Angle Grinder** cuts where the chalk lines show, a **Welder** closes
-  it, and what's in between is up to you:
-  - **Chop the roof:** cut the pillars and let it down, 19 to 31 cm depending on the frame. Doors, windows and glass come down with it, the
-    driver leans back, and it's faster.
-  - **Stretch it:** let **Body Sections** into the middle, 25 cm each and up to 225. There's another row of seats for every 75.
-  - **Two halves of different cars:** pull a car apart, and weld its front to the back of any other. Every pair of the 14 frames fits
-    together, with its own wheels, bed or tail behind.
-- **Welding takes care.** Keep the arc hot, but not too hot, and wear a **Welding Mask**. Welds come out poor, fair, good or perfect, and
-  show on the car until they're ground flat. Badly welded, a car can break in two in a hard crash.
-- Junkyards and roadsides now and then have **half a car**.
-- Cut-up cars keep their shape in saves, blueprints, their item and their value.
-- Five advancements (Chop Shop, Stretch Goals, Stack of Dimes, Cut and Shut and Parting Ways), an entry in the Car Manual, JEI pages, and a
-  setting: `customCars.weldFailures`.
+- **Drifting**, in any car or motorcycle. Tap the handbrake in a turn and the back swings out; keep your foot down and steer to hold it, or
+  swing straight over to the other side. Rear-wheel drive hangs out furthest, all-wheel drive is steadier, and front-wheel drive pulls
+  itself straight. A dropped clutch does it too, in a custom car you shift yourself.
+- **A drift score** for how far, how fast and how sideways you go. Swings from side to side and distance multiply it, up to eight times.
+  Straighten up and it's banked; crash or spin out and it's lost. Your best is in your statistics.
+- **Burnouts and doughnuts:** gas and handbrake together, standing still, then steer.
+- Tires **smoke**, **screech** and leave **skid marks** that fade after a while. Off the road they throw up dirt and dust and leave ruts.
+- The view swings round in a drift so you see the car go sideways, and the front wheels steer into it.
+- Four advancements (Sideways, Side to Side, Drift King and Fresh Doughnuts), an entry in the Car Manual, a `driving.drifting`
+  server setting, and three for each player: `showDriftScore`, `driftCamera` and `skidMarkSeconds`.
 
 ## 1.51.0
 
