@@ -182,6 +182,19 @@ public final class PartText {
         if (part.stat("flames") > 0) {
             line(out, "flames");
         }
+        if (part.stat("swing") > 0) {
+            line(out, "swing." + (int) part.stat("swing"));
+            line(out, "opens_door", Component.keybind("key.reikocars.door"));
+        }
+        if (part.stat("folds") > 0 || part.stat("flips") > 0 || part.stat("slides") > 0) {
+            line(out, part.stat("slides") > 0 ? "slides" : part.stat("flips") > 0 ? "flips" : "folds", Component.keybind("key.reikocars.top"));
+        }
+        if (part.stat("pops") > 0 || part.stat("shutters") > 0) {
+            line(out, "pops", Component.keybind("key.reikocars.pop_ups"));
+        }
+        if (part.stat("active") > 0) {
+            line(out, "active", Component.keybind("key.reikocars.wing"));
+        }
         share(out, "down", part.stat("press"));
         share(out, "drag", part.stat("drag"));
         share(out, "armor", part.stat("armor"));

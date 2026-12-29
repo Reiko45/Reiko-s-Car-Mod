@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:hinges_scissor"
+    },
+    "title": {
+      "translate": "advancements.reikocars.doors_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.doors_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "doors_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "doors_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "doors_up"
+    ]
+  ]
+}

@@ -76,7 +76,8 @@ final class BadgeFitting {
         }
         y /= all;
         z /= all;
-        float x = furthest(EnumSet.of(PartSlot.FUEL_TANK), -1, 0, 1.0F, y, z, size * 0.4F);
+        // (On a dirt bike's shrouds, if they're over it there.)
+        float x = furthest(EnumSet.of(PartSlot.FUEL_TANK, PartSlot.SKIRTS), -1, 0, 1.0F, y, z, size * 0.4F);
         return Float.isNaN(x) || x <= 0.0F ? null : new float[] {x, y, z, size};
     }
 

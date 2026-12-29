@@ -132,17 +132,27 @@ public record Badge(String name, String art) {
         if (from < 0) {
             return null;
         }
+        // It may have been broken over lines on its way here, and there may be more words after it: whichever way it's whole.
         StringBuilder letters = new StringBuilder();
-        for (int i = from + MARK.length(); i < text.length() && letters.length() < LONGEST_CODE; i++) {
-            char c = text.charAt(i);
+        Badge found = null;
+        for (int i = from + MARK.length(); i <= text.length() && letters.length() <= LONGEST_CODE; i++) {
+            char c = i < text.length() ? text.charAt(i) : 0;
             if (c < 128 && (Character.isLetterOrDigit(c) || c == '-' || c == '_')) {
                 letters.append(c);
-            } else if (!Character.isWhitespace(c)) {
+                continue;
+            }
+            found = decode(letters.toString());
+            if (found != null || !Character.isWhitespace(c)) {
                 break;
             }
         }
+        return found;
+    }
+
+    @Nullable
+    private static Badge decode(String letters) {
         try {
-            byte[] all = Base64.getUrlDecoder().decode(letters.toString());
+            byte[] all = Base64.getUrlDecoder().decode(letters);
             if (all.length < 3) {
                 return null;
             }

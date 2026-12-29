@@ -241,7 +241,7 @@ final class DevShowcaseBadges {
             }));
             for (int i = 0; i < types.size(); i++) {
                 int n = i;
-                at(t + 20 + i * 12, mc -> aim(mc, (n - 3.5) * 5.0, -59.1, 0.4, -1.8, 0.4, -0.3));
+                at(t + 20 + i * 12, mc -> aim(mc, (n - 3.5) * 5.0, types.get(n) == CarType.MINI_BIKE_FRAME ? -59.35 : -59.1, 0.3, -1.35, 0.35, -0.2));
                 at(t + 31 + i * 12, mc -> shot(mc, "badges_11_bike_" + n));
             }
             t += 120;
