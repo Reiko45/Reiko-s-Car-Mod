@@ -205,20 +205,33 @@ final class MapApp extends App {
 
     /** An arrow that goes up, and then that many degrees round. */
     static void arrow(Canvas canvas, float x, float y, float size, float degrees, int color) {
-        float angle = (float) Math.toRadians(Mth.clamp(degrees, -160.0F, 160.0F));
+        float wide = size * 0.17F;
+        if (Math.abs(degrees) > 150.0F) {
+            // All the way round: up, over and down again.
+            float r = size * 0.21F;
+            float top = y - size * 0.14F;
+            Strokes.line(canvas.graphics, x + r, y + size * 0.48F, x + r, top, wide, color);
+            Strokes.arc(canvas.graphics, x, top, r + wide / 2.0F, wide, -90.0F, 90.0F, color);
+            Strokes.line(canvas.graphics, x - r, top, x - r, top + size * 0.24F, wide, color);
+            head(canvas, x - r, top + size * 0.24F, 0.0F, 1.0F, size, color);
+            return;
+        }
+        float angle = (float) Math.toRadians(degrees);
         float dx = Mth.sin(angle);
         float dy = -Mth.cos(angle);
-        float wide = size * 0.17F;
         float cy = y + size * 0.05F;
         Strokes.line(canvas.graphics, x, y + size * 0.48F, x, cy, wide, color);
         Strokes.circle(canvas.graphics, x, cy, wide / 2.0F, color);
         float ex = x + dx * size * 0.26F;
         float ey = cy + dy * size * 0.26F;
         Strokes.line(canvas.graphics, x, cy, ex, ey, wide, color);
-        float tx = x + dx * size * 0.56F;
-        float ty = cy + dy * size * 0.56F;
+        head(canvas, ex, ey, dx, dy, size, color);
+    }
+
+    private static void head(Canvas canvas, float x, float y, float dx, float dy, float size, int color) {
         float side = size * 0.24F;
-        Strokes.quad(canvas.graphics, tx, ty, ex - dy * side, ey + dx * side, ex, ey, ex + dy * side, ey - dx * side, color);
+        float tip = size * 0.3F;
+        Strokes.quad(canvas.graphics, x + dx * tip, y + dy * tip, x - dy * side, y + dx * side, x, y, x + dy * side, y - dx * side, color);
     }
 
     // ---- what's on it ----

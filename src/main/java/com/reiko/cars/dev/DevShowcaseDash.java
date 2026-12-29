@@ -442,9 +442,9 @@ final class DevShowcaseDash {
                 car.setLocked(false);
                 player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.reiko.cars.registry.ModItems.WIRE_STRIPPERS.get()));
                 player.startRiding(car, true);
-                com.reiko.cars.security.Hotwiring.begin(player);
             });
         });
+        at(t + 29, mc -> server(mc, com.reiko.cars.security.Hotwiring::begin));
         at(t + 38, mc -> shot(mc, "security_03_wires"));
         at(t + 39, mc -> {
             mc.setScreen(null);
