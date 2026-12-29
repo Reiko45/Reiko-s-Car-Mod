@@ -208,7 +208,10 @@ public final class ExpeditionGameTests {
                         wrong.add(name + " sleeps " + beds.size());
                     }
                     for (float[] at : beds) {
-                        boolean out = at[1] < roof || at[1] > open[1][1] - 6.0F || at[5] < 0.65F;
+                        if (at[5] < 0.6F) { // (three abreast on the smallest car are a squeeze, but not dolls)
+                            wrong.add(name + ": they're only " + at[5] + " of their size");
+                        }
+                        boolean out = at[1] < roof || at[1] > open[1][1] - 6.0F;
                         for (int axis = 0; axis < 3; axis += 2) {
                             float way = at[3 + axis / 2];
                             float head = at[axis] - Tents.HEAD * way * at[5];
