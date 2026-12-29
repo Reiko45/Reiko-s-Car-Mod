@@ -1,0 +1,135 @@
+package com.reiko.cars.gametest;
+
+import static com.reiko.cars.gametest.CarGameTests.check;
+import static com.reiko.cars.gametest.CarGameTests.join;
+import static com.reiko.cars.gametest.CarGameTests.leave;
+import static com.reiko.cars.gametest.CarGameTests.run;
+
+import com.reiko.cars.ReikoCars;
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.electric.ElectricDrive;
+import com.reiko.cars.electric.ElectricDrive.Mode;
+import com.reiko.cars.logbook.Logbook.Kind;
+import com.reiko.cars.service.CarServicedEvent;
+import com.reiko.cars.service.Plug;
+import com.reiko.cars.service.Service;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Where one sort of custom car meets another: lowriders and ambulances, campers and pump racks, hybrids and spark plugs. */
+@GameTestHolder(ReikoCars.MODID)
+@PrefixGameTestTemplate(false)
+public final class TogetherGameTests {
+    private static final String EMPTY = "empty";
+    private static final String YARD = "yard";
+
+    private TogetherGameTests() {
+    }
+
+    private static Build with(Build build, String... parts) {
+        for (String id : parts) {
+            CustomPart part = CustomParts.get(id);
+            build = build.with(PartSlot.of(part.kind()).getFirst(), Fitted.tight(part));
+        }
+        return build;
+    }
+
+    private static boolean goes(CarType type, Build build, String id) {
+        CustomPart part = CustomParts.get(id);
+        PartSlot slot = PartSlot.of(part.kind()).getFirst();
+        return FrameKind.of(type).takes(slot, part) && Assembly.refusal(FrameKind.of(type), build.without(slot), slot, part) == null;
+    }
+
+    /** What goes in the back of a car leaves room for what's there, whichever went in first. */
+    @GameTest(template = EMPTY)
+    public static void everythingSharesTheBack(GameTestHelper helper) {
+        CarType van = CarType.VAN_FRAME;
+        Build panel = with(Examples.of(van).without(PartSlot.SUBWOOFER).without(PartSlot.AMPLIFIER).without(PartSlot.ROOF_EXTRA), "rear_panel");
+        String[][] clashes = {{"bed_platform", "pumps_double"}, {"bed_platform", "rescue_stretcher"}, {"bed_platform", "rescue_cell"}, {"kitchen_stove", "pumps_double"},
+                {"kitchen_stove", "rescue_stretcher"}, {"bed_platform", "sub_single"}, {"pumps_double", "rescue_stretcher"}};
+        for (String[] two : clashes) {
+            check(helper, goes(van, panel, two[0]) && goes(van, panel, two[1]), two[0] + " and " + two[1] + " each go in an empty van");
+            check(helper, !goes(van, with(panel, two[0]), two[1]) && !goes(van, with(panel, two[1]), two[0]), two[0] + " or " + two[1] + ", and not both");
+        }
+        check(helper, goes(van, with(panel, "bed_platform", "kitchen_stove"), "rescue_first_aid"), "a first aid locker's no trouble in a camper");
+        // A lowrider can be an ambulance, but not with a truck's box on it.
+        CarType low = CarType.LOWRIDER_FRAME;
+        Build slammed = Examples.of(low);
+        check(helper, goes(low, slammed, "lightbar_vee") && goes(low, slammed, "graphics_rescue") && goes(low, slammed, "siren_two_tone"), "lights and a siren go on a lowrider");
+        for (CustomPart part : CustomParts.ALL) {
+            check(helper, part.stat("truck") == 0.0F || !FrameKind.of(low).takes(PartSlot.of(part.kind()).getFirst(), part), part.id() + " on a lowrider");
+        }
+        helper.succeed();
+    }
+
+    /** A box, or a sign on the roof, counts when it's parked under another deck. */
+    @GameTest(template = EMPTY)
+    public static void whatsOnTheRoofCounts(GameTestHelper helper) {
+        CustomCar car = (CustomCar) CarGameTests.car(helper, CarType.VAN_FRAME);
+        car.setBuild(Examples.of(CarType.VAN_FRAME));
+        double was = car.standsTall();
+        Examples.Wild taco = Examples.home("taco_truck");
+        CustomCar truck = (CustomCar) CarGameTests.car(helper, taco.type());
+        truck.setBuild(taco.build());
+        check(helper, truck.standsTall() > was + 0.5, "a taco on the roof: " + truck.standsTall() + " and a van: " + was);
+        car.discard();
+        truck.discard();
+        helper.succeed();
+    }
+
+    /** With its engine stopped, a hybrid goes as well as ever on two dead spark plugs. */
+    @GameTest(template = YARD, timeoutTicks = 200)
+    public static void silentEnginesDontMisfire(GameTestHelper helper) {
+        ServerPlayer driver = join(helper);
+        Build hybrid = with(Examples.of(CarType.MIDSIZE_FRAME), "drive_front", "assist_axle", "hybrid_plugin");
+        CustomCar car = WildGameTests.driven(helper, driver, CarType.MIDSIZE_FRAME, hybrid, 5.0, 1.0, 4.0);
+        ElectricDrive drive = car.electricDrive();
+        drive.setReserve(drive.capacity());
+        helper.runAtTickTime(5, () -> car.setInput(true, false, false, false, false));
+        helper.runAtTickTime(40, () -> run(helper, () -> leave(helper, driver), () -> {
+            double fast = car.topSpeed();
+            double quick = car.acceleration();
+            car.setService(car.service().withPlug(0, new Plug(Plug.Kind.STOCK, 0.0F)).withPlug(1, new Plug(Plug.Kind.STOCK, 0.0F)));
+            check(helper, drive.isSilent() && car.topSpeed() == fast && car.acceleration() == quick, "it's off on its motors, and doesn't need them");
+            drive.setMode(Mode.SPORT);
+        }));
+        helper.runAtTickTime(50, () -> run(helper, () -> leave(helper, driver), () -> {
+            double quick = car.acceleration();
+            car.setService(Service.NEW);
+            check(helper, !drive.isSilent() && quick < 0.95 * car.acceleration(), "with its engine running it does: " + quick + " of " + car.acceleration());
+            leave(helper, driver);
+            car.discard();
+            helper.succeed();
+        }));
+    }
+
+    /** A job done on a car is in its logbook, by whoever did it. */
+    @GameTest(template = EMPTY)
+    public static void jobsGoInTheLogbook(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        CustomCar car = (CustomCar) CarGameTests.car(helper, CarType.HIGHBOY_FRAME);
+        car.setBuild(Examples.of(CarType.HIGHBOY_FRAME));
+        run(helper, () -> leave(helper, player), () -> {
+            NeoForge.EVENT_BUS.post(new CarServicedEvent(car, player, Component.literal("Oil change")));
+            long lines = car.log().book().lines().stream().filter(line -> line.kind() == Kind.SERVICE && line.what().getString().equals("Oil change") && line.who().equals(player.getGameProfile().getName())).count();
+            check(helper, lines == 1, "one line in its logbook: " + car.log().book().lines());
+        });
+        leave(helper, player);
+        car.discard();
+        helper.succeed();
+    }
+}
