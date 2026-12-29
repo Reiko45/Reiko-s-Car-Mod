@@ -19,6 +19,9 @@ public interface OtherWeather {
     /** How warm it is at {@code pos}, in degrees C. */
     float air(Level level, BlockPos pos);
 
+    /** Whether that leaves the time of year out of it, because it's somebody else's calendar: see {@link OtherSeasons}. */
+    boolean leavesYearOut();
+
     /** Whether one of its own storms is raining (or snowing) over {@code pos}, wherever else it's dry. */
     boolean stormOver(Level level, BlockPos pos);
 

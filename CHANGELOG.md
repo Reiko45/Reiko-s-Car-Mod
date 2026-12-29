@@ -1,7 +1,7 @@
 # Changelog
 
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
-JEI, Patchouli, Xaero's Minimap and Reiko's Terrain and Weather are optional.
+JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
 ## 1.71.0
 
@@ -9,10 +9,16 @@ JEI, Patchouli, Xaero's Minimap and Reiko's Terrain and Weather are optional.
   that mod's, and cars go by its storms wherever they are.
   - **Ice glaze, frozen puddles, slush, snow crust, hailstones and puddles** are as slippery as they look, and cars sink in its **mud**, **tar**, ash and dust.
   - **Freezing rain** sets on the windshield while you drive, and **sandstorms** and **ash** dirty it. Headlights come on in fog and blizzards.
-  - **A closed car is shelter** from hail, stinging rain, ash, cold and heat. Its heater and its air conditioning count for your body temperature, and a bed in a camper or a sleeper is out of the cold too.
+  - **A closed car is shelter** from hail, stinging rain, ash, cold and heat. Its heater and its air conditioning
+    count for your body temperature, and a bed in a camper or a sleeper is out of the cold too.
   - **Crosswinds** push tall and light cars about, **hail** leaves dents, and **tornadoes** pick cars up by their weight: a hatchback long before a bus.
   - Its tar makes asphalt, and snow plows clear its slush and its ice.
   - New settings: `weather.terrainAndWeather`, `wind`, `tornadoes` and `hailDents`.
+- **Works with Serene Seasons** (10.1 or newer). With both installed the year is Serene Seasons', and so is the snow.
+  - The dashboard shows the time of year as its calendar has it, "Mid Winter", and it's freezing where and when it snows: for tires, bridges, windows
+    and radiators.
+  - Deserts, savannas and jungles have a **Wet Season** and a **Dry Season**, and wet roads in the rain it brings to the desert.
+  - All three get on: with Reiko's Terrain and Weather too, the calendar's Serene Seasons' and the storms are the weather mod's.
 
 ## 1.70.0
 

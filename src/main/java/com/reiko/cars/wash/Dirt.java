@@ -95,7 +95,7 @@ public final class Dirt {
     public static boolean rainedOn(CarEntity car) {
         Level level = car.level();
         BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
-        return level.isRainingAt(top) || level.isRainingAt(top.above());
+        return com.reiko.cars.weather.RoadWeather.rainingAt(level, top) || com.reiko.cars.weather.RoadWeather.rainingAt(level, top.above());
     }
 
     /**
@@ -110,7 +110,7 @@ public final class Dirt {
         if (driven && (moved > 0.0 || car.sunk() > 0.04F) && rate > 0.0 && car.onGround()) {
             BlockState ground = car.level().getBlockState(car.getOnPos());
             double added = moved * perBlock(ground, car.isOnRoad()) * rate;
-            if (car.level().isRainingAt(car.blockPosition().above())) {
+            if (com.reiko.cars.weather.RoadWeather.rainingAt(car.level(), car.blockPosition().above())) {
                 added *= 2.0; // wet ground splashes up
             }
             if (car.sunk() > 0.04F) {

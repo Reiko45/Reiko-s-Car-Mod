@@ -65,6 +65,12 @@ public final class TerrainAndWeather implements OtherWeather {
         return Temperature.ambient(level, pos, local(level, pos));
     }
 
+    /** (It takes Serene Seasons to have made the biomes themselves colder, which it doesn't.) */
+    @Override
+    public boolean leavesYearOut() {
+        return com.reiko.weather.weather.Seasons.temperatureShift() == 0.0F;
+    }
+
     @Override
     public boolean stormOver(Level level, BlockPos pos) {
         return RegionalWeather.cellRainsAt(level, pos);

@@ -79,6 +79,14 @@ config="${mod_id}.weather.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Optional: with Serene Seasons, cars go by its year.
+[[dependencies.${mod_id}]]
+    modId="sereneseasons"
+    type="optional"
+    versionRange="${serene_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
 # Optional: with Patchouli, the Car Manual (the mod's guide book) is given to every player on their first join, can be
 # crafted, and opens from the Car Workbench.
 [[dependencies.${mod_id}]]

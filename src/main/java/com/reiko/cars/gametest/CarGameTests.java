@@ -149,10 +149,11 @@ public final class CarGameTests {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         connection.channel().attr(ChannelAttributes.ADHOC_CHANNELS).set(new java.util.HashSet<>() {
-            // Terrain and Weather tells players about its weather before they're all the way in: this one's listening.
+            // Terrain and Weather and Serene Seasons tell players about theirs before they're all the way in: this one's listening.
             @Override
             public boolean contains(Object channel) {
-                return channel instanceof ResourceLocation id && id.getNamespace().equals(com.reiko.cars.weather.Outside.TERRAIN_AND_WEATHER) || super.contains(channel);
+                return channel instanceof ResourceLocation id && java.util.Set.of(com.reiko.cars.weather.Outside.TERRAIN_AND_WEATHER,
+                        com.reiko.cars.weather.Outside.SERENE_SEASONS, "glitchcore").contains(id.getNamespace()) || super.contains(channel);
             }
         });
         try {

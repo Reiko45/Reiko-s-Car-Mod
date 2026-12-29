@@ -250,11 +250,11 @@ public final class ServiceGameTests {
                 boosted.servicing().tick(20.0, true, true);
             }
             check(helper, boosted.service().plug(0).life() < 0.1F, "hard on its plugs: " + boosted.service().plug(0));
-            for (int i = 0; i < 2500; i++) {
+            for (int i = 0; i < 3000; i++) { // (the best belt there is lasts 75,000)
                 car.servicing().tick(20.0, true, false);
             }
             is = car.service();
-            check(helper, is.belt() == 0.0F && car.symptoms().beltGone && car.symptoms().charging == 0.0 && car.symptoms().heat > 1.4, "after 70,000 the belt's gone: no charge, and hot");
+            check(helper, is.belt() == 0.0F && car.symptoms().beltGone && car.symptoms().charging == 0.0 && car.symptoms().heat > 1.4, "after 80,000 the belt's gone: no charge, and hot");
             check(helper, is.plug(3).isDead() && !car.canRun(), "and the plugs are burned out, so it won't run: " + is);
             car.setService(is.withPlug(0, Plug.NEW).withPlug(1, Plug.NEW).withPlug(2, Plug.NEW).withPlug(5, Plug.NEW));
             check(helper, car.canRun() && car.symptoms().power < 0.6 && car.topSpeed() < 0.9 * car.stats().topSpeed, "it does on four of eight, just: " + car.symptoms().power);

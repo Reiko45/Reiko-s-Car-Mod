@@ -610,14 +610,16 @@ public final class CarsConfig {
                 .define("snowOnCars", true);
         SEASONS = builder
                 .comment("The seasons: CHANGING goes round the year; SPRING, SUMMER, AUTUMN or WINTER is always that one; and OFF has none, so",
-                        "it's as warm as the biome is all year. They change how warm it is, for cars, and what falls in winter: see below.")
+                        "it's as warm as the biome is all year. They change how warm it is, for cars, and what falls in winter: see below. With",
+                        "Serene Seasons installed the year is that mod's, unless this is OFF.")
                 .defineEnum("seasons", com.reiko.cars.climate.Season.Rule.CHANGING);
         SEASON_DAYS = builder
                 .comment("How many of Minecraft's days (20 minutes each) a season lasts. A world starts on the first day of spring.")
                 .defineInRange("seasonDays", 7, 1, 1000);
         WINTER_SNOW = builder
                 .comment("Whether it snows in winter where it'd rain otherwise, all but in the warmest places. That snow's gone again in spring; snow",
-                        "that was there anyway stays. Turn this off, or the seasons, if another mod has seasons of its own.")
+                        "that was there anyway stays. Turn this off, or the seasons, if another mod has seasons of its own (all but Serene Seasons, and Reiko's Terrain and",
+                        "Weather: with those it's off by itself).")
                 .define("winterSnow", true);
         TEMPERATURE = builder
                 .comment("How much the temperature matters to cars: the desert's heat makes custom cars' engines run hotter, and tires that aren't for",

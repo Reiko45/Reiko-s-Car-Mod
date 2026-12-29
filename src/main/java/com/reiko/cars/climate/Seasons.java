@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #precipitation} (see the {@code mixin} package). That snow lies like any other, and each chunk keeps count of where it fell, so
  * that in spring it goes again, and no snow somebody put there, or that was there all along, goes with it. Ponds don't freeze.
  *
- * <p>With another mod that does the weather it's that one's year (see {@link Outside}), and its snow. What this one laid before that came goes.
+ * <p>With another mod that does the weather or the seasons it's that one's year (see {@link Outside}), and its snow. What this one laid before that came goes.
  */
 @EventBusSubscriber(modid = ReikoCars.MODID)
 public final class Seasons {
@@ -47,7 +47,7 @@ public final class Seasons {
     @Nullable
     public static Season of(Level level) {
         Season.Rule rule = CarsConfig.seasons();
-        if (rule != Season.Rule.OFF && Outside.isShared()) {
+        if (rule != Season.Rule.OFF && Outside.hasYear()) {
             return Outside.season(level);
         }
         if (rule == Season.Rule.OFF || !level.dimensionType().natural() || !level.dimensionType().hasSkyLight()) {
@@ -63,6 +63,23 @@ public final class Seasons {
     /** The season on {@code day}, with so many days to each. */
     public static Season at(long day, int days) {
         return Season.values()[(int) (day / Math.max(1, days) % 4)];
+    }
+
+    /** What the time of year's called at {@code pos}, or null where there isn't one. (Another mod may have more to say than "Winter".) */
+    @Nullable
+    public static Component name(Level level, BlockPos pos) {
+        Season season = of(level);
+        if (season == null) {
+            return null;
+        }
+        Component theirs = Outside.seasonName(level, pos);
+        return theirs != null ? theirs : season.displayName();
+    }
+
+    /** How much warmer (or colder) the time of year makes it at {@code pos}, in degrees C, in a biome where it's {@code usual} on a spring day. */
+    public static float warmer(Level level, BlockPos pos, float usual) {
+        float theirs = CarsConfig.seasons() == Season.Rule.OFF ? Float.NaN : Outside.warmer(level, pos);
+        return Float.isNaN(theirs) ? warmer(level) * Air.swing(usual) : theirs;
     }
 
     /** How much warmer (or colder) it makes it, in degrees C: the change from one to the next takes a day. */
@@ -85,12 +102,16 @@ public final class Seasons {
 
     /** Whether it's winter in {@code level}, and that makes snow of what'd be rain in {@code biome}. (Another mod's winter sees to its own snow.) */
     public static boolean snowsIn(Level level, Biome biome) {
-        return of(level) == Season.WINTER && !Outside.isShared() && CarsConfig.get(CarsConfig.WINTER_SNOW) && biome.hasPrecipitation()
+        return !Outside.hasYear() && of(level) == Season.WINTER && CarsConfig.get(CarsConfig.WINTER_SNOW) && biome.hasPrecipitation()
                 && biome.getBaseTemperature() >= COLDEST && biome.getBaseTemperature() <= WARMEST;
     }
 
     /** What comes down on {@code pos} when anything does: what the biome says, but for winter's snow. */
     public static Biome.Precipitation precipitation(Level level, BlockPos pos) {
+        Biome.Precipitation theirs = Outside.precipitation(level, pos);
+        if (theirs != null) {
+            return theirs;
+        }
         Biome biome = level.getBiome(pos).value();
         return precipitation(level, biome, biome.getPrecipitationAt(pos));
     }
@@ -155,6 +176,9 @@ public final class Seasons {
     }
 
     private static void tell(ServerPlayer player, Season season) {
+        if (Outside.isTropical(player.level(), player.blockPosition())) {
+            return; // (what snow?)
+        }
         player.displayClientMessage(Component.translatable("season.reikocars.turned." + season.name().toLowerCase(java.util.Locale.ROOT)).withColor(season.color & 0xFFFFFF), true);
     }
 

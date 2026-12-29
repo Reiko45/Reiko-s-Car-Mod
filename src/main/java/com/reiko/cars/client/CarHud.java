@@ -411,9 +411,9 @@ public final class CarHud implements LayeredDraw.Layer {
         float air = car.climate().air();
         if (CarsClientConfig.showTemperature()) {
             net.minecraft.network.chat.MutableComponent line = com.reiko.cars.climate.Air.describe(air).copy();
-            com.reiko.cars.climate.Season season = com.reiko.cars.climate.Seasons.of(minecraft.level);
+            Component season = com.reiko.cars.climate.Seasons.name(minecraft.level, car.blockPosition());
             if (season != null) {
-                line.append(" ").append(season.displayName());
+                line.append(" ").append(season);
             }
             if (glass.climate() != com.reiko.cars.climate.Glass.Climate.OFF) {
                 line.append(" \u00B7 ").append(Component.translatable("hud.reikocars.climate." + glass.climate().name().toLowerCase(java.util.Locale.ROOT)));

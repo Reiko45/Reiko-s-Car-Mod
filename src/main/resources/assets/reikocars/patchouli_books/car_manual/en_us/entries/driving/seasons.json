@@ -40,6 +40,12 @@
     {
       "type": "patchouli:crafting",
       "recipe": "reikocars:tire_chains"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With Serene Seasons in this world, the year is the one on its $(l)Calendar$(), and the dashboard says the same: \"Mid Winter\". Where it snows, it's freezing.$(br2)Deserts, savannas and jungles have no winter, but a $(l)wet season$() and a $(l)dry season$(). It rains in the desert in the middle of the wet one, and engines run hottest in the dry one.",
+      "title": "Serene Seasons",
+      "flag": "mod:sereneseasons"
     }
   ]
 }
