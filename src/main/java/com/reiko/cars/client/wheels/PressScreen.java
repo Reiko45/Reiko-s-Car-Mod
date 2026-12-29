@@ -38,8 +38,11 @@ public final class PressScreen extends WheelScreen<TireDesign> {
     private static final int VIEW_WIDTH = 74;
     private static final int VIEW_HEIGHT = 92;
     private static final int ROWS_X = VIEW_X + VIEW_WIDTH + 6;
-    private static final int BARS_Y = GRID_Y + VIEW_HEIGHT + 8;
-    private static final int NAME_Y = GRID_Y + 7 * ROW - 1;
+    private static final int NAME_Y = GRID_Y + VIEW_HEIGHT + 4;
+    private static final int BARS_Y = NAME_Y + 18;
+    private static final int BAR = 11;
+    /** Where each tool's button starts, and the last one ends. */
+    private static final int[] TOOLS = {0, 20, 39, 62, 83, GRID + 1};
     /** What the bars go up to. */
     private static final String[] BARS = {"dry", "wet", "snow", "mud", "sand", "rock", "life", "speed"};
     /** How many squares' worth of undoing there is. */
@@ -81,7 +84,7 @@ public final class PressScreen extends WheelScreen<TireDesign> {
     protected void init() {
         String written = name == null ? design.name() : name.getValue();
         super.init();
-        name = addRenderableWidget(new EditBox(font, leftPos + ROWS_X + 1, topPos + NAME_Y, WIDTH - 10 - ROWS_X, 13, Component.translatable("gui.reikocars.wheels.name")));
+        name = addRenderableWidget(new EditBox(font, leftPos + VIEW_X, topPos + NAME_Y, WIDTH - 8 - VIEW_X, 13, Component.translatable("gui.reikocars.wheels.name")));
         name.setMaxLength(TireDesign.LONGEST);
         name.setHint(Component.translatable("gui.reikocars.wheels.name").withColor(0xFF7A828C));
         name.setFilter(text -> text.length() <= TireDesign.LONGEST);
@@ -116,9 +119,8 @@ public final class PressScreen extends WheelScreen<TireDesign> {
     }
 
     private void tool(int place, String what, Runnable does) {
-        int wide = (GRID + 2) / 5;
         Button button = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.wheels.tool." + what), pressed -> does.run())
-                .bounds(leftPos + GRID_X + place * wide, topPos + TOOLS_Y, wide - 2, 14).build());
+                .bounds(leftPos + GRID_X + TOOLS[place], topPos + TOOLS_Y, TOOLS[place + 1] - TOOLS[place] - 1, 14).build());
         button.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.wheels.tool." + what + ".hint")));
         tools.add(button);
     }
@@ -325,7 +327,7 @@ public final class PressScreen extends WheelScreen<TireDesign> {
         int bar = column - 50;
         for (int i = 0; i < BARS.length; i++) {
             int x = leftPos + VIEW_X + i % 2 * (column + 2);
-            int y = topPos + BARS_Y + i / 2 * 13;
+            int y = topPos + BARS_Y + i / 2 * BAR;
             graphics.drawString(font, Component.translatable("gui.reikocars.wheels.bar." + BARS[i]), x, y, LABEL_COLOR, false);
             graphics.fill(x + 44, y, x + 46 + bar, y + 8, 0xFF555555);
             graphics.fill(x + 45, y + 1, x + 45 + bar, y + 7, 0xFF23272D);
@@ -338,7 +340,7 @@ public final class PressScreen extends WheelScreen<TireDesign> {
 
     @Override
     protected void hover(GuiGraphics graphics, int mouseX, int mouseY) {
-        int y = Mth.floor((mouseY - topPos - BARS_Y) / 13.0F);
+        int y = Mth.floor((double) (mouseY - topPos - BARS_Y) / BAR);
         int x = mouseX - leftPos - VIEW_X;
         int column = (WIDTH - 8 - VIEW_X) / 2;
         if (y >= 0 && y < 4 && x >= 0 && x < column * 2) {
@@ -461,7 +463,7 @@ public final class PressScreen extends WheelScreen<TireDesign> {
         Component much = Component.literal(Math.min(140, Math.round(rubber.done() * 100.0F)) + "%");
         graphics.drawString(font, much, cx - font.width(much) / 2, cy - 3, PALE, false);
         Component name = Component.translatable("gui.reikocars.wheels.cured");
-        graphics.drawString(font, name, cx - 37 - font.width(name), cy - 4, MUTED_ON_DARK, false);
+        graphics.drawString(font, name, cx - font.width(name) / 2, cy + 33, MUTED_ON_DARK, false);
     }
 
     /** How hot it's been all along, against how hot it should be. */

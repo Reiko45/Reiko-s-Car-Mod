@@ -242,7 +242,7 @@ public final class CustomCarGameTests {
             check(helper, recipes.stream().anyMatch(holder -> holder.value().result(Grade.STOCK).is(ModItems.car(type))), "the bench makes a " + type.id());
         }
         for (CustomPart part : CustomParts.ALL) {
-            check(helper, recipes.stream().anyMatch(holder -> CustomPartItem.of(holder.value().result(Grade.STOCK)) == part), "the bench makes a " + part.id());
+            check(helper, part.isHandmade() != recipes.stream().anyMatch(holder -> CustomPartItem.of(holder.value().result(Grade.STOCK)) == part), "the bench makes a " + part.id());
         }
         for (var holder : recipes) {
             for (Grade grade : Grade.values()) {

@@ -86,6 +86,6 @@ public final class Balance {
             most = Math.max(most, here);
             all += here;
         }
-        return Math.min(1.0, 0.7 * most + 0.3 * all);
+        return Math.min(1.0, 0.7 * most + 0.3 * all / 3.2); // (3.2 being all four as bad as can be)
     }
 }

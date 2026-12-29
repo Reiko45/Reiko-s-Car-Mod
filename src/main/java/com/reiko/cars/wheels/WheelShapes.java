@@ -24,6 +24,8 @@ public final class WheelShapes {
     private static final float FINE = 4.0F;
     /** What paint goes over. */
     private static final int PRIMED = 0xECECEE;
+    /** How far out from the middle of a wheel the brakes there are reach. */
+    private static final float BRAKES = 1.3F;
     private static final float[] DEEP = {0.12F, 0.45F, 0.9F, 1.35F, 1.8F};
 
     private WheelShapes() {
@@ -49,6 +51,12 @@ public final class WheelShapes {
             }
             return mesh;
         }
+    }
+
+    /** How far toward the middle of the car the brake behind a rim of {@code design} has to sit, for its spokes to clear that. */
+    public static float inset(RimDesign design, String model) {
+        Rim rim = new Rim(design, radius(model));
+        return Math.max(0.0F, Math.max(rim.middle, rim.edge) + rim.thick + 0.1F + BRAKES);
     }
 
     private static float radius(String model) {

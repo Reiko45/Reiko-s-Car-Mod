@@ -266,6 +266,12 @@ public abstract class WheelScreen<D extends WheelDesign> extends ShopScreenBase<
         }
     }
 
+    /** How it's going, or went; null if nothing's been started. */
+    @Nullable
+    public Forming forming() {
+        return forming;
+    }
+
     /** Whatever's under way stays the way it is. */
     @Override
     public void onClose() {

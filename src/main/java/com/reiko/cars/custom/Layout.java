@@ -426,8 +426,12 @@ public final class Layout {
                 out.add(piece(slot, fitted, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
             }
             case BRAKE, RIM, TIRE -> {
+                // (Behind a deep rim, the brake sits further in.)
+                CustomPart rim = slot.kind == PartKind.BRAKE && slot.corner() < 4 ? build.part(PartSlot.RIMS.get(slot.corner())) : null;
+                List<Place> wheels = rim != null && rim.design() instanceof com.reiko.cars.wheels.RimDesign ? frame.places(PartSlot.RIMS.get(slot.corner()).id()) : List.of();
+                float in = wheels.size() != 1 ? 0.0F : com.reiko.cars.wheels.WheelShapes.inset((com.reiko.cars.wheels.RimDesign) rim.design(), wheels.getFirst().model());
                 for (Place place : frame.places(slot.id())) {
-                    out.add(piece(slot, fitted, part.shape(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * wide, 0, 0));
+                    out.add(piece(slot, fitted, part.shape(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * (wide - in), 0, 0));
                 }
             }
             case EXHAUST -> {

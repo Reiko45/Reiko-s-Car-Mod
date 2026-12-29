@@ -243,7 +243,7 @@ def wheel_balancer():
             m.box(T, wx, 14.4, wz, wx + 0.35 + 0.14 * i, 14.85, wz + 0.7, M.flat((168, 172, 178), 0.08), name="weight")
     # the screen, tipped back, on a post
     m.box(T, -0.9, 13.6, 4.6, 0.9, 17.6, 6.0, DARK, name="screen_post")
-    with m.placed((-12, 0, 0), (0, 17.0, 4.4)):
+    with m.placed((12, 0, 0), (0, 17.0, 4.4)):
         m.box(T, -5.6, 16.4, 3.6, 5.6, 23.4, 5.0, DARK, name="screen_case")
         m.box("lights", -4.9, 17.6, 3.52, 4.9, 22.8, 3.62, M.flat((16, 26, 36), 0.0, edged=False), name="screen", only=["north"])
         m.box("lights", 4.0, 16.8, 3.5, 4.6, 17.2, 3.62, M.flat((70, 230, 120), 0.0, edged=False), name="power")

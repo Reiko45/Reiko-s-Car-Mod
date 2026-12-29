@@ -118,7 +118,7 @@ public final class PartText {
         if (part.stat("lope") > 0) {
             line(out, part.stat("lope") > 0.5F ? "lope_much" : "lope");
         }
-        share(out, "pickup", part.stat("spin"));
+        share(out, part.kind() == PartKind.RIM ? "rolls" : "pickup", part.stat("spin"));
         if (part.stat("oils") > 0) {
             share(out, "oils", part.stat("oils") - 1.0F);
         }

@@ -727,6 +727,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.custom.DriverControls.tipCamera(minecraft, event);
         Boom.shakeCamera(minecraft, event);
         com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
+        com.reiko.cars.client.wheels.Shudder.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

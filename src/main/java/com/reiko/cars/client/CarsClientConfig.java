@@ -16,6 +16,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.BooleanValue BUILT_ENGINES;
     public static final ModConfigSpec.IntValue BASS_VOLUME;
     public static final ModConfigSpec.BooleanValue BASS_SHAKES;
+    public static final ModConfigSpec.BooleanValue WHEELS_SHAKE;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
     public static final ModConfigSpec.BooleanValue DRAWN_WRAPS;
@@ -53,6 +54,8 @@ public final class CarsClientConfig {
                 .defineInRange("bassVolume", 100, 0, 200);
         BASS_SHAKES = builder.comment("Let a big subwoofer shake your view a little when you're close to it.")
                 .define("bassShakes", true);
+        WHEELS_SHAKE = builder.comment("Let a car's wheels shake your view a little at speed, sitting in it, if they aren't balanced.")
+                .define("wheelsShake", true);
         SHIFTING = builder.comment("How you shift a custom car with a manual gearbox: AUTOMATIC (it shifts itself), STICK (you shift, and the",
                         "clutch works itself) or CLUTCH (you do both, and can miss a gear or stall). A key at the wheel changes it too.")
                 .defineEnum("shifting", com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
@@ -208,6 +211,10 @@ public final class CarsClientConfig {
     /** 1 at the normal volume for subwoofers. */
     public static float bassVolume() {
         return SPEC.isLoaded() ? BASS_VOLUME.get() / 100.0F : 1.0F;
+    }
+
+    public static boolean wheelsShake() {
+        return !SPEC.isLoaded() || WHEELS_SHAKE.get();
     }
 
     public static boolean bassShakes() {

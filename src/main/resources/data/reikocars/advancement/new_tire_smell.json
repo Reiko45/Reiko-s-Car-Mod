@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire_press"
+    },
+    "title": {
+      "translate": "advancements.reikocars.new_tire_smell.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.new_tire_smell.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cured_tire": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cured_tire"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cured_tire"
+    ]
+  ]
+}

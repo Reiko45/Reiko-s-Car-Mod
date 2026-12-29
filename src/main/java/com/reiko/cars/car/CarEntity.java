@@ -305,6 +305,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private float rearAngle;
     private float rearAngleO;
     private double revUp;
+    /** How far it's come down since it was last on the ground, in blocks; and when its driver was last told that its wheels are shaking it. */
+    private double dropped;
+    private long toldOfShaking = Long.MIN_VALUE / 2;
     /** A motorcycle's lean, in degrees: positive to its right. Client-side, for drawing. */
     private float lean;
     private float leanO;
@@ -1312,6 +1315,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             log.crashed(impact, angle);
             crashed(impact, angle);
+            com.reiko.cars.wheels.Wobble.hit(this, impact, angle);
         }
         TrailerEntity towed = trailer();
         if (towed != null) {
@@ -2802,7 +2806,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             grip = com.reiko.cars.climate.Chains.grip(com.reiko.cars.climate.Chains.share(this), icy ? com.reiko.cars.weather.RoadWeather.Condition.ICE : road, grip);
         }
         CarCondition wear = condition();
-        double tires = wear.grip() * tireGrip() * climate.tires();
+        double tires = wear.grip() * tireGrip() * climate.tires() * com.reiko.cars.wheels.Wobble.grip(this);
         double top = topSpeed() * tuned.topSpeed() * speedScale * surfaceFactor() * wear.power() * wear.drag();
         if (isInWater()) {
             top = Math.min(top, wades());
@@ -3341,6 +3345,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (type.runsRoutes()) {
             busLine.tick(moved);
         }
+        if (moved > com.reiko.cars.wheels.Wobble.STARTS && tickCount % 20 == 0) {
+            toldOfShaking = com.reiko.cars.wheels.Wobble.tell(this, toldOfShaking);
+        }
         if (moved > 0.3) {
             runOver(driver, moved);
         }
@@ -3634,7 +3641,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Front wheels' steering angle in radians, positive to the left. */
     public float steerAngle(float partialTick) {
-        return Mth.lerp(partialTick, steerAngleO, steerAngle);
+        return Mth.lerp(partialTick, steerAngleO, steerAngle) + com.reiko.cars.wheels.Wobble.shimmy(this, partialTick);
     }
 
     // ---- syncing position with the server ----
@@ -3726,6 +3733,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
         fallDistance = 0.0F; // cars land on their suspension; the people inside don't take the fall either
+        if (onGround || isInWater()) {
+            if (dropped > 0.0 && onGround && !level().isClientSide) {
+                com.reiko.cars.wheels.Wobble.landed(this, dropped);
+            }
+            dropped = 0.0;
+        } else if (y < 0.0) {
+            dropped -= y;
+        }
     }
 
     // ---- damage and dropping ----

@@ -39,7 +39,7 @@ public final class WheelMenu extends AbstractContainerMenu {
     /** A set. */
     public static final int SET = 4;
     /** How many more steps than there's been time for somebody can have done: the word to start may have been slow to come. */
-    private static final int SLACK = 30;
+    private static final int SLACK = 40;
 
     public final WheelShop shop;
     private final BlockPos pos;
@@ -178,7 +178,7 @@ public final class WheelMenu extends AbstractContainerMenu {
         this.count = count;
         this.signed = signed;
         used = false;
-        since = level().getGameTime();
+        since = net.minecraft.Util.getMillis();
         light(true);
         level().playSound(null, pos, shop == WheelShop.FOUNDRY ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.7F, 0.8F);
         return true;
@@ -203,8 +203,8 @@ public final class WheelMenu extends AbstractContainerMenu {
         if (design == null || viewer == null) {
             return;
         }
-        // It can't have been at it for longer than there's been time for.
-        int most = (int) Math.min(Forming.LONGEST, level().getGameTime() - since + SLACK);
+        // It can't have been at it for longer than there's been time for. (By the clock: a slow server isn't their doing.)
+        int most = (int) Math.min(Forming.LONGEST, (net.minecraft.Util.getMillis() - since) * 21L / 1000L + SLACK);
         Forming formed = Forming.of(design, trace.length <= most ? trace : java.util.Arrays.copyOf(trace, Math.max(0, most)));
         int score = formed.score();
         CustomPart part = CustomParts.get(design.part()).with(design);
@@ -230,6 +230,11 @@ public final class WheelMenu extends AbstractContainerMenu {
         refresh();
         level().playSound(null, pos, score >= 60 ? SoundEvents.ANVIL_LAND : SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.35F, score >= 60 ? 1.5F : 0.9F);
         forget();
+    }
+
+    /** Has {@code ticks} more have gone by since it was started. (For game tests, which don't wait about.) */
+    public void waited(int ticks) {
+        since -= ticks * 50L;
     }
 
     /** How good something that came out {@code score} is: as good as that, or as good as {@code rank} can make one. */

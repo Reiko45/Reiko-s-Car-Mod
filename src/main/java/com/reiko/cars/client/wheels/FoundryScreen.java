@@ -262,7 +262,7 @@ public final class FoundryScreen extends WheelScreen<RimDesign> {
         int half = 52;
         for (int y = -half; y < half; y += 2) { // (its grains)
             for (int x = -half; x < half; x += 4) {
-                int hash = (x * 73 ^ y * 151) * 2654435 >>> 13 & 15;
+                int hash = (x * 374761393 + y * 668265263 ^ x * y * 1274126177) >>> 17 & 15;
                 graphics.fill(cx + x, cy + y, cx + x + 4, cy + y + 2, 0xFF000000 | Ink.shade(0xC4A26A, 0.72F + hash * 0.012F));
             }
         }
@@ -270,9 +270,10 @@ public final class FoundryScreen extends WheelScreen<RimDesign> {
         graphics.renderOutline(cx - half - 1, cy - half - 1, half * 2 + 2, half * 2 + 2, 0xFF6C737E);
         graphics.fill(cx - 4, cy - half - 2, cx + 4, cy - 40, 0xFF1A1512);
         float radius = 42.0F;
+        RimDesign bare = design.withAccent(DyeColor.WHITE);
         float tire = radius / (design.size().rim(WheelItemRenderer.ACROSS / 2.0F) / (WheelItemRenderer.ACROSS / 2.0F));
         graphics.flush();
-        wheel(graphics, design, null, cx, cy, tire, 0.0F, 0.0F, 0xFF2A221C);
+        wheel(graphics, bare, null, cx, cy, tire, 0.0F, 0.0F, 0xFF2A221C);
         float up = Math.min(1.0F, fill);
         int top = Math.round(cy + radius - up * radius * 2.0F);
         if (fill > 0.0F) {
@@ -280,7 +281,7 @@ public final class FoundryScreen extends WheelScreen<RimDesign> {
             graphics.enableScissor(cx - half, top, cx + half, cy + half);
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, 0.0F, 40.0F);
-            wheel(graphics, design, null, cx, cy, tire, 0.0F, 0.0F, glow);
+            wheel(graphics, bare, null, cx, cy, tire, 0.0F, 0.0F, glow);
             graphics.pose().popPose();
             graphics.disableScissor();
             if (fill > 1.0F) {

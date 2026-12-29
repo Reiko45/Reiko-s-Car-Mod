@@ -35,7 +35,8 @@ import java.util.UUID;
  * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For
  * wrecks: {@code strip} (took a part off one), {@code restored} and {@code restored_points} (what a restored one scores). For parts
  * made by hand: {@code machined} (finished one), {@code masterpiece}, {@code machinist} (a rank, 1 to 3) and {@code own_work}
- * (fitted one they'd signed). For bodywork: {@code bodywork} (mended a side by hand), {@code flawless_bodywork}, {@code bad_bodywork} and
+ * (fitted one they'd signed). For wheels: {@code cast_rim}, {@code cured_tire}, {@code own_tread} (one they drew), {@code mounted_tire} and
+ * {@code balanced_wheel}. For bodywork: {@code bodywork} (mended a side by hand), {@code flawless_bodywork}, {@code bad_bodywork} and
  * {@code metal_finish} (got a dent out with nothing but a hammer). For servicing custom cars: {@code serviced} (finished any job that was due),
  * {@code oil_change}, {@code oil_on_the_floor}, {@code belt_snapped}, {@code check_engine} (its light came on), {@code found_fault} (tested something
  * and it was bad), {@code fixed_fault} and {@code light_out} (cleared the codes with everything put right).
