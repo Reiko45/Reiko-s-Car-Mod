@@ -33,6 +33,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GRIND = register("angle_grinder.grind");
     public static final Supplier<SoundEvent> ARC = register("welder.arc");
     public static final Supplier<SoundEvent> HALVES_MEET = register("welder.halves_meet");
+    /** A body hammer on a panel, and filler going on; and a sanding block on that, looped. */
+    public static final Supplier<SoundEvent> BODY_HAMMER = register("body_hammer.hit");
+    public static final Supplier<SoundEvent> FILLER_SPREAD = register("body_filler.spread");
+    public static final Supplier<SoundEvent> SANDING = register("sanding_block.sand");
     /** The ice cream truck's jingle (Greensleeves). */
     public static final Supplier<SoundEvent> ICE_CREAM_JINGLE = register("car.ice_cream_jingle");
     /** The dump truck's bed going up or down. */

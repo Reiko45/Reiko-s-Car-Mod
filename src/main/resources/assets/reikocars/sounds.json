@@ -464,5 +464,37 @@
       }
     ],
     "subtitle": "subtitles.reikocars.welder.halves_meet"
+  },
+  "body_hammer.hit": {
+    "sounds": [
+      {
+        "name": "reikocars:body_hammer1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "reikocars:body_hammer2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "reikocars:body_hammer3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.body_hammer.hit"
+  },
+  "body_filler.spread": {
+    "sounds": [
+      "reikocars:filler_spread"
+    ],
+    "subtitle": "subtitles.reikocars.body_filler.spread"
+  },
+  "sanding_block.sand": {
+    "sounds": [
+      {
+        "name": "reikocars:sanding",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.sanding_block.sand"
   }
 }

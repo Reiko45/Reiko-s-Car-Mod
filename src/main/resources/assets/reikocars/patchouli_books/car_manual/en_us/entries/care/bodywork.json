@@ -1,0 +1,74 @@
+{
+  "name": "Bodywork by Hand",
+  "icon": "reikocars:body_hammer",
+  "category": "reikocars:care",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "You can take a dent out yourself: $(l)hammer$() it, $(l)fill$() it, $(l)sand$() it and $(l)paint$() it. It costs next to nothing, and how it comes out is up to you.$(br2)With one of the tools in hand, a dented car shows $(l)rings$() where it wants work. Look at one, and hold $(k:key.use)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/body_dents.png"
+      ],
+      "border": true,
+      "text": "A side that's been hit. Every hollow is a spot to mend."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:body_hammer",
+      "recipe2": "reikocars:body_filler"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:sanding_block",
+      "recipe2": "reikocars:touch_up_paint"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Hammer:$() hold $(k:key.use) to swing back, let go to hit. The further back, the harder. The picture beside the crosshair is a cut through the panel: the $(2)green line$() is where it should be, the white one where it would end up if you hit now.$(br2)Big hits first, then taps. Too hard, and it goes out past flat; tap that back. After six hits the metal $(4)stretches$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/body_gauge.png"
+      ],
+      "border": true,
+      "text": "Let go now, and it's not quite there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Filler:$() for what the hammer leaves. Hold $(k:key.use) to spread it to just $(l)over$() the line. It takes ten seconds to set.$(br2)Keep it thin. More than 40 mm is never better than fair, and $(4)cracks$() out in the next crash."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/body_filler.png"
+      ],
+      "border": true,
+      "text": "Bare metal, wet filler and sanded filler."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sanding:$() hold $(k:key.use) and sweep the crosshair from side to side. It takes high filler down and makes it smooth. $(4)Held still, it digs a hole.$() Stop once it's flat and at 100%.$(br2)$(l)Paint:$() hold $(k:key.use) for a second. It comes out in the car's own color. A $(item)Spray Gun$() or a Paint Booth does all the bare spots at once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each spot comes out $(4)Rough$(), $(6)Fair$(), $(2)Good$() or $(3)Flawless$(), and a side is as good as its worst one. $(l)Good$() is as good as new. Anything less leaves ripples, and some of the damage. Sand the paint off to have another go.$(br2)A dent you get out with only a hammer needs no filler: just sand it and paint it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/body_bad.png"
+      ],
+      "border": true,
+      "text": "Painted before it was flat."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Motorcycles, trailers and construction machines take $(item)Body Panel$()s, and so does a crushed roof. Glass and lamps are mended at the $(l:care/repair_bench)Repair Bench$(/l).$(br2)Doing it on someone else's car pays the $(thing)Mechanic$() job, more for better work."
+    }
+  ]
+}

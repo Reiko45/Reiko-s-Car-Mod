@@ -72,6 +72,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue WEAR;
     public static final ModConfigSpec.DoubleValue CRASH_DAMAGE;
     public static final ModConfigSpec.BooleanValue BREAKDOWNS;
+    public static final ModConfigSpec.BooleanValue HAND_BODYWORK;
+    public static final ModConfigSpec.IntValue FILLER_SECONDS;
     public static final ModConfigSpec.DoubleValue BENCH_REACH;
     public static final ModConfigSpec.DoubleValue DEFAULT_PART_PRICE;
 
@@ -402,6 +404,12 @@ public final class CarsConfig {
                 .comment("Multiplies the body damage cars take hitting walls, other vehicles and mobs (and trailers in crashes and",
                         "jackknifes). At 1, a sedan driven into a wall at full speed loses 45% of its body. 0 turns crash damage off.")
                 .defineInRange("crashDamageMultiplier", 1.0, 0.0, 10.0);
+        HAND_BODYWORK = builder
+                .comment("Whether dents can be taken out by hand, with a body hammer, filler, a sanding block and touch-up paint. (New Body Panels always do.)")
+                .define("handBodywork", true);
+        FILLER_SECONDS = builder
+                .comment("How long body filler takes to set before it can be sanded, in seconds.")
+                .defineInRange("fillerSeconds", 10, 0, 600);
         BREAKDOWNS = builder
                 .comment("Whether a car with a worn-out part (at 0%) breaks down and won't run until it's repaired (and a trailer can't be towed).",
                         "If false, worn parts only make it slower, thirstier and worse at stopping.")

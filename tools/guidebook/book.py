@@ -360,11 +360,33 @@ entry('care', 'crash_damage', 'Crash Damage', 'reikocars:car_window', [
          'third smokes from under the hood'),
     image('crash_side', 'Hit on the left: that side caved in, its window shattered.'),
     text('Fix it all at a ' + L('care/repair_bench', 'Repair Bench') + ':$(li)$(item)Body Panel$()s take the dents out as they '
-         'mend the body$(li)a $(item)Car Window$() mends one window, the shattered ones first$(li)a $(item)Car Light$() puts back '
+         'mend the body, or do it ' + L('care/bodywork', 'by hand') + '$(li)a $(item)Car Window$() mends one window, the shattered ones first$(li)a $(item)Car Light$() puts back '
          'one smashed lamp$(br2)' + L('business/insurance', 'Insurance') + ' pays for crash damage, glass and lamps too.'),
     craft('car_window', 'car_light'),
     image('crash_night', 'One headlight left, and a smoking engine.'),
 ], sort=2)
+
+entry('care', 'bodywork', 'Bodywork by Hand', 'reikocars:body_hammer', [
+    text(f'You can take a dent out yourself: $(l)hammer$() it, $(l)fill$() it, $(l)sand$() it and $(l)paint$() it. It costs next to nothing, and how it comes out '
+         f'is up to you.$(br2)With one of the tools in hand, a dented car shows $(l)rings$() where it wants work. Look at one, and hold {USE}.'),
+    image('body_dents', 'A side that\'s been hit. Every hollow is a spot to mend.'),
+    craft('body_hammer', 'body_filler'),
+    craft('sanding_block', 'touch_up_paint'),
+    text(f'$(l)Hammer:$() hold {USE} to swing back, let go to hit. The further back, the harder. The picture beside the crosshair is a cut through the panel: '
+         'the $(2)green line$() is where it should be, the white one where it would end up if you hit now.$(br2)Big hits first, then taps. Too hard, and it goes out past flat; tap '
+         'that back. After six hits the metal $(4)stretches$().'),
+    image('body_gauge', 'Let go now, and it\'s not quite there.'),
+    text(f'$(l)Filler:$() for what the hammer leaves. Hold {USE} to spread it to just $(l)over$() the line. It takes ten seconds to set.$(br2)Keep it thin. More than 40 mm is '
+         'never better than fair, and $(4)cracks$() out in the next crash.'),
+    image('body_filler', 'Bare metal, wet filler and sanded filler.'),
+    text(f'$(l)Sanding:$() hold {USE} and sweep the crosshair from side to side. It takes high filler down and makes it smooth. $(4)Held still, it digs a hole.$() '
+         f'Stop once it\'s flat and at 100%.$(br2)$(l)Paint:$() hold {USE} for a second. It comes out in the car\'s own color. A {I("spray_gun")} or a Paint Booth does all the bare spots at once.'),
+    text('Each spot comes out $(4)Rough$(), $(6)Fair$(), $(2)Good$() or $(3)Flawless$(), and a side is as good as its worst one. $(l)Good$() is as good as new. Anything less leaves ripples, and '
+         'some of the damage. Sand the paint off to have another go.$(br2)A dent you get out with only a hammer needs no filler: just sand it and paint it.'),
+    image('body_bad', 'Painted before it was flat.'),
+    text('Motorcycles, trailers and construction machines take $(item)Body Panel$()s, and so does a crushed roof. Glass and lamps are mended at the '
+         + L('care/repair_bench', 'Repair Bench') + '.$(br2)Doing it on someone else\'s car pays the $(thing)Mechanic$() job, more for better work.'),
+], sort=3)
 
 entry('care', 'washing', 'Dirt and Car Washes', 'reikocars:car_wash', [
     text('Cars get dirty as they\'re driven, more off-road, most in mud, twice as fast in the rain. A filthy car sells for '
@@ -372,7 +394,7 @@ entry('care', 'washing', 'Dirt and Car Washes', 'reikocars:car_wash', [
     image('car_wash', 'The Car Wash: drive up, press ' + K('hitch') + ' to pay, then drive through slowly.'),
     craft('car_wash', 'wash_bay'),
     image('wash_bay', 'The Wash Bay rents you a pressure washer: hold right-click to spray a car clean.'),
-], sort=3)
+], sort=4)
 
 entry('care', 'towing', 'Tow Trucks', 'reikocars:flatbed', [
     text(f'Two diesel tow trucks fetch broken-down cars. Back up to the car and press {K("hitch")}:'
@@ -381,7 +403,7 @@ entry('care', 'towing', 'Tow Trucks', 'reikocars:flatbed', [
     text('They take any car, van or pickup up to about 4.8 blocks long (the flatbed takes motorcycles too), if it\'s yours or '
          'unlocked and nobody\'s in it. Towing someone else\'s broken-down car to a Repair Bench pays the Mechanic job. '
          'Cars at an expired parking meter can be towed to an ' + L('business/impound', 'impound lot') + ', locked or not.'),
-], sort=4)
+], sort=5)
 
 # -- Towing --
 

@@ -193,7 +193,12 @@ public final class PaintBoothBlockEntity extends BlockEntity {
 
     /** Whether everything {@code scope} takes in on {@code car} has {@code paint} on it already. */
     public static boolean isDone(CarEntity car, int paint, PaintScope scope) {
-        return scope.spots(car).stream().allMatch(spot -> on(car, spot.slot()) == paint);
+        return !(bodywork(car, scope) && com.reiko.cars.bodyshop.BodyShop.wantsPaint(car)) && scope.spots(car).stream().allMatch(spot -> on(car, spot.slot()) == paint);
+    }
+
+    /** Whether {@code scope} takes in all of {@code car}'s outside. */
+    private static boolean bodywork(CarEntity car, PaintScope scope) {
+        return !(car instanceof CustomCar) || scope.group() == PaintScope.Group.WHOLE || scope.group() == PaintScope.Group.BODY;
     }
 
     /** The paint that's on what's in {@code slot} of {@code car}, or on its frame (or all of it, if it isn't built from parts). */
@@ -293,6 +298,9 @@ public final class PaintBoothBlockEntity extends BlockEntity {
     private void finish(ServerLevel level, CarEntity car) {
         PaintFinish finish = Paint.finish(job.paint);
         boolean whole = job.scope.group() == PaintScope.Group.WHOLE;
+        if (bodywork(car, job.scope)) {
+            com.reiko.cars.bodyshop.BodyShop.paintedOver(car); // (dents that were being mended)
+        }
         job = null;
         level.playSound(null, car.getX(), car.getY() + 1.0, car.getZ(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, car.getX(), car.getY() + car.carType().height * 0.6, car.getZ(), 14, car.carType().width * 0.6,

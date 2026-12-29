@@ -290,7 +290,7 @@ final class WeldingShowcase {
     }
 
     /** Looks at whoever's playing from {@code aside} blocks to their right and {@code ahead} in front, {@code up} over their feet. */
-    private static void watch(net.minecraft.client.Minecraft mc, double aside, double ahead, double up) {
+    static void watch(net.minecraft.client.Minecraft mc, double aside, double ahead, double up) {
         net.minecraft.world.phys.Vec3 way = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, mc.player.getYRot());
         net.minecraft.world.phys.Vec3 at = mc.player.position().add(way.scale(ahead)).add(new net.minecraft.world.phys.Vec3(-way.z, 0.0, way.x).scale(aside)).add(0.0, up, 0.0);
         net.minecraft.world.phys.Vec3 to = mc.player.position().add(way.scale(0.5)).add(0.0, 1.05, 0.0).subtract(at);

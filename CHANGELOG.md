@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.58.0
+
+- **Bodywork by hand.** Take a crashed car's dents out yourself, a spot at a time, and how it comes out is up to you:
+  - The **Body Hammer**: hold use to swing back, let go to hit. Too hard and the metal goes out past flat; too often and it stretches.
+  - **Body Filler** for what the hammer leaves. Put on thick, it cracks out in the next crash.
+  - The **Sanding Block**: sweep it to and fro until the filler's flat and smooth. Held still, it digs a hole.
+  - **Touch-Up Paint**, in the car's own color. A side comes out Rough, Fair, Good or Flawless, and ripples stay there to be seen.
+- With one of them in hand, rings show where a car wants work, and a cut through the panel shows how far it is from flat.
+- It works on ready-made and custom cars alike, wrecks from the junkyard too. Body Panels still do it all at once, at the Repair Bench.
+- **Dents look like dents.** They're deeper where the car was hit, the light catches them, and a crumpled bumper takes its plate with it. Running
+  into animals and mobs dents the front as well as wearing the body.
+- Four advancements (Panel Beater, Dead Flat, Show Quality and Good From Afar), an entry in the Car Manual, and two settings:
+  `wear.handBodywork` and `wear.fillerSeconds`.
+
 ## 1.57.0
 
 - **A Car Lift.** Drive in between its two posts, right-click one, and its arms swing in and raise the car over your head, to work on

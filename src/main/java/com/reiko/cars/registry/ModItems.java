@@ -151,6 +151,15 @@ public final class ModItems {
             () -> new net.minecraft.world.item.ArmorItem(ModArmor.WELDING_MASK, net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties().durability(220)));
     public static final DeferredItem<com.reiko.cars.welding.BodySectionItem> BODY_SECTION = ITEMS.register("body_section",
             () -> new com.reiko.cars.welding.BodySectionItem(new Item.Properties().stacksTo(16)));
+    /** What it takes to get a dent out by hand: hammered, filled, sanded and painted. */
+    public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> BODY_HAMMER = ITEMS.register("body_hammer",
+            () -> new com.reiko.cars.bodyshop.BodyToolItem("body_hammer", com.reiko.cars.bodyshop.BodyShop.Does.HAMMER, new Item.Properties().durability(384)));
+    public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> BODY_FILLER = ITEMS.register("body_filler",
+            () -> new com.reiko.cars.bodyshop.BodyToolItem("body_filler", com.reiko.cars.bodyshop.BodyShop.Does.FILL, new Item.Properties().durability(128)));
+    public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> SANDING_BLOCK = ITEMS.register("sanding_block",
+            () -> new com.reiko.cars.bodyshop.BodyToolItem("sanding_block", com.reiko.cars.bodyshop.BodyShop.Does.SAND, new Item.Properties().durability(160)));
+    public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> TOUCH_UP_PAINT = ITEMS.register("touch_up_paint",
+            () -> new com.reiko.cars.bodyshop.BodyToolItem("touch_up_paint", com.reiko.cars.bodyshop.BodyShop.Does.PAINT, new Item.Properties().durability(24)));
     public static final DeferredItem<BlockItem> TUNING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TUNING_BENCH);
     public static final DeferredItem<BlockItem> RACE_CONTROL = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_CONTROL);
     public static final DeferredItem<BlockItem> RACE_FLAG = ITEMS.registerSimpleBlockItem(ModBlocks.RACE_FLAG);

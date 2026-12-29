@@ -131,6 +131,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.bodyshop.SpotMarks::draw);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
         NeoForge.EVENT_BUS.addListener(MachineControls::outline);
@@ -324,12 +325,14 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
+        event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get());
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 event.registerItem(com.reiko.cars.client.custom.CustomCarItemRenderer.EXTENSIONS, ModItems.car(type));
@@ -436,6 +439,7 @@ public final class ReikoCarsClient {
         HandTools.tick(minecraft);
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
+        com.reiko.cars.client.bodyshop.BodyHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         holdNitrous(minecraft);
         openJet(minecraft);
@@ -656,6 +660,7 @@ public final class ReikoCarsClient {
         keepHosesGoing(minecraft);
         ToolSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
+        com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
         EngineSounds.tick(minecraft);
         Boom.tick(minecraft);
         if (minecraft.level.getGameTime() % 20 != 0) {

@@ -100,6 +100,10 @@ CROPS = {
     'weld_chopped': ('weld_chop_rod_1front', 195, 110, 605, 420),
     'weld_long': ('weld_long_micro_1front', 205, 150, 575, 380),
     'weld_mixed': ('weld_lineup_3mix', 280, 95, 670, 355),
+    'body_dents': ('body_crashed_side', 120, 40, 640, 410),  # -Pshowcase=bodyshop:stages, tools and outside, one at a time
+    'body_gauge': ('body_tool_2swing', 192, 150, 460, 350),
+    'body_filler': ('body_at_work_side', 80, 40, 640, 420),
+    'body_bad': ('body_badly_done_front', 300, 210, 540, 360),
     'junkyard': ('junkyard_6side', 270, 70, 640, 400),  # -Pshowcase=junkyard, and wrecks
     'junkyard_barn': ('old_barn_2inside', 235, 20, 635, 400),
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),
