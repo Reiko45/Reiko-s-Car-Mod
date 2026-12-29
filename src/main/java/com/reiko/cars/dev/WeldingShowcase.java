@@ -17,6 +17,7 @@ import com.reiko.cars.custom.Metalwork.Half;
 import com.reiko.cars.custom.Metalwork.Seam;
 import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.tuning.Livery;
 import com.reiko.cars.welding.Seams;
 import java.util.List;
 import net.minecraft.client.CameraType;
@@ -56,7 +57,7 @@ final class WeldingShowcase {
             new Shape("half_rear", CarType.PICKUP_FRAME, 0x3F6B57, 0, 0, null, Half.REAR));
 
     static void script(List<String> only) {
-        if (only.isEmpty() || only.contains("shapes") || SHAPES.stream().anyMatch(shape -> only.contains(shape.name))) {
+        if (only.isEmpty() || only.contains("shapes") || only.contains("liveries") || SHAPES.stream().anyMatch(shape -> only.contains(shape.name))) {
             shapes(only);
         }
         if (only.contains("riders")) {
@@ -355,7 +356,7 @@ final class WeldingShowcase {
     }
 
     private static void shapes(List<String> only) {
-        List<Shape> shapes = SHAPES.stream().filter(shape -> only.isEmpty() || only.contains("shapes") || only.contains(shape.name)).toList();
+        List<Shape> shapes = SHAPES.stream().filter(shape -> only.isEmpty() || only.contains("shapes") || only.contains("liveries") && !shape.name.contains("a") || only.contains(shape.name)).toList();
         java.util.function.IntFunction<double[]> place = i -> new double[] {(i % 4 - 1.5) * 16.0, (i / 4 - 1) * 18.0};
         at(20, mc -> {
             mc.options.hideGui = true;
@@ -368,6 +369,9 @@ final class WeldingShowcase {
                     CustomCar car = custom(player.serverLevel(), shapes.get(i).type, shapes.get(i).build(), at[0], at[1], 0.0F);
                     car.setColor(shapes.get(i).color);
                     car.setPlate("RKO 427");
+                    if (only.contains("liveries")) {
+                        car.setLivery(new Livery(46, 1, Livery.Stripes.values()[i % 4], Livery.FIRE, Livery.Flames.values()[i % 3], 5, Livery.TwoTone.values()[i % 4]));
+                    }
                 }
             });
         });
