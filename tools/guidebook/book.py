@@ -1555,7 +1555,7 @@ entry('custom', 'rigs', 'Big Rigs', 'reikocars:long_nose_frame', [
     text('$(l)Chrome:$() stacks up past the roof, cut off at a slant or curved back at the top; a visor, a bumper down to the road, marker lights and air '
          'cleaners like milk churns. Most of it fits a pickup as well.$(br2)$(l)Horns:$() trumpets on the roof carry four times as far as a car\'s. Train '
          'Horns carry eight.'),
-], sort=22)
+], sort=24)
 
 entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
     text('A $(l)School Bus Frame$() seats 14 and has its engine out in front. A $(l)Coach Frame$() seats 16, flat-nosed, with its engine in the back. Give either a '
@@ -1564,7 +1564,7 @@ entry('custom', 'buses', 'Buses', 'reikocars:school_bus_frame', [
     text('Everyone gets on by the $(l)front door$(), on the right. From the driver\'s seat ' + K('door') + ' opens and shuts it. It opens by itself at a bus stop on your '
          'route.$(li)A $(l)Stop Arm$() swings out while it\'s open, and warning lights flash$(li)A $(l)Destination Sign$() shows your route and the next stop. Off a '
          'route, it shows the name you gave the bus with a name tag'),
-], sort=23)
+], sort=25)
 
 # -- Monster trucks, tracks, hulls and jets --
 

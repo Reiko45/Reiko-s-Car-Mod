@@ -182,6 +182,25 @@ final class DevShowcaseWraps {
                     CarType.MICRO_FRAME, CarType.COMPACT_FRAME, CarType.VAN_FRAME, CarType.HAULER_FRAME, CarType.ROADSTER_FRAME, CarType.BUGGY_FRAME, CarType.TRIKE_FRAME, CarType.MONSTER_FRAME};
             t = row(t, types, "wraps_10_", only.contains("sides"));
         }
+        if (only.isEmpty() || only.contains("rigs")) {
+            t = row(t, BIG, "wraps_10_", only.contains("sides"));
+            at(t, mc -> {
+                ground(mc, level -> put(level, CarType.LONG_NOSE_FRAME, 0.0, 3.0, 90.0F, Wrap.BLANK));
+                server(mc, player -> {
+                    CARS.get(0).setOwner(player);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CAR_WRAP.get(), 4));
+                });
+                aim(mc, 0.0, -59.3, 3.0, 0.0, 1.0, -4.0);
+            });
+            at(t + 10, mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+            for (int i = 0; i < BIG.length; i++) {
+                int n = i;
+                at(t + 12 + i * 8, mc -> screen(mc).show(designs.get(n + 1), BIG[n], null, 148.0F));
+                at(t + 18 + i * 8, mc -> shot(mc, "wraps_11_screen_" + BIG[n].id()));
+            }
+            at(t + 14 + BIG.length * 8, mc -> mc.screen.onClose());
+            t += 18 + BIG.length * 8;
+        }
         if (only.isEmpty() || only.contains("hulls")) { // cars that float
             at(t, mc -> ground(mc, level -> {
                 CarType[] types = {CarType.COMPACT_FRAME, CarType.OFF_ROAD_FRAME, CarType.PICKUP_FRAME, CarType.SPORT_FRAME};
@@ -318,6 +337,8 @@ final class DevShowcaseWraps {
         }
         at(t, Minecraft::stop);
     }
+
+    private static final CarType[] BIG = {CarType.DAY_CAB_FRAME, CarType.LONG_NOSE_FRAME, CarType.CABOVER_FRAME, CarType.SCHOOL_BUS_FRAME, CarType.COACH_FRAME};
 
     /** One car after another, each with its own design, seen from in front and from behind. */
     private static int row(int t, CarType[] types, String name, boolean sides) {

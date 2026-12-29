@@ -2,7 +2,7 @@
   "name": "Big Rigs",
   "icon": "reikocars:long_nose_frame",
   "category": "reikocars:custom",
-  "sortnum": 22,
+  "sortnum": 24,
   "pages": [
     {
       "type": "patchouli:text",

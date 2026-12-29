@@ -2,7 +2,7 @@
   "name": "Buses",
   "icon": "reikocars:school_bus_frame",
   "category": "reikocars:custom",
-  "sortnum": 23,
+  "sortnum": 25,
   "pages": [
     {
       "type": "patchouli:text",

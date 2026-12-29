@@ -34,7 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
-/** The insides of custom cars: ./gradlew runClient -Pshowcase=interior (or interior:seats, gauges, shifters, charms, cages, drive, hands, machine, cabins, odd, poses). */
+/** The insides of custom cars: ./gradlew runClient -Pshowcase=interior (or interior:seats, gauges, shifters, charms, cages, drive, hands, machine, cabins, rigs, odd, poses). */
 final class DevShowcaseInterior {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final double GAP = 5.0;
@@ -117,7 +117,8 @@ final class DevShowcaseInterior {
                 case "drive" -> drive(t);
                 case "hands" -> hands(t);
                 case "machine" -> machine(t);
-                case "cabins" -> cabins(t);
+                case "cabins" -> cabins(t, CarType.SPORT_FRAME, CarType.HOT_ROD_FRAME, CarType.CRUISER_FRAME, CarType.MIDSIZE_FRAME, CarType.BUGGY_FRAME, CarType.LIMO_FRAME);
+                case "rigs" -> cabins(t, CarType.DAY_CAB_FRAME, CarType.LONG_NOSE_FRAME, CarType.CABOVER_FRAME, CarType.SCHOOL_BUS_FRAME, CarType.COACH_FRAME);
                 case "odd" -> odd(t);
                 case "poses" -> poses(t);
                 default -> t;
@@ -200,8 +201,7 @@ final class DevShowcaseInterior {
     }
 
     /** What's inside a few whole cars, for whoever's sitting in one. */
-    private static int cabins(int t) {
-        CarType[] types = {CarType.SPORT_FRAME, CarType.HOT_ROD_FRAME, CarType.CRUISER_FRAME, CarType.MIDSIZE_FRAME, CarType.BUGGY_FRAME, CarType.LIMO_FRAME};
+    private static int cabins(int t, CarType... types) {
         for (CarType type : types) {
             String name = "interior_cabin_" + type.id();
             t = row(t, 5000, type, Examples.of(type));

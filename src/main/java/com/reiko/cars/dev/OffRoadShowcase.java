@@ -134,6 +134,7 @@ final class OffRoadShowcase {
                 case "mud" -> mud(t);
                 case "rocks" -> rocks(t);
                 case "climb" -> climb(t);
+                case "rigs" -> rigs(t);
                 case "parts" -> parts(t);
                 case "kit" -> kit(t);
                 case "bench" -> bench(t);
@@ -225,6 +226,21 @@ final class OffRoadShowcase {
                 return made;
             }
         }
+        String[] with = which.split("\\+");
+        for (CarType type : CarType.values()) {
+            if (type.isCustom() && type.id().equals(with[0])) {
+                com.reiko.cars.custom.Build build = Examples.of(type);
+                for (int i = 1; i < with.length; i++) {
+                    com.reiko.cars.custom.CustomPart part = com.reiko.cars.custom.CustomParts.get(with[i]);
+                    for (com.reiko.cars.custom.PartSlot slot : com.reiko.cars.custom.PartSlot.of(part.kind())) {
+                        build = com.reiko.cars.custom.FrameKind.of(type).takes(slot, part) ? build.with(slot, com.reiko.cars.custom.Fitted.tight(part).withColor(part.factoryColor())) : build;
+                    }
+                }
+                CarEntity made = custom(level, type, build, x, z, yaw);
+                made.setColor(Examples.color(type));
+                return made;
+            }
+        }
         CarType type = java.util.Arrays.stream(CarType.PRESETS).filter(each -> each.id().equals(which)).findFirst().orElseThrow();
         CarEntity made = ModEntities.car(type).create(level);
         made.moveTo(x, -60.0, z, yaw, 0.0F);
@@ -291,6 +307,20 @@ final class OffRoadShowcase {
         at(t, mc -> drive(mc, "rock_crawler", 80.5, 4.0, 0.0F));
         at(t + 8, mc -> turnHead(mc, 80.0F, 6.0F));
         return driven(t + 10, "climb", "\\:2 :4 =:2 :4 =:2 [:50 :4 w:160", 80, 95, 110, 125, 140, 160, 200) + 4;
+    }
+
+    /** The big ones, with two axles at the back: into the mud as they come; and built for it, over the rocks and up the ledge. */
+    private static int rigs(int t) {
+        String built = "day_cab_frame+drive_crawler+suspension_crawler+tire_crawler+diff_air";
+        at(t, mc -> drive(mc, "long_nose_frame", 0.5, -14.0, 0.0F));
+        at(t + 8, mc -> turnHead(mc, 60.0F, 14.0F));
+        int next = driven(t + 10, "rig_mud", "w:100 s:20 w:20", 40, 80, 130) + 4;
+        at(next, mc -> drive(mc, built, 0.5, -14.0, 0.0F));
+        at(next + 8, mc -> turnHead(mc, 60.0F, 14.0F));
+        next = driven(next + 10, "rig_built", "\\:2 :4 =:2 :4 =:2 [:50 :4 w:150", 120, 160, 200) + 4;
+        at(next, mc -> drive(mc, built, 40.5, -9.0, 0.0F));
+        at(next + 8, mc -> turnHead(mc, 70.0F, 10.0F));
+        return driven(next + 10, "rig_rocks", "\\:2 :4 =:2 :4 =:2 [:50 :4 w:300", 130, 190, 250, 310, 360) + 4;
     }
 
     private static int seat(int t) {
