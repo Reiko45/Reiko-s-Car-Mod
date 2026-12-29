@@ -4,6 +4,7 @@ import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.custom.Layout.Piece;
 import com.reiko.cars.custom.Metalwork.Form;
 import com.reiko.cars.custom.Metalwork.Half;
+import com.reiko.cars.stripe.Stripes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -142,6 +143,36 @@ final class Bodywork {
             }
         }
         at[2] += ahead ? frontShift : rearShift;
+    }
+
+    /** Where what's at {@code at} now was on the frame its half came off. (Not quite, where a front door's been drawn in to meet another back half.) */
+    private void unbend(boolean ahead, float[] at) {
+        FrameKind kind = ahead ? front : rear;
+        int chop = ahead ? form.chop() : form.rearChop();
+        float low = low(kind);
+        float high = high(kind);
+        at[1] = chop == 0 || at[1] <= low ? at[1] : at[1] >= high - chop ? at[1] + chop : low + (at[1] - low) * (high - low) / (high - low - chop);
+        at[2] -= ahead ? frontShift : rearShift;
+    }
+
+    /** What's been painted on {@code from}'s body, on {@code to}'s, which is what that's been cut or welded into; without what was on a half that's gone. */
+    static Stripes moved(Stripes stripes, FrameKind from, FrameKind to) {
+        Bodywork was = from.bodywork;
+        Bodywork is = to.bodywork;
+        return stripes.moved(at -> {
+            float cut = was == null ? from.cut : was.form.half() == Half.FRONT ? Float.MAX_VALUE : was.form.half() == Half.REAR ? -Float.MAX_VALUE : (was.cutFront + was.cutRear) / 2.0F;
+            boolean ahead = at[2] < cut;
+            if (was != null) {
+                was.unbend(ahead, at);
+            }
+            if (is != null) {
+                if (is.form.half() == (ahead ? Half.REAR : Half.FRONT)) {
+                    return null;
+                }
+                is.bend(ahead, at);
+            }
+            return at;
+        });
     }
 
     /** Whether something at {@code z} on one of the frames is on the half that was kept. */

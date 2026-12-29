@@ -242,6 +242,7 @@ public final class Welding {
         rear.setPast(car.past());
         rear.setColor(car.color());
         rear.setLivery(car.livery());
+        rear.setStripes(rear.stripesOff(car.stripes(), whole));
         rear.setDirt(car.dirt());
         rear.setCondition(car.condition());
         if (car.owner() != null) {
@@ -295,6 +296,7 @@ public final class Welding {
         float body = (front.condition().body() + rear.condition().body()) / 2.0F;
         Vec3 drop = rear.position();
         front.setBuild(build);
+        front.setStripes(front.stripes().with(front.stripesOff(rear.stripes(), rear.frame()).lines));
         moved.forEach((slot, stack) -> Assembly.settle(front, slot, stack));
         front.setCondition(front.condition().with(Part.BODY, body));
         front.setFrameRust(Math.max(front.frameRust(), rear.frameRust()));

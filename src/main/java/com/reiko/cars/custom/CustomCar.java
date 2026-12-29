@@ -234,9 +234,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public void setBuild(Build build) {
         FuelType fuelBefore = fuelType();
+        FrameKind before = frame();
         entityData.set(DATA_BUILD, build);
         if (level().isClientSide) {
             return;
+        }
+        if (!stripes().isNone() && !before.form.equals(frame().form)) {
+            setStripes(Bodywork.moved(stripes(), before, frame()));
         }
         setFuel(fuelType() == fuelBefore ? fuel() : 0.0);
         if (!build.has(PartSlot.BATTERY)) {
@@ -256,6 +260,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 spawnAtLocation(spilled, 0.6F);
             }
         }
+    }
+
+    /** The lines painted on {@code half} of a car, where they'd be on this one, which has that half on it now. */
+    public com.reiko.cars.stripe.Stripes stripesOff(com.reiko.cars.stripe.Stripes stripes, FrameKind half) {
+        return Bodywork.moved(stripes, half, frame());
     }
 
     /** Where everything on it is. */
