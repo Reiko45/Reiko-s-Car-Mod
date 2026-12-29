@@ -2458,7 +2458,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=custombikes # a custom motorcycle on every frame, odd mixes of their parts, one going together, by hand too, riding, wrecks, a blueprint and the Parts Bench (or custombikes:chopper_frame,mixes,liveries,stages,lineup,ride,wrecks,hand,paper,bench for some of it)
 ./gradlew runClient -Pshowcase=trailers   # every example custom trailer, front and back, then loaded, one going together, and on the road (or trailers:horses,tank,stages,loaded,road for some of it)
 ./gradlew runClient -Pshowcase=addons     # trucks with each kind of add-on, by day and at night, and winching, plowing, towing and fitting them (or addons:looks,winch,plow,tow,night,hands)
-./gradlew runClient -Pshowcase=welding    # custom cars that have been chopped, stretched and made out of two (or welding:shapes,wild,open,lifted,riders,tools,lineup,work for some of it: with tracks and jets on, with what opens open, on the Car Lift and driven over, and by hand)
+./gradlew runClient -Pshowcase=welding    # custom cars that have been chopped, stretched and made out of two (or one of welding:wild, open, lifted, riders, tools, lineup and work: with tracks and jets on, with what opens open, on the Car Lift and driven over, and by hand)
 ./gradlew runClient -Pshowcase=styles     # widebody kits, exhaust tips, roof loads and underglow, by day and at night, and flames out of the exhaust (styles:trophy,night,lineup,flames for some of it)
 ./gradlew runClient -Pshowcase=build      # building a custom car through the player's own keys: fitting, bolting, taking off, painting, driving on nitrous
 ./gradlew runClient -Pshowcase=partsbench # the Parts Bench and its JEI pages
