@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 14
+    },
+    {
+      "tag": "c:glass_panes",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_roof_cab"
+  }
+}

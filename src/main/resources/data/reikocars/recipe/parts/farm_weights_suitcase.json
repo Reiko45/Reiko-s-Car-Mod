@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_weights_suitcase"
+  }
+}

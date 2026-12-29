@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 2
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_engine_popper"
+  }
+}

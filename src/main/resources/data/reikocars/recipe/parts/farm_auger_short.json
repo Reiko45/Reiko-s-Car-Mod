@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 9
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:farm_auger_short"
+  }
+}

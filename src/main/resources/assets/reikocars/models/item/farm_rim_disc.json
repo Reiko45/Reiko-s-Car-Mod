@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/farm_rim_disc_paint",
+    "layer1": "reikocars:item/part/farm_rim_disc_rest"
+  }
+}

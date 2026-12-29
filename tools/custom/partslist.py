@@ -180,6 +180,7 @@ And what's electric, or half so (com.reiko.cars.electric):
 
 import bikeslist
 import emergencylist
+import farmlist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1201,6 +1202,8 @@ KINDS = {
 
 def kind(id):
     """What kind of part `id` is, as the game names it."""
+    if id.startswith("farm_"):
+        return farmlist.kind(id)
     for n in (2, 1):
         k = "_".join(id.split("_")[:n])
         if k in KINDS:
@@ -1219,3 +1222,11 @@ CAR_NAMES |= bikeslist.CAR_NAMES
 PARTS |= bikeslist.PARTS
 KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()}
 KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")}
+
+# And tractors, combines, and what they pull.
+FRAMES |= farmlist.FRAMES
+TRAILERS |= farmlist.IMPLEMENTS
+CAR_NAMES |= farmlist.CAR_NAMES
+PARTS |= farmlist.PARTS
+KIND_NAMES |= farmlist.KIND_NAMES
+COVERS |= farmlist.COVERS

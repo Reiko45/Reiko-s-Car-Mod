@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:row_crop_frame"
+  }
+}

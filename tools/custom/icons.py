@@ -61,6 +61,14 @@ BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "ba
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
               "belt": (-76, 12), "sprocket": (-68, 8), "stator": (-66, 12), "tank": (-60, 22), "pack": (-60, 22), "intake": (-60, 18), "ignition": (-70, 14),
               "engine": (-62, 14), "turbo": (-60, 16), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "mirror": (-152, 14)}
+# The tractors' and the implements' parts: the frame each is drawn off, and from where.
+FARM_SIZES = {"tire_rib": "r_front", "tire_turf": "g_rear", "tire_wide": "u_rear", "rim": "u_rear", "tire": "r_rear", "blower": "garden_tractor_frame", "deck": "garden_tractor_frame", "bagger": "garden_tractor_frame",
+              "imp_lights": "drawn_bar_frame", "tool_moldboard": "three_point_bar_frame", "hopper": "three_point_bar_frame", "roller": "three_point_bar_frame", "tool": "three_point_bar_frame"}
+FARM_VIEWS = {"exhaust": (-60, 8), "door": (-104, 6), "seat": (-36, 20), "dash": (-156, 24), "fenders": (-60, 20), "roof": (-44, 18), "glass": (-44, 14), "hood": (-45, 34), "sides": (-62, 14), "hitch": (-146, 22),
+              "tail": (-146, 12), "final": (-138, 18), "bagger": (-138, 22), "auger": (-60, 18), "straw": (-142, 18), "bin": (-46, 34), "deck": (-44, 32), "rim": (-66, 6), "tire": (-58, 10), "brake": (-66, 8),
+              "worklights": (-34, 10), "nose": (-34, 12), "lamps": (-34, 10), "weights": (-38, 18), "header": (-38, 22), "blade": (-38, 16), "blower": (-38, 18), "loader": (-52, 18), "engine": (-50, 16),
+              "tool": (-140, 24), "tool_drill": (-140, 24), "tool_baler_round": (-128, 14), "tool_baler_square": (-50, 18), "imp_axle": (-40, 22), "imp_lights": (-146, 16), "hopper": (-40, 24), "roller": (-140, 26),
+              "guidance": (-40, 16), "beacon": (-40, 10), "tank": (-46, 24), "gearbox": (-52, 24), "tool_sprayer": (-142, 20), "tool_wagon": (-46, 26)}
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
@@ -102,6 +110,8 @@ def dressed(id):
 def load(id, size=None):
     folder = RES + "custom/" + id
     names = [f[:-5] for f in os.listdir(folder) if f.endswith(".mesh")]
+    if id.startswith("farm_"):
+        size = size or next((FARM_SIZES[k] for k in ("_".join(id.split("_")[1:3]), id.split("_")[1]) if FARM_SIZES.get(k) in names), None) or next(k for k in ("one", "utility_tractor_frame", "combine_frame", "field_chassis_frame", "row_crop_frame", "three_point_bar_frame", "drawn_bar_frame") if k in names)
     size = size or next((BIKE_SIZES[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if BIKE_SIZES.get(k) in names), None)
     path = folder + "/" + (size or next(s for s in SIZES if s in names))
     m = view.Mesh()
@@ -257,6 +267,12 @@ def pictures(id, whole=False):
             tail &= m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
     views = BIKE_VIEWS if P.PARTS[id][3].get("bike") else VIEWS
+    if id.startswith("farm_"):
+        words = id.split("_")[1:]
+        if words[0] == "mirrors":
+            side = m.pos[..., 0].mean(1) < 0
+            m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
+        return drawn(m, id, next((FARM_VIEWS[k] for k in ("_".join(words[:2]), "_".join(words[:3]), words[0]) if k in FARM_VIEWS), FRONT))
     at = next((views[k] for k in ("_".join(id.split("_")[:2]), id.split("_")[0]) if k in views), FRONT)
     return drawn(m, id, at)
 
