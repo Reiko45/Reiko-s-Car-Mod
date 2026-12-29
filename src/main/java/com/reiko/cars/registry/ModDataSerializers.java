@@ -20,7 +20,11 @@ public final class ModDataSerializers {
     /** Where a truck's winch hook is. */
     public static final EntityDataSerializer<com.reiko.cars.addon.WinchHook> WINCH_HOOK = EntityDataSerializer.forValueType(com.reiko.cars.addon.WinchHook.STREAM_CODEC);
 
+    /** The badges on a car. */
+    public static final EntityDataSerializer<com.reiko.cars.badge.Badges> BADGES = EntityDataSerializer.forValueType(com.reiko.cars.badge.Badges.STREAM_CODEC);
+
     static {
+        SERIALIZERS.register("badges", () -> BADGES);
         SERIALIZERS.register("winch_hook", () -> WINCH_HOOK);
         SERIALIZERS.register("custom_build", () -> BUILD);
         SERIALIZERS.register("car_condition", () -> CONDITION);

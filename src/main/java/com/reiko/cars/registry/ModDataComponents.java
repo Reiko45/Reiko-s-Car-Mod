@@ -143,6 +143,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Blueprint>> BLUEPRINT = COMPONENTS.registerComponentType("blueprint",
             builder -> builder.persistent(com.reiko.cars.custom.Blueprint.CODEC).networkSynchronized(com.reiko.cars.custom.Blueprint.STREAM_CODEC).cacheEncoding());
 
+    /** The design on a badge. A blank one has none. */
+    public static final Supplier<DataComponentType<com.reiko.cars.badge.Badge>> BADGE = COMPONENTS.registerComponentType("badge",
+            builder -> builder.persistent(com.reiko.cars.badge.Badge.CODEC).networkSynchronized(com.reiko.cars.badge.Badge.STREAM_CODEC).cacheEncoding());
+    /** The badges on a picked-up car. */
+    public static final Supplier<DataComponentType<com.reiko.cars.badge.Badges>> BADGES = COMPONENTS.registerComponentType("badges",
+            builder -> builder.persistent(com.reiko.cars.badge.Badges.CODEC).networkSynchronized(com.reiko.cars.badge.Badges.STREAM_CODEC).cacheEncoding());
+
     private ModDataComponents() {
     }
 }

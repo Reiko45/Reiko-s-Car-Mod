@@ -7,6 +7,9 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarSignals;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.WorkVehicles;
+import com.reiko.cars.client.badge.BadgeArt;
+import com.reiko.cars.client.badge.BadgeHands;
+import com.reiko.cars.client.badge.BadgeSpots;
 import com.reiko.cars.client.model.CarModel;
 import com.reiko.cars.client.paint.PaintShine;
 import net.minecraft.client.gui.Font;
@@ -44,6 +47,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     private boolean platePanels;
     @org.jetbrains.annotations.Nullable
     private final LiveryMounts.Mounts livery;
+    /** Where its owner's badges go, or null if it takes none. */
+    @org.jetbrains.annotations.Nullable
+    private final BadgeSpots badgeSpots;
     private static final ResourceLocation WHITE = ReikoCars.id("textures/misc/white.png");
 
     public CarRenderer(EntityRendererProvider.Context context, CarType type, ModelLayerLocation layer) {
@@ -58,12 +64,13 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
+        this.badgeSpots = BadgeMounts.spots(type.id(), model, plates);
         this.shadowRadius = type.width * 0.55F;
         model.shine.shape(0.0F, 1.5F - type.height / 2.0F, 0.0F, type.width, type.height, type.length);
     }
 
-    /** One that draws {@code model}, a custom car put together from its parts, with {@code plates} on its bumpers. */
-    public CarRenderer(EntityRendererProvider.Context context, CarType type, CarModel model, ResourceLocation texture, PlateMounts.Mount[] plates) {
+    /** One that draws {@code model}, a custom car put together from its parts, with its plates and badges at {@code spots}. */
+    public CarRenderer(EntityRendererProvider.Context context, CarType type, CarModel model, ResourceLocation texture, BadgeSpots spots) {
         super(context);
         this.model = model;
         this.texture = texture;
@@ -73,7 +80,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.wreck = new CarWreck(texture, glass, model, type);
         this.wipers = new Wipers(model, glass, texture);
         this.font = context.getFont();
-        this.plates = plates;
+        this.plates = spots.plates();
+        this.badgeSpots = spots;
         this.platePanels = true;
         this.livery = null;
         this.shadowRadius = 0.0F; // the renderer it's drawn by has one
@@ -111,6 +119,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             drawPlates(car, poseStack, buffers, light, wrecked);
         }
         drawLivery(car, poseStack, buffers, light, wrecked);
+        com.reiko.cars.badge.Badges badges = badgeSpots == null ? com.reiko.cars.badge.Badges.NONE : BadgeHands.on(car);
+        drawBadge(badges, poseStack, buffers, light, wrecked, near);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
         if (wrecked) {
@@ -145,6 +155,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
             if (shines) {
                 model.renderWheelCoat(coat, poseStack, buffers, light, overlay);
             }
+        }
+        if (badges.wheels() != null && near) {
+            drawCaps(badges.wheels(), badges.level(), poseStack, buffers, light);
         }
         if (wrecked) {
             // Its scrapes, and its cracked and shattered windows.
@@ -333,7 +346,19 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 quad(panel, poseStack.last(), -w, -h, 0.004F, w, -h, 0.004F, w, h, 0.004F, -w, h, 0.004F, old ? 0xFFA88F6E : 0xFFEDEFE9, light, 0.0F, 0.0F, 1.0F);
                 poseStack.translate(0.0F, 0.0F, 0.006F);
             }
-            writePlate(poseStack, buffers, number, mount.width(), mount.height(), light);
+            com.reiko.cars.badge.Badge badge = badgeSpots == null ? null : BadgeHands.on(car).plates();
+            float width = mount.width();
+            if (badge != null) {
+                // The badge at its left, and the number in what's left.
+                float half = Math.min(mount.height() * 0.3F, width * 0.15F);
+                poseStack.pushPose();
+                poseStack.translate((half - width / 2.0F + 0.35F) / 16.0F, 0.0F, 0.001F);
+                BadgeArt.draw(poseStack, buffers, BadgeArt.bare(badge), half / 16.0F, 0.0F, light);
+                poseStack.popPose();
+                poseStack.translate((half + 0.1F) / 16.0F, 0.0F, 0.0F);
+                width -= half * 2.0F + 0.2F;
+            }
+            writePlate(poseStack, buffers, number, width, mount.width(), mount.height(), light);
             poseStack.popPose();
         }
     }
@@ -400,6 +425,50 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         }
     }
 
+    /** The badge on its grille, or on both sides of a motorcycle's tank, in the same pose as the plates. */
+    private void drawBadge(com.reiko.cars.badge.Badges badges, PoseStack poseStack, MultiBufferSource buffers, int light, boolean wrecked, boolean near) {
+        if (badges.grille() == null || badgeSpots.nose() == null) {
+            return;
+        }
+        float[] nose = badgeSpots.nose();
+        float half = nose[3] / 32.0F * NOSE_SIZES[badges.size()];
+        for (float side : badgeSpots.isTank() ? new float[] {1.0F, -1.0F} : new float[] {0.0F}) {
+            poseStack.pushPose();
+            poseStack.translate(side * nose[0] / 16.0F, nose[1] / 16.0F, nose[2] / 16.0F);
+            if (wrecked) {
+                Vector3f shift = wreck.displacement(-side * nose[0] / 16.0F, 1.501F - nose[1] / 16.0F, nose[2] / 16.0F, new Vector3f());
+                poseStack.translate(-shift.x, -shift.y, shift.z);
+            }
+            poseStack.mulPose(Axis.YP.rotationDegrees(side == 0.0F ? 180.0F : 90.0F * side));
+            poseStack.translate(0.0F, 0.0F, 0.002F);
+            BadgeArt.draw(poseStack, buffers, BadgeArt.bare(badges.grille()), half, near ? 0.3F / 16.0F : 0.0F, light);
+            poseStack.popPose();
+        }
+    }
+
+    /** How big each size of badge on a grille is, for how big it'd usually be. */
+    private static final float[] NOSE_SIZES = {0.7F, 1.0F, 1.4F};
+
+    /** A cap with the badge on it on the middle of each wheel, in the model's own pose. */
+    private void drawCaps(com.reiko.cars.badge.Badge badge, boolean level, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        ResourceLocation picture = BadgeArt.cap(badge);
+        model.atHubs(poseStack, level, (wheel, side) -> {
+            float[] cap = badgeSpots.caps()[wheel];
+            if (cap != null) {
+                poseStack.translate(side * (cap[3] + 0.05F) / 16.0F, 0.0F, 0.0F);
+                poseStack.mulPose(Axis.YP.rotationDegrees(90.0F * side));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+                BadgeArt.draw(poseStack, buffers, picture, cap[4] / 16.0F, 0.25F / 16.0F, light);
+            }
+        });
+    }
+
+    /** Where badges go on it, or null if it takes none. */
+    @org.jetbrains.annotations.Nullable
+    public BadgeSpots badgeSpots() {
+        return badgeSpots;
+    }
+
     /** A point on top of the bodywork (in model pixels) in blocks, just off the paint, moved with any dent there. */
     private Vector3f onBody(float x, float y, float z, boolean wrecked) {
         Vector3f at = new Vector3f(x / 16.0F, y / 16.0F + 0.004F, z / 16.0F);
@@ -421,9 +490,9 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     }
 
     /** Plate letters: tall and narrow, like the real thing. A motorcycle's small plate takes them on two lines. */
-    private void writePlate(PoseStack poseStack, MultiBufferSource buffers, String number, float width, float height, int light) {
+    private void writePlate(PoseStack poseStack, MultiBufferSource buffers, String number, float width, float plate, float height, int light) {
         int space = number.indexOf(' ');
-        if (width < 5.0F && space > 0) {
+        if (plate < 5.0F && space > 0) {
             float lineHeight = height * 0.36F;
             line(poseStack, buffers, number.substring(0, space), width, lineHeight, height * 0.22F, light);
             line(poseStack, buffers, number.substring(space + 1), width, lineHeight, -height * 0.22F, light);

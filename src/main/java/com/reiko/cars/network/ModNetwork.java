@@ -57,6 +57,8 @@ public final class ModNetwork {
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
+        registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
+        registrar.playToServer(BadgePlacePayload.TYPE, BadgePlacePayload.STREAM_CODEC, ModNetwork::handleBadgePlace);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
@@ -696,6 +698,18 @@ public final class ModNetwork {
             } else {
                 com.reiko.cars.custom.BlueprintItem.rename(player, payload.hand(), payload.text());
             }
+        }
+    }
+
+    private static void handleBadgeDesign(BadgeDesignPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.badge.BadgeItem.design(player, payload.hand(), payload.badge());
+        }
+    }
+
+    private static void handleBadgePlace(BadgePlacePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
+            com.reiko.cars.badge.BadgeItem.use(player, car, payload.at(), payload.off(), payload.hand());
         }
     }
 

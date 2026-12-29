@@ -547,6 +547,21 @@ final class CustomCarModel extends CarModel {
         tucked = false;
     }
 
+    @Nullable
+    @Override
+    public float[] hub(int wheel) {
+        return layout.hub(wheel);
+    }
+
+    @Override
+    public void atHubs(PoseStack poseStack, boolean level, AtHub draw) {
+        onWheels(poseStack, (wheel, turning) -> {
+            if (turning != level) {
+                draw.draw(wheel, -Math.signum(layout.hub(wheel)[0]));
+            }
+        });
+    }
+
     @Override
     public void renderLivery(PoseStack poseStack, Function<ResourceLocation, VertexConsumer> textured, int light, int overlay) {
         if (livery != null) {

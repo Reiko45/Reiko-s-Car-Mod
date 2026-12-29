@@ -55,6 +55,9 @@ public final class ModItems {
     /** A custom car on paper, to share and to build from; or a blank one. */
     public static final DeferredItem<com.reiko.cars.custom.BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
             () -> new com.reiko.cars.custom.BlueprintItem(new Item.Properties().stacksTo(16)));
+    /** A player's own badge for their cars; or a blank one, to draw it on. */
+    public static final DeferredItem<com.reiko.cars.badge.BadgeItem> BADGE = ITEMS.register("badge",
+            () -> new com.reiko.cars.badge.BadgeItem(new Item.Properties()));
 
     static {
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {

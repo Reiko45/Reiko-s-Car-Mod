@@ -232,6 +232,8 @@ public final class DevShowcase {
             dynoScript();
         } else if (MODE.startsWith("moving")) {
             DevShowcaseMoving.script();
+        } else if (MODE.startsWith("badges")) {
+            DevShowcaseBadges.script();
         } else if (MODE.startsWith("suspension")) {
             suspensionScript();
         } else if (MODE.startsWith("gearbox")) {
@@ -680,7 +682,7 @@ public final class DevShowcase {
         return trailer(level, type, hitch.x + Math.sin(radians) * type.couplerForward(), hitch.z - Math.cos(radians) * type.couplerForward(), yaw);
     }
 
-    private static CarEntity spawned(ServerLevel level, CarType type, double x, double z, float yaw, double fuel) {
+    static CarEntity spawned(ServerLevel level, CarType type, double x, double z, float yaw, double fuel) {
         CarEntity car = ModEntities.car(type).create(level);
         car.moveTo(x, -60.0, z, yaw, 0.0F);
         car.setFuel(type.tankCapacity() * fuel);

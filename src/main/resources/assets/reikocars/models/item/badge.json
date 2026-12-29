@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/badge"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:drawn": 1
+      },
+      "model": "reikocars:item/badge_drawn"
+    }
+  ]
+}
