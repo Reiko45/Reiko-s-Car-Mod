@@ -1080,6 +1080,43 @@ public final class Layout {
         return sum;
     }
 
+    /** Where a driver holds the bars or the wheel: the middle of it (x), how far out each hand is from there, and how high and how far back. Null with neither. */
+    @Nullable
+    public float[] grips() {
+        if (!gripped) {
+            gripped = true;
+            for (Piece piece : pieces(PartSlot.STEERING_WHEEL)) {
+                float[] corner = new float[3];
+                int count = piece.mesh.corners.length;
+                float least = Float.MAX_VALUE;
+                float most = -Float.MAX_VALUE;
+                for (int i = 0; i < count; i += 3) {
+                    place(piece, piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2], corner);
+                    least = Math.min(least, corner[0]);
+                    most = Math.max(most, corner[0]);
+                }
+                float middle = (least + most) / 2.0F;
+                float edge = middle + (most - middle) * 0.78F;
+                double[] sum = new double[4];
+                for (int i = 0; i < count; i += 3) {
+                    place(piece, piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2], corner);
+                    if (corner[0] > edge) {
+                        for (int k = 0; k < 3; k++) {
+                            sum[k] += corner[k];
+                        }
+                        sum[3]++;
+                    }
+                }
+                grips = new float[] {middle, (float) (sum[0] / sum[3]) - middle, (float) (sum[1] / sum[3]), (float) (sum[2] / sum[3])};
+            }
+        }
+        return grips;
+    }
+
+    private boolean gripped;
+    @Nullable
+    private float[] grips;
+
     /** Which side of the car wheel {@code wheel} is on: -1 its left, 1 its right, or 0 in the middle. */
     private float side(int wheel) {
         return frame != null && (frame.isMotorcycle() || wheel >= 2 && frame.single) ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;

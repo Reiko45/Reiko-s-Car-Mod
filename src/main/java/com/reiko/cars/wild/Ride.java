@@ -55,6 +55,15 @@ public final class Ride {
             return;
         }
         lastSpeed = speed;
+        if (car.skimming().isSkimming()) {
+            // Skis up, chattering over the ripples.
+            double t = car.tickCount;
+            swing(0, 0.03 * Math.sin(t * 0.9) - 0.07, 0.3, 0.5);
+            swing(1, 5.0 + 1.2 * Math.sin(t * 0.7), 0.15, 0.7);
+            swing(2, Mth.wrapDegrees(car.getYRot() - car.yRotO) * 1.6 + 1.0 * Math.sin(t * 0.43), 0.12, 0.75);
+            inTheAir = false;
+            return;
+        }
         double up = car.getY() - car.yo;
         double[] under = car.crushing().under();
         int found = 0;

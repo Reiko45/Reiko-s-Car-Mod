@@ -9,6 +9,7 @@
     "VehicleFloatAccessor"
   ],
   "client": [
+    "client.HumanoidModelMixin",
     "client.LevelRendererMixin"
   ],
   "injectors": {

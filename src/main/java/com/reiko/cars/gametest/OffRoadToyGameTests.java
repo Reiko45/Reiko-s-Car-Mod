@@ -236,6 +236,7 @@ public final class OffRoadToyGameTests {
             CustomCar car = CustomCarGameTests.car(helper, type);
             car.setBuild(Examples.of(type));
             check(helper, car.hasPart(CarCondition.Part.GLASS) == car.build().has(PartSlot.WINDSHIELD) && !car.hasWipers(), type.id() + " has a screen, if anything, and nothing to wipe it");
+            check(helper, car.canTow(com.reiko.cars.trailer.TrailerType.SMALL_TRAILER_FRAME) == (type == CarType.UTILITY_QUAD_FRAME), type.id() + (car.hasTowBall() ? " can tow" : " can't tow"));
             switch (type) {
                 case BEACH_BUGGY_FRAME -> check(helper, car.seatCount() == 4, "four in a beach buggy: " + car.seatCount());
                 case UTILITY_QUAD_FRAME -> {

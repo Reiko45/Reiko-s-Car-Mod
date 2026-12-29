@@ -965,6 +965,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private List<float[]> hips;
     private Layout hipsFor;
 
+    /** Where the hips of whoever's in seat {@code index} are, in the layout's pixels, or null without a seat. */
+    @Nullable
+    public float[] hips(int index) {
+        List<float[]> seats = hips();
+        return index < 0 || index >= seats.size() ? null : seats.get(index);
+    }
+
     /** (A booth in the back has two benches, and one of them faces the other.) */
     @Override
     protected float seatTurn(Entity passenger) {
@@ -981,6 +988,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
      * less than nothing if that's their right arm.
      */
     public float elbowRoom(int index) {
+        if (frame().toy != null) {
+            return 1.0F; // (there they tuck it in instead: see RiderPose)
+        }
         List<float[]> seats = hips();
         float x = seats.isEmpty() ? 0.0F : seats.get(Mth.clamp(index, 0, seats.size() - 1))[0];
         // A player's drawn at 15/16 of the size they're made; their arms start 5 pixels out, and are 3 more across from there.

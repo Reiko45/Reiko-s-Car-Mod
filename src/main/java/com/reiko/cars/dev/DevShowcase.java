@@ -248,6 +248,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("together")) {
             DevShowcaseTogether.script();
+        } else if (MODE.startsWith("toys")) {
+            ToysShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("hotrods")) {
             DevShowcaseHotRods.script();
         } else if (MODE.startsWith("rigs")) {
@@ -2197,7 +2199,7 @@ public final class DevShowcase {
     }
 
     /** {@code truck} with the example trailer {@code example} hitched to it. */
-    private static com.reiko.cars.custom.CustomTrailer hitched(ServerLevel level, String example, CarEntity truck) {
+    static com.reiko.cars.custom.CustomTrailer hitched(ServerLevel level, String example, CarEntity truck) {
         TrailerType type = com.reiko.cars.custom.ExampleTrailers.get(example).type();
         net.minecraft.world.phys.Vec3 at = truck.hitchPoint(type).subtract(truck.forward().scale(type.couplerForward()));
         com.reiko.cars.custom.CustomTrailer trailer = trailer(level, example, at.x, at.z, truck.getYRot());
@@ -2206,7 +2208,7 @@ public final class DevShowcase {
     }
 
     /** {@code type}'s example car, all in {@code color}, with {@code more} on it in place of what it has of the same sort. */
-    private static com.reiko.cars.custom.Build with(CarType type, String more, int color) {
+    static com.reiko.cars.custom.Build with(CarType type, String more, int color) {
         return new Styled("", type, color, more).build();
     }
 

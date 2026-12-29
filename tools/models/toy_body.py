@@ -202,7 +202,7 @@ def wheel_buggy(m):
     """Three spokes and a ring of foam."""
     hub(m, ALU)
     m.ring("trim", (0, 0, 0), 2.7, 3.3, 0.32, 14, M.rubber, 1, "steering_wheel", "toywheel")
-    for a in (90, 210, 330):
+    for a in (0, 90, 270):
         with m.placed((0, a, 0)):
             m.box("trim", -0.45, -0.14, 0.6, 0.45, 0.1, 2.9, M.on(ALU, drilled(0.8, 0.2)), name="steering_spoke", share="toyspoke")
 
@@ -581,8 +581,12 @@ def tail_quad_utility(m, t):
     p = t.pan(t.s1)
     m.box("body", -4.6, p - 3.0, z - 0.7, 4.6, p + 0.4, z - 0.3, M.paint_edged, name="tail")
     m.box("body", -4.0, p, t.s1 - 0.6, 4.0, p + 0.4, z - 0.4, M.paint_edged, name="tail")
-    m.box("trim", -0.7, t.rr - 0.6, z - 3.0, 0.7, t.rr + 0.2, z + 0.6, IRON, name="hitch")
-    P.tube(m, "trim", (0, t.rr + 0.2, z + 0.2), (0, t.rr + 1.3, z + 0.2), 0.6, M.chrome, 8, "hitch_ball")
+    back = t.tail + 4.0  # (where the game has a trailer's coupler, and how high)
+    m.box("trim", -0.7, t.rr - 0.6, z - 3.0, 0.7, t.rr + 0.4, back - 0.6, IRON, name="hitch")
+    m.box("trim", -0.6, t.rr + 0.2, back - 1.6, 0.6, 8.2, back - 0.6, IRON, name="hitch_riser")
+    m.box("trim", -0.8, 7.7, back - 1.6, 0.8, 8.3, back + 0.8, IRON, name="hitch_tongue")
+    P.tube(m, "trim", (0, 8.3, back), (0, 8.9, back), 0.45, M.chrome, 8, "ball_neck")
+    P.tube(m, "trim", (0, 8.9, back), (0, 10.4, back), 0.85, M.chrome, 10, "hitch_ball")
     m.rod("trim", (0, t.rr, z - 1.0), (0, p - 2.6, z - 0.6), 0.4, IRON, "tail_bracket")
     hanger(m, t, "tail_quad_utility", 3.2)
 
@@ -760,6 +764,8 @@ def screen(high, glass, wrap=0.0, frame=None):
             if wrap and high > 0.7:  # and guards for your hands
                 x, y, z = s * 8.2, sy + 3.4, sz - 1.2
                 m.panel("trim", [(x - 1.9, y - 1.6, z), (x + 1.9, y - 1.6, z + 0.6), (x + 1.7, y + 2.6, z + 1.6), (x - 1.5, y + 2.6, z + 1.0)], glass, out=(0, 0.2, -1), name="hand_guard")
+                m.rod("trim", q(s * (w0 + o * 0.65), h * 0.3, 2.2), (x - s * 1.6, y + 0.2, z + 0.5), 0.26, BLACK, "hand_guard_bracket")
+                m.rod("trim", q(s * (w0 + o * 0.3), h * 0.12, 1.2), (x - s * 1.7, y - 1.4, z + 0.3), 0.26, BLACK, "hand_guard_bracket")
         if frame:
             m.rod("trim", q(-w1, h), q(w1, h), 0.24, frame, "screen_strip")
     return "toy:tall", f

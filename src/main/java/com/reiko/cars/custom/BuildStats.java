@@ -310,7 +310,7 @@ public final class BuildStats {
         this.storageRows = Mth.clamp((int) sums.rows, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
-        this.towBall = hauler || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
+        this.towBall = hauler || build.has(PartSlot.REAR_BODY, "tail_quad_utility") || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
         this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : hauler ? 0.35 : 0.0) + Math.min(0.3, helped / 1500.0), 0.0, 1.0);

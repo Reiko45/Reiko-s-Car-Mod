@@ -148,7 +148,7 @@ PARTS = {
     "panel_sled_sport": ("Sport Sled Panels", 3, "2 slime, 1 iron", dict(cool=.04, fits=SLED), "Slashed with vents."),
     "panel_sled_retro": ("Retro Sled Panels", 5, "3 iron, 1 white", dict(cool=.02, fits=SLED), "Louvers, and a stripe."),
     "tail_quad_sport": ("Sport Quad Tail", 2, "1 iron, 1 slime", dict(drag=-.02, fits=QUAD), "Kicked up, with a bar underneath to grab."),
-    "tail_quad_utility": ("Utility Quad Tail", 4, "3 iron", dict(carry=.05, fits=QUAD), "Low and square, with a hitch."),
+    "tail_quad_utility": ("Utility Quad Tail", 4, "3 iron", dict(carry=.05, fits=QUAD), "Low and square, with a tow ball for a trailer."),
     "tail_kart_race": ("Kart Rear Bumper", 3, "1 iron, 2 slime", dict(drag=-.03, armor=.05, fits=KART), "Plastic from one back wheel to the other."),
     "tail_kart_bar": ("Kart Rear Bar", 3, "2 iron", dict(armor=.04, fits=KART), "A hoop to push it home by."),
     "tail_buggy_cage": ("Engine Cage", 9, "5 iron", dict(armor=.08, fits=BUGGY), "Tube round the engine, for when it lands on that."),

@@ -33,9 +33,9 @@ public final class Lean {
     public void tick() {
         System.arraycopy(now, 0, was, 0, now.length);
         boolean ground = car.footing().isLow() && !car.isPassenger() && !car.isOnLift() && !car.isStored() && !car.floats() && !car.isInWater() && car.maxUpStep() <= 1.0F;
-        double sunk = car.isPassenger() ? 0.0 : car.footing().sunk();
+        double sunk = car.isPassenger() ? 0.0 : car.footing().sunk() - over();
         if (!ground) {
-            if (!leaning && sunk <= 0.0) {
+            if (!leaning && sunk == 0.0) {
                 return;
             }
             settle(UP, -sunk);
@@ -115,6 +115,11 @@ public final class Lean {
             now[UP] += (a + b) / 2.0;
             now[NOSE] = Mth.clamp(now[NOSE] + Math.toDegrees(Math.atan2(a - b, base)), -STEEPEST, STEEPEST);
         }
+    }
+
+    /** How far up a snowmobile is on the snow that's lying there, which the game would have it go through: the first layer of it's in nobody's way. */
+    private double over() {
+        return car.carType().isSled() && car.level().getBlockState(car.blockPosition()).is(com.reiko.cars.weather.RoadWeather.SNOW_COVER) ? 0.115 : 0.0;
     }
 
     /** (It isn't for how it drives: any will do.) */
