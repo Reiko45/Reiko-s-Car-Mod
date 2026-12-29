@@ -172,7 +172,7 @@ public final class PartText {
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         offRoad(out, part);
         if (part.stat("lift") != 0) {
-            out.add(Component.translatable(part.stat("lift") > 0 ? part.isBike() ? "part_stat.reikocars.lift_bike" : "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
+            out.add(Component.translatable(part.stat("lift") > 0 ? part.isToyOnly() ? "part_stat.reikocars.lift_toy" : part.isBike() ? "part_stat.reikocars.lift_bike" : "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
         }
         if (part.stat("long") > 0) {
             line(out, "long");
@@ -250,8 +250,32 @@ public final class PartText {
         if (part.stat("up") > 0) {
             line(out, "adjusts");
         }
+        if (part.stat("spare") > 0) {
+            line(out, "spare", (int) part.stat("spare"));
+        }
+        if (part.isToy()) {
+            line(out, "goes_on", toys(part));
+        }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** "quads and buggies": which off-road toys it goes on. */
+    private static Component toys(CustomPart part) {
+        List<Component> on = new ArrayList<>();
+        for (FrameKind.Toy toy : FrameKind.Toy.values()) {
+            if (part.stat("fits") == 0.0F || ((int) part.stat("fits") & 1 << toy.ordinal()) != 0) {
+                on.add(Component.translatable("custom.reikocars.toys." + toy.name().toLowerCase(Locale.ROOT)));
+            }
+        }
+        if (on.size() == FrameKind.Toy.values().length) {
+            return Component.translatable("custom.reikocars.toys.all");
+        }
+        Component all = on.getFirst();
+        for (int i = 1; i < on.size(); i++) {
+            all = Component.translatable(i == on.size() - 1 ? "custom.reikocars.toys.and" : "custom.reikocars.toys.comma", all, on.get(i));
+        }
+        return all;
     }
 
     /** What it does about the weather: see {@code com.reiko.cars.climate}. */
@@ -325,7 +349,10 @@ public final class PartText {
 
     /** What it does where there isn't a road: see {@code com.reiko.cars.offroad}. */
     private static void offRoad(List<Component> out, CustomPart part) {
-        if (part.kind() == PartKind.TIRE) {
+        if (part.stat("powder") > 0) {
+            line(out, "powder", Math.round(part.stat("powder") * 100));
+        }
+        if (part.kind() == PartKind.TIRE && !part.isSki()) {
             line(out, "mud", Math.round(part.stat("mud", 0.45F) * 100));
             line(out, "sand", Math.round(part.stat("sand", 0.5F) * 100));
         }

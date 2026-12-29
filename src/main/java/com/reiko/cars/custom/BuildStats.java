@@ -43,7 +43,7 @@ public final class BuildStats {
     }
 
     /** What it's all on. */
-    private final FrameKind frame;
+    public final FrameKind frame;
     /** What its engine makes, all the way up its revs. */
     public final EnginePower engine;
     /** Horsepower at the engine, and what gets to the wheels past the fuel pump, the transmission and the drivetrain. */
@@ -149,7 +149,7 @@ public final class BuildStats {
         boolean electric = fuel.isElectric();
         this.pack = electric ? PowerPack.of(build) : null;
         this.hybrid = HybridStats.of(build, electric);
-        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : electric ? pack.holds : tankPart.stat("tank") * fuel.bucketEnergy;
+        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : electric ? pack.holds : (tankPart.stat("tank") + stat(build, PartSlot.ROOF_EXTRA, "spare")) * fuel.bucketEnergy;
 
         // ---- power ----
         this.engine = new EnginePower(engine, build);
@@ -185,7 +185,12 @@ public final class BuildStats {
                 + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)
                 + (build.has(PartSlot.DOOR_FL) && build.has(PartSlot.DOOR_FR) ? 0.0 : 0.02);
         if (bike) { // most of it's the rider, sat out in the wind; a fairing's what helps
-            bluff = 0.5;
+            bluff = frame.toy == null ? 0.5 : switch (frame.toy) { // (four wheels out in it as well, or right down under it)
+                case QUAD -> 0.72;
+                case KART -> 0.48;
+                case BUGGY -> 0.8;
+                case SLED -> 0.58;
+            };
             open = 0.0;
         }
         double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
@@ -199,7 +204,7 @@ public final class BuildStats {
         double rough = sums.rough;
         for (PartSlot tire : PartSlot.TIRES) {
             CustomPart part = Tracks.underneath(build, tire.corner());
-            if (part != null && frame.has(tire)) {
+            if (part != null && frame.standsOn(tire.corner())) {
                 tireGrip += part.stat("grip", 1.0F) / frame.wheels;
                 wet += part.stat("wet") / frame.wheels;
                 snow += part.stat("snow") / frame.wheels;
@@ -210,7 +215,7 @@ public final class BuildStats {
         this.wet = wet;
         this.snow = snow;
         this.studs = studs;
-        // (A motorcycle's sprocket's geared one way or the other to begin with.)
+        // (A motorcycle's sprocket's, or a toy's, is geared one way or the other to begin with.)
         double gearing = Dial.GEARING.get(build) + stat(build, PartSlot.DIFFERENTIAL, "ratio");
         double front = Dial.FRONT_HEIGHT.get(build);
         double rear = Dial.REAR_HEIGHT.get(build);
@@ -249,7 +254,7 @@ public final class BuildStats {
         }
         this.spare = holds / Math.max(pull, 1.0E-4);
         Fitted box = build.get(PartSlot.TRANSMISSION);
-        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.has(slot) || Tracks.isHeldUp(build, slot.corner()));
+        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.standsOn(slot.corner()) || Tracks.isHeldUp(build, slot.corner()));
         this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
         this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
         this.punch = 1.0F + stat(build, PartSlot.PUMPS, "punch");
@@ -261,8 +266,8 @@ public final class BuildStats {
         this.quick = build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("quick") > 0.0F;
         double brakes = 0.0;
         for (int i = 0; i < 4; i++) {
-            // (On two wheels, it's the front one that stops you.)
-            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (bike ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
+            // (On two wheels, it's the front one that stops you. A kart's or a snowmobile's one brake does it all.)
+            brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (frame.toy == FrameKind.Toy.KART || frame.toy == FrameKind.Toy.SLED ? 0.85 : frame.isMotorcycle() ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
         }
         this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip);
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
@@ -299,7 +304,7 @@ public final class BuildStats {
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);
-        this.drivesFront = drive != null && !bike && (across || !drive.id().startsWith("drive_rear"));
+        this.drivesFront = drive != null && !frame.isMotorcycle() && (frame.toy != null ? drive.is("final_4x4") : across || !drive.id().startsWith("drive_rear"));
         this.drivesRear = drive != null && (across || !drive.is("drive_front"));
         this.crashShare = Math.max(0.35, 1.0 - sums.armor);
         this.storageRows = Mth.clamp((int) sums.rows, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
@@ -398,7 +403,7 @@ public final class BuildStats {
             Fitted fitted = build.get(slot);
             boolean needed = slot.core || switch (slot.kind) {
                 case RIM, TIRE -> !Tracks.covers(build, slot.corner());
-                case ROLLERS, TRACK -> Tracks.any(build);
+                case ROLLERS, TRACK -> frame.toy != null || Tracks.any(build); // (it's all a snowmobile has)
                 case BATTERY, PUMP, INTAKE -> !electric;
                 case IGNITION -> !electric && !diesel;
                 default -> false;

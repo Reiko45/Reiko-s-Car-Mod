@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.tuning.Upgrades;
 import com.reiko.cars.wild.Tracks;
 
@@ -75,7 +76,9 @@ public record Tread(double mud, double sand, double snow, double rock, double ru
             snow += track ? 1.2 : 0.45 + 2.0 * Math.max(0.0, on.stat("snow"));
             rock += track ? 0.5 : on.stat("rock");
             double radius = car.layout().hub(wheel)[1] / 16.0;
-            rubber += track ? 3.0 : patch(radius, on.stat("patch", 1.0F) * (car.carType().isBike() ? 0.6 : 1.0)) / 4.0;
+            rubber += (track ? 3.0 : patch(radius, on.stat("patch", 1.0F) * (car.carType().isBike() ? 0.6 : 1.0)) / 4.0) * (1.0 + on.stat("powder")); // (paddles hold it up)
+            CustomPart ski = car.carType().isSled() ? car.build().part(PartSlot.RIMS.get(wheel)) : null;
+            rubber += ski == null ? 0.0 : 0.5 + ski.stat("powder"); // (it stands on all of that, and not on its runner)
         }
         return found == 0 ? new Tread(0.1, 0.1, 0.1, 0.0, 1.0) : new Tread(mud / found, sand / found, snow / found, rock / found, rubber);
     }

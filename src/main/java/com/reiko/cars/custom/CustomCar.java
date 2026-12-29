@@ -484,8 +484,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                     switch (carType()) {
                         case HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> com.reiko.cars.advancement.CarAdvancements.award(builder, "built_rod");
                         default -> {
-                            if (carType().isBike()) {
-                                com.reiko.cars.advancement.CarAdvancements.award(builder, "built_bike");
+                            if (carType().isLittle()) {
+                                com.reiko.cars.advancement.CarAdvancements.award(builder, carType().isBike() ? "built_bike" : carType().isSled() ? "built_sled" : "built_toy");
                             }
                         }
                     }
@@ -1036,6 +1036,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 default -> "container.reikocars.saddlebags";
             };
         }
+        if (carType().isToy()) {
+            CustomPart rack = build().part(PartSlot.ROOF_EXTRA);
+            return switch (rack == null ? "" : rack.id()) {
+                case "carrier_box" -> "container.reikocars.cargo_box";
+                case "carrier_cooler" -> "container.reikocars.cooler";
+                default -> "container.reikocars.cargo_racks";
+            };
+        }
         CustomPart rear = build().part(PartSlot.REAR_BODY);
         return switch (rear == null ? "" : rear.id()) {
             case "rear_bed", "rear_flatbed" -> "container.reikocars.truck_bed";
@@ -1084,7 +1092,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected boolean engineBehind() {
-        return frame().rearEngine;
+        return frame().rearEngine || frame().turned || carType().isToy() && frame().toy == FrameKind.Toy.KART;
     }
 
     /** (A ball in a receiver sits further out than a hauler's own.) */
@@ -1371,7 +1379,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case SCHOOL_BUS_FRAME, COACH_FRAME -> 0.6F;
             case DAY_CAB_FRAME, LONG_NOSE_FRAME, CABOVER_FRAME -> 0.57F;
             case CHOPPER_FRAME, TOURER_FRAME -> 1.05F;
-            case MINI_BIKE_FRAME -> 1.7F;
+            case MINI_BIKE_FRAME, YARD_KART_FRAME -> 1.7F;
+            case KART_FRAME -> 1.9F;
+            case CROSSKART_FRAME, SLED_FRAME, MOUNTAIN_SLED_FRAME, QUAD_FRAME -> 1.4F;
+            case SANDRAIL_FRAME, BEACH_BUGGY_FRAME, UTILITY_QUAD_FRAME -> 1.2F;
             default -> carType().isBike() ? 1.3F : 1.0F;
         };
     }
@@ -1400,7 +1411,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean hasWipers() {
-        return !carType().isBike() && build().has(PartSlot.WINDSHIELD);
+        return !carType().isLittle() && build().has(PartSlot.WINDSHIELD);
     }
 
     @Override
@@ -1411,7 +1422,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** (Through where a door's missing, or open, or the top's down.) */
     @Override
     public float airy() {
-        if (openTop() || !build().has(PartSlot.ROOF)) {
+        if (openTop() || carType().isLittle() || !build().has(PartSlot.ROOF)) {
             return 1.0F;
         }
         float airy = 0.0F;
@@ -1426,7 +1437,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public com.reiko.cars.climate.ClimateUnit climateUnit() {
-        return carType().isBike() ? com.reiko.cars.climate.ClimateUnit.NONE : com.reiko.cars.climate.ClimateUnit.of(build());
+        return carType().isLittle() ? com.reiko.cars.climate.ClimateUnit.NONE : com.reiko.cars.climate.ClimateUnit.of(build());
     }
 
     @Override
@@ -2159,9 +2170,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return !kind.isTractor() && !kind.isMachine() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 5.3F;
         }
         if (hasGear("lifts")) {
-            return !kind.isBike() && !kind.isMachine(); // (there's nothing with a front axle that's too much for it)
+            return !kind.isBike() && !kind.isSled() && !kind.isMachine(); // (there's nothing with a front axle that's too much for it)
         }
-        return !kind.isBike() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
+        return !kind.isBike() && !kind.isSled() && !kind.isTractor() && !kind.isMachine() && !kind.isTowTruck() && !kind.runsRoutes() && !kind.isHeavyFrame() && kind.length <= 6.0F && car.mass() <= mass() * 1.5;
     }
 
     /** Whether it has a deck of its own that a car's winched up onto. */
@@ -2875,6 +2886,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         List<PartSlot> hit = carType().isBike() ? ahead > 0.6 ? List.of(PartSlot.FENDERS, PartSlot.HEADLIGHTS, PartSlot.FRONT_END, PartSlot.RADIATOR)
                 : ahead < -0.6 ? List.of(PartSlot.TAILLIGHTS, PartSlot.REAR_BODY, PartSlot.SPOILER, PartSlot.ROOF_EXTRA)
                 : List.of(PartSlot.MIRRORS, PartSlot.PEGS, PartSlot.SKIRTS, PartSlot.EXHAUST)
+                : carType().isToy() ? ahead > 0.6 ? List.of(PartSlot.ROLL_CAGE, PartSlot.FRONT_END, PartSlot.HEADLIGHTS, PartSlot.WINDSHIELD, PartSlot.FENDERS)
+                        : ahead < -0.6 ? List.of(PartSlot.TAILLIGHTS, PartSlot.REAR_BODY, PartSlot.SPOILER, PartSlot.ROOF_EXTRA, PartSlot.EXHAUST)
+                        : List.of(PartSlot.MIRRORS, PartSlot.PEGS, PartSlot.SKIRTS, PartSlot.FENDERS)
                 : ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
                 : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST_TIPS,
                         PartSlot.EXHAUST)
@@ -2946,7 +2960,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (isBoosting()) {
             spit(ParticleTypes.SOUL_FIRE_FLAME, 0.12);
         }
-        if (carType().isBike()) {
+        if (carType().isBike() || carType().isToy() && frame().toy != FrameKind.Toy.KART) {
             lift();
         }
         backfire();
@@ -2958,13 +2972,20 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         gaining += (pace - gainedFrom - gaining) * 0.35;
         gainedFrom = pace;
         double takes = 0.0145 * (frame().rearAxle - layout().hub(0)[2]) / 24.0;
-        float target = isVehicle() && pace > 0.05 ? (float) Mth.clamp((gaining - takes) * 2400.0, 0.0, 27.0) : 0.0F;
+        // (Four wheels don't go over as far as two: and a snowmobile only takes the weight off its skis.)
+        double most = frame().toy == null ? 27.0 : switch (frame().toy) {
+            case QUAD -> 21.0;
+            case KART -> 0.0;
+            case BUGGY -> 11.0;
+            case SLED -> 9.0;
+        };
+        float target = isVehicle() && pace > 0.05 && onGround() | frame().toy == null ? (float) Mth.clamp((gaining - takes) * 2400.0, 0.0, most) : 0.0F;
         wheelieBefore = wheelie;
         wheelie += (target - wheelie) * (target > wheelie ? 0.22F : 0.14F);
         if (target == 0.0F && wheelie < 0.05F) {
             wheelie = 0.0F;
         }
-        if (wheelie > WHEELIE && !toldOfWheelie && isControlledByLocalInstance()) {
+        if (wheelie > WHEELIE && carType().isBike() && !toldOfWheelie && isControlledByLocalInstance()) {
             toldOfWheelie = true; // (only a client can see how smoothly it's going)
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.CarActionPayload(com.reiko.cars.network.CarActionPayload.WHEELIE));
         }

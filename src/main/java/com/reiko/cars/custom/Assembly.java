@@ -48,7 +48,8 @@ public final class Assembly {
             return Component.translatable("custom.reikocars.weld.no_parts");
         }
         if (part.isBike() != frame.bike) {
-            return Component.translatable(frame.bike ? "custom.reikocars.for_cars" : "custom.reikocars.for_bikes", part.displayName());
+            return Component.translatable(frame.toy != null ? "custom.reikocars.not_for_toys" : frame.bike ? "custom.reikocars.for_cars" : part.isToyOnly() ? "custom.reikocars.for_toys"
+                    : "custom.reikocars.for_bikes", part.displayName());
         }
         if (!frame.takes(slot, part)) {
             if (frame.unfit(part) != null) {
@@ -117,6 +118,9 @@ public final class Assembly {
                 }
             }
             case ROOF -> {
+                if (frame.toy != null) {
+                    break; // (it's on the cage, and there's nothing to get in its way)
+                }
                 if (build.part(PartSlot.WINDSHIELD).isLowWindshield() && !part.isOpenRoof()) {
                     return Component.translatable("custom.reikocars.low_windshield");
                 }
@@ -390,7 +394,7 @@ public final class Assembly {
         }) {
             return PartSlot.FRONT_END;
         }
-        for (PartSlot way : slot.blockedBy()) {
+        for (PartSlot way : frame.blockedBy(slot)) {
             if (build.has(way) && !(way == PartSlot.HOOD && (frame.rearEngine || build.has(PartSlot.HOOD, "hood_cutout")))) {
                 return way;
             }

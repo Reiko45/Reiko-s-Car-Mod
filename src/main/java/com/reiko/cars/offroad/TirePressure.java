@@ -33,7 +33,7 @@ public final class TirePressure {
         if (type == CarType.FARM_TRACTOR || type == CarType.MONSTER_FRAME) {
             return 20;
         }
-        return type.isBike() ? 30 : type.isMachine() || type.isPaver() ? 60 : car.mass() > 4_500.0 ? 90 : 32;
+        return type.isToy() ? type == CarType.KART_FRAME || type == CarType.YARD_KART_FRAME ? 14 : 8 : type.isBike() ? 30 : type.isMachine() || type.isPaver() ? 60 : car.mass() > 4_500.0 ? 90 : 32;
     }
 
     public static int psi(CarEntity car) {

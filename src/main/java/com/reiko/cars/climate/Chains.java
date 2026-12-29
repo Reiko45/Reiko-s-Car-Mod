@@ -38,9 +38,9 @@ public final class Chains {
     private Chains() {
     }
 
-    /** Whether {@code car} has tires to put them round. (A motorcycle's hasn't room for any.) */
+    /** Whether {@code car} has tires to put them round. (A motorcycle's hasn't room for any, nor has an off-road toy's.) */
     public static boolean fits(CarEntity car) {
-        return car.isOnTires() && !car.carType().isBike();
+        return car.isOnTires() && !car.carType().isLittle();
     }
 
     public static int pack(int front, int back) {

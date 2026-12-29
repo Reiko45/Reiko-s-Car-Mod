@@ -257,6 +257,24 @@ public enum PartSlot {
         };
     }
 
+    /** The same on an off-road toy: from the arms to the wheels, and from the engine back to whatever it turns. */
+    List<PartSlot> toyNeeds(FrameKind.Toy toy) {
+        return switch (this) {
+            case STEERING -> List.of(FRONT_SUSPENSION);
+            case STEERING_WHEEL, DASHBOARD -> List.of(STEERING);
+            case DRIVETRAIN -> List.of(TRANSMISSION, toy == FrameKind.Toy.SLED ? ROLLERS_LEFT : REAR_SUSPENSION);
+            case DIFFERENTIAL -> List.of(DRIVETRAIN);
+            case BRAKES_RL -> List.of(toy == FrameKind.Toy.SLED ? DRIVETRAIN : REAR_SUSPENSION); // (a sled's is on the end of a shaft)
+            case FENDERS -> toy == FrameKind.Toy.BUGGY ? List.of(FRONT_SUSPENSION, REAR_SUSPENSION) : List.of();
+            case HEADLIGHTS -> List.of(FRONT_END);
+            case WINDSHIELD -> toy.isAstride() ? List.of(FRONT_END) : List.of(); // (a buggy has its cage to hold one)
+            case MIRRORS -> toy.isAstride() ? List.of(STEERING_WHEEL) : List.of();
+            case TAILLIGHTS -> List.of(REAR_BODY);
+            case ROOF, SPOILER, ROOF_EXTRA, ROLLERS_LEFT -> List.of();
+            default -> needs();
+        };
+    }
+
     /** What must be on the car before this can be. (On a frame, {@link FrameKind#needs} is what to ask: a motorcycle's go together differently.) */
     public List<PartSlot> needs() {
         return switch (this) {

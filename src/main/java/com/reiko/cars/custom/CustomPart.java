@@ -40,14 +40,29 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return id.equals(other);
     }
 
-    /** Made for a motorcycle: it goes on nothing else, and nothing else goes on one. */
+    /** Made for a motorcycle, or for something built of parts that size: it goes on nothing else, and nothing else goes on one. */
     public boolean isBike() {
         return stat("bike") > 0.0F;
     }
 
-    /** What holds a motorcycle's front wheel, rather than its back one. */
+    /** Whether it goes on an off-road toy; most of a motorcycle's engine room does, on both. */
+    public boolean isToy() {
+        return stat("toy") > 0.0F;
+    }
+
+    /** Whether it goes on those and nothing else. */
+    public boolean isToyOnly() {
+        return stat("toy") == 1.0F;
+    }
+
+    /** What holds the front wheels of something that size (a fork, or a pair of arms), rather than its back ones. */
     public boolean isFork() {
-        return id.startsWith("fork_");
+        return id.startsWith("fork_") || id.startsWith("arms_");
+    }
+
+    /** What a snowmobile's front end slides on: it steers, and doesn't roll. */
+    public boolean isSki() {
+        return id.startsWith("ski_") || id.startsWith("runner_");
     }
 
     /** A fairing that's bolted to the frame, and stays where it is when the bars turn. */
@@ -63,7 +78,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
     public Component kindName() {
         return isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
-                : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isBike() ? kind.bikeName() : kind.displayName();
+                : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : kind.displayName();
     }
 
     /** A battery pack, which goes where the fuel tank would. */
@@ -102,8 +117,18 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
                 || isPack() || isSingleSpeed() || stat("fuel") == 2.0F || stat("assist") > 0.0F || stat("solar") > 0.0F;
     }
 
+    /** Which of the off-road toys' pages it's on, if it goes on one. */
+    public PartKind.Group toyGroup() {
+        return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS ? PartKind.Group.TOY_BODY
+                : kind.group == PartKind.Group.WHEELS || kind.group == PartKind.Group.WILD || kind == PartKind.SUSPENSION || kind == PartKind.STEERING || kind == PartKind.BRAKE ? PartKind.Group.TOY_WHEELS
+                : PartKind.Group.TOY;
+    }
+
     /** Which page of the Parts Bench it's on. */
     public PartKind.Group group() {
+        if (isToyOnly()) {
+            return toyGroup();
+        }
         if (isBike()) {
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
         }

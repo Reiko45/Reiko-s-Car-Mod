@@ -211,7 +211,27 @@ public enum CarType {
     ADVENTURE_FRAME(1.1f, 1.6f, 2.4f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 4.4f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
             seat(0, 6), seat(0, 12)),
     MINI_BIKE_FRAME(0.9f, 1.2f, 1.55f, 6, 0.90f, 0.012f, 0.040f, 0.10f, 5.6f, 6, 144, 0xA7ABB0, 12, false, 0, 2, GASOLINE, noFifthWheel(),
-            seat(0, 5));
+            seat(0, 5)),
+
+    // And for off-road toys: quads, go-karts, buggies and snowmobiles (whose third wheel is their track).
+    QUAD_FRAME(1.2f, 1.45f, 1.9f, 5, 0.90f, 0.012f, 0.040f, 0.12f, 5.4f, 6, 144, 0xA7ABB0, 13, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(0, 4)),
+    UTILITY_QUAD_FRAME(1.3f, 1.55f, 2.2f, 5, 0.90f, 0.012f, 0.040f, 0.12f, 4.6f, 6, 144, 0xA7ABB0, 15, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(0, 5), seat(0, 12)),
+    KART_FRAME(1.15f, 1.15f, 1.85f, 3, 0.90f, 0.012f, 0.040f, 0.08f, 6.8f, 6, 144, 0xA7ABB0, 2, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(2, 0)),
+    YARD_KART_FRAME(1.1f, 1.25f, 1.95f, 3, 0.90f, 0.012f, 0.040f, 0.08f, 5.8f, 6, 144, 0xA7ABB0, 4, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(0, -2)),
+    CROSSKART_FRAME(1.4f, 1.85f, 2.55f, 5, 0.90f, 0.012f, 0.040f, 0.15f, 5.0f, 6, 144, 0xA7ABB0, 5, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(4, -2), seat(-4, -2)),
+    SANDRAIL_FRAME(1.5f, 1.9f, 3.65f, 6, 0.90f, 0.012f, 0.040f, 0.15f, 4.2f, 6, 144, 0xA7ABB0, 6, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(4, -1), seat(-4, -1)),
+    BEACH_BUGGY_FRAME(1.5f, 1.85f, 3.1f, 6, 0.90f, 0.012f, 0.040f, 0.18f, 4.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(5, -1), seat(-5, -1), seat(3, 8), seat(-3, 8)),
+    SLED_FRAME(1.2f, 1.5f, 2.45f, 7, 0.90f, 0.012f, 0.040f, 0.08f, 4.4f, 6, 144, 0xA7ABB0, 12, false, 0, 3, GASOLINE, noFifthWheel(),
+            seat(0, 5), seat(0, 11)),
+    MOUNTAIN_SLED_FRAME(1.1f, 1.55f, 2.7f, 7, 0.90f, 0.012f, 0.040f, 0.08f, 4.1f, 6, 144, 0xA7ABB0, 13, false, 0, 3, GASOLINE, noFifthWheel(),
+            seat(0, 4));
 
     /** Every finished vehicle, in order: all but the frames for building your own. */
     public static final CarType[] PRESETS = java.util.Arrays.stream(values()).filter(type -> !type.isCustom()).toArray(CarType[]::new);
@@ -363,12 +383,27 @@ public enum CarType {
 
     /** Whether its riders sit in the open, so people nearby hear its radio better: the convertible, the tractor, the bikes. */
     public boolean openTop() {
-        return this == CONVERTIBLE || this == FARM_TRACTOR || isBike();
+        return this == CONVERTIBLE || this == FARM_TRACTOR || isBike() || isToy();
     }
 
     /** A motorcycle: two wheels, leans into turns. */
     public boolean isBike() {
         return wheels == 2;
+    }
+
+    /** A frame for a quad, a go-kart, a buggy or a snowmobile: it's built of parts the size of a motorcycle's, and drives like a very small car. */
+    public boolean isToy() {
+        return ordinal() >= QUAD_FRAME.ordinal() && ordinal() <= MOUNTAIN_SLED_FRAME.ordinal();
+    }
+
+    /** A snowmobile: skis in front, and one track behind. */
+    public boolean isSled() {
+        return this == SLED_FRAME || this == MOUNTAIN_SLED_FRAME;
+    }
+
+    /** What's too small for the things a car has room for: a motorcycle, or an off-road toy. */
+    public boolean isLittle() {
+        return isBike() || isToy();
     }
 
     /** What its storage is called: a pickup's truck bed, the cruiser's saddlebags, the minivan's trunk... */
@@ -409,7 +444,7 @@ public enum CarType {
         if (!truck.isTowTruck() || isTowTruck() || isTractor() || isMachine() || this == CITY_BUS || length > 4.8f) {
             return false;
         }
-        return truck == FLATBED || !isBike();
+        return truck == FLATBED || !isBike() && !isSled();
     }
 
     /** Whether it takes fares from its passengers: a bus (a flat fare) and the taxi (a meter). */

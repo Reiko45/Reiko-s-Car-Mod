@@ -63,7 +63,7 @@ public final class DriverControls {
         public boolean isActive() {
             Minecraft minecraft = Minecraft.getInstance();
             return minecraft.screen == null && minecraft.player != null
-                    && (minecraft.player.getVehicle() instanceof CustomCar car ? !car.carType().isBike() : HandTools.opens(minecraft) != null);
+                    && (minecraft.player.getVehicle() instanceof CustomCar car ? !car.carType().isLittle() : HandTools.opens(minecraft) != null);
         }
 
         @Override

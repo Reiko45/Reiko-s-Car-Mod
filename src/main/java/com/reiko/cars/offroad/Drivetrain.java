@@ -91,6 +91,13 @@ public record Drivetrain(Diff front, Diff rear, double low) {
         if (stats.wild.tracked) {
             return new Drivetrain(Diff.WELDED, Diff.WELDED, 1.0);
         }
+        if (stats.frame.toy != null) {
+            // Most have one solid axle, that a chain turns; only what has an arm for each back wheel has anything between them.
+            CustomPart arms = build.part(PartSlot.REAR_SUSPENSION);
+            boolean solid = arms == null || arms.id().startsWith("swing_quad") || arms.id().startsWith("swing_live");
+            CustomPart shafts = build.part(PartSlot.DRIVETRAIN);
+            return new Drivetrain(stats.drives(0) ? Diff.LIMITED : Diff.NONE, solid ? Diff.WELDED : Diff.LIMITED, shafts == null ? 1.0 : Math.max(1.0, shafts.stat("low")));
+        }
         CustomPart diff = build.part(PartSlot.DIFFERENTIAL);
         Diff in = diff == null ? Diff.OPEN : switch ((int) diff.stat("slip")) {
             case 1 -> Diff.LIMITED;

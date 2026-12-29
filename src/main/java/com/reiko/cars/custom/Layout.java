@@ -16,6 +16,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>On a motorcycle, everything's in the middle, and the fork leans back: a longer one puts the front wheel further out, and the
  * steering head up. What's on the fork turns with the bars, about the line the frame's neck is on.
  *
+ * <p>An off-road toy is built of parts like a motorcycle's, and stands like a car: its arms are drawn where they go on it as it comes, and
+ * are stretched from its frame to its wheels when it stands higher.
+ *
  * <p>Or, with no frame, where everything is in an engine on its stand: about the middle of its crank, its sump at 0.
  */
 public final class Layout {
@@ -208,7 +211,7 @@ public final class Layout {
         this.covered = build.isCovered();
         this.livedIn = Room.isLivedIn(build);
         float fork = lift(build, PartSlot.FRONT_SUSPENSION);
-        if (frame.bike) {
+        if (frame.isMotorcycle()) {
             fork += build.has(PartSlot.FRONT_SUSPENSION) ? build.part(PartSlot.FRONT_SUSPENSION).stat("long") : 0.0F;
             this.frontAxle = this.rearAxle = 0.0F;
             this.frontBody = fork * (float) Math.cos(Math.toRadians(frame.rake));
@@ -243,7 +246,7 @@ public final class Layout {
             pieces.addAll(frame.bodywork.join(null, null, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
-                pieces.add(piece(null, null, frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
+                pieces.add(piece(null, null, frame.toy != null ? "toy_frame" : frame.bike ? "bike_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
             }
         }
         for (PartSlot slot : build.slots()) {
@@ -360,6 +363,10 @@ public final class Layout {
         }
         if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK) {
             return joined(slot, fitted);
+        }
+        if (frame.toy != null) {
+            onToy(out, slot, part, fitted);
+            return out;
         }
         if (frame.bike) {
             onBike(out, slot, part, fitted);
@@ -510,29 +517,7 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
                 }
             }
-            case ROLLERS -> {
-                int side = Tracks.side(slot);
-                Tracks.Loop loop = Tracks.loop(frame, part);
-                if (loop != null) {
-                    Place place = frame.places(slot.id()).getFirst();
-                    Piece beams = onTrack(slot, fitted, part.id(), place, side, 0.0F);
-                    out.add(halves == null ? beams : frame.bodywork.reach(beams, loop));
-                    for (Tracks.Wheel wheel : loop.wheels) {
-                        out.add(onTrack(slot, fitted, part.id() + "_wheel", new Place(wheel.role() + "_" + loop.size, side == 0 ? -loop.x : loop.x, wheel.y(), wheel.z(),
-                                side == 1, false), side, wheel.radius()));
-                    }
-                }
-            }
-            case TRACK -> {
-                int side = Tracks.side(slot);
-                Tracks.Loop loop = Tracks.loop(frame, build, side);
-                if (loop != null) {
-                    for (int i = 0; i < loop.links; i++) {
-                        Tracks.Link at = loop.at(i * loop.length / loop.links);
-                        out.add(onTrack(slot, fitted, part.id(), new Place(loop.size, side == 0 ? -loop.x : loop.x, at.y(), at.z(), false, false, at.tilt()), side, 0.0F));
-                    }
-                }
-            }
+            case ROLLERS, TRACK -> onTracks(out, slot, part, fitted);
             case WATER_DRIVE -> {
                 String where = part.is("waterdrive_twin") ? "twin_drive" : part.is("waterdrive_paddle") ? "paddle_drive" : slot.id();
                 all(out, slot, fitted, part.id(), where, Rides.BODY);
@@ -654,6 +639,30 @@ public final class Layout {
         return rear == null || rear.stat("lamps") <= 0.0F ? 0.0F : rear.stat("lamps") + 4.0F - frame.deck;
     }
 
+    private void onTracks(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
+        int side = Tracks.side(slot);
+        if (part.kind() == PartKind.ROLLERS) {
+            Tracks.Loop loop = Tracks.loop(frame, part);
+            if (loop != null) {
+                Place place = frame.places(slot.id()).getFirst();
+                Piece beams = onTrack(slot, fitted, part.id(), place, side, 0.0F);
+                out.add(halves == null ? beams : frame.bodywork.reach(beams, loop));
+                for (Tracks.Wheel wheel : loop.wheels) {
+                    out.add(onTrack(slot, fitted, part.id() + "_wheel", new Place(wheel.role() + "_" + loop.size, side == 0 ? -loop.x : loop.x, wheel.y(), wheel.z(),
+                            side == 1, false), side, wheel.radius()));
+                }
+            }
+        } else {
+            Tracks.Loop loop = Tracks.loop(frame, build, side);
+            if (loop != null) {
+                for (int i = 0; i < loop.links; i++) {
+                    Tracks.Link at = loop.at(i * loop.length / loop.links);
+                    out.add(onTrack(slot, fitted, part.id(), new Place(loop.size, side == 0 ? -loop.x : loop.x, at.y(), at.z(), false, false, at.tilt()), side, 0.0F));
+                }
+            }
+        }
+    }
+
     private static Piece onTrack(PartSlot slot, Fitted fitted, String part, Place place, int side, float turns) {
         return new Piece(slot, slot, fitted, PartMesh.of(part, place.model()), place.x(), place.y(), place.z(), place, Rides.GROUND, -1, false, side, turns);
     }
@@ -730,10 +739,93 @@ public final class Layout {
         }
     }
 
+    /** And on an off-road toy, most of whose parts are drawn where they go on each frame. (The same sums as {@code pieces} in toy_bits.py.) */
+    private void onToy(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
+        CustomPart engine = part.kind() == PartKind.ENGINE ? part : build.part(PartSlot.ENGINE);
+        boolean sled = frame.toy == FrameKind.Toy.SLED;
+        switch (part.kind()) {
+            case ENGINE -> onBikeEngine(out, slot, fitted, engine, "one");
+            case INTAKE, BOOST, IGNITION, ALTERNATOR -> {
+                if (engine != null) {
+                    onBikeEngine(out, slot, fitted, engine, engine.id());
+                }
+            }
+            case EXHAUST -> {
+                for (Place place : frame.places(slot.id())) {
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, longer()));
+                }
+                if (engine != null && engine.stat("fuel") != 2.0F) {
+                    onBikeEngine(out, slot, fitted, "toy_headers", engine, engine.id() + (frame.turned ? "_out" : "")); // up to its ports
+                }
+            }
+            case TAILLIGHTS -> {
+                if (build.has(PartSlot.REAR_BODY)) {
+                    all(out, slot, fitted, part.id(), "taillights_" + build.part(PartSlot.REAR_BODY).id(), Rides.BODY);
+                }
+            }
+            case MIRRORS -> {
+                if (!frame.toy.isAstride()) {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                } else if (build.has(PartSlot.STEERING_WHEEL)) {
+                    all(out, slot, fitted, part.id(), (part.is("mirror_bike_bar_end") ? "mirrors_end_" : "mirrors_") + build.part(PartSlot.STEERING_WHEEL).id(), Rides.FORK);
+                }
+            }
+            case HEADLIGHTS -> all(out, slot, fitted, part.id(), part.is("lamp_bar") ? "headlights_bar" : slot.id(), Rides.BODY);
+            case STEERING_WHEEL -> all(out, slot, fitted, part.id(), slot.id(), Rides.FORK);
+            case DASHBOARD -> all(out, slot, fitted, part.id(), slot.id(), frame.toy.isAstride() ? Rides.FORK : Rides.BODY);
+            case STEERING -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
+            case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : part.id().startsWith("swing_quad") ? Rides.SWINGARM : Rides.REAR_AXLE);
+            case DRIVETRAIN -> all(out, slot, fitted, part.id(), slot.id(), Rides.CHAIN);
+            case DIFFERENTIAL -> all(out, slot, fitted, part.id(), slot.id(), frame.toy == FrameKind.Toy.QUAD || frame.toy == FrameKind.Toy.KART ? Rides.REAR_AXLE : Rides.BODY);
+            // (A snowmobile's is on the end of the shaft that turns its track; and its skis only steer.)
+            case BRAKE, RIM, TIRE -> {
+                for (Place place : frame.places(slot.id())) {
+                    boolean shaft = sled && part.kind() == PartKind.BRAKE;
+                    out.add(new Piece(slot, slot, fitted, PartMesh.of(part.id(), place.model()), place.x(), place.y(), place.z(), place,
+                            shaft ? Rides.BODY : slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, shaft ? -1 : slot.corner(), !sled && part.kind() != PartKind.BRAKE));
+                }
+            }
+            case ROLLERS, TRACK -> onTracks(out, slot, part, fitted);
+            default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+        }
+    }
+
+    /** How much further back an exhaust is behind an engine that's turned about, for how long that is. */
+    private float longer() {
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        return frame.toy == null || !frame.turned || engine == null ? 0.0F : 2.0F * (FrameKind.engine(engine).half() - PIPED);
+    }
+
+    /** Half how long the engine is that those exhausts are drawn behind. */
+    private static final float PIPED = 2.4F;
+
+    /**
+     * On an off-road toy: how much of what its frame does the point {@code at} of {@code piece}, between that and its wheels, does with it: all
+     * of it at the inner end of an arm and at the top of a spring, and none at a wheel. ({@code at} is where it is on one that isn't raised.)
+     */
+    public float share(Piece piece, float[] at) {
+        boolean front = piece.slot == PartSlot.FRONT_SUSPENSION || piece.slot == PartSlot.STEERING || piece.rides == Rides.CHAIN && at[2] < frame.frontAxle + 3.0F;
+        if (piece.slot == PartSlot.DIFFERENTIAL || frame.toy == FrameKind.Toy.KART && piece.slot != PartSlot.STEERING && piece.rides != Rides.CHAIN) {
+            return 0.0F; // (a solid axle and what's on it, and a kart, which has nothing to give)
+        }
+        if (piece.rides == Rides.CHAIN && !front) {
+            return frame.toy == FrameKind.Toy.QUAD || frame.toy == FrameKind.Toy.KART ? along(at[2]) : 1.0F;
+        }
+        float hub = front ? frame.frontWheel : frame.rearWheel;
+        float up = piece.slot.kind != PartKind.SUSPENSION ? 0.0F : (at[1] - hub - 2.0F) / Math.max(1.0F, piece.y + piece.mesh.max[1] - hub - 2.5F);
+        float in = piece.rides == Rides.SWINGARM ? along(at[2]) : ((front ? frame.track : frame.rearTrack) - 2.6F - Math.abs(at[0])) / Math.max(1.0F, (front ? frame.track : frame.rearTrack) - 2.6F - Math.min(frame.rail, 3.4F));
+        return Math.clamp(Math.max(in, up), 0.0F, 1.0F);
+    }
+
     /** What's on a motorcycle's engine is made about its middle, and the engines all have their back in the same place, at the gearbox. */
     private void onBikeEngine(List<Piece> out, PartSlot slot, Fitted fitted, CustomPart engine, String model) {
+        onBikeEngine(out, slot, fitted, fitted.part().id(), engine, model);
+    }
+
+    private void onBikeEngine(List<Piece> out, PartSlot slot, Fitted fitted, String part, CustomPart engine, String model) {
         Place at = frame.places("engine").getFirst();
-        out.add(new Piece(slot, slot, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z() - FrameKind.engine(engine).half(), at, Rides.BODY, -1, false));
+        float half = FrameKind.engine(engine).half();
+        out.add(new Piece(slot, slot, fitted, PartMesh.of(part, model), at.x(), at.y(), at.z() + (at.turned() ? half : -half), at, Rides.BODY, -1, false));
     }
 
     /** {@code fitted}, at {@code in} in {@code engine} (or in any, if that's null). */
@@ -845,7 +937,8 @@ public final class Layout {
             float[] at = new float[3];
             float most = 0.0F;
             for (Piece piece : pieces) {
-                for (int corner = 0; piece.slot != PartSlot.GRAPHICS && corner < piece.mesh.faces * 4; corner++) {
+                boolean bends = piece.slot == PartSlot.GRAPHICS || piece.slot == PartSlot.SPOILER && piece.fitted.part().id().startsWith("whip_");
+                for (int corner = 0; !bends && corner < piece.mesh.faces * 4; corner++) {
                     if (!hides(piece, corner / 4)) {
                         corner(piece, corner / 4, corner % 4, at);
                         most = Math.max(most, at[1]);
@@ -890,6 +983,15 @@ public final class Layout {
         out[0] = piece.x + x * piece.flipX;
         out[1] = piece.y + y * piece.tiltCos - z * piece.tiltSin;
         out[2] = piece.z + y * piece.tiltSin + z * piece.tiltCos;
+        if (frame != null && frame.toy != null) {
+            out[1] += switch (piece.rides) {
+                case BODY -> rise(out[2]);
+                case FORK -> rise(frame.cowl);
+                case FRONT_AXLE, REAR_AXLE, SWINGARM, CHAIN -> piece.wheel >= 0 ? 0.0F : rise(out[2]) * share(piece, out);
+                case GROUND, STAND -> 0.0F;
+            };
+            return;
+        }
         out[1] += switch (piece.rides) {
             case BODY -> rise(out[2]);
             case FRONT_AXLE -> frontAxle;
@@ -908,12 +1010,16 @@ public final class Layout {
 
     /** How near {@code z} is to the swingarm's pivot, 1, from the back wheel's axle, 0. */
     private float along(float z) {
-        return Math.clamp((frame.rearAxle - z) / (frame.rearAxle - frame.pivot[1]), 0.0F, 1.0F);
+        float pivot = frame.pivot[1] + (frame.toy == FrameKind.Toy.QUAD ? HINGED : 0.0F);
+        return Math.clamp((frame.rearAxle - z) / (frame.rearAxle - pivot), 0.0F, 1.0F);
     }
 
-    /** What a motorcycle's bars turn about, on the line of the fork: its height and how far back it is. */
+    /** How far behind the front of its gearbox a quad's swingarm is hinged. */
+    private static final float HINGED = 4.0F;
+
+    /** What a motorcycle's bars turn about, on the line of the fork, or a toy's on its column: its height, how far back it is, and how far to the right. */
     public float[] neck() {
-        return new float[] {frame.neck[0] + frontBody, frame.neck[1]};
+        return new float[] {frame.neck[0] + (frame.toy != null ? rise(frame.cowl) : frontBody), frame.neck[1], frame.toy != null ? frame.neck[2] : 0.0F};
     }
 
     /** Where an engine stands on it: x, y, z, and 1 if its front's to the back of the car; or null if it has no such place. */
@@ -939,7 +1045,7 @@ public final class Layout {
         if (frame == null) {
             return 0.0F;
         }
-        float front = frame.bike ? frame.cowl : frame.frontAxle; // (that's where a motorcycle's fork holds it up)
+        float front = frame.isMotorcycle() ? frame.cowl : frame.frontAxle; // (that's where a motorcycle's fork holds it up)
         return frontBody + (rearBody - frontBody) * (z - front) / (frame.rearAxle - front);
     }
 
@@ -976,7 +1082,7 @@ public final class Layout {
 
     /** Which side of the car wheel {@code wheel} is on: -1 its left, 1 its right, or 0 in the middle. */
     private float side(int wheel) {
-        return frame != null && (frame.bike || wheel >= 2 && frame.single) ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
+        return frame != null && (frame.isMotorcycle() || wheel >= 2 && frame.single) ? 0.0F : wheel % 2 == 0 ? -1.0F : 1.0F;
     }
 
     /** Wheel {@code wheel}'s hub: x, y, z. */
@@ -984,7 +1090,7 @@ public final class Layout {
         if (trailer != null) {
             return new float[] {side(wheel) * trailer.track, trailer.wheel, trailer.axles[Math.min(wheel / 2, trailer.axles.length - 1)]};
         }
-        Tracks.Loop loop = frame.bike || !Tracks.covers(build, wheel) ? null : Tracks.loop(frame, build, wheel % 2);
+        Tracks.Loop loop = frame.isMotorcycle() || !Tracks.covers(build, wheel) ? null : Tracks.loop(frame, build, wheel % 2);
         if (loop != null) {
             return new float[] {side(wheel) * loop.x, loop.hub, wheel < 2 ? frame.frontAxle : frame.rearAxle};
         }
@@ -993,7 +1099,7 @@ public final class Layout {
 
     /** How high the body's skin is over wheel {@code wheel}, {@code z} back from the car's middle, for a tire to stay under; a long way up if it's bare there. */
     public float skin(int wheel, float z) {
-        return build.has(wheel < 2 ? PartSlot.FENDERS : PartSlot.REAR_BODY) ? (wheel < 2 ? frame.hoodAt(z) : frame.rearBelt) + rise(z) - 1.0F : Float.MAX_VALUE;
+        return !frame.bike && build.has(wheel < 2 ? PartSlot.FENDERS : PartSlot.REAR_BODY) ? (wheel < 2 ? frame.hoodAt(z) : frame.rearBelt) + rise(z) - 1.0F : Float.MAX_VALUE;
     }
 
     /** Where each exhaust pipe ends, with whatever's on the end of it: x, y, z, and 1 if it points up instead of back. */
@@ -1007,7 +1113,8 @@ public final class Layout {
         for (Place place : frame.pipes(exhaust)) {
             boolean up = place.model().equals("up");
             float reach = tips == null ? 0.0F : PartMesh.of(tips.id(), place.model()).max[up ? 1 : 2];
-            out.add(new float[] {place.x(), place.y() + rise(place.z()) + (up ? reach : 0.0F), place.z() + (up ? 0.0F : reach), up ? 1.0F : 0.0F});
+            float z = place.z() + longer();
+            out.add(new float[] {place.x(), place.y() + rise(z) + (up ? reach : 0.0F), z + (up ? 0.0F : reach), up ? 1.0F : 0.0F});
         }
         return out;
     }
@@ -1020,16 +1127,20 @@ public final class Layout {
         if (trailer != null) {
             return trailer.needsStand(build, wheel);
         }
-        if (frame != null && frame.bike && wheel == 2 && inBits && !build.has(PartSlot.KICKSTAND)) {
+        if (frame != null && frame.isMotorcycle() && wheel == 2 && inBits && !build.has(PartSlot.KICKSTAND)) {
             return true;
         }
-        return frame != null && frame.has(PartSlot.RIMS.get(wheel)) && !Tracks.isHeldUp(build, wheel);
+        return frame != null && frame.standsOn(wheel) && !Tracks.isHeldUp(build, wheel);
     }
 
     /** Where the head of the jack stand under corner {@code wheel} goes: x, y, z. */
     public float[] stand(int wheel) {
         if (trailer != null) {
             return trailer.stand(wheel);
+        }
+        if (frame.toy != null) { // (under a snowmobile's tail, clear of where its track goes)
+            float z = wheel < 2 ? frame.frontAxle + 5.4F : frame.single ? frame.tail - 2.4F : frame.rearAxle - 5.4F;
+            return new float[] {side(wheel) * frame.rail * 0.8F, (wheel >= 2 && frame.single ? frame.tracks.get("skid").top + 0.9F : frame.floor - 0.4F) + rise(z), z};
         }
         if (frame.bike) { // under its engine
             float z = wheel < 2 ? Math.min(frame.pivot[1] - 7.0F, frame.cowl + 4.0F) : frame.pivot[1] - 1.0F;

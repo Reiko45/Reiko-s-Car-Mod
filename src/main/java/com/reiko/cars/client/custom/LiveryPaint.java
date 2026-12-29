@@ -52,7 +52,27 @@ final class LiveryPaint {
         this.covered = layout.covered;
         this.lettering = Lettering.of(layout);
         this.livery = livery;
-        if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
+        if (frame.toy != null) { // all the bodywork it has, but for a roof, or what's on a rack
+            float[] body = {frame.belt - 5.0F, frame.belt, frame.nose, frame.tail};
+            boolean any = false;
+            float[] at = new float[3];
+            for (Layout.Piece piece : layout.pieces) {
+                boolean panel = piece.slot == PartSlot.FRONT_END || piece.slot == PartSlot.SKIRTS || piece.slot == PartSlot.REAR_BODY || piece.slot == PartSlot.FENDERS;
+                for (int corner = 0; panel && corner < piece.mesh.faces * 4; corner++) {
+                    if (piece.mesh.bone(corner / 4) == com.reiko.cars.custom.PartMesh.BODY) {
+                        layout.corner(piece, corner / 4, corner % 4, at);
+                        body = any ? new float[] {Math.min(body[0], at[1]), Math.max(body[1], at[1]), Math.min(body[2], at[2]), Math.max(body[3], at[2])}
+                                : new float[] {at[1], at[1], at[2], at[2]};
+                        any = true;
+                    }
+                }
+            }
+            this.floor = body[0];
+            this.belt = body[1] - 0.6F;
+            this.nose = body[2];
+            this.tail = body[3];
+            this.width = frame.width;
+        } else if (frame.bike) { // its tank and a fairing round its engine, and what's behind them
             float[] body = {frame.belt - 1.5F, frame.belt + 4.5F, frame.cowl + 1.0F};
             boolean any = false;
             for (Layout.Piece piece : layout.pieces) {
@@ -172,7 +192,7 @@ final class LiveryPaint {
     // ---- flames ----
 
     private int flames(PartSlot slot, float x, float y, float z, float nx, float ny) {
-        if (livery.flames() == 0 || slot == PartSlot.MIRRORS || frame.bike && slot == PartSlot.FENDERS && livery.flameStyle() != Livery.Flames.WHEELS) {
+        if (livery.flames() == 0 || slot == PartSlot.MIRRORS || frame.isMotorcycle() && slot == PartSlot.FENDERS && livery.flameStyle() != Livery.Flames.WHEELS) {
             return NONE;
         }
         boolean top = ny > 0.5F && ny > Math.abs(nx);

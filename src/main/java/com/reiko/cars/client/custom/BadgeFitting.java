@@ -27,10 +27,10 @@ final class BadgeFitting {
         if (layout.frame == null) {
             return new BadgeSpots(null, caps, plates);
         }
-        for (int wheel = 0; wheel < 4 && !layout.frame.bike; wheel++) {
+        for (int wheel = 0; wheel < 4 && !layout.frame.isMotorcycle() && !layout.frame.type.isSled(); wheel++) {
             caps[wheel] = fitting.cap(wheel);
         }
-        return new BadgeSpots(layout.frame.bike ? fitting.tank() : fitting.nose(), caps, plates);
+        return new BadgeSpots(layout.frame.isMotorcycle() ? fitting.tank() : fitting.nose(), caps, plates);
     }
 
     @Nullable

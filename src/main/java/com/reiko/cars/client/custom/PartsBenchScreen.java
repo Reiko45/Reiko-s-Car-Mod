@@ -66,15 +66,16 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int GOLD = 0xFFFFC83D;
 
     // What was picked last, for the next time it's opened.
-    /** The pages for cars, and the ones for motorcycles. */
+    /** The pages for cars, the ones for motorcycles, and the ones for off-road toys. */
     private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.WHEELS,
             PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS, PartKind.Group.WILD, PartKind.Group.WIRING,
             PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER);
     private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
+    private static final List<PartKind.Group> TOY_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.TOY, PartKind.Group.TOY_WHEELS, PartKind.Group.TOY_BODY);
 
     private static PartKind.Group group = PartKind.Group.FRAMES;
-    /** Whether it's showing what's for motorcycles, instead of what's for cars. */
-    private static boolean bikes;
+    /** Which of those it's showing. */
+    private static PartRecipe.Side side = PartRecipe.Side.CARS;
     @Nullable
     private static ResourceLocation picked;
     private static Grade grade = Grade.STOCK;
@@ -134,18 +135,19 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Override
     protected void init() {
         super.init();
-        if (index() >= 0) {
-            bikes = recipe(index()).isBike();
+        if (index() >= 0 && !isOn(group, recipe(index()))) {
+            side = recipe(index()).side(); // (what's made for motorcycles is on a toy's pages too, if it goes on those)
         }
-        // Cars' pages in two rows, and motorcycles', of which there are only three, in one as high as both.
+        // Cars' pages in two rows, and the others', of which there are only a few, in one as high as both.
         List<PartKind.Group> pages = pages();
         tabs = new Button[pages.size()];
-        int across = bikes ? tabs.length : evenly(pages);
-        addTabRow(pages, 0, across, TABS_Y, bikes ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
+        boolean few = side != PartRecipe.Side.CARS;
+        int across = few ? tabs.length : evenly(pages);
+        addTabRow(pages, 0, across, TABS_Y, few ? 2 * TAB_ROW - 1 : TAB_ROW - 1);
         addTabRow(pages, across, tabs.length, TABS_Y + TAB_ROW, TAB_ROW - 1);
-        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles"}, i -> {
-            if (bikes != (i == 1)) {
-                bikes = i == 1;
+        sorts = addTabs(84, 4, new String[] {"gui.reikocars.parts_bench.cars", "gui.reikocars.parts_bench.motorcycles", "gui.reikocars.parts_bench.toys"}, i -> {
+            if (side.ordinal() != i) {
+                side = PartRecipe.Side.values()[i];
                 openPage(PartKind.Group.FRAMES);
                 rebuildWidgets();
             }
@@ -221,7 +223,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     }
 
     private static List<PartKind.Group> pages() {
-        return bikes ? BIKE_PAGES : CAR_PAGES;
+        return switch (side) {
+            case CARS -> CAR_PAGES;
+            case MOTORCYCLES -> BIKE_PAGES;
+            case TOYS -> TOY_PAGES;
+        };
     }
 
     /** A row of tabs, each as wide as what's written on it. */
@@ -231,7 +237,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
 
     /** Whether {@code recipe} is one that {@code page} shows. */
     private static boolean isOn(PartKind.Group page, PartRecipe recipe) {
-        return recipe.group() == page && recipe.isBike() == bikes;
+        return recipe.page(side) == page;
     }
 
     private void openPlan() {
@@ -302,7 +308,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             if (part != null && part.kind() != kind) {
                 kind = part.kind();
                 y += row == null ? 0 : CELL;
-                rows.add(new Row(part.kindName(), List.of(), y));
+                rows.add(new Row(side == PartRecipe.Side.TOYS ? kind.toyName() : part.kindName(), List.of(), y));
                 y += HEADER;
                 row = null;
             }
@@ -550,6 +556,10 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         }
         if (stack.getItem() instanceof CarItem car && car.carType().isCustom()) {
             FrameKind frame = FrameKind.of(car.carType());
+            if (frame.toy != null) {
+                return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
+                        Component.translatable("item.reikocars.frame.toy." + frame.toy.name().toLowerCase(java.util.Locale.ROOT)));
+            }
             if (frame.bike) {
                 return List.of(Component.translatable("item.reikocars.frame.seats", frame.seats.size()), Component.translatable("item.reikocars.frame.bay", frame.bay),
                         Component.translatable("item.reikocars.frame.rake", Math.round(frame.rake)),
@@ -578,7 +588,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
         drawSelectedTab(graphics, planned ? plan : tabs[pages().indexOf(group)]);
-        drawSelectedTab(graphics, sorts[bikes ? 1 : 0]);
+        drawSelectedTab(graphics, sorts[side.ordinal()]);
     }
 
     private void tooltips(GuiGraphics graphics, int mouseX, int mouseY) {

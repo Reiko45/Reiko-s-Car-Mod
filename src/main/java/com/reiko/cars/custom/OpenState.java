@@ -78,7 +78,7 @@ public final class OpenState implements Leaf.Openings {
     /** Whether there's {@code what} on the car to open. */
     public boolean has(Opens what) {
         Build build = car.build();
-        return !car.carType().isBike() && switch (what) {
+        return !car.carType().isLittle() && switch (what) {
             case DOOR_FL, DOOR_FR -> build.has(PartSlot.DOORS.get(what.ordinal()));
             case DOOR_RL, DOOR_RR -> build.has(PartSlot.DOORS.get(what.ordinal())) && !car.frame().rearType.isBusFrame(); // (that's a bus's whole side)
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));

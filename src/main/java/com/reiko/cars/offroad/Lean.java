@@ -122,6 +122,9 @@ public final class Lean {
 
     /** How far its wheels go up and down, in blocks. */
     private double travel() {
+        if (car instanceof com.reiko.cars.custom.CustomCar toy && toy.frame().toy == com.reiko.cars.custom.FrameKind.Toy.KART) {
+            return 0.0; // (it has no springs)
+        }
         return 0.12 + 0.5 * Mth.clamp(car.clearance(), 0.0, 0.4);
     }
 

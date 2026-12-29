@@ -450,7 +450,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public boolean hasWipers() {
-        return !type.isBike() && !type.isMachine() && !type.isPaver() && type != CarType.FARM_TRACTOR;
+        return !type.isLittle() && !type.isMachine() && !type.isPaver() && type != CarType.FARM_TRACTOR;
     }
 
     /** How much of the outside gets in: 0 with everything shut, 1 with no roof on it. */
@@ -3202,7 +3202,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
-    private double surfaceFactor() {
+    /** How fast it goes on what's under it, as a share of what it'd do on a hard, flat floor. */
+    protected double surfaceFactor() {
         if (isOnRoad()) {
             return CarsConfig.get(CarsConfig.ROAD_SPEED);
         }
@@ -3506,9 +3507,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         // Over the engine: under the bonnet, the bus's at its back, a motorcycle's low in the middle.
-        double along = type.isBike() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : engineBehind() ? length() * -0.32 : length() * 0.32;
+        double along = type.isBike() || type.isLittle() && !engineBehind() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : engineBehind() ? length() * -0.32 : length() * 0.32;
         Vec3 at = forward().scale(along);
-        double up = type.isBike() ? 0.55 : Math.min(type.height * 0.55, 1.4);
+        double up = type.isLittle() ? 0.55 : Math.min(type.height * 0.55, 1.4);
         var random = level().getRandom();
         level().addParticle(bad || dead ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
                 getX() + at.x + (random.nextDouble() - 0.5) * type.width * 0.5, getY() + up,

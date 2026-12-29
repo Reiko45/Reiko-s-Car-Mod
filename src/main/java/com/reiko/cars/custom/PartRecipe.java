@@ -75,10 +75,26 @@ public final class PartRecipe implements Recipe<RecipeInput> {
         return part != null ? part.group() : result.getItem() instanceof TrailerItem ? PartKind.Group.TRAILER : PartKind.Group.FRAMES;
     }
 
-    /** Whether it's for a motorcycle, and not for a car. */
-    public boolean isBike() {
+    /** What the bench makes things for: cars (and what they pull), motorcycles, and off-road toys. */
+    public enum Side {
+        CARS, MOTORCYCLES, TOYS
+    }
+
+    /** What it's for; first of all, if it goes on more than one of them. */
+    public Side side() {
         CustomPart part = CustomPartItem.of(result);
-        return part == null ? result.getItem() instanceof CarItem frame && FrameKind.of(frame.carType()).bike : part.isBike();
+        if (part != null) {
+            return part.isToyOnly() ? Side.TOYS : part.isBike() ? Side.MOTORCYCLES : Side.CARS;
+        }
+        FrameKind frame = result.getItem() instanceof CarItem car ? FrameKind.of(car.carType()) : null;
+        return frame == null || !frame.bike ? Side.CARS : frame.toy != null ? Side.TOYS : Side.MOTORCYCLES;
+    }
+
+    /** Which page it's on of those for {@code side}, or null if it's nothing to do with that. */
+    @org.jetbrains.annotations.Nullable
+    public PartKind.Group page(Side side) {
+        CustomPart part = CustomPartItem.of(result);
+        return side() == side ? group() : side == Side.TOYS && part != null && part.isToy() ? part.toyGroup() : null;
     }
 
     public boolean isGraded() {

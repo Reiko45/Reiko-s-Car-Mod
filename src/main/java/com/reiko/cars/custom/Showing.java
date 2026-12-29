@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.trailer.TrailerType;
+import java.util.List;
 
 /**
  * What to put a part on to show it by itself, on the Parts Bench, in JEI or in a machine: a middling sort of frame it goes on, with
@@ -22,6 +23,9 @@ public record Showing(PartSlot slot, Layout layout) {
                 : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD || group == PartKind.Group.EMERGENCY ? CarType.PICKUP_FRAME
                 : part.stat("bus") > 0.0F || part.kind() == PartKind.STOP_ARM ? CarType.SCHOOL_BUS_FRAME
                 : part.stat("rig") > 0.0F ? CarType.LONG_NOSE_FRAME : CarType.MIDSIZE_FRAME);
+        if (part.isToyOnly()) {
+            return onToy(part);
+        }
         if (group == PartKind.Group.CAMPER || part.stat("box") > 0.0F) {
             return home(part, first);
         }
@@ -44,6 +48,33 @@ public record Showing(PartSlot slot, Layout layout) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;
             }
+        }
+        return new Showing(slot, Layout.of(frame, under));
+    }
+
+    /** The same for an off-road toy's: the first that has it, of a quad, a kart, a buggy and a snowmobile; and its wheels and tires on whichever they're made for. */
+    private static Showing onToy(CustomPart part) {
+        CarType type = part.id().endsWith("_beach") || part.is("arms_beam") || part.is("engine_flat_four") ? CarType.BEACH_BUGGY_FRAME : switch (Integer.numberOfTrailingZeros((int) part.stat("fits"))) {
+            case 1 -> CarType.KART_FRAME;
+            case 2 -> CarType.SANDRAIL_FRAME;
+            case 3 -> CarType.SLED_FRAME;
+            default -> part.is("engine_kart") || part.is("tire_quad_slick") ? CarType.KART_FRAME : part.is("engine_sled_twin") || part.id().startsWith("screen_") ? CarType.SLED_FRAME
+                    : part.id().contains("_utility") || part.id().startsWith("carrier_") ? CarType.UTILITY_QUAD_FRAME : CarType.QUAD_FRAME;
+        };
+        FrameKind frame = FrameKind.of(type);
+        // (Of its wheels, a back one, if they aren't all alike.)
+        List<PartSlot> goes = PartSlot.of(part.kind()).stream().filter(each -> frame.takes(each, part)).toList();
+        PartSlot slot = part.kind() == PartKind.SUSPENSION ? goes.getFirst() : goes.getLast();
+        Build under = Build.EMPTY;
+        for (PartSlot need : frame.needs(slot)) {
+            String with = switch (need) {
+                case ENGINE -> type == CarType.KART_FRAME ? "engine_kart" : type == CarType.SLED_FRAME ? "engine_fan_twin" : frame.turned ? "engine_flat_four" : "engine_thumper";
+                case STEERING_WHEEL -> frame.toy.isAstride() ? "bars_street" : "wheel_buggy";
+                case REAR_BODY -> type == CarType.KART_FRAME ? "tail_kart_race" : type == CarType.SLED_FRAME ? "tail_sled_short" : frame.toy == FrameKind.Toy.BUGGY ? "tail_buggy_cage" : "tail_quad_sport";
+                case ROLLERS_LEFT -> "skid_trail";
+                default -> null;
+            };
+            under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
         }
         return new Showing(slot, Layout.of(frame, under));
     }

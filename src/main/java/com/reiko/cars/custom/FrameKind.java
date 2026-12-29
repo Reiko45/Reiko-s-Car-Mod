@@ -89,6 +89,12 @@ public final class FrameKind {
     public final int doors;
     /** Whether it has one back wheel, in the middle. That one's fitted in the rear left slots, and there are no rear right ones. */
     public final boolean single;
+    /** Which sort of off-road toy it's for, or null. (One of those is a {@link #bike} too, by what it's built of.) */
+    @Nullable
+    public final Toy toy;
+    /** On one of those: whether its engine's turned about, behind its back axle; and half how wide its floor is. */
+    public final boolean turned;
+    public final float rail;
     /** On a motorcycle: how far its fork leans back, in degrees; what it turns about, low on the steering head; and what the swingarm does. */
     public final float rake;
     final float[] neck;
@@ -160,7 +166,10 @@ public final class FrameKind {
         this.type = type;
         this.number = number;
         this.bare = bare;
-        this.bike = type.isBike();
+        this.toy = !type.isToy() ? null : Toy.valueOf(json.get("toy").getAsString().toUpperCase(java.util.Locale.ROOT));
+        this.bike = type.isBike() || toy != null;
+        this.turned = json.has("turned") && json.get("turned").getAsBoolean();
+        this.rail = number(json, "rail", 0.0F);
         this.bay = json.get("bay").getAsInt();
         this.lift = number(json, "lift", 0.0F);
         float[] wheels = floats(json.get("wheels"));
@@ -183,8 +192,8 @@ public final class FrameKind {
         this.floor = json.get("floor").getAsFloat();
         this.track = number(json, "track", 0.0F);
         this.rearLift = lift;
-        this.rearRadius = radius;
-        this.rearTrack = track;
+        this.rearRadius = toy != null ? rearWheel : radius;
+        this.rearTrack = number(json, "rear_track", track);
         this.rearBelt = belt;
         this.rearType = type;
         this.wheels = type.wheels;
@@ -242,6 +251,9 @@ public final class FrameKind {
         this.stock = Build.EMPTY;
         this.rearType = rear.type;
         this.bike = false;
+        this.toy = null;
+        this.turned = false;
+        this.rail = 0.0F;
         this.rearEngine = work.hasEngineBehind();
         this.bay = rearEngine && !front.rearEngine ? rear.bay : front.bay;
         this.lift = front.lift;
@@ -301,7 +313,7 @@ public final class FrameKind {
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
             if (has(slot)) {
-                needs.put(slot, (bike ? slot.bikeNeeds() : slot.needs()).stream().filter(this::has).toList());
+                needs.put(slot, (toy != null ? slot.toyNeeds(toy) : bike ? slot.bikeNeeds() : slot.needs()).stream().filter(this::has).toList());
             }
         }
         while (slots.size() < needs.size()) {
@@ -387,7 +399,7 @@ public final class FrameKind {
 
     /** Whether it can be cut across its middle: not one that has its front wheels behind there, under its first row of windows. */
     public boolean comesApart() {
-        return bodywork != null || frontAxle + radius * 0.5F < cut;
+        return bodywork != null || !bike && frontAxle + radius * 0.5F < cut;
     }
 
     /** Whether it's half a car, on its own. */
@@ -491,7 +503,8 @@ public final class FrameKind {
         if (bike) {
             return !slot.isInside() && switch (slot) {
                 // (Where these go depends on what's there already.)
-                case INTAKE, BOOST, IGNITION, ALTERNATOR, MIRRORS, TAILLIGHTS -> true;
+                case INTAKE, BOOST, IGNITION, ALTERNATOR, TAILLIGHTS -> true;
+                case MIRRORS -> toy != Toy.KART;
                 default -> !places(slot.id()).isEmpty();
             };
         }
@@ -547,6 +560,13 @@ public final class FrameKind {
     /** Why {@code part} would never go on this frame, though there's a place on it for ones like it; or null if it might. */
     @Nullable
     Component unfit(CustomPart part) {
+        if (toy != null) {
+            int fits = (int) part.stat("fits");
+            return !part.isToy() || fits != 0 && (fits & 1 << toy.ordinal()) == 0 ? Component.translatable("custom.reikocars.wrong_toy", part.displayName(), toy.displayName()) : null;
+        }
+        if (bike && part.isToyOnly()) {
+            return Component.translatable("custom.reikocars.for_toys", part.displayName());
+        }
         if ((part.stat("rig") > 0.0F || part.stat("saddle") > 0.0F) && !rearType.isRigFrame()) {
             return Component.translatable("custom.reikocars.rigs_only", part.displayName());
         }
@@ -578,6 +598,13 @@ public final class FrameKind {
 
     /** What {@code slot} is called on this frame: "Rear Left Tire", or just "Rear Tire" if there's only one. */
     public Component slotName(PartSlot slot) {
+        if (toy != null) {
+            boolean own = toy == Toy.SLED && switch (slot) {
+                case RIM_FL, RIM_FR, TIRE_FL, TIRE_FR, BRAKES_RL, FRONT_SUSPENSION, FRONT_END, DRIVETRAIN, DIFFERENTIAL -> true;
+                default -> false;
+            };
+            return Component.translatable("part_slot.reikocars." + (own ? "sled_" : toy.isAstride() && slot == PartSlot.STEERING_WHEEL ? "bike_" : "toy_") + slot.id());
+        }
         if (bike) {
             return Component.translatable("part_slot.reikocars.bike_" + slot.id());
         }
@@ -585,6 +612,36 @@ public final class FrameKind {
             return Component.translatable("part_slot.reikocars.bus_" + slot.id()); // (a whole side, with all its windows)
         }
         return single && slot.corner() == 2 ? Component.translatable("part_slot.reikocars." + slot.kind.id() + "_rear") : slot.displayName();
+    }
+
+    /** Whether there's something for it to stand on at {@code corner}, wheel or ski or track: not on the right at the back of a three-wheeler. */
+    public boolean standsOn(int corner) {
+        return has(PartSlot.RIMS.get(corner)) || toy == Toy.SLED && corner == 2;
+    }
+
+    /** What must come off before what's in {@code slot} can go on or come off here. (A kart's one brake is out in the open, on its axle.) */
+    public List<PartSlot> blockedBy(PartSlot slot) {
+        return toy == Toy.KART && slot.kind == PartKind.BRAKE ? List.of() : slot.blockedBy();
+    }
+
+    /** Whether it's a motorcycle's, and not only built of the same sort of parts: it leans, and has a wheel at each end. */
+    public boolean isMotorcycle() {
+        return bike && toy == null;
+    }
+
+    /** The sorts of off-road toy there are, in the order a part's "fits" counts them. */
+    public enum Toy {
+        QUAD, KART, BUGGY, SLED;
+
+        /** Whether whoever rides it sits astride it, and steers with bars. */
+        public boolean isAstride() {
+            return this == QUAD || this == SLED;
+        }
+
+        /** "a go-kart". */
+        public Component displayName() {
+            return Component.translatable("custom.reikocars.toy." + name().toLowerCase(java.util.Locale.ROOT));
+        }
     }
 
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */

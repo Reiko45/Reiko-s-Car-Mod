@@ -17,7 +17,7 @@ public enum BadgePlace {
 
     /** "Grille", "Wheels" or "Number plates". */
     public Component title(CarEntity car) {
-        return Component.translatable("badge.reikocars.place." + (this == GRILLE && car.carType().isBike() ? "tank" : name().toLowerCase(java.util.Locale.ROOT)));
+        return Component.translatable("badge.reikocars.place." + (this == GRILLE && car.carType().isLittle() ? car.carType().isBike() ? "tank" : "nose" : name().toLowerCase(java.util.Locale.ROOT)));
     }
 
     /** Why {@code car} takes no badge here, or null if it does. */
@@ -26,6 +26,6 @@ public enum BadgePlace {
         if (car.carType().isMachine() || car.carType().isPaver()) {
             return Component.translatable("badge.reikocars.machine");
         }
-        return this == WHEELS && car.carType().isBike() ? Component.translatable("badge.reikocars.bike_wheels") : null;
+        return this == WHEELS && (car.carType().isBike() || car.carType().isSled()) ? Component.translatable("badge.reikocars.bike_wheels") : null;
     }
 }

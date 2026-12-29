@@ -114,7 +114,7 @@
 {"id": "pack_bike", "kind": "tank", "mass": 38, "value": [34, 36, 66, 146], "stats": {"tank": 2.2, "bike": 1}},
 {"id": "pack_bike_large", "kind": "tank", "mass": 72, "value": [41, 75, 105, 185], "stats": {"tank": 4.6, "bike": 1}},
 {"id": "tank_plastic", "kind": "tank", "mass": 3, "value": [9, 10, 40, 120], "stats": {"tank": 2, "bike": 1, "toy": 1}},
-{"id": "tank_spun", "kind": "tank", "mass": 4, "value": [10.22, 14.22, 44.22, 124.22], "stats": {"tank": 2.5, "bike": 1, "toy": 1}},
+{"id": "tank_spun", "kind": "tank", "mass": 4, "value": [10.22, 14.22, 44.22, 124.22], "stats": {"tank": 3, "bike": 1, "toy": 1}},
 {"id": "tank_desert", "kind": "tank", "mass": 8, "value": [12.3, 16.3, 46.3, 126.3], "stats": {"tank": 5, "bike": 1, "toy": 1}},
 {"id": "pack_quad", "kind": "tank", "mass": 40, "value": [35, 37, 67, 147], "stats": {"tank": 2.4, "bike": 1, "toy": 1}},
 {"id": "pack_quad_large", "kind": "tank", "mass": 76, "value": [42, 76, 106, 186], "stats": {"tank": 5.0, "bike": 1, "toy": 1}},

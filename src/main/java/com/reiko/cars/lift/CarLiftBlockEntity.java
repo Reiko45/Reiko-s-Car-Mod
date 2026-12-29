@@ -249,8 +249,8 @@ public final class CarLiftBlockEntity extends BlockEntity {
     @Nullable
     public Component refusal(CarEntity found, @Nullable Player player) {
         CarType type = found.carType();
-        if (type.isBike()) {
-            return Component.translatable("lift.reikocars.bike");
+        if (type.isLittle()) {
+            return Component.translatable(type.isBike() ? "lift.reikocars.bike" : "lift.reikocars.toy");
         }
         if (type.isMachine() || type.isPaver() || type == CarType.FARM_TRACTOR || type.length > LONGEST || type.width > WIDEST) {
             return Component.translatable("lift.reikocars.too_big", found.kindName());

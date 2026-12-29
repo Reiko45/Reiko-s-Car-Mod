@@ -31,7 +31,7 @@ public final class Tracks {
 
     /** One side's track on one frame. */
     public static final class Loop {
-        /** {@code tank}, {@code sport} or {@code half}: what the track frame's id ends with. */
+        /** {@code tank}, {@code sport} or {@code half}: what the track frame's id ends with. Or {@code skid}, for a snowmobile's. */
         public final String kind;
         /** How far out from the car's middle it runs, how wide it is, how high its axle and its top are, and how far it holds the body up. */
         public final float x;
@@ -181,7 +181,7 @@ public final class Tracks {
         }
 
         public boolean isHalf() {
-            return kind.equals("half");
+            return kind.equals("half") || kind.equals("skid");
         }
     }
 
@@ -228,11 +228,16 @@ public final class Tracks {
     }
 
     static String kind(CustomPart rollers) {
-        return rollers.id().substring("rollers_".length());
+        return isSkid(rollers) ? "skid" : rollers.id().substring("rollers_".length());
+    }
+
+    /** A snowmobile's: there's one, down the middle, that goes in the left one's place. */
+    public static boolean isSkid(CustomPart rollers) {
+        return rollers.id().startsWith("skid_");
     }
 
     public static boolean isHalf(CustomPart rollers) {
-        return rollers.is("rollers_half");
+        return rollers.is("rollers_half") || isSkid(rollers);
     }
 
     /** The shape {@code rollers} makes on {@code frame}, or null if there's no room. */

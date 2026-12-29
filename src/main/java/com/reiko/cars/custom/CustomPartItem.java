@@ -182,7 +182,7 @@ public final class CustomPartItem extends Item {
         if (charge != null) {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable(part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
         if (part.isBlock() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE) {
             tooltip.add(Component.translatable("item.reikocars.part.on_stand").withStyle(ChatFormatting.DARK_GRAY));
         }

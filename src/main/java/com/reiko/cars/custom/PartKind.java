@@ -151,6 +151,8 @@ public enum PartKind {
         FRAMES, MECHANICAL, ENGINE, WHEELS, EXTERIOR, INTERIOR, TRAILER, ADDONS, WILD, WIRING, ELECTRIC, CAMPER,
         /** A motorcycle's parts, all but its body, and what goes on that: they're kept apart from the cars'. */
         BIKE, BIKE_BODY,
+        /** And the same for off-road toys, which share some of those. */
+        TOY, TOY_WHEELS, TOY_BODY,
         /** And what makes one a police car, a fire engine, an ambulance or a tow truck, whichever other page it'd be on. */
         EMERGENCY;
 
@@ -183,6 +185,11 @@ public enum PartKind {
     /** What a motorcycle's parts of this kind are called: "Handlebars", for its steering wheels. */
     public Component bikeName() {
         return Component.translatable("part_kind.reikocars." + (this == PEGS || this == KICKSTAND ? "" : "bike_") + id());
+    }
+
+    /** And an off-road toy's: "Skid Frames", for its rollers. */
+    public Component toyName() {
+        return Component.translatable("part_kind.reikocars.toy_" + id());
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */

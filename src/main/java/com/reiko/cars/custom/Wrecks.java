@@ -119,6 +119,15 @@ public final class Wrecks {
             odds("rim_bike_carbon", 0.04F), odds("tire_bike_worn", 12.0F), odds("tire_bike_slick", 0.1F), odds("clocks_digital", 0.1F),
             odds("clocks_race", 0.2F), odds("fairing_race", 0.2F), odds("lamp_round", 3.0F), odds("lamp_led", 0.05F), odds("brakelight_led", 0.1F),
             odds("tank_jerry", 0.3F),
+            // Off quads, karts, buggies and snowmobiles.
+            odds("engine_flat_four", 3.0F), odds("engine_sand_v8", 0.05F), odds("engine_kart", 0.4F), odds("engine_fan_twin", 2.0F), odds("engine_sled_twin", 0.4F),
+            odds("gearbox_cvt", 2.0F), odds("gearbox_clutch", 1.5F), odds("pipes_quiet", 3.0F), odds("pipes_tuned", 0.3F), odds("pipes_zoomies", 0.1F),
+            odds("arms_steel", 4.0F), odds("arms_long", 0.1F), odds("arms_beam", 3.0F), odds("arms_spindle_race", 0.1F), odds("swing_quad", 3.0F), odds("swing_quad_race", 0.1F),
+            odds("swing_trailing_long", 0.1F), odds("swing_live_race", 0.1F), odds("stem_steel", 4.0F), odds("stem_billet", 0.1F), odds("brake_quad_drum", 4.0F),
+            odds("brake_quad_race", 0.05F), odds("rim_quad_steel", 4.0F), odds("rim_quad_carbon", 0.05F), odds("rim_quad_turbine", 0.2F), odds("tire_quad_worn", 12.0F),
+            odds("tire_quad_slick", 0.1F), odds("ski_steel", 4.0F), odds("ski_race", 0.1F), odds("runner_steel", 4.0F), odds("runner_ice", 0.1F), odds("skid_trail", 4.0F),
+            odds("skid_race", 0.1F), odds("snowtrack_worn", 10.0F), odds("snowtrack_studded", 0.2F), odds("nose_sled_retro", 3.0F), odds("lamp_bar", 0.1F),
+            odds("carrier_racks", 3.0F), odds("whip_led", 0.05F), odds("whip_flag", 3.0F),
             // What was inside, and what somebody left hanging from the mirror.
             odds("seat_leather", 2.0F), odds("seat_tuck", 0.8F), odds("seat_crate", 0.2F), odds("seat_sport", 0.5F), odds("seat_rally", 0.1F), odds("seat_lowback", 1.5F),
             odds("seat_bomber", 0.1F), odds("cage_rally", 0.3F), odds("cage_show", 0.1F), odds("shifter_lever", 4.0F), odds("shifter_eight", 1.0F),
@@ -165,11 +174,14 @@ public final class Wrecks {
             case CHOPPER_FRAME, BOBBER_FRAME, CAFE_FRAME -> kind == Kind.BARN ? 1.0 : 0.4;
             case SUPERBIKE_FRAME -> 0.15;
             case TOURER_FRAME, MOTOCROSS_FRAME, ADVENTURE_FRAME, MINI_BIKE_FRAME -> 0.35;
+            case QUAD_FRAME, UTILITY_QUAD_FRAME, YARD_KART_FRAME, SLED_FRAME -> 0.25;
+            case BEACH_BUGGY_FRAME -> kind == Kind.BARN ? 1.0 : 0.25;
+            case KART_FRAME, CROSSKART_FRAME, SANDRAIL_FRAME, MOUNTAIN_SLED_FRAME -> 0.12;
             default -> 1.0;
         }, random);
         Wreck wreck = of(type, kind, random);
         // Somebody's been at some with a torch: there's only half of them left.
-        if (!type.isBike() && FrameKind.of(type).comesApart() && kind != Kind.BARN && random.nextFloat() < HALVES) {
+        if (FrameKind.of(type).comesApart() && kind != Kind.BARN && random.nextFloat() < HALVES) {
             Metalwork.Half half = random.nextBoolean() ? Metalwork.Half.FRONT : Metalwork.Half.REAR;
             return new Wreck(type, com.reiko.cars.welding.Welding.half(type, wreck.build, half), wreck.frameRust, wreck.color, wreck.condition, wreck.dirt,
                     half == Metalwork.Half.FRONT ? 0.0F : wreck.fuel);
@@ -228,10 +240,15 @@ public final class Wrecks {
             switch (slot.kind) {
                 // Most were never given these.
                 case FRONT -> {
-                    return 0.2F;
+                    if (frame.isMotorcycle()) {
+                        return 0.2F;
+                    }
                 }
                 case CAGE, SPOILER, ROOF_EXTRA -> {
                     return 0.15F;
+                }
+                case ROLLERS, TRACK -> {
+                    return 0.8F;
                 }
                 default -> {
                 }

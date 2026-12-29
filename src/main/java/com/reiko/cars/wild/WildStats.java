@@ -56,7 +56,7 @@ public final class WildStats {
         boolean big = false;
         int corners = 0;
         for (int corner = 0; corner < 4; corner++) {
-            if (frame.bike || corner == 3 && frame.single) {
+            if (frame.isMotorcycle() || corner == 3 && frame.single) {
                 continue;
             }
             corners++;

@@ -48,7 +48,7 @@ PARTS = {
     "pipes_stinger": ("Stinger Exhaust", 6, "5 iron, 1 quartz", dict(power=.09, loud=1.55, free=.9, pipe=1.0, deep=.3, rasp=.5), "Everything into one, and out of a megaphone."),
     "pipes_zoomies": ("Zoomie Pipes", 7, "6 iron, 2 copper", dict(power=.11, loud=1.75, free=1.0, pipe=.5, split=1, deep=.2, rasp=.7), "Short, bent up, and pointed at whoever's behind."),
     "tank_plastic": ("Plastic Fuel Tank", 3, "1 iron, 1 bucket, 2 slime", dict(tank=2), "You can see how much is left, if you hold it to the light."),
-    "tank_spun": ("Spun Aluminum Tank", 4, "4 iron, 1 bucket, 1 nugget", dict(tank=2.5), "A bright little barrel with straps round it."),
+    "tank_spun": ("Spun Aluminum Tank", 4, "4 iron, 1 bucket, 1 nugget", dict(tank=3), "A bright little barrel with straps round it."),
     "tank_desert": ("Desert Race Tank", 8, "5 iron, 1 bucket, 1 red", dict(tank=5), "As much as will go in. There's nothing out there."),
     "pack_quad": ("Off-Road Battery Pack", 40, "3 iron, 1 battery, 1 slime", dict(tank=2.4), "Sealed against mud, sand and snow, for an electric build. Charge it at a charging station."),
     "pack_quad_large": ("Large Off-Road Battery Pack", 76, "5 iron, 2 battery, 1 gold, 1 slime", dict(tank=5.0), "Twice as far, and twice as heavy."),

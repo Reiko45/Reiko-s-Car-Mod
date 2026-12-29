@@ -93,7 +93,7 @@ public record Metalwork(Form form, long roof, long middle) {
 
     public static final Metalwork NONE = new Metalwork(Form.PLAIN, 0L, 0L);
 
-    private static final Codec<CarType> FRAME = Codec.STRING.comapFlatMap(id -> Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isBike() && type.id().equals(id))
+    private static final Codec<CarType> FRAME = Codec.STRING.comapFlatMap(id -> Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isLittle() && type.id().equals(id))
             .findFirst().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "No frame called " + id)), CarType::id);
 
     public static final Codec<Metalwork> CODEC = RecordCodecBuilder.create(instance -> instance.group(
