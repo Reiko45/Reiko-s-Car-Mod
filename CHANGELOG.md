@@ -3,6 +3,24 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli and Xaero's Minimap are optional.
 
+## 1.64.0
+
+- **Hot rods and lowriders, built by hand.** Two new frames: the **Highboy**, with a nose as narrow as its grille and its wheels out in the open, and the
+  long, low **Lowrider**. 64 new parts go with them, and on nearly every other frame too:
+  - Deuce, track-nose, brass radiator and boulevard **front ends**, with grilles, headlights, nerf bars and bullet bumpers to match, a coupe and a
+    turtle-deck rear, a Continental Kit, skirted and bobbed fenders, a raked V windshield, a padded top, and chain and banjo steering wheels.
+  - **Wire wheels**, four kinds of them, one with a hundred gold spokes; moon discs, artillery wheels and smoothies; whitewalls, redlines, cheater
+    slicks and balloon tires.
+  - A **flathead V8**, three carburetors, a bug catcher scoop, lakes pipes and open headers.
+  - Nine **hood ornaments**, from a ram to an ender dragon.
+- **Engines move on their mounts.** They shake as they tick over, and lean when you blip the gas. Leave the hood off and watch.
+- **Pinstriping, by hand.** Hold right-click with a **Striping Brush** and pull a line along any car: it follows every seam and curve. Enamel, metal leaf
+  and glow paint, any color, fine or wide, on both sides at once if you like. The lines move with the metal when a car's chopped, stretched or cut in
+  two, and a design can be copied as a code.
+- **Pump racks** in the trunk make hydraulics hop higher, and a **Hop Stick** beside the car measures how high, and keeps the records.
+- Seven finished cars in the creative menu, pinstriped: a Highboy, a Deuce Coupe, a T-Bucket, a Rat Rod, a Lakes Roadster, a Lead Sled and a Lowrider.
+- Five advancements (Fenders Optional, Pull a Line, Steady Hand, You Must Be This High and Sky High) and three entries in the Car Manual.
+
 ## 1.63.0
 
 - **Big rigs, built by hand.** Three frames, the **Day Cab**, the **Long-Nose** and the **Cabover**, with parts to match: **sleeper cabs**,

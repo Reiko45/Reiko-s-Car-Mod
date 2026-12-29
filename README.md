@@ -24,7 +24,7 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 550 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 600 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them. **Shift** a manual gearbox yourself, clutch and all, and
@@ -48,6 +48,10 @@ fairings and knobbly tires, in any mix. They lean, and pull wheelies.
 **Custom trailers** do too, from **6 frames** (a little one-axle one to a semi's lowboy) and 64 parts: axles, decks, sides, gates
 and tops for cargo, cars, animals, grain, logs or fuel. And the custom trucks that pull them take **working add-ons**: a winch
 that pulls a car out of a ditch, a snow plow, tow gear and light bars.
+
+**Hot rods and lowriders** have frames of their own: leave the engine out in the open, where it rocks on its mounts, chop the roof, and put it on
+wire wheels; or go long and low, with a rack of **pumps** in the trunk, and see how high it **hops** on a **Hop Stick**. Then take a **Striping
+Brush** and pull **pinstripes** along it by hand.
 
 **Big rigs and buses** are built by hand too, on five long frames: hang a **sleeper cab** behind the seats and spend the night in it, run
 **chrome stacks** up past the roof, drop in a 16-liter diesel, and haul a semi-trailer. A bus's doors **fold open** for whoever's waiting, its
@@ -822,7 +826,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 20 frames and 469 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 22 frames and 533 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), and 29 to [wire up](#wiring-and-gadgets).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -866,6 +870,8 @@ are 20 frames and 469 parts, 8 more frames and 177 more parts for [motorcycles](
 | Off-Road Frame | 4 | 4 | Stands tall on big wheels, with four seats. Tows small trailers. |
 | Heavy Hauler Frame | 4 | 4 | Doubled rails and a tow hitch. Pulls any small trailer without slowing much. |
 | Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
+| Highboy Frame | 2 | 4 | [A hot rod](#hot-rods-and-lowriders): a narrow nose, four wheels out in the open, and room for any engine. |
+| Lowrider Frame | 4 | 4 | Two long doors, four seats and a trunk you could sleep in. |
 | Three-Wheeler Frame | 2 | 2 | Two wheels in front, one behind on a chain, and two seats. Light and quick to turn. |
 | Classic Roadster Frame | 2 | 4 | A long nose, a short tail and curves all over. Two seats, and room for any engine. |
 | Monster Truck Frame | 2 | 4 | A truck's frame hung in a cage of tubes, on axles made for tires as tall as you are. |
@@ -881,8 +887,8 @@ diamond gears).
 
 | Parts | |
 | --- | --- |
-| Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors, Big-Bore Diesel Six, Long-Haul Diesel V8, Two-Stroke Diesel V8, Triple-Motor Rig Drive, Big-Bore Six Block, Long-Haul V8 Block, Two-Stroke V8 Block |
-| Intakes | Stock Air Filter, Cold Air Intake, Twin Carburetors, Velocity Stacks |
+| Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors, Big-Bore Diesel Six, Long-Haul Diesel V8, Two-Stroke Diesel V8, Triple-Motor Rig Drive, Big-Bore Six Block, Long-Haul V8 Block, Two-Stroke V8 Block, Flathead V8 Engine |
+| Intakes | Stock Air Filter, Cold Air Intake, Twin Carburetors, Velocity Stacks, Three Carburetors, Bug Catcher Scoop |
 | Turbos and Superchargers | Single Turbo, Twin Turbos, Roots Supercharger, Centrifugal Supercharger |
 | Ignitions | Distributor, Coil Packs, Race Ignition |
 | Alternators | Alternator, High-Output Alternator |
@@ -893,43 +899,45 @@ diamond gears).
 | Fuel Pumps | Mechanical Fuel Pump, Electric Fuel Pump, High-Flow Fuel Pump |
 | Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive, 13-Speed Road Gearbox, Bus Automatic |
 | Drivetrains | Front-Wheel Drive, Rear-Wheel Drive, Carbon Rear-Wheel Drive, All-Wheel Drive, Four-Wheel Drive, Crawler Four-Wheel Drive |
-| Differentials | Open Differential, Limited-Slip Differential, Locking Differential, Welded Differential, Air Lockers |
-| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies, Mitre-Cut Stacks, Turnout Stacks, Single Stack, Quad Stacks |
+| Differentials | Open Differential, Limited-Slip Differential, Locking Differential, Welded Differential, Air Lockers, Quick-Change Differential |
+| Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies, Mitre-Cut Stacks, Turnout Stacks, Single Stack, Quad Stacks, Lakes Pipes, Open Headers |
 | Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
 | Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride, Dropped Axle |
 | Sway Bars | Steel Sway Bars, Race Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake, Air Brake |
-| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel |
-| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire |
-| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End, Long-Nose Front End, Aero Rig Front End, Bus Front End, Coach Front End |
-| Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille, Big Rig Grille, Punched Grille, Shutter Grille |
-| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights, Chrome Pod Headlights, Swept Headlights, Stacked Headlights |
-| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper, Texas Square Bumper, Moose Bumper, Bus Front Bumper |
-| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood |
-| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders |
-| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens, Bowtie Visor Windshield, Panorama Windshield |
-| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door |
+| Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel, Knock-Off Wire Wheel, Laced Wire Wheel, Gold Wire Wheel, Old Wire Wheel, Moon Disc Wheel, Artillery Wheel, Smoothie Wheel |
+| Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire, Pinstripe Whitewall Tire, Redline Tire, Cheater Slick, Balloon Tire |
+| Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End, Long-Nose Front End, Aero Rig Front End, Bus Front End, Coach Front End, Deuce Front End, Track-Nose Front End, Brass Radiator Front End, Boulevard Front End |
+| Grilles | Bar Grille, Mesh Grille, Waterfall Grille, Split Grille, Egg-Crate Grille, Closed Grille, Billet Grille, Big Rig Grille, Punched Grille, Shutter Grille, Deuce Grille, Tube Grille, Toothy Grille |
+| Headlights | Round Headlights, Quad Headlights, Square Headlights, LED Headlights, Slanted Headlights, Pop-Up Headlights, Hidden Headlights, Rally Lights, Chrome Pod Headlights, Swept Headlights, Stacked Headlights, Bullet Headlights, Frenched Headlights, Brass Lamps |
+| Front Bumpers | Chrome Front Bumper, Smooth Front Bumper, Sport Front Bumper, Steel Winch Bumper, Tube Front Bumper, Split Front Bumper, Ram Bumper, Riveted Kit Front Bumper, Box Kit Front Bumper, Time Attack Front Bumper, Trophy Truck Front Bumper, Texas Square Bumper, Moose Bumper, Bus Front Bumper, Front Nerf Bars, Bullet Front Bumper, Front Roll Pan |
+| Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood, Center-Hinged Hood, Peaked Hood |
+| Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders, Skirted Fenders, Bobbed Fenders, Louvered Hood Sides |
+| Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens, Bowtie Visor Windshield, Panorama Windshield, Raked V Windshield |
+| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door, Shaved Door, Cut-Down Door |
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
-| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof |
+| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof, Padded Top |
 | Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps, Rig Steps |
 | Roll Cages | Roll Bar, Half Cage, Full Roll Cage, Rally Cage, Padded Show Cage |
-| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear |
-| Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights |
-| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper, Bus Rear Bumper, Light Bar and Mud Flaps |
+| Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear, Coupe Rear, Turtle-Deck Rear |
+| Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights, Blue Dot Taillights, Triple Taillights, Lantern Taillights |
+| Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper, Bus Rear Bumper, Light Bar and Mud Flaps, Rear Nerf Bars, Continental Kit, Rear Roll Pan |
+| Hood Ornaments | Ram Ornament, Winged Lady Ornament, Rocket Ornament, Swan Ornament, Gold Eagle Ornament, Ender Dragon Ornament, Creeper Ornament, Skull Ornament, Axolotl Ornament |
 | Spoilers | Lip Spoiler, Ducktail Spoiler, Wing, GT Wing, Whale Tail, Box Wing, Active Wing |
-| Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors, West Coast Mirrors, Bus Mirrors |
+| Mirrors | Door Mirrors, Chrome Mirrors, Race Mirrors, Truck Mirrors, Camera Mirrors, West Coast Mirrors, Bus Mirrors, Peep Mirrors |
 | Roof Extras | Roof Rack, Light Bar, Roof Spare, Roof Box, Surfboards, Air Horns, Steer Horns, Crossbars, Ski Rack, Bicycle Rack, Kayak, Expedition Rack, Rooftop Tent, Classic Luggage Rack, Ladder Rack, Spruce Tree, Taxi Sign, Wind Deflector, Roof Air Conditioner, Chrome Trumpet Horns, Rooftop Train Horns |
 | Underglow | Neon Underglow, Pulsing Underglow, Chasing Underglow, Rainbow Underglow, Speed Underglow |
 | Seats | Cloth Seats, Leather Seats, Bucket Seats, Tuck-and-Roll Seats, Crate Seats, Air-Ride Seats, Bus Bench Seats, Coach Seats, Sport Bucket Seats, Rally Bucket Seats, Low-Back Bucket Seats, Bomber Seats, Captain's Chairs |
-| Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke, Rig Steering Wheel, Bus Steering Wheel |
-| Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard, Rig Dashboard, Bus Driver's Desk |
+| Steering Wheels | Steering Wheel, Wood-Rim Steering Wheel, Sport Steering Wheel, Steering Yoke, Rig Steering Wheel, Bus Steering Wheel, Chain Steering Wheel, Banjo Steering Wheel |
+| Dashboards | Basic Dashboard, Wood Dashboard, Digital Dashboard, Race Dashboard, Rig Dashboard, Bus Driver's Desk, Engine-Turned Dashboard |
 | Shifters | Floor Shifter, Eight-Ball Shifter, Pistol Grip Shifter, Gated Shifter, Skull Shifter, Column Shifter, Truck Shifter, Short-Throw Shifter, Sword Shifter |
 | Gauges | Triple Gauge Pod, Monster Tach, Under-Dash Gauges, Pillar Pods, LED Display, Nixie Speedometer, Brass Clock and Compass |
 | Mirror Hangers | Fuzzy Dice, Spruce Air Freshener, Dream Catcher, Mirror Ball, Little Skull, Tiny Lantern, Creeper Plush, Bee Plush, Lucky Horseshoe, Parade Beads, Pearl in a Net, Axolotl Plush |
 | Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
 | Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
+| Hydraulic Pumps | Two-Pump Rack, Four-Pump Rack, Competition Pump Rack |
 | Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
 | Fuse Boxes | Homemade Fuse Board, Glass Fuse Box, Blade Fuse Box, Relay Box |
 | Switch Panels | Toggle Switch Plate, Rocker Switch Panel, Arcade Buttons, Cockpit Switch Panel, Touchscreen Panel |
@@ -1193,6 +1201,26 @@ apostrophe) at the wheel, with the engine running, lights one and shuts it off; 
 - It needs a tank that burns gas or diesel, and there's no room for a spoiler as well.
 - **Stand clear of it.** What comes out blows mobs and players over and sets them on fire, and melts snow. `customCars.jetBlast`
   turns that off.
+
+### Hot rods and lowriders
+
+Two frames are made for them. The **Highboy** has a nose as narrow as its grille and all four wheels out in the open, and takes any engine; the
+**Lowrider** is long, wide and low, with two long doors and the biggest trunk there is. They go together like any custom car, and take the usual
+parts; and the 64 parts below go on nearly every other frame too.
+
+- **Noses:** the Deuce, a Track-Nose, a Brass Radiator with lamps to match, and the Boulevard for a lowrider. They have grilles, bullet or frenched
+  headlights, and nerf bars, bullet bumpers or roll pans to go with them.
+- **Out in the open:** with no hood on, or a Center-Hinged one with no sides, the engine's there to be seen. It **shakes** as it ticks over, more with
+  a wild cam in it, and **leans** over on its mounts when you blip the gas. A Flathead V8, Three Carburetors, a Bug Catcher Scoop, Lakes Pipes
+  and Open Headers go on it.
+- **Wheels:** four kinds of **wire wheel**, one with a hundred gold spokes, Moon Discs, Artillery Wheels and Smoothies; and thin whitewalls, redlines,
+  cheater slicks and balloon tires.
+- **Behind:** a Coupe Rear or a Turtle-Deck, teardrop, triple or lantern taillights, and a Continental Kit, which carries the spare in its bumper.
+- **To chop it,** see [cutting and welding](#cutting-and-welding). A Padded Top looks best a few notches down.
+- **Hood ornaments:** nine of them, from a ram and a winged lady to a creeper and an ender dragon. One goes on any nose that isn't flat.
+- **Pumps** in the trunk make [hydraulics](#air-suspension-and-hydraulics) hop higher.
+
+Seven are finished in the creative menu, pinstripes and all: a Highboy, a Deuce Coupe, a T-Bucket, a Rat Rod, a Lakes Roadster, a Lead Sled and a Lowrider.
 
 ### Big rigs and buses
 
@@ -1493,6 +1521,12 @@ moving or not:
   on the ground at speed, it throws sparks.
 - The pumps run off the battery. A car with a trailer or a load on its back won't hop, and one that's missing a rim or a tire stays put
   on its jacks. It's kept as it was set, till it's picked up.
+- **More pumps** throw it higher: a Two-Pump, a Four-Pump or a Competition Pump Rack goes in the trunk, and drinks the battery faster. In a short
+  trunk there's only room for that or a subwoofer. They're made to be looked at, so **SHOW** on the radio opens the trunk for them too.
+
+**The Hop Stick** measures it. Stand one beside the car, by its front or back wheels: a red slider goes up the ruler with the highest wheel and
+stays there, and the board shows the last hop and the best three. Right-click it for the best five, with who and in what; sneak and right-click to wipe
+it. A comparator reads the last hop, one for every three pixels (19 cm). It measures any custom car on hydraulics, whoever's in it.
 
 ### Doors, tops and other moving parts
 
@@ -1677,6 +1711,22 @@ trucks, vans and buses.
   on a blank one's screen, and it still says who drew it. A badge's code works there too: you can stamp the badge on.
 - Wraps stay on a car when it's picked up, sold or towed, and only its owner can change them. Rusty parts, construction machines and the Road Paver don't
   take any. If you'd sooner not see other players' wraps, turn off `drawnWraps` in the mod's client settings.
+
+### Pinstriping
+
+A **Striping Brush** paints fine lines on a car **by hand**: any custom car, any ready-made one, trucks, buses and motorcycles.
+
+1. Hold the brush and look at the bodywork. A dot of paint shows where the line will start.
+2. Hold **right-click** and **pull** along the car. The line follows over seams, edges and curves until you let go. Hold **sneak** for a steadier hand.
+3. The **mouse wheel** makes the line finer or wider, from 8 to 94 mm. **Left-click** wipes the last one off.
+4. Right-click **in the air** for the **paint box**: 33 pots of lettering enamel, **metal leaf** that shines, and **glow paint** that lights up at night,
+   or any color as a code. **Both Sides Alike** paints the other side along with this one. The **rag** rubs lines off where you hold it.
+
+- Lines go on top of the paint and any [wrap](#your-own-wrap), and under dirt and snow. There's room for 500 on a car.
+- They belong to the metal: **chop** the roof and the lines on it come down with it, **stretch** the car and they move apart, cut it in two and each half
+  keeps its own.
+- **Share a design:** **Copy** puts all the lines on the nearest car on your clipboard as a line of text. **Paste** puts them on another.
+- They stay on a car when it's picked up, sold or towed, and only its owner can paint on it. A brush is good for 400 lines.
 
 ### Selling a custom car
 
@@ -2229,7 +2279,7 @@ change the pay; the actions they pay for are `reikocars:taxi_ride`, `bus_rider`,
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 108 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 113 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -2282,6 +2332,7 @@ before it (or the one before that) is done.
 | Heavy Lifting | Pick something up with a crane | Breaking Ground |
 | Some Assembly Required | Fit a part to a custom car's frame | Reiko's Cars |
 | Built, Not Bought (goal) | Build a custom car from the frame up, and tighten its last bolt | Some Assembly Required |
+| Fenders Optional (goal) | Build a hot rod or a lowrider: a custom car on a Highboy, Hot Rod or Lowrider Frame | Built, Not Bought |
 | On Two Wheels (goal) | Build a custom motorcycle from the frame up | Built, Not Bought |
 | Front Wheel Optional | Pull away so hard on a custom motorcycle that its front wheel leaves the ground | On Two Wheels |
 | Rust Bucket | Finish a class F custom car | Built, Not Bought |
@@ -2294,6 +2345,8 @@ before it (or the one before that) is done.
 | Row Your Own | Go up through every gear with your own foot on the clutch, and miss none | Some Assembly Required |
 | Money Shift | Shift into far too low a gear, far too fast | Row Your Own |
 | Hop to It (goal) | Time your bounces until your hydraulics throw the car as high as they can | Some Assembly Required |
+| You Must Be This High | Hop a car 30 inches up a Hop Stick | Hop to It |
+| Sky High (challenge) | Hop a car 80 inches up a Hop Stick; 100 experience | You Must Be This High |
 | Three-Wheel Motion | Drive on hydraulics with a wheel up in the air | Hop to It |
 | Was That Important? | Have a part with loose bolts fall off while you're driving | Some Assembly Required |
 | Pick-a-Part | Take a part off a wreck | Some Assembly Required |
@@ -2312,6 +2365,8 @@ before it (or the one before that) is done.
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
 | Wake the Neighbors | Rev a custom car that's louder than anyone would like | Some Assembly Required |
 | Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
+| Pull a Line | Paint a pinstripe on a car with a Striping Brush | Reiko's Cars |
+| Steady Hand (goal) | Paint 60 pinstripes with one brush | Pull a Line |
 | Fresh Threads | Cover something inside a custom car in upholstery you sewed | Some Assembly Required |
 | Matching Set (goal) | Have everything inside a custom car covered in the same upholstery | Fresh Threads |
 | Badge of Honor | Put a badge of your own design on a car | Reiko's Cars |
@@ -2407,6 +2462,8 @@ optional `min`, so a datapack can add its own.
 | Wire Strippers | iron ingot on top, iron ingot, redstone, iron ingot across the middle, sticks in the bottom corners |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
+| Striping Brush | string, a copper ingot and a stick, corner to corner |
+| Hop Stick | a redstone lamp on top, planks between yellow dyes, iron ingots along the bottom |
 | Blank Key ×2 | an iron ingot and a gold nugget (shapeless) |
 | Car Dealership | paper, any sign, paper on top, iron ingot, gold ingot, iron ingot across the middle, iron ingot, chest, iron ingot below |
 | For Sale Sign | any sign, red dye and paper (shapeless) |
@@ -2774,6 +2831,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=suspension # cars on air and hydraulics: dropped, raised, leaning, on three wheels and hopping, and the view from the wheel
 ./gradlew runClient -Pshowcase=moving     # doors on every kind of hinge, tops going down, headlights and a wing coming up, and the keys that work them (or moving:doors,tops,windows,lights,wing,poses,keys)
 ./gradlew runClient -Pshowcase=rigs       # the big rigs and buses from all sides, their parts on other cars, the sleepers inside, a night in one, a route with its doors and stop arm, and hauling a trailer (or rigs:parts,bus,night,near,mixes,bunks,sleep,drive,hero)
+./gradlew runClient -Pshowcase=hotrods    # the ready-made hot rods and lowriders from all sides, pinstriping one by hand, an engine rocking and a car hopping by a Hop Stick (or hotrods:cars,stripes,close,shake,hop)
 ./gradlew runClient -Pshowcase=interior   # every seat, cage, shifter, set of gauges and mirror hanger, the Sewing Machine, covering seats by hand, and all of it at work on a drive (or interior:seats,gauges,shifters,charms,cages,drive,hands,machine,cabins,rigs,odd,poses)
 ./gradlew runClient -Pshowcase=badges     # drawing a badge, and badges on every custom car, every ready-made one and the motorcycles, put there by hand (or badges:screen, custom, ready, hands, bikes)
 ./gradlew runClient -Pshowcase=wraps      # drawing a wrap, and wraps on every custom car, every ready-made one and the motorcycles, dirty and dented, put on by hand (or wraps:screen, brush, custom, rigs, hulls, ready, bikes, worn, open, hands, hero)
@@ -2918,10 +2976,11 @@ python3 tools/custom/build.py                           write what parts do and 
 python3 tools/custom/icons.py engine_v8                 redraw their inventory icons (or none: all of them)
 ```
 
-`custom_dims.py` has the 20 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
+`custom_dims.py` has the 22 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
 `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
-plows, tow gear and light bars. `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
+plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowriders' parts, pumps and ornaments included; `tools/rods/stripes.py` pulls the pinstripes on the ready-made ones, and
+`tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
 `client/custom/CustomCarModel.java` lays round the track frame's wheels.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other.
@@ -2944,6 +3003,8 @@ src/main/java/com/reiko/cars/
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly); and restomods: what can be changed on a ready-made car (Restomod) and what that does to it (RestomodStats)
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
 ├── wrap/                 players' own wraps: the drawing (Wrap, its code, packed by Squeeze), its five sides (View), drawing one (Sketch, Pattern, Motif, Picture), and the item that puts them on; client/wrap has the designer and how one's laid over a car's faces (WrapMap, WrapSkin, WrapLook)
+├── stripe/               pinstripes: one line (Line), a car's worth of them and their code (Stripes), and the brush; client/stripe has the hands that pull them and how they're laid on a car
+├── hop/                  the Hop Stick: the block, and what it measures
 ├── interior/             upholstery: what it's made of (Fabric), its patterns (Stitch), one made up (Upholstery), rolls of it, and the Sewing Machine. Putting it on is custom/Assembly; drawing it, needles, shifters and hangers are client/interior
 ├── lift/                 the Car Lift, and where its arms take hold of a car (LiftPoints)
 ├── hoist/                the Engine Hoist, and an engine with everything that's on it, on its way in or out of a car (EngineSwap)
