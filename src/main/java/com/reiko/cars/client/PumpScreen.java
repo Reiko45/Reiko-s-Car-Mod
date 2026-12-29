@@ -124,7 +124,7 @@ public final class PumpScreen extends ShopScreenBase<PumpMenu> {
 
     private int maxAmount() {
         if (buckets) {
-            return bucketable() ? Math.min(menu.stock() / BUCKET, PumpService.emptyBuckets(minecraft.player)) * BUCKET : 0;
+            return bucketable() ? Math.min(menu.stock() / BUCKET, PumpService.emptyBuckets(minecraft.player, new FluidStack(menu.fluid(), BUCKET))) * BUCKET : 0;
         }
         return Math.min(menu.stock(), menu.carType() == null ? 0 : menu.carRoom());
     }
@@ -247,7 +247,7 @@ public final class PumpScreen extends ShopScreenBase<PumpMenu> {
         if (buckets) {
             Component label = Component.translatable("gui.reikocars.your_buckets");
             Component count = bucketable() || menu.stock() == 0
-                    ? Component.translatable("gui.reikocars.empty_buckets", PumpService.emptyBuckets(minecraft.player))
+                    ? Component.translatable("gui.reikocars.empty_buckets", PumpService.emptyBuckets(minecraft.player, new FluidStack(menu.fluid(), BUCKET)))
                     : Component.translatable("gui.reikocars.no_bucket_form");
             graphics.drawString(font, label, TARGET_TEXT_X, CAR_ROW, LABEL_COLOR, false);
             Component shownCount = fit(count, textWidth - 6 - font.width(label));

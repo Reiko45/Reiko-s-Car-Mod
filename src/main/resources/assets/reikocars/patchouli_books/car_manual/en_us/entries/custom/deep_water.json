@@ -1,0 +1,41 @@
+{
+  "name": "Rivers and Jerry Cans",
+  "icon": "reikocars:jerry_can",
+  "category": "reikocars:custom",
+  "sortnum": 33,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An engine breathes air. Drive a custom car into water that's $(l)over its hood$() and it breathes that instead: it stops, and it's the worse for it.$(br2)Hold the gas to $(l)creep out$() on the starter, while the battery lasts. Ten seconds out of the water and it's dry again.$(br2)Electric cars don't mind, and nor does anything with a $(l:custom/hulls)hull$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trip_river.png"
+      ],
+      "border": true,
+      "text": "Up to the windows, and still running."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)snorkel$() lets it breathe from up at the roof, and it wades faster. Whoever's in it has air, too, under a proper roof.$(br2)The off-road panel shows how deep you are. The white line is as deep as it goes.$(li)$(l)Deep-Wading$() stands a block taller$(li)$(l)Cyclone$() keeps dust out, so the $(l:care/servicing)air filter$(/l) lasts"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:jerry_can",
+      "text": "Holds four buckets of $(l)gasoline$(), $(l)diesel$() or $(l)water$(). Click $(k:key.use) on a pond to fill it, or buy fuel in it at a $(l:fuel/pumps)pump$(/l). Click a car to pour it in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Racks$() on the back hold one to four cans, and anyone can see what's in them by their color.$(li)Click $(k:key.use) on one with a can to hang it there$(li)Click it with empty hands to take a can$(li)Sneak and click to pour the right fuel straight into the car$(br2)They swing out of the way of the back doors."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trip_cans.png"
+      ],
+      "border": true,
+      "text": "Red's gasoline, yellow's diesel, blue's water."
+    }
+  ]
+}

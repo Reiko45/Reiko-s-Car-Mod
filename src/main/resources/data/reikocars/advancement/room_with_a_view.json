@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:roofext_tent"
+    },
+    "title": {
+      "translate": "advancements.reikocars.room_with_a_view.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.room_with_a_view.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rooftop_tent": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "rooftop_tent"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rooftop_tent"
+    ]
+  ]
+}

@@ -274,6 +274,8 @@ public final class DevShowcase {
             DevShowcaseCampers.script();
         } else if (MODE.startsWith("dash")) {
             DevShowcaseDash.script();
+        } else if (MODE.startsWith("expedition")) {
+            DevShowcaseExpedition.script();
         } else if (MODE.startsWith("wiring")) {
             DevShowcaseWiring.script();
         } else if (MODE.startsWith("badges")) {

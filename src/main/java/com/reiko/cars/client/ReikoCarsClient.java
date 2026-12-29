@@ -437,6 +437,7 @@ public final class ReikoCarsClient {
     private static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
+            ItemProperties.register(ModItems.JERRY_CAN.get(), ReikoCars.id("load"), com.reiko.cars.client.expedition.CansView::look);
             ItemProperties.register(ModItems.BADGE.get(), ReikoCars.id("drawn"),
                     (stack, level, entity, seed) -> com.reiko.cars.badge.BadgeItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.UPHOLSTERY.get(), ReikoCars.id("stitch"),

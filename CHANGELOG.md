@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.77.0
+
+- **Expedition rigs.** 23 parts for long trips, on their own Parts Bench tab, for nearly any custom car.
+  - **Five rooftop tents** fold out or pop up on the roof, with a ladder down to the ground. Sleep in one, up to three at a time, and wake up beside the
+    car. They pack themselves when you drive off.
+  - **Deep water drowns engines now.** Water over a custom car's hood stops it, and it has to creep out on its starter and dry off. **Five snorkels** let it
+    breathe from up at the roof, or a block higher. Electric cars, hulls and monster trucks don't mind. `driving.deepWater` turns this off.
+  - **Jerry Cans** hold four buckets of gasoline, diesel or water. Fill them at a pump or a pond, hang them on one of **four racks**, and pour them
+    straight into the car when it runs dry.
+  - **Four water tanks**, for buckets, bottles, the radiator and fire hoses. One's a **roof shower**, and one fills itself in a river.
+  - **Five drawer kitchens** slide out over the tailgate: a chuck box, two camp stoves with a sink, a fridge, and tool drawers with a workbench.
+  - An **Expedition Kit** with one of each kind, and five finished rigs in the creative menu.
+- Six advancements (Room With a View, Tailgate Party, Fresh as a Daisy, The Last Can, Deep Breath and Hydrolocked) and two entries in the Car Manual.
+- The Canvas Rooftop Tent from before is one of the five now. Cars that had one keep it, and it can be slept in.
+- People asleep in a custom camper always lie along the bed. Now and then one lay across it, when the bed was on the edge between two blocks.
+
 ## 1.76.0
 
 - **Rims of your own.** At a **Wheel Foundry**, pick from 9 kinds of spokes, how many there are, how thick, how deep they sit and how they curve,

@@ -20,6 +20,8 @@ public record Showing(PartSlot slot, Layout layout) {
         }
         FrameKind frame = FrameKind.of(part.isBike() ? CarType.CAFE_FRAME
                 : part.stat("bed") > 50.0F ? CarType.CABOVER_FRAME : part.stat("truck") > 0.0F || part.stat("rotator") > 0.0F ? CarType.HAULER_FRAME // (what needs a lot of truck)
+                : part.stat("lengthwise") > 0.0F || part.kind() == PartKind.DRAWERS || part.kind() == PartKind.WATER_TANK && part.stat("shower") <= 0.0F ? CarType.VAN_FRAME // (or roof, or room in the back)
+                : group == PartKind.Group.EXPEDITION ? CarType.OFF_ROAD_FRAME
                 : group == PartKind.Group.ADDONS || group == PartKind.Group.WILD || group == PartKind.Group.EMERGENCY ? CarType.PICKUP_FRAME
                 : part.stat("bus") > 0.0F || part.kind() == PartKind.STOP_ARM ? CarType.SCHOOL_BUS_FRAME
                 : part.stat("rig") > 0.0F ? CarType.LONG_NOSE_FRAME : CarType.MIDSIZE_FRAME);
@@ -38,7 +40,8 @@ public record Showing(PartSlot slot, Layout layout) {
                 case EXHAUST -> "exhaust_stock";
                 case STEERING_WHEEL -> part.isBike() ? "bars_street" : null;
                 case DASHBOARD -> part.kind().group == PartKind.Group.WIRING ? "dash_basic" : null;
-                case REAR_BODY -> part.isBike() ? "tail_classic" : part.kind() == PartKind.SUBWOOFER || part.kind() == PartKind.AMPLIFIER || part.kind() == PartKind.HYDRAULIC_PUMPS ? "rear_notchback" : null;
+                case REAR_BODY -> part.isBike() ? "tail_classic" : part.kind() == PartKind.SUBWOOFER || part.kind() == PartKind.AMPLIFIER || part.kind() == PartKind.HYDRAULIC_PUMPS ? "rear_notchback"
+                        : group == PartKind.Group.EXPEDITION ? "rear_wagon" : null;
                 case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
                 default -> null;
             };

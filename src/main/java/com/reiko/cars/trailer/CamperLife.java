@@ -74,28 +74,33 @@ public final class CamperLife {
 
     /** {@code player} goes to bed in {@code camper}, if they can. Server side. */
     public static <T extends Entity & BedsAboard> void sleep(ServerPlayer player, T camper) {
-        if (camper.beds() == 0 || !camper.isAlive()) {
+        sleep(player, camper, 0, camper.beds());
+    }
+
+    /** The same, in one of its beds from {@code from} on, before {@code to}. */
+    public static <T extends Entity & BedsAboard> void sleep(ServerPlayer player, T camper, int from, int to) {
+        if (from >= to || !camper.isAlive()) {
             return;
         }
         if (player.isSleeping() || !player.isAlive()) {
             return;
         }
         if (camper.isRolling()) {
-            player.displayClientMessage(Component.translatable(camper.noBed(true)), true);
+            player.displayClientMessage(Component.translatable(camper.noBed(true, from)), true);
             return;
         }
         if (!player.level().dimensionType().natural()) {
             player.displayClientMessage(Component.translatable("trailer.reikocars.camper.cant_sleep_here"), true);
             return;
         }
-        int bed = freeBed(camper);
+        int bed = freeBed(camper, from, to);
         if (bed < 0) {
-            player.displayClientMessage(Component.translatable(camper.noBed(false)), true);
+            player.displayClientMessage(Component.translatable(camper.noBed(false, from)), true);
             return;
         }
         // As with a bed block: trying to sleep sets your spawn, day or night.
-        Vec3 door = camper.bedDoor();
-        player.setRespawnPosition(player.level().dimension(), BlockPos.containing(door.x, camper.getY() + 0.1, door.z), camper.doorYaw(), true, true);
+        Vec3 door = camper.bedDoor(bed);
+        player.setRespawnPosition(player.level().dimension(), BlockPos.containing(door.x, camper.getY() + 0.1, door.z), camper.doorYaw(bed), true, true);
         if (player.level().isDay()) {
             player.displayClientMessage(Player.BedSleepingProblem.NOT_POSSIBLE_NOW.getMessage(), true);
             return;
@@ -122,13 +127,13 @@ public final class CamperLife {
         });
         if (slept.right().isPresent()) {
             camper.sleepers().put(player, new Sleeper(bed, camper.level().getGameTime(), camper.position()));
-            com.reiko.cars.advancement.CarAdvancements.award(player, camper.nightIn());
+            com.reiko.cars.advancement.CarAdvancements.award(player, camper.nightIn(bed));
         }
     }
 
-    /** The first bed nobody's asleep in, or -1. */
-    private static int freeBed(BedsAboard camper) {
-        for (int bed = 0; bed < camper.beds(); bed++) {
+    /** The first bed from {@code from} on, before {@code to}, that nobody's asleep in, or -1. */
+    private static int freeBed(BedsAboard camper, int from, int to) {
+        for (int bed = from; bed < to; bed++) {
             int b = bed;
             if (camper.sleepers().values().stream().noneMatch(sleeper -> sleeper.bed() == b)) {
                 return bed;
@@ -159,7 +164,7 @@ public final class CamperLife {
             }
             if (!player.isSleeping()) {
                 sleepers.remove(player);
-                stepOut(player, camper);
+                stepOut(player, camper, sleeper.bed());
                 continue;
             }
             if (sleeper.bed() >= camper.beds()) {
@@ -177,21 +182,22 @@ public final class CamperLife {
 
     /** Wakes everyone asleep in {@code camper} (it's going away). */
     public static <T extends Entity & BedsAboard> void wakeAll(T camper) {
-        for (Player player : new ArrayList<>(camper.sleepers().keySet())) {
+        for (Map.Entry<Player, Sleeper> entry : new ArrayList<>(camper.sleepers().entrySet())) {
+            Player player = entry.getKey();
             if (player.isSleeping()) {
                 player.stopSleepInBed(true, true);
             }
-            stepOut(player, camper);
+            stepOut(player, camper, entry.getValue().bed());
         }
         camper.sleepers().clear();
     }
 
-    /** Puts {@code player}, just up, on the ground outside the door. */
-    private static <T extends Entity & BedsAboard> void stepOut(Player player, T camper) {
+    /** Puts {@code player}, just up from bed {@code bed}, on the ground outside the door. */
+    private static <T extends Entity & BedsAboard> void stepOut(Player player, T camper, int bed) {
         if (player.isRemoved() || player.isPassenger()) {
             return;
         }
-        Vec3 door = camper.bedDoor();
+        Vec3 door = camper.bedDoor(bed);
         Vec3 at = new Vec3(door.x, camper.getY(), door.z);
         if (!player.level().noCollision(player, player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at))) {
             at = camper instanceof TrailerEntity trailer ? trailer.rear().add(trailer.forward().scale(-1.0))

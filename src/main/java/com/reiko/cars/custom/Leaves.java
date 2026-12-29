@@ -34,6 +34,11 @@ final class Leaves {
     private final Map<Piece, Leaf> whole = new IdentityHashMap<>();
     private final Map<Piece, Leaf[]> first = new IdentityHashMap<>();
     private final Map<Piece, Leaf> second = new IdentityHashMap<>();
+    /** What goes up with a tent, and then the ladder that comes down from it: both on its second leaf bone, one above the roof and the other below. */
+    private final Map<Piece, Leaf> ladders = new IdentityHashMap<>();
+    /** What a rack of cans swings out of the way on. */
+    @Nullable
+    Leaf rack;
     /** The windows of a door that go down into it, when what's over them is a top that folds. */
     private final Map<Piece, Leaf> windows = new IdentityHashMap<>();
     /** The trunk's lid, or its hatch; null if it hasn't one. */
@@ -152,6 +157,13 @@ final class Leaves {
                 }
                 case COUNTER -> hatch(piece);
                 case AWNING -> awning(piece);
+                case ROOF_EXTRA -> {
+                    if (Tents.isTent(piece.fitted.part())) {
+                        tent(piece);
+                    }
+                }
+                case DRAWERS -> drawer(piece);
+                case CAN_RACK -> rack(piece);
                 case AMPLIFIER -> {
                     if (lid != null && piece.mesh.model.equals("under")) {
                         whole.put(piece, lid);
@@ -179,7 +191,7 @@ final class Leaves {
                 return of.length == 1 ? of[0] : of[part(piece, face, of.length)];
             }
         } else if (leaf == 2 && second.containsKey(piece)) {
-            return second.get(piece);
+            return ladders.containsKey(piece) && isBelow(piece, face) ? ladders.get(piece) : second.get(piece);
         }
         return whole.get(piece);
     }
@@ -685,6 +697,126 @@ final class Leaves {
                 float t = Math.max(0.002F, Leaf.ease(open, 0.5F, 1.0F));
                 pose.translate(x + (wall - x) * (1.0F - t), 0.0F, z).scale(t).translate(-x, -up, -z);
             }));
+        }
+    }
+
+    // ---- tents, drawers, and racks of cans ----
+
+    /** How steep the lid of one that opens like a clam is, in degrees, and how high it's hinged; and how far one that goes straight up does. (See custom_expedition.py.) */
+    private static final float CLAM = 33.0F;
+    private static final float CLAM_HINGE = 6.6F;
+    private static final float LIFT = 11.8F;
+    /** As good as nothing: what isn't out yet is this much of its size. */
+    private static final float NOTHING = 0.002F;
+
+    private static float grown(float t) {
+        return NOTHING + (1.0F - NOTHING) * t;
+    }
+
+    /** Whether a face hangs below the roof a tent's on. */
+    private static boolean isBelow(Piece piece, int face) {
+        float[] corners = piece.mesh.corners;
+        return Math.max(Math.max(corners[face * 12 + 1], corners[face * 12 + 4]), Math.max(corners[face * 12 + 7], corners[face * 12 + 10])) < 0.5F;
+    }
+
+    /** Tents are made pitched: what's canvas grows up out of where it stands, and what's stiff folds over, opens like a clam or goes straight up. */
+    private void tent(Piece piece) {
+        CustomPart part = piece.fitted.part();
+        if (piece.mesh.part.endsWith(Tents.PACKED)) {
+            whole.put(piece, new Leaf(Opens.TENT, null, 0.1F, STILL));
+            return;
+        }
+        if (!piece.mesh.part.equals(part.id())) {
+            return; // (the rack that holds it up)
+        }
+        float[] zero = layout.point(piece, 0.0F, 0.0F, 0.0F);
+        float w = Tents.width(layout.frame);
+        float up;
+        Leaf.Motion canvas;
+        if (Tents.spreads(part)) {
+            float edge = zero[0] + w;
+            float floor = zero[1] + 2.5F;
+            float[] hinge = {edge, zero[1] + 4.0F, 0.0F};
+            canvas = (open, pose) -> pose.translate(edge, floor, 0.0F).scale(grown(Leaf.ease(open, 0.12F, 0.6F)), grown(Leaf.ease(open, 0.2F, 0.85F)), 1.0F).translate(-edge, -floor, 0.0F);
+            second.put(piece, new Leaf(Opens.TENT, null, false, (open, pose) -> Leaf.turn(pose, hinge, 180.0F * (1.0F - Leaf.ease(open, 0.06F, 0.6F)), 0.0F, 0.0F, 1.0F)));
+        } else {
+            boolean clam = part.stat("clam") > 0.0F;
+            float floor = zero[1] + (clam ? CLAM_HINGE : part.is("roofext_tarp") ? 1.8F : 2.6F);
+            float[] hinge = {0.0F, floor, zero[2]};
+            canvas = (open, pose) -> {
+                float t = Leaf.ease(open, 0.05F, 0.72F);
+                float high = clam ? (float) (Math.tan(Math.toRadians(CLAM * t)) / Math.tan(Math.toRadians(CLAM))) : t;
+                pose.translate(zero[0], floor, 0.0F).scale(grown(Leaf.ease(open, 0.04F, 0.12F)), grown(high), 1.0F).translate(-zero[0], -floor, 0.0F);
+            };
+            second.put(piece, new Leaf(Opens.TENT, null, false, (open, pose) -> {
+                float t = Leaf.ease(open, 0.05F, 0.72F);
+                if (clam) {
+                    Leaf.turn(pose, hinge, CLAM * (1.0F - t), 1.0F, 0.0F, 0.0F);
+                } else {
+                    pose.translate(0.0F, LIFT * (t - 1.0F), 0.0F);
+                }
+            }));
+        }
+        first.put(piece, new Leaf[] {new Leaf(Opens.TENT, null, 0.05F, 2.0F, canvas)});
+        // Down from the roof to the ground, however high that is on this car.
+        float foot = 0.0F;
+        float near = Float.MAX_VALUE;
+        float far = -Float.MAX_VALUE;
+        for (int face = 0; face < piece.mesh.faces; face++) {
+            if (piece.mesh.leaf(face) == 2 && isBelow(piece, face)) {
+                for (int i = 0; i < 4; i++) {
+                    foot = Math.min(foot, piece.mesh.corners[face * 12 + i * 3 + 1]);
+                    near = Math.min(near, piece.mesh.corners[face * 12 + i * 3 + 2]);
+                    far = Math.max(far, piece.mesh.corners[face * 12 + i * 3 + 2]);
+                }
+            }
+        }
+        if (foot < 0.0F) {
+            float reach = zero[1] / -foot;
+            float x = zero[0] + (Tents.spreads(part) ? 3.0F * w : w);
+            float z = zero[2] + (near + far) / 2.0F;
+            ladders.put(piece, new Leaf(Opens.TENT, null, 0.701F, 2.0F, (open, pose) -> {
+                float there = grown(Leaf.ease(open, 0.7F, 0.74F));
+                pose.translate(x, zero[1], z).scale(there, reach * grown(Leaf.ease(open, 0.7F, 1.0F)), there).translate(-x, -zero[1], -z);
+            }));
+        }
+    }
+
+    /** Drawers are made drawn: in they go, with their lid down first, or the table at the end of them folded up. */
+    private void drawer(Piece piece) {
+        float[][] box = bounds(piece, 0);
+        float[][] drawn = bounds(piece, 1);
+        if (box == null || drawn == null) {
+            return;
+        }
+        float out = drawn[0][2] - box[0][2]; // (its front end's level with the box's when it's in)
+        Leaf slide = new Leaf(Opens.DRAWERS, null, false, (open, pose) -> pose.translate(0.0F, 0.0F, out * (Leaf.ease(open, 0.3F, 0.8F) - 1.0F)));
+        first.put(piece, new Leaf[] {slide});
+        float[][] lid = bounds(piece, 2);
+        if (lid == null) {
+            return;
+        }
+        if (lid[1][2] - lid[0][2] > lid[1][1] - lid[0][1]) { // a table
+            float[] hinge = {0.0F, lid[0][1] + 0.1F, lid[0][2]};
+            second.put(piece, new Leaf(Opens.DRAWERS, slide, false, (open, pose) -> Leaf.turn(pose, hinge, 90.0F * (Leaf.ease(open, 0.8F, 1.0F) - 1.0F), 1.0F, 0.0F, 0.0F)));
+        } else { // (it shuts over what stands there, as deep as its rim is)
+            float[] hinge = {0.0F, lid[0][1], lid[0][2]};
+            float rim = lid[1][2] - lid[0][2] - 0.4F;
+            second.put(piece, new Leaf(Opens.DRAWERS, slide, false, (open, pose) -> {
+                float shut = 1.0F - Leaf.ease(open, 0.8F, 1.0F);
+                pose.translate(0.0F, rim * shut, 0.0F);
+                Leaf.turn(pose, hinge, 90.0F * shut, 1.0F, 0.0F, 0.0F);
+            }));
+        }
+    }
+
+    /** It hangs from its left end, and swings out when there's something to come out past it. */
+    private void rack(Piece piece) {
+        float[][] box = bounds(piece, 1);
+        if (box != null) {
+            float[] hinge = {box[0][0] + 0.7F, 0.0F, box[0][2] + 1.2F};
+            rack = new Leaf(Opens.TRUNK, null, false, (open, pose) -> Leaf.turn(pose, hinge, -118.0F * Leaf.ease(open, 0.0F, 0.6F), 0.0F, 1.0F, 0.0F));
+            first.put(piece, new Leaf[] {rack});
         }
     }
 

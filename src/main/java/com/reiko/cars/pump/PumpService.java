@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarFuel;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.expedition.JerryCanItem;
 import com.reiko.cars.registry.ModSounds;
 import com.reiko.economy.api.EconomyApi;
 import com.reiko.economy.config.EconomyConfig;
@@ -157,7 +158,7 @@ public final class PumpService {
         if (filled.isEmpty()) {
             return ShopActionResult.fail("pump.reikocars.no_bucket_for", inPump.getHoverName());
         }
-        int carried = emptyBuckets(player);
+        int carried = emptyBuckets(player, inPump);
         if (carried <= 0) {
             return ShopActionResult.fail("pump.reikocars.no_empty_buckets");
         }
@@ -172,6 +173,7 @@ public final class PumpService {
         }
 
         FluidStack pumped = pump.tank().drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        count -= fillCans(player, pumped, count);
         takeEmptyBuckets(player, count);
         for (int i = 0; i < count; i++) {
             ItemStack bucket = filled.copy();
@@ -184,15 +186,26 @@ public final class PumpService {
         return bill.finish(player, pump, pumped, payment, "pump.reikocars.bucketed");
     }
 
-    /** Empty buckets in {@code player}'s inventory. */
-    public static int emptyBuckets(Player player) {
+    /** Empty buckets in {@code player}'s inventory, and the buckets of {@code fuel} that'd go in the Jerry Cans there. */
+    public static int emptyBuckets(Player player, FluidStack fuel) {
         int count = 0;
         for (ItemStack stack : player.getInventory().items) {
-            if (stack.is(Items.BUCKET)) {
-                count += stack.getCount();
-            }
+            count += stack.is(Items.BUCKET) ? stack.getCount() : JerryCanItem.bucketsThatFit(stack, fuel);
         }
         return count;
+    }
+
+    /** Puts up to {@code count} buckets of {@code fuel} in the Jerry Cans {@code player} carries, and says how many went in. */
+    private static int fillCans(Player player, FluidStack fuel, int count) {
+        int filled = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            int fits = Math.min(count - filled, JerryCanItem.bucketsThatFit(stack, fuel));
+            if (fits > 0) {
+                JerryCanItem.handler(stack).fill(fuel.copyWithAmount(fits * FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
+                filled += fits;
+            }
+        }
+        return filled;
     }
 
     private static void takeEmptyBuckets(Player player, int count) {

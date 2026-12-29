@@ -356,29 +356,6 @@ def roofext_safari(m, s):
         P.roundel(m, "lights", (x, 2.4, -L - 1.18), 2, -1, 0.9, M.lens((255, 240, 190), core=(255, 255, 255)), "spot_light")
 
 
-def roofext_tent(m, s):
-    """A tent that folds out on the roof, with a ladder down the side."""
-    bars(m, s)
-    w = s.xr - 0.6
-    cloth, trim = M.cloth((196, 168, 116)), M.cloth((104, 84, 56))
-    m.box("trim", -w, 1.6, -6.4, w, 2.7, 6.6, M.on(M.flat((60, 62, 60), 0.06), M.slats((44, 46, 44), (64, 66, 64), 2.0, 0.15)), name="tent_base", split=15)
-    ridge = 9.4
-    for q in (-1, 1):
-        m.panel("trim", [(q * w, 2.7, -6.2), (q * w, 2.7, 6.4), (0, ridge, 6.4), (0, ridge, -6.2)], cloth, out=(q, 0.8, 0), name="tent")
-        m.panel("trim", [(q * (w + 0.9), 3.6, -6.9), (q * (w + 0.9), 3.6, 7.1), (0, ridge + 0.4, 7.1), (0, ridge + 0.4, -6.9)], trim, out=(q, 0.8, 0), name="tent_fly", cut=lambda F: F.y > ridge - 2.4)
-
-    def door(F, rgba):
-        cloth(F, rgba)
-        rgba[(np.abs(F.x) < 1.9 * np.clip((ridge - 0.9 - F.y) / 4.5, 0, 1)) & (F.y > 3.0), :3] = (44, 40, 34)
-    for z, d in ((-6.2, -1), (6.4, 1)):
-        m.panel("trim", [(-w, 2.7, z), (w, 2.7, z), (0, ridge, z)], door if d > 0 else cloth, out=(0, 0, d), name="tent_end")
-    for z in (3.0, 4.8):  # its ladder
-        m.rod("trim", (w - 0.2, 2.4, z), (w + 4.4, -11.0, z), 0.2, M.alu, "tent_ladder")
-    for i in range(6):
-        t = (i + 0.6) / 6.4
-        m.rod("trim", (w - 0.2 + 4.6 * t, 2.4 - 13.4 * t, 3.0), (w - 0.2 + 4.6 * t, 2.4 - 13.4 * t, 4.8), 0.16, M.alu, "tent_ladder")
-
-
 def roofext_luggage(m, s):
     """Chrome rails and varnished slats, with a steamer trunk, a hatbox and a case strapped down."""
     w, L = s.xr - 1.8, 5.2

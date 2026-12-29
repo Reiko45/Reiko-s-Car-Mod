@@ -84,13 +84,15 @@ public final class OpenState implements Leaf.Openings {
             case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
-            case TRUNK -> build.has(PartSlot.SUBWOOFER) || hasBackDoor() || build.has(PartSlot.PUMPS);
+            case TRUNK -> build.has(PartSlot.SUBWOOFER) || hasBackDoor() || build.has(PartSlot.PUMPS) || build.has(PartSlot.DRAWERS);
             case CONES, ENGINE -> false; // (they go with the music, and with the revs: see CustomCarRenderer)
             case STOP_ARM -> build.has(PartSlot.STOP_ARM);
             case HOOD -> build.has(PartSlot.HOOD) && opens(build.part(PartSlot.HOOD));
             case BELT, PLUGS -> false; // (nobody opens those: see of)
             case HATCH -> build.has(PartSlot.COUNTER);
             case AWNING -> build.has(PartSlot.AWNING);
+            case TENT -> Tents.on(build) != null;
+            case DRAWERS -> build.has(PartSlot.DRAWERS);
         };
     }
 
@@ -114,10 +116,13 @@ public final class OpenState implements Leaf.Openings {
     /** Whether it's open, or on its way there. */
     public boolean isOpen(Opens what) {
         return switch (what) {
-            case TRUNK -> car.isShowing() || isFlagged(what);
+            // (Whatever's shut behind a drawer waits till that's in.)
+            case TRUNK -> car.isShowing() || isFlagged(what) || car.trip().isDrawn() || car.level().isClientSide && now[Opens.DRAWERS.ordinal()] > 0.3F;
             case STOP_ARM -> isBoarding();
             case HATCH -> car.home().isServing();
             case AWNING -> car.home().isCamped();
+            case TENT -> car.trip().isPitched();
+            case DRAWERS -> car.trip().isDrawn();
             default -> isFlagged(what);
         } && has(what);
     }
@@ -130,7 +135,7 @@ public final class OpenState implements Leaf.Openings {
     private static int bit(Opens what) {
         return switch (what) {
             case HOOD -> HOOD_UP;
-            case STOP_ARM, ENGINE, BELT, PLUGS, HATCH, AWNING -> 0;
+            case STOP_ARM, ENGINE, BELT, PLUGS, HATCH, AWNING, TENT, DRAWERS -> 0;
             default -> 1 << what.ordinal();
         };
     }
@@ -560,6 +565,8 @@ public final class OpenState implements Leaf.Openings {
             case STOP_ARM -> 0.06F;
             case HATCH -> 0.05F;
             case AWNING -> 0.022F;
+            case TENT -> 0.018F;
+            case DRAWERS -> 0.03F;
             default -> 0.1F;
         };
     }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:room_with_a_view",
+  "display": {
+    "icon": {
+      "id": "reikocars:water_tank_shower"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fresh_as_a_daisy.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fresh_as_a_daisy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "roof_shower": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "roof_shower"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "roof_shower"
+    ]
+  ]
+}

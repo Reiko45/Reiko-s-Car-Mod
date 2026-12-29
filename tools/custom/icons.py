@@ -70,7 +70,9 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10),
          "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
          "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
-         "diffcover": (150, 16), "ecu": (152, 14)}
+         "diffcover": (150, 16), "ecu": (152, 14),
+         "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
+         "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
               "brakelight": (-146, 12), "pegs": (-56, 26), "kickstand": (-60, 16), "pipes": (-104, 14), "gearbox": (-70, 18), "chain": (-76, 12),
@@ -163,8 +165,8 @@ def load(id, size=None):
             nr = np.array(struct.unpack_from(">3b", data, at + 24), float) / 127
             uv = np.array(struct.unpack_from(">8H", data, at + 27), float).reshape(4, 2) / 8
             at += 43
-            if BONES[bone].startswith("signal"):
-                continue
+            if BONES[bone].startswith("signal") or P.PARTS.get(id, (0, 0, 0, {}))[3].get("tent") and p[:, 1].min() < -1.0:
+                continue  # (a tent's shown without its ladder, that reaches the ground)
             m.pos.append(p)
             m.nrm.append(nr)
             m.uv.append(uv)

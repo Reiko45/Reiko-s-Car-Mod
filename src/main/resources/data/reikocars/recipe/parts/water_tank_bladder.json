@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 4
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 2
+    },
+    {
+      "tag": "c:strings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:water_tank_bladder"
+  }
+}

@@ -52,6 +52,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.AIRBAG_CHARGE.get());
                 output.accept(ModItems.COOLANT.get());
                 output.accept(ModItems.WASHER_FLUID.get());
+                output.accept(ModItems.JERRY_CAN.get());
                 output.accept(ModItems.AIR_COMPRESSOR.get());
                 output.accept(ModItems.TRACTION_BOARD.get());
                 output.accept(ModItems.DEEP_MUD.get());
@@ -230,6 +231,7 @@ public final class ModCreativeTabs {
                 Examples.electric().forEach(each -> output.accept(each.stack()));
                 Examples.homes().forEach(each -> output.accept(each.stack()));
                 Examples.geared().forEach(each -> output.accept(each.stack()));
+                Examples.trips().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 // And some wrecks to bring back.
                 net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1957L);

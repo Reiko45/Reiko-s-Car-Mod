@@ -359,6 +359,9 @@ public final class PartText {
         } else if (part.stat("box") > 0) {
             line(out, "box");
         }
+        if (part.group() == PartKind.Group.EXPEDITION) {
+            trip(out, part);
+        }
         if (part.stat("bunk") > 0) {
             line(out, part.stat("bunk") > 1 ? "bunks" : "bunk", (int) part.stat("bunk"));
         }
@@ -568,6 +571,38 @@ public final class PartText {
         }
         if (part.kind() == PartKind.MENU_BOARD) {
             line(out, "writes");
+        }
+    }
+
+    /** What there is for a long trip: see {@code com.reiko.cars.expedition}. */
+    private static void trip(List<Component> out, CustomPart part) {
+        if (part.stat("tent") > 0) {
+            line(out, part.stat("tent") > 1 ? "bunks" : "bunk", (int) part.stat("tent"));
+            if (part.stat("lengthwise") > 0) {
+                line(out, "long_roof");
+            }
+        }
+        if (part.kind() == PartKind.SNORKEL) {
+            line(out, "breathes", String.format(Locale.ROOT, "%.1f", (FrameKind.of(com.reiko.cars.car.CarType.OFF_ROAD_FRAME).roof + part.stat("breathes")) / 16.0F));
+            share(out, "clean", part.stat("clean"));
+        }
+        if (part.stat("cans") > 0) {
+            line(out, part.stat("cans") > 1 ? "cans" : "can", (int) part.stat("cans"));
+        }
+        if (part.stat("buckets") > 0) {
+            line(out, "holds_water", (int) part.stat("buckets"));
+        }
+        if (part.stat("pumps") > 0) {
+            line(out, "fills_itself");
+        }
+        if (part.stat("shower") > 0) {
+            line(out, "shower");
+        }
+        if (part.stat("drawer") > 0) {
+            lived(out, part);
+            if (part.stat("tap") > 0) {
+                line(out, "tap");
+            }
         }
     }
 

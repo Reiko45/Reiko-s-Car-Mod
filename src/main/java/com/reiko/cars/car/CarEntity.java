@@ -2391,7 +2391,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         CarTank tank = new CarTank(this);
         FluidActionResult result = FluidUtil.tryEmptyContainer(held, tank, Integer.MAX_VALUE, player, true);
         if (result.isSuccess()) {
-            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result.getResult()));
+            player.setItemInHand(hand, com.reiko.cars.expedition.JerryCanItem.poured(held, player, result.getResult()));
             player.displayClientMessage(Component.translatable("car.reikocars.fuel_level", Math.round(tank.fraction() * 100)), true);
         } else {
             player.displayClientMessage(Component.translatable(tank.room() <= 0 ? "car.reikocars.tank_full" : "car.reikocars.no_room_for_bucket"), true);
@@ -2932,6 +2932,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return 0.1;
     }
 
+    /** How fast it gets along on its starter motor when its engine won't run for being full of water, in blocks a tick; 0 if that's not what's wrong. */
+    protected double creeps() {
+        return 0.0;
+    }
+
     /** How quickly it slows down again, going faster than its engine takes it. */
     protected double overspeedDrag() {
         return 0.03;
@@ -2983,6 +2988,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         boolean anchored = machine != null && machine.anchored() || isHeld();
         boolean engine = getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
+        double creeps = !engine && getControllingPassenger() != null && keyedIn() && !ladderDeployed() && !anchored ? creeps() : 0.0;
+        if (creeps > 0.0) { // (a gear's all it takes, and no gas)
+            engine = true;
+            top = Math.min(top, creeps);
+        }
         if (anchored) {
             // A crane on its outriggers stays where it is.
             speed = approach(speed, 0, 0.05);
@@ -3001,7 +3011,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         double before = speed;
-        boolean byHand = shiftsByHand();
+        boolean byHand = shiftsByHand() && creeps <= 0.0;
         boolean braking = onGround() && (byHand ? inputBack || inputBrake : (inputForward && speed < 0) || (inputBack && speed > 0.001) || inputBrake);
 
         if (byHand) {

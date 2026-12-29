@@ -1994,6 +1994,41 @@ entry('custom', 'food_trucks', 'Food Trucks', 'reikocars:burger', [
           'minute and a half.'),
 ], sort=31)
 
+# -- A long way from anywhere --
+
+entry('custom', 'expeditions', 'Expedition Rigs', 'reikocars:roofext_tent', [
+    text('For trips where there\'s no road, no pump and no bed. The $(l)Expedition$() tab of the Parts Bench has tents, snorkels, racks for cans, water tanks and kitchens in '
+         'drawers. They go on nearly any ' + L('custom/building', 'custom car') + '; wagons, vans and pickups take the lot.$(br2)An $(l)Expedition Kit$() has one of each in it.'),
+    image('trip_camp', 'Nobody for miles.'),
+    text(f'$(l)Rooftop tents:$() park, and click {USE} with empty hands to pitch it. Click it again at night to climb up to bed. You\'ll respawn at the foot of the ladder.$(br2)Sneak and '
+         'click packs it. Drive off and it packs itself.$(br2)The canvas one goes on any hard roof. The rest are as long as you are, and want a long roof or a pickup\'s bed. The '
+         '$(l)Family Tent$() sleeps three.'),
+    image('trip_tent', 'Breakfast in bed is up to you.'),
+    text(f'$(l)Drawer kitchens$() slide out over the tailgate. Click {USE} on one to pull it out, and again to cook, as in a ' + L('custom/campers', 'camper') + '. Sneak and click slides it '
+         'in, and nothing cooks in a shut drawer.$(li)Two have a $(l)sink$(): click it with a bucket$(li)A $(l)Fridge Slide$() is three rows of storage$(li)$(l)Tool Drawers$() have a '
+         'workbench'),
+    image('trip_drawer', 'Three rings and a sink.'),
+    text(f'$(l)Water tanks$() hold 6 to 24 buckets. Fill one with a bucket or a Jerry Can, anywhere on the car. Click {USE} on the tank with a bucket, a bottle or a can to get some '
+         'out.$(li)Sneak and click a $(l)Roof Shower Tube$() for a shower. It puts you out, cures what ails you and heals you a little$(li)A $(l)Steel Tank and Pump$() fills itself in a '
+         'river, and tops up your ' + L('custom/climate', 'radiator') + '. It feeds a fire hose too'),
+    craft('expedition_kit'),
+], sort=32)
+
+entry('custom', 'deep_water', 'Rivers and Jerry Cans', 'reikocars:jerry_can', [
+    text('An engine breathes air. Drive a custom car into water that\'s $(l)over its hood$() and it breathes that instead: it stops, and it\'s the worse for it.$(br2)Hold the gas to '
+         '$(l)creep out$() on the starter, while the battery lasts. Ten seconds out of the water and it\'s dry again.$(br2)Electric cars don\'t mind, and nor does anything with a '
+         + L('custom/hulls', 'hull') + '.'),
+    image('trip_river', 'Up to the windows, and still running.'),
+    text('A $(l)snorkel$() lets it breathe from up at the roof, and it wades faster. Whoever\'s in it has air, too, under a proper roof.$(br2)The off-road panel shows how deep you '
+         'are. The white line is as deep as it goes.$(li)$(l)Deep-Wading$() stands a block taller$(li)$(l)Cyclone$() keeps dust out, so the '
+         + L('care/servicing', 'air filter') + ' lasts'),
+    craft('jerry_can', t=f'Holds four buckets of $(l)gasoline$(), $(l)diesel$() or $(l)water$(). Click {USE} on a pond to fill it, or buy fuel in it at a ' + L('fuel/pumps', 'pump') + '. Click a car '
+          'to pour it in.'),
+    text(f'$(l)Racks$() on the back hold one to four cans, and anyone can see what\'s in them by their color.$(li)Click {USE} on one with a can to hang it there$(li)Click it with empty '
+         'hands to take a can$(li)Sneak and click to pour the right fuel straight into the car$(br2)They swing out of the way of the back doors.'),
+    image('trip_cans', 'Red\'s gasoline, yellow\'s diesel, blue\'s water.'),
+], sort=33)
+
 # -- Monster trucks, tracks, hulls and jets --
 
 entry('custom', 'hot_rods', 'Rods and Lowriders', 'reikocars:highboy_frame', [

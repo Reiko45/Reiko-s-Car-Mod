@@ -50,6 +50,7 @@ public final class Examples {
     private static final List<Wild> ELECTRIC = new ArrayList<>();
     private static final List<Wild> HOMES = new ArrayList<>();
     private static final List<Wild> GEARED = new ArrayList<>();
+    private static final List<Wild> TRIPS = new ArrayList<>();
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -271,6 +272,21 @@ public final class Examples {
         home("burger_bus", CarType.COACH_FRAME, 0xC8102E, BUS + "engine_big_six front_coach grille_shutter lights_swept bumper_front_smooth door_coach windshield_panorama roof_hard "
                 + "roofext_burger rear_coach taillights_bus bumper_rear_smooth skirts_plain mirror_bus rim_ten_hole#D4D8DE seat_coach wheel_bus dash_bus shifter_column charm_dice "
                 + "kitchen_fryer cupboards_fridge#F4F1E6 nook_dinette counter_glass menu_neon");
+        trip("overlander", CarType.OFF_ROAD_FRAME, 0xC9B48A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four diff_locking suspension_lift front_boxy grille_bars "
+                + "lights_rally bumper_front_steel hood_flat fenders_clad door_plain windshield_split roof_hard rear_wagon taillights_trailer bumper_rear_steel skirts_rock mirror_truck "
+                + "rim_steel tire_all_terrain seat_cloth dash_basic shifter_truck winch_electric roofext_tent#8A7B52 snorkel_ram cans_spare water_tank_shower drawers_slide");
+        trip("desert_rig", CarType.PICKUP_FRAME, 0xB9774A, "engine_v8 radiator_desert transmission_heavy drive_four suspension_lift front_boxy grille_egg_crate lights_square bumper_front_steel "
+                + "hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_bed taillights_block bumper_rear_steel skirts_rock mirror_truck rim_beadlock tire_all_terrain "
+                + "seat_lowback shifter_truck charm_creeper roofext_family#D9C08A snorkel_cyclone cans_four water_tank_bladder drawers_tools");
+        trip("adventure_van", CarType.VAN_FRAME, 0x35566B, "engine_diesel_i4 pump_mechanical transmission_auto8 radiator_large drive_four suspension_lift front_boxy grille_mesh lights_led "
+                + "bumper_front_steel hood_flat fenders_clad door_plain windshield_tinted roof_hard rear_panel taillights_tall bumper_rear_steel skirts_steps mirror_truck rim_beadlock "
+                + "tire_all_terrain seat_captain dash_digital shifter_lever roofext_hardshell snorkel_stainless cans_rear water_tank_steel drawers_chef");
+        trip("river_runner", CarType.OFF_ROAD_FRAME, 0x4C6B4A, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical exhaust_stacks drive_four diff_locking suspension_lift "
+                + "front_retro grille_billet lights_round bumper_front_steel hood_flat fenders_wide door_armored windshield_clear roof_hard rear_panel taillights_round bumper_rear_steel "
+                + "skirts_rock mirror_truck rim_steel tire_mud seat_bomber shifter_truck charm_axolotl winch_rope roofext_wedge snorkel_tall water_tank_under drawers_fridge");
+        trip("dirtbag_wagon", CarType.MIDSIZE_FRAME, 0x8C9A5B, "engine_i4 front_boxy grille_bars lights_quad bumper_front_chrome hood_flat fenders_smooth door_wood windshield_clear roof_ribbed "
+                + "rear_wagon taillights_tall bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap seat_lowback shifter_column charm_catcher roofext_tarp snorkel_drainpipe cans_crate "
+                + "water_tank_shower drawers_chuck");
         wild("rock_crawler", CarType.OFF_ROAD_FRAME, 0xE8A21C, "engine_v6 transmission_heavy radiator_large drive_crawler diff_air suspension_crawler steering_quick brake_sport "
                 + "front_boxy grille_bars lights_round bumper_front_tube hood_cutout fenders_flared door_tube windshield_race roof_open cage_full rear_tube taillights_round "
                 + "bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_crawler seat_race wheel_sport dash_digital winch_rope lightbar_led");
@@ -388,6 +404,19 @@ public final class Examples {
 
     private static void home(String id, CarType type, int color, String parts) {
         HOMES.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    private static void trip(String id, CarType type, int color, String parts) {
+        TRIPS.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    /** What to go a long way in, with nobody at the other end. */
+    public static List<Wild> trips() {
+        return List.copyOf(TRIPS);
+    }
+
+    public static Wild trip(String id) {
+        return TRIPS.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Vans, trucks and buses to live in, or to sell lunch out of. */

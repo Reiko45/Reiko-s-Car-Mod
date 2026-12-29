@@ -857,7 +857,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 34 for
-[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 29 for
+[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, and 3 [engine computers](#engine-computers).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -1486,6 +1486,67 @@ more: a **Diner Booth** with two more seats, for the road as well, a **Wood Stov
 made of. Coffee makes you quicker, on your feet and at work, for a minute and a half.
 
 Six finished ones are in the creative menu: a Camper Van, a Coffee Van, a Taco Truck, a Truck Camper, a Skoolie and a Burger Bus.
+
+### Expedition rigs
+
+For trips where there's no road, no pump and no bed. The bench's **Expedition** tab has 23 parts for them, and an **Expedition Kit** is a box with one of each
+kind in it. The panel says why, where something won't go on.
+
+**Rooftop tents.** Park, and right-click a tent with empty hands to pitch it: it folds out, or pops up, and lets its ladder down. Right-click it again at night to
+sleep in it, as in a [camper](#campers-and-livestock-trailers). You wake up at the foot of the ladder, and that's your spawn point. Sneak and right-click packs it, and so does driving
+off. It needs clear air above and beside the car.
+
+| Tent | Sleeps | Goes on | |
+| --- | --- | --- | --- |
+| Canvas Rooftop Tent | 1 | Any closed roof, down to a microcar's | Folds out over the right side; a row of storage |
+| Pop-Up Hard Shell | 2 | A long roof, or a pickup's bed | Lifts itself |
+| Solar Wedge Tent | 2 | A long roof, or a pickup's bed | Its lid's a solar panel, and the wind hardly minds it |
+| Family Tent and Annex | 3 | A long roof, or a pickup's bed | A room underneath, down to the ground; a row of storage |
+| Mattress and Tarp | 1 | A long roof, or a pickup's bed | Two pallets and a rope |
+
+Wagons, vans and buses have long roofs, and so do some sedans. A pickup gets a rack to hold its tent up over the bed. Dye does the canvas.
+
+**Deep water.** An engine breathes air. In water that comes over a custom car's hood it breathes that instead, stops, and is a little the worse for it. Hold the gas and it
+**creeps** out on its starter, for as long as the battery lasts. Ten seconds out of the water it's dry, and runs again. Electric cars don't mind, nor does anything with a
+[hull](#wild-builds) or monster truck wheels, nor do motorcycles, off-road toys and ready-made cars. `driving.deepWater` turns it off.
+
+- A **snorkel** breathes from up at the roof. The car wades faster with one, and with a proper roof and windshield on, everyone in it has air.
+- The off-road panel shows how deep you are while you're in it. The white line is as deep as the engine can go.
+
+| Snorkel | Breathes from | |
+| --- | --- | --- |
+| Drainpipe | The gutter | Cheap, with a flower pot on top |
+| Ram-Head | Over the roof | A quarter less dust in the air filter |
+| Cyclone | Over the roof | 60% less dust: for deserts |
+| Stainless | A little higher | 1% more power |
+| Deep-Wading | A block higher | For rivers that come over the roof |
+
+**Jerry Cans** hold four buckets of **gasoline**, **diesel** or **water**, and are red, yellow or blue to tell you which (an empty one's green).
+
+- Right-click a pond with one to fill it, or buy fuel in it at a [pump](#gas-and-diesel-pumps), as in a bucket. Pipes and tanks take them too.
+- Right-click any car with it to pour it in. Sneak and right-click pours it out on the ground.
+- A **rack** on the back of a car holds one, two or four. Right-click it with a can to hang it there, and with empty hands to take one down. Sneak and right-click it and
+  whichever of them have the right fuel go straight in the car. Racks swing out of the way of the back doors.
+
+**Water.** Four tanks hold 6, 12, 16 or 24 buckets: along the roof, under the floor, or behind the seats. Right-click the car with a bucket or a can of water to fill one, and the
+tank itself with a bucket, a glass bottle or a can to get some out.
+
+- The **Roof Shower Tube** is a **shower**: sneak and right-click it, and stand under it. It puts you out, washes off poison and the like, and heals you a little, for a bucket of water.
+- The **Steel Tank and Pump** fills itself, parked in a river, and keeps the [radiator](#heat-and-coolant) topped up.
+- They all feed the car's [water guns and hoses](#emergency-and-work-vehicles).
+
+**Drawer kitchens** slide out over the tailgate of a wagon, a van or a pickup. Right-click one to pull it out, and again to cook on it. Sneak and right-click slides it in. They
+cook as a [camper's kitchen](#campers-and-food-trucks) does, but only while they're out.
+
+| Drawer | Cooks at a time | |
+| --- | --- | --- |
+| Chuck Box | 1 | Oak, with a table that folds down; a row of storage |
+| Slide-Out Camp Kitchen | 2 | A sink that runs off the car's water tank; a row of storage |
+| Chef's Drawer | 3 | 40% quicker; a sink; a row of storage |
+| Fridge Slide | | Three rows of storage |
+| Tool Drawers | | A workbench to craft at; two rows of storage |
+
+Five finished ones are in the creative menu: an Overlander, a Desert Rig, an Adventure Van, a River Runner and a Dirtbag Wagon.
 
 ### Cutting and welding
 
@@ -3006,7 +3067,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 185 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 191 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3173,6 +3234,12 @@ before it (or the one before that) is done.
 | Van Life | Spend the night in a camper you put together | Some Assembly Required |
 | Home Cooking | Cook something in the back of a custom camper or food truck | Van Life |
 | Happy Campers | Roll out an awning beside a custom camper | Van Life |
+| Room With a View | Spend the night in a tent on the roof of a custom car | Some Assembly Required |
+| Tailgate Party | Cook something in a drawer kitchen | Room With a View |
+| Fresh as a Daisy | Take a shower beside a custom car | Room With a View |
+| The Last Can | Fill an empty tank from the Jerry Cans on the rack | Room With a View |
+| Deep Breath (goal) | Drive a custom car through water that's over its hood, and out on the other side | Some Assembly Required |
+| Hydrolocked | Drown the engine of a custom car | Some Assembly Required |
 | Order Up | Open a food truck, with something on its menu | Some Assembly Required |
 | The First Dollar (goal) | Sell something from your food truck, to a player or a villager | Order Up |
 | Chop Shop | Cut the roof off a custom car and weld it back on lower | Some Assembly Required |
@@ -3201,7 +3268,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `buckled_up`, `saved_by_the_belt`, `airbag`, `through_the_glass`, `off_a_bike`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `rooftop_tent`, `tailgate_cooking`, `roof_shower`, `jerry_can`, `river_crossing`, `hydrolocked`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `gearbox_builder`, `driveline_builder`, `axle_builder`, `own_ratio`, `own_final`, `stripped_gear`, `snapped_driveline`,
 `wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
@@ -3299,6 +3366,8 @@ optional `min`, so a datapack can add its own.
 | Fire Kit | glowstone, copper block, glowstone on top, bucket, red dye, bucket across the middle, iron blocks below |
 | Ambulance Kit | glowstone, redstone block, glowstone on top, wool, white dye, wool across the middle, iron block, honeycomb, iron block below |
 | Tow Truck Kit | glass, redstone block, glass on top, piston, yellow dye, chain across the middle, iron blocks below |
+| Expedition Kit | wool along the top, slimeball, barrel, furnace across the middle, iron block, green dye, iron block below |
+| Jerry Can | iron nugget and iron ingot on top, iron ingot, bucket, iron ingot across the middle, iron ingots below |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
 | Striping Brush | string, a copper ingot and a stick, corner to corner |
@@ -3484,6 +3553,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `driving.mudDepth` | `1.0` | How deep cars sink into mud, sand, deep snow and wet dirt, against how deep those come (0 and they never sink) |
 | `driving.tirePressure` | `true` | Whether letting the air out of a car's tires does anything |
 | `driving.rockCrawling` | `true` | Whether cars in low range climb ledges slowly, and taller ones than a block if they're built for it. If false, low range is only slow |
+| `driving.deepWater` | `true` | Whether deep water drowns the engine of a custom car with no snorkel |
 | `driving.realHeadlights` | `true` | Whether headlights (and police and ambulance beacons) light up the world in the dark |
 | `pumps.defaultPricePerBucket` | `4.0` | Starting price of a new pump |
 | `pumps.capacityBuckets` | `16` | Buckets a pump holds |

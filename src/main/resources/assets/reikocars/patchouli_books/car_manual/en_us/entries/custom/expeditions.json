@@ -1,0 +1,52 @@
+{
+  "name": "Expedition Rigs",
+  "icon": "reikocars:roofext_tent",
+  "category": "reikocars:custom",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "For trips where there's no road, no pump and no bed. The $(l)Expedition$() tab of the Parts Bench has tents, snorkels, racks for cans, water tanks and kitchens in drawers. They go on nearly any $(l:custom/building)custom car$(/l); wagons, vans and pickups take the lot.$(br2)An $(l)Expedition Kit$() has one of each in it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trip_camp.png"
+      ],
+      "border": true,
+      "text": "Nobody for miles."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Rooftop tents:$() park, and click $(k:key.use) with empty hands to pitch it. Click it again at night to climb up to bed. You'll respawn at the foot of the ladder.$(br2)Sneak and click packs it. Drive off and it packs itself.$(br2)The canvas one goes on any hard roof. The rest are as long as you are, and want a long roof or a pickup's bed. The $(l)Family Tent$() sleeps three."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trip_tent.png"
+      ],
+      "border": true,
+      "text": "Breakfast in bed is up to you."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Drawer kitchens$() slide out over the tailgate. Click $(k:key.use) on one to pull it out, and again to cook, as in a $(l:custom/campers)camper$(/l). Sneak and click slides it in, and nothing cooks in a shut drawer.$(li)Two have a $(l)sink$(): click it with a bucket$(li)A $(l)Fridge Slide$() is three rows of storage$(li)$(l)Tool Drawers$() have a workbench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/trip_drawer.png"
+      ],
+      "border": true,
+      "text": "Three rings and a sink."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Water tanks$() hold 6 to 24 buckets. Fill one with a bucket or a Jerry Can, anywhere on the car. Click $(k:key.use) on the tank with a bucket, a bottle or a can to get some out.$(li)Sneak and click a $(l)Roof Shower Tube$() for a shower. It puts you out, cures what ails you and heals you a little$(li)A $(l)Steel Tank and Pump$() fills itself in a river, and tops up your $(l:custom/climate)radiator$(/l). It feeds a fire hose too"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:expedition_kit"
+    }
+  ]
+}

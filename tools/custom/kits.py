@@ -1,4 +1,4 @@
-"""The boxes a police car, a fire engine, an ambulance and a tow truck come in: their pictures, models and recipes.
+"""The boxes a police car, a fire engine, an ambulance, a tow truck and an expedition come in: their pictures, models and recipes.
 
 python3 tools/custom/kits.py [picture to look at them in]
 
@@ -41,6 +41,7 @@ KITS = {
     "fire_kit": ((226, 78, 62), (190, 38, 32), (132, 22, 24), ["..y...", ".yoy..", "yooyy.", "yorooy", ".oro.."]),
     "ambulance_kit": ((246, 247, 246), (218, 222, 224), (166, 172, 178), [".u..u.", "uuuuuu", "uuuuuu", ".uuuu.", "..uu.."]),
     "tow_kit": ((250, 206, 84), (232, 168, 36), (170, 112, 20), ["......"] * 5),  # (stripes: see below)
+    "expedition_kit": ((150, 160, 108), (108, 118, 74), (72, 80, 48), ["......", "..yy..", ".yyoy.", "yynnoy", "yynnoy"]),
 }
 
 
@@ -58,6 +59,7 @@ RECIPES = {
     "fire_kit": (["LCL", "BDB", "III"], {"L": item("glowstone"), "C": tag("c:storage_blocks/copper"), "B": item("bucket"), "D": tag("c:dyes/red"), "I": IRON}),
     "ambulance_kit": (["LRL", "WDW", "IHI"], {"L": item("glowstone"), "R": RED, "W": tag("minecraft:wool"), "D": tag("c:dyes/white"), "I": IRON, "H": item("honeycomb")}),
     "tow_kit": (["GRG", "PDC", "III"], {"G": GLASS, "R": RED, "P": item("piston"), "D": tag("c:dyes/yellow"), "C": item("chain"), "I": IRON}),
+    "expedition_kit": (["WWW", "SBF", "ICI"], {"W": tag("minecraft:wool"), "S": tag("c:slime_balls"), "B": item("barrel"), "F": item("furnace"), "I": IRON, "C": tag("c:dyes/green")}),
 }
 
 

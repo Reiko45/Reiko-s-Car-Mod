@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:room_with_a_view",
+  "display": {
+    "icon": {
+      "id": "reikocars:drawers_slide"
+    },
+    "title": {
+      "translate": "advancements.reikocars.tailgate_party.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.tailgate_party.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tailgate_cooking": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "tailgate_cooking"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tailgate_cooking"
+    ]
+  ]
+}

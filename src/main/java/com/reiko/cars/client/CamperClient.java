@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.reiko.cars.trailer.BedsAboard;
 import com.reiko.cars.trailer.CamperLife;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -24,8 +24,22 @@ import org.jetbrains.annotations.Nullable;
  * (there's no bed block under them to lie on), and points their view along the bed.
  */
 public final class CamperClient {
-    /** Sleepers turned this frame; their ids, so the pose is put back after. */
-    private static final Set<Integer> TURNED = new HashSet<>();
+    /** Sleepers turned this frame, and which way they were facing, so that both are put back after. */
+    private static final Map<Integer, Facing> TURNED = new HashMap<>();
+
+    /** Which way somebody's body and head face. Minecraft turns a sleeper with no bed block by the first, and their head by the difference. */
+    private record Facing(float body, float bodyBefore, float head, float headBefore) {
+        static Facing of(LivingEntity entity) {
+            return new Facing(entity.yBodyRot, entity.yBodyRotO, entity.yHeadRot, entity.yHeadRotO);
+        }
+
+        void put(LivingEntity entity) {
+            entity.yBodyRot = body;
+            entity.yBodyRotO = bodyBefore;
+            entity.yHeadRot = head;
+            entity.yHeadRotO = headBefore;
+        }
+    }
 
     private CamperClient() {
     }
@@ -59,7 +73,8 @@ public final class CamperClient {
         double nearest = Double.MAX_VALUE;
         for (BedsAboard camper : CamperLife.near(sleeper)) {
             for (int bed = 0; bed < camper.beds(); bed++) {
-                if (CamperLife.bedPos(camper, bed).equals(at)) {
+                // (Not just the same block: one on an edge between two can be in the other here.)
+                if (camper.bedSpot(bed).distanceToSqr(Vec3.atCenterOf(at)) < 1.2) {
                     double distance = camper.bedSpot(bed).distanceToSqr(sleeper.position());
                     if (distance < nearest) {
                         nearest = distance;
@@ -107,15 +122,18 @@ public final class CamperClient {
         float reach = sleeper.getEyeHeight(net.minecraft.world.entity.Pose.STANDING) - 0.1F;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        float length = bed.camper().bedLength();
+        float length = bed.camper().bedLength(bed.bed());
         pose.translate(feet.x * reach * length, sleeper == Minecraft.getInstance().player ? low(bed) : 0.0F, feet.z * reach * length);
         pose.mulPose(Axis.YP.rotation((float) Math.atan2(-feet.z, feet.x)));
         pose.scale(length, length, length);
-        TURNED.add(sleeper.getId());
+        TURNED.put(sleeper.getId(), Facing.of(sleeper));
+        new Facing(0.0F, 0.0F, 0.0F, 0.0F).put(sleeper); // (or they'd lie at whatever angle they were standing at)
     }
 
     private static void standUp(RenderLivingEvent.Post<?, ?> event) {
-        if (TURNED.remove(event.getEntity().getId())) {
+        Facing was = TURNED.remove(event.getEntity().getId());
+        if (was != null) {
+            was.put(event.getEntity());
             event.getPoseStack().popPose();
         }
     }

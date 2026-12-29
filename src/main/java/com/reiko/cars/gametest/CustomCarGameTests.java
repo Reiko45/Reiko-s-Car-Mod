@@ -485,6 +485,20 @@ public final class CustomCarGameTests {
                         }
                         continue;
                     }
+                    if (part.stat("trip") > 0.0F && slot != PartSlot.SNORKEL) {
+                        // (What it looks like, and if it goes on at all, is up to what sort of back there is.)
+                        for (String rear : List.of("", "rear_wagon", "rear_panel", "rear_bed", "rear_flatbed")) {
+                            Build back = rear.isEmpty() ? whole : whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get(rear)));
+                            if (!rear.isEmpty() && !frame.takes(PartSlot.REAR_BODY, CustomParts.get(rear)) || Assembly.refusal(frame, back.without(slot), slot, part) != null) {
+                                continue;
+                            }
+                            List<Layout.Piece> pieces = Layout.of(frame, back.with(slot, Fitted.tight(part))).pieces(slot, part);
+                            if (pieces.isEmpty() || pieces.stream().anyMatch(piece -> piece.mesh.faces == 0)) {
+                                missing.add(part.id() + " on " + type.id() + " with " + rear);
+                            }
+                        }
+                        continue;
+                    }
                     // (What makes a home of it goes in the back: a box, on what isn't a bus.)
                     List<Layout.Piece> pieces = slot.isHome() && !type.isBusFrame() ? Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get("rear_camper")))).pieces(slot, part)
                             : layout.pieces(slot, part);

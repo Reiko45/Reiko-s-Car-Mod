@@ -52,6 +52,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -96,11 +97,26 @@ public final class HandTools {
 
     /** What a bare hand works. */
     private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.PUMPS, PartSlot.SLEEPER,
-            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.SIREN, PartSlot.RESCUE, PartSlot.FIRE_PUMP, PartSlot.BED, PartSlot.KITCHEN, PartSlot.CUPBOARDS, PartSlot.NOOK, PartSlot.COUNTER, PartSlot.MENU_BOARD, PartSlot.AWNING);
+            PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.SIREN, PartSlot.RESCUE, PartSlot.FIRE_PUMP, PartSlot.BED, PartSlot.KITCHEN, PartSlot.CUPBOARDS, PartSlot.NOOK, PartSlot.COUNTER, PartSlot.MENU_BOARD, PartSlot.AWNING,
+            PartSlot.ROOF_EXTRA, PartSlot.DRAWERS, PartSlot.WATER_TANK, PartSlot.CAN_RACK);
 
-    /** (There's nothing to do to a headache rack.) */
+    /** (There's nothing to do to a headache rack, nor to most of what goes on a roof.) */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
-        return BY_HAND.contains(slot) && (slot != PartSlot.SLEEPER || car.beds() > 0);
+        return BY_HAND.contains(slot) && (slot != PartSlot.SLEEPER || car.insideBeds() > 0) && (slot != PartSlot.ROOF_EXTRA || com.reiko.cars.custom.Tents.on(car.build()) != null);
+    }
+
+    /** What works as well with {@code held} in hand as with nothing: a tank of water with something to fill, and a rack for a Jerry Can. */
+    private static boolean isByHand(CustomCar car, @Nullable PartSlot slot, ItemStack held) {
+        boolean can = com.reiko.cars.expedition.JerryCanItem.isCan(held);
+        return held.isEmpty() ? isByHand(car, slot)
+                : slot == PartSlot.CAN_RACK ? can
+                : (slot == PartSlot.WATER_TANK || slot == PartSlot.DRAWERS && car.trip().hasTap() && car.trip().isDrawn()) && (held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE)
+                        || can && com.reiko.cars.expedition.JerryCanItem.bucketsThatFit(held, new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)) > 0);
+    }
+
+    /** Whether there's anything on a car that {@code held} goes with like that. */
+    private static boolean isVessel(ItemStack held) {
+        return held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE) || com.reiko.cars.expedition.JerryCanItem.isCan(held);
     }
 
     @Nullable
@@ -143,7 +159,7 @@ public final class HandTools {
         boolean gun = held.getItem() instanceof SprayGunItem;
         boolean strippers = held.is(com.reiko.cars.registry.ModItems.WIRE_STRIPPERS.get());
         boolean roll = held.getItem() instanceof UpholsteryItem;
-        if (part == null && !wrench && !brush && !gun && !strippers && !roll && !(held.getItem() instanceof DyeItem) && !held.isEmpty() || player.isPassenger() || player.isSpectator()) {
+        if (part == null && !wrench && !brush && !gun && !strippers && !roll && !(held.getItem() instanceof DyeItem) && !held.isEmpty() && !isVessel(held) || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -157,8 +173,8 @@ public final class HandTools {
         if (held.isEmpty() && com.reiko.cars.electric.HomeCharger.seenWithPlug(player)) {
             return null; // (there's a plug in it)
         }
-        if (held.isEmpty()) {
-            return withBareHands(minecraft, player, eye, way, reach);
+        if (held.isEmpty() || isVessel(held)) {
+            return withBareHands(minecraft, player, held, eye, way, reach);
         }
         if (strippers) {
             return withStrippers(minecraft, eye, way, reach);
@@ -276,13 +292,13 @@ public final class HandTools {
 
     /** With nothing in hand: a truck's winch, plow or light bar, a subwoofer, or somewhere to sleep, if that's the nearest thing on it they're pointing at. */
     @Nullable
-    private static Target withBareHands(Minecraft minecraft, LocalPlayer player, Vec3 eye, Vec3 way, double reach) {
+    private static Target withBareHands(Minecraft minecraft, LocalPlayer player, ItemStack held, Vec3 eye, Vec3 way, double reach) {
         for (CustomCar truck : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
             if (BY_HAND.stream().noneMatch(truck.build()::has)) {
                 continue;
             }
             List<Hit> on = PartPicker.along(truck, truck.layout(), eye, way, reach);
-            if (!on.isEmpty() && isByHand(truck, on.getFirst().slot())) {
+            if (!on.isEmpty() && isByHand(truck, on.getFirst().slot(), held)) {
                 return new Target(truck, player.isShiftKeyDown() ? CustomCarActionPayload.USE_OTHER : CustomCarActionPayload.USE, on.getFirst().slot(), null, null, 0, 1);
             }
         }
@@ -376,8 +392,51 @@ public final class HandTools {
                         : List.of(Component.translatable("duty.reikocars.panel." + kind), Component.translatable("duty.reikocars.panel." + kind + "_self"));
             }
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> home(truck, slot);
+            case ROOF_EXTRA, DRAWERS, WATER_TANK, CAN_RACK -> trip(truck, slot);
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
+        };
+    }
+
+    /** The same for what there is for a long trip. */
+    private static List<Component> trip(CustomCar car, PartSlot slot) {
+        com.reiko.cars.expedition.Expedition trip = car.trip();
+        LocalPlayer player = Minecraft.getInstance().player;
+        ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
+        return switch (slot) {
+            case ROOF_EXTRA -> !trip.isPitched() ? List.of(Component.translatable("custom.reikocars.panel.tent_up"))
+                    : List.of(Component.translatable("custom.reikocars.panel.sleep"), Component.translatable("custom.reikocars.panel.tent_down"));
+            case DRAWERS -> !held.isEmpty() ? List.of(Component.translatable("fire.reikocars.water_level", car.water() / 1000, car.waterCapacity() / 1000), Component.translatable("custom.reikocars.panel.fill"))
+                    : !trip.isDrawn() ? List.of(Component.translatable("custom.reikocars.panel.drawer_out"))
+                    : List.of(Component.translatable(car.build().part(slot).stat("crafts") > 0.0F ? "custom.reikocars.panel.craft" : car.build().part(slot).stat("burners") > 0.0F ? "custom.reikocars.panel.cook"
+                            : "custom.reikocars.panel.cupboards"), Component.translatable("custom.reikocars.panel.drawer_in"));
+            case WATER_TANK -> {
+                List<Component> lines = new ArrayList<>(List.of(Component.translatable("fire.reikocars.water_level", car.water() / 1000, car.waterCapacity() / 1000)));
+                if (!held.isEmpty()) {
+                    lines.add(Component.translatable("custom.reikocars.panel.fill"));
+                }
+                if (car.build().part(slot).stat("shower") > 0.0F) {
+                    lines.add(Component.translatable("custom.reikocars.panel.shower"));
+                }
+                yield lines;
+            }
+            default -> {
+                if (!held.isEmpty()) {
+                    yield List.of(Component.translatable("custom.reikocars.panel.can_on"));
+                }
+                List<Component> lines = new ArrayList<>();
+                for (int spot = 0; spot < trip.canRoom(); spot++) {
+                    if (trip.can(spot) != com.reiko.cars.expedition.JerryCanItem.Load.NONE) {
+                        lines.add(Component.translatable("expedition.reikocars.can." + trip.can(spot).name().toLowerCase(java.util.Locale.ROOT)));
+                    }
+                }
+                if (lines.isEmpty()) {
+                    yield List.of(Component.translatable("custom.reikocars.panel.rack_empty"));
+                }
+                lines.add(Component.translatable("custom.reikocars.panel.can_off"));
+                lines.add(Component.translatable("custom.reikocars.panel.pour_cans"));
+                yield lines;
+            }
         };
     }
 

@@ -221,7 +221,12 @@ public enum PartSlot {
     DASH_SCREEN(PartKind.DASH_SCREEN, false),
     // What keeps whoever's in it in one piece: see the crash package.
     SEAT_BELTS(PartKind.BELTS, false),
-    AIRBAGS(PartKind.AIRBAGS, false);
+    AIRBAGS(PartKind.AIRBAGS, false),
+    // Up the windshield's pillar; on the back; behind the seats, under the floor or along the roof; and over the tailgate. See the expedition package.
+    SNORKEL(PartKind.SNORKEL, false),
+    CAN_RACK(PartKind.CAN_RACK, false),
+    WATER_TANK(PartKind.WATER_TANK, false),
+    DRAWERS(PartKind.DRAWERS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -326,14 +331,14 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS, SNORKEL -> List.of(WINDSHIELD);
             case SHIFTER -> List.of(TRANSMISSION);
             case SEAT_BELTS -> List.of(SEATS);
             case AIRBAGS -> List.of(STEERING_WHEEL, DASHBOARD);
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> List.of(REAR_BODY);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
@@ -373,7 +378,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS -> false;
             default -> true;
         };
     }

@@ -210,7 +210,8 @@ public final class GasPumpBlock extends HorizontalDirectionalBlock implements En
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         GasPumpBlockEntity pump = pumpAt(level, pos, state);
-        if (pump == null) {
+        // (Anybody else with a can that's half full has come to buy the rest.)
+        if (pump == null || !pump.canManage(player) && com.reiko.cars.expedition.JerryCanItem.isCan(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {

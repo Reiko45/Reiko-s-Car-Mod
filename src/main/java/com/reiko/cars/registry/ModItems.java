@@ -183,6 +183,9 @@ public final class ModItems {
             () -> new com.reiko.cars.climate.WeatherToolItem(new Item.Properties().stacksTo(16)));
     /** Packs away an airbag that's gone off, ready to go again. */
     public static final DeferredItem<Item> AIRBAG_CHARGE = ITEMS.registerSimpleItem("airbag_charge", new Item.Properties().stacksTo(16));
+    /** Four buckets of fuel or water for a long trip. */
+    public static final DeferredItem<com.reiko.cars.expedition.JerryCanItem> JERRY_CAN = ITEMS.register("jerry_can",
+            () -> new com.reiko.cars.expedition.JerryCanItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);

@@ -189,10 +189,11 @@ public final class Duty {
 
     // ---- water ----
 
-    /** Millibuckets its fire pump's tank holds, if it has one. */
+    /** Millibuckets its fire pump's tank holds, if it has one, and its water tank. */
     public int waterCapacity() {
         CustomPart pump = car.build().part(PartSlot.FIRE_PUMP);
-        return pump == null ? 0 : (int) pump.stat("water") * 1000;
+        CustomPart tank = car.build().part(PartSlot.WATER_TANK);
+        return (pump == null ? 0 : (int) pump.stat("water") * 1000) + (tank == null ? 0 : (int) tank.stat("buckets") * 1000);
     }
 
     boolean isSpraying() {
@@ -263,7 +264,7 @@ public final class Duty {
         if (hasFlashers() && !car.build().has(PartSlot.LIGHT_BAR) && car.isBarLit() && !car.draw(LAMPS)) {
             car.putOut();
         }
-        if (waterCapacity() > 0) {
+        if (car.build().has(PartSlot.FIRE_PUMP) || car.trip().isPumping()) {
             FireTrucks.draft(car, car.level().getGameTime());
         }
         gun.serverTick();

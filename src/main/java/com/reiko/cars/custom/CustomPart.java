@@ -204,7 +204,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
+        return isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 
     /** What it's painted when it's new. */

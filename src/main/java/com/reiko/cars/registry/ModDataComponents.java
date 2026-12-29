@@ -36,6 +36,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<SimpleFluidContent>> TANK_FLUID = COMPONENTS.registerComponentType("tank_fluid",
             builder -> builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
+    /** What's in a Jerry Can. */
+    public static final Supplier<DataComponentType<SimpleFluidContent>> CAN_FLUID = COMPONENTS.registerComponentType("can_fluid",
+            builder -> builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+
     /** MJ stored in a charging station when it was broken. */
     public static final Supplier<DataComponentType<Long>> CHARGER_ENERGY = COMPONENTS.registerComponentType("charger_energy",
             builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
