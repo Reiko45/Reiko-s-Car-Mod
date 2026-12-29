@@ -160,23 +160,38 @@ public final class Restomod implements Workpiece {
         return open * open * (3.0F - 2.0F * open);
     }
 
-    /** Where the line from {@code from} along {@code along}, in its own pixels, goes through its hood; infinity if it doesn't. */
+    /**
+     * Where the line from {@code from} along {@code along}, in its own pixels, goes through its hood; infinity if it doesn't. Shut, it's
+     * got from above, or from in front, where the catch is; and open, from either side.
+     */
     private double throughHood(Vec3 from, Vec3 along, double most) {
-        double angle = Math.toRadians(isHoodUp() ? OPEN : 0.0);
         double y = frame.belt + layout().rise(frame.cowl);
-        // Turned back about its hinge, so it's shut: its front edge comes up as it opens.
-        Vec3 at = shut(from.subtract(0.0, y, frame.cowl), angle);
-        Vec3 way = shut(along, angle);
-        double front = frame.nose - frame.cowl;
-        // (Shut, the front of the car will do too: that's where the catch is.)
-        AABB hood = new AABB(-frame.width, isHoodUp() ? frame.hoodAt(frame.nose) - frame.belt - 1.0 : -8.0, front - 1.0, frame.width, 2.0, isHoodUp() ? 0.0 : 1.0);
-        return hood.contains(at) ? 0.0 : hood.clip(at, at.add(way.scale(most))).map(hit -> hit.distanceTo(at)).orElse(Double.POSITIVE_INFINITY);
+        double deep = frame.cowl - frame.nose;
+        double slope = Math.atan2(frame.belt - frame.hoodAt(frame.nose), deep);
+        // Turned about its hinge, until it's level and its front edge is straight ahead of that.
+        double angle = slope - Math.toRadians(isHoodUp() ? OPEN : 0.0);
+        Vec3 at = turned(from.subtract(0.0, y, frame.cowl), angle);
+        Vec3 way = turned(along, angle);
+        double away = -at.y / way.y;
+        double z = at.z + way.z * away;
+        if (away >= 0.0 && (way.y < 0.0 || isHoodUp()) && Math.abs(at.x + way.x * away) < frame.width - 1.0 && z < 0.5 && z > -deep / Math.cos(slope) - 0.5) {
+            return away > most ? Double.POSITIVE_INFINITY : away;
+        }
+        if (!isHoodUp() && along.z > 0.0) {
+            away = (frame.nose - from.z) / along.z;
+            double high = from.y + along.y * away - layout().rise(frame.nose);
+            if (away >= 0.0 && away <= most && Math.abs(from.x + along.x * away) < frame.width && high < frame.hoodAt(frame.nose) + 0.5 && high > frame.hoodAt(frame.nose) - 7.0) {
+                return away;
+            }
+        }
+        return Double.POSITIVE_INFINITY;
     }
 
-    private static Vec3 shut(Vec3 v, double angle) {
+    /** {@code v} turned about the hinge by {@code angle}: what's in front of it goes up. */
+    private static Vec3 turned(Vec3 v, double angle) {
         double sin = Math.sin(angle);
         double cos = Math.cos(angle);
-        return new Vec3(v.x, v.y * cos + v.z * sin, v.z * cos - v.y * sin);
+        return new Vec3(v.x, v.y * cos - v.z * sin, v.z * cos + v.y * sin);
     }
 
     // ---- what can be got at ----

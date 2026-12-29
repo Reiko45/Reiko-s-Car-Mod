@@ -229,7 +229,7 @@ public final class DevShowcase {
         } else if (MODE.equals("engines")) {
             enginesScript();
         } else if (MODE.startsWith("workshop")) {
-            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist", "hoods", "restomod"));
+            workshopScript(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("lift", "hoist", "hoods", "restomod", "hands"));
         } else if (MODE.equals("dyno")) {
             dynoScript();
         } else if (MODE.startsWith("suspension")) {
@@ -3156,6 +3156,7 @@ public final class DevShowcase {
                 case "hoist" -> hoistScene(time);
                 case "hoods" -> hoodsScene(time);
                 case "restomod" -> restomodScene(time);
+                case "hands" -> handsScene(time);
                 default -> time;
             };
         }
@@ -3318,6 +3319,62 @@ public final class DevShowcase {
         at(t + 102, mc -> aim(mc, 30.8, -57.6, 180.9, 1.4, -1.4, 2.4));
         at(t + 200, mc -> shot(mc, "restomod_07_lift"));
         return t + 201;
+    }
+
+    /** Working on ready-made cars by hand: what's looked at, and what the panel beside it says. */
+    private static int handsScene(int start) {
+        at(start, mc -> aim(mc, 0.6, -58.97, 240.9, 0.8, 0.59, 2.2)); // (there first, or what's put there is unloaded again)
+        int t = start + 10;
+        var lifts = new com.reiko.cars.lift.CarLiftBlockEntity[1];
+        var cars = new CarEntity[4];
+        var hoists = new com.reiko.cars.hoist.EngineHoist[1];
+        java.util.function.BiConsumer<Minecraft, String> hold = (mc, item) -> server(mc, player -> player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                item.isEmpty() ? new ItemStack(ModItems.CAR_WRENCH.get()) : com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get(item)))));
+        at(t, mc -> server(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            shop(level, 0, 240);
+            shop(level, 15, 240);
+            shop(level, 30, 240);
+            player.setGameMode(GameType.SURVIVAL);
+            cars[0] = parked(level, CarType.PICKUP_TRUCK, 0.5, 239.5, 0.0F);
+            cars[1] = swappedCar(level, CarType.PICKUP_TRUCK, 7.5, 239.5, 0.0F, true, "engine", "", "intake", "", "ignition", "", "alternator", "");
+            hoists[0] = hoist(level, 7.5, 243.0, 180.0F);
+            hoists[0].setLoad(com.reiko.cars.hoist.EngineSwap.of(com.reiko.cars.custom.CustomPartItem.stack(com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("engine_v8")))));
+            lifts[0] = lift(level, 15, 240);
+            cars[2] = swappedCar(level, CarType.SPORTS_CAR, 15.5, 240.5, 0.0F, false, "rim_fl", "rim_deep_dish", "tire_fl", "");
+            cars[3] = swappedCar(level, CarType.SEDAN, 27.5, 240.5, 0.0F, false, "engine", "engine_big_v8", "intake", "intake_stacks", "boost", "supercharger_roots", "rims", "rim_mesh", "tires", "tire_slick");
+        }));
+        at(t + 2, mc -> {
+            mc.options.hideGui = false;
+            hold.accept(mc, "");
+        });
+        at(t + 4, mc -> aim(mc, 0.6, -58.97, 240.9, 0.8, 0.59, 2.2));
+        at(t + 24, mc -> shot(mc, "hands_01_hood"));
+        at(t + 25, mc -> server(mc, player -> {
+            cars[0].restomod().setHoodUp(true);
+        }));
+        at(t + 45, mc -> shot(mc, "hands_02_engine"));
+        at(t + 46, mc -> aim(mc, 7.6, -59.0, 241.0, 2.4, 0.62, 2.6));
+        at(t + 60, mc -> shot(mc, "hands_03_hoist"));
+        at(t + 61, mc -> server(mc, player -> {
+            hoists[0].work(player);
+        }));
+        at(t + 100, mc -> shot(mc, "hands_04_hoist_down"));
+        at(t + 101, mc -> server(mc, player -> lifts[0].press(player)));
+        at(t + 190, mc -> {
+            hold.accept(mc, "tire_slick");
+            aim(mc, 16.2, -57.6, 241.4, 2.2, -0.78, 1.2);
+        });
+        at(t + 205, mc -> shot(mc, "hands_05_tire"));
+        at(t + 206, mc -> hold.accept(mc, ""));
+        at(t + 220, mc -> shot(mc, "hands_06_wheel"));
+        at(t + 221, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 27.5, -59.3, 241.8, 1.6, 1.0, 2.6);
+        });
+        at(t + 235, mc -> shot(mc, "hands_07_stacks"));
+        at(t + 236, mc -> server(mc, player -> player.setGameMode(GameType.CREATIVE)));
+        return t + 237;
     }
 
     // ---- air suspension and hydraulics, from outside and at the wheel: ./gradlew runClient -Pshowcase=suspension ----

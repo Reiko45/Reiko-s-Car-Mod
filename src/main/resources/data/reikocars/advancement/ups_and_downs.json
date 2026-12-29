@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_lift"
+    },
+    "title": {
+      "translate": "advancements.reikocars.ups_and_downs.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.ups_and_downs.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "car_lift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "car_lift"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "car_lift"
+    ]
+  ]
+}

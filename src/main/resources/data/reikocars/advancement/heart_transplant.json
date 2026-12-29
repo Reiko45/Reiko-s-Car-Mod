@@ -1,0 +1,40 @@
+{
+  "parent": "reikocars:ups_and_downs",
+  "display": {
+    "icon": {
+      "id": "reikocars:engine_hoist"
+    },
+    "title": {
+      "translate": "advancements.reikocars.heart_transplant.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.heart_transplant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hoist_out": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hoist_out"
+      }
+    },
+    "hoist_in": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "hoist_in"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hoist_out"
+    ],
+    [
+      "hoist_in"
+    ]
+  ]
+}
