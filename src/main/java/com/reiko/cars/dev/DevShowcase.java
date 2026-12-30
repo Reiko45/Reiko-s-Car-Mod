@@ -256,6 +256,8 @@ public final class DevShowcase {
             ToysShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("crashes")) {
             CrashShowcase.script();
+        } else if (MODE.startsWith("frames")) {
+            FrameShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("table", "weld", "cars"));
         } else if (MODE.startsWith("sheets")) {
             SheetShowcase.script();
         } else if (MODE.startsWith("farm")) {

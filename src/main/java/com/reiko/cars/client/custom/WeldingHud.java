@@ -113,7 +113,7 @@ public final class WeldingHud {
                 + (aim.cell().seam() == Seam.MIDDLE ? "_" + aim.cell().index() % 4 : "")), 0xFFFFFFFF);
         if (aim != null) {
             int is = aim.state();
-            HandTools.add(lines, font, widest, is == Metalwork.SOUND ? Component.translatable("custom.reikocars.weld.sound") : is == Metalwork.CUT ? Component.translatable("custom.reikocars.weld.cut")
+            HandTools.add(lines, font, widest, is == Metalwork.SOUND ? Component.translatable("custom.reikocars.weld.sound") : is == Metalwork.CUT ? Component.translatable("custom.reikocars.weld." + (aim.cell().seam() == Seam.JOINTS ? "tacked" : "cut"))
                     : aim.isSmooth() ? Component.translatable("custom.reikocars.weld.flat") : Component.translatable("custom.reikocars.weld.welded", Welding.quality(is)), GRAY);
         }
         if (at.no() != null) {

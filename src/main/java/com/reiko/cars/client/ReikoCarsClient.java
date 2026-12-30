@@ -281,6 +281,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.HOME_CHARGER.get(), com.reiko.cars.client.electric.HomeChargerRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.FRAME_TABLE.get(), com.reiko.cars.client.chassis.FrameTableRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TIRE_MACHINE.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
@@ -310,6 +311,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
+        event.register(ModMenus.FRAME_TABLE.get(), com.reiko.cars.client.chassis.FrameTableScreen::new);
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);

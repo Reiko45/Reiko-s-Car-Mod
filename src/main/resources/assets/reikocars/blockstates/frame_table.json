@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/frame_table"
+    },
+    "facing=east": {
+      "model": "reikocars:block/frame_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/frame_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/frame_table",
+      "y": 270
+    }
+  }
+}

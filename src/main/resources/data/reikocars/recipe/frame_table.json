@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "S": {
+      "item": "reikocars:steel_tube"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "BBB",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:frame_table"
+  }
+}

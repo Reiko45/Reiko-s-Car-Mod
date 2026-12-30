@@ -1,5 +1,13 @@
 package com.reiko.cars.custom;
 
+import static com.reiko.cars.chassis.FrameDesign.Metal.ALLOY;
+import static com.reiko.cars.chassis.FrameDesign.Metal.CHROMOLY;
+import static com.reiko.cars.chassis.FrameDesign.Metal.STEEL;
+import static com.reiko.cars.chassis.FrameTemplate.CAGED;
+import static com.reiko.cars.chassis.FrameTemplate.LADDER;
+import static com.reiko.cars.chassis.FrameTemplate.PERIMETER;
+import static com.reiko.cars.chassis.FrameTemplate.SPACE;
+
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.gears.Cases;
@@ -57,6 +65,11 @@ public final class Examples {
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
+    private static final List<Wild> OWN = new ArrayList<>();
+
+    private static final java.util.Set<PartSlot> NOSE = java.util.EnumSet.of(PartSlot.FRONT_END, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FRONT_BUMPER);
+    private static final java.util.Set<PartSlot> CABIN = java.util.EnumSet.of(PartSlot.WINDSHIELD, PartSlot.ROOF, PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.SEATS, PartSlot.DASHBOARD, PartSlot.STEERING_WHEEL, PartSlot.MIRRORS, PartSlot.FENDERS);
+    private static final java.util.Set<PartSlot> TAIL = java.util.EnumSet.of(PartSlot.REAR_BODY, PartSlot.TAILLIGHTS, PartSlot.REAR_BUMPER);
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -396,6 +409,14 @@ public final class Examples {
         add(CarType.MINI_BIKE_FRAME, 0x2F6FB0, "bars_mini_ape lamp_bates mudguard_bobbed tank_jerry saddle_banana tail_loop brakelight_round "
                 + "engine_mower gearbox_4 intake_pods ignition_points pipes_shorty rim_bike_split tire_bike_dual_sport brake_bike_drum sissy_tall "
                 + "mirror_bike_round");
+
+        // On frames of their own.
+        own("stub", "Stub", "compact micro pickup", "cabin=4 tail=-10 front_wheel=7 rear_wheel=7 width=6 ride=4", SPACE, STEEL, 1, 0xF2B21B, "engine_i4 bumper_front_tube lights_round hood_scoop rim_steel tire_all_terrain");
+        own("long_night", "Long Night", "sport lowrider cruiser", "dash=26 belt=2 glass=-7 back=8 tail=12 rear_wheel=7 width=6", PERIMETER, STEEL, 0, 0x16181D, "engine_v12 rim_wire tire_whitewall exhaust_titanium");
+        own("backdraft", "Backdraft", "roadster sport hot_rod rear", "dash=6 overhang=-4 width=10 glass=-4 rear_wheel=8 rear_track=6 ride=-1", CAGED, CHROMOLY, 16, 0xC22A22, "engine_v8 spoiler_gt rim_mesh tire_slick seat_race");
+        own("tall_order", "Tall Order", "highboy off_road off_road", "front_wheel=8 rear_wheel=8 ride=12 width=8 glass=5 front_track=6 rear_track=6", CAGED, CHROMOLY, 2, 0x3F7D4E, "engine_diesel_i6 suspension_lift bumper_front_tube drive_four tire_mud");
+        own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i6 transmission_heavy drive_four suspension_heavy");
+        own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
     }
 
     private Examples() {
@@ -447,6 +468,30 @@ public final class Examples {
 
     public static Wild trip(String id) {
         return TRIPS.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** On a frame of its own, {@code template}'s sort, for a body with those three's {@code lines} (then "rear" if its engine's behind) and with {@code sizes}, in half pixels. */
+    private static void own(String id, String name, String lines, String sizes, com.reiko.cars.chassis.FrameTemplate template, com.reiko.cars.chassis.FrameDesign.Metal metal, int finish, int color, String parts) {
+        String[] whose = lines.split(" ");
+        CarType[] types = new CarType[3];
+        for (int i = 0; i < 3; i++) {
+            types[i] = CarType.valueOf(whose[i].toUpperCase(java.util.Locale.ROOT) + "_FRAME");
+        }
+        int[] all = new int[com.reiko.cars.chassis.FrameDesign.Size.values().length];
+        for (String size : sizes.isEmpty() ? new String[0] : sizes.split(" ")) {
+            all[com.reiko.cars.chassis.FrameDesign.Size.valueOf(size.split("=")[0].toUpperCase(java.util.Locale.ROOT)).ordinal()] = Integer.parseInt(size.split("=")[1]);
+        }
+        com.reiko.cars.chassis.FrameDesign design = template.on(com.reiko.cars.chassis.FrameDesign.of(name, metal, finish, types[0], types[1], types[2], whose.length > 3, all, List.of(), List.of()));
+        OWN.add(new Wild(id, design.type(), color, over(design, color, parts), Wiring.NONE));
+    }
+
+    /** Cars on frames of their own, no two of them the same shape. */
+    public static List<Wild> own() {
+        return List.copyOf(OWN);
+    }
+
+    public static Wild own(String id) {
+        return OWN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     private static void farm(String id, CarType type, int color, String parts) {
@@ -570,7 +615,10 @@ public final class Examples {
     }
 
     private static Build build(CarType type, int color, String parts) {
-        FrameKind frame = FrameKind.of(type);
+        return build(FrameKind.of(type), color, parts);
+    }
+
+    private static Build build(FrameKind frame, int color, String parts) {
         // (One with a color of its own has it after a #.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
@@ -680,6 +728,22 @@ public final class Examples {
 
     public static int color(CarType type) {
         return COLORS.get(type);
+    }
+
+    /** A finished car on a frame of somebody's own, painted {@code color}: its nose, its cabin and its tail are as they are on the examples of those, with everyday parts for the rest and {@code parts} besides. */
+    public static Build over(com.reiko.cars.chassis.FrameDesign design, int color, String parts) {
+        FrameKind frame = FrameKind.of(design);
+        List<String> own = new ArrayList<>(parts.isEmpty() ? List.of() : List.of(parts.split(" ")));
+        for (int third = 0; third < 3; third++) {
+            Build like = of(third == 0 ? design.nose : third == 1 ? design.cabin : design.tail);
+            for (PartSlot slot : third == 0 ? NOSE : third == 1 ? CABIN : TAIL) {
+                CustomPart part = like.part(slot);
+                if (part != null && !part.isHandmade() && frame.takes(slot, part) && own.stream().noneMatch(name -> !name.contains("=") && CustomParts.get(name.replaceAll("^front:|#.*", "")).kind() == part.kind())) {
+                    own.add(part.id());
+                }
+            }
+        }
+        return build(frame, color, String.join(" ", own)).withWork(Metalwork.of(design, true));
     }
 
     /** It as an item, with a full tank. */

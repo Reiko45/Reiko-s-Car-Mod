@@ -60,6 +60,15 @@ public final class ModItems {
         }
     }
 
+    /** What a Frame Table cuts frames out of. */
+    public static final Map<com.reiko.cars.chassis.FrameDesign.Metal, DeferredItem<Item>> TUBES = new EnumMap<>(com.reiko.cars.chassis.FrameDesign.Metal.class);
+
+    static {
+        for (com.reiko.cars.chassis.FrameDesign.Metal metal : com.reiko.cars.chassis.FrameDesign.Metal.values()) {
+            TUBES.put(metal, ITEMS.registerSimpleItem(metal.id() + "_tube"));
+        }
+    }
+
     public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
     public static final DeferredItem<BlockItem> SCRAP_HEAP = ITEMS.registerSimpleBlockItem(ModBlocks.SCRAP_HEAP);
     public static final DeferredItem<BlockItem> CRUSHED_CAR = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_CAR);
@@ -204,6 +213,7 @@ public final class ModItems {
             () -> new com.reiko.cars.tune.LaptopItem(false, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> PLUG_IN_HARNESS = ITEMS.register("plug_in_harness",
             () -> new com.reiko.cars.tune.LaptopItem(true, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<BlockItem> FRAME_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.FRAME_TABLE);
     public static final DeferredItem<BlockItem> SHEET_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.SHEET_BENCH);
     public static final DeferredItem<BlockItem> LATHE = ITEMS.registerSimpleBlockItem(ModBlocks.LATHE);
     public static final DeferredItem<BlockItem> MILLING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.MILLING_MACHINE);

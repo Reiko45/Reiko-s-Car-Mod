@@ -59,6 +59,8 @@ public final class ModBlockEntities {
     /** A dyno's console: its bottom half has it. */
     public static final Supplier<BlockEntityType<com.reiko.cars.dyno.DynoBlockEntity>> DYNO = BLOCK_ENTITIES.register(
             "dyno", () -> BlockEntityType.Builder.of(com.reiko.cars.dyno.DynoBlockEntity::new, ModBlocks.DYNO.get()).build(null));
+    public static final Supplier<BlockEntityType<com.reiko.cars.chassis.FrameTableBlockEntity>> FRAME_TABLE = BLOCK_ENTITIES.register(
+            "frame_table", () -> BlockEntityType.Builder.of(com.reiko.cars.chassis.FrameTableBlockEntity::new, ModBlocks.FRAME_TABLE.get()).build(null));
     public static final Supplier<BlockEntityType<com.reiko.cars.sheet.SheetBenchBlockEntity>> SHEET_BENCH = BLOCK_ENTITIES.register(
             "sheet_metal_bench", () -> BlockEntityType.Builder.of(com.reiko.cars.sheet.SheetBenchBlockEntity::new, ModBlocks.SHEET_BENCH.get()).build(null));
     /** A lathe or a milling machine: its main block has it. */

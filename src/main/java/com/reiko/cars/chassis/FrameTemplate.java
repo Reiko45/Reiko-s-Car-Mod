@@ -3,10 +3,13 @@ package com.reiko.cars.chassis;
 import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
 import com.reiko.cars.chassis.FrameDesign.Tube;
+import com.reiko.cars.chassis.FrameTest.Fault;
 import com.reiko.cars.custom.FrameKind;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 
 /** Somewhere to start from: the ways people have always built frames, laid out to suit whatever body it's for. */
@@ -34,6 +37,25 @@ public enum FrameTemplate {
 
     /** {@code shape} with tubes laid out like this instead of whatever it has. */
     public FrameDesign on(FrameDesign shape) {
+        FrameDesign drawn = drawn(shape);
+        return this == BLANK ? drawn : settled(drawn);
+    }
+
+    /** Whether it's {@code design}'s tubes, and nobody's changed any. */
+    public boolean isOf(FrameDesign design) {
+        if (this == BLANK) {
+            return design.tubes.isEmpty();
+        }
+        // (Working out how it settles takes a moment, so not if it can't be this.)
+        FrameDesign drawn = drawn(design);
+        if (design.tubes.size() > drawn.tubes.size() || !drawn.joints.containsAll(design.joints)) {
+            return false;
+        }
+        FrameDesign laid = settled(drawn);
+        return laid.joints.equals(design.joints) && laid.tubes.equals(design.tubes);
+    }
+
+    private FrameDesign drawn(FrameDesign shape) {
         FrameDesign empty = shape.with(List.of(), List.of());
         if (this == BLANK) {
             return empty;
@@ -47,6 +69,54 @@ public enum FrameTemplate {
             default -> draft.space(true);
         }
         return shape.with(draft.joints, draft.tubes);
+    }
+
+    /** {@code laid} without whatever would go through somebody or something, and with thicker tube wherever a bad bump would bend it. */
+    private static FrameDesign settled(FrameDesign laid) {
+        FrameDesign now = laid;
+        for (int tries = 0; tries < 12; tries++) {
+            FrameTest test = FrameTest.of(FrameKind.of(now));
+            Set<Integer> through = new HashSet<>();
+            Set<Integer> bending = new HashSet<>();
+            for (Fault fault : test.faults) {
+                switch (fault.what()) {
+                    case SOMEBODY, ENGINE, WHEEL -> through.add(fault.where());
+                    case WEAK -> {
+                        for (int i = 0; i < test.loads.length; i++) {
+                            Gauge is = now.tubes.get(i).gauge();
+                            if (test.loads[i] > (is == Gauge.HEAVY ? 0.97F : 0.88F) && is != Gauge.BOX) {
+                                bending.add(i);
+                            }
+                        }
+                    }
+                    case FLOPPY -> {
+                        for (int i = 0; i < test.loads.length; i++) {
+                            if (now.tubes.get(i).gauge().ordinal() < Gauge.HEAVY.ordinal()) {
+                                bending.add(i);
+                            }
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            }
+            if (through.isEmpty() && bending.isEmpty()) {
+                return now;
+            }
+            List<Tube> tubes = new ArrayList<>();
+            for (int i = 0; i < now.tubes.size(); i++) {
+                Tube tube = now.tubes.get(i);
+                if (!through.contains(i)) {
+                    tubes.add(bending.contains(i) ? new Tube(tube.a(), tube.b(), tube.across(), Gauge.values()[tube.gauge().ordinal() + 1]) : tube);
+                }
+            }
+            FrameDesign next = Drafting.tidy(now.with(now.joints, tubes));
+            if (!through.isEmpty() && FrameTest.of(FrameKind.of(next)).faults.stream().anyMatch(fault -> fault.what() == Fault.What.LOOSE || fault.what() == Fault.What.MOUNT)) {
+                return now;
+            }
+            now = next;
+        }
+        return now;
     }
 
     /** One that's being laid out. */

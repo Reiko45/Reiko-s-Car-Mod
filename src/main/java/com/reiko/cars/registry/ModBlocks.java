@@ -94,6 +94,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where frames of somebody's own are drawn up, and their tubes cut. */
+    public static final DeferredBlock<com.reiko.cars.chassis.FrameTableBlock> FRAME_TABLE = BLOCKS.register("frame_table",
+            () -> new com.reiko.cars.chassis.FrameTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

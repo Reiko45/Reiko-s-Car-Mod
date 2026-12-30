@@ -33,6 +33,8 @@ public final class FrameTest {
     private static final double BODY = 420.0;
     /** And what isn't tube: its floor, its bulkheads and its brackets. */
     private static final double PANELS = 70.0;
+    /** How much steel there is in one length of tubing, in kilograms. (Of anything else, there's as much to look at.) */
+    private static final double LENGTH = 8.0;
     /** Two of a mount's legs have to be this far apart on the frame to be any use, in pixels. */
     private static final float SPREAD = 2.6F;
 
@@ -71,6 +73,8 @@ public final class FrameTest {
     /** What it weighs, in kilograms, and how much tube's in it, in meters. */
     public final double mass;
     public final double length;
+    /** How many lengths of tubing it takes. */
+    public final int tubing;
     /** How hard it is to twist, in newton meters to a degree. */
     public final double stiffness;
     /** How far it sags with everything on it, in millimeters. */
@@ -105,13 +109,15 @@ public final class FrameTest {
         this.twisted = new float[design.joints.size() * 3];
         this.loaded = new float[design.joints.size() * 3];
         double tube = 0.0;
-        double weight = PANELS;
+        double metal = 0.0;
         for (Tube each : design.tubes) {
             double long_ = distance(at(each.a(), 1), at(each.b(), each.across() ? -1 : 1)) * METER * (isOneOff(each) ? 1.0 : 2.0);
             tube += long_;
-            weight += long_ * area(each.gauge()) * design.metal.heavy;
+            metal += long_ * area(each.gauge());
         }
         this.length = tube;
+        this.tubing = (int) Math.ceil(metal * Metal.STEEL.heavy / LENGTH - 1.0E-6);
+        double weight = PANELS + metal * design.metal.heavy;
         for (Joint joint : design.joints) {
             nodes.add(new double[] {joint.px(), joint.py(), joint.pz() + kind.cowl});
         }
@@ -145,11 +151,11 @@ public final class FrameTest {
 
     /** What it'd fetch, in dollars, welded up. */
     public double value() {
-        return 30.0 + length * switch (design.metal) {
-            case STEEL -> 1.0;
-            case CHROMOLY -> 2.2;
-            case ALLOY -> 1.7;
-        } + design.joints.size() * 0.8;
+        return 26.0 + tubing * switch (design.metal) {
+            case STEEL -> 3.4;
+            case CHROMOLY -> 6.0;
+            case ALLOY -> 5.0;
+        };
     }
 
     /** What there is to say about it: what it weighs and is made of, how stiff it is with joints {@code welded} that well, and how safe. */

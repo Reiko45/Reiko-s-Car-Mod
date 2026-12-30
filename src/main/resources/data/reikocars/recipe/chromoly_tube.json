@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "reikocars:steel_tube"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "C": {
+      "tag": "minecraft:coals"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "RCR",
+    "SSS"
+  ],
+  "result": {
+    "count": 6,
+    "id": "reikocars:chromoly_tube"
+  }
+}

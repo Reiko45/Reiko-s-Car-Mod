@@ -69,7 +69,7 @@ public final class FrameDesign {
      * other side. ({@code b} can be {@code a}, then.)
      */
     public record Tube(int a, int b, boolean across, Gauge gauge) {
-        boolean isSame(Tube other) {
+        public boolean isSame(Tube other) {
             return a == other.a && b == other.b && across == other.across;
         }
     }
@@ -289,6 +289,10 @@ public final class FrameDesign {
         int[] all = sizes.clone();
         all[size.ordinal()] = value;
         return of(name, metal, finish, nose, cabin, tail, rearEngine, all, joints, tubes);
+    }
+
+    public FrameDesign with(int[] sizes) {
+        return of(name, metal, finish, nose, cabin, tail, rearEngine, sizes, joints, tubes);
     }
 
     public FrameDesign lines(CarType nose, CarType cabin, CarType tail) {

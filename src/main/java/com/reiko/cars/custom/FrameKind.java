@@ -511,7 +511,7 @@ public final class FrameKind {
     }
 
     /** How high the tops of its doors' windows are. */
-    float eave() {
+    public float eave() {
         return section[7][0];
     }
 

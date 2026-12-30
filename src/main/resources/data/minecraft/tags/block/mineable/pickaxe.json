@@ -56,6 +56,7 @@
     "reikocars:wheel_foundry",
     "reikocars:tire_press",
     "reikocars:tire_machine",
-    "reikocars:wheel_balancer"
+    "reikocars:wheel_balancer",
+    "reikocars:frame_table"
   ]
 }

@@ -167,6 +167,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GEAR_CUTTER.get());
                 output.accept(ModItems.TUNING_LAPTOP.get());
                 output.accept(ModItems.PLUG_IN_HARNESS.get());
+                output.accept(ModItems.FRAME_TABLE.get());
+                ModItems.TUBES.values().forEach(tube -> output.accept(tube.get()));
                 output.accept(ModItems.SHEET_BENCH.get());
                 ModItems.SHEETS.values().forEach(sheet -> output.accept(sheet.get()));
                 output.accept(ModItems.WHEEL_FOUNDRY.get());
@@ -234,6 +236,7 @@ public final class ModCreativeTabs {
                 }
                 Examples.rods().forEach(each -> output.accept(each.stack()));
                 Examples.wild().forEach(each -> output.accept(each.stack()));
+                Examples.own().forEach(each -> output.accept(each.stack()));
                 Examples.weathered().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 Examples.duty().forEach(each -> output.accept(each.stack()));
