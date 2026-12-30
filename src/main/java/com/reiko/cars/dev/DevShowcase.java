@@ -262,6 +262,8 @@ public final class DevShowcase {
             DevShowcaseMoving.script();
         } else if (MODE.startsWith("together")) {
             DevShowcaseTogether.script();
+        } else if (MODE.startsWith("four")) {
+            DevShowcaseFour.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("five")) {
             DevShowcaseFive.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("ten")) {

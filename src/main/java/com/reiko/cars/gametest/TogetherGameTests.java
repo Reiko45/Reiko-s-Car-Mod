@@ -6,10 +6,12 @@ import static com.reiko.cars.gametest.CarGameTests.leave;
 import static com.reiko.cars.gametest.CarGameTests.run;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.care.Skin;
 import com.reiko.cars.composite.Composite;
 import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
@@ -18,6 +20,7 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
@@ -26,6 +29,7 @@ import com.reiko.cars.custom.WindowFitting;
 import com.reiko.cars.electric.ElectricDrive;
 import com.reiko.cars.electric.ElectricDrive.Mode;
 import com.reiko.cars.expedition.JerryCanItem;
+import com.reiko.cars.gears.Cases;
 import com.reiko.cars.glass.Glazing.Pane;
 import com.reiko.cars.glass.Glazing;
 import com.reiko.cars.glass.LampDesign;
@@ -45,6 +49,8 @@ import com.reiko.cars.setup.Rack;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.Samples;
 import com.reiko.cars.sheet.SheetMetal;
+import com.reiko.cars.turbo.Sizes;
+import com.reiko.cars.turbo.Turbos;
 import com.reiko.cars.weather.Outside;
 import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.Mounting;
@@ -550,6 +556,142 @@ public final class TogetherGameTests {
             car.discard();
         }
         check(helper, doors >= 3, doors + " carbon doors with a window");
+        helper.succeed();
+    }
+
+    /** {@code build} with every panel that can be laid up in carbon fiber made of that. */
+    private static Build light(Build build) {
+        for (PartSlot slot : build.slots()) {
+            Fitted made = build.get(slot).withComposite(Composite.CARBON);
+            build = made.composite() == null ? build : build.with(slot, made);
+        }
+        return build;
+    }
+
+    /** What's done to a car's body is nothing to its turbo or its brakes: in carbon fiber, those that were made for one or the other are as strong as they were, and quicker for it. */
+    @GameTest(template = EMPTY)
+    public static void lightCarsBlowAndStop(GameTestHelper helper) {
+        List<Examples.Wild> all = new ArrayList<>(Examples.blown());
+        all.addAll(Examples.braked());
+        for (Examples.Wild each : all) {
+            FrameKind frame = FrameKind.of(each.type());
+            BuildStats steel = new BuildStats(frame, each.build());
+            BuildStats carbon = new BuildStats(frame, light(each.build()));
+            check(helper, carbon.canRun() && carbon.problems.isEmpty(), each.id() + " runs in carbon: " + carbon.problems);
+            check(helper, carbon.mass < steel.mass - 20.0 && carbon.acceleration >= steel.acceleration, each.id() + " is lighter, and gets away as quick or quicker: " + steel.mass + " to " + carbon.mass + ", " + steel.acceleration
+                    + " to " + carbon.acceleration);
+            check(helper, Math.abs(carbon.horsepower - steel.horsepower) < 1.0E-6, each.id() + " is as strong: " + steel.horsepower + " to " + carbon.horsepower);
+            check(helper, (carbon.engine.turbo == null) == (steel.engine.turbo == null) && (steel.engine.turbo == null || carbon.engine.turbo.lag == steel.engine.turbo.lag && carbon.engine.turbo.most == steel.engine.turbo.most),
+                    each.id() + "'s turbo doesn't know");
+            check(helper, carbon.stopping.own == steel.stopping.own && carbon.braking >= steel.braking && (!steel.stopping.own || Math.abs(carbon.stopping.stepsOff(1.0)) <= 1), each.id() + " stops as well, and is still set right: "
+                    + steel.braking + " to " + carbon.braking + ", " + carbon.stopping.stepsOff(1.0));
+        }
+        helper.succeed();
+    }
+
+    /** Turbos and brakes of somebody's own go on frames of somebody's own: there's somewhere for all of it, the pipes stay under a hood however long it's drawn, and discs are inside their wheels. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void ownFramesBlowAndStop(GameTestHelper helper) {
+        int blown = 0;
+        CustomPart brake = CustomParts.get("brake_handmade").with(BrakeDesign.Preset.CERAMICS.design);
+        for (Examples.Wild own : Examples.own()) {
+            FrameKind frame = FrameKind.of(own.build().work().form().design(), own.type());
+            for (String core : new String[] {"turbocore_twin", "turbocore_single", "turbocore_heavy"}) {
+                Fitted turbo = Cases.with(CustomParts.get(core), Grade.STOCK);
+                Build build = own.build().without(PartSlot.BOOST);
+                Component no = Assembly.refusal(frame, build.without(PartSlot.HOOD), PartSlot.BOOST, turbo);
+                if (no != null) {
+                    continue;
+                }
+                blown++;
+                double wheels = core.equals("turbocore_heavy") ? 90 : core.equals("turbocore_twin") ? 48 : 60;
+                build = with(build, "hood_flat").with(PartSlot.BOOST, Turbos.sized(turbo, wheels - 6, wheels, Sizes.Balanced.GOOD, 0))
+                        .with(PartSlot.CHARGE_PIPES, Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_steel")), 3.0)).with(PartSlot.INTERCOOLER, Fitted.tight(CustomParts.get("intercooler_front")))
+                        .with(PartSlot.BLOW_OFF, Fitted.tight(CustomParts.get("blowoff_vented")));
+                Layout layout = Layout.of(frame, build);
+                for (PartSlot slot : List.of(PartSlot.BOOST, PartSlot.CHARGE_PIPES, PartSlot.INTERCOOLER, PartSlot.BLOW_OFF)) {
+                    List<Layout.Piece> pieces = layout.pieces(slot, build.part(slot));
+                    check(helper, !pieces.isEmpty() && pieces.stream().allMatch(piece -> piece.mesh.faces > 0), core + "'s " + slot + " is on " + own.id());
+                    float out = frame.places("engine").getFirst().turned() ? 0.0F : TurboGameTests.pokes(layout.pieces(PartSlot.HOOD, build.part(PartSlot.HOOD)), pieces);
+                    check(helper, slot == PartSlot.INTERCOOLER || out < 0.25F, core + "'s " + slot + " sticks out of the hood of " + own.id() + " by " + out);
+                }
+                check(helper, new BuildStats(frame, build).canRun(), own.id() + " runs with a " + core + ": " + new BuildStats(frame, build).problems);
+            }
+            for (int i = 0; i < 4; i++) {
+                PartSlot slot = PartSlot.BRAKES.get(i);
+                Component no = Assembly.refusal(frame, own.build().without(PartSlot.TIRES.get(i)).without(PartSlot.RIMS.get(i)).without(slot), slot, brake);
+                check(helper, no == null, own.id() + " takes brakes of its own: " + (no == null ? "" : no.getString()));
+            }
+            Build build = own.build();
+            for (PartSlot slot : PartSlot.BRAKES) {
+                build = build.with(slot, Fitted.tight(brake));
+            }
+            Layout layout = Layout.of(frame, build);
+            for (int i = 0; i < 4; i++) {
+                float[] disc = GlassGameTests.box(layout, PartSlot.BRAKES.get(i));
+                float[] rim = GlassGameTests.box(layout, PartSlot.RIMS.get(i));
+                check(helper, disc[0] <= rim[0] && Math.abs(disc[1] - rim[1]) < 0.5F && Math.abs(disc[2] - rim[2]) < 0.5F, own.id() + "'s disc " + i + " is in its wheel: " + Arrays.toString(disc) + ", " + Arrays.toString(rim));
+            }
+            check(helper, new BuildStats(frame, build).stopping.own, own.id() + " stops on them");
+        }
+        check(helper, blown >= 12, "turbos go on in that many ways: " + blown);
+        helper.succeed();
+    }
+
+    /** The one with everything that can be made by hand is whole, runs, goes together piece by piece, fits on a plan, and stays what it is wherever it goes. */
+    @GameTest(template = EMPTY)
+    public static void oneCarIsAllByHand(GameTestHelper helper) {
+        check(helper, Examples.handmade().size() == 1, "one of them");
+        for (Examples.Wild each : Examples.handmade()) {
+            Build build = each.build();
+            FrameKind frame = FrameKind.of(build.work().form().design(), each.type());
+            BuildStats stats = new BuildStats(frame, build);
+            check(helper, stats.canRun() && stats.problems.isEmpty(), each.id() + " runs: " + stats.problems);
+            check(helper, stats.engine.turbo != null && stats.stopping.own && stats.train.hasBox() && stats.train.hasAxle(), each.id() + " has a turbo, brakes and gears of its own");
+            check(helper, stats.engine.risk() == null && stats.engine.knock < 1.0 && stats.engine.turbo.spin < 1.0 && stats.engine.turbo.most < stats.engine.plumbing.bursts(), each.id() + " is in no danger: "
+                    + stats.engine.risk() + ", " + stats.engine.knock + ", " + stats.engine.turbo.spin + ", " + stats.engine.turbo.most);
+            check(helper, Math.abs(stats.stopping.stepsOff(1.0)) <= 1, each.id() + " is set right: " + stats.stopping.stepsOff(1.0));
+            check(helper, build.slots().stream().filter(slot -> build.get(slot).composite() != null).count() >= 8, each.id() + " is carbon all over");
+            // Put together from nothing, in whatever order it goes.
+            Build put = Build.EMPTY.withWork(build.work());
+            List<PartSlot> left = new ArrayList<>(build.slots());
+            left.remove(PartSlot.HOOD);
+            left.add(PartSlot.HOOD); // (that's shut last)
+            for (boolean more = true; more && !left.isEmpty(); ) {
+                more = false;
+                for (PartSlot slot : List.copyOf(left)) {
+                    if (Assembly.refusal(frame, put, slot, build.get(slot)) == null) {
+                        put = put.with(slot, build.get(slot));
+                        left.remove(slot);
+                        more = true;
+                    }
+                }
+            }
+            Build had = put;
+            check(helper, left.isEmpty(), each.id() + " takes all of it but " + left.stream().map(slot -> slot + ": " + Assembly.refusal(frame, had, slot, build.get(slot)).getString()).toList());
+            for (PartSlot slot : build.slots()) {
+                Fitted fitted = build.get(slot);
+                Fitted off = com.reiko.cars.custom.CustomPartItem.fitted(com.reiko.cars.custom.CustomPartItem.stack(fitted), fitted.bolts());
+                check(helper, (fitted.composite() == null ? off.withColor(fitted.color()) : off).equals(fitted), slot + " comes off as it was: " + fitted + ", " + off); // (what can't be painted forgets the car's color)
+            }
+            Blueprint plan = new Blueprint("", "", each.type(), build, each.color(), com.reiko.cars.tuning.Livery.PLAIN);
+            Blueprint.Reading read = Blueprint.read(plan.code());
+            check(helper, plan.code().length() < Blueprint.LONGEST_CODE && read.blueprint() != null, each.id() + "'s code, of " + plan.code().length() + " letters: " + read);
+            ByteBuf buffer = Unpooled.buffer();
+            Build.STREAM_CODEC.encode(buffer, build);
+            int bytes = buffer.readableBytes();
+            check(helper, Build.STREAM_CODEC.decode(buffer).equals(build) && buffer.readableBytes() == 0, each.id() + " gets sent whole");
+            CustomCar car = (CustomCar) CarGameTests.car(helper, each.type());
+            car.setBuild(build);
+            CompoundTag saved = car.saveWithoutId(new CompoundTag());
+            CustomCar again = (CustomCar) CarGameTests.car(helper, each.type());
+            again.load(saved);
+            check(helper, again.build().equals(car.build()), each.id() + " comes back as it went");
+            ReikoCars.LOGGER.info("{}: {} hp, {} kg, 0-60 like {}, {} parts, a code of {} letters, {} bytes to send, {} saved", each.id(), Math.round(stats.horsepower), Math.round(stats.mass), stats.acceleration, build.slots().size(),
+                    plan.code().length(), bytes, saved.sizeInBytes());
+            again.discard();
+            car.discard();
+        }
         helper.succeed();
     }
 }

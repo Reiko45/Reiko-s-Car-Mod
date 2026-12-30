@@ -478,7 +478,7 @@ public final class TurboGameTests {
     }
 
     /** How far {@code pieces} stick up through the {@code hood} at the worst, in pixels. */
-    private static float pokes(List<Layout.Piece> hood, List<Layout.Piece> pieces) {
+    static float pokes(List<Layout.Piece> hood, List<Layout.Piece> pieces) {
         float most = -1.0F;
         for (Layout.Piece lid : hood) {
             float[][] panel = corners(lid);
