@@ -79,6 +79,7 @@ final class DevShowcaseFour {
             });
             aim(mc, 40.0, -59.35, 0.0, 4.6, 1.3, 5.6);
         });
+        t += 50; // (the land's still coming in)
         snap(t + 16, "hero_front");
         at(t + 17, mc -> aim(mc, 40.0, -59.35, 0.0, 6.8, 0.8, 0.4));
         snap(t + 26, "hero_side");
