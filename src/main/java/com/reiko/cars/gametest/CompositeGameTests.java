@@ -508,7 +508,8 @@ public final class CompositeGameTests {
             int spot = worst(car, Zone.LEFT, true);
             check(helper, spot >= 0, "there's cloth in its side now");
             car.crash(0.32, Mth.HALF_PI);
-            check(helper, car.condition().damage().left() < dented * 0.5F && car.condition().body() > body, "it springs back: " + car.condition().damage().left() + " to " + dented);
+            // (What's still steel on that side is dented as ever, and where it's hit hardest isn't always the same.)
+            check(helper, BodyShop.spot(car, worst(car, Zone.LEFT, true)).metal() <= 0.004F && car.condition().body() > body, "it springs back: " + car.condition().damage() + ", " + car.condition().body() + " to " + body);
             // And harder, in ordinary carbon.
             car.setCondition(CarCondition.NEW);
             car.setBuild(panels(steel, Composite.CARBON));
