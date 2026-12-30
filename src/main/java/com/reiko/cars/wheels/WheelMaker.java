@@ -13,21 +13,21 @@ import java.util.Map;
  * the mod comes with, for ones that somebody's only just thought of. A wheel's made about its axle, for the left side of a car: its
  * outside looks along -x.
  */
-final class WheelMaker {
-    static final int BODY = 0;
-    static final int TRIM = 1;
+public final class WheelMaker {
+    public static final int BODY = 0;
+    public static final int TRIM = 1;
     /** Small enough to leave out from far away. */
-    static final int DETAIL = 1;
+    public static final int DETAIL = 1;
 
     /** What color each texel is, as ARGB. */
-    interface Painter {
+    public interface Painter {
         int at(int x, int y);
     }
 
     /** One of the little pictures that make up the whole. Faces alike share one. */
-    static final class Patch {
-        final int width;
-        final int height;
+    public static final class Patch {
+        public final int width;
+        public final int height;
         private final Painter painter;
         private int left;
         private int top;
@@ -46,7 +46,7 @@ final class WheelMaker {
     private final List<Face> faces = new ArrayList<>();
 
     /** The picture called {@code name}, painted the first time it's asked for. */
-    Patch patch(String name, float width, float height, Painter painter) {
+    public Patch patch(String name, float width, float height, Painter painter) {
         return patches.computeIfAbsent(name, key -> new Patch(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), painter));
     }
 
@@ -62,12 +62,12 @@ final class WheelMaker {
     }
 
     /** A face with all of {@code patch} on it: its corners from the picture's top left, clockwise. */
-    void face(int bone, int flags, Patch patch, float[] a, float[] b, float[] c, float[] d) {
+    public void face(int bone, int flags, Patch patch, float[] a, float[] b, float[] c, float[] d) {
         face(bone, flags, patch, a, b, c, d, 0.0F, 0.0F, patch.width, patch.height);
     }
 
     /** The same with only some of the picture on it, from {@code u0}, {@code v0} to {@code u1}, {@code v1}. */
-    void face(int bone, int flags, Patch patch, float[] a, float[] b, float[] c, float[] d, float u0, float v0, float u1, float v1) {
+    public void face(int bone, int flags, Patch patch, float[] a, float[] b, float[] c, float[] d, float u0, float v0, float u1, float v1) {
         float[] corners = new float[12];
         System.arraycopy(a, 0, corners, 0, 3);
         System.arraycopy(b, 0, corners, 3, 3);
@@ -97,7 +97,7 @@ final class WheelMaker {
     }
 
     /** The whole thing. */
-    PartMesh make(String part, String model) {
+    public PartMesh make(String part, String model) {
         // Every picture in rows, tallest first, with room for each one's edge to be run out by a texel.
         List<Patch> order = new ArrayList<>(patches.values());
         order.sort(Comparator.comparingInt((Patch patch) -> -patch.height).thenComparingInt(patch -> -patch.width));
@@ -175,21 +175,21 @@ final class WheelMaker {
     // ---- paint ----
 
     /** The same number for the same place, 0 to 1. */
-    static float hash(int x, int y, int seed) {
+    public static float hash(int x, int y, int seed) {
         int h = x * 374761393 + y * 668265263 + seed * 1274126177;
         h = (h ^ h >>> 13) * 1274126177;
         return ((h ^ h >>> 16) & 0xFFFF) / 65535.0F;
     }
 
     /** {@code rgb}, {@code light} times as light, and opaque. */
-    static int shade(int rgb, float light) {
+    public static int shade(int rgb, float light) {
         int r = Math.clamp(Math.round((rgb >> 16 & 255) * light), 0, 255);
         int g = Math.clamp(Math.round((rgb >> 8 & 255) * light), 0, 255);
         int b = Math.clamp(Math.round((rgb & 255) * light), 0, 255);
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
-    static int mix(int a, int b, float much) {
+    public static int mix(int a, int b, float much) {
         int out = 0;
         for (int shift = 16; shift >= 0; shift -= 8) {
             int from = a >> shift & 255;
@@ -198,7 +198,7 @@ final class WheelMaker {
         return 0xFF000000 | out;
     }
 
-    static float smooth(float from, float to, float value) {
+    public static float smooth(float from, float to, float value) {
         float t = Math.clamp((value - from) / (to - from), 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }

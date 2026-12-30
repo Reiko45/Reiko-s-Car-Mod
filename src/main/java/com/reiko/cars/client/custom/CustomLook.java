@@ -10,6 +10,7 @@ import com.reiko.cars.client.PlateMounts;
 import com.reiko.cars.client.badge.BadgeSpots;
 import com.reiko.cars.client.interior.Tailor;
 import com.reiko.cars.client.paint.PaintShine;
+import com.reiko.cars.chassis.FrameDesign;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
@@ -192,6 +193,13 @@ public final class CustomLook {
         Metalwork.Form form = build.work().form();
         if (!form.isPlain()) {
             key.add(-1_000_000 - (form.chop() | form.rearChop() << 4 | form.stretch() << 8 | form.half().ordinal() << 14 | (form.rear() == null ? 0 : form.rear().ordinal() + 1) << 16));
+            for (FrameDesign design : new FrameDesign[] {form.design(), form.rearDesign()}) {
+                if (design != null) { // (somebody's own frame, and how far it's been welded)
+                    key.add(design.hashCode());
+                    key.add(design.tubes.hashCode());
+                    key.add(build.work().joints().hashCode());
+                }
+            }
         }
         for (PartSlot slot : build.slots()) {
             Fitted fitted = build.get(slot);

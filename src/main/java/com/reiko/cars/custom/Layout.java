@@ -204,8 +204,8 @@ public final class Layout {
     private Layout(FrameKind plain, Build build) {
         FrameKind frame = plain.shaped(build.work());
         this.frame = frame;
-        this.halves = frame.bodywork == null ? null : new Layout[] {new Layout(frame.bodywork.front, build.withWork(Metalwork.NONE)),
-                new Layout(frame.bodywork.rear, build.withWork(Metalwork.NONE))};
+        this.halves = frame.bodywork == null ? null : new Layout[] {new Layout(frame.bodywork.front, build.withWork(new Metalwork(frame.bodywork.front.form, 0L, 0L, build.work().joints()))),
+                new Layout(frame.bodywork.rear, build.withWork(new Metalwork(frame.bodywork.rear.form, 0L, 0L, frame.bodywork.rear == frame.bodywork.front ? build.work().joints() : "")))};
         this.trailer = null;
         this.engine = null;
         this.build = build;
@@ -247,6 +247,10 @@ public final class Layout {
             pieces.addAll(frame.bodywork.join(null, null, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
+                if (frame.shell != null) { // (to somebody's own design, and welded as well as they could)
+                    pieces.add(new Piece(null, null, null, frame.shell.frame(build.work().joints()), 0.0F, 0.0F, 0.0F, place, Rides.BODY, -1, false));
+                    continue;
+                }
                 pieces.add(piece(null, null, frame.toy != null ? "toy_frame" : frame.bike ? "bike_frame" : frame.farm ? "farm_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
             }
         }
@@ -416,7 +420,7 @@ public final class Layout {
                     Fitted fits = fitted.inside().get(in);
                     if (fits != null && !part.isFrontDrive()) { // (the front ones' shafts are too short to tell apart)
                         for (Place place : frame.places(slot.id())) {
-                            out.add(new Piece(slot, in, fits, PartMesh.of(fits.part().id(), place.model()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                            out.add(new Piece(slot, in, fits, place.mesh(fits.part().id()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
                         }
                     }
                 }
@@ -770,7 +774,7 @@ public final class Layout {
             if (loop != null) {
                 Place place = frame.places(slot.id()).getFirst();
                 Piece beams = onTrack(slot, fitted, part.id(), place, side, 0.0F);
-                out.add(halves == null ? beams : frame.bodywork.reach(beams, loop));
+                out.add(halves != null ? frame.bodywork.reach(beams, loop) : frame.shell != null ? frame.shell.reach(beams, loop) : beams);
                 for (Tracks.Wheel wheel : loop.wheels) {
                     out.add(onTrack(slot, fitted, part.id() + "_wheel", new Place(wheel.role() + "_" + loop.size, side == 0 ? -loop.x : loop.x, wheel.y(), wheel.z(),
                             side == 1, false), side, wheel.radius()));
@@ -1044,9 +1048,14 @@ public final class Layout {
         }
     }
 
+    /** {@code mesh} where {@code place} is, for bending it to fit something else. */
+    static Piece piece(PartMesh mesh, Place place) {
+        return new Piece(null, null, null, mesh, place.x(), place.y(), place.z(), place, Rides.BODY, -1, false);
+    }
+
     static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
         int wheel = slot == null ? -1 : slot.corner();
-        PartMesh mesh = fitted != null && fitted.shape() != null ? SheetMesh.of(fitted.shape(), part, place.model()) : PartMesh.of(part, place.model());
+        PartMesh mesh = place.fitting(fitted != null && fitted.shape() != null ? SheetMesh.of(fitted.shape(), part, place.model()) : PartMesh.of(part, place.model()));
         return new Piece(slot, slot, fitted, mesh, place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
     }

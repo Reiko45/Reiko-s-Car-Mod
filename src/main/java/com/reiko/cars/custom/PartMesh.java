@@ -44,6 +44,8 @@ public final class PartMesh {
     public final String part;
     public final String model;
     private final String name;
+    /** Tells it from every other one, for what's kept by which it is: other shapes of the same part have its picture, and so its {@link #name}. */
+    private String key;
     /** What it was worked into, for what's made at a Sheet Metal Bench: that shows in its picture (see {@link SheetMesh}). */
     @Nullable
     com.reiko.cars.sheet.PanelShape shape;
@@ -80,6 +82,7 @@ public final class PartMesh {
 
     private PartMesh(String part, String model, DataInputStream in) throws IOException {
         this.name = part + "/" + model;
+        this.key = name;
         this.part = part;
         this.model = model;
         this.sheetWidth = in.readUnsignedShort();
@@ -135,6 +138,7 @@ public final class PartMesh {
     /** One that's {@code like} another, with its picture, but {@code made} differently. */
     private PartMesh(PartMesh like, Maker made, @Nullable float[] plate, String name) {
         this.name = name;
+        this.key = name;
         this.part = like.part;
         this.model = like.model;
         this.sheetWidth = like.sheetWidth;
@@ -159,6 +163,7 @@ public final class PartMesh {
     private PartMesh(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
             java.util.function.Supplier<int[]> painter) {
         this.name = part + "/" + model;
+        this.key = name;
         this.part = part;
         this.model = model;
         this.sheetWidth = sheetWidth;
@@ -185,6 +190,18 @@ public final class PartMesh {
     public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
             java.util.function.Supplier<int[]> painter) {
         return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, painter);
+    }
+
+    private static final java.util.concurrent.atomic.AtomicInteger MADE = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** This one, which is {@code mesh} in another shape, with a key of its own: two that are bent differently mustn't be taken for each other. */
+    PartMesh like(PartMesh mesh) {
+        key = mesh.key + "%" + MADE.incrementAndGet();
+        return this;
+    }
+
+    String key() {
+        return key;
     }
 
     /** Whether it's a rim or a tire of somebody's own, whose picture isn't a file. */

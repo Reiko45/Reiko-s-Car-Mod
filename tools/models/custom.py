@@ -528,7 +528,7 @@ def sizes():
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(D.seat_x(s), 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
             "deck": r.deck, "sleeper": r.sleeper, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()},
-            "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}}
+            "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}} | D.joins(f)
         if custom_wild.loops(f):
             frames[f.id]["tracks"] = custom_wild.loops(f)
     import bike_bits

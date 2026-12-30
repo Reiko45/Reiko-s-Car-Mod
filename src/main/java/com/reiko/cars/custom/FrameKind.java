@@ -25,9 +25,27 @@ public final class FrameKind {
      * One copy of a part: which of the part's models it takes, where it goes, and whether it's mirrored or turned about. On a
      * motorcycle's fork it also leans back, by {@code tilt} degrees.
      */
-    public record Place(String model, float x, float y, float z, boolean mirrored, boolean turned, float tilt) {
+    public record Place(String model, float x, float y, float z, boolean mirrored, boolean turned, float tilt, @Nullable Shell.Bend bend) {
         Place(String model, float x, float y, float z, boolean mirrored, boolean turned) {
-            this(model, x, y, z, mirrored, turned, 0.0F);
+            this(model, x, y, z, mirrored, turned, 0.0F, null);
+        }
+
+        Place(String model, float x, float y, float z, boolean mirrored, boolean turned, float tilt) {
+            this(model, x, y, z, mirrored, turned, tilt, null);
+        }
+
+        /** The same, that bends what goes there to fit a body of somebody's own design. */
+        Place bent(Shell.Bend bend) {
+            return new Place(model, x, y, z, mirrored, turned, tilt, bend);
+        }
+
+        /** The shape {@code part} has here. */
+        PartMesh mesh(String part) {
+            return fitting(PartMesh.of(part, model));
+        }
+
+        PartMesh fitting(PartMesh mesh) {
+            return bend == null ? mesh : bend.of(mesh);
         }
     }
 
@@ -119,6 +137,16 @@ public final class FrameKind {
     final float cut;
     final float[][] section;
     final float[][] posts;
+    /**
+     * On a car's: the same outline at the cowl and at the bulkhead; how big its front wheels' arches are and whether they've none (1), and
+     * its back ones'; and how far behind the cowl its doors start and end. For the {@link Shell} of a frame that's made up of some of each.
+     */
+    final float[][][] joins;
+    final float[] arches;
+    final float[] doorway;
+    /** The body it has, if it's to somebody's own design; or null. */
+    @Nullable
+    public final Shell shell;
     /** What's been done to its shape with a grinder and a welder, and how that bends what's on it; null if nothing has. */
     public final Metalwork.Form form;
     @Nullable
@@ -216,6 +244,11 @@ public final class FrameKind {
         for (int i = 0; i < posts.length; i++) {
             this.posts[i] = new float[] {(section[6][1] + section[7][1]) / 2.0F, (section[6][0] + section[7][0]) / 2.0F, posts[i]};
         }
+        this.joins = !json.has("joins") ? new float[0][][] : json.getAsJsonArray("joins").asList().stream()
+                .map(join -> join.getAsJsonArray().asList().stream().map(FrameKind::floats).toArray(float[][]::new)).toArray(float[][][]::new);
+        this.arches = json.has("arches") ? floats(json.get("arches")) : new float[4];
+        this.doorway = json.has("doorway") ? floats(json.get("doorway")) : new float[2];
+        this.shell = null;
         this.deck = number(json, "deck", belt);
         this.sleeper = number(json, "sleeper", 0.0F);
         this.hood = bike ? new float[] {belt, belt, 1.0F} : floats(json.get("hood"));
@@ -245,9 +278,75 @@ public final class FrameKind {
         this.slots = order();
     }
 
-    /** {@code kind} after {@code work}, which isn't nothing. */
-    private FrameKind(FrameKind kind, Metalwork.Form form) {
-        Bodywork work = new Bodywork(kind, form);
+    /** The frame of somebody's own that {@code shell} goes over. */
+    private FrameKind(Shell shell) {
+        FrameKind cabin = shell.cabin;
+        shell.kind = this;
+        this.shell = shell;
+        this.form = new Metalwork.Form(0, 0, 0, Metalwork.Half.WHOLE, null, shell.design, null);
+        this.bodywork = null;
+        this.type = cabin.type;
+        this.rearType = shell.tail.type;
+        this.number = cabin.number;
+        this.bare = false;
+        this.drawn = false;
+        this.stock = Build.EMPTY;
+        this.bike = false;
+        this.toy = null;
+        this.turned = false;
+        this.rail = 0.0F;
+        this.farm = false;
+        this.tires = new float[2];
+        this.tight = 0.0F;
+        this.rearEngine = shell.design.rearEngine;
+        this.bay = shell.bay();
+        this.lift = this.rearLift = shell.lift;
+        this.frontWheel = shell.frontWheel;
+        this.rearWheel = shell.rearWheel;
+        this.radius = this.rearRadius = shell.radius;
+        this.nose = shell.front;
+        this.tail = shell.back;
+        this.cowl = shell.cowl;
+        this.lip = nose;
+        this.bulkhead = shell.bulkhead;
+        this.frontAxle = shell.frontAxle;
+        this.rearAxle = shell.rearAxle;
+        this.wheels = cabin.wheels;
+        // The further apart its axles, the wider it turns.
+        this.turnRate = cabin.turnRate * (float) Math.sqrt((cabin.rearAxle - cabin.frontAxle) / Math.max(8.0F, rearAxle - frontAxle));
+        this.width = shell.width;
+        this.belt = this.rearBelt = shell.belt;
+        this.roof = shell.roof;
+        this.floor = cabin.floor;
+        this.track = shell.frontTrack;
+        this.rearTrack = shell.rearTrack;
+        this.deck = shell.deck();
+        this.sleeper = 0.0F;
+        this.hood = new float[] {shell.hoodAtNose(), belt, cowl - nose};
+        this.rake = 0.0F;
+        this.neck = new float[2];
+        this.pivot = new float[2];
+        this.single = false;
+        this.cut = shell.cut();
+        this.section = shell.section();
+        this.posts = shell.posts();
+        this.joins = cabin.joins;
+        this.arches = cabin.arches;
+        this.doorway = cabin.doorway;
+        this.doors = cabin.doors;
+        places.putAll(shell.places());
+        tips.putAll(shell.pipes(shell.whole().tips));
+        mufflers.putAll(shell.pipes(shell.whole().mufflers));
+        this.upright = shell.seats();
+        this.seats = upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
+        this.tracks = shell.tracks();
+        this.slots = order();
+        this.mass = (float) com.reiko.cars.chassis.FrameTest.of(this).mass;
+    }
+
+    /** {@code kind} after {@code work}, which isn't nothing; its back half's off {@code other}, if that's another car's. */
+    private FrameKind(FrameKind kind, FrameKind other, Metalwork.Form form) {
+        Bodywork work = new Bodywork(kind, other, form);
         FrameKind front = work.front;
         FrameKind rear = work.rear;
         this.form = form;
@@ -257,7 +356,11 @@ public final class FrameKind {
         this.bare = false;
         this.drawn = false;
         this.stock = Build.EMPTY;
-        this.rearType = rear.type;
+        this.rearType = rear.rearType;
+        this.shell = null;
+        this.joins = kind.joins;
+        this.arches = kind.arches;
+        this.doorway = kind.doorway;
         this.bike = false;
         this.toy = null;
         this.turned = false;
@@ -351,28 +454,64 @@ public final class FrameKind {
         if (bike || farm || wanted.equals(form)) {
             return this;
         }
-        FrameKind plain = of(type);
-        // (One that came out of a blueprint's code could say anything.)
-        if (!wanted.isPlain() && (!plain.comesApart() || wanted.rear() != null && !of(wanted.rear()).comesApart())
-                && (wanted.stretch() != 0 || wanted.half() != Metalwork.Half.WHOLE || wanted.rear() != null)) {
-            return shaped(work.withForm(new Metalwork.Form(wanted.chop(), wanted.chop(), 0, Metalwork.Half.WHOLE, null)));
+        FrameKind plain = of(wanted.design(), type);
+        if (wanted.isUncut()) {
+            return plain;
         }
-        FrameKind back = wanted.rear() == null || wanted.half() != Metalwork.Half.WHOLE ? plain : of(wanted.rear());
+        // (One that came out of a blueprint's code could say anything.)
+        if ((!plain.comesApart() || wanted.hasOtherHalf() && !of(wanted.rearDesign(), wanted.rear()).comesApart())
+                && (wanted.stretch() != 0 || wanted.half() != Metalwork.Half.WHOLE || wanted.hasOtherHalf())) {
+            return shaped(work.withForm(wanted.design() == null ? Metalwork.Form.PLAIN.chopped(wanted.chop()) : Metalwork.Form.of(wanted.design()).chopped(wanted.chop())));
+        }
+        FrameKind back = !wanted.hasOtherHalf() || wanted.half() != Metalwork.Half.WHOLE ? plain : of(wanted.rearDesign(), wanted.rear());
         if (wanted.chop() > Bodywork.most(plain) || wanted.rearChop() > Bodywork.most(back)) {
             return shaped(work.withForm(new Metalwork.Form(Math.min(wanted.chop(), Bodywork.most(plain)), Math.min(wanted.rearChop(), Bodywork.most(back)), wanted.stretch(),
-                    wanted.half(), wanted.rear())));
+                    wanted.half(), wanted.rear(), wanted.design(), wanted.rearDesign())));
         }
-        return wanted.isPlain() ? plain : SHAPED.computeIfAbsent(Map.entry(type, wanted), key -> new FrameKind(plain, wanted));
+        return SHAPED.computeIfAbsent(Map.entry(type, wanted), key -> new FrameKind(plain, back, wanted));
+    }
+
+    /** Those to somebody's own design: only as many as were wanted lately. */
+    private static final Map<com.reiko.cars.chassis.FrameDesign, FrameKind> DESIGNED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<com.reiko.cars.chassis.FrameDesign, FrameKind> eldest) {
+            return size() > 64;
+        }
+    });
+
+    /** The frame that's made to {@code design}. */
+    public static FrameKind of(com.reiko.cars.chassis.FrameDesign design) {
+        FrameKind kind = DESIGNED.get(design);
+        if (kind == null) {
+            kind = new FrameKind(new Shell(design));
+            DESIGNED.put(design, kind);
+        }
+        return kind;
+    }
+
+    /** The same, or with no design, {@code type}'s own frame. */
+    public static FrameKind of(@Nullable com.reiko.cars.chassis.FrameDesign design, CarType type) {
+        return design == null ? of(type) : of(design);
+    }
+
+    java.util.Set<String> placeNames() {
+        return places.keySet();
+    }
+
+    /** How high the tops of its doors' windows are. */
+    float eave() {
+        return section[7][0];
     }
 
     /** How long it is, in blocks: as long as any on its frame, and whatever more or less it's been made. */
     public float length() {
-        return bodywork == null ? type.length : type.length + ((tail - nose) - (bodywork.front.tail - bodywork.front.nose)) / 16.0F;
+        FrameKind own = shell != null ? shell.cabin : bodywork != null ? bodywork.front : this;
+        return own == this ? type.length : own.length() + ((tail - nose) - (own.tail - own.nose)) / 16.0F;
     }
 
     /** Whether there are tubes over its seats that are part of the frame itself. */
     boolean hasCage() {
-        return PartMesh.of("frame", type.id()).max[1] > belt + 4.0F;
+        return (shell != null ? shell.frame() : PartMesh.of("frame", type.id())).max[1] > belt + 4.0F;
     }
 
     /** How far back a cut across its middle is, or where one was. */
@@ -405,7 +544,7 @@ public final class FrameKind {
         FrameKind front = bodywork == null ? this : bodywork.front;
         FrameKind rear = bodywork == null ? this : bodywork.rear;
         return new Metalwork.Form(Math.clamp(form.chop() + by, 0, Bodywork.most(front)), Math.clamp(form.rearChop() + by, 0, Bodywork.most(rear)), form.stretch(),
-                form.half(), form.rear());
+                form.half(), form.rear(), form.design(), form.rearDesign());
     }
 
     /** How big what's bolted to a tractor is, against the same on an ordinary one: {@code kk} in farm_cabs.py. */
@@ -688,7 +827,7 @@ public final class FrameKind {
     }
 
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */
-    float hoodAt(float z) {
+    public float hoodAt(float z) {
         return belt + (hood[0] - belt) * Math.min(1.0F, Math.max(0.0F, (cowl - z) / hood[2]));
     }
 }

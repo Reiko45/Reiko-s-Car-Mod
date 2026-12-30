@@ -453,6 +453,22 @@ def cut(f):
     return round(f.cowl + z, 3), [[round(float(y), 3), round(float(x), 3)] for x, y in at]
 
 
+def joins(f):
+    """The body's cross-section where its modules meet, at the cowl and at the bulkhead: up one side of it, (height, half the width), with
+    the same steps as `cut`. A frame of somebody's own design has three frames' modules on it, and the game bends each to meet the next
+    (custom/Shell.java). And what must stay as it is when it does: each wheel's arch (its radius, and whether there's one at all), and how
+    far behind the cowl the doors start, and end."""
+    s, c = f.size, f.cabin
+    out = []
+    for z, on in ((0.0, c), (c.len, c)):
+        side = line(s, z)[1][:5]
+        at = [(side[0][0], 0.0)] + side + [(s.xb, s.belt + 0.9), (s.xr, s.eave), (s.xr - 0.8, s.roof)]
+        if on.bend is not None:
+            at = [(x, y) for x, y, _ in on.bend(np.array([[x, y, z] for x, y in at], float))]
+        out.append([[round(float(y), 3), round(float(x), 3)] for x, y in at])
+    return {"joins": out, "arches": [f.front.R, int(f.front.open), f.rear.R, int(f.rear.open)], "doorway": [c.door0, c.door1]}
+
+
 def posts(f):
     """What holds the roof up, front to back, for a grinder to cut through: how far back each pillar is, halfway up its window."""
     from custom_cabin import limo, pillar

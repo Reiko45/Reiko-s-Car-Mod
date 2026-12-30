@@ -49,10 +49,10 @@ final class Bodywork {
     /** The parts already bent, by which they are and where. */
     private final Map<String, PartMesh> bent = new ConcurrentHashMap<>();
 
-    Bodywork(FrameKind kind, Form form) {
+    Bodywork(FrameKind kind, FrameKind other, Form form) {
         this.form = form;
         this.front = kind;
-        this.rear = form.half() != Half.WHOLE || form.rear() == null ? kind : FrameKind.of(form.rear());
+        this.rear = other;
         float ahead = front.cut - front.nose;
         float behind = rear.tail - rear.cut;
         float length = (form.half() == Half.REAR ? 0.0F : ahead) + (form.half() == Half.FRONT ? 0.0F : behind) + (form.half() == Half.WHOLE ? form.stretch() : 0);
@@ -543,7 +543,7 @@ final class Bodywork {
     }
 
     private PartMesh bent(Piece piece, boolean ahead, Pull pull) {
-        return bent.computeIfAbsent(piece.mesh + "@" + piece.where() + (ahead ? "<" : ">") + pull.ordinal(), key -> bend(piece, ahead, pull));
+        return bent.computeIfAbsent(piece.mesh.key() + "@" + piece.where() + (ahead ? "<" : ">") + pull.ordinal(), key -> bend(piece, ahead, pull));
     }
 
     /** A canvas top that's another length folds in other places, and no face can be on both sides of a fold. */
@@ -554,7 +554,7 @@ final class Bodywork {
         }
         List<Piece> out = new ArrayList<>();
         for (Piece piece : top) {
-            out.add(piece.with(bent.computeIfAbsent(piece.mesh + "/" + out.size(), key -> {
+            out.add(piece.with(bent.computeIfAbsent(piece.mesh.key() + "/" + out.size(), key -> {
                 PartMesh mesh = piece.mesh;
                 PartMesh.Maker made = new PartMesh.Maker(mesh);
                 for (int face = 0; face < mesh.faces; face++) {
@@ -601,7 +601,7 @@ final class Bodywork {
     }
 
     private static Piece laidBack(Piece seat, float[] hips, Map<String, PartMesh> meshes) {
-        return seat.with(meshes.computeIfAbsent(seat.mesh + "@" + seat.where() + "~" + hips[3], key -> {
+        return seat.with(meshes.computeIfAbsent(seat.mesh.key() + "@" + seat.where() + "~" + hips[3], key -> {
             PartMesh mesh = seat.mesh;
             PartMesh.Maker made = new PartMesh.Maker(mesh);
             for (int face = 0; face < mesh.faces; face++) {
@@ -625,7 +625,7 @@ final class Bodywork {
     // ---------------------------------------------------------------- bending one
 
     /** A corner on its way: where it is, and its place in the picture. */
-    private record Corner(float x, float y, float z, float u, float v) {
+    record Corner(float x, float y, float z, float u, float v) {
         float axis(int axis) {
             return axis == 1 ? y : z;
         }
@@ -657,12 +657,7 @@ final class Bodywork {
             cuts.add(new float[] {1, high(kind)});
         }
         for (int face = 0; face < piece.mesh.faces; face++) {
-            List<Corner> whole = new ArrayList<>(4);
-            for (int i = 0; i < 4; i++) {
-                int corner = piece.isMirrored() ? 3 - i : i;
-                float[] at = piece.raw(piece.mesh.corners[face * 12 + corner * 3], piece.mesh.corners[face * 12 + corner * 3 + 1], piece.mesh.corners[face * 12 + corner * 3 + 2]);
-                whole.add(new Corner(at[0], at[1], at[2], piece.mesh.uvs[face * 8 + corner * 2], piece.mesh.uvs[face * 8 + corner * 2 + 1]));
-            }
+            List<Corner> whole = corners(piece, face);
             if (!ahead && form.half() == Half.WHOLE && form.stretch() > 0 && pull != Pull.NONE) {
                 pull(out, piece, face, whole);
             }
@@ -714,10 +709,13 @@ final class Bodywork {
 
     /** A track's frame, {@code beams}, made for the back half's own frame, spread out along this car's {@code loop}. */
     Piece reach(Piece beams, com.reiko.cars.wild.Tracks.Loop loop) {
-        com.reiko.cars.wild.Tracks.Loop from = rear.tracks.get(loop.kind);
-        float ahead = front.frontAxle + frontShift - rear.frontAxle;
+        return reach(beams, loop, rear.tracks.get(loop.kind), front.frontAxle + frontShift - rear.frontAxle, rearShift, bent);
+    }
+
+    /** The same, along {@code loop} that was made out of {@code from}, by moving its front end {@code ahead} back and its back end {@code behind}. */
+    static Piece reach(Piece beams, com.reiko.cars.wild.Tracks.Loop loop, com.reiko.cars.wild.Tracks.Loop from, float ahead, float behind, Map<String, PartMesh> bent) {
         float out = (loop.x - from.x) * (beams.track == 0 ? -1.0F : 1.0F);
-        return beams.with(bent.computeIfAbsent(beams.mesh + "@" + beams.where(), key -> {
+        return beams.with(bent.computeIfAbsent(beams.mesh.key() + "@" + beams.where(), key -> {
             PartMesh mesh = beams.mesh;
             PartMesh.Maker made = new PartMesh.Maker(mesh);
             for (int face = 0; face < mesh.faces; face++) {
@@ -725,7 +723,7 @@ final class Bodywork {
                     int corner = beams.isMirrored() ? 3 - i : i;
                     float[] at = beams.raw(mesh.corners[face * 12 + corner * 3], mesh.corners[face * 12 + corner * 3 + 1], mesh.corners[face * 12 + corner * 3 + 2]);
                     at[0] += out;
-                    at[2] = from.move(at[2], ahead, rearShift);
+                    at[2] = from.move(at[2], ahead, behind);
                     made.corner(at, mesh.uvs[face * 8 + corner * 2], mesh.uvs[face * 8 + corner * 2 + 1]);
                 }
                 made.face(mesh, face, beams.normalX(face), beams.normalY(face), beams.normalZ(face));
@@ -734,8 +732,19 @@ final class Bodywork {
         }));
     }
 
+    /** The corners of {@code piece}'s face {@code face}, where they are on the car it's for, the right way round. */
+    static List<Corner> corners(Piece piece, int face) {
+        List<Corner> whole = new ArrayList<>(4);
+        for (int i = 0; i < 4; i++) {
+            int corner = piece.isMirrored() ? 3 - i : i;
+            float[] at = piece.raw(piece.mesh.corners[face * 12 + corner * 3], piece.mesh.corners[face * 12 + corner * 3 + 1], piece.mesh.corners[face * 12 + corner * 3 + 2]);
+            whole.add(new Corner(at[0], at[1], at[2], piece.mesh.uvs[face * 8 + corner * 2], piece.mesh.uvs[face * 8 + corner * 2 + 1]));
+        }
+        return whole;
+    }
+
     /** What there is of {@code face} on one side of a flat cut across {@code axis}: {@code under} it, or over. */
-    private static List<Corner> side(List<Corner> face, int axis, float cut, boolean under) {
+    static List<Corner> side(List<Corner> face, int axis, float cut, boolean under) {
         boolean in = false;
         boolean over = false;
         for (Corner corner : face) {
@@ -781,7 +790,7 @@ final class Bodywork {
     }
 
     /** One face, or as few four-cornered ones as it takes, with its corners {@code at} those places; a last corner that's left over is there twice. */
-    private static void put(PartMesh.Maker out, Piece piece, int face, List<Corner> part, float[][] at) {
+    static void put(PartMesh.Maker out, Piece piece, int face, List<Corner> part, float[][] at) {
         for (int i = 1; i + 1 < at.length; i += 2) {
             int last = Math.min(i + 2, at.length - 1);
             int[] corners = {0, i, i + 1, last};
