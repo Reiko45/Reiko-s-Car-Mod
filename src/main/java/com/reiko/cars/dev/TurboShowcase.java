@@ -18,6 +18,7 @@ import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.gears.Cases;
+import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.TurboBenchBlock;
@@ -178,6 +179,34 @@ final class TurboShowcase {
         return t + 130;
     }
 
+    /** Chrome pipes and a gold compressor cover: one on a stand, and the same in a car with its hood up. */
+    private static int plated(int t) {
+        Examples.Wild car = Examples.blown().get(0);
+        Plating chrome = new Plating(Plating.Metal.CHROME, Plating.Sheen.MIRROR, 100, 100, null, null);
+        Plating gold = new Plating(Plating.Metal.GOLD, Plating.Sheen.MIRROR, 100, 100, null, null);
+        Fitted boost = car.build().get(PartSlot.BOOST);
+        Fitted shiny = boost.withInside(boost.inside().with(PartSlot.COMPRESSOR_COVER, boost.inside().get(PartSlot.COMPRESSOR_COVER).withPlating(gold)));
+        t = start(t, car);
+        at(t, mc -> {
+            server(mc, player -> {
+                CARS.get(0).setBuild(car.build().with(PartSlot.BOOST, shiny).with(PartSlot.CHARGE_PIPES, car.build().get(PartSlot.CHARGE_PIPES).withPlating(chrome)));
+                CARS.get(0).openings().hood(true);
+                DevShowcase.stand(player.serverLevel(), 0, 20, shiny);
+            });
+            mc.options.fov().set(45);
+            aim(mc, 0.0, -59.4, -1.0, -1.7, 2.4, -2.6);
+        });
+        at(t + 26, mc -> {
+            shot(mc, "turbo_10_plated_hood");
+            aim(mc, 0.5, -59.1, 20.5, 1.2, 0.8, 1.2);
+        });
+        at(t + 36, mc -> {
+            shot(mc, "turbo_10_plated_stand");
+            mc.options.fov().set(70);
+        });
+        return t + 38;
+    }
+
     /** What goes under the hood of each frame that takes it, with the hood and the fenders off. */
     private static int frames(int t) {
         List<CarType> types = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && com.reiko.cars.custom.FrameKind.of(type).has(PartSlot.CHARGE_PIPES)
@@ -318,6 +347,7 @@ final class TurboShowcase {
         all.put("drive", TurboShowcase::drive);
         all.put("frames", TurboShowcase::frames);
         all.put("dyno", TurboShowcase::dyno);
+        all.put("plated", TurboShowcase::plated);
         for (var each : all.entrySet()) {
             if (only.isEmpty() || only.contains(each.getKey())) {
                 t = each.getValue().applyAsInt(t);

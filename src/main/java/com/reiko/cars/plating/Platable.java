@@ -20,12 +20,12 @@ public final class Platable {
             PartKind.ROOF, PartKind.SKIRTS, PartKind.CAGE, PartKind.REAR, PartKind.TAILLIGHTS, PartKind.REAR_BUMPER, PartKind.SPOILER, PartKind.MIRRORS, PartKind.ROOF_EXTRA,
             PartKind.STEERING_WHEEL, PartKind.TANK, PartKind.PEGS, PartKind.KICKSTAND, PartKind.OIL_PAN, PartKind.HEADS, PartKind.COVERS, PartKind.GEAR_COVER, PartKind.DIFF_COVER,
             PartKind.HORN, PartKind.ORNAMENT, PartKind.HYDRAULIC_PUMPS, PartKind.DOOR_HINGES, PartKind.SHIFTER, PartKind.WINCH, PartKind.COUPLER, PartKind.TRAILER_FENDERS,
-            PartKind.TONGUE, PartKind.SLEEPER, PartKind.CAB_LIGHTS);
+            PartKind.TONGUE, PartKind.SLEEPER, PartKind.CAB_LIGHTS, PartKind.COMPRESSOR_COVER, PartKind.CHARGE_PIPES);
     /** What isn't metal, whatever kind of thing it is: carbon fiber, leather, canvas, rubber, plastic, lights that somebody's built with trim of their own, or a hot dog. */
     private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "canopy_surrey", "farm_roof_umbrella", "panel_leather", "muffler_carbon",
             "tips_carbon", "drive_rear_carbon", "belt_drive", "final_belt", "tank_plastic", "roofext_spare", "roofext_surf", "roofext_ski", "roofext_kayak", "roofext_tree",
             "roofext_burger", "roofext_hot_dog", "roofext_taco", "roofext_pizza", "roofext_donut", "roofext_cone", "roofext_coffee", "roofext_fish", "roofext_solar", "roofext_tent",
-            "bags_leather", "bags_bedroll", "cargo_cooler", "whip_flag", "whip_led", "tongue_spare", "lights_handmade", "taillights_handmade");
+            "bags_leather", "bags_bedroll", "cargo_cooler", "whip_flag", "whip_led", "tongue_spare", "lights_handmade", "taillights_handmade", "chargepipe_rubber");
 
     private Platable() {
     }

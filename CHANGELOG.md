@@ -17,6 +17,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Too much**, and a hose pops off, or a wheel bursts. The panel says what's too big, too small or about to go. `customCars.turboFailures` turns it off.
 - Four finished cars in the creative menu, seven advancements (from Snail Mail to Thirty Pounds of Air) and two entries in the Car Manual.
 - Turbos and superchargers that come in one piece do what they always did, and can have pipes, an intercooler and a blow-off valve too, if there's anywhere to put them.
+- Charge pipes and compressor covers can be polished, plated and engraved, like other metal parts (not the rubber ones).
 - Fixed: a wreck that had lost its steering wheel could still have a cruise control hanging where it was.
 
 ## 1.83.0
