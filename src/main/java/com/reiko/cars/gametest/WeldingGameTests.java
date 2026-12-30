@@ -166,6 +166,10 @@ public final class WeldingGameTests {
         check(helper, longer.mass > stock.mass && kind.shaped(far).turnRate < kind.turnRate, "longer is heavier and turns wider: " + longer.mass);
         check(helper, kind.shaped(far).seats.size() > kind.seats.size(), "and has room for more: " + kind.shaped(far).seats.size() + " after " + kind.seats.size());
         for (Seam seam : Seam.values()) {
+            if (seam == Seam.JOINTS) {
+                check(helper, Seams.indexes(kind, plain, seam).isEmpty(), "a ready-made frame has no joints to weld"); // (FrameDesignGameTests has those)
+                continue;
+            }
             Build open = all(type, plain, seam, Metalwork.CUT);
             check(helper, !new BuildStats(kind, open).canRun(), seam + " cut open doesn't run");
             check(helper, new BuildStats(kind, all(type, plain, seam, Metalwork.POOR)).canRun(), seam + " welded up does");
