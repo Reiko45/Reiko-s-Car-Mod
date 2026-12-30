@@ -18,8 +18,9 @@ import java.util.Map;
  * @param wear    what wear, dents and broken glass take off that
  * @param build   what being a good car adds, or what not running takes off
  * @param dirt    what dirt takes off
+ * @param care    what a shine on its paint adds
  */
-public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long dirt) {
+public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long dirt, long care) {
     /** What a worn-out part is still worth, against a new one: as for any trade-in. */
     public static final double WORN_OUT = 0.4;
     /** What a body section that's been let in is worth, in dollars. */
@@ -32,14 +33,18 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
     public static final double RESTORED = 1.15;
 
     public static Worth of(CustomCar car) {
-        return of(car.carType(), car.build(), car.frameRust(), car.past() == Past.RESTORED, car.condition(), car.dirt()).lit(car.service().isLit());
+        return of(car.carType(), car.build(), car.frameRust(), car.past() == Past.RESTORED, car.condition(), car.dirt()).cared(car.care()).lit(car.service().isLit());
+    }
+
+    private Worth cared(com.reiko.cars.care.Care care) {
+        return new Worth(parts, wear, build, dirt, Math.round(total() * (care.worth() - 1.0)));
     }
 
     /** What a check engine light that's on takes off: nobody pays full price for one of those. */
     private static final double LIT = 0.05;
 
     private Worth lit(boolean is) {
-        return !is ? this : new Worth(parts, wear - Math.round(total() * LIT), build, dirt);
+        return !is ? this : new Worth(parts, wear - Math.round(total() * LIT), build, dirt, care);
     }
 
     public static Worth of(CarType frame, Build build, CarCondition condition, float dirt) {
@@ -74,7 +79,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         double dirty = built * Dirt.tradeInShare(dirt);
         Map<PartKind.Group, Long> rounded = new EnumMap<>(PartKind.Group.class);
         parts.forEach((group, value) -> rounded.put(group, Math.round(value)));
-        return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built));
+        return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built), 0L);
     }
 
     /**
@@ -145,6 +150,6 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
 
     /** All of it, in cents. */
     public long total() {
-        return Math.max(0, parts.values().stream().mapToLong(Long::longValue).sum() + wear + build + dirt);
+        return Math.max(0, parts.values().stream().mapToLong(Long::longValue).sum() + wear + build + dirt + care);
     }
 }

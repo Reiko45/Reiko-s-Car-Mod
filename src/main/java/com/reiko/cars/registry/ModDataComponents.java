@@ -97,6 +97,10 @@ public final class ModDataComponents {
             builder -> builder.persistent(com.mojang.serialization.Codec.floatRange(0.0F, 1.0F))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.FLOAT));
 
+    /** What's been done for a picked-up car's paint by hand. */
+    public static final Supplier<DataComponentType<com.reiko.cars.care.Care>> CARE = COMPONENTS.registerComponentType("care",
+            builder -> builder.persistent(com.reiko.cars.care.Care.CODEC).networkSynchronized(com.reiko.cars.care.Care.STREAM_CODEC).cacheEncoding());
+
     /** The air in a picked-up car's tires, as a share of what ought to be in them. */
     public static final Supplier<DataComponentType<Float>> TIRE_PRESSURE = COMPONENTS.registerComponentType("tire_pressure",
             builder -> builder.persistent(com.mojang.serialization.Codec.floatRange(0.0F, com.reiko.cars.offroad.TirePressure.HARDEST))

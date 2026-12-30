@@ -175,6 +175,83 @@ WORDS = [
     ("jei.reikocars.about.plating_tank", "Plates a buffed part with chrome, black chrome, nickel, copper, brass, gold or rose gold: shiny, satin or brushed, with its edges in another metal if you like. Keep the current in the green and lift the part out when the coat's thick enough. It strips old plating off too."),
     ("jei.reikocars.about.engravers_bench", "Engraves a buffed or plated part. Draw a pattern square by square, start from one of 13, or write up to 16 letters; then keep the graver on its line. The cuts can be filled with ink, gold, silver or enamel."),
     ("jei.reikocars.about.polishing_compound", "For the Buffing Wheel, one for each part, and for the Car Polisher, to polish a car's paint."),
+    # Looking after paint.
+    ("item.reikocars.clay_bar", "Clay Bar"),
+    ("item.reikocars.clay_bar.use1", "Rub it along a washed car: it lifts the grit out of the paint"),
+    ("item.reikocars.clay_bar.use2", "Do this first. Paint with grit in it never quite comes to a shine"),
+    ("item.reikocars.car_polisher", "Car Polisher"),
+    ("item.reikocars.car_polisher.use1", "Hold it on the paint and keep it moving, slowly. Stand still and it burns"),
+    ("item.reikocars.car_polisher.use2", "Uses Polishing Compound from your inventory"),
+    ("item.reikocars.car_wax", "Car Wax"),
+    ("item.reikocars.car_wax.use1", "Rub it on, let it dry to a haze, then wipe it off with a Microfiber Cloth"),
+    ("item.reikocars.car_wax.use2", "Keeps off nearly half the dirt, for a couple of weeks"),
+    ("item.reikocars.ceramic_coating", "Ceramic Coating"),
+    ("item.reikocars.ceramic_coating.use1", "For clayed and polished paint, under a roof. Wipe it off while it shimmers"),
+    ("item.reikocars.ceramic_coating.use2", "Keeps off most of the dirt, for a whole season"),
+    ("item.reikocars.microfiber_cloth", "Microfiber Cloth"),
+    ("item.reikocars.microfiber_cloth.use1", "Wipes off wax and ceramic coating once they're ready"),
+    ("item.reikocars.microfiber_cloth.use2", "Too soon, and half of it comes off with the cloth"),
+    ("subtitles.reikocars.care.polisher", "Polisher hums"),
+    ("subtitles.reikocars.care.clay", "Clay rubs"),
+    ("subtitles.reikocars.care.cloth", "Cloth wipes"),
+    ("subtitles.reikocars.care.ready", "Coating's ready"),
+    ("care.reikocars.wax", "Wax"),
+    ("care.reikocars.ceramic", "Ceramic coating"),
+    ("care.reikocars.line.polished", "Polished (%s%%)"),
+    ("care.reikocars.line.wax", "Waxed (%s%%)"),
+    ("care.reikocars.line.ceramic", "Ceramic coated (%s%%)"),
+    ("care.reikocars.no.off", "Looking after paint by hand is turned off here"),
+    ("care.reikocars.no.wrong_kind", "There's no paint on the %s to look after"),
+    ("care.reikocars.no.locked", "It's locked"),
+    ("care.reikocars.no.moving", "It has to stand still, with nobody in it"),
+    ("care.reikocars.no.snow", "Get the snow off it first"),
+    ("care.reikocars.no.dirty", "Wash it first. %s"),
+    ("care.reikocars.no.wet", "It won't stick in the rain. Get the car under a roof"),
+    ("care.reikocars.no.no_compound", "You need %s for that"),
+    ("care.reikocars.no.point", "Point at its paint"),
+    ("care.reikocars.no.nothing_on", "There's nothing to wipe off here"),
+    ("care.reikocars.no.wipe_first", "Wipe off what's on it first"),
+    ("care.reikocars.no.clayed", "Smooth as glass here"),
+    ("care.reikocars.no.clay_first", "It won't shine any more than this with grit in it. Clay it first"),
+    ("care.reikocars.no.polished", "Polished to a mirror here"),
+    ("care.reikocars.no.matte", "Matte paint isn't meant to shine: leave it be"),
+    ("care.reikocars.no.matte_wax", "Wax leaves shiny marks on matte paint. Ceramic coating doesn't"),
+    ("care.reikocars.no.plated", "That's plating, and shines by itself"),
+    ("care.reikocars.no.coated_already", "It has a ceramic coating on already"),
+    ("care.reikocars.no.waxed_already", "Waxed here"),
+    ("care.reikocars.no.waxed_over", "Ceramic coating won't stick to wax. Polish that off first"),
+    ("care.reikocars.no.enough", "That's enough here. Let it dry"),
+    ("care.reikocars.burned", "Too hot! It's dulled the paint there. Keep the polisher moving"),
+    ("care.reikocars.done.clayed", "The whole car's as smooth as glass. Now it can be polished"),
+    ("care.reikocars.done.polished", "You can see your face in it. Now keep it that way: wax or ceramic coating"),
+    ("care.reikocars.done.waxed", "The whole car's waxed (%s%%)"),
+    ("care.reikocars.done.coated", "The whole car has a ceramic coating (%s%%)"),
+    ("log.reikocars.polished", "Polished by hand"),
+    ("log.reikocars.waxed", "Waxed"),
+    ("log.reikocars.coated", "Ceramic coated"),
+    ("gui.reikocars.worth.care", "Shine"),
+    ("care.reikocars.hud.clay", "Smooth %s%%"),
+    ("care.reikocars.hud.gloss", "Shine %s%%"),
+    ("care.reikocars.hud.dries.wax", "Wax: dries in %s s"),
+    ("care.reikocars.hud.dries.ceramic", "Coating: ready in %s s"),
+    ("care.reikocars.hud.ready", "Dry: wipe it off"),
+    ("care.reikocars.hud.ready_for", "Wipe it off now! %s s left"),
+    ("care.reikocars.hud.late", "Set too hard: it'll leave marks"),
+    ("care.reikocars.hud.coat", "%s %s%%"),
+    ("care.reikocars.hud.would_be", "It'd hold %s%% here"),
+    ("care.reikocars.hud.keep_moving", "Keep it moving!"),
+    ("care.reikocars.hud.slower", "Slower"),
+    ("care.reikocars.hud.rub", "Rub: look back and forth"),
+    ("care.reikocars.hud.does.clay", "Hold to rub it with clay"),
+    ("care.reikocars.hud.does.polish", "Hold to polish it"),
+    ("care.reikocars.hud.does.wax", "Hold to rub wax on"),
+    ("care.reikocars.hud.does.coat", "Hold to rub the coating on"),
+    ("care.reikocars.hud.does.wipe", "Hold to wipe it off"),
+    ("jei.reikocars.about.clay_bar", "The first thing for a car's paint once it's washed. Hold right-click and look back and forth along the car: the clay lifts out the grit that washing leaves. Paint with grit in it can't be polished past 60%."),
+    ("jei.reikocars.about.car_polisher", "Polishes a car's paint till it's a mirror, with Polishing Compound from your inventory. Hold right-click and move it along slowly: if it stands still, the paint gets hot, and burns. The shine lasts until the car's painted again. It takes old wax off too."),
+    ("jei.reikocars.about.car_wax", "Keeps nearly half the dirt off a car, and makes rain bead up on it. Rub it on, wait till it's dried to a white haze, and wipe it off with a Microfiber Cloth. It wears off in about two weeks, but not in a garage."),
+    ("jei.reikocars.about.ceramic_coating", "Keeps most of the dirt off a car for a season. It holds best on paint that's been clayed and polished, and never on wax. Rub it on under a roof, and wipe it off with a Microfiber Cloth while it shimmers: too soon or too late and it's only half as good."),
+    ("jei.reikocars.about.microfiber_cloth", "Wipes off Car Wax once it's dried to a haze, and Ceramic Coating while it shimmers."),
 ]
 
 
@@ -238,6 +315,11 @@ def blocks():
 
 def recipes():
     mixed("polishing_compound", [item("clay_ball"), {"tag": "c:sands"}, item("honeycomb")], 6)
+    mixed("clay_bar", [item("clay_ball"), item("clay_ball"), {"tag": "c:slime_balls"}, item("light_blue_dye")])
+    crafted("car_polisher", {"R": REDSTONE, "I": IRON, "G": GEAR, "W": {"tag": "minecraft:wool"}, "D": item("orange_dye")}, ["RI ", "DGI", " WW"])
+    mixed("car_wax", [item("honeycomb"), item("honeycomb"), item("honeycomb"), item("sugar"), {"tag": "c:nuggets/iron"}])
+    mixed("ceramic_coating", [item("glass_bottle"), {"tag": "c:gems/quartz"}, {"tag": "c:gems/quartz"}, {"tag": "c:gems/amethyst"}, {"tag": "c:slime_balls"}])
+    crafted("microfiber_cloth", {"S": {"tag": "c:strings"}, "D": item("cyan_dye")}, ["SSS", "SDS", "SSS"], 2)
 
 
 TONES = {
@@ -267,6 +349,101 @@ kwwwwwwhnk......
 .kkkkkkkk.......
 ................
 """,
+    # A blue bar with a corner rubbed off, and what it's lifted out.
+    "clay_bar": """
+................
+................
+................
+......kkkkkkk...
+....kkTuuuuuuk..
+...kTTuuuuuuuCk.
+..kTuuuuuuuuCCk.
+.kuuuuuuuuuCCck.
+.kkCCCCCCCCCcck.
+.kCkkkkkkkkCcck.
+.kCCCCnCCCkccck.
+.kCCnCCCCCkcck..
+.kCCCCCCnCkck...
+..kkkkkkkkkk....
+................
+................
+""",
+    # Orange, with its handle, its cord and a foam pad.
+    "car_polisher": """
+................
+..kkk...........
+.kKKKkk.........
+.kKkkKKkkkkk....
+.kKk.kkKRRRRkk..
+.kKk...kRYRRRRk.
+..kk..kRRRRRRRmk
+......kRRRRRRmmk
+.....kKkRRRRmmk.
+.....kdKkkkkkkk.
+....kkkkahhak...
+...khwwwwwwwhk..
+...kuuuuuuuuCk..
+...kCuuuuuuCCk..
+....kkkkkkkkk...
+................
+""",
+    # A flat tin with its lid leaning on it.
+    "car_wax": """
+................
+........kkkkk...
+......kkRRRRmk..
+.....kRRYYYRRmk.
+.....kRYwwwYRmk.
+.....kRYwWwYRmk.
+..kkkkkYwwwYRmk.
+.khwwwwkkYYRmk..
+khYYYYYwwkRmk...
+kwYYyyYYYwkk....
+kwYyyyyyYwhk....
+kahwYYYYwhdk....
+kRaahhhhadmk....
+.kRRRRRRRmk.....
+..kkkkkkkk......
+................
+""",
+    # A small dark bottle with a dropper, and a drop with a rainbow in it.
+    "ceramic_coating": """
+................
+......kkk.......
+.....kKdKk......
+.....kKdKk......
+.....kKKKk......
+....kkhhhkk.....
+...kscsssssk....
+...kstsssssk....
+...kwwwwwwwk....
+...kwCtGYRwk....
+...kwwwwwwwk.kk.
+...kstssssskkTk.
+...ksssssscktGYk
+...kcsssssckuYPk
+....kkkkkkk.kkk.
+................
+""",
+    # Folded twice, with a stitched edge.
+    "microfiber_cloth": """
+................
+................
+.....kkkkkkk....
+...kkTTTTTTTkk..
+..kTTtTTtTTtTTk.
+.ktTTTTTTTTTTsk.
+.kttttTTTTTsssk.
+.ksttttttttsssk.
+.kTksttttsskTsk.
+.kTTTkkkkkTTtsk.
+.ktTTTTTTTTttsk.
+.ksttTTTTtttssk.
+..kksttttttsskk.
+....kkkkkkkkk...
+................
+................
+""",
 }
 
 
@@ -282,7 +459,68 @@ def picture(rows):
     return Image.fromarray(out)
 
 
+# ---- what lies on paint (client/care/CareLook) ----
+
+FILM = 128
+
+
+def rough(seed, cells):
+    """Smooth noise that goes on over its edges, 0 to 1."""
+    r = np.random.default_rng(seed).random((cells, cells))
+    at = np.arange(FILM) * cells / FILM
+    i, f = np.floor(at).astype(int), at % 1
+    f = f * f * (3 - 2 * f)
+    a, b = r[np.ix_(i, i)], r[np.ix_(i, (i + 1) % cells)]
+    c, d = r[np.ix_((i + 1) % cells, i)], r[np.ix_((i + 1) % cells, (i + 1) % cells)]
+    return (a * (1 - f) + b * f) * (1 - f)[:, None] + (c * (1 - f) + d * f) * f[:, None]
+
+
+def film(name, rgb, alpha):
+    out = np.zeros((FILM, FILM, 4))
+    out[..., :3] = rgb
+    out[..., 3] = alpha
+    Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8)).save(os.path.join(ASSETS, f"textures/misc/{name}.png"), optimize=True)
+
+
+def films():
+    y, x = np.mgrid[0:FILM, 0:FILM] + 0.5
+    # Wax, in the swirls it was rubbed on in: rings round a few places, that fade into one another.
+    swirl = np.zeros((FILM, FILM))
+    rng = np.random.default_rng(7)
+    for cx, cy, r in zip(rng.random(60) * FILM, rng.random(60) * FILM, 14 + rng.random(60) * 14):
+        dx, dy = (x - cx + FILM / 2) % FILM - FILM / 2, (y - cy + FILM / 2) % FILM - FILM / 2
+        far = np.hypot(dx, dy)
+        swirl = np.maximum(swirl, np.clip(1 - far / r, 0, 1) ** 0.4 * (0.8 + 0.2 * np.sin(far * 1.3 + 3 * rough(5, 9) + rng.random() * 6)))
+    cloud = 0.6 * rough(3, 6) + 0.4 * rough(4, 17)
+    film("wax_haze", np.array([0.96, 0.95, 0.9]), np.clip(0.16 + 0.5 * swirl + 0.3 * (cloud - 0.5), 0.12, 0.8))
+    # Ceramic coating: what oil on water looks like, in streaks along the car.
+    long = 0.72 * rough(11, 3) + 0.28 * rough(12, 6)
+    turn = (long * 2.6) % 1.0
+    rainbow = 0.5 + 0.5 * np.cos(2 * np.pi * (turn[..., None] + np.array([0.0, 0.33, 0.67])))
+    film("coating_sheen", 0.45 + 0.55 * rainbow, 0.2 + 0.34 * np.clip(rough(14, 7) * 1.4 - 0.2, 0, 1))
+    # Beads of water, big and small, none on top of another: dark at the top, bright at the bottom, and a glint.
+    rgb, alpha = np.ones((FILM, FILM, 3)), np.zeros((FILM, FILM))
+    beads = []
+    for r in [6.2] * 7 + [4.6] * 16 + [3.2] * 46 + [2.1] * 110 + [1.35] * 170:
+        for _ in range(40):
+            cx, cy = rng.random(2) * FILM
+            if all(np.hypot((cx - a + FILM / 2) % FILM - FILM / 2, (cy - b + FILM / 2) % FILM - FILM / 2) > r + c + 0.6 for a, b, c in beads):
+                beads.append((cx, cy, r))
+                break
+    for cx, cy, r in beads:
+        dx, dy = (x - cx + FILM / 2) % FILM - FILM / 2, (y - cy + FILM / 2) % FILM - FILM / 2
+        far = np.hypot(dx, dy) / r
+        on = np.clip((1.0 - far) * r, 0, 1)
+        down = np.clip(dy / r * 0.5 + 0.5, 0, 1)
+        glint = np.clip(1.2 - np.hypot(dx + r * 0.32, dy + r * 0.38) / (r * 0.3), 0, 1)
+        shade = 0.12 + 0.88 * down ** 1.5
+        rgb = np.where(on[..., None] > 0, (shade[..., None] * np.array([0.86, 0.93, 1.0])) * (1 - glint[..., None]) + glint[..., None], rgb)
+        alpha = np.maximum(alpha, on * np.clip(0.18 + 0.42 * far ** 2 * (0.6 + 0.4 * down) + glint, 0, 0.95))
+    film("water_beads", rgb, alpha)
+
+
 if __name__ == "__main__":
+    films()
     words()
     blocks()
     recipes()

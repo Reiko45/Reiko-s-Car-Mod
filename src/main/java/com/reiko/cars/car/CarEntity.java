@@ -172,6 +172,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
     /** How dirty it is, 0 to 1 (see {@link com.reiko.cars.wash.Dirt}). */
     private static final EntityDataAccessor<Float> DATA_DIRT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
+    /** What's been done for its paint by hand (see {@link com.reiko.cars.care.Detailing}). */
+    private static final EntityDataAccessor<com.reiko.cars.care.Care> DATA_CARE = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CARE);
     /** How much snow's settled on it, 0 to 1 (see {@link com.reiko.cars.weather.CarWeather}). */
     private static final EntityDataAccessor<Float> DATA_SNOW = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     /** A city bus's route number (0 for none), and 0x100 while someone's rung for the next stop. */
@@ -401,6 +403,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_CONDITION, CarCondition.NEW);
         builder.define(DATA_BELTS, 0);
         builder.define(DATA_DIRT, 0.0F);
+        builder.define(DATA_CARE, com.reiko.cars.care.Care.NONE);
         builder.define(DATA_SNOW, 0.0F);
         builder.define(DATA_BUS, 0);
         builder.define(DATA_NEXT_STOP, "");
@@ -1443,7 +1446,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     }
 
     public void setColor(int paint) {
+        int before = color();
         entityData.set(DATA_COLOR, Paint.tidy(paint));
+        if (!level().isClientSide && color() != before) {
+            com.reiko.cars.care.Detailing.resprayed(this);
+        }
     }
 
     public boolean isLocked() {
@@ -1613,6 +1620,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             climate.washed(dirt() - clamped, clamped == 0.0F);
         }
         entityData.set(DATA_DIRT, clamped);
+    }
+
+    /** What's been done for its paint by hand: clay, polish, wax and ceramic coating. */
+    public com.reiko.cars.care.Care care() {
+        return entityData.get(DATA_CARE);
+    }
+
+    public void setCare(com.reiko.cars.care.Care care) {
+        entityData.set(DATA_CARE, care);
     }
 
     // ---- weather (see com.reiko.cars.weather) ----
@@ -2195,7 +2211,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     public InteractionResult interactAt(Player player, Vec3 at, InteractionHand hand) {
         Item held = player.getItemInHand(hand).getItem();
         boolean tool = held instanceof ForSaleSignItem || held instanceof com.reiko.cars.key.BlankKeyItem || held instanceof com.reiko.cars.key.CarKeyItem
-                || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem || com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this);
+                || com.reiko.cars.care.CareToolItem.isHandTool(player.getMainHandItem()) || com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this);
         if (type == CarType.ICE_CREAM_TRUCK && !player.isSecondaryUseActive() && !hasPassenger(player) && !isForSale() && !tool
                 && (WorkVehicles.atHatch(this, at) || !canBeUsedBy(player))) {
             if (player instanceof ServerPlayer serverPlayer) {
@@ -2217,7 +2233,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (plugged != null) {
             return plugged;
         }
-        if (player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem || com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this)) {
+        if (com.reiko.cars.care.CareToolItem.isHandTool(player.getMainHandItem()) || com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this)) {
             return InteractionResult.PASS; // that's up to the tool (and an empty other hand gets nobody in)
         }
         if (held.getItem() instanceof com.reiko.cars.license.TicketBookItem) {
@@ -3511,6 +3527,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             setCondition(isElectric() ? worn.with(Part.OIL, 1.0F) : worn); // no oil in an electric motor
         }
         com.reiko.cars.wash.Dirt.tick(this, moved, driver != null);
+        com.reiko.cars.care.Detailing.tick(this);
         com.reiko.cars.weather.CarWeather.tick(this, moved);
         climate.tick(moved);
         if (type.runsRoutes()) {
@@ -4032,6 +4049,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (dirt() > 0.0F) {
             stack.set(ModDataComponents.DIRT.get(), dirt()); // and its dirt
         }
+        if (!care().isNone()) {
+            stack.set(ModDataComponents.CARE.get(), care());
+        }
         if (tirePressure() != com.reiko.cars.offroad.TirePressure.RIGHT) {
             stack.set(ModDataComponents.TIRE_PRESSURE.get(), tirePressure());
         }
@@ -4174,6 +4194,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (dirt() > 0.0F) {
             tag.putFloat("Dirt", dirt());
         }
+        if (!care().isNone()) {
+            tag.putByteArray("Care", care().bytes());
+        }
         if (snow() > 0.0F) {
             tag.putFloat("Snow", snow());
         }
@@ -4264,6 +4287,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setWrap(com.reiko.cars.wrap.Wrap.unpacked(tag.getByteArray("Wrap")));
         setStripes(com.reiko.cars.stripe.Stripes.unpacked(tag.getByteArray("Stripes")));
         setDirt(tag.getFloat("Dirt"));
+        setCare(com.reiko.cars.care.Care.from(tag.getByteArray("Care"))); // (once its paint's on)
         setSnow(tag.getFloat("Snow"));
         if (waterCapacity() > 0) {
             setWater(tag.getInt("Water"));

@@ -243,7 +243,7 @@ public final class Welding {
         rear.setColor(car.color());
         rear.setLivery(car.livery());
         rear.setStripes(rear.stripesOff(car.stripes(), whole));
-        rear.setDirt(car.dirt());
+        rear.setDirt(car.dirt()); // (its shine's gone: there's nothing like cutting a car in half to scratch it)
         rear.setCondition(car.condition());
         if (car.owner() != null) {
             rear.setOwner(car.owner(), car.ownerName());

@@ -319,6 +319,7 @@ public final class BodyShop {
                 .with(job.spot, is.with(is.metal(), is.fill(), is.smooth(), Coat.PAINTED));
         Finish side = done.finished(zone, panels);
         change(car, zone, work -> done);
+        com.reiko.cars.care.Detailing.repainted(car, panels.at(job.spot)[0], panels.at(job.spot)[1], panels.at(job.spot)[2], 9.0F);
         wear(player, can, 1);
         SprayGunItem.puff(car.level(), inWorld(car, panels, job.spot), car.color());
         if (is.fill() > PanelWork.THICK || finish == Finish.ROUGH) {

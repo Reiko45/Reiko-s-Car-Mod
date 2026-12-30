@@ -42,6 +42,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
     private final Wipers wipers;
     /** Fog, frost and mud on its windows. */
     private final GlassFilm film;
+    private final com.reiko.cars.client.care.CareLook care;
     private final Font font;
     @org.jetbrains.annotations.Nullable
     private final PlateMounts.Mount[] plates;
@@ -64,6 +65,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.wreck = new CarWreck(texture, glass, model, type, type.length);
         this.wipers = type.isLittle() || type.isMachine() ? null : new Wipers(model, glass, texture);
         this.film = new GlassFilm(texture, glass, wipers);
+        this.care = new com.reiko.cars.client.care.CareLook(texture);
         this.font = context.getFont();
         this.plates = PlateMounts.of(type.id());
         this.livery = LiveryMounts.of(type.id());
@@ -84,6 +86,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         this.wreck = new CarWreck(texture, glass, model, type, length);
         this.wipers = new Wipers(model, glass, texture);
         this.film = new GlassFilm(texture, glass, wipers);
+        this.care = new com.reiko.cars.client.care.CareLook(texture);
         this.font = context.getFont();
         this.plates = spots.plates();
         this.badgeSpots = spots;
@@ -155,6 +158,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         PaintShine shine = model.shine;
         glass.measure(shine);
         shine.begin(poseStack.last(), light);
+        shine.polished(trying != null ? null : com.reiko.cars.client.care.Glow.of(car, model, poseStack.last()));
         model.renderPaint(poseStack, bent(wrecked, shine.paint(buffers.getBuffer(solid)), CarWreck.SOLID), light, overlay, paint);
         boolean shines = near && PaintShine.isOn();
         // Over the paint (unless that's what's being chosen), a wrap a player's drawn; and on that, whatever lies on the paint.
@@ -164,7 +168,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 consumer -> bent(wrecked, consumer, CarWreck.SOLID));
         glass.measure(shine);
         for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
-            if (shines && model.wears(coat, paint)) {
+            if (shines && (model.wears(coat, paint) || shine.isPolished(coat))) {
                 model.renderPaint(poseStack, bent(wrecked, shine.coat(coat, buffers.getBuffer(coat.type)), CarWreck.SOLID), light, overlay, paint);
             }
         }
@@ -195,6 +199,11 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                 model.renderBody(poseStack, consumer, light, overlay, CarWreck.PAINTWORK);
                 model.renderTrim(poseStack, consumer, CarWreck.SINK, light, overlay);
             });
+        }
+        if (near && trying == null) {
+            // Wax drying on it, or rain standing on it in beads.
+            care.draw(car, model, partialTick, poseStack, onTop, light, overlay,
+                    consumer -> model.renderPaint(poseStack, bent(wrecked, consumer, CarWreck.SOLID), light, overlay, paint));
         }
         float dirt = car.dirt();
         if (dirt > 0.0F) {

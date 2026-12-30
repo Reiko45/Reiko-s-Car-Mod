@@ -248,6 +248,17 @@ public final class ModItems {
             () -> new com.reiko.cars.bodyshop.BodyToolItem("sanding_block", com.reiko.cars.bodyshop.BodyShop.Does.SAND, new Item.Properties().durability(160)));
     public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> TOUCH_UP_PAINT = ITEMS.register("touch_up_paint",
             () -> new com.reiko.cars.bodyshop.BodyToolItem("touch_up_paint", com.reiko.cars.bodyshop.BodyShop.Does.PAINT, new Item.Properties().durability(24)));
+    /** What it takes to look after paint: clayed, polished, and waxed or coated, and wiped. */
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CLAY_BAR = ITEMS.register("clay_bar",
+            () -> new com.reiko.cars.care.CareToolItem("clay_bar", com.reiko.cars.care.Detailing.Does.CLAY, new Item.Properties().durability(480)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CAR_POLISHER = ITEMS.register("car_polisher",
+            () -> new com.reiko.cars.care.CareToolItem("car_polisher", com.reiko.cars.care.Detailing.Does.POLISH, new Item.Properties().durability(3200)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CAR_WAX = ITEMS.register("car_wax",
+            () -> new com.reiko.cars.care.CareToolItem("car_wax", com.reiko.cars.care.Detailing.Does.WAX, new Item.Properties().durability(480)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CERAMIC_COATING = ITEMS.register("ceramic_coating",
+            () -> new com.reiko.cars.care.CareToolItem("ceramic_coating", com.reiko.cars.care.Detailing.Does.COAT, new Item.Properties().durability(160)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> MICROFIBER_CLOTH = ITEMS.register("microfiber_cloth",
+            () -> new com.reiko.cars.care.CareToolItem("microfiber_cloth", com.reiko.cars.care.Detailing.Does.WIPE, new Item.Properties().durability(1600)));
     // What a custom car's serviced with by hand: see the service package.
     /** Reads what a car's computer has noticed, and tests one thing at a time. */
     public static final DeferredItem<com.reiko.cars.service.ServiceItem> SCAN_TOOL = ITEMS.register("scan_tool",

@@ -297,11 +297,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     public void setBuild(Build build) {
         FuelType fuelBefore = fuelType();
         FrameKind before = frame();
-        CustomPart radiator = build().part(PartSlot.RADIATOR);
+        Build had = build();
+        CustomPart radiator = had.part(PartSlot.RADIATOR);
         entityData.set(DATA_BUILD, build);
         if (level().isClientSide) {
             return;
         }
+        com.reiko.cars.care.Detailing.rebuilt(this, had);
         if (!stripes().isNone() && !before.form.equals(frame().form)) {
             setStripes(Bodywork.moved(stripes(), before, frame()));
         }
@@ -3382,7 +3384,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
-        if (com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this) || player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {
+        if (com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this) || player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || com.reiko.cars.care.CareToolItem.isHandTool(player.getMainHandItem())) {
             return InteractionResult.PASS; // that's up to the tool: see HeldToolItem.use (and an empty other hand gets nobody in)
         }
         if (held.getItem() instanceof BlueprintItem) {

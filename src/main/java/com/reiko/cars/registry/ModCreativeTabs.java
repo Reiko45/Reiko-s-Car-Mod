@@ -136,6 +136,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BODY_FILLER.get());
                 output.accept(ModItems.SANDING_BLOCK.get());
                 output.accept(ModItems.TOUCH_UP_PAINT.get());
+                output.accept(ModItems.CLAY_BAR.get());
+                output.accept(ModItems.CAR_POLISHER.get());
+                output.accept(ModItems.CAR_WAX.get());
+                output.accept(ModItems.CERAMIC_COATING.get());
+                output.accept(ModItems.MICROFIBER_CLOTH.get());
                 for (CarType type : CarType.PRESETS) {
                     for (CarPart part : CarPart.values()) {
                         output.accept(ModItems.part(type, part));

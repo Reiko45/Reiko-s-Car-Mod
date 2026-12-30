@@ -88,5 +88,6 @@ public final class CustomCarItem extends CarItem {
         if (dirt >= 0.1F) {
             tooltip.add(com.reiko.cars.wash.Dirt.describe(dirt));
         }
+        com.reiko.cars.care.Detailing.addTo(tooltip, stack);
     }
 }
