@@ -188,6 +188,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.TIRE_MACHINE.get());
                 output.accept(ModItems.WHEEL_BALANCER.get());
                 output.accept(ModItems.WHEEL_WEIGHTS.get());
+                output.accept(ModItems.BRAKE_BENCH.get());
+                for (com.reiko.cars.brakes.BrakeDesign.Preset preset : com.reiko.cars.brakes.BrakeDesign.Preset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.brakes.BrakeDesign.PART).with(preset.design)));
+                }
                 output.accept(ModItems.LAMP_BENCH.get());
                 output.accept(ModItems.GLASS_BENCH.get());
                 output.accept(ModItems.SUCTION_CUPS.get());
@@ -264,6 +268,7 @@ public final class ModCreativeTabs {
                 Examples.geared().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
                 Examples.setUp().forEach(each -> output.accept(each.stack()));
+                Examples.braked().forEach(each -> output.accept(each.stack()));
                 Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 ExampleTrailers.TOOLS.forEach(tool -> output.accept(tool.stack()));

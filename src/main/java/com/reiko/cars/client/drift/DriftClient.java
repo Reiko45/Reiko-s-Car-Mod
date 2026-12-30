@@ -116,7 +116,7 @@ public final class DriftClient {
         }
         double side = Math.abs(car.sideSpeed());
         double slip = car.groundSpeed() < 0.1 ? 0.0 : Mth.clamp((side - SLIPS) / 0.35, 0.0, 1.0);
-        if ((car.tires() & CarEntity.TIRES_LOCKED) != 0) {
+        if ((car.tires() & (CarEntity.TIRES_LOCKED | CarEntity.TIRES_FRONT)) != 0) {
             slip = Math.max(slip, Mth.clamp(car.groundSpeed() / 0.7, 0.25, 0.8));
         }
         return (float) slip;
@@ -152,7 +152,8 @@ public final class DriftClient {
             }
             boolean back = wheel >= 2;
             // The back ones do most of it. The front ones only drag when it's a good way round, or they're what the engine turns.
-            float hard = burning ? (back ? car.slideDrive().rear() : car.slideDrive().front()) ? slip : 0.0F
+            boolean nose = (car.tires() & CarEntity.TIRES_FRONT) != 0;
+            float hard = nose ? back ? 0.0F : slip : burning ? (back ? car.slideDrive().rear() : car.slideDrive().front()) ? slip : 0.0F
                     : back ? slip : spinning && car.slideDrive().front() ? slip * 0.9F : locked ? slip * 0.35F : slip * 0.55F;
             if (hard < 0.06F) {
                 continue;

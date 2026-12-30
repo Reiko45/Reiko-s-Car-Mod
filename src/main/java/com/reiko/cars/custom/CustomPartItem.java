@@ -35,7 +35,8 @@ public final class CustomPartItem extends Item {
     @org.jetbrains.annotations.Nullable
     private static PartDesign design(ItemStack stack) {
         PartDesign lamps = stack.get(ModDataComponents.LAMP_DESIGN.get());
-        return lamps != null ? lamps : stack.get(ModDataComponents.WHEEL_DESIGN.get());
+        PartDesign brake = stack.get(ModDataComponents.BRAKE_DESIGN.get());
+        return lamps != null ? lamps : brake != null ? brake : stack.get(ModDataComponents.WHEEL_DESIGN.get());
     }
 
     /** One of {@code part}, new; made to its design, if it has one. */
@@ -46,6 +47,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.LAMP_DESIGN.get(), lamps);
             } else if (part.design() instanceof com.reiko.cars.wheels.WheelDesign wheel) {
                 stack.set(ModDataComponents.WHEEL_DESIGN.get(), wheel);
+            } else if (part.design() instanceof com.reiko.cars.brakes.BrakeDesign brake) {
+                stack.set(ModDataComponents.BRAKE_DESIGN.get(), brake);
             }
         }
         return stack;
@@ -102,6 +105,16 @@ public final class CustomPartItem extends Item {
             stack.remove(ModDataComponents.CRAFT.get());
         } else {
             stack.set(ModDataComponents.CRAFT.get(), craft);
+        }
+        return stack;
+    }
+
+    /** A brake with its disc {@code steps} out of true: see {@link com.reiko.cars.brakes.Warp}. */
+    public static ItemStack withWarp(ItemStack stack, int steps) {
+        if (steps <= 0) {
+            stack.remove(ModDataComponents.SETTING.get());
+        } else {
+            stack.set(ModDataComponents.SETTING.get(), steps);
         }
         return stack;
     }
@@ -232,6 +245,10 @@ public final class CustomPartItem extends Item {
         Integer setting = part.kind() == PartKind.RIM ? null : stack.get(ModDataComponents.SETTING.get());
         if (part.group() == PartKind.Group.GEARS) {
             PartText.cut(part, setting == null ? 0 : setting).forEach(tooltip::add);
+        } else if (part.kind() == PartKind.BRAKE) {
+            if (setting != null && setting > 0) {
+                tooltip.add(Component.translatable("item.reikocars.part.warped", String.format(java.util.Locale.ROOT, "%.2f", com.reiko.cars.brakes.Warp.runout(setting) / 100.0F)).withStyle(ChatFormatting.GOLD));
+            }
         } else if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }

@@ -198,7 +198,9 @@ public enum PartKind {
     CRUISE_CONTROL(Group.ASSISTS, 2, false),
     LANE_CAMERA(Group.ASSISTS, 1, false),
     PARK_ASSIST(Group.ASSISTS, 2, false),
-    SUMMON(Group.ASSISTS, 2, false);
+    SUMMON(Group.ASSISTS, 2, false),
+    /** What shares the stopping out between the front brakes and the back ones: see {@link com.reiko.cars.brakes.Stopping}. */
+    BRAKE_BALANCE(Group.MECHANICAL, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {

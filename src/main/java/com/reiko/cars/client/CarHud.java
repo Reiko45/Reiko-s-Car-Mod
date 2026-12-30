@@ -141,7 +141,7 @@ public final class CarHud implements LayeredDraw.Layer {
         boolean gauge = fireTruck || bucket > 0 || car.waterCapacity() > 0;
         com.reiko.cars.custom.CustomCar custom = car instanceof com.reiko.cars.custom.CustomCar built ? built : null;
         int height = HEIGHT + (towed != null ? TRAILER_ROW : 0) + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0)
-                + com.reiko.cars.client.electric.DriveGauges.height(custom) + com.reiko.cars.client.assist.AssistGauges.height(custom);
+                + com.reiko.cars.client.electric.DriveGauges.height(custom) + com.reiko.cars.client.assist.AssistGauges.height(custom) + com.reiko.cars.client.brakes.BrakeGauges.height(custom);
         int x = graphics.guiWidth() - WIDTH - MARGIN;
         int y;
         boolean atBottom = fitsBesideHotbar(minecraft, graphics.guiWidth());
@@ -302,7 +302,9 @@ public final class CarHud implements LayeredDraw.Layer {
             com.reiko.cars.client.electric.DriveGauges.draw(graphics, font, custom, x + 5, under, WIDTH - 10, on);
             under += com.reiko.cars.client.electric.DriveGauges.height(custom);
             com.reiko.cars.client.assist.AssistGauges.draw(graphics, font, custom, x + 5, under, WIDTH - 10, on);
-            drawEngineGauges(graphics, custom, x + 5, under + com.reiko.cars.client.assist.AssistGauges.height(custom), on);
+            under += com.reiko.cars.client.assist.AssistGauges.height(custom);
+            com.reiko.cars.client.brakes.BrakeGauges.draw(graphics, font, custom, x + 5, under, WIDTH - 10, on);
+            drawEngineGauges(graphics, custom, x + 5, under + com.reiko.cars.client.brakes.BrakeGauges.height(custom), on);
         }
 
         // Warning lights
@@ -310,7 +312,7 @@ public final class CarHud implements LayeredDraw.Layer {
         int spacing = checked ? 14 : LIGHT_SPACING;
         int lightsX = x + (WIDTH - (spacing * (LIGHTS.length - (checked ? 0 : 1)) + 9)) / 2;
         int lightsY = y + 38 + (gauge ? WATER_ROW : 0) + (custom != null ? ENGINE_ROW : 0) + (custom != null && custom.shiftsByHand() ? GEAR_ROW : 0)
-                + com.reiko.cars.client.electric.DriveGauges.height(custom) + com.reiko.cars.client.assist.AssistGauges.height(custom);
+                + com.reiko.cars.client.electric.DriveGauges.height(custom) + com.reiko.cars.client.assist.AssistGauges.height(custom) + com.reiko.cars.client.brakes.BrakeGauges.height(custom);
         boolean flash = (minecraft.player.tickCount / 5) % 2 == 0;
         for (Part part : Part.WEAR) {
             if (car.hasPart(part)) { // (an electric car has no oil light)
@@ -530,6 +532,7 @@ public final class CarHud implements LayeredDraw.Layer {
                         : new Hint(Component.translatable("hud.reikocars.dash_screen", com.reiko.cars.client.dash.DashClient.KEY.getTranslatedKeyMessage()), 0xC0FFFFFF));
             }
             com.reiko.cars.client.assist.AssistGauges.hints(truck, (text, color) -> hints.add(new Hint(text, color)));
+            com.reiko.cars.client.brakes.BrakeGauges.hints(truck, (text, color) -> hints.add(new Hint(text, color)));
             shiftingHints(hints, minecraft, truck);
             suspensionHints(hints, minecraft, truck);
             openingHints(hints, truck);

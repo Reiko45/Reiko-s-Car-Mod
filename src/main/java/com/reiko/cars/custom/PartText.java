@@ -304,6 +304,19 @@ public final class PartText {
             line(out, "lamps", lamps.lamps());
             line(out, "lights_up", lamps.startup.displayName());
         }
+        if (part.design() instanceof com.reiko.cars.brakes.BrakeDesign brake) {
+            line(out, "disc", brake.across(), brake.vents().displayName());
+            line(out, "fades_from", Math.round(brake.fadesFrom()));
+            line(out, "warps_at", Math.round(brake.limit()));
+            share(out, "pads_wear", brake.wears() * level.wear - 1.0F);
+        }
+        if (part.kind() == PartKind.BRAKE_BALANCE) {
+            line(out, "balance", (int) part.stat("up"));
+            line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));
+            if (part.stat("antilock") > 0) {
+                line(out, "antilock");
+            }
+        }
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         offRoad(out, part);
         if (part.stat("lift") != 0) {
@@ -393,7 +406,7 @@ public final class PartText {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS) {
+        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE) {
             line(out, "adjusts");
         }
         if (part.stat("spare") > 0) {

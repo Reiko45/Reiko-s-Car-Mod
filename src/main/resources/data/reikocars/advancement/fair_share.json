@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:stop_right_there",
+  "display": {
+    "icon": {
+      "id": "reikocars:bias_knob"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fair_share.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fair_share.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "brake_balance": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "brake_balance"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "brake_balance"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

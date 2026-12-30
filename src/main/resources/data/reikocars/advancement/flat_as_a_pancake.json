@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:cherry_red",
+  "display": {
+    "icon": {
+      "id": "reikocars:lathe"
+    },
+    "title": {
+      "translate": "advancements.reikocars.flat_as_a_pancake.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.flat_as_a_pancake.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "skimmed_disc": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "skimmed_disc"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "skimmed_disc"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

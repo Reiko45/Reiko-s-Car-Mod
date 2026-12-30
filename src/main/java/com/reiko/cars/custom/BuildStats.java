@@ -73,6 +73,8 @@ public final class BuildStats {
     public final double powerSpeed;
     public final double acceleration;
     public final double braking;
+    /** How its brakes share the stopping out, and which are whose. */
+    public final com.reiko.cars.brakes.Stopping stopping;
     public final double turnRate;
     /** What its springs, its sway bars and the way its wheels are lined up do to the way it drives. */
     public final Handling handling;
@@ -323,6 +325,7 @@ public final class BuildStats {
             brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (frame.farm ? 0.5 : frame.toy == FrameKind.Toy.KART || frame.toy == FrameKind.Toy.SLED ? 0.85 : frame.isMotorcycle() ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
         }
         this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip) * handling.straight;
+        this.stopping = new com.reiko.cars.brakes.Stopping(frame, build);
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
         // Riding low, it leans less in a corner; and nose down, the air holds it to the road.
         this.downforce = sums.down + 0.012 * Mth.clamp(rear - front, 0.0, 5.0);

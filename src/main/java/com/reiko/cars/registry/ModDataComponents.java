@@ -244,6 +244,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.glass.LampDesign>> LAMP_DESIGN = COMPONENTS.registerComponentType("lamp_design",
             builder -> builder.persistent(com.reiko.cars.glass.LampDesign.CODEC).networkSynchronized(com.reiko.cars.glass.LampDesign.STREAM_CODEC).cacheEncoding());
 
+    /** What somebody's drawn up for a brake they've made; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.brakes.BrakeDesign>> BRAKE_DESIGN = COMPONENTS.registerComponentType("brake_design",
+            builder -> builder.persistent(com.reiko.cars.brakes.BrakeDesign.CODEC).networkSynchronized(com.reiko.cars.brakes.BrakeDesign.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

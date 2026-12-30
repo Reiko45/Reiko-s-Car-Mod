@@ -91,9 +91,16 @@ public final class Mounting {
                 : Component.translatable("wheels.reikocars.sizes", tire.displayName(), Size.of(tire).displayName(), rim.displayName(), Size.of(rim).displayName());
     }
 
-    /** Why {@code tire} won't go in {@code slot}, on the rim that's there, or null. */
+    /** Why {@code tire} won't go in {@code slot}, on the rim that's there, or null. And a big disc wants a rim with room in it, whichever of them's there first. */
     @Nullable
     public static Component refusal(Build build, PartSlot slot, CustomPart tire) {
+        if ((slot.kind == PartKind.BRAKE || slot.kind == PartKind.RIM) && slot.corner() < 4) {
+            CustomPart brake = slot.kind == PartKind.BRAKE ? tire : build.part(PartSlot.BRAKES.get(slot.corner()));
+            CustomPart around = slot.kind == PartKind.RIM ? tire : build.part(PartSlot.RIMS.get(slot.corner()));
+            if (brake != null && around != null && brake.design() instanceof com.reiko.cars.brakes.BrakeDesign disc && !disc.fits(around)) {
+                return Component.translatable("brakes.reikocars.too_big", disc.across(), around.displayName());
+            }
+        }
         PartSlot rim = slot.kind == PartKind.TIRE ? slot.wheelmate() : null;
         return rim == null || !build.has(rim) ? null : refusal(build.part(rim), tire);
     }

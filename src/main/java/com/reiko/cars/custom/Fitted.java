@@ -357,7 +357,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     /** What it weighs, in kilograms, with everything in it. (What's in a big engine is bigger than what's in a small one.) */
-    float mass() {
+    public float mass() {
         float mass = part.mass() * grade.mass;
         for (Fitted in : inside.fitted()) {
             mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);

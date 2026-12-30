@@ -187,6 +187,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** The back wheels are locked by the handbrake, on the move; and the wheels it drives are spinning. */
     public static final int TIRES_LOCKED = 1;
     public static final int TIRES_SPINNING = 2;
+    /** Only the front ones locked, by brakes that ask too much of them. */
+    public static final int TIRES_FRONT = 4;
     /** The foot of the car lift that's holding it up, if one is (see {@link com.reiko.cars.lift.CarLiftBlockEntity}). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** The charger it's plugged in to. */
@@ -1264,7 +1266,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             double braked = Mth.clamp(brakeSpeed, 0.0, most);
             double skidded = Mth.clamp(skidSpeed, 0.0, most);
             lastBrakeReport = tickCount;
-            setCondition(condition.afterBraking(braked, skidded, load, rate * (1.0 - padsSpared())));
+            setCondition(condition.afterBraking(braked, skidded, load, rate * (1.0 - padsSpared()), padsWear()));
             regenerate(braked - skidded);
             TrailerEntity towed = trailer();
             if (towed != null) {
@@ -3070,6 +3072,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             brakes *= towed.braking();
             top *= 0.5 + 0.5 * towed.condition().drag();
         }
+        brakes *= bites(inputBack && speed > 0.001 && onGround(), grip);
         boolean anchored = machine != null && machine.anchored() || isHeld();
         boolean engine = (getControllingPassenger() != null && keyedIn() || drivesItself()) && hasFuel() && canRun() && !isBrokenDown() && !ladderDeployed() && !anchored;
         double creeps = !engine && getControllingPassenger() != null && keyedIn() && !ladderDeployed() && !anchored ? creeps() : 0.0;
@@ -3138,6 +3141,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (machine != null && speed > 0.0 && machine.blocked()) {
             speed = 0.0; // up against ground it hasn't cleared yet
         }
+        if (braking) {
+            brakesWorked(Math.abs(before), Math.abs(speed), inputBrake);
+        }
         if (braking && level().isClientSide) {
             noteBraking(Math.abs(before) - Math.abs(speed), wear);
         }
@@ -3147,7 +3153,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         steering += (steerTarget - steering) * setup.follows();
         double pace = Math.abs(speed);
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
-        float turn = (float) (steering * turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
+        float turn = (float) (steering * steersLocked() * turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
         if (steersByTracks()) {
             // On tracks it turns on the spot, one forward and one back.
@@ -3166,7 +3172,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 turn = Math.abs(off) <= 0.6F ? -off : -Mth.clamp(off * 0.25F, -1.5F, 1.5F);
             }
         }
-        turnNow = (float) (turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * (onGround() ? 1.0 : 0.2) * (0.75 + 0.25 * tires));
+        turnNow = (float) (steersLocked() * turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * (onGround() ? 1.0 : 0.2) * (0.75 + 0.25 * tires));
         float held = hasWheel() || steerTarget == 0.0F && Math.abs(steering) < 0.08F ? steersItself(speed) : Float.NaN;
         if (!Float.isNaN(held)) {
             turn = held;
@@ -3295,13 +3301,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return entityData.get(DATA_TIRES);
         }
         boolean gas = inputForward && isEngineRunning();
-        return (inputBrake && !burning && onGround() && groundSpeed() > STANDING ? TIRES_LOCKED : 0)
+        return ((inputBrake || locksRear()) && !burning && onGround() && groundSpeed() > STANDING ? TIRES_LOCKED : 0) | (locksFront() && onGround() ? TIRES_FRONT : 0)
                 | (burning || footing.isSpinning() || slide.isLoose() && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
     }
 
     /** From the driver's client: see {@link #tires()}. */
     public void setTires(int tires) {
-        entityData.set(DATA_TIRES, (byte) (tires & (TIRES_LOCKED | TIRES_SPINNING)));
+        entityData.set(DATA_TIRES, (byte) (tires & (TIRES_LOCKED | TIRES_SPINNING | TIRES_FRONT)));
     }
 
     /** What its springs, and the way its wheels are lined up, do to the way it drives. */
@@ -3353,6 +3359,33 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Which way it was pointed last tick, and how far it's gone round standing on the handbrake, for {@link com.reiko.cars.drift.Drifting}. */
     public float yawBefore;
     public double turnedStanding;
+
+    /** How well its brakes bite this tick, against how they do at their best: {@code pedal} if they're being asked to, on ground with {@code grip}. */
+    protected double bites(boolean pedal, double grip) {
+        return 1.0;
+    }
+
+    /** They've slowed it from {@code before} to {@code after}, in blocks a tick; {@code hand} if it was the handbrake. On whichever side works out where it goes. */
+    protected void brakesWorked(double before, double after, boolean hand) {
+    }
+
+    /** How much of its steering it has, for its front wheels being locked or not; and whether those are, or the back ones, by its brake pedal. */
+    protected double steersLocked() {
+        return 1.0;
+    }
+
+    protected boolean locksFront() {
+        return false;
+    }
+
+    protected boolean locksRear() {
+        return false;
+    }
+
+    /** How fast its pads wear, against ordinary ones. */
+    protected double padsWear() {
+        return 1.0;
+    }
 
     /** The brakes just took {@code lost} off its speed. Driver's client only. */
     protected void braked(double lost) {
@@ -3713,7 +3746,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         boolean burns = isBurningRubber();
         double spun = burns ? footing.spinsBack() ? -0.4 : 0.55 : spinning ? groundSpeed() * 1.2 : wheelSpeed();
         wheelAngleO = wheelAngle;
-        wheelAngle += (float) ((spinning && slideDrive().front() ? spun : wheelSpeed()) / wheelRadius());
+        wheelAngle += (float) ((tires & TIRES_FRONT) != 0 ? 0.0 : (spinning && slideDrive().front() ? spun : wheelSpeed()) / wheelRadius());
         rearAngleO = rearAngle;
         rearAngle += (float) ((tires & TIRES_LOCKED) != 0 ? 0.0 : (spinning && slideDrive().rear() ? spun : wheelSpeed()) / wheelRadius());
         revUp += ((burns ? 0.85 : spinning ? Math.min(1.1, groundSpeed() / Math.max(0.01, topSpeed()) + 0.25) : 0.0) - revUp) * 0.25;

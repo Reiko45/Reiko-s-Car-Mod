@@ -39,11 +39,18 @@ public final class WheelMaker {
         }
     }
 
-    private record Face(int bone, int flags, Patch patch, float[] corners, float[] uvs) {
+    private record Face(int bone, int flags, int tag, Patch patch, float[] corners, float[] uvs) {
     }
 
     private final Map<String, Patch> patches = new LinkedHashMap<>();
     private final List<Face> faces = new ArrayList<>();
+    /** What there is to know about whatever's made next: see {@link PartMesh#tag}. */
+    private int tag;
+
+    /** From here on, everything that's made is {@code tag}. */
+    public void tag(int tag) {
+        this.tag = tag;
+    }
 
     /** The picture called {@code name}, painted the first time it's asked for. */
     public Patch patch(String name, float width, float height, Painter painter) {
@@ -51,13 +58,13 @@ public final class WheelMaker {
     }
 
     /** A point {@code out} from the axle, {@code turn} round it (0 is the top, and more is clockwise from outside), {@code aside} from there, at {@code x}. */
-    static float[] at(float x, float out, double turn, float aside) {
+    public static float[] at(float x, float out, double turn, float aside) {
         float cos = (float) Math.cos(turn);
         float sin = (float) Math.sin(turn);
         return new float[] {x, out * cos - aside * sin, out * sin + aside * cos};
     }
 
-    static float[] at(float x, float out, double turn) {
+    public static float[] at(float x, float out, double turn) {
         return at(x, out, turn, 0.0F);
     }
 
@@ -73,11 +80,11 @@ public final class WheelMaker {
         System.arraycopy(b, 0, corners, 3, 3);
         System.arraycopy(c, 0, corners, 6, 3);
         System.arraycopy(d, 0, corners, 9, 3);
-        faces.add(new Face(bone, flags, patch, corners, new float[] {u0, v0, u1, v0, u1, v1, u0, v1}));
+        faces.add(new Face(bone, flags, tag, patch, corners, new float[] {u0, v0, u1, v0, u1, v1, u0, v1}));
     }
 
     /** A band round the axle in {@code n} flats, from {@code out0} at {@code x0} to {@code out1} at {@code x1}: the picture's top is at the first of them. */
-    void band(int bone, int flags, Patch patch, int n, float x0, float out0, float x1, float out1) {
+    public void band(int bone, int flags, Patch patch, int n, float x0, float out0, float x1, float out1) {
         for (int i = 0; i < n; i++) {
             double from = 2.0 * Math.PI * i / n;
             double to = 2.0 * Math.PI * (i + 1) / n;
@@ -86,7 +93,7 @@ public final class WheelMaker {
     }
 
     /** A box lying along the axle from {@code x0} (the outside) to {@code x1}, {@code half} by {@code tall}, {@code out} from it and {@code turn} round: its end and its sides. */
-    void peg(int bone, int flags, Patch end, Patch side, float x0, float x1, float out, double turn, float half, float tall) {
+    public void peg(int bone, int flags, Patch end, Patch side, float x0, float x1, float out, double turn, float half, float tall) {
         float[][] front = {at(x0, out + tall, turn, -half), at(x0, out + tall, turn, half), at(x0, out - tall, turn, half), at(x0, out - tall, turn, -half)};
         float[][] back = {at(x1, out + tall, turn, -half), at(x1, out + tall, turn, half), at(x1, out - tall, turn, half), at(x1, out - tall, turn, -half)};
         face(bone, flags, end, front[0], front[1], front[2], front[3]);
@@ -123,6 +130,8 @@ public final class WheelMaker {
         float[] uvs = new float[n * 8];
         byte[] bones = new byte[n];
         byte[] flags = new byte[n];
+        int[] tags = new int[n];
+        boolean tagged = false;
         for (int i = 0; i < n; i++) {
             Face face = faces.get(i);
             System.arraycopy(face.corners, 0, corners, i * 12, 12);
@@ -134,9 +143,11 @@ public final class WheelMaker {
             System.arraycopy(way, 0, normals, i * 3, 3);
             bones[i] = (byte) face.bone;
             flags[i] = (byte) face.flags;
+            tags[i] = face.tag;
+            tagged |= face.tag != 0;
         }
         int sheet = width;
-        return PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, () -> paint(order, sheet, height));
+        return PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, tagged ? tags : null, () -> paint(order, sheet, height));
     }
 
     private static float[] normal(float[] c) {

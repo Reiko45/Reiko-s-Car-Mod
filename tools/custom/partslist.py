@@ -208,6 +208,7 @@ And how it's held up and steered (com.reiko.cars.setup; the parts are in setupli
 """
 
 import assistlist
+import brakelist
 import bikeslist
 import emergencylist
 import gearlist
@@ -1252,7 +1253,7 @@ KINDS = {
 
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
-BY_HAND = ("rim_handmade", "tire_handmade", "lights_handmade", "taillights_handmade")
+BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "lights_handmade", "taillights_handmade")
 
 
 def kind(id):
@@ -1276,6 +1277,8 @@ PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
 PARTS |= assistlist.PARTS
 KINDS |= assistlist.KINDS
+PARTS |= brakelist.PARTS
+KINDS |= brakelist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 

@@ -205,6 +205,13 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GLASS_WHEEL = register("glass.wheel");
     public static final Supplier<SoundEvent> LAMP_SEAL = register("glass.seal");
     public static final Supplier<SoundEvent> LAMP_CLICK = register("glass.click");
+    // Making brakes: metal coming off on the lathe, a drill and a boring bar going through; the balance clicking round a step; a pedal that shakes; and pads that have had it.
+    public static final Supplier<SoundEvent> BRAKE_TURN = register("brakes.turn");
+    public static final Supplier<SoundEvent> BRAKE_DRILL = register("brakes.drill");
+    public static final Supplier<SoundEvent> BRAKE_BORE = register("brakes.bore");
+    public static final Supplier<SoundEvent> BRAKE_CLICK = register("brakes.click");
+    public static final Supplier<SoundEvent> BRAKE_SHUDDER = register("brakes.shudder");
+    public static final Supplier<SoundEvent> BRAKE_FADE = register("brakes.fade");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

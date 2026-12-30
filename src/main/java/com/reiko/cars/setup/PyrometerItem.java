@@ -45,6 +45,11 @@ public final class PyrometerItem extends Item {
             for (Component line : lines(reading)) {
                 server.displayClientMessage(line, false);
             }
+            if (car instanceof com.reiko.cars.custom.CustomCar custom && custom.brakes().stopping().discs.get(reading.wheel()).shows()) {
+                int warp = custom.brakes().stopping().discs.get(reading.wheel()).warp();
+                server.displayClientMessage(Component.translatable(warp > 0 ? "brakes.reikocars.pyrometer.warped" : "brakes.reikocars.pyrometer", heat(custom.brakes().heat(reading.wheel())),
+                        String.format(Locale.ROOT, "%.2f", com.reiko.cars.brakes.Warp.runout(warp) / 100.0F)).withStyle(warp > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
+            }
             if (reading.warm() && reading.verdict() == 0 && car.handling().cornering > 1.0) {
                 CarAdvancements.award(server, "even_tires");
             }

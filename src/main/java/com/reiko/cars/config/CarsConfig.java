@@ -204,6 +204,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
     public static final ModConfigSpec.BooleanValue FUSES_BLOW;
     public static final ModConfigSpec.BooleanValue WHEEL_BALANCE;
+    public static final ModConfigSpec.BooleanValue BRAKE_HEAT;
+    public static final ModConfigSpec.BooleanValue BRAKE_LOCKING;
     public static final ModConfigSpec.BooleanValue ALIGNMENT;
     public static final ModConfigSpec.BooleanValue SERVICING;
     public static final ModConfigSpec.DoubleValue SERVICE_WEAR;
@@ -896,6 +898,12 @@ public final class CarsConfig {
         WHEEL_BALANCE = builder
                 .comment("Whether wheels put together on a Tire Machine shake a car at speed (and wear their tires out sooner) until they've been balanced, and go out of balance again in crashes.")
                 .define("wheelBalance", true);
+        BRAKE_HEAT = builder
+                .comment("Whether brakes made on a Brake Bench fade when they get too hot, and warp if they're kept that way. (They glow either way, and brakes that come ready made never mind.)")
+                .define("brakeHeat", true);
+        BRAKE_LOCKING = builder
+                .comment("Whether wheels lock when a custom car with brakes of somebody's own, or something to set their balance with, has that set badly and is braked hard.")
+                .define("brakeLocking", true);
         ALIGNMENT = builder
                 .comment("Whether crashes and long drops knock a custom car's wheels out of line, if they've been set on an Alignment Rack or it's on arms, springs and shocks that were picked one by one, until it's been on a rack again.")
                 .define("alignmentKnocks", true);

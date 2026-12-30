@@ -64,6 +64,7 @@
     "reikocars:plating_tank",
     "reikocars:engravers_bench",
     "reikocars:lamp_bench",
-    "reikocars:glass_bench"
+    "reikocars:glass_bench",
+    "reikocars:brake_bench"
   ]
 }

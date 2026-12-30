@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:stop_right_there",
+  "display": {
+    "icon": {
+      "id": "reikocars:brake_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cherry_red.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cherry_red.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "glowing_brakes": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "glowing_brakes"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "glowing_brakes"
+    ]
+  ]
+}
