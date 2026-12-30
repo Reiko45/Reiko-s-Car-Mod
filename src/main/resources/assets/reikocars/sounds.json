@@ -1276,5 +1276,76 @@
       }
     ],
     "subtitle": "subtitles.reikocars.farm.bale_drop"
+  },
+  "car.assist_on": {
+    "sounds": [
+      {
+        "name": "reikocars:assist_on",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.assist_on"
+  },
+  "car.assist_off": {
+    "sounds": [
+      {
+        "name": "reikocars:assist_off",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.assist_off"
+  },
+  "car.assist_tick": {
+    "sounds": [
+      {
+        "name": "reikocars:assist_tick",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "car.assist_take_over": {
+    "sounds": [
+      {
+        "name": "reikocars:assist_take_over",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.assist_take_over"
+  },
+  "car.assist_brake": {
+    "sounds": [
+      {
+        "name": "reikocars:assist_brake",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.assist_brake"
+  },
+  "car.lane_buzz": {
+    "sounds": [
+      {
+        "name": "reikocars:lane_buzz",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.lane_buzz"
+  },
+  "car.park_found": {
+    "sounds": [
+      {
+        "name": "reikocars:park_found",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.park_found"
+  },
+  "car.summon_there": {
+    "sounds": [
+      {
+        "name": "reikocars:summon_there",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.car.summon_there"
   }
 }

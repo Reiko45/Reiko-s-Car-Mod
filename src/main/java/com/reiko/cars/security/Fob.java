@@ -1,5 +1,7 @@
 package com.reiko.cars.security;
 
+import com.reiko.cars.assist.CarAssists;
+import com.reiko.cars.assist.Errand;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarSignals;
 import com.reiko.cars.custom.CustomCar;
@@ -133,6 +135,16 @@ public final class Fob {
             car.honk();
             return null;
         }
+        Errand.Kind errand = switch (action) {
+            case SecurityPayload.COME -> Errand.Kind.COME;
+            case SecurityPayload.AHEAD -> Errand.Kind.AHEAD;
+            case SecurityPayload.BACK -> Errand.Kind.BACK;
+            case SecurityPayload.GO_PARK -> Errand.Kind.PARK;
+            default -> null;
+        };
+        if (errand != null) {
+            return car instanceof CustomCar custom ? custom.assists().errand().send(player, errand) : null;
+        }
         if (!inReach) {
             return Component.translatable("key.reikocars.out_of_range", car.kindName(), (int) car.fobRange());
         }
@@ -155,6 +167,15 @@ public final class Fob {
         return starter == null ? 0 : (int) starter.stat("starts");
     }
 
+    /** From how far off it can be sent for, whatever it is it'd do then; 0 if it can't be. */
+    private static int calls(CarEntity car) {
+        int far = 0;
+        for (Errand.Kind kind : Errand.Kind.values()) {
+            far = Math.max(far, Errand.reach(car, kind));
+        }
+        return far;
+    }
+
     private static void tell(ServerPlayer player, InteractionHand hand, ItemStack key, @Nullable CarEntity car, boolean opens) {
         Tell.player(player, state(player, hand, key, car, opens));
     }
@@ -169,7 +190,7 @@ public final class Fob {
         CarSecurity security = car instanceof CustomCar custom ? custom.security() : null;
         boolean tracker = security != null && security.kind(PartSlot.IMMOBILIZER) == CarSecurity.TRACKER;
         boolean inReach = car != null && away <= car.fobRange();
-        if (car == null || !inReach && !tracker && away > Math.max(FINDS, starts(car))) {
+        if (car == null || !inReach && !tracker && away > Math.max(Math.max(FINDS, calls(car)), starts(car))) {
             return new FobPayload(in, opens, name, "", color, 0, BlockPos.ZERO, "", 0, (int) CarKeys.FOB_RANGE, 0, 0, 0, -1, List.of());
         }
         int flags = FobPayload.FOUND;
@@ -203,6 +224,21 @@ public final class Fob {
         }
         if (car.isStolen()) {
             flags |= FobPayload.STOLEN;
+        }
+        if (Errand.reach(car, Errand.Kind.AHEAD) > 0) {
+            flags |= FobPayload.ROLLS;
+        }
+        if (Errand.reach(car, Errand.Kind.COME) > 0) {
+            flags |= FobPayload.COMES;
+        }
+        if (Errand.reach(car, Errand.Kind.PARK) > 0) {
+            flags |= FobPayload.PARKS;
+        }
+        if (away <= calls(car)) {
+            flags |= FobPayload.CAN_SEND;
+        }
+        if (car instanceof CustomCar custom && custom.assists().errand().isOn()) {
+            flags |= FobPayload.SENT | ((custom.assistFlags() & CarAssists.WAITING) != 0 ? FobPayload.WAITS : 0);
         }
         int hidden = -1;
         List<Incident> seen = List.of();

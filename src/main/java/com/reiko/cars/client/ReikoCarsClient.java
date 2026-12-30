@@ -150,6 +150,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onFov);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onRenderStage);
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.assist.AssistKeys::onScroll);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.assist.AssistMarks::onRenderStage);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
@@ -363,6 +365,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.farm.FarmKeys.KEYS.forEach(event::register);
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.crash.SeatBelts.KEY);
+        com.reiko.cars.client.assist.AssistKeys.KEYS.forEach(event::register);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -535,6 +538,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.bodyshop.BodyHud.tick(minecraft);
         com.reiko.cars.client.service.ServiceHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
+        com.reiko.cars.client.assist.AssistKeys.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);

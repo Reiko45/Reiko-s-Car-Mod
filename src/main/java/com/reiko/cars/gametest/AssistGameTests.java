@@ -17,6 +17,7 @@ import com.reiko.cars.assist.Space;
 import com.reiko.cars.car.CarEntity;
 import com.reiko.cars.car.CarSignals;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
@@ -25,11 +26,15 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.network.AssistPayload;
+import com.reiko.cars.network.FobPayload;
+import com.reiko.cars.network.SecurityPayload;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.road.Asphalt;
 import com.reiko.cars.road.PaverSettings;
 import com.reiko.cars.road.RoadMarking;
 import com.reiko.cars.road.RoadPaver;
+import com.reiko.cars.security.Fob;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
@@ -38,9 +43,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -671,5 +678,91 @@ public final class AssistGameTests {
             }
             return false;
         });
+    }
+
+    // ---- from its key, on its own finished cars, and what's thought of it ----
+
+    /** The key's screen has buttons for what the car can do and no more, they work from as far off as the part does, and the server can say no. */
+    @GameTest(template = LOT, timeoutTicks = 60)
+    public static void keySendsCars(GameTestHelper helper) {
+        ServerPlayer owner = join(helper);
+        boolean allowed = CarsConfig.get(CarsConfig.SELF_DRIVING);
+        run(helper, () -> {
+            CarsConfig.SELF_DRIVING.set(allowed);
+            leave(helper, owner);
+        }, () -> {
+            floor(helper, LOT_WIDE, LOT_WIDE, (x, z) -> asphalt());
+            CustomCar smart = parked(helper, CarType.VAN_FRAME, 12.5, 20.5, 0.0F, "summon_smart");
+            CustomCar plain = parked(helper, CarType.COMPACT_FRAME, 30.5, 20.5, 0.0F, "summon_basic");
+            CustomCar none = parked(helper, CarType.COMPACT_FRAME, 40.5, 20.5, 0.0F);
+            smart.setOwner(owner);
+            plain.setOwner(owner);
+            none.setOwner(owner);
+            owner.moveTo(helper.absoluteVec(new Vec3(20.5, 1.0, 20.5)));
+            ItemStack key = SecurityGameTests.owned(smart, owner);
+            FobPayload state = Fob.state(owner, InteractionHand.MAIN_HAND, key, smart, false);
+            check(helper, state.is(FobPayload.COMES) && state.is(FobPayload.ROLLS) && state.is(FobPayload.CAN_SEND) && !state.is(FobPayload.PARKS) && !state.is(FobPayload.SENT), "it can be called over: " + state.flags());
+            state = Fob.state(owner, InteractionHand.MAIN_HAND, key, plain, false);
+            check(helper, !state.is(FobPayload.COMES) && state.is(FobPayload.ROLLS), "it only rolls: " + state.flags());
+            state = Fob.state(owner, InteractionHand.MAIN_HAND, key, none, false);
+            check(helper, !state.is(FobPayload.COMES) && !state.is(FobPayload.ROLLS) && !state.is(FobPayload.CAN_SEND), "it does neither: " + state.flags());
+            check(helper, Fob.act(owner, none, SecurityPayload.COME, 0) != null && !none.drivesItself(), "and it stays where it is");
+            check(helper, Fob.act(owner, plain, SecurityPayload.COME, 0) != null && !plain.drivesItself(), "rolling isn't coming");
+            Fob.act(owner, plain, SecurityPayload.AHEAD, 0);
+            Fob.act(owner, smart, SecurityPayload.COME, 0);
+            check(helper, plain.drivesItself() && plain.isEngineRunning() && smart.drivesItself(), "off they go");
+            state = Fob.state(owner, InteractionHand.MAIN_HAND, key, smart, false);
+            check(helper, state.is(FobPayload.SENT) && !state.is(FobPayload.WAITS), "its key says so: " + state.flags());
+            Fob.act(owner, plain, SecurityPayload.AHEAD, 0);
+            Fob.act(owner, smart, SecurityPayload.COME, 0);
+            check(helper, !plain.drivesItself() && !smart.drivesItself(), "and stop again");
+            owner.moveTo(helper.absoluteVec(new Vec3(30.5, 1.0, 20.5 + 40.0)));
+            Fob.act(owner, plain, SecurityPayload.AHEAD, 0);
+            check(helper, !plain.drivesItself(), "40 blocks is too far for that one");
+            Fob.act(owner, smart, SecurityPayload.COME, 0);
+            check(helper, smart.drivesItself(), "and not for this one");
+            Fob.act(owner, smart, SecurityPayload.COME, 0);
+            CarsConfig.SELF_DRIVING.set(false);
+            Fob.act(owner, smart, SecurityPayload.COME, 0);
+            check(helper, !smart.drivesItself() && !Fob.state(owner, InteractionHand.MAIN_HAND, key, smart, false).is(FobPayload.COMES), "not on a server that won't have it");
+        });
+        CarsConfig.SELF_DRIVING.set(allowed);
+        leave(helper, owner);
+        helper.succeed();
+    }
+
+    /** The finished ones run, and have what they're there to show. */
+    @GameTest(template = LOT)
+    public static void assistedExamplesWork(GameTestHelper helper) {
+        check(helper, Examples.assisted().size() == 3, "three of them");
+        for (Examples.Wild example : Examples.assisted()) {
+            com.reiko.cars.custom.BuildStats stats = new com.reiko.cars.custom.BuildStats(FrameKind.of(example.type()), example.build());
+            check(helper, stats.canRun() && stats.problems.isEmpty(), example.id() + " " + stats.problems);
+            CustomCar car = CustomCarGameTests.car(helper, example.type());
+            car.setBuild(example.build());
+            car.setWiring(example.wiring());
+            check(helper, car.assists().cruise().kind() >= Cruise.RADAR && car.assists().lanes().kind() > 0 && car.assists().park().kind() > 0, example.id() + " helps");
+            car.discard();
+        }
+        helper.succeed();
+    }
+
+    /** What a car's done by itself is heard of, if it has the part that does it. */
+    @GameTest(template = LOT)
+    public static void assistsAreHeardOf(GameTestHelper helper) {
+        ServerPlayer driver = join(helper);
+        run(helper, () -> leave(helper, driver), () -> {
+            CustomCar car = parked(helper, CarType.MIDSIZE_FRAME, 20.5, 20.5, 0.0F, "cruise_stalk", "lane_warning", "park_assist");
+            car.assists().heard(driver, new AssistPayload(AssistPayload.CRUISED, 900.0F));
+            check(helper, !AdvancementGameTests.earned(driver, "set_it_and_forget_it"), "not far enough");
+            car.assists().heard(driver, new AssistPayload(AssistPayload.CRUISED, 1000.0F));
+            car.assists().heard(driver, new AssistPayload(AssistPayload.FOLLOWED, 1000.0F));
+            car.assists().heard(driver, new AssistPayload(AssistPayload.KEPT_LANE, 1000.0F));
+            car.assists().heard(driver, new AssistPayload(AssistPayload.PARKED, 1.0F));
+            check(helper, AdvancementGameTests.earned(driver, "set_it_and_forget_it") && AdvancementGameTests.earned(driver, "nailed_it"), "it's heard");
+            check(helper, !AdvancementGameTests.earned(driver, "after_you") && !AdvancementGameTests.earned(driver, "look_no_hands") && !AdvancementGameTests.earned(driver, "like_a_glove"), "it has no radar, doesn't steer, and had lines");
+        });
+        leave(helper, driver);
+        helper.succeed();
     }
 }

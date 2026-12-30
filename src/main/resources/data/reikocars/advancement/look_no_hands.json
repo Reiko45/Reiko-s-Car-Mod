@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:set_it_and_forget_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:lane_keeping"
+    },
+    "title": {
+      "translate": "advancements.reikocars.look_no_hands.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.look_no_hands.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kept_lane": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "kept_lane",
+        "min": 500
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kept_lane"
+    ]
+  ]
+}

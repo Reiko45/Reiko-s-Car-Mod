@@ -76,7 +76,8 @@ public final class DashClient {
 
     /** What there is on it. */
     public enum Page {
-        HOME(Icon.CAR, new HomeApp()), MAP(Icon.MAP, DashClient.MAP), PHONE(Icon.PHONE, DashClient.PHONE), MUSIC(Icon.MUSIC, DashClient.MUSIC), CAMERA(Icon.CAMERA, DashClient.DASHCAM);
+        HOME(Icon.CAR, new HomeApp()), MAP(Icon.MAP, DashClient.MAP), PHONE(Icon.PHONE, DashClient.PHONE), MUSIC(Icon.MUSIC, DashClient.MUSIC), CAMERA(Icon.CAMERA, DashClient.DASHCAM),
+        DRIVE(Icon.WHEEL, new DriveApp());
 
         final Icon icon;
         final App app;
@@ -84,6 +85,11 @@ public final class DashClient {
         Page(Icon icon, App app) {
             this.icon = icon;
             this.app = app;
+        }
+
+        /** Whether it's any use in {@code car}: there's nothing to see on the last one unless something helps with the driving. */
+        boolean isFor(CustomCar car) {
+            return this != DRIVE || car.assists().any();
         }
     }
 
@@ -215,6 +221,9 @@ public final class DashClient {
             PHONE.reset();
             MAP.leave();
             if (car != null) {
+                if (!page.isFor(car)) {
+                    page = Page.HOME;
+                }
                 page.app.opened(car);
             }
         }
@@ -371,9 +380,18 @@ public final class DashClient {
             canvas.cover(0.0F, 0.0F, 27.0F, canvas.high);
             canvas.middle(Component.literal(time), 13.5F, 5.0F, 26.0F, 0.85F, Canvas.WHITE);
         }
+        int pages = 0;
         for (Page each : Page.values()) {
-            float x = tall ? (each.ordinal() + 0.5F) * canvas.wide / Page.values().length : 13.5F;
-            float y = tall ? canvas.high - 15.0F : 28.0F + each.ordinal() * 24.5F;
+            pages += each.isFor(car) ? 1 : 0;
+        }
+        int n = -1;
+        for (Page each : Page.values()) {
+            if (!each.isFor(car)) {
+                continue;
+            }
+            n++;
+            float x = tall ? (n + 0.5F) * canvas.wide / pages : 13.5F;
+            float y = tall ? canvas.high - 15.0F : pages > 5 ? 25.5F + n * 20.9F : 28.0F + n * 24.5F;
             if (each == page) {
                 canvas.box(x - 11.0F, y - 11.0F, 22.0F, 22.0F, 6.0F, 0xFF23508F);
             } else if (canvas.isPointedAt(x - 12.0F, y - 12.0F, 24.0F, 24.0F)) {

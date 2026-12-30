@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:nailed_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:tire"
+    },
+    "title": {
+      "translate": "advancements.reikocars.like_a_glove.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.like_a_glove.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "parked_in_gap": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "parked_in_gap"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "parked_in_gap"
+    ]
+  ]
+}

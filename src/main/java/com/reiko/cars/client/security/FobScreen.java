@@ -32,10 +32,12 @@ public final class FobScreen extends Screen {
     private static final int DIM = 0xFF5E9169;
     private static final int RED = 0xFFFF6B5E;
 
-    /** Its buttons, two and two. */
+    /** Its buttons, two and two; and under those, smaller, the ones for a car that drives itself. */
     private enum Press {
         LOCK(SecurityPayload.LOCK, Icon.LOCK, 27, 60, 0xFF4F86D9), PANIC(SecurityPayload.PANIC, Icon.BELL, 59, 60, 0xFFD1503F),
-        START(SecurityPayload.START, Icon.POWER, 27, 94, 0xFF46A45A), FIND(SecurityPayload.FIND, Icon.FIND, 59, 94, 0xFFC08A2B);
+        START(SecurityPayload.START, Icon.POWER, 27, 94, 0xFF46A45A), FIND(SecurityPayload.FIND, Icon.FIND, 59, 94, 0xFFC08A2B),
+        COME(SecurityPayload.COME, Icon.CALL_CAR, 15, 132, 0xFF35B8E0), AHEAD(SecurityPayload.AHEAD, Icon.ARROW, 33, 132, 0xFF35B8E0),
+        BACK(SecurityPayload.BACK, Icon.ARROW, 51, 132, 0xFF35B8E0), PARK(SecurityPayload.GO_PARK, Icon.PARK, 69, 132, 0xFF35B8E0);
 
         final int action;
         final Icon icon;
@@ -49,6 +51,14 @@ public final class FobScreen extends Screen {
             this.x = x;
             this.y = y;
             this.color = color;
+        }
+
+        boolean isSmall() {
+            return y > 116;
+        }
+
+        float radius() {
+            return isSmall() ? 8.4F : 14.0F;
         }
     }
 
@@ -136,15 +146,29 @@ public final class FobScreen extends Screen {
             case LOCK, PANIC -> state.is(FobPayload.IN_REACH);
             case START -> state.is(FobPayload.CAN_START);
             case FIND -> state.is(FobPayload.FOUND);
+            case COME, AHEAD, BACK, PARK -> state.is(FobPayload.CAN_SEND);
         };
+    }
+
+    /** Whether there's any such button on it. */
+    private boolean has(Press press) {
+        return switch (press) {
+            case START -> state.is(FobPayload.STARTER);
+            case COME -> state.is(FobPayload.COMES);
+            case AHEAD, BACK -> state.is(FobPayload.ROLLS);
+            case PARK -> state.is(FobPayload.PARKS);
+            default -> true;
+        };
+    }
+
+    /** Whether it's a key with the small ones on it. */
+    private boolean sends() {
+        return has(Press.COME) || has(Press.AHEAD) || has(Press.PARK);
     }
 
     private Press over(double mouseX, double mouseY) {
         for (Press press : Press.values()) {
-            if (press.x == 0 || press == Press.START && !state.is(FobPayload.STARTER)) {
-                continue;
-            }
-            if (Mth.square(mouseX - left() - press.x) + Mth.square(mouseY - top() - press.y) < 14 * 14) {
+            if (has(press) && Mth.square(mouseX - left() - press.x) + Mth.square(mouseY - top() - press.y) < Mth.square(press.radius())) {
                 return press;
             }
         }
@@ -183,6 +207,7 @@ public final class FobScreen extends Screen {
                 case PANIC -> state.is(FobPayload.ALARM) ? "quiet" : "panic";
                 case START -> state.is(FobPayload.ALONE) ? "stop" : "start";
                 case FIND -> "find";
+                case COME, AHEAD, BACK, PARK -> state.is(FobPayload.SENT) ? "stay" : over.name().toLowerCase(java.util.Locale.ROOT);
             };
             graphics.renderTooltip(font, Component.translatable(key), mouseX, mouseY);
         }
@@ -206,8 +231,15 @@ public final class FobScreen extends Screen {
         Strokes.box(graphics, x + 5, y + 31, FOB - 10, 48, 17, 0xFF343A43);
         Strokes.box(graphics, x + 2, y + 116, FOB - 4, 5, 0, 0xFF000000 | state.color());
         Strokes.box(graphics, x + 2, y + 116, FOB - 4, 1, 0, 0x50FFFFFF);
+        boolean sends = sends();
         for (Press press : Press.values()) {
-            boolean there = press != Press.START || state.is(FobPayload.STARTER);
+            boolean there = has(press);
+            if (press.isSmall()) {
+                if (sends) {
+                    small(graphics, press, there, x, y, mouseX, mouseY);
+                }
+                continue;
+            }
             boolean works = there && works(press);
             float in = down == press ? 1.0F : 0.0F;
             float cx = x + press.x;
@@ -221,11 +253,31 @@ public final class FobScreen extends Screen {
             }
         }
         // A lamp that blinks when anything's sent.
-        Strokes.circle(graphics, x + FOB / 2.0F, y + 130, 2.4F, down != null && works(down) ? 0xFFFF5A48 : 0xFF5A1E18);
+        Strokes.circle(graphics, x + FOB / 2.0F, y + (sends ? 148 : 130), 2.4F, down != null && works(down) ? 0xFFFF5A48 : 0xFF5A1E18);
         Component make = Component.literal("REIKO");
-        graphics.drawString(font, make, (int) x + (FOB - font.width(make)) / 2, (int) y + 142, 0xFF8B929C, false);
+        graphics.drawString(font, make, (int) x + (FOB - font.width(make)) / 2, (int) y + (sends ? 156 : 142), 0xFF8B929C, false);
         // The ring it's on.
         Strokes.ring(graphics, x + FOB / 2.0F, y + HIGH - 9, 8, 2.2F, 0xFF9AA0A8);
+    }
+
+    /** One of the small ones; they're lit while it's on its way. */
+    private void small(GuiGraphics graphics, Press press, boolean there, float x, float y, int mouseX, int mouseY) {
+        float cx = x + press.x;
+        float cy = y + press.y + (down == press ? 1.0F : 0.0F);
+        boolean over = there && Mth.square(mouseX - cx) + Mth.square(mouseY - cy) < Mth.square(press.radius());
+        boolean sent = there && state.is(FobPayload.SENT);
+        Strokes.circle(graphics, cx, y + press.y + 1.2F, 8.6F, 0xFF101317);
+        Strokes.circle(graphics, cx, cy, 8.0F, sent ? press.color : there ? 0xFF4B525D : 0xFF31363E);
+        Strokes.circle(graphics, cx, cy + 0.3F, 7.1F, !there ? 0xFF2C3138 : over ? 0xFF454C57 : 0xFF393F48);
+        if (there) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(cx, cy, 0.0F);
+            if (press == Press.BACK) {
+                graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(180.0F));
+            }
+            press.icon.drawAt(graphics, 0.0F, 0.0F, press.icon == Icon.ARROW ? 7.5F : 10.5F, works(press) ? press.color : 0xFF6C737D);
+            graphics.pose().popPose();
+        }
     }
 
     /** Its little screen. */
@@ -254,7 +306,8 @@ public final class FobScreen extends Screen {
         boolean bad = state.is(FobPayload.ALARM) || state.is(FobPayload.STOLEN);
         lines.add(Component.translatable("gui.reikocars.fob." + (state.is(FobPayload.ALARM) ? "is_alarm" : state.is(FobPayload.STOLEN) ? "is_stolen"
                 : state.is(FobPayload.LOCKED) ? "is_locked" : "is_unlocked")));
-        lines.add(state.is(FobPayload.CUT) ? Component.translatable("gui.reikocars.fob.is_cut")
+        lines.add(state.is(FobPayload.SENT) ? Component.translatable(state.is(FobPayload.WAITS) ? "gui.reikocars.fob.is_waiting" : "gui.reikocars.fob.is_sent")
+                : state.is(FobPayload.CUT) ? Component.translatable("gui.reikocars.fob.is_cut")
                 : state.is(FobPayload.ALONE) ? Component.translatable("gui.reikocars.fob.is_alone", state.minutes())
                 : Component.translatable(state.is(FobPayload.DRIVEN) ? "gui.reikocars.fob.is_driven" : state.is(FobPayload.RUNNING) ? "gui.reikocars.fob.is_running" : "gui.reikocars.fob.is_off"));
         lines.add(Component.translatable("gui.reikocars.fob.fuel", state.fuel()));

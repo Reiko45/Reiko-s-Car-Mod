@@ -197,8 +197,26 @@ def flag(p):
     p.line((14, 8), (14, 57), wide=5).poly((16, 9), (54, 9), (45, 22), (54, 35), (16, 35))
 
 
+def wheel(p):
+    p.ring(32, 32, 26, 6).dot(32, 33, 8).line((9, 30), (55, 30), wide=6).line((32, 34), (32, 55), wide=7)
+
+
+def park(p):
+    p.frame(6, 6, 58, 58, 10, 5).box(22, 16, 29, 49, 1).ring(33, 26, 10.5, 6.5).box(16, 14, 22, 50, cut=True)
+
+
+def call_car(p):
+    """The car, and what calls it over."""
+    p.poly((17, 40), (22, 28), (42, 28), (47, 40)).box(12, 38, 52, 53, 4).box(14, 50, 22, 59, 2).box(42, 50, 50, 59, 2).poly((22, 38), (25, 31), (39, 31), (42, 38), cut=True)
+    p.dot(19, 45, 3, True).dot(45, 45, 3, True).arc(32, 27, 12, 215, 325, 4.5).arc(32, 27, 22, 215, 325, 4.5)
+
+
+def lane(p):
+    p.line((22, 8), (9, 56), wide=5).line((42, 8), (55, 56), wide=5).box(24, 34, 40, 50, 4).box(26, 28, 38, 38, 3)
+
+
 ICONS = [lock, unlock, power, bell, find, map_, phone, music, camera, shield, play, pause, next_, previous, shuffle, plus, minus, compass, pin, star, hang_up, trash, back,
-         car, arrow, record, talk, add_call, sound, disc, flag]
+         car, arrow, record, talk, add_call, sound, disc, flag, wheel, park, call_car, lane]
 
 TONES = {"k": (30, 32, 37), "K": (54, 57, 64), "d": (88, 93, 102), "a": (134, 140, 150), "h": (184, 190, 198), "w": (232, 236, 240),
          "b": (92, 58, 36), "B": (128, 84, 52), "n": (62, 38, 24), "y": (226, 178, 70)}
@@ -235,7 +253,7 @@ def flat(text):
 
 
 def atlas():
-    down = 4
+    down = 5
     out = Image.new("RGBA", (SIZE * ACROSS, SIZE * down), (255, 255, 255, 0))
     for i, make in enumerate(ICONS):
         pen = Pen()

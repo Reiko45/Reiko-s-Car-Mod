@@ -69,6 +69,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             com.reiko.cars.client.dash.DashClient.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);
             FlasherGlare.draw(car, look.lamps(), partialTick, poseStack, buffers, distance);
+            com.reiko.cars.client.assist.AssistGlare.draw(car, partialTick, poseStack, buffers, distance);
             poseStack.popPose();
         }
         poseStack.popPose();

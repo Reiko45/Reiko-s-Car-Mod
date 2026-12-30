@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:look_no_hands",
+  "display": {
+    "icon": {
+      "id": "reikocars:lane_warning"
+    },
+    "title": {
+      "translate": "advancements.reikocars.thats_what_blinkers_do.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.thats_what_blinkers_do.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "changed_lanes": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "changed_lanes"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "changed_lanes"
+    ]
+  ]
+}

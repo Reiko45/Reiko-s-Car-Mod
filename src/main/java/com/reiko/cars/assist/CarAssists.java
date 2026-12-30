@@ -1,12 +1,16 @@
 package com.reiko.cars.assist;
 
+import com.reiko.cars.advancement.CarAdvancements;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.network.AssistPayload;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -196,6 +200,42 @@ public final class CarAssists {
 
     public void serverTick() {
         errand.tick();
+    }
+
+    /** From whoever's driving it: something it's done for them. */
+    public void heard(ServerPlayer player, AssistPayload payload) {
+        switch (payload.event()) {
+            case AssistPayload.CRUISED -> {
+                if (cruise.kind() > 0) {
+                    CarAdvancements.reach(player, "cruised", payload.amount());
+                }
+            }
+            case AssistPayload.FOLLOWED -> {
+                if (cruise.kind() >= Cruise.RADAR) {
+                    CarAdvancements.reach(player, "followed", payload.amount());
+                }
+            }
+            case AssistPayload.KEPT_LANE -> {
+                if (lanes.kind() >= LaneKeeper.KEEPS) {
+                    CarAdvancements.reach(player, "kept_lane", payload.amount());
+                }
+            }
+            case AssistPayload.CHANGED_LANES -> {
+                if (lanes.kind() >= LaneKeeper.KEEPS) {
+                    CarAdvancements.award(player, "changed_lanes");
+                }
+            }
+            case AssistPayload.PARKED -> {
+                if (park.kind() > 0) {
+                    CarAdvancements.award(player, "parked");
+                    if (Math.round(payload.amount()) == Space.Kind.GAP.ordinal()) {
+                        CarAdvancements.award(player, "parked_in_gap");
+                    }
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     /** Whether the server lets cars drive themselves with nobody in them. */

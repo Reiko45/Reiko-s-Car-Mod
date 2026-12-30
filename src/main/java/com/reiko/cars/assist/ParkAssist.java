@@ -37,11 +37,13 @@ public final class ParkAssist {
     private Vec3 looking;
     @Nullable
     private Space into;
+    private Space.Kind kindIn = Space.Kind.LINES;
     @Nullable
     private Planner planner;
     @Nullable
     private Chauffeur chauffeur;
     private boolean handsOff;
+    private int hurried;
     private int tries;
     private int ticks;
 
@@ -104,6 +106,7 @@ public final class ParkAssist {
             }
             doing = Doing.LOOKING;
             ticks = 0;
+            hurried = 0;
             look();
             car.assists().note(Note.PARK_LOOKING);
         } else if (doing == Doing.LOOKING) {
@@ -111,15 +114,29 @@ public final class ParkAssist {
                 stop(spaces.isEmpty() ? Note.PARK_NONE : Note.PARK_OFF);
                 return;
             }
-            into = chosen();
-            doing = Doing.THINKING;
-            handsOff = false;
-            planner = null;
-            tries = 0;
-            car.assists().note(Note.PARK_STARTED);
+            take(chosen());
         } else {
             stop(Note.PARK_STOPPED);
         }
+    }
+
+    /** Into that one of the spaces it's found. */
+    public void take(Space space) {
+        if (doing != Doing.LOOKING) {
+            return;
+        }
+        into = space;
+        kindIn = space.kind();
+        doing = Doing.THINKING;
+        handsOff = false;
+        planner = null;
+        tries = 0;
+        car.assists().note(Note.PARK_STARTED);
+    }
+
+    /** What kind of space it went into last. */
+    public Space.Kind lastIn() {
+        return kindIn;
     }
 
     /** Never mind. */
@@ -169,7 +186,12 @@ public final class ParkAssist {
             if (ticks % 10 == 0) {
                 if (Math.abs(speed) > TOO_FAST) {
                     spaces = List.of();
+                    if (++hurried >= 4) {
+                        stop(Note.PARK_OFF); // they're off somewhere
+                        return;
+                    }
                 } else {
+                    hurried = 0;
                     look();
                 }
             }

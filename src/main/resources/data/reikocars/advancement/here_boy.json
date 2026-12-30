@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:summon_smart"
+    },
+    "title": {
+      "translate": "advancements.reikocars.here_boy.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.here_boy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "summoned": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "summoned"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "summoned"
+    ]
+  ]
+}
