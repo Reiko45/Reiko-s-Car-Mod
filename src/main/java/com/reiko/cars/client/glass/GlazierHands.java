@@ -159,7 +159,7 @@ public final class GlazierHands {
         cars.sort(Comparator.comparingDouble(car -> car.distanceToSqr(eye)));
         Glazing.Pane pane = PaneItem.pane(held);
         for (CustomCar car : cars) {
-            if (car.frame().stock != null || !PartPicker.through(car, car.frame(), eye, look, most)) {
+            if (!car.frame().stock.isEmpty() || !PartPicker.through(car, car.frame(), eye, look, most)) {
                 continue;
             }
             PartPicker.Spot stands = PartPicker.Spot.of(car);
@@ -170,6 +170,12 @@ public final class GlazierHands {
             Component no = Glazier.refusal(player, car, spot.slot());
             if (no == null && pane == null && spot.against() == Against.WINDOW && Glazier.glazing(car.build().get(spot.slot())).glass == null) {
                 no = Glazier.say("no.stays");
+            }
+            if (no == null && pane != null && spot.no() == null && spot.against() != Against.METAL) {
+                Glazing glazing = Glazier.glazing(car.build().get(spot.slot()));
+                if (spot.against() == Against.WINDOW ? pane.equals(glazing.glass) : spot.which() < glazing.cuts.size() && spot.cut().pane().equals(glazing.cuts.get(spot.which()).pane())) {
+                    no = Glazier.say("no.same");
+                }
             }
             return new Aim(car, car.layout(), spot, held, hand, pane == null, no != null ? no : spot.no() == null ? null : Glazier.say("no." + spot.no()));
         }
@@ -254,7 +260,8 @@ public final class GlazierHands {
         Component use = minecraft.options.keyUse.getTranslatedKeyMessage();
         HandTools.add(lines, minecraft.font, widest, at.car.build().part(spot.slot()).displayName(), 0xFFFFFFFF);
         Glazing glazing = Glazier.glazing(at.car.build().get(spot.slot()));
-        Glazing.Pane there = spot.against() == Against.CUT ? glazing.cuts.get(Math.min(spot.which(), glazing.cuts.size() - 1)).pane() : spot.against() == Against.WINDOW ? glazing.glass : null;
+        // (What's just been taken out is aimed at for a moment yet.)
+        Glazing.Pane there = spot.against() == Against.WINDOW ? glazing.glass : spot.against() == Against.CUT && spot.which() < glazing.cuts.size() ? glazing.cuts.get(spot.which()).pane() : null;
         if (spot.against() != Against.METAL) {
             HandTools.add(lines, minecraft.font, widest, there == null ? Glazier.say("there_own") : Glazier.say("there", there.design().displayName()), GRAY);
         }

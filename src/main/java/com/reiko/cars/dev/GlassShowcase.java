@@ -48,6 +48,11 @@ final class GlassShowcase {
             t = switch (one) {
                 case "wall" -> wall(t);
                 case "windows" -> windows(t);
+                case "hands" -> hands(t);
+                case "open" -> open(t);
+                case "benches" -> benches(t);
+                case "lampbench" -> lampBench(t);
+                case "glassbench" -> glassBench(t);
                 default -> lamps(t);
             };
         }
@@ -55,6 +60,11 @@ final class GlassShowcase {
     }
 
     private static void snap(int time, String name) {
+        at(time - 4, mc -> {
+            if (mc.screen != null) {
+                DevShowcase.hover(mc, 1.0, 1.0);
+            }
+        });
         at(time - 1, mc -> {
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(false);
@@ -212,5 +222,238 @@ final class GlassShowcase {
             now += 30;
         }
         return now;
+    }
+
+    // ---- the two benches ----
+
+    private static final BlockPos LAMP_BENCH = new BlockPos(0, -60, 20);
+    private static final BlockPos GLASS_BENCH = new BlockPos(3, -60, 20);
+
+    private static void put(net.minecraft.server.level.ServerPlayer player, BlockPos pos, com.reiko.cars.glass.GlassShopBlock block, boolean lit) {
+        player.serverLevel().setBlock(pos, block.defaultBlockState().setValue(com.reiko.cars.glass.GlassShopBlock.FACING, Direction.SOUTH).setValue(com.reiko.cars.glass.GlassShopBlock.LIT, lit), 3);
+    }
+
+    private static int benches(int t) {
+        at(t, mc -> server(mc, player -> {
+            put(player, LAMP_BENCH, com.reiko.cars.registry.ModBlocks.LAMP_BENCH.get(), false);
+            put(player, LAMP_BENCH.east(), com.reiko.cars.registry.ModBlocks.LAMP_BENCH.get(), true);
+            put(player, GLASS_BENCH, com.reiko.cars.registry.ModBlocks.GLASS_BENCH.get(), false);
+            put(player, GLASS_BENCH.east(), com.reiko.cars.registry.ModBlocks.GLASS_BENCH.get(), true);
+        }));
+        at(t + 2, mc -> aim(mc, 1.0, -59.0, 21.0, 0.3, 0.9, 1.7));
+        snap(t + 16, "bench_lamps");
+        at(t + 17, mc -> aim(mc, 4.0, -59.0, 21.0, 0.3, 0.9, 1.7));
+        snap(t + 28, "bench_glass");
+        return t + 30;
+    }
+
+    private static void open(int time, BlockPos pos, boolean lamps) {
+        at(time, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> put(player, pos, lamps ? com.reiko.cars.registry.ModBlocks.LAMP_BENCH.get() : com.reiko.cars.registry.ModBlocks.GLASS_BENCH.get(), false));
+        });
+        at(time + 2, mc -> aim(mc, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.6, 0.3, 0.7, 1.8));
+        at(time + 6, mc -> server(mc, player -> player.serverLevel().getBlockState(pos).useWithoutItem(player.serverLevel(), player,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.SOUTH, pos, false))));
+    }
+
+    /** Has somebody's hand go round after the ring, none too steadily, with pictures halfway and at the end. */
+    private static int work(int t, String name) {
+        at(t, mc -> ((com.reiko.cars.client.glass.GlassScreen<?>) mc.screen).start());
+        boolean[] taken = new boolean[1];
+        for (int i = 2; i < 330; i++) {
+            int step = i;
+            at(t + i, mc -> {
+                if (mc.screen instanceof com.reiko.cars.client.glass.GlassScreen<?> screen && screen.tracing() != null && !screen.tracing().isOver()) {
+                    float[] to = screen.tracing().target(0.0F);
+                    int done = screen.tracing().done();
+                    float off = done > 60 && done < 74 ? 0.09F : 0.012F * (float) Math.sin(step * 0.4);
+                    screen.hand(to[0] + off, to[1] - off * 0.6F, step > 12 && (done < 30 || done > 36));
+                    if (done == 100 && !taken[0]) {
+                        taken[0] = true;
+                        shot(mc, "glass_" + name + "_working");
+                    }
+                }
+            });
+        }
+        snap(t + 345, name + "_done");
+        return t + 348;
+    }
+
+    private static com.reiko.cars.client.glass.LampScreen lamp(Minecraft mc) {
+        return (com.reiko.cars.client.glass.LampScreen) mc.screen;
+    }
+
+    private static com.reiko.cars.client.glass.PaneScreen pane(Minecraft mc) {
+        return (com.reiko.cars.client.glass.PaneScreen) mc.screen;
+    }
+
+    private static int lampBench(int t) {
+        open(t, LAMP_BENCH, true);
+        snap(t + 18, "lampbench_1shape");
+        at(t + 19, mc -> {
+            lamp(mc).take(LampPreset.EVIL_EYES.design);
+            lamp(mc).show(1);
+        });
+        snap(t + 28, "lampbench_2lamps");
+        at(t + 29, mc -> {
+            lamp(mc).take(LampPreset.EVIL_EYES.design.forOtherEnd());
+            lamp(mc).show(0);
+        });
+        snap(t + 38, "lampbench_3match");
+        at(t + 39, mc -> {
+            lamp(mc).take(LampPreset.LIGHT_BLADE.design);
+            lamp(mc).show(1);
+        });
+        snap(t + 48, "lampbench_4rear");
+        at(t + 49, mc -> {
+            lamp(mc).show(2);
+            lamp(mc).tryOut(false, true, true, false);
+        });
+        snap(t + 90, "lampbench_5show");
+        at(t + 91, mc -> {
+            LampPreset preset = LampPreset.SLASHES;
+            com.reiko.cars.glass.LampDesign.Draft draft = preset.design.draft();
+            draft.startup = com.reiko.cars.glass.LampDesign.Startup.OWN_ORDER;
+            lamp(mc).take(draft.done());
+            lamp(mc).show(2);
+            lamp(mc).tryOut(false, false, false, false);
+        });
+        snap(t + 114, "lampbench_6front");
+        at(t + 115, mc -> DevShowcase.hover(mc, mc.screen.width / 2.0 - 120.0, mc.screen.height / 2.0 - 25.0));
+        at(t + 118, mc -> shot(mc, "glass_lampbench_7order"));
+        at(t + 119, mc -> lamp(mc).take(LampPreset.HALOS.design));
+        int now = work(t + 122, "lampbench_8");
+        at(now, mc -> mc.player.closeContainer());
+        return now + 4;
+    }
+
+    private static int glassBench(int t) {
+        open(t, GLASS_BENCH, false);
+        snap(t + 18, "glassbench_1shape");
+        at(t + 19, mc -> {
+            pane(mc).take(com.reiko.cars.glass.PanePreset.OIL_SLICK.design);
+            pane(mc).show(1);
+        });
+        snap(t + 26, "glassbench_2glass");
+        at(t + 27, mc -> {
+            pane(mc).take(com.reiko.cars.glass.PanePreset.ROSE.design);
+            pane(mc).show(2);
+        });
+        snap(t + 34, "glassbench_3etching");
+        at(t + 35, mc -> {
+            pane(mc).take(com.reiko.cars.glass.PanePreset.FIN.design);
+            pane(mc).stamp(12, 2, 3);
+            DevShowcase.hover(mc, mc.screen.width / 2.0 - 90.0, mc.screen.height / 2.0 - 15.0);
+        });
+        at(t + 40, mc -> shot(mc, "glass_glassbench_4stamp"));
+        at(t + 41, mc -> {
+            pane(mc).take(com.reiko.cars.glass.PanePreset.SWEETHEART.design);
+            pane(mc).show(0);
+        });
+        int now = work(t + 44, "glassbench_5");
+        at(now, mc -> mc.player.closeContainer());
+        return now + 4;
+    }
+
+    // ---- by hand ----
+
+    private static void hold(int time, net.minecraft.world.item.ItemStack stack) {
+        at(time, mc -> server(mc, player -> player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy())));
+    }
+
+    private static void use(int from, int to) {
+        at(from, mc -> {
+            mc.options.keyUse.setDown(true);
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        });
+        at(to, mc -> mc.options.keyUse.setDown(false));
+    }
+
+    private static net.minecraft.world.item.ItemStack stack(com.reiko.cars.glass.PanePreset preset) {
+        return com.reiko.cars.glass.PaneItem.stack(preset.design, new com.reiko.cars.custom.Craft(com.reiko.cars.custom.Workmanship.PRECISION, "Dev", ""));
+    }
+
+    /** A pane held up to a car, cut into it, swapped for the glass of a window, and taken out again. */
+    private static int hands(int t) {
+        DevShowcase.showHand = true;
+        CarType type = CarType.MIDSIZE_FRAME;
+        com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(type);
+        double z = 60.0 - (frame.cowl + 9.0) / 16.0;
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            server(mc, player -> {
+                custom(player.serverLevel(), type, Examples.of(type), 30.0, 60.0, 0.0F);
+            });
+        });
+        hold(t + 1, stack(com.reiko.cars.glass.PanePreset.SWEETHEART));
+        at(t + 4, mc -> aim(mc, 30.0 - type.width * 0.5, -59.3, z, -1.7, 0.9, 0.25));
+        snap(t + 20, "hands_1held");
+        use(t + 22, t + 70);
+        at(t + 42, mc -> shot(mc, "glass_hands_2cutting"));
+        snap(t + 76, "hands_3cut");
+        hold(t + 77, stack(com.reiko.cars.glass.PanePreset.OIL_SLICK));
+        at(t + 78, mc -> aim(mc, 30.0 - type.width * 0.5, -60.0 + (frame.belt + 5.5) / 16.0, z, -1.7, 0.4, 0.25));
+        snap(t + 92, "hands_4window");
+        use(t + 94, t + 116);
+        snap(t + 122, "hands_5swapped");
+        hold(t + 123, new net.minecraft.world.item.ItemStack(com.reiko.cars.registry.ModItems.SUCTION_CUPS.get()));
+        at(t + 124, mc -> aim(mc, 30.0 - type.width * 0.5, -59.3, z, -1.7, 0.9, 0.25));
+        snap(t + 138, "hands_6cups");
+        use(t + 140, t + 162);
+        snap(t + 170, "hands_7out");
+        hold(t + 171, stack(com.reiko.cars.glass.PanePreset.SUNROOF));
+        at(t + 172, mc -> aim(mc, 30.0, -60.0 + type.height, 60.2, -0.5, 1.1, 0.8));
+        snap(t + 186, "hands_8roof");
+        at(t + 188, mc -> aim(mc, 30.0 - type.width * 0.5, -59.75, z - 1.6, -1.7, 0.9, 0.25));
+        snap(t + 200, "hands_9no");
+        at(t + 202, mc -> {
+            DevShowcase.showHand = false;
+            mc.options.hideGui = true;
+        });
+        return t + 206;
+    }
+
+    /** Sunroofs tipped open, glass in cars that have been chopped and stretched, and panes in frames on a wall. */
+    private static int open(int t) {
+        CarType[] types = {CarType.MIDSIZE_FRAME, CarType.SPORT_FRAME, CarType.CRUISER_FRAME, CarType.MIDSIZE_FRAME};
+        List<CustomCar> cars = new ArrayList<>();
+        at(t, mc -> server(mc, player -> {
+            for (int i = 0; i < types.length; i++) {
+                Build build = Examples.of(types[i]).without(PartSlot.ROOF_EXTRA);
+                build = build.with(PartSlot.ROOF, Fitted.tight(CustomParts.get("roof_hard")).withColor(build.get(PartSlot.HOOD).color()));
+                if (i >= 2) {
+                    build = build.withWork(new com.reiko.cars.custom.Metalwork(new com.reiko.cars.custom.Metalwork.Form(3, 3, i == 2 ? 0 : 12, com.reiko.cars.custom.Metalwork.Half.WHOLE, null), 0L, 0L));
+                }
+                com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(types[i]).shaped(build.work());
+                double roof = (frame.bulkhead + frame.cowl) / 2.0 + 4.0;
+                double door = frame.cowl + 9.0;
+                build = glazed(types[i], build, Put.top(com.reiko.cars.glass.PanePreset.SUNROOF, 0.0, roof), Put.right(com.reiko.cars.glass.PanePreset.PORTHOLE, 10.0, door),
+                        Put.right(com.reiko.cars.glass.PanePreset.OIL_SLICK, frame.belt + 3.0, door));
+                cars.add(custom(player.serverLevel(), types[i], build, 30.0 + i * 9.0, 80.0, 0.0F));
+            }
+            ServerLevel level = player.serverLevel();
+            for (com.reiko.cars.glass.PanePreset preset : com.reiko.cars.glass.PanePreset.values()) {
+                int i = preset.ordinal();
+                BlockPos back = new BlockPos(110 + i % 7, -60 + i / 7, 80);
+                level.setBlock(back, Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+                ItemFrame hung = new ItemFrame(level, back.south(), Direction.SOUTH);
+                hung.setItem(stack(preset), false);
+                hung.setInvisible(true);
+                level.addFreshEntity(hung);
+            }
+        }));
+        at(t + 4, mc -> server(mc, player -> cars.forEach(car -> car.openings().show(com.reiko.cars.custom.Leaf.Opens.TOP, true))));
+        int now = t + 30;
+        for (int i = 0; i < types.length; i++) {
+            double x = 30.0 + i * 9.0;
+            CarType type = types[i];
+            at(now, mc -> aim(mc, x, -60.0 + type.height * 0.8, 80.2, -1.9, 0.9, 1.6));
+            snap(now + 12, "open_" + i);
+            now += 14;
+        }
+        at(now, mc -> aim(mc, 113.5, -59.0, 81.0, 0.0, 0.0, 3.0));
+        snap(now + 14, "open_wall");
+        return now + 16;
     }
 }

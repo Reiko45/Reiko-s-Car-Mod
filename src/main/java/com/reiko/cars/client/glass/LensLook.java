@@ -12,12 +12,13 @@ import org.jetbrains.annotations.Nullable;
 
 /** A lens laid flat, for the Lamp Bench's screen: what of each lamp's square is inside its edge. */
 final class LensLook {
+    /** {@code whole}: whether there's a lamp in it, which there is if its middle's inside; {@code cut}: whether some of it isn't. */
+    private record Cell(int x, int y, List<float[][]> pieces, boolean whole, boolean cut) {
+    }
+
     /** What each kind of lamp's shown as on a plan, in front and behind: its color, and what's in the middle of it. */
     private static final int[][] FRONT = {{0x23262C, 0x23262C}, {0xFFE49A, 0xFFFFFF}, {0x3F78B8, 0x8CC4FF}, {0xC87408, 0xFFB030}, {0x3F78B8, 0xFFB030}, {0, 0}, {0, 0}, {0, 0}, {0x5A3A10, 0x23262C}};
     private static final int[][] REAR = {{0x23262C, 0x23262C}, {0, 0}, {0x7A1414, 0xA82020}, {0xC87408, 0xFFB030}, {0x7A1414, 0xFFB030}, {0xD81414, 0xFF6A58}, {0x7A1414, 0xFF6A58}, {0xB8C4D0, 0xFFFFFF}, {0x7A1414, 0x23262C}};
-
-    private record Cell(int x, int y, List<float[][]> pieces, boolean whole) {
-    }
 
     private Outline outline;
     private int cols;
@@ -39,7 +40,8 @@ final class LensLook {
                 List<List<float[]>> in = new ArrayList<>();
                 shears.cut(List.of(new float[] {x0, y0}, new float[] {x1, y0}, new float[] {x1, y1}, new float[] {x0, y1}), in, null);
                 if (!in.isEmpty()) {
-                    cells.add(new Cell(i % cols, i / cols, in.stream().map(piece -> piece.toArray(float[][]::new)).toList(), outline.holds(x0 + 0.5F / cols, y0 + 0.5F / rows)));
+                    cells.add(new Cell(i % cols, i / cols, in.stream().map(piece -> piece.toArray(float[][]::new)).toList(), outline.holds(x0 + 0.5F / cols, y0 + 0.5F / rows),
+                            !(outline.holds(x0, y0) && outline.holds(x1, y0) && outline.holds(x1, y1) && outline.holds(x0, y1))));
                 }
             }
         }
@@ -86,8 +88,12 @@ final class LensLook {
         }
         for (Cell cell : cells(design)) {
             if (cell.whole && design.cells.kind(cell.x, cell.y) != LampCells.Kind.NONE) {
-                int tag = design.tag(cell.x, cell.y, 0, design.rear);
-                square(graphics, room, cell, LampClock.color(design, tag, now), 0.04F);
+                int color = LampClock.color(design, design.tag(cell.x, cell.y, 0, design.rear), now);
+                if (cell.cut) {
+                    cell.pieces.forEach(piece -> GlassScreen.piece(graphics, piece, room, color));
+                } else {
+                    square(graphics, room, cell, color, 0.04F);
+                }
             }
         }
         GlassScreen.line(graphics, design.outline.line(), room, 0xFF000000 | bezel(design, paint), design.bezel == LampDesign.Bezel.NONE ? 1.0F : Math.max(2.0F, room[3] / 30.0F));

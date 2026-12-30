@@ -161,7 +161,7 @@ public final class Tracing {
     public int score() {
         float share = good / takes;
         // (Nobody's hand is that steady: nearly all of it right is as good as it gets.)
-        return Math.clamp(Math.round((share - 0.08F) / 0.86F * 100.0F), 0, 100);
+        return Math.clamp(Math.round((share - 0.15F) / 0.82F * 100.0F), 0, 100);
     }
 
     /** What to say about it: the last bit of a translation key. */

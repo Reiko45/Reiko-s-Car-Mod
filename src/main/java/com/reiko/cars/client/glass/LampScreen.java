@@ -125,7 +125,7 @@ public final class LampScreen extends GlassScreen<LampDesign> {
                     edit(d -> d.speed += by);
                     replay();
                 }));
-                out.add(row("goodbye", () -> yes(design.goodbye), by -> {
+                out.add(row("goodbye", () -> say(design.goodbye ? "backward" : "at_once"), by -> {
                     edit(d -> d.goodbye = !d.goodbye);
                     replay();
                 }));
@@ -162,7 +162,6 @@ public final class LampScreen extends GlassScreen<LampDesign> {
 
     private void otherEnd() {
         change(design.forOtherEnd());
-        kind = design.rear ? LampCells.Kind.TAIL_BRAKE : LampCells.Kind.BEAM;
         braked = -1;
         reverse = false;
         refresh();
@@ -217,6 +216,9 @@ public final class LampScreen extends GlassScreen<LampDesign> {
     @Override
     protected void refresh() {
         super.refresh();
+        if (kind != null && !kind.goes(design.rear)) {
+            kind = design.rear ? LampCells.Kind.TAIL_BRAKE : LampCells.Kind.BEAM;
+        }
         if (back != null) {
             draw.active = filling;
             fill.active = !filling;
@@ -440,10 +442,10 @@ public final class LampScreen extends GlassScreen<LampDesign> {
             PartSlot slot = settled.rear ? PartSlot.TAILLIGHTS : PartSlot.HEADLIGHTS;
             Build build = car().with(slot, Fitted.tight(part).withColor(PAINT));
             float turn = 14.0F * Mth.sin((ticks + partialTick) * 0.03F);
-            PartPreview.lit(state(partialTick), () -> PartPreview.draw(graphics, CarType.SPORT_FRAME, build, PAINT, Livery.PLAIN, cx, cy + height * 0.12F, Math.min(width, height * 1.9F),
-                    (settled.rear ? 205.0F : 25.0F) + turn));
+            PartPreview.lit(state(partialTick), () -> PartPreview.draw(graphics, CarType.SPORT_FRAME, build, PAINT, Livery.PLAIN, cx, cy, Math.min(width * 0.95F, height * 1.4F),
+                    (settled.rear ? 25.0F : 205.0F) + turn));
         } else {
-            PartPreview.lit(LampState.ON, () -> PartPreview.drawAcross(graphics, part, PAINT, cx, cy, width - 12.0F, height - 6.0F, settled.rear ? 180.0F : 0.0F));
+            PartPreview.lit(LampState.ON, () -> PartPreview.drawAcross(graphics, part, PAINT, cx, cy, width - 12.0F, height - 6.0F, settled.rear ? 0.0F : 180.0F));
         }
     }
 

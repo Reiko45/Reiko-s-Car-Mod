@@ -82,7 +82,7 @@ public final class Glazier {
         PartSlot slot = payload.partSlot();
         Fitted fitted = car.build().get(slot);
         ItemStack held = player.getItemInHand(payload.hand());
-        if (car.isRemoved() || fitted == null || car.frame().stock != null || !Glazing.takes(fitted.part()) || !PaneItem.isForWindows(held)
+        if (car.isRemoved() || fitted == null || !car.frame().stock.isEmpty() || !Glazing.takes(fitted.part()) || !PaneItem.isForWindows(held)
                 || player.getEyePosition().distanceTo(car.getBoundingBox().getCenter()) > MOST) {
             return;
         }

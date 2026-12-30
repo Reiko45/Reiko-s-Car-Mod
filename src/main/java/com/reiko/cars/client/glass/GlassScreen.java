@@ -370,6 +370,10 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
     protected void containerTick() {
         super.containerTick();
         ticks++;
+        if (telling != 0L && !isTelling()) {
+            telling = 0L;
+            clearFeedback();
+        }
         if (phase == Phase.MAKING) {
             make();
         } else if (phase == Phase.WAITING) {
@@ -540,6 +544,19 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
             }
         }
         return best;
+    }
+
+    /** Till when there's something being said where the hint goes. */
+    private long telling;
+
+    @Override
+    public void showFeedback(Component text, boolean good) {
+        super.showFeedback(text, good);
+        telling = net.minecraft.Util.getMillis() + 5000L;
+    }
+
+    private boolean isTelling() {
+        return net.minecraft.Util.getMillis() < telling;
     }
 
     private int rowAt(double mouseX, double mouseY) {
@@ -740,8 +757,6 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
         }
         if (!outline.isValid()) {
             caption(graphics, say("bad_shape"), leftPos + BOARD_X, leftPos + BOARD_X + BOARD_WIDTH, topPos + BOARD_Y + BOARD_HEIGHT, RED);
-        } else if (undo.isEmpty()) {
-            caption(graphics, say("shape.hint"), leftPos + BOARD_X, leftPos + BOARD_X + BOARD_WIDTH, topPos + BOARD_Y + BOARD_HEIGHT, PALE);
         }
     }
 
@@ -759,6 +774,12 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
         Component name = fit(Component.literal(design.displayName().getString()), WIDTH - 24 - font.width(title));
         graphics.drawString(font, name, WIDTH - 8 - font.width(name), titleLabelY, DIM, false);
         if (phase == Phase.DRAWING) {
+            if (tab == 0) {
+                List<FormattedCharSequence> lines = font.split(say("shape.hint"), BOARD_WIDTH);
+                for (int i = 0; i < Math.min(2, lines.size()) && !isTelling(); i++) {
+                    graphics.drawString(font, lines.get(i), BOARD_X, CHIPS_Y - 1 + i * 9, DIM, false);
+                }
+            }
             drawFeedback(graphics, BOARD_X, CHIPS_Y + 1, LABEL_COLOR);
         }
     }
@@ -851,6 +872,19 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
         float tall = Math.min(1.0F, 1.0F / design.aspect()) * bench[2];
         drawGlass(graphics, bench[0] - wide / 2.0F, bench[1] - tall / 2.0F, wide, tall, partialTick);
         boolean lamps = menu.shop == GlassShop.LAMPS;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 250.0F); // (in front of the glass)
+        drawTrace(graphics, partialTick, bench, lamps);
+        graphics.pose().popPose();
+        if (phase == Phase.MAKING) {
+            String now = !tracing.isUsed() ? "start" : !holding ? "hold" : tracing.done() > 0 && tracing.mark(tracing.done() - 1) < 0.35F ? "off" : "good";
+            caption(graphics, say("say." + menu.shop.getSerializedName() + "." + now), x0, x1, y1, now.equals("good") || now.equals("start") ? PALE : AMBER);
+            int done = Math.round((x1 - x0) * (float) tracing.done() / tracing.takes());
+            graphics.fill(x0, y1 - 2, x0 + done, y1, GREEN);
+        }
+    }
+
+    private void drawTrace(GuiGraphics graphics, float partialTick, float[] bench, boolean lamps) {
         float[][] line = tracing.line();
         for (int i = 0; i + 1 < line.length; i++) {
             Ink.line(graphics, bench[0] + line[i][0] * bench[2], bench[1] + line[i][1] * bench[2], bench[0] + line[i + 1][0] * bench[2], bench[1] + line[i + 1][1] * bench[2], 2.0F, 0x80FFFFFF);
@@ -898,10 +932,6 @@ public abstract class GlassScreen<D extends GlassDesign> extends ShopScreenBase<
                 }
             }
         }
-        String now = !tracing.isUsed() ? "start" : !holding ? "hold" : tracing.done() > 0 && tracing.mark(tracing.done() - 1) < 0.35F ? "off" : "good";
-        caption(graphics, say("say." + menu.shop.getSerializedName() + "." + now), x0, x1, y1, now.equals("good") || now.equals("start") ? PALE : AMBER);
-        int done = Math.round((x1 - x0) * (float) tracing.done() / tracing.takes());
-        graphics.fill(x0, y1 - 2, x0 + done, y1, GREEN);
     }
 
     /** A line or two of help along the bottom of the view. */
