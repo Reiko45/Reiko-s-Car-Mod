@@ -426,15 +426,15 @@ public final class Examples {
                         + "front_shark grille_mesh lights_swept bumper_front_attack hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback taillights_bar bumper_rear_attack "
                         + "skirts_sport spoiler_gt mirror_race rim_forged#2A2C31 tire_slick seat_race cage_full wheel_sport dash_race shifter_gated bias_pedals",
                 BrakeDesign.Preset.TRACK_DAY.design.withName("LATE").withHat(DyeColor.BLACK), 0xE8C02A, BrakeDesign.Preset.TRACK_DAY.design.withName("LATE").withHat(DyeColor.BLACK).withSize(2).withCaliper(BrakeDesign.Caliper.FOUR), 0xE8C02A);
-        braked("downhill_run", CarType.COMPACT_FRAME, 0x2F6FB0, "engine_i4 turbo_single intake_cold_air radiator_large exhaust_dual transmission_manual6 suspension_multilink drive_front front_wedge grille_mesh lights_slant "
+        braked("downhill_run", CarType.COMPACT_FRAME, 0x2F6FB0, "engine_i4 turbo_single intake_cold_air radiator_large exhaust_dual transmission_manual6 suspension_multilink springs_sport shocks_gas drive_front front_wedge grille_mesh lights_slant "
                         + "bumper_front_sport hood_scoop fenders_flared door_sculpted windshield_visor roof_hard rear_wagon taillights_smoked bumper_rear_sport skirts_sport spoiler_lip mirror_door "
                         + "rim_five_spoke#E9E4D4 tire_sport seat_sport wheel_sport dash_digital bias_knob",
                 BrakeDesign.Preset.MOUNTAIN.design.withFace(BrakeDesign.Face.BOTH).withVents(BrakeDesign.Vents.CURVED).withName("DOWNHILL").withLetters(DyeColor.WHITE), 0xF07A1E,
                 BrakeDesign.Preset.MOUNTAIN.design.withSize(1), 0xF07A1E);
         braked("show_stopper", CarType.CRUISER_FRAME, 0x3A1048, "engine_big_v8 intake_carburetors pump_high_flow radiator_large exhaust_dual transmission_manual5 suspension_lowered front_retro grille_bars lights_quad "
                         + "bumper_front_chrome hood_scoop fenders_wide door_plain windshield_tinted roof_hard rear_fastback taillights_tall bumper_rear_chrome skirts_plain mirror_chrome "
-                        + "rim_mesh#D7B25A tire_sport seat_leather wheel_wood dash_wood bias_antilock",
-                BrakeDesign.Preset.CERAMICS.design.withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0, BrakeDesign.Preset.CERAMICS.design.withSize(3).withCaliper(BrakeDesign.Caliper.SIX).withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0);
+                        + "rim_five_spoke#D7B25A tire_sport seat_leather wheel_wood dash_wood bias_antilock",
+                BrakeDesign.Preset.CERAMICS.design.withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0, BrakeDesign.Preset.CERAMICS.design.withSize(2).withCaliper(BrakeDesign.Caliper.FOUR).withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0);
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");

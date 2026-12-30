@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Stopping {
     /** How much of its weight goes forward, stopping as hard as a dry road lets it, as a share of all of it. */
-    private static final double DIVES = 0.12;
+    private static final double DIVES = 0.08;
     /** What the best balance there is gets out of the same brakes, and the least there is left of them with the worst. */
     public static final double BEST = 1.08;
     private static final double LEAST = 0.7;
@@ -84,14 +84,14 @@ public final class Stopping {
         return build.part(PartSlot.BRAKE_BALANCE);
     }
 
-    /** How much of the weight's on the front wheels: from where each part is between the two axles, with the frame itself, and whoever's in it, in the middle. */
+    /** How much of the weight's on the front wheels: from where each part is between the two axles, with the frame itself, and whoever's in it, a little behind the middle. */
     private static double heavyAhead(FrameKind frame, Build build) {
         double apart = frame.rearAxle - frame.frontAxle;
         if (Math.abs(apart) < 1.0) {
             return 0.5;
         }
         double all = frame.mass + 80.0;
-        double ahead = all * 0.5;
+        double ahead = all * 0.45;
         for (PartSlot slot : build.slots()) {
             Fitted fitted = build.get(slot);
             List<FrameKind.Place> places = frame.places(slot.id());

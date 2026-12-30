@@ -978,7 +978,7 @@ public final class BrakeScreen extends ShopScreenBase<BrakeMenu> {
     private void drawResult(GuiGraphics graphics) {
         int score = menu.result();
         boolean trued = count == BrakeMenu.TRUE_UP;
-        Component how = say("verdict." + verdict);
+        Component how = say("verdict." + (trued && verdict.equals("good") ? "flat" : verdict));
         Component head = Component.translatable("gui.reikocars.machine.score", score);
         Component then = say(trued ? score >= BrakeMenu.FLAT ? "then.flat" : "then.half" : "then");
         int half = 124;

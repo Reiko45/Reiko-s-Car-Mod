@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class BrakeGauges {
     private static final int ROW = 11;
-    private static final int WIDTH = 124;
+    private static final int WIDTH = 138;
     private static final int TALL = 104;
     private static final int GRAY = 0xFFA8B0BA;
     private static final int PALE = 0xFFE8EDF2;
@@ -153,7 +153,7 @@ public final class BrakeGauges {
             int left = i % 2 == 0 ? cx - 26 - font.width(heat) : cx + 26;
             graphics.drawString(font, heat, left, row, bad > 0 ? bad > 1 ? flash ? BAD : WARNS : WARNS : GRAY, false);
             if (disc.warp() > 0) {
-                Component warp = Component.translatable("hud.reikocars.brakes.warp", Warp.runout(disc.warp()));
+                Component warp = Component.translatable("hud.reikocars.brakes.warp", String.format(java.util.Locale.ROOT, "%.2f", Warp.runout(disc.warp()) / 100.0F));
                 graphics.pose().pushPose();
                 graphics.pose().translate(i % 2 == 0 ? cx - 26 : cx + 26, row + 9, 0.0F);
                 graphics.pose().scale(0.5F, 0.5F, 1.0F);

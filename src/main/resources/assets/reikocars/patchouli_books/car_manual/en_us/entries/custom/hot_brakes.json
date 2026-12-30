@@ -1,0 +1,36 @@
+{
+  "name": "Hot Brakes",
+  "icon": "reikocars:bias_knob",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every stop makes $(l)brakes of your own$() hotter. They glow, then smoke and $(l)fade$(): you stop less and less. Drive on, and they cool.$(br2)Keep going and the disc $(l)warps$(). The pedal shakes. Cold water on a red hot iron disc does it too. Hold the brake at a $(item)Brake Bench$() to turn it flat again."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/hot_brakes.png"
+      ],
+      "border": true,
+      "text": "With the wheel off, it's easy to see."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At the wheel, press $(k:key.reikocars.brakes) to see all four discs and the $(l)balance$(): how much of the stopping is done at the front.$(br2)A car leans on its front wheels when it stops, so those should do most. $(li)Too much, and they $(l)lock$(): it won't turn$(li)Too little, and the back ones do: its $(l)tail comes round$()"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/brake_panel.png"
+      ],
+      "border": true,
+      "text": "Too much at the back, and much too hot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Bigger brakes at one end shift the balance. To set it exactly, fit one of these, hold $(k:key.reikocars.brakes) and scroll till it's in the green:$(li)$(item)Proportioning Valve$(): only standing still$(li)$(item)Brake Balance Knob$(): as you drive$(li)$(item)Twin-Cylinder Pedal Box$(): further, as you drive$(li)$(item)Anti-Lock Brakes$(): a little, but no wheel ever locks"
+    }
+  ]
+}

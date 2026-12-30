@@ -150,7 +150,7 @@ public final class CarBrakes {
 
     /** On the server, going {@code pace} blocks a tick. */
     public void serverTick(double pace) {
-        if (car.getControllingPassenger() instanceof Player) {
+        if (!car.isControlledByLocalInstance()) {
             for (int i = 0; i < 4; i++) {
                 heat[i] = unpacked(told, i);
             }
@@ -293,7 +293,7 @@ public final class CarBrakes {
     /** Sets it {@code to} so many steps, for {@code player} at the wheel. */
     public void set(ServerPlayer player, int to) {
         Fitted control = control();
-        if (control == null || !canSet(car.displaySpeed()) || control.withSetting(to).setting() == control.setting()) {
+        if (control == null || !canSet(car.pace()) || control.withSetting(to).setting() == control.setting()) {
             return;
         }
         car.setBuild(car.build().with(PartSlot.BRAKE_BALANCE, control.withSetting(to)));

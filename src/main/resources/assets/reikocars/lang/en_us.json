@@ -10334,7 +10334,7 @@
   "hud.reikocars.brakes.front_locked": "FRONT LOCK",
   "hud.reikocars.brakes.back_locked": "REAR LOCK",
   "hud.reikocars.brakes.balance": "Front %s%%, rear %s%%",
-  "hud.reikocars.brakes.warp": "warped %s",
+  "hud.reikocars.brakes.warp": "warped %s mm",
   "hud.reikocars.brakes.key": "%s: brake heat and balance",
   "hud.reikocars.brakes.fading": "Brakes are fading: let them cool",
   "hud.reikocars.brakes.warping": "Brakes are too hot: discs are warping",
@@ -10458,5 +10458,7 @@
   "advancements.reikocars.flat_as_a_pancake.title": "Flat as a Pancake",
   "advancements.reikocars.flat_as_a_pancake.description": "Turn a warped disc flat again at a Brake Bench",
   "advancements.reikocars.fair_share.title": "Fair Share",
-  "advancements.reikocars.fair_share.description": "Set the balance between front and rear brakes just right, on a car with two of your own"
+  "advancements.reikocars.fair_share.description": "Set the balance between front and rear brakes just right, on a car with two of your own",
+  "part_slot.reikocars.brake_balance": "Brake Balance",
+  "gui.reikocars.brakes.verdict.flat": "A clean cut, all the way across."
 }

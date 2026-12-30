@@ -257,6 +257,10 @@ CROPS = {
     'water_beads': ('care_beads_close', 250, 80, 600, 430),
     'own_lights': ('glass_hero_burners', 262, 75, 562, 375),  # -Pshowcase=glass:hero,lampbench,glassbench,hands
     'lamp_bench': ('glass_lampbench_2lamps', 64, 48, 436, 302),
+    'own_brakes': ('brakes_wall', 205, 68, 660, 270),  # -Pshowcase=brakes:wall,make,glow,drive -PwindowSize=854x480
+    'brake_bench': ('brakes_make_1', 64, 48, 436, 302),
+    'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
+    'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
     'own_glass': ('glass_hero_wagon', 285, 70, 685, 450),
     'glass_bench': ('glass_glassbench_3etching', 64, 48, 436, 302),
     'cut_window': ('glass_hands_2cutting', 130, 20, 465, 355),

@@ -1,0 +1,40 @@
+{
+  "name": "Brakes of Your Own",
+  "icon": "reikocars:brake_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Brake Bench$() you make brakes nobody else has: the disc, the caliper, and a name on it. Start from one of eight there are, or from what you're holding.$(br2)The bars show what it comes to, each marked with an ordinary Disc Brake's, and the curve how well it bites as it gets hot."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:brake_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_brakes.png"
+      ],
+      "border": true,
+      "text": "The eight there are to start from."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Bigger$() discs stop harder and take more heat. The two biggest don't fit in Small rims$(li)$(l)Vents, holes$() and $(l)slots$() keep it cool, but holes make it warp sooner$(li)$(l)More pistons$() squeeze harder$(li)$(l)Race pads$() are weak until they're hot, and $(l)Street$() pads fade first$(li)An $(l)air duct$() cools, a $(l)dust shield$() keeps out the wet"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/brake_bench.png"
+      ],
+      "border": true,
+      "text": "Follow the green line."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making it:$()$(li)$(l)Turn$() the disc: hold $(k:key.attack) and follow the line$(li)$(l)Drill$() it: click when a mark's right under the bit$(li)$(l)Bore$() the caliper: hold, and let go at the line$(br2)A steady hand makes a better brake, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you. $(l)Copy$() and $(l)Paste$() share designs."
+    }
+  ]
+}

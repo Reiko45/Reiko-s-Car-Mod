@@ -31,7 +31,7 @@ practiced hand makes better parts than the bench can, and signs them, and at a *
 **hoods and fenders** of your own out of flat sheets. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
 your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
-**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to.
+**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -867,7 +867,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -951,6 +951,7 @@ diamond gears).
 | Shocks | Oil Shocks, Gas Shocks, Adjustable Shocks, Race Shocks, Bypass Shocks |
 | Sway Bars | Steel Sway Bars, Race Sway Bars, Front Sway Bar, Rear Sway Bar, Blade Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake, Air Brake |
+| Brake Balance | Proportioning Valve, Brake Balance Knob, Twin-Cylinder Pedal Box, Anti-Lock Brakes |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel, Knock-Off Wire Wheel, Laced Wire Wheel, Gold Wire Wheel, Old Wire Wheel, Moon Disc Wheel, Artillery Wheel, Smoothie Wheel |
 | Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire, Pinstripe Whitewall Tire, Redline Tire, Cheater Slick, Balloon Tire, Snow Tire |
 | Front Ends | Rounded Front End, Boxy Front End, Wedge Front End, Shark-Nose Front End, Retro Front End, Bug-Eyed Front End, Race Front End, Oval-Mouth Front End, Long-Nose Front End, Aero Rig Front End, Bus Front End, Coach Front End, Deuce Front End, Track-Nose Front End, Brass Radiator Front End, Boulevard Front End |
@@ -1796,6 +1797,46 @@ Four machines make wheels nobody else has: a rim you've drawn and cast, with a t
 - **Codes:** Copy puts a code for the design on the clipboard (`RKR1-...` or `RKT1-...`), and Paste draws up somebody else's.
 - **Cars:** custom cars and [restomods](#restomods), and [custom trailers](#custom-trailers), which don't mind a wheel that's out. Motorcycles keep to the wheels off
   the bench. Those go on by hand as they always have, and never need balancing.
+
+### Brakes of your own
+
+At a **Brake Bench** you design a brake, disc and caliper, and make it by hand. There are eight to start from. It goes on where any other brake does, on every custom car
+(not on motorcycles, off-road toys, tractors or trailers).
+
+| Pick | What it does |
+| --- | --- |
+| Metal | **Iron** bites hard, **steel** is very hard to warp, **copper** cools fastest but warps first, **carbon** is light and likes it hot |
+| Disc | Five sizes, 270 to 398 mm. Bigger stops harder, holds more heat and weighs more. The two biggest don't fit inside Small rims |
+| Thickness, Vents | A thick disc takes longer to get hot; vents cool it |
+| Face | Plain, drilled, slotted, both or wave. Cuts keep it cooler and bite better in the wet, but it warps sooner |
+| Caliper | One to eight pistons, with a name of up to ten letters on it. Dye or paint it like any other part |
+| Pads | **Street** pads are good stone cold and fade first. **Long-Life** ones last twice as long. **Sport** and **Race** pads want to be hot, and wear faster |
+| Behind it | A dust shield for mud and rain, or an air duct that cools better the faster you go |
+
+The screen shows what it comes to: seven bars, marked with an ordinary Disc Brake's, and a curve of how well it bites at every heat. **Copy** gives a code for a design (`RKD1-...`) to share.
+
+**Making one** (or a pair) takes three steps: hold the mouse and follow the line to **turn** the disc, click when a mark's under the bit to **drill** it, and hold and let go at the line to **bore** the
+caliper. A steady hand makes a better brake, as far as your rank in [the machine shop](#the-machine-shop) allows.
+
+**Heat:** every stop makes the discs hotter, the front ones most. Driving on cools them.
+
+- From about 460°C (860°F) they **glow**, red and then orange, for everybody to see. Ready-made discs do that too, but nothing else happens to them.
+- Past what the pads can take they **fade:** they smoke, groan, and stop you less and less until they've cooled.
+- Past what the disc can take it **warps**, a bit at a time. The pedal shakes, and it stops a little worse. So does driving into water with red hot iron. Hold the warped brake at a Brake
+  Bench and press **True Up Disc** to turn it flat again, for nothing. A Tire Pyrometer says how hot each disc is, and how flat.
+
+**Balance:** the car leans on its front wheels when it stops, so they should do most of the work. How much is right depends on where the car's heavy. Ask too much of the front and
+those wheels **lock** if you stay on the brakes, and it won't turn; too much of the back and the tail comes round. Bigger brakes at one end shift it, and so do these:
+
+| Part | How far | When |
+| --- | --- | --- |
+| Proportioning Valve | 6% either way | Standing still |
+| Brake Balance Knob | 10% | As you drive |
+| Twin-Cylinder Pedal Box | 18% | As you drive |
+| Anti-Lock Brakes | 4%, and no wheel ever locks | Standing still |
+
+At the wheel, press **F** for a panel with all four discs, how hot they are, and the balance: the white mark's where it's set, and green is best. Hold **F** and scroll to set it. The dashboard shows the four
+discs and the balance as well. In the wet, a little more to the back is right. Cars with nothing but ready-made brakes and none of these parts stop just as they always did.
 
 ### Chrome, gold and engraving
 
@@ -3388,7 +3429,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 234 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 239 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3537,6 +3578,11 @@ before it (or the one before that) is done.
 | Leave Your Mark (goal) | Make a tire with a tread you drew yourself | New Tire Smell |
 | Pop, Pop | Put a tire on a rim with a Tire Machine | Hot Metal |
 | A Balanced Life (goal) | Balance a wheel to within 5 grams; 25 experience | Pop, Pop |
+| Stop Right There | Make a brake of your own at a Brake Bench | Some Assembly Required |
+| Cherry Red | Brake till a disc of your own glows | Stop Right There |
+| That Sinking Feeling | Ask so much of your brakes that they fade | Cherry Red |
+| Flat as a Pancake (goal) | Turn a warped disc flat again at a Brake Bench; 25 experience | Cherry Red |
+| Fair Share (goal) | Set the balance between front and rear brakes just right, on a car with two of your own; 50 experience | Stop Right There |
 | Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
@@ -3684,6 +3730,7 @@ optional `min`, so a datapack can add its own.
 | Car Wax | 3 honeycombs, sugar, iron nugget |
 | Ceramic Coating | glass bottle, 2 nether quartz, amethyst shard, slimeball |
 | Microfiber Cloth | 3 string and cyan dye in a square |
+| Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
 | Lamp Bench | glass pane, redstone lamp, glass pane on top, iron ingots across the middle, planks, crafting table, planks along the bottom |
 | Glass Bench | glass on top, iron ingot, grindstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Suction Cups | iron ingots along the top, a slimeball under each end, black dye under those |
@@ -4098,6 +4145,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
 | `customCars.wheelBalance` | `true` | Whether wheels put together on a Tire Machine shake a car at speed until they're balanced, and go out of balance again in crashes |
 | `customCars.alignmentKnocks` | `true` | Whether crashes and long drops knock a custom car's wheels out of line, if they've been set on an Alignment Rack or it has springs and shocks of its own |
+| `customCars.brakeHeat` | `true` | Whether brakes people made themselves fade when they're too hot, and warp. (Discs glow either way) |
+| `customCars.brakeLocking` | `true` | Whether wheels lock when you stay on the brakes, on a car whose own brakes are badly balanced |
 | `customCars.servicing` | `true` | Whether custom cars want servicing: plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. If false, they only wear as ready-made cars do |
 | `customCars.servicingWear` | `1.0` | How fast plugs, belts and filters wear, on top of `wear.wearMultiplier` (0 and they never do) |
 | `customCars.faults` | `1.0` | How often something goes wrong all of a sudden, against about every 30,000 blocks (0 and nothing ever does) |
@@ -4115,7 +4164,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
-and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`) or on unbalanced wheels (`wheelsShake`), stop custom cars leaning on their springs in corners (`bodiesSway`), turn off the shine of special paint
+and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`) or on unbalanced wheels and warped brakes (`wheelsShake`), stop custom cars leaning on their springs in corners (`bodiesSway`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), have their seat belt done up for them (`autoBuckle`), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have a car's dash screen in the corner of their own always, never or only from outside the car (`dashScreenOnScreen`), set how many pictures a second a dashcam takes (`dashcamPicturesPerSecond`, 0 for none) and whether it saves crashes by itself (`dashcamSavesCrashes`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
@@ -4206,6 +4255,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
 ./gradlew runClient -Pshowcase=plating    # plated, engraved and gold-trimmed cars, the three machines, and a part being buffed, plated and engraved (or plating:cars,shop,buff,tank,engrave)
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
+./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
@@ -4323,7 +4373,7 @@ of `car/CarType.java`.
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
 cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers, the alignment rack and its turn plates) and
-`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench); `doors.py` draws the garage doors' textures. What's drawn in code
+`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
@@ -4414,6 +4464,7 @@ src/main/java/com/reiko/cars/
 ├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
+├── brakes/               brakes of players' own: what's drawn (BrakeDesign) and its shape (BrakeShapes, made as it's needed), making one (BrakeWork: run on the client, and again on the server from what was done; BrakeMenu), how hot they are and what that does (CarBrakes, on whichever side drives the car; Disc and Stopping have nothing of the game in them), and discs that aren't flat any more (Warp)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
@@ -4487,6 +4538,7 @@ tools/wheels/             writes the wheel machines' names, texts, recipes and b
 tools/setup/              writes the Alignment Rack's, the Turn Plate's and the Tire Pyrometer's names, texts, recipes and block states, and draws the pyrometer (assets.py); the parts themselves are in tools/custom/setuplist.py
 tools/plating/            draws the patterns there are to engrave (patterns.py)
 tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)
+tools/brakes/             writes the Brake Bench's names, texts, recipe and block states (assets.py); the parts that set the balance are in tools/custom/brakelist.py, their shapes in tools/models/custom_brakes.py, and the sounds in tools/sounds/brakes.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
