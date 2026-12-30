@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 204 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
+      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 218 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
     },
     {
       "type": "patchouli:image",
@@ -27,10 +27,6 @@
       ],
       "border": true,
       "text": "The Reiko's Cars tab, with your first drive at its root."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "The mod has its own tab of $(thing)advancements$() (press $(k:key.advancements)): 206 of them, starting with your first drive. Its branches: road trips, fuel, owning cars, custom cars, the law, looking after a car (from a wash to a dent, a repair, a tuning kit and a race), trailers, and the driving jobs."
     }
   ]
 }

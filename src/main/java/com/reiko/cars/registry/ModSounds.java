@@ -177,6 +177,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> BALE_DROP = register("farm.bale_drop");
 
     /** Tires sliding on a road: a howl, looped, louder and higher the harder they slide. */
+    // Shining: a buffing wheel, a plating tank and a graver while they're at it, a polisher, clay, a cloth, and a coating that's ready.
+    public static final Supplier<SoundEvent> PLATING_BUFF = register("plating.buff");
+    public static final Supplier<SoundEvent> PLATING_BATH = register("plating.bath");
+    public static final Supplier<SoundEvent> PLATING_GRAVE = register("plating.grave");
+    public static final Supplier<SoundEvent> CARE_POLISHER = register("care.polisher");
+    public static final Supplier<SoundEvent> CARE_CLAY = register("care.clay");
+    public static final Supplier<SoundEvent> CARE_CLOTH = register("care.cloth");
+    public static final Supplier<SoundEvent> CARE_READY = register("care.ready");
+
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

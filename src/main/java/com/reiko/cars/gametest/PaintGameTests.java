@@ -85,7 +85,7 @@ public final class PaintGameTests {
 
     /** A color in each finish there is, one after another. */
     private static int paint(int i) {
-        PaintFinish finish = PaintFinish.ALL.get(i % PaintFinish.ALL.size());
+        PaintFinish finish = PaintFinish.SPRAYED.get(i % PaintFinish.SPRAYED.size());
         return Paint.of(i * 0x2F1B07 + 0x102030, finish, finish.hasSecond() ? DyeColor.byId(i % 16) : null);
     }
 
@@ -94,7 +94,7 @@ public final class PaintGameTests {
     @GameTest(template = EMPTY)
     public static void paintsAreOneNumber(GameTestHelper helper) {
         Set<Integer> seen = new HashSet<>();
-        for (PaintFinish finish : PaintFinish.ALL) {
+        for (PaintFinish finish : PaintFinish.SPRAYED) {
             for (DyeColor second : DyeColor.values()) {
                 int paint = Paint.of(0xFFABCDEF, finish, second);
                 check(helper, Paint.rgb(paint) == 0xABCDEF && Paint.finish(paint) == finish && Paint.second(paint) == (finish.hasSecond() ? second : null)
@@ -104,7 +104,7 @@ public final class PaintGameTests {
                 seen.add(paint);
             }
         }
-        check(helper, seen.size() == PaintFinish.ALL.size() - 2 + 2 * 16, "each different: " + seen.size());
+        check(helper, seen.size() == PaintFinish.SPRAYED.size() - 2 + 2 * 16, "each different: " + seen.size());
         check(helper, Paint.of(0xABCDEF, PaintFinish.STANDARD, null) == 0xABCDEF, "a plain color's still only that");
         check(helper, Paint.tidy(0xFFABCDEF) == 0xABCDEF && Paint.tidy(0x70ABCDEF) == 0xABCDEF, "what makes no sense is a plain color");
         for (DyeColor dye : DyeColor.values()) {
@@ -179,7 +179,7 @@ public final class PaintGameTests {
             check(helper, helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                     .anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(item)), item + " has a recipe");
         }
-        for (PaintFinish finish : PaintFinish.ALL) {
+        for (PaintFinish finish : PaintFinish.SPRAYED) {
             List<PaintCost.Need> needs = PaintCost.of(Paint.of(Paint.rgb(DyeColor.BLUE), finish, DyeColor.LIME), 3);
             check(helper, needs.getFirst().example().is(Items.BLUE_DYE) && needs.getFirst().count() == 3, finish + " takes its dye");
             check(helper, finish.hasSecond() == needs.stream().anyMatch(need -> need.example().is(Items.LIME_DYE) && need.count() == 3), finish + " and its second one's");

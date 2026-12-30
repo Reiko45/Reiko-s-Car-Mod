@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:smooth_operator",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_polisher"
+    },
+    "title": {
+      "translate": "advancements.reikocars.see_yourself_in_it.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.see_yourself_in_it.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "polished_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "polished_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "polished_car"
+    ]
+  ]
+}

@@ -1055,7 +1055,7 @@ public final class Assembly {
                 return dye(player, car, held, slot, rgb);
             }
             if (fitted == null || !takesPaint(car.layout(), slot)) {
-                say(player, Component.translatable("custom.reikocars.no_paint"));
+                say(player, Component.translatable(fitted != null && fitted.plating() != null ? "custom.reikocars.plated" : "custom.reikocars.no_paint"));
                 return false;
             }
             if (CustomPartItem.isTwoColored(fitted.part())) {
@@ -1242,8 +1242,8 @@ public final class Assembly {
         return true;
     }
 
-    /** Whether any of what's in {@code slot} is painted, rather than bare metal, chrome or glass. */
+    /** Whether any of what's in {@code slot} is painted, rather than bare metal, chrome or glass; and hasn't been plated, which paint won't hold on. */
     public static boolean takesPaint(Layout layout, PartSlot slot) {
-        return layout.pieces.stream().anyMatch(piece -> piece.slot == slot && piece.own == piece.slot && piece.mesh.painted);
+        return layout.pieces.stream().anyMatch(piece -> piece.slot == slot && piece.own == piece.slot && piece.mesh.painted && (piece.fitted == null || piece.fitted.plating() == null));
     }
 }

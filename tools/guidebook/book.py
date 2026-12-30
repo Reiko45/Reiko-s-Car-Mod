@@ -524,6 +524,25 @@ entry('care', 'washing', 'Dirt and Car Washes', 'reikocars:car_wash', [
     image('wash_bay', 'The Wash Bay rents you a pressure washer: hold right-click to spray a car clean.'),
 ], sort=6)
 
+entry('care', 'detailing', 'Clay, Polish and Wax', 'reikocars:car_polisher', [
+    text(f'A car\'s paint can be better than new. $(l)Wash$() it, $(l)clay$() it, $(l)polish$() it, and then keep it that way with $(l)wax$() or $(l)ceramic coating$(). It works on any '
+         f'car or motorcycle.$(br2)With one of these in hand, dots on the car show what\'s left to do, and so does the little map of it. Look at the paint and hold {USE}.'),
+    craft('clay_bar', 'car_polisher'),
+    text('$(l)Clay Bar:$() look back and forth to rub it along. It lifts out the grit that washing leaves. Paint with grit in it never gets past 60% of a shine.$(br2)'
+         '$(l)Car Polisher:$() keep it moving, but $(l)slowly$(). If it stands still, the paint heats up and $(4)burns$(). It uses Polishing Compound from your inventory.'),
+    image('polishing', 'The door shines. The map shows the rest.'),
+    craft('car_wax', 'ceramic_coating'),
+    text('Both go on the same way: rub it on under a roof, let it dry, and wipe it off with a Microfiber Cloth. Too soon, and half of it comes off too.$(br2)$(l)Car Wax$() dries to a '
+         'white haze, and then it can wait. It keeps off nearly $(l)half$() the dirt, for about two weeks. It needs doing again after that.'),
+    image('wax_haze', 'Dry: that can come off now.'),
+    text('$(l)Ceramic Coating$() keeps off nearly $(l)three quarters$(), for about three months. But it only holds well on paint that\'s been clayed and polished, never on wax, and it has to be wiped '
+         'off $(l)while it shimmers$(): left too long, it sets with marks in it.$(br2)Neither wears off in a garage.'),
+    craft('microfiber_cloth'),
+    image('water_beads', 'Rain beads up, and runs off.'),
+    text('A cared-for car gets dirty slower, washes cleaner with one bucket or in the rain, and $(2)sells for more$(). Doing somebody else\'s pays the $(thing)Mechanic$() job.'
+         '$(br2)Matte paint isn\'t for polishing or waxing, only for coating. New paint starts from the beginning, wherever it is.'),
+], sort=6)
+
 entry('care', 'towing', 'Tow Trucks', 'reikocars:flatbed', [
     text(f'Two diesel tow trucks fetch broken-down cars. Back up to the car and press {K("hitch")}:'
          '$(li)The $(l)flatbed$() winches it up onto its deck.$(li)The $(l)wrecker$() lifts it by its front wheels; it swings out behind on bends.$(br2)'
@@ -1195,6 +1214,29 @@ entry('custom', 'paint_booth', 'The Paint Booth', 'reikocars:paint_booth', [
          'change the color and keep the finish. Paint won\'t stick to rust.'),
     craft('spray_gun', 'booth_wall'),
     craft('booth_light'),
+], sort=6)
+
+entry('custom', 'plating', 'Plating and Engraving', 'reikocars:plating_tank', [
+    text(f'Any metal part of a custom car can be $(l)buffed$(), $(l)plated$() and $(l)engraved$(), at three machines, before it goes on. You keep the parts on you all the '
+         f'while, and do up to four at once.$(br2)$(l)First, buff it:$() at a {I("buffing_wheel")}, with a {I("polishing_compound")} for each part. Hold {ATTACK} and move '
+         'from end to end. Stay in one place too long, and it burns.'),
+    craft('buffing_wheel', 'polishing_compound'),
+    image('buffing', 'The pink compound, and nearly there.'),
+    text('Go over all of it twice: once to take the scratches out, and again till it $(l)shines$(). You can fit it like that, as bright bare metal, or carry on. The better '
+         'it\'s buffed, the better whatever goes on it looks.$(br2)Rusty parts have to be sanded first. Junk, carbon fiber, leather and rubber won\'t do.'),
+    craft('plating_tank', 'engravers_bench'),
+    text('$(l)Plating:$() at the Plating Tank, pick $(l)chrome$(), black chrome, nickel, copper, brass, $(6)gold$() or rose gold; a mirror, satin or brushed; and another metal '
+         f'for the $(l)edges$() if you like.$(br2)It goes from bath to bath. Hold {ATTACK} for current and keep the needle in the $(2)green$(), which wanders. When the coat\'s thick '
+         'enough, $(l)lift it out$().'),
+    image('plating_bath', 'Copper first, on its way to chrome.'),
+    text('Too much current burns it, too little leaves it cloudy, and too long makes it rough. Poor plating looks $(l)hazy$() on the car.$(br2)Plating isn\'t paint: dyes and '
+         'Spray Guns leave it be. $(l)Strip it$() in the tank, for nothing, to paint it again. It doesn\'t wear off, but a part that\'s left to $(4)rust$() loses it.'),
+    text(f'$(l)Engraving:$() at the Engraver\'s Bench, start from one of 13 patterns or draw your own, square by square. Or write up to 16 letters. Put it all over, in a '
+         f'band, or once, and fill the cuts with ink, gold, silver or colored enamel.$(br2)Then hold {ATTACK} to push the graver, and keep its point $(l)on the line$() with the mouse.'),
+    image('engraving', 'Steady now.'),
+    text('An engraved part can still be plated, and the other way round. $(l)Copy$() gives you a code for your engraving to give away, $(l)Paste$() takes somebody else\'s.'
+         '$(br2)All of it adds to what a part\'s worth, gold the most.'),
+    image('plated_car', 'Chrome, with gold edges and scrolls in ink.'),
 ], sort=6)
 
 entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [

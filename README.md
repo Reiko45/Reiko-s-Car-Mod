@@ -106,7 +106,8 @@ engine **boils its radiator dry**.
 
 Cars get **dirty** off-road, in mud and in the rain, and it shows. A drive-through **Car Wash** with spinning
 brushes, a coin-op **Wash Bay** with a pressure washer, or a bucket of water gets them clean again; left filthy, a car
-rusts and dealers pay less for it.
+rusts and dealers pay less for it. **Clay, polish, wax and ceramic coating**, put on by hand, make its paint shine like a mirror, and keep it clean
+for longer.
 
 **Off the road**, mud bogs cars down to the axles. **Let some air out** of the tires, **lock the differentials**, shift into **low
 range**, rock it, dig it out, or put **Traction Boards** under the wheels. In low range a car crawls up over rocks, leaning on each wheel
@@ -1793,6 +1794,36 @@ Four machines make wheels nobody else has: a rim you've drawn and cast, with a t
 - **Cars:** custom cars and [restomods](#restomods), and [custom trailers](#custom-trailers), which don't mind a wheel that's out. Motorcycles keep to the wheels off
   the bench. Those go on by hand as they always have, and never need balancing.
 
+### Chrome, gold and engraving
+
+Metal parts of a custom car, motorcycle or trailer can be buffed, plated and engraved before they go on: rims, bumpers, grilles, fenders, engines, exhausts and most others.
+Carbon fiber, leather, rubber and anything that lights up can't, and neither can junk; rust has to come off first. There are three machines. The parts stay in your
+inventory all the while, and up to four that are the same can be done in one go. A part shows how it'll look before you pay.
+
+1. **Buff it** at a **Buffing Wheel**, with one Polishing Compound for each part. Hold the mouse or space and move the part along the wheel from end to end. Go over all of it to
+   take the scratches out, and then again with the pink compound till it shines. Stay in one place for too long and it burns. A buffed part can go on as it is, as bright bare metal.
+2. **Plate it** in a **Plating Tank**. It goes through one to three baths, and one more for the edges. Hold the mouse or space for more current, and keep the needle in the green, which
+   wanders. When the coat's thick enough, lift it out (**Enter**). Too much current burns it, too little leaves it cloudy, and it can come out thin or rough.
+3. **Engrave it** at an **Engraver's Bench**, before or after it's plated. Start from one of 13 patterns, draw your own on a square of 32 by 32, or write up to 16 letters. It goes all
+   over the part, in a band, or on it once, in four sizes, and the cuts can be left bare or filled. Then push the graver along the line and keep its point on it.
+
+| Metal | For one part |
+| --- | --- |
+| Chrome | copper ingot, iron ingot, nether quartz |
+| Black Chrome | copper ingot, iron ingot, 2 coal |
+| Nickel | copper ingot, iron ingot |
+| Copper | 2 copper ingots |
+| Brass | 2 copper ingots, glowstone dust |
+| Gold | copper ingot, gold ingot |
+| Rose Gold | 2 copper ingots, 4 gold nuggets |
+| Edges in another metal | iron ingot, copper ingot (copper, brass) or 3 gold nuggets (gold, rose gold) |
+| Engraving filled with | nothing (bare), black dye (ink), 2 gold nuggets, 2 iron nuggets (silver) or any dye (enamel) |
+
+Each metal comes as a **mirror**, **satin** or **brushed**. How well it was done, out of 100, is in the part's tooltip and shows on the car: poor plating is hazy. The better a part was
+buffed, the better its plating looks. All of it adds to what the part's worth. **Copy** gives a code for an engraving (`RKE1-...`) to share, and **Paste** takes one.
+
+Plating isn't paint: dyes, the Paint Booth and the Spray Gun leave it be. The tank **strips** it for nothing, down to primer. It doesn't wear off, but a part that rusts loses it.
+
 ### The Car Lift and the Engine Hoist
 
 A **Car Lift** raises a car two blocks, to work on what's under it. It has two posts, four blocks apart: put it down on clear, level
@@ -2734,6 +2765,31 @@ windows get a dusty smear. Standing in the rain rinses a car off, but only so fa
   see how many washes it's sold and what they've taken. New car washes charge $15.00 a wash, and wash bays $5.00 a
   minute (see [Settings](#settings)).
 
+### Clay, polish, wax and ceramic coating
+
+A car's paint can be better than new, if somebody looks after it. This works on every car and motorcycle, custom or not. Take one of the tools in hand and look at
+the paint: dots on the car show what's left to do, and a little map beside the crosshair shows the whole car. Hold use to work on it, one patch at a time.
+
+1. **Wash it.** On a dirty car you'd only rub the dirt in.
+2. **Clay Bar:** look back and forth to rub it along. It lifts out the grit that washing leaves. Paint with grit in it never gets past 60% of a shine.
+3. **Car Polisher:** hold it on the paint and keep it moving, slowly. If it stands still, the paint gets hot, and at the top of the bar it **burns** and goes dull there. It
+   takes Polishing Compound from your inventory. Polished paint mirrors the sky, and stays polished until the car's painted again.
+4. **Car Wax** or **Ceramic Coating:** rub it on, let it dry, and wipe it off with a **Microfiber Cloth**. Do it under a roof when it rains. Wiped off too soon, half of it comes
+   off with the cloth.
+
+| | Car Wax | Ceramic Coating |
+| --- | --- | --- |
+| Keeps off | up to 45% of the dirt | up to 72% |
+| Lasts | about 14 Minecraft days | about 90 |
+| Dries in | 12 seconds, to a white haze | 8 seconds, and shimmers |
+| Wipe it off | any time after that | within 40 seconds, or it sets with marks in it |
+| Goes on | any paint but matte; best when it's been clayed | any paint, but it only holds well if that's been clayed and polished; never over wax |
+
+A cared-for car gets dirty slower, a bucket washes more off it, rain rinses it cleaner, and water **beads up** on it. It's worth up to **8% more**. Wax and coating wear off bit by
+bit, except in a garage; the polisher takes off what's left. New paint starts from the beginning, on the whole car or only on the panel that got it, and so does a part that's been
+swapped. A car keeps all of this when it's picked up. Matte paint isn't to be polished or waxed, and plated parts shine by themselves. Doing somebody else's car pays the
+Mechanic job. `detailing.detailing` turns it off.
+
 ## Weather
 
 Rain, snow and storms change how cars drive. With less grip a car is slower to get going, takes longer to stop, and
@@ -3237,7 +3293,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 208 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 218 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3289,6 +3345,11 @@ before it (or the one before that) is done.
 | Vanity Plate | Buy a custom license plate at a DMV | Licensed to Drive |
 | Smile for the Camera | Get fined by a red-light or speed camera | Licensed to Drive |
 | Squeaky Clean | Wash a dirty car clean, at a car wash, a wash bay or with a bucket of water | Reiko's Cars |
+| Smooth Operator | Take the grit out of the paint of a whole car with a Clay Bar | Squeaky Clean |
+| See Yourself in It (goal) | Polish a whole car to a mirror | Smooth Operator |
+| Wax On, Wax Off | Wax a whole car and wipe it off again | Smooth Operator |
+| Water off a Duck (goal) | Give a whole car a ceramic coating; 50 experience | See Yourself in It |
+| Hard as Glass (challenge) | Give a whole car a ceramic coating that holds 90% or more; 100 experience | Water off a Duck |
 | Fender Bender | Dent a car in a crash | Squeaky Clean |
 | Click It | Do up your seat belt | Reiko's Cars |
 | Saved by the Belt (goal) | Live through a hard crash with your seat belt on | Click It |
@@ -3376,6 +3437,11 @@ before it (or the one before that) is done.
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
 | Weak at the Knees | Lean all four wheels in by 10 degrees or more | Straight and Narrow |
+| Elbow Grease | Buff a part of a custom car to bare, shiny metal | Some Assembly Required |
+| Heavy Metal | Plate a part in a Plating Tank | Elbow Grease |
+| Triple Chrome (goal) | Chrome a part so well that it scores 90 or more; 50 experience | Heavy Metal |
+| Gilding the Lily (goal) | Plate a part, or only its edges, in gold | Heavy Metal |
+| Written in Steel | Engrave a part at an Engraver's Bench | Elbow Grease |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
@@ -3498,6 +3564,15 @@ optional `min`, so a datapack can add its own.
 | Tire Machine | iron ingot in the top right, lever, iron gear, iron ingot across the middle, iron block, piston, iron block along the bottom |
 | Wheel Balancer | glass pane and redstone on top, iron ingot, iron gear, iron ingot across the middle, iron ingot, iron block, iron ingot along the bottom |
 | Wheel Weights ×8 | iron ingot and iron nugget |
+| Buffing Wheel | wool, iron gear, wool on top, iron ingot in the middle, iron ingot, iron block, iron ingot along the bottom |
+| Plating Tank | copper ingot, lightning rod, copper ingot on top, cauldron, redstone, cauldron across the middle, iron ingots along the bottom |
+| Engraver's Bench | glass pane and amethyst shard on top, planks, iron ingot, planks across the middle, planks for legs |
+| Polishing Compound ×6 | clay ball, sand, honeycomb |
+| Clay Bar | 2 clay balls, slimeball, light blue dye |
+| Car Polisher | redstone and iron ingot on top, orange dye, iron gear, iron ingot across the middle, 2 wool along the bottom |
+| Car Wax | 3 honeycombs, sugar, iron nugget |
+| Ceramic Coating | glass bottle, 2 nether quartz, amethyst shard, slimeball |
+| Microfiber Cloth | 3 string and cyan dye in a square |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
 | Alignment Rack | spyglass, glass pane, spyglass on top, iron ingot, redstone, iron ingot across the middle, red dye, iron block, red dye below |
@@ -3842,6 +3917,11 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `carWash.defaultBayPrice` | `5.0` | What a new Wash Bay charges for its time (its owner can change it) |
 | `carWash.baySeconds` | `60` | How many seconds of spraying a Wash Bay's price buys |
 | `carWash.lanceReach` | `8.0` | How far from its Wash Bay a pressure washer reaches |
+| `detailing.detailing` | `true` | Whether cars' paint can be looked after by hand, with a clay bar, a polisher, wax and ceramic coating |
+| `detailing.waxSeconds` | `12` | How long wax takes to dry before it can be wiped off (ceramic coating takes two thirds of that, and has to be off within 40 seconds after) |
+| `detailing.waxDays` | `14.0` | How many Minecraft days wax lasts, bit by bit, outside a garage (0 and it never wears off) |
+| `detailing.ceramicDays` | `90.0` | How many Minecraft days ceramic coating lasts, the same way |
+| `detailing.detailedBonus` | `0.08` | How much more a car's worth that's polished to a mirror and coated (0.08 is 8% more) |
 | `busStops.stopReach` | `8.0` | How close a bus must be to a stop for its driver to open the doors there |
 | `busStops.villagerPassengers` | `true` | Whether villagers by a stop on a bus's route ride it to another stop |
 | `busStops.villagerFare` | `1.0` | What a villager pays the driver on getting off at their stop (new money; 0 for free) |
@@ -3953,7 +4033,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4007,6 +4087,8 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=frames     # the Frame Table and its screen, welding a joint, six frames bare and as finished cars (or one of frames:table, screens, weld, bare, cars, hero)
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
+./gradlew runClient -Pshowcase=plating    # plated, engraved and gold-trimmed cars, the three machines, and a part being buffed, plated and engraved (or plating:cars,shop,buff,tank,engrave)
+./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
@@ -4215,6 +4297,8 @@ src/main/java/com/reiko/cars/
 ├── setup/                suspension and steering set up by hand: which way each wheel points (Alignment), what that and the springs, shocks and bars do to how a car drives (Handling, which has nothing of the game in it), what knocks it out (Knocks), the Alignment Rack (Rack, Knob, its blocks and menu), how warm tires get (TireHeat) and the pyrometer that reads them, and how a body moves on its springs (BodyMotion). client/setup has the rack's screen
 ├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
+├── plating/              buffing, plating and engraving custom cars' parts: what's on a part (Plating, Engraving, EngravingPattern) and which take it (Platable), the three machines (PlatingShop, PlatingShopBlock, PlatingMenu) and what's done at them, stepped the same on both sides (Buffing, Dipping, Graving); how it's drawn is in client/plating
+├── care/                 looking after paint by hand: what's been done to a car's (Care), where its paint is (Skin: 48 patches, from data/reikocars/care/skins.json or a custom car's own parts), what the tools do (Detailing), and the hand they're in (CareToolItem, CareHands); how it's drawn is in client/care
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
 ├── junkyard/             where the wrecks are: the junkyard, barn and lone wreck (WreckSite finds a spot, WreckSitePiece builds it), the junk blocks, the maps, and rusty parts in chests
 ├── garbage/              the Trash Can block and block entity, and GarbageService (the garbage truck's round)
@@ -4278,6 +4362,8 @@ tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/wheels/             writes the wheel machines' names, texts, recipes and block states, and draws the wheel weights (assets.py); their sounds are tools/sounds/wheels.py
 tools/setup/              writes the Alignment Rack's, the Turn Plate's and the Tire Pyrometer's names, texts, recipes and block states, and draws the pyrometer (assets.py); the parts themselves are in tools/custom/setuplist.py
+tools/plating/            draws the patterns there are to engrave (patterns.py)
+tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)

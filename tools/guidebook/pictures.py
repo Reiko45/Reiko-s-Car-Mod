@@ -243,6 +243,13 @@ CROPS = {
     'alignment_screen': ('setup_screen_canyon', 90, 0, 764, 480),
     'camber': ('setup_signs_front', 257, 110, 597, 440),
     'tire_pyrometer': ('setup_pyrometer', 374, 0, 854, 388),
+    'buffing': ('buff_fine', 160, 53, 694, 397),  # -Pshowcase=plating:cars,buff,tank,engrave -PwindowSize=854x480
+    'plating_bath': ('tank_copper', 101, 53, 752, 397),
+    'engraving': ('engrave_cut', 101, 62, 540, 370),
+    'plated_car': ('plated_cruiser_frame_close', 228, 80, 684, 430),
+    'polishing': ('care_hands_polish', 210, 40, 700, 345),  # -Pshowcase=care:film,beads,hands -PwindowSize=854x480
+    'wax_haze': ('care_film_1', 230, 100, 560, 390),
+    'water_beads': ('care_beads_close', 250, 80, 600, 430),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

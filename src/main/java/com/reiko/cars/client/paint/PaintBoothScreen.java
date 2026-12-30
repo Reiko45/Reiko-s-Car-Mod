@@ -395,7 +395,7 @@ public final class PaintBoothScreen extends ShopScreenBase<PaintBoothMenu> {
 
     private void drawMix(GuiGraphics graphics) {
         int x0 = leftPos + RIGHT_X;
-        for (PaintFinish each : PaintFinish.ALL) {
+        for (PaintFinish each : PaintFinish.SPRAYED) {
             int x = x0 + each.ordinal() % PER_ROW * (CELL + 1);
             int y = topPos + FINISHES_Y + each.ordinal() / PER_ROW * CELL;
             boolean picked = each == finish;
@@ -443,7 +443,7 @@ public final class PaintBoothScreen extends ShopScreenBase<PaintBoothMenu> {
         int column = Mth.floor((mouseX - leftPos - RIGHT_X) / (CELL + 1));
         int row = Mth.floor((mouseY - topPos - FINISHES_Y) / CELL);
         int at = row * PER_ROW + column;
-        return column < 0 || column >= PER_ROW || row < 0 || at >= PaintFinish.ALL.size() ? null : PaintFinish.ALL.get(at);
+        return column < 0 || column >= PER_ROW || row < 0 || at >= PaintFinish.SPRAYED.size() ? null : PaintFinish.SPRAYED.get(at);
     }
 
     @Nullable

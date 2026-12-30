@@ -1,11 +1,12 @@
 package com.reiko.cars.custom;
 
-import com.mojang.datafixers.util.Function7;
+import com.mojang.datafixers.util.Function8;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.plating.Plating;
 import com.reiko.cars.setup.Alignment;
 import com.reiko.cars.sheet.Panel;
 import com.reiko.cars.sheet.PanelShape;
@@ -29,10 +30,10 @@ import org.jetbrains.annotations.Nullable;
  * clutch, how worn it is (see the gears package); a rim's is how it was mounted (see {@link Balance}). One made by hand in a machine shop has its
  * maker's {@code craft} in it. What's upholstered has a {@code cover}, or null for what it came in; an
  * engine computer has a {@code tune} in it; and a panel made at a Sheet Metal Bench has the {@code shape} it was worked into, and its part's
- * numbers are that shape's own. Suspension has the way its wheels were set on an Alignment Rack ({@link Alignment}), for as long as it's on the car.
+ * numbers are that shape's own. Suspension has the way its wheels were set on an Alignment Rack ({@link Alignment}), for as long as it's on the car. One that's been buffed or plated has its {@code plating}, which is what its color comes from then, or null.
  */
 public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover, EngineTune tune,
-        @Nullable PanelShape shape, Alignment align) {
+        @Nullable PanelShape shape, Alignment align, @Nullable Plating plating) {
     /** The primer new parts come in. */
     public static final int PRIMER = 0xA7ABB0;
 
@@ -61,9 +62,11 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             Codec.INT.optionalFieldOf("color", PRIMER).forGetter(Fitted::color),
             Codec.INT.optionalFieldOf("rust", Rust.CLEAN).forGetter(Fitted::rust),
             Codec.INT.optionalFieldOf("setting", 0).forGetter(Fitted::setting),
-            Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft)
-    ).apply(instance, (Function7<CustomPart, Grade, Integer, Integer, Integer, Integer, Craft, Fitted>) (part, grade, bolts, color, rust, setting, craft) ->
-            new Fitted(part, grade, bolts, color, rust, Build.EMPTY, setting, craft)));
+            Craft.CODEC.optionalFieldOf("craft", Craft.NONE).forGetter(Fitted::craft),
+            Plating.CODEC.optionalFieldOf("plating").forGetter(fitted -> java.util.Optional.ofNullable(fitted.plating))
+    ).apply(instance, (Function8<CustomPart, Grade, Integer, Integer, Integer, Integer, Craft, java.util.Optional<Plating>, Fitted>) (part, grade, bolts, color, rust, setting, craft,
+            plating) -> new Fitted(part, grade, bolts, color, rust, Build.EMPTY, setting, craft, null, EngineTune.NEW, null, Alignment.FACTORY,
+                    plating.orElse(null))));
 
     // (A build is made of these, so its own codec isn't there yet when this one's made.)
     public static final Codec<Fitted> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -79,9 +82,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
             Upholstery.CODEC.optionalFieldOf("cover").forGetter(fitted -> java.util.Optional.ofNullable(fitted.cover)),
             EngineTune.CODEC.optionalFieldOf("tune", EngineTune.NEW).forGetter(Fitted::tune),
             PanelShape.CODEC.optionalFieldOf("shape").forGetter(fitted -> java.util.Optional.ofNullable(fitted.shape)),
-            Alignment.CODEC.optionalFieldOf("align", Alignment.FACTORY).forGetter(Fitted::align)
-    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align) ->
-            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null), tune, shape.orElse(null), align)));
+            Alignment.CODEC.optionalFieldOf("align", Alignment.FACTORY).forGetter(Fitted::align),
+            Plating.CODEC.optionalFieldOf("plating").forGetter(fitted -> java.util.Optional.ofNullable(fitted.plating))
+    ).apply(instance, (part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating) ->
+            new Fitted(part, grade, bolts, color, rust, inside.orElse(Build.EMPTY), setting, craft, cover.orElse(null), tune, shape.orElse(null), align, plating.orElse(null))));
 
     static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
         buffer.writeByte(fitted.setting);
@@ -128,6 +132,10 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                 Alignment.STREAM_CODEC.encode(buffer, fitted.align);
             }
         }
+        buffer.writeBoolean(fitted.plating != null);
+        if (fitted.plating != null) {
+            Plating.STREAM_CODEC.encode(buffer, fitted.plating);
+        }
     }
 
     private static Fitted read(ByteBuf buffer, Build inside, int setting) {
@@ -136,12 +144,14 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                 buffer.readBoolean() ? Craft.STREAM_CODEC.decode(buffer) : Craft.NONE, part.isCovered() && buffer.readBoolean() ? Upholstery.STREAM_CODEC.decode(buffer) : null,
                 part.isComputer() ? EngineTune.STREAM_CODEC.decode(buffer) : EngineTune.NEW,
                 Panel.of(part) != null ? PanelShape.STREAM_CODEC.decode(buffer) : null,
-                Alignment.isSet(part) && buffer.readBoolean() ? Alignment.STREAM_CODEC.decode(buffer) : Alignment.FACTORY);
+                Alignment.isSet(part) && buffer.readBoolean() ? Alignment.STREAM_CODEC.decode(buffer) : Alignment.FACTORY,
+                buffer.readBoolean() ? Plating.STREAM_CODEC.decode(buffer) : null);
     }
 
     public Fitted {
         bolts = Mth.clamp(bolts, 0, part.kind().bolts);
-        color = part.isLight() ? Paint.rgb(color) : Paint.tidy(color); // (a light has no finish)
+        plating = plating == null || rust > Rust.CLEAN || !com.reiko.cars.plating.Platable.takes(part) ? null : plating; // (rust gets under it, and that's that)
+        color = plating != null ? plating.paint() : part.isLight() ? Paint.rgb(color) : Paint.finish(color).isMetal() ? PRIMER : Paint.tidy(color); // (a light has no finish)
         Panel panel = Panel.of(part);
         shape = panel == null ? null : shape == null || shape.panel != panel ? PanelShape.of(panel, SheetMetal.STEEL, List.of()) : shape;
         if (shape != null) {
@@ -166,7 +176,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
 
     /** One that's off a car: its wheels, if it has any, aren't lined up yet. */
     public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover, EngineTune tune, @Nullable PanelShape shape) {
-        this(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, Alignment.FACTORY);
+        this(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, Alignment.FACTORY, null);
     }
 
     public Fitted(CustomPart part, Grade grade, int bolts, int color, int rust, Build inside, int setting, Craft craft, @Nullable Upholstery cover) {
@@ -225,15 +235,15 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withBolts(int bolts) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     public Fitted withColor(int color) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     public Fitted withRust(int rust) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** With no more rust than {@code most} on it, or on anything in it. */
@@ -247,35 +257,40 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
     }
 
     public Fitted withInside(Build inside) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     public Fitted withSetting(int setting) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     public Fitted withCraft(Craft craft) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** Covered in {@code cover}; null for what it came in. */
     public Fitted withCover(@Nullable Upholstery cover) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** With {@code tune} in it, for an engine computer. */
     public Fitted withTune(EngineTune tune) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** Worked into {@code shape}; only for what's made at a Sheet Metal Bench. */
     public Fitted withShape(@Nullable PanelShape shape) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** With its wheels set as {@code align} has them, for suspension. */
     public Fitted withAlign(Alignment align) {
-        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align);
+        return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating);
+    }
+
+    /** Buffed or plated as {@code plating} says; null strips it of that, back to primer. */
+    public Fitted withPlating(@Nullable Plating plating) {
+        return new Fitted(part, grade, bolts, plating == null && this.plating != null ? part.factoryColor() : color, rust, inside, setting, craft, cover, tune, shape, align, plating);
     }
 
     /** What it's covered in: what somebody's sewn for it, or what it came in; or null if it isn't upholstered at all. */

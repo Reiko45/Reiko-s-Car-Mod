@@ -154,6 +154,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.bodyshop.SpotMarks::draw);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.care.CareMarks::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceMarks::draw);
         NeoForge.EVENT_BUS.addListener(ReikoCarsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(MachineControls::keepHands);
@@ -315,6 +316,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.FRAME_TABLE.get(), com.reiko.cars.client.chassis.FrameTableScreen::new);
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
+        event.<com.reiko.cars.plating.PlatingMenu, com.reiko.cars.client.plating.PlatingScreen>register(ModMenus.PLATING.get(), com.reiko.cars.client.plating.PlatingScreen::of);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
@@ -389,6 +391,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("stripe_hint"), com.reiko.cars.client.stripe.StripeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("detailing"), com.reiko.cars.client.care.CareHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wheel_shop"), com.reiko.cars.client.wheels.WheelHud::draw);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
@@ -399,6 +402,7 @@ public final class ReikoCarsClient {
         event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get());
+        event.registerItem(com.reiko.cars.client.care.CareHud.POSE, ModItems.CLAY_BAR.get(), ModItems.CAR_POLISHER.get(), ModItems.CAR_WAX.get(), ModItems.CERAMIC_COATING.get(), ModItems.MICROFIBER_CLOTH.get());
         for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
             if (item instanceof com.reiko.cars.service.ServiceItem) {
                 event.registerItem(com.reiko.cars.client.service.ServiceHud.POSE, item);
@@ -481,6 +485,10 @@ public final class ReikoCarsClient {
             boolean glows = part.isLight();
             event.register((stack, tintIndex) -> {
                 int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
+                com.reiko.cars.plating.Plating plating = tintIndex == 0 ? stack.get(com.reiko.cars.registry.ModDataComponents.PLATING.get()) : null;
+                if (plating != null) {
+                    return FastColor.ARGB32.opaque(plating.metal().rgb);
+                }
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
                     return rust;
                 }
@@ -536,6 +544,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.stripe.StripeHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.bodyshop.BodyHud.tick(minecraft);
+        com.reiko.cars.client.care.CareHud.tick(minecraft);
         com.reiko.cars.client.service.ServiceHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
@@ -771,6 +780,7 @@ public final class ReikoCarsClient {
         ToolSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
+        com.reiko.cars.client.care.CareMarks.tick(minecraft);
         com.reiko.cars.client.service.ServiceClient.tick(minecraft);
         EngineSounds.tick(minecraft);
         com.reiko.cars.client.electric.ElectricSounds.tick(minecraft);

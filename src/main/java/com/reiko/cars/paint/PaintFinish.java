@@ -32,9 +32,15 @@ public enum PaintFinish {
     /** A mirror, in any color. */
     CHROME(2, 2.0, null),
     /** Turns from one color to another as you walk round it. */
-    SHIFT(2, 2.5, DyeColor.PURPLE);
+    SHIFT(2, 2.5, DyeColor.PURPLE),
+    // Not paint at all, but metal: what a part's been plated in (see {@link com.reiko.cars.plating.Plating}). A mirror, and one that's been
+    // dulled on purpose. In place of a second color, how good it is.
+    PLATED(0, 0.0, null),
+    SATIN(0, 0.0, null);
 
     public static final List<PaintFinish> ALL = List.of(values());
+    /** Those that can be sprayed on. */
+    public static final List<PaintFinish> SPRAYED = ALL.stream().filter(finish -> !finish.isMetal()).toList();
 
     /** How many of its {@link #ingredient} go in a pot. */
     public final int amount;
@@ -55,6 +61,11 @@ public enum PaintFinish {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether it's plating, which comes out of a tank and not out of a spray gun. */
+    public boolean isMetal() {
+        return this == PLATED || this == SATIN;
     }
 
     /** Whether it has a second color to turn to. */

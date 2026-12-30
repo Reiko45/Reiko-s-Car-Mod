@@ -38,7 +38,7 @@ public final class CarTextures {
      * {@code texture}'s pixels to make a layer over it from. A custom car's come at half the size: every one that's different
      * has a set of its own, so they're kept small.
      */
-    static NativeImage readForLayer(ResourceLocation texture) throws IOException {
+    public static NativeImage readForLayer(ResourceLocation texture) throws IOException {
         NativeImage made = made(texture);
         if (made == null) {
             return read(texture);

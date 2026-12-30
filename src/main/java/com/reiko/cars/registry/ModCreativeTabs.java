@@ -136,6 +136,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BODY_FILLER.get());
                 output.accept(ModItems.SANDING_BLOCK.get());
                 output.accept(ModItems.TOUCH_UP_PAINT.get());
+                output.accept(ModItems.CLAY_BAR.get());
+                output.accept(ModItems.CAR_POLISHER.get());
+                output.accept(ModItems.CAR_WAX.get());
+                output.accept(ModItems.CERAMIC_COATING.get());
+                output.accept(ModItems.MICROFIBER_CLOTH.get());
                 for (CarType type : CarType.PRESETS) {
                     for (CarPart part : CarPart.values()) {
                         output.accept(ModItems.part(type, part));
@@ -174,6 +179,10 @@ public final class ModCreativeTabs {
                 ModItems.TUBES.values().forEach(tube -> output.accept(tube.get()));
                 output.accept(ModItems.SHEET_BENCH.get());
                 ModItems.SHEETS.values().forEach(sheet -> output.accept(sheet.get()));
+                output.accept(ModItems.BUFFING_WHEEL.get());
+                output.accept(ModItems.PLATING_TANK.get());
+                output.accept(ModItems.ENGRAVERS_BENCH.get());
+                output.accept(ModItems.POLISHING_COMPOUND.get());
                 output.accept(ModItems.WHEEL_FOUNDRY.get());
                 output.accept(ModItems.TIRE_PRESS.get());
                 output.accept(ModItems.TIRE_MACHINE.get());

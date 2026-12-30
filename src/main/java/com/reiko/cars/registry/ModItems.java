@@ -169,6 +169,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
     public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
     public static final DeferredItem<BlockItem> SEWING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.SEWING_MACHINE);
+    public static final DeferredItem<BlockItem> BUFFING_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.BUFFING_WHEEL);
+    public static final DeferredItem<BlockItem> PLATING_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.PLATING_TANK);
+    public static final DeferredItem<BlockItem> ENGRAVERS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.ENGRAVERS_BENCH);
+    /** What parts are buffed with, and cars polished. */
+    public static final DeferredItem<Item> POLISHING_COMPOUND = ITEMS.registerSimpleItem("polishing_compound");
     public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
     public static final DeferredItem<BlockItem> TIRE_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_PRESS);
     public static final DeferredItem<BlockItem> TIRE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_MACHINE);
@@ -258,6 +263,17 @@ public final class ModItems {
             () -> new com.reiko.cars.bodyshop.BodyToolItem("sanding_block", com.reiko.cars.bodyshop.BodyShop.Does.SAND, new Item.Properties().durability(160)));
     public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> TOUCH_UP_PAINT = ITEMS.register("touch_up_paint",
             () -> new com.reiko.cars.bodyshop.BodyToolItem("touch_up_paint", com.reiko.cars.bodyshop.BodyShop.Does.PAINT, new Item.Properties().durability(24)));
+    /** What it takes to look after paint: clayed, polished, and waxed or coated, and wiped. */
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CLAY_BAR = ITEMS.register("clay_bar",
+            () -> new com.reiko.cars.care.CareToolItem("clay_bar", com.reiko.cars.care.Detailing.Does.CLAY, new Item.Properties().durability(480)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CAR_POLISHER = ITEMS.register("car_polisher",
+            () -> new com.reiko.cars.care.CareToolItem("car_polisher", com.reiko.cars.care.Detailing.Does.POLISH, new Item.Properties().durability(3200)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CAR_WAX = ITEMS.register("car_wax",
+            () -> new com.reiko.cars.care.CareToolItem("car_wax", com.reiko.cars.care.Detailing.Does.WAX, new Item.Properties().durability(480)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> CERAMIC_COATING = ITEMS.register("ceramic_coating",
+            () -> new com.reiko.cars.care.CareToolItem("ceramic_coating", com.reiko.cars.care.Detailing.Does.COAT, new Item.Properties().durability(160)));
+    public static final DeferredItem<com.reiko.cars.care.CareToolItem> MICROFIBER_CLOTH = ITEMS.register("microfiber_cloth",
+            () -> new com.reiko.cars.care.CareToolItem("microfiber_cloth", com.reiko.cars.care.Detailing.Does.WIPE, new Item.Properties().durability(1600)));
     // What a custom car's serviced with by hand: see the service package.
     /** Reads what a car's computer has noticed, and tests one thing at a time. */
     public static final DeferredItem<com.reiko.cars.service.ServiceItem> SCAN_TOOL = ITEMS.register("scan_tool",

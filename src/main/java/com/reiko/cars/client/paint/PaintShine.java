@@ -37,11 +37,14 @@ public final class PaintShine {
     private static final ResourceLocation FLAKES = ReikoCars.id("textures/misc/paint_flakes.png");
     private static final ResourceLocation WHITE = ReikoCars.id("textures/misc/white.png");
     /** How the reflections' picture is laid out: bands this high, {@link #STEPS} for each sort, from the open to under a roof. */
-    private static final float SHEET = 2048.0F;
+    private static final float SHEET = 4096.0F;
     private static final float BAND = 128.0F;
     private static final int STEPS = 5;
     private static final int GLEAMS = STEPS;
     private static final int SOFT = STEPS * 2;
+    /** What real plating mirrors, sharper than any paint does; and what it does when it's been dulled. */
+    private static final int PLATE = STEPS * 3;
+    private static final int SATIN = STEPS * 4;
     /** The flakes' picture, across and down. */
     private static final int FLAKES_SIZE = 128;
     /** How rounded a flat panel looks, from the middle of the car to its ends. */
@@ -91,7 +94,7 @@ public final class PaintShine {
         return switch (Paint.finish(paint)) {
             case STANDARD -> false;
             case MATTE -> coat == Coat.DULL;
-            case CHROME -> coat == Coat.MIRROR || coat == Coat.GLEAM;
+            case CHROME, PLATED, SATIN -> coat == Coat.MIRROR || coat == Coat.GLEAM;
             case METALLIC, FLAKE -> coat == Coat.GLEAM || coat == Coat.GLITTER;
             case GLOSS, CANDY, PEARL, SHIFT -> coat == Coat.GLEAM;
         };
@@ -120,6 +123,11 @@ public final class PaintShine {
     private float lit = 1.0F;
     private int paint;
     private PaintFinish finish = PaintFinish.STANDARD;
+    /** How far it's been polished by hand, if it has: plain paint shines then too, and what shines already does so more. */
+    @org.jetbrains.annotations.Nullable
+    private com.reiko.cars.client.care.Glow glow;
+    /** How good it is, if it's plating: 0 to 1. */
+    private float quality;
     private float red;
     private float green;
     private float blue;
@@ -157,6 +165,7 @@ public final class PaintShine {
 
     /** Gets ready to draw it at {@code pose}, in {@code light}. */
     public void begin(PoseStack.Pose pose, int light) {
+        glow = null;
         Matrix4f projection = RenderSystem.getProjectionMatrix();
         flat = projection.m33() == 1.0F && projection.m23() == 0.0F;
         Matrix4f matrix = pose.pose();
@@ -177,6 +186,16 @@ public final class PaintShine {
         }
     }
 
+    /** Says how far the paint's been polished by hand, for a car (after {@link #begin}). */
+    public void polished(@org.jetbrains.annotations.Nullable com.reiko.cars.client.care.Glow glow) {
+        this.glow = glow;
+    }
+
+    /** Whether what's drawn next has {@code coat} over it for being polished, whatever its paint. */
+    public boolean isPolished(Coat coat) {
+        return glow != null && coat == Coat.GLEAM;
+    }
+
     /** The paint on whatever's drawn next. */
     public void use(int paint) {
         if (paint == this.paint) {
@@ -184,6 +203,7 @@ public final class PaintShine {
         }
         this.paint = paint;
         finish = Paint.finish(paint);
+        quality = Paint.quality(paint);
         red = (paint >> 16 & 255) / 255.0F;
         green = (paint >> 8 & 255) / 255.0F;
         blue = (paint & 255) / 255.0F;
@@ -263,6 +283,7 @@ public final class PaintShine {
                 float up = (0.6F + 0.4F * most) / Math.max(0.05F, most);
                 yield pack(Mth.lerp(color, gray, red * up), Mth.lerp(color, gray, green * up), Mth.lerp(color, gray, blue * up));
             }
+            case PLATED, SATIN -> metal(paint, quality) | 0xFF000000;
             case SHIFT -> {
                 float share = smooth((edge - 0.04F) / 0.58F);
                 float bright = 0.62F + 0.45F * facing + 0.25F * shine;
@@ -282,6 +303,8 @@ public final class PaintShine {
             case MIRROR -> -1;
             case GLEAM -> switch (finish) {
                 case CHROME -> gray(0.16F);
+                case PLATED -> gray((0.1F + 0.3F * (1.0F - green) + 0.4F * rim) * (0.35F + 0.65F * quality)); // (dark chrome's as bright as any where it shines)
+                case SATIN -> gray((0.12F + 0.2F * (1.0F - green)) * (0.35F + 0.65F * quality));
                 case METALLIC -> tinted(0.55F, 0.3F + 0.35F * rim);
                 case FLAKE -> tinted(0.25F, 0.2F + 0.6F * rim);
                 case CANDY -> tinted(0.35F, 0.34F + 0.6F * rim);
@@ -295,6 +318,18 @@ public final class PaintShine {
                 yield tinted(0.5F, bright);
             }
         };
+    }
+
+    /** Metal of this color as it's drawn, under what it mirrors: that makes near enough twice as much of it where it's bright, and next to nothing where it isn't. */
+    public static int metal(int rgb, float quality) {
+        float r = (rgb >> 16 & 255) / 255.0F;
+        float g = (rgb >> 8 & 255) / 255.0F;
+        float b = (rgb & 255) / 255.0F;
+        return vivid(r, g, b, 0.8F + 0.25F * quality, 0.62F + 0.12F * quality, 0.0F) & 0xFFFFFF;
+    }
+
+    private static int brighter(int color, float by) {
+        return pack((color >> 16 & 255) / 255.0F * by, (color >> 8 & 255) / 255.0F * by, (color & 255) / 255.0F * by);
     }
 
     private int gray(float bright) {
@@ -361,10 +396,16 @@ public final class PaintShine {
                 if (finish != PaintFinish.STANDARD) {
                     look(x, y, z, nx, ny, nz);
                 }
-                target.addVertex(x, y, z, shade(), u, v, overlay, light, nx, ny, nz);
+                int shown = shade();
+                if (glow != null && finish == PaintFinish.STANDARD) {
+                    // (Its color comes up deeper, the way a gloss coat makes it.)
+                    float up = glow.at(x, y, z, nx, ny, nz);
+                    shown = vivid(red, green, blue, 1.0F + 0.32F * up, 1.0F - 0.14F * up, 0.0F);
+                }
+                target.addVertex(x, y, z, shown, u, v, overlay, light, nx, ny, nz);
                 return;
             }
-            if (!wears(paint, coat)) {
+            if (!wears(paint, coat) && !(isPolished(coat) && finish == PaintFinish.STANDARD)) {
                 return;
             }
             int f = count * 8;
@@ -383,7 +424,12 @@ public final class PaintShine {
         }
 
         private void face(int overlay, int light) {
-            int band = coat == Coat.MIRROR ? step : step + (finish == PaintFinish.METALLIC || finish == PaintFinish.PEARL ? SOFT : GLEAMS);
+            int band = step + (coat != Coat.MIRROR ? finish == PaintFinish.METALLIC || finish == PaintFinish.PEARL || finish == PaintFinish.SATIN ? SOFT : GLEAMS
+                    : finish == PaintFinish.SATIN || finish == PaintFinish.PLATED && quality < 0.42F ? SATIN : finish == PaintFinish.PLATED && quality > 0.72F ? PLATE : 0);
+            float polish = isPolished(coat) && !finish.isMetal() ? glow.at((at[0] + at[16]) / 2.0F, (at[1] + at[17]) / 2.0F, (at[2] + at[18]) / 2.0F, at[5], at[6], at[7]) : 0.0F;
+            if (polish > 0.5F || polish > 0.0F && finish == PaintFinish.STANDARD) {
+                band = step + PLATE; // (it's a mirror now: there's a skyline in it, and clouds)
+            }
             float slideU = 0.0F;
             float slideV = 0.0F;
             if (coat == Coat.GLITTER) {
@@ -409,6 +455,13 @@ public final class PaintShine {
                 uv[i * 2] = u;
                 uv[i * 2 + 1] = v;
                 int color = coatShade(coat);
+                if (isPolished(coat) && !finish.isMetal()) {
+                    float up = glow.at(at[f], at[f + 1], at[f + 2], at[f + 5], at[f + 6], at[f + 7]);
+                    float edge = 1.0F - facing;
+                    float rim = edge * edge * edge;
+                    // (Straight on, some of the paint's own color is in what it mirrors, or a red car would turn pink under a blue sky.)
+                    color = finish == PaintFinish.STANDARD ? tinted(0.62F * (1.0F - rim), (0.3F + 0.75F * rim) * up) : brighter(color, 1.0F + 0.2F * up);
+                }
                 // (Only the dull coat is lit by the game, and that the way the panel under it is.)
                 target.addVertex(at[f], at[f + 1], at[f + 2], color, u, v, overlay, light, at[f + 5], at[f + 6], at[f + 7]);
             }

@@ -105,7 +105,7 @@ public final class SaleService {
             swapped = Math.max(base * -0.9, swapped > 0.0 ? swapped * lot.customPercent() / 100.0 : swapped);
             left = car.restomod().stats().canRun() ? 1.0 : Worth.UNFINISHED;
         }
-        return Math.round((base * (WORN_OUT_SHARE + (1.0 - WORN_OUT_SHARE) * condition) + swapped) * left * com.reiko.cars.wash.Dirt.tradeInShare(car.dirt()));
+        return Math.round((base * (WORN_OUT_SHARE + (1.0 - WORN_OUT_SHARE) * condition) + swapped) * left * com.reiko.cars.wash.Dirt.tradeInShare(car.dirt()) * car.care().worth());
     }
 
     /** The dealership whose lot {@code car} is on, owned by {@code owner}, if any. */

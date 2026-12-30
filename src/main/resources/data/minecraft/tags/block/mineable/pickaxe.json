@@ -59,6 +59,9 @@
     "reikocars:wheel_balancer",
     "reikocars:frame_table",
     "reikocars:alignment_rack",
-    "reikocars:turn_plate"
+    "reikocars:turn_plate",
+    "reikocars:buffing_wheel",
+    "reikocars:plating_tank",
+    "reikocars:engravers_bench"
   ]
 }

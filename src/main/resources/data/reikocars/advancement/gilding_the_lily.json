@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:heavy_metal",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.gilding_the_lily.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.gilding_the_lily.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gold_trim": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "gold_trim"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gold_trim"
+    ]
+  ]
+}

@@ -48,7 +48,8 @@ public final class HandWash {
             return InteractionResult.PASS;
         }
         player.setItemInHand(hand, com.reiko.cars.expedition.JerryCanItem.poured(held, player, result.getResult()));
-        car.setDirt(car.dirt() - Dirt.BUCKET_WASH * sink.filled / BUCKET);
+        // (It runs off paint that's been waxed or coated, and takes more of the dirt with it.)
+        car.setDirt(car.dirt() - Dirt.BUCKET_WASH * (1.0F + car.care().keepsOff()) * sink.filled / BUCKET);
         if (car.dirt() <= 0.0F && player instanceof net.minecraft.server.level.ServerPlayer washer) {
             com.reiko.cars.advancement.CarAdvancements.award(washer, "wash");
         }

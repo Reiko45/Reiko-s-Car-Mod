@@ -225,6 +225,18 @@ ADVANCEMENTS = [
     ('show_quality', 'panel_beater', 'reikocars:sanding_block', 'Show Quality', 'Mend a side with nothing on it less than Flawless', 'flawless_bodywork', 0, 'challenge', 100),
     ('good_from_afar', 'panel_beater', 'reikocars:body_filler', 'Good From Afar', 'Paint over bodywork that is far from good', 'bad_bodywork', 0, 'task', 0),
 
+    # Plating, engraving and looking after paint
+    ('elbow_grease', 'some_assembly', 'reikocars:buffing_wheel', 'Elbow Grease', 'Buff a part of a custom car to bare, shiny metal', 'buffed_part', 0, 'task', 0),
+    ('heavy_metal', 'elbow_grease', 'reikocars:plating_tank', 'Heavy Metal', 'Plate a part in a Plating Tank', 'plated_part', 0, 'task', 0),
+    ('triple_chrome', 'heavy_metal', 'minecraft:quartz', 'Triple Chrome', 'Chrome a part so well that it scores 90 or more', 'show_chrome', 0, 'goal', 50),
+    ('gilding_the_lily', 'heavy_metal', 'minecraft:gold_ingot', 'Gilding the Lily', 'Plate a part, or only its edges, in gold', 'gold_trim', 0, 'goal', 0),
+    ('written_in_steel', 'elbow_grease', 'reikocars:engravers_bench', 'Written in Steel', 'Engrave a part at an Engraver\'s Bench', 'engraved_part', 0, 'task', 0),
+    ('smooth_operator', 'squeaky_clean', 'reikocars:clay_bar', 'Smooth Operator', 'Take the grit out of the paint of a whole car with a Clay Bar', 'clayed_car', 0, 'task', 0),
+    ('see_yourself_in_it', 'smooth_operator', 'reikocars:car_polisher', 'See Yourself in It', 'Polish a whole car to a mirror', 'polished_car', 0, 'goal', 0),
+    ('wax_on_wax_off', 'smooth_operator', 'reikocars:car_wax', 'Wax On, Wax Off', 'Wax a whole car and wipe it off again', 'waxed_car', 0, 'task', 0),
+    ('water_off_a_duck', 'see_yourself_in_it', 'reikocars:ceramic_coating', 'Water off a Duck', 'Give a whole car a ceramic coating', 'coated_car', 0, 'goal', 50),
+    ('hard_as_glass', 'water_off_a_duck', 'reikocars:microfiber_cloth', 'Hard as Glass', 'Give a whole car a ceramic coating that holds 90% or more', 'flawless_coating', 0, 'challenge', 100),
+
     # Cutting and welding
     ('chop_shop', 'some_assembly', 'reikocars:angle_grinder', 'Chop Shop', 'Cut the roof off a custom car and weld it back on lower', 'chopped', 0, 'task', 0),
     ('stretch_goals', 'chop_shop', 'reikocars:body_section', 'Stretch Goals', 'Stretch a custom car by all of 225 centimeters', 'stretched', 36, 'goal', 0),

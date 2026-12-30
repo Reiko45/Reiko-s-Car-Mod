@@ -137,6 +137,11 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue DIRT_RATE;
     public static final ModConfigSpec.DoubleValue FILTHY_BODY_WEAR;
     public static final ModConfigSpec.DoubleValue DIRTY_TRADE_IN_CUT;
+    public static final ModConfigSpec.BooleanValue DETAILING;
+    public static final ModConfigSpec.IntValue WAX_SECONDS;
+    public static final ModConfigSpec.DoubleValue WAX_DAYS;
+    public static final ModConfigSpec.DoubleValue CERAMIC_DAYS;
+    public static final ModConfigSpec.DoubleValue DETAILED_BONUS;
     public static final ModConfigSpec.DoubleValue WASH_PRICE;
     public static final ModConfigSpec.DoubleValue BAY_PRICE;
     public static final ModConfigSpec.IntValue BAY_SECONDS;
@@ -708,6 +713,24 @@ public final class CarsConfig {
         LANCE_REACH = builder
                 .comment("How far from its Wash Bay a pressure washer's hose reaches, in blocks.")
                 .defineInRange("lanceReach", 8.0, 2.0, 32.0);
+        builder.pop();
+
+        builder.push("detailing");
+        DETAILING = builder
+                .comment("Whether cars' paint can be looked after by hand, with a clay bar, a polisher, wax and ceramic coating.")
+                .define("detailing", true);
+        WAX_SECONDS = builder
+                .comment("How long wax takes to dry before it can be wiped off, in seconds. (Ceramic coating takes two thirds of that, and has to be wiped off within 40 seconds after.)")
+                .defineInRange("waxSeconds", 12, 0, 600);
+        WAX_DAYS = builder
+                .comment("How many Minecraft days wax lasts, little by little, on a car that isn't in a garage. 0 and it never wears off.")
+                .defineInRange("waxDays", 14.0, 0.0, 1000.0);
+        CERAMIC_DAYS = builder
+                .comment("How many Minecraft days ceramic coating lasts, the same way.")
+                .defineInRange("ceramicDays", 90.0, 0.0, 1000.0);
+        DETAILED_BONUS = builder
+                .comment("How much more a car's worth when it's been polished to a mirror and coated (0.08 is 8% more), less for one that's only half as good.")
+                .defineInRange("detailedBonus", 0.08, 0.0, 1.0);
         builder.pop();
 
         builder.push("guide");

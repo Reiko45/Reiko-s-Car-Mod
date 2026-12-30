@@ -21,7 +21,7 @@ public final class WheelSound extends AbstractTickableSoundInstance {
     private int quiet;
 
     /** One at {@code at}, as loud as {@code loud} says (less than 0: that's the end of it) and as high as {@code high}. */
-    WheelSound(SoundEvent sound, Vec3 at, DoubleSupplier loud, DoubleSupplier high, Runnable after) {
+    public WheelSound(SoundEvent sound, Vec3 at, DoubleSupplier loud, DoubleSupplier high, Runnable after) {
         super(sound, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.loud = loud;
         this.high = high;

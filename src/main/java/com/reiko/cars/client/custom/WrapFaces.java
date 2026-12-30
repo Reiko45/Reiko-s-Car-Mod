@@ -10,7 +10,7 @@ import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 
-/** Where a wrap goes on a custom car: all over its painted bodywork, but for what's rusty, which it won't stick to. */
+/** Where a wrap goes on a custom car: all over its painted bodywork, but for what's rusty or plated, which it won't stick to. */
 final class WrapFaces {
     private WrapFaces() {
     }
@@ -22,7 +22,7 @@ final class WrapFaces {
                 continue;
             }
             PartMesh mesh = piece.mesh;
-            CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, CustomLook.Finish.PLAIN);
+            CustomLook.Sheet sheet = sheets.of(piece, CustomLook.Finish.PLAIN);
             float[] corner = new float[3];
             float[] corners = new float[12];
             float[] uv = new float[8];
@@ -49,7 +49,7 @@ final class WrapFaces {
     }
 
     private static boolean takes(Layout layout, Piece piece) {
-        return piece.slot != null && piece.wheel < 0 && piece.track < 0 && piece.slot != PartSlot.ROLL_CAGE && piece.fitted.rust() <= Rust.CLEAN
+        return piece.slot != null && piece.wheel < 0 && piece.track < 0 && piece.slot != PartSlot.ROLL_CAGE && piece.fitted.rust() <= Rust.CLEAN && piece.fitted.plating() == null
                 && (piece.slot.kind.group == PartKind.Group.EXTERIOR || piece.slot.kind == PartKind.HULL || layout.frame.bike && piece.slot == PartSlot.FUEL_TANK);
     }
 

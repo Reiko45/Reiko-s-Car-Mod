@@ -261,7 +261,8 @@ public final class HandTools {
             boolean all = sneaking && !gun;
             PartSlot slot = all ? null : hits.getFirst().slot();
             Component no = gun && SprayGunItem.load(held) == null ? Component.translatable("item.reikocars.spray_gun.empty_now")
-                    : slot == null || Assembly.takesPaint(car.layout(), slot) || !gun && car.build().part(slot).isCovered() ? null : Component.translatable("custom.reikocars.no_paint");
+                    : slot == null || Assembly.takesPaint(car.layout(), slot) || !gun && car.build().part(slot).isCovered() ? null
+                    : Component.translatable(car.build().get(slot).plating() != null ? "custom.reikocars.plated" : "custom.reikocars.no_paint");
             return new Target(car, all ? CustomCarActionPayload.PAINT_ALL : CustomCarActionPayload.PAINT, slot, null, no, 0, 1);
         }
         List<PartSlot> inLine = hits.stream().map(Hit::slot).filter(java.util.Objects::nonNull).toList();

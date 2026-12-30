@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:squeaky_clean",
+  "display": {
+    "icon": {
+      "id": "reikocars:clay_bar"
+    },
+    "title": {
+      "translate": "advancements.reikocars.smooth_operator.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.smooth_operator.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "clayed_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "clayed_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "clayed_car"
+    ]
+  ]
+}

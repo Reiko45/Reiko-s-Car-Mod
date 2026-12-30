@@ -1,8 +1,8 @@
 """What the paint finishes shine with, and the paint booth's flat pictures and its hiss: python3 tools/paint/assets.py [folder for a look]
 
-paint_reflections.png is what a shiny panel mirrors. Across it is all the way round the horizon; up it are 15 bands, each from
-straight down to straight up: MIRROR (chrome), GLEAM (a clear coat) and SOFT (metallic and pearl), each from out in the open to
-under a roof in five steps. A mirror's gray leaves the paint under it as it is; on the others that's black. paint_flakes.png is
+paint_reflections.png is what a shiny panel mirrors. Across it is all the way round the horizon; up it are 25 bands, each from
+straight down to straight up: MIRROR (chrome paint), GLEAM (a clear coat), SOFT (metallic and pearl), PLATE (what's been plated in a tank)
+and SATIN (the same, dulled), each from out in the open to under a roof in five steps. A mirror's gray leaves the paint under it as it is; on the others that's black. paint_flakes.png is
 the glitter in metallic paints. PaintShine.java knows this layout.
 
 The rest is a paint booth's walls and lights, the Spray Gun's icon, and the sound it makes (which takes ffmpeg).
@@ -73,6 +73,22 @@ def mirrors():
     for strip in STRIPS:
         room = np.maximum(room, blob(*strip, 0.3)[..., None])
     return blur(out, 0.9, 0.9), blur(room, 0.9, 0.7)
+
+
+def plates():
+    """What real plating mirrors: the same world, but every bit of it sharp, and nothing gray about it."""
+    hills = 1.2 + 6.0 * waves(4, 22)
+    far = 2.6 + 4.2 * waves(15, 30)
+    sky = ramp(ELEV, (0, (1.0, 0.99, 0.95)), (9, (0.86, 0.91, 0.97)), (24, (0.55, 0.68, 0.87)), (50, (0.27, 0.41, 0.66)), (90, (0.13, 0.22, 0.42)))
+    cloud = np.clip(waves(9, 13) * 1.9 - 0.8 - np.abs(ELEV - 26 - 8 * waves(2, 9)) / 13, 0, 1)[..., None]
+    sky = sky + (1 - sky) * cloud * 0.75
+    sky = np.maximum(sky, blob(*SUN, 10, 10, 0.6)[..., None])
+    ground = ramp(ELEV, (-90, (0.78, 0.74, 0.68)), (-50, (0.55, 0.51, 0.46)), (-24, (0.32, 0.29, 0.26)), (-7, (0.13, 0.12, 0.12)), (0, (0.03, 0.03, 0.04)), (12, (0.05, 0.06, 0.07)))
+    out = np.where((ELEV > hills)[..., None], sky, np.where((ELEV > far)[..., None], np.array([0.36, 0.42, 0.5]), ground))
+    room = ramp(ELEV, (-90, (0.5, 0.49, 0.48)), (-35, (0.33, 0.33, 0.34)), (-4, (0.05, 0.05, 0.06)), (1, (0.05, 0.05, 0.06)), (3, (0.5, 0.52, 0.55)), (24, (0.27, 0.28, 0.31)), (50, (0.17, 0.18, 0.21)), (90, (0.34, 0.35, 0.38)))
+    for strip in STRIPS:
+        room = np.maximum(room, blob(*strip, 0.18)[..., None])
+    return blur(out, 0.5, 0.45), blur(room, 0.5, 0.4)
 
 
 def gleams():
@@ -181,12 +197,13 @@ def booth():
 
 
 def main():
-    mirror, gleam = mirrors(), gleams()
+    mirror, gleam, plate = mirrors(), gleams(), plates()
     soft = [blur(g, 16, 13) * k for g, k in zip(gleam, (1.5, 2.2))]
+    satin = [blur(p, 22, 15) * 0.8 + 0.12 for p in plate]
     bands = []
-    for out, room in (mirror, gleam, soft):
+    for out, room in (mirror, gleam, soft, plate, satin):
         bands += [out + (room - out) * i / (STEPS - 1) for i in range(STEPS)]
-    sheet = np.zeros((2048, W, 3), np.uint8)
+    sheet = np.zeros((4096, W, 3), np.uint8)
     all_ = (np.clip(np.concatenate(bands), 0, 1) * 255).round().astype(np.uint8)
     sheet[:len(all_)] = all_
     os.makedirs(OUT, exist_ok=True)
@@ -194,8 +211,8 @@ def main():
     Image.fromarray(flakes()).save(os.path.join(OUT, "paint_flakes.png"), optimize=True)
     booth()
     if len(sys.argv) > 1:
-        look = np.concatenate([np.concatenate([(np.clip(b[::-1], 0, 1) * 255).astype(np.uint8) for b in pair], 1) for pair in (mirror, gleam, soft)])
-        Image.fromarray(look).resize((W * 4, H * 6)).save(os.path.join(sys.argv[1], "paint.png"))
+        look = np.concatenate([np.concatenate([(np.clip(b[::-1], 0, 1) * 255).astype(np.uint8) for b in pair], 1) for pair in (mirror, gleam, soft, plate, satin)])
+        Image.fromarray(look).resize((W * 4, H * 10)).save(os.path.join(sys.argv[1], "paint.png"))
 
 
 if __name__ == "__main__":

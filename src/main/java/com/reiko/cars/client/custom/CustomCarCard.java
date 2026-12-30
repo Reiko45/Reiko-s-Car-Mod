@@ -108,6 +108,7 @@ public final class CustomCarCard {
         add(out, "gui.reikocars.worth.wear", worth.wear());
         add(out, stats.canRun() ? "gui.reikocars.worth.class" : "gui.reikocars.worth.unfinished", worth.build());
         add(out, "gui.reikocars.worth.dirt", worth.dirt());
+        add(out, "gui.reikocars.worth.care", worth.care());
         out.add(new Line(Component.translatable("gui.reikocars.worth.total"), money(worth.total()), LABEL));
         return out;
     }

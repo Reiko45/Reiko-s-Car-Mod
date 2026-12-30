@@ -1,0 +1,74 @@
+{
+  "name": "Plating and Engraving",
+  "icon": "reikocars:plating_tank",
+  "category": "reikocars:custom",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Any metal part of a custom car can be $(l)buffed$(), $(l)plated$() and $(l)engraved$(), at three machines, before it goes on. You keep the parts on you all the while, and do up to four at once.$(br2)$(l)First, buff it:$() at a $(item)Buffing Wheel$(), with a $(item)Polishing Compound$() for each part. Hold $(k:key.attack) and move from end to end. Stay in one place too long, and it burns."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:buffing_wheel",
+      "recipe2": "reikocars:polishing_compound"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/buffing.png"
+      ],
+      "border": true,
+      "text": "The pink compound, and nearly there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Go over all of it twice: once to take the scratches out, and again till it $(l)shines$(). You can fit it like that, as bright bare metal, or carry on. The better it's buffed, the better whatever goes on it looks.$(br2)Rusty parts have to be sanded first. Junk, carbon fiber, leather and rubber won't do."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:plating_tank",
+      "recipe2": "reikocars:engravers_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Plating:$() at the Plating Tank, pick $(l)chrome$(), black chrome, nickel, copper, brass, $(6)gold$() or rose gold; a mirror, satin or brushed; and another metal for the $(l)edges$() if you like.$(br2)It goes from bath to bath. Hold $(k:key.attack) for current and keep the needle in the $(2)green$(), which wanders. When the coat's thick enough, $(l)lift it out$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/plating_bath.png"
+      ],
+      "border": true,
+      "text": "Copper first, on its way to chrome."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Too much current burns it, too little leaves it cloudy, and too long makes it rough. Poor plating looks $(l)hazy$() on the car.$(br2)Plating isn't paint: dyes and Spray Guns leave it be. $(l)Strip it$() in the tank, for nothing, to paint it again. It doesn't wear off, but a part that's left to $(4)rust$() loses it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Engraving:$() at the Engraver's Bench, start from one of 13 patterns or draw your own, square by square. Or write up to 16 letters. Put it all over, in a band, or once, and fill the cuts with ink, gold, silver or colored enamel.$(br2)Then hold $(k:key.attack) to push the graver, and keep its point $(l)on the line$() with the mouse."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/engraving.png"
+      ],
+      "border": true,
+      "text": "Steady now."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "An engraved part can still be plated, and the other way round. $(l)Copy$() gives you a code for your engraving to give away, $(l)Paste$() takes somebody else's.$(br2)All of it adds to what a part's worth, gold the most."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/plated_car.png"
+      ],
+      "border": true,
+      "text": "Chrome, with gold edges and scrolls in ink."
+    }
+  ]
+}

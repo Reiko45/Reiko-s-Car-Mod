@@ -11,6 +11,7 @@ import com.reiko.cars.client.badge.BadgeSpots;
 import com.reiko.cars.client.interior.Tailor;
 import com.reiko.cars.client.paint.PaintShine;
 import com.reiko.cars.chassis.FrameDesign;
+import com.reiko.cars.client.plating.PlateArt;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
@@ -94,13 +95,23 @@ public final class CustomLook {
 
     /**
      * Which of a part's pictures: as it is; rusty all over (what isn't painted); or, for paintwork, which is tinted, the paint
-     * itself, faded and holed, and the rust on its own, to go over it untinted.
+     * itself, faded and holed, and the rust on its own, to go over it untinted. And for what's plated, the metal, tinted, and what's on it
+     * that isn't that metal's color, to go over it (see {@link PlateArt}).
      */
-    enum Finish { PLAIN, RUSTY, FADED, RUST }
+    enum Finish { PLAIN, RUSTY, FADED, RUST, PLATED, INLAY }
+
+    private static final List<Finish> RUSTY_PAINT = List.of(Finish.FADED, Finish.RUST);
+    private static final List<Finish> PLATE = List.of(Finish.PLATED);
+    private static final List<Finish> INLAID = List.of(Finish.PLATED, Finish.INLAY);
+    private static final Map<String, SoftReference<PlateArt.Art>> PLATED = new HashMap<>();
 
     /** Where every picture is. */
     interface Sheets {
-        Sheet of(PartMesh mesh, @Nullable Fitted fitted, Finish finish);
+        Sheet of(PartMesh mesh, @Nullable Fitted fitted, boolean mirrored, Finish finish);
+
+        default Sheet of(Piece piece, Finish finish) {
+            return of(piece.mesh, piece.fitted, piece.isMirrored(), finish);
+        }
     }
 
     public final Layout layout;
@@ -180,6 +191,7 @@ public final class CustomLook {
             List<Integer> key = new ArrayList<>();
             key.add(-1);
             key.add(seen(engine));
+            key.add(engine.plating() == null ? 0 : engine.plating().look().hashCode());
             add(key, engine.inside());
             look = made(key, () -> Layout.of(engine), Rust.CLEAN);
             OF_ENGINE.put(engine, look);
@@ -220,6 +232,10 @@ public final class CustomLook {
                 key.add(cover.insert());
                 key.add(cover.thread());
             }
+            if (fitted.plating() != null) {
+                key.add(-4_000_000);
+                key.add(fitted.plating().look().hashCode());
+            }
             add(key, fitted.inside());
         }
     }
@@ -257,6 +273,8 @@ public final class CustomLook {
         OF.clear();
         OF_ENGINE.clear();
         PICTURES.clear();
+        PLATED.clear();
+        com.reiko.cars.client.plating.PlateSkins.forgetAll();
         CustomCarIcons.forgetAll();
         com.reiko.cars.client.interior.Dressed.forgetAll();
         com.reiko.cars.client.sheet.PanelSkins.forgetAll();
@@ -303,11 +321,11 @@ public final class CustomLook {
         Map<String, Picture> pictures = new LinkedHashMap<>();
         for (Piece piece : layout.pieces) {
             for (Finish finish : finishes(piece)) {
-                pictures.computeIfAbsent(key(piece.mesh, piece.fitted, finish), key -> finished(piece, finish));
+                pictures.computeIfAbsent(key(piece, finish), key -> finished(piece, finish));
             }
         }
         PartMesh stand = stand(frameRust);
-        pictures.put(key(stand, null, Finish.PLAIN), picture(stand, null));
+        pictures.put(key(stand, null, false, Finish.PLAIN), picture(stand, null));
         List<String> order = new ArrayList<>(pictures.keySet());
         order.sort(Comparator.comparingInt((String key) -> -pictures.get(key).height));
         long area = pictures.values().stream().mapToLong(picture -> (picture.width + 2L) * (picture.height + 2L)).sum();
@@ -334,8 +352,8 @@ public final class CustomLook {
         this.picture = new DynamicTexture(image);
         Minecraft.getInstance().getTextureManager().register(texture, picture);
         this.glass = new CarGlass(texture);
-        this.sheets = (mesh, fitted, finish) -> {
-            int[] at = places.get(key(mesh, fitted, finish));
+        this.sheets = (mesh, fitted, mirrored, finish) -> {
+            int[] at = places.get(key(mesh, fitted, mirrored, finish));
             return new Sheet(at[0], at[1], width, height);
         };
         this.model = new CustomCarModel(layout, frameRust, sheets);
@@ -359,8 +377,46 @@ public final class CustomLook {
         return fitted == null ? frameRust : fitted.rust();
     }
 
-    /** What {@code piece}'s faces on {@code bone} are drawn with. */
-    static Finish finish(int frameRust, Piece piece, int bone) {
+    /** What {@code piece}'s face {@code face} is drawn with, one over the other. */
+    static List<Finish> coats(int frameRust, Piece piece, int face) {
+        PlateArt.Art art = plated(piece);
+        if (art != null && art.faces().get(face)) {
+            return art.inlay() == null ? PLATE : INLAID;
+        }
+        Finish finish = finish(frameRust, piece, piece.mesh.bone(face));
+        return finish == Finish.FADED ? RUSTY_PAINT : List.of(finish);
+    }
+
+    /** What {@code piece} is like plated; null if it isn't. */
+    @Nullable
+    static PlateArt.Art plated(Piece piece) {
+        return piece.fitted == null || piece.fitted.plating() == null ? null : plated(piece.mesh, piece.fitted, piece.isMirrored());
+    }
+
+    /** What {@code fitted}, which is plated, is like as {@code mesh} has it. */
+    public static PlateArt.Art plated(PartMesh mesh, Fitted fitted, boolean mirrored) {
+        String key = platedName(mesh, fitted, mirrored);
+        SoftReference<PlateArt.Art> kept = PLATED.get(key);
+        PlateArt.Art art = kept == null ? null : kept.get();
+        if (art == null) {
+            Picture picture = picture(mesh, fitted);
+            art = PlateArt.of(mesh, fitted.part(), mirrored && isLettered(fitted), picture.width, picture.height, picture.texels, fitted.plating());
+            PLATED.put(key, new SoftReference<>(art));
+        }
+        return art;
+    }
+
+    private static String platedName(PartMesh mesh, Fitted fitted, boolean mirrored) {
+        return name(mesh, fitted) + "$" + java.util.Base64.getEncoder().encodeToString(fitted.plating().look().bytes()) + (!isLettered(fitted) ? "" : (mirrored ? "m" : "") + (mesh.min[0] + mesh.max[0] < 0.0F ? "l" : "")); // (a door that's been cut comes the right way round for its side)
+    }
+
+    /** Whether it'd matter if it were seen in a mirror. */
+    private static boolean isLettered(Fitted fitted) {
+        return fitted.plating().engraving() != null;
+    }
+
+    /** What {@code piece}'s faces on {@code bone} are drawn with, if it isn't plated. */
+    private static Finish finish(int frameRust, Piece piece, int bone) {
         return rust(frameRust, piece.fitted) == Rust.CLEAN || bone == PartMesh.LIGHTS || bone >= PartMesh.SIGNAL_LEFT && bone <= PartMesh.GLOW ? Finish.PLAIN
                 : bone == PartMesh.BODY || bone == PartMesh.MOVE_PAINT ? Finish.FADED : Finish.RUSTY;
     }
@@ -369,17 +425,18 @@ public final class CustomLook {
     private Set<Finish> finishes(Piece piece) {
         Set<Finish> out = EnumSet.noneOf(Finish.class);
         for (int face = 0; face < piece.mesh.faces; face++) {
-            out.add(finish(frameRust, piece, piece.mesh.bone(face)));
-        }
-        if (out.contains(Finish.FADED)) {
-            out.add(Finish.RUST);
+            out.addAll(coats(frameRust, piece, face));
         }
         return out;
     }
 
     /** It's worked out once for all the cars with one: a yard full of wrecks has the same few rusty doors on them. */
     private Picture finished(Piece piece, Finish finish) {
-        String key = key(piece.mesh, piece.fitted, finish) + (isMetal(piece.fitted) ? "" : "~");
+        if (finish == Finish.PLATED || finish == Finish.INLAY) {
+            PlateArt.Art art = plated(piece);
+            return new Picture(art.width(), art.height(), finish == Finish.INLAY ? art.inlay() : art.metal());
+        }
+        String key = key(piece, finish) + (isMetal(piece.fitted) ? "" : "~");
         SoftReference<Picture> kept = PICTURES.get(key);
         Picture picture = kept == null ? null : kept.get();
         if (picture == null) {
@@ -404,7 +461,14 @@ public final class CustomLook {
         return PartMesh.of(frameRust > Rust.CLEAN ? "cinder_blocks" : "jack_stand", "one");
     }
 
-    private String key(PartMesh mesh, @Nullable Fitted fitted, Finish finish) {
+    private String key(Piece piece, Finish finish) {
+        return key(piece.mesh, piece.fitted, piece.isMirrored(), finish);
+    }
+
+    private String key(PartMesh mesh, @Nullable Fitted fitted, boolean mirrored, Finish finish) {
+        if (finish == Finish.PLATED || finish == Finish.INLAY) {
+            return platedName(mesh, fitted, mirrored) + finish.ordinal();
+        }
         String key = isJunk(fitted) ? name(mesh, fitted) + "!" : name(mesh, fitted);
         return finish == Finish.PLAIN ? key : key + "#" + finish.ordinal() + rust(frameRust, fitted);
     }

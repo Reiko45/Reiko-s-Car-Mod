@@ -105,7 +105,11 @@ public final class Dirt {
     public static void tick(CarEntity car, double moved, boolean driven) {
         float dirt = car.dirt();
         float before = dirt;
-        double rate = CarsConfig.get(CarsConfig.DIRT_RATE);
+        // Wax and ceramic coating keep some of it from sticking, and let the rest be rinsed off by rain alone.
+        float slick = car.care().keepsOff();
+        double rate = CarsConfig.get(CarsConfig.DIRT_RATE) * (1.0 - slick);
+        float rainFloor = RAIN_FLOOR * (1.0F - slick);
+        float waterFloor = WATER_FLOOR * (1.0F - slick);
         boolean rain = car.tickCount % 20 == 0 && rainedOn(car);
         if (driven && (moved > 0.0 || car.sunk() > 0.04F) && rate > 0.0 && car.onGround()) {
             BlockState ground = car.level().getBlockState(car.getOnPos());
@@ -120,11 +124,11 @@ public final class Dirt {
             dirt = (float) Math.min(1.0, dirt + added);
             car.climate().splatter((float) added);
         }
-        if (car.isInWater() && dirt > WATER_FLOOR) {
-            dirt = Math.max(WATER_FLOOR, dirt - WATER_RINSE);
+        if (car.isInWater() && dirt > waterFloor) {
+            dirt = Math.max(waterFloor, dirt - WATER_RINSE);
         }
-        if (rain && dirt > RAIN_FLOOR) {
-            dirt = Math.max(RAIN_FLOOR, dirt - RAIN_RINSE);
+        if (rain && dirt > rainFloor) {
+            dirt = Math.max(rainFloor, dirt - RAIN_RINSE);
         }
         // Sand in the wind, and a volcano's ash, on whatever's standing out in them.
         com.reiko.cars.weather.Sky sky = car.tickCount % 20 == 0 ? car.climate().sky() : null;

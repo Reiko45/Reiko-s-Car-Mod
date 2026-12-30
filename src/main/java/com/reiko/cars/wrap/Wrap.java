@@ -210,7 +210,7 @@ public final class Wrap {
         try {
             int way = in[0];
             int finish = in[1];
-            if (way != SQUEEZED && way != FLAT || in.length > MOST_BYTES || finish < 0 || finish >= PaintFinish.ALL.size()) {
+            if (way != SQUEEZED && way != FLAT || in.length > MOST_BYTES || finish < 0 || finish >= PaintFinish.SPRAYED.size()) {
                 return null;
             }
             int at = 2;
@@ -240,7 +240,7 @@ public final class Wrap {
             } else {
                 pixels = Squeeze.read(in, at);
             }
-            return new Wrap(texts[0], texts[1], PaintFinish.ALL.get(finish), palette, pixels);
+            return new Wrap(texts[0], texts[1], PaintFinish.SPRAYED.get(finish), palette, pixels);
         } catch (IndexOutOfBoundsException e) {
             return null; // (there isn't as much of it as it says)
         }

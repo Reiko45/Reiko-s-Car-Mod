@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:smooth_operator",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_wax"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wax_on_wax_off.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wax_on_wax_off.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "waxed_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "waxed_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "waxed_car"
+    ]
+  ]
+}

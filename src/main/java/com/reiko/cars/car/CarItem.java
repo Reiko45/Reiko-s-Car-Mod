@@ -167,6 +167,7 @@ public class CarItem extends Item {
             car.setStripes(stack.getOrDefault(ModDataComponents.STRIPES.get(), com.reiko.cars.stripe.Stripes.NONE));
             car.setWrap(stack.getOrDefault(ModDataComponents.WRAP.get(), com.reiko.cars.wrap.Wrap.BLANK));
             car.setDirt(stack.getOrDefault(ModDataComponents.DIRT.get(), 0.0F));
+            car.setCare(stack.getOrDefault(ModDataComponents.CARE.get(), com.reiko.cars.care.Care.NONE));
             car.setTirePressure(stack.getOrDefault(ModDataComponents.TIRE_PRESSURE.get(), com.reiko.cars.offroad.TirePressure.RIGHT));
             car.setChains(stack.getOrDefault(ModDataComponents.CHAINS.get(), 0));
             car.log().setBook(stack.get(ModDataComponents.LOGBOOK.get()));
@@ -212,6 +213,7 @@ public class CarItem extends Item {
                 tooltip.add(Component.translatable("dirt.reikocars.rusting").withStyle(ChatFormatting.DARK_GRAY));
             }
         }
+        com.reiko.cars.care.Detailing.addTo(tooltip, stack);
         CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();
         long speed = Math.round((mods == null ? type.topSpeed : mods.topSpeed) * CarsConfig.get(CarsConfig.SPEED) * unit.perBlockPerTick);
         tooltip.add((fuel.isElectric()

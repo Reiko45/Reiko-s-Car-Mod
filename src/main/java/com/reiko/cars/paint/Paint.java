@@ -30,6 +30,16 @@ public final class Paint {
         return other << 28 | finish.ordinal() << 24 | rgb & RGB;
     }
 
+    /** Metal that a part's plated in: {@code quality}, 0 to 1, goes where a paint's second color would. */
+    public static int metal(int rgb, PaintFinish finish, float quality) {
+        return Math.round(Math.clamp(quality, 0.0F, 1.0F) * 15.0F) << 28 | finish.ordinal() << 24 | rgb & RGB;
+    }
+
+    /** How good the plating is, 0 to 1. */
+    public static float quality(int paint) {
+        return (paint >>> 28) / 15.0F;
+    }
+
     /** Its color on its own. */
     public static int rgb(int paint) {
         return paint & RGB;
@@ -46,9 +56,10 @@ public final class Paint {
         return finish(paint).hasSecond() ? DyeColor.byId(paint >>> 28) : null;
     }
 
-    /** {@code paint} with nothing in it that means nothing: whatever comes from a save or another player goes through this. */
+    /** {@code paint} with nothing in it that means nothing: whatever comes from a save or another player goes through this. (Plating isn't paint.) */
     public static int tidy(int paint) {
-        return of(paint, finish(paint), second(paint));
+        PaintFinish finish = finish(paint);
+        return finish.isMetal() ? rgb(paint) : of(paint, finish, second(paint));
     }
 
     /** The same finish in another color: what a dye does to it. */
