@@ -4,9 +4,15 @@ A lever's zero is the steering column, a little below the wheel. A radar's is th
 at -z. A lane camera hangs beside the mirror, with its back to the windshield. A parking sensor's zero is in the skin of the bumper; there are
 four at each end, and a panel on top of the dash. What a car's called with stands on the front of the roof if there's room there, and on the
 dash if there isn't (com.reiko.cars.custom.Layout.java picks); what goes round in it is drawn by client/assist/AssistGlare.java."""
+import functools
+import glob
+import os
+import struct
+
 import numpy as np
 
 import custom_dims as D
+import kit
 import mats as M
 import parts as P
 from custom_wiring import BLACK, DARK, GREY
@@ -83,6 +89,7 @@ def lane_keeping(m):
 
 def sensor(m, ring):
     P.tube(m, "trim", (0, 0, 1.6), (0, 0, -0.12), 0.55, ring, 10, "park_sensor", "pse")
+    P.roundel(m, "trim", (0, 0, -0.13), 2, -1, 0.55, ring, "park_sensor", "psr")
     P.roundel(m, "trim", (0, 0, -0.17), 2, -1, 0.42, M.flat((26, 27, 31), 0.0), "park_sensor", "psf")
 
 
@@ -173,6 +180,68 @@ def places(f):
     out["park_assist"] = eyes + [at(s.W * 0.80, s.belt + 0.3, f.cowl + 2.4, v="panel")]
     out["summon"] = [at(0, c.head[1] + 0.35, f.cowl + c.head[0] + 1.7)]
     out["summon_dash"] = [at(-s.W * 0.30, s.belt + 0.3, f.cowl + 1.6)]
+    return out
+
+
+MESHES = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
+
+
+@functools.lru_cache(None)
+def skin(part, variant):
+    """The triangles of a part as it was written (custom.py's Part.write): [n, 3 corners, 3]."""
+    data = open(os.path.join(MESHES, part, variant + ".mesh"), "rb").read()
+    out, at = [], 5
+    for _ in range(data[4]):
+        _, _, count = struct.unpack_from(">BBH", data, at)
+        at += 4
+        for _ in range(count):
+            q = np.array(struct.unpack_from(">12h", data, at), float).reshape(4, 3) / 128
+            out += [q[[0, 1, 2]], q[[0, 2, 3]]]
+            at += 43
+    return np.array(out)
+
+
+def outermost(faces, x, y, sign):
+    """How far out (towards `sign` on z) the last thing is at x, y; NaN if there's nothing."""
+    a, u, v = faces[:, 0], faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
+    d = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
+    d = np.where(abs(d) < 1e-6, np.nan, d)
+    s = ((x - a[:, 0]) * v[:, 1] - v[:, 0] * (y - a[:, 1])) / d
+    t = (u[:, 0] * (y - a[:, 1]) - (x - a[:, 0]) * u[:, 1]) / d
+    on = (s >= -1e-6) & (t >= -1e-6) & (s + t <= 1 + 1e-6)
+    z = (a[:, 2] + s * u[:, 2] + t * v[:, 2])[on]
+    return z.max() if len(z) and sign > 0 else z.min() if len(z) else np.nan
+
+
+@functools.lru_cache(None)
+def socket(part, variant, x, y, z, sign):
+    """The flattest bit of a bumper near where an eye goes in a plain one; None if there's no room for one."""
+    faces, best = skin(part, variant), None
+    faces = faces[(faces[:, :, 0].min(1) < x + 1.8) & (faces[:, :, 0].max(1) > x - 1.8) & (faces[:, :, 1].min(1) < y + 4.6) & (faces[:, :, 1].max(1) > y - 4.6)]
+    for dx in (0.0, 0.5, -0.5, 1.1, -1.1):
+        for dy in np.arange(-4.0, 4.01, 0.4):
+            about = [outermost(faces, x + dx + ox, y + dy + oy, sign) for ox, oy in ((0, 0), (0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45))]
+            if np.isnan(about).any():
+                continue
+            sunk = sign * (z - about[0])  # (better on the front of it than on something behind)
+            cost = abs(dy) * 0.12 + abs(dx) * 0.2 + (max(about) - min(about)) * 2.0 + max(0.0, sunk) * 0.6
+            if best is None or cost < best[0]:
+                best = (cost, x + dx, y + dy, np.median(about))
+    return best and best[1:]
+
+
+def sensors(f):
+    """Where a parking assist's eyes go on frame `f` in each bumper there is, as {"sensors_<bumper>": [...]}: in its skin. Read from the bumpers
+    as they were made, so make those first."""
+    out = {}
+    plain = [e for e in places(f)["park_assist"] if e[0] == "eye"]
+    for end, variant, off, sign in (("front", f.front.id, f.cowl, -1), ("rear", f.rear.id, f.bulk, 1)):
+        eyes = [e for e in plain if (e[3] < 0) == (sign < 0) and e[1] < 0]  # (the other side's the same)
+        for path in sorted(glob.glob(os.path.join(MESHES, "bumper_%s_*" % end, variant + ".mesh"))):
+            part = os.path.basename(os.path.dirname(path))
+            found = [socket(part, variant, e[1], e[2], round(e[3] - off, 3), sign) for e in eyes]
+            if None not in found:
+                out["sensors_" + part] = [("eye", round(float(q * x), 2), round(float(y), 2), round(float(z + off + sign * 0.04), 2), False, sign > 0) for x, y, z in found for q in (1, -1)]
     return out
 
 

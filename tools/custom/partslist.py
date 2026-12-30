@@ -1265,8 +1265,6 @@ PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
 PARTS |= assistlist.PARTS
 KINDS |= assistlist.KINDS
-for id, out in assistlist.JUTS.items():
-    PARTS[id][3]["juts"] = out
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
 

@@ -84,6 +84,9 @@ public final class Planner {
         double length;
     }
 
+    /** How far above and below whoever's called it there might be ground for it. */
+    private static final int[] LEVELS = {0, 1, -1, 2, -2, 3, -3, 4, -4, -5, -6, -7, -8, -9, -10, -11, -12};
+
     private Planner(Room room, Pose start, List<Pose> goals, @Nullable Vec3 near, double close, int mostCells, int mostNodes) {
         this.room = room;
         this.tight = room.tight();
@@ -120,8 +123,8 @@ public final class Planner {
                 if (away > reach || away < room.body.half() + 1.0) {
                     continue;
                 }
-                // It might be up a bank from them, or down one.
-                for (int up : new int[] {0, 1, -1, 2, -2, 3, -3, 4, -4}) {
+                // It might be up a bank from them, or down one; or they're calling it from an upstairs window.
+                for (int up : LEVELS) {
                     float floor = room.ground.floor(cx + dx, cz + dz, (float) who.y + up);
                     if (!Float.isNaN(floor)) {
                         planner.seed(cx + dx, cz + dz, floor, (float) (10.0 * Math.max(0.0, away - close) + 2.0 * Math.max(0.0, close * 0.75 - away) + 1.5 * Math.abs(floor - who.y)));

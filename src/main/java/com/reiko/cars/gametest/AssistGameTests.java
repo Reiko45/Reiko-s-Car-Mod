@@ -510,6 +510,42 @@ public final class AssistGameTests {
         });
     }
 
+    /** Where there's a gap, with no lines and no curb to go by: where others stand in line or in a row, but not next to one that's just been left somewhere, nor on the line between two spaces. */
+    @GameTest(template = LOT, timeoutTicks = 60)
+    public static void findsGapsBetweenCars(GameTestHelper helper) {
+        ServerPlayer driver = join(helper);
+        Runnable done = () -> leave(helper, driver);
+        floor(helper, LOT_WIDE, LOT_WIDE, (x, z) -> z >= 34 && z < 39 && x >= 10 && x <= 30 && (x - 10) % 4 == 0 ? painted(RoadMarking.EDGE_LINE, Direction.SOUTH) : asphalt());
+        CustomCar car = driven(helper, driver, CarType.COMPACT_FRAME, 20.0, 22.0, -90.0F, "park_assist");
+        CustomCar first = parked(helper, CarType.MIDSIZE_FRAME, 14.0, 18.0, 90.0F);
+        CustomCar[] second = {null};
+        ParkAssist park = car.assists().park();
+        every(helper, done, 50, "it looked", tick -> {
+            pedals(car, false, false);
+            if (tick == 5) {
+                park.press();
+                check(helper, park.spaces().stream().noneMatch(space -> space.kind() == Space.Kind.GAP), "nobody's told it that's a place to park: " + park.spaces());
+                second[0] = parked(helper, CarType.SPORT_FRAME, 14.0 + first.length() + car.length() + 2.6, 18.0, -90.0F);
+            } else if (tick == 20) {
+                List<Vec3> gaps = park.spaces().stream().filter(space -> space.kind() == Space.Kind.GAP).map(space -> helper.relativeVec(space.at())).toList();
+                double middle = (helper.relativeVec(first.position()).x + helper.relativeVec(second[0].position()).x) / 2.0;
+                check(helper, gaps.stream().anyMatch(at -> Math.abs(at.x - middle) < 0.8 && Math.abs(at.z - 18.0) < 0.1), "between the two of them: " + gaps);
+                check(helper, gaps.stream().allMatch(at -> Math.abs(at.z - 18.0) < 0.1), "and only in line with them: " + gaps);
+                first.setPos(helper.absoluteVec(new Vec3(16.5, 1.0, 36.5)));
+                turned(first, 0.0F);
+                second[0].setPos(helper.absoluteVec(new Vec3(24.5, 1.0, 36.5)));
+                turned(second[0], 180.0F);
+                car.setPos(helper.absoluteVec(new Vec3(20.0, 1.0, 30.0)));
+            } else if (tick == 40) {
+                List<Vec3> spaces = park.spaces().stream().map(space -> helper.relativeVec(space.at())).toList();
+                check(helper, spaces.stream().anyMatch(at -> Math.abs(at.x - 20.5) < 0.1), "the one between the lines: " + spaces);
+                check(helper, spaces.stream().allMatch(at -> Math.abs((at.x - 12.5) / 4.0 - Math.round((at.x - 12.5) / 4.0)) < 0.13), "and none of them on a line: " + spaces);
+                return true;
+            }
+            return false;
+        });
+    }
+
     /** Along a curb, into the gap between two cars: without touching either. */
     @GameTest(template = LOT, timeoutTicks = 900)
     public static void parallelParks(GameTestHelper helper) {

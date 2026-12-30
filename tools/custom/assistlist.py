@@ -9,7 +9,6 @@ These stats mean something only here (com.reiko.cars.assist):
   parks    1 with somebody in it, 2 by itself as well
   summons  1 straight ahead and straight back, 2 to wherever you are
   calls    from how far away it can be sent, in blocks
-  juts     (on bumpers) how far it stands out over the plain one, in pixels
 """
 
 PARTS = {
@@ -27,12 +26,6 @@ PARTS = {
     "summon_basic": ("Straight Summon", 2, "3 iron, 3 copper, 4 redstone, 1 compass", dict(summons=1, calls=24), "Rolls straight ahead or straight back from your key. For getting out of a tight garage without being in it."),
     "summon_smart": ("Smart Summon", 5, "5 iron, 5 copper, 8 redstone, 2 quartz, 2 gold, 1 compass", dict(summons=2, calls=128), "A spinning eye on the roof. Comes to where you're standing from up to 128 blocks away, round corners, down roads and out of the garage."),
 }
-
-# How far a bumper stands out over the plain one, in pixels: a parking sensor's set in the skin of whichever's there.
-JUTS = {"bumper_front_chrome": 1.0, "bumper_front_sport": .2, "bumper_front_steel": 2.0, "bumper_front_tube": 1.2, "bumper_front_plow": .8, "bumper_front_trophy": 1.2,
-        "bumper_front_texas": .8, "bumper_front_moose": 1.7, "bumper_front_bus": .4, "bumper_front_nerf": 1.8, "bumper_front_bullet": 1.2, "bumper_front_push": 1.1,
-        "bumper_front_fire": 3.6, "bumper_front_boxed": .5, "bumper_rear_chrome": 1.0, "bumper_rear_steel": 1.2, "bumper_rear_tube": 1.0, "bumper_rear_boxed": .5,
-        "bumper_rear_trophy": .6, "bumper_rear_bus": .5, "bumper_rear_rig": .8, "bumper_rear_nerf": 1.4, "bumper_rear_continental": 4.1, "bumper_rear_chevron": 1.8}
 
 KINDS = {
     "cruise": ("cruise_control", "Cruise Control"), "lane": ("lane_camera", "Lane Cameras"), "park": ("park_assist", "Parking Assist"), "summon": ("summon", "Summoning"),

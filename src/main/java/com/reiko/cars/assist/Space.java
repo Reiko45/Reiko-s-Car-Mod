@@ -48,9 +48,12 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
     /** The spaces there's room for {@code car} in within {@code reach} blocks, the nearest first; {@code gaps} says whether next to other cars will do. */
     public static List<Space> near(CustomCar car, Room room, double reach, boolean gaps) {
         List<Space> spaces = new ArrayList<>();
-        painted(car.level(), car.blockPosition(), Mth.ceil(reach), spaces);
+        List<Line> lines = painted(car.level(), car.blockPosition(), Mth.ceil(reach), spaces);
         if (gaps) {
-            beside(car, room, reach, spaces);
+            List<Space> beside = new ArrayList<>();
+            beside(car, room, reach, beside);
+            beside.removeIf(space -> lines.stream().anyMatch(line -> line.isUnder(space, room.body)));
+            spaces.addAll(beside);
         }
         List<Space> free = new ArrayList<>();
         spaces.sort(Comparator.comparingDouble(space -> space.at.distanceToSqr(car.position()) + space.kind.ordinal() * 6.0));
@@ -78,7 +81,7 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
     private record Row(boolean northSouth, int across, int y) {
     }
 
-    private static void painted(Level level, BlockPos middle, int reach, List<Space> spaces) {
+    private static List<Line> painted(Level level, BlockPos middle, int reach, List<Space> spaces) {
         Map<Row, TreeSet<Integer>> rows = new HashMap<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = -reach; x <= reach; x++) {
@@ -106,14 +109,21 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
                 }
             }
         }
-        lined(rows, spaces);
+        return lined(rows, spaces);
     }
 
     /** One line, from block to block. */
     private record Line(Row row, int from, int to) {
+        /** Whether a car parked in {@code space} would stand on it. */
+        boolean isUnder(Space space, Room.Body body) {
+            boolean northSouth = Math.abs(Mth.cos(space.yaw * Mth.DEG_TO_RAD)) > 0.7F;
+            double off = (northSouth ? space.at.x : space.at.z) - row.across / 2.0;
+            double middle = northSouth ? space.at.z : space.at.x;
+            return northSouth == row.northSouth && Math.abs(off) < body.half() && middle + space.length / 2.0 > from + 0.5 && middle - space.length / 2.0 < to - 0.5;
+        }
     }
 
-    private static void lined(Map<Row, TreeSet<Integer>> rows, List<Space> spaces) {
+    private static List<Line> lined(Map<Row, TreeSet<Integer>> rows, List<Space> spaces) {
         List<Line> lines = new ArrayList<>();
         rows.forEach((row, blocks) -> {
             int from = Integer.MIN_VALUE;
@@ -149,6 +159,7 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
             spaces.add(a.row.northSouth ? new Space(new Vec3(across, a.row.y + 1.0, along), 0.0F, to - from, wide, Kind.LINES)
                     : new Space(new Vec3(along, a.row.y + 1.0, across), 90.0F, to - from, wide, Kind.LINES));
         }
+        return lines;
     }
 
     // ---- next to other cars ----
@@ -164,8 +175,9 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
             Vec3 forward = parked.forward();
             Vec3 out = Lane.leftOf(forward);
             // Along a curb there's room ahead of it and behind; with its nose or its tail to one, there's room to each side.
-            boolean along = edge(room, parked, out, parked.getBbWidth() / 2.0) || edge(room, parked, out.scale(-1.0), parked.getBbWidth() / 2.0);
-            boolean across = edge(room, parked, forward, parked.length() / 2.0) || edge(room, parked, forward.scale(-1.0), parked.length() / 2.0);
+            // And where others stand in a line or in a row already, that's how it's done there.
+            boolean along = edge(room, parked, out, parked.getBbWidth() / 2.0) || edge(room, parked, out.scale(-1.0), parked.getBbWidth() / 2.0) || hasCompany(car, parked, forward, out, parked.length() + length);
+            boolean across = edge(room, parked, forward, parked.length() / 2.0) || edge(room, parked, forward.scale(-1.0), parked.length() / 2.0) || hasCompany(car, parked, out, forward, parked.getBbWidth() + width);
             for (int side = -1; side <= 1; side += 2) {
                 if (along) {
                     double away = (parked.length() + length) / 2.0 + 1.1;
@@ -177,6 +189,17 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
                 }
             }
         }
+    }
+
+    /** Whether another car stands the same way as {@code parked}, on along {@code way} from it, with room for no more than a few between them. */
+    private static boolean hasCompany(CustomCar car, CarEntity parked, Vec3 way, Vec3 aside, double room) {
+        return !parked.level().getEntities(parked, parked.getBoundingBox().inflate(room * 2.0, 1.0, room * 2.0), entity -> {
+            if (!(entity instanceof CarEntity other) || other == car || other.getControllingPassenger() != null || other.isRunningAlone()) {
+                return false;
+            }
+            Vec3 to = other.position().subtract(parked.position());
+            return Math.abs(to.dot(aside)) < 1.1 && Math.abs(to.dot(way)) < room * 2.0 && Math.abs(other.forward().dot(parked.forward())) > 0.97;
+        }).isEmpty();
     }
 
     /** Whether the road stops within a block and a half of {@code parked} that way: at a curb, a verge or a wall. */

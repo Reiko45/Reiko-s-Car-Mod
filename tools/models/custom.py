@@ -514,6 +514,7 @@ def sizes():
     """frames.json: what the game needs to know of all this; and trailers.json (custom_trailers.py)."""
     import custom_trailers
     custom_trailers.sizes()
+    import custom_assist
     import custom_extras
     import custom_gears
     import custom_mech
@@ -526,7 +527,7 @@ def sizes():
             "size": s.id, "bay": f.bay, "lift": f.lift, "wheels": list(f.wheels), "radius": f.on.r, "rear_engine": f.rear_engine, "nose": f.nose, "tail": f.tail, "cowl": f.cowl, "bulkhead": f.bulk,
             "axles": [f.axles[0], round(sum(f.back) / len(f.back), 2)], "width": s.W, "belt": s.belt, "eave": s.eave, "roof": s.roof, "floor": s.floor, "track": f.on.track,
             "hood": [f.front.nose, s.belt, f.front.len], "seats": [[q * round(D.seat_x(s), 2), s.seat, round(f.cowl + z, 2)] for z in c.rows for q in (-1, 1)],
-            "deck": r.deck, "sleeper": r.sleeper, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in D.places(f).items()},
+            "deck": r.deck, "sleeper": r.sleeper, "doors": 2 * min(2, len(c.rows)), "cut": D.cut(f)[0], "section": D.cut(f)[1], "posts": D.posts(f), "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(t)] for v, x, y, z, m, t in ps] for k, ps in (D.places(f) | custom_assist.sensors(f)).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_extras.places(f).items()},
             "mufflers": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in custom_sound.mufflers(f).items()}}
         if custom_wild.loops(f):

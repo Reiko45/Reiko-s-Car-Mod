@@ -9166,7 +9166,7 @@
   "assist.reikocars.lane_off": "Lane keeping off",
   "assist.reikocars.lane_lost": "No more lines to go by: the wheel's yours",
   "assist.reikocars.cant_change": "There's no room in that lane yet",
-  "assist.reikocars.park_looking": "Looking for a space. Look at the one you want and press %s",
+  "assist.reikocars.park_looking": "Look at a space and press %s",
   "assist.reikocars.park_none": "There's no space here that it fits in",
   "assist.reikocars.park_started": "Parking: let go of everything",
   "assist.reikocars.park_no_way": "It can't find a way into that space",

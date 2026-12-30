@@ -614,12 +614,19 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, rear == null ? 0.0F : rear.is("rear_flatbed") ? -0.2F : rear.is("rear_bed") ? 1.4F : 0.0F, 0));
                 }
             }
-            // Parking sensors are in the skin of the bumpers, however far those stand out.
+            // Parking sensors are in the skin of the bumpers, and those are all sorts of shapes.
             case PARK_ASSIST -> {
                 for (Place place : frame.places(slot.id())) {
                     CustomPart bumper = !place.model().equals("eye") ? null : build.part(place.z() < 0.0F ? PartSlot.FRONT_BUMPER : PartSlot.REAR_BUMPER);
-                    float juts = bumper == null ? 0.0F : bumper.stat("juts");
-                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, place.z() < 0.0F ? -juts : juts));
+                    if (bumper == null || frame.places("sensors_" + bumper.id()).isEmpty()) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+                for (PartSlot end : new PartSlot[] {PartSlot.FRONT_BUMPER, PartSlot.REAR_BUMPER}) {
+                    CustomPart bumper = build.part(end);
+                    if (bumper != null) {
+                        all(out, slot, fitted, part.id(), "sensors_" + bumper.id(), Rides.BODY);
+                    }
                 }
             }
             // On the front of the roof if there's a solid one with nothing else there, and on the dash if there isn't.
@@ -1067,6 +1074,21 @@ public final class Layout {
         for (Place place : frame.places(places)) {
             out.add(piece(slot, fitted, part, place, rides, 0, 0, 0));
         }
+    }
+
+    /** What's all over the car, brought together to be looked at by itself, as it is in its picture in the inventory; empty for what isn't. */
+    public static List<Piece> gathered(CustomPart part) {
+        List<Place> places = new ArrayList<>();
+        if (part.stat("parks") > 0.0F) {
+            places.add(new Place("panel", 0.0F, 0.0F, 0.0F, false, false));
+            for (float x : part.stat("parks") > 1.0F ? new float[] {-1.3F, 0.0F, 1.3F} : new float[] {-0.95F, 0.95F}) {
+                places.add(new Place("eye", x, -0.8F, 1.2F, false, true));
+            }
+        } else if (part.stat("eyes") > 0.0F) {
+            places.add(new Place("nose", 0.0F, 0.0F, 0.0F, false, true));
+            places.add(new Place("stalk", -1.6F, -1.6F, 1.2F, false, false));
+        }
+        return places.stream().map(place -> piece(null, null, part.id(), place, Rides.BODY, 0, 0, 0)).toList();
     }
 
     static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
