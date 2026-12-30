@@ -94,6 +94,12 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where lights are drawn up and sealed, and where glass is cut for windows. */
+    public static final DeferredBlock<com.reiko.cars.glass.GlassShopBlock> LAMP_BENCH = BLOCKS.register("lamp_bench",
+            () -> new com.reiko.cars.glass.GlassShopBlock(com.reiko.cars.glass.GlassShop.LAMPS, wheelTool(MapColor.COLOR_GRAY)
+                    .lightLevel(state -> state.getValue(com.reiko.cars.glass.GlassShopBlock.LIT) ? 12 : 0)));
+    public static final DeferredBlock<com.reiko.cars.glass.GlassShopBlock> GLASS_BENCH = BLOCKS.register("glass_bench",
+            () -> new com.reiko.cars.glass.GlassShopBlock(com.reiko.cars.glass.GlassShop.GLASS, wheelTool(MapColor.COLOR_LIGHT_BLUE)));
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

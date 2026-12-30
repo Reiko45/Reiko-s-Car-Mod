@@ -57,7 +57,7 @@ public record Craft(Workmanship level, String maker, String shop) {
     }
 
     /** {@code name}, with how well it's made before it, if that's worth a word: "Fine V8 Block". */
-    Component on(Component name) {
+    public Component on(Component name) {
         return level == Workmanship.SOUND ? name : Component.translatable("item.reikocars.graded", level.displayName().copy().withStyle(level.style), name);
     }
 

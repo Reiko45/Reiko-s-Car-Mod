@@ -2882,6 +2882,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Float.NaN;
     }
 
+    /** How much light its headlights give, against ordinary ones: 0 if none of what's in them lights the road. */
+    protected float headlightPower() {
+        return 1.0F;
+    }
+
     /** How far ahead the lamps on its roof reach, in blocks, if there are any and they're lit; or 0. */
     protected double longBeam() {
         return 0.0;

@@ -2,27 +2,21 @@ package com.reiko.cars.wheels;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.PartDesign;
 import io.netty.buffer.ByteBuf;
 import java.util.Base64;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.zip.CRC32;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What somebody's drawn up for a rim they've cast or a tire they've pressed. It's part of the {@link CustomPart} it's of, so
+ * What somebody's drawn up for a rim they've cast or a tire they've pressed. It's part of the {@link com.reiko.cars.custom.CustomPart} it's of, so
  * whatever asks a part what it weighs or how it grips gets what this one does, and wherever a part's kept, its design is too.
  */
-public sealed interface WheelDesign permits RimDesign, TireDesign {
+public sealed interface WheelDesign extends PartDesign permits RimDesign, TireDesign {
     /** The part that's a rim of somebody's own, and the one that's a tire. */
     String RIM = "rim_handmade";
     String TIRE = "tire_handmade";
@@ -41,10 +35,8 @@ public sealed interface WheelDesign permits RimDesign, TireDesign {
         return design == null ? RimDesign.PLAIN : design;
     }, WheelDesign::code);
 
-    /** Which part it's a design for. */
-    String part();
-
     /** All there is to it, in a few letters: "r" or "t", and what's in {@link #bytes()}. */
+    @Override
     default String code() {
         return Codes.OF.computeIfAbsent(this, key -> {
             if (Codes.OF.size() > 2000) {
@@ -55,20 +47,6 @@ public sealed interface WheelDesign permits RimDesign, TireDesign {
     }
 
     byte[] bytes();
-
-    /** What it takes to make one. */
-    List<SizedIngredient> materials();
-
-    /** {@code count} of what's in the tag {@code tag}. */
-    static SizedIngredient some(String tag, int count) {
-        return SizedIngredient.of(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag)), count);
-    }
-
-    /** "Aluminum Twin-Spoke Rim", or "GRIPPY Tire", for one with that on its side. */
-    Component displayName();
-
-    /** {@code plain}, one of the two parts there are for this, made to this design. */
-    CustomPart on(CustomPart plain);
 
     /** The design {@code code} is of, or null if it isn't one. */
     @Nullable

@@ -1276,5 +1276,77 @@
       }
     ],
     "subtitle": "subtitles.reikocars.farm.bale_drop"
+  },
+  "glass.cut": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_cut",
+        "attenuation_distance": 18
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.cut"
+  },
+  "glass.slide": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_slide",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.slide"
+  },
+  "glass.set": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_set",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.set"
+  },
+  "glass.suck": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_suck",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.suck"
+  },
+  "glass.out": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_out",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.out"
+  },
+  "glass.wheel": {
+    "sounds": [
+      {
+        "name": "reikocars:glass_wheel",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.wheel"
+  },
+  "glass.seal": {
+    "sounds": [
+      {
+        "name": "reikocars:lamp_seal",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.seal"
+  },
+  "glass.click": {
+    "sounds": [
+      {
+        "name": "reikocars:lamp_click",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.glass.click"
   }
 }

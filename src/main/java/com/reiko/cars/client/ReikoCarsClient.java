@@ -144,6 +144,9 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.service.ServiceClient::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.badge.BadgeHands::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wrap.WrapHands::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.glass.GlazierHands::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.glass.GlazierHands::onScroll);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.glass.GlazierHands::onRenderStage);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.stripe.StripeHands::onTurn);
@@ -313,6 +316,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
+        event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
@@ -385,6 +389,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wrap_hint"), com.reiko.cars.client.wrap.WrapHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("stripe_hint"), com.reiko.cars.client.stripe.StripeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("welding"), com.reiko.cars.client.custom.WeldingHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("glazing"), com.reiko.cars.client.glass.GlazierHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("body_shop"), com.reiko.cars.client.bodyshop.BodyHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wheel_shop"), com.reiko.cars.client.wheels.WheelHud::draw);
@@ -394,6 +399,7 @@ public final class ReikoCarsClient {
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
         event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
+        event.registerItem(com.reiko.cars.client.glass.GlassItemRenderer.EXTENSIONS, ModItems.WINDOW_GLASS.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
         event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get());
         for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
@@ -407,7 +413,9 @@ public final class ReikoCarsClient {
             }
         }
         for (com.reiko.cars.custom.CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
-            if (part.isHandmade() || part.kind() == com.reiko.cars.custom.PartKind.RIM) {
+            if (part.design() instanceof com.reiko.cars.glass.LampDesign) {
+                event.registerItem(com.reiko.cars.client.glass.GlassItemRenderer.EXTENSIONS, ModItems.customPart(part));
+            } else if (part.isHandmade() || part.kind() == com.reiko.cars.custom.PartKind.RIM) {
                 event.registerItem(com.reiko.cars.client.wheels.WheelItemRenderer.EXTENSIONS, ModItems.customPart(part));
             }
         }
@@ -531,6 +539,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
         com.reiko.cars.client.wrap.WrapHands.tick(minecraft);
         com.reiko.cars.client.stripe.StripeHands.tick(minecraft);
+        com.reiko.cars.client.glass.GlazierHands.tick(minecraft);
         com.reiko.cars.client.custom.WeldingHud.tick(minecraft);
         com.reiko.cars.client.bodyshop.BodyHud.tick(minecraft);
         com.reiko.cars.client.service.ServiceHud.tick(minecraft);

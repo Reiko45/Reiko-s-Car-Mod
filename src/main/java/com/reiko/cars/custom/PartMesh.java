@@ -27,15 +27,19 @@ public final class PartMesh {
     /** What moves on its own: a gate, a jack's leg, a plow's blade. And the same, in the part's paint. */
     public static final int MOVE = 6;
     public static final int MOVE_PAINT = 7;
+    /** The little lamps in lights of somebody's own, each lit as its {@link #tag} says; and the glass in front of them. */
+    public static final int LAMP = 8;
+    public static final int LENS = 9;
     private static final int UP_PAINT = 5;
     private static final int GLOW_IN_FILE = 8;
     private static final int MOVE_PAINT_IN_FILE = 10;
     /** What each of the files' bones is, from the first; and which of the part's leaves it's on, 0 for none: see {@link #leaf}. */
     private static final int[] BONES = {BODY, TRIM, LIGHTS, SIGNAL_LEFT, SIGNAL_RIGHT, BODY, TRIM, LIGHTS, GLOW, MOVE, MOVE_PAINT, BODY, TRIM, LIGHTS, BODY, TRIM,
-            BODY, TRIM, LIGHTS};
-    private static final int[] LEAVES = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 1, 1, 1};
+            BODY, TRIM, LIGHTS, LAMP, LENS};
+    private static final int[] LEAVES = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 1, 1, 1, 0, 0};
     /** What opens but is only there under a roof: a hatch. */
     private static final int UP_LEAF = 16;
+    private static final int LAMP_IN_FILE = 19;
     /** What glows in colors of its own, and takes no dye. */
     private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube", "bumper_front_push", "bumper_front_fire", "bumper_rear_chevron");
 
@@ -61,6 +65,9 @@ public final class PartMesh {
     private final byte[] bones;
     /** Whether each face is small enough to leave out from far away ({@link #DETAIL}), is only there without a counter ({@link #PLUG}), or only with somebody living in the back or with nobody. */
     private final byte[] flags;
+    /** What there is to know about each face besides, for a shape that has something to say: see {@link #tag}. */
+    @Nullable
+    private final int[] tags;
     private static final int DETAIL = 1;
     private static final int PLUG = 2;
     private static final int LIVED_IN = 4;
@@ -77,6 +84,11 @@ public final class PartMesh {
     /** What paints its picture, for one that isn't among the mod's own: a rim or a tire somebody's made. */
     @Nullable
     private java.util.function.Supplier<int[]> painter;
+    /** For one with other glass in it, or windows cut in it (see {@link GlassMesh}): what it was before, whose picture's at the top of its own; and what paints the rest of that. */
+    @Nullable
+    public final PartMesh before;
+    @Nullable
+    private java.util.function.Supplier<int[]> below;
 
     private PartMesh(String part, String model, DataInputStream in) throws IOException {
         this.name = part + "/" + model;
@@ -126,6 +138,8 @@ public final class PartMesh {
         this.uvs = uvs;
         this.bones = bones;
         this.flags = flags;
+        this.tags = null;
+        this.before = null;
         this.painted = painted;
         ByteBuffer rest = ByteBuffer.wrap(in.readAllBytes());
         this.plate = rest.remaining() < 8 ? null
@@ -137,14 +151,17 @@ public final class PartMesh {
         this.name = name;
         this.part = like.part;
         this.model = like.model;
-        this.sheetWidth = like.sheetWidth;
-        this.sheetHeight = like.sheetHeight;
+        this.sheetWidth = made.sheet == null ? like.sheetWidth : made.sheet[0];
+        this.sheetHeight = made.sheet == null ? like.sheetHeight : made.sheet[1];
+        this.before = made.sheet == null ? like.before : like;
+        this.below = made.sheet == null ? like.below : made.below;
         this.faces = made.faces;
         this.corners = java.util.Arrays.copyOf(made.corners, faces * 12);
         this.normals = java.util.Arrays.copyOf(made.normals, faces * 3);
         this.uvs = java.util.Arrays.copyOf(made.uvs, faces * 8);
         this.bones = java.util.Arrays.copyOf(made.bones, faces);
         this.flags = java.util.Arrays.copyOf(made.flags, faces);
+        this.tags = like.tags == null && made.sheet == null ? null : java.util.Arrays.copyOf(made.tags, faces);
         this.painted = like.painted;
         this.shape = like.shape;
         this.painter = like.painter;
@@ -157,7 +174,7 @@ public final class PartMesh {
 
     /** One that isn't in the mod's jar, with everything there is to know about it. */
     private PartMesh(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
-            java.util.function.Supplier<int[]> painter) {
+            @Nullable int[] tags, java.util.function.Supplier<int[]> painter) {
         this.name = part + "/" + model;
         this.part = part;
         this.model = model;
@@ -169,7 +186,9 @@ public final class PartMesh {
         this.uvs = uvs;
         this.bones = bones;
         this.flags = flags;
+        this.tags = tags;
         this.painter = painter;
+        this.before = null;
         this.plate = null;
         boolean painted = false;
         for (byte bone : bones) {
@@ -184,7 +203,13 @@ public final class PartMesh {
 
     public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
             java.util.function.Supplier<int[]> painter) {
-        return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, painter);
+        return made(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, null, painter);
+    }
+
+    /** The same, with something more to know about each face. */
+    public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
+            @Nullable int[] tags, java.util.function.Supplier<int[]> painter) {
+        return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, tags, painter);
     }
 
     /** Whether it's a rim or a tire of somebody's own, whose picture isn't a file. */
@@ -207,7 +232,13 @@ public final class PartMesh {
         private float[] uvs;
         private byte[] bones;
         private byte[] flags;
+        private int[] tags;
         private int corner;
+        /** For one with more on its picture than it had: how big that is now, and what's below what was there. */
+        @Nullable
+        private int[] sheet;
+        @Nullable
+        private java.util.function.Supplier<int[]> below;
 
         Maker(PartMesh like) {
             this.like = like;
@@ -217,6 +248,7 @@ public final class PartMesh {
             uvs = new float[room * 8];
             bones = new byte[room];
             flags = new byte[room];
+            tags = new int[room];
         }
 
         void corner(float[] at, float u, float v) {
@@ -227,6 +259,7 @@ public final class PartMesh {
                 uvs = java.util.Arrays.copyOf(uvs, room * 8);
                 bones = java.util.Arrays.copyOf(bones, room);
                 flags = java.util.Arrays.copyOf(flags, room);
+                tags = java.util.Arrays.copyOf(tags, room);
             }
             System.arraycopy(at, 0, corners, faces * 12 + corner * 3, 3);
             uvs[faces * 8 + corner * 2] = u;
@@ -234,14 +267,29 @@ public final class PartMesh {
             corner++;
         }
 
+        /** The part's own picture's at the top of one {@code width} by {@code height} now, and what {@code below} paints is under it. */
+        void onSheet(int width, int height, java.util.function.Supplier<int[]> below) {
+            this.sheet = new int[] {width, height};
+            this.below = below;
+        }
+
+        /** What there is to know about the face that's just been done: see {@link PartMesh#tag}. */
+        void tag(int tag) {
+            tags[faces - 1] = tag;
+        }
+
         /** Done with the four corners of one that's as face {@code face} of {@code of} is, which looked along {@code x}, {@code y}, {@code z}. */
         void face(PartMesh of, int face, float x, float y, float z) {
+            tags[faces] = of.tag(face);
             face(of.bones[face], of.flags[face], x, y, z);
         }
 
         /** Done with the four corners of one on {@code bone}, by its number in the files, that's looking more or less along {@code x}, {@code y}, {@code z}. */
         void face(int bone, int flag, float x, float y, float z) {
             corner = 0;
+            if (faces == bones.length) {
+                throw new IllegalStateException("A face with no corners");
+            }
             bones[faces] = (byte) bone;
             flags[faces] = (byte) flag;
             // The way it looks now, by its corners, unless it's too thin to say.
@@ -281,6 +329,9 @@ public final class PartMesh {
     /** The part called {@code part}, as it's made for the size called {@code model} ("one" for a part that fits everything); see {@link CustomPart#shape}. */
     public static PartMesh of(String part, String model) {
         if (part.indexOf('#') > 0) {
+            if (part.startsWith(com.reiko.cars.glass.LampDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.glass.LampShapes.of(part, model);
+            }
             return com.reiko.cars.wheels.WheelShapes.of(part, model);
         }
         return LOADED.computeIfAbsent(part + "/" + model, key -> {
@@ -316,6 +367,25 @@ public final class PartMesh {
         return BONES[bones[face]];
     }
 
+    /** Whatever else there is to know about face {@code face}; for a {@link #LAMP}, that's what {@link com.reiko.cars.glass.LampDesign#tag} says. */
+    public int tag(int face) {
+        return tags == null ? 0 : tags[face];
+    }
+
+    /** The bone face {@code face} is on, by its number in the files. */
+    int fileBone(int face) {
+        return bones[face];
+    }
+
+    int flags(int face) {
+        return flags[face];
+    }
+
+    /** What's under the picture it had {@link #before}, as wide as its whole one, as ABGR texels. */
+    public int[] below() {
+        return below.get();
+    }
+
     /** Whether face {@code face} is on a piece that moves on its own. */
     public boolean moves(int face) {
         return bones[face] > GLOW_IN_FILE && bones[face] <= MOVE_PAINT_IN_FILE;
@@ -331,7 +401,7 @@ public final class PartMesh {
 
     /** Whether face {@code face} is only there under a closed roof. */
     public boolean isUpper(int face) {
-        return bones[face] >= UP_PAINT && bones[face] < GLOW_IN_FILE || bones[face] >= UP_LEAF;
+        return bones[face] >= UP_PAINT && bones[face] < GLOW_IN_FILE || bones[face] >= UP_LEAF && bones[face] < LAMP_IN_FILE;
     }
 
     public boolean isDetail(int face) {

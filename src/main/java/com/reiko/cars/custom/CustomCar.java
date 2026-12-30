@@ -1835,6 +1835,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     @Override
+    protected float headlightPower() {
+        Fitted lamps = build().get(PartSlot.HEADLIGHTS);
+        return lamps == null || !(lamps.part().design() instanceof com.reiko.cars.glass.LampDesign) ? 1.0F
+                : lamps.part().stat("beam_power") * lamps.craft().level().quality;
+    }
+
+    @Override
     protected double longBeam() {
         double bar = isBarLit() && build().has(PartSlot.LIGHT_BAR) ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
         return isPowered(Device.LIGHTS) ? Math.max(bar, build().part(PartSlot.GADGET_LIGHTS).stat("beam")) : bar;
@@ -3379,7 +3386,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return plugged;
         }
         if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem
-                || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
+                || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem || com.reiko.cars.glass.PaneItem.isForWindows(held)) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
         if (com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this) || player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || player.getMainHandItem().getItem() instanceof com.reiko.cars.bodyshop.BodyToolItem) {

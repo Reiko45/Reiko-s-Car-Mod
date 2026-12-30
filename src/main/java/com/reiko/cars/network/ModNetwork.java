@@ -71,6 +71,7 @@ public final class ModNetwork {
         registrar.playToServer(WrapDesignPayload.TYPE, WrapDesignPayload.STREAM_CODEC, ModNetwork::handleWrapDesign);
         registrar.playToServer(WrapPlacePayload.TYPE, WrapPlacePayload.STREAM_CODEC, ModNetwork::handleWrapPlace);
         registrar.playToServer(StripePayload.TYPE, StripePayload.STREAM_CODEC, ModNetwork::handleStripe);
+        registrar.playToServer(GlazePayload.TYPE, GlazePayload.STREAM_CODEC, ModNetwork::handleGlaze);
         registrar.playToServer(StripeDipPayload.TYPE, StripeDipPayload.STREAM_CODEC, ModNetwork::handleStripeDip);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
@@ -78,6 +79,7 @@ public final class ModNetwork {
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
         registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
+        registrar.playToServer(GlassMakingPayload.TYPE, GlassMakingPayload.STREAM_CODEC, ModNetwork::handleGlassMaking);
         registrar.playToServer(WheelMakingPayload.TYPE, WheelMakingPayload.STREAM_CODEC, ModNetwork::handleWheelMaking);
         registrar.playToServer(SewPayload.TYPE, SewPayload.STREAM_CODEC, ModNetwork::handleSewing);
         registrar.playToServer(PaintBoothPayload.TYPE, PaintBoothPayload.STREAM_CODEC, ModNetwork::handlePaintBooth);
@@ -921,6 +923,12 @@ public final class ModNetwork {
         }
     }
 
+    private static void handleGlaze(GlazePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.glass.Glazier.work(player, car, payload);
+        }
+    }
+
     private static void handleStripe(StripePayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof CarEntity car) {
             switch (payload.does()) {
@@ -974,6 +982,12 @@ public final class ModNetwork {
 
     private static void handleSheetWork(SheetWorkPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.sheet.SheetBenchMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleGlassMaking(GlassMakingPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.glass.GlassMenu menu) {
             menu.act(player, payload);
         }
     }

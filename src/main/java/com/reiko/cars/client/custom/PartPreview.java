@@ -37,7 +37,7 @@ public final class PartPreview {
     }
 
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
-    /** Rims and tires of people's own: there's no end of those, so only the last few. */
+    /** Rims, tires and lights of people's own: there's no end of those, so only the last few. */
     private static final Map<CustomPart, Shape> OWN = new java.util.LinkedHashMap<>(16, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<CustomPart, Shape> oldest) {
@@ -45,7 +45,29 @@ public final class PartPreview {
         }
     };
 
+    /** How lights of people's own are while they're drawn on a screen. */
+    static com.reiko.cars.glass.LampState lamps = com.reiko.cars.glass.LampState.OFF;
+
     private PartPreview() {
+    }
+
+    /** Has lights of people's own drawn as {@code now} has them, on parts and on whole cars, for as long as {@code draw} takes. */
+    public static void lit(com.reiko.cars.glass.LampState now, Runnable draw) {
+        lamps = now;
+        try {
+            draw.run();
+        } finally {
+            lamps = com.reiko.cars.glass.LampState.OFF;
+        }
+    }
+
+    /** What color a face of {@code mesh} is drawn over its picture. */
+    private static int color(Piece piece, PartMesh mesh, int face, int paint) {
+        int bone = mesh.bone(face);
+        if (bone == PartMesh.LAMP && piece.fitted != null && piece.fitted.part().design() instanceof com.reiko.cars.glass.LampDesign own) {
+            return com.reiko.cars.client.glass.LampClock.color(own, mesh.tag(face), lamps);
+        }
+        return bone == PartMesh.BODY || bone == PartMesh.MOVE_PAINT ? 0xFF000000 | paint : -1;
     }
 
     private static Shape shape(CustomPart part) {
@@ -122,6 +144,25 @@ public final class PartPreview {
         pose.popPose();
     }
 
+    /** Draws a {@code part} that goes across a car, like its lights, seen from nearly straight on: as wide as there's room for, not turning. */
+    public static void drawAcross(GuiGraphics graphics, CustomPart part, int color, float cx, float cy, float width, float height, float yaw) {
+        Shape shape = shape(part);
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 150.0F);
+        float scale = Math.min(width / (shape.extent[0] + 0.3F * shape.extent[2]), height / (shape.extent[1] + 0.2F * shape.extent[2]));
+        pose.scale(scale, scale, -scale);
+        pose.mulPose(Axis.ZP.rotation((float) Math.PI));
+        pose.mulPose(Axis.XP.rotationDegrees(-8.0F));
+        pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+        pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
+        Lighting.setupForEntityInInventory();
+        mesh(shape, color, null, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        graphics.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
+    }
+
     private static void mesh(Shape shape, int paint, @Nullable Upholstery cover, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float[] at = new float[3];
         for (Piece piece : shape.pieces) {
@@ -132,7 +173,7 @@ public final class PartPreview {
                 if (shape.half && !isLeft(mesh, face)) {
                     continue;
                 }
-                int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | paint : -1;
+                int color = color(piece, mesh, face, paint);
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
                     consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)

@@ -205,6 +205,9 @@ public final class CustomLook {
             if (fitted.shape() != null) {
                 key.add(-3_000_000 - fitted.shape().number);
             }
+            if (fitted.glazing() != null) {
+                key.add(-4_000_000 - fitted.glazing().number);
+            }
             Upholstery cover = fitted.cover();
             if (cover != null) {
                 key.add(-2_000_000 - (cover.fabric().ordinal() | cover.stitch().ordinal() << 4));
@@ -422,6 +425,17 @@ public final class CustomLook {
         String name = name(mesh, fitted);
         SoftReference<Picture> kept = PICTURES.get(name);
         Picture picture = kept == null ? null : kept.get();
+        if (picture == null && mesh.before != null) { // (what it was, with whatever's been put in it underneath)
+            Picture was = picture(mesh.before, fitted);
+            int[] texels = new int[mesh.sheetWidth * mesh.sheetHeight];
+            for (int y = 0; y < Math.min(was.height, mesh.before.sheetHeight); y++) {
+                System.arraycopy(was.texels, y * was.width, texels, y * mesh.sheetWidth, Math.min(was.width, mesh.sheetWidth));
+            }
+            int[] below = mesh.below();
+            System.arraycopy(below, 0, texels, texels.length - below.length, below.length);
+            picture = new Picture(mesh.sheetWidth, mesh.sheetHeight, texels);
+            PICTURES.put(name, new SoftReference<>(picture));
+        }
         int[] painted = picture != null ? null : mesh.painted();
         if (painted != null) {
             picture = new Picture(mesh.sheetWidth, mesh.sheetHeight, painted);
@@ -771,6 +785,7 @@ public final class CustomLook {
             model.renderBeacons(true, pose, consumer, light, overlay);
             model.renderBeacons(false, pose, consumer, light, overlay);
         });
+        model.renderLamps(PartPreview.lamps, pose, buffers, texture, glass, consumer -> consumer, consumer -> consumer, light, overlay);
         if (model.isLitUp()) {
             model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
         }

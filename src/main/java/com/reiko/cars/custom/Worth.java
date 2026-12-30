@@ -95,7 +95,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
      */
     public static double part(Fitted fitted) {
         double paint = fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
-        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint + (fitted.cover() == null ? 0.0 : COVER);
+        return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint + (fitted.cover() == null ? 0.0 : COVER) + (fitted.glazing() == null ? 0.0 : fitted.glazing().worth());
     }
 
     /** What its welds do to a car's worth: a good job adds something, and one nobody'd trust their neck to takes some off. */

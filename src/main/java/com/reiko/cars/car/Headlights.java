@@ -77,10 +77,12 @@ public final class Headlights {
             boolean gloomy = (beams || far > 0.0) && CarsConfig.WEATHER_HEADLIGHTS.get() && com.reiko.cars.weather.RoadWeather.wantsLights(car);
             // Smashed headlights light nothing; with one left, the road's dimmer.
             int working = car.condition().damage().workingHeadlights();
-            if ((dark || gloomy) && beams && working > 0) {
+            // (Some people build their own, and they aren't all as bright.)
+            float power = car.headlightPower();
+            if ((dark || gloomy) && beams && working > 0 && power > 0.0F) {
                 for (int i = 0; i < REACH.length; i++) {
-                    want[i] = beam(level, REACH[i]);
-                    brightness[i] = working == 2 ? BRIGHTNESS[i] : BRIGHTNESS[i] - ONE_LAMP_DIMMER;
+                    want[i] = beam(level, reach(REACH[i], power));
+                    brightness[i] = Math.max(4, dimmed(BRIGHTNESS[i], power) - (working == 2 ? 0 : ONE_LAMP_DIMMER));
                 }
             }
             if (dark && beacons) {
@@ -97,6 +99,16 @@ public final class Headlights {
             }
         }
         move(level, want, brightness);
+    }
+
+    /** How far ahead a light that's {@code reach} blocks out with ordinary headlights is with ones {@code power} times as bright. */
+    public static double reach(double reach, float power) {
+        return reach * Math.clamp(0.55 + 0.45 * power, 0.55, 1.5);
+    }
+
+    /** How bright a light of {@code brightness} is with ones {@code power} times as bright: no more than it was. */
+    public static int dimmed(int brightness, float power) {
+        return Math.round(brightness * Math.clamp(0.5F + 0.5F * power, 0.5F, 1.0F));
     }
 
     /** Takes the car's lights away at once: it's gone, or been picked up. */

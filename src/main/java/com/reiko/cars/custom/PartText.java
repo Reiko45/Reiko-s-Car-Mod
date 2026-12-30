@@ -281,7 +281,7 @@ public final class PartText {
         if (part.kind() == PartKind.TIRE || part.kind() == PartKind.TRACK) {
             line(out, "grip", Math.round(part.stat("grip", 1.0F) * 100));
             share(out, "wet", part.stat("wet"));
-            if (part.design() != null) {
+            if (part.design() instanceof com.reiko.cars.wheels.WheelDesign) {
                 share(out, "wears", part.stat("wears", 1.0F) * level.wear - 1.0F);
             }
         } else {
@@ -294,8 +294,15 @@ public final class PartText {
         if (part.stat("tough") > 0) {
             line(out, "tough", Math.round(Math.min(1.0F, part.stat("tough") * level.quality) * 100));
         }
-        if (part.design() != null) {
+        if (part.design() instanceof com.reiko.cars.wheels.WheelDesign) {
             line(out, part.kind() == PartKind.TIRE ? "tire_size" : "rim_size", com.reiko.cars.wheels.Size.of(part).displayName());
+        }
+        if (part.design() instanceof com.reiko.cars.glass.LampDesign lamps) {
+            if (!lamps.rear) {
+                line(out, "beam_power", Math.round(lamps.beam() * 100));
+            }
+            line(out, "lamps", lamps.lamps());
+            line(out, "lights_up", lamps.startup.displayName());
         }
         share(out, "rough", part.stat("rough") * (part.kind() == PartKind.TIRE || part.kind() == PartKind.RIM ? 4 : 1));
         offRoad(out, part);

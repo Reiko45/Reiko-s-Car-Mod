@@ -1,6 +1,7 @@
 package com.reiko.cars.wheels;
 
 import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.PartDesign;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -174,17 +175,17 @@ public record RimDesign(Spokes spokes, int count, int width, int depth, int curv
     public List<SizedIngredient> materials() {
         int more = size == Size.BIG ? 1 : 0;
         List<SizedIngredient> out = new ArrayList<>(switch (metal) {
-            case STEEL -> List.of(WheelDesign.some("c:ingots/iron", 4 + more));
-            case ALUMINUM -> List.of(WheelDesign.some("c:ingots/iron", 3 + more), WheelDesign.some("c:gems/quartz", 2));
-            case MAGNESIUM -> List.of(WheelDesign.some("c:ingots/iron", 3 + more), WheelDesign.some("c:gems/quartz", 2), WheelDesign.some("c:dusts/glowstone", 2));
-            case COPPER -> List.of(WheelDesign.some("c:ingots/copper", 6 + more));
-            case GOLD -> List.of(WheelDesign.some("c:ingots/gold", 5 + more));
+            case STEEL -> List.of(PartDesign.some("c:ingots/iron", 4 + more));
+            case ALUMINUM -> List.of(PartDesign.some("c:ingots/iron", 3 + more), PartDesign.some("c:gems/quartz", 2));
+            case MAGNESIUM -> List.of(PartDesign.some("c:ingots/iron", 3 + more), PartDesign.some("c:gems/quartz", 2), PartDesign.some("c:dusts/glowstone", 2));
+            case COPPER -> List.of(PartDesign.some("c:ingots/copper", 6 + more));
+            case GOLD -> List.of(PartDesign.some("c:ingots/gold", 5 + more));
         });
         if (lip == Lip.BEADLOCK) {
-            out.add(WheelDesign.some("c:nuggets/iron", 8));
+            out.add(PartDesign.some("c:nuggets/iron", 8));
         }
-        out.add(WheelDesign.some("minecraft:coals", metal == Metal.STEEL ? 2 : 1));
-        out.add(WheelDesign.some("minecraft:smelts_to_glass", 2)); // (its mold's made of sand)
+        out.add(PartDesign.some("minecraft:coals", metal == Metal.STEEL ? 2 : 1));
+        out.add(PartDesign.some("minecraft:smelts_to_glass", 2)); // (its mold's made of sand)
         return out;
     }
 
