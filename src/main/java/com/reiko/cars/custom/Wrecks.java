@@ -242,6 +242,9 @@ public final class Wrecks {
             if (gone == PartSlot.STEERING_WHEEL || gone == PartSlot.SEATS) {
                 build = build.without(gone == PartSlot.SEATS ? PartSlot.SEAT_BELTS : PartSlot.AIRBAGS); // (and those go with them)
             }
+            if (gone == PartSlot.STEERING_WHEEL) {
+                build = build.without(PartSlot.CRUISE_CONTROL); // (its buttons are on it)
+            }
         }
         int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
         float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);

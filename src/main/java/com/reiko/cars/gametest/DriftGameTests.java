@@ -261,7 +261,7 @@ public final class DriftGameTests {
             check(helper, !earned(driver, "sideways"), "and that's no drift");
             // What a client says its tires are doing is only ever that.
             car.setTires(-1);
-            check(helper, car.tires() == (CarEntity.TIRES_LOCKED | CarEntity.TIRES_SPINNING), "tires: " + car.tires());
+            check(helper, car.tires() == (CarEntity.TIRES_LOCKED | CarEntity.TIRES_SPINNING | CarEntity.TIRES_FRONT), "tires: " + car.tires());
             car.discard();
         });
         leave(helper, driver);
