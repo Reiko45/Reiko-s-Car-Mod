@@ -468,6 +468,33 @@ public final class AssistGameTests {
         });
     }
 
+    /** A car that's wider and longer than anything ready-made, on a frame somebody's drawn: it parks as big as it is, clear of the cars beside it. */
+    @GameTest(template = LOT, timeoutTicks = 900)
+    public static void ownFramesParkToo(GameTestHelper helper) {
+        ServerPlayer driver = join(helper);
+        Runnable done = () -> leave(helper, driver);
+        floor(helper, LOT_WIDE, LOT_WIDE, (x, z) -> z >= 28 && z < 34 && x >= 10 && x <= 30 && (x - 10) % 4 == 0 ? painted(RoadMarking.EDGE_LINE, Direction.SOUTH) : asphalt());
+        CustomCar[] beside = {parked(helper, CarType.MIDSIZE_FRAME, 12.5, 31.0, 0.0F), parked(helper, CarType.MIDSIZE_FRAME, 20.5, 31.0, 180.0F)};
+        Examples.Wild own = Examples.own("tall_order");
+        Build build = own.build();
+        for (String id : List.of("park_assist", "cruise_radar", "lane_keeping", "summon_basic")) {
+            CustomPart part = CustomParts.get(id);
+            PartSlot slot = PartSlot.of(part.kind()).getFirst();
+            check(helper, com.reiko.cars.custom.Assembly.refusal(FrameKind.of(build.work().form().design(), own.type()), build, slot, part) == null, id + " goes on it");
+            build = build.with(slot, Fitted.tight(part));
+        }
+        CustomCar car = WildGameTests.driven(helper, driver, own.type(), build, 10.0, 1.0, 20.0);
+        turned(car, -90.0F);
+        check(helper, com.reiko.cars.assist.Chauffeur.body(car).half() * 2.0 > own.type().width + 0.2, "it knows how wide it is: " + car.across() + " after " + own.type().width);
+        park(helper, done, car, new Vec3(16.5, 1.0, 31.0), 880, space -> {
+            Vec3 at = helper.relativeVec(car.position());
+            check(helper, space.kind() == Space.Kind.LINES && Math.abs(at.x - 16.5) < 0.35 && Math.abs(at.z - 31.0) < 1.2 && askew(car, 0.0F) < 4.0, "it's in it: " + at + ", " + car.getYRot());
+            for (CustomCar other : beside) {
+                check(helper, Math.abs(other.getX() - car.getX()) > (other.across() + car.across()) / 2.0, "clear of the one beside it");
+            }
+        });
+    }
+
     /** Where there's a gap, with no lines and no curb to go by: where others stand in line or in a row, but not next to one that's just been left somewhere, nor on the line between two spaces. */
     @GameTest(template = LOT, timeoutTicks = 60)
     public static void findsGapsBetweenCars(GameTestHelper helper) {

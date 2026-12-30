@@ -162,6 +162,31 @@ final class DevShowcaseFive {
         return t + 6 + bare.size() * 26 + sorts.size() * 12;
     }
 
+    /** Parking sensors, a radar, a camera and a summoning puck, on bodies somebody's drawn. */
+    private static int assists(int t) {
+        List<Examples.Wild> own = Examples.own();
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                for (int i = 0; i < own.size(); i++) {
+                    Examples.Wild one = own.get(i);
+                    custom(player.serverLevel(), one.type(), with(one.build(), "park_valet", "cruise_radar_long", "lane_keeping", "summon_smart"), 30.0 + i * 12.0, -30.0, 0.0F).setColor(one.color());
+                }
+            });
+        });
+        for (int i = 0; i < own.size(); i++) {
+            Examples.Wild one = own.get(i);
+            double x = 30.0 + i * 12.0;
+            double half = com.reiko.cars.custom.FrameKind.of(one.build().work().form().design(), one.type()).length() / 2.0;
+            int now = t + 8 + i * 24;
+            at(now, mc -> aim(mc, x, -59.3, -30.0 + half - 0.6, 1.6, 1.3, 2.6));
+            at(now + 12, mc -> shot(mc, "five_eyes_" + one.id() + "_1"));
+            at(now + 13, mc -> aim(mc, x, -59.3, -30.0 - half + 0.6, -1.6, 1.0, -2.4));
+            at(now + 23, mc -> shot(mc, "five_eyes_" + one.id() + "_2"));
+        }
+        return t + 8 + own.size() * 24;
+    }
+
     static void script(List<String> only) {
         at(20, mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -171,9 +196,10 @@ final class DevShowcaseFive {
             });
         });
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("mixes", "under") : only) {
+        for (String one : only.isEmpty() ? List.of("mixes", "under", "assists") : only) {
             t = switch (one) {
                 case "under" -> under(t);
+                case "assists" -> assists(t);
                 default -> mixes(t);
             };
         }

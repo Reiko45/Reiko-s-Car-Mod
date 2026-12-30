@@ -16,6 +16,7 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.electric.ElectricDrive;
@@ -354,6 +355,44 @@ public final class TogetherGameTests {
             check(helper, again.build().equals(car.build()) && again.frame().length() == car.frame().length(), own.id() + " comes back as it went");
             again.discard();
             car.discard();
+        }
+        helper.succeed();
+    }
+
+    /** What helps with the driving is where it should be on a body somebody's drawn: its sensors in the bumpers, its radar in the nose, and the rest up in the cabin. */
+    @GameTest(template = EMPTY)
+    public static void ownFramesHaveEyes(GameTestHelper helper) {
+        for (Examples.Wild own : Examples.own()) {
+            FrameKind frame = FrameKind.of(own.build().work().form().design(), own.type());
+            Build build = with(own.build(), "park_valet", "cruise_radar_long", "lane_keeping", "summon_smart");
+            Layout layout = Layout.of(frame, build);
+            int eyes = 0;
+            for (Layout.Piece piece : layout.pieces) {
+                if (piece.slot == PartSlot.PARK_ASSIST && piece.mesh.toString().endsWith("eye")) {
+                    // As far forward (or back) as the bumper is, just there.
+                    float[] at = layout.point(piece, 0.0F, 0.0F, 0.0F);
+                    float end = 0.0F;
+                    float[] corner = new float[3];
+                    for (Layout.Piece bumper : layout.pieces) {
+                        if (bumper.slot == (at[2] < 0.0F ? PartSlot.FRONT_BUMPER : PartSlot.REAR_BUMPER)) {
+                            for (int i = 0; i < bumper.mesh.faces * 4; i++) {
+                                layout.corner(bumper, i / 4, i % 4, corner);
+                                if (Math.abs(corner[0] - at[0]) < 4.0F && Math.abs(corner[1] - at[1]) < 3.0F) {
+                                    end = Math.max(end, Math.abs(corner[2]));
+                                }
+                            }
+                        }
+                    }
+                    check(helper, end == 0.0F || Math.abs(Math.abs(at[2]) - end) < 2.2F, own.id() + ": a sensor at " + at[0] + ", " + at[1] + ", " + at[2] + ", and its bumper out to " + end);
+                    eyes++;
+                } else if (piece.slot == PartSlot.SUMMON || piece.slot == PartSlot.LANE_CAMERA || piece.slot == PartSlot.CRUISE_CONTROL) {
+                    float[] at = layout.point(piece, 0.0F, 0.0F, 0.0F);
+                    boolean nose = piece.mesh.toString().endsWith("nose");
+                    check(helper, nose ? at[2] < frame.frontAxle : at[2] > frame.cowl - 1.0F && at[2] < frame.bulkhead - 4.0F && at[1] > frame.floor,
+                            own.id() + "'s " + piece.slot + " is at " + at[0] + ", " + at[1] + ", " + at[2]);
+                }
+            }
+            check(helper, eyes == 8, own.id() + " has all its sensors: " + eyes);
         }
         helper.succeed();
     }
