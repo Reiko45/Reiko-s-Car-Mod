@@ -276,7 +276,7 @@ public final class Assembly {
                 if (home != null) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(home));
                 }
-                if (build.has(PartSlot.REAR_BODY) && build.part(PartSlot.REAR_BODY).stat("duty") > 0.0F) {
+                if (build.has(PartSlot.REAR_BODY) && isForWork(build.part(PartSlot.REAR_BODY))) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.REAR_BODY));
                 }
                 PartSlot other = slot == PartSlot.PUMPS ? PartSlot.SUBWOOFER : PartSlot.PUMPS;
@@ -331,7 +331,7 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.gear_needs_bed", build.part(PartSlot.TOW_GEAR).displayName(), part.displayName());
                 }
                 for (PartSlot other : new PartSlot[] {PartSlot.JET, PartSlot.SUBWOOFER, PartSlot.AMPLIFIER, PartSlot.PUMPS}) { // (a work truck's back has its own things in it)
-                    if (part.stat("duty") > 0.0F && build.has(other)) {
+                    if (isForWork(part) && build.has(other)) {
                         return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
                     }
                 }
@@ -358,7 +358,7 @@ public final class Assembly {
                 if (build.has(other)) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
                 }
-                if (build.has(PartSlot.REAR_BODY) && build.part(PartSlot.REAR_BODY).stat("duty") > 0.0F) {
+                if (build.has(PartSlot.REAR_BODY) && isForWork(build.part(PartSlot.REAR_BODY))) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.REAR_BODY));
                 }
                 CustomPart tent = Tents.on(build);
@@ -411,6 +411,14 @@ public final class Assembly {
                     if (build.has(other) && sharesFloor(build, other)) {
                         return Component.translatable("custom.reikocars.in_the_way", frame.slotName(other));
                     }
+                }
+            }
+            case CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> {
+                if (build.part(PartSlot.REAR_BODY).stat("shop") <= 0.0F) {
+                    return Component.translatable("custom.reikocars.needs_service_body", part.displayName());
+                }
+                if (frame.places(slot.id()).isEmpty()) {
+                    return Component.translatable("custom.reikocars.no_place", part.displayName());
                 }
             }
             case CAB_LIGHTS -> {
@@ -532,13 +540,18 @@ public final class Assembly {
         return tank.stat("shower") <= 0.0F && !tank.is("water_tank_under");
     }
 
+    /** Whether a rear body's for a fire engine, a tow truck or a workshop, and so has its own things in it and nobody else's. */
+    private static boolean isForWork(CustomPart rear) {
+        return rear.stat("duty") > 0.0F || rear.stat("shop") > 0.0F;
+    }
+
     private static boolean hasBackFloor(CustomPart rear) {
         return rear.is("rear_wagon") || rear.is("rear_panel") || rear.is("rear_bed") || rear.is("rear_flatbed");
     }
 
     /** Whether the back's flat enough to hang cans on. */
     private static boolean isSquare(CustomPart rear) {
-        return hasBackFloor(rear) || rear.stat("duty") <= 0.0F && rear.stat("box") <= 0.0F && !rear.is("rear_boat") && !rear.is("rear_tube") && !rear.is("rear_deck");
+        return hasBackFloor(rear) || !isForWork(rear) && rear.stat("box") <= 0.0F && !rear.is("rear_boat") && !rear.is("rear_tube") && !rear.is("rear_deck");
     }
 
     @Nullable
@@ -929,6 +942,13 @@ public final class Assembly {
         return pack == null ? 0.0 : Math.min(car.fuel() * pack.share(slot), com.reiko.cars.electric.PowerPack.holds(car.build().get(slot)));
     }
 
+    /** A wrench, by hand; or with air for it from a truck near by. */
+    private static void turnSound(Workpiece car, PartSlot slot, float pitch) {
+        com.reiko.cars.car.CarEntity on = car instanceof CustomCar custom ? custom : car instanceof Restomod mods ? mods.car : null;
+        boolean air = on != null && com.reiko.cars.workshop.Workshop.helpFor(on).bolts() > 0;
+        sound(car, slot, air ? com.reiko.cars.registry.ModSounds.IMPACT_WRENCH.get() : SoundEvents.CHAIN_STEP, air ? 0.7F : 0.9F, air ? 0.75F + pitch * 0.2F : pitch);
+    }
+
     /** Turns one of {@code slot}'s bolts. */
     public static boolean tighten(Player player, Workpiece car, PartSlot slot) {
         Fitted fitted = car.build().get(slot);
@@ -938,7 +958,7 @@ public final class Assembly {
         car.claim(player);
         Fitted turned = fitted.withBolts(player.hasInfiniteMaterials() ? slot.kind.bolts : Math.min(slot.kind.bolts, fitted.bolts() + car.turns()));
         car.setBuild(car.build().with(slot, turned));
-        sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.3F + 0.08F * turned.bolts());
+        turnSound(car, slot, 1.3F + 0.08F * turned.bolts());
         if (turned.isTight()) {
             sound(car, slot, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.7F, 1.5F);
             car.worked(player);
@@ -964,7 +984,7 @@ public final class Assembly {
                 return true;
             }
             car.setBuild(car.build().with(slot, fitted.withBolts(Math.max(0, fitted.bolts() - car.turns()))));
-            sound(car, slot, SoundEvents.CHAIN_STEP, 0.9F, 1.0F + 0.08F * fitted.bolts());
+            turnSound(car, slot, 1.0F + 0.08F * fitted.bolts());
             return true;
         }
         if (car instanceof CustomCar wreck && wreck.past() == Past.WRECK && player instanceof net.minecraft.server.level.ServerPlayer picker) {

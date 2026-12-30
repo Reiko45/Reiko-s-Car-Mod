@@ -1482,5 +1482,68 @@
       }
     ],
     "subtitle": "subtitles.reikocars.glass.click"
+  },
+  "shop.engine": {
+    "sounds": [
+      {
+        "name": "reikocars:shop_engine",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.engine"
+  },
+  "shop.start": {
+    "sounds": [
+      {
+        "name": "reikocars:shop_starts",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.start"
+  },
+  "shop.weld": {
+    "sounds": [
+      {
+        "name": "reikocars:shop_welds",
+        "attenuation_distance": 18
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.weld"
+  },
+  "shop.pump": {
+    "sounds": [
+      {
+        "name": "reikocars:shop_pump",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.pump"
+  },
+  "shop.reel": {
+    "sounds": [
+      {
+        "name": "reikocars:shop_reel",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.reel"
+  },
+  "shop.impact": {
+    "sounds": [
+      {
+        "name": "reikocars:impact_wrench",
+        "attenuation_distance": 22
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.impact"
+  },
+  "shop.crane": {
+    "sounds": [
+      {
+        "name": "reikocars:crane_winds",
+        "attenuation_distance": 22
+      }
+    ],
+    "subtitle": "subtitles.reikocars.shop.crane"
   }
 }

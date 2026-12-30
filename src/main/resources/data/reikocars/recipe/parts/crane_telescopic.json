@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 3
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chain",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "reikocars:crane_telescopic"
+  }
+}

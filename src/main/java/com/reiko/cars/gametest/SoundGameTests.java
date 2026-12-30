@@ -135,7 +135,7 @@ public final class SoundGameTests {
                 continue;
             }
             for (CustomPart rear : all(PartKind.REAR)) {
-                if (!frame.takes(PartSlot.REAR_BODY, rear) || rear.stat("duty") > 0.0F) {
+                if (!frame.takes(PartSlot.REAR_BODY, rear) || rear.stat("duty") > 0.0F || rear.stat("shop") > 0.0F) {
                     continue; // (some only go on a semi, or a bus; and a work truck's has no room)
                 }
                 if (rear.stat("box") > 0.0F) {

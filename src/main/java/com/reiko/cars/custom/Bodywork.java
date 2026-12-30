@@ -206,7 +206,7 @@ final class Bodywork {
         }
         if (slot.kind == PartKind.WATER_DRIVE || slot.kind == PartKind.JET || slot.kind == PartKind.SUBWOOFER || slot.kind == PartKind.AMPLIFIER
                 || slot.kind == PartKind.HYDRAULIC_PUMPS || slot == PartSlot.SLEEPER || slot.kind == PartKind.SMOKE_MAKER || slot.kind == PartKind.BACKUP_CAMERA || slot.isHome()
-                || slot == PartSlot.CAN_RACK || slot == PartSlot.DRAWERS) {
+                || slot == PartSlot.CAN_RACK || slot == PartSlot.DRAWERS || slot.isShop()) {
             return behind && rear.has(slot);
         }
         if (slot == PartSlot.CAB_LIGHTS || slot == PartSlot.ORNAMENT || slot == PartSlot.SNORKEL || slot.kind.group == PartKind.Group.ELECTRIC) {

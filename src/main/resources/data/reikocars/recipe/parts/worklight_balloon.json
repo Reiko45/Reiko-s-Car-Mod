@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 5
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:worklight_balloon"
+  }
+}

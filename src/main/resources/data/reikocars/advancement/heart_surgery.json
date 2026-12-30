@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:up_in_the_air",
+  "display": {
+    "icon": {
+      "id": "reikocars:crane_davit"
+    },
+    "title": {
+      "translate": "advancements.reikocars.heart_surgery.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.heart_surgery.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crane_engine": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "crane_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crane_engine"
+    ]
+  ]
+}

@@ -589,6 +589,21 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, high ? 5.6F : 0.0F, 0));
                 }
             }
+            // What comes out of the end of a crane's boom, and the legs it stands on, are pieces of their own; so is what's on top of a mast.
+            case CRANE -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                all(out, slot, fitted, part.id() + "_ext", slot.id(), Rides.BODY);
+                if (part.stat("davit") <= 0.0F) {
+                    all(out, slot, fitted, "crane_legs", "crane_legs", Rides.BODY);
+                }
+            }
+            case WORK_LIGHT -> {
+                boolean mast = part.stat("mast") > 0.0F;
+                all(out, slot, fitted, part.id(), mast ? slot.id() : "work_light_bar", Rides.BODY);
+                if (mast) {
+                    all(out, slot, fitted, part.id() + "_ext", slot.id(), Rides.BODY);
+                }
+            }
             case DRAWERS -> all(out, slot, fitted, part.id(), build.has(PartSlot.REAR_BODY, "rear_flatbed") ? "drawers_flat" : slot.id(), Rides.BODY);
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> {
                 for (Place place : Room.places(frame, build, slot.id())) {
@@ -768,7 +783,7 @@ public final class Layout {
 
     /** Whether {@code piece}'s faces that move do it as part of the car's leaves, as everything on a farm does but its lamps and its jack: see {@link Leaves}. */
     public boolean movesAsLeaf(Piece piece) {
-        return piece.fitted != null && piece.fitted.part().isFarm() && piece.slot != PartSlot.LIGHT_BAR && piece.slot != PartSlot.JACK;
+        return piece.fitted != null && piece.fitted.part().stat("service") > 0.0F || piece.fitted != null && piece.fitted.part().isFarm() && piece.slot != PartSlot.LIGHT_BAR && piece.slot != PartSlot.JACK;
     }
 
     /** Which battery case it has: the smallest, for showing where its modules would go, if it hasn't one yet. */

@@ -93,7 +93,8 @@ public final class OpenState implements Leaf.Openings {
             case AWNING -> build.has(PartSlot.AWNING);
             case TENT -> Tents.on(build) != null;
             case DRAWERS -> build.has(PartSlot.DRAWERS);
-            case HITCH, FRONT_TOOL, DECK, AUGER, REEL, RAIN_CAP, IMPLEMENT, WINGS, WORKS, GAPE -> false; // (nobody opens those by hand: see of)
+            case HITCH, FRONT_TOOL, DECK, AUGER, REEL, RAIN_CAP, IMPLEMENT, WINGS, WORKS, GAPE,
+                    LOCKERS, PULLS, BENCH, MAST, SPIN, CRANE_TURN, CRANE_LIFT, CRANE_ELBOW, CRANE_REACH, CRANE_LEGS -> false; // (nobody opens those by hand: see of)
         };
     }
 
@@ -136,7 +137,8 @@ public final class OpenState implements Leaf.Openings {
     private static int bit(Opens what) {
         return switch (what) {
             case HOOD -> HOOD_UP;
-            case STOP_ARM, ENGINE, BELT, PLUGS, HATCH, AWNING, TENT, DRAWERS, HITCH, FRONT_TOOL, DECK, AUGER, REEL, RAIN_CAP, IMPLEMENT, WINGS, WORKS, GAPE -> 0;
+            case STOP_ARM, ENGINE, BELT, PLUGS, HATCH, AWNING, TENT, DRAWERS, HITCH, FRONT_TOOL, DECK, AUGER, REEL, RAIN_CAP, IMPLEMENT, WINGS, WORKS, GAPE,
+                    LOCKERS, PULLS, BENCH, MAST, SPIN, CRANE_TURN, CRANE_LIFT, CRANE_ELBOW, CRANE_REACH, CRANE_LEGS -> 0;
             default -> 1 << what.ordinal();
         };
     }
@@ -149,11 +151,11 @@ public final class OpenState implements Leaf.Openings {
     /** How far open it is: where it's got to, on a client. */
     @Override
     public float of(Opens what) {
-        return what.isFarm() ? car.gear().of(what, 1.0F) : isEnginePart(what) ? gone(what) : car.level().isClientSide ? now[what.ordinal()] : isOpen(what) ? 1.0F : 0.0F;
+        return what.isShop() ? car.workshop().of(what, 1.0F) : what.isFarm() ? car.gear().of(what, 1.0F) : isEnginePart(what) ? gone(what) : car.level().isClientSide ? now[what.ordinal()] : isOpen(what) ? 1.0F : 0.0F;
     }
 
     public float of(Opens what, float partialTick) {
-        return what.isFarm() ? car.gear().of(what, partialTick) : what == Opens.ENGINE ? car.engineRock().lean(partialTick) : isEnginePart(what) ? gone(what) : Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
+        return what.isShop() ? car.workshop().of(what, partialTick) : what.isFarm() ? car.gear().of(what, partialTick) : what == Opens.ENGINE ? car.engineRock().lean(partialTick) : isEnginePart(what) ? gone(what) : Mth.lerp(partialTick, before[what.ordinal()], now[what.ordinal()]);
     }
 
     private static boolean isEnginePart(Opens what) {

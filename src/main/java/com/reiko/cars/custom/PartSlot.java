@@ -249,7 +249,14 @@ public enum PartSlot {
     CRUISE_CONTROL(PartKind.CRUISE_CONTROL, false),
     LANE_CAMERA(PartKind.LANE_CAMERA, false),
     PARK_ASSIST(PartKind.PARK_ASSIST, false),
-    SUMMON(PartKind.SUMMON, false);
+    SUMMON(PartKind.SUMMON, false),
+    // On a service body: on its right-hand box; on its left-hand one; hung on its tail; two on its deck; and up over the cab or on a pole. See the workshop package.
+    CRANE(PartKind.CRANE, false),
+    PARTS_DRAWERS(PartKind.PARTS_DRAWERS, false),
+    WORKBENCH(PartKind.WORKBENCH, false),
+    SHOP_POWER(PartKind.SHOP_POWER, false),
+    FLUIDS(PartKind.FLUIDS, false),
+    WORK_LIGHT(PartKind.WORK_LIGHT, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -392,7 +399,8 @@ public enum PartSlot {
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS -> List.of(REAR_BODY);
+            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS,
+                    CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
             case TRACK_LEFT -> List.of(ROLLERS_LEFT);
@@ -410,6 +418,11 @@ public enum PartSlot {
             case HYBRID_PACK, GENERATOR -> List.of(ENGINE);
             default -> List.of();
         };
+    }
+
+    /** Whether it's part of a workshop on wheels, and so goes on a service body. */
+    public boolean isShop() {
+        return kind.group == PartKind.Group.WORKSHOP;
     }
 
     /** Whether it's part of a home or a shop on wheels. */

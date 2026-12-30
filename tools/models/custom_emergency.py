@@ -239,7 +239,7 @@ NO_SKID = ("t19", "b30", "b38")
 
 def goes(id, arg):
     """Whether this part's made for that rear."""
-    if id in ("rear_pumper", "rear_wrecker", "pumper_midship"):
+    if id in ("rear_pumper", "rear_wrecker", "pumper_midship", "rear_service", "rear_rollup"):
         return arg.id in TRUCKS
     if id == "rear_ambulance":
         return arg.id in SHORT

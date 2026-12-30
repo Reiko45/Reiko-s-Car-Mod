@@ -208,6 +208,13 @@ ADVANCEMENTS = [
     ('tailgate_party', 'room_with_a_view', 'reikocars:drawers_slide', 'Tailgate Party', 'Cook something in a drawer kitchen', 'tailgate_cooking', 0, 'task', 0),
     ('fresh_as_a_daisy', 'room_with_a_view', 'reikocars:water_tank_shower', 'Fresh as a Daisy', 'Take a shower beside a custom car', 'roof_shower', 0, 'task', 0),
     ('the_last_can', 'room_with_a_view', 'reikocars:jerry_can', 'The Last Can', 'Fill an empty tank from the Jerry Cans on the rack', 'jerry_can', 0, 'task', 0),
+    ('house_call', 'some_assembly', 'reikocars:workshop_kit', 'House Call', 'Repair a car out on the road with the welder on a workshop truck', 'roadside_repair', 0, 'task', 0),
+    ('up_in_the_air', 'house_call', 'reikocars:crane_electric', 'Up in the Air', 'Hang a car from the crane of a workshop truck', 'crane_lift', 0, 'task', 0),
+    ('heart_surgery', 'up_in_the_air', 'reikocars:crane_davit', 'Heart Surgery', 'Lift an engine out of a car, or into one, with the crane of a workshop truck', 'crane_engine', 0, 'goal', 0),
+    ('bright_spark', 'house_call', 'reikocars:shoppower_welder', 'Bright Spark', 'Start a car that has a flat battery from a workshop truck', 'roadside_start', 0, 'task', 0),
+    ('full_service', 'house_call', 'reikocars:fluids_fuel', 'Full Service', 'Fill up a car from the tank on a workshop truck', 'fuel_call', 0, 'task', 0),
+    ('mobile_office', 'house_call', 'reikocars:workbench_fold', 'Mobile Office', 'Make a part at the workbench on a workshop truck', 'roadside_bench', 0, 'task', 0),
+    ('night_shift', 'house_call', 'reikocars:worklight_mast', 'Night Shift', 'Turn on the work lights of a workshop truck in the dark', 'night_shift', 0, 'task', 0),
     ('deep_breath', 'some_assembly', 'reikocars:snorkel_ram', 'Deep Breath', 'Drive a custom car through water that is over its hood, and out on the other side', 'river_crossing', 0,
      'goal', 0),
     ('hydrolocked', 'some_assembly', 'minecraft:water_bucket', 'Hydrolocked', 'Drown the engine of a custom car', 'hydrolocked', 0, 'task', 0),
@@ -373,6 +380,7 @@ def advancement(entry):
 def main():
     os.makedirs(DATA, exist_ok=True)
     ids = {entry[0] for entry in ADVANCEMENTS}
+    assert len(ids) == len(ADVANCEMENTS), 'two advancements with the same name: ' + str({entry[0] for entry in ADVANCEMENTS if [other[0] for other in ADVANCEMENTS].count(entry[0]) > 1})
     for name in os.listdir(DATA):
         if name.endswith('.json') and name[:-5] not in ids:
             os.remove(os.path.join(DATA, name))  # one that's gone from the list

@@ -41,7 +41,10 @@ public final class Headlights {
     private static final double[] LONG_BEAM = {0.55, 1.0};
     private static final int BEACON = 2;
     private static final int LONG = 3;
-    private static final int SLOTS = LONG + LONG_BEAM.length;
+    /** What a workshop truck's work lights light: behind it, and to both sides. */
+    private static final int WORK = LONG + LONG_BEAM.length;
+    private static final int WORK_BRIGHTNESS = 14;
+    private static final int SLOTS = WORK + 3;
     /** A light this close to where it should be (squared) stays put. */
     private static final double SLACK_SQ = 6.0;
     /** The lights come on below this much daylight (sky light less night's darkening) and go off again at {@link #DAYLIGHT}. */
@@ -69,8 +72,12 @@ public final class Headlights {
         boolean amber = on && car.flashesAmber();
         boolean beacons = on && car.sirenOn() || amber;
         double far = on && !car.isPassenger() ? car.longBeam() : 0.0;
+        java.util.List<Vec3> work = on ? car.workLights() : java.util.List.of();
         BlockPos[] want = new BlockPos[SLOTS];
         int[] brightness = new int[SLOTS];
+        if (!work.isEmpty() && !(beams || beacons || far > 0.0)) {
+            dark = isDark(level, BlockPos.containing(car.getX(), car.getY() + 0.6, car.getZ()), dark);
+        }
         if (beams || beacons || far > 0.0) {
             dark = isDark(level, BlockPos.containing(car.getX(), car.getY() + 0.6, car.getZ()), dark);
             // In rain, snow or a storm they light the road by day too.
@@ -98,7 +105,20 @@ public final class Headlights {
                 brightness[0] = BRIGHTNESS[0];
             }
         }
+        for (int i = 0; i < work.size() && dark; i++) {
+            want[WORK + i] = shone(level, work.get(i));
+            brightness[WORK + i] = WORK_BRIGHTNESS;
+        }
         move(level, want, brightness);
+    }
+
+    /** Where a lamp over the car that's aimed at {@code spot} lights: short of a wall, if there's one in between. */
+    @Nullable
+    private BlockPos shone(Level level, Vec3 spot) {
+        Vec3 lamp = car.position().add(0.0, car.tall() + 0.2, 0.0);
+        BlockHitResult hit = level.clip(new ClipContext(lamp, spot, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, car));
+        Vec3 end = hit.getType() == HitResult.Type.MISS ? spot : hit.getLocation().add(lamp.subtract(spot).normalize().scale(0.6));
+        return settle(level, BlockPos.containing(end));
     }
 
     /** How far ahead a light that's {@code reach} blocks out with ordinary headlights is with ones {@code power} times as bright. */

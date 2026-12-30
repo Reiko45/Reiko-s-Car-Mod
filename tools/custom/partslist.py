@@ -215,6 +215,7 @@ import securitylist
 import expeditionlist
 import farmlist
 import setuplist
+import workshoplist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1276,6 +1277,8 @@ PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
 PARTS |= assistlist.PARTS
 KINDS |= assistlist.KINDS
+PARTS |= workshoplist.PARTS
+KINDS |= workshoplist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 

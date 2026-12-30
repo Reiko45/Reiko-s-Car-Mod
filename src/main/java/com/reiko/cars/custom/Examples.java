@@ -64,6 +64,7 @@ public final class Examples {
     private static final List<Wild> HOMES = new ArrayList<>();
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
+    private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
@@ -347,6 +348,19 @@ public final class Examples {
         trip("dirtbag_wagon", CarType.MIDSIZE_FRAME, 0x8C9A5B, "engine_i4 front_boxy grille_bars lights_quad bumper_front_chrome hood_flat fenders_smooth door_wood windshield_clear roof_ribbed "
                 + "rear_wagon taillights_tall bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap seat_lowback shifter_column charm_catcher roofext_tarp snorkel_drainpipe cans_crate "
                 + "water_tank_shower drawers_chuck");
+        service("service_truck", CarType.PICKUP_FRAME, 0xF1F2EE, "engine_v8 radiator_large battery_heavy alternator_high transmission_heavy drive_four suspension_leaf front_boxy grille_bars lights_square "
+                + "bumper_front_push hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_service taillights_block bumper_rear_steel skirts_boards mirror_truck rim_steel "
+                + "tire_all_terrain seat_lowback shifter_column lightbar_visor crane_electric partsdrawer_cabinet workbench_fold shoppower_compressor fluids_both worklight_scene graphics_mechanic");
+        service("shade_tree", CarType.PICKUP_FRAME, 0x4F8A7C, "engine_i6 radiator_large transmission_manual4 suspension_leaf front_retro grille_egg_crate lights_round bumper_front_chrome hood_scoop "
+                + "fenders_pontoon door_two_tone windshield_split roof_hard rear_service taillights_round bumper_rear_chrome skirts_boards mirror_chrome rim_hubcap tire_whitewall "
+                + "seat_lowback wheel_wood dash_wood shifter_truck charm_horseshoe crane_davit partsdrawer_chest workbench_fold shoppower_welder fluids_lube worklight_balloon");
+        service("field_mechanic", CarType.HAULER_FRAME, 0xE8701A, HEAVY + "engine_diesel_i6 transmission_heavy alternator_high battery_heavy exhaust_stacks suspension_heavy front_boxy grille_punched "
+                + "lights_quad bumper_front_push hood_louvered fenders_flared door_plain windshield_visor roof_hard rear_rollup taillights_trailer bumper_rear_chevron skirts_steps mirror_truck "
+                + "rim_ten_hole#D4D8DE tank_long_range seat_captain shifter_truck lightbar_tow crane_knuckle partsdrawer_wall workbench_machinist shoppower_combo fluids_fuel worklight_mast "
+                + "graphics_mechanic");
+        service("night_shift", CarType.CABOVER_FRAME, 0x24364F, HEAVY + "transmission_13_speed engine_big_six alternator_high battery_heavy exhaust_single_stack front_boxy grille_punched lights_square "
+                + "bumper_front_moose door_rig windshield_split roof_hard rear_rollup taillights_rig bumper_rear_chevron skirts_rig mirror_west_coast rim_ten_hole#D4D8DE tank_saddle_square "
+                + "seat_air_ride wheel_rig dash_rig shifter_truck crane_telescopic partsdrawer_bins workbench_machinist shoppower_rotary fluids_both worklight_balloon graphics_mechanic");
         wild("rock_crawler", CarType.OFF_ROAD_FRAME, 0xE8A21C, "engine_v6 transmission_heavy radiator_large drive_crawler diff_air suspension_crawler steering_quick brake_sport "
                 + "front_boxy grille_bars lights_round bumper_front_tube hood_cutout fenders_flared door_tube windshield_race roof_open cage_full rear_tube taillights_round "
                 + "bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_crawler seat_race wheel_sport dash_digital winch_rope lightbar_led");
@@ -504,6 +518,19 @@ public final class Examples {
 
     public static Wild trip(String id) {
         return TRIPS.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    private static void service(String id, CarType type, int color, String parts) {
+        SERVICE.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    /** Trucks that bring the workshop along. */
+    public static List<Wild> service() {
+        return List.copyOf(SERVICE);
+    }
+
+    public static Wild service(String id) {
+        return SERVICE.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** On a frame of its own, {@code template}'s sort, for a body with those three's {@code lines} (then "rear" if its engine's behind) and with {@code sizes}, in half pixels. */

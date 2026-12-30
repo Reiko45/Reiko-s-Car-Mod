@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:house_call",
+  "display": {
+    "icon": {
+      "id": "reikocars:workbench_fold"
+    },
+    "title": {
+      "translate": "advancements.reikocars.mobile_office.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.mobile_office.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "roadside_bench": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "roadside_bench"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "roadside_bench"
+    ]
+  ]
+}

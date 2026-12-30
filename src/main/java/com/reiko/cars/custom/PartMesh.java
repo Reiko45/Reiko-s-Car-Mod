@@ -41,7 +41,8 @@ public final class PartMesh {
     private static final int UP_LEAF = 16;
     private static final int LAMP_IN_FILE = 19;
     /** What glows in colors of its own, and takes no dye. */
-    private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube", "bumper_front_push", "bumper_front_fire", "bumper_rear_chevron");
+    private static final Set<String> OWN_COLORS = Set.of("underglow_rainbow", "sub_jukebox", "amp_tube", "bumper_front_push", "bumper_front_fire", "bumper_rear_chevron",
+            "worklight_scene", "worklight_mast_ext", "worklight_balloon_ext");
 
     private static final Map<String, PartMesh> LOADED = new ConcurrentHashMap<>();
 

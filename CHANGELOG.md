@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.84.0
+
+- **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a
+  heavy hauler, a van's frame or a monster truck, and the rest goes on those. Park to use it. Drive off and it packs itself away.
+  - **Four cranes.** Take the hook, walk over to a car and click it. The whole car goes up as on a Car Lift, to be worked on underneath, or its **engine** comes out as with an Engine Hoist and swings
+    into another car, onto an Engine Stand, or into the truck's drawers. From a hand-cranked hoist for engines to a knuckle boom that lifts anything with wheels.
+  - **Parts drawers** sort what's in the truck by themselves, with a tab for each sort of thing, a search box and a button that puts away every part you're carrying.
+  - **A workbench** folds down off the tail. It's a Parts Bench that takes what it needs from the drawers.
+  - **Air, sparks and power:** near a running compressor one turn of a wrench does two or three bolts, and soft tires fill up. A **welder** mends cars where they stand, with the parts in the truck, free
+    for the truck's owner and for money for everyone else. It starts cars with a flat battery, too.
+  - **Fuel and oil:** a tank with a pump that fills up the nearest car, and reels that change its oil and top up its coolant.
+  - **Work lights** on a bar, on a mast or in a balloon light up the ground round the truck at night.
+- A **Workshop Kit** has six parts to start with, and there are four finished trucks in the creative menu: a Service Truck, a Shade Tree Mechanic, a Field Mechanic and a Night Shift.
+- Seven advancements (House Call, Up in the Air, Heart Surgery, Bright Spark, Full Service, Mobile Office and Night Shift) and two entries in the Car Manual. A new setting, `customCars.workshopReach`: how
+  near the truck a car has to be.
+
 ## 1.83.0
 
 - **Headlights and taillights of your own.** At a **Lamp Bench**, draw the lens: pick one of 17 outlines, drag its corners, and put up to three on each side. Behind it is a board of

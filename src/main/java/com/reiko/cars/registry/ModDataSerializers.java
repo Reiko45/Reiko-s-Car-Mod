@@ -12,6 +12,8 @@ public final class ModDataSerializers {
             DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, ReikoCars.MODID);
 
     /** Made here, before any car is, since entity data ids are handed out when the car class loads. */
+    /** What's on a truck's crane. */
+    public static final EntityDataSerializer<com.reiko.cars.workshop.Rigging> RIGGING = EntityDataSerializer.forValueType(com.reiko.cars.workshop.Rigging.STREAM_CODEC);
     public static final EntityDataSerializer<CarCondition> CONDITION = EntityDataSerializer.forValueType(CarCondition.STREAM_CODEC);
 
     /** What's fitted to a custom car. */
@@ -38,6 +40,7 @@ public final class ModDataSerializers {
     public static final EntityDataSerializer<com.reiko.cars.care.Care> CARE = EntityDataSerializer.forValueType(com.reiko.cars.care.Care.STREAM_CODEC);
 
     static {
+        SERIALIZERS.register("rigging", () -> RIGGING);
         SERIALIZERS.register("care", () -> CARE);
         SERIALIZERS.register("service", () -> SERVICE);
         SERIALIZERS.register("wiring", () -> WIRING);

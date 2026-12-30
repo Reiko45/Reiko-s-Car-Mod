@@ -21,6 +21,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue MUD_DEPTH;
     public static final ModConfigSpec.BooleanValue TIRE_PRESSURE;
     public static final ModConfigSpec.BooleanValue ROCK_CRAWLING;
+    /** How far off a truck that's a workshop on wheels is of use, in blocks. */
+    public static final ModConfigSpec.DoubleValue WORKSHOP_REACH;
     /** Whether a custom car's engine drowns in water that's over its intake. */
     public static final ModConfigSpec.BooleanValue DEEP_WATER;
     public static final ModConfigSpec.DoubleValue ROAD_SPEED;
@@ -854,6 +856,9 @@ public final class CarsConfig {
         RESTOMODS = builder
                 .comment("Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones. (Cars that have had it done keep them.)")
                 .define("restomods", true);
+        WORKSHOP_REACH = builder
+                .comment("How far from a truck with a workshop on it a car can be, in blocks, to be welded, started, filled up or worked on with its air tools there. (Its crane goes as far as its boom does.)")
+                .defineInRange("workshopReach", 10.0, 2.0, 32.0);
         SHOP_TOOLS = builder
                 .comment("Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels.")
                 .define("shopTools", true);

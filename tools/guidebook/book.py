@@ -2189,6 +2189,33 @@ entry('custom', 'deep_water', 'Rivers and Jerry Cans', 'reikocars:jerry_can', [
     image('trip_cans', 'Red\'s gasoline, yellow\'s diesel, blue\'s water.'),
 ], sort=33)
 
+entry('custom', 'service_trucks', 'Mobile Workshops', 'reikocars:rear_service', [
+    text('A truck that brings the garage to the breakdown. The $(l)Workshop$() tab of the Parts Bench has 23 parts for it. Start with a $(l)Service Body$(), on a pickup, a heavy hauler, a '
+         'van\'s frame or a monster truck: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away.'),
+    image('shop_breakdown', 'Help\'s here.'),
+    craft('workshop_kit'),
+    text(f'$(l)Parts drawers$() sort whatever\'s in the truck. Click {USE} on them for a tab for each sort of thing, a search, and a button that puts away every part you\'re carrying.$(br2)$(l)The '
+         'workbench$() folds down off the tail. Click it again and it\'s a ' + L('custom/building', 'Parts Bench') + ' that takes what it needs from the drawers.'),
+    image('shop_drawers', 'Everything in its place, for once.'),
+    text('$(l)Air:$() click a compressor to start it. Near the truck, one turn of your wrench does two bolts, or three, and soft tires fill up.$(br2)$(l)Welder:$() click it to mend cars near by, '
+         'as at a ' + L('care/repair_bench', 'Repair Bench') + ', with the parts in the drawers. It\'s free for the truck\'s owner; others pay. Sneak and click to start a car with a '
+         '$(l)flat battery$().'),
+    text('$(l)Fuel Transfer Tank:$() fill it with buckets, cans or a pipe. Click it with empty hands and it fills up the nearest car.$(br2)$(l)Lube Reels$() change the nearest car\'s oil and top up '
+         'its ' + L('custom/climate', 'coolant') + ', with Motor Oil from the drawers.$(br2)$(l)Work lights$() light up the ground round the truck. They run off its battery.'),
+    image('shop_night', 'The night shift.'),
+], sort=34)
+
+entry('custom', 'truck_cranes', 'The Truck\'s Crane', 'reikocars:crane_electric', [
+    text(f'Click {USE} on the crane to take its $(l)hook$(). Walk over to a car and click that. The panel says what you\'ll get: the whole car, or just its engine.$(br2)A $(l)car$() goes up a '
+         'block, and you can do all to it that you can on a ' + L('custom/workshop', 'Car Lift') + '. Click the crane to bring it down. The truck stays put for as long.'),
+    image('shop_crane', 'One good car, slightly used.'),
+    text('$(l)Engines$() that have been undone come out as they do with an ' + L('custom/workshop', 'Engine Hoist') + '. Swing it into another car, or onto an Engine Stand. Click the crane to leave '
+         'it hanging, or sneak and click to put it away in the drawers.$(br2)To lift the whole car when its engine\'s loose, hold ' + K('key.sneak') + '.'),
+    image('shop_engine', 'It only looks easy.'),
+    text('$(li)$(l)Hand-Cranked:$() engines only, and no battery needed$(li)$(l)Electric:$() 1,900 kg, which is most cars$(li)$(l)Telescopic:$() 3,600 kg, and it reaches further$(li)$(l)Knuckle '
+         'Boom:$() 9,000 kg. Anything with wheels'),
+], sort=35)
+
 # -- Monster trucks, tracks, hulls and jets --
 
 entry('custom', 'hot_rods', 'Rods and Lowriders', 'reikocars:highboy_frame', [

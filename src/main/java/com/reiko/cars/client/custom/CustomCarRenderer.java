@@ -86,6 +86,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
         Underglow.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         FlasherGlare.drawOnGround(car, entityYaw, partialTick, poseStack, buffers, distance);
         AddOnLines.draw(car, partialTick, poseStack, buffers);
+        com.reiko.cars.client.workshop.CraneLines.draw(car, partialTick, poseStack, buffers, distance);
         com.reiko.cars.client.emergency.GunJet.draw(car, partialTick, poseStack, buffers);
     }
 

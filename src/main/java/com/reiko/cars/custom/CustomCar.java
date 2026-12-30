@@ -135,6 +135,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** Whether it's driving itself: see {@link com.reiko.cars.assist.CarAssists#DRIVING}. */
     private static final EntityDataAccessor<Byte> DATA_ASSIST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
 
+    /** What's open and running on a truck that's a workshop, and what's on its crane's hook: see {@link com.reiko.cars.workshop.Workshop}. */
+    private static final EntityDataAccessor<Integer> DATA_SHOP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<com.reiko.cars.workshop.Rigging> DATA_RIGGING = SynchedEntityData.defineId(CustomCar.class, com.reiko.cars.registry.ModDataSerializers.RIGGING);
+
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
@@ -194,6 +198,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final com.reiko.cars.home.Home home = new com.reiko.cars.home.Home(this);
     /** (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.expedition.Expedition trip = new com.reiko.cars.expedition.Expedition(this);
+    /** (Null while the entity's own constructor runs.) */
+    private final com.reiko.cars.workshop.Workshop workshop = new com.reiko.cars.workshop.Workshop(this);
     private final com.reiko.cars.wiring.CarWiring electrics = new com.reiko.cars.wiring.CarWiring(this);
     /** (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
@@ -275,6 +281,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_DASH, new CompoundTag());
         builder.define(DATA_TRIP, 0);
         builder.define(DATA_ASSIST, (byte) 0);
+        builder.define(DATA_SHOP, 0);
+        builder.define(DATA_RIGGING, com.reiko.cars.workshop.Rigging.STOWED);
     }
 
     // ---- what's on it ----
@@ -356,6 +364,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             setJet(false);
         }
         trip.fit();
+        workshop.fit();
         open.fit();
         home.fit();
         if (riders().size() > seatCount()) { // (there's a kitchen where they were sitting)
@@ -406,10 +415,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return PartPicker.Spot.of(this);
     }
 
-    /** (Up on a lift, there's room to swing a wrench.) */
+    /** (Up on a lift, there's room to swing a wrench; and with air for it, near a truck with a compressor, it does more by itself.) */
     @Override
     public int turns() {
-        return isOnLift() ? 2 : 1;
+        return (isOnLift() ? 2 : 1) + com.reiko.cars.workshop.Workshop.helpFor(this).bolts();
     }
 
     @Override
@@ -1778,7 +1787,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected boolean isHeld() {
-        return isOnDyno() || super.isHeld();
+        return isOnDyno() || workshop.crane.isLoaded() || super.isHeld();
+    }
+
+    @Override
+    protected Component heldBy() {
+        return workshop.crane.isLoaded() ? Component.translatable("workshop.reikocars.crane.loaded") : super.heldBy();
     }
 
     @Override
@@ -1925,6 +1939,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     @Override
+    public java.util.List<Vec3> workLights() {
+        return workshop().glares();
+    }
+
+    @Override
     protected double longBeam() {
         double bar = isBarLit() && build().has(PartSlot.LIGHT_BAR) ? build().part(PartSlot.LIGHT_BAR).stat("beam") : 0.0;
         return isPowered(Device.LIGHTS) ? Math.max(bar, build().part(PartSlot.GADGET_LIGHTS).stat("beam")) : bar;
@@ -1983,6 +2002,15 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     public void openStorage(ServerPlayer player) {
+        if (workshop.isShop()) {
+            if (build().has(PartSlot.PARTS_DRAWERS)) {
+                com.reiko.cars.workshop.DrawersMenu.open(player, this);
+            } else {
+                super.openBed(player);
+            }
+            workshop.look();
+            return;
+        }
         if (home.isServing() && !home.isStaff(player)) {
             com.reiko.cars.home.CounterMenu.open(player, this);
         } else if (Room.isLivedIn(build()) || home.kitchen().isOut() && home.kitchen().burners() > 0) {
@@ -2003,6 +2031,27 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     public void setTripState(int state) {
         entityData.set(DATA_TRIP, state);
+    }
+
+    /** What it does as a workshop on wheels: its crane, its drawers, its bench, its compressor and welder, its fuel and its lights. */
+    public com.reiko.cars.workshop.Workshop workshop() {
+        return workshop;
+    }
+
+    public int shopState() {
+        return entityData.get(DATA_SHOP);
+    }
+
+    public void setShopState(int state) {
+        entityData.set(DATA_SHOP, state);
+    }
+
+    public com.reiko.cars.workshop.Rigging rigging() {
+        return entityData.get(DATA_RIGGING);
+    }
+
+    public void setRigging(com.reiko.cars.workshop.Rigging rigging) {
+        entityData.set(DATA_RIGGING, rigging);
     }
 
     /** Somebody's bare hand on what's in {@code slot}: works it, or does the {@code other} thing it does. */
@@ -2026,6 +2075,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case SLEEPER -> com.reiko.cars.trailer.CamperLife.sleep(player, this, 0, insideBeds());
             case ROOF_EXTRA, DRAWERS, WATER_TANK, CAN_RACK -> trip.use(player, slot, other);
             case SIREN, RESCUE, FIRE_PUMP -> duty.use(player, slot, other);
+            case REAR_BODY, CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> workshop.use(player, slot, other);
             default -> {
             }
         }
@@ -2474,6 +2524,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         } else {
             home.clientTick();
             trip.clientTick();
+            workshop.clientTick();
         }
     }
 
@@ -2484,6 +2535,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             if (reason.shouldDestroy()) {
                 home.spill();
                 trip.spill();
+                workshop.spill();
                 gear.spill();
             }
         }
@@ -2889,6 +2941,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         } else if (Tents.on(build()) != null || trip.canRoom() > 0 || trip.hasSnorkel()) {
             box = box.inflate(0.5, 0.0, 0.5).expandTowards(0.0, 1.1, 0.0);
         }
+        if (workshop.isSpreadOut()) {
+            box = box.inflate(1.4, 0.0, 1.4).expandTowards(0.0, 2.6, 0.0);
+            Vec3 rigged = workshop.crane.hook(1.0F);
+            box = rigged == null ? box : box.minmax(new net.minecraft.world.phys.AABB(rigged, rigged).inflate(1.5));
+        }
         Vec3 hook = winchHook().isStowed() ? null : winch.hookPoint(1.0F);
         return hook == null ? box : box.minmax(new net.minecraft.world.phys.AABB(hook, hook).inflate(0.5));
     }
@@ -3074,6 +3131,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     protected void afterDriving(double blocks) {
         moved = blocks;
         trip.tick(blocks);
+        workshop.tick(blocks);
         open.tick(blocks);
         home.tick(blocks);
         electrics.tick();
@@ -3671,6 +3729,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!onTrip.isEmpty()) {
             tag.put("Trip", onTrip);
         }
+        CompoundTag inShop = workshop.save();
+        if (!inShop.isEmpty()) {
+            tag.put("Workshop", inShop);
+        }
     }
 
     @Override
@@ -3707,5 +3769,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         security.load(tag.getCompound("Security"));
         dash.load(tag.getCompound("Dash"));
         trip.load(tag.getCompound("Trip"));
+        workshop.load(tag.getCompound("Workshop"));
     }
 }

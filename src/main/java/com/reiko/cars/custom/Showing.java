@@ -31,6 +31,9 @@ public record Showing(PartSlot slot, Layout layout) {
         if (part.isToyOnly()) {
             return onToy(part);
         }
+        if (group == PartKind.Group.WORKSHOP) {
+            return new Showing(first, Layout.of(FrameKind.of(CarType.PICKUP_FRAME), Build.EMPTY.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get("rear_service")))));
+        }
         if (group == PartKind.Group.CAMPER || part.stat("box") > 0.0F) {
             return home(part, first);
         }

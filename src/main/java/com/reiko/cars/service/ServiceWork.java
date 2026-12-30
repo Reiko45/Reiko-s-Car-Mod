@@ -53,12 +53,13 @@ public final class ServiceWork {
             return name().toLowerCase(Locale.ROOT);
         }
 
-        /** (It's quicker standing up under a car on a lift than lying under one on the ground.) */
+        /** (It's quicker standing up under a car on a lift than lying under one on the ground, and with a truck full of tools near by.) */
         public int ticks(CustomCar car) {
-            return car.isOnLift() && switch (this) {
+            int takes = car.isOnLift() && switch (this) {
                 case PADS, LOOSEN, TIGHTEN, OIL_FILTER -> true;
                 default -> false;
             } ? ticks / 2 : ticks;
+            return Math.max(2, Math.round(takes * (1.0F - com.reiko.cars.workshop.Workshop.helpFor(car).sooner())));
         }
     }
 

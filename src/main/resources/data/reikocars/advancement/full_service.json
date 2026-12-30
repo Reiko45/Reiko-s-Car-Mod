@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:house_call",
+  "display": {
+    "icon": {
+      "id": "reikocars:fluids_fuel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.full_service.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.full_service.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fuel_call": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "fuel_call"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fuel_call"
+    ]
+  ]
+}

@@ -323,6 +323,8 @@ def goes(id, kind, variant, arg):
     """How a part's made, as [(how far back, what for)]: nearly always in one go, for what it says. But sills stop at a wheel under the
     cabin, and go on behind it; rear fenders go over each of a big rig's back axles; and a flat front has no hood or fenders."""
     kind = kind.partition(":")[0]
+    if kind == "size" and id.startswith("worklight_") and arg.id not in ("l", "h"):  # (a workshop's always on a truck)
+        return []
     if kind == "rear" and id.split("_")[0] in ("rear", "pumper", "rescue"):
         import custom_emergency
         if not custom_emergency.goes(id, arg):
@@ -585,6 +587,7 @@ def places(f):
     import custom_emergency
     import custom_electric
     import custom_expedition
+    import custom_workshop
     import custom_campers
     import custom_crash
     import custom_sound
@@ -593,7 +596,7 @@ def places(f):
     import custom_rods
     import custom_security
     import custom_wiring
-    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_assist.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f)
+    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_assist.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f) | custom_workshop.places(f)
 
 
 def on_engine(engine, slot, part, blown):

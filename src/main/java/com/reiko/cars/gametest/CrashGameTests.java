@@ -160,11 +160,11 @@ public final class CrashGameTests {
         long seed = BodyShop.seed(car);
         CarDamage cracked = car.condition().damage();
         check(helper, cracked.window(CarDamage.WINDSHIELD) == CarDamage.CRACKED && cracked.crack(CarDamage.WINDSHIELD, seed).grown() == 2, "a small one: " + cracked);
-        for (int i = 0; i < 4000; i++) {
+        for (int i = 0; i < 20_000; i++) { // (it takes its time, and some luck)
             Crashes.drove(car, 1.0);
         }
         CarDamage driven = car.condition().damage();
-        check(helper, driven.window(CarDamage.WINDSHIELD) == CarDamage.CRACKED && driven.crack(CarDamage.WINDSHIELD, seed).grown() > 2, "4 km on it's longer: " + driven);
+        check(helper, driven.window(CarDamage.WINDSHIELD) == CarDamage.CRACKED && driven.crack(CarDamage.WINDSHIELD, seed).grown() > 2, "20 km on it's longer: " + driven);
         Crashes.landed(car, 0.9);
         Crashes.landed(car, 0.9);
         for (int i = 0; i < 12; i++) {

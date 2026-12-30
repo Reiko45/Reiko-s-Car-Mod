@@ -347,6 +347,8 @@ public final class ReikoCarsClient {
         event.register(ModMenus.RADIO.get(), RadioScreen::new);
         event.register(ModMenus.INSURANCE.get(), InsuranceScreen::new);
         event.register(ModMenus.ICE_CREAM.get(), IceCreamScreen::new);
+        event.register(ModMenus.TRUCK_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
+        event.register(ModMenus.PARTS_DRAWERS.get(), com.reiko.cars.client.workshop.DrawersScreen::new);
         event.register(ModMenus.HOME.get(), com.reiko.cars.client.home.HomeScreen::new);
         event.register(ModMenus.FOOD_TRUCK.get(), com.reiko.cars.client.home.CounterScreen::new);
         event.register(ModMenus.GARAGE.get(), GarageScreen::new);
@@ -791,6 +793,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.emergency.SirenVoice.tick(minecraft);
         com.reiko.cars.client.emergency.GunJet.hear(minecraft);
         ToolSound.tick(minecraft);
+        com.reiko.cars.client.workshop.ShopSound.tick(minecraft);
         com.reiko.cars.client.custom.SeamLines.tick(minecraft);
         com.reiko.cars.client.bodyshop.SpotMarks.tick(minecraft);
         com.reiko.cars.client.care.CareMarks.tick(minecraft);
