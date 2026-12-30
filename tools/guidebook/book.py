@@ -2276,7 +2276,7 @@ entry('custom', 'deep_water', 'Rivers and Jerry Cans', 'reikocars:jerry_can', [
 
 entry('custom', 'service_trucks', 'Mobile Workshops', 'reikocars:rear_service', [
     text('A truck that brings the garage to the breakdown. The $(l)Workshop$() tab of the Parts Bench has 23 parts for it. Start with a $(l)Service Body$(), on a pickup, a heavy hauler, a '
-         'van\'s frame or a monster truck: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away.'),
+         'van\'s frame, a monster truck or a big rig: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away.'),
     image('shop_breakdown', 'Help\'s here.'),
     craft('workshop_kit'),
     text(f'$(l)Parts drawers$() sort whatever\'s in the truck. Click {USE} on them for a tab for each sort of thing, a search, and a button that puts away every part you\'re carrying.$(br2)$(l)The '

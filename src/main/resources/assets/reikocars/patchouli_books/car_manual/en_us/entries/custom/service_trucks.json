@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A truck that brings the garage to the breakdown. The $(l)Workshop$() tab of the Parts Bench has 23 parts for it. Start with a $(l)Service Body$(), on a pickup, a heavy hauler, a van's frame or a monster truck: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away."
+      "text": "A truck that brings the garage to the breakdown. The $(l)Workshop$() tab of the Parts Bench has 23 parts for it. Start with a $(l)Service Body$(), on a pickup, a heavy hauler, a van's frame, a monster truck or a big rig: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away."
     },
     {
       "type": "patchouli:image",

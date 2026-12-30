@@ -137,8 +137,8 @@ public final class ServiceTruckGameTests {
             check(helper, !goes(CarType.PICKUP_FRAME, with(Examples.of(CarType.PICKUP_FRAME).without(PartSlot.SUBWOOFER).without(PartSlot.AMPLIFIER).without(PartSlot.PUMPS), "rear_service"), loud),
                     "there's no room for a " + loud);
         }
-        List<CarType> trucks = CustomCarGameTests.frames().stream().filter(type -> goes(type, Examples.of(type), "rear_service")).toList();
-        check(helper, trucks.equals(List.of(CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.VAN_FRAME, CarType.MONSTER_FRAME)), "it's for trucks: " + trucks);
+        List<CarType> trucks = CustomCarGameTests.frames().stream().filter(type -> goes(type, Build.EMPTY, "rear_service")).toList();
+        check(helper, trucks.equals(List.of(CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.VAN_FRAME, CarType.MONSTER_FRAME, CarType.DAY_CAB_FRAME, CarType.LONG_NOSE_FRAME, CarType.CABOVER_FRAME)), "it's for trucks: " + trucks);
         helper.succeed();
     }
 
