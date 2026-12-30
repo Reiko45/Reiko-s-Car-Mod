@@ -26,6 +26,10 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
     private static final int AS_BLANK = 1 << 20;
 
     private final ContainerLevelAccess access;
+    /** For the bench on the back of a truck, what's in that: it's as good as what they're carrying. */
+    private final net.minecraft.world.Container drawers;
+    @org.jetbrains.annotations.Nullable
+    private final CustomCar truck;
     private final Inventory inventory;
     private final List<RecipeHolder<PartRecipe>> recipes;
 
@@ -35,13 +39,38 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
     }
 
     public PartsBenchMenu(int id, Inventory inventory, ContainerLevelAccess access) {
-        super(ModMenus.PARTS_BENCH.get(), id);
+        this(ModMenus.PARTS_BENCH.get(), id, inventory, access, new net.minecraft.world.SimpleContainer(0), 0, null);
+    }
+
+    /** The client's copy of one on a truck. */
+    public PartsBenchMenu(int id, Inventory inventory, net.minecraft.network.RegistryFriendlyByteBuf buf) {
+        this(ModMenus.TRUCK_BENCH.get(), id, inventory, ContainerLevelAccess.NULL, new net.minecraft.world.SimpleContainer(BuildStats.MOST_ROWS * 9), buf.readVarInt(), null);
+    }
+
+    /** At the bench on the back of {@code truck}, with what's in its drawers. */
+    public PartsBenchMenu(int id, Inventory inventory, CustomCar truck) {
+        this(ModMenus.TRUCK_BENCH.get(), id, inventory, ContainerLevelAccess.create(truck.level(), truck.blockPosition()), truck.bed(), truck.storageRows(), truck);
+    }
+
+    public static void open(net.minecraft.server.level.ServerPlayer player, CustomCar truck) {
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new PartsBenchMenu(id, inventory, truck),
+                net.minecraft.network.chat.Component.translatable("container.reikocars.truck_bench")), buf -> buf.writeVarInt(truck.storageRows()));
+    }
+
+    private PartsBenchMenu(net.minecraft.world.inventory.MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access, net.minecraft.world.Container drawers, int rows,
+            @org.jetbrains.annotations.Nullable CustomCar truck) {
+        super(type, id);
         this.access = access;
+        this.drawers = drawers;
+        this.truck = truck;
         this.inventory = inventory;
         this.recipes = PartRecipe.sorted(inventory.player.level().getRecipeManager());
         // Out of sight: they're only here so the client keeps hearing what the player's carrying.
         for (int slot = 0; slot < inventory.items.size(); slot++) {
             addSlot(new Slot(inventory, slot, -10_000, -10_000));
+        }
+        for (int slot = 0; slot < rows * 9; slot++) {
+            addSlot(new Slot(drawers, slot, -10_000, -10_000));
         }
     }
 
@@ -65,14 +94,19 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
         return part != null && grade != Grade.JUNK && Operation.makes(part);
     }
 
+    /** All there is to make things out of: what the player's carrying, and on a truck, what's in its drawers. */
+    private List<ItemStack> materials() {
+        return slots.stream().map(Slot::getItem).toList();
+    }
+
     /** Whether the player has what it takes for {@code times} of them. */
     public boolean canMake(PartRecipe recipe, Grade grade, int times) {
-        return inventory.player.hasInfiniteMaterials() || PartRecipe.use(inventory.items, recipe.materials(grade), times, false);
+        return inventory.player.hasInfiniteMaterials() || PartRecipe.use(materials(), recipe.materials(grade), times, false);
     }
 
     /** How many the player's carrying of what {@code material} takes. */
     public int carried(net.neoforged.neoforge.common.crafting.SizedIngredient material) {
-        return inventory.items.stream().filter(material.ingredient()).mapToInt(ItemStack::getCount).sum();
+        return materials().stream().filter(material.ingredient()).mapToInt(ItemStack::getCount).sum();
     }
 
     @Override
@@ -92,8 +126,9 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
             return true;
         }
         if (!player.hasInfiniteMaterials()) {
-            PartRecipe.use(inventory.items, recipe.materials(grade), times, true);
+            PartRecipe.use(materials(), recipe.materials(grade), times, true);
             inventory.setChanged();
+            drawers.setChanged();
         }
         for (int i = 0; i < times; i++) {
             ItemStack made = recipe.result(grade);
@@ -102,6 +137,9 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
             }
             made.onCraftedBy(player.level(), player, made.getCount());
             player.getInventory().placeItemBackInInventory(made);
+        }
+        if (truck != null && player instanceof net.minecraft.server.level.ServerPlayer maker) {
+            com.reiko.cars.advancement.CarAdvancements.award(maker, "roadside_bench");
         }
         access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.1F));
         broadcastChanges();
@@ -115,6 +153,6 @@ public final class PartsBenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModBlocks.PARTS_BENCH.get());
+        return truck != null ? !truck.isRemoved() && truck.workshop().isBenchDown() && truck.isInReach(player) : stillValid(access, player, ModBlocks.PARTS_BENCH.get());
     }
 }

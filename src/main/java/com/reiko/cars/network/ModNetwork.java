@@ -22,7 +22,6 @@ import com.reiko.cars.trailer.TrailerEntity;
 import com.reiko.cars.pump.GasPumpBlockEntity;
 import com.reiko.cars.pump.PumpMenu;
 import com.reiko.cars.pump.PumpService;
-import com.reiko.cars.repair.RepairBenchBlockEntity;
 import com.reiko.cars.repair.RepairBenchMenu;
 import com.reiko.cars.repair.RepairService;
 import com.reiko.economy.network.ShopFeedback;
@@ -67,6 +66,7 @@ public final class ModNetwork {
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(SecurityPayload.TYPE, SecurityPayload.STREAM_CODEC, ModNetwork::handleSecurity);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
+        registrar.playToServer(CraneHookPayload.TYPE, CraneHookPayload.STREAM_CODEC, ModNetwork::handleCraneHook);
         registrar.playToServer(CollectionActionPayload.TYPE, CollectionActionPayload.STREAM_CODEC, ModNetwork::handleCollectionAction);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
@@ -599,7 +599,7 @@ public final class ModNetwork {
                 || !menu.stillValid(player)) {
             return;
         }
-        RepairBenchBlockEntity bench = menu.bench();
+        com.reiko.cars.repair.RepairShop bench = menu.bench();
         if (bench == null) {
             return;
         }
@@ -677,6 +677,15 @@ public final class ModNetwork {
             net.minecraft.world.entity.Entity vehicle = payload.onBlock() ? null : player.level().getEntity(payload.vehicleId());
             if (payload.onBlock() || vehicle != null) {
                 truck.winch().hook(player, vehicle, payload.block(), payload.at());
+            }
+        }
+    }
+
+    private static void handleCraneHook(CraneHookPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.level().getEntity(payload.truckId()) instanceof com.reiko.cars.custom.CustomCar truck) {
+            net.minecraft.world.entity.Entity vehicle = payload.onBlock() ? null : player.level().getEntity(payload.vehicleId());
+            if (payload.onBlock() || vehicle != null) {
+                truck.workshop().crane.hook(player, vehicle, payload.block(), payload.whole());
             }
         }
     }

@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -66,8 +65,10 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
     private static final int KIND_TRAILER = 2;
 
     @Nullable
-    private final RepairBenchBlockEntity bench; // null on the client
+    private final RepairShop bench; // null on the client
     private final BlockPos pos;
+    /** Whether it's a truck's: that has no shelves of its own. */
+    private final boolean mobile;
     private final String ownerName;
     private final boolean manager;
     private final boolean owner;
@@ -86,15 +87,16 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
     private int tab = TAB_REPAIR;
 
     public RepairBenchMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, null, clientStock(), buf.readBlockPos(), buf.readUtf(64),
+        this(containerId, inventory, null, clientStock(), buf.readBlockPos(), buf.readBoolean(), buf.readUtf(64),
                 buf.readBoolean(), buf.readBoolean(), buf.readLongArray(), buf.readVarLong(), buf.readVarInt(), new SimpleContainerData(SLOTS));
     }
 
-    private RepairBenchMenu(int containerId, Inventory inventory, @Nullable RepairBenchBlockEntity bench, IItemHandler stock, BlockPos pos,
+    private RepairBenchMenu(int containerId, Inventory inventory, @Nullable RepairShop bench, IItemHandler stock, BlockPos pos, boolean mobile,
                             String ownerName, boolean manager, boolean owner, long[] prices, long earned, int repairs, ContainerData data) {
         super(ModMenus.REPAIR_BENCH.get(), containerId);
         this.bench = bench;
         this.pos = pos;
+        this.mobile = mobile;
         this.ownerName = ownerName;
         this.manager = manager;
         this.owner = owner;
@@ -106,12 +108,12 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
             addSlot(new SlotItemHandler(stock, i, STOCK_X + (i % 9) * 18, STOCK_Y + (i / 9) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return manager && super.mayPlace(stack);
+                    return manager && !mobile && super.mayPlace(stack);
                 }
 
                 @Override
                 public boolean mayPickup(Player player) {
-                    return manager && super.mayPickup(player);
+                    return manager && !mobile && super.mayPickup(player);
                 }
 
                 @Override
@@ -145,15 +147,15 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
         };
     }
 
-    public static void open(ServerPlayer player, RepairBenchBlockEntity bench) {
-        Component title = bench.ownerName().isEmpty()
-                ? Component.translatable("container.reikocars.repair_bench")
-                : Component.translatable("container.reikocars.repair_bench_of", bench.ownerName());
+    public static void open(ServerPlayer player, RepairShop bench) {
+        String kind = bench.shelves() == null ? "container.reikocars.roadside_repairs" : "container.reikocars.repair_bench";
+        Component title = bench.ownerName().isEmpty() ? Component.translatable(kind) : Component.translatable(kind + "_of", bench.ownerName());
         boolean manager = bench.canManage(player);
         boolean owner = bench.isOwner(player);
         long[] prices = bench.prices();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, player, bench), title), buf -> {
-            buf.writeBlockPos(bench.getBlockPos());
+            buf.writeBlockPos(BlockPos.containing(bench.middle()));
+            buf.writeBoolean(bench.shelves() == null);
             buf.writeUtf(bench.ownerName(), 64);
             buf.writeBoolean(manager);
             buf.writeBoolean(owner);
@@ -164,8 +166,9 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
     }
 
     /** The server side of the screen for {@code player} at {@code bench} (opened with {@link #open}). */
-    public static RepairBenchMenu create(int containerId, ServerPlayer player, RepairBenchBlockEntity bench) {
-        RepairBenchMenu menu = new RepairBenchMenu(containerId, player.getInventory(), bench, bench.stock(), bench.getBlockPos(),
+    public static RepairBenchMenu create(int containerId, ServerPlayer player, RepairShop bench) {
+        RepairBenchMenu menu = new RepairBenchMenu(containerId, player.getInventory(), bench, bench.shelves() == null ? clientStock() : bench.shelves(),
+                BlockPos.containing(bench.middle()), bench.shelves() == null,
                 bench.ownerName(), bench.canManage(player), bench.isOwner(player), bench.prices(), bench.earned(), bench.repairs(),
                 new SimpleContainerData(SLOTS));
         menu.viewer = player;
@@ -255,7 +258,7 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
     }
 
     @Nullable
-    public RepairBenchBlockEntity bench() {
+    public RepairShop bench() {
         return bench;
     }
 
@@ -267,6 +270,11 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
 
     public BlockPos pos() {
         return pos;
+    }
+
+    /** Whether it's a truck that's doing the work, out of what it's got aboard. */
+    public boolean isMobile() {
+        return mobile;
     }
 
     public String ownerName() {
@@ -357,13 +365,13 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
     }
 
     private boolean stockShown() {
-        return manager && tab == TAB_STOCK;
+        return manager && !mobile && tab == TAB_STOCK;
     }
 
     /** Shift-click moves parts between the player's inventory and the bench's stock, for the owner. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (!manager) {
+        if (!manager || mobile) {
             return ItemStack.EMPTY;
         }
         Slot slot = slots.get(index);
@@ -390,6 +398,6 @@ public final class RepairBenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return bench == null || (!bench.isRemoved() && Container.stillValidBlockEntity(bench, player, 8.0F));
+        return bench == null || bench.isInReach(player);
     }
 }

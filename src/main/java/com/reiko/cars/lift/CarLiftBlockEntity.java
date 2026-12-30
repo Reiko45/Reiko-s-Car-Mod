@@ -217,7 +217,7 @@ public final class CarLiftBlockEntity extends BlockEntity {
 
     @Nullable
     private CarEntity anyCar() {
-        return level.getEntitiesOfClass(CarEntity.class, bay(), found -> found.liftedBy() == null && !found.isPassenger()).stream().findFirst().orElse(null);
+        return level.getEntitiesOfClass(CarEntity.class, bay(), found -> !found.isOnLift() && !found.isPassenger()).stream().findFirst().orElse(null);
     }
 
     /** The car that's parked between its posts, near enough square and in the middle; or null. */
@@ -227,7 +227,7 @@ public final class CarLiftBlockEntity extends BlockEntity {
         Direction across = across();
         CarEntity best = null;
         double nearest = Double.MAX_VALUE;
-        for (CarEntity found : level.getEntitiesOfClass(CarEntity.class, bay(), found -> found.liftedBy() == null && !found.isPassenger())) {
+        for (CarEntity found : level.getEntitiesOfClass(CarEntity.class, bay(), found -> !found.isOnLift() && !found.isPassenger())) {
             Vec3 off = found.position().subtract(middle);
             double over = Math.abs(off.x * across.getStepX() + off.z * across.getStepZ());
             double along = Math.abs(off.x * across.getStepZ() + off.z * across.getStepX());

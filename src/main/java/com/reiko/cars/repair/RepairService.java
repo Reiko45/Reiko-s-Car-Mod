@@ -46,18 +46,18 @@ public final class RepairService {
     }
 
     /** Every car and trailer within reach of the bench, nearest first (then oldest first, so the order holds still). */
-    public static List<Repairable> vehiclesInReach(RepairBenchBlockEntity bench) {
-        Level level = bench.getLevel();
+    public static List<Repairable> vehiclesInReach(RepairShop bench) {
+        Level level = bench.shopLevel();
         if (level == null) {
             return List.of();
         }
-        double reach = CarsConfig.get(CarsConfig.BENCH_REACH);
-        Vec3 center = bench.getBlockPos().getCenter();
+        double reach = bench.reach();
+        Vec3 center = bench.middle();
         // A trailer is far longer than its hitbox, so look further out for those.
-        List<Entity> found = level.getEntities((Entity) null, new AABB(bench.getBlockPos()).inflate(reach + TrailerType.MAX_LENGTH / 2.0),
+        List<Entity> found = level.getEntities((Entity) null, AABB.ofSize(center, 1.0, 1.0, 1.0).inflate(reach + TrailerType.MAX_LENGTH / 2.0),
                 entity -> entity instanceof Repairable && inReach(bench, (Repairable) entity));
         return found.stream()
-                .sorted(Comparator.<Entity>comparingDouble(entity -> distance(center, (Repairable) entity)).thenComparingInt(Entity::getId))
+                .sorted(Comparator.<Entity>comparingInt(entity -> bench.turnOf((Repairable) entity)).thenComparingDouble(entity -> distance(center, (Repairable) entity)).thenComparingInt(Entity::getId))
                 .map(Repairable.class::cast)
                 .toList();
     }
@@ -67,7 +67,7 @@ public final class RepairService {
      * may use (their own, or an unlocked one), else the nearest of all.
      */
     @Nullable
-    public static Repairable defaultTarget(RepairBenchBlockEntity bench, Player player, List<Repairable> vehicles) {
+    public static Repairable defaultTarget(RepairShop bench, Player player, List<Repairable> vehicles) {
         for (Repairable vehicle : vehicles) {
             if (player.getVehicle() == vehicle.entity()) {
                 return vehicle;
@@ -83,13 +83,13 @@ public final class RepairService {
 
     /** What {@code player} would repair here, if they don't pick. */
     @Nullable
-    public static Repairable defaultTarget(RepairBenchBlockEntity bench, Player player) {
+    public static Repairable defaultTarget(RepairShop bench, Player player) {
         return defaultTarget(bench, player, vehiclesInReach(bench));
     }
 
     /** A repair bench that has {@code vehicle} in reach, if there's one. */
     @Nullable
-    public static RepairBenchBlockEntity benchNear(Repairable vehicle) {
+    public static RepairShop benchNear(Repairable vehicle) {
         Entity entity = vehicle.entity();
         int reach = (int) Math.ceil(CarsConfig.get(CarsConfig.BENCH_REACH) + entity.getBbWidth()) + 4;
         net.minecraft.core.BlockPos at = entity.blockPosition();
@@ -101,10 +101,9 @@ public final class RepairService {
         return null;
     }
 
-    public static boolean inReach(RepairBenchBlockEntity bench, Repairable vehicle) {
+    public static boolean inReach(RepairShop bench, Repairable vehicle) {
         Entity entity = vehicle.entity();
-        return entity.isAlive() && entity.level() == bench.getLevel()
-                && distance(bench.getBlockPos().getCenter(), vehicle) <= CarsConfig.get(CarsConfig.BENCH_REACH);
+        return entity.isAlive() && entity.level() == bench.shopLevel() && distance(bench.middle(), vehicle) <= bench.reach();
     }
 
     /** From the bench to the nearest point of the vehicle (all along a trailer, not just its hitbox). */
@@ -172,9 +171,9 @@ public final class RepairService {
     }
 
     /** Fits the parts {@code player} carries, for the parts in {@code mask}, to {@code car}. */
-    public static ShopActionResult fitOwn(ServerPlayer player, RepairBenchBlockEntity bench, @Nullable Repairable car, int mask) {
+    public static ShopActionResult fitOwn(ServerPlayer player, RepairShop bench, @Nullable Repairable car, int mask) {
         if (car == null || !inReach(bench, car)) {
-            return ShopActionResult.fail("repair.reikocars.no_car", (int) CarsConfig.get(CarsConfig.BENCH_REACH));
+            return ShopActionResult.fail(bench.words("repair.reikocars.no_car"), (int) bench.reach());
         }
         CarCondition condition = car.condition();
         List<Component> done = new ArrayList<>();
@@ -220,10 +219,10 @@ public final class RepairService {
      *
      * @param expectedTotal the bill the player saw, before tax, so a price or stock change in the meantime is caught
      */
-    public static ShopActionResult buy(ServerPlayer player, RepairBenchBlockEntity bench, @Nullable Repairable car, int mask,
+    public static ShopActionResult buy(ServerPlayer player, RepairShop bench, @Nullable Repairable car, int mask,
                                        long expectedTotal, Payment payment) {
         if (car == null || !inReach(bench, car)) {
-            return ShopActionResult.fail("repair.reikocars.no_car", (int) CarsConfig.get(CarsConfig.BENCH_REACH));
+            return ShopActionResult.fail(bench.words("repair.reikocars.no_car"), (int) bench.reach());
         }
         CarCondition condition = car.condition();
         int[] counts = new int[Part.values().length];
@@ -240,7 +239,7 @@ public final class RepairService {
             int count = jobSize(part, needed, bench.count(part));
             if (count <= 0) {
                 return needed <= 0 ? ShopActionResult.fail("repair.reikocars.fine", part.displayName())
-                        : ShopActionResult.fail("repair.reikocars.out_of_stock", itemName(part));
+                        : ShopActionResult.fail(bench.words("repair.reikocars.out_of_stock"), itemName(part));
             }
             counts[part.ordinal()] = count;
             total += count * bench.price(part);
@@ -266,7 +265,7 @@ public final class RepairService {
             if (total + tax > Money.MAX_BALANCE) {
                 return ShopActionResult.fail("repair.reikocars.too_expensive");
             }
-            Component description = Component.translatable("repair.reikocars.bill_line", list(jobs), bench.ownerName());
+            Component description = Component.translatable(bench.words("repair.reikocars.bill_line"), list(jobs), bench.ownerName());
             charge = ShopPayments.charge(player, payment, total, tax, bench.owner(), "reikocars.repair", description);
             if (!charge.success()) {
                 return ShopActionResult.fail(charge.message());
@@ -319,13 +318,15 @@ public final class RepairService {
     }
 
     /** The clank of a job done, and a puff of sparkle over the car. */
-    private static void finished(RepairBenchBlockEntity bench, Repairable vehicle) {
+    private static void finished(RepairShop bench, Repairable vehicle) {
         Entity car = vehicle.entity();
-        Level level = bench.getLevel();
+        Level level = bench.shopLevel();
         if (level == null) {
             return;
         }
-        level.playSound(null, bench.getBlockPos(), ModSounds.REPAIR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        Vec3 at = bench.middle();
+        level.playSound(null, at.x, at.y, at.z, ModSounds.REPAIR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        bench.worked(vehicle);
         if (level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, car.getX(), car.getY() + car.getBbHeight() * 0.7, car.getZ(), 12,
                     car.getBbWidth() * 0.4, 0.3, car.getBbWidth() * 0.4, 0.0);
@@ -355,9 +356,9 @@ public final class RepairService {
     }
 
     /** Sets the price of one of {@code part}'s items from typed text like {@code 12.50}. Owner or admin only. */
-    public static ShopActionResult setPrice(ServerPlayer player, RepairBenchBlockEntity bench, int mask, String text) {
+    public static ShopActionResult setPrice(ServerPlayer player, RepairShop bench, int mask, String text) {
         if (!bench.canManage(player)) {
-            return ShopActionResult.fail("repair.reikocars.owner_only_price", bench.ownerName());
+            return ShopActionResult.fail(bench.words("repair.reikocars.owner_only_price"), bench.ownerName());
         }
         Part part = null;
         for (Part candidate : Part.values()) {

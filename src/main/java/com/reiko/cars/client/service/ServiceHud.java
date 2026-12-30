@@ -63,7 +63,7 @@ public final class ServiceHud {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         Job at = job;
-        if (player == null || !shown || at == null || minecraft.options.hideGui || minecraft.screen != null || at.car() != null && at.car().isRemoved()) {
+        if (player == null || !shown || at == null || minecraft.options.hideGui || minecraft.screen != null || at.car() != null && at.car().isRemoved() || HandTools.hasCraneHook(player)) {
             return;
         }
         Font font = minecraft.font;

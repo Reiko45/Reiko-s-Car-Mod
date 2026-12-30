@@ -26,7 +26,7 @@ BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim"
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
 SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30", "l38x", "b61", "l22",
-         "quad_frame", "sled_frame", "beach_buggy_frame", "kart_frame", "q46r", "ski", "s"]
+         "quad_frame", "sled_frame", "beach_buggy_frame", "kart_frame", "q46r", "ski", "s", "l"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -280,7 +280,7 @@ def lettering(id):
     im = Image.new("RGBA", (n, n))
     d = ImageDraw.Draw(im)
     main, trim, text = {"police": ((238, 240, 244), (34, 60, 150), "POLICE"), "fire": ((196, 34, 32), (240, 200, 70), "FIRE"),
-                        "rescue": ((238, 240, 244), (34, 92, 204), "RESCUE"), "tow": ((240, 178, 34), (30, 31, 35), "TOWING")}[id.split("_")[1]]
+                        "rescue": ((238, 240, 244), (34, 92, 204), "RESCUE"), "tow": ((240, 178, 34), (30, 31, 35), "TOWING"), "mechanic": ((236, 108, 28), (30, 31, 35), "FIX")}[id.split("_")[1]]
     d.rectangle((5, 18, n - 11, n - 9), fill=main + (255,))
     ink = (238, 240, 244) if id.endswith("fire") else trim
     word = Image.fromarray((mask(text) * 255).astype(np.uint8), "L")
@@ -288,7 +288,7 @@ def lettering(id):
     im.paste(ink + (255,), (5 + (n - 16 - word.width) // 2, 25), word)
     for x in range(5, n - 11, 1):
         for y in range(n - 22, n - 13):
-            k = {"police": y > n - 20 and y < n - 16, "fire": y in (n - 21, n - 20, n - 15, n - 14), "rescue": ((x - 5) // 4 + (y - n + 22) // 4) % 2 == 0, "tow": ((x + y) // 4) % 2 == 0}[id.split("_")[1]]
+            k = {"police": y > n - 20 and y < n - 16, "fire": y in (n - 21, n - 20, n - 15, n - 14), "rescue": ((x - 5) // 4 + (y - n + 22) // 4) % 2 == 0, "tow": ((x + y) // 4) % 2 == 0, "mechanic": y in (n - 20, n - 19)}[id.split("_")[1]]
             if k:
                 im.putpixel((x, y), ((246, 214, 30) if id.endswith("rescue") and (x - 5) // 8 % 2 else trim) + (255,))
     d.polygon([(n - 11, 18), (n - 17, 18), (n - 11, 24)], fill=(0, 0, 0, 0))

@@ -100,6 +100,10 @@ public final class ModMenus {
             () -> IMenuTypeExtension.create(com.reiko.cars.wash.WashOwnerMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.home.HomeMenu>> HOME = MENUS.register("home",
             () -> IMenuTypeExtension.create(com.reiko.cars.home.HomeMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.custom.PartsBenchMenu>> TRUCK_BENCH = MENUS.register("truck_bench",
+            () -> IMenuTypeExtension.create(com.reiko.cars.custom.PartsBenchMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.workshop.DrawersMenu>> PARTS_DRAWERS = MENUS.register("parts_drawers",
+            () -> IMenuTypeExtension.create(com.reiko.cars.workshop.DrawersMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.home.CounterMenu>> FOOD_TRUCK = MENUS.register("food_truck",
             () -> IMenuTypeExtension.create(com.reiko.cars.home.CounterMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.icecream.IceCreamMenu>> ICE_CREAM = MENUS.register("ice_cream",

@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What's painted on the sides of a police car, a fire engine, an ambulance or a tow truck: its words, and what goes with them. It's asked
+ * What's painted on the sides of a police car, a fire engine, an ambulance, a tow truck or a mobile mechanic's: its words, and what goes with them. It's asked
  * for the color of one point at a time, as the rest of a livery is (see {@link LiveryPaint}).
  */
 final class Lettering {
@@ -17,12 +17,19 @@ final class Lettering {
     private static final int FIRE = 2;
     private static final int AMBULANCE = 3;
     private static final int TOWING = 4;
+    private static final int MECHANIC = 5;
 
     private static final int WHITE = 0xF1F2EE;
     private static final int INK = 0x15181E;
     private static final int GOLD = 0xE8B431;
     private static final int BLUE = 0x1E55C8;
     private static final int YELLOW = 0xF4D01E;
+    private static final int ORANGE = 0xF07A1A;
+    /** A mechanic's words are in two lines, with a spanner after the shorter: how far apart the middles of its ends are, how big those are, and how thick what's between them is, in dots. */
+    private static final String[] LINES = {"MOBILE", "MECHANIC"};
+    private static final float SPANNER = 6.4F;
+    private static final float JAW = 2.7F;
+    private static final float SHANK = 1.0F;
 
     private static final String LETTERS = "POLICEFRSUAMBNTWGH24";
     /** Each of those, seven rows of five, from the top. */
@@ -56,6 +63,7 @@ final class Lettering {
             case POLICE -> "POLICE";
             case FIRE -> "FIRE RESCUE";
             case AMBULANCE -> "AMBULANCE";
+            case MECHANIC -> LINES[1];
             default -> "24 HR TOWING";
         };
         this.floor = frame.floor;
@@ -72,11 +80,11 @@ final class Lettering {
 
     /** How far up the side the band is that goes under the words, from the sills to the windows, 0 to 1: its bottom and its top. */
     private float bandLow() {
-        return kind == FIRE ? 0.18F : kind == AMBULANCE ? 0.08F : 0.0F;
+        return kind == FIRE ? 0.18F : kind == AMBULANCE ? 0.08F : kind == MECHANIC ? 0.06F : 0.0F;
     }
 
     private float bandHigh() {
-        return kind == FIRE ? 0.4F : kind == AMBULANCE ? 0.52F : kind == TOWING ? 0.3F : 0.0F;
+        return kind == FIRE ? 0.4F : kind == AMBULANCE ? 0.52F : kind == TOWING ? 0.3F : kind == MECHANIC ? 0.2F : 0.0F;
     }
 
     /** Finds the best place for the words: where there's enough bodywork in one piece on both sides, as big as fits. */
@@ -92,7 +100,7 @@ final class Lettering {
         float best = -9.0F;
         // (Two texels to a dot, or it can't be read.)
         for (float size = 1.1F; size >= 0.3F; size *= 0.9F) {
-            float tall = size * 7.0F;
+            float tall = size * rows();
             float wide = size * columns;
             for (float z = frame.nose + wide / 2.0F + 1.0F; z <= frame.tail - wide / 2.0F - 1.0F; z += 1.0F) {
                 for (float y = low + tall / 2.0F + 0.4F; y <= frame.roof + 4.0F - tall / 2.0F; y += 0.5F) {
@@ -136,6 +144,10 @@ final class Lettering {
         return says.length() * 6 - 1;
     }
 
+    private int rows() {
+        return kind == MECHANIC ? 15 : 7;
+    }
+
     /** The words' color at a point; or {@link LiveryPaint#NONE}. */
     int words(PartSlot slot, float x, float y, float z, float nx, float ny) {
         float across;
@@ -152,31 +164,47 @@ final class Lettering {
             return LiveryPaint.NONE;
         }
         across += columns() / 2.0F;
-        up = 3.5F - up;
-        if (across < -1.0F || across > columns() + 1.0F || up < -1.0F || up > 8.0F) {
+        up = rows() / 2.0F - up;
+        if (across < -1.0F || across > columns() + 1.0F || up < -1.0F || up > rows() + 1.0F) {
             return LiveryPaint.NONE;
         }
+        int spanner = kind == MECHANIC ? spanner(across - columns() + 5.4F, up - 3.5F) : LiveryPaint.NONE;
+        if (spanner != LiveryPaint.NONE) {
+            return spanner;
+        }
         if (inked(across, up)) {
-            return kind == POLICE ? behind ? WHITE : INK : kind == FIRE ? GOLD : kind == AMBULANCE ? BLUE : YELLOW;
+            return kind == MECHANIC ? INK : kind == POLICE ? behind ? WHITE : INK : kind == FIRE ? GOLD : kind == AMBULANCE ? BLUE : YELLOW;
         }
         // An edge round them, so that they show up on any color.
         for (int i = 0; i < 8; i++) {
             float round = i * Mth.HALF_PI / 2.0F;
             if (inked(across + Mth.cos(round) * 0.7F, up + Mth.sin(round) * 0.7F)) {
-                return kind == POLICE && !behind || kind == AMBULANCE ? WHITE : INK;
+                return kind == POLICE && !behind || kind == AMBULANCE || kind == MECHANIC ? WHITE : INK;
             }
         }
         return LiveryPaint.NONE;
+    }
+
+    /** A spanner that's lying down, with its jaws open at both ends: orange, with an edge round it. */
+    private static int spanner(float along, float off) {
+        float past = Math.abs(along) - SPANNER / 2.0F;
+        float inside = Math.max(JAW - Mth.sqrt(past * past + off * off), past < 0.0F ? SHANK - Math.abs(off) : -9.0F);
+        if (past > 0.0F) {
+            inside = Math.min(inside, Math.abs(off) - 0.9F); // (its jaws)
+        }
+        return inside > 0.0F ? ORANGE : inside > -0.7F ? INK : LiveryPaint.NONE;
     }
 
     /** Whether there's a dot of a letter at this column and row. */
     private boolean inked(float across, float up) {
         int column = Mth.floor(across);
         int row = Mth.floor(up);
-        if (column < 0 || column >= columns() || row < 0 || row > 6 || column % 6 == 5) {
+        String line = kind == MECHANIC ? LINES[row < 8 ? 0 : 1] : says;
+        row -= kind == MECHANIC && row >= 8 ? 8 : 0;
+        if (column < 0 || column >= line.length() * 6 - 1 || row < 0 || row > 6 || column % 6 == 5) {
             return false;
         }
-        int letter = LETTERS.indexOf(says.charAt(column / 6));
+        int letter = LETTERS.indexOf(line.charAt(column / 6));
         return letter >= 0 && (FONT[letter][row] >> 4 - column % 6 & 1) != 0;
     }
 
@@ -195,10 +223,11 @@ final class Lettering {
         float high = floor + side * bandHigh();
         if (y < low || y > high) {
             float past = y < low ? low - y : y - high;
-            return kind == FIRE && past < 0.5F ? GOLD : LiveryPaint.NONE;
+            return kind == FIRE && past < 0.5F ? GOLD : kind == MECHANIC && past < 0.5F ? INK : LiveryPaint.NONE;
         }
         return switch (kind) {
             case FIRE -> WHITE;
+            case MECHANIC -> ORANGE;
             case AMBULANCE -> {
                 float check = side * (bandHigh() - bandLow()) * 0.9F;
                 yield (Mth.floor(z / check) + (y > (low + high) / 2.0F ? 1 : 0) & 1) == 0 ? BLUE : YELLOW;

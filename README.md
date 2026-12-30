@@ -70,6 +70,9 @@ that pulls a car out of a ditch, a snow plow, tow gear and light bars.
 wire wheels; or go long and low, with a rack of **pumps** in the trunk, and see how high it **hops** on a **Hop Stick**. Then take a **Striping
 Brush** and pull **pinstripes** along it by hand.
 
+**Mobile workshops** bring the garage along: a **service truck** with a **crane** that hangs a car up or swings its engine out, **drawers** that sort your parts by themselves, a workbench
+that folds off the tail, air for your wrenches, a welder, fuel, oil and floodlights. Drive out to whatever broke down and fix it where it stands.
+
 **Big rigs and buses** are built by hand too, on five long frames: hang a **sleeper cab** behind the seats and spend the night in it, run
 **chrome stacks** up past the roof, drop in a 16-liter diesel, and haul a semi-trailer. A bus's doors **fold open** for whoever's waiting, its
 **stop arm** swings out, and the sign over the windshield says where it's going.
@@ -869,7 +872,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, 34 for
-[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
+[police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
@@ -1565,6 +1568,61 @@ cook as a [camper's kitchen](#campers-and-food-trucks) does, but only while they
 | Tool Drawers | | A workbench to craft at; two rows of storage |
 
 Five finished ones are in the creative menu: an Overlander, a Desert Rig, an Adventure Van, a River Runner and a Dirtbag Wagon.
+
+### Mobile workshops
+
+A truck that brings the garage to the breakdown. The bench's **Workshop** tab has 23 parts for it, and a **Workshop Kit** is a box with one of each kind in it: a Service Body, an
+Electric Service Crane, Steel Parts Drawers, a Fold-Out Workbench, an Air Compressor and Mobile Mechanic Lettering. Start with one of the two **service bodies**, which go on a
+pickup, a heavy hauler, a van's frame or a monster truck; everything else stands on that.
+
+Park first. Everything works with a right-click, and some things do something else when you sneak. Drive off and it all packs itself away. Whatever helps "near the truck" does so
+within ten blocks of it (`customCars.workshopReach`).
+
+| Body | Storage | |
+| --- | --- | --- |
+| Service Body | 3 rows | Lockers with doors that lift. Sneak and right-click to prop them open |
+| Roll-Up Service Body | 4 rows | Tread plate, chrome and shutters |
+
+**The crane.** Right-click it to take its hook, walk over to a car, and right-click that. The panel says what the hook would do, and why not if it can't.
+
+- **A whole car** goes up a block, as on a [Car Lift](#the-car-lift-and-the-engine-hoist), and you can do everything to it that you can on one: wheels, suspension, driveline. Right-click the crane to
+  let it down again, or to stop it on its way. It won't come down on anybody. The truck stays where it is for as long.
+- **An engine** that's been undone comes out with all that's on it, as with an [Engine Hoist](#the-car-lift-and-the-engine-hoist). Swing it into another car, put it on an [Engine Stand](#building-an-engine), or
+  right-click the crane to leave it hanging. Sneak and right-click puts it away in the drawers. If its engine could come out but you want the whole car, sneak.
+
+| Crane | Lifts | |
+| --- | --- | --- |
+| Hand-Cranked Hoist | Engines only | Needs no battery. Park with the engine near it |
+| Electric Service Crane | 1,900 kg | Most cars |
+| Telescopic Crane | 3,600 kg | Trucks as well, and from further off |
+| Knuckle Boom Crane | 9,000 kg | Anything with wheels on it, and quicker |
+
+All but the first run off the truck's battery.
+
+**Parts drawers** add one to four rows to the truck's storage, and sort it. Right-click them for a list with a tab for each sort of thing (engine, wheels and brakes, body, interior, wiring, tools), a search box, and a button
+that puts every part you're carrying away. A **Mechanic's Tool Chest** makes [servicing](#servicing-by-hand) near the truck 15% quicker.
+
+**The workbench** folds down off the tail. Right-click it again and it's a Parts Bench, which takes what it needs from the drawers as well as from you. The **Machinist's Bench** has a grinder and a drill, and makes
+servicing 15% quicker.
+
+| Air and power | Bolts to a turn, near the truck | Mends cars | |
+| --- | --- | --- | --- |
+| Air Compressor | 2 | | Pumps up soft tires near by |
+| Rotary Screw Compressor | 3 | | The same, and servicing's 10% quicker |
+| Welder and Generator | 1 | Yes | |
+| Three-in-One Power Unit | 3 | Yes | All of it |
+
+- They burn a little of the truck's own fuel while they run.
+- **Repairs:** the welder opens the [Repair Bench's](#wear-and-repairs) list, for any car near the truck. The parts come out of the drawers. The truck's owner mends cars for nothing; anyone else can pay to have theirs done,
+  and the money's the owner's.
+- **Jump starts:** sneak and right-click it, and the nearest car with a flat battery has a spark again.
+
+**Fuel and oil.** A **Fuel Transfer Tank** holds 24 buckets of gasoline or diesel: fill it with a bucket, a Jerry Can or a pipe. Right-click it with empty hands and it fills up the nearest car that takes
+that. **Lube Reels** change the nearest car's oil and top up its coolant, with Motor Oil out of the drawers. A **Fuel and Lube Skid** is half of each.
+
+**Lights.** **Work Lights** on a bar behind the cab, a **Light Mast**, or a **Balloon Light** light up the ground behind the truck and on both sides of it. They run off the battery.
+
+Four finished ones are in the creative menu: a Service Truck, a Shade Tree Mechanic, a Field Mechanic and a Night Shift.
 
 ### Tractors and farm machines
 
@@ -3523,7 +3581,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 253 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 260 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3738,6 +3796,13 @@ before it (or the one before that) is done.
 | Tailgate Party | Cook something in a drawer kitchen | Room With a View |
 | Fresh as a Daisy | Take a shower beside a custom car | Room With a View |
 | The Last Can | Fill an empty tank from the Jerry Cans on the rack | Room With a View |
+| House Call | Repair a car out on the road with the welder on a workshop truck | Some Assembly Required |
+| Up in the Air | Hang a car from the crane of a workshop truck | House Call |
+| Heart Surgery (goal) | Lift an engine out of a car, or into one, with the crane of a workshop truck | Up in the Air |
+| Bright Spark | Start a car that has a flat battery from a workshop truck | House Call |
+| Full Service | Fill up a car from the tank on a workshop truck | House Call |
+| Mobile Office | Make a part at the workbench on a workshop truck | House Call |
+| Night Shift | Turn on the work lights of a workshop truck in the dark | House Call |
 | Deep Breath (goal) | Drive a custom car through water that's over its hood, and out on the other side | Some Assembly Required |
 | Hydrolocked | Drown the engine of a custom car | Some Assembly Required |
 | Order Up | Open a food truck, with something on its menu | Some Assembly Required |
@@ -3792,6 +3857,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `lined_up`, `on_rails`, `even_tires`, `stanced`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
+`roadside_repair`, `crane_lift`, `crane_engine`, `roadside_start`, `fuel_call`, `roadside_bench`, `night_shift`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
 `bodywork`, `flawless_bodywork`, `metal_finish`, `bad_bodywork`, `reupholstered`, `matching_interior`, `show_off`, `loudest_system`, `loud_exhaust`,
 `built_tractor`, `field_work`, `nine_wide`, `plowed_up`, `baled`, `round_bale`, `harvested`, `unloaded`, `mowed_lawn`, `striped_lawn`, `loader`,
@@ -3915,6 +3981,7 @@ optional `min`, so a datapack can add its own.
 | Ambulance Kit | glowstone, redstone block, glowstone on top, wool, white dye, wool across the middle, iron block, honeycomb, iron block below |
 | Tow Truck Kit | glass, redstone block, glass on top, piston, yellow dye, chain across the middle, iron blocks below |
 | Expedition Kit | wool along the top, slimeball, barrel, furnace across the middle, iron block, green dye, iron block below |
+| Workshop Kit | piston, redstone block, chain on top, barrel, orange dye, crafting table across the middle, iron blocks below |
 | Jerry Can | iron nugget and iron ingot on top, iron ingot, bucket, iron ingot across the middle, iron ingots below |
 | Spray Gun | a glass bottle on top, gold nugget, iron ingot, iron ingot across the middle, iron ingot below |
 | Mailbox | iron ingot, blue dye, red dye on top, iron ingot, chest, iron ingot across the middle, a wooden fence below |
@@ -4253,6 +4320,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.turboFailures` | `true` | Whether hoses may come off charge pipes with too much boost in them, and a turbo built by hand may burst if its wheels are spun too fast |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
 | `customCars.restomods` | `true` | Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones (cars that have had it done keep them) |
+| `customCars.workshopReach` | `10.0` | How far from a truck with a workshop on it a car can be to be welded, started, filled up or worked on with its air tools (its crane goes as far as its boom does) |
 | `customCars.shopTools` | `true` | Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels |
 | `customCars.trailerWeight` | `true` | Whether a custom trailer's as hard to pull, and to stop, as it and what's on it are heavy |
 | `customCars.trailerSpills` | `true` | Whether things now and then bounce out of an open custom trailer that's driven fast over rough ground |
@@ -4318,7 +4386,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4355,6 +4423,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=rigs       # the big rigs and buses from all sides, their parts on other cars, the sleepers inside, a night in one, a route with its doors and stop arm, and hauling a trailer (or rigs:parts,bus,night,near,mixes,bunks,sleep,drive,hero)
 ./gradlew runClient -Pshowcase=hotrods    # the ready-made hot rods and lowriders from all sides, pinstriping one by hand, an engine rocking and a car hopping by a Hop Stick (or hotrods:cars,stripes,close,shake,hop)
 ./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
+./gradlew runClient -Pshowcase=servicetruck # trucks with a workshop on them: what goes on them, their cranes with cars and engines, the hook in somebody's hand, their screens, and their lights at night (or servicetruck:looks,near,crane,engine,hook,screens,night,hero)
 ./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
 ./gradlew runClient -Pshowcase=assist     # cruise control and lane keeping behind a van, parking in a lot and between two cars, and a car that comes out of its garage when it's called (or assist:road,lot,gap,summon; and assist:parts,cars,bench)
 ./gradlew runClient -Pshowcase=dash       # dash screens in three cars and all their pages, a drive by the map, a crash on the dashcam, backing up, the key's screen, a lock and a steering column (or dash:cabin,big,tower,drive,cam,back,security; and dash:list,cars,bench,guide)
@@ -4527,6 +4596,8 @@ plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowride
 `client/custom/CustomCarModel.java` lays round the track frame's wheels. `custom_electric.py` draws battery cases, modules, charge ports, motors and range
 `farm_*.py` draw the tractors, the combine and their tools, with their frames' sizes in `farm_dims.py`; `tools/custom/farmlist.py` is their table of parts, `tools/farm/assets.py` makes the swaths, bales and mown
 grass, `tools/farm/words.py` writes the farm's texts, and how what moves on them does is in `custom/FarmLeaves.java`.
+`custom_workshop.py` draws the service bodies, cranes, drawers, benches, compressors and work lights; how long a crane's boom is, is in `workshop/Boom.java` as well, so change both. Their table of parts is `tools/custom/workshoplist.py`, and
+their sounds are `tools/sounds/shop.py`.
 `custom_emergency.py` draws the light bars, sirens, pumps, water guns, stretchers, cells and truck bodies. The lettering is written on the doors by the game (`client/custom/Lettering.java`).
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
 `custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
@@ -4576,6 +4647,7 @@ src/main/java/com/reiko/cars/
 ├── wild/                 what the wild builds do: driving over cars (Crushing), Tracks, being Afloat, jets (JetRun), how it all leans (Ride, on clients), and the numbers (WildStats)
 ├── welding/              cutting custom cars up and welding them together: where they can be cut (Seams), what a tool in hand does and how a weld's judged (Torch), and doing it (Welding). What it does to a car's shape is custom/Metalwork and custom/Bodywork
 ├── farm/                 custom tractors at work: what's on the tractor or the combine (FarmGear) and what it pulls (Implement), which blocks they pass over (Sweep) and what's done to them (Soil), ground that's been rolled (Seedbeds), and the blocks: swaths, mown grass and round bales. What's seen of it is client/farm
+├── workshop/             trucks that bring the workshop along: what's on one and what it does for the cars near it (Workshop), its Crane, how that bends (Boom) and what's on its hook (Rigging), the drawers' shelves (Drawers) and their screen's menu, repairs by the road (RoadsideRepairs), and how what moves on it does (ServiceLeaves). What's seen and heard of it is client/workshop
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── security/             keeping a custom car yours, and getting into one: alarms, immobilizers and remote starters (CarSecurity), the key's screen (Fob), whose cars can be broken into (Theft), LockPicking, Hotwiring, and what the dashcam saw (Incident)

@@ -190,6 +190,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** Only the front ones locked, by brakes that ask too much of them. */
     public static final int TIRES_FRONT = 4;
     /** The foot of the car lift that's holding it up, if one is (see {@link com.reiko.cars.lift.CarLiftBlockEntity}). */
+    /** The truck whose crane it's hanging from: see {@link com.reiko.cars.workshop.Crane}. */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_CRANE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LIFT = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** The charger it's plugged in to. */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_PLUG = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -326,6 +328,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private float lean;
     private float leanO;
     /** Ticks left of the lights flashing for a key's lock or unlock. Client-side. */
+    /** How long the truck it's hanging from has been out of sight, in ticks. */
+    private int unhooked;
     private int flashTicks;
     /** A bus's or taxi's fares, on the server. */
     private final CarFares fares = new CarFares(this);
@@ -413,6 +417,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_TIRES, (byte) 0);
         builder.define(DATA_DRIFT, 0L);
         builder.define(DATA_LIFT, Optional.empty());
+        builder.define(DATA_CRANE, Optional.empty());
         builder.define(DATA_PLUG, Optional.empty());
         builder.define(DATA_RESTOMOD, Build.EMPTY);
         builder.define(DATA_SHOP, (byte) 0);
@@ -2821,6 +2826,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!level().isClientSide && liftedBy() != null && (isPassenger() || !com.reiko.cars.lift.CarLiftBlockEntity.holds(level(), liftedBy(), this))) {
             setLift(null);
         }
+        if (!level().isClientSide && cranedBy() != null && !isHooked()) {
+            setCranedBy(null);
+        }
         if (!level().isClientSide && storedOn() != null && (isPassenger() || !com.reiko.cars.lift.StorageLiftBlockEntity.holds(level(), storedOn(), this))) {
             setStored(null);
         }
@@ -2960,6 +2968,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** How much light its headlights give, against ordinary ones: 0 if none of what's in them lights the road. */
     protected float headlightPower() {
         return 1.0F;
+    }
+
+    /** The spots its work lights light, while they're on; there's room for three. */
+    public java.util.List<Vec3> workLights() {
+        return java.util.List.of();
     }
 
     /** How far ahead the lamps on its roof reach, in blocks, if there are any and they're lit; or 0. */
@@ -3906,8 +3919,33 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         restTicks = 0;
     }
 
+    /** Whether it's up in the air to be worked on: on a car lift, or hanging from a truck's crane. */
     public boolean isOnLift() {
-        return entityData.get(DATA_LIFT).isPresent();
+        return entityData.get(DATA_LIFT).isPresent() || entityData.get(DATA_CRANE).isPresent();
+    }
+
+    /** The truck whose crane has got hold of it, or null. */
+    @Nullable
+    public UUID cranedBy() {
+        return entityData.get(DATA_CRANE).orElse(null);
+    }
+
+    public void setCranedBy(@Nullable UUID truck) {
+        entityData.set(DATA_CRANE, Optional.ofNullable(truck));
+        restTicks = 0;
+        unhooked = 0;
+    }
+
+    /** Whether that truck's still there, and holding it; or might only not have been loaded yet. */
+    private boolean isHooked() {
+        if (isPassenger()) {
+            return false;
+        }
+        if (((ServerLevel) level()).getEntity(cranedBy()) instanceof com.reiko.cars.custom.CustomCar truck && !truck.isRemoved()) {
+            unhooked = 0;
+            return truck.workshop().crane.holds(this);
+        }
+        return ++unhooked < 100;
     }
 
     /** The main post of the storage lift it's parked up on, or null: that's to put it away, not to work under it. */
@@ -4239,6 +4277,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (storedOn() != null) {
             tag.put("Stored", net.minecraft.nbt.NbtUtils.writeBlockPos(storedOn()));
         }
+        if (cranedBy() != null) {
+            tag.putUUID("Crane", cranedBy());
+        }
         if (liftedBy() != null) {
             tag.put("Lift", net.minecraft.nbt.NbtUtils.writeBlockPos(liftedBy()));
         }
@@ -4367,6 +4408,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     protected void readAdditionalSaveData(CompoundTag tag) {
         log.load(tag.get("Log"), registryAccess());
         setStored(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Stored").orElse(null));
+        setCranedBy(tag.hasUUID("Crane") ? tag.getUUID("Crane") : null);
         setLift(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Lift").orElse(null));
         setPluggedIn(net.minecraft.nbt.NbtUtils.readBlockPos(tag, "Plug").orElse(null));
         entityData.set(DATA_UPGRADES, tag.getInt("Upgrades")); // first: a bigger tank holds more

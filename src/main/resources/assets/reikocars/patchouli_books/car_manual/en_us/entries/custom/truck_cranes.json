@@ -1,0 +1,36 @@
+{
+  "name": "The Truck's Crane",
+  "icon": "reikocars:crane_electric",
+  "category": "reikocars:custom",
+  "sortnum": 35,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Click $(k:key.use) on the crane to take its $(l)hook$(). Walk over to a car and click that. The panel says what you'll get: the whole car, or just its engine.$(br2)A $(l)car$() goes up a block, and you can do all to it that you can on a $(l:custom/workshop)Car Lift$(/l). Click the crane to bring it down. The truck stays put for as long."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shop_crane.png"
+      ],
+      "border": true,
+      "text": "One good car, slightly used."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Engines$() that have been undone come out as they do with an $(l:custom/workshop)Engine Hoist$(/l). Swing it into another car, or onto an Engine Stand. Click the crane to leave it hanging, or sneak and click to put it away in the drawers.$(br2)To lift the whole car when its engine's loose, hold $(k:key.sneak)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shop_engine.png"
+      ],
+      "border": true,
+      "text": "It only looks easy."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Hand-Cranked:$() engines only, and no battery needed$(li)$(l)Electric:$() 1,900 kg, which is most cars$(li)$(l)Telescopic:$() 3,600 kg, and it reaches further$(li)$(l)Knuckle Boom:$() 9,000 kg. Anything with wheels"
+    }
+  ]
+}

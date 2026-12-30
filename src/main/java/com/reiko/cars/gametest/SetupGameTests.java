@@ -100,7 +100,7 @@ public final class SetupGameTests {
     @GameTest(template = EMPTY)
     public static void suspensionInOnePieceIsAsItWas(GameTestHelper helper) {
         List<Examples.Wild> others = new ArrayList<>();
-        List.of(Examples.wild(), Examples.rods(), Examples.wired(), Examples.weathered(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.geared(), Examples.trips()).forEach(others::addAll);
+        List.of(Examples.wild(), Examples.rods(), Examples.wired(), Examples.weathered(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.geared(), Examples.trips(), Examples.service()).forEach(others::addAll);
         for (Examples.Wild each : others) {
             check(helper, new BuildStats(FrameKind.of(each.type()), each.build()).handling.isPlain(), each.id() + " goes round corners the way it did");
         }

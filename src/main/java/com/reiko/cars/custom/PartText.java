@@ -390,6 +390,9 @@ public final class PartText {
         if (part.group() == PartKind.Group.EXPEDITION) {
             trip(out, part);
         }
+        if (part.stat("service") > 0) {
+            service(out, part);
+        }
         if (part.stat("bunk") > 0) {
             line(out, part.stat("bunk") > 1 ? "bunks" : "bunk", (int) part.stat("bunk"));
         }
@@ -664,6 +667,45 @@ public final class PartText {
             if (part.stat("tap") > 0) {
                 line(out, "tap");
             }
+        }
+    }
+
+    /** What a truck that's a workshop has on it: see {@code com.reiko.cars.workshop}. */
+    private static void service(List<Component> out, CustomPart part) {
+        if (part.stat("shop") > 0) {
+            line(out, "shop_body");
+        } else if (part.kind() != PartKind.GRAPHICS) {
+            line(out, "shop_needs");
+        }
+        if (part.stat("crane") > 0) {
+            line(out, part.stat("davit") > 0 ? "shop_lifts_engines" : "shop_lifts", (int) part.stat("crane"));
+            line(out, "shop_reaches", String.format(Locale.ROOT, "%.1f", com.reiko.cars.workshop.Boom.of(part).furthest() / 16.0));
+        }
+        if (part.stat("sorts") > 0) {
+            line(out, "shop_sorts");
+        }
+        if (part.stat("crafts") > 0) {
+            line(out, "shop_crafts");
+        }
+        if (part.stat("blows") > 0) {
+            line(out, "shop_air", 1 + (int) part.stat("blows"));
+            line(out, "shop_tires");
+        }
+        if (part.stat("welds") > 0) {
+            line(out, "shop_welds");
+            line(out, "shop_jumps");
+        }
+        if (part.stat("handy") > 0) {
+            share(out, "shop_sooner", -part.stat("handy"));
+        }
+        if (part.stat("carries") > 0) {
+            line(out, "shop_carries", (int) part.stat("carries"));
+        }
+        if (part.stat("lube") > 0) {
+            line(out, "shop_lubes");
+        }
+        if (part.stat("glares") > 0) {
+            line(out, "shop_glares", (int) part.stat("glares"));
         }
     }
 

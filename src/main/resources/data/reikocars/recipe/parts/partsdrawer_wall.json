@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 8
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/glowstone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:partsdrawer_wall"
+  }
+}

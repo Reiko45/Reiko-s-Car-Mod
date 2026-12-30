@@ -65,6 +65,7 @@ final class Leaves {
         if (layout.frame.farm) {
             FarmLeaves.onCar(layout, chosen::put);
         }
+        ServiceLeaves.onTruck(layout, chosen::put);
         for (PartSlot slot : PartSlot.DOORS) {
             if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.rearType.isBusFrame()) {
                 continue; // that's the bus's whole side
@@ -97,7 +98,7 @@ final class Leaves {
             }
         }
         // (First: things are on it.)
-        layout.pieces.stream().filter(piece -> piece.slot == PartSlot.REAR_BODY && bounds(List.of(piece), 1, 2) != null).findFirst().ifPresent(this::trunk);
+        layout.pieces.stream().filter(piece -> piece.slot == PartSlot.REAR_BODY && (piece.fitted == null || piece.fitted.part().stat("shop") <= 0.0F) && bounds(List.of(piece), 1, 2) != null).findFirst().ifPresent(this::trunk);
         top(layout.pieces.stream().filter(piece -> piece.slot == PartSlot.ROOF).toList());
         for (Piece piece : layout.pieces) {
             if (piece.slot == null || piece.fitted == null) {

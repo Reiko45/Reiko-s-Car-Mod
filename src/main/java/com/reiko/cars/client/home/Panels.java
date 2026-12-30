@@ -3,11 +3,11 @@ package com.reiko.cars.client.home;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** The bits these screens are drawn out of, in the economy mod's look. */
-final class Panels {
+public final class Panels {
     private Panels() {
     }
 
-    static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+    public static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
         graphics.fill(x, y, x + width, y + height, 0xFF000000);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFC6C6C6);
         graphics.fill(x + 1, y + 1, x + width - 2, y + 3, 0xFFFFFFFF);
@@ -16,12 +16,12 @@ final class Panels {
         graphics.fill(x + width - 3, y + 2, x + width - 1, y + height - 1, 0xFF555555);
     }
 
-    static void slot(GuiGraphics graphics, int x, int y) {
+    public static void slot(GuiGraphics graphics, int x, int y) {
         sunk(graphics, x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
     }
 
     /** Something let into the panel. */
-    static void sunk(GuiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
+    public static void sunk(GuiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
         graphics.fill(x0, y0, x1, y1, color);
         graphics.fill(x0, y0, x1, y0 + 1, 0xFF373737);
         graphics.fill(x0, y0, x0 + 1, y1, 0xFF373737);

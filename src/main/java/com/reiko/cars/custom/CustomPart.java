@@ -233,7 +233,8 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             };
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isTurboCore() ? PartKind.Group.TURBO : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
+        return isTurboCore() ? PartKind.Group.TURBO : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("service") > 0.0F ? PartKind.Group.WORKSHOP
+                : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 
     /** What it's painted when it's new. */

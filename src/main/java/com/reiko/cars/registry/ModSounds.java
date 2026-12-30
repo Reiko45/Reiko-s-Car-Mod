@@ -243,6 +243,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> TIRE_BURST = register("wheels.burst");
     public static final Supplier<SoundEvent> WEIGHT_CLIP = register("wheels.clip");
     public static final Supplier<SoundEvent> TIRE_SCREECH = register("car.tire_screech");
+    // A workshop on the back of a truck.
+    public static final Supplier<SoundEvent> SHOP_ENGINE = register("shop.engine");
+    public static final Supplier<SoundEvent> SHOP_START = register("shop.start");
+    public static final Supplier<SoundEvent> SHOP_WELD = register("shop.weld");
+    public static final Supplier<SoundEvent> SHOP_PUMP = register("shop.pump");
+    public static final Supplier<SoundEvent> SHOP_REEL = register("shop.reel");
+    public static final Supplier<SoundEvent> IMPACT_WRENCH = register("shop.impact");
+    public static final Supplier<SoundEvent> CRANE_WINDS = register("shop.crane");
 
     private ModSounds() {
     }

@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 14
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 1
+    },
+    {
+      "tag": "c:dyes/black",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:partsdrawer_cabinet"
+  }
+}

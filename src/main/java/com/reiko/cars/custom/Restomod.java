@@ -291,7 +291,7 @@ public final class Restomod implements Workpiece {
 
     @Override
     public int turns() {
-        return car.isOnLift() ? 2 : 1;
+        return (car.isOnLift() ? 2 : 1) + com.reiko.cars.workshop.Workshop.helpFor(car).bolts();
     }
 
     @Override

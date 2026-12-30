@@ -89,14 +89,25 @@ public final class EngineHoistRenderer extends EntityRenderer<EngineHoist> {
         // The hook hangs straight down, and what's on it with it.
         pose.translate(0.0F, EngineHoist.PIN_HEIGHT + EngineHoist.BOOM * sin, EngineHoist.PIN_BACK - EngineHoist.BOOM * cos);
         pose.mulPose(Axis.YP.rotationDegrees(-hoist.turn(partialTick)));
-        draw(HOOK, pose, buffers, light);
+        hook(pose, buffers, light);
         EngineSwap load = hoist.load();
         if (!load.isEmpty()) {
-            pose.translate(0.0F, -EngineHoist.SLING - load.top(), 0.0F);
-            pose.scale(16.0F, 16.0F, 16.0F);
-            CustomLook.of(FrameKind.HOIST, load.load(), Rust.CLEAN).draw(pose, buffers, load.load(), 0xFFFFFF, Livery.PLAIN, light, OverlayTexture.NO_OVERLAY,
-                    Math.sqrt(entityRenderDispatcher.distanceToSqr(hoist)), false);
+            engine(load, pose, buffers, light, Math.sqrt(entityRenderDispatcher.distanceToSqr(hoist)));
         }
+        pose.popPose();
+    }
+
+    /** Its hook, hanging from where {@code pose} is, in pixels. */
+    public static void hook(PoseStack pose, MultiBufferSource buffers, int light) {
+        draw(HOOK, pose, buffers, light);
+    }
+
+    /** And {@code load} on that. */
+    public static void engine(EngineSwap load, PoseStack pose, MultiBufferSource buffers, int light, double distance) {
+        pose.pushPose();
+        pose.translate(0.0F, -EngineHoist.SLING - load.top(), 0.0F);
+        pose.scale(16.0F, 16.0F, 16.0F);
+        CustomLook.of(FrameKind.HOIST, load.load(), Rust.CLEAN).draw(pose, buffers, load.load(), 0xFFFFFF, Livery.PLAIN, light, OverlayTexture.NO_OVERLAY, distance, false);
         pose.popPose();
     }
 

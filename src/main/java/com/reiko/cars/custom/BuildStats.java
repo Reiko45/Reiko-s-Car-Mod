@@ -381,7 +381,7 @@ public final class BuildStats {
         // (A frame that's round whoever's in it keeps a good deal of a crash off them; one that isn't strong enough folds up.)
         // (Nor do panels all alike: strong ones hold it off, and flimsy ones let it in.)
         this.crashShare = Math.max(0.35, (1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded))) * (1.0 - sums.tough()));
-        this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
+        this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) || build.has(PartSlot.PARTS_DRAWERS) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
         this.towBall = hauler || build.has(PartSlot.REAR_BODY, "tail_quad_utility") || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")

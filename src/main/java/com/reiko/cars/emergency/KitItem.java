@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** A case with everything in it that makes a custom car a police car, a fire engine, an ambulance or a tow truck: opened in the hand, for its parts to be bolted on. */
+/** A case with everything in it that makes a custom car a police car, a fire engine, an ambulance, a tow truck or a workshop: opened in the hand, for its parts to be bolted on. */
 public final class KitItem extends Item {
     /** Each case, and what's in it: what goes on most cars there are. (Its picture and its recipe are made by tools/custom/kits.py.) */
     public enum Kit {
@@ -26,7 +26,8 @@ public final class KitItem extends Item {
         AMBULANCE("lightbar_vee siren_two_tone rescue_first_aid bumper_rear_chevron graphics_rescue"),
         TOW("lightbar_tow tow_wheel_lift bumper_rear_chevron graphics_tow"),
         /** (Not for work, this one: for getting away from it.) */
-        EXPEDITION("roofext_tent snorkel_ram cans_rear water_tank_shower drawers_slide");
+        EXPEDITION("roofext_tent snorkel_ram cans_rear water_tank_shower drawers_slide"),
+        WORKSHOP("rear_service crane_electric partsdrawer_cabinet workbench_fold shoppower_compressor graphics_mechanic");
 
         private final List<String> parts;
 

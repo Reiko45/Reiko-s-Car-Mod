@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:house_call",
+  "display": {
+    "icon": {
+      "id": "reikocars:shoppower_welder"
+    },
+    "title": {
+      "translate": "advancements.reikocars.bright_spark.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.bright_spark.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "roadside_start": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "roadside_start"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "roadside_start"
+    ]
+  ]
+}

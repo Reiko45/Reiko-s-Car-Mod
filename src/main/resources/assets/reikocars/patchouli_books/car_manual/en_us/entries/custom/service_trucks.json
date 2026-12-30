@@ -1,0 +1,52 @@
+{
+  "name": "Mobile Workshops",
+  "icon": "reikocars:rear_service",
+  "category": "reikocars:custom",
+  "sortnum": 34,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A truck that brings the garage to the breakdown. The $(l)Workshop$() tab of the Parts Bench has 23 parts for it. Start with a $(l)Service Body$(), on a pickup, a heavy hauler, a van's frame or a monster truck: the rest stands on that.$(br2)Park, and click things to use them. Drive off and it all packs itself away."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shop_breakdown.png"
+      ],
+      "border": true,
+      "text": "Help's here."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:workshop_kit"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Parts drawers$() sort whatever's in the truck. Click $(k:key.use) on them for a tab for each sort of thing, a search, and a button that puts away every part you're carrying.$(br2)$(l)The workbench$() folds down off the tail. Click it again and it's a $(l:custom/building)Parts Bench$(/l) that takes what it needs from the drawers."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shop_drawers.png"
+      ],
+      "border": true,
+      "text": "Everything in its place, for once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Air:$() click a compressor to start it. Near the truck, one turn of your wrench does two bolts, or three, and soft tires fill up.$(br2)$(l)Welder:$() click it to mend cars near by, as at a $(l:care/repair_bench)Repair Bench$(/l), with the parts in the drawers. It's free for the truck's owner; others pay. Sneak and click to start a car with a $(l)flat battery$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Fuel Transfer Tank:$() fill it with buckets, cans or a pipe. Click it with empty hands and it fills up the nearest car.$(br2)$(l)Lube Reels$() change the nearest car's oil and top up its $(l:custom/climate)coolant$(/l), with Motor Oil from the drawers.$(br2)$(l)Work lights$() light up the ground round the truck. They run off its battery."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/shop_night.png"
+      ],
+      "border": true,
+      "text": "The night shift."
+    }
+  ]
+}

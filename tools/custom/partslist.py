@@ -231,6 +231,7 @@ import expeditionlist
 import farmlist
 import setuplist
 import turbolist
+import workshoplist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1294,6 +1295,8 @@ PARTS |= assistlist.PARTS
 KINDS |= assistlist.KINDS
 PARTS |= brakelist.PARTS
 KINDS |= brakelist.KINDS
+PARTS |= workshoplist.PARTS
+KINDS |= workshoplist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 PARTS |= turbolist.PARTS

@@ -211,7 +211,14 @@ public enum PartKind {
     WASTEGATE(Group.TURBO, 2, true),
     CHARGE_PIPES(Group.TURBO, 4, false),
     INTERCOOLER(Group.TURBO, 4, true),
-    BLOW_OFF(Group.TURBO, 2, false);
+    BLOW_OFF(Group.TURBO, 2, false),
+    // What a truck fixes other cars with: see the workshop package.
+    CRANE(Group.WORKSHOP, 6, false),
+    PARTS_DRAWERS(Group.WORKSHOP, 4, false),
+    WORKBENCH(Group.WORKSHOP, 4, false),
+    SHOP_POWER(Group.WORKSHOP, 4, false),
+    FLUIDS(Group.WORKSHOP, 4, false),
+    WORK_LIGHT(Group.WORKSHOP, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -231,7 +238,9 @@ public enum PartKind {
         /** What helps with the driving: holding a speed, keeping to a lane, parking, and coming when it's called. */
         ASSISTS,
         /** Turbos that are built up by hand, and the way from one to the engine. */
-        TURBO;
+        TURBO,
+        /** What makes a truck a workshop on wheels: the bodies it's built on, and all that goes on those. */
+        WORKSHOP;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -288,7 +297,7 @@ public enum PartKind {
                 && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN
                 && this != SNORKEL && this != WATER_TANK && this != DRAWERS
-                && this != GUIDANCE && this != BAGGER && group != Group.ASSISTS;
+                && this != GUIDANCE && this != BAGGER && this != WORK_LIGHT && group != Group.ASSISTS;
     }
 
     static PartKind byId(String id) {

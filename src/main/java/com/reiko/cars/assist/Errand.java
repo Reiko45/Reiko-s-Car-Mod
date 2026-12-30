@@ -170,7 +170,7 @@ public final class Errand {
         if (car.trailer() != null || car.towed() != null) {
             return Component.translatable("assist.reikocars.hitched");
         }
-        if (car.isPassenger() || car.isOnLift() || car.isStored() || car.pluggedIn() != null || car.isOnDyno() || car.isImpounded() || car.isInWater() || car.afloat().isAfloat() || car.trip().isPitched() || car.trip().isDrawn()) {
+        if (car.isPassenger() || car.isOnLift() || car.isStored() || car.pluggedIn() != null || car.isOnDyno() || car.isImpounded() || car.isInWater() || car.afloat().isAfloat() || car.trip().isPitched() || car.trip().isDrawn() || car.workshop().crane.isOut()) {
             return Component.translatable("assist.reikocars.held");
         }
         if (!car.hasFuel()) {

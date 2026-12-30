@@ -287,6 +287,11 @@ CROPS = {
     'farm_unload': ('farm_unload_2', 205, 140, 625, 470),
     'farm_lawn': ('farm_work_hero_lawn_1', 180, 60, 700, 440),
     'farm_loader': ('farm_loader_load', 260, 130, 640, 330),
+    'shop_breakdown': ('servicetruck_08_breakdown', 200, 80, 640, 400),  # -Pshowcase=servicetruck:hero,hook,screens,night -PwindowSize=854x480
+    'shop_crane': ('servicetruck_08_on_the_hook', 230, 90, 600, 420),
+    'shop_drawers': ('servicetruck_06_drawers', 205, 20, 610, 470),
+    'shop_night': ('servicetruck_07_field_mechanic', 180, 90, 660, 480),
+    'shop_engine': ('servicetruck_05_h_out', 220, 0, 700, 400),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }

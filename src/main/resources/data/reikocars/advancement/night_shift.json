@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:house_call",
+  "display": {
+    "icon": {
+      "id": "reikocars:worklight_mast"
+    },
+    "title": {
+      "translate": "advancements.reikocars.night_shift.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.night_shift.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "night_shift": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "night_shift"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "night_shift"
+    ]
+  ]
+}

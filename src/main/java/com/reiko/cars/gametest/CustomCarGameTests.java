@@ -65,7 +65,7 @@ public final class CustomCarGameTests {
         return new ItemStack(ModItems.customPart(CustomParts.get(id)));
     }
 
-    private static List<CarType> frames() {
+    static List<CarType> frames() {
         return java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).toList();
     }
 
@@ -502,6 +502,15 @@ public final class CustomCarGameTests {
                         continue;
                     }
                     // (What makes a home of it goes in the back: a box, on what isn't a bus.)
+                    if (part.kind().group == PartKind.Group.WORKSHOP) {
+                        // (And what makes a workshop of it goes on a service body, on the few that take one.)
+                        CustomPart body = CustomParts.get("rear_service");
+                        if (frame.takes(PartSlot.REAR_BODY, body) && Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(body)).with(slot, Fitted.tight(part))).pieces(slot, part).stream()
+                                .noneMatch(piece -> piece.mesh.faces > 0)) {
+                            missing.add(part.id() + " on " + type.id());
+                        }
+                        continue;
+                    }
                     List<Layout.Piece> pieces = slot.isHome() && !type.isBusFrame() ? Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get("rear_camper")))).pieces(slot, part)
                             : layout.pieces(slot, part);
                     if (part.stat("fifth") > 0.0F && Assembly.refusal(frame, Build.EMPTY, slot, part) != null) {

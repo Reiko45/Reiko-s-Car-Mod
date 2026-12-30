@@ -37,7 +37,13 @@ public final class Leaf {
         /** How far out a combine's auger is; how far round its reel is; and how far open the flap on a stack is. */
         AUGER, REEL, RAIN_CAP,
         /** On what a tractor pulls: how far up out of the ground it is, how far its wings are folded, how far round what turns on it is, and how far open its back is. */
-        IMPLEMENT, WINGS, WORKS, GAPE;
+        IMPLEMENT, WINGS, WORKS, GAPE,
+        /** On a truck that's a workshop (see the workshop package): its lockers' doors, its parts drawers, its bench down off the tail, and how far up its lights are. */
+        LOCKERS, PULLS, BENCH, MAST,
+        /** How far round what turns on its compressor is, in turns; and which way its crane's pointing, how high, how far bent at the elbow, all in degrees. */
+        SPIN, CRANE_TURN, CRANE_LIFT, CRANE_ELBOW,
+        /** How far out its crane's reaching, in pixels; and how far down the legs it stands on then are. */
+        CRANE_REACH, CRANE_LEGS;
 
         public static final Opens[] ALL = values();
 
@@ -50,6 +56,11 @@ public final class Leaf {
         /** Whether it's something on a farm: those go by what's being done with them, and not by a hand on them. */
         public boolean isFarm() {
             return ordinal() >= HITCH.ordinal() && ordinal() <= GAPE.ordinal();
+        }
+
+        /** Whether it's something on a truck that's a workshop, that {@link com.reiko.cars.workshop.Workshop} says how far along is. */
+        public boolean isShop() {
+            return ordinal() >= LOCKERS.ordinal();
         }
 
         public boolean isDoor() {

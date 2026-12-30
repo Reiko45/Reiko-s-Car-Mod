@@ -96,8 +96,9 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
     protected void init() {
         super.init();
         if (menu.isManager()) {
-            tabs = addTabs(8, TABS_ROW, new String[] {"gui.reikocars.tab_repair", "gui.reikocars.tab_stock", "gui.reikocars.tab_prices"},
-                    new int[] {58, 58, 58}, this::selectTab);
+            tabs = menu.isMobile() ? addTabs(8, TABS_ROW, new String[] {"gui.reikocars.tab_repair", "gui.reikocars.tab_prices"}, new int[] {88, 88},
+                    picked -> selectTab(picked == 0 ? RepairBenchMenu.TAB_REPAIR : RepairBenchMenu.TAB_PRICES))
+                    : addTabs(8, TABS_ROW, new String[] {"gui.reikocars.tab_repair", "gui.reikocars.tab_stock", "gui.reikocars.tab_prices"}, new int[] {58, 58, 58}, this::selectTab);
         }
         // With several vehicles beside the bench, these pick which to work on.
         previousButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> pickVehicle(RepairBenchMenu.PREVIOUS))
@@ -130,7 +131,7 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
                 .bounds(leftPos + 8, topPos + payRow(), 87, 20).build());
         cashButton = addRenderableWidget(Button.builder(Component.empty(), button -> buy(Payment.cash()))
                 .bounds(leftPos + 99, topPos + payRow(), 87, 20).build());
-        freeButton = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.repair_free"), button -> buy(Payment.cash()))
+        freeButton = addRenderableWidget(Button.builder(Component.translatable(words("gui.reikocars.repair_free")), button -> buy(Payment.cash()))
                 .bounds(leftPos + 8, topPos + payRow(), WIDTH - 16, 20).build());
         addCardSwitch(leftPos + imageWidth - 22, topPos + cardRow() - 2);
 
@@ -359,8 +360,9 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, fit(title, imageWidth - 16), titleLabelX, titleLabelY, LABEL_COLOR, false);
-        if (tab < tabs.length) {
-            drawSelectedTab(graphics, tabs[tab]);
+        int picked = menu.isMobile() && tab == RepairBenchMenu.TAB_PRICES ? 1 : tab;
+        if (picked < tabs.length) {
+            drawSelectedTab(graphics, tabs[picked]);
         }
         switch (tab) {
             case RepairBenchMenu.TAB_STOCK -> renderStock(graphics);
@@ -369,11 +371,16 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
         }
     }
 
+    /** What's said here, for {@code key}: a truck isn't a bench. */
+    private String words(String key) {
+        return menu.isMobile() ? key + ".truck" : key;
+    }
+
     private void renderRepair(GuiGraphics graphics) {
         boolean hasCar = menu.hasTarget();
         CarCondition condition = menu.condition();
         if (!hasCar) {
-            Component none = Component.translatable("gui.reikocars.repair_no_car", (int) CarsConfig.get(CarsConfig.BENCH_REACH));
+            Component none = Component.translatable(words("gui.reikocars.repair_no_car"), (int) CarsConfig.get(menu.isMobile() ? CarsConfig.WORKSHOP_REACH : CarsConfig.BENCH_REACH));
             graphics.drawString(font, fit(none, imageWidth - 16), 8, top, 0xB3261E, false);
         } else {
             Component name = menu.vehicleCount() > 1
@@ -409,7 +416,7 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
 
         long total = total();
         Component totalLine = menu.isOwner()
-                ? Component.translatable("gui.reikocars.repair_total_free")
+                ? Component.translatable(words("gui.reikocars.repair_total_free"))
                 : Component.translatable("gui.reikocars.total", format(total + salesTax(total)));
         graphics.drawString(font, totalLine, 8, totalRow(), LABEL_COLOR, false);
         if (!menu.isOwner() && menu.insured()) {
@@ -431,7 +438,7 @@ public final class RepairBenchScreen extends ShopScreenBase<RepairBenchMenu> {
                     8, cashRow() + 4, LABEL_COLOR, false);
             graphics.drawString(font, pin, pinLabelX, cashRow() + 4, LABEL_COLOR, false);
         } else {
-            graphics.drawString(font, fit(Component.translatable("gui.reikocars.your_bench"), imageWidth - 16), 8, cardRow(), MUTED_COLOR, false);
+            graphics.drawString(font, fit(Component.translatable(words("gui.reikocars.your_bench")), imageWidth - 16), 8, cardRow(), MUTED_COLOR, false);
         }
         drawFeedback(graphics, 8, feedbackRow(), imageWidth - 16, FEEDBACK_LINES);
     }

@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:gears/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 6
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:shoppower_combo"
+  }
+}

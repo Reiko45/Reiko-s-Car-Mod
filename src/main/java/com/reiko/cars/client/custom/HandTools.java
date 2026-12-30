@@ -98,17 +98,20 @@ public final class HandTools {
     /** What a bare hand works. */
     private static final java.util.Set<PartSlot> BY_HAND = java.util.EnumSet.of(PartSlot.WINCH, PartSlot.PLOW, PartSlot.LIGHT_BAR, PartSlot.SUBWOOFER, PartSlot.PUMPS, PartSlot.SLEEPER,
             PartSlot.FUSE_BOX, PartSlot.SWITCH_PANEL, PartSlot.SIREN, PartSlot.RESCUE, PartSlot.FIRE_PUMP, PartSlot.BED, PartSlot.KITCHEN, PartSlot.CUPBOARDS, PartSlot.NOOK, PartSlot.COUNTER, PartSlot.MENU_BOARD, PartSlot.AWNING,
-            PartSlot.ROOF_EXTRA, PartSlot.DRAWERS, PartSlot.WATER_TANK, PartSlot.CAN_RACK);
+            PartSlot.ROOF_EXTRA, PartSlot.DRAWERS, PartSlot.WATER_TANK, PartSlot.CAN_RACK, PartSlot.CRANE, PartSlot.PARTS_DRAWERS, PartSlot.WORKBENCH, PartSlot.SHOP_POWER, PartSlot.FLUIDS,
+            PartSlot.WORK_LIGHT);
 
     /** (There's nothing to do to a headache rack, nor to most of what goes on a roof.) */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot) {
-        return BY_HAND.contains(slot) && (slot != PartSlot.SLEEPER || car.insideBeds() > 0) && (slot != PartSlot.ROOF_EXTRA || com.reiko.cars.custom.Tents.on(car.build()) != null);
+        return slot == PartSlot.REAR_BODY ? car.workshop().isShop() : BY_HAND.contains(slot) && (slot != PartSlot.SLEEPER || car.insideBeds() > 0) && (slot != PartSlot.ROOF_EXTRA || com.reiko.cars.custom.Tents.on(car.build()) != null);
     }
 
     /** What works as well with {@code held} in hand as with nothing: a tank of water with something to fill, and a rack for a Jerry Can. */
     private static boolean isByHand(CustomCar car, @Nullable PartSlot slot, ItemStack held) {
         boolean can = com.reiko.cars.expedition.JerryCanItem.isCan(held);
         return held.isEmpty() ? isByHand(car, slot)
+                : slot == PartSlot.CRANE ? !com.reiko.cars.hoist.EngineSwap.of(held).isEmpty() && car.rigging().isStowed()
+                : slot == PartSlot.FLUIDS ? car.workshop().carries() > 0 && !held.is(Items.GLASS_BOTTLE)
                 : slot == PartSlot.CAN_RACK ? can
                 : (slot == PartSlot.WATER_TANK || slot == PartSlot.DRAWERS && car.trip().hasTap() && car.trip().isDrawn()) && (held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE)
                         || can && com.reiko.cars.expedition.JerryCanItem.bucketsThatFit(held, new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)) > 0);
@@ -116,7 +119,8 @@ public final class HandTools {
 
     /** Whether there's anything on a car that {@code held} goes with like that. */
     private static boolean isVessel(ItemStack held) {
-        return held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE) || com.reiko.cars.expedition.JerryCanItem.isCan(held);
+        return held.is(Items.BUCKET) || held.is(Items.GLASS_BOTTLE) || com.reiko.cars.expedition.JerryCanItem.isCan(held)
+                || net.neoforged.neoforge.fluids.FluidUtil.getFluidContained(held).filter(com.reiko.cars.car.CarFuel::isFuel).isPresent();
     }
 
     @Nullable
@@ -175,6 +179,12 @@ public final class HandTools {
         }
         if (held.isEmpty() || isVessel(held)) {
             return withBareHands(minecraft, player, held, eye, way, reach);
+        }
+        if (part != null && part.kind() == PartKind.ENGINE) {
+            Target crane = withBareHands(minecraft, player, held, eye, way, reach); // (a crane takes it off their hands)
+            if (crane != null) {
+                return crane;
+            }
         }
         if (strippers) {
             return withStrippers(minecraft, eye, way, reach);
@@ -295,7 +305,7 @@ public final class HandTools {
     @Nullable
     private static Target withBareHands(Minecraft minecraft, LocalPlayer player, ItemStack held, Vec3 eye, Vec3 way, double reach) {
         for (CustomCar truck : minecraft.level.getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 5.0))) {
-            if (BY_HAND.stream().noneMatch(truck.build()::has)) {
+            if (!truck.workshop().isShop() && BY_HAND.stream().noneMatch(truck.build()::has)) {
                 continue;
             }
             List<Hit> on = PartPicker.along(truck, truck.layout(), eye, way, reach);
@@ -394,8 +404,49 @@ public final class HandTools {
             }
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> home(truck, slot);
             case ROOF_EXTRA, DRAWERS, WATER_TANK, CAN_RACK -> trip(truck, slot);
+            case REAR_BODY, CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> shop(truck, slot);
             case PLOW -> List.of(Component.translatable(truck.isPlowDown() ? "custom.reikocars.panel.plow_up" : "custom.reikocars.panel.plow_down"));
             default -> List.of(Component.translatable(truck.isBarLit() ? "custom.reikocars.panel.bar_off" : "custom.reikocars.panel.bar_on"));
+        };
+    }
+
+    /** The same for a truck that's a workshop. */
+    private static List<Component> shop(CustomCar truck, PartSlot slot) {
+        com.reiko.cars.workshop.Workshop shop = truck.workshop();
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean empty = player == null || player.getMainHandItem().isEmpty();
+        return switch (slot) {
+            case REAR_BODY -> List.of(Component.translatable("custom.reikocars.panel.cupboards"), Component.translatable(shop.isOpen() ? "custom.reikocars.panel.lockers_shut" : "custom.reikocars.panel.lockers_open"));
+            case PARTS_DRAWERS -> List.of(Component.translatable("custom.reikocars.panel.cupboards"));
+            case WORKBENCH -> !shop.isBenchDown() ? List.of(Component.translatable("custom.reikocars.panel.bench_down"))
+                    : List.of(Component.translatable("custom.reikocars.panel.bench_use"), Component.translatable("custom.reikocars.panel.bench_up"));
+            case SHOP_POWER -> {
+                boolean air = truck.build().part(slot).stat("blows") > 0.0F;
+                yield !air ? List.of(Component.translatable("custom.reikocars.panel.weld"), Component.translatable("custom.reikocars.panel.jump"))
+                        : !shop.isRunning() ? List.of(Component.translatable("custom.reikocars.panel.air_on"))
+                        : !shop.welds() ? List.of(Component.translatable("custom.reikocars.panel.air_off"))
+                        : List.of(Component.translatable("custom.reikocars.panel.weld"), Component.translatable("custom.reikocars.panel.jump_or_off"));
+            }
+            case FLUIDS -> {
+                List<Component> lines = new ArrayList<>();
+                if (shop.carries() > 0) {
+                    lines.add(shop.level());
+                    lines.add(Component.translatable(empty ? "custom.reikocars.panel.fuel_car" : "custom.reikocars.panel.fuel_pour"));
+                }
+                if (shop.lubes() && empty) {
+                    lines.add(Component.translatable(shop.carries() > 0 ? "custom.reikocars.panel.lube_other" : "custom.reikocars.panel.lube"));
+                }
+                yield lines;
+            }
+            case WORK_LIGHT -> List.of(Component.translatable(shop.isLit() ? "custom.reikocars.panel.floods_off" : "custom.reikocars.panel.floods_on"));
+            default -> {
+                com.reiko.cars.workshop.Rigging rigging = truck.rigging();
+                yield rigging.hasCar() ? List.of(Component.translatable("custom.reikocars.panel.crane_press"))
+                        : rigging.hasEngine() ? List.of(Component.translatable(rigging.isInHand() ? "custom.reikocars.panel.crane_let_hang" : "custom.reikocars.panel.crane_guide"),
+                                Component.translatable("custom.reikocars.panel.crane_put_away"))
+                        : !empty ? List.of(Component.translatable("custom.reikocars.panel.crane_hang"))
+                        : List.of(Component.translatable(rigging.isInHand() ? "custom.reikocars.panel.crane_stow" : "custom.reikocars.panel.crane_take"));
+            }
         };
     }
 
@@ -537,6 +588,12 @@ public final class HandTools {
             return;
         }
         Target at = find(minecraft, minecraft.player);
+        // (With a crane's hook in hand, all there is to do to anything but that crane is to put it on.)
+        if ((at == null || !at.byHand() || at.slot != PartSlot.CRANE && CraneHands.truck(minecraft.player) != null) && CraneHands.use(minecraft)) {
+            event.setCanceled(true);
+            event.setSwingHand(true);
+            return;
+        }
         if ((at == null || !at.byHand()) && WinchHands.use(minecraft)) {
             event.setCanceled(true);
             event.setSwingHand(true);
@@ -697,12 +754,30 @@ public final class HandTools {
         return at.car instanceof CustomCar car && car.frame().bike ? key + "_bike" : key;
     }
 
+    /** Whether {@code player} has the hook of a truck's crane in their hand, and so no hand for anything else. */
+    public static boolean hasCraneHook(LocalPlayer player) {
+        return CraneHands.truck(player) != null;
+    }
+
     /** Beside the crosshair: what's being pointed at, its bolts, what the keys do, and how the car's coming on. */
     public static void drawPanel(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Target at = target;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || minecraft.screen != null) {
             return;
+        }
+        if (at == null || !at.byHand() || at.slot != PartSlot.CRANE) {
+            CustomCar rigged = CraneHands.truck(minecraft.player);
+            CustomCar hanging = rigged == null && (at == null || !at.byHand()) ? CraneHands.hanging(minecraft.player) : null;
+            if (rigged != null) {
+                CraneHands.Aim on = CraneHands.aim(minecraft.player, rigged);
+                drawCrane(graphics, minecraft.font, rigged, CraneHands.lines(minecraft.player, rigged, on), on == null ? 0xFFA8B0BA : on.no() != null ? BAD : GOOD);
+                return;
+            }
+            if (hanging != null) {
+                drawCrane(graphics, minecraft.font, hanging, shop(hanging, PartSlot.CRANE), GOOD);
+                return;
+            }
         }
         if (hookOf != null && (at == null || !at.byHand())) {
             drawHook(graphics, minecraft.font, hookOf, aim);
@@ -898,6 +973,17 @@ public final class HandTools {
             add(lines, font, 150, aim.no() != null ? aim.no() : Component.translatable("custom.reikocars.panel.hook_on", aim.what()), aim.no() != null ? BAD : GOOD);
         }
         drawLines(graphics, font, lines, aim == null ? 0xFFA8B0BA : aim.no() != null ? BAD : GOOD);
+    }
+
+    /** With a crane's hook in hand, or an engine hanging there: what it is, and what the keys do with it. */
+    private static void drawCrane(GuiGraphics graphics, Font font, CustomCar truck, List<Component> keys, int color) {
+        List<Line> lines = new ArrayList<>();
+        com.reiko.cars.hoist.EngineSwap load = truck.workshop().crane.engine();
+        add(lines, font, 150, load.isEmpty() ? Component.translatable("custom.reikocars.panel.crane_hook") : load.engine().getHoverName(), 0xFFFFFFFF);
+        for (int i = 0; i < keys.size(); i++) {
+            add(lines, font, 150, keys.get(i), i == 0 ? color : 0xFFA8B0BA);
+        }
+        drawLines(graphics, font, lines, color);
     }
 
     /** Just some lines beside the crosshair, with a stripe of {@code color} down the side. */
