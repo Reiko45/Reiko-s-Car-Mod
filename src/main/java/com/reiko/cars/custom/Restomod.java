@@ -306,7 +306,7 @@ public final class Restomod implements Workpiece {
 
     @Override
     public boolean isInReach(Player player) {
-        double reach = player.blockInteractionRange() + car.carType().length / 2.0 + 1.5;
+        double reach = player.blockInteractionRange() + car.length() / 2.0 + 1.5;
         return player.distanceToSqr(car) <= reach * reach;
     }
 

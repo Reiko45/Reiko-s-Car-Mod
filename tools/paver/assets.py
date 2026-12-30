@@ -20,7 +20,7 @@ YELLOW = (242, 190, 44)
 MARKINGS = ['none', 'center_dashed', 'center_solid', 'lane_dashed', 'edge', 'stop_line', 'crosswalk',
             'arrow_straight', 'arrow_left', 'arrow_right',
             'center_dashed_diagonal', 'center_solid_diagonal', 'lane_dashed_diagonal', 'edge_diagonal',
-            'edge_line',
+            'parking', 'edge_line',
             'center_dashed_turn', 'center_dashed_shallow_right', 'center_dashed_shallow_left',
             'center_solid_turn', 'center_solid_shallow_right', 'center_solid_shallow_left',
             'lane_dashed_turn', 'lane_dashed_shallow_right', 'lane_dashed_shallow_left',
@@ -29,7 +29,7 @@ DIAGONALS = MARKINGS[10:14]
 # The road paver's pieces (see RoadMarking): each a path across the block, drawn facing north, in texels (x east, y
 # south): a straight line down the middle, a quarter turn from the middle of the south side to the middle of the east,
 # and shallow lines from the middle of the south side to the north-east (right) or north-west (left) corner.
-PIECES = MARKINGS[14:]
+PIECES = MARKINGS[15:]
 FACINGS = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
@@ -58,6 +58,27 @@ def diagonal_mask(marking):
                 if abs(d) <= 1:
                     m[(x, y)] = WHITE
     return m
+
+
+# A P for the middle of a parking space, facing north.
+PARKING = '''
+................
+................
+....########....
+....#########...
+....##.....###..
+....##......##..
+....##......##..
+....##.....###..
+....#########...
+....########....
+....##..........
+....##..........
+....##..........
+....##..........
+................
+................
+'''
 
 
 def path(shape, t):
@@ -139,6 +160,15 @@ def markings():
               {'parent': 'minecraft:block/slab', 'textures': {'top': top, 'side': side, 'bottom': side}})
         write(os.path.join(ASSETS, f'models/block/{sname}_top.json'),
               {'parent': 'minecraft:block/slab_top', 'textures': {'top': top, 'side': side, 'bottom': side}})
+    name = 'asphalt_parking'
+    letter = {(x, y): WHITE for y, row in enumerate(PARKING.split()) for x, dot in enumerate(row) if dot == '#'}
+    marked(base, letter, 97).save(os.path.join(tex, name + '.png'))
+    top, side = f'reikocars:block/{name}', 'reikocars:block/asphalt'
+    write(os.path.join(ASSETS, f'models/block/{name}.json'),
+          {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': top, 'side': side, 'bottom': side}})
+    for suffix in ('', '_top'):
+        write(os.path.join(ASSETS, f'models/block/asphalt_slab_parking{suffix}.json'),
+              {'parent': 'minecraft:block/slab' + suffix, 'textures': {'top': top, 'side': side, 'bottom': side}})
     # The block states, every marking: plain asphalt turns at random so the stone doesn't tile; markings turn with
     # their facing (as vroads.py wrote them, with the diagonals added).
     variants = {}

@@ -265,6 +265,17 @@ ADVANCEMENTS = [
     ('mixtape', 'recalculating', 'minecraft:music_disc_cat', 'Mixtape', 'Copy five songs on to one dash screen', 'five_songs', 0, 'task', 0),
     ('exhibit_a', 'recalculating', 'reikocars:dashcam_front', 'Exhibit A', 'Crash with a dashcam running', 'dashcam_crash', 0, 'task', 0),
 
+    # What helps with the driving
+    ('set_it_and_forget_it', 'some_assembly', 'reikocars:cruise_stalk', 'Set It and Forget It', 'Go 1,000 blocks on cruise control without touching a pedal', 'cruised', 1000, 'task', 0),
+    ('after_you', 'set_it_and_forget_it', 'reikocars:cruise_radar', 'After You', 'Let adaptive cruise control follow other cars for 300 blocks', 'followed', 300, 'task', 0),
+    ('look_no_hands', 'set_it_and_forget_it', 'reikocars:lane_keeping', 'Look, No Hands', 'Let a car steer itself down its lane for 500 blocks', 'kept_lane', 500, 'goal', 0),
+    ('thats_what_blinkers_do', 'look_no_hands', 'reikocars:lane_warning', 'So That\'s What Blinkers Do', 'Signal, and have the car change lanes for you', 'changed_lanes', 0, 'task', 0),
+    ('nailed_it', 'some_assembly', 'reikocars:park_assist', 'Nailed It', 'Have a custom car park itself', 'parked', 0, 'task', 0),
+    ('like_a_glove', 'nailed_it', 'reikocars:tire', 'Like a Glove', 'Have a custom car park itself next to other cars, with no lines to go by', 'parked_in_gap', 0, 'goal', 0),
+    ('no_tip_required', 'nailed_it', 'reikocars:park_valet', 'No Tip Required', 'Get out, and have your car go and park by itself', 'valet', 0, 'goal', 0),
+    ('here_boy', 'some_assembly', 'reikocars:summon_smart', 'Here, Boy!', 'Call your car from its key and have it drive to you', 'summoned', 0, 'task', 0),
+    ('took_you_long_enough', 'here_boy', 'minecraft:clock', 'Took You Long Enough', 'Have your car drive 100 blocks by itself to get to you', 'summoned_far', 100, 'goal', 50),
+
     # Emergency and work vehicles
     ('on_duty', 'some_assembly', 'reikocars:lightbar_patrol', 'On Duty', 'Switch on the flashing lights of a custom car', 'on_duty', 0, 'task', 0),
     ('speed_trap', 'on_duty', 'reikocars:radar_gun', 'Speed Trap', 'Catch somebody doing 50 mph on your radar', 'radar', 0, 'task', 0),

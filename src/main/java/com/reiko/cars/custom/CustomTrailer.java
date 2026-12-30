@@ -260,8 +260,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
             used += other.length() * 16.0F + GAP;
         }
         return stats.deck > 0.0F && car != tractor() && !car.carType().isTractor() && car.trailer() == null && animals().isEmpty()
-                && used + car.length() * 16.0F <= stats.deck + 4.0F && car.carType().width * 16.0F <= frame.width * 2.0F + OVERHANG
-                && (!stats.shut || car.carType().height * 16.0F <= frame.tall) && load() + car.mass() <= stats.payload * MOST;
+                && used + car.length() * 16.0F <= stats.deck + 4.0F && car.across() * 16.0F <= frame.width * 2.0F + OVERHANG
+                && (!stats.shut || car.tall() * 16.0F <= frame.tall) && load() + car.mass() <= stats.payload * MOST;
     }
 
     @Override

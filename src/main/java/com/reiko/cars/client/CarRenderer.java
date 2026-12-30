@@ -208,7 +208,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         float dirt = car.dirt();
         if (dirt > 0.0F) {
             // Its dirt, over the paint and trim.
-            grime.draw(dirt, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), onTop, consumer -> {
+            grime.draw(dirt, car.tall(), new org.joml.Matrix4f(poseStack.last().pose()), onTop, consumer -> {
                 model.renderBody(poseStack, bent(wrecked, consumer, CarWreck.SOLID), light, overlay, 0xFFFFFFFF);
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });
@@ -216,7 +216,7 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         float snow = car.snow();
         if (snow > 0.0F) {
             // Snow on its roof, hood and trunk (off the glass while the engine runs: the wipers and heater see to that).
-            snowCover.draw(snow, car.carType().height, new org.joml.Matrix4f(poseStack.last().pose()), onTop, car.isEngineRunning(), consumer -> {
+            snowCover.draw(snow, car.tall(), new org.joml.Matrix4f(poseStack.last().pose()), onTop, car.isEngineRunning(), consumer -> {
                 model.renderBody(poseStack, bent(wrecked, consumer, CarWreck.SOLID), light, overlay, 0xFFFFFFFF);
                 model.renderTrim(poseStack, bent(wrecked, consumer, CarWreck.SOLID), consumer, light, overlay);
             });
@@ -313,11 +313,11 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
-        float scale = width / Math.max(2.4F, Math.max(car.length() * 0.94F, car.carType().height * 1.9F));
+        float scale = width / Math.max(2.4F, Math.max(car.length() * 0.94F, car.tall() * 1.9F));
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotation((float) Math.PI));
         pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
-        pose.translate(0.0F, -car.carType().height * 0.5F, 0.0F);
+        pose.translate(0.0F, -car.tall() * 0.5F, 0.0F);
         com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
         trying = paint;
         try {

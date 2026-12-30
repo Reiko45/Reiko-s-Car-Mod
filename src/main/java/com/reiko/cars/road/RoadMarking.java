@@ -38,6 +38,8 @@ public enum RoadMarking implements StringRepresentable {
     CENTER_SOLID_DIAGONAL("center_solid_diagonal"),
     LANE_DASHED_DIAGONAL("lane_dashed_diagonal"),
     EDGE_DIAGONAL("edge_diagonal"),
+    /** A P, for the middle of a parking space: read by somebody driving in the block's {@code facing} way. Cars that park themselves look for them. */
+    PARKING("parking"),
     // The road paver's: a white line down the middle of the block (its edge lines), and the pieces that take lines
     // round bends. Not on the Road Paint can.
     EDGE_LINE("edge_line"),

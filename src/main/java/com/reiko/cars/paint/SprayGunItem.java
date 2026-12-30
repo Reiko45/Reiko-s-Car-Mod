@@ -113,7 +113,7 @@ public final class SprayGunItem extends Item {
             com.reiko.cars.bodyshop.BodyShop.paintedOver(car);
             spend(gun, player, FULL);
             for (int i = -1; i <= 1; i++) {
-                puff(car.level(), car.position().add(car.forward().scale(i * car.length() * 0.3)).add(0.0, car.carType().height * 0.6, 0.0), load.paint);
+                puff(car.level(), car.position().add(car.forward().scale(i * car.length() * 0.3)).add(0.0, car.tall() * 0.6, 0.0), load.paint);
             }
             if (player instanceof ServerPlayer painter) {
                 PaintBoothBlockEntity.sprayed(painter, Paint.finish(load.paint));

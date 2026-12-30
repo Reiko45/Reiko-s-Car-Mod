@@ -60,7 +60,7 @@ public final class Crushing {
         if (!(entity instanceof CarEntity car) || truck.stats().wild.crush <= 0.0 || !CarsConfig.get(CarsConfig.CRUSHING)) {
             return false;
         }
-        if (car == truck || car.isPassenger() || truck.isPassenger() || car.carType().height > TALLEST || car.carType().isMachine() || car.carType().isTractor()) {
+        if (car == truck || car.isPassenger() || truck.isPassenger() || car.tall() > TALLEST || car.carType().isMachine() || car.carType().isTractor()) {
             return false;
         }
         if (CarsConfig.get(CarsConfig.CRUSH_ANYONES)) {
@@ -70,7 +70,7 @@ public final class Crushing {
     }
 
     private List<CarEntity> near() {
-        return truck.level().getEntitiesOfClass(CarEntity.class, truck.getBoundingBox().inflate(truck.carType().length / 2.0 + 1.5, 1.5, truck.carType().length / 2.0 + 1.5),
+        return truck.level().getEntitiesOfClass(CarEntity.class, truck.getBoundingBox().inflate(truck.length() / 2.0 + 1.5, 1.5, truck.length() / 2.0 + 1.5),
                 car -> goesOver(truck, car));
     }
 
@@ -114,16 +114,16 @@ public final class Crushing {
         Vec3 left = car.left();
         double along = Math.abs(dx * forward.x + dz * forward.z);
         double across = Math.abs(dx * left.x + dz * left.z);
-        double half = car.carType().length / 2.0;
-        double off = Math.hypot(Math.max(0.0, along - half * 0.94), Math.max(0.0, across - car.carType().width / 2.0 * 0.92 - wide));
+        double half = car.length() / 2.0;
+        double off = Math.hypot(Math.max(0.0, along - half * 0.94), Math.max(0.0, across - car.across() / 2.0 * 0.92 - wide));
         if (off >= early) {
             return 0.0;
         }
         // Its hood and trunk are lower than its roof, until it's all as flat as each other.
         float flat = car.condition().damage().roof();
         double cabin = smooth((0.72 - along / half) / 0.3);
-        double tall = car.carType().height * (0.64 + 0.36 * cabin);
-        double least = car.carType().height * 0.34;
+        double tall = car.tall() * (0.64 + 0.36 * cabin);
+        double least = car.tall() * 0.34;
         double left0 = least + Math.max(0.0, tall - least) * (1.0 - 0.8 * flat);
         return left0 * smooth(1.0 - off / early);
     }
@@ -230,7 +230,7 @@ public final class Crushing {
                 double[] at = foot(i);
                 wheels += top(car, at[0], at[1], 0.12) > 0.02 && y > car.getY() + 0.05 ? 1 : 0;
             }
-            double over = y - car.getY() - car.carType().height;
+            double over = y - car.getY() - car.tall();
             if (wheels == 0 || over > 0.5) {
                 continue;
             }

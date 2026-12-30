@@ -107,9 +107,9 @@ public final class WrapHands implements WrapItem.Hands {
         float turn = car.getYRot() * Mth.DEG_TO_RAD;
         Vec3 from = eye.subtract(car.position()).yRot(turn);
         Vec3 way = look.yRot(turn);
-        double half = car.carType().width * 0.42;
+        double half = car.across() * 0.42;
         double end = car.length() / 2.0;
-        AABB box = new AABB(-half, 0.1, -end, half, car.carType().height * 0.96, end);
+        AABB box = new AABB(-half, 0.1, -end, half, car.tall() * 0.96, end);
         return box.contains(from) ? 0.0 : box.clip(from, from.add(way.scale(POINTING * 2.0))).map(at -> at.distanceTo(from)).orElse(Double.MAX_VALUE);
     }
 

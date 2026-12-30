@@ -56,6 +56,7 @@ public final class ModNetwork {
         registrar.playToServer(OffRoadPayload.TYPE, OffRoadPayload.STREAM_CODEC, ModNetwork::handleOffRoad);
         registrar.playToServer(ClimatePayload.TYPE, ClimatePayload.STREAM_CODEC, ModNetwork::handleClimate);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
+        registrar.playToServer(AssistPayload.TYPE, AssistPayload.STREAM_CODEC, ModNetwork::handleAssist);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(BodyHammerPayload.TYPE, BodyHammerPayload.STREAM_CODEC, ModNetwork::handleBodyHammer);
         registrar.playToServer(ServicePayload.TYPE, ServicePayload.STREAM_CODEC, ModNetwork::handleService);
@@ -820,6 +821,13 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
                 && car.getControllingPassenger() == player) {
             car.shifted(player, payload.state(), payload.event(), payload.amount());
+        }
+    }
+
+    private static void handleAssist(AssistPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
+                && car.getControllingPassenger() == player) {
+            car.assists().heard(player, payload);
         }
     }
 

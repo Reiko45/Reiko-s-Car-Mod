@@ -118,7 +118,7 @@ public final class FireLadder {
 
     /** The block the ladder stands in at the ground: just behind the truck's back. */
     public static BlockPos base(CarEntity truck) {
-        Vec3 behind = truck.position().add(truck.forward().scale(-(truck.carType().length / 2.0 + 0.45)));
+        Vec3 behind = truck.position().add(truck.forward().scale(-(truck.length() / 2.0 + 0.45)));
         return BlockPos.containing(behind.x, truck.getY() + 0.01, behind.z);
     }
 

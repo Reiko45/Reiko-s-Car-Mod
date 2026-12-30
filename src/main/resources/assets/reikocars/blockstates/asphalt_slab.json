@@ -126,6 +126,15 @@
     "facing=north,marking=edge_diagonal,type=double": {
       "model": "reikocars:block/asphalt_edge_diagonal"
     },
+    "facing=north,marking=parking,type=bottom": {
+      "model": "reikocars:block/asphalt_slab_parking"
+    },
+    "facing=north,marking=parking,type=top": {
+      "model": "reikocars:block/asphalt_slab_parking_top"
+    },
+    "facing=north,marking=parking,type=double": {
+      "model": "reikocars:block/asphalt_parking"
+    },
     "facing=north,marking=edge_line,type=bottom": {
       "model": "reikocars:block/asphalt_slab_edge_line"
     },
@@ -406,6 +415,18 @@
     },
     "facing=east,marking=edge_diagonal,type=double": {
       "model": "reikocars:block/asphalt_edge_diagonal",
+      "y": 90
+    },
+    "facing=east,marking=parking,type=bottom": {
+      "model": "reikocars:block/asphalt_slab_parking",
+      "y": 90
+    },
+    "facing=east,marking=parking,type=top": {
+      "model": "reikocars:block/asphalt_slab_parking_top",
+      "y": 90
+    },
+    "facing=east,marking=parking,type=double": {
+      "model": "reikocars:block/asphalt_parking",
       "y": 90
     },
     "facing=east,marking=edge_line,type=bottom": {
@@ -729,6 +750,18 @@
       "model": "reikocars:block/asphalt_edge_diagonal",
       "y": 180
     },
+    "facing=south,marking=parking,type=bottom": {
+      "model": "reikocars:block/asphalt_slab_parking",
+      "y": 180
+    },
+    "facing=south,marking=parking,type=top": {
+      "model": "reikocars:block/asphalt_slab_parking_top",
+      "y": 180
+    },
+    "facing=south,marking=parking,type=double": {
+      "model": "reikocars:block/asphalt_parking",
+      "y": 180
+    },
     "facing=south,marking=edge_line,type=bottom": {
       "model": "reikocars:block/asphalt_slab_edge_line",
       "y": 180
@@ -1048,6 +1081,18 @@
     },
     "facing=west,marking=edge_diagonal,type=double": {
       "model": "reikocars:block/asphalt_edge_diagonal",
+      "y": 270
+    },
+    "facing=west,marking=parking,type=bottom": {
+      "model": "reikocars:block/asphalt_slab_parking",
+      "y": 270
+    },
+    "facing=west,marking=parking,type=top": {
+      "model": "reikocars:block/asphalt_slab_parking_top",
+      "y": 270
+    },
+    "facing=west,marking=parking,type=double": {
+      "model": "reikocars:block/asphalt_parking",
       "y": 270
     },
     "facing=west,marking=edge_line,type=bottom": {

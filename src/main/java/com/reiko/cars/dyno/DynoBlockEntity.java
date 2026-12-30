@@ -178,7 +178,7 @@ public final class DynoBlockEntity extends BlockEntity {
         CustomCar car = car();
         if (car == null) {
             for (CarEntity other : level.getEntitiesOfClass(CarEntity.class, new AABB(worldPosition).inflate(REACH + 3.0, 3.0, REACH + 3.0))) {
-                if (!other.carType().isCustom() && rollersAt(other.position(), other.carType().length / 2.0) != null) {
+                if (!other.carType().isCustom() && rollersAt(other.position(), other.length() / 2.0) != null) {
                     return Status.FACTORY;
                 }
             }

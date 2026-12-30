@@ -130,8 +130,8 @@ public final class MachineLoads {
         float turned = 0.0F;
         if (hung != null) {
             top = -Crane.SLINGS;
-            halfX = hung.carType().width * 0.36;
-            halfZ = hung.carType().length * 0.3;
+            halfX = hung.across() * 0.36;
+            halfZ = hung.length() * 0.3;
             turned = hung.getViewYRot(partialTick) * Mth.DEG_TO_RAD;
         } else {
             top = -Crane.BLOCK_SLINGS;

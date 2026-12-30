@@ -286,8 +286,8 @@ public final class Earthworks {
     /** Whether {@code point} is over (or in) {@code car}. */
     public static boolean over(CarEntity car, Vec3 point, double grow) {
         Vec3 local = seenFrom(car, point);
-        return Math.abs(local.x) <= car.carType().width / 2.0 + grow && Math.abs(local.z) <= car.carType().length / 2.0 + grow
-                && local.y > -1.0 && local.y < car.carType().height + 5.0;
+        return Math.abs(local.x) <= car.across() / 2.0 + grow && Math.abs(local.z) <= car.length() / 2.0 + grow
+                && local.y > -1.0 && local.y < car.tall() + 5.0;
     }
 
     /** The vehicle a line of sight meets first, and where, if there's one but {@code machine} (and what it carries). */

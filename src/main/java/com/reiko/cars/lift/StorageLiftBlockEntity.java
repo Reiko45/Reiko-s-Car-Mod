@@ -251,7 +251,7 @@ public final class StorageLiftBlockEntity extends BlockEntity {
             return Component.translatable("storage.reikocars.cars_only");
         }
         CarType type = car.carType();
-        if (type.isMachine() || type.isPaver() || type.isHeavyFrame() || type == CarType.FARM_TRACTOR || car.length() > LONGEST || type.width > WIDEST) {
+        if (type.isMachine() || type.isPaver() || type.isHeavyFrame() || type == CarType.FARM_TRACTOR || car.length() > LONGEST || car.across() > WIDEST) {
             return Component.translatable("lift.reikocars.too_big", car.kindName());
         }
         if (car.trailer() != null || car.towed() != null) {
@@ -272,8 +272,8 @@ public final class StorageLiftBlockEntity extends BlockEntity {
         double turn = Math.toRadians(car.getYRot() - along.toYRot());
         double cos = Math.abs(Math.cos(turn));
         double sin = Math.abs(Math.sin(turn));
-        double ahead = Math.abs(off.x * along.getStepX() + off.z * along.getStepZ()) + (cos * car.length() + sin * type.width) / 2.0;
-        double aside = Math.abs(off.x * along.getStepZ() - off.z * along.getStepX()) + (sin * car.length() + cos * type.width) / 2.0;
+        double ahead = Math.abs(off.x * along.getStepX() + off.z * along.getStepZ()) + (cos * car.length() + sin * car.across()) / 2.0;
+        double aside = Math.abs(off.x * along.getStepZ() - off.z * along.getStepX()) + (sin * car.length() + cos * car.across()) / 2.0;
         return ahead > HALF_LONG + OVER || aside > HALF_WIDE + OVER ? Component.translatable("storage.reikocars.over_edge") : null;
     }
 

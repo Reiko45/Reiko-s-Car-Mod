@@ -132,6 +132,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Byte> DATA_SECURITY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     /** What it's doing on a long trip: its tent, its drawer, what's on its can rack. See {@link com.reiko.cars.expedition.Expedition}. */
     private static final EntityDataAccessor<Integer> DATA_TRIP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** Whether it's driving itself: see {@link com.reiko.cars.assist.CarAssists#DRIVING}. */
+    private static final EntityDataAccessor<Byte> DATA_ASSIST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -197,6 +199,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final com.reiko.cars.emergency.Duty duty = new com.reiko.cars.emergency.Duty(this);
     private final com.reiko.cars.dash.CarDash dash = new com.reiko.cars.dash.CarDash(this);
     private final com.reiko.cars.security.CarSecurity security = new com.reiko.cars.security.CarSecurity(this);
+    /** What helps to drive it, or does. (Null while the entity's own constructor runs.) */
+    private final com.reiko.cars.assist.CarAssists assists = new com.reiko.cars.assist.CarAssists(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
@@ -270,6 +274,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_SECURITY, (byte) 0);
         builder.define(DATA_DASH, new CompoundTag());
         builder.define(DATA_TRIP, 0);
+        builder.define(DATA_ASSIST, (byte) 0);
     }
 
     // ---- what's on it ----
@@ -1690,7 +1695,48 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean isRunningAlone() {
-        return (securityFlags() & com.reiko.cars.security.CarSecurity.REMOTE) != 0;
+        return (securityFlags() & com.reiko.cars.security.CarSecurity.REMOTE) != 0 || drivesItself();
+    }
+
+    // ---- what helps to drive it: see the assist package ----
+
+    public com.reiko.cars.assist.CarAssists assists() {
+        return assists;
+    }
+
+    public int assistFlags() {
+        return entityData.get(DATA_ASSIST);
+    }
+
+    public void setAssistFlags(int flags) {
+        entityData.set(DATA_ASSIST, (byte) flags);
+    }
+
+    @Override
+    public boolean drivesItself() {
+        return assistFlags() != 0;
+    }
+
+    @Override
+    protected boolean hasWheel() {
+        return assists.hasWheel();
+    }
+
+    @Override
+    protected float helmed() {
+        return assists.wheels();
+    }
+
+    @Override
+    protected double governed(double before, double after) {
+        return assists.hold(before, after);
+    }
+
+    /** Lets whatever's helping with the driving have a hand in it. */
+    private void assisted() {
+        com.reiko.cars.assist.Pedals pedals = new com.reiko.cars.assist.Pedals(inputForward, inputBack, inputLeft, inputRight, inputBrake);
+        assists.drive(pedals, speed);
+        setInput(pedals.gas, pedals.back, pedals.left, pedals.right, pedals.brake);
     }
 
     @Override
@@ -1820,7 +1866,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** (Auto-steer holds a tractor to its row, while its driver's hands are off the wheel.) */
     @Override
     protected float steersItself(double speed) {
-        return gear.guide(speed);
+        float helped = assists.steer(speed, turnNow);
+        return Float.isNaN(helped) ? gear.guide(speed) : helped;
     }
 
     // ---- what a tractor or a combine does: see the farm package ----
@@ -2254,7 +2301,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public boolean shiftsByHand() {
-        return gearbox().byHand() && jet.push(1.0F) < 0.05F; // (the jet does the work: the gearbox is out of it)
+        return gearbox().byHand() && jet.push(1.0F) < 0.05F && !assists.hasWheel(); // (the jet does the work: the gearbox is out of it)
     }
 
     /** How fast it'd go at the redline in top gear. */
@@ -2668,6 +2715,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected void go() {
+        assisted();
+        float yaw = getYRot();
         boolean engine = isEngineRunning();
         if (afloat.isAfloat()) {
             footing().elsewhere();
@@ -2699,6 +2748,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 }
             }
         }
+        assists.turned(Mth.wrapDegrees(yaw - getYRot()));
         double push = jet.thrust(speed);
         if (push > 0.0) {
             speed += push;
@@ -3022,6 +3072,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electrics.tick();
         duty.serverTick();
         security.tick();
+        assists.serverTick();
         dash.tick();
         followGears(blocks);
         swing(false);

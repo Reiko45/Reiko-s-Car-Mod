@@ -121,7 +121,7 @@ public record PaintScope(int code) {
         if (spots == 0 || car instanceof CustomCar) {
             return Math.min(MOST_POTS, (spots + PARTS_PER_POT - 1) / PARTS_PER_POT);
         }
-        return car.carType().isBike() ? 1 : car.carType().length > 6.0F ? MOST_POTS : MOST_POTS - 1;
+        return car.carType().isBike() ? 1 : car.length() > 6.0F ? MOST_POTS : MOST_POTS - 1;
     }
 
     /** What to call it: "Whole car", or the part's name. */

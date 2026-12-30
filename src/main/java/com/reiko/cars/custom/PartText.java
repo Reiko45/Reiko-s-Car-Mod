@@ -378,6 +378,7 @@ public final class PartText {
         farm(out, part);
         sound(out, part);
         wired(out, part);
+        assists(out, part);
         weather(out, part);
         train(out, part, good);
         setup(out, part, good);
@@ -691,6 +692,39 @@ public final class PartText {
         }
         if (part.stat("socket") > 0.0F) {
             line(out, "socket");
+        }
+    }
+
+    /** What helps with the driving, and how much. */
+    private static void assists(List<Component> out, CustomPart part) {
+        switch (part.kind()) {
+            case CRUISE_CONTROL -> {
+                line(out, "cruise");
+                if (part.stat("eyes") > 0.0F) {
+                    line(out, "cruise_eyes", (int) part.stat("eyes"));
+                    line(out, "cruise_" + (int) part.stat("cruise"));
+                }
+            }
+            case LANE_CAMERA -> {
+                line(out, "lanes_1");
+                if (part.stat("lanes") > 1.0F) {
+                    line(out, "lanes_2");
+                }
+            }
+            case PARK_ASSIST -> {
+                line(out, "parks_1");
+                if (part.stat("parks") > 1.0F) {
+                    line(out, "parks_2", (int) part.stat("calls"));
+                }
+            }
+            case SUMMON -> {
+                line(out, "summons_1", (int) part.stat("calls"));
+                if (part.stat("summons") > 1.0F) {
+                    line(out, "summons_2", (int) part.stat("calls"));
+                }
+            }
+            default -> {
+            }
         }
     }
 

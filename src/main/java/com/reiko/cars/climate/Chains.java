@@ -124,7 +124,7 @@ public final class Chains {
         Vec3 at = axle(car, front);
         car.level().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_BREAK, SoundSource.NEUTRAL, 1.2F, 0.7F);
         if (car.level() instanceof ServerLevel level) {
-            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ModItems.TIRE_CHAINS.get())), at.x, at.y + 0.3, at.z, 24, car.carType().width * 0.4, 0.2, 0.2, 0.12);
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ModItems.TIRE_CHAINS.get())), at.x, at.y + 0.3, at.z, 24, car.across() * 0.4, 0.2, 0.2, 0.12);
         }
         if (driver != null) {
             driver.displayClientMessage(Component.translatable(front ? "climate.reikocars.chains_snapped_front" : "climate.reikocars.chains_snapped_back"), true);

@@ -546,7 +546,9 @@ public final class GarageDoors {
         boolean wanted = false;
         double reach = CarsConfig.get(CarsConfig.GARAGE_REACH);
         for (CarEntity car : level.getEntitiesOfClass(CarEntity.class, doorway(door).inflate(reach))) {
-            if (!(car.getControllingPassenger() instanceof Player driver) || car.standingStill()) {
+            // (One that's driving itself gets in as whoever sent it would; and it stops for the door, not knowing it'll open.)
+            Player driver = car.getControllingPassenger() instanceof Player player ? player : car instanceof com.reiko.cars.custom.CustomCar custom && custom.drivesItself() ? custom.assists().errand().who() : null;
+            if (driver == null || car.standingStill() && !car.drivesItself()) {
                 continue;
             }
             double across = across(car.position(), door);

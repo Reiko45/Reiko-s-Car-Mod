@@ -192,6 +192,11 @@ CROPS = {
     'dash_map': ('dash_20_map', 82, 14, 772, 434),
     'dash_phone': ('dash_02_big_talk', 82, 14, 772, 434),
     'dash_cam': ('dash_05_cam_playing', 82, 14, 772, 434),
+    'assist_cruise': ('assist_01_set', 300, 0, 854, 480),  # -Pshowcase=assist:road,lot,summon -PwindowSize=854x480
+    'assist_page': ('assist_01_page', 82, 14, 772, 434),
+    'assist_space': ('assist_02_looking', 270, 60, 650, 440),
+    'assist_fob': ('assist_04_key_sent', 160, 30, 694, 440),
+    'assist_summon': ('assist_04_there', 200, 40, 660, 440),
     'electric_pack': ('electric_02_pack_1', 195, 90, 575, 470),  # -Pshowcase=electric:packs,motors,screen and electric:charger,gauges
     'electric_motor': ('electric_04_motor_1', 150, 130, 530, 400),
     'electric_charger': ('electric_05_cable_home', 185, 55, 725, 405),

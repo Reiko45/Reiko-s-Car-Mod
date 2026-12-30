@@ -207,6 +207,7 @@ And how it's held up and steered (com.reiko.cars.setup; the parts are in setupli
   lock     degrees more its front wheels turn        rears   the most its back ones do
 """
 
+import assistlist
 import bikeslist
 import emergencylist
 import gearlist
@@ -1271,6 +1272,8 @@ PARTS |= securitylist.PARTS
 KINDS |= securitylist.KINDS
 PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
+PARTS |= assistlist.PARTS
+KINDS |= assistlist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 

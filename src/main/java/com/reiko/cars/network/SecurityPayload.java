@@ -32,6 +32,11 @@ public record SecurityPayload(int action, int index, float value) implements Cus
     public static final int AGAIN = 23;
     public static final int TIDY = 24;
     public static final int LEAVE_WIRES = 25;
+    /** On the key again: it comes to whoever's holding it, rolls out straight ahead or straight back, or goes off and parks. Pressed again, it stops. */
+    public static final int COME = 30;
+    public static final int AHEAD = 31;
+    public static final int BACK = 32;
+    public static final int GO_PARK = 33;
 
     public static final Type<SecurityPayload> TYPE = new Type<>(ReikoCars.id("security"));
     public static final StreamCodec<ByteBuf, SecurityPayload> STREAM_CODEC = StreamCodec.composite(

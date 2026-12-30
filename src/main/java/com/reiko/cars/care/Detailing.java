@@ -369,7 +369,7 @@ public final class Detailing {
                 CarJobs.work(player, CarJobs.REPAIR_PART, step.equals("waxed") ? 1 : 3);
             }
         }
-        Vec3 at = car.position().add(0.0, car.carType().height * 0.6, 0.0);
+        Vec3 at = car.position().add(0.0, car.tall() * 0.6, 0.0);
         car.level().playSound(null, at.x, at.y, at.z, ModSounds.CARE_READY.get(), SoundSource.PLAYERS, 1.0F, 0.9F);
         player.serverLevel().sendParticles(ParticleTypes.WAX_OFF, at.x, at.y, at.z, 30, car.getBbWidth() * 0.45, 0.35, car.getBbWidth() * 0.45, 0.0);
     }

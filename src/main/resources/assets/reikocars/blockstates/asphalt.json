@@ -57,6 +57,9 @@
     "facing=north,marking=edge_diagonal": {
       "model": "reikocars:block/asphalt_edge_diagonal"
     },
+    "facing=north,marking=parking": {
+      "model": "reikocars:block/asphalt_parking"
+    },
     "facing=north,marking=edge_line": {
       "model": "reikocars:block/asphalt_edge_line"
     },
@@ -164,6 +167,10 @@
     },
     "facing=east,marking=edge_diagonal": {
       "model": "reikocars:block/asphalt_edge_diagonal",
+      "y": 90
+    },
+    "facing=east,marking=parking": {
+      "model": "reikocars:block/asphalt_parking",
       "y": 90
     },
     "facing=east,marking=edge_line": {
@@ -288,6 +295,10 @@
       "model": "reikocars:block/asphalt_edge_diagonal",
       "y": 180
     },
+    "facing=south,marking=parking": {
+      "model": "reikocars:block/asphalt_parking",
+      "y": 180
+    },
     "facing=south,marking=edge_line": {
       "model": "reikocars:block/asphalt_edge_line",
       "y": 180
@@ -408,6 +419,10 @@
     },
     "facing=west,marking=edge_diagonal": {
       "model": "reikocars:block/asphalt_edge_diagonal",
+      "y": 270
+    },
+    "facing=west,marking=parking": {
+      "model": "reikocars:block/asphalt_parking",
       "y": 270
     },
     "facing=west,marking=edge_line": {

@@ -29,6 +29,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
     }
 
     @Override
+    protected float getShadowRadius(CarEntity car) {
+        return car.across() * 0.55F;
+    }
+
+    @Override
     public void render(CarEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         CustomCar car = (CustomCar) entity;
         boolean onStands = !car.isVehicle() && !car.isPassenger() && !car.isMoving() && !car.isOnLift();
@@ -70,6 +75,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             com.reiko.cars.client.dash.DashClient.draw(car, partialTick, poseStack, buffers, light, distance);
             com.reiko.cars.client.wiring.GadgetGlare.draw(car, partialTick, poseStack, buffers, distance);
             FlasherGlare.draw(car, look.lamps(), partialTick, poseStack, buffers, distance);
+            com.reiko.cars.client.assist.AssistGlare.draw(car, partialTick, poseStack, buffers, distance);
             poseStack.popPose();
         }
         poseStack.popPose();

@@ -35,8 +35,8 @@ public final class Afloat {
         if (!wild.afloat || car.isPassenger() || car.isOnDyno()) {
             return;
         }
-        Vec3 forward = car.forward().scale(car.carType().length * 0.38);
-        Vec3 left = car.left().scale(car.carType().width * 0.38);
+        Vec3 forward = car.forward().scale(car.length() * 0.38);
+        Vec3 left = car.left().scale(car.across() * 0.38);
         int wet = 0;
         double sum = 0.0;
         for (int i = 0; i < 5; i++) {
@@ -93,8 +93,8 @@ public final class Afloat {
         double fast = Math.abs(speed);
         Vec3 forward = car.forward();
         Vec3 left = car.left();
-        double half = car.carType().length / 2.0;
-        double wide = car.carType().width / 2.0;
+        double half = car.length() / 2.0;
+        double wide = car.across() / 2.0;
         double y = surface + 0.04;
         Vec3 middle = new Vec3(car.getX(), y, car.getZ());
         if (fast > 0.06) {

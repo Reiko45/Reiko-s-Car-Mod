@@ -270,7 +270,7 @@ public final class TogetherGameTests {
                 check(helper, !toy.trip().mindsWater(), type + " doesn't mind a river");
                 for (CustomPart part : CustomParts.ALL) {
                     PartKind.Group group = part.group();
-                    boolean cars = group == PartKind.Group.EXPEDITION || group == PartKind.Group.SECURITY || group == PartKind.Group.GEARS || part.kind() == PartKind.ENGINE_COMPUTER
+                    boolean cars = group == PartKind.Group.EXPEDITION || group == PartKind.Group.SECURITY || group == PartKind.Group.ASSISTS || group == PartKind.Group.GEARS || part.kind() == PartKind.ENGINE_COMPUTER
                             || part.kind() == PartKind.BELTS || part.kind() == PartKind.AIRBAGS || part.kind() == PartKind.DASH_SCREEN;
                     check(helper, !cars || PartSlot.of(part.kind()).stream().noneMatch(slot -> FrameKind.of(type).takes(slot, part)), part.id() + " on " + type);
                 }

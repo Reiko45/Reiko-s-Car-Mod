@@ -244,7 +244,12 @@ public enum PartSlot {
     FRONT_SPRINGS(PartKind.SPRINGS, false),
     REAR_SPRINGS(PartKind.SPRINGS, false),
     FRONT_SHOCKS(PartKind.SHOCKS, false),
-    REAR_SHOCKS(PartKind.SHOCKS, false);
+    REAR_SHOCKS(PartKind.SHOCKS, false),
+    // On the steering column, and behind the grille; behind the windshield; in the bumpers; and out where they can see all round. See the assist package.
+    CRUISE_CONTROL(PartKind.CRUISE_CONTROL, false),
+    LANE_CAMERA(PartKind.LANE_CAMERA, false),
+    PARK_ASSIST(PartKind.PARK_ASSIST, false),
+    SUMMON(PartKind.SUMMON, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -377,7 +382,10 @@ public enum PartSlot {
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
             case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
-            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS, SNORKEL -> List.of(WINDSHIELD);
+            case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS, SNORKEL, LANE_CAMERA -> List.of(WINDSHIELD);
+            case CRUISE_CONTROL -> List.of(STEERING_WHEEL, FRONT_END);
+            case PARK_ASSIST -> List.of(STEERING, FRONT_BUMPER, REAR_BUMPER);
+            case SUMMON -> List.of(STEERING, FRONT_END);
             case SHIFTER -> List.of(TRANSMISSION);
             case SEAT_BELTS -> List.of(SEATS);
             case AIRBAGS -> List.of(STEERING_WHEEL, DASHBOARD);
@@ -424,7 +432,8 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SPRINGS, SHOCKS -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
+                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON -> false;
             default -> true;
         };
     }

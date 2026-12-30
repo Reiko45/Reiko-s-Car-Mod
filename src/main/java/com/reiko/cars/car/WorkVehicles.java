@@ -170,7 +170,7 @@ public final class WorkVehicles {
         }
         long t = now - start;
         if (t == TIP_DUMP_AT) {
-            spill(truck, truck.carType().length / 2.0 + 0.5);
+            spill(truck, truck.length() / 2.0 + 0.5);
         } else if (t == TIP_UP + TIP_HOLD) {
             truck.level().playSound(null, truck.getX(), truck.getY(), truck.getZ(), ModSounds.HYDRAULIC.get(), SoundSource.NEUTRAL, 1.0F, 0.8F);
         } else if (t >= TIP_UP + TIP_HOLD + TIP_DOWN || t < 0) {
@@ -219,6 +219,6 @@ public final class WorkVehicles {
     public static boolean atHatch(CarEntity truck, Vec3 at) {
         float yaw = truck.getYRot() * Mth.DEG_TO_RAD;
         double left = at.x * Mth.cos(yaw) + at.z * Mth.sin(yaw);
-        return left > truck.carType().width / 2.0 - 0.45;
+        return left > truck.across() / 2.0 - 0.45;
     }
 }

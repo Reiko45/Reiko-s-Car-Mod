@@ -196,7 +196,7 @@ public final class Blown {
             return;
         }
         if (car.getRandom().nextFloat() < 0.6F) {
-            car.level().playSound(null, car.getX(), car.getY() + car.carType().height, car.getZ(), SoundEvents.METAL_HIT, SoundSource.WEATHER, 0.25F + 0.2F * hail,
+            car.level().playSound(null, car.getX(), car.getY() + car.tall(), car.getZ(), SoundEvents.METAL_HIT, SoundSource.WEATHER, 0.25F + 0.2F * hail,
                     1.5F + car.getRandom().nextFloat() * 0.5F);
         }
         if (car.getRandom().nextDouble() < 0.25 * much) {
@@ -222,7 +222,7 @@ public final class Blown {
         }
         car.setCondition(condition.withDamage(damage));
         if (car.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.CRIT, car.getX(), car.getY() + car.carType().height, car.getZ(), 3, car.carType().width * 0.3, 0.1, car.carType().width * 0.3, 0.1);
+            level.sendParticles(ParticleTypes.CRIT, car.getX(), car.getY() + car.tall(), car.getZ(), 3, car.across() * 0.3, 0.1, car.across() * 0.3, 0.1);
         }
     }
 }

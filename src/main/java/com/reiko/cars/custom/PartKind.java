@@ -193,7 +193,12 @@ public enum PartKind {
     FINISHER(Group.IMPLEMENT, 4, false),
     // For suspension that comes without: a pair of each for one end of the car. See the setup package.
     SPRINGS(Group.MECHANICAL, 2, true),
-    SHOCKS(Group.MECHANICAL, 2, true);
+    SHOCKS(Group.MECHANICAL, 2, true),
+    // What helps with the driving, or does it: see the assist package.
+    CRUISE_CONTROL(Group.ASSISTS, 2, false),
+    LANE_CAMERA(Group.ASSISTS, 1, false),
+    PARK_ASSIST(Group.ASSISTS, 2, false),
+    SUMMON(Group.ASSISTS, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -209,7 +214,9 @@ public enum PartKind {
         /** What's for long trips, and tents for the roof. */
         EXPEDITION,
         /** What moves a tractor or a combine; what's round its driver; what it works with; and what goes on what it pulls. */
-        FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT;
+        FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT,
+        /** What helps with the driving: holding a speed, keeping to a lane, parking, and coming when it's called. */
+        ASSISTS;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -261,7 +268,7 @@ public enum PartKind {
                 && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN
                 && this != SNORKEL && this != WATER_TANK && this != DRAWERS
-                && this != GUIDANCE && this != BAGGER;
+                && this != GUIDANCE && this != BAGGER && group != Group.ASSISTS;
     }
 
     static PartKind byId(String id) {

@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:here_boy",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.reikocars.took_you_long_enough.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.took_you_long_enough.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "summoned_far": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "summoned_far",
+        "min": 100
+      }
+    }
+  },
+  "requirements": [
+    [
+      "summoned_far"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

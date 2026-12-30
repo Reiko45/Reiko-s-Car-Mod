@@ -88,8 +88,8 @@ public final class WeatherWork {
                 return InteractionResult.CONSUME;
             }
             held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            Vec3 at = car.position().add(car.forward().scale(car.length() * 0.15)).add(0.0, car.carType().height * 0.75, 0.0);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, car.carType().width * 0.3, 0.15, 0.2, 0.03);
+            Vec3 at = car.position().add(car.forward().scale(car.length() * 0.15)).add(0.0, car.tall() * 0.75, 0.0);
+            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, car.across() * 0.3, 0.15, 0.2, 0.03);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.SNOW_BREAK, SoundSource.NEUTRAL, 1.0F, 1.5F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.NEUTRAL, 0.5F, 1.7F);
             if (icy && car.climate().frost() <= 0.0F && player instanceof ServerPlayer server) {

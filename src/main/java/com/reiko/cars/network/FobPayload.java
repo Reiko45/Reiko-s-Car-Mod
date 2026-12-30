@@ -34,6 +34,13 @@ public record FobPayload(int hand, boolean opens, Component name, String plate, 
     /** Somebody's driving it; and they've no key. */
     public static final int DRIVEN = 1 << 12;
     public static final int STOLEN = 1 << 13;
+    /** It can be sent for: straight out and back in, all the way here, and off to park; near enough to be; on its way now; and stopped for something. */
+    public static final int ROLLS = 1 << 14;
+    public static final int COMES = 1 << 15;
+    public static final int PARKS = 1 << 16;
+    public static final int CAN_SEND = 1 << 17;
+    public static final int SENT = 1 << 18;
+    public static final int WAITS = 1 << 19;
 
     public static final Type<FobPayload> TYPE = new Type<>(ReikoCars.id("fob"));
     public static final StreamCodec<RegistryFriendlyByteBuf, FobPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {

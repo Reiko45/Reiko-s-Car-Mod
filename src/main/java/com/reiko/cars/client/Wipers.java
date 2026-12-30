@@ -238,7 +238,7 @@ final class Wipers {
     /** One tick: the blades move while they're on; drops land, dry up, and are wiped away. */
     private static void step(CarEntity car, Shield shield, State state) {
         boolean falling = RoadWeather.precipitation(car);
-        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
+        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.tall(), car.getZ());
         boolean snow = falling && RoadWeather.snowingAt(car.level(), top);
         boolean storm = falling && !snow && RoadWeather.isStorming(car);
         boolean wiping = car.climate().isWiping();

@@ -72,7 +72,7 @@ public final class RoadWeather {
         if (car.climate().onBlackIce()) {
             return Condition.BLACK_ICE;
         }
-        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
+        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.tall(), car.getZ());
         if (Outside.falling(level, top)) {
             if (snowingAt(level, top)) {
                 return Condition.SNOW;
@@ -126,7 +126,7 @@ public final class RoadWeather {
     /** Whether rain or snow is falling on {@code car}. */
     public static boolean precipitation(CarEntity car) {
         Level level = car.level();
-        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
+        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.tall(), car.getZ());
         if (!Outside.falling(level, top)) {
             return false;
         }

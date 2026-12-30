@@ -1,0 +1,40 @@
+{
+  "name": "Cruise and Lanes",
+  "icon": "reikocars:cruise_radar_long",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "From the Parts Bench's $(l)Driver Assists$() tab. None of it needs wiring.$(br2)$(l)Cruise control:$() press $(k:key.reikocars.cruise) to hold the speed you're doing, up hill and down. $(k:key.reikocars.cruise_faster) and $(k:key.reikocars.cruise_slower) change it by 5, and so does the wheel of your mouse with $(k:key.reikocars.cruise) held. The brake or $(k:key.reikocars.cruise) turns it off, and $(k:key.reikocars.cruise) brings the same speed back. Hold it to set a new one."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/assist_cruise.png"
+      ],
+      "border": true,
+      "text": "Set to 45, and minding the van."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Adaptive$() cruise has a radar. It slows down behind other cars, and picks up again once they're gone. The $(l)Stop-and-Go$() one sees further, and stops and sets off with the traffic.$(br2)$(k:key.reikocars.cruise) held, $(k:key.reikocars.cruise_faster) and $(k:key.reikocars.cruise_slower) set how far it keeps back: the little bars on the dashboard."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lane cameras:$() $(k:key.reikocars.lane_keeping) turns one on. They go by painted lines, or the edge of the asphalt. A $(l)Lane Camera$() buzzes the wheel when you wander. A $(l)Lane Keeping Camera$() steers, round bends too, and slows for tight ones. $(l)Signal$(), and it changes lanes for you when there's room.$(br2)Steer yourself any time: you always win."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/assist_page.png"
+      ],
+      "border": true,
+      "text": "What it sees, on a dash screen."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It won't turn at crossroads, read traffic lights or see a creeper. Neither will your insurance company, if you blame it.$(br2)A $(l)dash screen$() ($(l:custom/dash_screen)The Dash Screen$(/l)) gets a page with the road ahead on it, and buttons for all of this."
+    }
+  ]
+}

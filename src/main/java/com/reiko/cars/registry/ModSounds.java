@@ -158,6 +158,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SCREEN_TAP = register("car.screen_tap");
     public static final Supplier<SoundEvent> DASHCAM_SAVES = register("car.dashcam_saves");
 
+    // What its driver assists say. (tools/sounds/assist.py)
+    public static final Supplier<SoundEvent> ASSIST_ON = register("car.assist_on");
+    public static final Supplier<SoundEvent> ASSIST_OFF = register("car.assist_off");
+    public static final Supplier<SoundEvent> ASSIST_TICK = register("car.assist_tick");
+    public static final Supplier<SoundEvent> ASSIST_TAKE_OVER = register("car.assist_take_over");
+    public static final Supplier<SoundEvent> ASSIST_BRAKE = register("car.assist_brake");
+    public static final Supplier<SoundEvent> LANE_BUZZ = register("car.lane_buzz");
+    public static final Supplier<SoundEvent> PARK_FOUND = register("car.park_found");
+    public static final Supplier<SoundEvent> SUMMON_THERE = register("car.summon_there");
+
     /** Crashes: glass going, metal folding, and what keeps the people in it whole. */
     public static final Supplier<SoundEvent> GLASS_BURST = register("crash.glass_burst");
     public static final Supplier<SoundEvent> GLASS_CRACK = register("crash.glass_crack");

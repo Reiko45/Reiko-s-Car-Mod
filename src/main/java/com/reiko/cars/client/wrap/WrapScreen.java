@@ -1130,8 +1130,8 @@ public final class WrapScreen extends Screen {
         }
         // How big it is, and where its middle is, from its bodywork once that's known.
         float length = car.length();
-        float width = car.carType().width;
-        float height = car.carType().height;
+        float width = car.across();
+        float height = car.tall();
         float up = height / 2.0F;
         float back = 0.0F;
         if (trial.map != null) {

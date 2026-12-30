@@ -10,11 +10,12 @@ public enum Icon {
     LOCK, UNLOCK, POWER, BELL, FIND, MAP, PHONE, MUSIC,
     CAMERA, SHIELD, PLAY, PAUSE, NEXT, PREVIOUS, SHUFFLE, PLUS,
     MINUS, COMPASS, PIN, STAR, HANG_UP, TRASH, BACK, CAR,
-    ARROW, RECORD, TALK, ADD_CALL, SOUND, DISC, FLAG;
+    ARROW, RECORD, TALK, ADD_CALL, SOUND, DISC, FLAG, WHEEL,
+    PARK, CALL_CAR, LANE;
 
     private static final ResourceLocation SHEET = ReikoCars.id("textures/gui/dash_icons.png");
     private static final int ACROSS = 8;
-    private static final int DOWN = 4;
+    private static final int DOWN = 5;
     private static final int SIZE = 64;
 
     /** {@code size} across, its top left corner there. */

@@ -45,7 +45,7 @@ public final class TireSpray {
         double pace = Math.min(1.0, Math.abs(speed) / 0.6);
         // The wheels that throw it: the back pair (going forward) or the front pair (reversing); a bike's one.
         double axle = -back * type.length * 0.32;
-        double[] sides = type.isBike() || type.isSled() ? new double[] {0.0} : new double[] {type.width * 0.38, -type.width * 0.38};
+        double[] sides = type.isBike() || type.isSled() ? new double[] {0.0} : new double[] {car.across() * 0.38, -car.across() * 0.38};
         ParticleOptions drop = snow ? ParticleTypes.SNOWFLAKE : ParticleTypes.SPLASH;
         for (double side : sides) {
             int count = (int) (pace * 7.0) + (random.nextFloat() < pace * 7.0 % 1.0 ? 1 : 0);
@@ -81,8 +81,8 @@ public final class TireSpray {
         Vec3 forward = car.forward().scale(Math.signum(speed));
         Vec3 left = car.left();
         ParticleOptions dug = new BlockParticleOption(ParticleTypes.BLOCK, snow ? Blocks.SNOW_BLOCK.defaultBlockState() : ground);
-        double back = car.carType().length * (sled ? 0.46 : 0.34);
-        double[] sides = sled ? new double[] {0.0} : new double[] {car.carType().width * 0.38, -car.carType().width * 0.38};
+        double back = car.length() * (sled ? 0.46 : 0.34);
+        double[] sides = sled ? new double[] {0.0} : new double[] {car.across() * 0.38, -car.across() * 0.38};
         double lift = 0.12 + (sled ? 0.3 : 0.16) * pace;
         for (double side : sides) {
             Vec3 wheel = car.position().add(forward.scale(-back)).add(left.scale(side));

@@ -136,7 +136,7 @@ public abstract class Machine {
         } else {
             trackLeftO = trackLeft;
             trackRightO = trackRight;
-            float turn = Mth.wrapDegrees(car.getYRot() - car.yRotO) * Mth.DEG_TO_RAD * car.carType().width * 0.4F;
+            float turn = Mth.wrapDegrees(car.getYRot() - car.yRotO) * Mth.DEG_TO_RAD * car.across() * 0.4F;
             trackLeft += (float) car.displaySpeed() + turn;
             trackRight += (float) car.displaySpeed() - turn;
         }

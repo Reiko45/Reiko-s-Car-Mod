@@ -278,8 +278,8 @@ public final class PaintBoothBlockEntity extends BlockEntity {
         Vec3 forward = car.forward();
         Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
         Vec3 middle = car.position().add(forward.scale(front - along * length));
-        double wide = car.carType().width / 2.0 + 0.45;
-        double high = car.carType().height;
+        double wide = car.across() / 2.0 + 0.45;
+        double high = car.tall();
         DustParticleOptions drops = dust(job.paint, 1.5F);
         DustParticleOptions other = Paint.second(job.paint) == null ? drops : dust(Paint.rgb(Paint.second(job.paint)), 1.1F);
         for (int i = -1; i <= 1; i += 2) {
@@ -303,8 +303,8 @@ public final class PaintBoothBlockEntity extends BlockEntity {
         }
         job = null;
         level.playSound(null, car.getX(), car.getY() + 1.0, car.getZ(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, car.getX(), car.getY() + car.carType().height * 0.6, car.getZ(), 14, car.carType().width * 0.6,
-                car.carType().height * 0.3, car.carType().width * 0.6, 0.01);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, car.getX(), car.getY() + car.tall() * 0.6, car.getZ(), 14, car.across() * 0.6,
+                car.tall() * 0.3, car.across() * 0.6, 0.01);
         ServerPlayer player = startedBy == null ? null : level.getServer().getPlayerList().getPlayer(startedBy);
         if (player != null) {
             car.log().hands(player);

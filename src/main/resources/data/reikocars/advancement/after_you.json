@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:set_it_and_forget_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:cruise_radar"
+    },
+    "title": {
+      "translate": "advancements.reikocars.after_you.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.after_you.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "followed": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "followed",
+        "min": 300
+      }
+    }
+  },
+  "requirements": [
+    [
+      "followed"
+    ]
+  ]
+}

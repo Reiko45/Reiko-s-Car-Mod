@@ -60,7 +60,7 @@ def scrappable(id, cost):
     """Whether it can go in a blast furnace for a piece of scrap: only what takes more iron than that to make, even as junk."""
     if P.kind(id) in ("tire", "seats", "steering_wheel", "dashboard", "windshield", "underglow", "deck", "trailer_top", "speakers", "subwoofer", "amplifier",
                       "fuse_box", "switch_panel", "backup_camera", "shifter", "gauges", "charm", "hydraulic_pumps", "ornament", "climate", "wipers", "radar", "graphics", "pack_manager", "charge_port",
-                      "alarm", "immobilizer", "remote_start", "dash_screen", "dashcam",
+                      "alarm", "immobilizer", "remote_start", "dash_screen", "dashcam", "cruise_control", "lane_camera", "park_assist", "summon",
                       "bed", "cupboards", "nook", "menu_board", "awning", "engine_computer", "belts", "airbags", "snorkel", "water_tank", "drawers", "guidance", "bagger"):
         return False
     return sum((int(item.split()[0]) + 1) // 2 * IRON.get(item.split()[1], 0) for item in cost.split(", ")) >= 1

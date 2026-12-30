@@ -581,6 +581,7 @@ def places(f):
         if i and f.dual:
             out["tire_" + name] = out["tire_" + name] + [(str(f.wheels[i]), p[0] - q * DUAL) + p[1:] for p in at]
     import custom_addons
+    import custom_assist
     import custom_emergency
     import custom_electric
     import custom_expedition
@@ -592,7 +593,7 @@ def places(f):
     import custom_rods
     import custom_security
     import custom_wiring
-    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f)
+    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_assist.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f)
 
 
 def on_engine(engine, slot, part, blown):

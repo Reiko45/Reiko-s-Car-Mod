@@ -252,7 +252,7 @@ public final class CarLiftBlockEntity extends BlockEntity {
         if (type.isLittle()) {
             return Component.translatable(type.isBike() ? "lift.reikocars.bike" : "lift.reikocars.toy");
         }
-        if (type.isMachine() || type.isPaver() || type.isFarmFrame() || type == CarType.FARM_TRACTOR || type.length > LONGEST || type.width > WIDEST) {
+        if (type.isMachine() || type.isPaver() || type.isFarmFrame() || type == CarType.FARM_TRACTOR || type.length > LONGEST || found.across() > WIDEST) {
             return Component.translatable("lift.reikocars.too_big", found.kindName());
         }
         if (found.trailer() != null || found.towed() != null) {

@@ -55,7 +55,8 @@ public final class PartPreview {
     private static Shape shape(CustomPart part) {
         return (part.isHandmade() ? OWN : SHAPES).computeIfAbsent(part, key -> {
             Showing on = Showing.of(key);
-            return shape(on.layout().pieces(on.slot(), key), on.layout(), key, false);
+            List<Piece> gathered = Layout.gathered(key);
+            return shape(gathered.isEmpty() ? on.layout().pieces(on.slot(), key) : gathered, on.layout(), key, false);
         });
     }
 

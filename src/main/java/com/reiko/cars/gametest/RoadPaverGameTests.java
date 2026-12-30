@@ -67,7 +67,7 @@ public final class RoadPaverGameTests {
     }
 
     /** A road paver driven by {@code driver}, its middle at ({@code x}, {@code y}, {@code z}), facing {@code yaw}. */
-    private static CarEntity paver(GameTestHelper helper, ServerPlayer driver, double x, double y, double z, float yaw, PaverSettings settings) {
+    static CarEntity paver(GameTestHelper helper, ServerPlayer driver, double x, double y, double z, float yaw, PaverSettings settings) {
         CarEntity paver = ModEntities.car(CarType.ROAD_PAVER).create(helper.getLevel());
         Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
         paver.moveTo(at.x, at.y, at.z, yaw, 0.0F);
@@ -80,7 +80,7 @@ public final class RoadPaverGameTests {
     }
 
     /** Drives the paver {@code blocks} blocks, a fifth of a block a tick, turning {@code turn} degrees a tick, paving as it goes. */
-    private static void drive(CarEntity paver, double blocks, float turn) {
+    static void drive(CarEntity paver, double blocks, float turn) {
         int steps = (int) Math.round(blocks / 0.2);
         double pivot = CarType.ROAD_PAVER.pivotBack();
         for (int i = 0; i < steps && paver.paving(); i++) {

@@ -66,6 +66,7 @@ public final class Examples {
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
+    private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
 
     private static final java.util.Set<PartSlot> NOSE = java.util.EnumSet.of(PartSlot.FRONT_END, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FRONT_BUMPER);
@@ -269,6 +270,21 @@ public final class Examples {
         wired("first_car", CarType.COMPACT_FRAME, 0x7FA88C, "engine_i4 front_round grille_bars lights_round bumper_front_chrome hood_flat fenders_smooth#A7442F door_plain "
                         + "windshield_clear roof_hard rear_fastback taillights_round bumper_rear_chrome skirts_plain mirror_door rim_steel roofext_bikes seat_cloth "
                         + "speaker_paper charm_dice screen_clip dashcam_front alarm_siren immobilizer_switch",
+                List.of());
+        // Three that do some of the driving: one that does all of it, one for getting to work and back, and one for a very long night.
+        assisted("robo_shuttle", CarType.VAN_FRAME, 0xF1F3EF, "engine_electric transmission_single pack_large front_round grille_closed lights_led bumper_front_smooth hood_flat "
+                        + "fenders_smooth door_sculpted windshield_clear roof_hard rear_panel taillights_bar bumper_rear_smooth skirts_plain mirror_camera rim_turbofan#1F6F78 "
+                        + "tire_highway seat_captain wheel_yoke dash_digital fuse_blade underglow_neon#3AF0D0 camera_color screen_tower dashcam_dual cruise_radar_long lane_keeping "
+                        + "park_valet summon_smart trim=leather/plain/E8ECEE/1B1E22/3AF0D0",
+                List.of(circuit(Source.IGNITION, 11, Device.SCREEN, Device.DASHCAM), circuit(Source.REVERSE, 14, Device.CAMERA)));
+        assisted("commuter", CarType.COMPACT_FRAME, 0x4C7FB8, "engine_i4 radiator_large front_oval grille_mesh lights_swept bumper_front_smooth hood_flat fenders_smooth door_sculpted "
+                        + "windshield_clear roof_hard rear_fastback taillights_bar bumper_rear_smooth skirts_plain mirror_door rim_five_spoke tire_highway seat_cloth dash_digital "
+                        + "screen_clip speaker_paper charm_spruce cruise_radar lane_warning park_assist summon_basic",
+                List.of());
+        assisted("night_freight", CarType.LONG_NOSE_FRAME, 0x22314A, RIG + "engine_long_v8 exhaust_turnout_stacks front_rig grille_rig lights_stacked bumper_front_steel hood_butterfly "
+                        + "fenders_sweep door_rig windshield_split roof_hard cab_markers rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast "
+                        + "rim_spoke_hub tank_saddle_square seat_air_ride wheel_rig dash_rig shifter_truck charm_pearl cruise_radar_long lane_keeping park_assist "
+                        + "trim=plaid/plain/22314A/C9A24B/E9DDC4",
                 List.of());
         duty("patrol_car", CarType.MIDSIZE_FRAME, 0x17191D, "engine_v8 transmission_auto8 radiator_large pump_high_flow exhaust_dual suspension_lowered brake_sport battery_heavy "
                 + "alternator_high front_boxy grille_bars lights_led bumper_front_push hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_notchback "
@@ -538,6 +554,19 @@ public final class Examples {
 
     private static void wired(String id, CarType type, int color, String parts, List<Circuit> circuits, String... names) {
         WIRED.add(new Wild(id, type, color, build(type, color, parts), new Wiring(circuits, 0, List.of(names))));
+    }
+
+    private static void assisted(String id, CarType type, int color, String parts, List<Circuit> circuits) {
+        ASSISTED.add(new Wild(id, type, color, build(type, color, parts), circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of())));
+    }
+
+    /** Cars that do some of the driving themselves. */
+    public static List<Wild> assisted() {
+        return List.copyOf(ASSISTED);
+    }
+
+    public static Wild assisted(String id) {
+        return ASSISTED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     private static void electric(String id, CarType type, int color, String parts, @org.jetbrains.annotations.Nullable Fitted motor) {

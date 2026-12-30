@@ -52,7 +52,7 @@ public final class CarWeather {
             snow = Math.max(0.0F, snow - (float) moved * BLOWN_OFF);
         }
         if (car.tickCount % 20 == 0) {
-            BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
+            BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.tall(), car.getZ());
             if (CarsConfig.SNOW_ON_CARS.get() && RoadWeather.snowingAt(level, top)) {
                 snow = Math.min(1.0F, snow + SNOWFALL);
             } else if (snow > 0.0F) {

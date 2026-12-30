@@ -1,0 +1,32 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:cruise_stalk"
+    },
+    "title": {
+      "translate": "advancements.reikocars.set_it_and_forget_it.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.set_it_and_forget_it.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cruised": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cruised",
+        "min": 1000
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cruised"
+    ]
+  ]
+}
