@@ -49,6 +49,9 @@ public final class Recovery {
             player.swing(hand);
             return InteractionResult.sidedSuccess(client);
         }
+        if (held.is(ModItems.TIRE_PYROMETER.get())) {
+            return com.reiko.cars.setup.PyrometerItem.useOn(car, player, hand);
+        }
         if (held.is(ModItems.TRACTION_BOARD.get())) {
             if (!client) {
                 board(car, player, held);

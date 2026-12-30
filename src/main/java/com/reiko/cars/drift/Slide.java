@@ -45,8 +45,12 @@ public final class Slide {
      * @param hold how much speed sideways its tires take off
      * @param gain speed the engine puts on, along the way it's pointed (see {@link #pull})
      * @param drag speed its brakes and the road take off, whichever way it's going
+     * @param lock degrees further than any other car's its front wheels turn, to hold more of an angle
      */
-    public record Forces(double steer, double rate, double hold, double gain, double drag, boolean gas, boolean handbrake) {
+    public record Forces(double steer, double rate, double hold, double gain, double drag, boolean gas, boolean handbrake, double lock) {
+        public Forces(double steer, double rate, double hold, double gain, double drag, boolean gas, boolean handbrake) {
+            this(steer, rate, hold, gain, drag, gas, handbrake, 0.0);
+        }
     }
 
     /** What {@code gain} an engine that'd put on that much gripping puts on sliding, at {@code pace} of its top speed: a slide's held a good way under that. */
@@ -130,7 +134,7 @@ public final class Slide {
 
     private void turn(Drive drive, Forces by, double pace) {
         double limit = drive == Drive.BIKE ? by.handbrake ? BIKE_LOCKED : drive.limit
-                : by.handbrake ? LOCKED : by.gas ? drive.limit : Math.min(COASTING, drive.limit);
+                : by.handbrake ? LOCKED : by.gas ? drive.limit + by.lock * 0.7 : Math.min(COASTING, drive.limit) + by.lock * 0.4;
         boolean into = angle == 0.0 || by.steer * angle > 0.0;
         double wheel = by.steer * by.rate * (by.handbrake ? YANK : 1.25);
         if (into) {

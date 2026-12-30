@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:lined_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:shocks_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.on_rails.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.on_rails.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "on_rails": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "on_rails"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "on_rails"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

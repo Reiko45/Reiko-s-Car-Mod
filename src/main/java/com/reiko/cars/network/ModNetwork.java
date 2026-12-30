@@ -74,6 +74,7 @@ public final class ModNetwork {
         registrar.playToServer(StripeDipPayload.TYPE, StripeDipPayload.STREAM_CODEC, ModNetwork::handleStripeDip);
         registrar.playToServer(EngineStandActionPayload.TYPE, EngineStandActionPayload.STREAM_CODEC, ModNetwork::handleEngineStand);
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
+        registrar.playToServer(AlignmentPayload.TYPE, AlignmentPayload.STREAM_CODEC, ModNetwork::handleAlignment);
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
@@ -951,6 +952,12 @@ public final class ModNetwork {
 
     private static void handleDyno(DynoActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.dyno.DynoMenu menu) {
+            menu.act(player, payload.action(), payload.value());
+        }
+    }
+
+    private static void handleAlignment(AlignmentPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.setup.AlignmentMenu menu) {
             menu.act(player, payload.action(), payload.value());
         }
     }

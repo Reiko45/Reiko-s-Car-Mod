@@ -197,6 +197,14 @@ And what runs an engine by computer (com.reiko.cars.tune):
   trims    how far from the factory's map it can go, in steps                 boosts  how much more boost it can ask for, in hundredths
   overs    how far past the redline it'll let the engine turn, in hundredths  launches  1 for launch control
   hears    1 if it notes where it heard the engine knock                      saves   1 if it takes the spark back when it does
+
+And how it's held up and steered (com.reiko.cars.setup; the parts are in setuplist.py):
+
+  mounts   1 for a suspension that needs springs and shocks of its own
+  camber   how far its wheels can be leaned in at the top on an alignment rack, in degrees (and out, a third of that)
+  stiff    how stiff its springs are (1)             damps   how hard its shocks hold them back (1); each click's a tenth
+  antiroll how much a sway bar adds to them when it leans, as a share         ends    1 for one that's only at the front, 2 at the back
+  lock     degrees more its front wheels turn        rears   the most its back ones do
 """
 
 import bikeslist
@@ -205,6 +213,7 @@ import gearlist
 import securitylist
 import expeditionlist
 import farmlist
+import setuplist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1262,6 +1271,8 @@ PARTS |= securitylist.PARTS
 KINDS |= securitylist.KINDS
 PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
+PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
+KINDS |= setuplist.KINDS
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
 

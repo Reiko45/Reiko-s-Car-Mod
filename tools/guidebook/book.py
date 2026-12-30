@@ -1036,6 +1036,41 @@ entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
     image('dyno_heights', 'Pumped up, as it came, and let down.'),
 ], sort=5)
 
+entry('custom', 'springs', 'Springs and Shocks', 'reikocars:springs_sport', [
+    text('Suspension from the bench comes in one piece, and it\'s fine. If you want a car to go round corners $(l)your$() way, put it together yourself: $(l)arms$() to hold the '
+         'wheels, and a pair of $(l)springs$() and a pair of $(l)shocks$() at each end.$(br2)There are five kinds of arms. They\'re with the suspension at the '
+         + L('custom/parts_bench', 'Parts Bench') + ', and the springs and shocks are beside them.'),
+    image('setup_springs', 'Control arms, red springs, and the shocks inside them.'),
+    text('$(l)Springs$() are soft or stiff. Stiff ones lean less in a corner and turn in sooner. Soft ones ride over rough ground.$(br2)$(l)Shocks$() have to suit them. Too weak for '
+         'the springs and the car\'s weight, and it goes on bouncing. Too strong, and it skips. Some can be clicked softer or harder, on an '
+         + L('custom/alignment', 'Alignment Rack') + '.'),
+    image('setup_lean', 'Comfort Springs, in a corner.'),
+    text('$(l)Sway bars$() keep a car from leaning, and whichever end is the stiffer lets go first.$(li)Stiffer in $(l)front$(), and it runs wide.$(li)Stiffer at the $(l)back$(), and the '
+         'tail comes round.$(br2)There are bars for the front, for the back and for both, and Race and Blade Sway Bars can be shifted from one to the other.'),
+    text(f'$(l)Steering:$()$(li)An {I("steering_ratio")} goes from calm to darting.$(li)A {I("steering_angle")} turns the front wheels much further, for long slides.$(li)'
+         f'{I("steering_four_wheel")} turns the back ones too: the other way when you\'re parking, the same way when you\'re flying.$(br2)Springs, shocks and all go in '
+         + L('custom/restomods', 'restomods') + ' as well.'),
+], sort=5)
+
+entry('custom', 'alignment', 'Lining Up the Wheels', 'reikocars:alignment_rack', [
+    text(f'An {I("alignment_rack")} sets which way each wheel points.$(li)Lay two {I("turn_plate")}s near it$(li)Park with the front wheels on them, and get out$(li)Click {USE} on the '
+         'rack$(br2)A car up on a ' + L('custom/workshop', 'Car Lift') + ' next to it will do as well. Hold Shift to go five steps at a time.'),
+    craft('alignment_rack', 'turn_plate'),
+    image('alignment_rack', 'Front wheels on the plates.'),
+    text('$(l)Camber$() is how far a wheel leans; negative is in at the top. A car leans in a corner, and a wheel set 2° or 3° in stands up straight just then, and holds on better. '
+         'Too much, and it grips less and wears out its inside edge.$(br2)The stiffer the car, the less it wants.'),
+    image('alignment_screen', 'The bars say what it all comes to.'),
+    text('$(l)Toe$() is which way a wheel points. Toe-in runs straighter. Toe-out in front darts into corners; at the back, it wants to spin. Both wear tires.$(br2)$(l)Caster$() leans the '
+         'steering back. More runs straighter and helps catch a slide, but turns in slower.'),
+    image('camber', 'As far in as Camber Arms go, with the toe out.'),
+    text('$(l)Balance$() is which end lets go first. Runs wide? Softer in front, stiffer behind. Tail-happy? The other way about, with a little toe-in at the back.$(br2)A crash, or a drop of '
+         'over four blocks, $(l)knocks$() wheels out, and the car pulls to one side. $(l)Straighten$() puts them back as you had them.'),
+    spot('tire_pyrometer', f'Drive hard round some corners, stop, get out and click {USE} on a tire. $(l)Hot inside:$() it leans in too much. $(l)Hot outside:$() not enough. The same at '
+         'both, and it\'s right. A hot middle has too much air in it.'),
+    image('tire_pyrometer', 'Reading a front tire.'),
+    craft('tire_pyrometer'),
+], sort=5)
+
 entry('custom', 'shifting', 'Shifting for Yourself', 'reikocars:transmission_manual6', [
     text(f'A manual or sequential gearbox, on a car or a motorcycle, shifts itself, unless you\'d rather. At the wheel, {K("shifting")} goes round three ways:$(li)'
          '$(l)Automatic$()$(li)$(l)Stick$(): you shift. It won\'t let you go wrong.$(li)$(l)Stick and clutch$(): it\'s all up to you. Quickest, '

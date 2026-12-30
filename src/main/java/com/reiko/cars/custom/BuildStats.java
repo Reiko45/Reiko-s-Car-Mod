@@ -6,6 +6,7 @@ import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.electric.PowerPack;
 import com.reiko.cars.gears.GearTrain;
+import com.reiko.cars.setup.Handling;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.TireDesign;
@@ -73,6 +74,8 @@ public final class BuildStats {
     public final double acceleration;
     public final double braking;
     public final double turnRate;
+    /** What its springs, its sway bars and the way its wheels are lined up do to the way it drives. */
+    public final Handling handling;
     /** How well its welds hold it straight: 1, or a little less if they're not very good. */
     public final double stiffness;
     public final double grip;
@@ -221,6 +224,7 @@ public final class BuildStats {
         double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
 
         // ---- going, stopping and turning ----
+        this.handling = Handling.of(frame, build, mass);
         double tireGrip = 0.0;
         double wears = 0.0;
         double wet = 0.0;
@@ -240,7 +244,7 @@ public final class BuildStats {
         }
         this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
         this.shake = Balance.shakes(build);
-        this.wears = (wears <= 0.0 ? 1.0 : wears) * Balance.wears(build);
+        this.wears = (wears <= 0.0 ? 1.0 : wears) * Balance.wears(build) * handling.wears;
         this.wet = wet;
         this.snow = snow;
         this.studs = studs;
@@ -266,7 +270,7 @@ public final class BuildStats {
         double most = power;
         // With gears of its own, it goes as fast as whichever has the power to push it there: too tall a gear is no use to it.
         java.util.function.DoubleUnaryOperator makes = revs -> Math.min(most, this.engine.power(revs * this.engine.redline)) / Math.max(1.0, most);
-        double flat = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed);
+        double flat = Math.min(Math.min(FASTEST, gearSpeed), powerSpeed) * handling.rolls;
         for (int i = 0; train.hasBox() && i < 200 && flat > 0.05; i++) {
             if (goes.applyAsDouble(helped * GearTrain.best(flat, tops, makes)) >= flat) {
                 break;
@@ -285,7 +289,7 @@ public final class BuildStats {
                 * (1.0 + sums.spin) * (this.engine.managed == null ? 1.0 : this.engine.managed.answers());
         java.util.function.DoubleUnaryOperator pulls = with -> 0.012 * Math.pow(Math.max(0.0, with) / 150.0, 0.8) * hauls;
         double pull = pulls.applyAsDouble(helped) * geared;
-        double slides = 0.034 * Math.max(0.3, grip);
+        double slides = 0.034 * Math.max(0.3, grip) * handling.straight;
         double holds = slides * (across ? Math.min(1.0, traction + 0.22) : traction);
         this.acceleration = Math.min(pull, holds);
         if (hybrid != null) {
@@ -318,7 +322,7 @@ public final class BuildStats {
             // (On two wheels, it's the front one that stops you. A kart's or a snowmobile's one brake does it all.)
             brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (frame.farm ? 0.5 : frame.toy == FrameKind.Toy.KART || frame.toy == FrameKind.Toy.SLED ? 0.85 : frame.isMotorcycle() ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
         }
-        this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip);
+        this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip) * handling.straight;
         double steering = Math.max(0.5, good(build, PartSlot.STEERING, "turn"));
         // Riding low, it leans less in a corner; and nose down, the air holds it to the road.
         this.downforce = sums.down + 0.012 * Mth.clamp(rear - front, 0.0, 5.0);
@@ -330,7 +334,7 @@ public final class BuildStats {
         double stiff = test == null ? 1.0 : test.handling(welded);
         this.stiffness = stiff - 0.12 * (1.0 - build.work().strength(Metalwork.Seam.MIDDLE)) - 0.05 * (1.0 - build.work().strength(Metalwork.Seam.ROOF));
         this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
-                * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12);
+                * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12) * handling.cornering;
 
         // ---- fuel, heat and electrics ----
         double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
@@ -384,6 +388,11 @@ public final class BuildStats {
                 : frame.farm ? (int) Math.round(45.0 * topSpeed / 0.5 + 55.0 * Math.pow(drawbar / 110.0, 0.6)) : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
     }
 
+    /** Whether {@code part} only sees to one end of a car, and there's another at the other. */
+    static boolean isOneEnd(CustomPart part) {
+        return part.kind() == PartKind.SUSPENSION || part.kind() == PartKind.SPRINGS || part.kind() == PartKind.SHOCKS;
+    }
+
     /** Everything that adds up over the whole car. */
     private static final class Sums {
         double mass;
@@ -407,13 +416,13 @@ public final class BuildStats {
                 armor += part.stat("armor");
                 rows += part.stat("rows");
                 down += part.stat("press");
-                rough += part.stat("rough") * (part.kind() == PartKind.SUSPENSION || slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? 0.5 : 1.0);
-                carry += part.stat("carry") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                rough += part.stat("rough") * (isOneEnd(part) || slot.kind == PartKind.ROLLERS || slot.kind == PartKind.TRACK ? 0.5 : 1.0);
+                carry += part.stat("carry") * (isOneEnd(part) ? 0.5 : 1.0);
                 if (part.kind() != PartKind.TIRE && part.kind() != PartKind.TRACK) {
-                    grip += part.stat("grip");
+                    grip += part.stat("grip") * (part.kind() == PartKind.SHOCKS ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.STEERING) {
-                    turn += part.stat("turn") * (part.kind() == PartKind.SUSPENSION ? 0.5 : 1.0);
+                    turn += part.stat("turn") * (isOneEnd(part) ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.RADIATOR) {
                     cool += part.stat("cool");
@@ -482,6 +491,7 @@ public final class BuildStats {
                 case ROLLERS, TRACK -> frame.toy != null || Tracks.any(build); // (it's all a snowmobile has)
                 case BATTERY, PUMP, INTAKE -> !electric;
                 case IGNITION -> !electric && !diesel;
+                case SPRINGS, SHOCKS -> Handling.isBuilt(build, slot.suspension() == PartSlot.FRONT_SUSPENSION); // (the rest come with their own)
                 default -> false;
             };
             if (!needed || !frame.has(slot)) {
@@ -493,7 +503,7 @@ public final class BuildStats {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
             } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().isSingleSpeed() != electric) {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
-            } else if (slot.core && !fitted.isTight()) {
+            } else if ((slot.core || slot.suspension() != null) && !fitted.isTight()) {
                 out.add(new Problem(frame.slotName(slot), slot, Reason.LOOSE));
             } else if (slot == PartSlot.FUEL_TANK && electric && fitted.part().stat("modules") > 0.0F && PartSlot.MODULES.stream().noneMatch(build::has)) {
                 out.add(new Problem(fitted.part().displayName(), PartSlot.MODULE_1, Reason.EMPTY_PACK));

@@ -207,6 +207,11 @@ public final class ModItems {
             () -> new com.reiko.cars.expedition.JerryCanItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DYNO = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO);
     public static final DeferredItem<BlockItem> DYNO_ROLLERS = ITEMS.registerSimpleBlockItem(ModBlocks.DYNO_ROLLERS);
+    public static final DeferredItem<BlockItem> ALIGNMENT_RACK = ITEMS.registerSimpleBlockItem(ModBlocks.ALIGNMENT_RACK);
+    public static final DeferredItem<BlockItem> TURN_PLATE = ITEMS.registerSimpleBlockItem(ModBlocks.TURN_PLATE);
+    /** Says how warm a tire's got, across it. */
+    public static final DeferredItem<com.reiko.cars.setup.PyrometerItem> TIRE_PYROMETER = ITEMS.register("tire_pyrometer",
+            () -> new com.reiko.cars.setup.PyrometerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
     /** What an engine computer's set from, and what saves wiring one up by hand. */
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> TUNING_LAPTOP = ITEMS.register("tuning_laptop",

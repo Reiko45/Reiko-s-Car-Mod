@@ -750,6 +750,11 @@ public final class CustomLook {
         model.sit(stance, lean, partialTick);
     }
 
+    /** How far its back wheels are turned, for the car it's about to draw. */
+    void steerBehind(float angle) {
+        model.steerBehind(angle);
+    }
+
     /** Only the wheels for which {@code turns} is true go round, for the car it's about to draw. */
     void turnOnly(boolean[] turns) {
         model.turnOnly(turns);

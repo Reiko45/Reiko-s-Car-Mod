@@ -239,7 +239,12 @@ public enum PartSlot {
     TOOL(PartKind.TOOL, true),
     HOPPER(PartKind.HOPPER, false),
     WINGS(PartKind.WINGS, false),
-    FINISHER(PartKind.FINISHER, false);
+    FINISHER(PartKind.FINISHER, false),
+    // What goes in suspension that comes without, at each end. See the setup package.
+    FRONT_SPRINGS(PartKind.SPRINGS, false),
+    REAR_SPRINGS(PartKind.SPRINGS, false),
+    FRONT_SHOCKS(PartKind.SHOCKS, false),
+    REAR_SHOCKS(PartKind.SHOCKS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -293,6 +298,16 @@ public enum PartSlot {
         return switch (kind) {
             case RIM -> corner() >= 4 ? values()[TIRE_3L.ordinal() + corner() - 4] : TIRES.get(corner());
             case TIRE -> corner() >= 4 ? values()[RIM_3L.ordinal() + corner() - 4] : RIMS.get(corner());
+            default -> null;
+        };
+    }
+
+    /** For springs and shocks, the suspension at their end of the car; or null. */
+    @Nullable
+    public PartSlot suspension() {
+        return switch (this) {
+            case FRONT_SPRINGS, FRONT_SHOCKS -> FRONT_SUSPENSION;
+            case REAR_SPRINGS, REAR_SHOCKS -> REAR_SUSPENSION;
             default -> null;
         };
     }
@@ -352,6 +367,7 @@ public enum PartSlot {
         return switch (this) {
             case STEERING -> List.of(FRONT_SUSPENSION);
             case SWAY_BARS -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);
+            case FRONT_SPRINGS, REAR_SPRINGS, FRONT_SHOCKS, REAR_SHOCKS -> List.of(suspension());
             case BRAKES_FL, BRAKES_FR, RIM_FL, RIM_FR -> List.of(FRONT_SUSPENSION);
             case BRAKES_RL, BRAKES_RR, RIM_RL, RIM_RR -> List.of(REAR_SUSPENSION);
             case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
@@ -408,7 +424,7 @@ public enum PartSlot {
             case TIRE, DASHBOARD, SWAY_BAR, SPEAKERS, SUBWOOFER, AMPLIFIER, FUSE_BOX, SWITCH_PANEL, DOOR_OPENERS, BACKUP_CAMERA, SHIFTER, GAUGES, CHARM, HYDRAULIC_PUMPS, CLIMATE,
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
-                 BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS -> false;
+                 BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SPRINGS, SHOCKS -> false;
             default -> true;
         };
     }

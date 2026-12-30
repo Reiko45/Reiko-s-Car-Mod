@@ -17,6 +17,7 @@ public final class CarsClientConfig {
     public static final ModConfigSpec.IntValue BASS_VOLUME;
     public static final ModConfigSpec.BooleanValue BASS_SHAKES;
     public static final ModConfigSpec.BooleanValue WHEELS_SHAKE;
+    public static final ModConfigSpec.BooleanValue BODIES_SWAY;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.custom.Gearbox.Mode> SHIFTING;
     public static final ModConfigSpec.BooleanValue PAINT_REFLECTIONS;
     public static final ModConfigSpec.BooleanValue DRAWN_WRAPS;
@@ -60,6 +61,8 @@ public final class CarsClientConfig {
                 .define("bassShakes", true);
         WHEELS_SHAKE = builder.comment("Let a car's wheels shake your view a little at speed, sitting in it, if they aren't balanced.")
                 .define("wheelsShake", true);
+        BODIES_SWAY = builder.comment("Show custom cars leaning on their springs in corners, and dipping and squatting as they stop and go, with you in them. It's only to look at.")
+                .define("bodiesSway", true);
         SHIFTING = builder.comment("How you shift a custom car with a manual gearbox: AUTOMATIC (it shifts itself), STICK (you shift, and the",
                         "clutch works itself) or CLUTCH (you do both, and can miss a gear or stall). A key at the wheel changes it too.")
                 .defineEnum("shifting", com.reiko.cars.custom.Gearbox.Mode.AUTOMATIC);
@@ -251,6 +254,10 @@ public final class CarsClientConfig {
 
     public static boolean wheelsShake() {
         return !SPEC.isLoaded() || WHEELS_SHAKE.get();
+    }
+
+    public static boolean bodiesSway() {
+        return !SPEC.isLoaded() || BODIES_SWAY.get();
     }
 
     public static boolean bassShakes() {

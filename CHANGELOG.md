@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
-## 1.79.0
+## 1.80.0
 
 - **Frames of your own design.** At a **Frame Table**, draw a frame tube by tube, in a view you can turn, with the car standing round it: drag joints and tubes about, add more, cut
   them out, and make them thin, thick or square. What's drawn on one side is there on the other.
@@ -18,6 +18,22 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   - Chop it, stretch it, halve it and join it to another car like any frame. A bare one can go back on the table and come apart into tubes.
   - **Codes** to share a design (`RKF1-...`), and blueprints of cars have their frame in them. Six finished cars on frames like that are in the creative menu.
 - Two advancements (Back of a Napkin and Good Bones) and an entry in the Car Manual.
+
+## 1.79.0
+
+- **Suspension you put together yourself.** Five kinds of arms (Control Arms, Strut Arms, Multi-Link Arms, a Four-Link Axle and Camber Arms) take a pair of **springs** and a pair of **shocks** of
+  their own at each end: seven kinds of springs, from sofa-soft to race, and five kinds of shocks, three of which click softer or harder. Shocks that don't suit the springs bounce or skip.
+- **Sway bars** for the front, for the back, or ones that shift from one to the other. Which end's stiffer decides whether a car runs wide or swings its tail.
+- **More steering:** an **Adjustable Rack**, a **Drift Angle Kit** that turns the front wheels 22° further, and **Four-Wheel Steering**.
+- **The Alignment Rack.** Park with the front wheels on two **Turn Plates** (or go up on a Car Lift) and set each wheel's **camber** and **toe**, and the **caster**, along with height, shocks, sway bars and
+  steering. Its screen shows the car from above as you do it, with bars for grip, balance, how steady it is, how fast it turns in, traction and tire wear.
+  - The right camber is worth up to 8% more grip in corners. The wrong one costs grip, and wears tires.
+  - Crashes and long drops **knock wheels out of line**, on cars that have been set up, and the car pulls to one side until you straighten it.
+- **A Tire Pyrometer** reads how hot a tire is at its inside, middle and outside after a hard drive, and says which way to go with the camber.
+- **It shows:** wheels lean and point the way they're set, springs stretch and squash, and custom cars' bodies lean in corners, dip when they brake and squat when they pull away.
+- Restomods take all of it too. Cars from before drive exactly as they did, until something's changed.
+- Four finished cars in the creative menu: one for canyon roads, one for drifting, one with all its wheels leaning in, and a desert truck.
+- Four advancements (Straight and Narrow, On Rails, Read the Rubber and Weak at the Knees) and two entries in the Car Manual. New settings: `customCars.alignmentKnocks`, and `bodiesSway` for each player.
 
 ## 1.78.0
 

@@ -1,0 +1,40 @@
+{
+  "name": "Springs and Shocks",
+  "icon": "reikocars:springs_sport",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Suspension from the bench comes in one piece, and it's fine. If you want a car to go round corners $(l)your$() way, put it together yourself: $(l)arms$() to hold the wheels, and a pair of $(l)springs$() and a pair of $(l)shocks$() at each end.$(br2)There are five kinds of arms. They're with the suspension at the $(l:custom/parts_bench)Parts Bench$(/l), and the springs and shocks are beside them."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/setup_springs.png"
+      ],
+      "border": true,
+      "text": "Control arms, red springs, and the shocks inside them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Springs$() are soft or stiff. Stiff ones lean less in a corner and turn in sooner. Soft ones ride over rough ground.$(br2)$(l)Shocks$() have to suit them. Too weak for the springs and the car's weight, and it goes on bouncing. Too strong, and it skips. Some can be clicked softer or harder, on an $(l:custom/alignment)Alignment Rack$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/setup_lean.png"
+      ],
+      "border": true,
+      "text": "Comfort Springs, in a corner."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sway bars$() keep a car from leaning, and whichever end is the stiffer lets go first.$(li)Stiffer in $(l)front$(), and it runs wide.$(li)Stiffer at the $(l)back$(), and the tail comes round.$(br2)There are bars for the front, for the back and for both, and Race and Blade Sway Bars can be shifted from one to the other."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Steering:$()$(li)An $(item)Adjustable Rack$() goes from calm to darting.$(li)A $(item)Drift Angle Kit$() turns the front wheels much further, for long slides.$(li)$(item)Four-Wheel Steering$() turns the back ones too: the other way when you're parking, the same way when you're flying.$(br2)Springs, shocks and all go in $(l:custom/restomods)restomods$(/l) as well."
+    }
+  ]
+}

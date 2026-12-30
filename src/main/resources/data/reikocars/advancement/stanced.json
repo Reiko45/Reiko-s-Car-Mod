@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:lined_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:suspension_stance"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stanced.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stanced.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stanced": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stanced"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stanced"
+    ]
+  ]
+}

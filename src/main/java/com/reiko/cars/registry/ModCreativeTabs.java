@@ -161,6 +161,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ENGINE_HOIST.get());
                 output.accept(ModItems.DYNO.get());
                 output.accept(ModItems.DYNO_ROLLERS.get());
+                output.accept(ModItems.ALIGNMENT_RACK.get());
+                output.accept(ModItems.TURN_PLATE.get());
+                output.accept(ModItems.TIRE_PYROMETER.get());
                 output.accept(ModItems.HOP_STICK.get());
                 output.accept(ModItems.LATHE.get());
                 output.accept(ModItems.MILLING_MACHINE.get());
@@ -244,6 +247,7 @@ public final class ModCreativeTabs {
                 Examples.homes().forEach(each -> output.accept(each.stack()));
                 Examples.geared().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
+                Examples.setUp().forEach(each -> output.accept(each.stack()));
                 Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);
                 ExampleTrailers.TOOLS.forEach(tool -> output.accept(tool.stack()));

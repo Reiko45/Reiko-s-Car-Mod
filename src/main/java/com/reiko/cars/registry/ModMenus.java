@@ -36,6 +36,8 @@ public final class ModMenus {
             () -> new MenuType<>(com.reiko.cars.interior.SewingMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<com.reiko.cars.dyno.DynoMenu>> DYNO = MENUS.register("dyno",
             () -> IMenuTypeExtension.create(com.reiko.cars.dyno.DynoMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.setup.AlignmentMenu>> ALIGNMENT_RACK = MENUS.register("alignment_rack",
+            () -> IMenuTypeExtension.create(com.reiko.cars.setup.AlignmentMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.machining.MachineMenu>> MACHINE = MENUS.register("machine",
             () -> IMenuTypeExtension.create(com.reiko.cars.machining.MachineMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.sheet.SheetBenchMenu>> SHEET_BENCH = MENUS.register("sheet_metal_bench",

@@ -197,6 +197,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue PAINT_COSTS;
     public static final ModConfigSpec.BooleanValue FUSES_BLOW;
     public static final ModConfigSpec.BooleanValue WHEEL_BALANCE;
+    public static final ModConfigSpec.BooleanValue ALIGNMENT;
     public static final ModConfigSpec.BooleanValue SERVICING;
     public static final ModConfigSpec.DoubleValue SERVICE_WEAR;
     public static final ModConfigSpec.DoubleValue FAULTS;
@@ -863,6 +864,9 @@ public final class CarsConfig {
         WHEEL_BALANCE = builder
                 .comment("Whether wheels put together on a Tire Machine shake a car at speed (and wear their tires out sooner) until they've been balanced, and go out of balance again in crashes.")
                 .define("wheelBalance", true);
+        ALIGNMENT = builder
+                .comment("Whether crashes and long drops knock a custom car's wheels out of line, if they've been set on an Alignment Rack or it's on arms, springs and shocks that were picked one by one, until it's been on a rack again.")
+                .define("alignmentKnocks", true);
         SERVICING = builder
                 .comment("Whether custom cars want servicing: their spark plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. (If not, they only wear as ready-made cars do.)")
                 .define("servicing", true);

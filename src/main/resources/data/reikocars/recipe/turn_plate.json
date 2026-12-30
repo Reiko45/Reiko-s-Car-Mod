@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    }
+  },
+  "pattern": [
+    " P ",
+    "IGI"
+  ],
+  "result": {
+    "count": 2,
+    "id": "reikocars:turn_plate"
+  }
+}

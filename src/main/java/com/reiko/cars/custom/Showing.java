@@ -46,6 +46,7 @@ public record Showing(PartSlot slot, Layout layout) {
                 case REAR_BODY -> part.isBike() ? "tail_classic" : part.kind() == PartKind.SUBWOOFER || part.kind() == PartKind.AMPLIFIER || part.kind() == PartKind.HYDRAULIC_PUMPS ? "rear_notchback"
                         : group == PartKind.Group.EXPEDITION ? "rear_wagon" : null;
                 case ROLLERS_LEFT, ROLLERS_RIGHT -> "rollers_tank";
+                case FRONT_SUSPENSION, REAR_SUSPENSION -> slot.suspension() != null ? "suspension_arms" : null;
                 default -> null;
             };
             under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));

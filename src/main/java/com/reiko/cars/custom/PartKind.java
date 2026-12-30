@@ -190,7 +190,10 @@ public enum PartKind {
     TOOL(Group.IMPLEMENT, 6, true),
     HOPPER(Group.IMPLEMENT, 4, false),
     WINGS(Group.IMPLEMENT, 6, false),
-    FINISHER(Group.IMPLEMENT, 4, false);
+    FINISHER(Group.IMPLEMENT, 4, false),
+    // For suspension that comes without: a pair of each for one end of the car. See the setup package.
+    SPRINGS(Group.MECHANICAL, 2, true),
+    SHOCKS(Group.MECHANICAL, 2, true);
 
     /** The Parts Bench's pages. */
     public enum Group {

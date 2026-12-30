@@ -310,6 +310,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.CAR_WORKBENCH.get(), CarWorkbenchScreen::new);
         event.register(ModMenus.PARTS_BENCH.get(), com.reiko.cars.client.custom.PartsBenchScreen::new);
         event.register(ModMenus.DYNO.get(), com.reiko.cars.client.dyno.DynoScreen::new);
+        event.register(ModMenus.ALIGNMENT_RACK.get(), com.reiko.cars.client.setup.AlignmentScreen::new);
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
         event.register(ModMenus.FRAME_TABLE.get(), com.reiko.cars.client.chassis.FrameTableScreen::new);
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);

@@ -80,6 +80,8 @@ public record Operation(String id, Machine machine, Look look) {
             case STEERING -> List.of(mill("rack", Look.TEETH), lathe("pinion", Look.TURN));
             case SUSPENSION -> List.of(lathe("shocks", Look.TURN), mill("arms", Look.CURVE));
             case SWAY_BAR -> List.of(lathe("bar", Look.TURN), mill("ends", Look.SLOT));
+            case SPRINGS -> List.of(lathe("coils", Look.TURN), lathe("perches", Look.FACE));
+            case SHOCKS -> List.of(lathe("tubes", Look.TURN), mill("valving", Look.PORT));
             case BRAKE, TRAILER_BRAKES -> List.of(lathe("disc", Look.FACE), mill("vents", Look.CURVE));
             case CRANKSHAFT -> List.of(lathe("journals", Look.TURN), lathe("throws", Look.TURN), mill("keyway", Look.SLOT));
             case RODS -> List.of(mill("beams", Look.CURVE), mill("big_ends", Look.BORE));

@@ -182,9 +182,9 @@ public final class Build {
         return scrubbed(Rust.CLEAN);
     }
 
-    /** With nothing in its gearbox worn, and nothing in its engine's computer but what somebody set. */
+    /** With nothing in its gearbox worn, nothing in its engine's computer but what somebody set, and its wheels pointing the way they were set to. */
     Build unworn() {
-        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().unworn()).withTune(fitted.tune().asPlan())
+        return change(own -> own.replaceAll((slot, fitted) -> fitted.withInside(fitted.inside().unworn()).withTune(fitted.tune().asPlan()).withAlign(fitted.align().straightened())
                 .withSetting(slot == PartSlot.CLUTCH || slot == PartSlot.SYNCHROS ? 0 : fitted.setting())));
     }
 

@@ -99,6 +99,12 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.engine_unfinished", left.getFirst().text());
                 }
             }
+            case FRONT_SPRINGS, REAR_SPRINGS, FRONT_SHOCKS, REAR_SHOCKS -> {
+                CustomPart arms = build.part(slot.suspension());
+                if (arms.stat("mounts") <= 0.0F) {
+                    return Component.translatable("custom.reikocars.own_springs", arms.displayName());
+                }
+            }
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> {
                 List<BuildStats.Problem> left = Engines.problems(fitted);
                 if (!left.isEmpty()) {

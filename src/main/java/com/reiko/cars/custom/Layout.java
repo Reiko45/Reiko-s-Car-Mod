@@ -192,6 +192,9 @@ public final class Layout {
     private final float wide;
     /** How much further out in front than usual a motorcycle's front wheel is, on a longer fork. */
     private final float reach;
+    /** How much further apart than it was made the car is from its front axle, and from its back one: that's how much longer the springs between them are, or shorter. */
+    private float frontSprung;
+    private float rearSprung;
     /** A motorcycle that's still in bits, and would fall over without something under it. */
     private final boolean inBits;
     private float lies = -1.0F;
@@ -236,6 +239,8 @@ public final class Layout {
             this.rearAxle = rear - frame.rearRadius;
             float ahead = Math.max(frame.frontWheel - frame.radius + frame.lift, over) + fork - asBuilt(frame, build, PartSlot.FRONT_SUSPENSION);
             float behind = Math.max(frame.rearWheel - frame.rearRadius + frame.rearLift, over) + lift(build, PartSlot.REAR_SUSPENSION) - asBuilt(frame, build, PartSlot.REAR_SUSPENSION);
+            this.frontSprung = fork - asBuilt(frame, build, PartSlot.FRONT_SUSPENSION);
+            this.rearSprung = lift(build, PartSlot.REAR_SUSPENSION) - asBuilt(frame, build, PartSlot.REAR_SUSPENSION);
             this.frontBody = frame.form.half() == Metalwork.Half.REAR ? behind : ahead; // (half a car stands level)
             this.rearBody = frame.form.half() == Metalwork.Half.FRONT ? ahead : behind;
             this.reach = 0.0F;
@@ -322,7 +327,11 @@ public final class Layout {
 
     private static float lift(Build build, PartSlot slot) {
         Fitted fitted = build.get(slot);
-        return fitted == null ? 0.0F : fitted.part().stat("lift") + fitted.setting() * Dial.HEIGHT_STEP;
+        if (fitted == null) {
+            return 0.0F;
+        }
+        CustomPart springs = build.part(slot == PartSlot.FRONT_SUSPENSION ? PartSlot.FRONT_SPRINGS : PartSlot.REAR_SPRINGS);
+        return fitted.part().stat("lift") + (springs == null ? 0.0F : springs.stat("lift")) + fitted.setting() * Dial.HEIGHT_STEP;
     }
 
     /** Whether it's only its front wheels that are driven. */
@@ -464,11 +473,21 @@ public final class Layout {
                 }
             }
             case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), slot == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
-            case STEERING -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
+            case SPRINGS, SHOCKS -> all(out, slot, fitted, part.id(), slot.suspension().id(), slot.suspension() == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case STEERING -> {
+                all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
+                if (part.stat("rears") > 0.0F) { // (and the other half of it's at the back)
+                    all(out, slot, fitted, part.id() + "_rear", PartSlot.REAR_SUSPENSION.id(), Rides.REAR_AXLE);
+                }
+            }
             case SWAY_BAR -> {
                 List<Place> ends = frame.places(slot.id());
-                out.add(piece(slot, fitted, part.id(), ends.get(0), Rides.FRONT_AXLE, 0, 0, 0));
-                out.add(piece(slot, fitted, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
+                if (part.stat("ends") != 2.0F) {
+                    out.add(piece(slot, fitted, part.id(), ends.get(0), Rides.FRONT_AXLE, 0, 0, 0));
+                }
+                if (part.stat("ends") != 1.0F) {
+                    out.add(piece(slot, fitted, part.id(), ends.get(1), Rides.REAR_AXLE, 0, 0, 0));
+                }
             }
             case BRAKE, RIM, TIRE -> {
                 // (Behind a deep rim, the brake sits further in.)
@@ -1105,7 +1124,7 @@ public final class Layout {
 
     /** Whether a bit of what's under a car (its springs, its axle) would come up through the floor of the room that's in the back. */
     private boolean isUnderfoot(Piece piece, int face) {
-        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.SWAY_BARS && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
+        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.REAR_SPRINGS && piece.slot != PartSlot.REAR_SHOCKS && piece.slot != PartSlot.SWAY_BARS && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
             return false;
         }
         List<Place> floor = Room.places(frame, build, "home_front");
@@ -1144,6 +1163,11 @@ public final class Layout {
                 case GROUND, STAND -> 0.0F;
             };
             return;
+        }
+        if (y > 0.0F && piece.slot != null && (piece.slot.suspension() != null || piece.slot.kind == PartKind.SUSPENSION && piece.fitted != null && piece.fitted.part().stat("mounts") > 0.0F)) {
+            // The top of a spring is held by the body, and its foot by the arms, which only have what it's bolted to up there with it.
+            float foot = piece.slot.kind == PartKind.SUSPENSION ? 0.5F * piece.mesh.max[1] : 0.0F;
+            out[1] += (piece.rides == Rides.FRONT_AXLE ? frontSprung : rearSprung) * Math.clamp((y - foot) / Math.max(1.0F, piece.mesh.max[1] - foot), 0.0F, 1.0F);
         }
         out[1] += switch (piece.rides) {
             case BODY -> rise(out[2]);

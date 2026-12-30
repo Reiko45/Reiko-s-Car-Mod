@@ -666,6 +666,9 @@ public final class FrameKind {
      * an engine or on a trailer doesn't go on a frame.
      */
     public boolean has(PartSlot slot) {
+        if (slot.suspension() != null) { // (cars only: the rest have springs of their own sort)
+            return !bike && !farm && has(slot.suspension());
+        }
         if (bare) {
             return !slot.isInside() && switch (slot) {
                 case INTAKE, BOOST, IGNITION, ALTERNATOR -> !places("engine").isEmpty();
@@ -759,6 +762,9 @@ public final class FrameKind {
         }
         if ((part.stat("rig") > 0.0F || part.stat("saddle") > 0.0F) && !rearType.isRigFrame()) {
             return Component.translatable("custom.reikocars.rigs_only", part.displayName());
+        }
+        if (part.stat("rears") > 0.0F && (single || bare)) {
+            return Component.translatable("custom.reikocars.no_place", part.displayName());
         }
         if (part.stat("bus") > 0.0F && !rearType.isBusFrame()) {
             return Component.translatable("custom.reikocars.buses_only", part.displayName());

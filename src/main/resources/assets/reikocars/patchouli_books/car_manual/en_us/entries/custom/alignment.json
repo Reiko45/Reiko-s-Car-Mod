@@ -1,0 +1,70 @@
+{
+  "name": "Lining Up the Wheels",
+  "icon": "reikocars:alignment_rack",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An $(item)Alignment Rack$() sets which way each wheel points.$(li)Lay two $(item)Turn Plate$()s near it$(li)Park with the front wheels on them, and get out$(li)Click $(k:key.use) on the rack$(br2)A car up on a $(l:custom/workshop)Car Lift$(/l) next to it will do as well. Hold Shift to go five steps at a time."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:alignment_rack",
+      "recipe2": "reikocars:turn_plate"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/alignment_rack.png"
+      ],
+      "border": true,
+      "text": "Front wheels on the plates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Camber$() is how far a wheel leans; negative is in at the top. A car leans in a corner, and a wheel set 2° or 3° in stands up straight just then, and holds on better. Too much, and it grips less and wears out its inside edge.$(br2)The stiffer the car, the less it wants."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/alignment_screen.png"
+      ],
+      "border": true,
+      "text": "The bars say what it all comes to."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Toe$() is which way a wheel points. Toe-in runs straighter. Toe-out in front darts into corners; at the back, it wants to spin. Both wear tires.$(br2)$(l)Caster$() leans the steering back. More runs straighter and helps catch a slide, but turns in slower."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/camber.png"
+      ],
+      "border": true,
+      "text": "As far in as Camber Arms go, with the toe out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Balance$() is which end lets go first. Runs wide? Softer in front, stiffer behind. Tail-happy? The other way about, with a little toe-in at the back.$(br2)A crash, or a drop of over four blocks, $(l)knocks$() wheels out, and the car pulls to one side. $(l)Straighten$() puts them back as you had them."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "reikocars:tire_pyrometer",
+      "text": "Drive hard round some corners, stop, get out and click $(k:key.use) on a tire. $(l)Hot inside:$() it leans in too much. $(l)Hot outside:$() not enough. The same at both, and it's right. A hot middle has too much air in it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/tire_pyrometer.png"
+      ],
+      "border": true,
+      "text": "Reading a front tire."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:tire_pyrometer"
+    }
+  ]
+}

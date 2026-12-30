@@ -57,6 +57,8 @@
     "reikocars:tire_press",
     "reikocars:tire_machine",
     "reikocars:wheel_balancer",
-    "reikocars:frame_table"
+    "reikocars:frame_table",
+    "reikocars:alignment_rack",
+    "reikocars:turn_plate"
   ]
 }
