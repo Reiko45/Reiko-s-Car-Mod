@@ -29,6 +29,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue REQUIRE_KEYS;
     public static final ModConfigSpec.IntValue ALARM_SECONDS;
     public static final ModConfigSpec.EnumValue<com.reiko.cars.security.Theft.Rule> CAR_THEFT;
+    public static final ModConfigSpec.BooleanValue SELF_DRIVING;
+    public static final ModConfigSpec.IntValue SUMMON_RANGE;
     public static final ModConfigSpec.BooleanValue REAL_HEADLIGHTS;
 
     public static final ModConfigSpec.DoubleValue DEFAULT_PUMP_PRICE;
@@ -277,6 +279,13 @@ public final class CarsConfig {
                 .comment("Whose cars can be got into with a Lock Pick Set, and started without their key by hotwiring them, besides one's own:",
                         "NOBODY's, those of an OWNER_ONLINE at the time, or ANYBODY's. (Never one that's impounded, for sale, rented out or shut in a garage.)")
                 .defineEnum("carTheft", com.reiko.cars.security.Theft.Rule.NOBODY);
+        SELF_DRIVING = builder
+                .comment("Whether custom cars may steer themselves: keeping to a lane, parking, and coming when they're called. If false,",
+                        "cruise control still holds a speed and a distance, and a lane camera still warns, but nothing turns the wheel.")
+                .define("selfDriving", true);
+        SUMMON_RANGE = builder
+                .comment("From how far away a car may be called, in blocks, whatever its own part would manage. 0 means nobody can call one.")
+                .defineInRange("summonRange", 128, 0, 512);
         REAL_HEADLIGHTS = builder
                 .comment("Whether headlights light up the road ahead in the dark (and police and ambulance beacons light up",
                         "the car while the siren's on), with invisible light blocks that move along with the car. If false,",

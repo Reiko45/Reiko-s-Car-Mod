@@ -614,6 +614,24 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, rear == null ? 0.0F : rear.is("rear_flatbed") ? -0.2F : rear.is("rear_bed") ? 1.4F : 0.0F, 0));
                 }
             }
+            // Parking sensors are in the skin of the bumpers, however far those stand out.
+            case PARK_ASSIST -> {
+                for (Place place : frame.places(slot.id())) {
+                    CustomPart bumper = !place.model().equals("eye") ? null : build.part(place.z() < 0.0F ? PartSlot.FRONT_BUMPER : PartSlot.REAR_BUMPER);
+                    float juts = bumper == null ? 0.0F : bumper.stat("juts");
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, place.z() < 0.0F ? -juts : juts));
+                }
+            }
+            // On the front of the roof if there's a solid one with nothing else there, and on the dash if there isn't.
+            case SUMMON -> all(out, slot, fitted, part.id(), hasRoofFor(build) ? slot.id() : "summon_dash", Rides.BODY);
+            // A plain cruise control has nothing to see with.
+            case CRUISE_CONTROL -> {
+                for (Place place : frame.places(slot.id())) {
+                    if (!place.model().equals("nose") || part.stat("eyes") > 0.0F) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+            }
             // With a screen in the dash, its picture goes on that, and it needs none of its own.
             case BACKUP_CAMERA -> {
                 for (Place place : frame.places(slot.id())) {
@@ -1036,6 +1054,13 @@ public final class Layout {
         float v = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / whole;
         float w = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / whole;
         return v < 0.0F || w < 0.0F || v + w > 1.0F ? 0.0F : -(a[0] + v * (b[0] - a[0]) + w * (c[0] - a[0]));
+    }
+
+    /** Whether the front of the roof's clear, for what a car looks round with when it comes by itself. */
+    private static boolean hasRoofFor(Build build) {
+        CustomPart roof = build.part(PartSlot.ROOF);
+        return build.isCovered() && !roof.isConvertible() && !build.has(PartSlot.LIGHT_BAR) && !build.has(PartSlot.CAB_LIGHTS) && Tents.on(build) == null
+                && !build.has(PartSlot.GADGET_LIGHTS, "glight_beacon");
     }
 
     private void all(List<Piece> out, PartSlot slot, Fitted fitted, String part, String places, Rides rides) {

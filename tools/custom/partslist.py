@@ -199,6 +199,7 @@ And what runs an engine by computer (com.reiko.cars.tune):
   hears    1 if it notes where it heard the engine knock                      saves   1 if it takes the spark back when it does
 """
 
+import assistlist
 import bikeslist
 import emergencylist
 import gearlist
@@ -1262,6 +1263,10 @@ PARTS |= securitylist.PARTS
 KINDS |= securitylist.KINDS
 PARTS |= expeditionlist.PARTS
 KINDS |= expeditionlist.KINDS
+PARTS |= assistlist.PARTS
+KINDS |= assistlist.KINDS
+for id, out in assistlist.JUTS.items():
+    PARTS[id][3]["juts"] = out
 
 KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
 

@@ -62,7 +62,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "tongue": (-36, 20), "tlight": (-144, 18), "winch": (-34, 24), "plow": (-34, 18), "tow": (-140, 22), "lightbar": (-34, 14),
          "rollers": (-62, 12), "track": (-40, 30), "hull": (-48, 22), "waterdrive": (-136, 18), "jet": (-138, 18),
          "fuse": (-150, 18), "switches": (-160, 48), "horn": (-40, 20), "smoke": (-146, 20), "smoke_machine": (-146, -16), "glight": (-36, 18), "glight_rock": (-36, -34), "opener": (-140, 20), "camera": (-154, 16),
-         "alarm": (-150, 16), "immobilizer": (-140, 20), "remote": (-140, 22), "locks": (-60, 14), "screen": (-158, 12), "dashcam": (-34, 14), "dashcam_dual": (-140, 16),
+         "alarm": (-150, 16), "immobilizer": (-140, 20), "remote": (-140, 22), "locks": (-60, 14), "screen": (-158, 12), "dashcam": (-34, 14), "dashcam_dual": (-140, 16), "cruise": (-34, 16), "cruise_stalk": (-160, 24), "lane": (-34, 12), "park": (-156, 18), "summon": (-34, 18),
          "siren": (-36, 16), "siren_rumbler": (-36, -14), "pumper": (-140, 24), "gun": (-50, 14), "rescue": (-140, 26), "radar": (-152, 22), "graphics": (-40, 12),
          "cab": (-34, 14), "sleeper": (-132, 18), "stoparm": (-70, 8), "shifter": (-142, 20), "gauges": (-162, 14), "charm": (-152, 8), "climate": (-152, 14), "climate_swamp": (-34, 16), "wiper": (-14, 6), "belts": (-36, 18), "airbag": (-150, 22),
          "pack_tray": (-38, 32), "pack_skateboard": (-38, 36), "pack_floor": (-38, 36), "module": (-38, 30), "bms": (-142, 30), "cooler": (-34, 24), "port": (-62, 10),
@@ -139,6 +139,7 @@ def toy_pipes(id):
 def dressed(id):
     """A switch panel with its switches in, a fuse box with its fuses, wipers with their arms on, or belts rolled up: the game draws those on."""
     import custom
+    import custom_assist
     import custom_security
     import custom_crash
     import custom_weather
@@ -147,6 +148,8 @@ def dressed(id):
         return custom.together([(custom.make(id, "one", lambda m: custom_crash.dressed(m, id), "one").picture(), (0, 0, 0))])
     if id.startswith("wiper_"):
         return custom.together([(custom.make(id, "one", lambda m: custom_weather.dressed(m, id), "one").picture(), (0, 0, 0))])
+    if id.startswith(("cruise_", "park_")):
+        return custom.together([(custom.make(id, "one", lambda m: custom_assist.dressed(m, id), "one").picture(), (0, 0, 0))])
     if id.startswith(("alarm_", "screen_")):
         return custom.together([(custom.make(id, "one", lambda m: custom_security.dressed(m, id), "one").picture(), (0, 0, 0))])
     return custom.together([(custom.make(id, "one", lambda m: custom_wiring.dressed(m, id), "one").picture(), (0, 0, 0))])
@@ -300,7 +303,7 @@ def pictures(id, whole=False):
     if id in ("hood_handmade", "fenders_handmade"):
         import custom_sheet
         return drawn(custom_sheet.sample(id), id, VIEWS["hood" if id[0] == "h" else "fenders"])
-    m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_", "alarm_", "screen_", "belts_")) else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_", "alarm_", "screen_", "belts_", "cruise_", "park_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])

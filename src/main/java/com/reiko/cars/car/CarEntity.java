@@ -2882,6 +2882,44 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Float.NaN;
     }
 
+    /** Whether it's driving itself, whoever's in it or not: see the assist package. */
+    public boolean drivesItself() {
+        return false;
+    }
+
+    /** How far round its front wheels are for whatever's steering it besides its driver, -1 (right) to 1. */
+    protected float helmed() {
+        return 0.0F;
+    }
+
+    /** Whether something other than its driver has hold of the wheel. */
+    protected boolean hasWheel() {
+        return false;
+    }
+
+    /** What speed it ends the tick at, going {@code after} by the pedals and {@code before} until now: for what holds it to one. */
+    protected double governed(double before, double after) {
+        return after;
+    }
+
+    /** What its brakes would take off its speed this tick, all told; how fast it could go; and how far it could turn, in degrees. As it was last worked out. */
+    private double brakesNow = 0.04;
+    private double topNow = 1.0;
+    protected float turnNow;
+
+    public double brakePull() {
+        return brakesNow;
+    }
+
+    public double flatOut() {
+        return topNow;
+    }
+
+    /** How fast it's going along its own length, in blocks a tick: known where it's driven from. */
+    public double speedNow() {
+        return speed;
+    }
+
     /** How far ahead the lamps on its roof reach, in blocks, if there are any and they're lit; or 0. */
     protected double longBeam() {
         return 0.0;
@@ -2900,7 +2938,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      * second, when it's worked out as usual all the same. Server side.
      */
     private boolean restingNow() {
-        boolean still = !level().isClientSide && getControllingPassenger() == null && Math.abs(speed) < 1.0E-4 && onGround() && !isInWater()
+        boolean still = !level().isClientSide && getControllingPassenger() == null && !drivesItself() && Math.abs(speed) < 1.0E-4 && onGround() && !isInWater()
                 && !isInLava() && tuggedBy == null && !blown.isMoving() && getDeltaMovement().horizontalDistanceSqr() < 1.0E-8 && pivotShift.lengthSqr() < 1.0E-8;
         restTicks = still ? restTicks + 1 : 0;
         return still && restTicks % 20 != 0;
@@ -2995,7 +3033,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             top *= 0.5 + 0.5 * towed.condition().drag();
         }
         boolean anchored = machine != null && machine.anchored() || isHeld();
-        boolean engine = getControllingPassenger() != null && hasFuel() && canRun() && !isBrokenDown() && keyedIn() && !ladderDeployed() && !anchored;
+        boolean engine = (getControllingPassenger() != null && keyedIn() || drivesItself()) && hasFuel() && canRun() && !isBrokenDown() && !ladderDeployed() && !anchored;
         double creeps = !engine && getControllingPassenger() != null && keyedIn() && !ladderDeployed() && !anchored ? creeps() : 0.0;
         if (creeps > 0.0) { // (a gear's all it takes, and no gas)
             engine = true;
@@ -3019,6 +3057,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         double before = speed;
+        brakesNow = brakes * grip;
+        topNow = top;
         boolean byHand = shiftsByHand() && creeps <= 0.0;
         boolean braking = onGround() && (byHand ? inputBack || inputBrake : (inputForward && speed < 0) || (inputBack && speed > 0.001) || inputBrake);
 
@@ -3053,6 +3093,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 coastWork += rolling - Math.abs(speed);
             }
         }
+        speed = governed(before, speed);
         if (onGround()) {
             speed = footing.work(before, speed, grip);
         }
@@ -3084,7 +3125,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 turn = Math.abs(off) <= 0.6F ? -off : -Mth.clamp(off * 0.25F, -1.5F, 1.5F);
             }
         }
-        float held = steerTarget == 0.0F && Math.abs(steering) < 0.08F ? steersItself(speed) : Float.NaN;
+        turnNow = (float) (turnRate() * tuned.turning() * footing.turn() * turnFactor * (onGround() ? 1.0 : 0.2) * (0.75 + 0.25 * tires));
+        float held = hasWheel() || steerTarget == 0.0F && Math.abs(steering) < 0.08F ? steersItself(speed) : Float.NaN;
         if (!Float.isNaN(held)) {
             turn = held;
         }
@@ -3509,6 +3551,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 worn = worn.with(Part.OIL, (float) (condition.oil() - (condition.oil() - worn.oil()) * oilWear()));
             }
             setCondition(isElectric() ? worn.with(Part.OIL, 1.0F) : worn); // no oil in an electric motor
+        } else if (driver == null && drivesItself()) {
+            setFuel(fuel - moved * fuelPerBlock() * CarsConfig.get(CarsConfig.FUEL_USE) * condition.fuelUse() * upgrades().fuelUse() - (idles() ? CarsConfig.get(CarsConfig.IDLE_FUEL_USE) : 0.0));
+            setCondition(condition.afterDriving(moved, tireWear(), 1.0, CarsConfig.get(CarsConfig.WEAR) * 0.5));
         }
         com.reiko.cars.wash.Dirt.tick(this, moved, driver != null);
         com.reiko.cars.weather.CarWeather.tick(this, moved);
@@ -3625,7 +3670,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         steerAngleO = steerAngle;
         float target;
         if (isControlledByLocalInstance()) {
-            target = steering * 0.5F;
+            target = Mth.clamp(steering + helmed(), -1.0F, 1.0F) * 0.5F;
         } else {
             // Other players' cars: guess the steering from how fast the car is turning.
             target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / turnRate() * 0.5F, -0.5F, 0.5F);
