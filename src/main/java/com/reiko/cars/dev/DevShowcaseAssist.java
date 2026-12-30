@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** What helps with the driving: ./gradlew runClient -Pshowcase=assist (or assist:road, lot, gap, summon, parts, cars, bench, guide). */
+/** What helps with the driving: ./gradlew runClient -Pshowcase=assist (or assist:road,lot,gap,summon; and assist:parts,cars,bench). */
 final class DevShowcaseAssist {
     private static final List<CustomCar> CARS = new ArrayList<>();
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

@@ -52,7 +52,9 @@ public record Space(Vec3 at, float yaw, double length, double width, Kind kind) 
         if (gaps) {
             List<Space> beside = new ArrayList<>();
             beside(car, room, reach, beside);
-            beside.removeIf(space -> lines.stream().anyMatch(line -> line.isUnder(space, room.body)));
+            // (Where there are painted ones it goes in those, in the middle, and not anyhow across them.)
+            beside.removeIf(space -> lines.stream().anyMatch(line -> line.isUnder(space, room.body))
+                    || spaces.stream().anyMatch(painted -> painted.at.distanceTo(space.at) < (painted.width + space.width) * 0.4));
             spaces.addAll(beside);
         }
         List<Space> free = new ArrayList<>();
