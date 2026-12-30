@@ -23,7 +23,7 @@ TANK = M.brushed((196, 199, 206))
 CENTER = 0.98  # how far along the shaft the middle of a housing is (TurboShapes.MOUTH_Z, past the core's end)
 
 
-def baked(c, k=0.13):
+def baked(c, k=0.06):
     """Iron that's been red hot more than once."""
     return M.on(M.flat(c, k), lambda F, rgba: rgba.__setitem__((..., slice(0, 3)), np.clip(rgba[..., :3] * (0.90 + 0.22 * noise(F.P, 3.0, 5))[..., None], 0, 255)))
 

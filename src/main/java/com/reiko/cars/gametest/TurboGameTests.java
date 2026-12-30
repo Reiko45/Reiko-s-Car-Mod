@@ -451,4 +451,63 @@ public final class TurboGameTests {
         check(helper, quick < 0.6 && slow > 2.0 * quick, "one's early, and one's worth the wait: " + quick + ", " + slow);
         helper.succeed();
     }
+
+    /** Big or small, a turbo and its pipes fit under a flat hood. (It only has to be as good as made no difference: a tenth of a pixel or two.) */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void pipesFitUnderTheHood(GameTestHelper helper) {
+        for (CarType type : CarType.values()) {
+            FrameKind frame = type.isCustom() ? FrameKind.of(type) : null;
+            if (frame == null || type.isHeavyFrame() || !frame.has(PartSlot.CHARGE_PIPES) || !frame.has(PartSlot.HOOD) || !frame.takes(PartSlot.BOOST, part("turbocore_single")) || frame.places("engine").getFirst().turned()) {
+                continue;
+            }
+            for (String engine : new String[] {"engine_i4", "engine_v8"}) {
+                for (String core : new String[] {"turbocore_twin", "turbocore_single", "turbocore_heavy"}) {
+                    boolean heavy = core.equals("turbocore_heavy");
+                    double wheels = heavy ? 90 : core.equals("turbocore_twin") ? 48 : 60;
+                    Build build = Examples.of(type).with(PartSlot.ENGINE, tight(engine)).with(PartSlot.HOOD, tight("hood_flat")).with(PartSlot.BOOST, Turbos.sized(turbo(core), wheels - 6, wheels, Sizes.Balanced.GOOD, 0))
+                            .with(PartSlot.CHARGE_PIPES, Turbos.sized(tight("chargepipe_steel"), heavy ? 3.5 : 2.5)).with(PartSlot.INTERCOOLER, tight("intercooler_front")).with(PartSlot.BLOW_OFF, tight("blowoff_vented"));
+                    Layout layout = Layout.of(frame, build);
+                    for (PartSlot slot : List.of(PartSlot.BOOST, PartSlot.CHARGE_PIPES, PartSlot.BLOW_OFF)) {
+                        float out = pokes(layout.pieces(PartSlot.HOOD, build.part(PartSlot.HOOD)), layout.pieces(slot, build.part(slot)));
+                        check(helper, out < 0.25F, core + "'s " + slot.id() + " on an " + engine + " in a " + type.id() + " sticks out by " + out);
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** How far {@code pieces} stick up through the {@code hood} at the worst, in pixels. */
+    private static float pokes(List<Layout.Piece> hood, List<Layout.Piece> pieces) {
+        float most = -1.0F;
+        for (Layout.Piece lid : hood) {
+            float[][] panel = corners(lid);
+            for (Layout.Piece piece : pieces) {
+                for (float[] at : corners(piece)) {
+                    float top = Float.NEGATIVE_INFINITY;
+                    for (int i = 0; i < panel.length; i += 4) {
+                        top = Math.max(top, Math.max(over(at, panel[i], panel[i + 1], panel[i + 2]), over(at, panel[i], panel[i + 2], panel[i + 3])));
+                    }
+                    most = top == Float.NEGATIVE_INFINITY ? most : Math.max(most, at[1] - top);
+                }
+            }
+        }
+        return most;
+    }
+
+    private static float[][] corners(Layout.Piece piece) {
+        float[][] out = new float[piece.mesh.faces * 4][];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = piece.raw(piece.mesh.corners[i * 3], piece.mesh.corners[i * 3 + 1], piece.mesh.corners[i * 3 + 2]);
+        }
+        return out;
+    }
+
+    /** How high the triangle {@code a}, {@code b}, {@code c} is right over or under {@code at}; minus infinity if it isn't. */
+    private static float over(float[] at, float[] a, float[] b, float[] c) {
+        float size = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+        float u = ((b[2] - c[2]) * (at[0] - c[0]) + (c[0] - b[0]) * (at[2] - c[2])) / size;
+        float v = ((c[2] - a[2]) * (at[0] - c[0]) + (a[0] - c[0]) * (at[2] - c[2])) / size;
+        return Math.abs(size) > 1.0E-4F && u >= 0.0F && v >= 0.0F && u + v <= 1.0F ? u * a[1] + v * b[1] + (1.0F - u - v) * c[1] : Float.NEGATIVE_INFINITY;
+    }
 }

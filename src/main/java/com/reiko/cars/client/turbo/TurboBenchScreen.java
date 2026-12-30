@@ -330,7 +330,6 @@ public final class TurboBenchScreen extends Screen {
     // ---- the drawings ----
 
     private void wheel(GuiGraphics graphics, CustomPart part, boolean balancing, float partialTick) {
-        VertexConsumer out = graphics.bufferSource().getBuffer(RenderType.gui());
         Matrix4f pose = graphics.pose().last().pose();
         float x = middleX();
         float y = middleY();
@@ -346,7 +345,7 @@ public final class TurboBenchScreen extends Screen {
         graphics.fill((int) x - 38, (int) y + 5, (int) x - 34, top + BOX_BOTTOM - 12, 0xFF2C333D);
         graphics.fill((int) x + 34, (int) y + 5, (int) x + 38, top + BOX_BOTTOM - 12, 0xFF2C333D);
         graphics.fill((int) x - 48, top + BOX_BOTTOM - 12, (int) x + 48, top + BOX_BOTTOM - 9, 0xFF3A424E);
-        disc(out, pose, x, y, 0.0F, radius, 64, dark);
+        disc(graphics, pose, x, y, 0.0F, radius, 64, dark);
         int blades = exhaust ? 11 : part.is("compwheel_cast") ? 12 : 14;
         for (int i = 0; i < blades; i++) {
             float at = turn + Mth.TWO_PI * i / blades;
@@ -358,14 +357,14 @@ public final class TurboBenchScreen extends Screen {
                 float r1 = Mth.lerp((k + 1) / (float) pieces, radius * 0.22F, radius * 0.96F);
                 float a0 = at + sweep * k / pieces;
                 float a1 = at + sweep * (k + 1) / pieces;
-                quad(out, pose, x, y, r0, a0 - half, a0 + half, r1, a1 - half, a1 + half, metal);
-                quad(out, pose, x, y, r0, a0 + half * 0.4F, a0 + half, r1, a1 + half * 0.4F, a1 + half, light);
+                quad(graphics, pose, x, y, r0, a0 - half, a0 + half, r1, a1 - half, a1 + half, metal);
+                quad(graphics, pose, x, y, r0, a0 + half * 0.4F, a0 + half, r1, a1 + half * 0.4F, a1 + half, light);
             }
         }
-        disc(out, pose, x, y, 0.0F, radius * 0.24F, 24, metal);
-        disc(out, pose, x, y, 0.0F, radius * 0.12F, 6, light);
+        disc(graphics, pose, x, y, 0.0F, radius * 0.24F, 24, metal);
+        disc(graphics, pose, x, y, 0.0F, radius * 0.12F, 6, light);
         if (was > 0 && was != step) { // how big it is now, round or inside how big it'll be
-            disc(out, pose, x, y, radius(Sizes.WHEEL.at(was)) - 0.5F, radius(Sizes.WHEEL.at(was)) + 0.5F, 64, 0xFFE0A94E);
+            disc(graphics, pose, x, y, radius(Sizes.WHEEL.at(was)) - 0.5F, radius(Sizes.WHEEL.at(was)) + 0.5F, 64, 0xFFE0A94E);
         }
         if (!balancing) {
             return;
@@ -373,7 +372,7 @@ public final class TurboBenchScreen extends Screen {
         for (int go : goes) {
             float at = turn - (float) Math.toRadians(go % Balancer.LIGHT);
             float wide = go >= Balancer.LIGHT ? 0.02F : 0.045F;
-            quad(out, pose, x, y, radius - 5.0F, at - wide, at + wide, radius + 0.3F, at - wide, at + wide, 0xFFFFF1C8);
+            quad(graphics, pose, x, y, radius - 5.0F, at - wide, at + wide, radius + 0.3F, at - wide, at + wide, 0xFFFFF1C8);
         }
         // Straight down.
         graphics.fill((int) x, (int) (y + radius + 3), (int) x + 1, (int) (y + radius + 8), 0xFF57A5F0);
@@ -388,17 +387,16 @@ public final class TurboBenchScreen extends Screen {
     }
 
     private void pipe(GuiGraphics graphics) {
-        VertexConsumer out = graphics.bufferSource().getBuffer(RenderType.gui());
         Matrix4f pose = graphics.pose().last().pose();
         float x = middleX();
         float y = middleY() + 4.0F;
         float radius = (float) Sizes.PIPE.at(step) * 14.0F;
-        disc(out, pose, x, y, radius, radius + 4.0F, 64, 0xFFB9C3CF);
-        disc(out, pose, x, y, radius + 1.0F, radius + 2.0F, 64, 0xFFE4EAF1);
-        disc(out, pose, x, y, 0.0F, radius, 64, 0xFF07090C);
+        disc(graphics, pose, x, y, radius, radius + 4.0F, 64, 0xFFB9C3CF);
+        disc(graphics, pose, x, y, radius + 1.0F, radius + 2.0F, 64, 0xFFE4EAF1);
+        disc(graphics, pose, x, y, 0.0F, radius, 64, 0xFF07090C);
         int was = Sizes.step(setting());
         if (was > 0 && was != step) {
-            disc(out, pose, x, y, (float) Sizes.PIPE.at(was) * 14.0F - 0.5F, (float) Sizes.PIPE.at(was) * 14.0F + 0.5F, 64, 0xFFE0A94E);
+            disc(graphics, pose, x, y, (float) Sizes.PIPE.at(was) * 14.0F - 0.5F, (float) Sizes.PIPE.at(was) * 14.0F + 0.5F, 64, 0xFFE0A94E);
         }
         // How far across.
         graphics.fill((int) (x - radius), (int) y, (int) (x + radius), (int) y + 1, 0xFF57A5F0);
@@ -440,15 +438,16 @@ public final class TurboBenchScreen extends Screen {
         graphics.fill(x1 - 1, low + 7, x1, low + 12, 0xFF57A5F0);
     }
 
-    private static void disc(VertexConsumer out, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
+    private static void disc(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
         for (int i = 0; i < pieces; i++) {
             float from = Mth.TWO_PI * i / pieces;
             float to = Mth.TWO_PI * (i + 1) / pieces;
-            quad(out, pose, x, y, near, from, to, far, from, to, color);
+            quad(graphics, pose, x, y, near, from, to, far, from, to, color);
         }
     }
 
-    private static void quad(VertexConsumer out, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
+    private static void quad(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
+        VertexConsumer out = graphics.bufferSource().getBuffer(RenderType.gui()); // (a new one each time: whatever else is drawn puts an end to the last)
         out.addVertex(pose, x + near * Mth.cos(near0), y + near * Mth.sin(near0), 0.0F).setColor(color);
         out.addVertex(pose, x + near * Mth.cos(near1), y + near * Mth.sin(near1), 0.0F).setColor(color);
         out.addVertex(pose, x + far * Mth.cos(far1), y + far * Mth.sin(far1), 0.0F).setColor(color);

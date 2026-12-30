@@ -23,6 +23,8 @@ public final class TurboShapes {
     /** How far from the middle of a core its ends are, as they're made; a heavy one's are further. */
     private static final float END = 0.5F;
     private static final float HEAVY_END = 0.8F;
+    /** How much lower the pipes are at the front of the engine than over the turbo, as a hood is. */
+    private static final float FALLS = 0.9F;
     /** Where the air comes out of a compressor's cover, from the middle of its core, and how far along the shaft that is from the core's end. */
     private static final float MOUTH_X = -0.95F;
     private static final float MOUTH_Y = 1.55F;
@@ -65,7 +67,8 @@ public final class TurboShapes {
         float big = Math.max(wheel(turbo, PartSlot.TURBINE_WHEEL), wheel(turbo, PartSlot.COMPRESSOR_WHEEL));
         float more = Math.max(0.0F, big - 1.0F);
         float x = OUT + more * 1.1F;
-        float y = UP + more * 0.8F;
+        // (It hangs lower the bigger it is, and on a tall engine: there's a hood to shut over it.)
+        float y = UP - more * 1.3F - (engine == null ? 0.0F : Math.max(0.0F, FrameKind.engine(engine).port() - 4.4F) * 0.7F);
         if (turbo.part().stat("turbos") < 2.0F) {
             return List.of(new Unit(x, y, 0.0F, false));
         }
@@ -215,12 +218,12 @@ public final class TurboShapes {
             float[] first = mouth(blower, units.getLast(), size, big);
             float[] other = units.size() < 2 ? null : mouth(blower, units.getFirst(), size, big);
             if (other != null && units.getLast().mirrored()) { // (one each side: the left one's pipe comes across the front to the right one's)
-                high = first[1] + 1.1F + r;
-                ways.add(List.of(first, new float[] {first[0], high, first[2]}, new float[] {first[0], high, ahead}, new float[] {other[0], high, ahead}));
+                high = first[1] + 0.45F + r;
+                ways.add(List.of(first, new float[] {first[0], high, first[2]}, new float[] {first[0], high - FALLS, ahead}, new float[] {other[0], high - FALLS, ahead}));
                 first = other;
                 other = null;
             }
-            high = first[1] + 1.1F + r;
+            high = first[1] + 0.45F + r;
             hot.add(first);
             hot.add(new float[] {first[0], high, first[2]});
             if (other != null) {
@@ -252,7 +255,7 @@ public final class TurboShapes {
         float[] before = {mouth[0], mouth[1], Math.min(mouth[2] - 2.0F, ahead)};
         List<float[]> cold = new ArrayList<>();
         if (cooler == null) {
-            hot.add(new float[] {x, high, ahead});
+            hot.add(new float[] {x, high - FALLS, ahead});
             hot.add(new float[] {before[0], Math.max(before[1], Math.min(high, before[1] + 0.5F)), ahead});
             hot.set(hot.size() - 1, new float[] {before[0], before[1], ahead});
             hot.add(mouth);
@@ -262,7 +265,7 @@ public final class TurboShapes {
             float[] in = add(zero, ports.in);
             float[] out = add(zero, ports.out);
             if (isWater(cooler)) {
-                hot.add(new float[] {x, high, ahead});
+                hot.add(new float[] {x, high - FALLS, ahead});
                 hot.add(new float[] {in[0], in[1], ahead});
                 hot.add(in);
                 cold.add(out);
@@ -274,7 +277,7 @@ public final class TurboShapes {
                 boolean near = zero[2] > ahead - 2.4F; // (right up against it)
                 float past = Math.max(PAST, Math.abs(in[0]) + 0.4F + r);
                 float back = near ? ahead + 1.8F : Math.min(in[2] + 3.6F, ahead - 0.6F);
-                hot.add(new float[] {x, high, ahead + 0.6F});
+                hot.add(new float[] {x, high - FALLS, ahead + 0.6F});
                 if (ports.into[0] != 0.0F) {
                     hot.add(new float[] {past, in[1], back});
                     hot.add(new float[] {past, in[1], in[2]});
@@ -302,8 +305,9 @@ public final class TurboShapes {
             ways.add(cold);
         }
         List<float[]> last = cold.isEmpty() ? hot : cold;
-        float[] a = last.get(last.size() - 2);
-        float[] b = last.getLast();
+        int from = Math.max(0, last.size() - (cold.isEmpty() ? 2 : 3)); // (behind an intercooler, where it's still on its way up)
+        float[] a = last.get(from);
+        float[] b = last.get(from + 1);
         float[] valve = {a[0] + (b[0] - a[0]) * 0.55F, a[1] + (b[1] - a[1]) * 0.55F + r * 0.8F, a[2] + (b[2] - a[2]) * 0.55F};
         Run run = new Run(pipes.part().id(), r, ways.stream().map(way -> way.stream().flatMap(p -> java.util.stream.Stream.of(tidy(p[0]), tidy(p[1]), tidy(p[2]))).toList()).toList());
         if (RUNS.size() > KEPT) {

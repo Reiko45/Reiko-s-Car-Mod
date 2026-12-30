@@ -100,7 +100,7 @@ WORDS = [
     ("gui.reikocars.turbo_bench.balance", "Done balancing"),
     ("gui.reikocars.turbo_bench.balanced", "%s: %s"),
     ("gui.reikocars.turbo_bench.out", "Out by %s g"),
-    ("gui.reikocars.turbo_bench.how", "The heavy side stops at the bottom. Click there to grind, right-click for less"),
+    ("gui.reikocars.turbo_bench.how", "The heavy side rolls to the bottom. Click it to grind, right-click for less"),
     ("gui.reikocars.turbo_bench.thin", "There's no more metal to spare. Cut it again to start over"),
     ("gui.reikocars.turbo_bench.feeds", "Air for %s hp"),
     ("gui.reikocars.turbo_bench.wakes", "Wakes at %s hp"),
