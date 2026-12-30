@@ -174,6 +174,11 @@ CROPS = {
     'gearbox_stages': ('gears_06_stages', 215, 165, 495, 305, 520, 210, 800, 350),  # -Pshowcase=gears:stands,cutter,laptop
     'axle_build': ('gears_06_stand_2', 310, 160, 550, 400),
     'gear_cutting': ('gears_02_pair', 177, 40, 677, 440),
+    'turbo_stages': ('turbo_01_stages', 105, 165, 475, 350, 484, 185, 854, 370),  # -Pshowcase=turbo:stands,bench,cars,dyno
+    'turbo_cutting': ('turbo_04_cut', 148, 30, 704, 450),
+    'turbo_balance': ('turbo_04_balance', 148, 30, 704, 450),
+    'turbo_hood': ('turbo_05_car_1_hood', 315, 80, 575, 340),
+    'turbo_dyno': ('turbo_08_dyno', 98, 0, 518, 420),
     'tuning_wires': ('gears_03_wires', 85, 18, 769, 460),
     'tuning_spark': ('gears_04_spark', 85, 18, 769, 460),
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),
