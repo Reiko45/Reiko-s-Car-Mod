@@ -7,6 +7,8 @@ import com.mojang.math.Axis;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.client.interior.Dressed;
 import com.reiko.cars.client.interior.Needles;
+import com.reiko.cars.client.paint.PaintShine;
+import com.reiko.cars.client.plating.PlateSkins;
 import com.reiko.cars.client.sheet.PanelSkins;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
@@ -29,6 +31,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /** Draws a custom car's frame or a part on a screen, turning, as it is on a middling sort of car: for the Parts Bench and JEI. */
 public final class PartPreview {
@@ -36,6 +39,7 @@ public final class PartPreview {
     private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles, boolean half) {
     }
 
+    private static final PaintShine SHINE = new PaintShine();
     private static final Map<CustomPart, Shape> SHAPES = new HashMap<>();
     /** Rims and tires of people's own: there's no end of those, so only the last few. */
     private static final Map<CustomPart, Shape> OWN = new java.util.LinkedHashMap<>(16, 0.75F, true) {
@@ -105,7 +109,15 @@ public final class PartPreview {
 
     /** The same, painted {@code color} and covered in {@code cover} (or null, for one that isn't upholstered). */
     public static void draw(GuiGraphics graphics, CustomPart part, int color, @Nullable Upholstery cover, float cx, float cy, float width, float height, float yaw) {
-        Shape shape = shape(part);
+        draw(graphics, shape(part), color, cover, null, cx, cy, width, height, yaw);
+    }
+
+    /** The same, as it is: painted, covered or plated, and whatever shape it's been worked into. */
+    public static void draw(GuiGraphics graphics, Fitted fitted, float cx, float cy, float width, float height, float yaw) {
+        draw(graphics, shape(fitted, false), com.reiko.cars.paint.Paint.rgb(fitted.color()), fitted.covering(), fitted, cx, cy, width, height, yaw);
+    }
+
+    private static void draw(GuiGraphics graphics, Shape shape, int color, @Nullable Upholstery cover, @Nullable Fitted plated, float cx, float cy, float width, float height, float yaw) {
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx, cy, 150.0F);
@@ -116,20 +128,24 @@ public final class PartPreview {
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
         Lighting.setupForEntityInInventory();
-        mesh(shape, color, cover, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        mesh(shape, color, cover, plated, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         graphics.flush();
         Lighting.setupFor3DItems();
         pose.popPose();
     }
 
-    private static void mesh(Shape shape, int paint, @Nullable Upholstery cover, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static void mesh(Shape shape, int paint, @Nullable Upholstery cover, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float[] at = new float[3];
+        if (plated != null && plated.plating() != null) {
+            plate(shape, plated, pose, buffers, light, overlay);
+        }
         for (Piece piece : shape.pieces) {
             PartMesh mesh = piece.mesh;
+            PlateSkins.Skin skin = PlateSkins.of(mesh, plated, piece.isMirrored());
             VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(mesh.shape() != null ? PanelSkins.of(mesh) : Dressed.texture(mesh, cover)));
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
-                if (shape.half && !isLeft(mesh, face)) {
+                if (shape.half && !isLeft(mesh, face) || skin != null && skin.faces().get(face)) {
                     continue;
                 }
                 int color = mesh.bone(face) == PartMesh.BODY || mesh.bone(face) == PartMesh.MOVE_PAINT ? 0xFF000000 | paint : -1;
@@ -150,6 +166,48 @@ public final class PartPreview {
         }
     }
 
+    /** Draws what of it is plated, in all its glory. */
+    private static void plate(Shape shape, Fitted fitted, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        float[] size = shape.extent;
+        SHINE.shape(shape.middle[0], shape.middle[1], shape.middle[2], size[0], size[1], size[2]);
+        SHINE.begin(pose.last(), light);
+        SHINE.use(fitted.color());
+        for (Piece piece : shape.pieces) {
+            PlateSkins.Skin skin = PlateSkins.of(piece.mesh, fitted, piece.isMirrored());
+            plate(shape, piece, skin, pose.last(), SHINE.paint(buffers.getBuffer(RenderType.entityCutoutNoCull(skin.metal()))), light, overlay);
+            if (skin.inlay() != null) {
+                plate(shape, piece, skin, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(skin.inlay())), light, overlay);
+            }
+        }
+        for (PaintShine.Coat coat : PaintShine.Coat.ALL) {
+            if (PaintShine.isOn() && PaintShine.wears(fitted.color(), coat)) {
+                VertexConsumer consumer = SHINE.coat(coat, buffers.getBuffer(coat.type));
+                for (Piece piece : shape.pieces) {
+                    plate(shape, piece, PlateSkins.of(piece.mesh, fitted, piece.isMirrored()), pose.last(), consumer, light, overlay);
+                }
+            }
+        }
+    }
+
+    private static void plate(Shape shape, Piece piece, PlateSkins.Skin skin, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay) {
+        PartMesh mesh = piece.mesh;
+        float[] at = new float[3];
+        Vector3f point = new Vector3f();
+        Vector3f normal = new Vector3f();
+        for (int face = skin.faces().nextSetBit(0); face >= 0; face = skin.faces().nextSetBit(face + 1)) {
+            if (shape.half && !isLeft(mesh, face)) {
+                continue;
+            }
+            pose.transformNormal(piece.normalX(face), piece.normalY(face), piece.normalZ(face), normal);
+            for (int i = 0; i < 4; i++) {
+                shape.layout.corner(piece, face, i, at);
+                pose.pose().transformPosition(at[0], at[1], at[2], point);
+                consumer.addVertex(point.x, point.y, point.z, -1, mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight,
+                        overlay, light, normal.x, normal.y, normal.z);
+            }
+        }
+    }
+
     /**
      * Draws a hand-made panel in the world, lying flat with its outside up and its middle where {@code pose} is, no more than {@code across} blocks
      * wide: a hood, or one of a set of fenders. Says how thick it came out.
@@ -167,7 +225,7 @@ public final class PartPreview {
         }
         pose.scale(scale, scale, scale);
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
-        mesh(shape, com.reiko.cars.paint.Paint.rgb(panel.color()), null, pose, buffers, light, overlay);
+        mesh(shape, com.reiko.cars.paint.Paint.rgb(panel.color()), null, panel, pose, buffers, light, overlay);
         pose.popPose();
         return thick;
     }
@@ -187,7 +245,13 @@ public final class PartPreview {
      * {@code high}, and standing on {@code pose}'s floor. Says how long it came out.
      */
     public static float drawAt(CustomPart part, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float length, float across, float high, boolean lathe) {
-        Shape shape = shape(part);
+        return drawAt(Fitted.tight(part), pose, buffers, light, overlay, length, across, high, lathe);
+    }
+
+    /** The same, as it is: painted or plated. */
+    public static float drawAt(Fitted fitted, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float length, float across, float high, boolean lathe) {
+        CustomPart part = fitted.part();
+        Shape shape = shape(fitted, false);
         float[] size = shape.extent;
         pose.pushPose();
         float scale;
@@ -222,7 +286,7 @@ public final class PartPreview {
         }
         pose.scale(scale, scale, scale);
         pose.translate(-shape.middle[0], -shape.middle[1], -shape.middle[2]);
-        mesh(shape, part.factoryColor(), part.cover(), pose, buffers, light, overlay);
+        mesh(shape, com.reiko.cars.paint.Paint.rgb(fitted.color()), fitted.covering(), fitted, pose, buffers, light, overlay);
         pose.popPose();
         return along;
     }

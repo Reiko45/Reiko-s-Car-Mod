@@ -224,6 +224,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.custom.Fitted>> MOUNTED_TIRE = COMPONENTS.registerComponentType("mounted_tire",
             builder -> builder.persistent(com.reiko.cars.custom.Fitted.CODEC).networkSynchronized(com.reiko.cars.custom.Fitted.STREAM_CODEC));
 
+    /** What a part's been buffed, plated or engraved with: see {@link com.reiko.cars.plating.Plating}. Missing means it's painted, or as it came. */
+    public static final Supplier<DataComponentType<com.reiko.cars.plating.Plating>> PLATING = COMPONENTS.registerComponentType("plating",
+            builder -> builder.persistent(com.reiko.cars.plating.Plating.CODEC).networkSynchronized(com.reiko.cars.plating.Plating.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

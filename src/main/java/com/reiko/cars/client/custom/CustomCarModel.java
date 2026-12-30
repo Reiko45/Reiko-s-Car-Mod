@@ -69,7 +69,6 @@ final class CustomCarModel extends CarModel {
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
     private static final int BURIED = 2;
-    private static final List<CustomLook.Finish> RUSTY_PAINT = List.of(CustomLook.Finish.FADED, CustomLook.Finish.RUST);
     /** Underglow that's switched off: pale glass. */
     private static final int OFF = 0x8A9096;
     /** And any other lamp that's off. */
@@ -103,8 +102,10 @@ final class CustomCarModel extends CarModel {
     private final Faces stands = new Faces();
     /** Its wheels are little domes of their own to look at. */
     private final PaintShine wheelShine;
-    /** Each slot's paint, and the frame's (the last). */
-    private final int[] colors = new int[PartSlot.values().length + 1];
+    /** Each slot's paint, the frame's, and (the last) that of whatever's got its color in its picture already: a plated part's edges, and what's in its engraving. */
+    private final int[] colors = new int[PartSlot.values().length + 2];
+    private static final int FRAME = PartSlot.values().length;
+    private static final int INLAY = FRAME + 1;
     @Nullable
     private LiverySkin livery;
     private boolean near;
@@ -322,9 +323,8 @@ final class CustomCarModel extends CarModel {
         float[] face = new float[32];
         for (int i = 0; i < mesh.faces; i++) {
             int bone = mesh.bone(i);
-            CustomLook.Finish finish = CustomLook.finish(frameRust, piece, bone);
-            for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
-                CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
+            for (CustomLook.Finish coat : CustomLook.coats(frameRust, piece, i)) {
+                CustomLook.Sheet sheet = sheets.of(piece, coat);
                 for (int c = 0; c < 4; c++) {
                     float u = sheet.u(mesh.uvs[i * 8 + c * 2]);
                     float v = sheet.v(mesh.uvs[i * 8 + c * 2 + 1]);
@@ -343,7 +343,7 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0], corner[1], corner[2], u, v, piece.normalX(i), piece.normalY(i), piece.normalZ(i), roller != null);
                 }
                 Faces[] into = link ? track.link : roller != null ? roller.faces : track.holder;
-                into[coat != CustomLook.Finish.RUST && bone == PartMesh.BODY ? 0 : link && mesh.isDetail(i) ? 2 : 1].add(face, piece.own.ordinal());
+                into[coat != CustomLook.Finish.RUST && bone == PartMesh.BODY || isPlate(coat) ? 0 : link && mesh.isDetail(i) ? 2 : 1].add(face, coat == CustomLook.Finish.INLAY ? INLAY : piece.own.ordinal());
             }
         }
     }
@@ -355,7 +355,7 @@ final class CustomCarModel extends CarModel {
         }
         PartMesh mesh = piece.mesh;
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
-        int slot = piece.own == null ? colors.length - 1 : piece.own.ordinal();
+        int own = piece.own == null ? FRAME : piece.own.ordinal();
         Faces[][] into = piece.isTurning() ? fork : piece.rides == Layout.Rides.STAND ? prop : body;
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         // (A trailer has no springs to go up and down on by itself, and nor does a motorcycle.)
@@ -389,10 +389,11 @@ final class CustomCarModel extends CarModel {
                 }
                 return faces;
             });
-            CustomLook.Finish finish = CustomLook.finish(frameRust, piece, bone);
-            // (Rusty paintwork's drawn twice: its paint, tinted, and then the rust on it, with the trim.)
-            for (CustomLook.Finish coat : finish == CustomLook.Finish.FADED ? RUSTY_PAINT : List.of(finish)) {
-                CustomLook.Sheet sheet = sheets.of(mesh, piece.fitted, coat);
+            // (Rusty paintwork's drawn twice: its paint, tinted, and then the rust on it, with the trim. And so's plating with gold on it, say.)
+            for (CustomLook.Finish coat : CustomLook.coats(frameRust, piece, i)) {
+                boolean plate = isPlate(coat);
+                int slot = coat == CustomLook.Finish.INLAY ? INLAY : own;
+                CustomLook.Sheet sheet = sheets.of(piece, coat);
                 for (int c = 0; c < 4; c++) {
                     layout.corner(piece, i, c, corner);
                     if (into == prop && corner[1] > hinge[1]) {
@@ -405,10 +406,10 @@ final class CustomCarModel extends CarModel {
                     vertex(face, c, corner[0] - zero[0], corner[1] - zero[1], corner[2] - zero[2], sheet.u(mesh.uvs[i * 8 + c * 2]),
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
-                int as = coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : piece.slot == PartSlot.SPOILER ? WHIP : SOUND
+                int as = plate ? PartMesh.BODY : coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : piece.slot == PartSlot.SPOILER ? WHIP : SOUND
                         : bone == PartMesh.MOVE_PAINT ? PartMesh.BODY : bone == PartMesh.MOVE ? PartMesh.TRIM : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
                 if (mover != null) {
-                    (coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
+                    (plate || coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
                     wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
                 } else {
@@ -428,6 +429,10 @@ final class CustomCarModel extends CarModel {
                 }
             }
         }
+    }
+
+    private static boolean isPlate(CustomLook.Finish coat) {
+        return coat == CustomLook.Finish.PLATED || coat == CustomLook.Finish.INLAY;
     }
 
     private static boolean flashes(Piece piece) {
@@ -520,7 +525,7 @@ final class CustomCarModel extends CarModel {
 
     private void addStand(float[] head, CustomLook.Sheets sheets) {
         PartMesh mesh = CustomLook.stand(frameRust);
-        CustomLook.Sheet sheet = sheets.of(mesh, null, CustomLook.Finish.PLAIN);
+        CustomLook.Sheet sheet = sheets.of(mesh, null, false, CustomLook.Finish.PLAIN);
         float[] face = new float[32];
         // As tall as it has to be: only a jack stand's stem stretches, from the ground to the frame; blocks go on down into the ground.
         float tall = frameRust > Rust.CLEAN ? 1000.0F : -mesh.min[1];
@@ -532,7 +537,7 @@ final class CustomCarModel extends CarModel {
                         sheet.u(mesh.uvs[i * 8 + c * 2]), sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), mesh.normals[i * 3], mesh.normals[i * 3 + 1],
                         mesh.normals[i * 3 + 2], false);
             }
-            stands.add(face, colors.length - 1);
+            stands.add(face, FRAME);
         }
     }
 
@@ -567,7 +572,8 @@ final class CustomCarModel extends CarModel {
             Fitted fitted = home != null ? home.inside().get(slot) : build.get(slot);
             colors[slot.ordinal()] = fitted == null ? Fitted.PRIMER : fitted.rust() > Rust.CLEAN ? Paint.rgb(fitted.color()) : fitted.color(); // (rust has no shine)
         }
-        colors[colors.length - 1] = frameRust > Rust.CLEAN ? Paint.rgb(frameColor) : frameColor;
+        colors[FRAME] = frameRust > Rust.CLEAN ? Paint.rgb(frameColor) : frameColor;
+        colors[INLAY] = 0xFFFFFF;
         this.livery = livery;
         this.nearer = distance < BURIED_DISTANCE;
         this.onStands = onStands;
@@ -723,7 +729,7 @@ final class CustomCarModel extends CarModel {
     public void renderWheelCoat(PaintShine.Coat coat, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
         boolean any = false;
         for (PartSlot slot : PartSlot.values()) {
-            any |= (slot.kind == PartKind.RIM || slot.kind == PartKind.ROLLERS) && PaintShine.wears(colors[slot.ordinal()], coat);
+            any |= (slot.kind == PartKind.RIM || slot.kind == PartKind.BRAKE || slot.kind == PartKind.ROLLERS) && PaintShine.wears(colors[slot.ordinal()], coat);
         }
         if (any) {
             VertexConsumer consumer = buffers.getBuffer(coat.type);

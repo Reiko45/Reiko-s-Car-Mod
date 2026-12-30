@@ -94,7 +94,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
      * on it that costs something.
      */
     public static double part(Fitted fitted) {
-        double paint = fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
+        double paint = fitted.plating() != null ? fitted.plating().value() : fitted.rust() == Rust.CLEAN ? Paint.finish(fitted.color()).value : 0.0;
         return fitted.part().value(fitted.grade()) * Rust.worth(fitted.rust()) * fitted.craft().level().worth + paint + (fitted.cover() == null ? 0.0 : COVER);
     }
 

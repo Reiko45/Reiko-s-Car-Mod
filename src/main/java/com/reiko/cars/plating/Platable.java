@@ -1,0 +1,56 @@
+package com.reiko.cars.plating;
+
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.custom.Rust;
+import com.reiko.cars.registry.ModDataComponents;
+import java.util.EnumSet;
+import java.util.Set;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/** Which parts can be buffed and plated: those that are metal, and that anybody'd want to look at. */
+public final class Platable {
+    private static final Set<PartKind> KINDS = EnumSet.of(PartKind.ENGINE, PartKind.INTAKE, PartKind.BOOST, PartKind.ALTERNATOR, PartKind.NITROUS, PartKind.TRANSMISSION,
+            PartKind.DRIVETRAIN, PartKind.DIFFERENTIAL, PartKind.EXHAUST, PartKind.MUFFLER, PartKind.EXHAUST_TIPS, PartKind.STEERING, PartKind.SUSPENSION, PartKind.SWAY_BAR,
+            PartKind.BRAKE, PartKind.RIM, PartKind.FRONT, PartKind.GRILLE, PartKind.HEADLIGHTS, PartKind.FRONT_BUMPER, PartKind.HOOD, PartKind.FENDERS, PartKind.DOOR,
+            PartKind.ROOF, PartKind.SKIRTS, PartKind.CAGE, PartKind.REAR, PartKind.TAILLIGHTS, PartKind.REAR_BUMPER, PartKind.SPOILER, PartKind.MIRRORS, PartKind.ROOF_EXTRA,
+            PartKind.STEERING_WHEEL, PartKind.TANK, PartKind.PEGS, PartKind.KICKSTAND, PartKind.OIL_PAN, PartKind.HEADS, PartKind.COVERS, PartKind.GEAR_COVER, PartKind.DIFF_COVER,
+            PartKind.HORN, PartKind.ORNAMENT, PartKind.HYDRAULIC_PUMPS, PartKind.DOOR_HINGES, PartKind.SHIFTER, PartKind.WINCH, PartKind.COUPLER, PartKind.TRAILER_FENDERS,
+            PartKind.TONGUE, PartKind.SLEEPER, PartKind.CAB_LIGHTS);
+    /** What isn't metal, whatever kind of thing it is: carbon fiber, leather, canvas, rubber, plastic, or a hot dog. */
+    private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "canopy_surrey", "farm_roof_umbrella", "panel_leather", "muffler_carbon",
+            "tips_carbon", "drive_rear_carbon", "belt_drive", "final_belt", "tank_plastic", "roofext_spare", "roofext_surf", "roofext_ski", "roofext_kayak", "roofext_tree",
+            "roofext_burger", "roofext_hot_dog", "roofext_taco", "roofext_pizza", "roofext_donut", "roofext_cone", "roofext_coffee", "roofext_fish", "roofext_solar", "roofext_tent",
+            "bags_leather", "bags_bedroll", "cargo_cooler", "whip_flag", "whip_led", "tongue_spare");
+
+    private Platable() {
+    }
+
+    public static boolean takes(CustomPart part) {
+        return KINDS.contains(part.kind()) && !part.isLight() && !part.isPack() && !OTHERWISE.contains(part.id()) && !CustomPartItem.isTwoColored(part);
+    }
+
+    /** What's wrong with working on {@code stack} at {@code shop} just now, or null if there's nothing. */
+    @Nullable
+    public static Component wrong(ItemStack stack, PlatingShop shop) {
+        CustomPart part = CustomPartItem.of(stack);
+        if (part == null || !takes(part)) {
+            return Component.translatable("gui.reikocars.plating.not_metal");
+        }
+        if (CustomPartItem.rust(stack) > Rust.CLEAN) {
+            return Component.translatable("gui.reikocars.plating.rusty");
+        }
+        if (CustomPartItem.grade(stack) == Grade.JUNK) {
+            return Component.translatable("gui.reikocars.plating.junk");
+        }
+        Plating plating = stack.get(ModDataComponents.PLATING.get());
+        return switch (shop) {
+            case WHEEL -> plating != null && plating.metal() != Plating.Metal.POLISHED ? Component.translatable("gui.reikocars.plating.plated_already") : null;
+            case TANK, BENCH -> plating == null ? Component.translatable("gui.reikocars.plating.buff_first") : null;
+        };
+    }
+}

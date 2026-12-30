@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.paint.Paint;
+import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.wheels.Mounting;
@@ -101,6 +102,10 @@ public final class CustomPartItem extends Item {
 
     /** Its paint (see {@link Paint}). */
     public static int color(ItemStack stack) {
+        Plating plating = stack.get(ModDataComponents.PLATING.get());
+        if (plating != null) {
+            return plating.paint();
+        }
         CustomPart part = of(stack);
         return Paint.on(stack, part == null ? Fitted.PRIMER : part.factoryColor());
     }
@@ -109,7 +114,8 @@ public final class CustomPartItem extends Item {
     public static Fitted fitted(ItemStack stack, int bolts) {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
                 setting(stack), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()),
-                stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), stack.get(ModDataComponents.PANEL_SHAPE.get()));
+                stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), stack.get(ModDataComponents.PANEL_SHAPE.get()),
+                stack.get(ModDataComponents.PLATING.get()));
     }
 
     /** A rim's says how its tire was put on it, and there has to be one for that. */
@@ -125,7 +131,9 @@ public final class CustomPartItem extends Item {
     /** {@code fitted}, taken off, as an item. */
     public static ItemStack stack(Fitted fitted) {
         ItemStack stack = withRust(withGrade(fresh(fitted.part()), fitted.grade()), fitted.rust());
-        if (fitted.color() != fitted.part().factoryColor() && (stack.is(net.minecraft.tags.ItemTags.DYEABLE) || isTwoColored(fitted.part()))) { // (a bare one stacks with others like it)
+        if (fitted.plating() != null) {
+            stack.set(ModDataComponents.PLATING.get(), fitted.plating());
+        } else if (fitted.color() != fitted.part().factoryColor() && (stack.is(net.minecraft.tags.ItemTags.DYEABLE) || isTwoColored(fitted.part()))) { // (a bare one stacks with others like it)
             Paint.put(stack, fitted.color());
         }
         if (!fitted.inside().isEmpty()) {
@@ -181,7 +189,10 @@ public final class CustomPartItem extends Item {
             }
             PartText.stats(shape == null ? part : shape.tailored(part), grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
-        if (isTwoColored(part)) {
+        Plating plating = stack.get(ModDataComponents.PLATING.get());
+        if (plating != null) {
+            plating.addTo(tooltip);
+        } else if (isTwoColored(part)) {
             tooltip.add(com.reiko.cars.emergency.LampColors.swatch(Paint.rgb(color(stack))));
         } else {
             Paint.addTo(tooltip, stack);

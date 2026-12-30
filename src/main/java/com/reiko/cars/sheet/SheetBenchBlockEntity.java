@@ -170,7 +170,7 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         if (panel == null) {
             return;
         }
-        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape));
+        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape, null));
         best = Machinists.get(player.server).rank(player.getUUID()).best;
         since = now();
         changed();
