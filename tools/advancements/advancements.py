@@ -103,6 +103,10 @@ ADVANCEMENTS = [
     ('one_of_one', 'from_a_flat_sheet', 'reikocars:hood_handmade', 'One of One', 'Have a custom car with both a hood and fenders shaped by hand', 'one_of_one', 0, 'goal', 0),
     ('within_a_hair', 'chips_fly', 'reikocars:pistons_race', 'Within a Hair', 'Make a Masterpiece of a part', 'masterpiece', 0, 'challenge', 100),
     ('master_machinist', 'chips_fly', 'reikocars:milling_machine', 'Old Hand', 'Become a Master Machinist', 'machinist', 3, 'goal', 50),
+    # Frames of people's own.
+    ('back_of_a_napkin', 'some_assembly', 'reikocars:frame_table', 'Back of a Napkin', 'Draw a frame of your own at a Frame Table and cut the tubes for it', 'frame_drawn', 0,
+     'task', 0),
+    ('good_bones', 'back_of_a_napkin', 'reikocars:chromoly_tube', 'Good Bones', 'Weld every joint of a frame of your own', 'own_frame', 0, 'goal', 25),
     ('hot_metal', 'some_assembly', 'reikocars:wheel_foundry', 'Hot Metal', 'Cast a rim of your own at a Wheel Foundry', 'cast_rim', 0, 'task', 0),
     ('new_tire_smell', 'some_assembly', 'reikocars:tire_press', 'New Tire Smell', 'Cure a tire of your own in a Tire Press', 'cured_tire', 0, 'task', 0),
     ('leave_your_mark', 'new_tire_smell', 'reikocars:tire_mud', 'Leave Your Mark', 'Make a tire with a tread you drew yourself', 'own_tread', 0, 'goal', 0),

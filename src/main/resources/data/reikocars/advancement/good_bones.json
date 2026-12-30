@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:back_of_a_napkin",
+  "display": {
+    "icon": {
+      "id": "reikocars:chromoly_tube"
+    },
+    "title": {
+      "translate": "advancements.reikocars.good_bones.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.good_bones.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_frame": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_frame"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_frame"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

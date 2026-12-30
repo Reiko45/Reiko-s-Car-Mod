@@ -147,7 +147,7 @@ public final class BlueprintScreen extends Screen {
         if (blueprint == null || minecraft.player == null) {
             return;
         }
-        car = heldTo == null || heldTo.isRemoved() || heldTo.carType() != blueprint.frame() ? ShoppingList.carFor(blueprint, minecraft.player) : heldTo;
+        car = heldTo == null || heldTo.isRemoved() || !ShoppingList.isFor(blueprint, heldTo) ? ShoppingList.carFor(blueprint, minecraft.player) : heldTo;
         list = ShoppingList.of(blueprint, car, minecraft.player.getInventory().items).unfinishedFirst();
         needed = list.materials(recipes);
         scroll = Mth.clamp(scroll, 0.0F, maxScroll());

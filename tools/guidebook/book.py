@@ -705,7 +705,7 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
          'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ', ' + L('custom/toys', 'quads, karts and buggies') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
-    text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + ').'
+    text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + '), or draw ' + L('custom/own_frame', 'a frame of your own') + '.'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
          f'goes; click {USE} to put it there. If it\'s $(l)red$(), the panel beside it says why.$(li)Do its bolts up with a '
          f'{I("car_wrench")}.'),
@@ -732,6 +732,31 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
          '$(li)$(l)Stock$(): what it says on the box$(li)$(l)Sport$(): 12% better, for a few gold gears$(li)$(l)Race$(): 25% better '
          'and lighter, for gold and diamond gears$(br2)Mix them as you like.'),
 ], sort=1)
+
+entry('custom', 'own_frame', 'A Frame of Your Own', 'reikocars:frame_table', [
+    text(f'Every frame at the Parts Bench is somebody else\'s idea. At a {I("frame_table")} you draw $(l)your own$(): where the tubes run, how long, wide, low and tall '
+         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint.'),
+    craft('frame_table'),
+    craft('steel_tube', 'chromoly_tube'),
+    image('own_frame_draw', 'White squares are joints. The body\'s there to go by.'),
+    text('$(l)Start$() with one of five sorts, laid out for the body you\'ve picked, or press $(l)Start Clean$().$(li)$(l)Ladder$() and $(l)Perimeter$(): two rails, inside the cabin or round it'
+         '$(li)$(l)Backbone$(): one spine$(li)$(l)Space$(): thin tubes in triangles$(li)$(l)Full Cage$(): the same, over your heads$(br2)Every tube you draw is on both sides of the car.'),
+    text('$(l)The tools:$()$(li)$(l)Move$(): drag a joint or a tube. Drop a joint on another, and they\'re one$(li)$(l)Tube$(): click where it starts, and where it ends$(li)$(l)Thickness$()$(li)$(l)Cut$()'
+         f'$(br2)Drag the paper to turn it, scroll to come closer, and press $(l)1$() to $(l)4$() for the side, top, front and all round. {K("key.sneak")} goes in finer steps.'),
+    text('$(l)Body$() picks a nose, a cabin and a tail, and which end the engine\'s at. $(l)Sizes$() has 13 sliders: a longer hood, a wider track, bigger wheels, windows like slits. The tubes come '
+         'along with the body.$(br2)Can\'t think of anything? Press $(l)Surprise$().'),
+    text('$(l)Test$() says whether it\'ll hold.$(li)$(l)Stiffness$(): a stiff frame corners better$(li)$(l)Strength$(): a weak one keeps less of a crash off you$(li)$(l)Crash guard$(): how much tube there is round you'
+         '$(li)$(l)Lightness$()$(br2)$(l)Twist It$() and $(l)Bump It$() show where it gives: blue tubes have it easy, red ones are about to bend. $(l)Triangles$() don\'t give. Squares do.'),
+    image('own_frame_test', 'Twisted, and shown larger than life.'),
+    text('Axles, engine and seats each need a tube within reach, and tubes can\'t go through people, wheels or the engine. The Test page says what\'s wrong; click a line to see where.$(br2)$(l)Metals:$() '
+         'steel does for most. $(l)Chromoly$() takes twice as much before it bends. $(l)Alloy$() weighs a third, but gives more.'),
+    text('Press $(l)Cut the Tubes$(), and you get the frame, only tacked together. Put it down and weld every joint, as in ' + L('custom/welding', 'Cutting and Welding') + '. Nothing bolts on until they\'re all done. Good welds '
+         'make it stiffer.$(br2)Then it\'s a frame like any other: it takes nearly every part there is.'),
+    image('own_frame_weld', 'Eighteen to go.'),
+    text(f'$(l)Changed your mind?$() Use the bare frame on the table, and it comes apart into tubes again: all of them if it\'s only tacked, three in four once it\'s welded.$(br2)$(l)Copy$() gives you a code for the design, and $(l)Paste$() '
+         'draws up a friend\'s. A ' + L('custom/blueprints', 'Blueprint') + ' of the car has its frame in it too.'),
+    image('own_frame_cars', 'Tall Order, and what\'s under it.'),
+], sort=1, priority=False)
 
 entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
     text(f'The bench\'s parts are fine. Yours can be better. On a {I("lathe")} and a {I("milling_machine")} you cut a part by hand, and '

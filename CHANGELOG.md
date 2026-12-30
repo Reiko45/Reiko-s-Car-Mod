@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.79.0
+
+- **Frames of your own design.** At a **Frame Table**, draw a frame tube by tube, in a view you can turn, with the car standing round it: drag joints and tubes about, add more, cut
+  them out, and make them thin, thick or square. What's drawn on one side is there on the other.
+  - **Any body on it.** Pick one car's nose, another's cabin and a third's tail, put the engine at either end, and pull 13 sliders: hood, nose, cabin, tail, width, height, windows, track,
+    ride height and both sizes of wheel. The panels are made to meet, and nearly every part there is fits.
+  - **Five ways to start:** Ladder, Perimeter, Backbone, Space and Full Cage, each laid out for the body you've picked, with room for a big engine. Or start clean, or press Surprise.
+  - **It's tested as a real one would be.** The table works out how stiff it is, how strong, what it weighs and how well it guards you, and shows it twisting and going over a bump, with every
+    tube in the color of what it carries. It says what's wrong, and where.
+  - **What you draw counts:** a stiff frame corners better, a cage keeps more of a crash off you, and a light one's quicker. A wider or taller car is wider or taller in the world, too.
+  - **Three metals** (steel, chromoly and alloy tube) and 18 finishes, from bare metal to powder coat.
+  - **Weld it yourself.** The tubes come off the table tacked together. Put the frame down and weld every joint with the Welder; good welds make it stiffer.
+  - Chop it, stretch it, halve it and join it to another car like any frame. A bare one can go back on the table and come apart into tubes.
+  - **Codes** to share a design (`RKF1-...`), and blueprints of cars have their frame in them. Six finished cars on frames like that are in the creative menu.
+- Two advancements (Back of a Napkin and Good Bones) and an entry in the Car Manual.
+
 ## 1.78.0
 
 - **Custom tractors and farm machines**, built by hand, part by part, like the custom cars. There are five frames (Garden Tractor, Row-Crop, Utility, Field Tractor and

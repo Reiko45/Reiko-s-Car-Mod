@@ -32,6 +32,9 @@ practiced hand makes better parts than the bench can, and signs them, and at a *
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
 your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up.
 
+Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
+tubes and weld every joint.
+
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
 it's made of, a **sound system** fills the trunk, your own **badge** goes on the grille, and a **wrap** you've drawn pixel by pixel goes over all of it. Inside, sew **upholstery** in your own
@@ -1620,6 +1623,39 @@ Mowers, tillers, balers, spreaders and sprayers are turned by the tractor: they 
 `farming.fieldWork` turns off all work on the land. What a mower cuts, a combine takes and a baler picks up is in block tags (`reikocars:mown`, `tall_crops`, `gives_straw`, `vine_fruit`, `bales`), so a
 data pack can add other mods' crops. What the plow turns up is the loot table `reikocars:gameplay/plowed_up`.
 
+### Frames of your own
+
+The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own.
+
+1. Craft **Steel Tube**, **Chromoly Tube** or **Alloy Tube**, and right-click the table.
+2. **Body:** pick a nose, a cabin and a tail, each off any of a dozen cars, and which end the engine goes. **Sizes** has 13 sliders for how long, wide, low and tall each bit of it is. The panels
+   are made to meet, and the tubes come along.
+3. **Tubes:** start from one of the five sorts below, or from clean paper. Drag joints and tubes, draw new ones, make them thicker, cut them out. Whatever's on one side of the car is on the other.
+4. **Test:** see how stiff and strong it is, what it weighs, and what's wrong with it. Click a line to see where.
+5. **Cut the Tubes.** What you get is only tacked together. Put it down and weld every joint with the [Welder](#cutting-and-welding), a rod for every two; nothing bolts on till they're all done.
+
+| Start | What it is |
+| --- | --- |
+| Ladder | Two rails with rungs between them, as under a truck. Easy to weld, and nothing round you |
+| Perimeter | Rails round the outside of the cabin, so it can sit low between them |
+| Backbone | One thick spine down the middle, forked round the engine |
+| Space | Thin tubes in triangles. Stiffer for what it weighs, and a lot of joints |
+| Full Cage | The same with hoops over everyone's heads |
+
+- **The mouse and keys:** drag the paper to turn the view (or push it along, from the side, top and front), scroll to come closer, and press 1 to 4 for the side, top, front and all round. Shift moves
+  things in finer steps, Delete takes out what's picked, and Ctrl+Z and Ctrl+Y undo and redo.
+- **What it needs:** axles, springs, engine and seats each want a tube within half a block or so, the diamonds on the drawing. Tubes can't go through people, wheels or the engine, and all of it has to be in one piece.
+  A bigger engine than an ordinary one might not go between your tubes; the panel says so when you try it.
+- **It's worked out as a real frame would be:** each tube's a beam, welded at both ends. **Twist It** puts one wheel on a curb and another in a dip, and **Bump It** loads it up and drops it. Blue tubes have it easy; red ones are
+  about to bend. Triangles hold their shape, and squares don't.
+- **What it does for the car:** a stiff frame corners up to a tenth better, and a floppy one worse. A frame with tubes round you keeps up to 30% of a crash off; one a bump would bend lets more through.
+  Everything weighs what it weighs. Poor welds make it softer, so go over them again.
+- **The metals:** steel does for most. Chromoly is as stiff, and takes twice as much before it bends. Alloy weighs a third, and gives three times as easily.
+- **The finish:** bare metal with the welds showing, the car's own paint, or powder coat in any of 16 colors.
+- **Codes:** Copy puts a design on the clipboard (`RKF1-...`), and Paste draws up somebody else's, or the frame out of a [blueprint](#blueprints)'s code. A Blueprint used on the table does the same.
+- **Second thoughts:** use a bare frame on the table to take it apart. All its tubes come back if it's only tacked, and three in four once it's welded.
+- **Like any other frame** otherwise: chop it, stretch it, halve it, sell it. Its shape is its own in the world too: a wide one doesn't fit through a narrow gate.
+
 ### Cutting and welding
 
 A custom car's shape isn't fixed. With an **Angle Grinder** and a **Welder** you can chop its roof lower, make it longer, or weld the
@@ -3139,7 +3175,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 202 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 204 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3267,6 +3303,8 @@ before it (or the one before that) is done.
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
 | From a Flat Sheet | Shape a panel at a Sheet Metal Bench and put your name on it | Some Assembly Required |
 | One of One (goal) | Have a custom car with both a hood and fenders shaped by hand | From a Flat Sheet |
+| Back of a Napkin | Draw a frame of your own at a Frame Table and cut the tubes for it | Some Assembly Required |
+| Good Bones (goal) | Weld every joint of a frame of your own; 25 experience | Back of a Napkin |
 | Hot Metal | Cast a rim of your own at a Wheel Foundry | Some Assembly Required |
 | New Tire Smell | Cure a tire of your own in a Tire Press | Some Assembly Required |
 | Leave Your Mark (goal) | Make a tire with a tread you drew yourself | New Tire Smell |
@@ -3408,6 +3446,10 @@ optional `min`, so a datapack can add its own.
 | Sanding Block | any planks, paper, any sand, one above another |
 | Touch-Up Paint | any dye, two iron nuggets and a glass bottle, in any order |
 | Sheet Metal Bench | iron ingot, anvil, iron gear on top, iron blocks across the middle, an iron ingot at each end below |
+| Frame Table | paper between two Steel Tubes on top, iron blocks across the middle, a Steel Tube at each end below |
+| Steel Tube ×4 | three iron ingots, one above another |
+| Chromoly Tube ×6 | six Steel Tubes in two rows, with coal between two redstone dust across the middle |
+| Alloy Tube ×6 | six Steel Tubes in two rows, with nether quartz in the middle |
 | Steel Sheet ×2 | three iron ingots in a row |
 | Copper Sheet ×2 | three copper ingots in a row |
 | Alloy Sheet ×2 | iron ingot, nether quartz, iron ingot in a row |
@@ -3841,7 +3883,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3892,6 +3934,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=sheets     # hoods and fenders shaped by hand, on different frames (sheets:shapes on its own; or sheets:close, bench)
+./gradlew runClient -Pshowcase=frames     # the Frame Table and its screen, welding a joint, six frames bare and as finished cars (or one of frames:table, screens, weld, bare, cars, hero)
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -4090,6 +4133,7 @@ src/main/java/com/reiko/cars/
 ├── crash/                what a crash does besides the dents: where a car touched what it hit (Contact, Hit), cracks and how they run (Crack), both cars in it (Crashes), seat belts (Belt), airbags (Airbags), and what happens to the people inside (Occupants). client/crash draws the belts and the bags
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
+├── chassis/              frames of players' own: what's drawn (FrameDesign), changing it (Drafting), ways to start (FrameTemplate), what has to be held up (Mount), how strong it is (FrameTest), its tubes' shapes (FrameShape), and the Frame Table. The body over one is custom/Shell; client/chassis has the screen
 ├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
@@ -4167,6 +4211,7 @@ tools/bodyshop/           draws the body shop's tools and makes their sounds (as
 tools/service/            draws the scan tool, the socket wrench and the parts that go in, and writes their models (assets.py), and measures where everything is on each engine (spots.py: run it again after changing an engine's model); their sounds are tools/sounds/service.py
 tools/damage/             draws the Car Window and Car Light items and writes their models and recipes (assets.py)
 tools/crash/              draws the airbags, the belts and the Airbag Charge (assets.py); their sounds are tools/sounds/crash.py
+tools/chassis/            draws the tubes and writes the Frame Table's files and words (assets.py)
 tools/sheet/              draws the sheets and writes the Sheet Metal Bench's files (assets.py); how a panel lies on each frame is tools/models/custom_sheet.py, which writes data/reikocars/custom/sheets.json
 tools/paver/              draws the diagonal road markings and the paver's line pieces (edge lines, turns and shallow bends), writes their models and block states, and the road paver's item models, part recipes and fill tags (assets.py)
 tools/machines/           draws the Crawler Track and writes the construction machines' item models, recipes, names and block tags (assets.py)

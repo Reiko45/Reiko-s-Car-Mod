@@ -657,11 +657,11 @@ public final class Shell {
     }
 
     /** How wide a car on it is, and how tall, in blocks: as much more than its cabin's own sort as the body is. */
-    float across() {
+    public float across() {
         return cabin.type.width * width / cabin.width + Math.max(0.0F, Math.max(frontTrack - width, rearTrack - width) - Math.max(cabin.track - cabin.width, 0.0F)) / 8.0F;
     }
 
-    float tall() {
+    public float tall() {
         return cabin.type.height + (roof - cabin.roof + Math.max(0.0F, lift - cabin.lift)) / 16.0F;
     }
 

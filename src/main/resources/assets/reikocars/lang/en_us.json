@@ -9259,5 +9259,9 @@
   "gui.reikocars.frame_table.load": "Bump It",
   "gui.reikocars.frame_table.load.hint": "Loaded up and over a big bump: which tubes carry it, and how it bends, shown larger than it is",
   "gui.reikocars.frame_table.stop": "Stop",
-  "custom.reikocars.weld.tacked": "Only tacked"
+  "custom.reikocars.weld.tacked": "Only tacked",
+  "advancements.reikocars.back_of_a_napkin.title": "Back of a Napkin",
+  "advancements.reikocars.back_of_a_napkin.description": "Draw a frame of your own at a Frame Table and cut the tubes for it",
+  "advancements.reikocars.good_bones.title": "Good Bones",
+  "advancements.reikocars.good_bones.description": "Weld every joint of a frame of your own"
 }

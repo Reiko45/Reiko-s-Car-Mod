@@ -85,7 +85,7 @@ public final class FrameTableBlockEntity extends BlockEntity {
     }
 
     /** Goes on from what's on {@code held}, {@code found}. A frame's taken apart for that: a tacked one's as good as new tubes, but not all of a welded one is. */
-    void takeUp(ServerPlayer player, ItemStack held, FrameDesign found) {
+    public void takeUp(ServerPlayer player, ItemStack held, FrameDesign found) {
         if (isBareFrame(held)) {
             Metalwork work = CustomCarItem.build(held).work();
             int all = FrameKind.of(found).test().tubing;

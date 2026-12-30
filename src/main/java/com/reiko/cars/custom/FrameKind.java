@@ -754,6 +754,9 @@ public final class FrameKind {
                     : combine != (type == CarType.COMBINE_FRAME) ? Component.translatable(combine ? "custom.reikocars.combines_only" : "custom.reikocars.tractors_only", part.displayName())
                     : part.stat("tricky") > 0.0F && type != CarType.ROW_CROP_FRAME ? Component.translatable("custom.reikocars.row_crops_only", part.displayName()) : null;
         }
+        if (shell != null && part.kind() == PartSlot.REAR_BODY.kind && shell.tail.unfit(part) != null) {
+            return shell.tail.unfit(part); // (however long it's been made, it's still a tail like that)
+        }
         if ((part.stat("rig") > 0.0F || part.stat("saddle") > 0.0F) && !rearType.isRigFrame()) {
             return Component.translatable("custom.reikocars.rigs_only", part.displayName());
         }

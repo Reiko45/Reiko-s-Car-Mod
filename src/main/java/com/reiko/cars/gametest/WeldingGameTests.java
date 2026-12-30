@@ -77,14 +77,14 @@ public final class WeldingGameTests {
         return new Metalwork(new Form(chop, chop, stretch, half, rear), 0L, 0L);
     }
 
-    private static CustomCar car(GameTestHelper helper, CarType type, Build build, double x, double z) {
+    static CustomCar car(GameTestHelper helper, CarType type, Build build, double x, double z) {
         CustomCar car = (CustomCar) CarGameTests.vehicle(helper, type, x, z);
         car.setBuild(build);
         return car;
     }
 
     /** {@code metalwork} with all of {@code seam} that {@code build} has on it made {@code state}. */
-    private static Build all(CarType type, Build build, Seam seam, int state) {
+    static Build all(CarType type, Build build, Seam seam, int state) {
         FrameKind frame = FrameKind.of(type).shaped(build.work());
         return build.withWork(build.work().with(seam, Seams.indexes(frame, build, seam), state));
     }
@@ -548,13 +548,13 @@ public final class WeldingGameTests {
 
     // ---- someone with a tool ----
 
-    private static void stand(ServerPlayer player, Vec3 eye, Vec3 at) {
+    static void stand(ServerPlayer player, Vec3 eye, Vec3 at) {
         player.moveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, 0.0F, 0.0F);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, at);
     }
 
     /** Has {@code player} look at a bit of a seam from {@code away} blocks off, on its side of the car. */
-    private static void aim(ServerPlayer player, CustomCar car, Seam seam, int index, double away) {
+    static void aim(ServerPlayer player, CustomCar car, Seam seam, int index, double away) {
         for (Seams.Cell cell : Seams.of(car.layout(), seam)) {
             if (cell.index() == index) {
                 Seams.Bit bit = cell.bits().getFirst();
@@ -567,20 +567,20 @@ public final class WeldingGameTests {
         throw new IllegalStateException("there's no " + seam + " " + index);
     }
 
-    private static String job(ServerPlayer player) {
+    static String job(ServerPlayer player) {
         Torch.Job job = Torch.job(player, player.getMainHandItem());
         return job == null ? " (nothing to do)" : " (" + job.does() + ", " + (job.no() == null ? "fine" : job.no().getString()) + ")";
     }
 
     /** One press of the use key; whether that did something at once. */
-    private static boolean use(ServerPlayer player, ItemStack tool) {
+    static boolean use(ServerPlayer player, ItemStack tool) {
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         player.getCooldowns().removeCooldown(tool.getItem());
         return tool.use(player.level(), player, InteractionHand.MAIN_HAND).getResult().consumesAction() && !player.isUsingItem();
     }
 
     /** Holds the use key until {@code done}, or for {@code ticks}; whether it did get done, or was only meant to be held. */
-    private static boolean hold(ServerPlayer player, ItemStack tool, int ticks, BooleanSupplier done) {
+    static boolean hold(ServerPlayer player, ItemStack tool, int ticks, BooleanSupplier done) {
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         player.stopUsingItem();
         tool.use(player.level(), player, InteractionHand.MAIN_HAND);
@@ -595,7 +595,7 @@ public final class WeldingGameTests {
     }
 
     /** Welds the way someone does who watches the heat: the key's let go whenever it gets too hot. */
-    private static boolean weld(ServerPlayer player, ItemStack tool, BooleanSupplier done) {
+    static boolean weld(ServerPlayer player, ItemStack tool, BooleanSupplier done) {
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         for (int i = 0; i < 200 && !done.getAsBoolean(); i++) {
             if (!player.isUsingItem()) {

@@ -2,6 +2,8 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.CarItem;
+import com.reiko.cars.chassis.FrameDesign;
+import com.reiko.cars.chassis.FrameTableBlockEntity;
 import com.reiko.cars.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,6 +13,7 @@ import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
@@ -24,9 +27,14 @@ public record ShoppingList(List<Line> lines) {
      * So many of one part.
      *
      * @param part  the part, or null for the frame
+     * @param design what the frame's to be like, if it's one of somebody's own
      * @param grade the least it's to be made to: a better one will do
      */
-    public record Line(@Nullable CustomPart part, CarType frame, Grade grade, int needed, int fitted, int carried) {
+    public record Line(@Nullable CustomPart part, CarType frame, @Nullable FrameDesign design, Grade grade, int needed, int fitted, int carried) {
+        Line(CustomPart part, CarType frame, Grade grade, int needed, int fitted, int carried) {
+            this(part, frame, null, grade, needed, fitted, carried);
+        }
+
         /** How many are neither on the car nor in the player's pockets. */
         public int missing() {
             return Math.max(0, needed - fitted - carried);
@@ -37,15 +45,18 @@ public record ShoppingList(List<Line> lines) {
         }
 
         public ItemStack stack() {
-            return part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
+            return design != null ? FrameTableBlockEntity.frame(design, false) : part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
         }
 
         public Component name() {
             return stack().getHoverName();
         }
 
-        /** Which of {@code recipes} makes it, or -1 if a data pack's taken that away. */
+        /** Which of {@code recipes} makes it, or -1 if a data pack's taken that away or it's made on a Frame Table. */
         public int recipeIndex(List<RecipeHolder<PartRecipe>> recipes) {
+            if (design != null) {
+                return -1;
+            }
             for (int i = 0; i < recipes.size(); i++) {
                 ItemStack made = recipes.get(i).value().result(Grade.STOCK);
                 if (part == null ? made.is(ModItems.car(frame)) : CustomPartItem.of(made) == part) {
@@ -63,14 +74,14 @@ public record ShoppingList(List<Line> lines) {
      * @param carried what the player has on them
      */
     public static ShoppingList of(Blueprint blueprint, @Nullable CustomCar on, List<ItemStack> carried) {
-        boolean started = on != null && on.carType() == blueprint.frame();
+        boolean started = on != null && isFor(blueprint, on);
         List<Line> lines = new ArrayList<>();
-        lines.add(new Line(null, blueprint.frame(), Grade.STOCK, 1, started ? 1 : 0, started ? 0
-                : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == blueprint.frame()).count()));
-        CarType rear = blueprint.build().work().form().rear();
+        Metalwork.Form form = blueprint.build().work().form();
+        lines.add(frame(blueprint.frame(), form.design(), started, carried));
+        CarType rear = form.rear();
         if (rear != null) { // it's half of another one
-            lines.add(new Line(null, rear, Grade.STOCK, 1, started && on.frame().rearType == rear ? 1 : 0, started && on.frame().rearType == rear ? 0
-                    : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == rear).count()));
+            Metalwork.Form is = started ? on.build().work().form() : null;
+            lines.add(frame(rear, form.rearDesign(), started && is.rear() == rear && isSame(is.rearDesign(), form.rearDesign()), carried));
         }
         // How many of each, and how many of those are on it.
         for (PartSlot slot : blueprint.build().slots()) {
@@ -104,6 +115,21 @@ public record ShoppingList(List<Line> lines) {
         return new ShoppingList(List.copyOf(lines));
     }
 
+    private static Line frame(CarType type, @Nullable FrameDesign design, boolean there, List<ItemStack> carried) {
+        return new Line(null, type, design, Grade.STOCK, 1, there ? 1 : 0, there ? 0
+                : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == type && isSame(CustomCarItem.build(stack).work().form().design(), design)).count());
+    }
+
+    /** Whether two frames are cut the same, whatever they're called. */
+    private static boolean isSame(@Nullable FrameDesign a, @Nullable FrameDesign b) {
+        return a == null || b == null ? a == b : a.named("").equals(b.named(""));
+    }
+
+    /** Whether {@code car} stands on the frame that {@code blueprint}'s for. */
+    public static boolean isFor(Blueprint blueprint, CustomCar car) {
+        return car.carType() == blueprint.frame() && isSame(car.build().work().form().design(), blueprint.build().work().form().design());
+    }
+
     /** One more of {@code wanted}, which {@code there} will do for if it's as good. */
     private static void add(List<Line> lines, CarType frame, @Nullable Fitted there, Fitted wanted) {
         int fitted = satisfies(there, wanted) ? 1 : 0;
@@ -131,7 +157,7 @@ public record ShoppingList(List<Line> lines) {
     @Nullable
     public static CustomCar carFor(Blueprint blueprint, Player player) {
         return player.level().getEntitiesOfClass(CustomCar.class, player.getBoundingBox().inflate(NEARBY),
-                car -> car.carType() == blueprint.frame() && car.canManage(player)).stream()
+                car -> isFor(blueprint, car) && car.canManage(player)).stream()
                 .max(Comparator.comparingInt(car -> of(blueprint, car, List.of()).fitted())).orElse(null);
     }
 
@@ -161,6 +187,10 @@ public record ShoppingList(List<Line> lines) {
     public List<SizedIngredient> materials(List<RecipeHolder<PartRecipe>> recipes) {
         List<SizedIngredient> out = new ArrayList<>();
         for (Line line : lines) {
+            if (line.design != null && line.missing() > 0) { // (cut out of tube on a Frame Table)
+                out.add(new SizedIngredient(Ingredient.of(FrameTableBlockEntity.tube(line.design.metal)), FrameKind.of(line.design).test().tubing));
+                continue;
+            }
             int index = line.missing() == 0 ? -1 : line.recipeIndex(recipes);
             if (index < 0) {
                 continue;

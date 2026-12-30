@@ -226,6 +226,10 @@ CROPS = {
     'machine_size': ('shop_lathe_skirts', 300, 118, 740, 345),
     'machine_line': ('shop_mill_reliefs', 120, 122, 500, 342),
     'machine_signed': ('shop_07_part', 330, 243, 812, 480),
+    'own_frame_draw': ('frames_03_tubes_3d', 70, 72, 570, 388),  # -Pshowcase=frames:screens,weld,hero -PwindowSize=854x480
+    'own_frame_test': ('frames_03_twist', 70, 72, 570, 388),
+    'own_frame_weld': ('frames_08_welded', 200, 110, 640, 370),
+    'own_frame_cars': ('frames_12_tall_order', 180, 92, 690, 402),
     'own_rim': ('wheels_foundry_3mesh', 95, 48, 375, 292),  # -Pshowcase=wheels:foundry,press,mount,balance,cars -PwindowSize=854x480
     'pour_rim': ('wheels_foundry_5pouring', 115, 52, 450, 352),
     'own_tire': ('wheels_press_3paws', 98, 50, 492, 345),

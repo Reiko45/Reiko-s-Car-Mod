@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:frame_table"
+    },
+    "title": {
+      "translate": "advancements.reikocars.back_of_a_napkin.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.back_of_a_napkin.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "frame_drawn": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "frame_drawn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "frame_drawn"
+    ]
+  ]
+}

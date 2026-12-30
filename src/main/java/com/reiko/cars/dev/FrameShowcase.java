@@ -33,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Frames of people's own: ./gradlew runClient -Pshowcase=frames (or frames:table, screens, weld, bare, cars). */
+/** Frames of people's own: ./gradlew runClient -Pshowcase=frames (or frames:table, screens, weld, bare, cars, hero). */
 final class FrameShowcase {
     private static final BlockPos TABLE = new BlockPos(0, -60, 0);
     private static final List<CustomCar> CARS = new ArrayList<>();
@@ -63,6 +63,7 @@ final class FrameShowcase {
                 case "screens" -> screens(t);
                 case "weld" -> weld(t);
                 case "bare" -> row(t, "bare", true);
+                case "hero" -> hero(t);
                 default -> row(t, "car", false);
             };
         }
@@ -219,6 +220,28 @@ final class FrameShowcase {
             at(t + 10, mc -> aim(mc, x, -59.3, 0.0, 2.6, 1.5, 3.6));
             at(t + 19, mc -> shot(mc, "frames_11_" + name + "_" + id + "_2"));
             t += 20;
+        }
+        return t;
+    }
+
+    /** Each example with its frame beside it, close by. */
+    private static int hero(int t) {
+        List<Examples.Wild> own = Examples.own();
+        for (int i = 0; i < own.size(); i++) {
+            Examples.Wild one = own.get(i);
+            at(t, mc -> server(mc, player -> {
+                clear();
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.serverLevel().removeBlock(TABLE, false);
+                for (int half = 0; half < 2; half++) {
+                    CustomCar car = custom(player.serverLevel(), one.type(), half == 0 ? Build.EMPTY.withWork(one.build().work()) : one.build(), half == 0 ? -1.9 : 1.9, half == 0 ? -0.6 : 0.6, 180.0F);
+                    car.setColor(one.color());
+                    CARS.add(car);
+                }
+            }));
+            at(t + 1, mc -> aim(mc, 0.0, -59.35, 0.0, -1.2, 2.2, -5.4));
+            at(t + 22, mc -> shot(mc, "frames_12_" + one.id()));
+            t += 24;
         }
         return t;
     }

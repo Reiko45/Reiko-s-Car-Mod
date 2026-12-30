@@ -1,0 +1,81 @@
+{
+  "name": "A Frame of Your Own",
+  "icon": "reikocars:frame_table",
+  "category": "reikocars:custom",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every frame at the Parts Bench is somebody else's idea. At a $(item)Frame Table$() you draw $(l)your own$(): where the tubes run, how long, wide, low and tall the car is, and whose nose, doors and tail it has. The body's panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:frame_table"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:steel_tube",
+      "recipe2": "reikocars:chromoly_tube"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_frame_draw.png"
+      ],
+      "border": true,
+      "text": "White squares are joints. The body's there to go by."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Start$() with one of five sorts, laid out for the body you've picked, or press $(l)Start Clean$().$(li)$(l)Ladder$() and $(l)Perimeter$(): two rails, inside the cabin or round it$(li)$(l)Backbone$(): one spine$(li)$(l)Space$(): thin tubes in triangles$(li)$(l)Full Cage$(): the same, over your heads$(br2)Every tube you draw is on both sides of the car."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The tools:$()$(li)$(l)Move$(): drag a joint or a tube. Drop a joint on another, and they're one$(li)$(l)Tube$(): click where it starts, and where it ends$(li)$(l)Thickness$()$(li)$(l)Cut$()$(br2)Drag the paper to turn it, scroll to come closer, and press $(l)1$() to $(l)4$() for the side, top, front and all round. $(k:key.sneak) goes in finer steps."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Body$() picks a nose, a cabin and a tail, and which end the engine's at. $(l)Sizes$() has 13 sliders: a longer hood, a wider track, bigger wheels, windows like slits. The tubes come along with the body.$(br2)Can't think of anything? Press $(l)Surprise$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Test$() says whether it'll hold.$(li)$(l)Stiffness$(): a stiff frame corners better$(li)$(l)Strength$(): a weak one keeps less of a crash off you$(li)$(l)Crash guard$(): how much tube there is round you$(li)$(l)Lightness$()$(br2)$(l)Twist It$() and $(l)Bump It$() show where it gives: blue tubes have it easy, red ones are about to bend. $(l)Triangles$() don't give. Squares do."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_frame_test.png"
+      ],
+      "border": true,
+      "text": "Twisted, and shown larger than life."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Axles, engine and seats each need a tube within reach, and tubes can't go through people, wheels or the engine. The Test page says what's wrong; click a line to see where.$(br2)$(l)Metals:$() steel does for most. $(l)Chromoly$() takes twice as much before it bends. $(l)Alloy$() weighs a third, but gives more."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Press $(l)Cut the Tubes$(), and you get the frame, only tacked together. Put it down and weld every joint, as in $(l:custom/welding)Cutting and Welding$(/l). Nothing bolts on until they're all done. Good welds make it stiffer.$(br2)Then it's a frame like any other: it takes nearly every part there is."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_frame_weld.png"
+      ],
+      "border": true,
+      "text": "Eighteen to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Changed your mind?$() Use the bare frame on the table, and it comes apart into tubes again: all of them if it's only tacked, three in four once it's welded.$(br2)$(l)Copy$() gives you a code for the design, and $(l)Paste$() draws up a friend's. A $(l:custom/blueprints)Blueprint$(/l) of the car has its frame in it too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_frame_cars.png"
+      ],
+      "border": true,
+      "text": "Tall Order, and what's under it."
+    }
+  ]
+}

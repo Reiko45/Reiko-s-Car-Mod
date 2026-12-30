@@ -62,7 +62,7 @@ public enum FrameTemplate {
         }
         Draft draft = new Draft(FrameKind.of(empty));
         switch (this) {
-            case LADDER -> draft.rails(5.4F, Gauge.BOX, Gauge.HEAVY);
+            case LADDER -> draft.rails(5.8F, Gauge.BOX, Gauge.HEAVY);
             case PERIMETER -> draft.rails(draft.side(), Gauge.BOX, Gauge.HEAVY);
             case BACKBONE -> draft.backbone();
             case SPACE -> draft.space(false);
@@ -135,6 +135,9 @@ public enum FrameTemplate {
         private final float start;
         private final float end;
         private final float inside;
+        /** How far out its rails run at the front axle and at the back one: wide of an engine, if that's where that goes. */
+        private final float forward;
+        private final float aft;
         private final boolean stretched;
         /** Knows what's in the way. */
         private final FrameTest room;
@@ -155,6 +158,8 @@ public enum FrameTemplate {
             this.room = FrameTest.of(kind);
             this.stretched = kind.rearAxle - kind.frontAxle > 44.0F;
             this.inside = Math.min(Math.min(kind.track, kind.rearTrack) - 2.5F, kind.width - 4.0F);
+            this.forward = kind.rearEngine ? 4.6F : Math.min(6.1F, kind.track - 2.7F);
+            this.aft = kind.rearEngine ? Math.min(6.1F, kind.rearTrack - 2.7F) : 4.6F;
             kind.seats.stream().map(hips -> hips[2] + 3.0F).distinct().filter(z -> z < kind.bulkhead - 4.0F).sorted().forEach(rows::add);
         }
 
@@ -216,21 +221,21 @@ public enum FrameTemplate {
             }
         }
 
-        /** Where a rung under the front of an engine goes, or -1000 if there's no room for one there. */
+        /** Where a rung just ahead of the longest engine goes, or -1000 if there's no room for one there. */
         private float under() {
-            float z = kind.places("engine").getFirst().z() - 4.2F;
+            float z = kind.places("engine").getFirst().z() - 7.6F;
             return z > ahead + 3.0F && z < kind.cowl ? z : -1000.0F;
         }
 
         void rails(float x, Gauge rail, Gauge rung) {
-            int a = at(4.8F, up, ahead);
-            int f = at(4.6F, up + 0.4F, kind.frontAxle);
-            int c = at(Math.min(x, 5.6F), low, Math.max(kind.cowl - 1.0F, start - 1.5F));
-            int c2 = x > 6.0F ? at(x, low, start + 2.4F) : c;
-            int b = at(Math.min(x, 5.6F), low, Math.min(kind.bulkhead + 0.5F, end + 1.5F));
-            int b2 = x > 6.0F ? at(x, low, end - 2.4F) : b;
-            int r = at(4.6F, up + 0.6F, kind.rearAxle);
-            int t = at(4.8F, up + 0.4F, behind);
+            int a = at(Math.max(4.8F, forward - 0.6F), up, ahead);
+            int f = at(forward, up + 0.4F, kind.frontAxle);
+            int c = at(Math.min(inside, Math.min(x, 6.0F)), low, Math.max(kind.cowl - 1.0F, start - 1.5F));
+            int c2 = x > 6.0F ? at(x, low, start + 3.4F) : c;
+            int b = at(Math.min(inside, Math.min(x, 6.0F)), low, Math.min(kind.bulkhead + 0.5F, end + 1.5F));
+            int b2 = x > 6.0F ? at(x, low, end - 3.4F) : b;
+            int r = at(aft, up + 0.6F, kind.rearAxle);
+            int t = at(Math.max(4.8F, aft - 0.6F), up + 0.4F, behind);
             List<Integer> all = new ArrayList<>(List.of(a, f, c, c2));
             for (float z : rows) {
                 int m = at(x, low, z);
@@ -250,7 +255,7 @@ public enum FrameTemplate {
             if (under() > -999.0F) {
                 float k = (under() - ahead) / Math.max(1.0F, kind.frontAxle - ahead);
                 if (k < 0.85F) { // (on the rail itself: it's cut there)
-                    int u = at(4.7F, up + 0.2F, under());
+                    int u = at((Math.max(4.8F, forward - 0.6F) + forward) / 2.0F, up + 0.2F, under());
                     tubes.removeIf(tube -> tube.a() == Math.min(a, f) && tube.b() == Math.max(a, f) && !tube.across());
                     run(rail, a, u, f);
                     rung(rung, u);
@@ -271,13 +276,13 @@ public enum FrameTemplate {
         }
 
         void backbone() {
-            int a = at(4.8F, up, ahead);
-            int f = at(4.6F, up + 0.4F, kind.frontAxle);
+            int a = at(Math.max(4.8F, forward - 0.6F), up, ahead);
+            int f = at(forward, up + 0.4F, kind.frontAxle);
             int c = at(0.0F, low, start + 1.0F);
             int b = at(0.0F, low, end - 0.6F);
-            int r = at(4.6F, up + 0.6F, kind.rearAxle);
-            int t = at(4.8F, up + 0.4F, behind);
-            int g = at(4.6F, low + 0.6F, kind.cowl - 1.5F);
+            int r = at(aft, up + 0.6F, kind.rearAxle);
+            int t = at(Math.max(4.8F, aft - 0.6F), up + 0.4F, behind);
+            int g = at(forward - 0.2F, low + 0.6F, kind.cowl - 1.5F);
             run(Gauge.BOX, a, f, g, c);
             List<Integer> spine = new ArrayList<>(List.of(c));
             float x = kind.width - 3.0F;
@@ -291,7 +296,7 @@ public enum FrameTemplate {
             spine.add(b);
             run(Gauge.BOX, spine.stream().mapToInt(i -> i).toArray());
             if (kind.rearEngine) { // (forked round it, as at the front)
-                run(Gauge.BOX, b, at(4.6F, low + 0.6F, kind.bulkhead + 1.5F), r);
+                run(Gauge.BOX, b, at(aft - 0.2F, low + 0.6F, kind.bulkhead + 1.5F), r);
             } else {
                 run(Gauge.BOX, b, r);
             }
@@ -329,10 +334,10 @@ public enum FrameTemplate {
             float x = side();
             float shoulder = Math.max(kind.belt - 2.0F, kind.radius + Math.max(kind.frontWheel, kind.rearWheel) * 0.9F + 0.7F);
             // Low, from end to end.
-            int a = at(4.8F, up, ahead);
-            int f = at(4.6F, up + 0.4F, kind.frontAxle);
-            int n = at(Math.min(inside, 5.6F), low, Math.max(kind.cowl - 1.0F, start - 1.5F));
-            int o = at(Math.min(inside, 5.6F), low, Math.min(kind.bulkhead + 0.5F, end + 1.5F));
+            int a = at(Math.max(4.8F, forward - 0.6F), up, ahead);
+            int f = at(forward, up + 0.4F, kind.frontAxle);
+            int n = at(Math.min(inside, 6.0F), low, Math.max(kind.cowl - 1.0F, start - 1.5F));
+            int o = at(Math.min(inside, 6.0F), low, Math.min(kind.bulkhead + 0.5F, end + 1.5F));
             // (Clear of the first row's backs and of the last's, and in beside a wheel if that's where that is.)
             float firstRow = kind.seats.stream().map(hips -> hips[2]).min(Float::compare).orElse(kind.cowl + 14.0F);
             float lastRow = kind.seats.stream().map(hips -> hips[2]).max(Float::compare).orElse(kind.bulkhead - 6.0F);
@@ -342,8 +347,8 @@ public enum FrameTemplate {
             float bx = bz > end + 0.9F ? inside : x;
             int c = at(cx, low, cz);
             int b = at(bx, low, bz);
-            int r = at(4.6F, up + 0.6F, kind.rearAxle);
-            int t = at(4.8F, up + 0.4F, behind);
+            int r = at(aft, up + 0.6F, kind.rearAxle);
+            int t = at(Math.max(4.8F, aft - 0.6F), up + 0.4F, behind);
             // High: over the springs, and along the doors' tops.
             int a2 = at(5.0F, Math.max(up + 2.0F, kind.hoodAt(ahead) - 1.6F), ahead);
             int s = at(front.x(), front.y(), kind.frontAxle);
