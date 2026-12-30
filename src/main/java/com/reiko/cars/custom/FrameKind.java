@@ -47,6 +47,11 @@ public final class FrameKind {
         PartMesh fitting(PartMesh mesh) {
             return bend == null ? mesh : bend.of(mesh);
         }
+
+        /** Where a point of a panel is once that's been made to fit here, going by where it was on the panel as it's made. */
+        public float[] fitting(float x, float y, float z) {
+            return bend == null ? new float[] {x, y, z} : bend.point(x, y, z);
+        }
     }
 
     /** An engine's size, for what bolts to it: how high its top is, how far out its sides and ends are, and how high its ports. */

@@ -36,8 +36,9 @@ public final class CustomParts {
             object.getAsJsonArray("value").forEach(value -> values.add(value.getAsFloat()));
             CustomPart part = new CustomPart(all.size(), object.get("id").getAsString(), PartKind.byId(object.get("kind").getAsString()),
                     object.get("mass").getAsFloat(), List.copyOf(values), Map.copyOf(stats), object.has("cover") ? cover(object.getAsJsonArray("cover")) : null);
-            if (part.isHandmade()) { // (one's always some design or other)
-                part = (part.is(com.reiko.cars.wheels.WheelDesign.RIM) ? com.reiko.cars.wheels.RimDesign.PLAIN : com.reiko.cars.wheels.TireDesign.PLAIN).on(part);
+            PartDesign plain = PartDesign.plain(part.id());
+            if (plain != null) { // (one's always some design or other)
+                part = plain.on(part);
             }
             all.add(part);
             BY_ID.put(part.id(), part);

@@ -64,7 +64,10 @@ final class CustomCarModel extends CarModel {
     private static final int ROOM = HOME + 1;
     /** A lighted whip, waving over the dunes on a buggy or the like. */
     private static final int WHIP = ROOM + 1;
-    private static final int PASSES = WHIP + 1;
+    /** The little lamps in lights of somebody's own, each as bright as it is just then; and the glass in front of those. */
+    private static final int LAMPS = WHIP + 1;
+    private static final int LENS = LAMPS + 1;
+    private static final int PASSES = LENS + 1;
     /** Always drawn; only close to; and only closer still. */
     private static final int ALWAYS = 0;
     private static final int DETAIL = 1;
@@ -127,6 +130,8 @@ final class CustomCarModel extends CarModel {
     private final float[] wheelUp = new float[4];
 
     private boolean litUp;
+    /** Whether there are lights of somebody's own on it. */
+    private boolean ownLamps;
     private boolean whip;
     private boolean flashes;
     /** What {@link Flashers} are on it; while it's being put together, each of their faces. */
@@ -205,6 +210,8 @@ final class CustomCarModel extends CarModel {
         /** For what's between the body and the wheels: how far each corner goes with the body, 0 to 1, and the wheel it otherwise goes with. */
         float[] held;
         byte[] near;
+        /** What each of a lamp's faces is lit by: see {@link PartMesh#tag}. */
+        int[] tags;
         int count;
 
         void add(float[] corners, int slot) {
@@ -228,6 +235,13 @@ final class CustomCarModel extends CarModel {
             }
             System.arraycopy(corners, 0, held, (count - 1) * 4, 4);
             near[count - 1] = (byte) wheel;
+        }
+
+        void tag(int tag) {
+            if (tags == null || tags.length < count) {
+                tags = tags == null ? new int[paint.length] : Arrays.copyOf(tags, paint.length);
+            }
+            tags[count - 1] = tag;
         }
 
         void trim() {
@@ -411,7 +425,7 @@ final class CustomCarModel extends CarModel {
                             sheet.v(mesh.uvs[i * 8 + c * 2 + 1]), piece.normalX(i), piece.normalY(i), piece.normalZ(i), piece.wheel >= 0 || mover != null);
                 }
                 int as = plate ? PartMesh.BODY : coat == CustomLook.Finish.RUST ? PartMesh.TRIM : bone == PartMesh.GLOW && piece.slot != PartSlot.UNDERGLOW ? flashes(piece) ? BEACON : piece.slot == PartSlot.SPOILER ? WHIP : SOUND
-                        : bone == PartMesh.MOVE_PAINT ? PartMesh.BODY : bone == PartMesh.MOVE ? PartMesh.TRIM : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
+                        : bone == PartMesh.MOVE_PAINT ? PartMesh.BODY : bone == PartMesh.MOVE ? PartMesh.TRIM : bone == PartMesh.LAMP ? LAMPS : bone == PartMesh.LENS ? LENS : bone == PartMesh.LIGHTS ? lamp(piece, i) : bone == PartMesh.TRIM && (leaf == null ? isIndoors(piece, i) : mesh.isIndoors(i)) ? ROOM : bone;
                 if (mover != null) {
                     (plate || coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
@@ -419,6 +433,10 @@ final class CustomCarModel extends CarModel {
                 } else {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
+                    if (as == LAMPS) {
+                        faces.tag(mesh.tag(i));
+                        ownLamps = true;
+                    }
                     litUp |= as == SOUND;
                     whip |= as == WHIP;
                     flashes |= as == FLASH || as == FLASH + 1;
@@ -1051,6 +1069,33 @@ final class CustomCarModel extends CarModel {
             float k = bright > 0.0F ? bright : 0.42F;
             return FastColor.ARGB32.color((int) (FastColor.ARGB32.red(color) * k), (int) (FastColor.ARGB32.green(color) * k), (int) (FastColor.ARGB32.blue(color) * k));
         });
+    }
+
+    @Override
+    public void renderLamps(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, com.reiko.cars.client.CarGlass glass,
+            java.util.function.UnaryOperator<VertexConsumer> off, java.util.function.UnaryOperator<VertexConsumer> lit, int light, int overlay) {
+        if (ownLamps) {
+            renderLamps(com.reiko.cars.client.glass.LampClock.of((CustomCar) car, partialTick), poseStack, buffers, texture, glass, off, consumer -> com.reiko.cars.client.glass.Shining.out(lit.apply(consumer)), light, overlay);
+        }
+    }
+
+    /** The lamps in lights of somebody's own: how they look switched off, over that how bright each one is just now, and then the glass in front. */
+    void renderLamps(com.reiko.cars.glass.LampState now, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, com.reiko.cars.client.CarGlass glass,
+            java.util.function.UnaryOperator<VertexConsumer> off, java.util.function.UnaryOperator<VertexConsumer> lit, int light, int overlay) {
+        if (!ownLamps) {
+            return;
+        }
+        RenderType solid = RenderType.entityCutoutNoCull(texture);
+        pass(LAMPS, poseStack, off.apply(buffers.getBuffer(solid)), light, overlay, faces -> face -> 0xFF000000 | design(faces.paint[face]).dull(faces.tags[face]));
+        pass(LAMPS, poseStack, lit.apply(buffers.getBuffer(RenderType.entityTranslucentEmissive(texture))), LightTexture.FULL_BRIGHT, overlay,
+                faces -> face -> com.reiko.cars.client.glass.LampClock.shine(design(faces.paint[face]), faces.tags[face], now));
+        glass.draw(buffers, solid, consumer -> pass(LENS, poseStack, off.apply(consumer), light, overlay, -1));
+    }
+
+    /** What the lights in the {@code slot}th slot were drawn up as. */
+    private com.reiko.cars.glass.LampDesign design(int slot) {
+        CustomPart part = layout.build.part(PartSlot.values()[slot]);
+        return part != null && part.design() instanceof com.reiko.cars.glass.LampDesign own ? own : com.reiko.cars.glass.LampDesign.plain(false);
     }
 
     /** The lamps on it that flash. */

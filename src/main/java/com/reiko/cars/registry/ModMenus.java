@@ -44,6 +44,8 @@ public final class ModMenus {
             () -> IMenuTypeExtension.create(com.reiko.cars.sheet.SheetBenchMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.chassis.FrameTableMenu>> FRAME_TABLE = MENUS.register("frame_table",
             () -> IMenuTypeExtension.create(com.reiko.cars.chassis.FrameTableMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.glass.GlassMenu>> GLASS_SHOP = MENUS.register("glass_shop",
+            () -> IMenuTypeExtension.create(com.reiko.cars.glass.GlassMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.wheels.WheelMenu>> WHEEL_SHOP = MENUS.register("wheel_shop",
             () -> IMenuTypeExtension.create(com.reiko.cars.wheels.WheelMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.plating.PlatingMenu>> PLATING = MENUS.register("plating",

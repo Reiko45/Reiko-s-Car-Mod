@@ -188,6 +188,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.TIRE_MACHINE.get());
                 output.accept(ModItems.WHEEL_BALANCER.get());
                 output.accept(ModItems.WHEEL_WEIGHTS.get());
+                output.accept(ModItems.LAMP_BENCH.get());
+                output.accept(ModItems.GLASS_BENCH.get());
+                output.accept(ModItems.SUCTION_CUPS.get());
+                for (com.reiko.cars.glass.PanePreset pane : com.reiko.cars.glass.PanePreset.values()) {
+                    output.accept(com.reiko.cars.glass.PaneItem.stack(pane.design, com.reiko.cars.custom.Craft.NONE));
+                }
                 output.accept(ModItems.SEWING_MACHINE.get());
                 for (com.reiko.cars.interior.Upholstery cover : com.reiko.cars.interior.Upholstery.SAMPLES) {
                     output.accept(com.reiko.cars.interior.UpholsteryItem.roll(cover, 1));

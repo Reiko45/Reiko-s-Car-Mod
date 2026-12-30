@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:eye_opener",
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "advancements.reikocars.let_the_sun_in.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.let_the_sun_in.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_sunroof": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_sunroof"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_sunroof"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

@@ -196,6 +196,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CARE_CLOTH = register("care.cloth");
     public static final Supplier<SoundEvent> CARE_READY = register("care.ready");
 
+    // Windows and lights: a hole cut, a pane slid in, pressed home, taken hold of and taken out; and what the two benches do while somebody's at them.
+    public static final Supplier<SoundEvent> GLASS_CUT = register("glass.cut");
+    public static final Supplier<SoundEvent> GLASS_SLIDE = register("glass.slide");
+    public static final Supplier<SoundEvent> GLASS_SET = register("glass.set");
+    public static final Supplier<SoundEvent> GLASS_SUCK = register("glass.suck");
+    public static final Supplier<SoundEvent> GLASS_OUT = register("glass.out");
+    public static final Supplier<SoundEvent> GLASS_WHEEL = register("glass.wheel");
+    public static final Supplier<SoundEvent> LAMP_SEAL = register("glass.seal");
+    public static final Supplier<SoundEvent> LAMP_CLICK = register("glass.click");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

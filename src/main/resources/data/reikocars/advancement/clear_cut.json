@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:glass_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.clear_cut.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.clear_cut.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_glass": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_glass"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_glass"
+    ]
+  ]
+}

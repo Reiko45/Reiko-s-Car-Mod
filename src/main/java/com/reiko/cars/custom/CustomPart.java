@@ -1,7 +1,6 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.interior.Upholstery;
-import com.reiko.cars.wheels.WheelDesign;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -9,25 +8,25 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One part of a custom car: which kind it is, what it weighs in kilograms, what it's worth new in dollars (to each grade), and its
- * numbers, each by name; and what it comes covered in, if any of it is. A rim or a tire somebody's made themselves has a {@code design}
+ * numbers, each by name; and what it comes covered in, if any of it is. A rim, a tire or a light somebody's made themselves has a {@code design}
  * too, and its numbers are what that comes to: see {@link #with}. What the names mean is in {@code tools/custom/partslist.py}, which the game's list of parts is made from.
  */
 public record CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats,
-        @Nullable Upholstery cover, @Nullable WheelDesign design) {
+        @Nullable Upholstery cover, @Nullable PartDesign design) {
     /** Every design there's been lately, made up: they're asked for over and over. */
-    private static final Map<WheelDesign, CustomPart> MADE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<PartDesign, CustomPart> MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
     public CustomPart(int index, String id, PartKind kind, float mass, List<Float> values, Map<String, Float> stats, @Nullable Upholstery cover) {
         this(index, id, kind, mass, values, stats, cover, null);
     }
 
-    /** Whether it's one that's made to somebody's design: a rim they've cast, or a tire they've pressed. */
+    /** Whether it's one that's made to somebody's design: a rim they've cast, a tire they've pressed, or lights they've built. */
     public boolean isHandmade() {
-        return is(WheelDesign.RIM) || is(WheelDesign.TIRE);
+        return PartDesign.plain(id) != null;
     }
 
     /** The same part made to {@code design}; or as it is, if there's none, or it's for something else. */
-    public CustomPart with(@Nullable WheelDesign design) {
+    public CustomPart with(@Nullable PartDesign design) {
         if (design == null || !is(design.part()) || design.equals(this.design)) {
             return this;
         }

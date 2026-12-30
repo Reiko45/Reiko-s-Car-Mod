@@ -455,6 +455,7 @@ PARTS |= {
     "lights_popup": ("Pop-Up Headlights", 6, "2 iron, 1 glass, 1 glowstone, 1 iron_gear", dict(pops=1), "Up when it's dark, down when it isn't, and a wink for whoever you like."),
     "lights_shutter": ("Hidden Headlights", 7, "2 iron, 2 glass, 1 glowstone, 1 iron_gear", dict(shutters=1), "Two behind a shutter each. By day, there's nobody home."),
     "lights_rally": ("Rally Lights", 6, "2 iron, 2 glass, 2 glowstone", dict(), "Big yellow lamps with covers' clips still on."),
+    "lights_handmade": ("Hand-Built Headlights", 4, "2 iron, 2 glass, 2 glowstone, 1 redstone", dict(), "Somebody drew every lamp in them."),
     "bumper_front_chrome": ("Chrome Front Bumper", 14, "5 iron", dict(armor=.08), "Heavy, shiny and square."),
     "bumper_front_smooth": ("Smooth Front Bumper", 8, "3 iron, 1 slime", dict(armor=.05), "Painted to match, or not."),
     "bumper_front_sport": ("Sport Front Bumper", 7, "4 iron, 1 bars", dict(armor=.03, cool=.03), "All mouth."),
@@ -535,6 +536,7 @@ PARTS |= {
     "taillights_fin": ("Fins", 9, "4 iron, 1 glass, 1 red, 1 redstone", dict(), "Tail fins with rocket lamps in them."),
     "taillights_smoked": ("Smoked Taillights", 3, "1 iron, 1 glass, 1 black, 1 redstone", dict(), "Dark until you brake."),
     "taillights_trailer": ("Trailer Taillights", 2, "1 iron, 1 red, 1 redstone", dict(), "Two bolt-on lamps from a farm shop."),
+    "taillights_handmade": ("Hand-Built Taillights", 4, "2 iron, 2 glass, 1 glowstone, 1 redstone", dict(), "They come on the way somebody wanted them to."),
     "bumper_rear_chrome": ("Chrome Rear Bumper", 13, "5 iron", dict(armor=.05), "Heavy, shiny and square."),
     "bumper_rear_smooth": ("Smooth Rear Bumper", 8, "3 iron, 1 slime", dict(armor=.03), "Painted to match, or not."),
     "bumper_rear_sport": ("Diffuser Rear Bumper", 8, "4 iron, 2 coal", dict(armor=.02, press=.03), "Fins underneath, for the air."),
@@ -1250,7 +1252,7 @@ KINDS = {
 
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
-BY_HAND = ("rim_handmade", "tire_handmade")
+BY_HAND = ("rim_handmade", "tire_handmade", "lights_handmade", "taillights_handmade")
 
 
 def kind(id):

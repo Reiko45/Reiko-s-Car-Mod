@@ -7,6 +7,7 @@ import com.reiko.cars.client.CarWorkbenchScreen;
 import com.reiko.cars.client.DealershipScreen;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.glass.LampDesign;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
@@ -80,9 +81,11 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
             if (part.kind().graded) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
             } else if (part.isHandmade()) {
-                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.WHEEL_DESIGN.get()));
+                boolean lamps = part.id().equals(LampDesign.HEADLIGHTS) || part.id().equals(LampDesign.TAILLIGHTS);
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(lamps ? ModDataComponents.LAMP_DESIGN.get() : ModDataComponents.WHEEL_DESIGN.get()));
             }
         }
+        registration.registerSubtypeInterpreter(ModItems.WINDOW_GLASS.get(), new Subtype(ModDataComponents.PANE.get()));
         registration.registerSubtypeInterpreter(ModItems.MACHINIST_BLANK.get(), new Subtype(ModDataComponents.BLANK.get()));
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
@@ -131,7 +134,9 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.BUFFING_WHEEL, ModBlocks.PLATING_TANK, ModBlocks.ENGRAVERS_BENCH, ModItems.POLISHING_COMPOUND,
                 ModItems.CLAY_BAR, ModItems.CAR_POLISHER, ModItems.CAR_WAX, ModItems.CERAMIC_COATING, ModItems.MICROFIBER_CLOTH,
                 ModBlocks.WHEEL_FOUNDRY, ModBlocks.TIRE_PRESS, ModBlocks.TIRE_MACHINE, ModBlocks.WHEEL_BALANCER, ModItems.WHEEL_WEIGHTS,
-                ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)))) {
+                ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)),
+                ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,
+                ModItems.customPart(CustomParts.get(LampDesign.HEADLIGHTS)), ModItems.customPart(CustomParts.get(LampDesign.TAILLIGHTS)))) {
             ItemStack stack = new ItemStack(thing);
             registration.addItemStackInfo(stack, Component.translatable("jei.reikocars.about." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()));
         }

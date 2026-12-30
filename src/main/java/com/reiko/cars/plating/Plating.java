@@ -69,31 +69,31 @@ public record Plating(Metal metal, Sheen sheen, int polish, int plate, @Nullable
         public List<SizedIngredient> materials() {
             return switch (this) {
                 case POLISHED -> List.of();
-                case CHROME -> List.of(copper(1), iron(1), WheelDesign.some("c:gems/quartz", 1));
-                case BLACK_CHROME -> List.of(copper(1), iron(1), WheelDesign.some("minecraft:coals", 2));
+                case CHROME -> List.of(copper(1), iron(1), com.reiko.cars.custom.PartDesign.some("c:gems/quartz", 1));
+                case BLACK_CHROME -> List.of(copper(1), iron(1), com.reiko.cars.custom.PartDesign.some("minecraft:coals", 2));
                 case NICKEL -> List.of(copper(1), iron(1));
                 case COPPER -> List.of(copper(2));
-                case BRASS -> List.of(copper(2), WheelDesign.some("c:dusts/glowstone", 1));
-                case GOLD -> List.of(copper(1), WheelDesign.some("c:ingots/gold", 1));
-                case ROSE_GOLD -> List.of(copper(2), WheelDesign.some("c:nuggets/gold", 4));
+                case BRASS -> List.of(copper(2), com.reiko.cars.custom.PartDesign.some("c:dusts/glowstone", 1));
+                case GOLD -> List.of(copper(1), com.reiko.cars.custom.PartDesign.some("c:ingots/gold", 1));
+                case ROSE_GOLD -> List.of(copper(2), com.reiko.cars.custom.PartDesign.some("c:nuggets/gold", 4));
             };
         }
 
         /** What it takes to pick out a part's edges in it. */
         public SizedIngredient trim() {
             return switch (this) {
-                case GOLD, ROSE_GOLD -> WheelDesign.some("c:nuggets/gold", 3);
+                case GOLD, ROSE_GOLD -> com.reiko.cars.custom.PartDesign.some("c:nuggets/gold", 3);
                 case COPPER, BRASS -> copper(1);
                 default -> iron(1);
             };
         }
 
         private static SizedIngredient copper(int count) {
-            return WheelDesign.some("c:ingots/copper", count);
+            return com.reiko.cars.custom.PartDesign.some("c:ingots/copper", count);
         }
 
         private static SizedIngredient iron(int count) {
-            return WheelDesign.some("c:ingots/iron", count);
+            return com.reiko.cars.custom.PartDesign.some("c:ingots/iron", count);
         }
     }
 
@@ -281,9 +281,9 @@ public record Plating(Metal metal, Sheen sheen, int polish, int plate, @Nullable
     public static SizedIngredient fillCost(Engraving engraving) {
         return switch (engraving.fill()) {
             case BARE -> null;
-            case INK -> WheelDesign.some("c:dyes/black", 1);
-            case GOLD -> WheelDesign.some("c:nuggets/gold", 2);
-            case SILVER -> WheelDesign.some("c:nuggets/iron", 2);
+            case INK -> com.reiko.cars.custom.PartDesign.some("c:dyes/black", 1);
+            case GOLD -> com.reiko.cars.custom.PartDesign.some("c:nuggets/gold", 2);
+            case SILVER -> com.reiko.cars.custom.PartDesign.some("c:nuggets/iron", 2);
             case ENAMEL -> SizedIngredient.of(net.minecraft.world.item.DyeItem.byColor(engraving.enamel()), 1);
         };
     }

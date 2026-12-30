@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:clear_cut",
+  "display": {
+    "icon": {
+      "id": "reikocars:window_glass"
+    },
+    "title": {
+      "translate": "advancements.reikocars.eye_opener.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.eye_opener.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cut_window": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cut_window"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cut_window"
+    ]
+  ]
+}

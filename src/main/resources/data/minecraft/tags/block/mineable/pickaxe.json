@@ -62,6 +62,8 @@
     "reikocars:turn_plate",
     "reikocars:buffing_wheel",
     "reikocars:plating_tank",
-    "reikocars:engravers_bench"
+    "reikocars:engravers_bench",
+    "reikocars:lamp_bench",
+    "reikocars:glass_bench"
   ]
 }

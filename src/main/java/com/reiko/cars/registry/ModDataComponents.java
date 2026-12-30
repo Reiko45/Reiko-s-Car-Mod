@@ -217,6 +217,14 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<java.util.List<com.reiko.cars.tune.TuneFile>>> TUNE_FILES = COMPONENTS.registerComponentType("tune_files",
             builder -> builder.persistent(com.reiko.cars.tune.TuneFile.CODEC.listOf(0, com.reiko.cars.tune.TuneFile.MOST)).networkSynchronized(com.reiko.cars.tune.TuneFile.LIST).cacheEncoding());
 
+    /** The windows cut in a car's part, and what glass has been put in it. */
+    public static final Supplier<DataComponentType<com.reiko.cars.glass.Glazing>> GLAZING = COMPONENTS.registerComponentType("glazing",
+            builder -> builder.persistent(com.reiko.cars.glass.Glazing.CODEC).networkSynchronized(com.reiko.cars.glass.Glazing.STREAM_CODEC));
+
+    /** What a pane of glass is made to. */
+    public static final Supplier<DataComponentType<com.reiko.cars.glass.PaneDesign>> PANE = COMPONENTS.registerComponentType("pane",
+            builder -> builder.persistent(com.reiko.cars.glass.PaneDesign.CODEC).networkSynchronized(com.reiko.cars.glass.PaneDesign.STREAM_CODEC));
+
     /** What a panel made at a Sheet Metal Bench has been worked into. */
     public static final Supplier<DataComponentType<com.reiko.cars.sheet.PanelShape>> PANEL_SHAPE = COMPONENTS.registerComponentType("panel_shape",
             builder -> builder.persistent(com.reiko.cars.sheet.PanelShape.CODEC).networkSynchronized(com.reiko.cars.sheet.PanelShape.STREAM_CODEC));
@@ -231,6 +239,10 @@ public final class ModDataComponents {
     /** What a part's been buffed, plated or engraved with: see {@link com.reiko.cars.plating.Plating}. Missing means it's painted, or as it came. */
     public static final Supplier<DataComponentType<com.reiko.cars.plating.Plating>> PLATING = COMPONENTS.registerComponentType("plating",
             builder -> builder.persistent(com.reiko.cars.plating.Plating.CODEC).networkSynchronized(com.reiko.cars.plating.Plating.STREAM_CODEC));
+
+    /** What somebody's drawn up for lights they've built; missing means plain ones. */
+    public static final Supplier<DataComponentType<com.reiko.cars.glass.LampDesign>> LAMP_DESIGN = COMPONENTS.registerComponentType("lamp_design",
+            builder -> builder.persistent(com.reiko.cars.glass.LampDesign.CODEC).networkSynchronized(com.reiko.cars.glass.LampDesign.STREAM_CODEC).cacheEncoding());
 
     private ModDataComponents() {
     }

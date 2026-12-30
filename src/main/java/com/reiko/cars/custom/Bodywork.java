@@ -176,7 +176,7 @@ final class Bodywork {
     }
 
     /** Whether something at {@code z} on one of the frames is on the half that was kept. */
-    private boolean kept(boolean ahead, float z) {
+    boolean kept(boolean ahead, float z) {
         return ahead ? form.half() != Half.REAR && z < front.cut : form.half() != Half.FRONT && z > rear.cut;
     }
 

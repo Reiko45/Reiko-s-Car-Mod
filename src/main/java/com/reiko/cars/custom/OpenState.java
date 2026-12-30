@@ -81,7 +81,7 @@ public final class OpenState implements Leaf.Openings {
         return !car.carType().isLittle() && switch (what) {
             case DOOR_FL, DOOR_FR -> build.has(PartSlot.DOORS.get(what.ordinal()));
             case DOOR_RL, DOOR_RR -> build.has(PartSlot.DOORS.get(what.ordinal())) && !car.frame().rearType.isBusFrame(); // (that's a bus's whole side)
-            case TOP -> build.has(PartSlot.ROOF) && opens(build.part(PartSlot.ROOF));
+            case TOP -> build.has(PartSlot.ROOF) && (opens(build.part(PartSlot.ROOF)) || build.get(PartSlot.ROOF).glazing() != null && build.get(PartSlot.ROOF).glazing().opens());
             case LIGHT_L, LIGHT_R -> build.has(PartSlot.HEADLIGHTS) && opens(build.part(PartSlot.HEADLIGHTS));
             case WING, FLAP -> build.has(PartSlot.SPOILER) && opens(build.part(PartSlot.SPOILER));
             case TRUNK -> build.has(PartSlot.SUBWOOFER) || hasBackDoor() || build.has(PartSlot.PUMPS) || build.has(PartSlot.DRAWERS);

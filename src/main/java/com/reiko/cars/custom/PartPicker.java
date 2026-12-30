@@ -241,7 +241,7 @@ public final class PartPicker {
     }
 
     /** How far along the line it goes through a triangle, from either side; infinity if it doesn't. */
-    private static double cross(Vec3 from, Vec3 along, float[] a, float[] b, float[] c) {
+    static double cross(Vec3 from, Vec3 along, float[] a, float[] b, float[] c) {
         double e1x = b[0] - a[0];
         double e1y = b[1] - a[1];
         double e1z = b[2] - a[2];

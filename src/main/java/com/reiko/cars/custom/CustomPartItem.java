@@ -28,14 +28,25 @@ public final class CustomPartItem extends Item {
     /** The part in {@code stack}, or null if it's something else. */
     @org.jetbrains.annotations.Nullable
     public static CustomPart of(ItemStack stack) {
-        return !(stack.getItem() instanceof CustomPartItem item) ? null : item.part.isHandmade() ? item.part.with(stack.get(ModDataComponents.WHEEL_DESIGN.get())) : item.part;
+        return !(stack.getItem() instanceof CustomPartItem item) ? null : item.part.isHandmade() ? item.part.with(design(stack)) : item.part;
+    }
+
+    /** What {@code stack} was made to, if somebody designed it themselves. */
+    @org.jetbrains.annotations.Nullable
+    private static PartDesign design(ItemStack stack) {
+        PartDesign lamps = stack.get(ModDataComponents.LAMP_DESIGN.get());
+        return lamps != null ? lamps : stack.get(ModDataComponents.WHEEL_DESIGN.get());
     }
 
     /** One of {@code part}, new; made to its design, if it has one. */
     public static ItemStack fresh(CustomPart part) {
         ItemStack stack = new ItemStack(com.reiko.cars.registry.ModItems.customPart(part));
         if (part.design() != null && part != CustomParts.get(part.id())) {
-            stack.set(ModDataComponents.WHEEL_DESIGN.get(), part.design());
+            if (part.design() instanceof com.reiko.cars.glass.LampDesign lamps) {
+                stack.set(ModDataComponents.LAMP_DESIGN.get(), lamps);
+            } else if (part.design() instanceof com.reiko.cars.wheels.WheelDesign wheel) {
+                stack.set(ModDataComponents.WHEEL_DESIGN.get(), wheel);
+            }
         }
         return stack;
     }
@@ -115,7 +126,7 @@ public final class CustomPartItem extends Item {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
                 setting(stack), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()),
                 stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), stack.get(ModDataComponents.PANEL_SHAPE.get()),
-                com.reiko.cars.setup.Alignment.FACTORY, stack.get(ModDataComponents.PLATING.get())); // (off the car, it isn't lined up with anything)
+                com.reiko.cars.setup.Alignment.FACTORY, stack.get(ModDataComponents.PLATING.get()), stack.get(ModDataComponents.GLAZING.get())); // (off the car, it isn't lined up with anything)
     }
 
     /** A rim's says how its tire was put on it, and there has to be one for that. */
@@ -150,6 +161,9 @@ public final class CustomPartItem extends Item {
         }
         if (fitted.shape() != null) {
             stack.set(ModDataComponents.PANEL_SHAPE.get(), fitted.shape());
+        }
+        if (fitted.glazing() != null) {
+            stack.set(ModDataComponents.GLAZING.get(), fitted.glazing());
         }
         return withCraft(stack, fitted.craft());
     }
@@ -188,6 +202,13 @@ public final class CustomPartItem extends Item {
                         : Component.translatable("item.reikocars.panel.shaped", shape.metal.displayName(), shape.evenness())).withStyle(ChatFormatting.AQUA));
             }
             PartText.stats(shape == null ? part : shape.tailored(part), grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        }
+        com.reiko.cars.glass.Glazing glazing = stack.get(ModDataComponents.GLAZING.get());
+        if (glazing != null) {
+            if (glazing.glass != null) {
+                tooltip.add(Component.translatable("glass.reikocars.has_glass", glazing.glass.design().displayName()).withStyle(ChatFormatting.AQUA));
+            }
+            glazing.cuts.forEach(cut -> tooltip.add(Component.translatable("glass.reikocars.has_window", cut.pane().design().displayName()).withStyle(ChatFormatting.AQUA)));
         }
         Plating plating = stack.get(ModDataComponents.PLATING.get());
         if (plating != null) {

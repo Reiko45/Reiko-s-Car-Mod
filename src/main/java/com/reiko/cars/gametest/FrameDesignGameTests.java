@@ -42,6 +42,7 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Half;
 import com.reiko.cars.custom.Metalwork.Seam;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.custom.Worth;
@@ -287,6 +288,54 @@ public final class FrameDesignGameTests {
         }
         check(helper, wrong.isEmpty(), wrong.size() + " without a shape: " + wrong.subList(0, Math.min(8, wrong.size())));
         helper.succeed();
+    }
+
+    /** However long or short a nose or a tail is drawn, what's on it still ends as near the cabin, and the end of the car, as it does on the car it's from. */
+    @GameTest(template = EMPTY)
+    public static void bodiesHaveNoGapsInThem(GameTestHelper helper) {
+        List<String> gaps = new ArrayList<>();
+        for (boolean ahead : new boolean[] {true, false}) {
+            for (CarType type : ahead ? FrameDesign.NOSES : FrameDesign.TAILS) {
+                FrameKind was = FrameKind.of(type);
+                for (int size : new int[] {-60, 0, 60}) {
+                    CarType cabin = CarType.MIDSIZE_FRAME;
+                    FrameDesign design = FrameDesign.of("", Metal.STEEL, FrameDesign.BARE, ahead ? type : cabin, cabin, ahead ? cabin : type, false, new int[Size.values().length], List.of(), List.of())
+                            .with(ahead ? Size.DASH : Size.BACK, size).with(ahead ? Size.OVERHANG : Size.TAIL, size);
+                    FrameKind now = FrameKind.of(design);
+                    for (CustomPart part : CustomParts.ALL) {
+                        if (part.kind() != (ahead ? PartKind.HOOD : PartKind.REAR) && (!ahead || part.kind() != PartKind.FRONT)) {
+                            continue;
+                        }
+                        for (PartSlot slot : PartSlot.of(part.kind())) {
+                            if (!was.takes(slot, part) || !now.takes(slot, part)) {
+                                continue;
+                            }
+                            float[] before = ends(was, Build.EMPTY, slot, part);
+                            float[] after = ends(now, welded(design), slot, part);
+                            float to = ahead ? was.cowl - before[1] : before[0] - was.bulkhead;
+                            float is = ahead ? now.cowl - after[1] : after[0] - now.bulkhead;
+                            if (Math.abs(to) < 2.0F && Math.abs(is - to) > 0.7F) {
+                                gaps.add(part.id() + " on " + type + " at " + size + " ends " + is + " from the cabin and not " + to);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        check(helper, gaps.isEmpty(), gaps.size() + " gaps: " + gaps.subList(0, Math.min(8, gaps.size())));
+        helper.succeed();
+    }
+
+    private static float[] ends(FrameKind frame, Build build, PartSlot slot, CustomPart part) {
+        float[] out = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (Layout.Piece piece : Layout.of(frame, build).pieces(slot, part)) {
+            for (int side = 0; side < 2; side++) {
+                float z = piece.raw(0.0F, 0.0F, side == 0 ? piece.mesh.min[2] : piece.mesh.max[2])[2];
+                out[0] = Math.min(out[0], z);
+                out[1] = Math.max(out[1], z);
+            }
+        }
+        return out;
     }
 
     /** A stiff frame corners better than a floppy one, bad welds spoil it, a cage keeps a crash off, and a wider one's wider in the world. */

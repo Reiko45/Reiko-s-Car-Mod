@@ -1,0 +1,134 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/glass_bench",
+    "particle": "reikocars:block/glass_bench"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.14,
+        0.0
+      ],
+      "scale": [
+        0.475,
+        0.475,
+        0.475
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.06,
+        0.0
+      ],
+      "scale": [
+        0.195,
+        0.195,
+        0.195
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.14,
+        0.0
+      ],
+      "scale": [
+        0.446,
+        0.446,
+        0.446
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.14,
+        -1.36
+      ],
+      "scale": [
+        0.293,
+        0.293,
+        0.293
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      "scale": [
+        0.312,
+        0.312,
+        0.312
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      "scale": [
+        0.312,
+        0.312,
+        0.312
+      ]
+    }
+  },
+  "loader": "neoforge:composite",
+  "children": {
+    "solid": {
+      "loader": "neoforge:obj",
+      "model": "reikocars:models/block/glass_bench.obj",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "all": "reikocars:block/glass_bench"
+      }
+    },
+    "glass": {
+      "loader": "neoforge:obj",
+      "model": "reikocars:models/block/glass_bench_glass.obj",
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "all": "reikocars:block/glass_bench"
+      }
+    }
+  },
+  "item_render_order": [
+    "solid",
+    "glass"
+  ]
+}

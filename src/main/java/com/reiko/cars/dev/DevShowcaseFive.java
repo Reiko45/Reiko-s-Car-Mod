@@ -8,14 +8,18 @@ import static com.reiko.cars.dev.DevShowcase.shot;
 
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.care.Care;
+import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.glass.LampPreset;
+import com.reiko.cars.glass.PanePreset;
 import com.reiko.cars.plating.Engraving;
 import com.reiko.cars.plating.EngravingPattern;
 import com.reiko.cars.plating.Platable;
@@ -177,7 +181,7 @@ final class DevShowcaseFive {
         for (int i = 0; i < own.size(); i++) {
             Examples.Wild one = own.get(i);
             double x = 30.0 + i * 12.0;
-            double half = com.reiko.cars.custom.FrameKind.of(one.build().work().form().design(), one.type()).length() / 2.0;
+            double half = FrameKind.of(one.build().work().form().design(), one.type()).length() / 2.0;
             int now = t + 8 + i * 24;
             at(now, mc -> aim(mc, x, -59.3, -30.0 + half - 0.6, 1.6, 1.3, 2.6));
             at(now + 12, mc -> shot(mc, "five_eyes_" + one.id() + "_1"));
@@ -185,6 +189,99 @@ final class DevShowcaseFive {
             at(now + 23, mc -> shot(mc, "five_eyes_" + one.id() + "_2"));
         }
         return t + 8 + own.size() * 24;
+    }
+
+    /** {@code one} with everything there is to a round: its own lights and glass, plated, lined up, and able to see round itself. */
+    private static Build whole(Examples.Wild one, Plating plating, LampPreset front, LampPreset rear, PanePreset inRoof, PanePreset inDoor) {
+        FrameKind frame = FrameKind.of(one.build().work().form().design(), one.type());
+        Build build = one.build().without(PartSlot.ROOF_EXTRA);
+        for (LampPreset preset : new LampPreset[] {front, rear}) {
+            PartSlot slot = preset.design.rear ? PartSlot.TAILLIGHTS : PartSlot.HEADLIGHTS;
+            if (build.has(slot)) {
+                build = GlassShowcase.with(build, slot, GlassShowcase.part(preset.design));
+            }
+        }
+        CustomPart hard = CustomParts.get("roof_hard");
+        if (build.has(PartSlot.ROOF) && Assembly.refusal(frame, build.without(PartSlot.ROOF), PartSlot.ROOF, hard) == null) {
+            build = build.with(PartSlot.ROOF, Fitted.tight(hard).withColor(one.color()));
+        }
+        build = with(build, "park_valet", "summon_smart", "lane_keeping");
+        build = plated(build, plating, false);
+        double roof = (frame.bulkhead + frame.cowl) / 2.0 + 4.0;
+        double door = frame.cowl + 9.0;
+        return GlassShowcase.glazed(frame, build.with(PartSlot.REMOTE_START, Fitted.tight(CustomParts.get("remote_start_long"))), GlassShowcase.Put.top(inRoof, 0.0, roof),
+                GlassShowcase.Put.right(inDoor, frame.belt - 5.0, door), GlassShowcase.Put.left(inDoor, frame.belt - 5.0, door));
+    }
+
+    /** Lights and glass of somebody's own on every one of those bodies: by day from the side and above, and at dusk with the lights on. */
+    private static int glass(int t) {
+        List<Examples.Wild> own = Examples.own();
+        LampPreset[] front = {LampPreset.SLASHES, LampPreset.HALOS, LampPreset.PIXELS, LampPreset.EVIL_EYES, LampPreset.CLASSIC, LampPreset.LASERS};
+        LampPreset[] rear = {LampPreset.AFTERBURNERS, LampPreset.SWEETHEARTS, LampPreset.LIGHT_BLADE, LampPreset.TRICOLOR, LampPreset.BOLTS, LampPreset.SCANNER};
+        PanePreset[] roof = {PanePreset.SUNROOF, PanePreset.STARLIGHT, PanePreset.NIGHT_BAT, PanePreset.SUNROOF, PanePreset.ROSE, PanePreset.GLASS_ROOF};
+        PanePreset[] door = {PanePreset.PORTHOLE, PanePreset.FIN, PanePreset.PORTHOLE, PanePreset.SWEETHEART, PanePreset.FIN, PanePreset.PORTHOLE};
+        Plating chrome = new Plating(Metal.CHROME, Sheen.MIRROR, 97, 96, null, null);
+        CustomCar[] cars = new CustomCar[own.size()];
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                for (int i = 0; i < cars.length; i++) {
+                    Examples.Wild one = own.get(i);
+                    cars[i] = custom(player.serverLevel(), one.type(), whole(one, chrome, front[i], rear[i], roof[i], door[i]), 30.0 + i * 12.0, 40.0, 0.0F);
+                    cars[i].setColor(one.color());
+                }
+            });
+        });
+        at(t + 4, mc -> server(mc, player -> List.of(cars).forEach(car -> car.security().startStop(player))));
+        int now = t + 8;
+        for (int i = 0; i < cars.length; i++) {
+            double x = 30.0 + i * 12.0;
+            FrameKind frame = FrameKind.of(own.get(i).build().work().form().design(), own.get(i).type());
+            double half = frame.length() / 2.0;
+            String name = "five_glass_" + own.get(i).id();
+            at(now, mc -> aim(mc, x - 0.5, -59.2, 40.0 + 0.2, -2.6, 1.6, 0.3));
+            at(now + 12, mc -> shot(mc, name + "_1"));
+            at(now + 13, mc -> aim(mc, x, -59.35, 40.0 + half - 0.3, 0.7, 0.4, 1.9));
+            at(now + 23, mc -> shot(mc, name + "_2"));
+            at(now + 24, mc -> aim(mc, x, -59.35, 40.0 - half + 0.3, 0.7, 0.4, -1.9));
+            at(now + 34, mc -> shot(mc, name + "_3"));
+            now += 36;
+        }
+        return now;
+    }
+
+    /** Three of them together at dusk, with all of that on them: to show people. */
+    private static int hero(int t) {
+        List<Examples.Wild> own = List.of(Examples.own("long_night"), Examples.own("backdraft"), Examples.own("tall_order"));
+        CustomCar[] cars = new CustomCar[own.size()];
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                player.serverLevel().setDayTime(12450);
+                List<Build> builds = List.of(
+                        whole(own.get(0), new Plating(Metal.GOLD, Sheen.MIRROR, 97, 96, null, null), LampPreset.HALOS, LampPreset.LIGHT_BLADE, PanePreset.STARLIGHT, PanePreset.PORTHOLE),
+                        whole(own.get(1), new Plating(Metal.CHROME, Sheen.MIRROR, 97, 96, null, null), LampPreset.SLASHES, LampPreset.AFTERBURNERS, PanePreset.SUNROOF, PanePreset.FIN),
+                        whole(own.get(2), new Plating(Metal.COPPER, Sheen.MIRROR, 97, 96, null, null), LampPreset.PIXELS, LampPreset.TRICOLOR, PanePreset.ROSE, PanePreset.SWEETHEART));
+                for (int i = 0; i < cars.length; i++) {
+                    cars[i] = custom(player.serverLevel(), own.get(i).type(), i == 2 ? builds.get(i) : lined(builds.get(i), -25, 0), 30.0 + i * 3.9, 100.0 + (i == 1 ? 0.8 : -0.6), 0.0F);
+                    cars[i].setColor(own.get(i).color());
+                    CareShowcase.cared(cars[i], 1.0F, Care.Product.CERAMIC, 1.0F);
+                }
+            });
+        });
+        at(t + 4, mc -> server(mc, player -> List.of(cars).forEach(car -> car.security().startStop(player))));
+        at(t + 40, mc -> aim(mc, 34.2, -59.2, 101.0, -1.3, 1.5, 5.2));
+        at(t + 58, mc -> shot(mc, "five_hero_front"));
+        at(t + 59, mc -> aim(mc, 33.8, -59.2, 99.0, 1.4, 1.5, -5.4));
+        at(t + 74, mc -> shot(mc, "five_hero_rear"));
+        for (int i = 0; i < cars.length; i++) {
+            double x = 30.0 + i * 3.9;
+            double z = i == 1 ? 102.6 : 101.2;
+            String name = "five_hero_" + own.get(i).id();
+            at(t + 75 + i * 15, mc -> aim(mc, x, -59.3, z, -1.7, 1.1, 2.9));
+            at(t + 88 + i * 15, mc -> shot(mc, name));
+        }
+        return t + 122;
     }
 
     static void script(List<String> only) {
@@ -196,10 +293,12 @@ final class DevShowcaseFive {
             });
         });
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("mixes", "under", "assists") : only) {
+        for (String one : only.isEmpty() ? List.of("mixes", "under", "assists", "glass", "hero") : only) {
             t = switch (one) {
                 case "under" -> under(t);
                 case "assists" -> assists(t);
+                case "glass" -> glass(t);
+                case "hero" -> hero(t);
                 default -> mixes(t);
             };
         }

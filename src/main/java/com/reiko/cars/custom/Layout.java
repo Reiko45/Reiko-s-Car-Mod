@@ -63,6 +63,8 @@ public final class Layout {
         /** The side (0 left, 1 right) of the tank track it's part of, or -1; and how big round it is there, in pixels, if it's a wheel in one. */
         public final int track;
         public final float turns;
+        /** The place on the frame it's in. */
+        private final Place place;
         /** On a car that's been made longer: a bit of a door that stays where it is when that opens. */
         boolean still;
 
@@ -75,6 +77,7 @@ public final class Layout {
                 Place place, Rides rides, int wheel, boolean rolls, int track, float turns) {
             this.track = track;
             this.turns = turns;
+            this.place = place;
             this.slot = slot;
             this.own = own;
             this.fitted = fitted;
@@ -143,6 +146,12 @@ public final class Layout {
             this.rolls = like.rolls;
             this.track = like.track;
             this.turns = like.turns;
+            this.place = like.place;
+        }
+
+        /** Where a point of its part, as that's made, is on this one, which may have been bent to fit a body of somebody's own: x, y, z. */
+        public float[] fitted(float x, float y, float z) {
+            return place.fitting(x, y, z);
         }
 
         /** Its own zero, along x, y or z. */
@@ -563,7 +572,7 @@ public final class Layout {
                 CustomPart rear = build.part(PartSlot.REAR_BODY);
                 float lamps = rear == null ? 0.0F : rear.stat("lamps");
                 for (Place place : frame.places(slot.id())) {
-                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, lamps > 0.0F ? lamps - (frame.deck - LAMPS) : 0.0F, 0));
+                    out.add(piece(slot, fitted, part.shape(), place, Rides.BODY, 0, lamps > 0.0F ? lamps - (frame.deck - LAMPS) : 0.0F, 0));
                 }
             }
             case ROOF_EXTRA -> {
@@ -716,7 +725,7 @@ public final class Layout {
                     }
                 }
             }
-            default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+            default -> all(out, slot, fitted, part.shape(), slot.id(), Rides.BODY);
         }
         return out;
     }
@@ -1122,8 +1131,49 @@ public final class Layout {
     static Piece piece(@Nullable PartSlot slot, @Nullable Fitted fitted, String part, Place place, Rides rides, float dx, float dy, float dz) {
         int wheel = slot == null ? -1 : slot.corner();
         PartMesh mesh = place.fitting(fitted != null && fitted.shape() != null ? SheetMesh.of(fitted.shape(), part, place.model()) : PartMesh.of(part, place.model()));
+        if (fitted != null && fitted.glazing() != null) {
+            mesh = GlassMesh.of(mesh, fitted.glazing());
+        }
         return new Piece(slot, slot, fitted, mesh, place.x() + dx, place.y() + dy, place.z() + dz, place, rides,
                 wheel, wheel >= 0 && slot.kind != PartKind.BRAKE);
+    }
+
+    /**
+     * A part as it's made, before any bending: on a car that's been cut about, that's how it'd be on the frame one of its halves came off
+     * ({@code half}: 0 for the front one, 1 for the back one); on any other, it's the piece itself, and {@code half} is -1.
+     */
+    public record Source(Piece piece, int half) {
+    }
+
+    /** What there is of the part in {@code slot}, as it's made. */
+    public List<Source> sources(PartSlot slot) {
+        List<Source> out = new ArrayList<>();
+        if (halves == null) {
+            pieces(slot).forEach(piece -> out.add(new Source(piece, -1)));
+        } else {
+            for (int half = 0; half < 2; half++) {
+                for (Piece piece : halves[half].pieces(slot)) {
+                    out.add(new Source(piece, half));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Where a point of one of those is on the car. */
+    public float[] point(Source source, float x, float y, float z) {
+        if (source.half < 0) {
+            return point(source.piece, x, y, z);
+        }
+        float[] at = source.piece.raw(x, y, z);
+        frame.bodywork.bend(source.half == 0, at);
+        at[1] += rise(at[2]);
+        return at;
+    }
+
+    /** Whether that's on the half of the car that was kept. */
+    boolean kept(Source source, float x, float y, float z) {
+        return source.half < 0 || frame.bodywork.kept(source.half == 0, source.piece.raw(x, y, z)[2]);
     }
 
     /** What {@code piece}'s face {@code face} opens with (a door, a top's fold, a headlight that pops up), or null if it's part of the car itself. */

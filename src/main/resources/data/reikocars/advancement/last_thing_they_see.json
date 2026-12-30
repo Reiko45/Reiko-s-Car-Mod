@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:bright_idea",
+  "display": {
+    "icon": {
+      "id": "reikocars:taillights_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.last_thing_they_see.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.last_thing_they_see.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_taillights": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_taillights"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_taillights"
+    ]
+  ]
+}

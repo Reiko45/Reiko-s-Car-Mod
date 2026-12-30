@@ -174,12 +174,18 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ENGRAVERS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.ENGRAVERS_BENCH);
     /** What parts are buffed with, and cars polished. */
     public static final DeferredItem<Item> POLISHING_COMPOUND = ITEMS.registerSimpleItem("polishing_compound");
+    public static final DeferredItem<BlockItem> LAMP_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP_BENCH);
+    public static final DeferredItem<BlockItem> GLASS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.GLASS_BENCH);
     public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
     public static final DeferredItem<BlockItem> TIRE_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_PRESS);
     public static final DeferredItem<BlockItem> TIRE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_MACHINE);
     public static final DeferredItem<BlockItem> WHEEL_BALANCER = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_BALANCER);
     /** Clipped on a rim at a Wheel Balancer, up to twenty grams of it at a time. */
     public static final DeferredItem<Item> WHEEL_WEIGHTS = ITEMS.registerSimpleItem("wheel_weights");
+    /** A pane cut to somebody's own design at a Glass Bench, and what takes one out of a car again. */
+    public static final DeferredItem<com.reiko.cars.glass.PaneItem> WINDOW_GLASS = ITEMS.register("window_glass",
+            () -> new com.reiko.cars.glass.PaneItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> SUCTION_CUPS = ITEMS.registerSimpleItem("suction_cups", new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> ENGINE_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_STAND);
     public static final DeferredItem<com.reiko.cars.hoist.EngineHoistItem> ENGINE_HOIST = ITEMS.registerItem("engine_hoist", com.reiko.cars.hoist.EngineHoistItem::new,
             new Item.Properties().stacksTo(1));

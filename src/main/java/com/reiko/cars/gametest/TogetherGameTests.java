@@ -18,10 +18,18 @@ import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.WindowFitting;
 import com.reiko.cars.electric.ElectricDrive;
 import com.reiko.cars.electric.ElectricDrive.Mode;
 import com.reiko.cars.expedition.JerryCanItem;
+import com.reiko.cars.glass.Glazing.Pane;
+import com.reiko.cars.glass.Glazing;
+import com.reiko.cars.glass.LampDesign;
+import com.reiko.cars.glass.LampPreset;
+import com.reiko.cars.glass.LampShapes;
+import com.reiko.cars.glass.PanePreset;
 import com.reiko.cars.logbook.Logbook.Kind;
 import com.reiko.cars.network.SecurityPayload;
 import com.reiko.cars.plating.Plating;
@@ -42,7 +50,11 @@ import com.reiko.cars.wheels.RimDesign;
 import com.reiko.cars.wheels.TireDesign;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -356,6 +368,98 @@ public final class TogetherGameTests {
             again.discard();
             car.discard();
         }
+        helper.succeed();
+    }
+
+    /** Lights and windows somebody's made fit a body somebody's drawn: the lights in its nose and tail, wherever those are, and the windows in its own doors and roof; and a plated door takes one too. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void ownFramesTakeLightsAndGlass(GameTestHelper helper) {
+        int doors = 0;
+        int roofs = 0;
+        Pane porthole = GlassGameTests.pane(PanePreset.PORTHOLE);
+        Pane sunroof = GlassGameTests.pane(PanePreset.SUNROOF);
+        List<String> without = new ArrayList<>();
+        Map<String, PartMesh> cut = new HashMap<>();
+        for (Examples.Wild own : Examples.own()) {
+            FrameKind frame = FrameKind.of(own.build().work().form().design(), own.type());
+            Build build = own.build().without(PartSlot.ROOF_EXTRA);
+            for (LampPreset preset : LampPreset.values()) {
+                LampDesign design = preset.design;
+                PartSlot slot = design.rear ? PartSlot.TAILLIGHTS : PartSlot.HEADLIGHTS;
+                if (!build.has(slot)) {
+                    continue;
+                }
+                Component no = Assembly.refusal(frame, build.without(slot), slot, GlassGameTests.part(design));
+                check(helper, no == null, preset + " goes on " + own.id() + ": " + (no == null ? "" : no.getString()));
+                Layout before = Layout.of(frame, build.with(slot, Fitted.tight(CustomParts.get(design.rear ? "taillights_round" : "lights_round"))));
+                Layout after = Layout.of(frame, build.with(slot, Fitted.tight(GlassGameTests.part(design))));
+                float[] was = GlassGameTests.box(before, slot);
+                float[] now = GlassGameTests.box(after, slot);
+                check(helper, Math.abs(was[0] - now[0]) < 5.5F && Math.abs(was[1] - now[1]) < 4.0F && Math.abs(was[2] - now[2]) < 4.0F,
+                        preset + " of " + own.id() + " is where its lights go: " + Arrays.toString(was) + ", " + Arrays.toString(now));
+                // Its glow's where its lenses are, too.
+                for (Layout.Source source : after.sources(slot)) {
+                    Layout.Piece piece = source.piece();
+                    float near = Float.MAX_VALUE;
+                    for (LampShapes.Spot spot : LampShapes.spots(design, piece.mesh.model)) {
+                        float[] at = piece.fitted(spot.x(), spot.y(), spot.z());
+                        for (int face = 0; face < piece.mesh.faces; face++) {
+                            if (piece.mesh.bone(face) == PartMesh.LENS) {
+                                int c = face * 12;
+                                near = Math.min(near, (float) Math.sqrt((piece.mesh.corners[c] - at[0]) * (piece.mesh.corners[c] - at[0])
+                                        + (piece.mesh.corners[c + 1] - at[1]) * (piece.mesh.corners[c + 1] - at[1]) + (piece.mesh.corners[c + 2] - at[2]) * (piece.mesh.corners[c + 2] - at[2])));
+                            }
+                        }
+                    }
+                    check(helper, near < 2.5F, preset + " of " + own.id() + " glows " + near + " from its lens");
+                }
+            }
+            if (build.has(PartSlot.DOOR_FR) && Glazing.cuts(build.part(PartSlot.DOOR_FR))) {
+                Plating gold = new Plating(Plating.Metal.GOLD, Plating.Sheen.MIRROR, 96, 95, null, null);
+                for (PartSlot slot : List.of(PartSlot.DOOR_FL, PartSlot.DOOR_FR)) {
+                    build = build.with(slot, build.get(slot).withPlating(gold));
+                }
+                Layout layout = Layout.of(frame, build);
+                WindowFitting.Spot spot = GlassGameTests.door(layout, frame, porthole);
+                if (spot == null || spot.no() != null) {
+                    without.add(own.id() + " door " + (spot == null ? null : spot.slot() + " " + spot.no()));
+                } else {
+                    build = GlassGameTests.goesIn(helper, own.type(), frame, build, spot, porthole);
+                    Fitted door = build.get(spot.slot());
+                    check(helper, gold.equals(door.plating()) && door.glazing() != null && door.withPlating(null).glazing() != null && door.withGlazing(null).plating() != null, "it's gold with a window in it: " + door);
+                    ByteBuf buffer = Unpooled.buffer();
+                    Fitted.STREAM_CODEC.encode(buffer, door);
+                    check(helper, Fitted.STREAM_CODEC.decode(buffer).equals(door) && buffer.readableBytes() == 0, "sent whole");
+                    // (A door off the same sort of car that's another shape here has a window of its own.)
+                    PartMesh mesh = Layout.of(frame, build).sources(spot.slot()).getFirst().piece().mesh;
+                    for (Map.Entry<String, PartMesh> other : cut.entrySet()) {
+                        check(helper, other.getValue() != mesh && !other.getValue().key().equals(mesh.key()), own.id() + " doesn't have the door of " + other.getKey());
+                    }
+                    cut.put(own.id(), mesh);
+                    doors++;
+                }
+            }
+            Fitted hard = Fitted.tight(CustomParts.get("roof_hard"));
+            if (build.has(PartSlot.ROOF) && Assembly.refusal(frame, build.without(PartSlot.ROOF), PartSlot.ROOF, hard.part()) == null) {
+                build = build.with(PartSlot.ROOF, hard);
+                WindowFitting.Spot spot = GlassGameTests.roof(Layout.of(frame, build), frame, sunroof);
+                if (spot == null || spot.no() != null) {
+                    without.add(own.id() + " roof " + (spot == null ? null : spot.slot() + " " + spot.no()));
+                } else {
+                    build = GlassGameTests.goesIn(helper, own.type(), frame, build, spot, sunroof);
+                    check(helper, build.get(spot.slot()).glazing().opens(), "a sunroof on " + own.id() + " opens");
+                    roofs++;
+                }
+            }
+            CustomCar car = (CustomCar) CarGameTests.car(helper, own.type());
+            car.setBuild(build);
+            CustomCar again = (CustomCar) CarGameTests.car(helper, own.type());
+            again.load(car.saveWithoutId(new CompoundTag()));
+            check(helper, again.build().equals(car.build()), own.id() + " comes back with its glass in");
+            again.discard();
+            car.discard();
+        }
+        check(helper, doors >= 3 && roofs >= 3 && without.size() <= 1, doors + " doors and " + roofs + " roofs, but not " + without);
         helper.succeed();
     }
 

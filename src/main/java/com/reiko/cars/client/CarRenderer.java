@@ -250,6 +250,8 @@ public final class CarRenderer extends EntityRenderer<CarEntity> {
                         LightTexture.FULL_BRIGHT, overlay);
             }
         }
+        model.renderLamps(car, partialTick, poseStack, buffers, texture, glass, consumer -> bent(wrecked, consumer, CarWreck.LAMPS_OFF), consumer -> bent(wrecked, consumer, CarWreck.SIGNAL),
+                light, overlay);
         model.renderGlow(car, partialTick, poseStack, buffers, texture, light, overlay);
         model.renderFlashers(car, partialTick, poseStack, buffers, texture, consumer -> bent(wrecked, consumer, CarWreck.PLAIN), light, overlay);
         if (model.hasBeacons()) {

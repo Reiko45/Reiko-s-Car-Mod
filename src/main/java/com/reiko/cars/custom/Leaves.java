@@ -181,6 +181,41 @@ final class Leaves {
                 }
             }
         }
+        for (Piece piece : layout.pieces) {
+            if (piece.slot == PartSlot.ROOF && piece.fitted != null && piece.fitted.glazing() != null && piece.fitted.glazing().opens()) {
+                tipping(piece);
+            }
+        }
+    }
+
+    /** How far a window in the roof tips up, in degrees. */
+    private static final float TIPPED = 24.0F;
+
+    /** The windows somebody's cut in a roof that open: each is hinged along its front edge. */
+    private void tipping(Piece piece) {
+        Map<Integer, float[][]> boxes = new java.util.HashMap<>();
+        float[] at = new float[3];
+        for (int face = 0; face < piece.mesh.faces; face++) {
+            if (GlassMesh.tips(piece.mesh, face)) {
+                float[][] box = boxes.computeIfAbsent(GlassMesh.window(piece.mesh, face), key -> new float[][] {{0.0F, 0.0F, Float.MAX_VALUE}});
+                for (int i = 0; i < 4; i++) {
+                    layout.corner(piece, face, i, at);
+                    if (at[2] < box[0][2] - 0.01F) {
+                        box[0] = at.clone();
+                    }
+                }
+            }
+        }
+        if (boxes.isEmpty()) {
+            return;
+        }
+        Map<Integer, Leaf> windows = new java.util.HashMap<>();
+        boxes.forEach((which, box) -> windows.put(which, new Leaf(Opens.TOP, null, false,
+                (open, pose) -> Leaf.turn(pose, box[0], -TIPPED * Leaf.ease(open, 0.0F, 1.0F), 1.0F, 0.0F, 0.0F))));
+        // (What else opens on it goes on doing that.)
+        Leaf[] others = first.get(piece);
+        chosen.put(piece, face -> GlassMesh.tips(piece.mesh, face) ? windows.get(GlassMesh.window(piece.mesh, face))
+                : others != null && piece.mesh.leaf(face) == 1 ? others.length == 1 ? others[0] : others[part(piece, face, others.length)] : null);
     }
 
     /** What {@code piece}'s face {@code face} is on, or null for the car itself. */

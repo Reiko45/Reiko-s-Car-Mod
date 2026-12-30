@@ -1,6 +1,7 @@
 package com.reiko.cars.wheels;
 
 import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.PartDesign;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.tuning.Upgrades;
 import java.nio.charset.StandardCharsets;
@@ -138,23 +139,23 @@ public record TireDesign(TreadPattern tread, Rubber rubber, Depth depth, int wid
     public List<SizedIngredient> materials() {
         List<SizedIngredient> out = new ArrayList<>();
         out.add(SizedIngredient.of(Items.DRIED_KELP, 2 + width + depth.ordinal()));
-        out.add(WheelDesign.some("c:dyes/black", 1));
+        out.add(PartDesign.some("c:dyes/black", 1));
         switch (rubber) {
-            case SOFT -> out.add(WheelDesign.some("c:slime_balls", 1));
-            case HARD -> out.add(WheelDesign.some("minecraft:coals", 1));
-            case WINTER -> out.add(WheelDesign.some("minecraft:smelts_to_glass", 1));
-            case RACE -> out.add(WheelDesign.some("c:slime_balls", 2));
+            case SOFT -> out.add(PartDesign.some("c:slime_balls", 1));
+            case HARD -> out.add(PartDesign.some("minecraft:coals", 1));
+            case WINTER -> out.add(PartDesign.some("minecraft:smelts_to_glass", 1));
+            case RACE -> out.add(PartDesign.some("c:slime_balls", 2));
             default -> {
             }
         }
         if (studs) {
-            out.add(WheelDesign.some("c:nuggets/iron", 8));
+            out.add(PartDesign.some("c:nuggets/iron", 8));
         }
         switch (wall) {
-            case LETTERS, WHITEWALL -> out.add(WheelDesign.some("c:dyes/white", 1));
-            case GOLD -> out.add(WheelDesign.some("c:dyes/yellow", 1));
-            case RED_LINE -> out.add(WheelDesign.some("c:dyes/red", 1));
-            case BLUE_LINE -> out.add(WheelDesign.some("c:dyes/blue", 1));
+            case LETTERS, WHITEWALL -> out.add(PartDesign.some("c:dyes/white", 1));
+            case GOLD -> out.add(PartDesign.some("c:dyes/yellow", 1));
+            case RED_LINE -> out.add(PartDesign.some("c:dyes/red", 1));
+            case BLUE_LINE -> out.add(PartDesign.some("c:dyes/blue", 1));
             default -> {
             }
         }

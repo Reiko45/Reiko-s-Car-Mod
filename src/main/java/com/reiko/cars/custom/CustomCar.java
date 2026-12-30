@@ -664,7 +664,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setPast(Past.RESTORED);
         level().playSound(null, getX(), getY() + 0.6, getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 1.0F, 0.8F);
         if (level() instanceof net.minecraft.server.level.ServerLevel server) {
-            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.9, getZ(), 40, carType().width * 0.6, 0.5, carType().width * 0.6, 0.0);
+            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.9, getZ(), 40, across() * 0.6, 0.5, across() * 0.6, 0.0);
             if (owner() != null && server.getServer().getPlayerList().getPlayer(owner()) instanceof ServerPlayer restorer) {
                 restorer.displayClientMessage(Component.translatable("custom.reikocars.restored"), false);
                 com.reiko.cars.advancement.CarAdvancements.award(restorer, "restored");
@@ -1915,6 +1915,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setAddOn(BAR_LIT, on);
         Vec3 at = bar == null ? middle() : partPosition(PartSlot.LIGHT_BAR);
         level().playSound(null, at.x, at.y, at.z, wired ? SoundEvents.LEVER_CLICK : SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.6F, on ? 1.5F : 1.2F);
+    }
+
+    @Override
+    protected float headlightPower() {
+        Fitted lamps = build().get(PartSlot.HEADLIGHTS);
+        return lamps == null || !(lamps.part().design() instanceof com.reiko.cars.glass.LampDesign) ? 1.0F
+                : lamps.part().stat("beam_power") * lamps.craft().level().quality;
     }
 
     @Override
@@ -3476,7 +3483,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return plugged;
         }
         if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem
-                || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
+                || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem || com.reiko.cars.glass.PaneItem.isForWindows(held)) {
             return InteractionResult.sidedSuccess(client); // the client says which part they're pointing at: see CustomCarActionPayload
         }
         if (com.reiko.cars.service.ServiceItem.isFor(player.getMainHandItem(), this) || player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.HeldToolItem || com.reiko.cars.care.CareToolItem.isHandTool(player.getMainHandItem())) {

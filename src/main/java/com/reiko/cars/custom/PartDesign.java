@@ -1,0 +1,67 @@
+package com.reiko.cars.custom;
+
+import com.reiko.cars.glass.LampDesign;
+import com.reiko.cars.wheels.RimDesign;
+import com.reiko.cars.wheels.WheelDesign;
+import io.netty.buffer.ByteBuf;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), or a pair of lights ({@link LampDesign}).
+ * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
+ * kept, its design is too.
+ */
+public interface PartDesign {
+    /** As long as a {@link #code} gets. */
+    int LONGEST = 1200;
+
+    StreamCodec<ByteBuf, PartDesign> STREAM_CODEC = ByteBufCodecs.stringUtf8(LONGEST).map(code -> {
+        PartDesign design = of(code);
+        return design == null ? RimDesign.PLAIN : design;
+    }, PartDesign::code);
+
+    /** Which part it's a design for. */
+    String part();
+
+    /** All there is to it, in letters and numbers: the first says what sort it is. */
+    String code();
+
+    Component displayName();
+
+    /** {@code plain}, the part there is for this, made to this design. */
+    CustomPart on(CustomPart plain);
+
+    /** What it takes to make one. */
+    List<SizedIngredient> materials();
+
+    /** The design {@code code} is of, or null if it isn't one. */
+    @Nullable
+    static PartDesign of(String code) {
+        return code.startsWith(LampDesign.LETTER) ? LampDesign.of(code) : WheelDesign.of(code);
+    }
+
+    /** What a part of somebody's own is made to till they say otherwise, or null for one that nobody designs. */
+    @Nullable
+    static PartDesign plain(String part) {
+        return switch (part) {
+            case WheelDesign.RIM -> RimDesign.PLAIN;
+            case WheelDesign.TIRE -> com.reiko.cars.wheels.TireDesign.PLAIN;
+            case LampDesign.HEADLIGHTS -> LampDesign.plain(false);
+            case LampDesign.TAILLIGHTS -> LampDesign.plain(true);
+            default -> null;
+        };
+    }
+
+    /** {@code count} of what's in the tag {@code tag}. */
+    static SizedIngredient some(String tag, int count) {
+        return SizedIngredient.of(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag)), count);
+    }
+}

@@ -29,6 +29,8 @@ public final class Shell {
     /** How near where two of them meet a panel starts to take the next one's shape. */
     private static final float MEET = 3.6F;
     private static final float STEP = 2.4F;
+    /** No hood ends further from the cabin than this. */
+    private static final float SEAM = 0.6F;
     private static final float NEAR = 1.0E-3F;
 
     public final FrameDesign design;
@@ -84,6 +86,15 @@ public final class Shell {
     record Bend(Shell shell, Warp warp, Place was, Way way) {
         PartMesh of(PartMesh mesh) {
             return way == Way.FRAME ? shell.frame() : shell.bent.computeIfAbsent(new Bent(mesh, warp, was, way), key -> warp.make(mesh, was, way));
+        }
+
+        float[] point(float x, float y, float z) {
+            if (way != Way.BODY) {
+                return new float[] {x, y, z};
+            }
+            float[] at = Layout.piece(PartMesh.of("jack_stand", "one"), was).raw(x, y, z);
+            warp.bend(at);
+            return at;
         }
     }
 
@@ -271,6 +282,10 @@ public final class Shell {
             } else {
                 z.add(new float[] {kind.nose, front});
                 z.add(new float[] {kind.frontAxle, frontAxle});
+            }
+            if (ahead && kind.frontAxle + arch < kind.cowl - SEAM - 0.1F) {
+                // (A hood ends a little before the cabin does, and it's to be as little when there's more hood.)
+                z.add(new float[] {kind.cowl - SEAM, Math.max(frontAxle + frontArch + 0.05F, cowl - SEAM)});
             }
             if (!ahead || kind.frontAxle + arch < kind.cowl - 0.5F) {
                 z.add(new float[] {kind.cowl, cowl});
