@@ -71,7 +71,7 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
          "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
          "diffcover": (150, 16), "ecu": (152, 14),
-         "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
+         "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
               "mudguard": (-58, 14), "fairing": (-44, 14), "panel": (-70, 14), "bags": (-128, 18), "sissy": (-128, 14), "guard": (-46, 16), "lamp": (-34, 10),
@@ -309,7 +309,7 @@ def pictures(id, whole=False):
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
-    if id.startswith("arms_spindle"):  # and one end of a kart's front axle
+    if id.startswith("arms_spindle") or id in ("suspension_arms", "suspension_struts", "suspension_stance"):  # and one end of a kart's front axle, or one wheel's arms
         side = m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     if id.startswith("tlight_"):  # those along the sides would be specks too: what's on the tail, or half of it
@@ -321,6 +321,10 @@ def pictures(id, whole=False):
     if id.startswith(("joints_", "axleshafts_")):  # and these: one of the two
         side = m.pos[..., 2 if id.startswith("joints_") else 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
+    if id.startswith(("springs_", "shocks_")):  # a pair, side by side, and not a car's width apart
+        x = m.pos[..., 0].mean(1)
+        for side in (x < 0, x >= 0):
+            m.pos[side] -= ((m.pos[side][..., 0].min() + m.pos[side][..., 0].max()) / 2 - (1.75 if x[side][0] > 0 else -1.75), 0, 0)
     if id.startswith("farm_"):
         words = id.split("_")[1:]
         if words[0] == "mirrors":

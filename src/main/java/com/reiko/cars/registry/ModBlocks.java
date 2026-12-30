@@ -192,6 +192,23 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where a car's wheels are lined up: a console two blocks tall, and a plate that turns for each front wheel to stand on. See the setup package. */
+    public static final DeferredBlock<com.reiko.cars.setup.AlignmentRackBlock> ALIGNMENT_RACK = BLOCKS.register("alignment_rack",
+            () -> new com.reiko.cars.setup.AlignmentRackBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 4)));
+    public static final DeferredBlock<com.reiko.cars.setup.TurnPlateBlock> TURN_PLATE = BLOCKS.register("turn_plate",
+            () -> new com.reiko.cars.setup.TurnPlateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
     /** Cuts a pair of gears, or a ring and pinion, to as many teeth as somebody wants. */
     public static final DeferredBlock<com.reiko.cars.gears.GearCutterBlock> GEAR_CUTTER = BLOCKS.register("gear_cutter",
             () -> new com.reiko.cars.gears.GearCutterBlock(BlockBehaviour.Properties.of()

@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/alignment_rack",
+    "particle": "reikocars:block/alignment_rack"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.07,
+        -2.74,
+        0.0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.81,
+        0.04
+      ],
+      "scale": [
+        0.16,
+        0.16,
+        0.16
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.72,
+        0.08
+      ],
+      "scale": [
+        0.365,
+        0.365,
+        0.365
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.04,
+        2.0,
+        -1.71
+      ],
+      "scale": [
+        0.24,
+        0.24,
+        0.24
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.04,
+        -1.9,
+        0.04
+      ],
+      "scale": [
+        0.256,
+        0.256,
+        0.256
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -0.04,
+        -1.9,
+        -0.04
+      ],
+      "scale": [
+        0.256,
+        0.256,
+        0.256
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/alignment_rack.obj",
+  "render_type": "minecraft:cutout"
+}

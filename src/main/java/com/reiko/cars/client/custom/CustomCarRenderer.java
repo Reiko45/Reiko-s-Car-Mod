@@ -47,6 +47,7 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
             CarRenderer renderer = look.renderer(context, car.build(), car.color(), car.livery(), distance, onStands);
             look.move(new Moving(car, partialTick));
             look.sit(car.stance(), car.groundLean(), partialTick);
+            look.steerBehind(car.rearSteerAngle(partialTick));
             look.runTracks(car.trackRun(0, partialTick), car.trackRun(1, partialTick));
             look.light(car.home().isLit());
             if (car.isOnDyno()) {

@@ -114,6 +114,10 @@ final class CustomCarModel extends CarModel {
     private float roll;
     private float rearRoll;
     private float steer;
+    /** How far round its back wheels are, for the few that steer with them; and how each wheel leans and is turned in, as it's been lined up: in radians. */
+    private float rearSteer;
+    private final float[] leaning = new float[4];
+    private final float[] turnedIn = new float[4];
     /** Which wheels are turning, on a dyno; null if they all are. */
     private boolean[] driven;
     /** Raised, dropped or leaned over: what undoes that, for the wheels, and how far off the ground each one is. Null if it's level. */
@@ -360,7 +364,7 @@ final class CustomCarModel extends CarModel {
         boolean buried = piece.slot != null && isBuried(layout, piece.slot);
         // (A trailer has no springs to go up and down on by itself, and nor does a motorcycle.)
         boolean hung = layout.frame != null && !motorcycle && piece.wheel < 0 && piece.rides != Layout.Rides.BODY && piece.rides != Layout.Rides.FORK;
-        float top = hung && !toy && piece.slot.kind == PartKind.SUSPENSION ? top(piece) : Float.MAX_VALUE;
+        float top = hung && !toy && (piece.slot.kind == PartKind.SUSPENSION || piece.slot.suspension() != null) ? top(piece) : Float.MAX_VALUE;
         float[] corner = new float[3];
         float[] face = new float[32];
         Mover[] moving = new Mover[3];
@@ -575,6 +579,14 @@ final class CustomCarModel extends CarModel {
         this.near = distance < 48.0;
         this.driven = null;
         this.standing = null;
+        this.rearSteer = 0.0F;
+        for (int wheel = 0; wheel < 4; wheel++) {
+            com.reiko.cars.setup.Alignment align = layout.frame == null || motorcycle || com.reiko.cars.wild.Tracks.covers(build, wheel) ? com.reiko.cars.setup.Alignment.FACTORY
+                    : com.reiko.cars.setup.Alignment.of(build.get(wheel < 2 ? PartSlot.FRONT_SUSPENSION : PartSlot.REAR_SUSPENSION));
+            boolean left = wheel % 2 == 0;
+            leaning[wheel] = (left ? 1.0F : -1.0F) * (float) align.camber(left) * Mth.DEG_TO_RAD;
+            turnedIn[wheel] = (left ? 1.0F : -1.0F) * (float) align.toe(left) * Mth.DEG_TO_RAD;
+        }
         this.run[0] = this.run[1] = 0.0F;
         this.lampsOn = false;
         move(Moves.STILL);
@@ -680,6 +692,11 @@ final class CustomCarModel extends CarModel {
     /** How light it is in there: as {@code light} as it is outside, or as light as the lamps make it. */
     private int indoors(int light) {
         return lampsOn ? com.reiko.cars.home.Home.lit(light) : light;
+    }
+
+    /** Its back wheels are turned {@code angle} to the left, in radians. (After {@link #prepare}.) */
+    void steerBehind(float angle) {
+        rearSteer = angle;
     }
 
     /** Only these wheels turn, for one on a dyno. (After {@link #prepare}.) */
@@ -801,6 +818,16 @@ final class CustomCarModel extends CarModel {
             poseStack.translate(-hub[0] / 16.0F, 1.5F - hub[1] / 16.0F, hub[2] / 16.0F);
             if (wheel < 2 && layout.frame != null && !motorcycle && !Tracks.covers(layout.build, wheel)) {
                 poseStack.mulPose(Axis.YP.rotation(-steer));
+            } else if (rearSteer != 0.0F && wheel >= 2 && layout.frame != null) {
+                poseStack.mulPose(Axis.YP.rotation(-rearSteer));
+            }
+            if (wheel < 4 && (leaning[wheel] != 0.0F || turnedIn[wheel] != 0.0F)) {
+                poseStack.mulPose(Axis.YP.rotation(turnedIn[wheel]));
+                // (About a point over its hub: its top goes in under the fender, and its foot comes out a good deal further.)
+                float over = 0.5F / 16.0F * (wheel < 2 ? layout.frame.radius : layout.frame.rearRadius);
+                poseStack.translate(0.0F, -over, 0.0F);
+                poseStack.mulPose(Axis.ZP.rotation(leaning[wheel]));
+                poseStack.translate(0.0F, over, 0.0F);
             }
             draw.draw(wheel, false);
             if (driven == null || driven[wheel]) {
@@ -928,12 +955,15 @@ final class CustomCarModel extends CarModel {
     /** Before drawing wheel {@code wheel}: if the body's let down far enough for its tire to come through the top, it's flattened under it instead. */
     private void tuck(int wheel, float[] hub, PoseStack.Pose body) {
         tucked = false;
-        if (standing == null) {
+        if (standing == null && (wheel >= 4 || leaning[wheel] == 0.0F)) { // (one that leans has its top further in, too)
             return;
         }
         float top = 1.5F - layout.skin(wheel, hub[2]) / 16.0F;
         // (The model's y is down.)
-        Vector3f tread = standing.transformPosition(new Vector3f(-hub[0] / 16.0F, 1.5F - hub[1] * 2.0F / 16.0F - wheelUp[wheel], hub[2] / 16.0F));
+        Vector3f tread = new Vector3f(-hub[0] / 16.0F, 1.5F - hub[1] * 2.0F / 16.0F - (standing == null ? 0.0F : wheelUp[wheel]), hub[2] / 16.0F);
+        if (standing != null) {
+            standing.transformPosition(tread);
+        }
         if (tread.y < top) {
             tucked = true;
             skin = top;

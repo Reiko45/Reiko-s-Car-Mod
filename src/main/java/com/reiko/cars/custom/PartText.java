@@ -380,7 +380,12 @@ public final class PartText {
         wired(out, part);
         weather(out, part);
         train(out, part, good);
-        if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS) {
+        setup(out, part, good);
+        if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
+            line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
+        } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
+            line(out, "adjusts_rack");
+        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS) {
             line(out, "adjusts");
         }
         if (part.stat("spare") > 0) {
@@ -409,6 +414,31 @@ public final class PartText {
             all = Component.translatable(i == on.size() - 1 ? "custom.reikocars.toys.and" : "custom.reikocars.toys.comma", all, on.get(i));
         }
         return all;
+    }
+
+    /** What it does for the way a car leans and steers: see {@code com.reiko.cars.setup}. */
+    private static void setup(List<Component> out, CustomPart part, float good) {
+        if (part.stat("mounts") > 0) {
+            line(out, "mounts");
+        }
+        if (part.stat("camber") >= 1.0F) {
+            line(out, "camber", String.format(Locale.ROOT, "%.1f", part.stat("camber")).replace(".0", ""));
+        }
+        if (part.kind() == PartKind.SPRINGS) {
+            line(out, "stiff", Math.round(part.stat("stiff") * 100));
+        }
+        if (part.stat("damps") > 0) {
+            line(out, "damps", Math.round(part.stat("damps") * good * 100));
+        }
+        if (part.stat("antiroll") > 0) {
+            line(out, part.stat("ends") == 1.0F ? "antiroll_front" : part.stat("ends") == 2.0F ? "antiroll_back" : "antiroll", Math.round(part.stat("antiroll") * 100));
+        }
+        if (part.stat("lock") > 0) {
+            line(out, "lock", (int) part.stat("lock"));
+        }
+        if (part.stat("rears") > 0) {
+            line(out, "rears", (int) part.stat("rears"));
+        }
     }
 
     /** What it does about the weather: see {@code com.reiko.cars.climate}. */

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "reikocars:block/alignment_rack"
+    },
+    "facing=north,half=upper": {
+      "model": "reikocars:block/alignment_rack_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "reikocars:block/alignment_rack",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "reikocars:block/alignment_rack_upper",
+      "y": 90
+    },
+    "facing=south,half=lower": {
+      "model": "reikocars:block/alignment_rack",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "reikocars:block/alignment_rack_upper",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "reikocars:block/alignment_rack",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "reikocars:block/alignment_rack_upper",
+      "y": 270
+    }
+  }
+}

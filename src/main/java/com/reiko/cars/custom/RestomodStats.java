@@ -4,6 +4,7 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.tuning.Upgrades;
+import com.reiko.cars.setup.Handling;
 import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.TireDesign;
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public final class RestomodStats {
     public final double oilWear;
     /** How much its wheels shake it at speed, for not being balanced: see {@link com.reiko.cars.wheels.Balance}. */
     public final double shake;
+    /** What its springs, and the way its wheels are lined up, do to the way it drives. */
+    public final Handling handling;
     public final float pitch;
     /** Everything between it and the road. */
     public final List<BuildStats.Problem> problems;
@@ -114,8 +117,18 @@ public final class RestomodStats {
             carry += (stat(part, "carry") - stat(old, "carry")) / 2.0;
             springs += (stat(part, "grip") - stat(old, "grip")) / 2.0;
         }
+        for (PartSlot slot : build.slots()) { // (and what's in suspension that came without)
+            if (slot.suspension() != null) {
+                CustomPart part = build.part(slot);
+                turn += stat(part, "turn") / 2.0;
+                high += stat(part, "lift") / 2.0;
+                carry += stat(part, "carry") / 2.0;
+                springs += stat(part, "grip") / 2.0;
+            }
+        }
+        this.handling = Handling.of(frame, build, mass);
         for (PartSlot slot : build.slots()) {
-            rough += build.part(slot).stat("rough") * (slot.kind == PartKind.SUSPENSION ? 0.5 : 1.0);
+            rough += build.part(slot).stat("rough") * (BuildStats.isOneEnd(build.part(slot)) ? 0.5 : 1.0);
         }
         for (PartSlot slot : stock.slots()) {
             rough -= stock.part(slot).stat("rough") * (slot.kind == PartKind.SUSPENSION ? 0.5 : 1.0);
@@ -128,12 +141,12 @@ public final class RestomodStats {
         this.tires = tires(build, stock);
         this.carry = Mth.clamp(carry + (in == null ? 0.0 : stat(in.part(), "carry") - stat(stock.part(PartSlot.ENGINE), "carry")) + 0.15 * (power - 1.0), -1.0, 1.0);
 
-        this.topSpeed = Math.min(type.topSpeed * Math.pow(power, 0.36) * Math.pow(light, 0.06) * (1.0 - 0.01 * Math.max(0.0, high)), Math.max(type.topSpeed, Math.min(FASTEST, type.topSpeed * FASTER)));
-        this.acceleration = Math.min(type.acceleration * Math.pow(power, 0.8) * Math.pow(light, 0.9), Math.max(type.acceleration, HOLDS) * grip);
-        this.braking = type.braking * grip * Math.pow(light, 0.3);
-        this.turnRate = type.turnRate * Math.sqrt(Math.max(0.1, grip)) * (1.0 + turn - 0.012 * high) * Math.pow(light, 0.12);
+        this.topSpeed = Math.min(type.topSpeed * Math.pow(power, 0.36) * Math.pow(light, 0.06) * (1.0 - 0.01 * Math.max(0.0, high)), Math.max(type.topSpeed, Math.min(FASTEST, type.topSpeed * FASTER))) * handling.rolls;
+        this.acceleration = Math.min(type.acceleration * Math.pow(power, 0.8) * Math.pow(light, 0.9), Math.max(type.acceleration, HOLDS) * grip * handling.straight);
+        this.braking = type.braking * grip * Math.pow(light, 0.3) * handling.straight;
+        this.turnRate = type.turnRate * Math.sqrt(Math.max(0.1, grip)) * (1.0 + turn - 0.012 * high) * Math.pow(light, 0.12) * handling.cornering;
         this.shake = Balance.shakes(build);
-        this.tireWear = (0.6 + 0.4 * hold) / (0.6 + 0.4 * held) * wears * Balance.wears(build);
+        this.tireWear = (0.6 + 0.4 * hold) / (0.6 + 0.4 * held) * wears * Balance.wears(build) * handling.wears;
         this.engineWear = engine.wear / was.wear;
         this.oilWear = in != null && Engines.leaksOil(in) ? 6.0 : 1.0;
         this.pitch = in == null ? 1.0F : (float) (sound(in.part(), engine) / sound(stock.part(PartSlot.ENGINE), was));

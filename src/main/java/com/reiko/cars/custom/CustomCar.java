@@ -2249,6 +2249,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 : stats.drives(0) ? com.reiko.cars.drift.Slide.Drive.ALL : com.reiko.cars.drift.Slide.Drive.REAR;
     }
 
+    @Override
+    public com.reiko.cars.setup.Handling handling() {
+        return stats().handling;
+    }
+
     /** A clutch dropped with the revs up. */
     @Override
     protected boolean kicksLoose() {
@@ -2919,6 +2924,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         level().playSound(driver, getX(), getY() + 0.3, getZ(), ModSounds.HOP.get(), SoundSource.NEUTRAL, 0.7F + 0.06F * power, 0.85F + 0.04F * power);
     }
 
+    private final com.reiko.cars.setup.BodyMotion motion = new com.reiko.cars.setup.BodyMotion();
+
     /** One tick of it on its springs. {@code own} if it's this player's to move. */
     private void swing(boolean own) {
         Stance stance = stance();
@@ -2931,6 +2938,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         hopped = entityData.get(DATA_HOP) >> 16;
         stance.tick();
+        if (level().isClientSide) {
+            motion.tick(this, com.reiko.cars.client.CarsClientConfig.bodiesSway());
+        }
     }
 
     /** What it sounds and looks like coming down, and dragging its belly along the road. */

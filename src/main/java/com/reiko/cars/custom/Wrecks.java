@@ -85,6 +85,10 @@ public final class Wrecks {
             odds("drive_all", 0.5F), odds("diff_open", 5.0F), odds("diff_locking", 0.3F), odds("exhaust_stock", 4.0F), odds("exhaust_titanium", 0.05F),
             odds("exhaust_stacks", 0.4F), odds("steering_manual", 3.0F), odds("steering_quick", 0.2F), odds("suspension_leaf", 3.0F),
             odds("suspension_stock", 3.0F), odds("suspension_coilover", 0.2F), odds("suspension_air", 0.2F), odds("suspension_lift", 0.5F),
+            odds("suspension_arms", 0.6F), odds("suspension_struts", 0.6F), odds("suspension_multilink", 0.15F), odds("suspension_four_link", 0.2F), odds("suspension_stance", 0.1F),
+            odds("springs_touring", 4.0F), odds("springs_soft", 3.0F), odds("springs_race", 0.1F), odds("springs_progressive", 0.4F), odds("springs_long", 0.4F),
+            odds("shocks_oil", 6.0F), odds("shocks_adjustable", 0.3F), odds("shocks_race", 0.05F), odds("shocks_bypass", 0.2F),
+            odds("steering_ratio", 0.1F), odds("steering_angle", 0.15F), odds("steering_four_wheel", 0.1F), odds("sway_bar_blade", 0.1F),
             odds("sway_bar_steel", 8.0F), odds("brake_drum", 4.0F), odds("brake_disc", 2.0F), odds("brake_sport", 0.2F), odds("brake_ceramic", 0.04F),
             odds("rim_steel", 4.0F), odds("rim_hubcap", 4.0F), odds("rim_wire", 1.5F), odds("rim_forged", 0.05F), odds("rim_turbofan", 0.3F),
             odds("rim_deep_dish", 0.5F), odds("tire_worn", 12.0F), odds("tire_slick", 0.1F), odds("front_race", 0.1F), odds("front_wedge", 0.5F),
@@ -314,7 +318,7 @@ public final class Wrecks {
             case SUSPENSION, FRONT, REAR -> 0.94F;
             case STEERING, DASHBOARD, ROOF, PEGS, KICKSTAND -> 0.86F;
             case ENGINE, TANK, TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, DOOR, FENDERS -> 0.78F;
-            case INTAKE, IGNITION, ALTERNATOR, EXHAUST, PUMP, BRAKE, SWAY_BAR, RIM, HOOD, WINDSHIELD -> 0.68F;
+            case INTAKE, IGNITION, ALTERNATOR, EXHAUST, PUMP, BRAKE, SWAY_BAR, SPRINGS, SHOCKS, RIM, HOOD, WINDSHIELD -> 0.68F;
             // What goes first.
             case BATTERY -> 0.35F;
             case SKIRTS, MIRRORS, EXHAUST_TIPS -> 0.45F;

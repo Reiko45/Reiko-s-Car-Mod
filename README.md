@@ -30,7 +30,8 @@ what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture a
 practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
 **hoods and fenders** of your own out of flat sheets. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
-your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up.
+your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
+**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
@@ -858,7 +859,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
@@ -877,7 +878,7 @@ are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](
 - **What goes first:** brakes, rims and steering need the suspension on, tires need their rims, everything that bolts to
   the engine needs the engine, and the drivetrain needs the transmission. The hood comes off to get at the engine, and a
   wheel to get at its brake. For [servicing](#servicing-by-hand), opening the hood will do. A tall engine (velocity stacks, a Roots supercharger) needs a hood with a scoop or a cutout.
-- **It needs to drive:** suspension, steering, a steering wheel, seats, an engine with an intake, a fuel pump, a battery
+- **It needs to drive:** suspension (with springs and shocks, if it's [the kind you put together](#suspension-and-steering-setup)), steering, a steering wheel, seats, an engine with an intake, a fuel pump, a battery
   and an ignition (a diesel needs no ignition), a tank, a transmission, a drivetrain, a differential, rims and tires. The rest, brakes included, is up to you.
 - **Loose bolts:** the car won't start with a loose engine, steering or the like. Anything else that's loose **rattles**,
   and sooner or later **falls off** on the road; it lies where it fell. A crash works bolts loose on the side it hit, and
@@ -937,9 +938,11 @@ diamond gears).
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies, Mitre-Cut Stacks, Turnout Stacks, Single Stack, Quad Stacks, Lakes Pipes, Open Headers |
 | Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
-| Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack |
-| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride, Dropped Axle |
-| Sway Bars | Steel Sway Bars, Race Sway Bars |
+| Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack, Adjustable Rack, Drift Angle Kit, Four-Wheel Steering |
+| Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride, Dropped Axle, Control Arms, Strut Arms, Multi-Link Arms, Four-Link Axle, Camber Arms |
+| Springs | Comfort Springs, Touring Springs, Sport Springs, Race Springs, Progressive Springs, Long-Travel Springs, Load Springs |
+| Shocks | Oil Shocks, Gas Shocks, Adjustable Shocks, Race Shocks, Bypass Shocks |
+| Sway Bars | Steel Sway Bars, Race Sway Bars, Front Sway Bar, Rear Sway Bar, Blade Sway Bars |
 | Brakes | Drum Brake, Disc Brake, Sport Brake, Ceramic Brake, Air Brake |
 | Wheels | Steel Wheel, Hubcap Wheel, Wire Wheel, Turbofan Wheel, Beadlock Wheel, Five-Spoke Wheel, Ten-Spoke Wheel, Mesh Wheel, Muscle Wheel, Deep-Dish Wheel, Forged Wheel, Planetary Wheel, Ten-Hole Wheel, Cast Spoke Wheel, Bus Wheel, Knock-Off Wire Wheel, Laced Wire Wheel, Gold Wire Wheel, Old Wire Wheel, Moon Disc Wheel, Artillery Wheel, Smoothie Wheel |
 | Tires | Worn-Out Tire, Road Tire, Whitewall Tire, Sport Tire, Racing Slick, All-Terrain Tire, Mud Tire, Rock Crawling Tire, Studded Winter Tire, Monster Tire, Paddle Tire, Highway Rib Tire, Drive Lug Tire, Pinstripe Whitewall Tire, Redline Tire, Cheater Slick, Balloon Tire, Snow Tire |
@@ -2081,6 +2084,65 @@ wheel goes round the three ways; it's kept for you, for every car you drive:
 
 Everybody nearby hears the shifts, and your engine's revs.
 
+### Suspension and steering setup
+
+How a car goes round a corner is yours to choose. Everything from before still comes in one piece and drives as it always did; this is for whoever wants more.
+
+**Put it together yourself.** Five kinds of arms hold the wheels, and want a pair of **springs** and a pair of **shocks** of their own at each end.
+
+| Arms | Camber up to | |
+| --- | --- | --- |
+| Control Arms | 5° | Two arms a side: the usual choice |
+| Strut Arms | 3.5° | Light and simple |
+| Multi-Link Arms | 6° | Hold the tires flattest, and grip a little more |
+| Four-Link Axle | 1° | One solid axle, for rough ground and loads |
+| Camber Arms | 12° | For wheels that lean together at the top |
+
+- **Springs** are soft or stiff. Stiff ones lean less in a corner and turn in sooner; soft ones ride over rough ground. Long-Travel Springs lift the car, and Load Springs carry weight.
+- **Shocks** have to suit the springs, and the car's weight. Too weak, and it goes on bouncing; too strong, and it skips. Adjustable, Race and Bypass Shocks click softer or
+  harder to match.
+- **Sway bars** keep it from leaning. A **Front Sway Bar** makes it run wide sooner, a **Rear Sway Bar** brings its tail round, and Race and **Blade Sway Bars** can be shifted from
+  one to the other.
+- **Steering:** an **Adjustable Rack** goes from calm to darting. A **Drift Angle Kit** turns the front wheels 22° further, to catch longer slides. **Four-Wheel Steering**
+  turns the back wheels too: against the front ones when you're parking, with them when you're flying.
+
+**The Alignment Rack** sets which way the wheels point. Lay two **Turn Plates** near it, park with the front wheels on them, get out and right-click the rack. (Or
+put the car up on a Car Lift beside it.) The screen shows the car from above, with a row for each wheel:
+
+| | What it is | What it does |
+| --- | --- | --- |
+| **Camber** | How far a wheel leans. Negative is in at the top | The car leans in a corner, and a wheel set 2° or 3° in stands up straight just then: up to 8% more grip. The stiffer the car, the less it wants. Too much grips less, stops worse and wears the inside edge |
+| **Toe** | Which way it points, up to 2° | Toe-in runs straighter. Toe-out in front darts into corners, and at the back it makes the car want to spin. Both wear tires |
+| **Caster** | How far the front wheels' steering leans back, 0° to 10° | More runs straighter at speed and helps catch a slide, but turns in slower |
+
+- **Six knobs** below set the height, the shocks, the sway bars and the steering, on parts that can be set. Hold Shift to go five steps at a time.
+- **The bars on the right** say what it comes to: grip, balance (whether the front or the back lets go first), how steady it is, how quickly it turns in, traction and tire wear.
+  Under them is the car from the front, leaning as it would in a corner.
+- **One side at a time:** with **Sides: each**, the left and the right can differ, and then the car pulls to one side.
+- **Straighten** puts wheels that got knocked back where you had them. **As it came** starts over.
+- **Knocks:** a crash, or a drop of more than four blocks, knocks wheels out of line, and the car pulls to one side until it's been on a rack. Only on cars that were set up, or have springs and
+  shocks of their own.
+- Suspension in one piece can be lined up too, some of it only a little: 7° on Air Suspension, 4° on Coilovers, 1.5° on Stock Suspension, and half a degree on
+  Leaf Springs, Heavy-Duty Springs and the like.
+
+**The Tire Pyrometer** tells you if you've got it right. Drive hard round some corners, stop, get out and right-click a tire: it reads the heat at its inside, middle and
+outside. Hot inside, and it leans in too much; hot outside, and not enough; the same at both, and it's right. A hot middle has too much air in it.
+
+| It does this | Try this |
+| --- | --- |
+| Runs wide in corners | Softer springs or bar in front, stiffer behind, more camber in front |
+| Its tail comes round | The other way about, and a little toe-in at the back |
+| Goes on bouncing | Harder shocks, or softer springs |
+| Skips over bumps | Softer shocks |
+| Wanders at speed | More caster, a little toe-in, slower steering |
+| Pulls to one side | Straighten it: something's been knocked |
+
+- **You see it:** the wheels lean and point as they're set, springs squash and stretch with the height, and the body leans in corners, dips when you brake and squats when you pull
+  away (`bodiesSway` in your own settings turns that off).
+- **Where it goes:** custom cars, trucks and buses, and [restomods](#restomods) with custom suspension. Not motorcycles, tractors or trailers. It's kept with the suspension, in blueprints too.
+- **Four finished cars** in the creative menu are set up already: a Low Sport for canyon roads, a Compact for drifting, a Midsize with all its wheels leaning in, and a
+  Pickup for the desert.
+
 ### Air suspension and hydraulics
 
 With **Air Suspension** or **Hydraulics** at both ends (or at one, for that end alone), how the car sits is up to its driver,
@@ -3139,7 +3201,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 202 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 206 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3272,6 +3334,10 @@ before it (or the one before that) is done.
 | Leave Your Mark (goal) | Make a tire with a tread you drew yourself | New Tire Smell |
 | Pop, Pop | Put a tire on a rim with a Tire Machine | Hot Metal |
 | A Balanced Life (goal) | Balance a wheel to within 5 grams; 25 experience | Pop, Pop |
+| Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
+| On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
+| Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
+| Weak at the Knees | Lean all four wheels in by 10 degrees or more | Straight and Narrow |
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
@@ -3354,7 +3420,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `rooftop_tent`, `tailgate_cooking`, `roof_shower`, `jerry_can`, `river_crossing`, `hydrolocked`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `gearbox_builder`, `driveline_builder`, `axle_builder`, `own_ratio`, `own_final`, `stripped_gear`, `snapped_driveline`,
-`wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
+`wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `lined_up`, `on_rails`, `even_tires`, `stanced`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
 `restored`, `restored_points`, `doors_up`, `wink`, `own_badge`, `own_wrap`, `car_lift`, `hoist_out`, `hoist_in`, `restomod`, `sleeper`,
 `wired_up`, `flip_switch`, `blew_fuse`, `burnt_wire`, `backup_camera`, `smoke_screen`, `ten_circuits`, `on_duty`, `radar`, `arrest`, `water_gun`, `patient`, `rolled_up`, `towed_tow_truck`, `pack_builder`, `motor_builder`, `regen`, `ran_flat`, `home_charge`, `hybrid_quiet`, `stuck`, `unstuck`, `boards`, `aired_down`, `off_the_rim`, `crawled`,
 `serviced`, `check_engine`, `found_fault`, `fixed_fault`, `light_out`, `belt_snapped`, `oil_change`, `oil_on_the_floor`,
@@ -3396,6 +3462,9 @@ optional `min`, so a datapack can add its own.
 | Wheel Weights ×8 | iron ingot and iron nugget |
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
+| Alignment Rack | spyglass, glass pane, spyglass on top, iron ingot, redstone, iron ingot across the middle, red dye, iron block, red dye below |
+| Turn Plate ×2 | heavy weighted pressure plate over an iron ingot, an iron gear and an iron ingot |
+| Tire Pyrometer | glass pane and copper ingot on top, iron ingot, redstone, iron ingot across the middle, iron ingot below |
 | Gear Cutter | green dye, diamond, iron gear on top, iron ingot, redstone, iron ingot across the middle, iron block, iron ingot, iron block below |
 | Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
 | Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
@@ -3790,6 +3859,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.bassSetsOffAlarms` | `true` | Whether a really loud subwoofer sets off the alarms of locked cars parked near it, for a few seconds |
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
 | `customCars.wheelBalance` | `true` | Whether wheels put together on a Tire Machine shake a car at speed until they're balanced, and go out of balance again in crashes |
+| `customCars.alignmentKnocks` | `true` | Whether crashes and long drops knock a custom car's wheels out of line, if they've been set on an Alignment Rack or it has springs and shocks of its own |
 | `customCars.servicing` | `true` | Whether custom cars want servicing: plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. If false, they only wear as ready-made cars do |
 | `customCars.servicingWear` | `1.0` | How fast plugs, belts and filters wear, on top of `wear.wearMultiplier` (0 and they never do) |
 | `customCars.faults` | `1.0` | How often something goes wrong all of a sudden, against about every 30,000 blocks (0 and nothing ever does) |
@@ -3807,7 +3877,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 
 Each player can pick **mph** or **km/h**, turn the dashboard off, set how loud sirens and car alarms are
 (`sirenVolume` and `alarmVolume`, in percent: 100 is normal, 0 silences them), and the same for engines and subwoofers (`engineVolume`
-and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`) or on unbalanced wheels (`wheelsShake`), turn off the shine of special paint
+and `bassVolume`), turn off custom cars' own engine sounds (`builtEngineSounds`) or the shaking close to a big subwoofer (`bassShakes`) or on unbalanced wheels (`wheelsShake`), stop custom cars leaning on their springs in corners (`bodiesSway`), turn off the shine of special paint
 (`paintReflections`), which saves drawing it, hide the wraps players have drawn (`drawnWraps`), choose how to shift a manual gearbox (`shifting`, the same as **J**), have their seat belt done up for them (`autoBuckle`), turn off the odometer (`showOdometer`), the drift score (`showDriftScore`), the off-road panel (`showOffRoadPanel`), the temperature over the dashboard (`showTemperature`) or the way the view swings round
 in a drift (`driftCamera`), set how thick fog, frost and mud on the windows look (`windowFog`, in percent), how many seconds skid marks last (`skidMarkSeconds`, 0 for none), turn off backup cameras' live picture (`backupCameraPicture`), set how many
 a second they take (`backupCameraPicturesPerSecond`) or keep it on the dash alone (`backupCameraOnScreen`), have a car's dash screen in the corner of their own always, never or only from outside the car (`dashScreenOnScreen`), set how many pictures a second a dashcam takes (`dashcamPicturesPerSecond`, 0 for none) and whether it saves crashes by itself (`dashcamSavesCrashes`), have police cars' and other custom cars' flashing lights fade slowly instead (`calmFlashers`), and (with Xaero's Minimap) choose
@@ -3841,7 +3911,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3893,6 +3963,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
 ./gradlew runClient -Pshowcase=sheets     # hoods and fenders shaped by hand, on different frames (sheets:shapes on its own; or sheets:close, bench)
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
+./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
@@ -4007,7 +4078,7 @@ of `car/CarType.java`.
 
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
-cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers) and
+cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers, the alignment rack and its turn plates) and
 `machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
@@ -4032,7 +4103,7 @@ python3 tools/custom/icons.py engine_v8                 redraw their inventory i
 
 `custom_dims.py` has the 22 frames' sizes and where everything goes on them; a hood or a door is drawn again for each
 frame it's shaped to. The motorcycles are in `bike_*.py` beside them, with their frames' sizes in `bike_dims.py`. `tools/custom/partslist.py` is the table of parts: names, weights, materials and what each does;
-`bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
+`setuplist.py` is the rest of it, for suspension and steering, and `bikeslist.py` is the same for motorcycles. `custom_trailers.py` draws the trailers' parts and `custom_addons.py` the trucks' winches,
 plows, tow gear and light bars. `custom_rods.py` draws the hot rods' and lowriders' parts, pumps and ornaments included; `tools/rods/stripes.py` pulls the pinstripes on the ready-made ones, and
 `tools/rods/assets.py` makes the Striping Brush and the Hop Stick (its shape is in `tools/models/hop.py`). `custom_rigs.py` draws the semis' and buses' own parts, sleepers included, and `custom_campers.py` what goes in campers and food trucks; the points where people lie, sit and stand among it are in `custom/Room.java`.
 `tools/custom/foods.py` draws the food. `custom_wild.py` draws the tracks, hulls, water drives and jets; a track is one link, which
@@ -4043,6 +4114,8 @@ grass, `tools/farm/words.py` writes the farm's texts, and how what moves on them
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
 `custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
 (`gears/Cases.gearModel`); where the gears sit along the shafts is worked out there too, so change both.
+`custom_setup.py` draws the arms, springs, shocks and sway bars. Springs, shocks and top mounts are parts of their own, as long as they are at the height a car comes at: the game stretches them for the
+rest (`custom/Layout`).
 `custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
 frame, and writes that to `sheets.json`: run it again (`python3 tools/models/custom_sheet.py`) after changing a frame or adding one.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
@@ -4095,6 +4168,7 @@ src/main/java/com/reiko/cars/
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
+├── setup/                suspension and steering set up by hand: which way each wheel points (Alignment), what that and the springs, shocks and bars do to how a car drives (Handling, which has nothing of the game in it), what knocks it out (Knocks), the Alignment Rack (Rack, Knob, its blocks and menu), how warm tires get (TireHeat) and the pyrometer that reads them, and how a body moves on its springs (BodyMotion). client/setup has the rack's screen
 ├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── paint/                paint (Paint, one number: its color, PaintFinish and second color), the Paint Booth's blocks, block entity and menu, what part of a car it paints (PaintScope), what that takes (PaintCost), and the Spray Gun
@@ -4159,6 +4233,7 @@ tools/sounds/             makes the gearbox's, the suspension's and the tires' s
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/wheels/             writes the wheel machines' names, texts, recipes and block states, and draws the wheel weights (assets.py); their sounds are tools/sounds/wheels.py
+tools/setup/              writes the Alignment Rack's, the Turn Plate's and the Tire Pyrometer's names, texts, recipes and block states, and draws the pyrometer (assets.py); the parts themselves are in tools/custom/setuplist.py
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)
 tools/paint/              draws what special paint mirrors and glitters with, the booth's walls and lights and the Spray Gun, and makes its sound (assets.py)

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/turn_plate"
+    },
+    "facing=east": {
+      "model": "reikocars:block/turn_plate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/turn_plate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/turn_plate",
+      "y": 270
+    }
+  }
+}

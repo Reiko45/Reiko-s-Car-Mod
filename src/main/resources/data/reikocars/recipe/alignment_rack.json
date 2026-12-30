@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "P": {
+      "tag": "c:glass_panes"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "D": {
+      "tag": "c:dyes/red"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "IRI",
+    "DBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:alignment_rack"
+  }
+}

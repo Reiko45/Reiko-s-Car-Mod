@@ -66,6 +66,10 @@ public final class Stance {
     private float thrown;
     private float landing;
 
+    /** How it's moving on whatever springs it has, on a client: how far up, and how far up its nose and its right side are, in radians; and a tick ago. */
+    private final float[] sways = new float[3];
+    private final float[] swayed = new float[3];
+
     // ---- what it's on ----
 
     public void fit(FrameKind frame, End front, End back) {
@@ -294,18 +298,30 @@ public final class Stance {
         return flying;
     }
 
+    /** Moves its body on its springs, as it's driven: see {@link com.reiko.cars.setup.BodyMotion}. It's only to look at. */
+    public void sway(float up, float nose, float side) {
+        System.arraycopy(sways, 0, swayed, 0, 3);
+        sways[0] = up;
+        sways[1] = nose;
+        sways[2] = side;
+    }
+
+    private float sway(int i, float partialTick) {
+        return Mth.lerp(partialTick, swayed[i], sways[i]);
+    }
+
     /** Whether it's sitting exactly where any other car would, so there's nothing to do about it. */
     public boolean isPlain() {
-        return at[0] == 0.0F && at[1] == 0.0F && at[2] == 0.0F && was[0] == 0.0F && was[1] == 0.0F && was[2] == 0.0F;
+        return sways[0] == 0.0F && sways[1] == 0.0F && sways[2] == 0.0F && swayed[0] == 0.0F && swayed[1] == 0.0F && swayed[2] == 0.0F && at[0] == 0.0F && at[1] == 0.0F && at[2] == 0.0F && was[0] == 0.0F && was[1] == 0.0F && was[2] == 0.0F;
     }
 
     /** How far its nose is up, and how far its right side is, in radians. */
     public float nose(float partialTick) {
-        return (float) Math.atan2(Mth.lerp(partialTick, was[0], at[0]) - Mth.lerp(partialTick, was[1], at[1]), halfLength * 2.0F);
+        return (float) Math.atan2(Mth.lerp(partialTick, was[0], at[0]) - Mth.lerp(partialTick, was[1], at[1]), halfLength * 2.0F) + sway(1, partialTick);
     }
 
     public float side(float partialTick) {
-        return (float) Math.atan2(Mth.lerp(partialTick, was[2], at[2]), halfWidth);
+        return (float) Math.atan2(Mth.lerp(partialTick, was[2], at[2]), halfWidth) + sway(2, partialTick);
     }
 
     /** What moves the body from where the layout has it to where it is, in the layout's pixels; null if that's nowhere. */
@@ -314,7 +330,7 @@ public final class Stance {
         if (isPlain()) {
             return null;
         }
-        float up = (Mth.lerp(partialTick, was[0], at[0]) + Mth.lerp(partialTick, was[1], at[1])) / 2.0F;
+        float up = (Mth.lerp(partialTick, was[0], at[0]) + Mth.lerp(partialTick, was[1], at[1])) / 2.0F + sway(0, partialTick);
         return new Matrix4f().translate(0.0F, hub + up, middle).rotateX(nose(partialTick)).rotateZ(side(partialTick)).translate(0.0F, -hub, -middle);
     }
 

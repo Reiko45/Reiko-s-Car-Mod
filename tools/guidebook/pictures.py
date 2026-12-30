@@ -233,6 +233,12 @@ CROPS = {
     'tire_machine': ('wheels_mount_7air_good', 186, 25, 566, 405),
     'wheel_balancer': ('wheels_balance_5top', 262, 125, 562, 425),
     'own_wheels': ('wheels_car_sport_frame_close', 190, 10, 620, 360),
+    'setup_springs': ('setup_close_suspension_arms', 230, 120, 510, 400),  # -Pshowcase=setup and setup:signs -PwindowSize=854x480
+    'setup_lean': ('setup_lean_springs_soft', 270, 60, 590, 380),
+    'alignment_rack': ('setup_rack', 280, 60, 854, 480),
+    'alignment_screen': ('setup_screen_canyon', 90, 0, 764, 480),
+    'camber': ('setup_signs_front', 257, 110, 597, 440),
+    'tire_pyrometer': ('setup_pyrometer', 374, 0, 854, 388),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

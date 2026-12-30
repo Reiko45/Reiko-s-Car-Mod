@@ -274,6 +274,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** How it sits on it, to look at. Client-side. */
     private final com.reiko.cars.offroad.Lean groundLean = new com.reiko.cars.offroad.Lean(this);
     /** The weather, as it has it. */
+    private final com.reiko.cars.setup.TireHeat tireHeat = new com.reiko.cars.setup.TireHeat();
     private final com.reiko.cars.climate.CarClimate climate = new com.reiko.cars.climate.CarClimate(this);
     private final com.reiko.cars.weather.Blown blown = new com.reiko.cars.weather.Blown(this);
     private boolean burning;
@@ -436,6 +437,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return blown;
     }
 
+    /** How warm its tires are: on the server only. */
+    public com.reiko.cars.setup.TireHeat tireHeat() {
+        return tireHeat;
+    }
+
     public com.reiko.cars.climate.CarClimate climate() {
         return climate;
     }
@@ -532,7 +538,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** What the suspension in {@code build} does for that: how far it lifts a car, and how far it lets its wheels drop. */
     protected static double springs(Build build) {
         double both = 0.0;
-        for (PartSlot slot : new PartSlot[] {PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION}) {
+        for (PartSlot slot : new PartSlot[] {PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION, PartSlot.FRONT_SPRINGS, PartSlot.REAR_SPRINGS, PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS}) {
             both += build.has(slot) ? (build.part(slot).stat("lift") * 0.08 + build.part(slot).stat("travel")) / 2.0 : 0.0;
         }
         return both;
@@ -1347,6 +1353,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
             crashed(impact, angle);
             com.reiko.cars.wheels.Wobble.hit(this, impact, angle);
+            com.reiko.cars.setup.Knocks.hit(this, impact, angle);
         }
         com.reiko.cars.crash.Crashes.shaken(this, impact, angle, hit, whole);
         TrailerEntity towed = trailer();
@@ -3063,11 +3070,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             noteBraking(Math.abs(before) - Math.abs(speed), wear);
         }
 
+        com.reiko.cars.setup.Handling setup = handling();
         float steerTarget = (inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F);
-        steering += (steerTarget - steering) * 0.3F;
+        steering += (steerTarget - steering) * setup.follows();
         double pace = Math.abs(speed);
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
-        float turn = (float) (steering * turnRate() * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
+        float turn = (float) (steering * turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
         if (steersByTracks()) {
             // On tracks it turns on the spot, one forward and one back.
@@ -3075,6 +3083,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         // A car bent on one side pulls that way, and the driver has to hold it straight.
         turn += (float) (wear.damage().pull() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.0));
+        // So does one whose wheels don't agree about which way's ahead; and with nothing to keep them straight, it wanders.
+        turn += (float) ((setup.pull * Math.signum(speed) + setup.wanders(tickCount, pace)) * turnFactor * (onGround() ? 1.0 : 0.0));
         if (paving() && steerTarget == 0.0F && Math.abs(steering) < 0.05F) {
             // Laying road, left to itself the paver straightens up along the nearest 45 degrees, so the road runs straight.
             float yaw = getYRot();
@@ -3150,22 +3160,24 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!can || !onGround()) {
             return false; // (off the ground, it goes on as it was)
         }
+        com.reiko.cars.setup.Handling setup = handling();
         double rate = turnRate() * upgrades().turning() * (0.75 + 0.25 * tires) * Mth.clamp(pace / 0.15, 0.0, 1.0)
                 * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
         if (!slide.isLoose()) {
-            if (speed < Slide.SLOWEST || Math.abs(steering) < 0.3F || !inputBrake && !kicksLoose()) {
+            if (speed < Slide.SLOWEST || Math.abs(steering) < 0.3F || !inputBrake && !kicksLoose() && !setup.stepsOut(steering, pace, topSpeed(), gas)) {
                 return false;
             }
             slide.breakLoose(steering * rate * Slide.YANK * 0.8);
         }
-        steering += ((inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F) - steering) * 0.3F;
+        float wheel = (inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F);
+        steering += ((wheel == 0.0F ? (float) setup.catches(slide.angle()) : wheel) - steering) * setup.follows();
         double pulls = !gas ? 0.0 : shiftsByHand() ? Math.max(0.0, driveByHand(speed, true, false, false, accel, brakes, top, grip, engine) - speed) : accel * grip;
         if (!gas && shiftsByHand()) {
             driveByHand(speed, false, false, false, accel, brakes, top, grip, engine); // (its revs still come and go)
         }
         double hold = HOLD * (0.25 + 0.75 * Math.min(1.0, grip)) * Math.sqrt(tires) * (isOffRoad() ? LOOSE_GROUND : 1.0);
         double drag = (gas ? 0.0 : 0.004) + (inputBack ? brakes * 0.7 * grip : 0.0) + (inputBrake ? brakes * 0.25 * grip : 0.0) + Math.max(0.0, Math.min(0.03, pace - top));
-        slide.tick(getYRot(), current.x, current.z, slideDrive(), new Slide.Forces(steering, rate, hold, Slide.pull(pulls, pace / top), drag, gas, inputBrake));
+        slide.tick(getYRot(), current.x, current.z, slideDrive(), new Slide.Forces(steering, rate, hold, Slide.pull(pulls, pace / top), drag, gas, inputBrake, setup.lock));
         setYRot(slide.yaw());
         pivotShift = Vec3.ZERO;
         Vec3 way = new Vec3(slide.vx(), isNoGravity() ? 0.0 : (current.y - 0.08) * 0.98, slide.vz());
@@ -3217,6 +3229,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** From the driver's client: see {@link #tires()}. */
     public void setTires(int tires) {
         entityData.set(DATA_TIRES, (byte) (tires & (TIRES_LOCKED | TIRES_SPINNING)));
+    }
+
+    /** What its springs, and the way its wheels are lined up, do to the way it drives. */
+    public com.reiko.cars.setup.Handling handling() {
+        return isRestomod() ? restomod().stats().handling : com.reiko.cars.setup.Handling.PLAIN;
     }
 
     /** Whether it's standing still with its wheels spinning. */
@@ -3516,6 +3533,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (type.runsRoutes()) {
             busLine.tick(moved);
         }
+        tireHeat.tick(this, moved);
         if (moved > com.reiko.cars.wheels.Wobble.STARTS && tickCount % 20 == 0) {
             toldOfShaking = com.reiko.cars.wheels.Wobble.tell(this, toldOfShaking);
         }
@@ -3632,7 +3650,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         double slip = slipAngle();
         if (Math.abs(slip) > 8.0 && Math.abs(slip) < 100.0 && !burns) {
-            target = (float) Mth.clamp(-slip * Mth.DEG_TO_RAD * 0.85 + target * 0.3, -0.65, 0.65); // sideways: turned the way it's going
+            float most = 0.65F + (float) handling().lock * Mth.DEG_TO_RAD;
+            target = (float) Mth.clamp(-slip * Mth.DEG_TO_RAD * 0.85 + target * 0.3, -most, most); // sideways: turned the way it's going
+        } else {
+            target *= 1.0F + (float) handling().lock / 30.0F * (float) Math.max(0.0, 1.0 - Math.abs(measuredSpeed) / 0.4);
         }
         steerAngle += (target - steerAngle) * 0.4F;
         leanO = lean;
@@ -3824,6 +3845,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return Mth.lerp(partialTick, steerAngleO, steerAngle) + com.reiko.cars.wheels.Wobble.shimmy(this, partialTick);
     }
 
+    /** And its back ones', the same way: 0 on all but the few that steer with them. */
+    public float rearSteerAngle(float partialTick) {
+        double share = handling().rearShare(Math.abs(measuredSpeed));
+        return share == 0.0 ? 0.0F : steerAngle(partialTick) * (float) share;
+    }
+
     // ---- syncing position with the server ----
 
     @Override
@@ -3925,6 +3952,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (onGround || isInWater()) {
             if (dropped > 0.0 && onGround && !level().isClientSide) {
                 com.reiko.cars.wheels.Wobble.landed(this, dropped);
+                com.reiko.cars.setup.Knocks.landed(this, dropped);
             }
             dropped = 0.0;
         } else if (y < 0.0) {

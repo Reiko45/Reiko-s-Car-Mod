@@ -56,6 +56,7 @@ public final class Examples {
     private static final List<Wild> HOMES = new ArrayList<>();
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
+    private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
 
     static {
@@ -370,6 +371,25 @@ public final class Examples {
                 Cases.cut(geared("gearcase_heavy", Grade.SPORT, "gear_wide synchro_brass gearbearings_roller gearshafts_billet gearcover_stamped clutch_ceramic pressureplate_race"), 12, 15, 18, 21, 25, 29, 33, 36),
                 geared("driveline_four", Grade.SPORT, "propshaft_chromoly joints_heavy transfer_crawler"),
                 Cases.cut(geared("axlehousing_heavy", Grade.SPORT, "carrier_locker ringpinion_wide axleshafts_chromoly diffcover_girdle"), 8));
+        setUp("canyon_carver", CarType.SPORT_FRAME, 0x1F7A4D, "engine_v6 intake_cold_air pump_high_flow radiator_race exhaust_titanium transmission_sequential diff_limited "
+                        + "suspension_multilink springs_sport shocks_race sway_bar_blade steering_ratio brake_ceramic front_shark grille_mesh lights_swept bumper_front_sport hood_vented "
+                        + "fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback taillights_round bumper_rear_sport skirts_sport spoiler_lip mirror_race rim_forged#C9A24B "
+                        + "tire_sport seat_race wheel_sport dash_race shifter_gated trim=suede/plain/1D1F24/1D1F24/C9A24B",
+                "", wheels(-17, -1, 5), wheels(-14, 2, 0), -1, -1, -3, -3, 1, 2);
+        setUp("lock_to_lock", CarType.COMPACT_FRAME, 0x7B3FA0, "engine_rotary turbo_single intake_cold_air pump_high_flow radiator_race exhaust_straight transmission_manual6 diff_welded drive_rear "
+                        + "suspension_arms springs_sport shocks_adjustable sway_bar_rear steering_angle brake_sport front_round grille_mesh lights_square bumper_front_sport hood_vented "
+                        + "fenders_flared door_sculpted windshield_race roof_hard rear_fastback taillights_smoked bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_turbofan#F2F0E6 "
+                        + "tire_sport seat_race cage_full wheel_sport dash_race shifter_short",
+                "springs_race", wheels(-35, -2, 8), wheels(-5, 2, 0), -2, -1, -1, 1, 0, 0);
+        setUp("knock_kneed", CarType.MIDSIZE_FRAME, 0xE7B7C8, "engine_i4 exhaust_dual suspension_stance springs_race shocks_adjustable sway_bar_steel front_wedge grille_closed lights_slant "
+                        + "bumper_front_smooth hood_flat fenders_wide door_sculpted windshield_tinted roof_glass rear_notchback taillights_bar bumper_rear_smooth skirts_sport spoiler_lip "
+                        + "mirror_door rim_forged#D8DCE2 tire_highway seat_sport wheel_sport dash_digital underglow_neon#FF7FB2 trim=leather/diamonds/F4EEF0/F4EEF0/E7B7C8",
+                "", wheels(-110, 0, 0), wheels(-120, 0, 0), -3, -3, 3, 3, 0, 0);
+        setUp("whoop_runner", CarType.PICKUP_FRAME, 0xE4572E, "engine_big_v8 intake_cold_air pump_high_flow transmission_heavy radiator_large exhaust_dual drive_rear diff_locking "
+                        + "suspension_arms springs_long shocks_bypass sway_bar_steel steering_quick brake_sport front_boxy grille_punched lights_rally bumper_front_tube hood_scoop fenders_flared "
+                        + "door_plain windshield_visor roof_hard cage_bar rear_bed taillights_block bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_all_terrain seat_rally "
+                        + "wheel_sport dash_digital roofext_lightbar",
+                "suspension_four_link", wheels(-5, 2, 4), wheels(0, 0, 0), 3, 4, 1, 1, 0, 0);
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -498,6 +518,33 @@ public final class Examples {
 
     public static Wild geared(String id) {
         return GEARED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** An axle's wheels, both sides alike: camber in tenths of a degree, toe in twentieths, and caster in halves over the usual. */
+    private static com.reiko.cars.setup.Alignment wheels(int camber, int toe, int caster) {
+        return new com.reiko.cars.setup.Alignment(camber, camber, toe, toe, caster, 0, 0, 0, 0);
+    }
+
+    /** One with its suspension picked piece by piece ({@code rear} for what's only at the back), its wheels lined up, and its knobs turned: see {@code Knob}. */
+    private static void setUp(String id, CarType type, int color, String parts, String rear, com.reiko.cars.setup.Alignment front, com.reiko.cars.setup.Alignment back, int... knobs) {
+        Build build = build(type, color, parts);
+        for (CustomPart part : rear.isEmpty() ? List.<CustomPart>of() : parts(rear)) {
+            build = build.with(PartSlot.of(part.kind()).getLast(), Fitted.tight(part).withColor(part.factoryColor()));
+        }
+        build = build.with(PartSlot.FRONT_SUSPENSION, build.get(PartSlot.FRONT_SUSPENSION).withAlign(front)).with(PartSlot.REAR_SUSPENSION, build.get(PartSlot.REAR_SUSPENSION).withAlign(back));
+        for (int i = 0; i < knobs.length; i++) {
+            build = com.reiko.cars.setup.Knob.ALL.get(i).set(build, knobs[i]);
+        }
+        SET_UP.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** Four that have been on an alignment rack: for a mountain road, for going round it sideways, for standing about, and for where there isn't one. */
+    public static List<Wild> setUp() {
+        return List.copyOf(SET_UP);
+    }
+
+    public static Wild setUp(String id) {
+        return SET_UP.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One that's all electric, with everything in it built up by hand; one that's half; and one with an engine that only charges it. */
