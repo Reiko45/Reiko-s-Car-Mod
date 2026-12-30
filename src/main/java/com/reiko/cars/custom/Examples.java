@@ -528,7 +528,7 @@ public final class Examples {
         own("long_night", "Long Night", "sport lowrider cruiser", "dash=26 belt=2 glass=-7 back=8 tail=12 rear_wheel=7 width=6", PERIMETER, STEEL, 0, 0x16181D, "engine_v12 rim_wire tire_whitewall exhaust_titanium");
         own("backdraft", "Backdraft", "roadster sport hot_rod rear", "dash=6 overhang=-4 width=10 glass=-4 rear_wheel=8 rear_track=6 ride=-1", CAGED, CHROMOLY, 16, 0xC22A22, "engine_v8 spoiler_gt rim_mesh tire_slick seat_race");
         own("tall_order", "Tall Order", "highboy off_road off_road", "front_wheel=8 rear_wheel=8 ride=12 width=8 glass=5 front_track=6 rear_track=6", CAGED, CHROMOLY, 2, 0x3F7D4E, "engine_diesel_i6 suspension_lift bumper_front_tube drive_four tire_mud");
-        own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i6 transmission_heavy drive_four suspension_heavy");
+        own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i4 transmission_heavy drive_four suspension_heavy");
         own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
         byHand();
     }
@@ -928,7 +928,7 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
-        for (CustomPart part : parts(frame.toy != null ? ORDINARY_TOY : frame.bike ? ORDINARY_BIKE : frame.farm ? ORDINARY_TRACTOR : ORDINARY)) {
+        for (CustomPart part : ordinary(frame)) {
             if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork() && isFrontAxle(other) == isFrontAxle(part))) {
                 all.add(part);
             }
@@ -973,6 +973,11 @@ public final class Examples {
 
     private static boolean isFrontAxle(CustomPart part) {
         return part.id().startsWith("farm_axle_");
+    }
+
+    /** The everyday parts for something on {@code frame}, whether or not there's a place on it for each: nothing in there's dear, and it all goes together. */
+    public static List<CustomPart> ordinary(FrameKind frame) {
+        return parts(frame.toy != null ? ORDINARY_TOY : frame.bike ? ORDINARY_BIKE : frame.farm ? ORDINARY_TRACTOR : ORDINARY);
     }
 
     private static List<CustomPart> parts(String ids) {

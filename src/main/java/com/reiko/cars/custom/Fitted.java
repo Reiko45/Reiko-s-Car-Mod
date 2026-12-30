@@ -263,6 +263,11 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating, glazing, composite);
     }
 
+    /** The same, made to another {@code grade}; or as it is, if it doesn't come in any. */
+    public Fitted withGrade(Grade grade) {
+        return grade == this.grade || !part.kind().graded ? this : new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating, glazing, composite);
+    }
+
     public Fitted withColor(int color) {
         return new Fitted(part, grade, bolts, color, rust, inside, setting, craft, cover, tune, shape, align, plating, glazing, composite);
     }

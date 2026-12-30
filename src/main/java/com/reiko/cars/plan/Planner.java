@@ -1,0 +1,600 @@
+package com.reiko.cars.plan;
+
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.BuildStats;
+import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.Engines;
+import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.tune.EngineTune;
+import com.reiko.cars.tune.Harness;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Trying parts on a car that's only on paper. By hand, the hood has to come off before the engine can go in, and nothing goes on what isn't there
+ * yet; here a part just goes on, and the rest of the car is put back round it by the same rules (see {@link Assembly}), in whatever order works.
+ * What it stands on is put there too, if it's missing; and what there's no room for any more comes off, and is said so.
+ */
+public final class Planner {
+    /** Somewhere parts go together: on a frame, or inside an engine or anything else that's built up on a stand. */
+    private interface Bench {
+        List<PartSlot> slots();
+
+        List<PartSlot> needs(PartSlot slot);
+
+        @Nullable
+        Component refusal(Build build, PartSlot slot, Fitted fitted);
+
+        /** Why {@code slot} can't be got at as {@code build} stands, or null if it can. */
+        @Nullable
+        Component reachable(Build build, PartSlot slot);
+
+        /** Whether anything's ever got at from where that goes: only those are worth keeping for last. */
+        boolean covers(PartSlot slot);
+    }
+
+    /**
+     * What came of trying something.
+     *
+     * @param build   the car with it on; or as it was, if there's a {@code no}
+     * @param added   what had to go on too, that wasn't there
+     * @param dropped what had to come off
+     * @param no      why it doesn't go on this car, or null if it does
+     */
+    public record Try(Build build, List<Fitted> added, List<Fitted> dropped, @Nullable Component no) {
+        public boolean fits() {
+            return no == null;
+        }
+
+        /** Whether it went on without anything having to come off. */
+        public boolean clean() {
+            return no == null && dropped.isEmpty();
+        }
+    }
+
+    /** What's planned in one go: the places at one end of the car, or at both, or down both sides. */
+    public record Row(PartKind kind, List<PartSlot> slots) {
+        public PartSlot first() {
+            return slots.getFirst();
+        }
+
+        /** What's there, or null: the first of them that's got anything in it. */
+        @Nullable
+        public Fitted in(Build build) {
+            return slots.stream().map(build::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        }
+
+        /** "Front Rims", "Doors"; or for a place by itself, what that's called on {@code frame}. */
+        public Component name(FrameKind frame) {
+            if (slots.size() == 1) {
+                return frame.slotName(first());
+            }
+            String end = switch (kind) {
+                case BRAKE, RIM, TIRE, DOOR -> slots.stream().allMatch(Planner::isFront) ? "front_" : slots.stream().noneMatch(Planner::isFront) ? "rear_" : "";
+                default -> "";
+            };
+            return end.isEmpty() || !frame.has(PartSlot.DOOR_RL) && kind == PartKind.DOOR ? kind.displayName() : Component.translatable("plan.reikocars." + end + kind.id());
+        }
+    }
+
+    /** How many parts it'll go through at most, putting a car right. */
+    private static final int MOST_FIXES = 24;
+
+    private Planner() {
+    }
+
+    /** What a car of {@code type} with {@code build} on it stands on. */
+    public static FrameKind frame(CarType type, Build build) {
+        return FrameKind.of(type).shaped(build.work());
+    }
+
+    // ---- the places on a car ----
+
+    private static boolean isFront(PartSlot slot) {
+        return slot.corner() >= 0 ? slot.corner() < 2 : slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_FR || slot == PartSlot.FRONT_SUSPENSION || slot == PartSlot.FRONT_SPRINGS || slot == PartSlot.FRONT_SHOCKS;
+    }
+
+    /** Every place on {@code frame}, those that go in pairs together, in the order of the Parts Bench's pages. */
+    public static List<Row> rows(FrameKind frame) {
+        List<Row> out = new ArrayList<>();
+        Set<PartSlot> done = EnumSet.noneOf(PartSlot.class);
+        List<PartSlot> all = java.util.Arrays.stream(PartSlot.values()).filter(frame::has).filter(slot -> !slot.isInside())
+                .sorted(java.util.Comparator.comparing((PartSlot slot) -> slot.kind.group).thenComparing(slot -> slot.kind)).toList();
+        for (PartSlot slot : all) {
+            if (!done.contains(slot)) {
+                List<PartSlot> pair = pair(slot).stream().filter(frame::has).toList();
+                done.addAll(pair);
+                out.add(new Row(slot.kind, pair));
+            }
+        }
+        return out;
+    }
+
+    /** What's planned with {@code slot}: the same thing on the other side, or a battery case's other modules. */
+    private static List<PartSlot> pair(PartSlot slot) {
+        return switch (slot.kind) {
+            case BRAKE, RIM, TIRE, DOOR -> PartSlot.of(slot.kind).stream().filter(other -> other.corner() < 4 && isFront(other) == isFront(slot)).toList();
+            case ROLLERS, TRACK, PACK_MODULE -> PartSlot.of(slot.kind);
+            default -> List.of(slot);
+        };
+    }
+
+    /** Whether the front and back of a car are usually given the same of these. */
+    public static boolean isAtBothEnds(PartKind kind) {
+        return switch (kind) {
+            case BRAKE, RIM, TIRE, DOOR, SUSPENSION, SPRINGS, SHOCKS -> true;
+            default -> false;
+        };
+    }
+
+    /** Where {@code part} goes, if it's picked for {@code row}: there, and if it's to be {@code alike} at both ends, at the other end too, wherever it fits. */
+    public static List<PartSlot> places(FrameKind frame, Row row, CustomPart part, boolean alike) {
+        List<PartSlot> all = alike && isAtBothEnds(row.kind) ? PartSlot.of(row.kind) : row.slots;
+        return all.stream().filter(slot -> frame.takes(slot, part)).toList();
+    }
+
+    // ---- putting something on ----
+
+    /** {@code part}, new, as it'd be on a car painted {@code color}: with whatever was there's cover on it, if it was covered; and if others go in it, with those. */
+    public static Fitted fresh(CustomPart part, Grade grade, PartSlot slot, boolean bike, int color, @Nullable Fitted old) {
+        Fitted made = part.takesParts() ? Engines.stock(part, grade) : Fitted.tight(part).withGrade(grade);
+        boolean own = Build.isOwnColor(slot, bike) || CustomPartItem.isTwoColored(part) || part.isLight() || slot.isInside() || slot == PartSlot.ENGINE;
+        if (part.takesParts() && old != null && old.part().takesParts()) { // (what's in the old one goes in the new one, as far as it fits)
+            Build inside = made.inside();
+            for (PartSlot in : old.inside().slots()) {
+                Try moved = put(new Case(made), Map.of(in, old.inside().get(in)), inside, null);
+                inside = moved.clean() ? moved.build : inside;
+            }
+            made = made.withInside(inside);
+        }
+        return made.withColor(own ? part.factoryColor() : old == null ? color : old.color()).withCover(old != null && part.isCovered() ? old.cover() : null);
+    }
+
+    /** {@code part} tried in {@code places} of what's planned. (What it wants with it, a car that drove before gets: other tires for other rims, or a battery for a motor.) */
+    public static Try fit(FrameKind frame, Build build, List<PartSlot> places, CustomPart part, Grade grade, int color) {
+        Map<PartSlot, Fitted> wanted = new EnumMap<>(PartSlot.class);
+        for (PartSlot slot : places) {
+            Fitted old = build.get(slot);
+            wanted.put(slot, old != null && old.part().equals(part) ? old.withGrade(grade).withInside(regraded(old.inside(), grade)) : fresh(part, grade, slot, frame.bike, color, old));
+        }
+        return fit(frame, build, wanted);
+    }
+
+    private static Build regraded(Build inside, Grade grade) {
+        for (PartSlot slot : inside.slots()) {
+            inside = inside.with(slot, inside.get(slot).withGrade(grade));
+        }
+        return inside;
+    }
+
+    /** The same for parts as they are, each in its place. */
+    public static Try fit(FrameKind frame, Build build, Map<PartSlot, Fitted> wanted) {
+        if (wanted.isEmpty()) {
+            return new Try(build, List.of(), List.of(), Component.translatable("plan.reikocars.nowhere"));
+        }
+        Component other = otherSort(build, wanted);
+        if (other != null) {
+            return new Try(build, List.of(), List.of(), other);
+        }
+        Try out = put(new Frame(frame), wanted, build, slot -> everyday(frame, build, slot));
+        if (!out.fits()) {
+            return out;
+        }
+        out = new Try(wired(out.build), out.added, out.dropped, null);
+        Set<PartSlot> before = wants(frame, build);
+        Try mended = mend(frame, out, slot -> !before.contains(slot) && !wanted.containsKey(slot));
+        if (wanted.containsKey(PartSlot.FRONT_SUSPENSION) && !wanted.containsKey(PartSlot.DRIVETRAIN)
+                && new BuildStats(frame, mended.build).problems.stream().anyMatch(problem -> problem.reason() == BuildStats.Reason.NEEDS_DRIVEN_AXLE)) {
+            // (A tractor's front axle that nothing turns: then it's the drive that has to change.)
+            Try drive = mend(frame, new Try(mended.build.without(PartSlot.DRIVETRAIN), mended.added, mended.dropped, null), slot -> slot == PartSlot.DRIVETRAIN);
+            List<Fitted> dropped = new ArrayList<>(drive.dropped);
+            dropped.add(mended.build.get(PartSlot.DRIVETRAIN));
+            return new Try(drive.build, drive.added, dropped, null);
+        }
+        return mended;
+    }
+
+    /** {@code build} with its engine's computer on the right wires for the engine there is now: on paper there's nothing to it. */
+    private static Build wired(Build build) {
+        Fitted computer = build.get(PartSlot.ENGINE_COMPUTER);
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        return computer == null || engine == null || Engines.isMotor(engine) || Harness.missing(computer.tune(), computer.part(), engine).isEmpty() ? build
+                : build.with(PartSlot.ENGINE_COMPUTER, computer.withTune(EngineTune.base(computer.tune(), engine).withWires(Harness.diagram(computer.part(), engine))));
+    }
+
+    /** Why a battery pack doesn't go with an engine that burns something, nor a fuel tank with a motor; and the same for their gearboxes. Or null. */
+    @Nullable
+    private static Component otherSort(Build build, Map<PartSlot, Fitted> wanted) {
+        CustomPart engine = wanted.containsKey(PartSlot.ENGINE) ? wanted.get(PartSlot.ENGINE).part() : build.part(PartSlot.ENGINE);
+        for (PartSlot slot : engine == null ? List.<PartSlot>of() : List.of(PartSlot.FUEL_TANK, PartSlot.TRANSMISSION)) {
+            CustomPart part = wanted.containsKey(slot) ? wanted.get(slot).part() : null;
+            if (part != null && (slot == PartSlot.FUEL_TANK ? part.isPack() : part.isSingleSpeed()) != Engines.isMotor(engine)) {
+                return Component.translatable(Engines.isMotor(engine) ? "plan.reikocars.for_engines" : "plan.reikocars.for_motors", part.displayName());
+            }
+        }
+        return null;
+    }
+
+    /** {@code part} tried inside the engine (or gearbox, or whatever's built up like one) in {@code slot}. */
+    public static Try fitInside(FrameKind frame, Build build, PartSlot slot, PartSlot in, CustomPart part, Grade grade) {
+        Fitted engine = build.get(slot);
+        Fitted old = engine.inside().get(in);
+        Fitted wanted = old != null && old.part().equals(part) ? old.withGrade(grade) : fresh(part, grade, in, false, part.factoryColor(), null);
+        Fitted stock = Engines.stock(engine.part(), Grade.STOCK);
+        Try inside = put(new Case(engine), Map.of(in, wanted), engine.inside(), need -> stock.inside().get(need));
+        if (!inside.fits()) {
+            return new Try(build, List.of(), List.of(), inside.no);
+        }
+        Try out = fit(frame, build, Map.of(slot, engine.withInside(inside.build)));
+        List<Fitted> added = new ArrayList<>(inside.added);
+        added.addAll(out.added);
+        List<Fitted> dropped = new ArrayList<>(inside.dropped);
+        dropped.addAll(out.dropped);
+        return new Try(out.build, added, dropped, out.no);
+    }
+
+    /** What's planned without what's in {@code places}, and without whatever that holds up. */
+    public static Try without(FrameKind frame, Build build, List<PartSlot> places) {
+        Build rest = build;
+        for (PartSlot slot : places) {
+            rest = rest.without(slot);
+        }
+        return put(new Frame(frame), Map.of(), rest, null);
+    }
+
+    /** The same inside what's in {@code slot}. */
+    public static Try withoutInside(Build build, PartSlot slot, PartSlot in) {
+        Fitted engine = build.get(slot);
+        Try inside = put(new Case(engine), Map.of(), engine.inside().without(in), null);
+        return new Try(build.with(slot, engine.withInside(inside.build)), List.of(), inside.dropped, null);
+    }
+
+    /** One battery module more or less in the case that's planned; the same sort as the rest. */
+    public static Build modules(Build build, boolean more) {
+        List<PartSlot> full = PartSlot.MODULES.stream().filter(build::has).toList();
+        if (!more) {
+            return full.size() < 2 ? build : build.without(full.getLast());
+        }
+        int room = build.has(PartSlot.FUEL_TANK) ? (int) build.part(PartSlot.FUEL_TANK).stat("modules") : 0;
+        PartSlot next = PartSlot.MODULES.stream().limit(room).filter(slot -> !build.has(slot)).findFirst().orElse(null);
+        return next == null || full.isEmpty() ? build : build.with(next, build.get(full.getLast()));
+    }
+
+    // ---- the everyday part for a place ----
+
+    /** What usually goes in {@code slot} on {@code frame}: from the plainest list there is, or whatever a finished car like it has; or null if nothing does. */
+    @Nullable
+    public static Fitted everyday(FrameKind frame, Build build, PartSlot slot) {
+        List<CustomPart> all = candidates(frame, build, slot);
+        return all.isEmpty() ? null : usual(frame, slot, all.getFirst());
+    }
+
+    private static Fitted usual(FrameKind frame, PartSlot slot, CustomPart part) {
+        Fitted there = Examples.of(frame.type).get(slot);
+        return there != null && there.part().equals(part) && part.takesParts() ? there : fresh(part, Grade.STOCK, slot, frame.bike, part.factoryColor(), null);
+    }
+
+    /** Every part that might go there, the most usual first: what the other parts call for (a battery pack, for a motor) and nothing else. */
+    private static List<CustomPart> candidates(FrameKind frame, Build build, PartSlot slot) {
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        boolean electric = engine != null && Engines.isMotor(engine);
+        Set<CustomPart> out = new LinkedHashSet<>();
+        Fitted example = Examples.of(frame.type).get(slot);
+        List<CustomPart> ordinary = Examples.ordinary(frame);
+        // (What's plain on a car isn't up to a truck; and at the back of a motorcycle, or of anything small, it's what it's sold with.)
+        boolean own = frame.type.isHeavyFrame() || frame.type == CarType.MONSTER_FRAME || frame.toy != null || frame.farm;
+        if (own && example != null) {
+            out.add(example.part());
+        }
+        ordinary.stream().filter(part -> part.kind() == slot.kind).forEach(out::add);
+        if (example != null) {
+            out.add(example.part());
+        }
+        CustomParts.of(slot.kind).stream().filter(part -> !part.takesParts() && !part.isHandmade()).sorted(java.util.Comparator.comparingDouble(part -> part.value(Grade.STOCK))).forEach(out::add);
+        return out.stream().filter(part -> frame.takes(slot, part)).filter(part -> switch (slot) {
+            case ENGINE -> Engines.isMotor(part) == electric && part.stat("size") <= frame.bay;
+            case FUEL_TANK -> part.isPack() == electric && part.stat("modules") <= 0.0F;
+            case TRANSMISSION -> part.isSingleSpeed() == electric;
+            default -> true;
+        }).toList();
+    }
+
+    // ---- what it still wants ----
+
+    /** The places that keep {@code build} from driving: empty, or with the wrong thing in them. */
+    public static Set<PartSlot> wants(FrameKind frame, Build build) {
+        Set<PartSlot> out = EnumSet.noneOf(PartSlot.class);
+        new BuildStats(frame, build).problems.forEach(problem -> {
+            if (problem.slot() != null) {
+                out.add(problem.slot().isInside() ? PartSlot.ENGINE : problem.slot()); // (something's missing from its engine)
+            }
+        });
+        return out;
+    }
+
+    /** {@code build} with everyday parts wherever it wants one to drive. */
+    public static Try finish(FrameKind frame, Build build) {
+        return mend(frame, new Try(build, List.of(), List.of(), null), slot -> true);
+    }
+
+    /** {@code build} with the body and the inside of a finished car like it, wherever it hasn't any: nothing it has comes off for that. */
+    public static Try dress(FrameKind frame, Build build, int color) {
+        List<Fitted> added = new ArrayList<>();
+        Build example = Examples.of(frame.type);
+        List<PartSlot> slots = new ArrayList<>(frame.slots);
+        slots.addAll(frame.slots); // (twice over: a cab's glass wants its roof on first)
+        for (PartSlot slot : slots) {
+            Fitted there = example.get(slot);
+            if (there == null || build.has(slot) || slot.kind.group != PartKind.Group.EXTERIOR && slot.kind.group != PartKind.Group.INTERIOR || slot == PartSlot.SPOILER || slot == PartSlot.ROOF_EXTRA
+                    || slot == PartSlot.ROLL_CAGE) {
+                continue;
+            }
+            Try tried = fit(frame, build, List.of(slot), there.part(), there.grade(), color);
+            if (tried.clean()) {
+                build = tried.build;
+                added.add(there);
+                added.addAll(tried.added);
+            }
+        }
+        return new Try(build, added, List.of(), null);
+    }
+
+    /** Whether there's anything {@link #dress} would do. */
+    public static boolean isUndressed(FrameKind frame, Build build) {
+        Build example = Examples.of(frame.type);
+        return List.of(PartSlot.FRONT_END, PartSlot.REAR_BODY, PartSlot.WINDSHIELD, PartSlot.HOOD, PartSlot.DOOR_FL, PartSlot.HEADLIGHTS, PartSlot.TAILLIGHTS, PartSlot.FENDERS).stream()
+                .anyMatch(slot -> example.has(slot) && !build.has(slot) && frame.has(slot));
+    }
+
+    /** What {@code tried} came to, with everyday parts wherever it wants one to drive that {@code minding} says to mind about. */
+    private static Try mend(FrameKind frame, Try tried, java.util.function.Predicate<PartSlot> minding) {
+        Build build = tried.build;
+        List<Fitted> added = new ArrayList<>(tried.added);
+        List<Fitted> dropped = new ArrayList<>(tried.dropped);
+        Set<PartSlot> given = EnumSet.noneOf(PartSlot.class);
+        for (int i = 0; i < MOST_FIXES; i++) {
+            PartSlot slot = wants(frame, build).stream().filter(minding).filter(each -> !given.contains(each)).findFirst().orElse(null);
+            if (slot == null) {
+                break;
+            }
+            given.add(slot);
+            Fitted there = build.get(slot);
+            if (there != null && there.part().takesParts() && !Engines.isFinished(there)) {
+                Build inside = there.inside();
+                Fitted stock = Engines.stock(there.part(), there.grade());
+                build = build.with(slot, there.withInside(put(new Case(there), Map.of(), filled(inside, stock.inside()), null).build));
+                continue;
+            }
+            // (Four tires, not one at a time.)
+            List<PartSlot> alike = PartSlot.of(slot.kind).stream().filter(other -> other.corner() >= 0 && other.corner() < 4 && frame.has(other)).toList();
+            for (CustomPart part : candidates(frame, build, slot).stream().limit(MOST_FIXES).toList()) {
+                Map<PartSlot, Fitted> wanted = new EnumMap<>(PartSlot.class);
+                Set<PartSlot> wants = wants(frame, build);
+                for (PartSlot other : alike) {
+                    if (wants.contains(other) && minding.test(other) && frame.takes(other, part)) {
+                        wanted.put(other, usual(frame, other, part));
+                    }
+                }
+                wanted.putIfAbsent(slot, usual(frame, slot, part));
+                Build now = build;
+                Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, now, need));
+                if (fixed.clean() && !wants(frame, fixed.build).contains(slot) && !(slot == PartSlot.DRIVETRAIN && !wants(frame, build).containsAll(wants(frame, fixed.build)))) {
+                    build = fixed.build;
+                    wanted.values().forEach(added::add);
+                    added.addAll(fixed.added);
+                    given.addAll(wanted.keySet());
+                    break;
+                }
+            }
+        }
+        return new Try(build, List.copyOf(added), dropped, null);
+    }
+
+    private static Build filled(Build inside, Build stock) {
+        for (PartSlot slot : stock.slots()) {
+            inside = inside.has(slot) ? inside : inside.with(slot, stock.get(slot));
+        }
+        return inside;
+    }
+
+    // ---- in what order it goes together ----
+
+    /**
+     * The places of {@code build} in an order it can be put together by hand from the bare frame, without anything having to come off again: from
+     * the ground up, the hood after the engine, the wheels after the brakes. (Parts that can't go on at all are left out.)
+     */
+    public static List<PartSlot> order(FrameKind frame, Build build) {
+        List<PartSlot> order = new ArrayList<>();
+        put(new Frame(frame), Map.of(), build, null, order);
+        return order;
+    }
+
+    // ---- the work ----
+
+    private static Try put(Bench bench, Map<PartSlot, Fitted> wanted, Build around, @Nullable java.util.function.Function<PartSlot, Fitted> usual) {
+        return put(bench, wanted, around, usual, new ArrayList<>());
+    }
+
+    /**
+     * Puts {@code wanted} on, and what's in {@code around} round it. What's wanted goes on as soon as it can, and stays on whatever else has to go;
+     * what would be in the way of something that's still to come waits for that. {@code order} gets every place, as it's filled.
+     *
+     * @param usual gives what a place it needs gets if there's nothing in it, or null to leave it at that
+     */
+    private static Try put(Bench bench, Map<PartSlot, Fitted> wanted, Build around, @Nullable java.util.function.Function<PartSlot, Fitted> usual, List<PartSlot> order) {
+        Map<PartSlot, Fitted> rest = new EnumMap<>(PartSlot.class);
+        around.slots().stream().filter(slot -> !wanted.containsKey(slot)).forEach(slot -> rest.put(slot, around.get(slot)));
+        Map<PartSlot, Fitted> left = new EnumMap<>(PartSlot.class);
+        left.putAll(wanted);
+        List<Fitted> added = new ArrayList<>();
+        List<PartSlot> under = new ArrayList<>(wanted.keySet()); // (what's wanted, and all it stands on)
+        for (int i = 0; i < under.size(); i++) {
+            for (PartSlot need : bench.needs(under.get(i))) {
+                if (!under.contains(need)) {
+                    under.add(need);
+                    Fitted fitted = usual == null || rest.containsKey(need) ? null : usual.apply(need);
+                    if (fitted != null) {
+                        rest.put(need, fitted);
+                        added.add(fitted);
+                    }
+                }
+            }
+        }
+        List<PartSlot> slots = new ArrayList<>(bench.slots());
+        slots.sort(java.util.Comparator.comparing(slot -> !under.contains(slot))); // (those first, so that it's what's wanted that has its way)
+        slots.removeIf(slot -> !rest.containsKey(slot) && !wanted.containsKey(slot));
+        List<Fitted> dropped = new ArrayList<>();
+        Build build = Build.EMPTY.withWork(around.work());
+        boolean patient = true;
+        while (!left.isEmpty() || !rest.isEmpty()) {
+            boolean moved = false;
+            for (PartSlot slot : slots) {
+                build = place(bench, build, left, rest, patient, order);
+                Fitted fitted = rest.get(slot);
+                if (fitted == null || bench.refusal(build, slot, fitted) != null || patient && isInTheWay(bench, build, slot, fitted, left, rest)) {
+                    continue;
+                }
+                Build with = build.with(slot, fitted);
+                rest.remove(slot);
+                if (spoils(bench, build, with, slot, left)) {
+                    dropped.add(fitted);
+                    continue;
+                }
+                build = with;
+                order.add(slot);
+                moved = true;
+                if (!patient) {
+                    break; // (that's one thing out of the way: the rest may go on as they should again)
+                }
+            }
+            int before = left.size();
+            build = place(bench, build, left, rest, patient, order);
+            if (moved || left.size() < before) {
+                patient = true;
+            } else if (patient) {
+                patient = false; // (what's being waited for isn't coming)
+            } else {
+                break;
+            }
+        }
+        if (!left.isEmpty()) {
+            Map.Entry<PartSlot, Fitted> first = left.entrySet().iterator().next();
+            Component no = bench.refusal(build, first.getKey(), first.getValue());
+            return new Try(around, List.of(), List.of(), no == null ? Component.translatable("plan.reikocars.nowhere") : no);
+        }
+        dropped.addAll(rest.values());
+        added.removeIf(dropped::remove);
+        return new Try(build, List.copyOf(added), List.copyOf(dropped), null);
+    }
+
+    /** Puts on whatever of {@code left} can go on now. */
+    private static Build place(Bench bench, Build build, Map<PartSlot, Fitted> left, Map<PartSlot, Fitted> rest, boolean patient, List<PartSlot> order) {
+        for (PartSlot slot : left.isEmpty() ? List.<PartSlot>of() : List.copyOf(left.keySet())) {
+            Fitted fitted = left.get(slot);
+            if (bench.refusal(build, slot, fitted) == null && !(patient && isInTheWay(bench, build, slot, fitted, left, rest))) {
+                build = build.with(slot, fitted);
+                left.remove(slot);
+                order.add(slot);
+            }
+        }
+        return build;
+    }
+
+    /** Whether something that's still to come couldn't be got at any more with {@code fitted} on. */
+    private static boolean isInTheWay(Bench bench, Build build, PartSlot slot, Fitted fitted, Map<PartSlot, Fitted> left, Map<PartSlot, Fitted> rest) {
+        if (!bench.covers(slot)) {
+            return false;
+        }
+        Build with = build.with(slot, fitted);
+        for (Map<PartSlot, Fitted> later : List.of(left, rest)) {
+            for (PartSlot other : later.keySet()) {
+                if (other != slot && bench.reachable(with, other) != null && bench.reachable(build, other) == null) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether something that was wanted could go on before {@code slot} was filled, and can't now. */
+    private static boolean spoils(Bench bench, Build build, Build with, PartSlot slot, Map<PartSlot, Fitted> left) {
+        for (Map.Entry<PartSlot, Fitted> each : left.entrySet()) {
+            if (bench.refusal(with, each.getKey(), each.getValue()) != null && bench.refusal(build, each.getKey(), each.getValue()) == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A car's frame. */
+    private record Frame(FrameKind frame) implements Bench {
+        @Override
+        public List<PartSlot> slots() {
+            return frame.slots;
+        }
+
+        @Override
+        public List<PartSlot> needs(PartSlot slot) {
+            return frame.needs(slot);
+        }
+
+        @Override
+        public Component refusal(Build build, PartSlot slot, Fitted fitted) {
+            return Assembly.refusal(frame, build, slot, fitted);
+        }
+
+        @Override
+        public Component reachable(Build build, PartSlot slot) {
+            return Assembly.reachable(frame, build, slot);
+        }
+
+        @Override
+        public boolean covers(PartSlot slot) {
+            return slot == PartSlot.HOOD || slot.kind == PartKind.RIM || frame.bike && slot == PartSlot.FRONT_END;
+        }
+    }
+
+    /** An engine's block, or the case of something else that's built up. */
+    private record Case(Fitted engine) implements Bench {
+        @Override
+        public List<PartSlot> slots() {
+            return Engines.slots(engine.part());
+        }
+
+        @Override
+        public List<PartSlot> needs(PartSlot slot) {
+            return Engines.needs(engine.part(), slot);
+        }
+
+        @Override
+        public Component refusal(Build build, PartSlot slot, Fitted fitted) {
+            return Engines.refusal(engine.withInside(build), slot, fitted.part());
+        }
+
+        @Override
+        public Component reachable(Build build, PartSlot slot) {
+            return Engines.reachable(engine.withInside(build), slot);
+        }
+
+        @Override
+        public boolean covers(PartSlot slot) {
+            return true;
+        }
+    }
+}

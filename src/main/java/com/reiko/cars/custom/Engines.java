@@ -89,7 +89,7 @@ public final class Engines {
     // ---- the order it goes together in ----
 
     /** What must be in {@code block} before {@code slot}'s part can be. */
-    static List<PartSlot> needs(CustomPart block, PartSlot slot) {
+    public static List<PartSlot> needs(CustomPart block, PartSlot slot) {
         if (block.isCase()) {
             return Cases.needs(slot);
         }
@@ -130,6 +130,13 @@ public final class Engines {
             default -> null;
         };
         return way != null && inside.has(way) ? way : null;
+    }
+
+    /** Why {@code slot} can't be got at in {@code engine}, or null if it can: see {@link Assembly#reachable}. */
+    @Nullable
+    public static Component reachable(Fitted engine, PartSlot slot) {
+        PartSlot way = inTheWay(engine.inside(), slot);
+        return way == null ? null : Component.translatable("custom.reikocars.in_the_way", way.displayName());
     }
 
     /** Why {@code part} can't go in {@code slot} of {@code engine} as it stands, or null if it can. */
