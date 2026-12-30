@@ -721,9 +721,9 @@ public final class CompositeScreen extends ShopScreenBase<CompositeMenu> {
             Component what = Component.translatable("gui.reikocars.composite." + (i == 0 ? "weight" : "strength"));
             String percent = Math.round(much * 100.0F) + "%";
             graphics.drawString(font, what, x, y, LABEL_COLOR, false);
-            graphics.drawString(font, percent, to - font.width(percent), y, i == 0 || much >= 1.0F ? 0xFF1E7A34 : BAD, false);
+            graphics.drawString(font, percent, to - font.width(percent), y, i == 0 || much >= 1.0F ? 0xFF1E7A34 : much >= 0.7F ? 0xFF8A5A10 : BAD, false);
             graphics.fill(x, y + 10, to, y + 14, 0xFF4A4F56);
-            graphics.fill(x, y + 10, x + Math.round((to - x) * Math.min(1.0F, much / 2.0F)), y + 14, i == 0 ? 0xFF4FA3E0 : much >= 1.0F ? 0xFF5BBF6B : 0xFFE0874F);
+            graphics.fill(x, y + 10, x + Math.round((to - x) * Math.min(1.0F, much / 2.0F)), y + 14, i == 0 ? 0xFF4FA3E0 : much >= 1.0F ? 0xFF5BBF6B : much >= 0.7F ? 0xFFE8C04A : 0xFFE0874F);
             graphics.fill(x + (to - x) / 2, y + 9, x + (to - x) / 2 + 1, y + 15, 0xFF101010); // (steel)
             y += 18;
         }
