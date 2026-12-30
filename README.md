@@ -24,7 +24,7 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 1,000 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 1,400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
@@ -873,7 +873,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -4449,7 +4449,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
-./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, and all of it from the driver's seat (or four:hero,mixes,seat,bench)
+./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)

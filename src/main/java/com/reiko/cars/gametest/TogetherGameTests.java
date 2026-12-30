@@ -36,6 +36,7 @@ import com.reiko.cars.glass.LampDesign;
 import com.reiko.cars.glass.LampPreset;
 import com.reiko.cars.glass.LampShapes;
 import com.reiko.cars.glass.PanePreset;
+import com.reiko.cars.hoist.EngineSwap;
 import com.reiko.cars.logbook.Logbook.Kind;
 import com.reiko.cars.network.SecurityPayload;
 import com.reiko.cars.plating.Plating;
@@ -56,6 +57,8 @@ import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.Mounting;
 import com.reiko.cars.wheels.RimDesign;
 import com.reiko.cars.wheels.TireDesign;
+import com.reiko.cars.workshop.Crane;
+import com.reiko.cars.workshop.Drawers.Shelf;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
@@ -691,6 +694,94 @@ public final class TogetherGameTests {
                     plan.code().length(), bytes, saved.sizeInBytes());
             again.discard();
             car.discard();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A truck with a workshop on it knows what to do with all the rest: it has a drawer for each thing there is to lay up, bolt on or stop with, its crane lifts a car
+     * that's handmade all through, and takes its engine out with the turbo that was built for it still on, once the pipes from that are off; and what comes out of its
+     * drawers is what went in.
+     */
+    @GameTest(template = ServiceTruckGameTests.LOT, skyAccess = true)
+    public static void serviceTrucksKnowTheRest(GameTestHelper helper) {
+        ServerPlayer player = ServiceTruckGameTests.mechanic(helper, ServiceTruckGameTests.X - 1.2, ServiceTruckGameTests.Z - 5.0);
+        CustomCar truck = ServiceTruckGameTests.truck(helper, player, "field_mechanic");
+        run(helper, () -> leave(helper, player), () -> {
+            Object[][] all = {{ModItems.CARBON_CLOTH.get(), Shelf.BODY}, {ModItems.EPOXY_RESIN.get(), Shelf.BODY}, {ModItems.PANEL_MOLD.get(), Shelf.BODY}, {ModItems.PATCH_KIT.get(), Shelf.TOOLS},
+                    {ModItems.customPart(CustomParts.get("turbocore_single")), Shelf.ENGINE}, {ModItems.customPart(CustomParts.get("chargepipe_steel")), Shelf.ENGINE},
+                    {ModItems.customPart(CustomParts.get("turbinewheel_nickel")), Shelf.ENGINE}, {ModItems.customPart(CustomParts.get("brake_handmade")), Shelf.WHEELS},
+                    {ModItems.customPart(CustomParts.get("bias_knob")), Shelf.WHEELS}, {ModItems.customPart(CustomParts.get("crane_davit")), Shelf.BODY}};
+            for (Object[] each : all) {
+                ItemStack stack = new ItemStack((net.minecraft.world.item.Item) each[0]);
+                check(helper, Shelf.of(stack) == each[1], stack + " goes with " + Shelf.of(stack));
+            }
+            Examples.Wild made = Examples.handmade().getFirst();
+            FrameKind frame = FrameKind.of(made.build().work().form().design(), made.type());
+            Build build = made.build().without(PartSlot.HOOD).without(PartSlot.EXHAUST).without(PartSlot.EXHAUST_TIPS).without(PartSlot.DRIVETRAIN);
+            build = build.with(PartSlot.ENGINE, build.get(PartSlot.ENGINE).withBolts(0));
+            CustomCar car = (CustomCar) CarGameTests.vehicle(helper, made.type(), ServiceTruckGameTests.X - 0.6, ServiceTruckGameTests.Z - truck.length() / 2.0 - frame.length() / 2.0 - 0.3);
+            car.setBuild(build);
+            car.setOwner(player);
+            Crane crane = truck.workshop().crane;
+            check(helper, crane.refusalToLift(player, car) == null, "it lifts all of it: " + crane.refusalToLift(player, car));
+            Component stuck = EngineSwap.stuck(car.workpiece(), player);
+            check(helper, stuck != null && stuck.getString().contains("Charge Pipes"), "its engine's held by its pipes: " + stuck);
+            car.setBuild(build.without(PartSlot.BLOW_OFF).without(PartSlot.INTERCOOLER).without(PartSlot.CHARGE_PIPES));
+            check(helper, EngineSwap.stuck(car.workpiece(), player) == null, "and by nothing else: " + EngineSwap.stuck(car.workpiece(), player));
+            ServiceTruckGameTests.use(player, truck, PartSlot.CRANE, false);
+            check(helper, crane.refusal(player, car, false) == null, "so it goes on the hook: " + crane.refusal(player, car, false));
+            crane.hook(player, car, net.minecraft.core.BlockPos.ZERO, false);
+            Fitted turbo = build.get(PartSlot.BOOST);
+            check(helper, truck.rigging().hasEngine() && !car.build().has(PartSlot.BOOST) && turbo.equals(truck.rigging().engine().get(PartSlot.BOOST)), "out it comes, turbo and all: " + truck.rigging().engine());
+            ServiceTruckGameTests.use(player, truck, PartSlot.CRANE, true);
+            check(helper, truck.rigging().isStowed(), "and into the drawers");
+            List<Fitted> kept = new ArrayList<>();
+            for (int slot = 0; slot < truck.storageRows() * 9; slot++) {
+                ItemStack stack = truck.bed().getItem(slot);
+                if (com.reiko.cars.custom.CustomPartItem.of(stack) != null) {
+                    kept.add(com.reiko.cars.custom.CustomPartItem.fitted(stack, turbo.bolts()).withColor(turbo.color()));
+                }
+            }
+            check(helper, kept.contains(turbo), "where it's still what it was: " + kept.size());
+            car.discard();
+        });
+        truck.discard();
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    /** Service trucks come in fiberglass, as they do out there; and go and stop on what's made by hand as well as any. */
+    @GameTest(template = EMPTY)
+    public static void serviceTrucksTakeTheRest(GameTestHelper helper) {
+        for (Examples.Wild each : Examples.service()) {
+            FrameKind frame = FrameKind.of(each.type());
+            Build build = each.build();
+            BuildStats before = new BuildStats(frame, build);
+            int panels = 0;
+            for (PartSlot slot : build.slots()) {
+                Fitted made = build.get(slot).withComposite(Composite.FIBERGLASS);
+                if (made.composite() != null) {
+                    check(helper, Layout.of(frame, build).pieces(slot, build.get(slot)).stream().map(piece -> piece.mesh.key()).toList()
+                            .equals(Layout.of(frame, build.with(slot, made)).pieces(slot, made).stream().map(piece -> piece.mesh.key()).toList()), each.id() + "'s " + slot + " keeps its shape");
+                    build = build.with(slot, made);
+                    panels++;
+                }
+            }
+            CustomPart brake = CustomParts.get("brake_handmade").with(BrakeDesign.Preset.BIG_RED.design);
+            for (PartSlot slot : PartSlot.BRAKES) {
+                check(helper, frame.takes(slot, brake), each.id() + " takes brakes of its own");
+                build = build.with(slot, Fitted.tight(brake));
+            }
+            check(helper, build.get(PartSlot.REAR_BODY).composite() != null && panels >= 3, each.id() + "'s service body comes in fiberglass, and so do its panels: " + panels);
+            // (Little wheels only choke an engine as big as a truck's.)
+            Fitted turbo = Turbos.sized(Cases.with(CustomParts.get("turbocore_heavy"), Grade.STOCK), 84, 90, Sizes.Balanced.GOOD, 0);
+            Component no = Assembly.refusal(frame, build.without(PartSlot.BOOST).without(PartSlot.HOOD), PartSlot.BOOST, turbo);
+            check(helper, no == null, each.id() + " takes a turbo: " + (no == null ? "" : no.getString()));
+            build = build.with(PartSlot.BOOST, turbo).with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_steel")));
+            BuildStats after = new BuildStats(frame, build);
+            check(helper, after.canRun() && after.storageRows == before.storageRows && after.mass < before.mass && after.stopping.own && after.horsepower > before.horsepower, each.id() + " is as good a workshop, lighter and quicker: "
+                    + before.mass + " to " + after.mass + ", " + before.horsepower + " to " + after.horsepower + ", " + before.storageRows + " to " + after.storageRows + ", " + after.problems);
         }
         helper.succeed();
     }

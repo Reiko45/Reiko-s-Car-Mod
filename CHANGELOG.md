@@ -18,6 +18,8 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - A **Workshop Kit** has six parts to start with, and there are four finished trucks in the creative menu: a Service Truck, a Shade Tree Mechanic, a Field Mechanic and a Night Shift.
 - Seven advancements (House Call, Up in the Air, Heart Surgery, Bright Spark, Full Service, Mobile Office and Night Shift) and two entries in the Car Manual. A new setting, `customCars.workshopReach`: how
   near the truck a car has to be.
+- **And one car that's handmade all through**, in the creative menu: No Half Measures, on a frame somebody drew, with a body of carbon fiber, and an engine, a turbo, gears, brakes, wheels, tires and lights that were all made
+  for it.
 
 ## 1.86.0
 

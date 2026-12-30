@@ -4,6 +4,7 @@ import com.reiko.cars.ReikoCars;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.PartKind;
+import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.repair.RepairJobs;
 import com.reiko.cars.service.ServiceItem;
 import java.util.Locale;
@@ -49,16 +50,20 @@ public final class Drawers {
                     default -> BODY;
                 };
             }
+            if (stack.is(ModItems.FIBERGLASS_CLOTH.get()) || stack.is(ModItems.CARBON_CLOTH.get()) || stack.is(ModItems.ARAMID_CLOTH.get()) || stack.is(ModItems.EPOXY_RESIN.get())
+                    || stack.is(ModItems.PANEL_MOLD.get())) { // (what panels are laid up out of, and in)
+                return BODY;
+            }
             boolean ours = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(ReikoCars.MODID);
             return stack.isDamageableItem() || ours && stack.getMaxStackSize() == 1 ? TOOLS : OTHER;
         }
 
         private static Shelf of(PartKind kind) {
             return switch (kind) {
-                case BRAKE, RIM, TIRE, AXLE, TRAILER_BRAKES -> WHEELS;
+                case BRAKE, BRAKE_BALANCE, RIM, TIRE, AXLE, TRAILER_BRAKES -> WHEELS;
                 case BATTERY -> WIRING;
                 default -> switch (kind.group) {
-                    case MECHANICAL, ENGINE, GEARS, WILD, BIKE, FARM -> ENGINE;
+                    case MECHANICAL, ENGINE, TURBO, GEARS, WILD, BIKE, FARM -> ENGINE;
                     case WHEELS, TOY_WHEELS -> WHEELS;
                     case INTERIOR, CAMPER -> INTERIOR;
                     case WIRING, ELECTRIC, SECURITY, ASSISTS, EMERGENCY -> WIRING;

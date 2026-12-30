@@ -27,7 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** DEV ONLY: where carbon fiber, brakes, turbos and the mobile workshop meet: {@code ./gradlew runClient -Pshowcase=four:hero}, or mixes, seat, bench. */
+/** DEV ONLY: where carbon fiber, brakes, turbos and the mobile workshop meet: {@code ./gradlew runClient -Pshowcase=four:hero}, or mixes, shop, seat, bench. */
 final class DevShowcaseFour {
     private DevShowcaseFour() {
     }
@@ -42,10 +42,11 @@ final class DevShowcaseFour {
             });
         });
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("hero", "mixes", "seat", "bench") : only) {
+        for (String one : only.isEmpty() ? List.of("hero", "mixes", "shop", "seat", "bench") : only) {
             t = switch (one) {
                 case "hero" -> hero(t);
                 case "mixes" -> mixes(t);
+                case "shop" -> shop(t);
                 case "seat" -> seat(t);
                 default -> bench(t);
             };
@@ -137,6 +138,40 @@ final class DevShowcaseFour {
         }
         at(t + 20 + all.size() * 24, mc -> mc.options.fov().set(70));
         return t + 22 + all.size() * 24;
+    }
+
+    /** A service truck in fiberglass and on turbos, with its boxes open; and the handmade car on its crane. */
+    private static int shop(int t) {
+        CustomCar[] mine = new CustomCar[2];
+        at(t, mc -> {
+            mc.options.fov().set(45);
+            server(mc, player -> {
+                player.serverLevel().setDayTime(4200);
+                Examples.Wild one = Examples.service("field_mechanic");
+                Build build = one.build();
+                for (PartSlot slot : build.slots()) {
+                    Fitted made = build.get(slot).withComposite(slot == PartSlot.REAR_BODY || slot == PartSlot.HOOD ? Composite.CARBON : Composite.FIBERGLASS);
+                    build = made.composite() == null ? build : build.with(slot, slot == PartSlot.REAR_BODY || slot == PartSlot.HOOD ? made : made.withColor(one.color()));
+                }
+                mine[0] = custom(player.serverLevel(), one.type(), build, 40.0, 80.0, 0.0F);
+                mine[0].setColor(one.color());
+                mine[0].setOwner(player);
+                mine[0].setCharge(1.0F);
+                Examples.Wild car = Examples.handmade().getFirst();
+                mine[1] = custom(player.serverLevel(), car.type(), car.build(), 40.0 - mine[0].across() / 2.0 - 1.9, 80.0 - mine[0].length() * 0.45, 0.0F);
+                mine[1].setColor(car.color());
+                mine[1].setOwner(player);
+            });
+            aim(mc, 39.0, -59.0, 79.0, -7.0, 2.6, -7.0);
+        });
+        at(t + 6, mc -> server(mc, player -> mine[0].workshop().crane.lift(player, mine[1])));
+        snap(t + 90, "shop_rear");
+        at(t + 91, mc -> aim(mc, 39.0, -59.0, 80.0, -7.5, 1.8, 6.0));
+        snap(t + 104, "shop_front");
+        at(t + 105, mc -> aim(mc, 41.0, -59.0, 78.0, 4.5, 1.2, -1.5));
+        snap(t + 118, "shop_box");
+        at(t + 119, mc -> mc.options.fov().set(70));
+        return t + 120;
     }
 
     /** At the wheel with all of it to show: the boost, the brakes, and what sets them. */

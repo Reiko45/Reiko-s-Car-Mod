@@ -67,10 +67,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ServiceTruckGameTests {
     private static final String EMPTY = "empty";
-    private static final String LOT = "lot";
+    static final String LOT = "lot";
     /** Where the truck stands, facing south, in the lot: so its tail, and the crane on its right, are to the north and the west. */
-    private static final double X = 24.0;
-    private static final double Z = 24.0;
+    static final double X = 24.0;
+    static final double Z = 24.0;
 
     private ServiceTruckGameTests() {
     }
@@ -87,7 +87,7 @@ public final class ServiceTruckGameTests {
         return build;
     }
 
-    private static CustomCar truck(GameTestHelper helper, ServerPlayer owner, String id, String... parts) {
+    static CustomCar truck(GameTestHelper helper, ServerPlayer owner, String id, String... parts) {
         Examples.Wild truck = Examples.service(id);
         CustomCar car = ready((CustomCar) vehicle(helper, truck.type(), X, Z), with(truck.build(), parts));
         car.setOwner(owner);
@@ -99,11 +99,11 @@ public final class ServiceTruckGameTests {
         return vehicle(helper, type, X - truck.across() / 2.0 - type.width / 2.0 - gap, Z - truck.length() * 0.45);
     }
 
-    private static void use(ServerPlayer player, CustomCar car, PartSlot slot, boolean other) {
+    static void use(ServerPlayer player, CustomCar car, PartSlot slot, boolean other) {
         Assembly.act(player, car, other ? CustomCarActionPayload.USE_OTHER : CustomCarActionPayload.USE, slot);
     }
 
-    private static ServerPlayer mechanic(GameTestHelper helper, double x, double z) {
+    static ServerPlayer mechanic(GameTestHelper helper, double x, double z) {
         ServerPlayer player = join(helper);
         player.setGameMode(GameType.SURVIVAL);
         Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
