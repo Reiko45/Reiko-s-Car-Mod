@@ -234,6 +234,8 @@ public final class DevShowcase {
             CareShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("plating")) {
             PlatingShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("composites")) {
+            CompositeShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("glass")) {
             GlassShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("wheels")) {

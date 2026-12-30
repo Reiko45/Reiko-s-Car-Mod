@@ -36,7 +36,7 @@ public final class LayupTableRenderer implements BlockEntityRenderer<LayupTableB
         pose.translate(0.5F, 13.0F / 16.0F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - front.toYRot()));
         switch (fitted.part().kind()) {
-            case DOOR, FENDERS, SKIRTS, HOOD -> PartPreview.drawPanel(fitted, pose, buffers, light, overlay, 0.86F); // (lying down)
+            case DOOR, FENDERS, SKIRTS -> PartPreview.drawPanel(fitted, pose, buffers, light, overlay, 0.86F); // (lying down)
             default -> PartPreview.drawAt(fitted, pose, buffers, light, overlay, 0.9F, 0.8F, 0.5F, false);
         }
         pose.popPose();

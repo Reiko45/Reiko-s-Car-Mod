@@ -167,6 +167,16 @@ public record Composite(Fiber fiber, Weave weave, boolean turned, Fiber backing,
         return Math.round((rgb >> 16 & 255) * much) << 16 | Math.round((rgb >> 8 & 255) * much) << 8 | Math.round((rgb & 255) * much);
     }
 
+    /** What color it is where it's been sanded bare: what bare steel's picture is tinted with. */
+    public int sanded() {
+        return switch (fiber) {
+            case GLASS -> 0xE2F0D8;
+            case CARBON -> 0x63666C;
+            case ARAMID -> 0xF2D070;
+            case HYBRID -> net.minecraft.util.FastColor.ARGB32.lerp(0.3F, 0xFF63666C, 0xFF000000 | thread()) & 0xFFFFFF;
+        };
+    }
+
     /** What color the other threads of a hybrid are. */
     public int thread() {
         return dye == null ? Fiber.ARAMID.rgb : Paint.rgb(dye);
@@ -191,7 +201,7 @@ public record Composite(Fiber fiber, Weave weave, boolean turned, Fiber backing,
 
     /** "Carbon Fiber", or "Forged Carbon". */
     public Component material() {
-        return weave == Weave.CHOPPED && fiber != Fiber.GLASS ? Component.translatable("composite.reikocars.forged", fiber.displayName()) : fiber.displayName();
+        return weave == Weave.CHOPPED && fiber != Fiber.GLASS ? Component.translatable("composite.reikocars.forged", fiber.shortName()) : fiber.displayName();
     }
 
     /** What the cloth that shows is: "Diagonal Twill". */

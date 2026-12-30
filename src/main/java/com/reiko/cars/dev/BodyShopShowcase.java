@@ -61,7 +61,7 @@ final class BodyShopShowcase {
     }
 
     /** Makes each of {@code zone}'s spots what {@code spots} says; null leaves it. */
-    private static void set(CarEntity car, Zone zone, IntFunction<Spot> spots) {
+    static void set(CarEntity car, Zone zone, IntFunction<Spot> spots) {
         CarDamage damage = car.condition().damage();
         PanelWork work = damage.work().opened(zone, damage.dent(zone), BodyShop.seed(car));
         for (int i = PanelWork.first(zone); i < PanelWork.first(zone) + PanelWork.count(zone); i++) {

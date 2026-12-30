@@ -136,7 +136,7 @@ public final class WeaveArt {
         return switch (cloth.fiber()) {
             case GLASS -> 0.94F;
             case ARAMID -> 0.86F;
-            case CARBON -> cloth.dye() == null ? 0.31F : 0.52F;
+            case CARBON -> cloth.dye() == null ? 0.39F : 0.6F;
             case HYBRID -> 0.31F;
         };
     }
@@ -146,7 +146,7 @@ public final class WeaveArt {
         if (cloth.fiber() == Fiber.HYBRID) {
             return cloth.thread();
         }
-        float much = dark(cloth) * (cloth.fiber() == Fiber.CARBON ? 0.86F : 0.9F);
+        float much = dark(cloth) * (cloth.fiber() == Fiber.CARBON ? 0.56F : cloth.fiber() == Fiber.ARAMID ? 0.8F : 0.87F);
         int rgb = Paint.rgb(cloth.paint());
         return dimmed(rgb, much);
     }
@@ -159,7 +159,7 @@ public final class WeaveArt {
     /** What color it is at (u, v), as near as a flat picture gets, on the {@code cloth} itself. */
     public static int color(Composite cloth, float u, float v) {
         float light = at(cloth, u, v);
-        return light < 0.0F ? dimmed(across(cloth), -light) : dimmed(Paint.rgb(cloth.paint()), dark(cloth) * light * (cloth.fiber() == Fiber.CARBON || cloth.fiber() == Fiber.HYBRID ? 1.35F : 1.0F));
+        return light < 0.0F ? dimmed(across(cloth), -light) : dimmed(Paint.rgb(cloth.paint()), dark(cloth) * light * (cloth.fiber() == Fiber.CARBON || cloth.fiber() == Fiber.HYBRID ? 1.25F : 1.0F));
     }
 
     /** How much of a dry patch there is at (u, v), 0 to 1, or a pinhole there (2), if {@code cloth} was laid up badly. */

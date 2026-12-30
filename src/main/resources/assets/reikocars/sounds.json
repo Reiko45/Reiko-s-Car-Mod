@@ -1482,5 +1482,59 @@
       }
     ],
     "subtitle": "subtitles.reikocars.glass.click"
+  },
+  "composite.roll": {
+    "sounds": [
+      {
+        "name": "reikocars:resin_roller",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.roll"
+  },
+  "composite.autoclave": {
+    "sounds": [
+      {
+        "name": "reikocars:autoclave_hums",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.autoclave"
+  },
+  "composite.vent": {
+    "sounds": [
+      {
+        "name": "reikocars:autoclave_vents",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.vent"
+  },
+  "composite.release": {
+    "sounds": [
+      {
+        "name": "reikocars:panel_pops",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.release"
+  },
+  "composite.trim": {
+    "sounds": [
+      {
+        "name": "reikocars:saw_trims",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.trim"
+  },
+  "composite.crack": {
+    "sounds": [
+      {
+        "name": "reikocars:panel_cracks",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.reikocars.composite.crack"
   }
 }

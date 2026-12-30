@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "minecraft:honeycomb"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "HPH",
+    "PHP"
+  ],
+  "result": {
+    "count": 6,
+    "id": "reikocars:honeycomb_core"
+  }
+}

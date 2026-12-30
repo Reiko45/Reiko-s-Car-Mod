@@ -48,6 +48,11 @@ public enum Fiber {
         return this != HYBRID;
     }
 
+    /** "Carbon", where there's no room for more or it's plain enough. */
+    public Component shortName() {
+        return Component.translatable("composite.reikocars.fiber." + name().toLowerCase(Locale.ROOT) + ".short");
+    }
+
     public Component displayName() {
         return Component.translatable("composite.reikocars.fiber." + name().toLowerCase(Locale.ROOT));
     }

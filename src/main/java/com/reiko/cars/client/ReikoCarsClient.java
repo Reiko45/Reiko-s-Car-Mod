@@ -440,6 +440,7 @@ public final class ReikoCarsClient {
 
     /** A blank has the part it's going to be on it, small, in the corner. */
     private static void registerItemDecorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+        com.reiko.cars.client.composite.CompositeIcons.register(event);
         event.register(ModItems.MACHINIST_BLANK.get(), (graphics, font, stack, x, y) -> {
             com.reiko.cars.machining.Blank blank = com.reiko.cars.machining.Blank.of(stack);
             if (blank == null) {

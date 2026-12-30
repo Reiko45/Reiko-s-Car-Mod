@@ -3666,10 +3666,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (entity.hurt(source, (float) (moved * perSpeed))) {
                 entity.push(heading.x * moved * 0.8, 0.25 + moved * 0.2, heading.z * moved * 0.8);
                 entity.hurtMarked = true;
+                CarCondition was = condition;
                 com.reiko.cars.crash.Hit hitAt = com.reiko.cars.crash.Contact.on(this, entity.position(), 0.1F, 1.0F, entity.getBbHeight() > 1.2F ? 1.0F : 0.0F);
                 setCondition(condition.afterHitting(moved, CarsConfig.get(CarsConfig.CRASH_DAMAGE),
                         new com.reiko.cars.crash.Hit(hitAt.x(), (float) Math.signum(speedAlong(moved)), hitAt.width(), hitAt.low(), hitAt.high()),
                         com.reiko.cars.bodyshop.BodyShop.seed(this)));
+                com.reiko.cars.bodyshop.Cracks.settle(this, was);
             }
         }
     }

@@ -23,11 +23,18 @@ public final class Rolling implements HandJob {
     public static final float WET = 0.8F;
     public static final float FLOODED = 1.3F;
     private static final float WIDE = 2.6F;
+    /** How wet a full roller makes cloth it stays on: too wet. */
+    private static final float SOAKS = 1.55F;
+    /** How wet it's best. */
+    private static final float RIGHT = 1.0F;
+    /** How many rollers full it takes to wet all of a panel, unless that's a very small one or a very big one. */
+    private static final float DIPS = 5.0F;
 
     public final Bed bed;
     /** How many times cloth goes down. */
     public final int rounds;
     private final float air;
+    private final float thirst;
     private int round;
     private int steps;
     private int total;
@@ -48,6 +55,7 @@ public final class Rolling implements HandJob {
         this.bed = bed;
         this.rounds = 1 + (layers - 1) / AT_ONCE;
         this.air = weave.air;
+        this.thirst = Mth.clamp(DIPS / bed.covered, 0.012F, 0.034F);
         lay();
     }
 
@@ -156,11 +164,12 @@ public final class Rolling implements HandJob {
                     continue;
                 }
                 float on = Math.min(1.0F, (1.0F - away) * 1.8F);
-                // Resin goes from whichever has more of it to the other: off a full roller, and back onto one that's run dry.
-                float gives = (1.25F * load - resin[i]) * 0.16F * on * share * (roll > 0.0F ? 1.0F : 0.4F);
-                gives = gives > 0.0F ? Math.min(gives, load * 0.5F) : gives * 0.5F;
+                // Resin goes from whichever has more of it to the other: off a full roller, and what's too much back onto one that's run dry.
+                float wants = Math.min(1.0F, load * 5.0F) * Mth.lerp(load, RIGHT, SOAKS);
+                float gives = (resin[i] <= wants ? wants - resin[i] : Math.min(0.0F, Math.max(wants, RIGHT) - resin[i])) * 0.22F * on * share * (roll > 0.0F ? 1.0F : 0.4F);
+                gives = Math.min(gives, load * 0.5F);
                 resin[i] = Math.max(0.0F, resin[i] + gives);
-                load = Mth.clamp(load - gives * 0.034F, 0.0F, 1.0F);
+                load = Mth.clamp(load - gives * thirst, 0.0F, 1.0F);
                 used |= gives > 0.0F;
                 // And the air under it goes ahead of it, if there's resin for it to slide on.
                 if (caught[i] > 0.0F && roll > 0.0F) {

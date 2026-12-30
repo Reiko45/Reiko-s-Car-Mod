@@ -23,7 +23,7 @@ public final class LayupTableBlockEntity extends BlockEntity {
         return shown;
     }
 
-    void show(ItemStack stack) {
+    public void show(ItemStack stack) {
         shown = stack;
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);

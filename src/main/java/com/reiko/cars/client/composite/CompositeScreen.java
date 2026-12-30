@@ -148,7 +148,7 @@ public final class CompositeScreen extends ShopScreenBase<CompositeMenu> {
         super(menu, inventory, title, WIDTH, HEIGHT);
         seen = menu.times();
         row("direction", () -> Component.translatable("gui.reikocars.composite." + (turned ? "slanted" : "straight")), by -> turned = !turned, () -> weave != Weave.CHOPPED && weave != Weave.HONEYCOMB);
-        row("backing", () -> backing.displayName(), by -> {
+        row("backing", () -> backing.shortName(), by -> {
             do {
                 backing = next(Fiber.values(), backing, by);
             } while (!backing.isBacking());
