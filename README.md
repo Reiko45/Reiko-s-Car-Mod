@@ -932,6 +932,9 @@ diamond gears).
 | Engines | Inline-Three Engine, Flat-Four Engine, Inline-Four Engine, Rotary Engine, V6 Engine, Inline-Six Engine, V8 Engine, Big-Block V8 Engine, V12 Engine, Diesel Four Engine, Diesel Six Engine, Single Electric Motor, Dual Electric Motors, Big-Bore Diesel Six, Long-Haul Diesel V8, Two-Stroke Diesel V8, Triple-Motor Rig Drive, Big-Bore Six Block, Long-Haul V8 Block, Two-Stroke V8 Block, Flathead V8 Engine |
 | Intakes | Stock Air Filter, Cold Air Intake, Twin Carburetors, Velocity Stacks, Three Carburetors, Bug Catcher Scoop |
 | Turbos and Superchargers | Single Turbo, Twin Turbos, Roots Supercharger, Centrifugal Supercharger |
+| [Charge Pipes](#building-a-turbo) | Rubber Charge Pipes, Steel Charge Pipes, Aluminum Charge Pipes, Titanium Charge Pipes |
+| Intercoolers | Side-Mount Intercooler, Front-Mount Intercooler, Race Intercooler, Water-Cooled Intercooler, Truck Charge Cooler |
+| Blow-Off Valves | Recirculating Valve, Blow-Off Valve, Anti-Lag Valve |
 | Ignitions | Distributor, Coil Packs, Race Ignition |
 | Alternators | Alternator, High-Output Alternator |
 | Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator, Desert Radiator |
@@ -1006,7 +1009,7 @@ diamond gears).
 | Engine Computers | Piggyback Computer, Standalone Computer, Race Computer |
 
 - **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
-  **supercharger** adds a lot of power, and heat.
+  **supercharger** adds a lot of power, and heat. A turbo can also be [built by hand](#building-a-turbo), as big as you like.
 - The **fuel pump** and the **transmission** only pass on so many horsepower: the panel says if one is holding the
   engine back.
 - **Transmissions, drivetrains and differentials** in one piece never break. Ones you [build yourself](#building-a-gearbox) can be geared as you like, and can.
@@ -2007,6 +2010,53 @@ more than that of it, and sooner or later it goes:
 
 `customCars.drivelineFailures` turns the breaking off. What comes in one piece never breaks or wears, and cars from before 1.72.0 drive exactly as they did. Motorcycles keep their own gearboxes.
 
+### Building a turbo
+
+A turbo from the Parts Bench comes in one piece, and works as it always has. One you build yourself starts as a bare **turbo core** on an
+[Engine Stand](#building-an-engine), and is as big or as small as you make it: **small wheels wake up early, big ones feed more power at the top**. There are 3 cores, 20 parts to
+go in them and 12 to go between a turbo and the engine, on the bench's **Turbos** page.
+
+| Parts, in the order they go in | |
+| --- | --- |
+| Turbo Cores | Turbo Core (wheels of 36 to 78 mm), Twin Turbo Cores (two of 30 to 60 mm: what goes in one goes in the other), Heavy Turbo Core (66 to 120 mm) |
+| Turbo Bearings | Journal Bearings, Ball Bearing Cartridge, Ceramic Turbo Bearings: the better ones spin up sooner |
+| Turbine Wheels | Nickel Turbine Wheel, Light Turbine Wheel (half the weight), High-Flow Turbine Wheel (lets more by at the top) |
+| Turbine Housings | Tight Turbine Housing (early, and chokes the engine up high), Turbine Housing, Open Turbine Housing, Huge Turbine Housing, Twin-Scroll Turbine Housing (a bit of both, on four cylinders or more) |
+| Compressor Wheels | Cast Compressor Wheel, Billet Compressor Wheel (more air), Titanium Compressor Wheel (stands the most speed) |
+| Compressor Covers | Compressor Cover, Ported Compressor Cover (a big wheel surges less in it, and it whistles), Big-Mouth Compressor Cover |
+| Wastegates | Internal Wastegate (7 to 15 psi), External Wastegate (10 to 26 psi), Race Wastegate (15 to 45 psi) |
+
+**On the car**, it goes on like any other turbo. Then:
+
+- **Charge pipes** take the air to the engine. A turbo you've built makes no boost without them.
+- An **intercooler**, in the nose, cools that air down. Cold air makes more power and knocks less. The bigger it is, the more it cools and the longer it takes to fill.
+- A **blow-off valve** decides what happens to the air when you lift off. Without one it goes back through the wheel with a flutter, and slows it down. One lets it go round again quietly,
+  one lets it out with a hiss, and the **Anti-Lag Valve** keeps the turbo spinning, with bangs, flames and 35% more fuel.
+- A turbo in one piece, or a supercharger with somewhere to put them, can have pipes, an intercooler and a valve as well. Without them it does what it always did.
+
+**Your own sizes.** Hold a wheel, charge pipes or an intercooler, and right-click a **Turbo Bench** with it. Wheels go from 30 to 120 mm, pipes from 1.75 to 4 inches and
+intercoolers from 2 to 5.5 inches thick. The bench says what each size is good for before you pay for it: an iron ingot, or a copper one for an intercooler.
+
+- **A wheel you've cut wants balancing**, on the same bench. The heavy side rolls to the bottom: click there to grind some off, or right-click for less. A wheel that's **dead true** spins up
+  sooner and stands more speed. One nobody's balanced is worse than it came.
+- **How big a compressor?** An ordinary 45 mm wheel has air for about 370 hp, a 60 mm one for 670 and a 78 mm one for 1,100. A turbine of about the same size goes with it.
+- **Lag** is what you pay for size. A little four with 45 mm wheels has all its boost by 2,300 rpm, in about 0.3 seconds. A big six with 84 mm of compressor waits until 4,150, and takes a whole second. That's for
+  real when you drive: put your foot down and the boost comes up, lift and it's gone.
+
+**How much boost** is set on the [Dyno](#the-dyno), a pound at a time, from what the wastegate's spring holds up to what it can take, or from a [Tuning Laptop](#engine-computers). The
+Dyno's graph has the boost on it in green, and there's a gauge for it on the dashboard. The engine has to be up to it, too: its panel says how much it takes.
+
+**What goes wrong.** The panel says what a turbo comes to (its boost, when it wakes up and how long it takes) and what's the matter with it:
+
+- **Hoses pop off** with more boost in them than they hold: 17 psi for rubber, 30 for aluminum, 34 for steel and 48 for titanium. Tighten the pipes with a wrench to get your boost back.
+- **Wheels burst** if they're spun much too fast, which is what a small one does when it's asked for too much air. If there's no intercooler in the way, the engine swallows the bits.
+- **A compressor too big** for the engine surges low down, and a **turbine too small** backs the exhaust up. **A wastegate too small** can't hold the boost where it's set, and it creeps up.
+
+**Four finished cars** in the creative menu have one: a Compact that's awake almost at once (312 hp), a Midsize with one huge turbo on a straight six (1,074 hp, once it gets going), a Long Cruiser with
+twins and anti-lag on a V8 (843 hp), and a Long-Nose Rig with 99 mm wheels on a long diesel V8 (1,583 hp).
+
+`customCars.turboFailures` turns the hoses and the bursting off. Turbos can't be built for ready-made cars, motorcycles, off-road toys or tractors, and cars from before 1.84.0 drive exactly as they did.
+
 ### Electric and hybrid builds
 
 A custom car can run on electricity, or on both. Everything for that is on the Parts Bench's **Electric** page.
@@ -2101,7 +2151,7 @@ screen too, for anyone standing by.
 | Dial | It's on | How far | |
 | --- | --- | --- | --- |
 | Gearing | the differential | 25% shorter to 25% longer | Short gears pull harder, long ones go faster if there's the power for it |
-| Boost | a turbo or a supercharger | 30% less to 60% more (superchargers 20% to 40%) | More power, heat, pressure and knock |
+| Boost | a turbo or a supercharger | 30% less to 60% more (superchargers 20% to 40%); on a turbo [built by hand](#building-a-turbo), the psi its wastegate can hold | More power, heat, pressure and knock |
 | Motor Current | an electric motor built by hand, where others have boost | 15% less to 20% more | More power and more heat, and past what it takes it burns out |
 | Timing | the ignition | 4° to 8° either way, by the ignition | A little early makes more power, too early knocks |
 | Fuel Mixture | the fuel pump | 12% to 24% either way, by the pump | Rich runs cool and burns more, lean saves fuel and runs hot |
@@ -2358,7 +2408,7 @@ Every custom car's engine sound is its own, made by the game from what's in it, 
   race **camshaft** makes it lope at idle.
 - **The pipes:** long wide ones are deep, short ones sharp. A pipe for each side leaves a V8's uneven beat in; an **X-Pipe Exhaust** evens
   it out into something higher. **Zoomies** are one short pipe for each cylinder, and as loud as it gets; no muffler goes on them.
-- **Turbos** whistle, and hiss when you lift off; **superchargers** whine.
+- **Turbos** whistle, and hiss when you lift off; **superchargers** whine. One [built by hand](#building-a-turbo) whistles as fast as it's really spinning, and what it does when you lift goes by its blow-off valve.
 - **The muffler** goes on where the pipes end, out by the sills for side pipes and on the chimneys for stacks. Quiet ones hold the engine
   back a little; loud ones give some power. The **Valved Muffler** is both: **,** opens and shuts it as you drive.
 - **Revving:** hold **.** standing still, and let go. Loud exhausts pop and crackle when you lift off from high up.
@@ -3388,7 +3438,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 234 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 241 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3612,6 +3662,13 @@ before it (or the one before that) is done.
 | Range Anxiety | Run an electric custom car flat on the way somewhere | Batteries Included |
 | Sneaking Out (goal) | Drive a hybrid 300 blocks without waking its engine | Some Assembly Required |
 | Wound Up | Put an electric motor together on an Engine Stand | Block Party |
+| Snail Mail (goal) | Put a turbo together on an Engine Stand | Block Party |
+| Cut to Fit | Cut a turbo wheel to a size of your own on a Turbo Bench | Snail Mail |
+| Not a Wobble (challenge) | Balance a turbo wheel as well as anybody could; 50 experience | Cut to Fit |
+| Under Pressure | Put your foot down in a car with a turbo that was built by hand | Snail Mail |
+| Thirty Pounds of Air (challenge) | Put your foot down in a car whose hand-built turbo makes 30 psi; 100 experience | Under Pressure |
+| Popped Off | Blow a hose off your charge pipes | Under Pressure |
+| Shrapnel | Spin a turbo's wheel until it bursts | Under Pressure |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 | Farm Strong (goal) | Build a custom tractor or a combine from the frame up | Built, Not Bought |
@@ -3693,6 +3750,7 @@ optional `min`, so a datapack can add its own.
 | Turn Plate ×2 | heavy weighted pressure plate over an iron ingot, an iron gear and an iron ingot |
 | Tire Pyrometer | glass pane and copper ingot on top, iron ingot, redstone, iron ingot across the middle, iron ingot below |
 | Gear Cutter | green dye, diamond, iron gear on top, iron ingot, redstone, iron ingot across the middle, iron block, iron ingot, iron block below |
+| Turbo Bench | iron gear, blue dye, grindstone on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
 | Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
 | Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
 | Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
@@ -4084,6 +4142,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.partsValue` | `1.0` | What custom cars' parts are worth to a dealership, against the usual (about what they cost to make) |
 | `customCars.engineFailures` | `true` | Whether an engine making more than what's in it can take, or that's been tuned badly, may break (it wears out fast either way) |
 | `customCars.drivelineFailures` | `true` | Whether gears, shafts and axles in a gearbox, a driveline or an axle built by hand may break if they're asked for more than they take |
+| `customCars.turboFailures` | `true` | Whether hoses may come off charge pipes with too much boost in them, and a turbo built by hand may burst if its wheels are spun too fast |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
 | `customCars.restomods` | `true` | Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones (cars that have had it done keep them) |
 | `customCars.shopTools` | `true` | Whether that takes an Engine Hoist for the engine, and a Car Lift for the suspension and the wheels |
@@ -4149,7 +4208,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4175,6 +4234,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=engines    # building an engine on its stand through the player's own keys, one at every stage, one of each, and a rusty one
 ./gradlew runClient -Pshowcase=dyno       # a custom car on the dyno: its screen, a run, a tuned run against it, and a car at three heights
 ./gradlew runClient -Pshowcase=gears      # gearboxes, drivelines and axles at every stage, the finished cars with them, the Gear Cutter, the Tuning Laptop's pages, the bench's Gearbox page, a knock on the dyno (or gears:cutter,laptop,cars,stands,bench,drive,dyno)
+./gradlew runClient -Pshowcase=turbo      # a turbo at every stage, the Turbo Bench and its screens, the finished cars with one, the bench's Turbos page, a drive, one under every frame's hood, the dyno (or turbo:stands,bench,cars,parts,drive,frames,dyno)
 ./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
@@ -4358,6 +4418,8 @@ grass, `tools/farm/words.py` writes the farm's texts, and how what moves on them
 extenders; a charge port goes on the skin of whatever fenders the car has, which `custom/Layout.java` finds.
 `custom_gears.py` draws the gearbox cases, drivelines, axles, all that goes in them and the engine computers. A pair of gears has a model for every third tooth, and the game uses the nearest
 (`gears/Cases.gearModel`); where the gears sit along the shafts is worked out there too, so change both.
+`custom_turbo.py` draws the turbo cores, all that goes in them, and the intercoolers. How a turbo hangs on an engine, and which way the pipes go from there, is worked out by the game for each car
+(`custom/TurboShapes`).
 `custom_setup.py` draws the arms, springs, shocks and sway bars. Springs, shocks and top mounts are parts of their own, as long as they are at the height a car comes at: the game stretches them for the
 rest (`custom/Layout`).
 `custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
@@ -4419,6 +4481,7 @@ src/main/java/com/reiko/cars/
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
 ├── setup/                suspension and steering set up by hand: which way each wheel points (Alignment), what that and the springs, shocks and bars do to how a car drives (Handling, which has nothing of the game in it), what knocks it out (Knocks), the Alignment Rack (Rack, Knob, its blocks and menu), how warm tires get (TireHeat) and the pyrometer that reads them, and how a body moves on its springs (BodyMotion). client/setup has the rack's screen
 ├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
+├── turbo/                turbos built by hand: how they go together (Turbos), what's made to size and how it's balanced (Sizes, Balancer), what one is (TurboSpec), what's between it and the engine (Plumbing), what an engine makes of it all the way up (TurboCurve), how fast it comes up (Spool), what blows (Blown), and the Turbo Bench; all but the last two have next to nothing of the game in them
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── plating/              buffing, plating and engraving custom cars' parts: what's on a part (Plating, Engraving, EngravingPattern) and which take it (Platable), the three machines (PlatingShop, PlatingShopBlock, PlatingMenu) and what's done at them, stepped the same on both sides (Buffing, Dipping, Graving); how it's drawn is in client/plating
 ├── care/                 looking after paint by hand: what's been done to a car's (Care), where its paint is (Skin: 48 patches, from data/reikocars/care/skins.json or a custom car's own parts), what the tools do (Detailing), and the hand they're in (CareToolItem, CareHands); how it's drawn is in client/care
@@ -4479,6 +4542,7 @@ tools/garage/             draws the garage remote and writes the garage doors' b
 tools/collection/         draws the Logbook, and writes the recipes and texts of it, the Storage Lift and the Key Rack (assets.py)
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
 tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
+tools/turbo/              writes the turbos' names and texts, and the Turbo Bench's files and recipe (assets.py); their sounds are tools/sounds/turbo.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)

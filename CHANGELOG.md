@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.84.0
+
+- **Turbos made by hand**, for custom cars, trucks and buses. Start with a bare **turbo core** on an Engine Stand, one, two or a heavy one, and put in the bearings, the wheels, the housings and the wastegate. How big
+  it is, is up to you: **small ones wake up early, big ones feed more power at the top.** 35 new parts, on their own **Turbos** page of the Parts Bench.
+  - At a **Turbo Bench**, cut wheels to any size from 30 to 120 mm, bend charge pipes wider or narrower, and build intercoolers thicker or thinner. It says what each size is good for before you pay for it.
+  - A wheel that's been cut wants **balancing**: find the heavy side and grind a bit off. One that's dead true spins up sooner and stands more speed.
+  - **Charge pipes** in rubber, steel, aluminum or titanium take the air to the engine, by way of an **intercooler** if you like: cold air makes more power and knocks less. The pipes find their own way round whatever
+    engine's in there, on every frame.
+  - **Blow-off valves:** quiet, loud, or anti-lag, which keeps the turbo spinning with bangs and flames. Without one it flutters when you lift.
+- **Lag is real.** Put your foot down and the boost comes up as fast as the wheels can, lift and it's gone. There's a boost gauge, the turbo whistles as fast as it's spinning, and the Dyno draws the boost
+  in green. You set it there a pound at a time, or from a Tuning Laptop.
+- **Too much**, and a hose pops off, or a wheel bursts. The panel says what's too big, too small or about to go. `customCars.turboFailures` turns it off.
+- Four finished cars in the creative menu, seven advancements (from Snail Mail to Thirty Pounds of Air) and two entries in the Car Manual.
+- Turbos and superchargers that come in one piece do what they always did, and can have pipes, an intercooler and a blow-off valve too, if there's anywhere to put them.
+- Fixed: a wreck that had lost its steering wheel could still have a cruise control hanging where it was.
+
 ## 1.83.0
 
 - **Headlights and taillights of your own.** At a **Lamp Bench**, draw the lens: pick one of 17 outlines, drag its corners, and put up to three on each side. Behind it is a board of
