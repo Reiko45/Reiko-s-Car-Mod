@@ -349,7 +349,16 @@ final class DevShowcaseAssist {
                 shot(mc, "assist_04_coming_" + n);
             });
         }
-        return t + 400;
+        for (int at : new int[] {t + 384, t + 420, t + 456}) { // from beside its way there
+            at(at, mc -> {
+                CustomCar car = CARS.getLast();
+                var ahead = car.position().add(car.forward().scale(5.5)).add(car.forward().yRot((float) -Math.PI / 2.0F).scale(4.0));
+                aim(mc, car.getX(), car.getY() + 1.1, car.getZ(), ahead.x - car.getX(), 1.3, ahead.z - car.getZ());
+            });
+            at(at + 12, mc -> shot(mc, "assist_04_there" + (at == t + 384 ? "" : at == t + 420 ? "_later" : "_last")));
+        }
+        at(t + 470, mc -> ReikoCars.LOGGER.info("[assist] there {} {}", CARS.getLast().position(), CARS.getLast().assists().errand().kind()));
+        return t + 474;
     }
 
     /** Where each of them is on the car: the nose, the back, the roof, the windshield and the dash. */
@@ -401,12 +410,17 @@ final class DevShowcaseAssist {
                         car.setWiring(each.wiring());
                         x -= 4.2;
                     }
-                    if (time > 12000) {
-                        CARS.getFirst().setAssistFlags(1);
-                    }
                 });
             });
-            at(t + 2, mc -> aim(mc, 22.6, -59.0, 5.0, -2.6, 3.2, -12.0));
+            at(t + 2, mc -> aim(mc, 23.4, -59.2, 5.0, -1.6, 2.0, -8.6));
+            at(t + 28, mc -> {
+                if (time > 12000) {
+                    server(mc, player -> {
+                        CARS.getFirst().setOwner(player);
+                        CARS.getFirst().assists().errand().send(player, Errand.Kind.COME);
+                    });
+                }
+            });
             at(t + 40, mc -> shot(mc, "assist_06_cars_" + time));
             t += 42;
         }

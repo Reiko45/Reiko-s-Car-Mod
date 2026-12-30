@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.79.0
+
+- **Driver assists** for custom cars: 9 parts on their own **Driver Assists** tab of the Parts Bench. None of them needs wiring.
+  - **Cruise control** (**Home**) holds the speed you set. The **adaptive** one has a radar, and slows down behind other cars. The **Stop-and-Go** one stops
+    behind them, too, and sets off again when they do. **Insert** and **Delete** change the speed.
+  - **Lane cameras** (**End**) go by the lines on the road. One buzzes when you wander; the other **steers**, round bends as well, and **changes lanes** when you signal.
+  - **Parking Assist** (**P**) lights up the spaces round you: between painted lines, at a painted P, or in a gap between parked cars. Look at one, press P again, and it parks,
+    parallel if it has to. **Valet Parking** does it with nobody in the car.
+  - **Summoning:** four new buttons on the car key. The car rolls ahead or back out of a tight garage, or **drives to where you're standing**, from up to 128
+    blocks away, round whatever's in between. It opens your own garage doors, and stops for anybody in its way.
+- What they're up to is on the dashboard, on a new page of the **dash screen** with the road ahead on it, and on the ground: spaces, and the way into them.
+- **Road Paint** has a **P** for parking spaces.
+- Nine advancements, from Set It and Forget It to Took You Long Enough, two entries in the Car Manual, and three finished cars in the creative menu: a robo-shuttle, a commuter
+  and a night freight rig.
+- New settings: `driving.selfDriving` (false: nothing steers itself) and `driving.summonRange`.
+- The P key was the game's own for Social Interactions. In a custom car with Parking Assist it parks; anywhere else it does what it did.
+
 ## 1.78.0
 
 - **Custom tractors and farm machines**, built by hand, part by part, like the custom cars. There are five frames (Garden Tractor, Row-Crop, Utility, Field Tractor and

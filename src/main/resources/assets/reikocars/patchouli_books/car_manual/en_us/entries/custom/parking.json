@@ -1,0 +1,48 @@
+{
+  "name": "Parking and Summoning",
+  "icon": "reikocars:summon_smart",
+  "category": "reikocars:custom",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Parking Assist:$() slow down and press $(k:key.reikocars.park). Spaces it fits in light up on the ground: between two white lines, at a painted $(l)P$(), or in a gap between parked cars. Look at one, press $(k:key.reikocars.park) again and let go of everything. Touch the wheel or a pedal to have the car back."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/assist_space.png"
+      ],
+      "border": true,
+      "text": "Blue: that one, please."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Valet Parking$() does that with nobody in the car: get out, open your key (sneak and click $(k:key.use) on the air) and press $(l)P$().$(br2)$(l)Paint a lot$() for it with $(item)Road Paint$(): lines three to five blocks apart, or one $(l)P$() in the middle of each space, facing the way cars go in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Straight Summon$() rolls the car ahead or back from your key, up to ten blocks: out of a tight garage, say.$(br2)$(l)Smart Summon$() drives it to where you're standing, from up to 128 blocks away. It finds its own way, opens your garage doors, waits for whoever's in front of it, and gives up if it has to wait too long."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/assist_fob.png"
+      ],
+      "border": true,
+      "text": "Come here, ahead, back, and go park."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Its hazards blink all the while. Press the same button again to stop it, or just get in.$(br2)It won't go with somebody in it, a trailer on, no fuel, or something broken. And it needs a way there: it won't climb more than a block, swim, or go over your crops if it can help it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/assist_summon.png"
+      ],
+      "border": true,
+      "text": "Good car."
+    }
+  ]
+}

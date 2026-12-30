@@ -6,11 +6,8 @@ import static com.reiko.cars.gametest.CarGameTests.leave;
 import static com.reiko.cars.gametest.CarGameTests.run;
 
 import com.reiko.cars.ReikoCars;
-import com.reiko.cars.assist.Chauffeur;
 import com.reiko.cars.assist.Cruise;
 import com.reiko.cars.assist.Errand;
-import com.reiko.cars.assist.Lane;
-import com.reiko.cars.assist.LaneKeeper;
 import com.reiko.cars.assist.Note;
 import com.reiko.cars.assist.ParkAssist;
 import com.reiko.cars.assist.Space;
@@ -48,7 +45,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -165,9 +161,6 @@ public final class AssistGameTests {
         return String.format(java.util.Locale.ROOT, "(%.2f, %.2f, %.2f) headed %.1f", at.x, at.y, at.z, entity.getYRot());
     }
 
-    private static void trace(String what, Object... with) {
-        ReikoCars.LOGGER.info("[assist] " + String.format(java.util.Locale.ROOT, what, with));
-    }
 
     // ---- cruise control ----
 
@@ -183,9 +176,6 @@ public final class AssistGameTests {
         int[] stage = {0, 0};
         every(helper, done, 400, "it got through all of it", tick -> {
             pedals(car, stage[0] == 0, stage[0] == 2);
-            if (tick % 10 == 0) {
-                trace("cruise %d stage %d speed %.3f set %.3f %s", tick, stage[0], car.speedNow(), cruise.setTo(), at(helper, car));
-            }
             stage[1]++;
             if (stage[0] == 0 && car.speedNow() > 0.42) {
                 cruise.tap();
@@ -237,9 +227,6 @@ public final class AssistGameTests {
         every(helper, done, 600, "it got through all of it", tick -> {
             pedals(car, stage[0] == 0, false);
             double gap = ahead.getZ() - ahead.length() / 2.0 - car.getZ() - car.length() / 2.0;
-            if (tick % 10 == 0) {
-                trace("stop %d stage %d speed %.3f gap %.2f lead %.1f %s", tick, stage[0], car.speedNow(), gap, cruise.lead() == null ? -1.0 : cruise.lead().gap(), at(helper, car));
-            }
             stage[1]++;
             check(helper, !ahead.isRemoved() && gap < 1.0 == false || ahead.isRemoved(), "it never gets closer than a block: " + gap);
             if (stage[0] == 0 && car.speedNow() > 0.6) {
@@ -277,12 +264,7 @@ public final class AssistGameTests {
             if (car.speedNow() >= 0.42 && !car.assists().cruise().isHolding()) {
                 car.assists().cruise().tap();
             }
-            Lane lane = car.assists().lanes().lane();
             Vec3 at = helper.relativeVec(car.position());
-            if (tick % 10 == 0) {
-                trace("bend %d speed %.3f %s %s left %.2f right %.2f aim %s", tick, car.speedNow(), at(helper, car), car.assists().lanes().doing(), lane == null ? -1.0 : lane.toLeft, lane == null ? -1.0 : lane.toRight,
-                        lane == null ? "-" : helper.relativeVec(lane.ahead(5.0)));
-            }
             if (tick > 40) {
                 worst[0] = Math.max(worst[0], astray(at, 17.8, 30.5, 2.0));
             }
@@ -334,12 +316,7 @@ public final class AssistGameTests {
                     car.assists().cruise().turn(5.0 / 44.7387);
                 }
             }
-            Lane lane = car.assists().lanes().lane();
             Vec3 at = helper.relativeVec(car.position());
-            if (tick % 10 == 0) {
-                trace("tight %d speed %.3f of %.3f %s %s left %.2f right %.2f", tick, car.speedNow(), car.assists().cruise().setTo(), at(helper, car), car.assists().lanes().doing(),
-                        lane == null ? -1.0 : lane.toLeft, lane == null ? -1.0 : lane.toRight);
-            }
             boolean round = at.z > 21.0 && at.x < 16.0;
             if (tick > 30 && !round && at.x < 12.0) {
                 seen[0] = Math.max(seen[0], car.speedNow());
@@ -368,7 +345,6 @@ public final class AssistGameTests {
                 RoadMarking marking = state.hasProperty(Asphalt.MARKING) ? state.getValue(Asphalt.MARKING) : null;
                 row.append(marking == null ? state.isAir() ? '.' : '#' : marking == RoadMarking.NONE ? ' ' : marking.name().startsWith("EDGE") ? 'E' : marking.name().startsWith("LANE") ? 'L' : marking == RoadMarking.PARKING ? 'P' : 'C');
             }
-            trace("%s", row);
         }
     }
 
@@ -389,11 +365,6 @@ public final class AssistGameTests {
                 car.assists().cruise().tap();
             }
             Vec3 at = helper.relativeVec(car.position());
-            Lane lane = car.assists().lanes().lane();
-            if (tick % 10 == 0) {
-                trace("change %d stage %d speed %.3f %s %s left %.2f %s right %.2f %s", tick, stage[0], car.speedNow(), at(helper, car), car.assists().lanes().doing(), lane == null ? -1.0 : lane.toLeft,
-                        lane == null ? null : lane.left, lane == null ? -1.0 : lane.toRight, lane == null ? null : lane.right);
-            }
             stage[1]++;
             if (stage[0] == 0 && at.z > 40.0) {
                 check(helper, Math.abs(at.x - 6.5) < 0.35, "in the middle of the right lane: " + at.x);
@@ -458,24 +429,13 @@ public final class AssistGameTests {
                 park.press();
                 check(helper, park.doing() == ParkAssist.Doing.LOOKING, "it's looking: " + notes(car));
             } else if (tick == 8) {
-                for (Space space : park.spaces()) {
-                    trace("space %s %s yaw %.0f %.1f x %.1f", space.kind(), helper.relativeVec(space.at()), space.yaw(), space.length(), space.width());
-                }
                 check(helper, park.chosen() != null && park.chosen().at().distanceTo(point) < 2.5, "it's found the one looked at: " + (park.chosen() == null ? null : helper.relativeVec(park.chosen().at())));
                 into[0] = park.chosen();
                 notes(car);
                 park.press();
             } else if (tick > 8) {
                 List<Note> notes = notes(car);
-                if (tick % 20 == 0) {
-                    trace("park %d %s %s speed %.3f left %.1f %s", tick, park.doing(), at(helper, car), car.speedNow(), park.left(), notes);
-                }
-                if (park.route() != null && tick < 40 && park.doing() == ParkAssist.Doing.PARKING && into[0] != null && !told.contains(car.getId())) {
-                    told.add(car.getId());
-                    trace("route %.1f blocks, %d changes, at tick %d", park.route().length(), park.route().changes(), tick);
-                }
                 if (notes.contains(Note.PARKED)) {
-                    trace("parked at tick %d: %s", tick, at(helper, car));
                     check(helper, car.speedNow() == 0.0 || Math.abs(car.speedNow()) < 0.02, "it's stopped: " + car.speedNow());
                     there.accept(into[0]);
                     return true;
@@ -485,8 +445,6 @@ public final class AssistGameTests {
             return false;
         });
     }
-
-    private static final java.util.Set<Integer> told = new java.util.HashSet<>();
 
     /** How far {@code car} is from square with {@code yaw}, either way about, in degrees. */
     private static double askew(CustomCar car, float yaw) {
@@ -564,7 +522,6 @@ public final class AssistGameTests {
         back.setPos(helper.absoluteVec(new Vec3(middle - gap / 2.0 - back.length() / 2.0, 1.0, 28.6)));
         Vec3 frontAt = front.position();
         Vec3 backAt = back.position();
-        trace("gap %.2f for %.2f, between %s and %s", gap, car.length(), at(helper, back), at(helper, front));
         park(helper, done, car, new Vec3(middle, 1.0, 28.6), 880, space -> {
             Vec3 at = helper.relativeVec(car.position());
             check(helper, space.kind() == Space.Kind.GAP && Math.abs(at.x - middle) < 0.9 && Math.abs(at.z - 28.6) < 0.4, "it's in it: " + at);
@@ -618,17 +575,9 @@ public final class AssistGameTests {
                 said[0] = String.valueOf(car.assists().errand().send(owner, Errand.Kind.COME));
                 check(helper, car.assists().errand().isOn() && car.drivesItself() && said[0].contains("come"), "it's on its way: " + said[0]);
             }
-            if (tick % 20 == 0) {
-                trace("come %d %s speed %.3f flags %d wall %b", tick, at(helper, car), car.speedNow(), car.assistFlags(), car.horizontalCollision);
-            }
-            if (car.assists().errand().route() != null && !told.contains(car.getId())) {
-                told.add(car.getId());
-                trace("came by %.1f blocks, %d changes, at tick %d", car.assists().errand().route().length(), car.assists().errand().route().changes(), tick);
-            }
             check(helper, tick < 5 || !car.horizontalCollision, "it doesn't hit anything: " + at(helper, car));
             if (tick > 5 && !car.assists().errand().isOn()) {
                 double away = car.position().distanceTo(owner.position());
-                trace("came in %d ticks, %.2f away", tick, away);
                 check(helper, away > 2.0 && away < 6.5, "it stopped by them: " + away);
                 check(helper, !car.drivesItself() && Math.abs(car.speedNow()) < 0.02, "and it's off");
                 return true;
@@ -655,9 +604,6 @@ public final class AssistGameTests {
         every(helper, done, 680, "it got through all of it", tick -> {
             Vec3 at = helper.relativeVec(car.position());
             Errand errand = car.assists().errand();
-            if (tick % 20 == 0) {
-                trace("roll %d stage %d %s speed %.3f flags %d", tick, stage[0], at(helper, car), car.speedNow(), car.assistFlags());
-            }
             stage[1]++;
             if (tick == 5) {
                 errand.send(owner, Errand.Kind.COME);
@@ -702,9 +648,6 @@ public final class AssistGameTests {
             if (tick == 5) {
                 car.assists().errand().send(owner, Errand.Kind.PARK);
                 check(helper, car.assists().errand().isOn(), "it's off to find one");
-            }
-            if (tick % 20 == 0) {
-                trace("valet %d %s speed %.3f flags %d", tick, at(helper, car), car.speedNow(), car.assistFlags());
             }
             if (tick > 5 && !car.assists().errand().isOn()) {
                 Vec3 at = helper.relativeVec(car.position());

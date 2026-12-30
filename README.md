@@ -44,6 +44,9 @@ Keep it, too: fit an **alarm** that pages you, an **immobilizer** and a **remote
 hold out against your **lock picks**. And put a **dash screen** in it, with a map that finds the way along your roads, a **phone** to call other
 cars on, a dozen songs, and a **dashcam** that saves your crashes as moving pictures.
 
+Or have it do the driving: **cruise control** that keeps its distance, a camera that **keeps to the lane**, sensors that **park it** for you, and a button on your
+key that **brings the car to where you're standing**.
+
 A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swings engines in and out. With those, the ready-made
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
 
@@ -267,7 +270,7 @@ the engine won't turn over and the dashboard says **NO KEY**.
   or bed, and lock or unlock it with **L**. They can't pick it up or cut more keys.
 - **Key fob:** right-click with a key to lock or unlock its car from up to 32 blocks away. The lights flash.
 - **The rest of its buttons:** sneak and right-click the air with a key for a closer look at it: lock, panic, find it (it honks and flashes) and, on
-  a custom car with the parts for it, [a good deal more](#alarms-and-locks).
+  a custom car with the parts for it, [a good deal more](#alarms-and-locks), down to [sending for the car](#driver-assists).
 - **Lost a key?** Changing the locks makes every other key stop fitting: the owner **sneak + right-clicks** the car
   twice with one of its keys, and only that key fits from then on. (Lost every key? Cut a new one from a blank first.)
 - Picking a car up keeps its locks, so its keys still fit when you put it down again.
@@ -326,11 +329,11 @@ into earshot, or joins a car that's already playing, hears the song from whereve
 - **Asphalt** (block, slab and stairs) makes a road: cars go **15% faster** on it, and their tires wear a quarter
   slower. Craft it from gravel and coal.
 - **Road Paint** marks it. Right-click the air to pick a marking (sneak to go back): a dashed or double yellow center
-  line, a dashed white lane line, an edge line, a stop line, a crosswalk, or an arrow (straight on, left or right),
+  line, a dashed white lane line, an edge line, a stop line, a crosswalk, an arrow (straight on, left or right), or a **P** for a parking space,
   and the center, lane and edge lines again from corner to corner, for roads at 45 degrees. Then right-click the top
   of asphalt or an asphalt slab: the marking is drawn the way you're facing (arrows point that way, an edge line runs
   down your left, a stop line lies across the far side; a corner-to-corner line runs from your front right to your
-  back left). Paint the same thing again to scrape it off. A can paints 256 blocks.
+  back left). Cars with a [parking assist](#driver-assists) park at a P, pointed the way it's read, or between two white lines. Paint the same thing again to scrape it off. A can paints 256 blocks.
 - **Street Poles** (stack as many as you like) hold up everything else: traffic lights, signs and street lamps all go
   on top of one, facing whoever puts them up (a lamp's arm reaches out the way you face).
 - **Street Lamps** come on at dusk and go off at dawn.
@@ -859,7 +862,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 22 frames and 591 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -2283,6 +2286,49 @@ own screen.
 What you see on it is your own: passengers can each look at another page. Three finished cars in the creative menu have the lot, or as much as they can
 afford: a night coupe, a road tripper and somebody's first car.
 
+### Driver assists
+
+Parts that do some of the driving, or all of it, are on the Parts Bench's **Driver Assists** tab. None of them needs wiring. They go on custom cars, trucks and buses,
+not on motorcycles, off-road toys, tractors or ready-made cars. What they're doing is in a row on the dashboard, and, with a [dash screen](#the-dash-screen), on a page of its own,
+with the road ahead on it and a button for everything.
+
+**Cruise control**
+
+- **Home** holds the speed you're doing, from about 9 mph up. The brake, the handbrake or **Home** turns it off, and **Home** again goes back to the same speed. Hold it down to set the speed
+  you're doing now instead. The gas goes faster for as long as it's pressed.
+- **Insert** and **Delete** change the speed by 5, and so does the mouse wheel with **Home** held.
+- A plain **Cruise Control** looks at nothing but the speed. The **Adaptive** one has a radar that sees 40 blocks, slows down for what's ahead, and hands the car back, with a
+  chime, when the traffic slows to a crawl. The **Stop-and-Go** one sees 96 blocks, stops behind them, and sets off again when they do.
+- How far back it keeps has three settings: hold **Home** and press **Insert** or **Delete**. It's counted in seconds, so it's further at speed.
+
+**Lane cameras**
+
+- **End** turns one on and off. It goes by painted lines (center, lane and edge lines), or by the edge of the asphalt where there aren't any.
+- A **Lane Camera** buzzes the wheel on the side you're wandering over, unless you're signaling.
+- A **Lane Keeping Camera** steers down the middle of the lane, round bends and lines at 45 degrees too, and cruise control slows down for bends that are too tight for the speed. **Signal** and it
+  changes lanes once there's room, then turns the signal off. It won't go over a solid line or the center of the road. Steering yourself always wins.
+- It goes straight on at crossroads, or gives you the wheel if it can't tell where the road's gone. It doesn't know about traffic lights, stop signs or creepers.
+
+**Parking**
+
+- Slow down and press **P**. With a **Parking Assist** the spaces the car fits in light up on the ground: at a painted **P**, between two white lines three to five blocks apart, or in a gap by cars that are
+  parked along a curb, against one, or in a row. Look at the one you want, press **P** again and let go. It backs in or pulls in, whichever is easier, and parallel parks if it has to.
+- Touch the wheel or a pedal and you have the car back. Hold **P** for never mind.
+- **Valet Parking** also parks with nobody in the car: get out, and press the **P** on your key. It goes to a painted space within 48 blocks, not to a gap.
+
+**Summoning**
+
+Sneak and right-click the air with the car's key. The four small buttons are for sending it somewhere:
+
+- **Straight Summon** rolls it ahead or back, up to ten blocks, from 24 blocks away: out of a garage that's too tight to open a door in.
+- **Smart Summon** also **drives it to where you're standing**, from up to 128 blocks away. It works out a way there, on roads where it can, backs up and turns round where it must, and opens
+  garage doors that are its owner's. It stops for people, animals and cars, honks if they don't move, and goes round what won't. Its hazards are on all the while, and the drum on its roof looks round.
+- The same button stops it, and so does getting in. It won't set off with somebody in it, with a trailer, without fuel, while something's broken, or while it's on a lift or plugged in.
+  With no way there it says so, and stays where it is.
+
+The server can keep cars from steering themselves (`driving.selfDriving`), and set how far away one can be called from (`driving.summonRange`). Three finished cars in the creative menu have the lot, or some of it: a
+**Robo-Shuttle**, a **Commuter** and a **Night Freight** rig.
+
 ### Liveries
 
 Park a custom car by a **Tuning Bench** and open its **Livery** tab. It's free, and you see it on the car before you
@@ -3139,7 +3185,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 202 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 211 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3184,6 +3230,15 @@ before it (or the one before that) is done.
 | Recalculating... | Pick a place to go on a dash screen's map | Some Assembly Required |
 | Hands-Free | Talk to another car on the phone | Recalculating... |
 | Party Line (goal) | Have four cars in one call; 50 experience | Hands-Free |
+| Set It and Forget It | Go 1,000 blocks on cruise control without touching a pedal | Some Assembly Required |
+| After You | Let adaptive cruise control follow other cars for 300 blocks | Set It and Forget It |
+| Look, No Hands (goal) | Let a car steer itself down its lane for 500 blocks | Set It and Forget It |
+| So That's What Blinkers Do | Signal, and have the car change lanes for you | Look, No Hands |
+| Nailed It | Have a custom car park itself | Some Assembly Required |
+| Like a Glove (goal) | Have a custom car park itself next to other cars, with no lines to go by | Nailed It |
+| No Tip Required (goal) | Get out, and have your car go and park by itself | Nailed It |
+| Here, Boy! | Call your car from its key and have it drive to you | Some Assembly Required |
+| Took You Long Enough (goal) | Have your car drive 100 blocks by itself to get to you; 50 experience | Here, Boy! |
 | Mixtape | Copy five songs on to one dash screen | Recalculating... |
 | Exhibit A | Crash with a dashcam running | Recalculating... |
 | Open Sesame | Drive up to a garage door that opens for you | Off the Lot |
@@ -3638,6 +3693,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `driving.tirePressure` | `true` | Whether letting the air out of a car's tires does anything |
 | `driving.rockCrawling` | `true` | Whether cars in low range climb ledges slowly, and taller ones than a block if they're built for it. If false, low range is only slow |
 | `driving.deepWater` | `true` | Whether deep water drowns the engine of a custom car with no snorkel |
+| `driving.selfDriving` | `true` | Whether custom cars may steer themselves: keep to a lane, park, and come when they're called. If false, cruise control still holds a speed and a distance |
+| `driving.summonRange` | `128` | From how many blocks away a car may be called or sent to park, whatever its own part would manage (0 and none can) |
 | `driving.realHeadlights` | `true` | Whether headlights (and police and ambulance beacons) light up the world in the dark |
 | `pumps.defaultPricePerBucket` | `4.0` | Starting price of a new pump |
 | `pumps.capacityBuckets` | `16` | Buckets a pump holds |
@@ -3841,7 +3898,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, the machine shop, rims and tires made by hand, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -3878,6 +3935,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=hotrods    # the ready-made hot rods and lowriders from all sides, pinstriping one by hand, an engine rocking and a car hopping by a Hop Stick (or hotrods:cars,stripes,close,shake,hop)
 ./gradlew runClient -Pshowcase=emergency  # police cars, fire engines, ambulances and tow trucks, by day and flashing by night, and all of it at work (or emergency:looks,night,gun,patients,tow,dash,radar,screens,hero,fire)
 ./gradlew runClient -Pshowcase=campers    # campers and food trucks from all sides, shut, opening and open, their insides, screens, a night in each, villagers buying lunch, and the parts on other frames (or campers:looks,parts,inside,screens,sleep,night,customers,kinds,road,hero)
+./gradlew runClient -Pshowcase=assist     # cruise control and lane keeping behind a van, parking in a lot and between two cars, and a car that comes out of its garage when it's called (or assist:road,lot,gap,summon; and assist:parts,cars,bench)
 ./gradlew runClient -Pshowcase=dash       # dash screens in three cars and all their pages, a drive by the map, a crash on the dashcam, backing up, the key's screen, a lock and a steering column (or dash:cabin,big,tower,drive,cam,back,security; and dash:list,cars,bench,guide)
 ./gradlew runClient -Pshowcase=farm       # custom tractors, the combine and every field tool, standing and at work, from the seat, what every car can have on them, and the pictures (or farm:frames,tools,soil,hay,grain,lawn,loader,eyes,blocks,bench,mods,hero; and =plow for one job)
 ./gradlew runClient -Pshowcase=ten        # one truck with some of everything on it, toys and tractors beside the cars, and every sort of page of the Parts Bench (or ten:rig,stands,toys,tractors,mixes,bench)
@@ -4047,7 +4105,8 @@ extenders; a charge port goes on the skin of whatever fenders the car has, which
 frame, and writes that to `sheets.json`: run it again (`python3 tools/models/custom_sheet.py`) after changing a frame or adding one.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game
 (`client/wiring/PanelView.java`), at the places `wiring/Board.java` gives, so change one with the other. `custom_security.py` draws the alarms, locks, dashcams and dash screens; what's on a screen is
-put on its glass by the game, at the place `client/dash/ScreenFace.java` gives.
+put on its glass by the game, at the place `client/dash/ScreenFace.java` gives. `custom_assist.py` draws the driver assists; where the parking sensors go in each bumper is measured from the bumpers' own shapes, so
+after changing one of those, or adding a bumper or a frame, run `custom.py --sizes` once more when they're made.
 `custom_weather.py` draws the heaters, the coolers, the snow tire and what's fixed of the wipers. Their arms are drawn by the game, on every windshield
 there is (`client/Wipers.java`), so a windshield's model has none.
 `tools/models/restomods.py` finds each ready-made car's hood, engine bay, axles and wheels in its own model, and writes the bay as a part of its
@@ -4085,6 +4144,7 @@ src/main/java/com/reiko/cars/
 ├── emergency/            police cars, fire engines, ambulances and tow trucks that players build: lights and siren (Duty, Siren), the colors of lamps (LampColors), the water gun (WaterGun), stretchers and cells (Patients), radar (Radar), and the kits (KitItem). What's seen and heard of it is client/emergency and client/custom's Flashers, FlasherGlare and Lettering
 ├── wiring/               custom cars' wiring: a circuit (Circuit) from what turns it on (Source) to what it works (Device), a car's worth of them (Wiring), the current in them on the server (CarWiring: switches, fuses, wires that burn), what a player may do to them and what it takes (WiringWork), and where the switches and fuses sit on their parts (Board). What's seen and heard of it is client/wiring: the wiring screen, the switches and wires (PanelView), the backup camera (CameraView, with a shader of its own, and ParkingSensors), lights, horns and smoke
 ├── security/             keeping a custom car yours, and getting into one: alarms, immobilizers and remote starters (CarSecurity), the key's screen (Fob), whose cars can be broken into (Theft), LockPicking, Hotwiring, and what the dashcam saw (Incident)
+├── assist/               what helps with the driving, or does it: cruise control (Cruise, and Ahead, what's in front), lanes (Lane, LaneKeeper, Curves), parking (Space, ParkAssist), being sent from the key (Errand), and how a car finds its way by itself (Ground, Room, Planner, Route) and drives it (Chauffeur); client/assist has its keys, its row on the dashboard, its marks on the ground and its lights
 ├── dash/                 the dash screen's side of things on the server: its songs and who's called (CarDash), and the phones (CarPhones); client/dash has the rest of it: what's on the screen (DashClient, and an App for each page), the map (MapTiles, Route, Waypoints) and the dashcam (Dashcam, Gif, Clip)
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
 ├── crash/                what a crash does besides the dents: where a car touched what it hit (Contact, Hit), cracks and how they run (Crack), both cars in it (Crashes), seat belts (Belt), airbags (Airbags), and what happens to the people inside (Occupants). client/crash draws the belts and the bags
@@ -4155,7 +4215,7 @@ tools/collection/         draws the Logbook, and writes the recipes and texts of
 tools/wiring/             draws the wire, the fuse, the strippers and the soap bubbles, and writes their recipes (assets.py)
 tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
-tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), and the alarms', the locks' and the phone's (security.py); they need numpy and ffmpeg
+tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/wheels/             writes the wheel machines' names, texts, recipes and block states, and draws the wheel weights (assets.py); their sounds are tools/sounds/wheels.py

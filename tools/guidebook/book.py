@@ -578,7 +578,7 @@ entry('trailers', 'livestock', 'Livestock', 'reikocars:livestock_trailer', [
 
 entry('roads', 'roads', 'Roads', 'reikocars:asphalt', [
     text('Cars go $(l)15% faster$() on $(item)Asphalt$(), and their tires wear slower. $(item)Road Paint$() marks it: right-click the air '
-         'to pick a marking (center lines, lane and edge lines, stop lines, crosswalks, arrows, and lines from corner to corner for '
+         'to pick a marking (center lines, lane and edge lines, stop lines, crosswalks, arrows, a P for parking, and lines from corner to corner for '
          'roads at 45 degrees), then the asphalt. Paint the same thing again to scrape it off.'),
     craft('asphalt', 'road_paint'),
     image('roads', 'Street Poles hold up traffic lights, signs and street lamps, which come on at dusk.'),
@@ -1236,6 +1236,32 @@ entry('custom', 'dash_screen', 'The Dash Screen', 'reikocars:screen_touch', [
          'the disc.$(br2)$(l)Dashcam:$() keeps the last half minute, and saves it when you crash, or when you tap $(l)Keep$(). They\'re moving pictures, in your '
          'game\'s $(l)dashcam$() folder.'),
     image('dash_cam', 'It wasn\'t the wall\'s fault.'),
+], sort=7)
+entry('custom', 'cruise', 'Cruise and Lanes', 'reikocars:cruise_radar_long', [
+    text('From the Parts Bench\'s $(l)Driver Assists$() tab. None of it needs wiring.$(br2)'
+         f'$(l)Cruise control:$() press {K("cruise")} to hold the speed you\'re doing, up hill and down. {K("cruise_faster")} and {K("cruise_slower")} change it by 5, and so does the wheel of your '
+         f'mouse with {K("cruise")} held. The brake or {K("cruise")} turns it off, and {K("cruise")} brings the same speed back. Hold it to set a new one.'),
+    image('assist_cruise', 'Set to 45, and minding the van.'),
+    text('$(l)Adaptive$() cruise has a radar. It slows down behind other cars, and picks up again once they\'re gone. The $(l)Stop-and-Go$() one sees further, and stops and sets off '
+         f'with the traffic.$(br2){K("cruise")} held, {K("cruise_faster")} and {K("cruise_slower")} set how far it keeps back: the little bars on the dashboard.'),
+    text(f'$(l)Lane cameras:$() {K("lane_keeping")} turns one on. They go by painted lines, or the edge of the asphalt. A $(l)Lane Camera$() buzzes the wheel when you wander. A $(l)Lane Keeping '
+         'Camera$() steers, round bends too, and slows for tight ones. $(l)Signal$(), and it changes lanes for you when there\'s room.$(br2)Steer yourself any time: you always win.'),
+    image('assist_page', 'What it sees, on a dash screen.'),
+    text('It won\'t turn at crossroads, read traffic lights or see a creeper. Neither will your insurance company, if you blame it.$(br2)A $(l)dash screen$() ('
+         + L('custom/dash_screen', 'The Dash Screen') + ') gets a page with the road ahead on it, and buttons for all of this.'),
+], sort=7)
+entry('custom', 'parking', 'Parking and Summoning', 'reikocars:summon_smart', [
+    text(f'$(l)Parking Assist:$() slow down and press {K("park")}. Spaces it fits in light up on the ground: between two white lines, at a painted $(l)P$(), or in a gap between parked cars. '
+         f'Look at one, press {K("park")} again and let go of everything. Touch the wheel or a pedal to have the car back.'),
+    image('assist_space', 'Blue: that one, please.'),
+    text('$(l)Valet Parking$() does that with nobody in the car: get out, open your key (sneak and click ' + USE + ' on the air) and press $(l)P$().$(br2)'
+         '$(l)Paint a lot$() for it with $(item)Road Paint$(): lines three to five blocks apart, or one $(l)P$() in the middle of each space, facing the way cars go in.'),
+    text('$(l)Straight Summon$() rolls the car ahead or back from your key, up to ten blocks: out of a tight garage, say.$(br2)$(l)Smart Summon$() drives it to where you\'re standing, from up to '
+         '128 blocks away. It finds its own way, opens your garage doors, waits for whoever\'s in front of it, and gives up if it has to wait too long.'),
+    image('assist_fob', 'Come here, ahead, back, and go park.'),
+    text('Its hazards blink all the while. Press the same button again to stop it, or just get in.$(br2)It won\'t go with somebody in it, a trailer on, no fuel, or something broken. And it needs '
+         'a way there: it won\'t climb more than a block, swim, or go over your crops if it can help it.'),
+    image('assist_summon', 'Good car.'),
 ], sort=7)
 entry('custom', 'badges', 'Your Own Badge', 'reikocars:badge', [
     text(f'Start a make of your own: draw a $(item)Badge$(), and put it on your cars. Custom ones, motorcycles, and the ready-made ones '
