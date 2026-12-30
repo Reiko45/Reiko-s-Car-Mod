@@ -1,6 +1,8 @@
 package com.reiko.cars.client.plating;
 
+import com.reiko.cars.client.composite.WeaveArt;
 import com.reiko.cars.client.paint.PaintShine;
+import com.reiko.cars.composite.Composite;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartMesh;
@@ -74,6 +76,49 @@ public final class PlateArt {
         art.place();
         art.sides(part);
         return art.draw();
+    }
+
+    /** The same picture as the cloth it's made of: the threads that go along it for {@link Art#metal}, and those across them for {@link Art#inlay}. */
+    public static Art of(PartMesh mesh, @Nullable CustomPart part, boolean mirrored, int width, int height, int[] texels, Composite cloth) {
+        PlateArt art = new PlateArt(mesh, mirrored, width, height, texels, Plating.POLISHED, plated(mesh, width, height, texels));
+        art.place();
+        art.sides(part);
+        return art.weave(cloth);
+    }
+
+    private Art weave(Composite cloth) {
+        int[] along = texels.clone();
+        int[] across = new int[texels.length];
+        float dark = WeaveArt.dark(cloth);
+        int thread = WeaveArt.across(cloth);
+        for (int i = 0; i < texels.length; i++) {
+            int texel = texels[i];
+            if (side[i] < 0 || texel >>> 24 == 0) {
+                continue;
+            }
+            float light = (0.3F * (texel & 255) + 0.59F * (texel >> 8 & 255) + 0.11F * (texel >> 16 & 255)) / 255.0F;
+            Side one = sides[side[i]];
+            if (one == null) {
+                along[i] = gray(texel, light * dark * 0.9F);
+                continue;
+            }
+            // (From the middle of it, so that it's the same on both sides of a car.)
+            float u = one.u(at, i * 3) - (one.left + one.right) / 2.0F;
+            float v = one.v(at, i * 3) - (one.top + one.bottom) / 2.0F;
+            float woven = WeaveArt.at(cloth, u, v);
+            float dry = WeaveArt.dry(cloth, u, v);
+            if (dry >= 1.5F) {
+                along[i] = gray(texel, light * (dark > 0.6F ? 0.35F : 0.85F));
+            } else if (dry > WeaveArt.grain(i)) {
+                along[i] = gray(texel, light * (dark > 0.6F ? 0.72F : 0.62F) * (0.7F + 0.3F * Math.abs(woven)));
+            } else if (woven < 0.0F) {
+                along[i] = gray(texel, light * dark);
+                across[i] = tint(thread, light * -woven);
+            } else {
+                along[i] = gray(texel, light * dark * woven);
+            }
+        }
+        return new Art(width, height, along, across, faces);
     }
 
     // ---- what of it's metal ----

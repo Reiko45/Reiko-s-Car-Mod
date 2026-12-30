@@ -36,11 +36,15 @@ public enum PaintFinish {
     // Not paint at all, but metal: what a part's been plated in (see {@link com.reiko.cars.plating.Plating}). A mirror, and one that's been
     // dulled on purpose. In place of a second color, how good it is.
     PLATED(0, 0.0, null),
-    SATIN(0, 0.0, null);
+    SATIN(0, 0.0, null),
+    // Nor's this: clear resin over the weave of what a part's made of (see {@link com.reiko.cars.composite.Composite}), shiny or dull. How good that is goes in
+    // the same place.
+    WOVEN(0, 0.0, null),
+    WOVEN_SATIN(0, 0.0, null);
 
     public static final List<PaintFinish> ALL = List.of(values());
     /** Those that can be sprayed on. */
-    public static final List<PaintFinish> SPRAYED = ALL.stream().filter(finish -> !finish.isMetal()).toList();
+    public static final List<PaintFinish> SPRAYED = ALL.stream().filter(PaintFinish::isPaint).toList();
 
     /** How many of its {@link #ingredient} go in a pot. */
     public final int amount;
@@ -66,6 +70,21 @@ public enum PaintFinish {
     /** Whether it's plating, which comes out of a tank and not out of a spray gun. */
     public boolean isMetal() {
         return this == PLATED || this == SATIN;
+    }
+
+    /** Whether it's the weave of a part's own cloth, under clear resin. */
+    public boolean isWoven() {
+        return this == WOVEN || this == WOVEN_SATIN;
+    }
+
+    /** Whether it's what comes out of a spray gun, or a pot of dye. */
+    public boolean isPaint() {
+        return !isMetal() && !isWoven();
+    }
+
+    /** Whether it's dull on purpose, so that there's nothing to polish. */
+    public boolean isDull() {
+        return this == MATTE || this == WOVEN_SATIN;
     }
 
     /** Whether it has a second color to turn to. */

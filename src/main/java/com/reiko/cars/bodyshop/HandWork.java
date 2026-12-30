@@ -105,6 +105,12 @@ public final class HandWork {
                 }
                 BodyShop.fill(worker, job, tool, held);
             }
+            case PATCH -> {
+                if (held % 9 == 1) {
+                    sound(worker, ModSounds.RESIN_ROLL.get(), 0.6F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+                }
+                BodyShop.patch(worker, job, tool, held);
+            }
             case SAND -> BodyShop.sand(worker, job, tool, rub, held);
             case PAINT -> {
                 if (onSpot % 6 == 1) {

@@ -368,7 +368,8 @@ public final class BuildStats {
         this.drivesRear = drive != null && (frame.farm ? !combine || four : across || !drive.isFrontDrive());
         this.drawbar = frame.farm ? wheelPower * holds(build, combine, four) : 0.0;
         // (A frame that's round whoever's in it keeps a good deal of a crash off them; one that isn't strong enough folds up.)
-        this.crashShare = Math.max(0.35, 1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded)));
+        // (Nor do panels all alike: strong ones hold it off, and flimsy ones let it in.)
+        this.crashShare = Math.max(0.35, (1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded))) * (1.0 - sums.tough()));
         this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
@@ -406,12 +407,24 @@ public final class BuildStats {
         double cool;
         double down;
         double spin;
+        /** What its panels would weigh in steel; and how much stronger than that they are, all in all, by the same. */
+        double shell;
+        double stronger;
+
+        /** How much of a crash its panels keep off it, against ones of steel: 0 for those, and below that for worse. */
+        double tough() {
+            return shell <= 0.0 ? 0.0 : Mth.clamp(0.3 * stronger / shell, -0.15, 0.2);
+        }
 
         Sums(Build build) {
             for (PartSlot slot : build.slots()) {
                 Fitted fitted = build.get(slot);
                 CustomPart part = fitted.part();
                 mass += fitted.mass();
+                if (com.reiko.cars.composite.Moldable.takes(part)) {
+                    shell += part.mass();
+                    stronger += fitted.composite() == null ? 0.0 : part.mass() * (fitted.composite().strength() - 1.0);
+                }
                 drag += part.stat("drag");
                 armor += part.stat("armor");
                 rows += part.stat("rows");

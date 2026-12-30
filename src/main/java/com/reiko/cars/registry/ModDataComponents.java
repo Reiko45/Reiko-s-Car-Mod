@@ -240,6 +240,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.plating.Plating>> PLATING = COMPONENTS.registerComponentType("plating",
             builder -> builder.persistent(com.reiko.cars.plating.Plating.CODEC).networkSynchronized(com.reiko.cars.plating.Plating.STREAM_CODEC));
 
+    /** The cloth and resin a body part's made of: see {@link com.reiko.cars.composite.Composite}. Missing means it's metal. */
+    public static final Supplier<DataComponentType<com.reiko.cars.composite.Composite>> COMPOSITE = COMPONENTS.registerComponentType("composite",
+            builder -> builder.persistent(com.reiko.cars.composite.Composite.CODEC).networkSynchronized(com.reiko.cars.composite.Composite.STREAM_CODEC));
+    /** What a mold's of, and what's lying in it. */
+    public static final Supplier<DataComponentType<com.reiko.cars.composite.Mold>> PANEL_MOLD = COMPONENTS.registerComponentType("panel_mold",
+            builder -> builder.persistent(com.reiko.cars.composite.Mold.CODEC).networkSynchronized(com.reiko.cars.composite.Mold.STREAM_CODEC));
+
     /** What somebody's drawn up for lights they've built; missing means plain ones. */
     public static final Supplier<DataComponentType<com.reiko.cars.glass.LampDesign>> LAMP_DESIGN = COMPONENTS.registerComponentType("lamp_design",
             builder -> builder.persistent(com.reiko.cars.glass.LampDesign.CODEC).networkSynchronized(com.reiko.cars.glass.LampDesign.STREAM_CODEC).cacheEncoding());

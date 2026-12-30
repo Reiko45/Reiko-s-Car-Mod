@@ -220,7 +220,9 @@ public final class Blown {
                 car.level().playSound(null, car.getX(), car.getY() + 1.0, car.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.5F, 1.6F);
             }
         }
+        CarCondition before = car.condition();
         car.setCondition(condition.withDamage(damage));
+        com.reiko.cars.bodyshop.Cracks.settle(car, before);
         if (car.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.CRIT, car.getX(), car.getY() + car.tall(), car.getZ(), 3, car.across() * 0.3, 0.1, car.across() * 0.3, 0.1);
         }

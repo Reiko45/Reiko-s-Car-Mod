@@ -239,6 +239,10 @@ public final class CustomLook {
                 key.add(-4_000_000);
                 key.add(fitted.plating().look().hashCode());
             }
+            if (fitted.isWoven()) {
+                key.add(-5_000_000);
+                key.add(fitted.composite().look().hashCode());
+            }
             add(key, fitted.inside());
         }
     }
@@ -278,6 +282,7 @@ public final class CustomLook {
         PICTURES.clear();
         PLATED.clear();
         com.reiko.cars.client.plating.PlateSkins.forgetAll();
+        com.reiko.cars.client.composite.ClothTexture.forgetAll();
         CustomCarIcons.forgetAll();
         com.reiko.cars.client.interior.Dressed.forgetAll();
         com.reiko.cars.client.sheet.PanelSkins.forgetAll();
@@ -390,10 +395,10 @@ public final class CustomLook {
         return finish == Finish.FADED ? RUSTY_PAINT : List.of(finish);
     }
 
-    /** What {@code piece} is like plated; null if it isn't. */
+    /** What {@code piece} is like plated, or with its weave to be seen; null if it's painted. */
     @Nullable
     static PlateArt.Art plated(Piece piece) {
-        return piece.fitted == null || piece.fitted.plating() == null ? null : plated(piece.mesh, piece.fitted, piece.isMirrored());
+        return piece.fitted == null || !piece.fitted.isBare() ? null : plated(piece.mesh, piece.fitted, piece.isMirrored());
     }
 
     /** What {@code fitted}, which is plated, is like as {@code mesh} has it. */
@@ -403,7 +408,8 @@ public final class CustomLook {
         PlateArt.Art art = kept == null ? null : kept.get();
         if (art == null) {
             Picture picture = picture(mesh, fitted);
-            art = PlateArt.of(mesh, fitted.part(), mirrored && isLettered(fitted), picture.width, picture.height, picture.texels, fitted.plating());
+            art = fitted.isWoven() ? PlateArt.of(mesh, fitted.part(), mirrored && isLettered(fitted), picture.width, picture.height, picture.texels, fitted.composite().look())
+                    : PlateArt.of(mesh, fitted.part(), mirrored && isLettered(fitted), picture.width, picture.height, picture.texels, fitted.plating());
             PLATED.put(key, new SoftReference<>(art));
         }
         return art;
@@ -411,12 +417,12 @@ public final class CustomLook {
 
     private static String platedName(PartMesh mesh, Fitted fitted, boolean mirrored) {
         // (Which of its faces are metal, and where its engraving goes, is for this shape of it only.)
-        return mesh.key() + (fitted.covering() == null ? "" : "@" + fitted.covering()) + "$" + java.util.Base64.getEncoder().encodeToString(fitted.plating().look().bytes()) + (!isLettered(fitted) ? "" : (mirrored ? "m" : "") + (mesh.min[0] + mesh.max[0] < 0.0F ? "l" : "")); // (a door that's been cut comes the right way round for its side)
+        return mesh.key() + (fitted.covering() == null ? "" : "@" + fitted.covering()) + "$" + java.util.Base64.getEncoder().encodeToString(fitted.isWoven() ? fitted.composite().look().bytes() : fitted.plating().look().bytes()) + (!isLettered(fitted) ? "" : (mirrored ? "m" : "") + (mesh.min[0] + mesh.max[0] < 0.0F ? "l" : "")); // (a door that's been cut comes the right way round for its side)
     }
 
     /** Whether it'd matter if it were seen in a mirror. */
     private static boolean isLettered(Fitted fitted) {
-        return fitted.plating().engraving() != null;
+        return fitted.isWoven() ? fitted.composite().isHanded() : fitted.plating().engraving() != null;
     }
 
     /** What {@code piece}'s faces on {@code bone} are drawn with, if it isn't plated. */

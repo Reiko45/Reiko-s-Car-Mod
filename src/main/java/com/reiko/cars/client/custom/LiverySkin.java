@@ -72,7 +72,7 @@ final class LiverySkin {
         for (Piece piece : layout.pieces) {
             // (A motorcycle's tank is most of its bodywork.)
             if (piece.slot != null && piece.wheel < 0 && (piece.slot.kind.group == PartKind.Group.EXTERIOR || layout.frame.bike && piece.slot == PartSlot.FUEL_TANK)) {
-                boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN || piece.fitted != null && piece.fitted.plating() != null; // paint won't stick to it
+                boolean rusty = layout.build.get(piece.slot).rust() > Rust.CLEAN || piece.fitted != null && piece.fitted.isBare(); // paint won't stick to it
                 for (int face = 0; face < piece.mesh.faces; face++) {
                     boolean painted = piece.mesh.bone(face) == PartMesh.BODY && !rusty;
                     if ((painted || looks && Math.abs(piece.normalX(face)) > 0.6F) && !layout.hides(piece, face)) {

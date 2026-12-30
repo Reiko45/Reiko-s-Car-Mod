@@ -139,6 +139,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue DIRT_RATE;
     public static final ModConfigSpec.DoubleValue FILTHY_BODY_WEAR;
     public static final ModConfigSpec.DoubleValue DIRTY_TRADE_IN_CUT;
+    public static final ModConfigSpec.IntValue CURE_SECONDS;
+    public static final ModConfigSpec.BooleanValue SPRINGS_BACK;
     public static final ModConfigSpec.BooleanValue DETAILING;
     public static final ModConfigSpec.IntValue WAX_SECONDS;
     public static final ModConfigSpec.DoubleValue WAX_DAYS;
@@ -722,6 +724,15 @@ public final class CarsConfig {
         LANCE_REACH = builder
                 .comment("How far from its Wash Bay a pressure washer's hose reaches, in blocks.")
                 .defineInRange("lanceReach", 8.0, 2.0, 32.0);
+        builder.pop();
+
+        builder.push("composites");
+        CURE_SECONDS = builder
+                .comment("How long carbon fiber and fiberglass take to harden in their mold by themselves, in seconds. (An Autoclave does it at once, and better.)")
+                .defineInRange("cureSeconds", 180, 0, 86400);
+        SPRINGS_BACK = builder
+                .comment("Whether carbon fiber and fiberglass body parts take a crash in their own way: small knocks spring back out, and hard ones crack them. If not, they dent like metal.")
+                .define("springsBack", true);
         builder.pop();
 
         builder.push("detailing");

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** A tool for taking dents out by hand: a body hammer, a tin of filler, a sanding block or a can of touch-up paint. Holding the use key works it (see {@link BodyShop}). */
+/** A tool for taking dents out by hand: a body hammer, a tin of filler, a sanding block, a can of touch-up paint or a patch kit. Holding the use key works it (see {@link BodyShop}). */
 public final class BodyToolItem extends Item {
     public final Does does;
     private final String id;
@@ -64,7 +64,8 @@ public final class BodyToolItem extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack with) {
-        return does == Does.HAMMER && with.is(net.minecraft.world.item.Items.IRON_INGOT) || does == Does.SAND && with.is(net.minecraft.world.item.Items.PAPER);
+        return does == Does.HAMMER && with.is(net.minecraft.world.item.Items.IRON_INGOT) || does == Does.SAND && with.is(net.minecraft.world.item.Items.PAPER)
+                || does == Does.PATCH && with.is(com.reiko.cars.registry.ModItems.FIBERGLASS_CLOTH.get());
     }
 
     @Override

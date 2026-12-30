@@ -132,6 +132,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
                 ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE, ModBlocks.FRAME_TABLE, ModBlocks.ALIGNMENT_RACK, ModBlocks.TURN_PLATE, ModItems.TIRE_PYROMETER,
                 ModBlocks.BUFFING_WHEEL, ModBlocks.PLATING_TANK, ModBlocks.ENGRAVERS_BENCH, ModItems.POLISHING_COMPOUND,
+                ModBlocks.LAYUP_TABLE, ModBlocks.AUTOCLAVE, ModItems.FIBERGLASS_CLOTH, ModItems.CARBON_CLOTH, ModItems.ARAMID_CLOTH, ModItems.HONEYCOMB_CORE, ModItems.EPOXY_RESIN,
+                ModItems.PANEL_MOLD, ModItems.PATCH_KIT,
                 ModItems.CLAY_BAR, ModItems.CAR_POLISHER, ModItems.CAR_WAX, ModItems.CERAMIC_COATING, ModItems.MICROFIBER_CLOTH,
                 ModBlocks.WHEEL_FOUNDRY, ModBlocks.TIRE_PRESS, ModBlocks.TIRE_MACHINE, ModBlocks.WHEEL_BALANCER, ModItems.WHEEL_WEIGHTS,
                 ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)),

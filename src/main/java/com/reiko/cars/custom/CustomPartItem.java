@@ -117,6 +117,10 @@ public final class CustomPartItem extends Item {
         if (plating != null) {
             return plating.paint();
         }
+        com.reiko.cars.composite.Composite composite = stack.get(ModDataComponents.COMPOSITE.get());
+        if (composite != null && !stack.has(net.minecraft.core.component.DataComponents.DYED_COLOR)) {
+            return composite.paint();
+        }
         CustomPart part = of(stack);
         return Paint.on(stack, part == null ? Fitted.PRIMER : part.factoryColor());
     }
@@ -126,7 +130,8 @@ public final class CustomPartItem extends Item {
         return new Fitted(of(stack), grade(stack), bolts, color(stack), rust(stack), stack.getOrDefault(ModDataComponents.BUILD.get(), Build.EMPTY),
                 setting(stack), craft(stack), stack.get(ModDataComponents.UPHOLSTERY.get()),
                 stack.getOrDefault(ModDataComponents.TUNE.get(), EngineTune.NEW), stack.get(ModDataComponents.PANEL_SHAPE.get()),
-                com.reiko.cars.setup.Alignment.FACTORY, stack.get(ModDataComponents.PLATING.get()), stack.get(ModDataComponents.GLAZING.get())); // (off the car, it isn't lined up with anything)
+                com.reiko.cars.setup.Alignment.FACTORY, stack.get(ModDataComponents.PLATING.get()), stack.get(ModDataComponents.GLAZING.get()),
+                stack.get(ModDataComponents.COMPOSITE.get())); // (off the car, it isn't lined up with anything)
     }
 
     /** A rim's says how its tire was put on it, and there has to be one for that. */
@@ -144,6 +149,11 @@ public final class CustomPartItem extends Item {
         ItemStack stack = withRust(withGrade(fresh(fitted.part()), fitted.grade()), fitted.rust());
         if (fitted.plating() != null) {
             stack.set(ModDataComponents.PLATING.get(), fitted.plating());
+        } else if (fitted.composite() != null) {
+            stack.set(ModDataComponents.COMPOSITE.get(), fitted.composite());
+            if (!fitted.isWoven()) {
+                Paint.put(stack, fitted.color());
+            }
         } else if (fitted.color() != fitted.part().factoryColor() && (stack.is(net.minecraft.tags.ItemTags.DYEABLE) || isTwoColored(fitted.part()))) { // (a bare one stacks with others like it)
             Paint.put(stack, fitted.color());
         }
@@ -168,10 +178,18 @@ public final class CustomPartItem extends Item {
         return withCraft(stack, fitted.craft());
     }
 
+    /** Takes whatever paint there is off {@code stack}: back to primer, or to its weave. */
+    public static void barePaint(ItemStack stack) {
+        stack.remove(net.minecraft.core.component.DataComponents.DYED_COLOR);
+        stack.remove(ModDataComponents.PAINT_COAT.get());
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         Grade grade = grade(stack);
         Component name = stack.has(ModDataComponents.BUILD.get()) ? Engines.name(fitted(stack, 0)) : part.isHandmade() ? of(stack).displayName() : super.getName(stack);
+        com.reiko.cars.composite.Composite composite = stack.get(ModDataComponents.COMPOSITE.get());
+        name = composite == null ? name : Component.translatable("composite.reikocars.part", composite.material(), name);
         if (grade != Grade.STOCK) {
             name = Component.translatable("item.reikocars.graded", grade.displayName(), name).withStyle(grade.style);
         }
@@ -197,11 +215,15 @@ public final class CustomPartItem extends Item {
             PartText.engine(fitted(stack, 0), flag.hasShiftDown()).forEach(tooltip::add);
         } else {
             com.reiko.cars.sheet.PanelShape shape = com.reiko.cars.sheet.Panel.of(part) == null ? null : fitted(stack, 0).shape();
-            if (shape != null) {
+            com.reiko.cars.composite.Composite composite = stack.get(ModDataComponents.COMPOSITE.get());
+            if (shape != null && composite == null) {
                 tooltip.add((shape.strokes.isEmpty() ? Component.translatable("item.reikocars.panel.flat", shape.metal.displayName())
                         : Component.translatable("item.reikocars.panel.shaped", shape.metal.displayName(), shape.evenness())).withStyle(ChatFormatting.AQUA));
             }
-            PartText.stats(shape == null ? part : shape.tailored(part), grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+            if (composite != null) {
+                composite.addTo(tooltip, part, !stack.has(net.minecraft.core.component.DataComponents.DYED_COLOR));
+            }
+            PartText.stats(composite != null ? fitted(stack, 0).weighed() : shape == null ? part : shape.tailored(part), grade(stack), rust(stack), craft.level()).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
         com.reiko.cars.glass.Glazing glazing = stack.get(ModDataComponents.GLAZING.get());
         if (glazing != null) {

@@ -56,10 +56,10 @@ public final class Paint {
         return finish(paint).hasSecond() ? DyeColor.byId(paint >>> 28) : null;
     }
 
-    /** {@code paint} with nothing in it that means nothing: whatever comes from a save or another player goes through this. (Plating isn't paint.) */
+    /** {@code paint} with nothing in it that means nothing: whatever comes from a save or another player goes through this. (Plating isn't paint, nor is what a part's woven of.) */
     public static int tidy(int paint) {
         PaintFinish finish = finish(paint);
-        return finish.isMetal() ? rgb(paint) : of(paint, finish, second(paint));
+        return finish.isPaint() ? of(paint, finish, second(paint)) : rgb(paint);
     }
 
     /** The same finish in another color: what a dye does to it. */

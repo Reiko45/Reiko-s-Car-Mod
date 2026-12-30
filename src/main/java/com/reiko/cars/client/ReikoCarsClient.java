@@ -288,6 +288,7 @@ public final class ReikoCarsClient {
         BlockEntityRenderers.register(ModBlockEntities.ENGINE_STAND.get(), com.reiko.cars.client.custom.EngineStandRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.DYNO.get(), com.reiko.cars.client.dyno.DynoRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.FRAME_TABLE.get(), com.reiko.cars.client.chassis.FrameTableRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.LAYUP_TABLE.get(), com.reiko.cars.client.composite.LayupTableRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.MACHINE.get(), com.reiko.cars.client.machining.MachineRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.TIRE_MACHINE.get(), com.reiko.cars.client.wheels.WheelStandRenderer::new);
@@ -324,6 +325,7 @@ public final class ReikoCarsClient {
         event.<com.reiko.cars.plating.PlatingMenu, com.reiko.cars.client.plating.PlatingScreen>register(ModMenus.PLATING.get(), com.reiko.cars.client.plating.PlatingScreen::of);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
+        event.<com.reiko.cars.composite.CompositeMenu, com.reiko.cars.client.composite.CompositeScreen>register(ModMenus.COMPOSITES.get(), com.reiko.cars.client.composite.CompositeScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
         event.register(ModMenus.MAILBOX.get(), MailboxScreen::new);
@@ -410,7 +412,7 @@ public final class ReikoCarsClient {
         event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
         event.registerItem(com.reiko.cars.client.glass.GlassItemRenderer.EXTENSIONS, ModItems.WINDOW_GLASS.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
-        event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get());
+        event.registerItem(com.reiko.cars.client.bodyshop.BodyHud.POSE, ModItems.BODY_HAMMER.get(), ModItems.BODY_FILLER.get(), ModItems.SANDING_BLOCK.get(), ModItems.TOUCH_UP_PAINT.get(), ModItems.PATCH_KIT.get());
         event.registerItem(com.reiko.cars.client.care.CareHud.POSE, ModItems.CLAY_BAR.get(), ModItems.CAR_POLISHER.get(), ModItems.CAR_WAX.get(), ModItems.CERAMIC_COATING.get(), ModItems.MICROFIBER_CLOTH.get());
         for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
             if (item instanceof com.reiko.cars.service.ServiceItem) {
@@ -502,6 +504,10 @@ public final class ReikoCarsClient {
                 }
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
                     return rust;
+                }
+                com.reiko.cars.composite.Composite composite = stack.get(com.reiko.cars.registry.ModDataComponents.COMPOSITE.get());
+                if (composite != null && !stack.has(net.minecraft.core.component.DataComponents.DYED_COLOR)) {
+                    return FastColor.ARGB32.opaque(composite.tint());
                 }
                 int color = com.reiko.cars.custom.CustomPartItem.color(stack);
                 return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(glows ? com.reiko.cars.custom.Fitted.glow(color) : color), rust);

@@ -172,6 +172,16 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BUFFING_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.BUFFING_WHEEL);
     public static final DeferredItem<BlockItem> PLATING_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.PLATING_TANK);
     public static final DeferredItem<BlockItem> ENGRAVERS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.ENGRAVERS_BENCH);
+    public static final DeferredItem<BlockItem> LAYUP_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.LAYUP_TABLE);
+    public static final DeferredItem<BlockItem> AUTOCLAVE = ITEMS.registerSimpleBlockItem(ModBlocks.AUTOCLAVE);
+    /** What light body parts are laid up out of, a sheet at a time; what it's soaked in; and what goes between the sheets to make one stiff. */
+    public static final DeferredItem<Item> FIBERGLASS_CLOTH = ITEMS.registerSimpleItem("fiberglass_cloth");
+    public static final DeferredItem<Item> CARBON_CLOTH = ITEMS.registerSimpleItem("carbon_cloth");
+    public static final DeferredItem<Item> ARAMID_CLOTH = ITEMS.registerSimpleItem("aramid_cloth");
+    public static final DeferredItem<Item> EPOXY_RESIN = ITEMS.registerSimpleItem("epoxy_resin");
+    public static final DeferredItem<Item> HONEYCOMB_CORE = ITEMS.registerSimpleItem("honeycomb_core");
+    /** A mold taken off a body part, with or without something lying in it. */
+    public static final DeferredItem<com.reiko.cars.composite.MoldItem> PANEL_MOLD = ITEMS.registerItem("panel_mold", com.reiko.cars.composite.MoldItem::new, new Item.Properties().stacksTo(1));
     /** What parts are buffed with, and cars polished. */
     public static final DeferredItem<Item> POLISHING_COMPOUND = ITEMS.registerSimpleItem("polishing_compound");
     public static final DeferredItem<BlockItem> LAMP_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP_BENCH);
@@ -269,6 +279,9 @@ public final class ModItems {
             () -> new com.reiko.cars.bodyshop.BodyToolItem("sanding_block", com.reiko.cars.bodyshop.BodyShop.Does.SAND, new Item.Properties().durability(160)));
     public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> TOUCH_UP_PAINT = ITEMS.register("touch_up_paint",
             () -> new com.reiko.cars.bodyshop.BodyToolItem("touch_up_paint", com.reiko.cars.bodyshop.BodyShop.Does.PAINT, new Item.Properties().durability(24)));
+    /** Cloth and resin for a part that's cracked, which is what one made of those does instead of denting. */
+    public static final DeferredItem<com.reiko.cars.bodyshop.BodyToolItem> PATCH_KIT = ITEMS.register("patch_kit",
+            () -> new com.reiko.cars.bodyshop.BodyToolItem("patch_kit", com.reiko.cars.bodyshop.BodyShop.Does.PATCH, new Item.Properties().durability(96)));
     /** What it takes to look after paint: clayed, polished, and waxed or coated, and wiped. */
     public static final DeferredItem<com.reiko.cars.care.CareToolItem> CLAY_BAR = ITEMS.register("clay_bar",
             () -> new com.reiko.cars.care.CareToolItem("clay_bar", com.reiko.cars.care.Detailing.Does.CLAY, new Item.Properties().durability(480)));

@@ -140,7 +140,7 @@ public final class BodyHud {
                 HandTools.add(lines, font, widest, text(thick ? "filler_thick" : "filler", Math.max(1, PanelWork.millimeters(is.fill()))), thick ? HandTools.BAD : GRAY);
             }
             int wet = is.fill() > 0.0F && is.coat() == Coat.BARE ? work.wetFor(car.level().getGameTime()) : 0;
-            if (wet > 0 && (tool.does == Does.HAMMER || tool.does == Does.FILL)) {
+            if (wet > 0 && (tool.does == Does.HAMMER || tool.does == Does.FILL || tool.does == Does.PATCH)) {
                 HandTools.add(lines, font, widest, text("sets", (wet + 19) / 20), HandTools.LOOSE);
             } else if (wet == 0 && is.coat() == Coat.BARE && (tool.does == Does.SAND || tool.does == Does.PAINT)) {
                 HandTools.add(lines, font, widest, text("sanded", Math.round(is.smooth() * 100.0F)), is.smooth() > 0.9F ? HandTools.GOOD : GRAY);
@@ -150,7 +150,7 @@ public final class BodyHud {
             }
             if (is.coat() == Coat.PAINTED) {
                 HandTools.add(lines, font, widest, text("finish", is.finish().displayName()), GRAY);
-            } else if (is.coat() == Coat.BARE && wet == 0 && tool.does != Does.HAMMER) {
+            } else if (is.coat() == Coat.BARE && wet == 0 && tool.does != Does.HAMMER && tool.does != Does.PATCH) {
                 HandTools.add(lines, font, widest, text("would_be", is.finish().displayName()), GRAY);
             }
         }
@@ -232,6 +232,7 @@ public final class BodyHud {
         float bar = switch (tool) {
             case HAMMER -> power;
             case PAINT -> work == null ? 0.0F : work.painted();
+            case PATCH -> is.coat() == Coat.BARE ? 1.0F - Mth.clamp(is.metal() / 0.3F, 0.0F, 1.0F) : 0.0F;
             case SAND, FILL -> wet > 0 ? 1.0F - Math.min(1.0F, wet / (20.0F * Math.max(1, com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.FILLER_SECONDS)))) : is.coat() == Coat.BARE ? is.smooth() : 0.0F;
         };
         graphics.fill(left, bottom + 3, left + WIDE, bottom + 8, 0xFF22262C);
@@ -268,7 +269,7 @@ public final class BodyHud {
                     pose.mulPose(Axis.XP.rotationDegrees(48.0F * back));
                 }
                 case SAND -> pose.translate(side * (0.3F + 0.1F * Mth.cos(turn)), -0.36F + 0.07F * Mth.sin(turn), -0.95F);
-                case FILL -> {
+                case FILL, PATCH -> {
                     pose.translate(side * (0.32F + 0.12F * Mth.cos(turn)), -0.38F + 0.02F * Mth.sin(turn * 2.0F), -0.9F);
                     pose.mulPose(Axis.ZP.rotationDegrees(side * 14.0F * Mth.sin(turn)));
                 }

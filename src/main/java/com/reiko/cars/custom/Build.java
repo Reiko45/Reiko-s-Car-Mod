@@ -161,10 +161,10 @@ public final class Build {
 
     /**
      * Whether painting the whole car paints the part in {@code slot}: not if it's too rusty to take it, nor the engine, which has a color
-     * of its own, nor what lights up, which keeps its light's, nor what's inside.
+     * of its own, nor what lights up, which keeps its light's, nor what's inside; nor a weave that's there to be seen.
      */
     private static boolean isBodywork(PartSlot slot, Fitted fitted) {
-        return slot != PartSlot.ENGINE && !fitted.part().isLight() && fitted.rust() == Rust.CLEAN && !isOwnColor(slot, fitted.part().isBike());
+        return slot != PartSlot.ENGINE && !fitted.part().isLight() && fitted.rust() == Rust.CLEAN && !fitted.isWoven() && !isOwnColor(slot, fitted.part().isBike());
     }
 
     /** Whether what's in {@code slot} is inside, and keeps the color it was given when the car's painted. (A motorcycle's guards are outside.) */

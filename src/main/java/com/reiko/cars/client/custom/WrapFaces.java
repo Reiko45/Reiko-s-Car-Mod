@@ -49,7 +49,7 @@ final class WrapFaces {
     }
 
     private static boolean takes(Layout layout, Piece piece) {
-        return piece.slot != null && piece.wheel < 0 && piece.track < 0 && piece.slot != PartSlot.ROLL_CAGE && piece.fitted.rust() <= Rust.CLEAN && piece.fitted.plating() == null
+        return piece.slot != null && piece.wheel < 0 && piece.track < 0 && piece.slot != PartSlot.ROLL_CAGE && piece.fitted.rust() <= Rust.CLEAN && !piece.fitted.isBare()
                 && (piece.slot.kind.group == PartKind.Group.EXTERIOR || piece.slot.kind == PartKind.HULL || layout.frame.bike && piece.slot == PartSlot.FUEL_TANK);
     }
 

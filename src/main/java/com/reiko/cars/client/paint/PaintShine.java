@@ -96,7 +96,7 @@ public final class PaintShine {
             case MATTE -> coat == Coat.DULL;
             case CHROME, PLATED, SATIN -> coat == Coat.MIRROR || coat == Coat.GLEAM;
             case METALLIC, FLAKE -> coat == Coat.GLEAM || coat == Coat.GLITTER;
-            case GLOSS, CANDY, PEARL, SHIFT -> coat == Coat.GLEAM;
+            case GLOSS, CANDY, PEARL, SHIFT, WOVEN, WOVEN_SATIN -> coat == Coat.GLEAM;
         };
     }
 
@@ -284,6 +284,12 @@ public final class PaintShine {
                 yield pack(Mth.lerp(color, gray, red * up), Mth.lerp(color, gray, green * up), Mth.lerp(color, gray, blue * up));
             }
             case PLATED, SATIN -> metal(paint, quality) | 0xFF000000;
+            case WOVEN, WOVEN_SATIN -> {
+                // The threads that go along: dark from the side, where the ones across them are light, and the other way about from straight on.
+                float most = Math.max(red, Math.max(green, blue));
+                float much = 0.75F - 0.42F * most * most;
+                yield vivid(red, green, blue, 1.0F, 1.0F + much * (1.7F * facing * facing - 0.85F) + 0.2F * shine, 0.0F);
+            }
             case SHIFT -> {
                 float share = smooth((edge - 0.04F) / 0.58F);
                 float bright = 0.62F + 0.45F * facing + 0.25F * shine;
@@ -305,6 +311,8 @@ public final class PaintShine {
                 case CHROME -> gray(0.16F);
                 case PLATED -> gray((0.1F + 0.3F * (1.0F - green) + 0.4F * rim) * (0.35F + 0.65F * quality)); // (dark chrome's as bright as any where it shines)
                 case SATIN -> gray((0.12F + 0.2F * (1.0F - green)) * (0.35F + 0.65F * quality));
+                case WOVEN -> gray((0.24F + 0.72F * rim) * (0.45F + 0.55F * quality));
+                case WOVEN_SATIN -> gray(0.09F + 0.22F * rim);
                 case METALLIC -> tinted(0.55F, 0.3F + 0.35F * rim);
                 case FLAKE -> tinted(0.25F, 0.2F + 0.6F * rim);
                 case CANDY -> tinted(0.35F, 0.34F + 0.6F * rim);
@@ -424,7 +432,7 @@ public final class PaintShine {
         }
 
         private void face(int overlay, int light) {
-            int band = step + (coat != Coat.MIRROR ? finish == PaintFinish.METALLIC || finish == PaintFinish.PEARL || finish == PaintFinish.SATIN ? SOFT : GLEAMS
+            int band = step + (coat != Coat.MIRROR ? finish == PaintFinish.METALLIC || finish == PaintFinish.PEARL || finish == PaintFinish.SATIN || finish == PaintFinish.WOVEN_SATIN ? SOFT : GLEAMS
                     : finish == PaintFinish.SATIN || finish == PaintFinish.PLATED && quality < 0.42F ? SATIN : finish == PaintFinish.PLATED && quality > 0.72F ? PLATE : 0);
             float polish = isPolished(coat) && !finish.isMetal() ? glow.at((at[0] + at[16]) / 2.0F, (at[1] + at[17]) / 2.0F, (at[2] + at[18]) / 2.0F, at[5], at[6], at[7]) : 0.0F;
             if (polish > 0.5F || polish > 0.0F && finish == PaintFinish.STANDARD) {

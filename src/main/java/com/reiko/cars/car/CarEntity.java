@@ -1353,9 +1353,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         com.reiko.cars.car.CarDamage whole = condition.damage();
         double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
         if (damage > 0.0) {
+            CarCondition before = condition;
             CarCondition after = condition.afterCrash(impact, damage);
             setCondition(after.withDamage(after.damage().afterCrash(impact * Math.min(1.0, damage), angle, condition.body() - after.body(),
                     type.isLittle(), hit, com.reiko.cars.bodyshop.BodyShop.seed(this), random)));
+            com.reiko.cars.bodyshop.Cracks.settle(this, before);
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
                 com.reiko.cars.advancement.CarAdvancements.award(driver, "crash");
             }

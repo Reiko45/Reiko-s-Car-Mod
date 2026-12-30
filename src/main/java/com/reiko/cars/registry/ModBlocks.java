@@ -112,6 +112,13 @@ public final class ModBlocks {
         return BLOCKS.register(id, () -> new com.reiko.cars.plating.PlatingShopBlock(shop, wheelTool(color)));
     }
 
+    /** Where molds are taken off body parts and cloth and resin laid up in them, and where that's baked. */
+    public static final DeferredBlock<com.reiko.cars.composite.CompositeShopBlock> LAYUP_TABLE = BLOCKS.register("layup_table",
+            () -> new com.reiko.cars.composite.CompositeShopBlock(com.reiko.cars.composite.CompositeShop.TABLE, wheelTool(MapColor.WOOD)));
+    public static final DeferredBlock<com.reiko.cars.composite.CompositeShopBlock> AUTOCLAVE = BLOCKS.register("autoclave",
+            () -> new com.reiko.cars.composite.CompositeShopBlock(com.reiko.cars.composite.CompositeShop.AUTOCLAVE, wheelTool(MapColor.METAL)
+                    .lightLevel(state -> state.getValue(com.reiko.cars.composite.CompositeShopBlock.LIT) ? 9 : 0)));
+
     /** Where lights are drawn up and sealed, and where glass is cut for windows. */
     public static final DeferredBlock<com.reiko.cars.glass.GlassShopBlock> LAMP_BENCH = BLOCKS.register("lamp_bench",
             () -> new com.reiko.cars.glass.GlassShopBlock(com.reiko.cars.glass.GlassShop.LAMPS, wheelTool(MapColor.COLOR_GRAY)

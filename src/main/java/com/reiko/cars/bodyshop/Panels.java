@@ -49,6 +49,8 @@ public final class Panels {
     public final float top;
     /** Where each spot is; null where there's no metal. */
     private final float[][] spots;
+    /** Which part of a custom car each of those is on; null for its frame, and for a ready-made car. */
+    private final com.reiko.cars.custom.PartSlot[] slots = new com.reiko.cars.custom.PartSlot[PanelWork.SPOTS];
 
     static {
         try (InputStream in = Panels.class.getResourceAsStream("/data/reikocars/bodyshop/panels.json")) {
@@ -122,13 +124,14 @@ public final class Panels {
                     for (int j = 0; j < down; j++) {
                         float s = (i + 0.5F) / across;
                         float t = (j + 0.5F) / down;
-                        float[] at = new float[6];
+                        float[] at = new float[7];
                         for (int k = 0; k < 3; k++) {
                             at[k] = Mth.lerp(t, Mth.lerp(s, c[0][k], c[1][k]), Mth.lerp(s, c[3][k], c[2][k]));
                         }
                         at[3] = piece.normalX(face);
                         at[4] = piece.normalY(face);
                         at[5] = piece.normalZ(face);
+                        at[6] = piece.slot == null ? -1.0F : piece.slot.ordinal();
                         paint.add(at);
                     }
                 }
@@ -137,6 +140,7 @@ public final class Panels {
         float longest = ends[0] + ends[1];
         float widest = ends[2] + ends[3];
         float[][] spots = new float[PanelWork.SPOTS][];
+        int[] on = new int[PanelWork.SPOTS];
         for (int i = 0; i < spots.length; i++) {
             Zone zone = PanelWork.zone(i);
             boolean end = zone == Zone.FRONT || zone == Zone.REAR;
@@ -159,7 +163,7 @@ public final class Panels {
                 }
                 if (!behind && deep < reach && v > SPAN[row] && v < SPAN[row + 1] && across < 0.42F / columns && (looks > 0.5F || end && row == 1 && at[4] > 0.6F)) {
                     float far = Mth.square(across * (end ? widest : longest)) + Mth.square((v - ROWS[row]) * ends[4]) + Mth.square(deep * 0.8F);
-                    here.add(new float[] {at[0], at[1], at[2], far});
+                    here.add(new float[] {at[0], at[1], at[2], far, at[6]});
                 }
             }
             here.sort(java.util.Comparator.comparingDouble(at -> at[3]));
@@ -167,10 +171,15 @@ public final class Panels {
                 float[] at = here.get(k);
                 if (here.stream().filter(other -> Mth.square(other[0] - at[0]) + Mth.square(other[1] - at[1]) + Mth.square(other[2] - at[2]) < 2.25F).count() >= FEW) {
                     spots[i] = new float[] {at[0], at[1], at[2]};
+                    on[i] = (int) at[4];
                 }
             }
         }
-        return new Panels(ends, spots);
+        Panels out = new Panels(ends, spots);
+        for (int i = 0; i < spots.length; i++) {
+            out.slots[i] = spots[i] == null || on[i] < 0 ? null : com.reiko.cars.custom.PartSlot.values()[on[i]];
+        }
+        return out;
     }
 
     private static float length(float[] a, float[] b) {
@@ -186,6 +195,12 @@ public final class Panels {
     /** Where {@code spot} is: x, y, z. (Not for changing.) */
     public float[] at(int spot) {
         return spots[spot];
+    }
+
+    /** Which part of a custom car {@code spot} is on, or null if that's not known: it's on its frame, or it's no custom car. */
+    @Nullable
+    public com.reiko.cars.custom.PartSlot slot(int spot) {
+        return slots[spot];
     }
 
     /** Whether there's anything to work on on {@code zone}. */

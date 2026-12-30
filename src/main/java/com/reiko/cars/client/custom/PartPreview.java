@@ -178,7 +178,7 @@ public final class PartPreview {
 
     private static void mesh(Shape shape, int paint, @Nullable Upholstery cover, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float[] at = new float[3];
-        if (plated != null && plated.plating() != null) {
+        if (plated != null && plated.isBare()) {
             plate(shape, plated, pose, buffers, light, overlay);
         }
         for (Piece piece : shape.pieces) {

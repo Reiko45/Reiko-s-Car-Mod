@@ -200,7 +200,7 @@ public final class Detailing {
 
     /** How much of a shine {@code patch} has got for a coating to go on: matte paint isn't supposed to, and plating always has. */
     private static float ready(Care care, PaintFinish finish, int patch) {
-        return finish == PaintFinish.MATTE || finish.isMetal() ? 1.0F : care.gloss(patch);
+        return finish.isDull() || finish.isMetal() ? 1.0F : care.gloss(patch);
     }
 
     /** As far as a polisher gets with it: grit that hasn't been taken out goes round under the pad. */
@@ -224,13 +224,13 @@ public final class Detailing {
         }
         if (does == Does.POLISH) {
             float best = best(care, patch);
-            return finish == PaintFinish.MATTE ? no("matte") : finish.isMetal() ? no("plated")
+            return finish.isDull() ? no("matte") : finish.isMetal() ? no("plated")
                     : care.gloss(patch) < best - 0.01F ? null
                     : on == Product.CERAMIC && coat > 0.85F ? no("coated_already")
                     : on != null || care.film(patch) > 0.0F ? null // (it takes the old wax off)
                     : no(best < DONE ? "clay_first" : "polished");
         }
-        if (puts == Product.WAX && finish == PaintFinish.MATTE) {
+        if (puts == Product.WAX && finish.isDull()) {
             return no("matte_wax");
         }
         return care.film(patch) > 0.0F && care.filmOf(patch) != puts ? no("wipe_first")

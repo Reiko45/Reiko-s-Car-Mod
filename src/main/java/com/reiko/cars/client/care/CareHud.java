@@ -111,7 +111,7 @@ public final class CareHud {
         long now = car.level().getGameTime();
         HandTools.add(lines, font, widest, text("clay", percent(care.clay(patch))), care.clay(patch) >= Detailing.DONE ? HandTools.GOOD : GRAY);
         PaintFinish finish = Paint.finish(Detailing.paint(car, skin, patch));
-        if (finish != PaintFinish.MATTE && !finish.isMetal()) {
+        if (!finish.isDull() && !finish.isMetal()) {
             HandTools.add(lines, font, widest, text("gloss", percent(care.gloss(patch))), care.gloss(patch) >= Detailing.DONE ? HandTools.GOOD : GRAY);
         }
         Product film = care.filmOf(patch);
@@ -153,7 +153,7 @@ public final class CareHud {
             return FastColor.ARGB32.lerp(care.clay(patch), GRIT, CLEAN);
         }
         if (does == Does.POLISH) {
-            return finish == PaintFinish.MATTE ? BARE : FastColor.ARGB32.lerp(finish.isMetal() ? 1.0F : care.gloss(patch), DULL, SHINY);
+            return finish.isDull() ? BARE : FastColor.ARGB32.lerp(finish.isMetal() ? 1.0F : care.gloss(patch), DULL, SHINY);
         }
         Product film = care.filmOf(patch);
         if (film != null) {

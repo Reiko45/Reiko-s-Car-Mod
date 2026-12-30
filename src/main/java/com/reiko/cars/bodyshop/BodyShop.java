@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 public final class BodyShop {
     /** What a tool does to a spot. */
     public enum Does {
-        HAMMER, FILL, SAND, PAINT;
+        HAMMER, FILL, SAND, PAINT, PATCH;
 
         String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -166,16 +166,21 @@ public final class BodyShop {
         int wet = is.fill() > 0.0F && is.coat() == Coat.BARE ? damage.work().wetFor(player.level().getGameTime()) : 0;
         boolean good = is.coat() == Coat.PAINTED && is.finish().ordinal() >= Finish.GOOD.ordinal();
         float level = is.level();
-        no = is.isStraight() ? no("straight") : good ? no("done") : switch (does) {
+        boolean cloth = Cracks.at(car, spot) != null;
+        boolean cracked = cloth && is.metal() > 0.004F;
+        no = is.isStraight() ? no("straight") : good ? no("done") : cloth && does == Does.HAMMER || cracked && does == Does.FILL ? no("cracked") : switch (does) {
             case HAMMER -> is.coat() == Coat.PAINTED ? no("sand_first") : Math.abs(is.fill() > 0.0F ? level : is.metal()) <= 0.004F ? no("level") : null;
             case FILL -> is.coat() == Coat.PAINTED ? no("sand_first")
                     : is.metal() - is.fill() > TOO_DEEP ? no("too_deep")
                     : is.metal() < -0.004F ? no("metal_out")
                     : level >= PROUD ? no("plenty") : null;
-            case SAND -> wet > 0 ? no("wet", (wet + 19) / 20) : level < -TOO_LOW ? no("too_low") : null;
+            case SAND -> wet > 0 ? no("wet", (wet + 19) / 20) : level < -TOO_LOW ? no(cracked ? "cracked" : "too_low") : null;
             case PAINT -> wet > 0 ? no("wet", (wet + 19) / 20)
                     : is.coat() == Coat.PAINTED ? no("sand_first")
-                    : level < -TOO_LOW ? no("too_low") : null;
+                    : level < -TOO_LOW ? no(cracked ? "cracked" : "too_low") : null;
+            case PATCH -> !cloth ? no("metal")
+                    : is.coat() == Coat.PAINTED ? no("sand_first")
+                    : !cracked ? no("patched") : null;
         };
         return new Job(car, spot, does, no);
     }
@@ -252,7 +257,7 @@ public final class BodyShop {
             for (int i = PanelWork.first(PanelWork.zone(spot)); i < PanelWork.first(PanelWork.zone(spot)) + PanelWork.count(PanelWork.zone(spot)); i++) {
                 Spot beside = work.get(i);
                 boolean next = Math.abs(PanelWork.column(i) - PanelWork.column(spot)) + Math.abs(PanelWork.row(i) - PanelWork.row(spot)) == 1;
-                if (next && panels.has(i) && beside.coat() != Coat.PAINTED && beside.fill() == 0.0F && beside.metal() >= PanelWork.STRAIGHT && was.metal() > 0.0F) {
+                if (next && panels.has(i) && Cracks.at(car, i) == null && beside.coat() != Coat.PAINTED && beside.fill() == 0.0F && beside.metal() >= PanelWork.STRAIGHT && was.metal() > 0.0F) {
                     out = out.with(i, beside.with(Math.max(0.0F, beside.metal() - hard * SHARED), 0.0F, beside.smooth(), beside.coat()));
                 }
             }
@@ -282,6 +287,31 @@ public final class BodyShop {
         });
         if (held % 4 == 3) {
             wear(player, tin, 1);
+        }
+    }
+
+    /** How far a finished patch stands out, before it's been sanded down flush. */
+    private static final float PATCH = 0.03F;
+
+    /** A tick of laying cloth and resin over a crack, after {@code held} of them: it closes up, and once it has there's a patch on it to be sanded flush. */
+    static void patch(ServerPlayer player, Job job, ItemStack kit, int held) {
+        claim(job.car, player);
+        long sets = player.level().getGameTime() + CarsConfig.get(CarsConfig.FILLER_SECONDS) * 20L;
+        Spot was = spot(job.car, job.spot);
+        float metal = Math.max(0.0F, was.metal() - Math.min(0.014F, 0.005F + held * 0.0004F));
+        boolean closed = metal <= 0.004F;
+        change(job.car, PanelWork.zone(job.spot), work -> {
+            PanelWork out = work.with(job.spot, new Spot(closed ? 0.0F : metal, closed ? PATCH : 0.0F, 0.0F, Coat.BARE, 0));
+            return closed ? out.wetUntil(sets) : out;
+        });
+        if (held % 4 == 3) {
+            wear(player, kit, 1);
+        }
+        if (closed) {
+            Vec3 at = inWorld(job.car, Panels.of(job.car), job.spot);
+            job.car.level().playSound(null, at.x, at.y, at.z, ModSounds.FILLER_SPREAD.get(), SoundSource.PLAYERS, 0.7F, 0.8F);
+            say(player, Component.translatable("bodyshop.reikocars.patch_on"));
+            CarAdvancements.award(player, "patched_up");
         }
     }
 

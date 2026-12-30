@@ -196,6 +196,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CARE_CLOTH = register("care.cloth");
     public static final Supplier<SoundEvent> CARE_READY = register("care.ready");
 
+    // Cloth and resin: a roller over wet cloth, an autoclave under pressure and letting it go, a part coming out of its mold, its edges being cut; and one cracking.
+    public static final Supplier<SoundEvent> RESIN_ROLL = register("composite.roll");
+    public static final Supplier<SoundEvent> AUTOCLAVE_HUM = register("composite.autoclave");
+    public static final Supplier<SoundEvent> AUTOCLAVE_VENT = register("composite.vent");
+    public static final Supplier<SoundEvent> PANEL_RELEASE = register("composite.release");
+    public static final Supplier<SoundEvent> TRIM_CUT = register("composite.trim");
+    public static final Supplier<SoundEvent> PANEL_CRACK = register("composite.crack");
+
     // Windows and lights: a hole cut, a pane slid in, pressed home, taken hold of and taken out; and what the two benches do while somebody's at them.
     public static final Supplier<SoundEvent> GLASS_CUT = register("glass.cut");
     public static final Supplier<SoundEvent> GLASS_SLIDE = register("glass.slide");

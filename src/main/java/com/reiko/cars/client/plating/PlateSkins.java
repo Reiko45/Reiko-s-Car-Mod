@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-/** The textures of plated parts that are drawn by themselves, off a car: a few of them are kept. */
+/** The textures of plated parts, and of ones whose weave can be seen, that are drawn by themselves, off a car: a few of them are kept. */
 public final class PlateSkins {
     private static final int KEPT = 32;
     private static final Map<PlateArt.Art, Skin> SKINS = new LinkedHashMap<>(32, 0.75F, true);
@@ -33,10 +33,10 @@ public final class PlateSkins {
     private PlateSkins() {
     }
 
-    /** What {@code fitted} is drawn with, as {@code mesh} has it; null if it isn't plated. */
+    /** What {@code fitted} is drawn with, as {@code mesh} has it; null if it's painted. */
     @Nullable
     public static Skin of(PartMesh mesh, @Nullable Fitted fitted, boolean mirrored) {
-        if (fitted == null || fitted.plating() == null) {
+        if (fitted == null || !fitted.isBare()) {
             return null;
         }
         PlateArt.Art art = CustomLook.plated(mesh, fitted, mirrored);

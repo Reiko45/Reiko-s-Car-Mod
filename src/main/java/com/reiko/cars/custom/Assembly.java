@@ -1065,7 +1065,8 @@ public final class Assembly {
                 say(player, Component.translatable("custom.reikocars.paint_flakes"));
                 return false;
             }
-            after = before.with(slot, fitted.withColor(over.applyAsInt(fitted.color())));
+            // (Dyed, a weave's painted over, in plain paint: it had none to give another color.)
+            after = before.with(slot, fitted.withColor(sprayed == null && fitted.isWoven() ? rgb : over.applyAsInt(fitted.color())));
         }
         boolean frame = slot == null && car.rust(null) == Rust.CLEAN;
         int base = over.applyAsInt(car.baseColor());

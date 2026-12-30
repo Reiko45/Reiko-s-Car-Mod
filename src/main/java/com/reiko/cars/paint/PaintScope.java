@@ -89,7 +89,7 @@ public record PaintScope(int code) {
 
     /**
      * Every part of {@code car} it paints, from its nose to its tail, whatever color they are now: those that take paint, and aren't too
-     * rusty to hold it. For a car from the factory, one spot that stands for all of it.
+     * rusty to hold it; and a weave that's to be seen only if it's asked for by itself. For a car from the factory, one spot that stands for all of it.
      */
     public List<Spot> spots(CarEntity car) {
         if (!(car instanceof CustomCar custom)) {
@@ -99,7 +99,7 @@ public record PaintScope(int code) {
         Layout layout = custom.layout();
         for (PartSlot slot : custom.build().slots()) {
             Fitted fitted = custom.build().get(slot);
-            if (has(slot, layout.frame.bike) && fitted.rust() == Rust.CLEAN && Assembly.takesPaint(layout, slot)) {
+            if (has(slot, layout.frame.bike) && fitted.rust() == Rust.CLEAN && !(fitted.isWoven() && slot() == null) && Assembly.takesPaint(layout, slot)) {
                 spots.add(new Spot(slot, along(custom, slot, fitted.part())));
             }
         }

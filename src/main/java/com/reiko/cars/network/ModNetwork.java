@@ -83,6 +83,7 @@ public final class ModNetwork {
         registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
         registrar.playToServer(FrameWorkPayload.TYPE, FrameWorkPayload.STREAM_CODEC, ModNetwork::handleFrameWork);
         registrar.playToServer(PlatingPayload.TYPE, PlatingPayload.STREAM_CODEC, ModNetwork::handlePlating);
+        registrar.playToServer(CompositePayload.TYPE, CompositePayload.STREAM_CODEC, ModNetwork::handleComposite);
         registrar.playToServer(GlassMakingPayload.TYPE, GlassMakingPayload.STREAM_CODEC, ModNetwork::handleGlassMaking);
         registrar.playToServer(WheelMakingPayload.TYPE, WheelMakingPayload.STREAM_CODEC, ModNetwork::handleWheelMaking);
         registrar.playToServer(SewPayload.TYPE, SewPayload.STREAM_CODEC, ModNetwork::handleSewing);
@@ -1011,6 +1012,12 @@ public final class ModNetwork {
 
     private static void handlePlating(PlatingPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.plating.PlatingMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleComposite(CompositePayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.composite.CompositeMenu menu) {
             menu.act(player, payload);
         }
     }
