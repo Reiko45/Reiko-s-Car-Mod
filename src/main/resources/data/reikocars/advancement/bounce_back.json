@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:carbon_footprint",
+  "display": {
+    "icon": {
+      "id": "minecraft:slime_ball"
+    },
+    "title": {
+      "translate": "advancements.reikocars.bounce_back.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.bounce_back.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sprang_back": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "sprang_back"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sprang_back"
+    ]
+  ]
+}

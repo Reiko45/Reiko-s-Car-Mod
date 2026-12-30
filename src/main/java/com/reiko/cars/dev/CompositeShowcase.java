@@ -72,7 +72,7 @@ final class CompositeShowcase {
             for (ItemStack thing : things) {
                 player.getInventory().add(thing.copy());
             }
-            for (var item : List.of(ModItems.CARBON_CLOTH.get(), ModItems.FIBERGLASS_CLOTH.get(), ModItems.ARAMID_CLOTH.get(), ModItems.EPOXY_RESIN.get(), ModItems.HONEYCOMB_CORE.get(), Items.RED_DYE, Items.BLUE_DYE)) {
+            for (var item : List.of(ModItems.CARBON_CLOTH.get(), ModItems.FIBERGLASS_CLOTH.get(), ModItems.ARAMID_CLOTH.get(), ModItems.EPOXY_RESIN.get(), ModItems.HONEYCOMB_CORE.get(), Items.HONEYCOMB, Items.RED_DYE, Items.BLUE_DYE)) {
                 player.getInventory().add(new ItemStack(item, 40));
             }
         }));
@@ -304,6 +304,45 @@ final class CompositeShowcase {
         return t + 58;
     }
 
+    /** The three there are in the creative menu. */
+    private static int hero(int t) {
+        List<Examples.Wild> all = Examples.light();
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                player.setGameMode(GameType.CREATIVE);
+                for (int i = 0; i < all.size(); i++) {
+                    custom(player.serverLevel(), all.get(i).type(), all.get(i).build(), 30.0 + i * 12.0, -30.0, 0.0F).setColor(all.get(i).color());
+                }
+            });
+        });
+        for (int i = 0; i < all.size(); i++) {
+            double x = 30.0 + i * 12.0;
+            int now = t + 6 + i * 36;
+            Examples.Wild one = all.get(i);
+            float wide = one.type().width;
+            float half = one.type().length * 0.5F;
+            at(now, mc -> aim(mc, x, -59.35, -30.0, wide / 2.0 + 0.8, 0.85, half + 0.7));
+            at(now + 11, mc -> shot(mc, "composite_hero_" + one.id()));
+            at(now + 12, mc -> aim(mc, x, -59.3, -30.0, wide / 2.0 + 1.3, 0.7, 0.5));
+            at(now + 22, mc -> shot(mc, "composite_hero_" + one.id() + "_side"));
+            at(now + 23, mc -> aim(mc, x, -59.3, -30.0, -wide / 2.0 - 0.8, 1.0, -half - 0.6));
+            at(now + 34, mc -> shot(mc, "composite_hero_" + one.id() + "_back"));
+        }
+        return t + 8 + all.size() * 36;
+    }
+
+    /** The pages of the Car Manual about it. */
+    private static int guide(int t) {
+        for (int page = 0; page < 16; page += 2) {
+            int from = page;
+            at(t, mc -> com.reiko.cars.guide.Guide.open("custom/composites", from));
+            at(t + 8, mc -> shot(mc, "composite_guide_" + (char) ('a' + from / 2)));
+            t += 10;
+        }
+        return t;
+    }
+
     static void script(List<String> only) {
         at(20, mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -324,6 +363,8 @@ final class CompositeShowcase {
                 case "trim" -> trim(t);
                 case "weaves" -> weaves(t);
                 case "cracks" -> cracks(t);
+                case "hero" -> hero(t);
+                case "guide" -> guide(t);
                 default -> cars(t);
             };
         }

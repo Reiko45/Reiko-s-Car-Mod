@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:breaking_the_mold",
+  "display": {
+    "icon": {
+      "id": "reikocars:carbon_cloth"
+    },
+    "title": {
+      "translate": "advancements.reikocars.carbon_footprint.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.carbon_footprint.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "carbon_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "carbon_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "carbon_part"
+    ]
+  ]
+}

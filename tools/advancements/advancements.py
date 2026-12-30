@@ -238,6 +238,15 @@ ADVANCEMENTS = [
     ('triple_chrome', 'heavy_metal', 'minecraft:quartz', 'Triple Chrome', 'Chrome a part so well that it scores 90 or more', 'show_chrome', 0, 'goal', 50),
     ('gilding_the_lily', 'heavy_metal', 'minecraft:gold_ingot', 'Gilding the Lily', 'Plate a part, or only its edges, in gold', 'gold_trim', 0, 'goal', 0),
     ('written_in_steel', 'elbow_grease', 'reikocars:engravers_bench', 'Written in Steel', 'Engrave a part at an Engraver\'s Bench', 'engraved_part', 0, 'task', 0),
+
+    # Carbon fiber and fiberglass
+    ('breaking_the_mold', 'some_assembly', 'reikocars:layup_table', 'Breaking the Mold', 'Make a mold of a body part at a Layup Table', 'panel_mold', 0, 'task', 0),
+    ('glass_half_full', 'breaking_the_mold', 'reikocars:fiberglass_cloth', 'Glass Half Full', 'Make a body part out of fiberglass', 'fiberglass_part', 0, 'task', 0),
+    ('carbon_footprint', 'breaking_the_mold', 'reikocars:carbon_cloth', 'Carbon Footprint', 'Make a body part out of carbon fiber, or anything else but plain glass', 'carbon_part', 0, 'task', 0),
+    ('pressure_cooker', 'carbon_footprint', 'reikocars:autoclave', 'Pressure Cooker', 'Bake a part in an Autoclave so well that it scores 90 or more', 'autoclave', 0, 'goal', 0),
+    ('dream_weaver', 'pressure_cooker', 'reikocars:aramid_cloth', 'Dream Weaver', 'Make a carbon fiber or fiberglass part of 95% or better', 'flawless_weave', 0, 'challenge', 100),
+    ('bounce_back', 'carbon_footprint', 'minecraft:slime_ball', 'Bounce Back', 'Hit something, and have your light body parts spring back', 'sprang_back', 0, 'task', 0),
+    ('patch_things_up', 'breaking_the_mold', 'reikocars:patch_kit', 'Patch Things Up', 'Patch a cracked panel', 'patched_up', 0, 'task', 0),
     ('smooth_operator', 'squeaky_clean', 'reikocars:clay_bar', 'Smooth Operator', 'Take the grit out of the paint of a whole car with a Clay Bar', 'clayed_car', 0, 'task', 0),
     ('see_yourself_in_it', 'smooth_operator', 'reikocars:car_polisher', 'See Yourself in It', 'Polish a whole car to a mirror', 'polished_car', 0, 'goal', 0),
     ('wax_on_wax_off', 'smooth_operator', 'reikocars:car_wax', 'Wax On, Wax Off', 'Wax a whole car and wipe it off again', 'waxed_car', 0, 'task', 0),

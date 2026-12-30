@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:layup_table"
+    },
+    "title": {
+      "translate": "advancements.reikocars.breaking_the_mold.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.breaking_the_mold.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "panel_mold": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "panel_mold"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "panel_mold"
+    ]
+  ]
+}

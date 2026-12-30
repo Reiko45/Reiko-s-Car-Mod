@@ -822,6 +822,32 @@ entry('custom', 'sheet_metal', 'Shaping Panels', 'reikocars:sheet_metal_bench', 
          + ' allows: it\'s the same practice.$(br2)Panels come off bare. Paint them on the car, like any other, or don\'t.'),
 ], sort=2)
 
+entry('custom', 'composites', 'Carbon Fiber', 'reikocars:carbon_cloth', [
+    text(f'Nearly any painted body part can be made again in $(l)carbon fiber$() or $(l)fiberglass$(), by hand: the same shape, at a quarter of the weight. It never rusts. You need a {I("layup_table")} and, for carbon, '
+         f'an {I("autoclave")}.$(br2)What you work on stays in your inventory.'),
+    craft('layup_table', 'autoclave'),
+    craft('fiberglass_cloth', 'epoxy_resin'),
+    text('$(l)1. The mold:$() bring a body part to the table, with Fiberglass Cloth, Epoxy Resin and a honeycomb, and roll the resin in. You keep the part. A mold is good for up to 20 more, and every mark in it shows on '
+         'all of them.$(br2)A hood you\'ve $(l)' + L('custom/sheet_metal', 'shaped yourself') + '$() makes a mold of just that hood.'),
+    image('layup_pick', 'Any cloth, any weave, any finish.'),
+    text('$(l)2. Laying it up:$() pick the mold, then the cloth, the weave, the layers and the finish. The bars show how light and how strong it\'ll be.$(li)$(l)Fiberglass:$() cheap and easy$(li)$(l)Carbon:$() stiff and light'
+         '$(li)$(l)Aramid:$() hardest to break$(li)$(l)Hybrid:$() carbon and dyed aramid$(br2)A honeycomb $(l)core$() makes it much stiffer.'),
+    craft('carbon_cloth', 'aramid_cloth'),
+    craft('honeycomb_core', 'patch_kit'),
+    image('layup_rolling', 'White is dry. Bubbles are air.'),
+    text(f'Hold {ATTACK} and roll $(l)from the middle out$(), to chase the air over the edge. When the roller\'s dry, $(l)dip it$() in the tray. Too much resin only makes it heavy.$(br2)Three layers go down at a time. The resin '
+         'won\'t stay runny for ever, so don\'t dawdle.'),
+    text(f'$(l)3. Baking:$() take it to the Autoclave while it\'s wet. Hold {ATTACK} for heat, and stay in the $(2)green$(). While the resin\'s thin, in the $(9)blue$(), put the $(l)pressure$() on.$(br2)Or leave it: '
+         'it hardens by itself in three minutes. Fiberglass hardly minds. Carbon comes out weaker.'),
+    image('autoclave', 'Now for the pressure.'),
+    text('$(l)4. Trimming:$() back at the table, follow the ring round the edge with the saw. Sign it if you like, and bolt it on.$(br2)$(l)Paint$() goes on it like on any part. The table can $(l)sand it off$() again, down to '
+         'the weave, for nothing.'),
+    image('carbon_car', 'Twill, wherever it isn\'t painted.'),
+    text(f'$(l)Crashes:$() it doesn\'t dent. A small knock $(l)springs back$(); a hard one $(4)cracks$() it, and a hammer won\'t help. Hold a {I("patch_kit")} on the crack till it\'s closed. Then let it set, sand it flat and '
+         'touch it up, as with ' + L('care/bodywork', 'filler') + '.'),
+    image('cracked_panel', 'That one didn\'t spring back.'),
+], sort=2)
+
 entry('custom', 'rims', 'Rims of Your Own', 'reikocars:wheel_foundry', [
     text(f'At a {I("wheel_foundry")} you draw up a rim, and then you cast it. There are 9 kinds of $(l)spokes$(), from stars to moon discs, and you pick how many, '
          'how thick, how deep they sit and how they curve, the lip, the cap, the metal and the finish.$(br2)Drag the wheel to turn it, and see it '

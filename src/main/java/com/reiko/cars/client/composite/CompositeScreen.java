@@ -677,7 +677,7 @@ public final class CompositeScreen extends ShopScreenBase<CompositeMenu> {
             graphics.fill(x, y, x + LEFT_WIDTH, y + LINE - 1, mine ? 0xFF202020 : 0xFF6A7078);
             graphics.fill(x + 1, y + 1, x + LEFT_WIDTH - 1, y + LINE - 2, mine ? 0xFFF4E3A1 : each.ordinal() == hovered ? 0xFFE4E8EE : 0xFFB4B9C0);
             graphics.blit(ClothTexture.piece(plan().withCloth(each, weave == Weave.CHOPPED ? Weave.TWILL : weave, turned)), x + 2, y + 2, 22, LINE - 5, 0.0F, 0.0F, 33, 18, ClothTexture.SIZE, ClothTexture.SIZE);
-            graphics.drawString(font, fit(each.displayName(), LEFT_WIDTH - 30), x + 28, y + 4, 0xFF202020, false);
+            graphics.drawString(font, fit(font.width(each.displayName()) > LEFT_WIDTH - 30 ? each.shortName() : each.displayName(), LEFT_WIDTH - 30), x + 28, y + 4, 0xFF202020, false);
         }
         graphics.drawString(font, fit(weaveName(weave), LEFT_WIDTH), x, topPos + WEAVES_Y - 11, LABEL_COLOR, false);
         int over = weaveAt(mouseX, mouseY);

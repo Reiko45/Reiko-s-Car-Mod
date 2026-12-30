@@ -18,6 +18,8 @@ import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.interior.Fabric;
 import com.reiko.cars.interior.Stitch;
 import com.reiko.cars.interior.Upholstery;
+import com.reiko.cars.composite.Composite;
+import com.reiko.cars.composite.Samples;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -68,6 +70,7 @@ public final class Examples {
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
+    private static final List<Wild> LIGHT = new ArrayList<>();
 
     private static final java.util.Set<PartSlot> NOSE = java.util.EnumSet.of(PartSlot.FRONT_END, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FRONT_BUMPER);
     private static final java.util.Set<PartSlot> CABIN = java.util.EnumSet.of(PartSlot.WINDSHIELD, PartSlot.ROOF, PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.SEATS, PartSlot.DASHBOARD, PartSlot.STEERING_WHEEL, PartSlot.MIRRORS, PartSlot.FENDERS);
@@ -419,6 +422,19 @@ public final class Examples {
                         + "door_plain windshield_visor roof_hard cage_bar rear_bed taillights_block bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_all_terrain seat_rally "
                         + "wheel_sport dash_digital roofext_lightbar",
                 "suspension_four_link", wheels(-5, 2, 4), wheels(0, 0, 0), 3, 4, 1, 1, 0, 0);
+        light("carbon_copy", CarType.SPORT_FRAME, 0xECE8DC, "engine_v8 intake_cold_air pump_high_flow radiator_race exhaust_titanium transmission_sequential diff_limited suspension_coilover "
+                        + "brake_ceramic front_shark grille_closed lights_slant bumper_front_split hood_scoop fenders_wide door_sculpted windshield_tinted roof_hard rear_fastback "
+                        + "taillights_smoked bumper_rear_split skirts_sport spoiler_whale mirror_race rim_mesh#1B1C1F tire_sport seat_race wheel_sport dash_race shifter_gated "
+                        + "trim=suede/plain/1D1F24/1D1F24/ECE8DC",
+                Composite.CARBON, PartKind.FRONT, PartKind.FENDERS, PartKind.REAR);
+        light("gold_standard", CarType.PICKUP_FRAME, 0x23262B, "engine_big_v8 intake_cold_air pump_high_flow radiator_large exhaust_dual transmission_heavy drive_four suspension_heavy "
+                        + "brake_sport front_boxy grille_punched lights_rally bumper_front_tube hood_louvered fenders_flared door_plain windshield_visor roof_hard cage_bar rear_bed "
+                        + "taillights_block bumper_rear_tube skirts_boards mirror_door rim_beadlock#C9A24B tire_all_terrain seat_rally wheel_sport dash_digital",
+                Samples.ARAMID, PartKind.FRONT, PartKind.REAR, PartKind.DOOR);
+        light("featherweight_racer", CarType.SUPERBIKE_FRAME, 0x1D2B5E, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport tank_sport saddle_sport "
+                        + "tail_cowl brakelight_led engine_inline_four gearbox_race intake_ram_air ignition_mapped pipes_race chain_gold sprocket_short rim_bike_race tire_bike_sport "
+                        + "brake_bike_radial pegs_rearset battery_bike_lithium pump_bike fairing_race radiator_bike_large mirror_bike_sport",
+                Samples.HYBRID.withCoat(net.minecraft.world.item.DyeColor.BLUE, false));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -558,6 +574,26 @@ public final class Examples {
 
     private static void assisted(String id, CarType type, int color, String parts, List<Circuit> circuits) {
         ASSISTED.add(new Wild(id, type, color, build(type, color, parts), circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of())));
+    }
+
+    /** One whose panels are all made of {@code composite}: with the weave showing, but for those that are {@code painted}. */
+    private static void light(String id, CarType type, int color, String parts, Composite composite, PartKind... painted) {
+        Build build = build(type, color, parts);
+        for (PartSlot slot : build.slots()) {
+            Fitted steel = build.get(slot);
+            Fitted made = steel.withComposite(composite);
+            build = made.composite() == null ? build : build.with(slot, List.of(painted).contains(steel.part().kind()) ? made.withColor(steel.color()) : made);
+        }
+        LIGHT.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** With bodies of carbon fiber and the like: a sports car, a pickup and a motorcycle. */
+    public static List<Wild> light() {
+        return List.copyOf(LIGHT);
+    }
+
+    public static Wild light(String id) {
+        return LIGHT.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars that do some of the driving themselves. */

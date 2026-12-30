@@ -189,21 +189,23 @@ final class RollingView extends WorkView {
         graphics.flush();
     }
 
-    private static final float[][] ROUND = new float[9][2];
+    private static final int CORNERS = 32;
+    private static final float[][] ROUND = new float[CORNERS + 1][2];
 
     static {
-        for (int i = 0; i < 9; i++) {
-            ROUND[i][0] = Mth.cos(i * Mth.TWO_PI / 8.0F);
-            ROUND[i][1] = Mth.sin(i * Mth.TWO_PI / 8.0F);
+        for (int i = 0; i <= CORNERS; i++) {
+            ROUND[i][0] = Mth.cos(i * Mth.TWO_PI / CORNERS);
+            ROUND[i][1] = Mth.sin(i * Mth.TWO_PI / CORNERS);
         }
     }
 
     /** A round spot, that color in its middle and that at its edge. */
     static void spot(VertexConsumer consumer, Matrix4f pose, float x, float y, float size, int middle, int edge) {
-        for (int i = 0; i < 8; i += 2) {
+        int step = size < 9.0F ? 4 : 1;
+        for (int i = 0; i < CORNERS; i += step * 2) {
             consumer.addVertex(pose, x, y, 0.0F).setColor(middle);
-            consumer.addVertex(pose, x + ROUND[i + 2][0] * size, y + ROUND[i + 2][1] * size, 0.0F).setColor(edge);
-            consumer.addVertex(pose, x + ROUND[i + 1][0] * size, y + ROUND[i + 1][1] * size, 0.0F).setColor(edge);
+            consumer.addVertex(pose, x + ROUND[i + step * 2][0] * size, y + ROUND[i + step * 2][1] * size, 0.0F).setColor(edge);
+            consumer.addVertex(pose, x + ROUND[i + step][0] * size, y + ROUND[i + step][1] * size, 0.0F).setColor(edge);
             consumer.addVertex(pose, x + ROUND[i][0] * size, y + ROUND[i][1] * size, 0.0F).setColor(edge);
         }
     }

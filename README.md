@@ -28,7 +28,8 @@ and seats from over 1,000 parts made at a **Parts Bench**, do up every bolt, and
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
-**hoods and fenders** of your own out of flat sheets. **Shift** a manual gearbox yourself, clutch and all, and
+**hoods and fenders** of your own out of flat sheets. Or make a mold of any body part, and lay it up in **carbon fiber** or
+**fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
 your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
 **camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to.
@@ -1761,6 +1762,47 @@ picture beside it as you work: one of your own standing near, or any frame you l
 - **Bare metal** is how it comes off the bench. Paint it on the car like any other panel, or don't. A blueprint shows
   the shape, but whoever builds from it works their own metal.
 
+### Carbon fiber and fiberglass
+
+Nearly any painted body part can be made again out of cloth and resin, by hand: hoods, fenders, doors, bumpers, noses, tails, roofs, skirts, spoilers, mirrors and sleeper cabs of custom cars,
+and the tanks, fairings, mudguards and hoods of motorcycles, off-road toys and tractors. That's over 170 parts. It comes out exactly the same shape, at a quarter of the weight or so, and it never
+rusts. Chrome, glass, wood, leather and anything that lights up can't be. Two machines do it, and what you work on stays in your inventory.
+
+1. **Make a mold** at a **Layup Table**. Bring the part, some Fiberglass Cloth, Epoxy Resin and a honeycomb, and roll the resin in. You keep the part. A mold is good for up to 20 more, and the
+   better it's made, the longer it lasts and the better everything out of it looks. A hood you shaped at [the Sheet Metal Bench](#the-sheet-metal-bench) gives a mold of just that hood.
+2. **Lay it up.** Pick the mold, the cloth that shows and how it's woven, what's behind it, how many layers (2 to 8), a honeycomb core or none, and the finish. The picture turns, and bars show
+   the weight and the strength against steel. Then hold the mouse and roll: **from the middle out**, to chase the air over the edge. Dip the roller in the tray when it runs dry. Dry cloth is
+   white, air shows as bubbles, and too much resin makes it heavy. It goes three layers at a time, and the resin doesn't stay runny forever.
+3. **Bake it** in an **Autoclave** while it's wet. Hold the mouse or space for heat, and keep the line in the green band: up, wait, up again, and down. While the resin's thin, put the **pressure**
+   on (**Enter**). Or don't bake it: left alone it hardens in three minutes. Fiberglass hardly minds that. Carbon fiber comes out about an eighth weaker, and never flawless.
+4. **Trim it** back at the table: it pops out of the mold, and you follow the ring round its edge with the saw. Sign it if you like. Then bolt it on.
+
+| Cloth | What it's like |
+| --- | --- |
+| Fiberglass | Cheap, and easy to get right. It weighs about twice what carbon does, layer for layer |
+| Carbon Fiber | Stiff and light, and best out of an Autoclave |
+| Aramid | Golden, the lightest, and the hardest to break |
+| Carbon Hybrid | Carbon one way, aramid the other, dyed any color. It takes a sheet of each |
+
+| Weave | What it's like |
+| --- | --- |
+| Plain Weave | Small checks. Hardly any air gets caught under it |
+| Twill Weave | The slanting lines of a race car's hood |
+| Spread Tow | Big flat squares, lighter and stronger, but a lot of air gets caught under it |
+| Honeycomb Weave | Three ways at once, like stacked cubes |
+| Chopped Fiber | Pressed every which way: **forged carbon**, like marble, or chopped mat in fiberglass. The easiest to lay, and the weakest |
+
+- **Straight or slanted:** the threads run along the car, or slantwise.
+- **The finish** goes in the mold first, so the part comes out with it on: clear gloss or satin over the weave, clear with a dye in it, or paint.
+- **What it does:** four layers of carbon weigh 22% of steel and are 91% as strong. Three of fiberglass weigh 30% and are half as strong. A honeycomb core adds a lot of strength for next to no
+  weight. Hinges, brackets and glass stay as they are, so a door saves less than a hood. A lighter car speeds up, stops and turns better.
+- **How good it is,** out of 100, goes by the rolling, the baking, the trimming and the mold. Poor work is heavier, weaker, worth less, and you can see the pinholes. It's the same practice as
+  [the machine shop](#the-machine-shop)'s.
+- **Paint** goes on it like on any other part. The table sands it off again, down to the weave, for nothing.
+- **Three finished ones** are in the creative menu: a sports car in carbon twill, a pickup in golden aramid, and a race bike in blue hybrid. So are a few molds and loose parts.
+- **In a crash** it doesn't dent. A knock it's strong enough for just **springs back**. A harder one **cracks** it, and a hammer's no good for that. Hold a **Patch Kit** on the
+  crack till it's closed, let it set, sand it flush, and finish it with **Touch-Up Paint**, like [any other bodywork](#bodywork-by-hand).
+
 ### Rims and tires of your own
 
 Four machines make wheels nobody else has: a rim you've drawn and cast, with a tire you've drawn and cured on it.
@@ -2828,7 +2870,7 @@ at one, and there's a cut through the panel beside the crosshair, with a line wh
 Each spot comes out **Rough**, **Fair**, **Good** or **Flawless** by how flat and how smooth it was when it was painted, and a side is as good as its
 worst one. A Good side is as good as new. Anything less leaves ripples you can see, and takes something off the car's body. The body mends in step
 with the dents, all the way to 100% once there are none left. A crushed roof takes Body Panels first, and glass and lamps go to the Repair Bench as
-before. On someone else's car, each side pays the Mechanic job for one to three parts, by how good it is.
+before. **Carbon fiber and fiberglass** crack instead of denting, and take a [Patch Kit](#carbon-fiber-and-fiberglass) in place of the hammer and the filler. On someone else's car, each side pays the Mechanic job for one to three parts, by how good it is.
 
 ## Dirt and car washes
 
@@ -3388,7 +3430,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 234 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 241 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3546,6 +3588,13 @@ before it (or the one before that) is done.
 | Triple Chrome (goal) | Chrome a part so well that it scores 90 or more; 50 experience | Heavy Metal |
 | Gilding the Lily (goal) | Plate a part, or only its edges, in gold | Heavy Metal |
 | Written in Steel | Engrave a part at an Engraver's Bench | Elbow Grease |
+| Breaking the Mold | Make a mold of a body part at a Layup Table | Some Assembly Required |
+| Glass Half Full | Make a body part out of fiberglass | Breaking the Mold |
+| Carbon Footprint | Make a body part out of carbon fiber, or anything else but plain glass | Breaking the Mold |
+| Pressure Cooker (goal) | Bake a part in an Autoclave so well that it scores 90 or more | Carbon Footprint |
+| Dream Weaver (challenge) | Make a carbon fiber or fiberglass part of 95% or better; 100 experience | Pressure Cooker |
+| Bounce Back | Hit something, and have your light body parts spring back | Carbon Footprint |
+| Patch Things Up | Patch a cracked panel | Breaking the Mold |
 | Bright Idea | Make a pair of headlights of your own at a Lamp Bench | Some Assembly Required |
 | The Last Thing They See | Make a pair of taillights of your own | Bright Idea |
 | Showtime (goal) | Make lights that come on in an order you painted yourself | Bright Idea |
@@ -3679,6 +3728,14 @@ optional `min`, so a datapack can add its own.
 | Plating Tank | copper ingot, lightning rod, copper ingot on top, cauldron, redstone, cauldron across the middle, iron ingots along the bottom |
 | Engraver's Bench | glass pane and amethyst shard on top, planks, iron ingot, planks across the middle, planks for legs |
 | Polishing Compound ×6 | clay ball, sand, honeycomb |
+| Layup Table | string, wool, string on top, iron ingot, green dye, iron ingot across the middle, iron ingots for legs |
+| Autoclave | copper ingot, piston, copper ingot on top, iron block, blast furnace, iron block across the middle, iron ingots for legs |
+| Fiberglass Cloth ×8 | 5 string and 4 glass panes, in turns |
+| Carbon Fiber Cloth ×6 | coal or charcoal in the corners, string at the sides, blaze powder in the middle |
+| Aramid Cloth ×6 | 6 string down the sides, yellow dye above and below a slimeball |
+| Epoxy Resin ×8 | slimeball, honey bottle, glowstone dust |
+| Honeycomb Core ×6 | 4 honeycombs and 5 paper, in turns |
+| Patch Kit | Fiberglass Cloth, Epoxy Resin, paper, stick |
 | Clay Bar | 2 clay balls, slimeball, light blue dye |
 | Car Polisher | redstone and iron ingot on top, orange dye, iron gear, iron ingot across the middle, 2 wool along the bottom |
 | Car Wax | 3 honeycombs, sugar, iron nugget |
@@ -4033,6 +4090,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `carWash.defaultBayPrice` | `5.0` | What a new Wash Bay charges for its time (its owner can change it) |
 | `carWash.baySeconds` | `60` | How many seconds of spraying a Wash Bay's price buys |
 | `carWash.lanceReach` | `8.0` | How far from its Wash Bay a pressure washer reaches |
+| `composites.cureSeconds` | `180` | How long carbon fiber and fiberglass take to harden in their mold by themselves (an Autoclave does it at once, and better) |
+| `composites.springsBack` | `true` | Whether carbon fiber and fiberglass parts spring back or crack in a crash. If not, they dent like metal |
 | `detailing.detailing` | `true` | Whether cars' paint can be looked after by hand, with a clay bar, a polisher, wax and ceramic coating |
 | `detailing.waxSeconds` | `12` | How long wax takes to dry before it can be wiped off (ceramic coating takes two thirds of that, and has to be off within 40 seconds after) |
 | `detailing.waxDays` | `14.0` | How many Minecraft days wax lasts, bit by bit, outside a garage (0 and it never wears off) |
@@ -4205,6 +4264,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
 ./gradlew runClient -Pshowcase=plating    # plated, engraved and gold-trimmed cars, the three machines, and a part being buffed, plated and engraved (or plating:cars,shop,buff,tank,engrave)
+./gradlew runClient -Pshowcase=composites # carbon fiber and fiberglass: the two machines, a part molded, laid up, baked and trimmed, every weave, cracks and patches, and cars made of it (or composites:shop,mold,layup,bake,trim,weaves,cracks,cars)
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
@@ -4414,6 +4474,7 @@ src/main/java/com/reiko/cars/
 ├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
+├── composite/            body parts of cloth and resin: what one's made of (Composite, Fiber, Weave), which can be (Moldable), the mold and what's lying in it (Mold), the two machines (CompositeShop, CompositeMenu), and what's done by hand (HandJob: Rolling on a Bed, Baking, Trimming)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
@@ -4487,6 +4548,7 @@ tools/wheels/             writes the wheel machines' names, texts, recipes and b
 tools/setup/              writes the Alignment Rack's, the Turn Plate's and the Tire Pyrometer's names, texts, recipes and block states, and draws the pyrometer (assets.py); the parts themselves are in tools/custom/setuplist.py
 tools/plating/            draws the patterns there are to engrave (patterns.py)
 tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)
+tools/composite/          writes the names, texts, recipes and block states of the Layup Table, the Autoclave, the cloths and the Patch Kit, and draws their icons (assets.py); their sounds are tools/sounds/composites.py, and the machines' models tools/models/compositeshop.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)
 tools/advancements/       writes the advancements and their names (advancements.py)

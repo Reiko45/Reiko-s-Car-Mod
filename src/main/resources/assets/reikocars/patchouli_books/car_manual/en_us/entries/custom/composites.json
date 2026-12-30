@@ -1,0 +1,96 @@
+{
+  "name": "Carbon Fiber",
+  "icon": "reikocars:carbon_cloth",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Nearly any painted body part can be made again in $(l)carbon fiber$() or $(l)fiberglass$(), by hand: the same shape, at a quarter of the weight. It never rusts. You need a $(item)Layup Table$() and, for carbon, an $(item)Autoclave$().$(br2)What you work on stays in your inventory."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:layup_table",
+      "recipe2": "reikocars:autoclave"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fiberglass_cloth",
+      "recipe2": "reikocars:epoxy_resin"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)1. The mold:$() bring a body part to the table, with Fiberglass Cloth, Epoxy Resin and a honeycomb, and roll the resin in. You keep the part. A mold is good for up to 20 more, and every mark in it shows on all of them.$(br2)A hood you've $(l)$(l:custom/sheet_metal)shaped yourself$(/l)$() makes a mold of just that hood."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/layup_pick.png"
+      ],
+      "border": true,
+      "text": "Any cloth, any weave, any finish."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)2. Laying it up:$() pick the mold, then the cloth, the weave, the layers and the finish. The bars show how light and how strong it'll be.$(li)$(l)Fiberglass:$() cheap and easy$(li)$(l)Carbon:$() stiff and light$(li)$(l)Aramid:$() hardest to break$(li)$(l)Hybrid:$() carbon and dyed aramid$(br2)A honeycomb $(l)core$() makes it much stiffer."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:carbon_cloth",
+      "recipe2": "reikocars:aramid_cloth"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:honeycomb_core",
+      "recipe2": "reikocars:patch_kit"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/layup_rolling.png"
+      ],
+      "border": true,
+      "text": "White is dry. Bubbles are air."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold $(k:key.attack) and roll $(l)from the middle out$(), to chase the air over the edge. When the roller's dry, $(l)dip it$() in the tray. Too much resin only makes it heavy.$(br2)Three layers go down at a time. The resin won't stay runny for ever, so don't dawdle."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)3. Baking:$() take it to the Autoclave while it's wet. Hold $(k:key.attack) for heat, and stay in the $(2)green$(). While the resin's thin, in the $(9)blue$(), put the $(l)pressure$() on.$(br2)Or leave it: it hardens by itself in three minutes. Fiberglass hardly minds. Carbon comes out weaker."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/autoclave.png"
+      ],
+      "border": true,
+      "text": "Now for the pressure."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)4. Trimming:$() back at the table, follow the ring round the edge with the saw. Sign it if you like, and bolt it on.$(br2)$(l)Paint$() goes on it like on any part. The table can $(l)sand it off$() again, down to the weave, for nothing."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/carbon_car.png"
+      ],
+      "border": true,
+      "text": "Twill, wherever it isn't painted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Crashes:$() it doesn't dent. A small knock $(l)springs back$(); a hard one $(4)cracks$() it, and a hammer won't help. Hold a $(item)Patch Kit$() on the crack till it's closed. Then let it set, sand it flat and touch it up, as with $(l:care/bodywork)filler$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cracked_panel.png"
+      ],
+      "border": true,
+      "text": "That one didn't spring back."
+    }
+  ]
+}

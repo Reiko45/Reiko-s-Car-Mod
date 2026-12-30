@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:pressure_cooker",
+  "display": {
+    "icon": {
+      "id": "reikocars:aramid_cloth"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dream_weaver.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dream_weaver.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "flawless_weave": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "flawless_weave"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flawless_weave"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

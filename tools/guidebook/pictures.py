@@ -260,6 +260,11 @@ CROPS = {
     'own_glass': ('glass_hero_wagon', 285, 70, 685, 450),
     'glass_bench': ('glass_glassbench_3etching', 64, 48, 436, 302),
     'cut_window': ('glass_hands_2cutting', 130, 20, 465, 355),
+    'layup_pick': ('composite_layup_pick', 88, 20, 764, 460),  # -Pshowcase=composites:layup,bake,cracks,hero -PwindowSize=854x480
+    'layup_rolling': ('composite_layup_rolling', 100, 52, 752, 400),
+    'autoclave': ('composite_bake_pressure', 100, 52, 752, 400),
+    'carbon_car': ('composite_hero_carbon_copy_side', 120, 100, 700, 420),
+    'cracked_panel': ('composite_crash_1', 290, 85, 630, 375),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:breaking_the_mold",
+  "display": {
+    "icon": {
+      "id": "reikocars:patch_kit"
+    },
+    "title": {
+      "translate": "advancements.reikocars.patch_things_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.patch_things_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "patched_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "patched_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "patched_up"
+    ]
+  ]
+}

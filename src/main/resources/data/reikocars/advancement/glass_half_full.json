@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:breaking_the_mold",
+  "display": {
+    "icon": {
+      "id": "reikocars:fiberglass_cloth"
+    },
+    "title": {
+      "translate": "advancements.reikocars.glass_half_full.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.glass_half_full.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fiberglass_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "fiberglass_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fiberglass_part"
+    ]
+  ]
+}

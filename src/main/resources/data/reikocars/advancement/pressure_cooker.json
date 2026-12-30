@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:carbon_footprint",
+  "display": {
+    "icon": {
+      "id": "reikocars:autoclave"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pressure_cooker.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pressure_cooker.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "autoclave": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "autoclave"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "autoclave"
+    ]
+  ]
+}

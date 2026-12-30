@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.84.0
+
+- **Carbon fiber and fiberglass body parts, made by hand.** Over 170 parts can be made again in cloth and resin: hoods, fenders, doors, bumpers, noses, roofs, spoilers, and the tanks and fairings of
+  motorcycles. They come out the same shape at **a quarter of the weight or so**, and never rust.
+  - **Make a mold** of a part at a **Layup Table**. You keep the part, and the mold is good for up to 20 more. A hood you shaped yourself at the Sheet Metal Bench can be molded, too.
+  - **Lay it up:** fiberglass, carbon, golden **aramid** or a **hybrid** in any color; plain, twill, spread tow, honeycomb cubes or **forged carbon**; 2 to 8 layers, with a honeycomb core if you like. Then roll the
+    resin in from the middle out, and chase the air out from under it.
+  - **Bake it** in an **Autoclave**: keep the heat in the green, and put the pressure on while the resin's thin. Or leave it to harden by itself, which is fine for fiberglass.
+  - **Trim it** round the edge with a saw, sign it, and bolt it on. The weave shows, in gloss, satin or a dyed clear coat, or you can paint it any color, and sand it back later.
+  - How well you do all of it decides how light, strong and valuable it is, and it shows.
+- **Light panels crash in their own way.** They don't dent: small knocks spring back out, and hard ones crack them. A **Patch Kit** mends a crack, and then it's sanded and touched up like any bodywork.
+- Three finished vehicles made of it in the creative menu: a sports car, a pickup and a race bike.
+- Seven advancements, from Breaking the Mold to Dream Weaver, and an entry in the Car Manual. New settings: `composites.cureSeconds` and `composites.springsBack`.
+
 ## 1.83.0
 
 - **Headlights and taillights of your own.** At a **Lamp Bench**, draw the lens: pick one of 17 outlines, drag its corners, and put up to three on each side. Behind it is a board of

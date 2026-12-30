@@ -10414,5 +10414,19 @@
   "jei.reikocars.about.panel_mold": "Made at a Layup Table, off any body part of a custom car, even one shaped by hand. Lay cloth in it there. Each mold is good for several parts.",
   "jei.reikocars.about.patch_kit": "Mends cracks in carbon fiber and fiberglass panels, which can't be hammered out. Hold right-click on the crack until it's closed, wait for it to harden, then sand it flat and paint it.",
   "gui.reikocars.composite.nothing.table": "Bring a body part of a custom car to make a mold of, or a mold",
-  "gui.reikocars.composite.about.table": "Molds, cloth and trimming: here's where light body parts are made."
+  "gui.reikocars.composite.about.table": "Molds, cloth and trimming: here's where light body parts are made.",
+  "advancements.reikocars.breaking_the_mold.title": "Breaking the Mold",
+  "advancements.reikocars.breaking_the_mold.description": "Make a mold of a body part at a Layup Table",
+  "advancements.reikocars.glass_half_full.title": "Glass Half Full",
+  "advancements.reikocars.glass_half_full.description": "Make a body part out of fiberglass",
+  "advancements.reikocars.carbon_footprint.title": "Carbon Footprint",
+  "advancements.reikocars.carbon_footprint.description": "Make a body part out of carbon fiber, or anything else but plain glass",
+  "advancements.reikocars.pressure_cooker.title": "Pressure Cooker",
+  "advancements.reikocars.pressure_cooker.description": "Bake a part in an Autoclave so well that it scores 90 or more",
+  "advancements.reikocars.dream_weaver.title": "Dream Weaver",
+  "advancements.reikocars.dream_weaver.description": "Make a carbon fiber or fiberglass part of 95% or better",
+  "advancements.reikocars.bounce_back.title": "Bounce Back",
+  "advancements.reikocars.bounce_back.description": "Hit something, and have your light body parts spring back",
+  "advancements.reikocars.patch_things_up.title": "Patch Things Up",
+  "advancements.reikocars.patch_things_up.description": "Patch a cracked panel"
 }

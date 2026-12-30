@@ -22,8 +22,9 @@ import org.jetbrains.annotations.Nullable;
  * be rolled out on. Both sides work it out alike, from the part's own model.
  */
 public final class Bed {
-    /** How many squares there are along the longer side of it. */
+    /** How many squares there are along the longer side of it, at most; and in all of it, or something square'd take for ever. */
     public static final int LONG = 24;
+    private static final float MOST = 270.0F;
     private static final int SHORT = 7;
     private static final Map<String, Bed> PLAIN = new ConcurrentHashMap<>();
 
@@ -158,8 +159,10 @@ public final class Bed {
         this.triangles = triangles;
         // (Nothing's so long and thin that there's no rolling it: that'd be laid over double.)
         this.aspect = Mth.clamp(real, 0.3F, 3.4F);
-        this.columns = aspect >= 1.0F ? LONG : Math.max(SHORT, Math.round(LONG * aspect));
-        this.rows = aspect >= 1.0F ? Math.max(SHORT, Math.round(LONG / aspect)) : LONG;
+        float ratio = Math.max(aspect, 1.0F / aspect);
+        float size = Math.min(LONG, Mth.sqrt(MOST * ratio));
+        this.columns = Math.max(SHORT, Math.round(aspect >= 1.0F ? size : size / ratio));
+        this.rows = Math.max(SHORT, Math.round(aspect >= 1.0F ? size / ratio : size));
         boolean[] any = new boolean[columns * rows];
         for (int i = 0; i < any.length; i++) {
             int in = 0;
