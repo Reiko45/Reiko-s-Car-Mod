@@ -160,6 +160,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DMV_OFFICE = ITEMS.registerSimpleBlockItem(ModBlocks.DMV_OFFICE);
     public static final DeferredItem<BlockItem> PARTS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARTS_BENCH);
     public static final DeferredItem<BlockItem> SEWING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.SEWING_MACHINE);
+    public static final DeferredItem<BlockItem> BUFFING_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.BUFFING_WHEEL);
+    public static final DeferredItem<BlockItem> PLATING_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.PLATING_TANK);
+    public static final DeferredItem<BlockItem> ENGRAVERS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.ENGRAVERS_BENCH);
+    /** What parts are buffed with, and cars polished. */
+    public static final DeferredItem<Item> POLISHING_COMPOUND = ITEMS.registerSimpleItem("polishing_compound");
     public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
     public static final DeferredItem<BlockItem> TIRE_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_PRESS);
     public static final DeferredItem<BlockItem> TIRE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_MACHINE);

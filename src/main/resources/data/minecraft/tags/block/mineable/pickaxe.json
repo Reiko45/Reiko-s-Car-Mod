@@ -56,6 +56,9 @@
     "reikocars:wheel_foundry",
     "reikocars:tire_press",
     "reikocars:tire_machine",
-    "reikocars:wheel_balancer"
+    "reikocars:wheel_balancer",
+    "reikocars:buffing_wheel",
+    "reikocars:plating_tank",
+    "reikocars:engravers_bench"
   ]
 }

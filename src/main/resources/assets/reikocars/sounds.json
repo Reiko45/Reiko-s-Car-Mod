@@ -1276,5 +1276,68 @@
       }
     ],
     "subtitle": "subtitles.reikocars.farm.bale_drop"
+  },
+  "plating.buff": {
+    "sounds": [
+      {
+        "name": "reikocars:buffing_wheel",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.plating.buff"
+  },
+  "plating.bath": {
+    "sounds": [
+      {
+        "name": "reikocars:plating_bath",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.plating.bath"
+  },
+  "plating.grave": {
+    "sounds": [
+      {
+        "name": "reikocars:graver_cuts",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.plating.grave"
+  },
+  "care.polisher": {
+    "sounds": [
+      {
+        "name": "reikocars:car_polisher",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.care.polisher"
+  },
+  "care.clay": {
+    "sounds": [
+      {
+        "name": "reikocars:clay_rubs",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.care.clay"
+  },
+  "care.cloth": {
+    "sounds": [
+      {
+        "name": "reikocars:cloth_wipes",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.care.cloth"
+  },
+  "care.ready": {
+    "sounds": [
+      {
+        "name": "reikocars:coating_flashes",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.care.ready"
   }
 }

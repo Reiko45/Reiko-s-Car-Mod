@@ -94,6 +94,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()));
 
+    /** Where parts are buffed, plated and engraved. */
+    public static final DeferredBlock<com.reiko.cars.plating.PlatingShopBlock> BUFFING_WHEEL = plating("buffing_wheel", com.reiko.cars.plating.PlatingShop.WHEEL, MapColor.METAL);
+    public static final DeferredBlock<com.reiko.cars.plating.PlatingShopBlock> PLATING_TANK = plating("plating_tank", com.reiko.cars.plating.PlatingShop.TANK, MapColor.COLOR_CYAN);
+    public static final DeferredBlock<com.reiko.cars.plating.PlatingShopBlock> ENGRAVERS_BENCH = plating("engravers_bench", com.reiko.cars.plating.PlatingShop.BENCH, MapColor.WOOD);
+
+    private static DeferredBlock<com.reiko.cars.plating.PlatingShopBlock> plating(String id, com.reiko.cars.plating.PlatingShop shop, MapColor color) {
+        return BLOCKS.register(id, () -> new com.reiko.cars.plating.PlatingShopBlock(shop, wheelTool(color)));
+    }
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

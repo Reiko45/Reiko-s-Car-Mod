@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    }
+  },
+  "pattern": [
+    "WGW",
+    " I ",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:buffing_wheel"
+  }
+}

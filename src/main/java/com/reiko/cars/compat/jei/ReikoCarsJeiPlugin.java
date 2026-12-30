@@ -128,6 +128,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL,
                 ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
                 ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE,
+                ModBlocks.BUFFING_WHEEL, ModBlocks.PLATING_TANK, ModBlocks.ENGRAVERS_BENCH, ModItems.POLISHING_COMPOUND,
                 ModBlocks.WHEEL_FOUNDRY, ModBlocks.TIRE_PRESS, ModBlocks.TIRE_MACHINE, ModBlocks.WHEEL_BALANCER, ModItems.WHEEL_WEIGHTS,
                 ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)))) {
             ItemStack stack = new ItemStack(thing);

@@ -312,6 +312,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.MACHINE.get(), com.reiko.cars.client.machining.MachineScreen::new);
         event.register(ModMenus.SHEET_BENCH.get(), com.reiko.cars.client.sheet.SheetBenchScreen::new);
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
+        event.<com.reiko.cars.plating.PlatingMenu, com.reiko.cars.client.plating.PlatingScreen>register(ModMenus.PLATING.get(), com.reiko.cars.client.plating.PlatingScreen::of);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
         event.register(ModMenus.REPAIR_BENCH.get(), RepairBenchScreen::new);
@@ -478,6 +479,10 @@ public final class ReikoCarsClient {
             boolean glows = part.isLight();
             event.register((stack, tintIndex) -> {
                 int rust = 0xFF000000 | com.reiko.cars.custom.Rust.tint(com.reiko.cars.custom.CustomPartItem.rust(stack));
+                com.reiko.cars.plating.Plating plating = tintIndex == 0 ? stack.get(com.reiko.cars.registry.ModDataComponents.PLATING.get()) : null;
+                if (plating != null) {
+                    return FastColor.ARGB32.opaque(plating.metal().rgb);
+                }
                 if (tintIndex != 0 || !stack.is(net.minecraft.tags.ItemTags.DYEABLE)) {
                     return rust;
                 }

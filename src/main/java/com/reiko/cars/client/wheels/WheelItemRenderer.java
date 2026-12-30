@@ -38,6 +38,9 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static final String MODEL = "6";
     public static final float ACROSS = 12.0F;
 
+    /** A size that each sort comes in. */
+    private static final java.util.function.Function<CustomPart, String> MODEL_OF = part -> part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
+
     private WheelItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
@@ -57,7 +60,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         pose.scale(scale, scale, scale);
         int rust = 0xFF000000 | Rust.tint(CustomPartItem.rust(stack));
-        draw(part, CustomPartItem.color(stack), rust, pose, buffers, light, overlay);
+        draw(part, MODEL_OF.apply(part), CustomPartItem.color(stack), rust, CustomPartItem.fitted(stack, 0), pose, buffers, light, overlay);
         if (tire != null) {
             draw(tire.part(), tire.color(), -1, pose, buffers, light, overlay);
         }
@@ -66,15 +69,20 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** Draws a rim or a tire about its middle, in the model's pixels: its outside towards -x. */
     public static void draw(CustomPart part, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        draw(part, part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL, paint, tint, pose, buffers, light, overlay); // (a size each of those comes in)
+        draw(part, MODEL_OF.apply(part), paint, tint, pose, buffers, light, overlay);
     }
 
     public static void draw(CustomPart part, String model, int paint, int tint, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        draw(part, model, paint, tint, null, pose, buffers, light, overlay);
+    }
+
+    private static void draw(CustomPart part, String model, int paint, int tint, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         PartMesh mesh = PartMesh.of(part.shape(), model);
+        java.util.BitSet done = plated == null ? new java.util.BitSet() : com.reiko.cars.client.plating.PlateSkins.draw(mesh, plated, pose, buffers, light, overlay);
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(Dressed.texture(mesh, null)));
         PoseStack.Pose last = pose.last();
         int painted = FastColor.ARGB32.multiply(0xFF000000 | paint, tint);
-        for (int face = 0; face < mesh.faces; face++) {
+        for (int face = done.nextClearBit(0); face < mesh.faces; face = done.nextClearBit(face + 1)) {
             int color = mesh.bone(face) == PartMesh.BODY ? painted : tint;
             for (int i = 0; i < 4; i++) {
                 int at = face * 12 + i * 3;
@@ -88,7 +96,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** The same for a wheel: a rim and, unless it's null, the tire on it. */
     public static void draw(@Nullable Fitted rim, @Nullable Fitted tire, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (rim != null) {
-            draw(rim.part(), rim.color(), 0xFF000000 | Rust.tint(rim.rust()), pose, buffers, light, overlay);
+            draw(rim.part(), MODEL_OF.apply(rim.part()), rim.color(), 0xFF000000 | Rust.tint(rim.rust()), rim, pose, buffers, light, overlay);
         }
         if (tire != null) {
             draw(tire.part(), tire.color(), -1, pose, buffers, light, overlay);

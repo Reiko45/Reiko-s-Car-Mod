@@ -70,7 +70,7 @@ public abstract class Forming {
     }
 
     /** What the biggest of {@code much} is called, if it's anything to speak of. */
-    static String worst(float[] much, String... names) {
+    protected static String worst(float[] much, String... names) {
         int most = 0;
         for (int i = 1; i < much.length; i++) {
             most = much[i] > much[most] ? i : most;

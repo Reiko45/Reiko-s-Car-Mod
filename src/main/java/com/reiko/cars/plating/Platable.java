@@ -41,6 +41,9 @@ public final class Platable {
         if (part == null || !takes(part)) {
             return Component.translatable("gui.reikocars.plating.not_metal");
         }
+        if (com.reiko.cars.wheels.Mounting.isWheel(stack)) {
+            return Component.translatable("gui.reikocars.plating.tire_on");
+        }
         if (CustomPartItem.rust(stack) > Rust.CLEAN) {
             return Component.translatable("gui.reikocars.plating.rusty");
         }

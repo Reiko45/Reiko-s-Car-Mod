@@ -169,6 +169,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.PLUG_IN_HARNESS.get());
                 output.accept(ModItems.SHEET_BENCH.get());
                 ModItems.SHEETS.values().forEach(sheet -> output.accept(sheet.get()));
+                output.accept(ModItems.BUFFING_WHEEL.get());
+                output.accept(ModItems.PLATING_TANK.get());
+                output.accept(ModItems.ENGRAVERS_BENCH.get());
+                output.accept(ModItems.POLISHING_COMPOUND.get());
                 output.accept(ModItems.WHEEL_FOUNDRY.get());
                 output.accept(ModItems.TIRE_PRESS.get());
                 output.accept(ModItems.TIRE_MACHINE.get());
