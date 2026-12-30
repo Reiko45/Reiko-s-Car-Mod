@@ -603,7 +603,7 @@ public final class LampDesign implements PartDesign, GlassDesign {
             case SIGNAL -> turning(tag, now);
             case SWITCHBACK -> signals(tag, now) ? turning(tag, now) : now.flash() ? 1.0F : running(tag, now, false) * 0.9F;
             case BRAKE -> braking(tag, now);
-            case TAIL_BRAKE -> Math.max(now.flash() ? 1.0F : running(tag, now, false) * 0.45F, braking(tag, now));
+            case TAIL_BRAKE -> Math.max(now.flash() ? 1.0F : running(tag, now, false) * 0.55F, braking(tag, now));
             case REVERSE -> now.reverse() ? 1.0F : 0.0F;
         };
     }

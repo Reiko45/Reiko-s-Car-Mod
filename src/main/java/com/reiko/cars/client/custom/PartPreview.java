@@ -168,15 +168,17 @@ public final class PartPreview {
         for (Piece piece : shape.pieces) {
             PartMesh mesh = piece.mesh;
             VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(mesh.shape() != null ? PanelSkins.of(mesh) : Dressed.texture(mesh, cover)));
+            VertexConsumer shining = com.reiko.cars.client.glass.Shining.shown(consumer);
             PoseStack.Pose last = pose.last();
             for (int face = 0; face < mesh.faces; face++) {
                 if (shape.half && !isLeft(mesh, face)) {
                     continue;
                 }
                 int color = color(piece, mesh, face, paint);
+                VertexConsumer to = mesh.bone(face) == PartMesh.LAMP ? shining : consumer;
                 for (int i = 0; i < 4; i++) {
                     shape.layout.corner(piece, face, i, at);
-                    consumer.addVertex(last, at[0], at[1], at[2]).setColor(color)
+                    to.addVertex(last, at[0], at[1], at[2]).setColor(color)
                             .setUv(mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight)
                             .setOverlay(overlay).setLight(light)
                             .setNormal(last, piece.normalX(face), piece.normalY(face), piece.normalZ(face));

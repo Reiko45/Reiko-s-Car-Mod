@@ -58,29 +58,34 @@ public final class GlassItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         pose.pushPose();
         pose.translate(0.5F, 0.5F, 0.5F);
+        PartMesh mesh = PartMesh.of(part.shape(), LampShapes.ALONE);
+        float scale = 0.98F / Math.max(mesh.max[0] - mesh.min[0], mesh.max[1] - mesh.min[1]);
+        if (context == ItemDisplayContext.FIXED) { // (on a wall, all of it's in front of that)
+            pose.translate(0.0F, 0.0F, (design.rear ? -mesh.min[2] : mesh.max[2]) * scale + 0.01F);
+        }
         if (!design.rear) {
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
         }
-        PartMesh mesh = PartMesh.of(part.shape(), LampShapes.ALONE);
-        float scale = 0.98F / Math.max(mesh.max[0] - mesh.min[0], mesh.max[1] - mesh.min[1]);
         pose.scale(scale, scale, scale);
         // (On, so there's something to see of what color they are.)
-        lamps(design, mesh, CustomPartItem.color(stack), 0xFF000000 | Rust.tint(CustomPartItem.rust(stack)), LampState.ON, pose, buffers, light, overlay);
+        lamps(design, mesh, CustomPartItem.color(stack), 0xFF000000 | Rust.tint(CustomPartItem.rust(stack)), LampState.ON, pose, buffers, context == ItemDisplayContext.GUI, light, overlay);
         pose.popPose();
     }
 
     /** Draws one side's lights about their middle, in the model's pixels, each lamp as {@code now} has it. They look ahead, toward -z, or if they're for the back, behind. */
-    public static void lamps(LampDesign design, PartMesh mesh, int paint, int tint, LampState now, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public static void lamps(LampDesign design, PartMesh mesh, int paint, int tint, LampState now, PoseStack pose, MultiBufferSource buffers, boolean flat, int light, int overlay) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(Dressed.texture(mesh, null)));
+        VertexConsumer shining = flat ? Shining.flat(consumer) : Shining.out(consumer);
         PoseStack.Pose last = pose.last();
         int painted = FastColor.ARGB32.multiply(0xFF000000 | paint, tint);
         for (int face = 0; face < mesh.faces; face++) {
             int bone = mesh.bone(face);
             int color = bone == PartMesh.LAMP ? LampClock.color(design, mesh.tag(face), now) : bone == PartMesh.BODY ? painted : tint;
             int bright = bone == PartMesh.LAMP ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light;
+            VertexConsumer to = bone == PartMesh.LAMP ? shining : consumer;
             for (int i = 0; i < 4; i++) {
                 int at = face * 12 + i * 3;
-                consumer.addVertex(last, mesh.corners[at], mesh.corners[at + 1], mesh.corners[at + 2]).setColor(color)
+                to.addVertex(last, mesh.corners[at], mesh.corners[at + 1], mesh.corners[at + 2]).setColor(color)
                         .setUv(mesh.uvs[face * 8 + i * 2] / mesh.sheetWidth, mesh.uvs[face * 8 + i * 2 + 1] / mesh.sheetHeight)
                         .setOverlay(overlay).setLight(bright).setNormal(last, mesh.normals[face * 3], mesh.normals[face * 3 + 1], mesh.normals[face * 3 + 2]);
             }

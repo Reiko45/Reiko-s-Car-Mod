@@ -219,7 +219,7 @@ WORDS = [
     ("gui.reikocars.glass.say.glass.good", "Stay with the ring, all the way round"),
     ("gui.reikocars.glass.say.glass.off", "Off the edge! Get back on the line"),
     ("gui.reikocars.glass.verdict.lamps.good", "Sealed tight, all the way round."),
-    ("gui.reikocars.glass.verdict.lamps.gaps", "There are gaps in the sealant: they'll fog up in the rain."),
+    ("gui.reikocars.glass.verdict.lamps.gaps", "There are gaps in the sealant, and it shows."),
     ("gui.reikocars.glass.verdict.lamps.off", "Half the sealant's on the lens."),
     ("gui.reikocars.glass.verdict.lamps.shaky", "It's sealed, if a bit wobbly."),
     ("gui.reikocars.glass.verdict.glass.good", "A smooth, even edge, all the way round."),

@@ -785,7 +785,7 @@ public final class CustomLook {
             model.renderBeacons(true, pose, consumer, light, overlay);
             model.renderBeacons(false, pose, consumer, light, overlay);
         });
-        model.renderLamps(PartPreview.lamps, pose, buffers, texture, glass, consumer -> consumer, consumer -> consumer, light, overlay);
+        model.renderLamps(PartPreview.lamps, pose, buffers, texture, glass, consumer -> consumer, com.reiko.cars.client.glass.Shining::shown, light, overlay);
         if (model.isLitUp()) {
             model.renderSound(1.0F, pose, buffers.getBuffer(solid), LightTexture.FULL_BRIGHT, overlay);
         }

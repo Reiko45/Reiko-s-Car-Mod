@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:clear_cut",
+  "display": {
+    "icon": {
+      "id": "reikocars:suction_cups"
+    },
+    "title": {
+      "translate": "advancements.reikocars.rose_tinted.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.rose_tinted.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "new_glass": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "new_glass"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "new_glass"
+    ]
+  ]
+}

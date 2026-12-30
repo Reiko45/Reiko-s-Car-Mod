@@ -47,6 +47,8 @@ final class GlassShowcase {
         for (String one : only.isEmpty() ? List.of("lamps") : only) {
             t = switch (one) {
                 case "wall" -> wall(t);
+                case "hero" -> hero(t);
+                case "guide" -> guide(t);
                 case "windows" -> windows(t);
                 case "hands" -> hands(t);
                 case "open" -> open(t);
@@ -135,7 +137,7 @@ final class GlassShowcase {
                 level.addFreshEntity(frame);
             }
         }));
-        at(t + 4, mc -> aim(mc, 114.0, -59.0, 1.0, 0.0, 0.0, 2.6));
+        at(t + 4, mc -> aim(mc, 114.0, -59.0, 1.0, 0.0, 0.0, 3.4));
         snap(t + 24, "wall");
         return t + 26;
     }
@@ -222,6 +224,68 @@ final class GlassShowcase {
             now += 30;
         }
         return now;
+    }
+
+    /** Three cars with lights and glass of their own, at dusk, from in front and from behind: for the Car Manual, and to show people. */
+    private static int hero(int t) {
+        CarType[] types = {CarType.SPORT_FRAME, CarType.MIDSIZE_FRAME, CarType.VAN_FRAME};
+        LampPreset[] front = {LampPreset.SLASHES, LampPreset.HALOS, LampPreset.PIXELS};
+        LampPreset[] rear = {LampPreset.AFTERBURNERS, LampPreset.SWEETHEARTS, LampPreset.LIGHT_BLADE};
+        int[] paint = {0xC21F2B, 0x2E6FB7, 0x4FA39A};
+        List<CustomCar> cars = new ArrayList<>();
+        at(t, mc -> server(mc, player -> {
+            player.serverLevel().setDayTime(12900);
+            for (int i = 0; i < types.length; i++) {
+                Build build = Examples.of(types[i]).without(PartSlot.ROOF_EXTRA);
+                for (PartSlot slot : List.copyOf(build.slots())) {
+                    if (build.get(slot).color() == Examples.of(types[i]).get(PartSlot.HOOD).color()) {
+                        build = build.with(slot, build.get(slot).withColor(paint[i]));
+                    }
+                }
+                build = build.with(PartSlot.HEADLIGHTS, Fitted.tight(part(front[i].design)).withColor(paint[i]));
+                build = build.with(PartSlot.TAILLIGHTS, Fitted.tight(part(rear[i].design)).withColor(paint[i]));
+                build = build.with(PartSlot.REMOTE_START, Fitted.tight(CustomParts.get("remote_start_long")));
+                if (i < 2) {
+                    build = build.with(PartSlot.ROOF, Fitted.tight(CustomParts.get("roof_hard")).withColor(paint[i]));
+                }
+                com.reiko.cars.custom.FrameKind frame = com.reiko.cars.custom.FrameKind.of(types[i]);
+                double roof = (frame.bulkhead + frame.cowl) / 2.0 + 4.0;
+                double door = frame.cowl + 9.0;
+                build = switch (i) {
+                    case 0 -> glazed(types[i], build, Put.top(com.reiko.cars.glass.PanePreset.SUNROOF, 0.0, roof), Put.right(com.reiko.cars.glass.PanePreset.FIN, 10.0, door),
+                            Put.left(com.reiko.cars.glass.PanePreset.FIN, 10.0, door), Put.top(com.reiko.cars.glass.PanePreset.BUBBLE, 0.0, frame.nose + 11.0));
+                    case 1 -> glazed(types[i], build, Put.top(com.reiko.cars.glass.PanePreset.SUNROOF, 0.0, roof), Put.right(com.reiko.cars.glass.PanePreset.SWEETHEART, 11.0, door),
+                            Put.left(com.reiko.cars.glass.PanePreset.SWEETHEART, 11.0, door), Put.right(com.reiko.cars.glass.PanePreset.OIL_SLICK, frame.belt + 4.0, door),
+                            Put.left(com.reiko.cars.glass.PanePreset.OIL_SLICK, frame.belt + 4.0, door));
+                    default -> glazed(types[i], build, Put.right(com.reiko.cars.glass.PanePreset.ROSE, 18.0, frame.tail - 16.0), Put.right(com.reiko.cars.glass.PanePreset.PORTHOLE, 18.0, frame.tail - 30.0),
+                            Put.left(com.reiko.cars.glass.PanePreset.ROSE, 18.0, frame.tail - 16.0), Put.left(com.reiko.cars.glass.PanePreset.PORTHOLE, 18.0, frame.tail - 30.0));
+                };
+                cars.add(custom(player.serverLevel(), types[i], build, 30.0 + i * 3.6, 100.0 + (i == 1 ? 0.0 : -1.2), 0.0F));
+            }
+        }));
+        at(t + 4, mc -> server(mc, player -> {
+            cars.forEach(car -> car.security().startStop(player));
+            cars.getFirst().openings().show(com.reiko.cars.custom.Leaf.Opens.TOP, true);
+            cars.get(1).openings().show(com.reiko.cars.custom.Leaf.Opens.TOP, true);
+        }));
+        at(t + 40, mc -> aim(mc, 33.0, -59.2, 101.6, -1.4, 0.9, 3.3));
+        snap(t + 60, "hero_front");
+        at(t + 61, mc -> aim(mc, 33.8, -59.2, 97.8, 1.2, 0.9, -3.4));
+        snap(t + 76, "hero_rear");
+        at(t + 77, mc -> aim(mc, 30.0, -59.5, 100.2, -1.1, 0.6, 2.0));
+        snap(t + 90, "hero_sport");
+        at(t + 91, mc -> aim(mc, 33.6, -59.4, 101.4, 0.9, 0.5, 1.9));
+        snap(t + 104, "hero_halos");
+        at(t + 105, mc -> aim(mc, 30.0, -59.4, 97.2, 1.0, 0.5, -1.7));
+        snap(t + 118, "hero_burners");
+        at(t + 119, mc -> aim(mc, 33.6, -59.4, 98.2, 0.9, 0.5, -1.7));
+        snap(t + 132, "hero_hearts");
+        at(t + 133, mc -> server(mc, player -> player.serverLevel().setDayTime(4200)));
+        at(t + 134, mc -> aim(mc, 37.2 + 0.9, -59.0, 97.8, 2.0, 0.5, -1.0));
+        snap(t + 150, "hero_van");
+        at(t + 151, mc -> aim(mc, 33.6 - 0.8, -59.0, 100.4, -1.5, 1.0, 1.4));
+        snap(t + 164, "hero_wagon");
+        return t + 168;
     }
 
     // ---- the two benches ----
@@ -354,6 +418,20 @@ final class GlassShowcase {
         int now = work(t + 44, "glassbench_5");
         at(now, mc -> mc.player.closeContainer());
         return now + 4;
+    }
+
+    /** The two entries in the Car Manual. */
+    private static int guide(int t) {
+        for (String entry : List.of("own_lights", "own_glass")) {
+            for (int page = 0; page < 8; page += 2) {
+                int from = page;
+                at(t, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/" + entry), from));
+                snap(t + 8, "guide_" + entry + "_" + page);
+                t += 10;
+            }
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
     }
 
     // ---- by hand ----

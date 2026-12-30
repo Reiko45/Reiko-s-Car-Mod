@@ -1,0 +1,53 @@
+{
+  "name": "Glass of Your Own",
+  "icon": "reikocars:glass_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Glass Bench$() makes windows in any shape: portholes, hearts, shark fins, $(l)sunroofs$() and whole $(l)glass roofs$(). Drag the corners, and say how wide and tall it is. 16 pixels are one block.$(br2)Then pick the tint, the smoke, a sun strip, how far it bulges, and the trim round it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:glass_bench",
+      "recipe2": "reikocars:suction_cups"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_glass.png"
+      ],
+      "border": true,
+      "text": "A heart in the door, a rainbow in the window, and the roof tipped up."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Finish:$() clear, frosted, a mirror, or a rainbow.$(br2)$(l)Etching:$() draw on it. Three acids frost it, and 16 colors stain it like a church window. There are pictures to stamp, and letters, and it can do both sides alike.$(br2)Grinding the edge goes like sealing $(l:custom/own_lights)a lens$(/l): follow the ring."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/glass_bench.png"
+      ],
+      "border": true,
+      "text": "Stained, like a rose window."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Putting it in:$() hold it up to a custom car, and you see where it would go.$(li)On metal, hold $(k:key.use) to $(l)cut a window$() there: in a door, a roof, a hood, or the back$(li)On a window, hold $(k:key.use) to $(l)swap the glass$()$(li)Hold $(k:key.sneak) to put it exactly where you point, and scroll to turn it$(li)One that's too big gets ground down a little, till it fits"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cut_window.png"
+      ],
+      "border": true,
+      "text": "Mind the sparks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Up to six windows can be cut in one part. A soft top takes none, and nor does a motorcycle.$(br2)A pane that $(l)tips open$() makes a sunroof: press $(k:key.reikocars.top), like you would for a soft top.$(br2)To take glass out again, hold $(k:key.use) on it with $(item)Suction Cups$(). The hole's closed up, and you get the pane back."
+    }
+  ]
+}

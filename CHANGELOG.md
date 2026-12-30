@@ -3,6 +3,22 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.79.0
+
+- **Headlights and taillights of your own.** At a **Lamp Bench**, draw the lens: pick one of 17 outlines, drag its corners, and put up to three on each side. Behind it is a board of
+  little lamps. Paint what each one's for: main beam, running light, turn signal, Switchback, brake, reverse or reflector.
+  - **They come on the way you say.** There are 16 shows, like Sweep Out, Scanner, Opening Eyes and Sparkle, or paint **your own order**, lamp by lamp. Turn signals and brake lights have a
+    few of their own, and the whole show can run backward when you switch off. Try it all out on the bench.
+  - **What you draw counts:** the more main beam, the further you see at night. Halogen, xenon, LED and laser each light up in their own way, and smoked glass costs you some light.
+- **Glass of your own.** At a **Glass Bench**, make windows, **sunroofs** and **glass roofs** in any shape, up to 36 pixels across. Tint them, smoke them, dome them, frost them, make them mirrors or rainbows,
+  and **etch or stain** a picture into them, with a brush, stamps and letters.
+  - **You put it in by hand.** Hold a pane up to a custom car and see where it'll go. Hold right-click to **cut a window** through a door, a roof, a hood or the back, up to six in a part, or to
+    swap the glass in a window that's there. Sneak to put it exactly where you point, and scroll to turn it. A sunroof tips up with the key for the soft top.
+  - **Suction Cups** take it out again, and the metal's closed up.
+- Both are finished by hand: follow the ring round the edge with the sealant or the grinder. How good they get goes by your rank as a machinist, and you can sign them.
+- **Codes** for both, to share (`RKL1-...` for lights, `RKG1-...` for glass). 15 lights and 14 panes to start from.
+- Seven advancements (Bright Idea, The Last Thing They See, Showtime, Clear Cut, Rose-Tinted, Eye-Opener and Let the Sun In) and two entries in the Car Manual.
+
 ## 1.78.0
 
 - **Custom tractors and farm machines**, built by hand, part by part, like the custom cars. There are five frames (Garden Tractor, Row-Crop, Utility, Field Tractor and

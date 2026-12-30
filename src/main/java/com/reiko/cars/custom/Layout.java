@@ -1062,7 +1062,7 @@ public final class Layout {
     }
 
     /** What there is of the part in {@code slot}, as it's made. */
-    List<Source> sources(PartSlot slot) {
+    public List<Source> sources(PartSlot slot) {
         List<Source> out = new ArrayList<>();
         if (halves == null) {
             pieces(slot).forEach(piece -> out.add(new Source(piece, -1)));
@@ -1077,7 +1077,7 @@ public final class Layout {
     }
 
     /** Where a point of one of those is on the car. */
-    float[] point(Source source, float x, float y, float z) {
+    public float[] point(Source source, float x, float y, float z) {
         if (source.half < 0) {
             return point(source.piece, x, y, z);
         }

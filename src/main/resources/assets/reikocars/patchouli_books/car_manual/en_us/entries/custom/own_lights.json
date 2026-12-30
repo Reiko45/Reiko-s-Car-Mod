@@ -1,0 +1,48 @@
+{
+  "name": "Lights of Your Own",
+  "icon": "reikocars:lamp_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Lamp Bench$() you draw headlights and taillights that nobody else has. Start from one of 15 there are, or from nothing.$(br2)$(l)Shape:$() pick an outline and drag its corners about. $(k:key.attack) on an edge adds a corner, $(k:key.use) takes one out. Up to three lenses go on each side."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:lamp_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_lights.png"
+      ],
+      "border": true,
+      "text": "Burning, at sundown."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lamps:$() behind the lens is a board of little lamps. Paint what each one's for:$(li)$(l)Main beam$() lights the road$(li)$(l)Running$() and $(l)tail$() lights are there to be seen$(li)$(l)Turn signals$(), and $(l)Switchbacks$(), which turn into them$(li)$(l)Brake$() and $(l)reverse$() lights$(li)$(l)Reflectors$()"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/lamp_bench.png"
+      ],
+      "border": true,
+      "text": "An angry eye, one lamp at a time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The more main beam there is, the $(l)further you see$() at night. With none, the road stays dark.$(br2)Halogen warms up and fades out, xenon strikes and then gets brighter, LED is instant, and $(l)laser$() reaches furthest. Smoked glass looks mean, and costs you some light.$(br2)There are 16 colors for the lamps and the glass. Pick a pattern for the lens, a housing and a rim."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Show:$() how they come on. They sweep, chase, sparkle, open like eyes, or go in $(l)your own order$(): pick a color under the board, and paint the lamps with it. Violet comes on last.$(br2)Turn signals can sweep and brake lights can spread, too. Try it all out right there, before you build them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Building them:$() hold $(k:key.attack) on the ring, and follow it round the lens with the sealant. A steady hand makes brighter lights that are worth more, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you.$(br2)They bolt on like any other lights, on every custom car. $(l)Copy$() gives you a code for the design, and $(l)Paste$() draws up a friend's."
+    }
+  ]
+}

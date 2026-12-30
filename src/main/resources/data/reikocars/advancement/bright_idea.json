@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:lamp_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.bright_idea.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.bright_idea.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_headlights": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_headlights"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_headlights"
+    ]
+  ]
+}

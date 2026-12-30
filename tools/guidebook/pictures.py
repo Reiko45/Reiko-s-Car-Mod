@@ -233,6 +233,11 @@ CROPS = {
     'tire_machine': ('wheels_mount_7air_good', 186, 25, 566, 405),
     'wheel_balancer': ('wheels_balance_5top', 262, 125, 562, 425),
     'own_wheels': ('wheels_car_sport_frame_close', 190, 10, 620, 360),
+    'own_lights': ('glass_hero_burners', 262, 75, 562, 375),  # -Pshowcase=glass:hero,lampbench,glassbench,hands
+    'lamp_bench': ('glass_lampbench_2lamps', 64, 48, 436, 302),
+    'own_glass': ('glass_hero_wagon', 285, 70, 685, 450),
+    'glass_bench': ('glass_glassbench_3etching', 64, 48, 436, 302),
+    'cut_window': ('glass_hands_2cutting', 130, 20, 465, 355),
     'dyno_car': ('dyno_06_wheels', 250, 110, 690, 350),
     'dyno_graph': ('dyno_08_compare', 96, 30, 505, 425),
     'dyno_heights': ('dyno_09_heights', 88, 176, 316, 274, 313, 176, 541, 274, 540, 176, 768, 274),

@@ -92,7 +92,7 @@ public enum LampPreset {
         d.startup = Startup.CLOCK;
         d.color(Lit.SIGNAL, LampColor.ORANGE);
     }),
-    LIGHT_BLADE(true, Fit.STRIP, Outline.Preset.SLIM, (u, v, edge, x, y) -> v < 0.55F ? Kind.TAIL_BRAKE : u < 0.25F ? Kind.REVERSE : Kind.SIGNAL, d -> {
+    LIGHT_BLADE(true, Fit.STRIP, Outline.Preset.SLIM, (u, v, edge, x, y) -> v < 0.3F ? Kind.RUNNING : v < 0.6F ? Kind.TAIL_BRAKE : u < 0.25F ? Kind.REVERSE : Kind.SIGNAL, d -> {
         d.lamp = Lamp.LED;
         d.housing = Housing.BLACK;
         d.bezel = Bezel.BLACK;

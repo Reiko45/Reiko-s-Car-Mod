@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:bright_idea",
+  "display": {
+    "icon": {
+      "id": "reikocars:lights_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.showtime.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.showtime.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_light_show": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_light_show"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_light_show"
+    ]
+  ]
+}

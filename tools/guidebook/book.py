@@ -830,6 +830,37 @@ entry('custom', 'wheels', 'Wheels, Put Together', 'reikocars:tire_machine', [
     craft('wheel_weights'),
 ], sort=2)
 
+entry('custom', 'own_lights', 'Lights of Your Own', 'reikocars:lamp_bench', [
+    text(f'At a {I("lamp_bench")} you draw headlights and taillights that nobody else has. Start from one of 15 there are, or from nothing.$(br2)$(l)Shape:$() pick an outline '
+         f'and drag its corners about. {ATTACK} on an edge adds a corner, {USE} takes one out. Up to three lenses go on each side.'),
+    craft('lamp_bench'),
+    image('own_lights', 'Burning, at sundown.'),
+    text('$(l)Lamps:$() behind the lens is a board of little lamps. Paint what each one\'s for:$(li)$(l)Main beam$() lights the road$(li)$(l)Running$() and $(l)tail$() lights are there to be seen'
+         '$(li)$(l)Turn signals$(), and $(l)Switchbacks$(), which turn into them$(li)$(l)Brake$() and $(l)reverse$() lights$(li)$(l)Reflectors$()'),
+    image('lamp_bench', 'An angry eye, one lamp at a time.'),
+    text('The more main beam there is, the $(l)further you see$() at night. With none, the road stays dark.$(br2)Halogen warms up and fades out, xenon strikes and then gets brighter, LED is instant, and $(l)laser$() '
+         'reaches furthest. Smoked glass looks mean, and costs you some light.$(br2)There are 16 colors for the lamps and the glass. Pick a pattern for the lens, a housing and a rim.'),
+    text('$(l)Show:$() how they come on. They sweep, chase, sparkle, open like eyes, or go in $(l)your own order$(): pick a color under the board, and paint the lamps with it. Violet comes on last.'
+         '$(br2)Turn signals can sweep and brake lights can spread, too. Try it all out right there, before you build them.'),
+    text(f'$(l)Building them:$() hold {ATTACK} on the ring, and follow it round the lens with the sealant. A steady hand makes brighter lights that are worth more, as far as your rank in '
+         + L('custom/machine_shop', 'the Machine Shop') + ' lets you.$(br2)They bolt on like any other lights, on every custom car. $(l)Copy$() gives you a code for the design, and $(l)Paste$() draws up a friend\'s.'),
+], sort=2)
+
+entry('custom', 'own_glass', 'Glass of Your Own', 'reikocars:glass_bench', [
+    text(f'A {I("glass_bench")} makes windows in any shape: portholes, hearts, shark fins, $(l)sunroofs$() and whole $(l)glass roofs$(). Drag the corners, and say how wide and tall it is. 16 pixels are one block.'
+         '$(br2)Then pick the tint, the smoke, a sun strip, how far it bulges, and the trim round it.'),
+    craft('glass_bench', 'suction_cups'),
+    image('own_glass', 'A heart in the door, a rainbow in the window, and the roof tipped up.'),
+    text('$(l)Finish:$() clear, frosted, a mirror, or a rainbow.$(br2)$(l)Etching:$() draw on it. Three acids frost it, and 16 colors stain it like a church window. There are pictures to stamp, and letters, and it can '
+         'do both sides alike.$(br2)Grinding the edge goes like sealing ' + L('custom/own_lights', 'a lens') + ': follow the ring.'),
+    image('glass_bench', 'Stained, like a rose window.'),
+    text(f'$(l)Putting it in:$() hold it up to a custom car, and you see where it would go.$(li)On metal, hold {USE} to $(l)cut a window$() there: in a door, a roof, a hood, or the back$(li)On a window, hold {USE} to '
+         f'$(l)swap the glass$()$(li)Hold {K("key.sneak")} to put it exactly where you point, and scroll to turn it$(li)One that\'s too big gets ground down a little, till it fits'),
+    image('cut_window', 'Mind the sparks.'),
+    text(f'Up to six windows can be cut in one part. A soft top takes none, and nor does a motorcycle.$(br2)A pane that $(l)tips open$() makes a sunroof: press {K("top")}, like you would for a soft top.'
+         f'$(br2)To take glass out again, hold {USE} on it with {I("suction_cups")}. The hole\'s closed up, and you get the pane back.'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '

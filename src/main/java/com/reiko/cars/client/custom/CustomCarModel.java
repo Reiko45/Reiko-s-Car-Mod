@@ -1039,7 +1039,7 @@ final class CustomCarModel extends CarModel {
     public void renderLamps(CarEntity car, float partialTick, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, com.reiko.cars.client.CarGlass glass,
             java.util.function.UnaryOperator<VertexConsumer> off, java.util.function.UnaryOperator<VertexConsumer> lit, int light, int overlay) {
         if (ownLamps) {
-            renderLamps(com.reiko.cars.client.glass.LampClock.of((CustomCar) car, partialTick), poseStack, buffers, texture, glass, off, lit, light, overlay);
+            renderLamps(com.reiko.cars.client.glass.LampClock.of((CustomCar) car, partialTick), poseStack, buffers, texture, glass, off, consumer -> com.reiko.cars.client.glass.Shining.out(lit.apply(consumer)), light, overlay);
         }
     }
 
