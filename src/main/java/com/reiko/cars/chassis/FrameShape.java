@@ -78,7 +78,7 @@ public final class FrameShape {
     private FrameShape(FrameKind kind, String joints) {
         this.kind = kind;
         this.design = kind.form.design();
-        this.test = FrameTest.of(kind);
+        this.test = kind.test() != null ? kind.test() : FrameTest.of(kind);
         this.work = new Metalwork(kind.form, 0L, 0L, joints);
         // (It isn't powder coated till it's all in one piece.)
         int finish = work.tacked() > 0 ? FrameDesign.BARE : design.finish;

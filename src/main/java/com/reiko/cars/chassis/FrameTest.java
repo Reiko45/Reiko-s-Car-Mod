@@ -32,7 +32,7 @@ public final class FrameTest {
     private static final double SOMEBODY = 95.0;
     private static final double BODY = 420.0;
     /** And what isn't tube: its floor, its bulkheads and its brackets. */
-    private static final double PANELS = 42.0;
+    private static final double PANELS = 70.0;
     /** Two of a mount's legs have to be this far apart on the frame to be any use, in pixels. */
     private static final float SPREAD = 2.6F;
 
@@ -141,6 +141,44 @@ public final class FrameTest {
     /** Whether it could be made and driven. */
     public boolean isSound() {
         return faults.stream().noneMatch(Fault::isBad);
+    }
+
+    /** What it'd fetch, in dollars, welded up. */
+    public double value() {
+        return 30.0 + length * switch (design.metal) {
+            case STEEL -> 1.0;
+            case CHROMOLY -> 2.2;
+            case ALLOY -> 1.7;
+        } + design.joints.size() * 0.8;
+    }
+
+    /** What there is to say about it: what it weighs and is made of, how stiff it is with joints {@code welded} that well, and how safe. */
+    public List<Component> lines(double welded) {
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable("chassis.reikocars.line.tube", String.format(java.util.Locale.ROOT, "%.0f", length), design.metal.displayName(), String.format(java.util.Locale.ROOT, "%.0f", mass)));
+        out.add(Component.translatable("chassis.reikocars.line.stiff", String.format(java.util.Locale.ROOT, "%,d", Math.round(stiffness * (0.6 + 0.4 * welded) / 50.0) * 50), stiffWord(stiffness)));
+        out.add(Component.translatable("chassis.reikocars.line.guard", guardWord(guard)));
+        return out;
+    }
+
+    /** "Stiff", for so many newton meters to a degree. */
+    public static Component stiffWord(double stiffness) {
+        return Component.translatable("chassis.reikocars.stiff." + (stiffness < 1500.0 ? "floppy" : stiffness < 3000.0 ? "soft" : stiffness < 6000.0 ? "fair" : stiffness < 12000.0 ? "stiff" : "very_stiff"));
+    }
+
+    public static Component guardWord(double guard) {
+        return Component.translatable("chassis.reikocars.guard." + (guard < 0.12 ? "none" : guard < 0.4 ? "some" : guard < 0.75 ? "good" : "full"));
+    }
+
+    /** What it does for how a car turns, its joints {@code welded} that well (0 to 1): 1 for as stiff as the frames anybody can buy. */
+    public double handling(double welded) {
+        return Mth.clamp(1.0 + 0.045 * Math.log(Math.max(200.0, stiffness) * (0.6 + 0.4 * welded) / 4500.0) / Math.log(2.0), 0.84, 1.1);
+    }
+
+    /** The share of a crash it keeps off whoever's inside; less than nothing if it isn't strong enough to. */
+    public double saves(double welded) {
+        double holds = Math.min(1.0, strength * (0.5 + 0.5 * welded));
+        return 0.3 * guard * holds - 0.2 * (1.0 - holds);
     }
 
     private int worst() {

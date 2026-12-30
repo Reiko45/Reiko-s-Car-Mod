@@ -146,7 +146,7 @@ public final class Headlights {
     /** The beacons' light: just over the roof, or inside the car under a low ceiling. */
     @Nullable
     private BlockPos beacon(Level level) {
-        BlockPos roof = BlockPos.containing(car.getX(), car.getY() + car.carType().height + 0.3, car.getZ());
+        BlockPos roof = BlockPos.containing(car.getX(), car.getY() + car.tall() + 0.3, car.getZ());
         if (free(level, roof)) {
             return roof;
         }

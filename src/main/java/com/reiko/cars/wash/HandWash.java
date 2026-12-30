@@ -64,8 +64,8 @@ public final class HandWash {
         if (!(car.level() instanceof ServerLevel level)) {
             return;
         }
-        double w = car.carType().width * 0.4;
-        double h = car.carType().height;
+        double w = car.across() * 0.4;
+        double h = car.tall();
         level.sendParticles(ParticleTypes.SPLASH, car.getX(), car.getY() + h * 0.7, car.getZ(), 40, w, h * 0.3, w, 0.15);
         level.sendParticles(ParticleTypes.FALLING_WATER, car.getX(), car.getY() + h * 0.5, car.getZ(), 20, w, h * 0.3, w, 0.0);
         level.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.PLAYER_SPLASH, SoundSource.NEUTRAL, 0.5F, 1.2F);

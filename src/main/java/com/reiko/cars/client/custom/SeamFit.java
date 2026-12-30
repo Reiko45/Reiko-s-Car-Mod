@@ -82,6 +82,9 @@ final class SeamFit {
     private static List<Laid> lay(Layout layout) {
         List<Laid> out = new ArrayList<>();
         for (Cell cell : Seams.of(layout)) {
+            if (cell.seam() == Seam.JOINTS) {
+                continue; // (those are on its frame's own shape: see SeamLines)
+            }
             List<Step> steps = new ArrayList<>();
             for (Bit bit : cell.bits()) {
                 boolean pillar = cell.seam() == Seam.ROOF;

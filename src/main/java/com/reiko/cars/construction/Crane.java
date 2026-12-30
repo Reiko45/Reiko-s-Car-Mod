@@ -131,11 +131,11 @@ public final class Crane extends Machine {
 
     @Override
     public Vec3 hangs(CarEntity hung) {
-        return hook().subtract(0.0, SLINGS + hung.carType().height, 0.0);
+        return hook().subtract(0.0, SLINGS + hung.tall(), 0.0);
     }
 
     private static double hangsBelow(CarEntity hung) {
-        return SLINGS + hung.carType().height;
+        return SLINGS + hung.tall();
     }
 
     /** Whether the crane can lift {@code target}: another vehicle the driver may use, with nobody in it and nothing hitched to it. */
@@ -214,7 +214,7 @@ public final class Crane extends Machine {
         if (lowering == null) {
             CarEntity target = aim.vehicle();
             BlockPos block = aim.block();
-            Vec3 top = target != null ? target.position().add(0.0, target.carType().height, 0.0)
+            Vec3 top = target != null ? target.position().add(0.0, target.tall(), 0.0)
                     : block != null ? Vec3.atBottomCenterOf(block).add(0.0, 1.0, 0.0) : aim.at();
             car.setArmTarget(armTo(top.add(0.0, 1.8, 0.0)));
             if (!clicked(PRIMARY)) {
@@ -286,7 +286,7 @@ public final class Crane extends Machine {
     private static Vec3 spot(Aim aim, @Nullable CarEntity hung) {
         Vec3 spot = aim.at();
         if (aim.block() != null && aim.face().getAxis().isHorizontal()) {
-            spot = spot.add(Vec3.atLowerCornerOf(aim.face().getNormal()).scale(hung != null ? hung.carType().width / 2.0 + 0.3 : 0.5));
+            spot = spot.add(Vec3.atLowerCornerOf(aim.face().getNormal()).scale(hung != null ? hung.across() / 2.0 + 0.3 : 0.5));
         }
         if (hung == null) {
             BlockPos column = BlockPos.containing(spot);

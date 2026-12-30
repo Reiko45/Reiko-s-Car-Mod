@@ -656,6 +656,15 @@ public final class Shell {
         return out;
     }
 
+    /** How wide a car on it is, and how tall, in blocks: as much more than its cabin's own sort as the body is. */
+    float across() {
+        return cabin.type.width * width / cabin.width + Math.max(0.0F, Math.max(frontTrack - width, rearTrack - width) - Math.max(cabin.track - cabin.width, 0.0F)) / 8.0F;
+    }
+
+    float tall() {
+        return cabin.type.height + (roof - cabin.roof + Math.max(0.0F, lift - cabin.lift)) / 16.0F;
+    }
+
     FrameKind whole() {
         return whole;
     }
@@ -762,4 +771,5 @@ public final class Shell {
     }
 
     FrameKind kind;
+    com.reiko.cars.chassis.FrameTest test;
 }

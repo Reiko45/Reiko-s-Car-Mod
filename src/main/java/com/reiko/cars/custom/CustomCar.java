@@ -145,6 +145,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     // Worked out again whenever the build changes. (Not set here: the entity's own constructor asks for some of them first.)
     private FrameKind frame;
+    private Metalwork.Form framed;
     private java.util.Set<PartSlot> offcuts;
     private Build offcutsFor;
     private Layout layout;
@@ -276,10 +277,37 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** Its frame, as it is now if it's been cut about. */
     public FrameKind frame() {
         Metalwork.Form form = build().work().form();
-        if (frame == null || !frame.form.equals(form)) {
-            frame = FrameKind.of(carType()).shaped(build().work());
+        if (frame == null || framed != form) { // (it's asked for this all the time)
+            if (frame == null || !frame.form.equals(form)) {
+                frame = FrameKind.of(carType()).shaped(build().work());
+            }
+            framed = form;
         }
         return frame;
+    }
+
+    @Override
+    public float across() {
+        return frame().shell == null ? super.across() : frame().shell.across();
+    }
+
+    @Override
+    public float tall() {
+        return frame().shell == null ? super.tall() : frame().shell.tall();
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        net.minecraft.world.entity.EntityDimensions out = super.getDimensions(pose);
+        return frame().shell == null ? out : out.scale(across() / carType().width, tall() / carType().height);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (DATA_BUILD.equals(data) && Math.abs(getBbWidth() - getDimensions(getPose()).width()) + Math.abs(getBbHeight() - getDimensions(getPose()).height()) > 0.01F) {
+            refreshDimensions(); // (it's on another frame: one of somebody's own, or it's been cut)
+        }
     }
 
     @Override
@@ -1595,13 +1623,19 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What a car like that is called: after both of the cars it's been made out of, if it has. */
     public static Component kindName(CarType type, Build build, Past past) {
         Metalwork.Form form = build.work().form();
-        if (build.isEmpty() && form.isPlain()) {
-            return Component.translatable("item.reikocars." + type.id());
+        if (build.isEmpty() && form.isUncut()) {
+            return form.design() != null ? form.design().displayName() : Component.translatable("item.reikocars." + type.id());
         }
-        Component name = form.half() != Metalwork.Half.WHOLE ? Component.translatable("custom.reikocars.weld.half_" + form.half().getSerializedName(), shortName(type))
-                : form.rear() != null ? Component.translatable("custom.reikocars.weld.two_halves", shortName(type), shortName(form.rear()))
+        Component name = form.half() != Metalwork.Half.WHOLE ? Component.translatable("custom.reikocars.weld.half_" + form.half().getSerializedName(), shortName(form.design(), type))
+                : form.rear() != null ? Component.translatable("custom.reikocars.weld.two_halves", shortName(form.design(), type), shortName(form.rearDesign(), form.rear()))
+                : form.design() != null ? form.design().name.isEmpty() ? Component.translatable("chassis.reikocars.car") : form.design().displayName()
                 : Component.translatable("entity.reikocars." + type.id());
         return past == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
+    }
+
+    /** "Midsize", or what somebody's called a frame of their own. */
+    public static Component shortName(@Nullable com.reiko.cars.chassis.FrameDesign design, CarType type) {
+        return design == null ? shortName(type) : design.name.isEmpty() ? Component.translatable("chassis.reikocars.short") : design.displayName();
     }
 
     /** "Midsize". */

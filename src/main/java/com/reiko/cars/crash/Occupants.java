@@ -116,7 +116,7 @@ public final class Occupants {
         if (damage.window(CarDamage.WINDSHIELD) == CarDamage.SHATTERED) {
             return;
         }
-        float across = (float) (0.5 - car.seatOffset(seat).x / (car.carType().width * 0.86));
+        float across = (float) (0.5 - car.seatOffset(seat).x / (car.across() * 0.86));
         car.setCondition(car.condition().withDamage(damage.withCrack(CarDamage.WINDSHIELD, new Crack(across, 0.62F, 4 + (int) (impact * 6.0), true, car.getRandom().nextInt(Crack.PATTERNS)))));
     }
 
@@ -127,10 +127,10 @@ public final class Occupants {
         Vec3 ahead = car.forward();
         Vec3 side = car.left().scale(car.seatOffset(Math.max(0, car.seatOf(rider))).x);
         rider.stopRiding();
-        double high = car.getY() + car.carType().height;
+        double high = car.getY() + car.tall();
         Vec3 beyond = car.position().add(ahead.scale(car.length() / 2.0 + 0.5)).add(side);
         Vec3 onTop = car.position().add(ahead.scale(car.length() * 0.2)).add(side);
-        for (Vec3 to : new Vec3[] {beyond.add(0.0, car.carType().height * 0.55, 0.0), new Vec3(beyond.x, high, beyond.z), new Vec3(onTop.x, high + 0.05, onTop.z)}) {
+        for (Vec3 to : new Vec3[] {beyond.add(0.0, car.tall() * 0.55, 0.0), new Vec3(beyond.x, high, beyond.z), new Vec3(onTop.x, high + 0.05, onTop.z)}) {
             if (level.noBlockCollision(rider, rider.getDimensions(Pose.STANDING).makeBoundingBox(to))) {
                 rider.teleportTo(to.x, to.y, to.z);
                 rider.setDeltaMovement(ahead.scale(Math.min(1.6, impact * 0.75)).add(0.0, 0.28 + 0.12 * impact, 0.0));

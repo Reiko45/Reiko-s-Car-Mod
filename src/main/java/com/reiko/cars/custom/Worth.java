@@ -50,9 +50,9 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         double each = 100.0 * CarsConfig.get(CarsConfig.PARTS_VALUE);
         Map<PartKind.Group, Double> parts = new EnumMap<>(PartKind.Group.class);
         Metalwork work = build.work();
-        double bare = CustomParts.frameValue(frame.id());
+        double bare = frameValue(work.form().design(), frame);
         if (work.form().rear() != null) {
-            bare = (bare + CustomParts.frameValue(work.form().rear().id())) / 2.0; // half of each
+            bare = (bare + frameValue(work.form().rearDesign(), work.form().rear())) / 2.0; // half of each
         }
         bare = (bare * (work.form().half() == Metalwork.Half.WHOLE ? 1.0 : 0.5) + work.form().stretch() / Metalwork.SECTION * SECTION) * Rust.worth(frameRust) * each;
         java.util.Set<PartSlot> offcuts = com.reiko.cars.welding.Welding.offcuts(FrameKind.of(frame).shaped(work), build);
@@ -75,6 +75,11 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         Map<PartKind.Group, Long> rounded = new EnumMap<>(PartKind.Group.class);
         parts.forEach((group, value) -> rounded.put(group, Math.round(value)));
         return new Worth(rounded, Math.round(worn - total), Math.round(built - worn), Math.round(dirty - built));
+    }
+
+    /** What a frame of {@code type} is worth, in dollars; or one that somebody's designed: what's in it, and a bit for the work. */
+    public static double frameValue(@org.jetbrains.annotations.Nullable com.reiko.cars.chassis.FrameDesign design, CarType type) {
+        return design == null ? CustomParts.frameValue(type.id()) : FrameKind.of(design).test().value();
     }
 
     /**

@@ -48,6 +48,9 @@ public final class Assembly {
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
         }
+        if (build.work().tacked() > 0) {
+            return Component.translatable("custom.reikocars.weld.joints_to_do", build.work().tacked());
+        }
         if (part.isBike() != frame.bike) {
             return Component.translatable(frame.toy != null ? "custom.reikocars.not_for_toys" : frame.bike ? "custom.reikocars.for_cars" : part.isToyOnly() ? "custom.reikocars.for_toys"
                     : "custom.reikocars.for_bikes", part.displayName());
@@ -84,6 +87,9 @@ public final class Assembly {
             case ENGINE -> {
                 if (part.stat("size") > frame.bay) {
                     return Component.translatable("custom.reikocars.too_big", (int) part.stat("size"), frame.bay);
+                }
+                if (frame.test() != null && !Engines.isMotor(part) && frame.test().blocks(FrameKind.engine(part))) {
+                    return Component.translatable("custom.reikocars.tube_in_the_way", part.displayName());
                 }
                 if (Engines.isMotor(part) && build.has(PartSlot.SNORKEL)) { // (it's got nothing to breathe)
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.SNORKEL));

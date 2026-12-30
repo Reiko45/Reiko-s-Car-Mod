@@ -341,7 +341,8 @@ public final class FrameKind {
         this.seats = upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
         this.tracks = shell.tracks();
         this.slots = order();
-        this.mass = (float) com.reiko.cars.chassis.FrameTest.of(this).mass;
+        shell.test = com.reiko.cars.chassis.FrameTest.of(this);
+        this.mass = (float) shell.test.mass;
     }
 
     /** {@code kind} after {@code work}, which isn't nothing; its back half's off {@code other}, if that's another car's. */
@@ -492,6 +493,17 @@ public final class FrameKind {
     /** The same, or with no design, {@code type}'s own frame. */
     public static FrameKind of(@Nullable com.reiko.cars.chassis.FrameDesign design, CarType type) {
         return design == null ? of(type) : of(design);
+    }
+
+    /** What somebody's own frame came out like when it was tested, or null if it isn't one, or somebody's cut it up. */
+    @Nullable
+    public com.reiko.cars.chassis.FrameTest test() {
+        return shell == null ? null : shell.test;
+    }
+
+    /** This one as it was before anybody cut it: an ordinary frame, or one to somebody's own design. (Its front half's, if it's two cars'.) */
+    public FrameKind uncut() {
+        return of(form.design(), type);
     }
 
     java.util.Set<String> placeNames() {

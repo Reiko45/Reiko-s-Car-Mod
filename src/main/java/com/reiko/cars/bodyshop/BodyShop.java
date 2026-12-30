@@ -334,7 +334,7 @@ public final class BodyShop {
         if (side == Finish.FLAWLESS) {
             CarAdvancements.award(player, "flawless_bodywork");
         }
-        Vec3 at = car.position().add(0.0, car.carType().height * 0.6, 0.0);
+        Vec3 at = car.position().add(0.0, car.tall() * 0.6, 0.0);
         if (side.ordinal() >= Finish.GOOD.ordinal()) {
             car.level().playSound(null, at.x, at.y, at.z, ModSounds.REPAIR.get(), SoundSource.PLAYERS, 0.8F, 1.1F);
             player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, side == Finish.FLAWLESS ? 24 : 10, car.getBbWidth() * 0.45, 0.35, car.getBbWidth() * 0.45, 0.0);

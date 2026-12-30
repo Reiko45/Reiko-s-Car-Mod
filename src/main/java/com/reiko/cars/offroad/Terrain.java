@@ -54,7 +54,7 @@ public final class Terrain {
             float[] hub = custom.layout().hub(wheel);
             return new double[] {-hub[0] / 16.0, -hub[2] / 16.0}; // (layouts have x to the right and z to the back, in pixels)
         }
-        double across = car.carType().isBike() ? 0.0 : car.carType().width * 0.4;
+        double across = car.carType().isBike() ? 0.0 : car.across() * 0.4;
         return new double[] {wheel % 2 == 0 ? across : -across, wheel < 2 ? car.length() * 0.32 : -car.rearWheel()};
     }
 

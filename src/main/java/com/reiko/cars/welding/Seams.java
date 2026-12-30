@@ -84,6 +84,9 @@ public final class Seams {
         if (frame.bike || frame.farm || frame.isHalf()) {
             return false;
         }
+        if (seam == Seam.JOINTS) { // (once it's been cut up, nobody'd know which were which)
+            return frame.shell != null && frame.shell.design.ends(index) > 1;
+        }
         if (seam == Seam.ROOF) {
             CustomPart windshield = build.part(PartSlot.WINDSHIELD);
             return index / 2 < frame.posts().length && windshield != null && !windshield.isLowWindshield() && (index < 2 || build.isCovered());
@@ -102,9 +105,9 @@ public final class Seams {
     /** The numbers of all the bits {@code seam} has on a car like this. */
     public static List<Integer> indexes(FrameKind frame, Build build, Seam seam) {
         List<Integer> out = new ArrayList<>();
-        for (int i = 0; i < Seam.CELLS; i++) {
+        for (int i = seam != Seam.JOINTS ? Seam.CELLS : frame.shell == null ? 0 : frame.shell.design.joints.size(); --i >= 0;) {
             if (exists(frame, build, seam, i)) {
-                out.add(i);
+                out.addFirst(i);
             }
         }
         return out;
@@ -147,7 +150,16 @@ public final class Seams {
         float[][] section = frame.section();
         for (int index : indexes(frame, layout.build, seam)) {
             List<Bit> bits = new ArrayList<>();
-            if (seam == Seam.ROOF) {
+            if (seam == Seam.JOINTS) {
+                // (The same joint on both sides is one to weld: nobody wants to do it all twice.)
+                com.reiko.cars.chassis.FrameDesign.Joint joint = frame.shell.design.joints.get(index);
+                float up = layout.rise(joint.pz() + frame.cowl);
+                for (int side = -1; side <= (joint.isMiddle() ? -1 : 1); side += 2) {
+                    float x = joint.px() * side;
+                    float z = joint.pz() + frame.cowl;
+                    bits.add(new Bit(x, joint.py() + up, z - 0.4F, x, joint.py() + up, z + 0.4F, joint.isMiddle() ? 0.0F : side * 0.8F, joint.isMiddle() ? 1.0F : 0.6F));
+                }
+            } else if (seam == Seam.ROOF) {
                 float side = index % 2 == 0 ? -1.0F : 1.0F;
                 float[] post = frame.posts()[index / 2];
                 float up = post[1] + layout.rise(post[2]);

@@ -724,6 +724,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return type.length;
     }
 
+    /** How wide it is, in blocks: as its sort of car is, unless it's on a frame of somebody's own. */
+    public float across() {
+        return type.width;
+    }
+
+    /** And how tall. */
+    public float tall() {
+        return type.height;
+    }
+
     /** Where seat {@code index}'s passenger is attached: see {@link CarType#seatOffset}. */
     public Vec3 seatOffset(int index) {
         Vec3 seat = type.seatOffset(index);
@@ -966,7 +976,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Where the plug goes in, in the world. */
     public Vec3 plugPoint() {
-        float reach = type.isLittle() ? 0.12F : (float) type.width / 2.0F + 0.02F;
+        float reach = type.isLittle() ? 0.12F : (float) across() / 2.0F + 0.02F;
         return position().add(new Vec3(reach, type.isLittle() ? 0.6 : 0.68, type.isLittle() ? 0.0 : length() * 0.27).yRot(-getYRot() * Mth.DEG_TO_RAD));
     }
 
@@ -1358,10 +1368,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 (float) Math.min(1.4, 0.35 + impact), 1.12F - (float) Math.min(0.3, impact * 0.2));
         if (level() instanceof ServerLevel server) {
             // Sparks where it hit.
-            Vec3 at = hit != null ? position().add(forward().scale(hit.z() * length() * 0.45)).add(left().scale(-hit.x() * type.width * 0.45))
-                    : position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * type.width * 0.45));
-            server.sendParticles(ParticleTypes.CRIT, at.x, getY() + type.height * 0.4, at.z, (int) (6 + impact * 12),
-                    type.width * 0.3, 0.2, type.width * 0.3, 0.2);
+            Vec3 at = hit != null ? position().add(forward().scale(hit.z() * length() * 0.45)).add(left().scale(-hit.x() * across() * 0.45))
+                    : position().add(forward().scale(Math.cos(angle) * length() * 0.45)).add(left().scale(Math.sin(angle) * across() * 0.45));
+            server.sendParticles(ParticleTypes.CRIT, at.x, getY() + tall() * 0.4, at.z, (int) (6 + impact * 12),
+                    across() * 0.3, 0.2, across() * 0.3, 0.2);
         }
     }
 
@@ -1399,15 +1409,15 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
-        double top = getY() + type.height * hurt.height();
+        double top = getY() + tall() * hurt.height();
         if (before <= 0.0F || (int) (flat * 9.0F) > (int) (before * 9.0F)) {
             level().playSound(null, getX(), top, getZ(), ModSounds.CRUNCH.get(), SoundSource.NEUTRAL, 1.1F, 0.8F + random.nextFloat() * 0.35F);
-            server.sendParticles(ParticleTypes.CRIT, getX(), top, getZ(), 10, type.width * 0.35, 0.1, type.width * 0.35, 0.25);
+            server.sendParticles(ParticleTypes.CRIT, getX(), top, getZ(), 10, across() * 0.35, 0.1, across() * 0.35, 0.25);
         }
         if (glass > 0) {
             level().playSound(null, getX(), top, getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.0F, 0.8F + random.nextFloat() * 0.3F);
             server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState()),
-                    getX(), top, getZ(), 14 * glass, type.width * 0.4, 0.15, type.width * 0.4, 0.15);
+                    getX(), top, getZ(), 14 * glass, across() * 0.4, 0.15, across() * 0.4, 0.15);
         }
     }
 
@@ -2720,7 +2730,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         // Out of the door on the passenger's own side, then the other side, then anywhere around the car.
         int seat = riders().indexOf(passenger);
         double side = seat >= 0 && seatOffset(seat).x < 0 ? -1.0 : 1.0;
-        double reach = type.width / 2.0 + passenger.getBbWidth() / 2.0 + 0.2;
+        double reach = across() / 2.0 + passenger.getBbWidth() / 2.0 + 0.2;
         for (double sideSign : new double[] {side, -side}) {
             Vec3 offset = new Vec3(sideSign * reach, 0.0, 0.0).yRot(-getYRot() * Mth.DEG_TO_RAD);
             // The ground beside the car: level with its wheels, or a step up or down (a curb). (Not from its roof down:
@@ -3333,16 +3343,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      * curbs) to its roof. Ordinary cars are short enough that their hitbox does the job.
      */
     private boolean endsBlocked() {
-        if (length() < type.width + 2.0F) {
+        if (length() < across() + 2.0F) {
             return false;
         }
-        double half = type.width * 0.45;
+        double half = across() * 0.45;
         double reach = length() / 2.0 - half;
         Vec3 forward = forward();
         for (double sign : new double[] {1.0, -1.0}) {
             double x = getX() + forward.x * reach * sign;
             double z = getZ() + forward.z * reach * sign;
-            AABB end = new AABB(x - half, getY() + Math.max(maxUpStep(), footing.reach()) + 0.01, z - half, x + half, getY() + type.height, z + half);
+            AABB end = new AABB(x - half, getY() + Math.max(maxUpStep(), footing.reach()) + 0.01, z - half, x + half, getY() + tall(), z + half);
             if (!level().noBlockCollision(this, end)) {
                 return true;
             }
@@ -3598,8 +3608,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             return;
         }
         Vec3 hood = position().add(forward().scale((length() / 2.0 - Math.min(0.9, length() * 0.18)) * (engineBehind() ? -1.0 : 1.0)))
-                .add(left().scale((random.nextDouble() - 0.5) * type.width * 0.5));
-        double y = getY() + type.height * (type.isBike() ? 0.35 : type.isFarmFrame() && !engineBehind() ? 0.45 : 0.6);
+                .add(left().scale((random.nextDouble() - 0.5) * across() * 0.5));
+        double y = getY() + tall() * (type.isBike() ? 0.35 : type.isFarmFrame() && !engineBehind() ? 0.45 : 0.6);
         Vec3 drift = getDeltaMovement().scale(0.4);
         level().addParticle(badness > 0.55F ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, hood.x, y, hood.z, drift.x,
                 0.03 + 0.04 * badness, drift.z);
@@ -3683,18 +3693,18 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             double along = type.isBike() ? 0.3 : length() * 0.3;
             Vec3 at = forward().scale(along);
             var random = level().getRandom();
-            level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX() + at.x + (random.nextDouble() - 0.5) * type.width * 0.5,
-                    getY() + 0.5, getZ() + at.z + (random.nextDouble() - 0.5) * type.width * 0.5, 0.0, 0.05, 0.0);
+            level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX() + at.x + (random.nextDouble() - 0.5) * across() * 0.5,
+                    getY() + 0.5, getZ() + at.z + (random.nextDouble() - 0.5) * across() * 0.5, 0.0, 0.05, 0.0);
             return;
         }
         // Over the engine: under the bonnet, the bus's at its back, a motorcycle's low in the middle.
         double along = type.isBike() || type.isLittle() && !engineBehind() ? 0.05 : type == CarType.CITY_BUS ? -type.length * 0.42 : engineBehind() ? length() * -0.32 : length() * 0.32;
         Vec3 at = forward().scale(along);
-        double up = type.isLittle() ? 0.55 : Math.min(type.height * 0.55, 1.4);
+        double up = type.isLittle() ? 0.55 : Math.min(tall() * 0.55, 1.4);
         var random = level().getRandom();
         level().addParticle(bad || dead ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
-                getX() + at.x + (random.nextDouble() - 0.5) * type.width * 0.5, getY() + up,
-                getZ() + at.z + (random.nextDouble() - 0.5) * type.width * 0.5, 0.0, 0.04 + random.nextDouble() * 0.03, 0.0);
+                getX() + at.x + (random.nextDouble() - 0.5) * across() * 0.5, getY() + up,
+                getZ() + at.z + (random.nextDouble() - 0.5) * across() * 0.5, 0.0, 0.04 + random.nextDouble() * 0.03, 0.0);
     }
 
     /** Whether it burns anything just standing there with somebody at the wheel. */

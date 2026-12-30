@@ -102,10 +102,10 @@ public final class CarWashBlockEntity extends WashBusinessBlockEntity {
                 CarEntity car = cars.getFirst();
                 Direction across = CarWashBlock.across(getBlockState());
                 double offset = (car.getX() - (worldPosition.getX() + 0.5)) * across.getStepX() + (car.getZ() - (worldPosition.getZ() + 0.5)) * across.getStepZ();
-                float half = car.carType().width * 0.5F;
+                float half = car.across() * 0.5F;
                 targetLeft = Mth.clamp((float) offset - half - BRUSH_RADIUS * 0.8F, REST_LEFT, REST_RIGHT - 1.0F);
                 targetRight = Mth.clamp((float) offset + half + BRUSH_RADIUS * 0.8F, REST_LEFT + 1.0F, REST_RIGHT);
-                targetTop = Mth.clamp((float) (car.getY() - worldPosition.getY()) + car.carType().height + BRUSH_RADIUS * 0.7F, 1.0F, REST_TOP);
+                targetTop = Mth.clamp((float) (car.getY() - worldPosition.getY()) + car.tall() + BRUSH_RADIUS * 0.7F, 1.0F, REST_TOP);
             }
             spray();
         }

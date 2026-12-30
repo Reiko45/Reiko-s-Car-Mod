@@ -37,7 +37,7 @@ public final class Crashes {
         // It came at the other from the way it was stopped from going, so that's the side of the other it's on.
         Vec3 way = by.forward().scale(Math.cos(angle)).add(by.left().scale(Math.sin(angle)));
         double from = Math.atan2(-way.dot(other.left()), -way.dot(other.forward()));
-        Hit at = Contact.on(other, contact.at(), Math.min(1.0F, by.carType().width / (Math.abs(Math.cos(from)) > 0.7 ? other.carType().width : other.length())),
+        Hit at = Contact.on(other, contact.at(), Math.min(1.0F, by.across() / (Math.abs(Math.cos(from)) > 0.7 ? other.across() : other.length())),
                 contact.hit().low(), contact.hit().high());
         // (On the side it was hit on, all the way out.)
         CarDamage.Zone side = Math.abs(Math.cos(from)) >= Math.abs(Math.sin(from)) ? Math.cos(from) > 0.0 ? CarDamage.Zone.FRONT : CarDamage.Zone.REAR
@@ -80,13 +80,13 @@ public final class Crashes {
 
     /** About where window {@code index} of {@code car} is. */
     static Vec3 window(CarEntity car, int index) {
-        double up = car.carType().height * 0.75;
+        double up = car.tall() * 0.75;
         Vec3 middle = car.position().add(0.0, up, 0.0);
         return switch (index) {
             case CarDamage.WINDSHIELD -> middle.add(car.forward().scale(car.length() * 0.15));
             case CarDamage.BACK_WINDOW -> middle.add(car.forward().scale(-car.length() * 0.3));
-            case CarDamage.LEFT_WINDOW -> middle.add(car.left().scale(car.carType().width * 0.45));
-            default -> middle.add(car.left().scale(-car.carType().width * 0.45));
+            case CarDamage.LEFT_WINDOW -> middle.add(car.left().scale(car.across() * 0.45));
+            default -> middle.add(car.left().scale(-car.across() * 0.45));
         };
     }
 

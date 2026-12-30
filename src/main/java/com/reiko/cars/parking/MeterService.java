@@ -86,7 +86,7 @@ public final class MeterService {
         double along = Math.max(-half, Math.min(half, dx * forward.x + dz * forward.z));
         double nx = car.getX() + forward.x * along;
         double nz = car.getZ() + forward.z * along;
-        return Math.max(0.0, Math.sqrt((point.x - nx) * (point.x - nx) + (point.z - nz) * (point.z - nz)) - car.carType().width / 2.0);
+        return Math.max(0.0, Math.sqrt((point.x - nx) * (point.x - nx) + (point.z - nz) * (point.z - nz)) - car.across() / 2.0);
     }
 
     /** What {@code minutes} of parking costs at {@code meter}, before tax. */

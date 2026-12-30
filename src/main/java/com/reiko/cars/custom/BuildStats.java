@@ -46,6 +46,8 @@ public final class BuildStats {
         NOT_WIRED,
         /** It's half a car, or it's been cut open and not welded up again: at the roof, or in the middle. */
         HALF, ROOF_CUT, FRAME_CUT,
+        /** The tubes of a frame of somebody's own design are only tacked together at some of its joints. */
+        JOINTS_TACKED,
         /** A tool that's turned by the tractor needs a tongue with a shaft along it; and a drive to all four wheels, a front axle that's driven. */
         NEEDS_SHAFT, NEEDS_DRIVEN_AXLE
     }
@@ -322,7 +324,11 @@ public final class BuildStats {
         this.downforce = sums.down + 0.012 * Mth.clamp(rear - front, 0.0, 5.0);
         this.rough = Mth.clamp(rough + 0.02 * height, 0.0, 1.0);
         // A frame that's badly welded together bends as it goes round a corner.
-        this.stiffness = 1.0 - 0.12 * (1.0 - build.work().strength(Metalwork.Seam.MIDDLE)) - 0.05 * (1.0 - build.work().strength(Metalwork.Seam.ROOF));
+        // One of somebody's own is as stiff as they've made it: twice as stiff as most, it goes where it's pointed a little sooner.
+        com.reiko.cars.chassis.FrameTest test = frame.test();
+        double welded = build.work().strength(Metalwork.Seam.JOINTS);
+        double stiff = test == null ? 1.0 : test.handling(welded);
+        this.stiffness = stiff - 0.12 * (1.0 - build.work().strength(Metalwork.Seam.MIDDLE)) - 0.05 * (1.0 - build.work().strength(Metalwork.Seam.ROOF));
         this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12);
 
@@ -357,7 +363,8 @@ public final class BuildStats {
         this.drivesFront = drive != null && !frame.isMotorcycle() && (frame.farm ? combine || four : frame.toy != null ? drive.is("final_4x4") : across || !drive.isRearDrive());
         this.drivesRear = drive != null && (frame.farm ? !combine || four : across || !drive.isFrontDrive());
         this.drawbar = frame.farm ? wheelPower * holds(build, combine, four) : 0.0;
-        this.crashShare = Math.max(0.35, 1.0 - sums.armor);
+        // (A frame that's round whoever's in it keeps a good deal of a crash off them; one that isn't strong enough folds up.)
+        this.crashShare = Math.max(0.35, 1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded)));
         this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
@@ -462,7 +469,7 @@ public final class BuildStats {
         }
         for (Metalwork.Seam seam : Metalwork.Seam.values()) {
             if (com.reiko.cars.welding.Seams.isOpen(frame, build, seam)) {
-                out.add(new Problem(Component.empty(), null, seam == Metalwork.Seam.ROOF ? Reason.ROOF_CUT : Reason.FRAME_CUT));
+                out.add(seam == Metalwork.Seam.JOINTS ? new Problem(Component.literal(Integer.toString(build.work().tacked())), null, Reason.JOINTS_TACKED) : new Problem(Component.empty(), null, seam == Metalwork.Seam.ROOF ? Reason.ROOF_CUT : Reason.FRAME_CUT));
             }
         }
         CustomPart engine = build.part(PartSlot.ENGINE);

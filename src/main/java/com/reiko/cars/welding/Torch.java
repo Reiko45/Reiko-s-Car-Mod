@@ -77,7 +77,7 @@ public final class Torch {
     }
 
     private static int key(int car, Seam seam, int index) {
-        return (car * 2 + seam.ordinal()) * Seam.CELLS + index;
+        return (car * Seam.values().length + seam.ordinal()) * Seam.MOST + index;
     }
 
     // ---------------------------------------------------------------- what there is to do
@@ -125,9 +125,12 @@ public final class Torch {
     @Nullable
     private static Job grinder(Player player) {
         boolean sneaking = player.isShiftKeyDown();
-        Aim aim = Seams.aim(player, at -> true);
+        Aim aim = Seams.aim(player, Torch::isGrindable);
+        if (aim != null && aim.car().build().work().tacked() > 0 && aim.cell().seam() != Seam.JOINTS) {
+            return hint(aim.car(), "joints_first");
+        }
         if (aim != null && aim.state() == Metalwork.CUT && !Seams.isThrough(aim.car(), aim.cell().seam())) {
-            Aim uncut = Seams.aim(player, at -> at.state() != Metalwork.CUT);
+            Aim uncut = Seams.aim(player, at -> at.state() != Metalwork.CUT && isGrindable(at));
             aim = uncut != null ? uncut : aim;
         }
         if (aim == null) {
@@ -146,7 +149,12 @@ public final class Torch {
             boolean can = !aim.car().frame().lowered(sneaking ? -1 : 1).equals(aim.car().frame().form);
             return new Job(aim.car(), sneaking ? Does.RAISE : Does.LOWER, aim, null, can ? null : Component.translatable("custom.reikocars.weld." + (sneaking ? "no_higher" : "no_lower")));
         }
-        return new Job(aim.car(), state >= Metalwork.POOR && !aim.isSmooth() && !sneaking ? Does.SMOOTH : Does.CUT, aim, null, null);
+        return new Job(aim.car(), aim.cell().seam() == Seam.JOINTS || state >= Metalwork.POOR && !aim.isSmooth() && !sneaking ? Does.SMOOTH : Does.CUT, aim, null, null);
+    }
+
+    /** A frame's joints can be ground flat once they're welded, but nobody cuts them. */
+    private static boolean isGrindable(Aim at) {
+        return at.cell().seam() != Seam.JOINTS || at.state() >= Metalwork.POOR && !at.isSmooth();
     }
 
     @Nullable
@@ -179,7 +187,7 @@ public final class Torch {
             return null;
         }
         return !Seams.isWhole(car) ? hint(car, car.frame().bike ? "no_bikes" : car.frame().farm ? "no_tractors" : "is_half")
-                : !Seams.isThrough(car, Seam.MIDDLE) ? hint(car, "cut_middle_first")
+                : car.build().work().tacked() > 0 ? hint(car, "joints_first") : !Seams.isThrough(car, Seam.MIDDLE) ? hint(car, "cut_middle_first")
                 : car.frame().stretch() + Metalwork.SECTION > Metalwork.LONGEST ? hint(car, "no_longer")
                 : new Job(car, Does.EXTEND, null, null, null);
     }
@@ -234,7 +242,7 @@ public final class Torch {
         boolean client = player.level().isClientSide;
         Predicate<Aim> wanted = switch (does) {
             // (Not through a weld that's only next to what they're cutting.)
-            case CUT -> spot -> spot.state() == Metalwork.SOUND || spot.state() != Metalwork.CUT && (spot.isSmooth() || player.isShiftKeyDown());
+            case CUT -> spot -> spot.cell().seam() != Seam.JOINTS && (spot.state() == Metalwork.SOUND || spot.state() != Metalwork.CUT && (spot.isSmooth() || player.isShiftKeyDown()));
             case SMOOTH -> spot -> spot.state() >= Metalwork.POOR && !spot.isSmooth();
             case WELD -> spot -> spot.state() == Metalwork.CUT;
             default -> Torch::isMendable;

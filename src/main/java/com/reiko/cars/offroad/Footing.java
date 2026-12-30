@@ -320,7 +320,7 @@ public final class Footing {
 
     /** How much further up it has to go to clear what's ahead of it that way: 0 if nothing is, and -1 if it's over {@code most}, but not by much. */
     private double ledge(int way, double most) {
-        double nose = Math.max(0.0, (car.length() - car.carType().width) / 2.0 - 0.4);
+        double nose = Math.max(0.0, (car.length() - car.across()) / 2.0 - 0.4);
         Vec3 ahead = car.forward().scale(way * (0.12 + nose));
         AABB box = car.getBoundingBox().deflate(1.0E-3, 0.0, 1.0E-3);
         if (clear(box.move(ahead.x, STRIDE, ahead.z))) {

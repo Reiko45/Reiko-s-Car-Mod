@@ -36,13 +36,13 @@ public record Contact(Hit hit, @Nullable Entity struck, Vec3 at) {
         double ahead = Math.cos(angle);
         double aside = Math.sin(angle);
         boolean end = Math.abs(ahead) >= Math.abs(aside);
-        double wide = car.carType().width / 2.0;
+        double wide = car.across() / 2.0;
         double half = car.length() / 2.0;
         Vec3 out = end ? car.forward().scale(Math.signum(ahead)) : car.left().scale(Math.signum(aside));
         Vec3 across = end ? car.left().scale(-1.0) : car.forward(); // (toward 1 of a Hit's x, or its z)
         double far = end ? half : wide;
         double spread = (end ? wide : half) * 0.94;
-        double tall = car.carType().height;
+        double tall = car.tall();
         Vec3 middle = car.position();
 
         List<Entity> others = new ArrayList<>();
@@ -107,6 +107,6 @@ public record Contact(Hit hit, @Nullable Entity struck, Vec3 at) {
     /** Where on {@code car} a place in the world is. */
     public static Hit on(CarEntity car, Vec3 at, float width, float low, float high) {
         Vec3 from = at.subtract(car.position());
-        return new Hit((float) (-from.dot(car.left()) / (car.carType().width / 2.0)), (float) (from.dot(car.forward()) / (car.length() / 2.0)), width, low, high);
+        return new Hit((float) (-from.dot(car.left()) / (car.across() / 2.0)), (float) (from.dot(car.forward()) / (car.length() / 2.0)), width, low, high);
     }
 }

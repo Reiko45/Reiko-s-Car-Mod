@@ -63,7 +63,7 @@ public final class Recovery {
                 car.footing().dig();
                 held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 BlockState ground = level.getBlockState(car.getOnPos());
-                Vec3 at = car.position().add(player.position().subtract(car.position()).normalize().scale(car.carType().width * 0.6));
+                Vec3 at = car.position().add(player.position().subtract(car.position()).normalize().scale(car.across() * 0.6));
                 if (!ground.isAir()) {
                     level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, car.getY() + 0.2, at.z, 14, 0.3, 0.1, 0.3, 0.05);
                 }

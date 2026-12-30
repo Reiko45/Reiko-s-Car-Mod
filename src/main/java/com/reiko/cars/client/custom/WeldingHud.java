@@ -127,7 +127,7 @@ public final class WeldingHud {
             String sneak = player.isShiftKeyDown() ? null : switch (at.does()) {
                 case LOWER -> form.lowest() > 0 ? "sneak_raise" : null;
                 case APART -> form.stretch() > 0 ? "sneak_take_out" : null;
-                case SMOOTH -> "sneak_cut";
+                case SMOOTH -> aim.cell().seam() == Seam.JOINTS ? null : "sneak_cut";
                 default -> null;
             };
             if (sneak != null) {

@@ -126,7 +126,11 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
 
     /** A frame to {@code design} that's only been tacked together, or if it's {@code done}, welded as well as can be. */
     public static Metalwork of(FrameDesign design, boolean done) {
-        return new Metalwork(Form.of(design), 0L, 0L, Character.toString('a' + (done ? PERFECT : CUT)).repeat(design.joints.size()));
+        StringBuilder joints = new StringBuilder();
+        for (int i = 0; i < design.joints.size(); i++) {
+            joints.append((char) ('a' + (design.ends(i) < 2 ? SOUND : done ? PERFECT : CUT)));
+        }
+        return new Metalwork(Form.of(design), 0L, 0L, joints.toString());
     }
 
     private static final Codec<CarType> FRAME = Codec.STRING.comapFlatMap(id -> Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isLittle() && type.id().equals(id))

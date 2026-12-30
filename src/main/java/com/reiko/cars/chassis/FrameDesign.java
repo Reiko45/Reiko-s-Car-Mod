@@ -232,6 +232,18 @@ public final class FrameDesign {
         return out.length() > NAME ? out.substring(0, NAME).strip() : out;
     }
 
+    /** How many ends of tubes meet at {@code joint}: with only one, there's nothing to weld there. */
+    public int ends(int joint) {
+        int out = 0;
+        for (Tube tube : tubes) {
+            boolean here = tube.a == joint || tube.b == joint;
+            int other = tube.a == joint ? tube.b : tube.a;
+            // (In the middle, what comes from one side comes from the other as well.)
+            out += !here ? 0 : joints.get(joint).isMiddle() && !joints.get(other).isMiddle() ? 2 : 1;
+        }
+        return out;
+    }
+
     public int size(Size size) {
         return sizes[size.ordinal()];
     }

@@ -94,7 +94,7 @@ public final class Dirt {
     /** Whether rain's falling on {@code car}. */
     public static boolean rainedOn(CarEntity car) {
         Level level = car.level();
-        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.carType().height, car.getZ());
+        BlockPos top = BlockPos.containing(car.getX(), car.getY() + car.tall(), car.getZ());
         return com.reiko.cars.weather.RoadWeather.rainingAt(level, top) || com.reiko.cars.weather.RoadWeather.rainingAt(level, top.above());
     }
 

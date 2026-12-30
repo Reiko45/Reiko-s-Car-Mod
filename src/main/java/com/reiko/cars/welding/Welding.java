@@ -3,6 +3,7 @@ package com.reiko.cars.welding;
 import com.reiko.cars.advancement.CarAdvancements;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.chassis.FrameDesign;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
@@ -85,14 +86,24 @@ public final class Welding {
 
     // ---------------------------------------------------------------- halves
 
-    private static Metalwork half(Half half, int chop, int rearChop, long roof) {
-        return new Metalwork(new Form(chop, rearChop, 0, half, null), roof, 0L);
+    private static Metalwork half(@Nullable FrameDesign design, Half half, int chop, int rearChop, long roof, String joints) {
+        return new Metalwork(new Form(chop, rearChop, 0, half, null, design, null), roof, 0L, joints);
+    }
+
+    /** What sort of car {@code work}'s back half is off, if it's on a car of type {@code front}; and the frame that was. */
+    private static CarType rearType(CarType front, Metalwork work) {
+        return work.form().rear() == null ? front : work.form().rear();
+    }
+
+    @Nullable
+    private static FrameDesign rearDesign(Metalwork work) {
+        return work.form().rear() == null ? work.form().design() : work.form().rearDesign();
     }
 
     /** What of {@code build} there'd be something of on that {@code half} of a car on {@code kind}. */
     private static Set<PartSlot> on(FrameKind kind, Build build, Half half) {
         Set<PartSlot> out = EnumSet.noneOf(PartSlot.class);
-        Layout.of(kind, build.withWork(half(half, 0, 0, 0L))).pieces.forEach(piece -> {
+        Layout.of(kind, build.withWork(half(kind.form.design(), half, 0, 0, 0L, ""))).pieces.forEach(piece -> {
             if (piece.slot != null) {
                 out.add(piece.slot);
             }
@@ -110,7 +121,7 @@ public final class Welding {
         if (frame.form.half() != Half.REAR) {
             return Set.of();
         }
-        Set<PartSlot> out = on(FrameKind.of(frame.type), build, Half.FRONT);
+        Set<PartSlot> out = on(frame.uncut(), build, Half.FRONT);
         out.retainAll(build.slots());
         return out;
     }
@@ -128,7 +139,7 @@ public final class Welding {
         for (PartSlot slot : whole.slots()) {
             out = there.contains(slot) ? out : out.without(slot);
         }
-        return out.withWork(half(half, 0, 0, 0L));
+        return out.withWork(half(null, half, 0, 0, 0L, ""));
     }
 
     /** What's been done to a car's metal, in a line or two: how low and how long it is, and out of what; nothing if that's nothing. */
@@ -140,11 +151,16 @@ public final class Welding {
             return out;
         }
         if (form.rear() != null) {
-            out.add(Component.translatable("custom.reikocars.weld.line.halves", CustomCar.shortName(type), CustomCar.shortName(form.rear())));
+            out.add(Component.translatable("custom.reikocars.weld.line.halves", CustomCar.shortName(form.design(), type), CustomCar.shortName(form.rearDesign(), form.rear())));
+        } else if (form.design() != null) {
+            out.add(Component.translatable("custom.reikocars.weld.line.own", form.design().displayName()));
         }
         out.addAll(shape(form));
         out.replaceAll(line -> line.copy().withStyle(net.minecraft.ChatFormatting.BLUE));
-        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(type), build)) {
+        if (work.tacked() > 0) {
+            out.add(Component.translatable("custom.reikocars.weld.line.tacked", work.tacked()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
+        if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(form.design(), type), build)) {
             int worst = Math.min(work.isWelded(Seam.ROOF) ? quality(work, Seam.ROOF) : Metalwork.PERFECT, work.isWelded(Seam.MIDDLE) ? quality(work, Seam.MIDDLE) : Metalwork.PERFECT);
             out.add(quality(worst));
         }
@@ -163,11 +179,11 @@ public final class Welding {
         return out;
     }
 
-    /** "Midsize Frame", or of two halves, "Midsize/Pickup Frame". */
+    /** "Midsize Frame", or of two halves, "Midsize/Pickup Frame"; or whatever somebody's called their own. */
     public static Component frameName(CarType type, Build build) {
-        CarType rear = build.work().form().rear();
-        return rear == null ? Component.translatable("item.reikocars." + type.id())
-                : Component.translatable("custom.reikocars.weld.line.frame", CustomCar.shortName(type), CustomCar.shortName(rear));
+        Form form = build.work().form();
+        return form.rear() != null ? Component.translatable("custom.reikocars.weld.line.frame", CustomCar.shortName(form.design(), type), CustomCar.shortName(form.rearDesign(), form.rear()))
+                : form.design() != null ? form.design().displayName() : Component.translatable("item.reikocars." + type.id());
     }
 
     private static boolean isOpen(FrameKind frame, Build build) {
@@ -175,8 +191,8 @@ public final class Welding {
     }
 
     /** How many of the bits of the roof's seam are on the front half. */
-    private static int ahead(CarType front) {
-        return FrameKind.of(front).shaped(half(Half.FRONT, 0, 0, 0L)).posts().length * 2;
+    private static int ahead(FrameKind front) {
+        return front.shaped(half(front.form.design(), Half.FRONT, 0, 0, 0L, "")).posts().length * 2;
     }
 
     /** The half of a car that {@code half} could be joined to: the nearest that's the other end of one, with its cut end close to this one's. */
@@ -208,8 +224,9 @@ public final class Welding {
         FrameKind whole = car.frame();
         Metalwork work = car.build().work();
         Build build = car.build();
-        FrameKind frontKind = FrameKind.of(car.carType());
-        FrameKind rearKind = FrameKind.of(whole.rearType);
+        FrameKind frontKind = whole.uncut();
+        CarType rearType = rearType(car.carType(), work);
+        FrameKind rearKind = FrameKind.of(rearDesign(work), rearType);
         // The sections that were let in between them come out.
         int sections = whole.stretch() / Metalwork.SECTION;
         Vec3 middle = along(car, whole.cut() + whole.stretch() / 2.0);
@@ -220,10 +237,10 @@ public final class Welding {
         Set<PartSlot> ahead = on(frontKind, build, Half.FRONT);
         Set<PartSlot> behind = on(rearKind, build, Half.REAR);
         Set<PartSlot> cutUp = on(rearKind, build, Half.FRONT);
-        CustomCar rear = (CustomCar) ModEntities.car(whole.rearType).create(level);
-        int roofAhead = ahead(car.carType()) * 4;
-        Build front = build.withWork(half(Half.FRONT, whole.form.chop(), 0, work.roof() & (1L << roofAhead) - 1L));
-        Build back = Build.EMPTY.withWork(half(Half.REAR, 0, whole.form.rearChop(), work.roof() >>> roofAhead));
+        CustomCar rear = (CustomCar) ModEntities.car(rearType).create(level);
+        int roofAhead = ahead(frontKind) * 4;
+        Build front = build.withWork(half(work.form().design(), Half.FRONT, whole.form.chop(), 0, work.roof() & (1L << roofAhead) - 1L, work.joints()));
+        Build back = Build.EMPTY.withWork(half(rearDesign(work), Half.REAR, 0, whole.form.rearChop(), work.roof() >>> roofAhead, work.form().rear() == null ? work.joints() : ""));
         java.util.Map<PartSlot, ItemStack> moved = new java.util.EnumMap<>(PartSlot.class);
         for (PartSlot slot : build.slots()) {
             if (!ahead.contains(slot)) {
@@ -265,10 +282,13 @@ public final class Welding {
         FrameKind half = front.frame();
         Set<PartSlot> offcuts = offcuts(rear.frame(), rear.build());
         CarType rearType = rear.carType();
-        Form form = new Form(half.form.chop(), rear.frame().form.rearChop(), 0, Half.WHOLE, rearType == front.carType() ? null : rearType);
-        long roof = front.build().work().roof() | rear.build().work().roof() << ahead(front.carType()) * 4;
-        Build build = front.build().withWork(new Metalwork(form, roof, 0L));
-        FrameKind whole = FrameKind.of(front.carType()).shaped(build.work());
+        FrameDesign design = half.form.design();
+        FrameDesign rearDesign = rear.frame().form.design();
+        boolean same = rearType == front.carType() && java.util.Objects.equals(design, rearDesign);
+        Form form = new Form(half.form.chop(), rear.frame().form.rearChop(), 0, Half.WHOLE, same ? null : rearType, design, same ? null : rearDesign);
+        long roof = front.build().work().roof() | rear.build().work().roof() << ahead(half.uncut()) * 4;
+        Build build = front.build().withWork(new Metalwork(form, roof, 0L, front.build().work().joints()));
+        FrameKind whole = half.uncut().shaped(build.work());
 
         java.util.Map<PartSlot, ItemStack> moved = new java.util.EnumMap<>(PartSlot.class);
         java.util.List<ItemStack> left = new java.util.ArrayList<>();
@@ -347,7 +367,7 @@ public final class Welding {
         Metalwork work = set(car, car.build().work().smoothed(aim.cell().seam(), aim.cell().index()));
         wear(player, tool);
         int[] ground = work.ground();
-        if (ground[0] == ground[1] && !isOpen(car.frame(), car.build())) {
+        if (aim.cell().seam() != Seam.JOINTS && ground[0] == ground[1] && !isOpen(car.frame(), car.build())) {
             say(player, Component.translatable("custom.reikocars.weld.all_flat"));
         }
     }
@@ -390,10 +410,17 @@ public final class Welding {
         boolean first = aim.state() == Metalwork.CUT;
         int is = Math.max(first ? 0 : aim.state(), quality);
         car.claim(player);
-        useRod(player);
+        if (seam != Seam.JOINTS || aim.cell().index() % 2 == 0) { // (one does two of those)
+            useRod(player);
+        }
         wear(player, tool);
         Metalwork work = set(car, car.build().work().with(seam, aim.cell().index(), is));
         sound(car, aim.inWorld(), SoundEvents.LAVA_EXTINGUISH, 0.25F, 1.8F);
+        if (seam == Seam.JOINTS && work.tacked() > 0) {
+            Component left = Component.translatable("custom.reikocars.weld.joints_left", quality(is), work.tacked());
+            say(player, Torch.isMasked(player) ? left : Component.translatable("custom.reikocars.weld.no_mask", left));
+            return;
+        }
         if (Seams.isOpen(car.frame(), car.build(), seam)) {
             say(player, Torch.isMasked(player) ? quality(is) : Component.translatable("custom.reikocars.weld.no_mask", quality(is)));
             return;
@@ -412,6 +439,9 @@ public final class Welding {
         }
         if (seam == Seam.MIDDLE && form.stretch() > 0) {
             CarAdvancements.reach(player, "stretched", form.stretch());
+        }
+        if (seam == Seam.JOINTS) {
+            CarAdvancements.award(player, "own_frame");
         }
         if (seam == Seam.MIDDLE && form.rear() != null) {
             CarAdvancements.award(player, "two_halves");

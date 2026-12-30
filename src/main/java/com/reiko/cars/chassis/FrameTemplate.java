@@ -353,7 +353,7 @@ public enum FrameTemplate {
             float out = section[7][1] - 1.7F;
             float lean = kind.posts().length > 0 ? kind.posts()[0][2] : kind.cowl + 6.0F;
             float first = kind.seats.stream().map(hips -> hips[2]).min(Float::compare).orElse(kind.cowl + 14.0F);
-            int w = at(out, top, Math.max(kind.cowl + 1.0F, Math.min(lean + 4.0F, first - 3.5F)));
+            int w = at(out - 0.3F, top - 0.8F, Math.max(kind.cowl + 1.0F, Math.min(lean + 5.0F, first - 3.5F)));
             run(main, c2, w);
             rung(main, w);
             int last = w;
