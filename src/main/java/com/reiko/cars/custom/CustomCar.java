@@ -134,6 +134,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Integer> DATA_TRIP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     /** Whether it's driving itself: see {@link com.reiko.cars.assist.CarAssists#DRIVING}. */
     private static final EntityDataAccessor<Byte> DATA_ASSIST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    /** How hot its brakes are: see {@link com.reiko.cars.brakes.CarBrakes#pack}. */
+    private static final EntityDataAccessor<Integer> DATA_BRAKES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
@@ -201,6 +203,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final com.reiko.cars.security.CarSecurity security = new com.reiko.cars.security.CarSecurity(this);
     /** What helps to drive it, or does. (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.assist.CarAssists assists = new com.reiko.cars.assist.CarAssists(this);
+    private final com.reiko.cars.brakes.CarBrakes brakes = new com.reiko.cars.brakes.CarBrakes(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
@@ -275,6 +278,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_DASH, new CompoundTag());
         builder.define(DATA_TRIP, 0);
         builder.define(DATA_ASSIST, (byte) 0);
+        builder.define(DATA_BRAKES, 0);
     }
 
     // ---- what's on it ----
@@ -2347,7 +2351,56 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** A clutch dropped with the revs up. */
     @Override
     protected boolean kicksLoose() {
-        return gearbox.byHand() && gearbox.isKicked() && slideDrive().rear();
+        return gearbox.byHand() && gearbox.isKicked() && slideDrive().rear() || brakes.locked() < 0;
+    }
+
+    /** Its brakes: how hot they are, and how they share the work. */
+    public com.reiko.cars.brakes.CarBrakes brakes() {
+        return brakes;
+    }
+
+    /** How hot they are, as everybody's told. */
+    public int brakeHeat() {
+        return entityData.get(DATA_BRAKES);
+    }
+
+    public void setBrakeHeat(int packed) {
+        entityData.set(DATA_BRAKES, packed);
+    }
+
+    /** The share of its stopping that its motors do instead. */
+    public double motorShare() {
+        return padsSpared();
+    }
+
+    @Override
+    protected double bites(boolean pedal, double grip) {
+        return brakes.bites(pedal, Math.abs(speedNow()), grip);
+    }
+
+    @Override
+    protected double steersLocked() {
+        return brakes.steers();
+    }
+
+    @Override
+    protected boolean locksFront() {
+        return brakes.locked() > 0;
+    }
+
+    @Override
+    protected boolean locksRear() {
+        return brakes.locked() < 0;
+    }
+
+    @Override
+    protected void brakesWorked(double before, double after, boolean hand) {
+        brakes.worked(before, after, hand);
+    }
+
+    @Override
+    protected double padsWear() {
+        return stats().stopping.wears;
     }
 
     @Override
@@ -3080,6 +3133,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         duty.serverTick();
         security.tick();
         assists.serverTick();
+        brakes.serverTick(blocks);
         dash.tick();
         followGears(blocks);
         swing(false);
@@ -3201,7 +3255,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     @Nullable
-    private ServerPlayer driver() {
+    public ServerPlayer driver() {
         return getControllingPassenger() instanceof ServerPlayer player ? player : null;
     }
 
@@ -3341,6 +3395,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         braking = Math.max(0, braking - 1);
         electricDrive.read();
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
+        brakes.clientTick(own);
         if (!own) {
             followGears(displaySpeed());
         }

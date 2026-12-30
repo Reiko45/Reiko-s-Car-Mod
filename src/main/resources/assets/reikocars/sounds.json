@@ -1536,5 +1536,59 @@
       }
     ],
     "subtitle": "subtitles.reikocars.composite.crack"
+  },
+  "brakes.turn": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_turn",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.turn"
+  },
+  "brakes.drill": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_drill",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.drill"
+  },
+  "brakes.bore": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_bore",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.bore"
+  },
+  "brakes.click": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_click",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.click"
+  },
+  "brakes.shudder": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_shudder",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.shudder"
+  },
+  "brakes.fade": {
+    "sounds": [
+      {
+        "name": "reikocars:brake_fade",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.brakes.fade"
   }
 }

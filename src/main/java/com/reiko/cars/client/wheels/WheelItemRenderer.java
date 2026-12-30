@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws rims and tires of people's own, and wheels that have been put together, as items and in the machines that make them. */
+/** Draws rims, tires and brakes of people's own, and wheels that have been put together, as items and in the machines that make them. */
 public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** What the items' extensions hand out. (It can't be made until the game's further on.) */
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
@@ -57,6 +57,8 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
         float scale = 0.94F / ACROSS;
         if (part.kind() == PartKind.RIM && tire == null) {
             scale *= 1.3F; // (a rim by itself is smaller)
+        } else if (part.kind() == PartKind.BRAKE) {
+            scale *= 1.7F; // (and a brake smaller still)
         }
         pose.scale(scale, scale, scale);
         int rust = 0xFF000000 | Rust.tint(CustomPartItem.rust(stack));

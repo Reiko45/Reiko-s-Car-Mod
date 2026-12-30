@@ -353,6 +353,9 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.glass.LampDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.glass.LampShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.brakes.BrakeDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.brakes.BrakeShapes.of(part, model);
+            }
             return com.reiko.cars.wheels.WheelShapes.of(part, model);
         }
         return LOADED.computeIfAbsent(part + "/" + model, key -> {
@@ -388,7 +391,7 @@ public final class PartMesh {
         return BONES[bones[face]];
     }
 
-    /** Whatever else there is to know about face {@code face}; for a {@link #LAMP}, that's what {@link com.reiko.cars.glass.LampDesign#tag} says. */
+    /** Whatever else there is to know about face {@code face}; for a {@link #LAMP}, that's what {@link com.reiko.cars.glass.LampDesign#tag} says, and for a brake, see {@link com.reiko.cars.brakes.BrakeShapes#shines}. */
     public int tag(int face) {
         return tags == null ? 0 : tags[face];
     }

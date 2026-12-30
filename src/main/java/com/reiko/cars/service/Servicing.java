@@ -321,7 +321,8 @@ public final class Servicing {
 
     /** How much of what the brakes take off a car its wheel {@code wheel} does, about 1: more at the front, and never quite the same on both sides. */
     private double works(int wheel) {
-        return (wheel < 2 ? 1.25 : 0.75) * (0.9 + 0.1 * uneven(50 + wheel));
+        com.reiko.cars.brakes.BrakeDesign own = car.stats().stopping.discs.get(wheel).design();
+        return (wheel < 2 ? 1.25 : 0.75) * (0.9 + 0.1 * uneven(50 + wheel)) * (own == null ? 1.0 : own.wears());
     }
 
     /**

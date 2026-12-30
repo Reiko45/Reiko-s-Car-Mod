@@ -10,17 +10,17 @@ import java.util.zip.Inflater;
 import org.jetbrains.annotations.Nullable;
 
 /** Designs as text to give somebody else: a mark that says what it's for, the design, and four letters that say if any of it's gone missing on the way. */
-final class ShareCode {
+public final class ShareCode {
     private ShareCode() {
     }
 
-    static String of(String mark, String code) {
+    public static String of(String mark, String code) {
         return mark + code + "-" + check(code);
     }
 
     /** What's between the two in {@code text}, or null if it isn't one with this mark, or isn't right. */
     @Nullable
-    static String read(String mark, String text) {
+    public static String read(String mark, String text) {
         String code = text.strip();
         if (!code.startsWith(mark) || code.length() < mark.length() + 6) {
             return null;

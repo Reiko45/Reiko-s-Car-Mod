@@ -112,6 +112,12 @@ ADVANCEMENTS = [
     ('leave_your_mark', 'new_tire_smell', 'reikocars:tire_mud', 'Leave Your Mark', 'Make a tire with a tread you drew yourself', 'own_tread', 0, 'goal', 0),
     ('on_the_bead', 'hot_metal', 'reikocars:tire_machine', 'Pop, Pop', 'Put a tire on a rim with a Tire Machine', 'mounted_tire', 0, 'task', 0),
     ('in_balance', 'on_the_bead', 'reikocars:wheel_balancer', 'A Balanced Life', 'Balance a wheel to within 5 grams', 'balanced_wheel', 0, 'goal', 25),
+    # Brakes of people's own.
+    ('stop_right_there', 'some_assembly', 'reikocars:brake_bench', 'Stop Right There', 'Make a brake of your own at a Brake Bench', 'own_brake', 0, 'task', 0),
+    ('cherry_red', 'stop_right_there', 'reikocars:brake_handmade', 'Cherry Red', 'Brake till a disc of your own glows', 'glowing_brakes', 0, 'task', 0),
+    ('sinking_feeling', 'cherry_red', 'minecraft:magma_cream', 'That Sinking Feeling', 'Ask so much of your brakes that they fade', 'brake_fade', 0, 'task', 0),
+    ('flat_as_a_pancake', 'cherry_red', 'reikocars:lathe', 'Flat as a Pancake', 'Turn a warped disc flat again at a Brake Bench', 'skimmed_disc', 0, 'goal', 25),
+    ('fair_share', 'stop_right_there', 'reikocars:bias_knob', 'Fair Share', 'Set the balance between front and rear brakes just right, on a car with two of your own', 'brake_balance', 0, 'goal', 50),
     ('lined_up', 'some_assembly', 'reikocars:alignment_rack', 'Straight and Narrow', 'Set a car up on an Alignment Rack', 'lined_up', 0, 'task', 0),
     ('on_rails', 'lined_up', 'reikocars:shocks_race', 'On Rails', 'Pick a car\'s springs and shocks yourself, and line it up to corner 5% harder than it did', 'on_rails', 0, 'goal', 50),
     ('even_tires', 'lined_up', 'reikocars:tire_pyrometer', 'Read the Rubber', 'Read a warm tire that\'s just as hot at both edges, on a car that\'s set up to corner', 'even_tires', 0,

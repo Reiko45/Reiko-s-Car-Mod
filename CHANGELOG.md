@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.85.0
+
+- **Brakes of your own.** At a **Brake Bench**, pick the metal of the disc, its size, thickness, vents and face, the caliper with one to eight pistons, the pads, and a name to go on it. The screen shows what
+  it all comes to, and how well it bites from stone cold to red hot. Eight to start from, and codes (`RKD1-...`) to share.
+  - **You make it by hand:** turn the disc along the line, drill or slot it as the marks go by, and bore the caliper to the right depth. One at a time, or a pair.
+- **They get hot.** Discs glow red and then orange when you brake hard, and everybody sees it, through the wheels. Yours smoke and **fade** when they've had too much, and if you keep going the disc **warps** and the
+  pedal shakes. So does driving into water with red hot iron. Let them cool, build bigger ones, or turn a warped disc flat again at the bench.
+- **Front and rear balance.** Four new parts set it: a Proportioning Valve, a Brake Balance Knob, a Twin-Cylinder Pedal Box and **Anti-Lock Brakes**. Get it right and the car stops shorter. Get it wrong and the front
+  wheels lock and it won't turn, or the back ones do and the tail comes round.
+- **F** at the wheel shows all four discs, how hot they are, and the balance. Hold it and scroll to set it. The dashboard has them too, and a Tire Pyrometer reads a disc's heat and how flat it is.
+- Cars with ready-made brakes stop just as they did. Their discs only glow.
+- Three finished cars in the creative menu, five advancements (Stop Right There, Cherry Red, That Sinking Feeling, Flat as a Pancake and Fair Share) and two entries in the Car Manual.
+- New settings: `customCars.brakeHeat` and `customCars.brakeLocking`.
+- In a car with brakes of your own or a balance part, **F** no longer swaps what's in your hands while you're driving. Anywhere else it does what it did.
+
 ## 1.84.0
 
 - **Carbon fiber and fiberglass body parts, made by hand.** Over 170 parts can be made again in cloth and resin: hoods, fenders, doors, bumpers, noses, roofs, spoilers, and the tanks and fairings of

@@ -186,6 +186,7 @@ public final class ModItems {
     public static final DeferredItem<Item> POLISHING_COMPOUND = ITEMS.registerSimpleItem("polishing_compound");
     public static final DeferredItem<BlockItem> LAMP_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP_BENCH);
     public static final DeferredItem<BlockItem> GLASS_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.GLASS_BENCH);
+    public static final DeferredItem<BlockItem> BRAKE_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BRAKE_BENCH);
     public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
     public static final DeferredItem<BlockItem> TIRE_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_PRESS);
     public static final DeferredItem<BlockItem> TIRE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIRE_MACHINE);

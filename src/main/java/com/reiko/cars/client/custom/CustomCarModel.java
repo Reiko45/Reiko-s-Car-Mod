@@ -97,6 +97,8 @@ final class CustomCarModel extends CarModel {
     private final Faces[][] between = new Faces[PASSES][3];
     /** Each wheel's, about its hub: what rolls, and what only steers (the brakes); its paint, then the rest of it. */
     private final Faces[][][] wheels = new Faces[6][2][2];
+    /** What of the brakes glows when it's hot, by wheel: what turns with that, in the pictures of what somebody's made (see {@link com.reiko.cars.brakes.BrakeShapes}); and what doesn't, of a brake that came ready made. */
+    private final Faces[][] hot = new Faces[4][];
     /** The tank track on each side, if there's one. */
     private final Track[] tracks = new Track[2];
     /** How far each has gone round, in pixels. */
@@ -429,7 +431,12 @@ final class CustomCarModel extends CarModel {
                 if (mover != null) {
                     (plate || coat != CustomLook.Finish.RUST && bone == PartMesh.MOVE_PAINT ? mover.paint : mover.rest).add(face, slot);
                 } else if (piece.wheel >= 0) {
-                    wheels[piece.wheel][piece.rolls ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
+                    // (Most of a brake that somebody's made themselves turns: only its caliper doesn't.)
+                    int tag = piece.slot != null && piece.slot.kind == PartKind.BRAKE ? mesh.tag(i) : 0;
+                    wheels[piece.wheel][piece.rolls || tag != 0 ? 0 : 1][as == PartMesh.BODY ? 0 : 1].add(face, slot);
+                    if (piece.slot != null && piece.slot.kind == PartKind.BRAKE && piece.wheel < 4 && coat != CustomLook.Finish.RUST && coat != CustomLook.Finish.INLAY) {
+                        heats(piece, i, tag, face, slot, sheet);
+                    }
                 } else {
                     Faces faces = on[as][buried ? BURIED : mesh.isDetail(i) ? DETAIL : ALWAYS];
                     faces.add(face, slot);
@@ -451,6 +458,56 @@ final class CustomCarModel extends CarModel {
                 }
             }
         }
+    }
+
+    /** Puts by face {@code i} of a brake, which is {@code face} by now, if it's one that glows. */
+    private void heats(Piece piece, int i, int tag, float[] face, int slot, CustomLook.Sheet sheet) {
+        PartMesh mesh = piece.mesh;
+        boolean own = tag != 0;
+        if (!own) {
+            // (On one that came ready made it's whatever's as thin as a disc is.)
+            for (int c = 0; c < 4; c++) {
+                if (Math.abs(mesh.corners[i * 12 + c * 3]) > 0.36F) {
+                    return;
+                }
+            }
+        }
+        if (hot[piece.wheel] == null) {
+            hot[piece.wheel] = new Faces[] {new Faces(), new Faces()};
+        }
+        float[] shines = face.clone();
+        for (int c = 0; c < 4; c++) {
+            shines[c * 8 + 3] = own ? shines[c * 8 + 3] : 0.5F;
+            shines[c * 8 + 4] = own ? sheet.v(mesh.uvs[i * 8 + c * 2 + 1] + com.reiko.cars.brakes.BrakeShapes.hotter(tag)) : 0.5F;
+        }
+        Faces into = hot[piece.wheel][own ? 0 : 1];
+        into.add(shines, slot);
+        into.tag(own ? tag : 15);
+    }
+
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+
+    /** The discs that are hot enough to be seen to be: {@code heat} says how hot each is, in degrees. */
+    void renderHeat(com.reiko.cars.brakes.CarBrakes brakes, PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int overlay) {
+        onWheels(poseStack, (wheel, turning) -> {
+            float glow = wheel < 4 && hot[wheel] != null ? brakes.glow(wheel) : 0.0F;
+            Faces faces = glow <= 0.0F ? null : hot[wheel][turning ? 0 : 1];
+            if (faces == null || faces.count == 0) {
+                return;
+            }
+            ResourceLocation picture = turning ? texture : WHITE;
+            int color = com.reiko.cars.brakes.Disc.color(brakes.heat(wheel));
+            write(faces, poseStack.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(picture)), LightTexture.FULL_BRIGHT, overlay,
+                    face -> FastColor.ARGB32.color(Math.round(235.0F * Math.min(1.0F, 0.25F + glow) * com.reiko.cars.brakes.BrakeShapes.shines(faces.tags[face])), color));
+            if (glow > 0.3F) {
+                // Bright enough to light itself up a second time.
+                float more = (glow - 0.3F) * 0.8F;
+                write(faces, poseStack.last(), buffers.getBuffer(RenderType.eyes(picture)), LightTexture.FULL_BRIGHT, overlay, face -> {
+                    float k = more * com.reiko.cars.brakes.BrakeShapes.shines(faces.tags[face]);
+                    return FastColor.ARGB32.color(255, Math.round(FastColor.ARGB32.red(color) * k), Math.round(FastColor.ARGB32.green(color) * k), Math.round(FastColor.ARGB32.blue(color) * k));
+                });
+            }
+        });
     }
 
     private static boolean isPlate(CustomLook.Finish coat) {
@@ -1018,6 +1075,9 @@ final class CustomCarModel extends CarModel {
             VertexConsumer lamps = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
             drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, false, true);
             drawMovers(poseStack, lamps, LightTexture.FULL_BRIGHT, overlay, true, true);
+        }
+        if (layout.frame != null && !layout.frame.bike && near && car instanceof CustomCar custom && custom.brakes().hottest() > com.reiko.cars.brakes.Disc.GLOWS) {
+            renderHeat(custom.brakes(), poseStack, buffers, texture, overlay);
         }
         if (sign != null && near) {
             String says = ((CustomCar) car).signText();

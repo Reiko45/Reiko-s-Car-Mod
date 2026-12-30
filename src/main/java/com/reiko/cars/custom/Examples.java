@@ -8,6 +8,7 @@ import static com.reiko.cars.chassis.FrameTemplate.LADDER;
 import static com.reiko.cars.chassis.FrameTemplate.PERIMETER;
 import static com.reiko.cars.chassis.FrameTemplate.SPACE;
 
+import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.gears.Cases;
@@ -30,6 +31,7 @@ import com.reiko.cars.wiring.Circuit;
 import com.reiko.cars.wiring.Device;
 import com.reiko.cars.wiring.Source;
 import com.reiko.cars.wiring.Wiring;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
 /** One finished car for each frame, for the creative tab, the tests and the manual's pictures: ideas of what can be made. */
@@ -67,6 +69,7 @@ public final class Examples {
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
+    private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -435,6 +438,19 @@ public final class Examples {
                         + "tail_cowl brakelight_led engine_inline_four gearbox_race intake_ram_air ignition_mapped pipes_race chain_gold sprocket_short rim_bike_race tire_bike_sport "
                         + "brake_bike_radial pegs_rearset battery_bike_lithium pump_bike fairing_race radiator_bike_large mirror_bike_sport",
                 Samples.HYBRID.withCoat(net.minecraft.world.item.DyeColor.BLUE, false));
+        braked("late_braker", CarType.SPORT_FRAME, 0xD9DCE0, "engine_v8 intake_cold_air pump_high_flow radiator_race exhaust_titanium transmission_sequential diff_limited suspension_coilover "
+                        + "front_shark grille_mesh lights_swept bumper_front_attack hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback taillights_bar bumper_rear_attack "
+                        + "skirts_sport spoiler_gt mirror_race rim_forged#2A2C31 tire_slick seat_race cage_full wheel_sport dash_race shifter_gated bias_pedals",
+                BrakeDesign.Preset.TRACK_DAY.design.withName("LATE").withHat(DyeColor.BLACK), 0xE8C02A, BrakeDesign.Preset.TRACK_DAY.design.withName("LATE").withHat(DyeColor.BLACK).withSize(2).withCaliper(BrakeDesign.Caliper.FOUR), 0xE8C02A);
+        braked("downhill_run", CarType.COMPACT_FRAME, 0x2F6FB0, "engine_i4 turbo_single intake_cold_air radiator_large exhaust_dual transmission_manual6 suspension_multilink springs_sport shocks_gas drive_front front_wedge grille_mesh lights_slant "
+                        + "bumper_front_sport hood_scoop fenders_flared door_sculpted windshield_visor roof_hard rear_wagon taillights_smoked bumper_rear_sport skirts_sport spoiler_lip mirror_door "
+                        + "rim_five_spoke#E9E4D4 tire_sport seat_sport wheel_sport dash_digital bias_knob",
+                BrakeDesign.Preset.MOUNTAIN.design.withFace(BrakeDesign.Face.BOTH).withVents(BrakeDesign.Vents.CURVED).withName("DOWNHILL").withLetters(DyeColor.WHITE), 0xF07A1E,
+                BrakeDesign.Preset.MOUNTAIN.design.withSize(1), 0xF07A1E);
+        braked("show_stopper", CarType.CRUISER_FRAME, 0x3A1048, "engine_big_v8 intake_carburetors pump_high_flow radiator_large exhaust_dual transmission_manual5 suspension_lowered front_retro grille_bars lights_quad "
+                        + "bumper_front_chrome hood_scoop fenders_wide door_plain windshield_tinted roof_hard rear_fastback taillights_tall bumper_rear_chrome skirts_plain mirror_chrome "
+                        + "rim_five_spoke#D7B25A tire_sport seat_leather wheel_wood dash_wood bias_antilock",
+                BrakeDesign.Preset.CERAMICS.design.withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0, BrakeDesign.Preset.CERAMICS.design.withSize(2).withCaliper(BrakeDesign.Caliper.FOUR).withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0);
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -655,6 +671,27 @@ public final class Examples {
 
     public static Wild setUp(String id) {
         return SET_UP.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with brakes made by hand, those at the front to {@code front} and in that color, and the balance set right for a dry road. */
+    private static void braked(String id, CarType type, int color, String parts, BrakeDesign front, int ahead, BrakeDesign rear, int behind) {
+        Build build = build(type, color, parts);
+        CustomPart plain = CustomParts.get("brake_handmade");
+        for (int i = 0; i < 4; i++) {
+            build = build.with(PartSlot.BRAKES.get(i), Fitted.tight(plain.with(i < 2 ? front : rear)).withColor(i < 2 ? ahead : behind));
+        }
+        Fitted control = build.get(PartSlot.BRAKE_BALANCE);
+        int off = new com.reiko.cars.brakes.Stopping(FrameKind.of(type), build).stepsOff(1.0);
+        BRAKED.add(new Wild(id, type, color, build.with(PartSlot.BRAKE_BALANCE, control.withSetting(control.setting() + off)), Wiring.NONE));
+    }
+
+    /** Three that stop on discs somebody turned: on a track, down a mountain, and outside a theater. */
+    public static List<Wild> braked() {
+        return List.copyOf(BRAKED);
+    }
+
+    public static Wild braked(String id) {
+        return BRAKED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One that's all electric, with everything in it built up by hand; one that's half; and one with an engine that only charges it. */

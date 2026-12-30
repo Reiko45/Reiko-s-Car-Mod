@@ -57,6 +57,8 @@ public final class ModNetwork {
         registrar.playToServer(ClimatePayload.TYPE, ClimatePayload.STREAM_CODEC, ModNetwork::handleClimate);
         registrar.playToServer(GearboxPayload.TYPE, GearboxPayload.STREAM_CODEC, ModNetwork::handleGearbox);
         registrar.playToServer(AssistPayload.TYPE, AssistPayload.STREAM_CODEC, ModNetwork::handleAssist);
+        registrar.playToServer(BrakeHeatPayload.TYPE, BrakeHeatPayload.STREAM_CODEC, ModNetwork::handleBrakeHeat);
+        registrar.playToServer(BrakeMakingPayload.TYPE, BrakeMakingPayload.STREAM_CODEC, ModNetwork::handleBrakeMaking);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(BodyHammerPayload.TYPE, BodyHammerPayload.STREAM_CODEC, ModNetwork::handleBodyHammer);
         registrar.playToServer(ServicePayload.TYPE, ServicePayload.STREAM_CODEC, ModNetwork::handleService);
@@ -831,6 +833,23 @@ public final class ModNetwork {
         if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
                 && car.getControllingPassenger() == player) {
             car.assists().heard(player, payload);
+        }
+    }
+
+    private static void handleBrakeHeat(BrakeHeatPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car
+                && car.getControllingPassenger() == player) {
+            if (payload.sets()) {
+                car.brakes().set(player, payload.value());
+            } else {
+                car.brakes().heard(payload.value());
+            }
+        }
+    }
+
+    private static void handleBrakeMaking(BrakeMakingPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.brakes.BrakeMenu menu) {
+            menu.act(player, payload);
         }
     }
 

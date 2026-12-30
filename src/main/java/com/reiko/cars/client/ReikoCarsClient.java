@@ -155,6 +155,7 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(HandTools::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.assist.AssistKeys::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.assist.AssistMarks::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.brakes.BrakeClient::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
@@ -324,6 +325,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.SEWING_MACHINE.get(), com.reiko.cars.client.interior.SewingScreen::new);
         event.<com.reiko.cars.plating.PlatingMenu, com.reiko.cars.client.plating.PlatingScreen>register(ModMenus.PLATING.get(), com.reiko.cars.client.plating.PlatingScreen::of);
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
+        event.register(ModMenus.BRAKE_BENCH.get(), com.reiko.cars.client.brakes.BrakeScreen::new);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
         event.<com.reiko.cars.composite.CompositeMenu, com.reiko.cars.client.composite.CompositeScreen>register(ModMenus.COMPOSITES.get(), com.reiko.cars.client.composite.CompositeScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
@@ -377,6 +379,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.climate.ClimateKeys.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.crash.SeatBelts.KEY);
         com.reiko.cars.client.assist.AssistKeys.KEYS.forEach(event::register);
+        event.register(com.reiko.cars.client.brakes.BrakeClient.KEY);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -404,6 +407,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("detailing"), com.reiko.cars.client.care.CareHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("servicing"), com.reiko.cars.client.service.ServiceHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("wheel_shop"), com.reiko.cars.client.wheels.WheelHud::draw);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("brakes"), com.reiko.cars.client.brakes.BrakeGauges::panel);
         event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, ReikoCars.id("welding_glare"), com.reiko.cars.client.custom.WeldingHud::drawGlare);
     }
 
@@ -567,6 +571,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.service.ServiceHud.tick(minecraft);
         com.reiko.cars.client.custom.DriverControls.tick(minecraft);
         com.reiko.cars.client.assist.AssistKeys.tick(minecraft);
+        com.reiko.cars.client.brakes.BrakeClient.tick(minecraft);
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
@@ -783,6 +788,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.service.ServiceClient.shakeCamera(minecraft, event);
         com.reiko.cars.client.crash.Jolt.shakeCamera(minecraft, event);
         com.reiko.cars.client.wheels.Shudder.shakeCamera(minecraft, event);
+        com.reiko.cars.client.brakes.BrakeClient.shakeCamera(minecraft, event);
     }
 
     private static void keepEnginesRunning(ClientTickEvent.Post event) {

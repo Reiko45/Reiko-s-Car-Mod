@@ -249,7 +249,9 @@ public enum PartSlot {
     CRUISE_CONTROL(PartKind.CRUISE_CONTROL, false),
     LANE_CAMERA(PartKind.LANE_CAMERA, false),
     PARK_ASSIST(PartKind.PARK_ASSIST, false),
-    SUMMON(PartKind.SUMMON, false);
+    SUMMON(PartKind.SUMMON, false),
+    /** By the pedals: what sets how much the front brakes do, and how much the back ones. */
+    BRAKE_BALANCE(PartKind.BRAKE_BALANCE, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -384,6 +386,7 @@ public enum PartSlot {
             case GRILLE, HEADLIGHTS, HOOD, ORNAMENT -> List.of(FRONT_END);
             case ROOF, MIRRORS, LIGHT_BAR, DOOR_HINGES, CHARM, WIPERS, SNORKEL, LANE_CAMERA -> List.of(WINDSHIELD);
             case CRUISE_CONTROL -> List.of(STEERING_WHEEL, FRONT_END);
+            case BRAKE_BALANCE -> List.of(STEERING);
             case PARK_ASSIST -> List.of(STEERING, FRONT_BUMPER, REAR_BUMPER);
             case SUMMON -> List.of(STEERING, FRONT_END);
             case SHIFTER -> List.of(TRANSMISSION);
@@ -433,7 +436,7 @@ public enum PartSlot {
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
-                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON -> false;
+                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE -> false;
             default -> true;
         };
     }

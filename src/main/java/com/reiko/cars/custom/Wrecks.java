@@ -242,6 +242,9 @@ public final class Wrecks {
             if (gone == PartSlot.STEERING_WHEEL || gone == PartSlot.SEATS) {
                 build = build.without(gone == PartSlot.SEATS ? PartSlot.SEAT_BELTS : PartSlot.AIRBAGS); // (and those go with them)
             }
+            if (gone == PartSlot.STEERING_WHEEL) {
+                build = build.without(PartSlot.CRUISE_CONTROL); // (its buttons are on it)
+            }
         }
         int rust = Math.max(Rust.SPOTTED, rust(age, 0.35F, random));
         float dirt = kind == Kind.BARN ? Mth.lerp(random.nextFloat(), 0.55F, 0.7F) : Mth.lerp(random.nextFloat(), 0.35F, 0.7F);
@@ -314,7 +317,7 @@ public final class Wrecks {
             case BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING -> 0.03F;
             case SNORKEL, CAN_RACK, WATER_TANK, DRAWERS -> 0.03F;
             case FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN,
-                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON -> 0.02F;
+                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE -> 0.02F;
             // What's too much trouble to take, or what nobody wants.
             case SUSPENSION, FRONT, REAR -> 0.94F;
             case STEERING, DASHBOARD, ROOF, PEGS, KICKSTAND -> 0.86F;
@@ -329,7 +332,7 @@ public final class Wrecks {
             case SHIFTER, GAUGES, CHARM, CLIMATE, WIPERS, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING,
                     ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SNORKEL, CAN_RACK, WATER_TANK, DRAWERS, BAGGER,
-                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON -> even;
+                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
     }

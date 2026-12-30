@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")
@@ -312,7 +312,7 @@ def variants(kind):
         return {id: id for id in restomods.TYPES}
     return {"one": {"one": None}, "room": D.ROOMS, "nook": {k: r for k, r in D.ROOMS.items() if r.nook}, "box": {k: D.REARS[k] for k in D.BOXED}, "front": D.FRONTS, "cabin": D.CABINS, "door": D.DOORS, "rear": D.REARS,
             "size": D.SIZES, "steer": {k: s for k, s in D.AXLES.items() if k not in "td"}, "axle": D.AXLES, "tail": {k: s for k, s in D.AXLES.items() if k != "d"}, "way": {"back": None, "up": None},
-            "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "alarm": {"led": "led", "box": "box"}, "cruise": {"stalk": "stalk", "nose": "nose"}, "stalk": {"stalk": "stalk"}, "park": {"eye": "eye", "panel": "panel"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
+            "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "alarm": {"led": "led", "box": "box"}, "cruise": {"stalk": "stalk", "nose": "nose"}, "stalk": {"stalk": "stalk"}, "foot": {"foot": "foot"}, "balance": {"foot": "foot", "knob": "knob"}, "park": {"eye": "eye", "panel": "panel"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "cell": {"one": 14.0, "tall": 22.4},  # (under a roof; and out in the open, as high as the cab in front of it)
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,

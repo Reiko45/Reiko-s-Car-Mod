@@ -108,7 +108,8 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** Whether it's a car's part that goes on a tractor just as well: what's under the hood, and a few things round the driver. */
     public boolean isForTractors() {
         return !isBike() && !isElectric() && !isCase() && stat("rig") <= 0.0F && switch (kind) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, RADIATOR, BATTERY, PUMP, NITROUS, DIFFERENTIAL, BRAKE, STEERING_WHEEL, ORNAMENT -> true;
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, RADIATOR, BATTERY, PUMP, NITROUS, DIFFERENTIAL, STEERING_WHEEL, ORNAMENT -> true;
+            case BRAKE -> design == null; // (what people make themselves is for the road)
             case SHIFTER -> !id.equals("shifter_column"); // (a tractor's column has nothing round it to hang one on)
             case PLOW -> !isFarm();
             default -> false;

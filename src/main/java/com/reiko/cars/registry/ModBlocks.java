@@ -126,6 +126,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.glass.GlassShopBlock> GLASS_BENCH = BLOCKS.register("glass_bench",
             () -> new com.reiko.cars.glass.GlassShopBlock(com.reiko.cars.glass.GlassShop.GLASS, wheelTool(MapColor.COLOR_LIGHT_BLUE)));
 
+    /** Where brakes are drawn up, turned, drilled and bored. */
+    public static final DeferredBlock<com.reiko.cars.brakes.BrakeBenchBlock> BRAKE_BENCH = BLOCKS.register("brake_bench",
+            () -> new com.reiko.cars.brakes.BrakeBenchBlock(wheelTool(MapColor.COLOR_RED).lightLevel(state -> state.getValue(com.reiko.cars.brakes.BrakeBenchBlock.LIT) ? 11 : 0)));
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

@@ -260,10 +260,15 @@ public record CarCondition(float oil, float engine, float tires, float brakes, f
      * {@code skidded} was with the wheels locked by the handbrake.
      */
     public CarCondition afterBraking(double speedLost, double skidded, double load, double rate) {
+        return afterBraking(speedLost, skidded, load, rate, 1.0);
+    }
+
+    /** The same on pads that wear {@code pads} times as fast as ordinary ones. */
+    public CarCondition afterBraking(double speedLost, double skidded, double load, double rate, double pads) {
         if (rate <= 0 || (speedLost <= 0 && skidded <= 0)) {
             return this;
         }
-        double newBrakes = brakes - Math.max(0, speedLost) * BRAKE_WEAR * load * rate;
+        double newBrakes = brakes - Math.max(0, speedLost) * BRAKE_WEAR * load * rate * pads;
         double newTires = tires - (Math.max(0, speedLost) + 3.0 * Math.max(0, skidded)) * BRAKE_TIRE_WEAR * load * rate;
         return new CarCondition(oil, engine, (float) newTires, (float) newBrakes, body, damage);
     }

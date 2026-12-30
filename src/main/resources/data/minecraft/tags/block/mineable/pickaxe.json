@@ -66,6 +66,7 @@
     "reikocars:lamp_bench",
     "reikocars:glass_bench",
     "reikocars:layup_table",
-    "reikocars:autoclave"
+    "reikocars:autoclave",
+    "reikocars:brake_bench"
   ]
 }

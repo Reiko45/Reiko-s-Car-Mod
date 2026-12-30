@@ -140,6 +140,7 @@ def dressed(id):
     """A switch panel with its switches in, a fuse box with its fuses, wipers with their arms on, or belts rolled up: the game draws those on."""
     import custom
     import custom_assist
+    import custom_brakes
     import custom_security
     import custom_crash
     import custom_weather
@@ -150,6 +151,8 @@ def dressed(id):
         return custom.together([(custom.make(id, "one", lambda m: custom_weather.dressed(m, id), "one").picture(), (0, 0, 0))])
     if id.startswith(("cruise_", "park_")):
         return custom.together([(custom.make(id, "one", lambda m: custom_assist.dressed(m, id), "one").picture(), (0, 0, 0))])
+    if id.startswith("bias_"):
+        return custom.together([(custom.make(id, "one", lambda m: custom_brakes.dressed(m, id), "one").picture(), (0, 0, 0))])
     if id.startswith(("alarm_", "screen_")):
         return custom.together([(custom.make(id, "one", lambda m: custom_security.dressed(m, id), "one").picture(), (0, 0, 0))])
     return custom.together([(custom.make(id, "one", lambda m: custom_wiring.dressed(m, id), "one").picture(), (0, 0, 0))])
@@ -303,7 +306,7 @@ def pictures(id, whole=False):
     if id in ("hood_handmade", "fenders_handmade"):
         import custom_sheet
         return drawn(custom_sheet.sample(id), id, VIEWS["hood" if id[0] == "h" else "fenders"])
-    m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_", "alarm_", "screen_", "belts_", "cruise_", "park_")) else load(id)
+    m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_", "alarm_", "screen_", "belts_", "cruise_", "park_", "bias_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])

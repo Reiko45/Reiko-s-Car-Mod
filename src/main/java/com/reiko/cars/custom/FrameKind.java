@@ -720,6 +720,7 @@ public final class FrameKind {
             // (A bus or a cabover is flat in front: it has no hood, and its fenders are part of its sides.)
             default -> switch (slot.kind) {
                 case HYDRAULIC_PUMPS -> !single;
+                case BRAKE_BALANCE -> !places(slot.id()).isEmpty();
                 case DOOR, HOOD, FENDERS, CAB_LIGHTS, SLEEPER, STOP_ARM, ORNAMENT -> !places(slot.id()).isEmpty();
                 default -> slot.corner() < 0 || !places(slot.id()).isEmpty();
             };

@@ -504,6 +504,10 @@ public final class Layout {
                 List<Place> wheels = rim != null && rim.design() instanceof com.reiko.cars.wheels.RimDesign ? frame.places(PartSlot.RIMS.get(slot.corner()).id()) : List.of();
                 float in = wheels.size() != 1 ? 0.0F : com.reiko.cars.wheels.WheelShapes.inset((com.reiko.cars.wheels.RimDesign) rim.design(), wheels.getFirst().model());
                 for (Place place : frame.places(slot.id())) {
+                    if (part.design() instanceof com.reiko.cars.brakes.BrakeDesign) { // (made for the size of wheel it's in: what comes ready made is all one size)
+                        List<Place> around = frame.places(PartSlot.RIMS.get(slot.corner()).id());
+                        place = new Place(around.isEmpty() ? com.reiko.cars.brakes.BrakeShapes.MODEL : around.getFirst().model(), place.x(), place.y(), place.z(), place.mirrored(), place.turned(), place.tilt(), place.bend());
+                    }
                     out.add(piece(slot, fitted, part.shape(), place, slot.corner() < 2 ? Rides.FRONT_AXLE : Rides.REAR_AXLE, side(slot.corner()) * (wide - in), 0, 0));
                 }
             }
@@ -667,6 +671,14 @@ public final class Layout {
             case CRUISE_CONTROL -> {
                 for (Place place : frame.places(slot.id())) {
                     if (!place.model().equals("nose") || part.stat("eyes") > 0.0F) {
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    }
+                }
+            }
+            // A valve and a pump have nothing on the dash to turn.
+            case BRAKE_BALANCE -> {
+                for (Place place : frame.places(slot.id())) {
+                    if (!place.model().equals("knob") || part.stat("knob") > 0.0F) {
                         out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
                     }
                 }

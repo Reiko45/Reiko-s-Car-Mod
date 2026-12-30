@@ -931,6 +931,29 @@ entry('custom', 'own_glass', 'Glass of Your Own', 'reikocars:glass_bench', [
          f'$(br2)To take glass out again, hold {USE} on it with {I("suction_cups")}. The hole\'s closed up, and you get the pane back.'),
 ], sort=2)
 
+entry('custom', 'own_brakes', 'Brakes of Your Own', 'reikocars:brake_bench', [
+    text(f'At a {I("brake_bench")} you make brakes nobody else has: the disc, the caliper, and a name on it. Start from one of eight there are, or from what you\'re holding.$(br2)The bars show what it comes to, '
+         'each marked with an ordinary Disc Brake\'s, and the curve how well it bites as it gets hot.'),
+    craft('brake_bench'),
+    image('own_brakes', 'The eight there are to start from.'),
+    text('$(li)$(l)Bigger$() discs stop harder and take more heat. The two biggest don\'t fit in Small rims$(li)$(l)Vents, holes$() and $(l)slots$() keep it cool, but holes make it warp sooner$(li)$(l)More pistons$() '
+         'squeeze harder$(li)$(l)Race pads$() are weak until they\'re hot, and $(l)Street$() pads fade first$(li)An $(l)air duct$() cools, a $(l)dust shield$() keeps out the wet'),
+    image('brake_bench', 'Follow the green line.'),
+    text(f'$(l)Making it:$()$(li)$(l)Turn$() the disc: hold {ATTACK} and follow the line$(li)$(l)Drill$() it: click when a mark\'s right under the bit$(li)$(l)Bore$() the caliper: hold, and let go at the line$(br2)'
+         'A steady hand makes a better brake, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you. $(l)Copy$() and $(l)Paste$() share designs.'),
+], sort=2)
+
+entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
+    text('Every stop makes $(l)brakes of your own$() hotter. They glow, then smoke and $(l)fade$(): you stop less and less. Drive on, and they cool.$(br2)Keep going and the disc $(l)warps$(). The pedal shakes. Cold water '
+         f'on a red hot iron disc does it too. Hold the brake at a {I("brake_bench")} to turn it flat again.'),
+    image('hot_brakes', 'With the wheel off, it\'s easy to see.'),
+    text(f'At the wheel, press {K("brakes")} to see all four discs and the $(l)balance$(): how much of the stopping is done at the front.$(br2)A car leans on its front wheels when it stops, so those should do most. '
+         '$(li)Too much, and they $(l)lock$(): it won\'t turn$(li)Too little, and the back ones do: its $(l)tail comes round$()'),
+    image('brake_panel', 'Too much at the back, and much too hot.'),
+    text(f'Bigger brakes at one end shift the balance. To set it exactly, fit one of these, hold {K("brakes")} and scroll till it\'s in the green:$(li){I("bias_valve")}: only standing still$(li){I("bias_knob")}: as you drive'
+         f'$(li){I("bias_pedals")}: further, as you drive$(li){I("bias_antilock")}: a little, but no wheel ever locks'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
