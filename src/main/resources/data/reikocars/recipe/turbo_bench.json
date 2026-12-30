@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "L": {
+      "tag": "c:dyes/blue"
+    },
+    "S": {
+      "item": "minecraft:grindstone"
+    }
+  },
+  "pattern": [
+    "GLS",
+    "CRC",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:turbo_bench"
+  }
+}

@@ -129,7 +129,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModItems.FUSE, ModItems.WIRE_STRIPPERS, ModItems.LOCK_PICKS,
                 ModItems.BODY_HAMMER, ModItems.BODY_FILLER, ModItems.SANDING_BLOCK, ModItems.TOUCH_UP_PAINT, ModBlocks.SEWING_MACHINE, ModItems.UPHOLSTERY,
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL,
-                ModBlocks.GEAR_CUTTER, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
+                ModBlocks.GEAR_CUTTER, ModBlocks.TURBO_BENCH, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
                 ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE, ModBlocks.FRAME_TABLE, ModBlocks.ALIGNMENT_RACK, ModBlocks.TURN_PLATE, ModItems.TIRE_PYROMETER,
                 ModBlocks.BUFFING_WHEEL, ModBlocks.PLATING_TANK, ModBlocks.ENGRAVERS_BENCH, ModItems.POLISHING_COMPOUND,
                 ModItems.CLAY_BAR, ModItems.CAR_POLISHER, ModItems.CAR_WAX, ModItems.CERAMIC_COATING, ModItems.MICROFIBER_CLOTH,

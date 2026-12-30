@@ -70,7 +70,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "kitchen": (56, 20), "bed": (-28, 26), "cupboards": (-58, 24), "nook": (52, 22), "counter": (54, 14), "menu": (62, 10), "awning": (-58, 10),
          "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
          "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
-         "diffcover": (150, 16), "ecu": (152, 14),
+         "diffcover": (150, 16), "turbocore": (-58, 20), "turbobearings": (-44, 22), "turbinewheel": (-128, 22), "compwheel": (-42, 22), "turbinehousing": (-116, 16), "compcover": (-46, 16),
+         "wastegate": (-120, 20), "chargepipe": (-40, 28), "intercooler": (-34, 16), "blowoff": (-40, 20), "ecu": (152, 14),
          "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
@@ -103,6 +104,16 @@ def built(id):
     """A block with an engine's worth of parts on it; or a case, with what shows of what's in it."""
     import custom
     kind = id.split("_")[0]
+    if kind == "turbocore":
+        heavy, twin = id.endswith("heavy"), id.endswith("twin")
+        turbo = [(load(id), (0, 0, 0))]
+        for part in ("turbinehousing_middling", "compcover_mouth" if heavy else "compcover_plain", "turbinewheel_nickel", "compwheel_billet", "wastegate_external" if heavy else "wastegate_internal"):
+            m = load(part)
+            if heavy:  # as TurboShapes makes them bigger
+                m.pos = m.pos * 1.4 + (0, 0, .3 * (-1 if part.startswith("comp") else 1))
+            turbo.append((m, (0, 0, 0)))
+        one = custom.together(turbo)
+        return custom.together([(one, (0, 0, -2.2)), (one, (0, 0, 2.2))]) if twin else one
     if kind in BUILT_CASES:
         size = "x%d" % P.PARTS[id][3].get("speeds", 0)
         parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())
@@ -359,7 +370,7 @@ if __name__ == "__main__":
     i, n = (int(x) for x in part.split("/"))
     os.makedirs(OUT, exist_ok=True)
     shown = []
-    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_") or id in P.gearlist.BUILT][i - 1::n]:
+    for id, whole in [(id, w) for id in ids for w in (False, True) if not w or id.startswith("block_") or id in P.BUILT][i - 1::n]:
         pics = pictures(id, whole)
         id += "_built" if whole else ""
         flat = Image.new("RGBA", (I.N, I.N))

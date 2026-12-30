@@ -51,6 +51,10 @@ public record Showing(PartSlot slot, Layout layout) {
             };
             under = with == null ? under : under.with(need, Fitted.tight(CustomParts.get(with)));
         }
+        if (group == PartKind.Group.TURBO) { // (what's between a turbo and an engine goes from one to the other)
+            under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.BOOST, Engines.stock(CustomParts.get("turbocore_single"), Grade.STOCK))
+                    .with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_aluminum"))).with(PartSlot.INTERCOOLER, Fitted.tight(CustomParts.get("intercooler_front")));
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;

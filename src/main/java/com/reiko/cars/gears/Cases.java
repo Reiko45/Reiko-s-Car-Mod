@@ -9,6 +9,7 @@ import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
+import com.reiko.cars.turbo.Turbos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Building up what takes an engine's power to the wheels: a gearbox in its case, with its clutch on the front; a driveline, which is a driveshaft and
  * what holds it, with a transfer case if it goes to all four; and an axle in its housing. They go together on an Engine Stand by the same
- * rules an engine does, and {@link com.reiko.cars.custom.Engines} asks here about anything that isn't one.
+ * rules an engine does, and {@link com.reiko.cars.custom.Engines} asks here about anything that isn't one. So does a turbo, round its core: what's different
+ * about those is in {@link Turbos}.
  *
  * <p>A gearbox does without some of its gears: one that isn't there just can't be used. It needs everything else.
  */
@@ -42,20 +44,23 @@ public final class Cases {
 
     /** Whether it's one of those that come in one piece, which there's no getting into. */
     public static boolean isWhole(CustomPart part) {
-        return !part.isCase() && (part.kind() == PartKind.TRANSMISSION || part.kind() == PartKind.DRIVETRAIN || part.kind() == PartKind.DIFFERENTIAL);
+        return !part.isCase() && (part.kind() == PartKind.TRANSMISSION || part.kind() == PartKind.DRIVETRAIN || part.kind() == PartKind.DIFFERENTIAL || part.kind() == PartKind.BOOST);
     }
 
-    /** Where in a car the thing is that has {@code slot} in it: its engine, its gearbox, its driveline or its axle. */
+    /** Where in a car the thing is that has {@code slot} in it: its engine, its gearbox, its driveline, its axle or its turbo. */
     public static PartSlot home(PartSlot slot) {
         return switch (slot) {
             case PROP_SHAFT, JOINTS, TRANSFER_CASE -> PartSlot.DRIVETRAIN;
             case CARRIER, RING_PINION, AXLE_SHAFTS, DIFF_COVER -> PartSlot.DIFFERENTIAL;
-            default -> slot.kind.group == PartKind.Group.GEARS ? PartSlot.TRANSMISSION : PartSlot.ENGINE;
+            default -> slot.kind.group == PartKind.Group.GEARS ? PartSlot.TRANSMISSION : slot.kind.goesInCase() ? PartSlot.BOOST : PartSlot.ENGINE;
         };
     }
 
     /** The places there are in {@code part}, in the order it's put together. */
     public static List<PartSlot> slots(CustomPart part) {
+        if (part.kind() == PartKind.BOOST) {
+            return Turbos.SLOTS;
+        }
         if (part.kind() == PartKind.DIFFERENTIAL) {
             return AXLE;
         }
@@ -77,7 +82,7 @@ public final class Cases {
             case JOINTS -> List.of(PartSlot.PROP_SHAFT);
             case RING_PINION, AXLE_SHAFTS -> List.of(PartSlot.CARRIER);
             case DIFF_COVER -> List.of(PartSlot.RING_PINION);
-            default -> List.of();
+            default -> Turbos.needs(slot);
         };
     }
 
@@ -146,7 +151,7 @@ public final class Cases {
     public static Fitted with(CustomPart part, Grade grade, CustomPart... parts) {
         Build inside = Build.EMPTY;
         for (PartSlot slot : slots(part)) {
-            CustomPart in = CustomParts.get(slot.kind == PartKind.GEAR_PAIR ? "gear_helical" : STOCK.get(slot));
+            CustomPart in = CustomParts.get(slot.kind == PartKind.GEAR_PAIR ? "gear_helical" : part.isTurboCore() ? Turbos.STOCK.get(slot) : STOCK.get(slot));
             for (CustomPart other : parts) {
                 if (other.kind() == slot.kind) {
                     in = other;

@@ -39,7 +39,7 @@ final class LimitsPage extends TuningScreen.Page {
 
     private int least(Slider slider) {
         return switch (slider) {
-            case BOOST -> EngineTune.LEAST_BOOST;
+            case BOOST -> com.reiko.cars.turbo.Turbos.isBuilt(screen.car.build().get(PartSlot.BOOST)) ? 0 : EngineTune.LEAST_BOOST; // (a wastegate's spring only holds it down so far)
             case LIMIT -> EngineTune.LEAST_LIMIT;
             case LAUNCH -> EngineTune.LEAST_LAUNCH - 5; // (as far down as it goes is off)
         };
@@ -60,7 +60,7 @@ final class LimitsPage extends TuningScreen.Page {
     private int get(Slider slider) {
         EngineTune edit = screen.edit();
         return switch (slider) {
-            case BOOST -> edit.boost();
+            case BOOST -> Math.max(least(slider), edit.boost());
             case LIMIT -> edit.limit();
             case LAUNCH -> edit.launch() == 0 ? least(slider) : edit.launch();
         };

@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_turbo", "custom_security", "custom_assist", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")
@@ -52,6 +52,7 @@ class Part(kit.Model):
     wells = ()  # what the wheels' boxes take up of the room it's in (custom_dims.py's wheel_rooms)
     hole = None  # where a counter's hole goes in it (custom_dims.py's HOLES)
     bend = None  # what its corners go through once it's painted (custom_dims.py's bends)
+    small = 1.0  # how big it is, against how big it's drawn (custom_turbo.py's SMALL)
 
     def __init__(self, id):
         super().__init__(id, id)
@@ -76,7 +77,7 @@ class Part(kit.Model):
         for c in self.cubes:
             size = c.size()
             M = c.matrix()
-            detail = sorted(size)[1] < DETAIL
+            detail = sorted(size)[1] * self.small < DETAIL
             # what's only there when somebody lives in the back, and what isn't then (the poles down the middle of a coach)
             detail = int(detail) | (4 if c.name.startswith("home_") else 8 if c.name == "aisle_pole" else 0)
             detail |= 16 if c.name.startswith("home_") or c.name in ("box_lining", "box_ceiling") else 0
@@ -124,7 +125,7 @@ class Part(kit.Model):
             self.sheet[y:y + b.shape[0], x:x + b.shape[1]] = b[..., :4]
             self.cover[y:y + b.shape[0], x:x + b.shape[1]] = b[..., 4:]
         # (What hangs from the mirror is made bigger than it is, so that there are texels enough for faces and spots.)
-        size = 0.68 if self.id.startswith("charm_") else 1.0
+        size = 0.68 if self.id.startswith("charm_") else self.small
         self.faces = [(bone, detail, p * size, n, uv + places[k]) for bone, detail, p, n, uv, k in faces]
         if self.bend is not None:
             self.faces = [(bone, detail, *piece) for bone, detail, p, n, uv in self.faces for piece in self._bent(p, n, uv)]
@@ -307,6 +308,9 @@ def variants(kind):
     if kind in ("gearcase", "teeth", "drive"):  # for each length of gearbox, with each lot of teeth, or in each frame; and as they are on the stand
         import custom_gears
         return {"gearcase": custom_gears.LENGTHS, "teeth": custom_gears.GEARS, "drive": {"one": None} | D.FRAMES}[kind]
+    if kind in ("piped", "water"):  # what they're bent from as well; and what's out in front of the car besides
+        import custom_turbo
+        return {"piped": custom_turbo.PIPED, "water": custom_turbo.WATER}[kind]
     if kind == "ready":
         import restomods
         return {id: id for id in restomods.TYPES}
@@ -320,7 +324,9 @@ def variants(kind):
 
 
 def make(id, kind, fn, variant, **k):
+    import custom_turbo
     m = Part(id)
+    m.small = 1.0 / custom_turbo.BIG if id.startswith(custom_turbo.SMALL) else 1.0
     arg = variants(kind)[variant]
     kind = kind.partition(":")[0]
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind not in ("frame", "drive") else None)
@@ -518,6 +524,7 @@ def sizes():
     import custom_extras
     import custom_gears
     import custom_mech
+    import custom_turbo
     import custom_wild
     import custom_sound
     frames = {}
@@ -563,7 +570,7 @@ def sizes():
             "lift": 0.0, "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.places(t).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in FD.tips(t).items()}}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in custom_gears.SIZES.items()}}
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES).items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

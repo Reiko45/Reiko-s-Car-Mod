@@ -205,6 +205,20 @@ And how it's held up and steered (com.reiko.cars.setup; the parts are in setupli
   stiff    how stiff its springs are (1)             damps   how hard its shocks hold them back (1); each click's a tenth
   antiroll how much a sway bar adds to them when it leans, as a share         ends    1 for one that's only at the front, 2 at the back
   lock     degrees more its front wheels turn        rears   the most its back ones do
+
+And how it's blown (com.reiko.cars.turbo; the parts are in turbolist.py, and 4 is the "case" of a turbo's core):
+
+  turbos   how many there are, all alike             small, large   the sizes of wheel there's room for, in millimeters
+  rubs     how hard its bearings hold it back (1)    eats    how much exhaust it takes to get going (1)
+  heavy    what a wheel weighs, for its size (1)     edge    how fast its edge can go (1)
+  flows    how much air goes through it, for its size (1)    passes  how much exhaust gets by it (1)
+  passage  how wide it is round the exhaust wheel, 0.63 for an ordinary one
+  surges   how soon the air goes back through a wheel that's too big (1)      whistle  how loud its mouth is, 0 to 1
+  springs  the psi a wastegate holds it at as it comes, and "adds" how many more it can be wound up by
+  lets     the horsepower's worth of exhaust that gets out past it before the boost creeps up
+  bursts   the psi charge pipes hold on to           soaks   the share of the heat an intercooler takes out at its best
+  core     the horsepower's worth of air that goes through one without hurrying            litres   the room there is in it
+  lets_go  what a blow-off valve does with the air: 1 sends it round again, 2 lets it out, 3 keeps the turbo going without it
 """
 
 import assistlist
@@ -215,6 +229,7 @@ import securitylist
 import expeditionlist
 import farmlist
 import setuplist
+import turbolist
 
 MATERIALS = {
     "iron": "#c:ingots/iron", "iron_block": "#c:storage_blocks/iron", "nugget": "#c:nuggets/iron", "copper": "#c:ingots/copper",
@@ -1278,8 +1293,12 @@ PARTS |= assistlist.PARTS
 KINDS |= assistlist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
+PARTS |= turbolist.PARTS
+KINDS |= turbolist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES  # the Parts Bench lists blocks and cases on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES  # the Parts Bench lists blocks and cases on their own
+
+BUILT = gearlist.BUILT | turbolist.BUILT  # what's in a case, once it's all there
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

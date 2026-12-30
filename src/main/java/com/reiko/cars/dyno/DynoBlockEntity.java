@@ -274,6 +274,10 @@ public final class DynoBlockEntity extends BlockEntity {
             finish(run.cut(revs, true));
             return;
         }
+        if (ticks >= WARM && ticks < WARM + SWEEP && revs > 0.45 && car.turbo().strain(0.022 * revs * revs)) {
+            finish(run.cut(revs, true));
+            return;
+        }
         if (ticks == WARM + SWEEP && runBy != null && level.getPlayerByUUID(runBy) instanceof ServerPlayer player) {
             car.log().write(com.reiko.cars.logbook.Logbook.Kind.DYNO, net.minecraft.network.chat.Component.empty(), com.reiko.cars.logbook.CarLog.name(player), run.power()[Math.max(0, run.peakPower())]);
             CarAdvancements.award(player, "dyno");

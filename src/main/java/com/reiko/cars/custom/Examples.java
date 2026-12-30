@@ -23,6 +23,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import com.reiko.cars.stripe.Stripes;
+import com.reiko.cars.turbo.Sizes;
+import com.reiko.cars.turbo.Turbos;
 import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wiring.Circuit;
 import com.reiko.cars.wiring.Device;
@@ -63,6 +65,7 @@ public final class Examples {
     private static final List<Wild> ELECTRIC = new ArrayList<>();
     private static final List<Wild> HOMES = new ArrayList<>();
     private static final List<Wild> GEARED = new ArrayList<>();
+    private static final List<Wild> BLOWN = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
@@ -419,6 +422,33 @@ public final class Examples {
                         + "door_plain windshield_visor roof_hard cage_bar rear_bed taillights_block bumper_rear_tube skirts_rock mirror_race rim_beadlock tire_all_terrain seat_rally "
                         + "wheel_sport dash_digital roofext_lightbar",
                 "suspension_four_link", wheels(-5, 2, 4), wheels(0, 0, 0), 3, 4, 1, 1, 0, 0);
+        blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
+                        + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
+                        + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
+                engine("block_i4", Grade.SPORT, 0x2A2C31, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve cam_sport"),
+                Turbos.sized(geared("turbocore_single", Grade.SPORT, "turbobearings_ball turbinewheel_aluminide compwheel_billet turbinehousing_twin_scroll compcover_ported wastegate_internal"), 45, 45,
+                        Sizes.Balanced.GOOD, 7), "chargepipe_aluminum", 2.0, "intercooler_side", 3.0, "blowoff_recirculating");
+        blown("good_things_come", CarType.MIDSIZE_FRAME, 0x5A2D82, "intake_cold_air pump_high_flow radiator_race battery_heavy exhaust_titanium tips_cannon transmission_sequential diff_limited "
+                        + "suspension_coilover steering_quick brake_ceramic front_wedge grille_mesh lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted "
+                        + "roof_carbon rear_fastback taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged#D8DCE2 tire_slick seat_race cage_bar wheel_sport dash_race "
+                        + "shifter_short gauges_pillar trim=suede/plain/1D1F24/1D1F24/8E5BC0",
+                engine("block_i6", Grade.RACE, 0x5A2D82, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears oil_pan_deep covers_finned "
+                        + "flywheel_light"),
+                Turbos.sized(geared("turbocore_heavy", Grade.RACE, "turbobearings_ceramic turbinewheel_highflow compwheel_titanium turbinehousing_open compcover_ported wastegate_race"), 75, 84,
+                        Sizes.Balanced.DEAD, 13), "chargepipe_titanium", 3.5, "intercooler_race", 4.5, "blowoff_vented");
+        blown("both_barrels", CarType.CRUISER_FRAME, 0xB3201F, "intake_cold_air pump_high_flow radiator_race battery_heavy exhaust_side transmission_heavy diff_locking suspension_coilover "
+                        + "brake_ceramic front_shark grille_mesh lights_quad bumper_front_sport hood_dome fenders_flared door_two_tone windshield_tinted roof_hard rear_fastback taillights_fin "
+                        + "bumper_rear_sport skirts_sport spoiler_lip mirror_chrome rim_muscle tire_slick seat_race cage_bar wheel_sport dash_race shifter_pistol gauges_triple "
+                        + "trim=leather/ribs/1D1F24/1D1F24/B3201F",
+                engine("block_v8", Grade.RACE, 0x2C2D31, "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport covers_finned oil_pan_deep"),
+                Turbos.sized(geared("turbocore_twin", Grade.RACE, "turbobearings_ball turbinewheel_nickel compwheel_billet turbinehousing_middling compcover_ported wastegate_external"), 54, 57,
+                        Sizes.Balanced.GOOD, 8), "chargepipe_aluminum", 3.0, "intercooler_front", 4.0, "blowoff_antilag");
+        blown("hill_flattener", CarType.LONG_NOSE_FRAME, 0x2F5D46, RIG + "exhaust_turnout_stacks front_rig grille_punched lights_stacked bumper_front_texas hood_louvered fenders_sweep door_rig "
+                        + "windshield_split roof_hard cab_markers roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole#D4D8DE "
+                        + "tank_saddle seat_air_ride wheel_rig dash_rig shifter_truck gauges_triple trim=leather/buttons/3A2A1A/3A2A1A/D8C9A0",
+                engine("block_long_v8", Grade.SPORT, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
+                Turbos.sized(geared("turbocore_heavy", Grade.SPORT, "turbobearings_journal turbinewheel_nickel compwheel_billet turbinehousing_open compcover_plain wastegate_external"), 96, 99,
+                        Sizes.Balanced.GOOD, 16), "chargepipe_steel", 4.0, "intercooler_truck", 3.0, "");
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -592,6 +622,22 @@ public final class Examples {
 
     public static Wild geared(String id) {
         return GEARED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with an {@code engine} and a {@code turbo} built up by hand, and {@code pipes} and a {@code cooler} made to a size, in inches, and a valve on those if it has one. */
+    private static void blown(String id, CarType type, int color, String parts, Fitted engine, Fitted turbo, String pipes, double wide, String cooler, double thick, String valve) {
+        Build build = build(type, color, parts).with(PartSlot.ENGINE, engine).with(PartSlot.BOOST, turbo)
+                .with(PartSlot.CHARGE_PIPES, Turbos.sized(Fitted.tight(CustomParts.get(pipes)), wide)).with(PartSlot.INTERCOOLER, Turbos.sized(Fitted.tight(CustomParts.get(cooler)), thick));
+        BLOWN.add(new Wild(id, type, color, valve.isEmpty() ? build : build.with(PartSlot.BLOW_OFF, Fitted.tight(CustomParts.get(valve))), Wiring.NONE));
+    }
+
+    /** Turbos built up by hand, for one thing each: being there already, being worth the wait, never letting up, and hills. */
+    public static List<Wild> blown() {
+        return List.copyOf(BLOWN);
+    }
+
+    public static Wild blown(String id) {
+        return BLOWN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** An axle's wheels, both sides alike: camber in tenths of a degree, toe in twentieths, and caster in halves over the usual. */

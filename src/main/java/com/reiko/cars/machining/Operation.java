@@ -67,7 +67,7 @@ public record Operation(String id, Machine machine, Look look) {
                     : part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
                     : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
             case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));
-            case BOOST -> List.of(lathe("shaft", Look.TURN), mill("volute", Look.CURVE), lathe("wheel", Look.PORT));
+            case BOOST -> part.isCase() ? List.of(lathe("journals", Look.TURN), mill("galleries", Look.SLOT), lathe("face", Look.FACE)) : List.of(lathe("shaft", Look.TURN), mill("volute", Look.CURVE), lathe("wheel", Look.PORT));
             case IGNITION -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
             case ALTERNATOR -> List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
             case RADIATOR -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
@@ -125,6 +125,12 @@ public record Operation(String id, Machine machine, Look look) {
             case CARRIER -> List.of(lathe("carrier", Look.TURN), mill("bearings", Look.BORE));
             case RING_PINION -> List.of(lathe("pinion", Look.TURN), mill("gears", Look.TEETH));
             case AXLE_SHAFTS -> List.of(lathe("shafts", Look.TURN), mill("splines", Look.TEETH));
+            case TURBO_BEARINGS -> List.of(lathe("face", Look.FACE), lathe("grooves", Look.TEETH));
+            case TURBINE_WHEEL -> List.of(lathe("shaft", Look.TURN), mill("blades", Look.CURVE), lathe("balance", Look.FACE));
+            case COMPRESSOR_WHEEL -> List.of(lathe("hubs", Look.TURN), mill("blades", Look.CURVE), lathe("balance", Look.FACE));
+            case TURBINE_HOUSING -> List.of(mill("rail", Look.FACE), mill("volute", Look.CURVE), mill("ports", Look.PORT));
+            case WASTEGATE -> List.of(lathe("valves", Look.TURN), mill("housing", Look.CURVE));
+            case INTERCOOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
         };

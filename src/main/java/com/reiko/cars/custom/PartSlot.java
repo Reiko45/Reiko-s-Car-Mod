@@ -249,7 +249,17 @@ public enum PartSlot {
     CRUISE_CONTROL(PartKind.CRUISE_CONTROL, false),
     LANE_CAMERA(PartKind.LANE_CAMERA, false),
     PARK_ASSIST(PartKind.PARK_ASSIST, false),
-    SUMMON(PartKind.SUMMON, false);
+    SUMMON(PartKind.SUMMON, false),
+    // Places in a turbo that's built up by hand; and the way from there to the engine: see the turbo package.
+    TURBO_BEARINGS(PartKind.TURBO_BEARINGS, false),
+    TURBINE_WHEEL(PartKind.TURBINE_WHEEL, false),
+    COMPRESSOR_WHEEL(PartKind.COMPRESSOR_WHEEL, false),
+    TURBINE_HOUSING(PartKind.TURBINE_HOUSING, false),
+    COMPRESSOR_COVER(PartKind.COMPRESSOR_COVER, false),
+    WASTEGATE(PartKind.WASTEGATE, false),
+    CHARGE_PIPES(PartKind.CHARGE_PIPES, false),
+    INTERCOOLER(PartKind.INTERCOOLER, false),
+    BLOW_OFF(PartKind.BLOW_OFF, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -279,9 +289,9 @@ public enum PartSlot {
         return Component.translatable("part_slot.reikocars." + id());
     }
 
-    /** Whether it's a place inside an engine, or in a gearbox or an axle that's built up the same way, rather than on a car. */
+    /** Whether it's a place inside an engine, or in a gearbox, an axle or a turbo that's built up the same way, rather than on a car. */
     public boolean isInside() {
-        return kind.group == PartKind.Group.ENGINE || kind.group == PartKind.Group.GEARS;
+        return kind.group == PartKind.Group.ENGINE || kind.goesInCase();
     }
 
     /**
@@ -377,6 +387,8 @@ public enum PartSlot {
             case BRAKES_RL, BRAKES_RR, RIM_RL, RIM_RR -> List.of(REAR_SUSPENSION);
             case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
             case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION -> List.of(ENGINE);
+            case CHARGE_PIPES -> List.of(BOOST);
+            case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
             case FUEL_PUMP -> List.of(FUEL_TANK);
             case DRIVETRAIN -> List.of(TRANSMISSION);
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
@@ -420,7 +432,7 @@ public enum PartSlot {
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION -> List.of(HOOD);
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF -> List.of(HOOD);
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
             default -> List.of();
         };
@@ -433,7 +445,8 @@ public enum PartSlot {
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
-                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON -> false;
+                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON,
+                 CHARGE_PIPES -> false; // (it's their hoses that come off)
             default -> true;
         };
     }

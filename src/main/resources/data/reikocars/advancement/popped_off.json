@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:under_pressure",
+  "display": {
+    "icon": {
+      "id": "reikocars:chargepipe_rubber"
+    },
+    "title": {
+      "translate": "advancements.reikocars.popped_off.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.popped_off.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "popped_off": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "popped_off"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "popped_off"
+    ]
+  ]
+}

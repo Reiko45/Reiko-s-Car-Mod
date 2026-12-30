@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:under_pressure",
+  "display": {
+    "icon": {
+      "id": "reikocars:compwheel_cast"
+    },
+    "title": {
+      "translate": "advancements.reikocars.shrapnel.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.shrapnel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shrapnel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "shrapnel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "shrapnel"
+    ]
+  ]
+}

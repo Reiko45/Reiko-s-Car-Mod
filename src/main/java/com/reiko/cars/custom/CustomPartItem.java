@@ -4,6 +4,8 @@ import com.reiko.cars.paint.Paint;
 import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.tune.EngineTune;
+import com.reiko.cars.turbo.Sizes;
+import com.reiko.cars.turbo.TurboText;
 import com.reiko.cars.wheels.Mounting;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -232,6 +234,8 @@ public final class CustomPartItem extends Item {
         Integer setting = part.kind() == PartKind.RIM ? null : stack.get(ModDataComponents.SETTING.get());
         if (part.group() == PartKind.Group.GEARS) {
             PartText.cut(part, setting == null ? 0 : setting).forEach(tooltip::add);
+        } else if (Sizes.of(part) != null) {
+            TurboText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
         } else if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }
@@ -255,8 +259,8 @@ public final class CustomPartItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
-        if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.group() == PartKind.Group.GEARS) {
-            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : "item.reikocars.part.on_stand")
+        if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.kind().goesInCase()) {
+            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
     }

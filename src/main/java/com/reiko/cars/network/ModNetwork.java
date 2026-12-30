@@ -78,6 +78,7 @@ public final class ModNetwork {
         registrar.playToServer(DynoActionPayload.TYPE, DynoActionPayload.STREAM_CODEC, ModNetwork::handleDyno);
         registrar.playToServer(AlignmentPayload.TYPE, AlignmentPayload.STREAM_CODEC, ModNetwork::handleAlignment);
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
+        registrar.playToServer(TurboBenchPayload.TYPE, TurboBenchPayload.STREAM_CODEC, ModNetwork::handleTurboBench);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
         registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
@@ -982,6 +983,16 @@ public final class ModNetwork {
     private static void handleGearCut(GearCutPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
             com.reiko.cars.gears.GearCutting.cut(player, payload.pos(), payload.teeth());
+        }
+    }
+
+    private static void handleTurboBench(TurboBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            if (payload.step() > 0) {
+                com.reiko.cars.turbo.TurboBenching.make(player, payload.pos(), payload.step());
+            } else {
+                com.reiko.cars.turbo.TurboBenching.balance(player, payload.pos(), payload.goes());
+            }
         }
     }
 

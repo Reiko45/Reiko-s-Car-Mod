@@ -290,7 +290,9 @@ public final class Layout {
         this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = this.reach = 0.0F;
         this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
-        pieces.add(piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, 0));
+        for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
+            pieces.add(piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, unit.z()));
+        }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
         }
@@ -380,6 +382,12 @@ public final class Layout {
         CustomPart part = fitted.part();
         List<Piece> out = new ArrayList<>();
         if (slot.isInside()) {
+            if (engine != null && engine.part().isTurboCore()) {
+                for (TurboShapes.Unit unit : onStand(engine)) {
+                    out.add(new Piece(slot, slot, fitted, TurboShapes.inside(engine, slot, fitted), 0.0F, 0.0F, unit.z(), NOWHERE, Rides.BODY, -1, false));
+                }
+                return out;
+            }
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
             return out;
         }
@@ -425,10 +433,40 @@ public final class Layout {
                     Place at = frame.places("engine").getFirst();
                     float[] offset = onEngine(FrameKind.engine(engine), part, build.has(PartSlot.BOOST, "supercharger_roots"));
                     float turn = at.turned() ? -1.0F : 1.0F;
+                    if (part.isTurboCore()) {
+                        turbo(out, slot, fitted, engine, new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, false, at.turned()));
+                        break;
+                    }
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, offset[0] * turn, offset[1], offset[2] * turn));
                     if (part.isCase()) {
                         Place behind = new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, at.mirrored(), at.turned());
                         out.addAll(outside(slot, fitted, behind, Rides.BODY));
+                    }
+                }
+            }
+            // From the blower to the engine, by way of the front of the car.
+            case CHARGE_PIPES, BLOW_OFF -> {
+                Fitted blower = build.get(PartSlot.BOOST);
+                Fitted pipes = slot == PartSlot.CHARGE_PIPES ? fitted : build.get(PartSlot.CHARGE_PIPES);
+                if (blower != null && pipes != null && build.has(PartSlot.ENGINE)) {
+                    Place at = frame.places("engine").getFirst();
+                    float turn = at.turned() ? -1.0F : 1.0F;
+                    TurboShapes.Piped piped = TurboShapes.pipes(frame, build, blower, pipes);
+                    if (slot == PartSlot.CHARGE_PIPES) {
+                        out.add(new Piece(slot, slot, fitted, piped.mesh(), at.x(), at.y(), at.z(), at, Rides.BODY, -1, false));
+                    } else {
+                        out.add(piece(slot, fitted, part.id(), at, Rides.BODY, piped.valve()[0] * turn, piped.valve()[1], piped.valve()[2] * turn));
+                    }
+                }
+            }
+            case INTERCOOLER -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    float turn = at.turned() ? -1.0F : 1.0F;
+                    for (String model : TurboShapes.isWater(part) ? List.of("one", "front") : List.of("one")) {
+                        float[] zero = TurboShapes.cooled(frame, at, FrameKind.engine(engine), part, model.equals("front"));
+                        out.add(new Piece(slot, slot, fitted, TurboShapes.cooler(fitted, model), at.x() + zero[0] * turn, at.y() + zero[1], at.z() + zero[2] * turn, at, Rides.BODY, -1, false));
                     }
                 }
             }
@@ -1019,6 +1057,27 @@ public final class Layout {
         String model = engine == null ? "one" : fitted.part().kind() == PartKind.GEAR_PAIR ? Cases.gearModel(engine.part(), in, fitted) : Engines.model(engine.part(), fitted.part());
         float along = engine == null ? 0.0F : Cases.along(engine.part(), in);
         return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z() + along, at, Rides.BODY, -1, false);
+    }
+
+    /** A turbo that's been built by hand, with everything on it, where one of its sort is bolted to {@code engine}: {@code at} is that one's port. */
+    private static void turbo(List<Piece> out, PartSlot slot, Fitted built, CustomPart engine, Place at) {
+        float turn = at.turned() ? -1.0F : 1.0F;
+        for (TurboShapes.Unit unit : TurboShapes.units(built, engine)) {
+            Place here = new Place(at.model(), at.x() + unit.x() * turn, at.y() + unit.y(), at.z() + unit.z() * turn, unit.mirrored(), at.turned());
+            out.add(new Piece(slot, slot, built, PartMesh.of(built.part().id(), "one"), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false));
+            for (PartSlot in : built.inside().slots()) {
+                if (in != PartSlot.TURBO_BEARINGS || !built.inside().has(PartSlot.COMPRESSOR_WHEEL)) { // (there's no seeing those with a wheel in front of them)
+                    Fitted part = built.inside().get(in);
+                    out.add(new Piece(slot, in, part, TurboShapes.inside(built, in, part), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false));
+                }
+            }
+        }
+    }
+
+    /** Where a core's turbos are on an Engine Stand: one behind the other, with their shaft in line with what it turns over on. */
+    private static List<TurboShapes.Unit> onStand(Fitted core) {
+        List<TurboShapes.Unit> units = TurboShapes.units(core, null);
+        return units.stream().map(unit -> new TurboShapes.Unit(0.0F, 0.0F, unit.z(), false)).toList();
     }
 
     /** What shows from outside of what's in a gearbox or an axle, in a car: only its cover, and what's under that if it hasn't got one. */

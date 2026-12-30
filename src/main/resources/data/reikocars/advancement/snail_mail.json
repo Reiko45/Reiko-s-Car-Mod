@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:turbocore_single"
+    },
+    "title": {
+      "translate": "advancements.reikocars.snail_mail.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.snail_mail.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "turbo_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "turbo_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "turbo_builder"
+    ]
+  ]
+}

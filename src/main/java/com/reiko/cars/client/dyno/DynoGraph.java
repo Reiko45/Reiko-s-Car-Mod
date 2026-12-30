@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A dyno's graph on a screen: horsepower and torque up the side, on one scale of numbers, over the revs along the bottom. The run
- * before is drawn behind in the same two colors, dimmed.
+ * before is drawn behind in the same two colors, dimmed. With something blowing into it, there's how hard as well: along the bottom, on a scale of its own.
  */
 final class DynoGraph {
     static final int SURFACE = 0xFF14171C;
@@ -22,6 +22,9 @@ final class DynoGraph {
     static final int POWER_BEFORE = 0xFF2A4A74;
     static final int TORQUE_BEFORE = 0xFF6E3A25;
     static final int CRITICAL = 0xFFFF5A4A;
+    static final int BOOST = 0xFF2FA08C;
+    /** How much of the graph the most boost there was comes up to. */
+    private static final float BOOST_SHARE = 0.26F;
 
     private final int x0;
     private final int y0;
@@ -77,6 +80,7 @@ final class DynoGraph {
             curve(graphics, before, false, 1.0, most, revs, TORQUE_BEFORE, 1);
             curve(graphics, before, true, 1.0, most, revs, POWER_BEFORE, 1);
         }
+        boost(graphics, run, progress, revs);
         curve(graphics, run, false, progress, most, revs, TORQUE, 2);
         curve(graphics, run, true, progress, most, revs, POWER, 2);
         knock(graphics, run, progress, revs);
@@ -121,6 +125,25 @@ final class DynoGraph {
         }
     }
 
+    /** What boost there was, as a line of its own with a shade under it. */
+    private void boost(GuiGraphics graphics, DynoRun run, double progress, float revs) {
+        float most = run.mostBoost();
+        if (most < 0.5F) {
+            return;
+        }
+        for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
+            int up = Math.round((y1 - y0) * BOOST_SHARE * boost(run, (x - x0) * revs / (x1 - x0)) / most);
+            graphics.fill(x, y1 - up, x + 1, y1, 0x302FA08C);
+            graphics.fill(x, y1 - up, x + 1, y1 - up + 1, BOOST);
+        }
+    }
+
+    private static float boost(DynoRun run, float rpm) {
+        float point = rpm / run.redline() * (DynoRun.POINTS - 1);
+        int i = Mth.clamp((int) point, 0, DynoRun.POINTS - 2);
+        return Mth.lerp(Mth.clamp(point - i, 0.0F, 1.0F), run.boost()[i], run.boost()[i + 1]);
+    }
+
     /** A red bar along the bottom, wherever it knocked. */
     private void knock(GuiGraphics graphics, DynoRun run, double progress, float revs) {
         for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
@@ -147,6 +170,9 @@ final class DynoGraph {
         List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(List.of(net.minecraft.network.chat.Component.literal(com.reiko.cars.custom.PartText.rpm(rpm) + " rpm"),
                 net.minecraft.network.chat.Component.literal(Math.round(power) + " hp").withColor(0x7FB4F2),
                 net.minecraft.network.chat.Component.literal(Math.round(torque) + " Nm").withColor(0xF08E63)));
+        if (run.mostBoost() >= 0.5F) {
+            lines.add(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT, "%.1f psi", boost(run, rpm))).withColor(0x6FD3C2));
+        }
         float knock = knock(run, rpm);
         if (knock > 0.0F) {
             lines.add(net.minecraft.network.chat.Component.translatable("gui.reikocars.dyno.knock_at", Math.round(knock * 100.0F)).withColor(knock > 1.0F ? 0xFF5A4A : 0x98A1AD));

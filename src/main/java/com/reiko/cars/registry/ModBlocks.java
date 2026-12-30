@@ -241,6 +241,13 @@ public final class ModBlocks {
                     .strength(2.5F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+    /** Makes a turbo's wheels, the pipes from it and what cools the air on the way to the size somebody wants. */
+    public static final DeferredBlock<com.reiko.cars.turbo.TurboBenchBlock> TURBO_BENCH = BLOCKS.register("turbo_bench",
+            () -> new com.reiko.cars.turbo.TurboBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** A machine shop's two machines, for making parts by hand: one two blocks wide, the other two tall. */
     public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> LATHE = BLOCKS.register("lathe",
             () -> machine(com.reiko.cars.machining.Machine.LATHE));

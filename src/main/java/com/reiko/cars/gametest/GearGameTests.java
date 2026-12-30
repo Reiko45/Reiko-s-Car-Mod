@@ -130,7 +130,7 @@ public final class GearGameTests {
             EngineStandBlockEntity stand = stand(helper);
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, cases().size() == 12, "five gearboxes, four drivelines and three axles: " + cases().size());
+            check(helper, cases().size() == 15, "five gearboxes, four drivelines, three axles and three turbos: " + cases().size());
             for (CustomPart part : cases()) {
                 Fitted wanted = Engines.stock(part, Grade.STOCK);
                 check(helper, stand.refusal(item(part.id())) == null, "the stand takes a " + part.id());
@@ -160,7 +160,8 @@ public final class GearGameTests {
                 ItemStack off = stand.take();
                 check(helper, CustomPartItem.isBuilt(off) && CustomPartItem.fitted(off, done.bolts()).equals(done), part.id() + " comes off the stand as it was");
                 PartSlot where = PartSlot.of(part.kind()).getFirst();
-                check(helper, stats(midsize().with(where, done)).canRun(), "a car runs with a " + part.id() + ": " + stats(midsize().with(where, done)).problems);
+                Build car = where == PartSlot.BOOST ? midsize().with(PartSlot.CHARGE_PIPES, Fitted.tight(part("chargepipe_steel"))) : midsize();
+                check(helper, stats(car.with(where, done)).canRun(), "a car runs with a " + part.id() + ": " + stats(car.with(where, done)).problems);
                 stand.put(off);
                 for (int round = 0; round < 14 && !stand.engine().inside().isEmpty(); round++) {
                     for (PartSlot slot : List.copyOf(stand.engine().inside().slots())) {

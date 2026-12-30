@@ -8,9 +8,10 @@ import net.minecraft.nbt.CompoundTag;
 /**
  * What a car made on a dyno, from ticking over to its redline: horsepower at the wheels, past the fuel pump, the gearbox and the
  * drivetrain, with the engine as worn as it was. {@code power} is at even steps of the revs, from none; {@code reached} is how many
- * of them it got to before it was stopped, or something broke; {@code knock} is how near to knocking it was at each: over 1, it did.
+ * of them it got to before it was stopped, or something broke; {@code knock} is how near to knocking it was at each: over 1, it did; and
+ * {@code boost} is the psi there was, with a turbo or a supercharger.
  */
-public record DynoRun(String car, float redline, float idle, float[] power, float[] knock, int reached, boolean blew, float engine) {
+public record DynoRun(String car, float redline, float idle, float[] power, float[] knock, float[] boost, int reached, boolean blew, float engine) {
     public static final int POINTS = 61;
     /** Torque in Nm is this much horsepower, over the revs a minute. */
     private static final float NM = 7121.0F;
@@ -22,18 +23,20 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
         double through = stats.horsepower <= 0.0 ? 0.0 : stats.wheelPower / Math.min(stats.horsepower, stats.passes); // less the drivetrain's share
         float[] power = new float[POINTS];
         float[] knock = new float[POINTS];
+        float[] boost = new float[POINTS];
         for (int i = 0; i < POINTS; i++) {
+            boost[i] = (float) stats.engine.psiAt(stats.engine.redline * i / (POINTS - 1.0));
             knock[i] = (float) stats.engine.knockAt(stats.engine.redline * i / (POINTS - 1.0));
             double engine = stats.engine.power(stats.engine.redline * i / (POINTS - 1.0)) * worn;
             power[i] = (float) (Math.min(engine, stats.passes) * through);
         }
-        return new DynoRun(car.getDisplayName().getString(64), (float) stats.engine.redline, (float) stats.engine.idle, power, knock, POINTS, false,
+        return new DynoRun(car.getDisplayName().getString(64), (float) stats.engine.redline, (float) stats.engine.idle, power, knock, boost, POINTS, false,
                 (float) (stats.horsepower * worn));
     }
 
     /** It, stopped at {@code share} of its redline. */
     public DynoRun cut(double share, boolean blew) {
-        return new DynoRun(car, redline, idle, power, knock, Math.min(reached, Math.max(1, (int) (share * (POINTS - 1)) + 1)), blew, engine);
+        return new DynoRun(car, redline, idle, power, knock, boost, Math.min(reached, Math.max(1, (int) (share * (POINTS - 1)) + 1)), blew, engine);
     }
 
     public float rpm(int point) {
@@ -57,6 +60,15 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
             }
         }
         return false;
+    }
+
+    /** The most boost there was, as far as it got: 0 for an engine that breathes for itself. */
+    public float mostBoost() {
+        float most = 0.0F;
+        for (int i = first(); i < reached; i++) {
+            most = Math.max(most, boost[i]);
+        }
+        return most;
     }
 
     /** Where it made the most power, or -1 if it never got going. */
@@ -102,6 +114,9 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
         int[] hundredths = new int[knock.length];
         Arrays.setAll(hundredths, i -> Math.round(knock[i] * 100.0F));
         tag.putIntArray("Knock", hundredths);
+        int[] pounds = new int[boost.length];
+        Arrays.setAll(pounds, i -> Math.round(boost[i] * 10.0F));
+        tag.putIntArray("Boost", pounds);
         tag.putInt("Reached", reached);
         tag.putBoolean("Blew", blew);
         tag.putFloat("Engine", engine);
@@ -116,13 +131,16 @@ public record DynoRun(String car, float redline, float idle, float[] power, floa
             return null;
         }
         int[] hundredths = tag.getIntArray("Knock"); // (there's none in one from an older version)
+        int[] pounds = tag.getIntArray("Boost"); // (nor any of that)
         float[] power = new float[POINTS];
         float[] knock = new float[POINTS];
+        float[] boost = new float[POINTS];
         for (int i = 0; i < POINTS; i++) {
+            boost[i] = pounds.length == POINTS ? Math.max(0, pounds[i]) / 10.0F : 0.0F;
             knock[i] = hundredths.length == POINTS ? hundredths[i] / 100.0F : 0.0F;
             power[i] = Math.max(0, tenths[i]) / 10.0F;
         }
-        return new DynoRun(tag.getString("Car"), tag.getFloat("Redline"), tag.getFloat("Idle"), power, knock, Math.clamp(tag.getInt("Reached"), 1, POINTS),
+        return new DynoRun(tag.getString("Car"), tag.getFloat("Redline"), tag.getFloat("Idle"), power, knock, boost, Math.clamp(tag.getInt("Reached"), 1, POINTS),
                 tag.getBoolean("Blew"), tag.getFloat("Engine"));
     }
 }

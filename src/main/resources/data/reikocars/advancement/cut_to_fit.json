@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:snail_mail",
+  "display": {
+    "icon": {
+      "id": "reikocars:turbo_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cut_to_fit.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cut_to_fit.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_wheel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_wheel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_wheel"
+    ]
+  ]
+}

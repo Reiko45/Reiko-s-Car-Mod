@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>An engine that comes in one piece is a finished one of the same sort, in stock parts. It can be used as it is; put it on an
  * Engine Stand, and it's {@link #opened} up into its block and what's in it.
  *
- * <p>A gearbox, a driveline or an axle goes together by the same rules, in a case of its own instead of a block: what's different about those is in
+ * <p>A gearbox, a driveline, an axle or a turbo goes together by the same rules, in a case of its own instead of a block: what's different about those is in
  * {@link Cases}.
  */
 public final class Engines {
@@ -124,7 +124,7 @@ public final class Engines {
     /** What's in the way of {@code slot}, or null: the pan, of what's over it; and the valve covers, of what's under them. */
     @Nullable
     private static PartSlot inTheWay(Build inside, PartSlot slot) {
-        PartSlot way = slot.kind.group == PartKind.Group.GEARS ? Cases.over(slot) : switch (slot) {
+        PartSlot way = slot.kind.goesInCase() ? Cases.over(slot) : switch (slot) {
             case RODS -> PartSlot.OIL_PAN;
             case CAMSHAFT, VALVETRAIN, HEADS -> PartSlot.COVERS;
             default -> null;
@@ -136,7 +136,7 @@ public final class Engines {
     @Nullable
     public static Component refusal(Fitted engine, PartSlot slot, CustomPart part) {
         CustomPart block = engine.part();
-        if (!slot.isInside() || slot.kind != part.kind() || (slot.kind.group == PartKind.Group.GEARS) != block.isCase()) {
+        if (!slot.isInside() || slot.kind != part.kind() || slot.kind.goesInCase() != block.isCase()) {
             return block.isCase() ? Component.translatable("custom.reikocars.not_in_case", part.displayName(), block.displayName())
                     : Component.translatable("custom.reikocars.not_in_engine", part.displayName());
         }
@@ -318,7 +318,7 @@ public final class Engines {
             double load = power.loadAt(rpm);
             on.setBuild(on.build().with(PartSlot.ENGINE_COMPUTER, computer.withTune(computer.tune().withFailure(new com.reiko.cars.tune.EngineTune.Failure(
                     risk.cause().name().toLowerCase(java.util.Locale.ROOT), engine.part().isBlock() && weakest != null ? part(engine, weakest).id() : "", (int) Math.round(rpm),
-                    (float) (EnginePower.psi(on.build()) * power.boostAt(rpm)), power.managed == null ? 0.0F : (float) power.managed.mixture(load, power.richAt(rpm)),
+                    (float) power.psiAt(rpm), power.managed == null ? 0.0F : (float) power.managed.mixture(load, power.richAt(rpm)),
                     power.managed == null ? 0 : (int) Math.round(power.managed.degrees(power.mapAt(rpm), load, power.earlyAt(rpm))), (float) power.knockAt(rpm))))));
             what = Component.translatable("custom.reikocars.blew_for", what, Component.translatable("custom.reikocars.blew." + risk.cause().name().toLowerCase(java.util.Locale.ROOT)));
         }

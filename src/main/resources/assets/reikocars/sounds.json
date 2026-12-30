@@ -1482,5 +1482,86 @@
       }
     ],
     "subtitle": "subtitles.reikocars.glass.click"
+  },
+  "turbo.whine": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_whine",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.whine"
+  },
+  "turbo.flutter": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_flutter",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.flutter"
+  },
+  "turbo.recirculate": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_recirculate",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.recirculate"
+  },
+  "turbo.blow_off": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_blow_off",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.blow_off"
+  },
+  "turbo.bang": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_bang",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.bang"
+  },
+  "turbo.pipe_off": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_pipe_off",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.pipe_off"
+  },
+  "turbo.burst": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_burst",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo.burst"
+  },
+  "turbo_bench.cut": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_bench_cut",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo_bench.cut"
+  },
+  "turbo_bench.grind": {
+    "sounds": [
+      {
+        "name": "reikocars:turbo_bench_grind",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.turbo_bench.grind"
   }
 }
