@@ -8,8 +8,10 @@ import static com.reiko.cars.gametest.CarGameTests.run;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.care.Skin;
+import com.reiko.cars.composite.Composite;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
@@ -498,6 +500,56 @@ public final class TogetherGameTests {
             }
             check(helper, eyes == 8, own.id() + " has all its sensors: " + eyes);
         }
+        helper.succeed();
+    }
+
+    /** Bodies somebody's drawn come in carbon fiber too, windows cut in them and all; and what's made of it is weighed as that. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void ownFramesComeInCarbon(GameTestHelper helper) {
+        Pane porthole = GlassGameTests.pane(PanePreset.PORTHOLE);
+        int doors = 0;
+        for (Examples.Wild own : Examples.own()) {
+            FrameKind frame = FrameKind.of(own.build().work().form().design(), own.type());
+            Build steel = own.build();
+            Build build = steel;
+            int panels = 0;
+            for (PartSlot slot : steel.slots()) {
+                Fitted made = steel.get(slot).withComposite(Composite.CARBON);
+                if (made.composite() != null) {
+                    build = build.with(slot, made);
+                    panels++;
+                }
+            }
+            check(helper, panels >= 3 && new BuildStats(frame, build).mass < new BuildStats(frame, steel).mass - 20.0, own.id() + " is lighter in carbon: " + panels + " panels, "
+                    + new BuildStats(frame, steel).mass + " to " + new BuildStats(frame, build).mass);
+            // It's the same shape: only what it's made of is another.
+            for (PartSlot slot : steel.slots()) {
+                List<Layout.Piece> before = Layout.of(frame, steel).pieces(slot, steel.get(slot));
+                List<Layout.Piece> after = Layout.of(frame, build).pieces(slot, build.get(slot));
+                check(helper, before.stream().map(piece -> piece.mesh.key()).toList().equals(after.stream().map(piece -> piece.mesh.key()).toList()), own.id() + "'s " + slot + " keeps its shape");
+            }
+            if (build.has(PartSlot.DOOR_FR) && build.get(PartSlot.DOOR_FR).composite() != null && Glazing.cuts(build.part(PartSlot.DOOR_FR))) {
+                WindowFitting.Spot spot = GlassGameTests.door(Layout.of(frame, build), frame, porthole);
+                if (spot != null && spot.no() == null) {
+                    build = GlassGameTests.goesIn(helper, own.type(), frame, build, spot, porthole);
+                    Fitted door = build.get(spot.slot());
+                    check(helper, door.composite() != null && door.isWoven() && door.glazing() != null, "a window in a carbon door: " + door);
+                    ByteBuf buffer = Unpooled.buffer();
+                    Fitted.STREAM_CODEC.encode(buffer, door);
+                    check(helper, Fitted.STREAM_CODEC.decode(buffer).equals(door) && buffer.readableBytes() == 0, "sent whole");
+                    check(helper, com.reiko.cars.custom.CustomPartItem.fitted(com.reiko.cars.custom.CustomPartItem.stack(door), door.bolts()).equals(door), "and it comes off as it is");
+                    doors++;
+                }
+            }
+            CustomCar car = (CustomCar) CarGameTests.car(helper, own.type());
+            car.setBuild(build);
+            CustomCar again = (CustomCar) CarGameTests.car(helper, own.type());
+            again.load(car.saveWithoutId(new CompoundTag()));
+            check(helper, again.build().equals(car.build()), own.id() + " comes back as it went");
+            again.discard();
+            car.discard();
+        }
+        check(helper, doors >= 3, doors + " carbon doors with a window");
         helper.succeed();
     }
 }
