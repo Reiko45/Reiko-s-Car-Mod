@@ -1666,6 +1666,8 @@ The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own.
 - **The finish:** bare metal with the welds showing, the car's own paint, or powder coat in any of 16 colors.
 - **Codes:** Copy puts a design on the clipboard (`RKF1-...`), and Paste draws up somebody else's, or the frame out of a [blueprint](#blueprints)'s code. A Blueprint used on the table does the same.
 - **Second thoughts:** use a bare frame on the table to take it apart. All its tubes come back if it's only tacked, and three in four once it's welded.
+- **One that's handmade all through:** No Half Measures, in the creative menu. Somebody drew its frame, laid up its body in [carbon fiber](#carbon-fiber-and-fiberglass), and made its engine, [turbo](#building-a-turbo),
+  gearbox, axle, [brakes](#brakes-of-your-own), wheels, tires and lights for it: 697 hp in a car that weighs no more than a little hatchback.
 - **Like any other frame** otherwise: chop it, stretch it, halve it, sell it. Its shape is its own in the world too: a wide one doesn't fit through a narrow gate.
 
 ### Cutting and welding
@@ -4378,6 +4380,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
+./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, and all of it from the driver's seat (or four:hero,mixes,seat,bench)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)
