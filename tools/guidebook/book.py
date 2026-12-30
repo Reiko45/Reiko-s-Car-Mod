@@ -957,7 +957,7 @@ entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
-         'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat.'),
+         'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can ' + L('custom/turbos', 'build a turbo') + ' too.'),
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
          'front is light and good in snow, rear gets away harder, and all four pull hardest but weigh the most.'),
@@ -989,7 +989,7 @@ entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
     text('$(l)More air:$() better heads make more power. A race cam moves it all up high: nothing at a stoplight, everything at the '
          'redline. A towing cam does the reverse, and an economy cam saves fuel.$(br2)$(l)More revs:$() stiffer valve springs, '
          'lighter rods and a lighter crank let it spin faster. You need both for a race cam to be worth it.'),
-    text('$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with a turbo.$(br2)$(l)Strength:$() an '
+    text('$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with ' + L('custom/turbos', 'a turbo') + '.$(br2)$(l)Strength:$() an '
          'engine is as strong as the weakest of its crank, rods, pistons and gaskets. Its panel says how much boost it\'s good for. '
          'Forged parts take a lot. A stroker crank makes any block bigger.'),
     text('$(l)Too much$() and something lets go, with a bang. In an engine you built, only the weakest part is scrap: take the engine to '
@@ -1016,6 +1016,42 @@ entry('custom', 'gearboxes', 'Building a Gearbox', 'reikocars:gearcase_6', [
          'gone. With anything else broken, the car stays put until you\'ve changed it.'),
     text('$(l)The clutch$() slips if the engine\'s too much for it, and wears as it does. Dropping it with the revs up is quick, and hard on everything behind it.$(br2)$(l)Synchros$() '
          'wear when you grind them. $(l)Dog rings$() don\'t mind, and need no clutch, but they clank. See ' + L('custom/shifting', 'Shifting for Yourself') + '.'),
+], sort=4)
+
+entry('custom', 'turbos', 'Turbos by Hand', 'reikocars:turbocore_single', [
+    text(f'A turbo from the bench comes in one piece, and works as it always has. Build your own on an {I("engine_stand")}, and it\'s $(l)as big as you like$(): small ones wake up early, '
+         'big ones feed more power at the top.$(br2)All that goes in one is on the Turbos page of the ' + L('custom/parts_bench', 'Parts Bench') + '. Put a $(l)turbo core$() on the stand to start.'),
+    image('turbo_stages', 'From a bare core to a whole turbo.'),
+    text('$(l)In this order:$() the $(l)bearings$(), the $(l)turbine wheel$() and its $(l)housing$(), the $(l)compressor wheel$() and its $(l)cover$(), and the $(l)wastegate$().$(br2)The exhaust '
+         'spins the turbine. That turns the compressor, on the other end, and it squeezes air into the engine.$(br2)What goes in one of the $(l)twins$() goes in the other as well.'),
+    text('$(l)In the car$() it goes on like any turbo, and then wants:$(li)$(l)Charge pipes$(), to get to the engine. No pipes, no boost.$(li)An $(l)intercooler$(), if you like. Squeezed air is '
+         'hot. Cooled down, it makes more power and knocks less.$(li)A $(l)blow-off valve$(), for when you lift.$(br2)A one-piece turbo can have them too.'),
+    image('turbo_hood', 'It gets busy in there.'),
+    craft('turbo_bench'),
+    text(f'$(l)Your own sizes:$() hold a wheel, charge pipes or an intercooler, and click {USE} on a {I("turbo_bench")}. Slide it to the size you want and it says what that\'s good for.$(br2)'
+         'It takes an ingot each time: iron, or copper for an intercooler. A core only takes wheels of some sizes.'),
+    image('turbo_cutting', 'Smaller to the left, bigger to the right.'),
+    text('$(l)Balance$() a wheel once it\'s cut. The heavy side rolls to the bottom: click there to grind a bit off, or right-click for less. Take off too much and the other side\'s the heavy one.$(br2)A '
+         'wheel that\'s $(l)dead true$() spins up sooner and stands more speed. One nobody\'s balanced does neither.'),
+    image('turbo_balance', 'A gram and a quarter out.'),
+], sort=4)
+
+entry('custom', 'choosing_a_turbo', 'Choosing a Turbo', 'reikocars:turbo_bench', [
+    text('$(l)How big?$() Start with the $(l)compressor$(): the bench says how much power it has air for. Then a $(l)turbine$() of about the same size.$(br2)Roughly:$(li)45 mm: a small four, 300 hp'
+         '$(li)Two of 57 mm: a V8, 850 hp$(li)84 mm: a six, 1,050 hp$(li)99 mm: a big rig'),
+    text('$(l)Lag:$() until there\'s enough exhaust, nothing much happens. Then it all happens. The bigger the wheels, the higher up the revs that is, and the longer it takes when you put your foot '
+         'down.$(br2)Light wheels, ball bearings and a wheel that\'s balanced all help. So does a gear lower.'),
+    text('$(l)The turbine housing$() is how wide a way the exhaust gets round the wheel. $(l)Tight$() wakes it up early and chokes the engine at the top. $(l)Open$() is the other way about. '
+         '$(l)Twin-scroll$() does a bit of both, on four cylinders or more.'),
+    image('turbo_dyno', 'Green is the boost.'),
+    text('$(l)How much boost:$() the $(l)wastegate$() lets exhaust past once there\'s enough. Each has a range. Set it on ' + L('custom/dyno', 'the Dyno') + ', a pound at a time, or with '
+         + L('custom/computers', 'a computer') + '.$(br2)More boost is more power, heat and knock. The engine has to be up to it: see ' + L('custom/engines', 'Building an Engine') + '.'),
+    text('$(l)Pipes and intercoolers$() have to be filled with air before the engine gets any. Too big is slow. Too small, and the air can\'t get through.$(br2)The bench says how much power each size '
+         'is good for. The car\'s panel says how long the turbo takes, and what\'s wrong with it if something is.'),
+    text('$(l)Lift off$(), and that air has to go somewhere:$(li)$(l)No valve:$() back through the wheel, with a flutter. It slows down.$(li)$(l)Recirculating:$() quietly round again.$(li)$(l)Blow-off:$() '
+         'out, with a hiss.$(li)$(l)Anti-lag:$() keeps it spinning, with bangs, flames and 35% more fuel.'),
+    text(f'$(l)What goes wrong:$() too much boost for the pipes, and a $(l)hose pops off$(). Tighten them with a {I("car_wrench")}.$(br2)A small wheel asked for too much air spins too fast, and '
+         '$(l)bursts$(). With no intercooler in the way, the engine eats the bits. The panel warns you. Fit a bigger one, or turn it down.'),
 ], sort=4)
 
 entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [

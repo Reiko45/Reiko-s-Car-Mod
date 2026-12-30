@@ -463,9 +463,11 @@ public final class CustomCarGameTests {
                     .with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get(frame.bike ? "pipes_stock" : "exhaust_stock")));
             Layout gasoline = Layout.of(frame, whole);
             Layout electric = Layout.of(frame, whole.with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("pack_floor"))));
+            Layout blown = Layout.of(frame, whole.with(PartSlot.BOOST, Fitted.tight(CustomParts.get("turbo_single"))).with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_rubber"))));
             for (CustomPart part : CustomParts.ALL) {
                 // (What goes in a battery case wants one there to go in.)
-                Layout layout = part.kind() == PartKind.PACK_MODULE || part.kind() == PartKind.PACK_MANAGER || part.kind() == PartKind.PACK_COOLER ? electric : gasoline;
+                Layout layout = part.kind() == PartKind.PACK_MODULE || part.kind() == PartKind.PACK_MANAGER || part.kind() == PartKind.PACK_COOLER ? electric
+                        : part.kind().group == PartKind.Group.TURBO ? blown : gasoline; // (and pipes go from a turbo)
                 for (PartSlot slot : PartSlot.of(part.kind())) {
                     if (slot.isInside()) {
                         continue; // (that's in an engine: see EngineGameTests)

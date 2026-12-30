@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.turbo.Turbos;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 public enum Dial {
     /** Longer gears for a higher top speed, or shorter ones to get away quicker. */
     GEARING(PartSlot.DIFFERENTIAL),
-    /** How hard the turbo or the supercharger blows: a tenth more, or less, a step. */
+    /** How hard the turbo or the supercharger blows: a tenth more, or less, a step; or a psi more than its wastegate's spring, on a turbo that's been built by hand. */
     BOOST(PartSlot.BOOST),
     /** When the spark comes, in degrees: a little early makes more power, and too early knocks. */
     TIMING(PartSlot.IGNITION),
@@ -53,7 +54,7 @@ public enum Dial {
     @Nullable
     private Fitted on(Build build) {
         Fitted fitted = build.get(slot);
-        return fitted == null || fitted.part().stat("up") <= 0.0F || isManaged(build) ? null : fitted;
+        return fitted == null || fitted.part().stat("up") <= 0.0F || isManaged(build) || fitted.part().isTurboCore() && Turbos.adds(fitted) <= 0 ? null : fitted;
     }
 
     /** Whether it's an engine computer that sees to it, which has a laptop to set it from: see {@link com.reiko.cars.tune.Managed}. */
@@ -69,7 +70,7 @@ public enum Dial {
 
     public int most(Build build) {
         Fitted fitted = on(build);
-        return fitted == null ? 0 : (int) fitted.part().stat("up");
+        return fitted == null ? 0 : fitted.part().isTurboCore() ? Turbos.adds(fitted) : (int) fitted.part().stat("up");
     }
 
     public int least(Build build) {
@@ -80,7 +81,7 @@ public enum Dial {
     /** Where it's set, 0 for as it came. */
     public int get(Build build) {
         Fitted fitted = on(build);
-        return fitted == null ? 0 : fitted.setting();
+        return fitted == null ? 0 : fitted.part().isTurboCore() ? Math.min(fitted.setting(), Turbos.adds(fitted)) : fitted.setting();
     }
 
     /** {@code build} with it set to {@code setting}, or as near as it goes. */

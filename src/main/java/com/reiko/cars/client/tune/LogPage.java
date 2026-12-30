@@ -28,7 +28,7 @@ final class LogPage extends TuningScreen.Page {
         double knock = pedal > 0.9 ? engine.knockAt(rpm) : 0.0;
         boolean hears = screen.part().stat("hears") > 0.0F;
         gauge(graphics, x, y, 0, "rpm", running ? PartText.rpm(rpm) : "-", TuningScreen.INK);
-        gauge(graphics, x, y, 1, "boost", !running || engine.boost <= 0.0 ? "-" : String.format(Locale.ROOT, "%.1f", EnginePower.psi(screen.car.build()) * engine.boostAt(rpm) * Math.max(0.0, pedal * 2.0 - 1.0)), TuningScreen.INK);
+        gauge(graphics, x, y, 1, "boost", !running || engine.boost <= 0.0 ? "-" : String.format(Locale.ROOT, "%.1f", engine.psiAt(rpm) * Math.max(0.0, pedal * 2.0 - 1.0)), TuningScreen.INK);
         gauge(graphics, x, y, 2, "mixture", running ? String.format(Locale.ROOT, "%.1f", managed.mixture(load, managed.fuel(revs, load))) : "-", TuningScreen.INK);
         gauge(graphics, x, y, 3, "spark", running ? Math.round(managed.degrees(revs, load, early)) + "\u00B0" : "-", TuningScreen.INK);
         gauge(graphics, x, y, 4, "knock", !hears ? "?" : !running ? "-" : Math.round(knock * 100.0) + "%", knock > 1.0 && running ? TuningScreen.RED : knock > 0.9 && running ? TuningScreen.AMBER : TuningScreen.INK);

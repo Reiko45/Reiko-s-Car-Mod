@@ -6,6 +6,8 @@ import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.gears.Teeth;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
+import com.reiko.cars.turbo.Sizes;
+import com.reiko.cars.turbo.TurboText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -61,8 +63,11 @@ public final class PartText {
         return out;
     }
 
-    /** What a gearbox, a driveline or an axle that's finished does, and what it's good for. */
+    /** What a gearbox, a driveline, an axle or a turbo that's finished does, and what it's good for. */
     public static List<Component> geared(Fitted built) {
+        if (built.part().isTurboCore()) {
+            return TurboText.built(built);
+        }
         List<Component> out = new ArrayList<>();
         GearTrain train = new GearTrain(Build.EMPTY.with(PartSlot.of(built.part().kind()).getFirst(), built));
         if (train.hasBox()) {
@@ -401,13 +406,14 @@ public final class PartText {
         assists(out, part);
         weather(out, part);
         train(out, part, good);
+        TurboText.stats(out, part, good);
         setup(out, part, good);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE) {
-            line(out, "adjusts");
+        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null) {
+            line(out, part.isTurboCore() ? "adjusts_boost" : "adjusts");
         }
         if (part.stat("spare") > 0) {
             line(out, "spare", (int) part.stat("spare"));

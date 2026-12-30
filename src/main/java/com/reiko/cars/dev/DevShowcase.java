@@ -286,6 +286,8 @@ public final class DevShowcase {
             DevShowcaseEmergency.script();
         } else if (MODE.startsWith("electric")) {
             DevShowcaseElectric.script();
+        } else if (MODE.startsWith("turbo")) {
+            TurboShowcase.script();
         } else if (MODE.startsWith("gears")) {
             DevShowcaseGears.script();
         } else if (MODE.startsWith("campers")) {

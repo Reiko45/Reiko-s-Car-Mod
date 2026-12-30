@@ -42,7 +42,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with a turbo.$(br2)$(l)Strength:$() an engine is as strong as the weakest of its crank, rods, pistons and gaskets. Its panel says how much boost it's good for. Forged parts take a lot. A stroker crank makes any block bigger."
+      "text": "$(l)More squeeze:$() pistons with domed tops make more of every drop, but $(l)knock$() with $(l:custom/turbos)a turbo$(/l).$(br2)$(l)Strength:$() an engine is as strong as the weakest of its crank, rods, pistons and gaskets. Its panel says how much boost it's good for. Forged parts take a lot. A stroker crank makes any block bigger."
     },
     {
       "type": "patchouli:text",

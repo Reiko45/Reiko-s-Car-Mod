@@ -186,6 +186,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.DoubleValue PARTS_VALUE;
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
     public static final ModConfigSpec.BooleanValue DRIVELINE_FAILURES;
+    public static final ModConfigSpec.BooleanValue TURBO_FAILURES;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
     public static final ModConfigSpec.BooleanValue SHOP_TOOLS;
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
@@ -864,6 +865,9 @@ public final class CarsConfig {
         DRIVELINE_FAILURES = builder
                 .comment("Whether what's in a gearbox, a driveline or an axle built up by hand may break, with more going through it than it can take. (The ones that come in one piece never do, and a clutch wears either way.)")
                 .define("drivelineFailures", true);
+        TURBO_FAILURES = builder
+                .comment("Whether charge pipes may come off with more boost in them than their hoses hold, and a turbo built up by hand may burst if its wheels are spun too fast.")
+                .define("turboFailures", true);
         RESTOMODS = builder
                 .comment("Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones. (Cars that have had it done keep them.)")
                 .define("restomods", true);

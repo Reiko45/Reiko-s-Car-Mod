@@ -72,6 +72,11 @@ public final class ExhaustNote {
             loud *= 0.94F;
             free *= 0.9;
         }
+        if (com.reiko.cars.turbo.Turbos.isBuilt(build.get(PartSlot.BOOST))) { // that one whistles as it spins up, not as the engine turns: see TurboWhine
+            blows = Blower.NONE;
+            CustomPart gate = build.get(PartSlot.BOOST).inside().part(PartSlot.WASTEGATE);
+            loud *= 1.0F + (gate == null ? 0.0F : gate.stat("loud"));
+        }
         this.loudness = loud;
         CustomPart intake = build.part(PartSlot.INTAKE);
         boolean diesel = Engines.isDiesel(engine.part());

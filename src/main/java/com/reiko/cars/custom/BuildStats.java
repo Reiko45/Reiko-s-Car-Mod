@@ -8,6 +8,8 @@ import com.reiko.cars.electric.PowerPack;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.setup.Handling;
 import com.reiko.cars.tune.Harness;
+import com.reiko.cars.turbo.Plumbing;
+import com.reiko.cars.turbo.TurboText;
 import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.TireDesign;
 import com.reiko.cars.wild.Tracks;
@@ -63,6 +65,8 @@ public final class BuildStats {
     /** The part that's holding the power back, if one is: the fuel pump or the transmission. */
     @Nullable
     public final PartSlot limitedBy;
+    /** What there is to say about its turbo, if somebody's built that or what's round it. */
+    private final List<Component> blown;
     /** The most horsepower the pump and the transmission let through. */
     public final double passes;
     /** Kilograms, with a driver. */
@@ -339,17 +343,21 @@ public final class BuildStats {
         this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12) * handling.cornering;
 
+        this.blown = TurboText.onCar(build, this.engine);
+
         // ---- fuel, heat and electrics ----
+        boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)
         double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
                 * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F)
-                * (train.hasBox() ? Mth.clamp(1.0 + 0.35 * (0.6 * flat / Math.max(0.1, gearSpeed) - 0.5), 0.85, 1.2) : 1.0); // (a long top gear turns it over slower, going along)
+                * (train.hasBox() ? Mth.clamp(1.0 + 0.35 * (0.6 * flat / Math.max(0.1, gearSpeed) - 0.5), 0.85, 1.2) : 1.0) // (a long top gear turns it over slower, going along)
+                * (lit ? 1.35 : 1.0);
         double each = switch (fuel) {
             case GASOLINE -> 1.0;
             case DIESEL -> 3.6;
             case ELECTRIC -> 0.27;
         };
         this.fuelPerBlock = 135.0 * each * burn * Math.pow(Math.max(horsepower, 40.0) / 150.0, 0.35) * Math.pow(mass / 1300.0, 0.4) * Math.sqrt(drag);
-        double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * this.engine.heat * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat")));
+        double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * this.engine.heat * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat"))) * (lit ? 1.15 : 1.0);
         double cooling = (good(build, PartSlot.RADIATOR, "cool") + (electric ? 200.0 : engine != null && engine.part().stat("air") > 0 ? 170.0 : 25.0))
                 * (1.0 + sums.cool + (build.has(PartSlot.HOOD) || bike ? 0.0 : 0.12));
         this.heat = hot / cooling;
@@ -357,7 +365,7 @@ public final class BuildStats {
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0)
-                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current");
+                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current");
         this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
         this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;
@@ -593,6 +601,7 @@ public final class BuildStats {
             if (heat > 1.1) {
                 out.add(Component.translatable("custom.reikocars.runs_hot"));
             }
+            out.addAll(blown);
             if (!fuel.isElectric() && battery > 0.0 && charging < 0.0) {
                 out.add(Component.translatable("custom.reikocars.drains_battery"));
             }

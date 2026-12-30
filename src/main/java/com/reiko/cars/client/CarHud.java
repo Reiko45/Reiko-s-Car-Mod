@@ -56,6 +56,8 @@ public final class CarHud implements LayeredDraw.Layer {
     private static final String[] THERMOMETER = {".#.", ".#.", ".#.", "###", "###", ".#."};
     private static final String[] BATTERY = {".#.#.", "#####", "#...#", "#...#", "#####"};
     private static final String[] BOTTLE = {".#.", "###", "###", "###", "###", "###"};
+    /** A turbo, for how far one's spun up. */
+    private static final String[] SNAIL = {"...##", ".###.", "##.##", "#...#", "##.##", ".###."};
     /** A drop of water, for the start of the water gauge. */
     private static final String[] DROP = {"..#..", ".###.", "#####", "#####", ".###."};
     private static final int MARGIN = 6;
@@ -347,12 +349,13 @@ public final class CarHud implements LayeredDraw.Layer {
         }
     }
 
-    /** A custom car's: how hot its engine is, and what's left in its battery and its nitrous bottle, for the ones it has. */
+    /** A custom car's: how hot its engine is, what's left in its battery and its nitrous bottle, and how far its turbo's spun up, for the ones it has. */
     private static void drawEngineGauges(GuiGraphics graphics, com.reiko.cars.custom.CustomCar car, int x, int y, boolean flash) {
         com.reiko.cars.custom.BuildStats stats = car.stats();
         boolean battery = !car.isElectric() && stats.battery > 0.0 && com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.CAR_BATTERIES);
         boolean nitrous = stats.nitrous > 0;
-        int gauges = 1 + (battery ? 1 : 0) + (nitrous ? 1 : 0);
+        boolean blown = stats.engine.turbo != null; // (one that's been built by hand, and takes its time)
+        int gauges = 1 + (battery ? 1 : 0) + (nitrous ? 1 : 0) + (blown ? 1 : 0);
         int each = (WIDTH - 10 + 4) / gauges;
         float heat = car.heat();
         boolean cooking = heat >= com.reiko.cars.custom.CustomCar.OVERHEATED;
@@ -363,7 +366,12 @@ public final class CarHud implements LayeredDraw.Layer {
             drawGauge(graphics, BATTERY, x + each, y, each - 4, charge, charge < 0.2F ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : 0xFFFDD835);
         }
         if (nitrous) {
-            drawGauge(graphics, BOTTLE, x + each * (gauges - 1), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
+            drawGauge(graphics, BOTTLE, x + each * (gauges - (blown ? 2 : 1)), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
+        }
+        if (blown) {
+            float share = (float) car.turbo().share();
+            boolean over = stats.engine.turbo.spin > 1.0 && share > 0.8F; // (faster than its wheels ought to go)
+            drawGauge(graphics, SNAIL, x + each * (gauges - 1), y, each - 4, share, over ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : share > 0.85F ? 0xFF4DD0E1 : 0xFF90A4AE);
         }
     }
 

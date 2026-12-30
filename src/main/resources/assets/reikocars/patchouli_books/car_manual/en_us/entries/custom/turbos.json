@@ -1,0 +1,64 @@
+{
+  "name": "Turbos by Hand",
+  "icon": "reikocars:turbocore_single",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A turbo from the bench comes in one piece, and works as it always has. Build your own on an $(item)Engine Stand$(), and it's $(l)as big as you like$(): small ones wake up early, big ones feed more power at the top.$(br2)All that goes in one is on the Turbos page of the $(l:custom/parts_bench)Parts Bench$(/l). Put a $(l)turbo core$() on the stand to start."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/turbo_stages.png"
+      ],
+      "border": true,
+      "text": "From a bare core to a whole turbo."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In this order:$() the $(l)bearings$(), the $(l)turbine wheel$() and its $(l)housing$(), the $(l)compressor wheel$() and its $(l)cover$(), and the $(l)wastegate$().$(br2)The exhaust spins the turbine. That turns the compressor, on the other end, and it squeezes air into the engine.$(br2)What goes in one of the $(l)twins$() goes in the other as well."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In the car$() it goes on like any turbo, and then wants:$(li)$(l)Charge pipes$(), to get to the engine. No pipes, no boost.$(li)An $(l)intercooler$(), if you like. Squeezed air is hot. Cooled down, it makes more power and knocks less.$(li)A $(l)blow-off valve$(), for when you lift.$(br2)A one-piece turbo can have them too."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/turbo_hood.png"
+      ],
+      "border": true,
+      "text": "It gets busy in there."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:turbo_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Your own sizes:$() hold a wheel, charge pipes or an intercooler, and click $(k:key.use) on a $(item)Turbo Bench$(). Slide it to the size you want and it says what that's good for.$(br2)It takes an ingot each time: iron, or copper for an intercooler. A core only takes wheels of some sizes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/turbo_cutting.png"
+      ],
+      "border": true,
+      "text": "Smaller to the left, bigger to the right."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Balance$() a wheel once it's cut. The heavy side rolls to the bottom: click there to grind a bit off, or right-click for less. Take off too much and the other side's the heavy one.$(br2)A wheel that's $(l)dead true$() spins up sooner and stands more speed. One nobody's balanced does neither."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/turbo_balance.png"
+      ],
+      "border": true,
+      "text": "A gram and a quarter out."
+    }
+  ]
+}

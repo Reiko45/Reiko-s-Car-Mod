@@ -57,6 +57,17 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> COMPACTOR = register("car.compactor");
     /** A Gear Cutter taking the metal out from between two teeth, and the next two. */
     public static final Supplier<SoundEvent> GEAR_CUT = register("gear_cutter.cut");
+    /** A turbo that's been built by hand: its whistle, looped; what's heard when the driver lets go, by what there is to let the air out; and it going wrong. */
+    public static final Supplier<SoundEvent> TURBO_WHINE = register("turbo.whine");
+    public static final Supplier<SoundEvent> TURBO_FLUTTER = register("turbo.flutter");
+    public static final Supplier<SoundEvent> TURBO_RECIRCULATE = register("turbo.recirculate");
+    public static final Supplier<SoundEvent> TURBO_BLOW_OFF = register("turbo.blow_off");
+    public static final Supplier<SoundEvent> TURBO_BANG = register("turbo.bang");
+    public static final Supplier<SoundEvent> TURBO_PIPE_OFF = register("turbo.pipe_off");
+    public static final Supplier<SoundEvent> TURBO_BURST = register("turbo.burst");
+    /** A Turbo Bench cutting something to size, and a touch of its grinder. */
+    public static final Supplier<SoundEvent> TURBO_BENCH_CUT = register("turbo_bench.cut");
+    public static final Supplier<SoundEvent> TURBO_BENCH_GRIND = register("turbo_bench.grind");
     /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
     public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
     public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");

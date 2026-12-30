@@ -100,10 +100,10 @@ def main():
             write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
             model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
             names["item.reikocars." + id + ".built"] = P.PARTS[id.replace("block_", "engine_")][0]
-        elif id in P.gearlist.BUILT:  # and so do a gearbox, a driveline and an axle
+        elif id in P.BUILT:  # and so do a gearbox, a driveline, an axle and a turbo
             write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
             model["overrides"] = [{"predicate": {"reikocars:built": 1}, "model": "reikocars:item/%s_built" % id}]
-            names["item.reikocars." + id + ".built"] = P.gearlist.BUILT[id]
+            names["item.reikocars." + id + ".built"] = P.BUILT[id]
         write("assets/reikocars/models/item/%s.json" % id, model)
         names["item.reikocars." + id] = name
         names["item.reikocars." + id + ".about"] = line

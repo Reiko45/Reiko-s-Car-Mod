@@ -1,0 +1,44 @@
+{
+  "name": "Choosing a Turbo",
+  "icon": "reikocars:turbo_bench",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How big?$() Start with the $(l)compressor$(): the bench says how much power it has air for. Then a $(l)turbine$() of about the same size.$(br2)Roughly:$(li)45 mm: a small four, 300 hp$(li)Two of 57 mm: a V8, 850 hp$(li)84 mm: a six, 1,050 hp$(li)99 mm: a big rig"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lag:$() until there's enough exhaust, nothing much happens. Then it all happens. The bigger the wheels, the higher up the revs that is, and the longer it takes when you put your foot down.$(br2)Light wheels, ball bearings and a wheel that's balanced all help. So does a gear lower."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The turbine housing$() is how wide a way the exhaust gets round the wheel. $(l)Tight$() wakes it up early and chokes the engine at the top. $(l)Open$() is the other way about. $(l)Twin-scroll$() does a bit of both, on four cylinders or more."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/turbo_dyno.png"
+      ],
+      "border": true,
+      "text": "Green is the boost."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How much boost:$() the $(l)wastegate$() lets exhaust past once there's enough. Each has a range. Set it on $(l:custom/dyno)the Dyno$(/l), a pound at a time, or with $(l:custom/computers)a computer$(/l).$(br2)More boost is more power, heat and knock. The engine has to be up to it: see $(l:custom/engines)Building an Engine$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pipes and intercoolers$() have to be filled with air before the engine gets any. Too big is slow. Too small, and the air can't get through.$(br2)The bench says how much power each size is good for. The car's panel says how long the turbo takes, and what's wrong with it if something is."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lift off$(), and that air has to go somewhere:$(li)$(l)No valve:$() back through the wheel, with a flutter. It slows down.$(li)$(l)Recirculating:$() quietly round again.$(li)$(l)Blow-off:$() out, with a hiss.$(li)$(l)Anti-lag:$() keeps it spinning, with bangs, flames and 35% more fuel."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What goes wrong:$() too much boost for the pipes, and a $(l)hose pops off$(). Tighten them with a $(item)Mechanic's Wrench$().$(br2)A small wheel asked for too much air spins too fast, and $(l)bursts$(). With no intercooler in the way, the engine eats the bits. The panel warns you. Fit a bigger one, or turn it down."
+    }
+  ]
+}

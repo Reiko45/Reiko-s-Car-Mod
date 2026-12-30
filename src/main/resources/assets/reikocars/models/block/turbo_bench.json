@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/turbo_bench",
+    "particle": "reikocars:block/turbo_bench"
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/turbo_bench.obj",
+  "render_type": "minecraft:cutout"
+}

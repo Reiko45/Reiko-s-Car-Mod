@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:snail_mail",
+  "display": {
+    "icon": {
+      "id": "reikocars:chargepipe_aluminum"
+    },
+    "title": {
+      "translate": "advancements.reikocars.under_pressure.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.under_pressure.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_boost": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_boost"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_boost"
+    ]
+  ]
+}

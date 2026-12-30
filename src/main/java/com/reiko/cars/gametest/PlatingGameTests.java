@@ -195,11 +195,11 @@ public final class PlatingGameTests {
     public static void onlyCleanMetalCanBePlated(GameTestHelper helper) {
         long takes = CustomParts.ALL.stream().filter(Platable::takes).count();
         check(helper, takes > 300 && takes < CustomParts.ALL.size() * 3 / 4, takes + " parts can be plated, of " + CustomParts.ALL.size());
-        for (String id : List.of("rim_five_spoke", "engine_v8", "hood_scoop", "grille_mesh")) {
+        for (String id : List.of("rim_five_spoke", "engine_v8", "hood_scoop", "grille_mesh", "chargepipe_steel", "compcover_ported")) {
             CustomPart part = CustomParts.byId(id);
             check(helper, part == null || Platable.takes(part), id + " is metal");
         }
-        for (String id : List.of("hood_carbon", "roofext_hot_dog", "belt_drive")) {
+        for (String id : List.of("hood_carbon", "roofext_hot_dog", "belt_drive", "chargepipe_rubber")) {
             check(helper, !Platable.takes(CustomParts.get(id)), id + " isn't");
         }
         ItemStack rim = CustomPartItem.fresh(CustomParts.get("rim_five_spoke"));

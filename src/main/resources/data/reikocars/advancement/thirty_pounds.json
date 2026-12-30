@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:under_pressure",
+  "display": {
+    "icon": {
+      "id": "reikocars:wastegate_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.thirty_pounds.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.thirty_pounds.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "thirty_pounds": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "thirty_pounds"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "thirty_pounds"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

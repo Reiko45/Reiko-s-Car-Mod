@@ -235,6 +235,7 @@ public final class ModItems {
     public static final DeferredItem<com.reiko.cars.setup.PyrometerItem> TIRE_PYROMETER = ITEMS.register("tire_pyrometer",
             () -> new com.reiko.cars.setup.PyrometerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
+    public static final DeferredItem<BlockItem> TURBO_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TURBO_BENCH);
     /** What an engine computer's set from, and what saves wiring one up by hand. */
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> TUNING_LAPTOP = ITEMS.register("tuning_laptop",
             () -> new com.reiko.cars.tune.LaptopItem(false, new Item.Properties().stacksTo(1)));

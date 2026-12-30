@@ -184,8 +184,12 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         // Which is which, and what's under way.
         key(graphics, x0 + 24, y0 + 5, DynoGraph.POWER, "hp");
         key(graphics, x0 + 50, y0 + 5, DynoGraph.TORQUE, "Nm");
+        boolean blown = run.mostBoost() >= 0.5F;
+        if (blown) {
+            key(graphics, x0 + 76, y0 + 5, DynoGraph.BOOST, "psi");
+        }
         if (dyno.before() != null) {
-            int at = x0 + 78;
+            int at = x0 + (blown ? 108 : 78);
             graphics.fill(at, y0 + 7, at + 8, y0 + 8, DynoGraph.POWER_BEFORE);
             graphics.fill(at, y0 + 10, at + 8, y0 + 11, DynoGraph.TORQUE_BEFORE);
             graphics.drawString(font, Component.translatable("gui.reikocars.dyno.before"), at + 11, y0 + 5, DynoGraph.MUTED, false);

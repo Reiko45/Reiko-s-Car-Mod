@@ -200,7 +200,18 @@ public enum PartKind {
     PARK_ASSIST(Group.ASSISTS, 2, false),
     SUMMON(Group.ASSISTS, 2, false),
     /** What shares the stopping out between the front brakes and the back ones: see {@link com.reiko.cars.brakes.Stopping}. */
-    BRAKE_BALANCE(Group.MECHANICAL, 2, false);
+    BRAKE_BALANCE(Group.MECHANICAL, 2, false),
+    // What a turbo's built up from, on the same stand an engine is; and what there is between one and the engine, on the car. See the turbo
+    // package. (Its core's a BOOST, like the turbos that come in one piece.)
+    TURBO_BEARINGS(Group.TURBO, 2, true),
+    TURBINE_WHEEL(Group.TURBO, 1, true),
+    COMPRESSOR_WHEEL(Group.TURBO, 1, true),
+    TURBINE_HOUSING(Group.TURBO, 4, true),
+    COMPRESSOR_COVER(Group.TURBO, 4, false),
+    WASTEGATE(Group.TURBO, 2, true),
+    CHARGE_PIPES(Group.TURBO, 4, false),
+    INTERCOOLER(Group.TURBO, 4, true),
+    BLOW_OFF(Group.TURBO, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -218,7 +229,9 @@ public enum PartKind {
         /** What moves a tractor or a combine; what's round its driver; what it works with; and what goes on what it pulls. */
         FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT,
         /** What helps with the driving: holding a speed, keeping to a lane, parking, and coming when it's called. */
-        ASSISTS;
+        ASSISTS,
+        /** Turbos that are built up by hand, and the way from one to the engine. */
+        TURBO;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -259,6 +272,11 @@ public enum PartKind {
     /** What a tractor's parts of this kind are called: "Noses", for its front ends. */
     public Component farmName() {
         return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
+    }
+
+    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle or a turbo. */
+    public boolean goesInCase() {
+        return group == Group.GEARS || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF;
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */

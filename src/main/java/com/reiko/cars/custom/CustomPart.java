@@ -138,7 +138,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
 
     /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
     public Component kindName() {
-        return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : "axle_housing"))
+        return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : kind == PartKind.BOOST ? "turbo_core" : "axle_housing"))
                 : isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
                 : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : isFarm() ? kind.farmName() : kind.displayName();
     }
@@ -173,9 +173,14 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return kind == PartKind.ENGINE && stats.containsKey("scale");
     }
 
-    /** A gearbox's case, a driveline or an axle's housing, to build one in: see {@link com.reiko.cars.gears.Cases}. */
+    /** A gearbox's case, a driveline, an axle's housing or a turbo's core, to build one in: see {@link com.reiko.cars.gears.Cases}. */
     public boolean isCase() {
         return stats.containsKey("case");
+    }
+
+    /** The middle of a turbo, to build the rest round: see {@link com.reiko.cars.turbo.Turbos}. */
+    public boolean isTurboCore() {
+        return kind == PartKind.BOOST && isCase();
     }
 
     /** A computer that runs an engine, and has a tune in it. */
@@ -228,7 +233,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             };
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
+        return isTurboCore() ? PartKind.Group.TURBO : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 
     /** What it's painted when it's new. */

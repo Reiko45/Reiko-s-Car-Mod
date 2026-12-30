@@ -636,7 +636,7 @@ final class CustomCarModel extends CarModel {
     /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
     private static boolean isBuried(Layout layout, PartSlot slot) {
         return layout.frame != null && !layout.frame.bike && switch (slot) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, CHARGE_PIPES, INTERCOOLER, BLOW_OFF -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
                     && layout.build.has(PartSlot.SEATS);

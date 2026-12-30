@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:cut_to_fit",
+  "display": {
+    "icon": {
+      "id": "reikocars:compwheel_titanium"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_a_wobble.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_a_wobble.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dead_true": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dead_true"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dead_true"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -43,7 +43,7 @@ public final class Assembly {
     public static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
         if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
-            return Component.translatable(part.kind().group == PartKind.Group.GEARS ? "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
+            return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -147,6 +147,15 @@ public final class Assembly {
             case BOOST, INTAKE, IGNITION, EXHAUST, ALTERNATOR -> {
                 if (build.part(PartSlot.ENGINE).stat("fuel") == 2.0F) {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
+                }
+                List<BuildStats.Problem> left = slot == PartSlot.BOOST ? Engines.problems(fitted) : List.of();
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+            }
+            case CHARGE_PIPES -> {
+                if (build.has(PartSlot.BOOST, "supercharger_roots")) {
+                    return Component.translatable("custom.reikocars.no_pipes", build.part(PartSlot.BOOST).displayName());
                 }
             }
             case MUFFLER -> {
