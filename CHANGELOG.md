@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.79.0
+
+- **Chrome, gold and engraving** for the metal parts of custom cars, motorcycles and trailers: over 700 of them can be done, from bumpers and rims to engines and fenders. Three
+  machines, each worked by hand:
+  - At a **Buffing Wheel**, metal is buffed till it shines: move along it, twice over, and don't let it burn. A part can go on like that, as bright bare metal.
+  - In a **Plating Tank** it's plated with **chrome**, black chrome, nickel, copper, brass, **gold** or rose gold, like a mirror, satin or brushed, with its **edges in another metal**
+    if you like. Keep the current in the green, and lift it out when the coat's thick enough.
+  - At an **Engraver's Bench** it's engraved with one of 13 patterns, one you draw yourself, or up to 16 letters, and the cuts are filled with ink, gold, silver or colored enamel.
+    **Codes** (`RKE1-...`) share an engraving.
+  - Plating mirrors the sky and the ground, and how well it was done shows. It adds to what a part's worth. Paint doesn't stick to it, and rust ends it; the tank strips it for nothing.
+- **Looking after a car's paint**, on every car and motorcycle. Wash it, go over it with a **Clay Bar**, polish it with a **Car Polisher** till it's a mirror, and put on **Car Wax** or
+  **Ceramic Coating** and wipe it off with a **Microfiber Cloth**. It's all done by hand, patch by patch, and how well it's done decides how long it helps.
+  - A coated car takes up to **72% less dirt** (45% for wax), washes cleaner, makes **rain bead up** on it, and is worth up to 8% more.
+  - Wax lasts about two weeks and coating three months, and neither wears off in a garage. A car nobody does this to looks and gets dirty just as it did.
+- Ten advancements, from Elbow Grease to Hard as Glass, and two entries in the Car Manual. New settings, under `detailing`: `detailing`, `waxSeconds`, `waxDays`, `ceramicDays` and
+  `detailedBonus`.
+
 ## 1.78.0
 
 - **Custom tractors and farm machines**, built by hand, part by part, like the custom cars. There are five frames (Garden Tractor, Row-Crop, Utility, Field Tractor and

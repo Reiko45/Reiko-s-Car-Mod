@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:elbow_grease",
+  "display": {
+    "icon": {
+      "id": "reikocars:plating_tank"
+    },
+    "title": {
+      "translate": "advancements.reikocars.heavy_metal.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.heavy_metal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "plated_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "plated_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "plated_part"
+    ]
+  ]
+}

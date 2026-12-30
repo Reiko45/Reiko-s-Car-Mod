@@ -102,6 +102,7 @@ public final class CareHands {
         if (hands != null) {
             hands.job = null;
             hands.rub = 0.0;
+            hands.looked = null;
         }
     }
 

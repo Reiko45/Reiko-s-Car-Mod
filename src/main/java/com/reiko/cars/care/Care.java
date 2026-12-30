@@ -24,7 +24,7 @@ public final class Care {
     public enum Product {
         /** Quick and easy, and gone in a couple of weeks. */
         WAX(0.45F),
-        /** Hard as glass, and on for a season, but it only takes to clean, polished paint, and has to be wiped off in time. */
+        /** Hard as glass, and on for three months, but it only takes to clean, polished paint, and has to be wiped off in time. */
         CERAMIC(0.72F);
 
         /** How much dirt it keeps off, at its best. */

@@ -10,12 +10,11 @@
     }
   },
   "pattern": [
-    "SSS",
-    "SDS",
-    "SSS"
+    "SS",
+    "SD"
   ],
   "result": {
-    "count": 2,
+    "count": 1,
     "id": "reikocars:microfiber_cloth"
   }
 }

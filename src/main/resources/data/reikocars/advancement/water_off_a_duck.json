@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:see_yourself_in_it",
+  "display": {
+    "icon": {
+      "id": "reikocars:ceramic_coating"
+    },
+    "title": {
+      "translate": "advancements.reikocars.water_off_a_duck.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.water_off_a_duck.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "coated_car": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "coated_car"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "coated_car"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

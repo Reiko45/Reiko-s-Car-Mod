@@ -187,7 +187,7 @@ WORDS = [
     ("item.reikocars.car_wax.use2", "Keeps off nearly half the dirt, for a couple of weeks"),
     ("item.reikocars.ceramic_coating", "Ceramic Coating"),
     ("item.reikocars.ceramic_coating.use1", "For clayed and polished paint, under a roof. Wipe it off while it shimmers"),
-    ("item.reikocars.ceramic_coating.use2", "Keeps off most of the dirt, for a whole season"),
+    ("item.reikocars.ceramic_coating.use2", "Keeps off most of the dirt, for about three months"),
     ("item.reikocars.microfiber_cloth", "Microfiber Cloth"),
     ("item.reikocars.microfiber_cloth.use1", "Wipes off wax and ceramic coating once they're ready"),
     ("item.reikocars.microfiber_cloth.use2", "Too soon, and half of it comes off with the cloth"),
@@ -250,7 +250,7 @@ WORDS = [
     ("jei.reikocars.about.clay_bar", "The first thing for a car's paint once it's washed. Hold right-click and look back and forth along the car: the clay lifts out the grit that washing leaves. Paint with grit in it can't be polished past 60%."),
     ("jei.reikocars.about.car_polisher", "Polishes a car's paint till it's a mirror, with Polishing Compound from your inventory. Hold right-click and move it along slowly: if it stands still, the paint gets hot, and burns. The shine lasts until the car's painted again. It takes old wax off too."),
     ("jei.reikocars.about.car_wax", "Keeps nearly half the dirt off a car, and makes rain bead up on it. Rub it on, wait till it's dried to a white haze, and wipe it off with a Microfiber Cloth. It wears off in about two weeks, but not in a garage."),
-    ("jei.reikocars.about.ceramic_coating", "Keeps most of the dirt off a car for a season. It holds best on paint that's been clayed and polished, and never on wax. Rub it on under a roof, and wipe it off with a Microfiber Cloth while it shimmers: too soon or too late and it's only half as good."),
+    ("jei.reikocars.about.ceramic_coating", "Keeps most of the dirt off a car for about three months. It holds best on paint that's been clayed and polished, and never on wax. Rub it on under a roof, and wipe it off with a Microfiber Cloth while it shimmers: too soon or too late and it's only half as good."),
     ("jei.reikocars.about.microfiber_cloth", "Wipes off Car Wax once it's dried to a haze, and Ceramic Coating while it shimmers."),
 ]
 
@@ -269,7 +269,7 @@ def words():
     every = json.loads(raw)
     every.update(WORDS)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(json.dumps(every, indent=2, ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""))
+        f.write(json.dumps(every, indent=2) + ("\n" if raw.endswith("\n") else ""))
 
 
 TURNS = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -319,7 +319,7 @@ def recipes():
     crafted("car_polisher", {"R": REDSTONE, "I": IRON, "G": GEAR, "W": {"tag": "minecraft:wool"}, "D": item("orange_dye")}, ["RI ", "DGI", " WW"])
     mixed("car_wax", [item("honeycomb"), item("honeycomb"), item("honeycomb"), item("sugar"), {"tag": "c:nuggets/iron"}])
     mixed("ceramic_coating", [item("glass_bottle"), {"tag": "c:gems/quartz"}, {"tag": "c:gems/quartz"}, {"tag": "c:gems/amethyst"}, {"tag": "c:slime_balls"}])
-    crafted("microfiber_cloth", {"S": {"tag": "c:strings"}, "D": item("cyan_dye")}, ["SSS", "SDS", "SSS"], 2)
+    crafted("microfiber_cloth", {"S": {"tag": "c:strings"}, "D": item("cyan_dye")}, ["SS", "SD"])
 
 
 TONES = {

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:elbow_grease",
+  "display": {
+    "icon": {
+      "id": "reikocars:engravers_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.written_in_steel.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.written_in_steel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "engraved_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "engraved_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "engraved_part"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:buffing_wheel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.elbow_grease.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.elbow_grease.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "buffed_part": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "buffed_part"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "buffed_part"
+    ]
+  ]
+}

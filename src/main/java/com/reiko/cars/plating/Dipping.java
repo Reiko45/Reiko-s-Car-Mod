@@ -24,6 +24,8 @@ public final class Dipping extends Forming {
     private static final float MOST = 1.4F;
     /** How far to either side of just right is as good. */
     private static final float EASY = 0.11F;
+    /** How long there is to get the current up when a part goes into a bath, before it's held against anybody, in steps. */
+    private static final int WARMS = 30;
 
     private final List<Plating.Bath> baths;
     /** How long each takes, in seconds. */
@@ -31,6 +33,7 @@ public final class Dipping extends Forming {
     private final float shift;
     private int bath;
     private int rinsing;
+    private int warming = WARMS;
     private float current;
     private float speed;
     private float coat;
@@ -65,6 +68,7 @@ public final class Dipping extends Forming {
             if (rinsing == 0) {
                 bath++;
                 coat = 0.0F;
+                warming = WARMS;
             }
             return;
         }
@@ -83,7 +87,8 @@ public final class Dipping extends Forming {
         used |= current > 0.2F;
         float right = right();
         coat += Math.min(1.35F, current / right) / seconds[bath] * STEP;
-        if (used) {
+        warming = current >= right - EASY ? 0 : Math.max(0, warming - 1);
+        if (used && warming == 0) { // (it has to come up first, in each of them)
             counted++;
             hot += Math.max(0.0F, current - right - EASY);
             cold += Math.max(0.0F, right - EASY - current);
@@ -150,7 +155,9 @@ public final class Dipping extends Forming {
     /** What's taken off for each thing: too much current, too little, and coats that are too thin or too thick. */
     private float[] faults() {
         float all = Math.max(1, counted);
-        return new float[] {Math.min(45.0F, hot / all * 420.0F), Math.min(45.0F, cold / all * 330.0F), Math.min(60.0F, thin * 95.0F), Math.min(40.0F, thick * 90.0F)};
+        // (A bath it's never been in leaves nothing on it at all.)
+        float missed = Math.max(0.0F, baths.size() - bath - (rinsing > 0 ? 1.0F : Math.min(1.0F, coat / ENOUGH)));
+        return new float[] {Math.min(45.0F, hot / all * 420.0F), Math.min(45.0F, cold / all * 330.0F), Math.min(85.0F, (thin + missed) * 95.0F), Math.min(40.0F, thick * 90.0F)};
     }
 
     @Override

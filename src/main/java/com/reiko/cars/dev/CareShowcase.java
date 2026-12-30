@@ -45,6 +45,7 @@ final class CareShowcase {
                 case "beads" -> beads(t);
                 case "hands" -> hands(t);
                 case "kinds" -> kinds(t);
+                case "guide" -> guide(t);
                 default -> shine(t);
             };
         }
@@ -146,6 +147,19 @@ final class CareShowcase {
     }
 
     /** Dots on every patch of a few, to see that they're where the paint is. */
+    /** What the Car Manual says of it, and of plating: every page. */
+    private static int guide(int t) {
+        for (String entry : List.of("custom/plating", "care/detailing")) {
+            for (int page = 0; page < 12; page += 2) {
+                int from = page;
+                at(t, mc -> com.reiko.cars.guide.Guide.open(entry, from));
+                at(t + 8, mc -> shot(mc, "care_guide_" + entry.substring(entry.indexOf('/') + 1) + "_" + (char) ('a' + from / 2)));
+                t += 10;
+            }
+        }
+        return t;
+    }
+
     private static int kinds(int t) {
         CarType[] types = {CarType.SEDAN, CarType.CITY_BUS, CarType.PICKUP_TRUCK, CarType.SPORT_BIKE, CarType.CRUISER_FRAME, CarType.VAN_FRAME, CarType.CHOPPER_FRAME, CarType.BUGGY_FRAME};
         at(t, mc -> {

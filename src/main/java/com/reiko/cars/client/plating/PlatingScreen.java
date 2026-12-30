@@ -590,8 +590,11 @@ public abstract class PlatingScreen extends ShopScreenBase<PlatingMenu> {
         return y;
     }
 
-    /** Writes {@code text} in the middle of the view, over a dark strip: a little smaller, if it's long. */
+    /** Writes {@code text} in the middle of the view, over a dark strip: a little smaller, if it's long. (Not once it's done: how it came out goes there.) */
     protected void say(GuiGraphics graphics, Component text, int cx, int y, int color) {
+        if (phase == Phase.DONE) {
+            return;
+        }
         graphics.pose().pushPose();
         graphics.pose().translate(cx, y, 300.0F);
         int half = font.width(text) / 2 + 5;

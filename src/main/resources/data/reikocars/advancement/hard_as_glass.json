@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:water_off_a_duck",
+  "display": {
+    "icon": {
+      "id": "reikocars:microfiber_cloth"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hard_as_glass.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hard_as_glass.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "flawless_coating": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "flawless_coating"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flawless_coating"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}
