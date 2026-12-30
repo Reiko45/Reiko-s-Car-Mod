@@ -1568,7 +1568,7 @@ Five finished ones are in the creative menu: an Overlander, a Desert Rig, an Adv
 
 A truck that brings the garage to the breakdown. The bench's **Workshop** tab has 23 parts for it, and a **Workshop Kit** is a box with one of each kind in it: a Service Body, an
 Electric Service Crane, Steel Parts Drawers, a Fold-Out Workbench, an Air Compressor and Mobile Mechanic Lettering. Start with one of the two **service bodies**, which go on a
-pickup, a heavy hauler, a van's frame or a monster truck; everything else stands on that.
+pickup, a heavy hauler, a van's frame, a monster truck or a big rig; everything else stands on that.
 
 Park first. Everything works with a right-click, and some things do something else when you sneak. Drive off and it all packs itself away. Whatever helps "near the truck" does so
 within ten blocks of it (`customCars.workshopReach`).

@@ -6,7 +6,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 ## 1.84.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a
-  heavy hauler, a van's frame or a monster truck, and the rest goes on those. Park to use it. Drive off and it packs itself away.
+  heavy hauler, a van's frame, a monster truck or a big rig, and the rest goes on those. Park to use it. Drive off and it packs itself away.
   - **Four cranes.** Take the hook, walk over to a car and click it. The whole car goes up as on a Car Lift, to be worked on underneath, or its **engine** comes out as with an Engine Hoist and swings
     into another car, onto an Engine Stand, or into the truck's drawers. From a hand-cranked hoist for engines to a knuckle boom that lifts anything with wheels.
   - **Parts drawers** sort what's in the truck by themselves, with a tab for each sort of thing, a search box and a button that puts away every part you're carrying.
