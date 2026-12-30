@@ -53,7 +53,7 @@ final class CareShowcase {
     }
 
     /** All of {@code car} clayed and polished as far as that, with so much of {@code product} on it. */
-    private static void cared(CarEntity car, float gloss, Product product, float coat) {
+    static void cared(CarEntity car, float gloss, Product product, float coat) {
         Skin skin = Skin.of(car);
         Care.Edit to = Care.NONE.edit().of(skin.count());
         for (int i = 0; i < Skin.PATCHES; i++) {

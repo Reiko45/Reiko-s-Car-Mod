@@ -7,6 +7,7 @@ import static com.reiko.cars.gametest.CarGameTests.run;
 
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.care.Skin;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
@@ -22,11 +23,14 @@ import com.reiko.cars.electric.ElectricDrive.Mode;
 import com.reiko.cars.expedition.JerryCanItem;
 import com.reiko.cars.logbook.Logbook.Kind;
 import com.reiko.cars.network.SecurityPayload;
+import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.security.Fob;
 import com.reiko.cars.service.CarServicedEvent;
 import com.reiko.cars.service.Plug;
 import com.reiko.cars.service.Service;
+import com.reiko.cars.setup.Alignment;
+import com.reiko.cars.setup.Rack;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.Samples;
 import com.reiko.cars.sheet.SheetMetal;
@@ -35,6 +39,8 @@ import com.reiko.cars.wheels.Balance;
 import com.reiko.cars.wheels.Mounting;
 import com.reiko.cars.wheels.RimDesign;
 import com.reiko.cars.wheels.TireDesign;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -295,6 +301,59 @@ public final class TogetherGameTests {
                 Component no = Mounting.refusal(CustomParts.get(sorts[rim][0]), CustomParts.get(sorts[tire][1]));
                 check(helper, (no == null) == (rim == tire), sorts[tire][1] + " on " + sorts[rim][0] + ": " + no);
             }
+        }
+        helper.succeed();
+    }
+
+    /** A frame of somebody's own takes springs, shocks and bars and lines up, has its metal plated and its paint coated, and keeps all of it. */
+    @GameTest(template = EMPTY)
+    public static void ownFramesTakeItAll(GameTestHelper helper) {
+        for (Examples.Wild own : Examples.own()) {
+            FrameKind frame = FrameKind.of(own.build().work().form().design(), own.type());
+            Build build = own.build();
+            Plating plating = new Plating(Plating.Metal.CHROME, Plating.Sheen.MIRROR, 97, 96, Plating.Metal.GOLD, null);
+            for (String id : List.of("suspension_arms", "springs_race", "shocks_race", "sway_bar_blade", "steering_ratio")) {
+                CustomPart part = CustomParts.get(id);
+                for (PartSlot slot : PartSlot.of(part.kind())) {
+                    Component no = Assembly.refusal(frame, build.without(slot), slot, part);
+                    check(helper, frame.takes(slot, part) && no == null, id + " on " + own.id() + ": " + no);
+                    Fitted fitted = Fitted.tight(part).withPlating(plating);
+                    check(helper, fitted.plating() != null, id + " can be plated");
+                    build = build.with(slot, fitted);
+                }
+            }
+            CustomCar car = (CustomCar) CarGameTests.car(helper, own.type());
+            car.setBuild(build);
+            Alignment.What lean = Alignment.What.CAMBER_LEFT;
+            int most = Math.max(-25, Alignment.least(build.part(PartSlot.FRONT_SUSPENSION), lean));
+            check(helper, Rack.isSettable(car, true) && Rack.isSettable(car, false), own.id() + " can be lined up");
+            car.setBuild(Rack.set(car, true, lean, most, true));
+            check(helper, !car.stats().handling.isPlain() && car.stats().handling.cornering > 0.5, own.id() + " corners as it's set: " + car.stats().handling.cornering);
+            Fitted arms = car.build().get(PartSlot.FRONT_SUSPENSION);
+            check(helper, arms.align().get(lean) == most && plating.equals(arms.plating()), "lining it up leaves the plating on: " + arms);
+            check(helper, arms.withPlating(null).align().equals(arms.align()) && arms.withBolts(1).align().equals(arms.align()) && arms.withBolts(1).plating() != null, "and the other way round");
+            ByteBuf buffer = Unpooled.buffer();
+            Fitted.STREAM_CODEC.encode(buffer, arms);
+            check(helper, Fitted.STREAM_CODEC.decode(buffer).equals(arms) && buffer.readableBytes() == 0, "sent whole");
+            // Its paint: patches on the body as it was drawn, not on the car the panels come from.
+            Skin skin = Skin.of(car);
+            check(helper, skin != null && skin.count() >= 6, own.id() + " has paint to look after");
+            float wide = 0.0F;
+            for (int i = 0; i < Skin.PATCHES; i++) {
+                if (skin.has(i)) {
+                    float[] at = skin.at(i);
+                    wide = Math.max(wide, Math.abs(at[0]));
+                    check(helper, Math.abs(at[0]) <= car.across() * 8.0F + 3.0F && Math.abs(at[2]) <= car.length() * 8.0F + 6.0F && at[1] < car.tall() * 16.0F + 3.0F,
+                            own.id() + "'s patch " + i + " is on it: " + at[0] + ", " + at[1] + ", " + at[2] + " of " + car.across() + ", " + car.tall() + ", " + car.length());
+                }
+            }
+            check(helper, wide > frame.width * 0.6F, own.id() + "'s sides are where they are: " + wide + " of " + frame.width);
+            CompoundTag saved = car.saveWithoutId(new CompoundTag());
+            CustomCar again = (CustomCar) CarGameTests.car(helper, own.type());
+            again.load(saved);
+            check(helper, again.build().equals(car.build()) && again.frame().length() == car.frame().length(), own.id() + " comes back as it went");
+            again.discard();
+            car.discard();
         }
         helper.succeed();
     }

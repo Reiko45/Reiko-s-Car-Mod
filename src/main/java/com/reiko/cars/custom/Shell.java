@@ -72,9 +72,12 @@ public final class Shell {
     private record Bent(PartMesh mesh, Warp warp, Place was, Way way) {
     }
 
-    /** How something's made to fit: bent all over with the body; drawn out or in to where the wheels are now; or only made as much wider as the car is. */
+    /**
+     * How something's made to fit: bent all over with the body; drawn out or in to where the wheels are now, and up to where the frame is, for what holds
+     * those (AXLE) and what's bolted under the frame between them (RACK); or only made as much wider as the car is.
+     */
     enum Way {
-        BODY, AXLE, WIDE, FRAME
+        BODY, AXLE, RACK, WIDE, FRAME
     }
 
     /** What a place does to what goes there. */
@@ -426,11 +429,13 @@ public final class Shell {
         PartMesh make(PartMesh mesh, Place was, Way way) {
             PartMesh.Maker out = new PartMesh.Maker(mesh);
             if (way != Way.BODY) {
+                boolean beam = way == Way.AXLE && isBeam(mesh);
                 for (int face = 0; face < mesh.faces; face++) {
                     for (int i = 0; i < 4; i++) {
                         int c = face * 12 + i * 3;
-                        out.corner(new float[] {way == Way.WIDE ? mesh.corners[c] * across : reach(mesh.corners[c], was.z()), mesh.corners[c + 1], mesh.corners[c + 2]},
-                                mesh.uvs[face * 8 + i * 2], mesh.uvs[face * 8 + i * 2 + 1]);
+                        float x = way == Way.WIDE ? mesh.corners[c] * across : reach(mesh.corners[c], was.z());
+                        float up = way == Way.WIDE || lift == 0.0F ? 0.0F : lift * hung(mesh, way, beam, x, mesh.corners[c + 1], mesh.corners[c + 2], was.z());
+                        out.corner(new float[] {x, mesh.corners[c + 1] + up, mesh.corners[c + 2]}, mesh.uvs[face * 8 + i * 2], mesh.uvs[face * 8 + i * 2 + 1]);
                     }
                     out.face(mesh, face, mesh.normals[face * 3], mesh.normals[face * 3 + 1], mesh.normals[face * 3 + 2]);
                 }
@@ -525,6 +530,41 @@ public final class Shell {
             return true;
         }
 
+        /** Whether one beam goes from wheel to wheel, and the frame stands on that. */
+        private static boolean isBeam(PartMesh mesh) {
+            for (int face = 0; face < mesh.faces; face++) {
+                float least = Float.MAX_VALUE;
+                float most = -Float.MAX_VALUE;
+                float high = 0.0F;
+                for (int i = 0; i < 4; i++) {
+                    least = Math.min(least, mesh.corners[face * 12 + i * 3]);
+                    most = Math.max(most, mesh.corners[face * 12 + i * 3]);
+                    high = Math.max(high, Math.abs(mesh.corners[face * 12 + i * 3 + 1]));
+                }
+                if (least < -3.0F && most > 3.0F && high < 2.4F) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** How much a point of what's round an axle goes up and down with the frame: all of it at the top of a spring and where an arm's bolted on, and none at the wheel. */
+        private float hung(PartMesh mesh, Way way, boolean beam, float x, float y, float z, float at) {
+            boolean first = ahead || !behind && at < (kind.cowl + kind.bulkhead) / 2.0F;
+            float wheel = (first ? frontTrack : rearTrack) - 2.6F;
+            float out = Math.abs(x);
+            float arm = beam ? 0.0F : Math.clamp((wheel - out) / Math.max(1.0F, wheel - 4.6F), 0.0F, 1.0F);
+            if (way == Way.RACK) {
+                return arm;
+            }
+            // (As Layout.place has a spring go up when it's longer: from its foot, and from halfway up what it stands in.)
+            boolean spring = mesh.toString().startsWith("springs_") || mesh.toString().startsWith("shocks_");
+            float foot = spring ? 0.0F : 0.5F * mesh.max[1];
+            float high = Math.clamp((y - foot) / Math.max(1.0F, mesh.max[1] - foot), 0.0F, 1.0F) * Math.clamp((wheel + 0.8F - out) / 0.8F, 0.0F, 1.0F);
+            float link = !beam ? 0.0F : Math.clamp((Math.abs(z) - 1.6F) / Math.max(2.0F, Math.max(mesh.max[2], -mesh.min[2]) - 1.6F), 0.0F, 1.0F);
+            return 1.0F - (1.0F - arm) * (1.0F - high) * (1.0F - link);
+        }
+
         /** What's between the wheels, {@code x} out from the middle: near those, it goes with them, and near the middle it stays. */
         private float reach(float x, float z) {
             boolean first = ahead || !behind && z < (kind.cowl + kind.bulkhead) / 2.0F;
@@ -610,8 +650,8 @@ public final class Shell {
         if (AXLES.contains(name)) {
             boolean ahead = warp == ofNose;
             Place at = new Place(was.model(), was.x(), radius, ahead ? frontAxle : rearAxle, was.mirrored(), was.turned(), was.tilt());
-            boolean same = Math.abs((ahead ? frontTrack : rearTrack) - (ahead ? warp.kind.track : warp.kind.rearTrack)) < 0.02F;
-            return same ? at : at.bent(new Bend(this, warp, was, Way.AXLE));
+            boolean same = lift == 0.0F && Math.abs((ahead ? frontTrack : rearTrack) - (ahead ? warp.kind.track : warp.kind.rearTrack)) < 0.02F;
+            return same ? at : at.bent(new Bend(this, warp, was, name.endsWith("suspension") ? Way.AXLE : Way.RACK));
         }
         if (name.startsWith("assist_") && Math.abs(was.x()) > 1.0F) {
             return new Place(was.model(), Math.signum(was.x()) * (warp == ofNose ? frontTrack : rearTrack), radius, warp == ofNose ? frontAxle : rearAxle, was.mirrored(), was.turned(), was.tilt());
