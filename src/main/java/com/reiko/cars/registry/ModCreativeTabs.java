@@ -205,6 +205,12 @@ public final class ModCreativeTabs {
                 for (com.reiko.cars.brakes.BrakeDesign.Preset preset : com.reiko.cars.brakes.BrakeDesign.Preset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.brakes.BrakeDesign.PART).with(preset.design)));
                 }
+                output.accept(ModItems.DASH_BENCH.get());
+                for (com.reiko.cars.dashboard.DashPreset preset : com.reiko.cars.dashboard.DashPreset.values()) {
+                    if (preset != com.reiko.cars.dashboard.DashPreset.BLANK) {
+                        output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(preset.design)));
+                    }
+                }
                 output.accept(ModItems.LAMP_BENCH.get());
                 output.accept(ModItems.GLASS_BENCH.get());
                 output.accept(ModItems.SUCTION_CUPS.get());
@@ -287,6 +293,7 @@ public final class ModCreativeTabs {
                 Examples.setUp().forEach(each -> output.accept(each.stack()));
                 Examples.light().forEach(each -> output.accept(each.stack()));
                 Examples.braked().forEach(each -> output.accept(each.stack()));
+                Examples.dashed().forEach(each -> output.accept(each.stack()));
                 Examples.handmade().forEach(each -> output.accept(each.stack()));
                 Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);

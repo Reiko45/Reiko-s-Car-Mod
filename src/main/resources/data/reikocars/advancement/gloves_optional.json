@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_the_dash",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "translate": "advancements.reikocars.gloves_optional.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.gloves_optional.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "glovebox": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "glovebox"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "glovebox"
+    ]
+  ]
+}

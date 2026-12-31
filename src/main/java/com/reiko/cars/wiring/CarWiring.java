@@ -95,7 +95,7 @@ public final class CarWiring {
             thrown ^= 1 << index;
             on = (thrown & 1 << index) != 0;
         }
-        click(on);
+        click(index, on);
     }
 
     public void release(int index) {
@@ -108,9 +108,9 @@ public final class CarWiring {
     /** The ones that have been let go of, and are only on for as long as it takes to notice. */
     private int letGo;
 
-    private void click(boolean on) {
-        Vec3 at = car.partPosition(PartSlot.SWITCH_PANEL);
+    private void click(int index, boolean on) {
         CustomPart panel = car.build().part(PartSlot.SWITCH_PANEL);
+        Vec3 at = panel != null ? car.partPosition(PartSlot.SWITCH_PANEL) : car.ownDash().position(car.ownDash().switchFor(index));
         SoundEvent sound = panel != null && panel.is("switches_touch") ? ModSounds.SWITCH_BEEP.get() : ModSounds.SWITCH_CLICK.get();
         car.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, 0.35F, on ? 1.1F : 0.95F);
     }

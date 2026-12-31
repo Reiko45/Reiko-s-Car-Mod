@@ -13,6 +13,7 @@ import com.reiko.cars.client.wiring.WiringClient;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.dash.CarDash;
 import com.reiko.cars.dash.DashInbox;
 import com.reiko.cars.gps.GpsMath;
 import com.reiko.cars.network.DashPayload;
@@ -53,7 +54,7 @@ public final class DashClient {
         @Override
         public boolean isActive() {
             Minecraft minecraft = Minecraft.getInstance();
-            return minecraft.screen == null && WiringClient.inFront(minecraft) instanceof CustomCar at && at.build().has(PartSlot.DASH_SCREEN);
+            return minecraft.screen == null && WiringClient.inFront(minecraft) instanceof CustomCar at && CarDash.hasScreen(at.build());
         }
 
         @Override
@@ -212,7 +213,7 @@ public final class DashClient {
 
     public static void tick(Minecraft minecraft) {
         CustomCar now = minecraft.level == null ? null : WiringClient.inFront(minecraft);
-        if (now != null && (!now.build().has(PartSlot.DASH_SCREEN) || !now.dash().isOn())) {
+        if (now != null && (!CarDash.hasScreen(now.build()) || !now.dash().isOn())) {
             now = null;
         }
         if (now != car) {
@@ -240,7 +241,7 @@ public final class DashClient {
             return;
         }
         aimed = minecraft.screen != null || !minecraft.options.getCameraType().isFirstPerson() ? null
-                : ScreenFace.of(car.build().part(PartSlot.DASH_SCREEN)).aim(car, minecraft.player.getEyePosition(), minecraft.player.getViewVector(1.0F));
+                : ScreenFace.of(car).aim(car, minecraft.player.getEyePosition(), minecraft.player.getViewVector(1.0F));
         while (KEY.consumeClick()) {
             if (PHONE.isRinging()) {
                 PHONE.answer();
@@ -309,7 +310,7 @@ public final class DashClient {
         }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Dashcam.beforeFrame(minecraft, event.getPartialTick(), partialTick);
-        if (car == null || car.isRemoved() || !car.build().has(PartSlot.DASH_SCREEN)) {
+        if (car == null || car.isRemoved() || !CarDash.hasScreen(car.build())) {
             return;
         }
         DashBigScreen big = minecraft.screen instanceof DashBigScreen open ? open : null;
@@ -318,7 +319,7 @@ public final class DashClient {
             return;
         }
         drawn = now;
-        ScreenFace face = ScreenFace.of(car.build().part(PartSlot.DASH_SCREEN));
+        ScreenFace face = ScreenFace.of(car);
         int fine = big != null ? Mth.clamp(Mth.ceil(big.size(face) * minecraft.getWindow().getGuiScale()), 2, 8) : Mth.clamp(Math.round(minecraft.getWindow().getHeight() / 540.0F), 2, 4);
         int w = face.across() * fine;
         int h = face.down() * fine;
@@ -434,7 +435,7 @@ public final class DashClient {
         if (distance > 32.0) {
             return;
         }
-        Layout.Piece screen = of.build().has(PartSlot.DASH_SCREEN) && of.dash().isOn() ? ScreenFace.piece(of, PartSlot.DASH_SCREEN) : null;
+        ScreenFace screen = of.dash().isOn() ? ScreenFace.of(of) : null;
         Layout.Piece alarm = AlarmLamp.isLit(of, partialTick) ? AlarmLamp.piece(of) : null;
         if (screen == null && alarm == null) {
             return;
@@ -445,7 +446,7 @@ public final class DashClient {
             AlarmLamp.draw(of, alarm, pose.last(), buffers, distance);
         }
         if (screen != null) {
-            float[][] corners = ScreenFace.of(of.build().part(PartSlot.DASH_SCREEN)).corners(of.layout(), screen);
+            float[][] corners = screen.corners(of);
             if (of == car && picture() != null) {
                 VertexConsumer consumer = buffers.getBuffer(RenderType.text(PICTURE));
                 for (float[] corner : corners) {

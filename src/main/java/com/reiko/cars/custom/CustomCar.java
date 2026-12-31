@@ -136,6 +136,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Byte> DATA_ASSIST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     /** How hot its brakes are: see {@link com.reiko.cars.brakes.CarBrakes#pack}. */
     private static final EntityDataAccessor<Integer> DATA_BRAKES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** What's shut and what's open on a dashboard of somebody's own: see {@link com.reiko.cars.dashboard.CarDashboard}. */
+    private static final EntityDataAccessor<Integer> DATA_DASHBOARD = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
     /** What's open and running on a truck that's a workshop, and what's on its crane's hook: see {@link com.reiko.cars.workshop.Workshop}. */
     private static final EntityDataAccessor<Integer> DATA_SHOP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
@@ -210,6 +212,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What helps to drive it, or does. (Null while the entity's own constructor runs.) */
     private final com.reiko.cars.assist.CarAssists assists = new com.reiko.cars.assist.CarAssists(this);
     private final com.reiko.cars.brakes.CarBrakes brakes = new com.reiko.cars.brakes.CarBrakes(this);
+    private final com.reiko.cars.dashboard.CarDashboard ownDash = new com.reiko.cars.dashboard.CarDashboard(this);
     /** On its driver's client: what had current a tick ago. */
     private int poweredBefore;
     private final Gearbox gearbox = new Gearbox();
@@ -290,6 +293,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_TRIP, 0);
         builder.define(DATA_ASSIST, (byte) 0);
         builder.define(DATA_BRAKES, 0);
+        builder.define(DATA_DASHBOARD, 0);
         builder.define(DATA_SHOP, 0);
         builder.define(DATA_RIGGING, com.reiko.cars.workshop.Rigging.STOWED);
     }
@@ -376,6 +380,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         workshop.fit();
         open.fit();
         home.fit();
+        ownDash.fit();
         if (riders().size() > seatCount()) { // (there's a kitchen where they were sitting)
             riders().stream().skip(seatCount()).toList().forEach(Entity::stopRiding);
         }
@@ -1714,6 +1719,19 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     // ---- its dash screen (see the dash package) ----
 
+    /** What its dashboard does, if that's one of somebody's own. */
+    public com.reiko.cars.dashboard.CarDashboard ownDash() {
+        return ownDash;
+    }
+
+    public int dashboardState() {
+        return entityData.get(DATA_DASHBOARD);
+    }
+
+    public void setDashboardState(int state) {
+        entityData.set(DATA_DASHBOARD, state);
+    }
+
     public com.reiko.cars.dash.CarDash dash() {
         return dash;
     }
@@ -2623,6 +2641,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 home.spill();
                 trip.spill();
                 workshop.spill();
+                ownDash.spill();
                 gear.spill();
             }
         }
@@ -3826,6 +3845,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (!inShop.isEmpty()) {
             tag.put("Workshop", inShop);
         }
+        CompoundTag onDash = ownDash.save();
+        if (!onDash.isEmpty()) {
+            tag.put("Dashboard", onDash);
+        }
     }
 
     @Override
@@ -3863,5 +3886,6 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         dash.load(tag.getCompound("Dash"));
         trip.load(tag.getCompound("Trip"));
         workshop.load(tag.getCompound("Workshop"));
+        ownDash.load(tag.getCompound("Dashboard"));
     }
 }

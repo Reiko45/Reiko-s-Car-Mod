@@ -874,6 +874,7 @@
 {"id": "dash_race", "kind": "dashboard", "mass": 6, "value": [3.55, 6.55, 36.55, 116.55], "stats": {}},
 {"id": "dash_rig", "kind": "dashboard", "mass": 24, "value": [5.15, 9.9, 39.9, 119.9], "stats": {}, "cover": ["leather", "plain", 4075304, 4075304, 11569754]},
 {"id": "dash_bus", "kind": "dashboard", "mass": 26, "value": [7.45, 14.25, 44.25, 124.25], "stats": {}, "cover": ["leather", "plain", 3026740, 3026740, 6975096]},
+{"id": "dash_handmade", "kind": "dashboard", "mass": 12, "value": [5.5, 11.0, 41.0, 121.0], "stats": {}},
 {"id": "dash_engine_turned", "kind": "dashboard", "mass": 13, "value": [6.77, 10.92, 40.92, 120.92], "stats": {}, "cover": ["leather", "pleats", 8002590, 8002590, 15130832]},
 {"id": "clocks_single", "kind": "dashboard", "mass": 1, "value": [2.4, 2.4, 32.4, 112.4], "stats": {"bike": 1, "toy": 2}},
 {"id": "clocks_twin", "kind": "dashboard", "mass": 1, "value": [2.55, 2.55, 32.55, 112.55], "stats": {"bike": 1, "toy": 2}},

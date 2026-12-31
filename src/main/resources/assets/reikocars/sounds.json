@@ -1735,6 +1735,33 @@
     ],
     "subtitle": "subtitles.reikocars.shop.crane"
   },
+  "dash.saw": {
+    "sounds": [
+      {
+        "name": "reikocars:dash_saw",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.dash.saw"
+  },
+  "dash.plug": {
+    "sounds": [
+      {
+        "name": "reikocars:dash_plug",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.dash.plug"
+  },
+  "dash.spark": {
+    "sounds": [
+      {
+        "name": "reikocars:dash_spark",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.dash.spark"
+  },
   "fuel_bench.bore": {
     "sounds": [
       {

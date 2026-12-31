@@ -9,24 +9,24 @@ import java.util.List;
 import java.util.Map;
 
 /** Puts a part's shape together a face at a time, and the picture that goes on it, while the game's running: for whatever somebody's only just thought of. */
-final class ShapeMaker {
+public final class ShapeMaker {
     // The bones, by their numbers in the mod's own files: see PartMesh.
-    static final int BODY = 0;
-    static final int TRIM = 1;
-    static final int LAMP = 19;
-    static final int LENS = 20;
+    public static final int BODY = 0;
+    public static final int TRIM = 1;
+    public static final int LAMP = 19;
+    public static final int LENS = 20;
     /** Small enough to leave out from far away. */
-    static final int DETAIL = 1;
+    public static final int DETAIL = 1;
 
     /** What color each texel is, as ARGB. */
-    interface Painter {
+    public interface Painter {
         int at(int x, int y);
     }
 
     /** One of the little pictures that make up the whole. Faces alike share one. */
-    static final class Patch {
-        final int width;
-        final int height;
+    public static final class Patch {
+        public final int width;
+        public final int height;
         private final Painter painter;
         private int left;
         private int top;
@@ -46,7 +46,7 @@ final class ShapeMaker {
     private final List<Face> faces = new ArrayList<>();
 
     /** The picture called {@code name}, painted the first time it's asked for. */
-    Patch patch(String name, float width, float height, Painter painter) {
+    public Patch patch(String name, float width, float height, Painter painter) {
         return patches.computeIfAbsent(name, key -> new Patch(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), painter));
     }
 
@@ -54,7 +54,7 @@ final class ShapeMaker {
      * A flat piece with no hollow in it, which looks more or less along {@code way}. Each of its corners is x, y and z, and then how far across
      * and down {@code patch} that is, in texels.
      */
-    void face(int bone, int flags, int tag, Patch patch, List<float[]> corners, float... way) {
+    public void face(int bone, int flags, int tag, Patch patch, List<float[]> corners, float... way) {
         int n = corners.size();
         float[] normal = normal(corners);
         if (normal == null) {
@@ -91,7 +91,7 @@ final class ShapeMaker {
     }
 
     /** The whole thing. */
-    PartMesh make(String part, String model) {
+    public PartMesh make(String part, String model) {
         // Every picture in rows, tallest first, with room for each one's edge to be run out by a texel.
         List<Patch> order = new ArrayList<>(patches.values());
         order.sort(Comparator.comparingInt((Patch patch) -> -patch.height).thenComparingInt(patch -> -patch.width));
@@ -156,25 +156,25 @@ final class ShapeMaker {
     // ---- paint ----
 
     /** The same number for the same place, 0 to 1. */
-    static float hash(int x, int y, int seed) {
+    public static float hash(int x, int y, int seed) {
         int h = x * 374761393 + y * 668265263 + seed * 1274126177;
         h = (h ^ h >>> 13) * 1274126177;
         return ((h ^ h >>> 16) & 0xFFFF) / 65535.0F;
     }
 
     /** {@code rgb}, {@code light} times as light, and opaque. */
-    static int shade(int rgb, float light) {
+    public static int shade(int rgb, float light) {
         return shade(rgb, light, 255);
     }
 
-    static int shade(int rgb, float light, int alpha) {
+    public static int shade(int rgb, float light, int alpha) {
         int r = Math.clamp(Math.round((rgb >> 16 & 255) * light), 0, 255);
         int g = Math.clamp(Math.round((rgb >> 8 & 255) * light), 0, 255);
         int b = Math.clamp(Math.round((rgb & 255) * light), 0, 255);
         return alpha << 24 | r << 16 | g << 8 | b;
     }
 
-    static int mix(int a, int b, float much) {
+    public static int mix(int a, int b, float much) {
         int out = 0;
         for (int shift = 16; shift >= 0; shift -= 8) {
             int from = a >> shift & 255;

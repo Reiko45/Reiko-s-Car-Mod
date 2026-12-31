@@ -81,6 +81,7 @@ public final class Examples {
     private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> BRAKED = new ArrayList<>();
+    private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -476,6 +477,25 @@ public final class Examples {
                         + "bumper_front_chrome hood_scoop fenders_wide door_plain windshield_tinted roof_hard rear_fastback taillights_tall bumper_rear_chrome skirts_plain mirror_chrome "
                         + "rim_five_spoke#D7B25A tire_sport seat_leather wheel_wood dash_wood bias_antilock",
                 BrakeDesign.Preset.CERAMICS.design.withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0, BrakeDesign.Preset.CERAMICS.design.withSize(2).withCaliper(BrakeDesign.Caliper.FOUR).withName("SHOWTIME").withLetters(DyeColor.YELLOW).withHat(DyeColor.PURPLE), 0x8E4FD0);
+        dashed("grand_occasion", CarType.CRUISER_FRAME, 0x5A1620, "engine_v12 intake_cold_air pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto8 suspension_coilover brake_sport "
+                        + "front_retro grille_bars lights_quad bumper_front_chrome hood_louvered fenders_smooth door_plain windshield_clear roof_hard rear_notchback taillights_round bumper_rear_chrome "
+                        + "skirts_plain mirror_chrome rim_wire tire_whitewall seat_leather wheel_banjo climate_auto trim=leather/pleats/641A20/641A20/EDE2C6",
+                com.reiko.cars.dashboard.DashPreset.GRAND_TOURER.design.draft().named("Grand Occasion").done(), List.of());
+        dashed("after_dark", CarType.SPORT_FRAME, 0x17181C, "engine_i6 turbo_twin intake_cold_air pump_high_flow radiator_race battery_heavy alternator_high exhaust_titanium transmission_sequential diff_limited "
+                        + "suspension_coilover brake_ceramic front_shark grille_closed lights_slant bumper_front_split hood_vented fenders_wide door_sculpted windshield_tinted roof_hard rear_fastback "
+                        + "taillights_bar bumper_rear_split skirts_sport spoiler_lip mirror_race rim_mesh#D63CBE tire_sport seat_sport wheel_yoke shifter_short speaker_component climate_ac fuse_relay "
+                        + "underglow_neon#D63CBE glight_strobe horn_twin camera_night trim=suede/diamonds/17131F/2A1030/D63CBE",
+                com.reiko.cars.dashboard.DashPreset.NEON.design.draft().named("After Dark").done(),
+                List.of(circuit(Source.REVERSE, 14, Device.CAMERA), circuit(Source.HORN_BUTTON, 1, Device.HORN), circuit(Source.SWITCH_1, 2, Device.UNDERGLOW), circuit(Source.SWITCH_2, 3, Device.LIGHTS),
+                        circuit(Source.SWITCH_3, 4, Device.HAZARDS).withFlash(true)),
+                "Glow", "Strobe", "Party");
+        dashed("long_way_home", CarType.HAULER_FRAME, 0x6C6C34, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four diff_locking exhaust_stacks suspension_lift battery_heavy "
+                        + "alternator_high front_boxy grille_billet lights_rally bumper_front_tube hood_louvered fenders_clad door_armored windshield_visor roof_hard rear_bed taillights_block "
+                        + "bumper_rear_tube skirts_rock mirror_truck rim_beadlock tire_mud seat_cloth wheel_rig climate_heater lightbar_led winch_electric fuse_blade horn_air smoke_fog glight_rock#FF8A1E "
+                        + "trim=cloth/plain/6C6C34/35383E/C79A62",
+                com.reiko.cars.dashboard.DashPreset.TRAIL_BOSS.design.draft().named("Long Way Home").done(),
+                List.of(circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS), circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
+                "Rocks", "Roof", "Fog");
         blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
                         + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
                         + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
@@ -944,6 +964,21 @@ public final class Examples {
 
     public static Wild braked(String id) {
         return BRAKED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with a dashboard somebody drew, and what its switches work. */
+    private static void dashed(String id, CarType type, int color, String parts, com.reiko.cars.dashboard.DashDesign dash, List<Circuit> circuits, String... names) {
+        Build build = build(type, color, parts).with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(dash)).withColor(color));
+        DASHED.add(new Wild(id, type, color, build, circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of(names))));
+    }
+
+    /** Three to sit in: one for going to dinner in, one for after that, and one for getting home the other way. */
+    public static List<Wild> dashed() {
+        return List.copyOf(DASHED);
+    }
+
+    public static Wild dashed(String id) {
+        return DASHED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One that's all electric, with everything in it built up by hand; one that's half; and one with an engine that only charges it. */

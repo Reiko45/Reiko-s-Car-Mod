@@ -181,7 +181,7 @@ public final class WiringWork {
             case WiringPayload.NAME, WiringPayload.COLOR, WiringPayload.FLASH, WiringPayload.SPRING -> ModSounds.SWITCH_CLICK.get();
             default -> cost.wire + cost.heavy >= 0 ? ModSounds.WIRE_JOIN.get() : SoundEvents.SHEEP_SHEAR;
         };
-        Vec3 at = car.partPosition(car.build().has(PartSlot.FUSE_BOX) ? PartSlot.FUSE_BOX : PartSlot.SWITCH_PANEL);
+        Vec3 at = car.partPosition(car.build().has(PartSlot.FUSE_BOX) ? PartSlot.FUSE_BOX : car.build().has(PartSlot.SWITCH_PANEL) ? PartSlot.SWITCH_PANEL : PartSlot.DASHBOARD);
         car.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, 0.5F, 1.0F);
         praise(player, car, after);
     }

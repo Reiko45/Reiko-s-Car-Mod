@@ -147,7 +147,7 @@ final class DevShowcaseDash {
     private static void tap(Minecraft mc, float x, float y) {
         if (mc.screen instanceof DashBigScreen big) {
             CustomCar car = DashClient.car();
-            com.reiko.cars.client.dash.ScreenFace face = com.reiko.cars.client.dash.ScreenFace.of(car.build().part(com.reiko.cars.custom.PartSlot.DASH_SCREEN));
+            com.reiko.cars.client.dash.ScreenFace face = com.reiko.cars.client.dash.ScreenFace.of(car);
             double[] at = big.place(face, x, y);
             big.mouseClicked(at[0], at[1], 0);
             big.mouseReleased(at[0], at[1], 0);

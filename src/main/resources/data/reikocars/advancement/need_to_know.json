@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:on_the_dash",
+  "display": {
+    "icon": {
+      "id": "reikocars:gauges_nixie"
+    },
+    "title": {
+      "translate": "advancements.reikocars.need_to_know.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.need_to_know.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "many_gauges": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "many_gauges"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "many_gauges"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

@@ -164,7 +164,7 @@ public final class CameraView {
         }
         SENSORS.tick(car, car.layout().point(lens, 0.0F, 0.0F, 0.0F)[2]);
         if (SENSORS.beeps()) {
-            Vec3 at = car.spot().toWorld(car.layout().point(car.build().has(PartSlot.DASH_SCREEN) ? PanelView.piece(car, PartSlot.DASH_SCREEN) : piece(car, false), 0.0F, 1.0F, 0.0F));
+            Vec3 at = com.reiko.cars.client.dash.ScreenFace.of(car) != null ? com.reiko.cars.client.dash.ScreenFace.of(car).middle(car) : car.spot().toWorld(car.layout().point(piece(car, false), 0.0F, 1.0F, 0.0F));
             float near = SENSORS.nearest();
             minecraft.level.playLocalSound(at.x, at.y, at.z, ModSounds.SENSOR_BEEP.get(), SoundSource.NEUTRAL, 0.35F, near < ParkingSensors.TOUCHING ? 1.12F : 1.0F, false);
         }
@@ -602,7 +602,7 @@ public final class CameraView {
 
     /** The screen on {@code car}'s dash. Somebody else's only glows: what's on it is their business. */
     public static void drawOnDash(CustomCar car, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, double distance) {
-        if (distance > 12.0 || !car.isPowered(Device.CAMERA) || car.build().has(PartSlot.DASH_SCREEN)) { // (that shows it instead)
+        if (distance > 12.0 || !car.isPowered(Device.CAMERA) || com.reiko.cars.dash.CarDash.hasScreen(car.build())) { // (that shows it instead)
             return;
         }
         Layout.Piece screen = piece(car, false);

@@ -48,6 +48,8 @@ public final class ModMenus {
             () -> IMenuTypeExtension.create(com.reiko.cars.glass.GlassMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.brakes.BrakeMenu>> BRAKE_BENCH = MENUS.register("brake_bench",
             () -> IMenuTypeExtension.create(com.reiko.cars.brakes.BrakeMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.dashboard.DashMenu>> DASH_BENCH = MENUS.register("dash_bench",
+            () -> IMenuTypeExtension.create(com.reiko.cars.dashboard.DashMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.wheels.WheelMenu>> WHEEL_SHOP = MENUS.register("wheel_shop",
             () -> IMenuTypeExtension.create(com.reiko.cars.wheels.WheelMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.plating.PlatingMenu>> PLATING = MENUS.register("plating",

@@ -1,0 +1,52 @@
+{
+  "name": "Your Own Dashboard",
+  "icon": "reikocars:dash_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Dashboard Bench$() you lay out a dashboard yourself, down to the last switch. Start from one of eleven there are, or from what you're holding.$(br)$(li)$(l)Shape:$() pull its edges up and down$(li)$(l)Parts:$() put things on and drag them where you want them$(li)$(l)Look:$() covers, colors and a name$(li)$(l)Try It:$() step on the gas and watch the needles"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:dash_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_bench.png"
+      ],
+      "border": true,
+      "text": "Try it before you make it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Gauges$(): round, fan, bars or digits, for 14 different things$(li)$(l)Warning lights$() for 14 more$(li)$(l)Switches$() for the horn, wipers, doors, cruise control and more. $(l)Wired$() ones work $(l:custom/wiring)circuits$(/l), like a switch panel$(li)$(l)Vents$() share out the heat: have some on both sides$(li)A $(l)Screen$() is $(l:custom/dash_screen)a dash screen$(/l), built in$(li)A $(l)Glovebox$() holds nine stacks"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_wires.png"
+      ],
+      "border": true,
+      "text": "Which one is it?"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making it:$()$(li)$(l)Saw$() it out: hold the button down and follow the ring along the line$(li)$(l)Wire$() it: drag every plug to the socket with the same color, stripe and pins. The wrong one sparks$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you. $(l)Copy$() and $(l)Paste$() share designs."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/dash_seat.png"
+      ],
+      "border": true,
+      "text": "Everything where you want it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It goes in any custom car, where another dashboard would. Its gauges show what the car's really doing.$(br2)From a front seat, look at a switch, a vent or the glovebox and click $(k:key.use).$(br2)With no vents, the heater hardly clears the windshield. $(l)Body Paint$() takes the color you paint the part."
+    }
+  ]
+}

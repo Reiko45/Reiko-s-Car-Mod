@@ -326,6 +326,9 @@ public final class PartText {
             line(out, "warps_at", Math.round(brake.limit()));
             share(out, "pads_wear", brake.wears() * level.wear - 1.0F);
         }
+        if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
+            dash.says().forEach(says -> line(out, says.key(), says.with()));
+        }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
             line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));

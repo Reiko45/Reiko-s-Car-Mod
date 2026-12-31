@@ -235,14 +235,19 @@ public final class CarClimate {
         boolean falling = RoadWeather.precipitation(car);
         int riders = car.getPassengers().size();
         // The heater needs a warm engine; a fan and the air conditioning don't.
-        float blows = doing == Climate.WARM ? unit.warms() * (unit.fan() ? 1.0F : 0.15F + 0.85F * warm) : 0.0F;
-        float dries = doing == Climate.COOL && !unit.dry() ? unit.cools() : 0.0F;
+        float blows = doing == Climate.WARM ? unit.warms() * vents(unit) * (unit.fan() ? 1.0F : 0.15F + 0.85F * warm) : 0.0F;
+        float dries = doing == Climate.COOL && !unit.dry() ? unit.cools() * vents(unit) : 0.0F;
         float airy = car.airy();
         Sky sky = sky();
         fog(out, falling || sky != null && sky.fog() > 0.5F && sky.grit() <= 0.0F && sky.ash() <= 0.0F, riders, blows, dries, airy);
         frost(out, moved, running, blows * (unit.fan() ? 0.1F : 1.0F), sky == null ? 0.0F : sky.sleet());
         wipe(falling, running);
         driver();
+    }
+
+    /** How much of what it blows gets out of the vents, for one that blows through a dashboard: see {@link com.reiko.cars.dashboard.DashDesign#air}. */
+    private float vents(ClimateUnit unit) {
+        return !unit.fan() && !unit.dry() && car instanceof CustomCar custom ? custom.ownDash().air() : 1.0F;
     }
 
     /** What it's really doing, set as it is: an automatic one clears the windows first, and then sees to whoever's inside. */
@@ -261,9 +266,9 @@ public final class CarClimate {
         float settles = out + (sun ? theirs ? 3.0F : 8.0F : 1.0F) * (1.0F - car.airy());
         if (doing == Climate.COOL) {
             boolean damp = unit.dry() && Seasons.precipitation(car.level(), car.blockPosition()) != net.minecraft.world.level.biome.Biome.Precipitation.NONE;
-            settles = Mth.lerp(Math.min(1.0F, unit.cools() * (damp ? 0.15F : 0.9F)), settles, Math.min(settles, 20.0F));
+            settles = Mth.lerp(Math.min(1.0F, unit.cools() * vents(unit) * (damp ? 0.15F : 0.9F)), settles, Math.min(settles, 20.0F));
         } else if (doing == Climate.WARM && !unit.fan()) {
-            settles += 25.0F * warm * Math.min(1.0F, unit.warms()) * (out > 24.0F ? 0.5F : 1.0F);
+            settles += 25.0F * warm * Math.min(1.0F, unit.warms() * vents(unit)) * (out > 24.0F ? 0.5F : 1.0F);
             settles = out < 24.0F ? Math.min(settles, 24.0F) : settles;
         }
         cabin += (settles - cabin) * 0.03F;

@@ -222,7 +222,15 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.DASH_SCREEN));
                 }
             }
+            case DASHBOARD -> { // (one's enough)
+                if (part.stat("screen") > 0.0F && build.has(PartSlot.DASH_SCREEN)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.DASH_SCREEN));
+                }
+            }
             case DASH_SCREEN -> {
+                if (build.part(PartSlot.DASHBOARD).stat("screen") > 0.0F) {
+                    return Component.translatable("custom.reikocars.has_screen", build.part(PartSlot.DASHBOARD).displayName());
+                }
                 if (part.stat("screen") > 2.0F && build.has(PartSlot.GAUGES) && standsOnDash(build.part(PartSlot.GAUGES))) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.GAUGES));
                 }

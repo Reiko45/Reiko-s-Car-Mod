@@ -40,7 +40,8 @@ public final class CustomPartItem extends Item {
     private static PartDesign design(ItemStack stack) {
         PartDesign lamps = stack.get(ModDataComponents.LAMP_DESIGN.get());
         PartDesign brake = stack.get(ModDataComponents.BRAKE_DESIGN.get());
-        return lamps != null ? lamps : brake != null ? brake : stack.get(ModDataComponents.WHEEL_DESIGN.get());
+        PartDesign dash = stack.get(ModDataComponents.DASH_DESIGN.get());
+        return lamps != null ? lamps : brake != null ? brake : dash != null ? dash : stack.get(ModDataComponents.WHEEL_DESIGN.get());
     }
 
     /** One of {@code part}, new; made to its design, if it has one. */
@@ -53,6 +54,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.WHEEL_DESIGN.get(), wheel);
             } else if (part.design() instanceof com.reiko.cars.brakes.BrakeDesign brake) {
                 stack.set(ModDataComponents.BRAKE_DESIGN.get(), brake);
+            } else if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
+                stack.set(ModDataComponents.DASH_DESIGN.get(), dash);
             }
         }
         return stack;
