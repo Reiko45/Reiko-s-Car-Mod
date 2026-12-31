@@ -13,7 +13,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   - **Pulleys set the boost.** Turn them to size on the same bench: bigger on the crankshaft or smaller on the supercharger makes more. You can see the pulleys and the belt go round.
 - **Too much**, and a ribbed belt slips and squeals, a toothed one snaps, a shaft shears, or the rotors seize. An engine that knocks can backfire up through it, unless there's a burst panel to let it out. The panel says what's about to go.
   `customCars.superchargerFailures` turns it off.
-- Four finished cars in the creative menu (Right Now, Blowhard, Cold Snap and Whistle Stop), nine advancements (from No Lag Whatsoever to Twenty Pounds of Air) and two entries in the Car Manual.
+- Four finished cars in the creative menu, nine advancements (from No Lag Whatsoever to Twenty Pounds of Air) and two entries in the Car Manual.
 - Superchargers that come in one piece do what they always did.
 - The Parts Bench has its tabs in four rows, so that all their names fit.
 
