@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.reiko.cars.chassis.FrameDesign;
 import com.reiko.cars.chassis.FrameTableBlock;
 import com.reiko.cars.chassis.FrameTableBlockEntity;
+import com.reiko.cars.chassis.TrailerDesign;
 import com.reiko.cars.client.custom.CustomLook;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.FrameKind;
@@ -25,20 +26,29 @@ public final class FrameTableRenderer implements BlockEntityRenderer<FrameTableB
 
     @Override
     public void render(FrameTableBlockEntity table, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        FrameDesign design = table.design();
-        if (design.tubes.isEmpty()) {
+        TrailerDesign trailer = table.trailer();
+        Build build = table.shown();
+        if (trailer != null) {
+            float low = Math.min(TrailerDesign.BALL_HIGH, trailer.floor(trailer.front(), trailer.back(), false) - trailer.deep()) - 1.5F;
+            draw(table, Math.min(trailer.front(), trailer.coupler()), trailer.back(), low, CustomLook.of(trailer.type(), build), pose, buffers, light, overlay);
             return;
         }
-        FrameKind frame = FrameKind.of(design);
-        Build build = table.shown();
+        FrameDesign design = table.design();
+        if (!design.tubes.isEmpty()) {
+            FrameKind frame = FrameKind.of(design);
+            draw(table, frame.nose, frame.tail, design.joints.stream().mapToInt(FrameDesign.Joint::y).min().orElse(0) / 2.0F, CustomLook.of(design.type(), build), pose, buffers, light, overlay);
+        }
+    }
+
+    /** One that goes from {@code nose} to {@code tail} and down to {@code low}, in pixels. */
+    private static void draw(FrameTableBlockEntity table, float nose, float tail, float low, CustomLook look, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         pose.pushPose();
         pose.translate(0.5F, TABLE, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(-table.getBlockState().getValue(FrameTableBlock.FACING).toYRot() + 90.0F));
-        float scale = LONG / ((frame.tail - frame.nose) / 16.0F);
+        float scale = LONG / ((tail - nose) / 16.0F);
         pose.scale(scale, scale, scale);
-        int low = design.joints.stream().mapToInt(FrameDesign.Joint::y).min().orElse(0);
-        pose.translate(0.0F, 0.05F - low / 32.0F, -(frame.nose + frame.tail) / 32.0F);
-        CustomLook.of(design.type(), build).draw(pose, buffers, build, 0xE8ECF0, Livery.PLAIN, light, overlay, 60.0, false);
+        pose.translate(0.0F, 0.05F - low / 16.0F, -(nose + tail) / 32.0F);
+        look.draw(pose, buffers, table.shown(), 0xE8ECF0, Livery.PLAIN, light, overlay, 60.0, false);
         pose.popPose();
     }
 

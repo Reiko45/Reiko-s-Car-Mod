@@ -290,6 +290,8 @@ public final class DevShowcase {
             CrashShowcase.script();
         } else if (MODE.startsWith("ownbikes")) {
             BikeShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("screens", "hero"));
+        } else if (MODE.startsWith("owntrailers")) {
+            TrailerShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("screens", "hero"));
         } else if (MODE.startsWith("frames")) {
             FrameShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("table", "weld", "cars"));
         } else if (MODE.startsWith("sheets")) {
@@ -2254,7 +2256,7 @@ public final class DevShowcase {
 
     // ---- trailers built by hand: ./gradlew runClient -Pshowcase=trailers[:name,...], or :stages, :road, :loaded ----
 
-    private static com.reiko.cars.custom.CustomTrailer trailer(ServerLevel level, TrailerType type, com.reiko.cars.custom.Build build, int color, double x, double z, float yaw) {
+    static com.reiko.cars.custom.CustomTrailer trailer(ServerLevel level, TrailerType type, com.reiko.cars.custom.Build build, int color, double x, double z, float yaw) {
         com.reiko.cars.custom.CustomTrailer trailer = (com.reiko.cars.custom.CustomTrailer) ModEntities.trailer(type).create(level);
         trailer.moveTo(x, -60.0, z, yaw, 0.0F);
         trailer.setBuild(build);

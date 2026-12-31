@@ -72,14 +72,6 @@ public final class TrailerDesign {
             this.least = least;
             this.most = most;
         }
-
-        public String id() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-
-        public Component displayName() {
-            return Component.translatable("chassis.reikocars.hitch." + id());
-        }
     }
 
     /** One of the three lines it's drawn with; how low and how high each can go, in half pixels. */
@@ -200,10 +192,7 @@ public final class TrailerDesign {
         int[] out = Arrays.copyOf(axles.length == 0 ? new int[] {length * 6 / 10} : axles, Math.clamp(axles.length, 1, most));
         Arrays.sort(out);
         for (int i = 0; i < out.length; i++) {
-            out[i] = Math.clamp(out[i], i == 0 ? edge : out[i - 1] + apart, Math.max(edge + i * apart, length - edge));
-        }
-        for (int i = out.length - 1; i >= 0; i--) {
-            out[i] = Math.min(out[i], length - edge - (out.length - 1 - i) * apart);
+            out[i] = Math.clamp(out[i], i == 0 ? edge : out[i - 1] + apart, length - edge - (out.length - 1 - i) * apart); // (there's room behind it for the rest)
         }
         return out;
     }

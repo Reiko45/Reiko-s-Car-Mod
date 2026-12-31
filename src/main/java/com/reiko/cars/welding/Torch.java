@@ -125,7 +125,7 @@ public final class Torch {
     private static Job nowhere(Player player, String key) {
         Workpiece at = Seams.at(player);
         if (at instanceof com.reiko.cars.custom.CustomTrailer) {
-            return hint(at, key.equals("where_cut") ? "no_trailers" : at.build().work().tacked() > 0 ? "where_weld" : "trailer_done");
+            return hint(at, key.equals("where_cut") ? "no_trailers" : at.build().work().tacked() > 0 ? "where_joint" : "trailer_done");
         }
         CustomCar car = (CustomCar) at;
         return car == null ? null : car.frame().bike && (car.frame().design() == null || key.equals("where_cut")) ? hint(car, "no_bikes") : car.frame().farm ? hint(car, "no_tractors") : hint(car, key);

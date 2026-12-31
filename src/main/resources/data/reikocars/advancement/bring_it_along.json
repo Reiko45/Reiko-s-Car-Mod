@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:back_of_a_napkin",
+  "display": {
+    "icon": {
+      "id": "reikocars:small_trailer_frame"
+    },
+    "title": {
+      "translate": "advancements.reikocars.bring_it_along.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.bring_it_along.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trailer_drawn": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "trailer_drawn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "trailer_drawn"
+    ]
+  ]
+}

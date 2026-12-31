@@ -378,6 +378,11 @@ public final class TrailerTest {
         return faults.stream().anyMatch(fault -> fault.what == what);
     }
 
+    /** How much of its load should be on what pulls it: at least, and at most. */
+    public float[] rightly() {
+        return (design.hitch == Hitch.BALL ? ON_BALL : ON_FIFTH).clone();
+    }
+
     /** Whether it could be made and pulled. */
     public boolean isSound() {
         return faults.stream().noneMatch(Fault::isBad);
@@ -385,7 +390,7 @@ public final class TrailerTest {
 
     /** How much more it sways than one that's balanced as it should be: 0 if it is, to 1. */
     public double sways() {
-        float least = design.hitch == Hitch.BALL ? 0.08F : 0.13F;
+        float least = rightly()[0];
         return Mth.clamp((least - balance) / least, 0.0F, 1.0F);
     }
 
@@ -393,15 +398,6 @@ public final class TrailerTest {
     public double carries() {
         float most = (design.hitch == Hitch.BALL ? ON_BALL : ON_FIFTH)[1];
         return balance <= most ? 1.0 : Math.max(0.35, most / balance);
-    }
-
-    /** What it'd fetch, in dollars, welded up. */
-    public double value() {
-        return 40.0 + tubing * 1.5 * switch (design.metal) {
-            case STEEL -> 3.4;
-            case CHROMOLY -> 6.0;
-            case ALLOY -> 5.0;
-        };
     }
 
     /** What there is to say about it, with its joints {@code welded} that well. */
@@ -436,6 +432,22 @@ public final class TrailerTest {
             out = righted(out, faults.getFirst().what);
             if (out.equals(was)) {
                 return out;
+            }
+        }
+        return out;
+    }
+
+    /** {@code design} with its axles, all together, where as much of its load's on what pulls it as should be. */
+    public static TrailerDesign balanced(TrailerDesign design) {
+        float best = design.hitch == Hitch.BALL ? 0.12F : 0.24F;
+        TrailerDesign out = design;
+        float off = Math.abs(of(design).balance - best);
+        for (int by = -design.length * 2; by <= design.length * 2; by += 2) {
+            TrailerDesign moved = moved(design, by);
+            float now = Math.abs(of(moved).balance - best);
+            if (now < off - 1.0E-4F) {
+                out = moved;
+                off = now;
             }
         }
         return out;

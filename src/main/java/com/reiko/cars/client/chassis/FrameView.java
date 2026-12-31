@@ -118,13 +118,18 @@ final class FrameView {
 
     /** Gets ready to draw a frame of {@code kind} in that much of the screen. */
     void frame(FrameKind kind, float x0, float y0, float x1, float y1) {
+        frame(kind.nose, kind.tail, kind.width, kind.roof, kind.bike ? 10.0F : 5.0F, x0, y0, x1, y1); // (bars can stand well above a motorcycle)
+    }
+
+    /** The same for anything that goes from {@code nose} to {@code tail}, as far as {@code width} to each side and up to {@code roof}, with that much {@code over} it. */
+    void frame(float nose, float tail, float width, float roof, float over, float x0, float y0, float x1, float y1) {
         this.x0 = x0;
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
-        float long_ = kind.tail - kind.nose + 5.0F;
-        float wide = kind.width * 2.0F + 6.0F;
-        float high = kind.roof + (kind.bike ? 10.0F : 5.0F); // (bars can stand well above a motorcycle)
+        float long_ = tail - nose + 5.0F;
+        float wide = width * 2.0F + 6.0F;
+        float high = roof + over;
         float across = from == From.FRONT ? wide : long_;
         float up = from == From.TOP ? wide : from == From.FREE ? high + wide * 0.35F : high;
         scale = Math.min((x1 - x0) / across, (y1 - y0) / up) * zoom;
@@ -137,7 +142,7 @@ final class FrameView {
         turned.mulPose(Axis.ZP.rotation((float) Math.PI));
         turned.mulPose(Axis.XP.rotationDegrees(-pitch));
         turned.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        turned.translate(0.0F, -kind.roof / 2.0F, -(kind.nose + kind.tail) / 2.0F);
+        turned.translate(0.0F, -roof / 2.0F, -(nose + tail) / 2.0F);
         turned.last().pose().invert(back);
     }
 
@@ -265,11 +270,17 @@ final class FrameView {
 
     /** The body it's for, on {@code design} without its tubes, and faded into {@code paper} by {@code fade} (0 to 255). */
     void body(GuiGraphics graphics, FrameDesign bare, Build build, int color, int paper, int fade) {
+        body(graphics, CustomLook.of(bare.type(), build), build, color, 0.0F, paper, fade);
+    }
+
+    /** Anything with {@code build} on it, {@code back} further back than it'd be. */
+    void body(GuiGraphics graphics, CustomLook look, Build build, int color, float back, int paper, int fade) {
         PoseStack pose = pose(graphics, BODY);
+        pose.translate(0.0F, 0.0F, back);
         pose.scale(16.0F, 16.0F, 16.0F);
         graphics.flush();
         Lighting.setupForEntityInInventory();
-        CustomLook.of(bare.type(), build).draw(pose, graphics.bufferSource(), build, color, Livery.PLAIN, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
+        look.draw(pose, graphics.bufferSource(), build, color, Livery.PLAIN, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 10.0, false);
         graphics.flush();
         Lighting.setupFor3DItems();
         if (fade > 0) {

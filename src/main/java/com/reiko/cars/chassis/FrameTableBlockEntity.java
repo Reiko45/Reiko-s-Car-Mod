@@ -6,6 +6,7 @@ import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.BlueprintItem;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCarItem;
+import com.reiko.cars.custom.CustomTrailerItem;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.registry.ModBlockEntities;
@@ -41,6 +42,9 @@ public final class FrameTableBlockEntity extends BlockEntity {
     private static final int[] AS_THEY_COME = new int[FrameDesign.Size.values().length];
 
     private FrameDesign design = fresh();
+    /** The trailer that's drawn up on it, if that's what it is; the car's frame that was there before is still there under it. */
+    @Nullable
+    private TrailerDesign trailer;
     @Nullable
     private Build shown;
     @Nullable
@@ -58,10 +62,16 @@ public final class FrameTableBlockEntity extends BlockEntity {
         return design;
     }
 
+    /** The trailer that's drawn up on it, or null if it's a car or a motorcycle. */
+    @Nullable
+    public TrailerDesign trailer() {
+        return trailer;
+    }
+
     /** What's drawn up on it as it'd be finished, for the model of it that stands there. */
     public Build shown() {
-        if (shown == null || !design.equals(shown.work().form().design())) {
-            shown = Build.EMPTY.withWork(Metalwork.of(design, true));
+        if (shown == null || !(trailer != null ? trailer.equals(shown.work().form().trailer()) : design.equals(shown.work().form().design()))) {
+            shown = Build.EMPTY.withWork(trailer != null ? Metalwork.of(trailer, true) : Metalwork.of(design, true));
         }
         return shown;
     }
@@ -76,6 +86,16 @@ public final class FrameTableBlockEntity extends BlockEntity {
         return isBareFrame(stack) ? CustomCarItem.build(stack).work().form().design() : null;
     }
 
+    /** The same for a trailer's. */
+    @Nullable
+    public static TrailerDesign trailer(ItemStack stack) {
+        if (stack.getItem() instanceof BlueprintItem) {
+            Blueprint blueprint = BlueprintItem.of(stack);
+            return blueprint == null ? null : blueprint.build().work().form().trailer();
+        }
+        return stack.getItem() instanceof CustomTrailerItem && CustomCarItem.build(stack).isEmpty() ? CustomCarItem.build(stack).work().form().trailer() : null;
+    }
+
     private static boolean isBareFrame(ItemStack stack) {
         if (!(stack.getItem() instanceof CustomCarItem)) {
             return false;
@@ -87,16 +107,26 @@ public final class FrameTableBlockEntity extends BlockEntity {
     /** Goes on from what's on {@code held}, {@code found}. A frame's taken apart for that: a tacked one's as good as new tubes, but not all of a welded one is. */
     public void takeUp(ServerPlayer player, ItemStack held, FrameDesign found) {
         if (isBareFrame(held)) {
-            Metalwork work = CustomCarItem.build(held).work();
-            int all = FrameKind.of(found).test().tubing;
-            int back = work.tacked() == work.joints().chars().filter(each -> each != 'a').count() ? all : all * 3 / 4;
-            held.shrink(1);
-            if (back > 0) {
-                player.getInventory().placeItemBackInInventory(new ItemStack(tube(found.metal), back));
-            }
-            sound(SoundEvents.CHAIN_BREAK, 1.0F, 0.7F);
+            takeApart(player, held, FrameKind.of(found).test().tubing, found.metal);
         }
         set(found);
+    }
+
+    public void takeUp(ServerPlayer player, ItemStack held, TrailerDesign found) {
+        if (held.getItem() instanceof CustomTrailerItem) {
+            takeApart(player, held, TrailerTest.of(found).tubing, found.metal);
+        }
+        set(found);
+    }
+
+    private void takeApart(ServerPlayer player, ItemStack held, int all, FrameDesign.Metal metal) {
+        Metalwork work = CustomCarItem.build(held).work();
+        int back = work.tacked() == work.joints().chars().filter(each -> each != 'a').count() ? all : all * 3 / 4;
+        held.shrink(1);
+        if (back > 0) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(tube(metal), back));
+        }
+        sound(SoundEvents.CHAIN_BREAK, 1.0F, 0.7F);
     }
 
     public static Item tube(FrameDesign.Metal metal) {
@@ -104,8 +134,16 @@ public final class FrameTableBlockEntity extends BlockEntity {
     }
 
     void set(FrameDesign design) {
-        if (!design.equals(this.design)) {
+        if (!design.equals(this.design) || trailer != null) {
             this.design = design;
+            this.trailer = null;
+            changed();
+        }
+    }
+
+    void set(TrailerDesign trailer) {
+        if (!trailer.equals(this.trailer)) {
+            this.trailer = trailer;
             changed();
         }
     }
@@ -153,21 +191,23 @@ public final class FrameTableBlockEntity extends BlockEntity {
 
     /** Cuts the tubes for what's on it, out of what {@code player}'s carrying, and tacks them together. */
     public boolean cut(ServerPlayer player) {
-        FrameTest test = FrameKind.of(design).test();
-        if (!test.isSound()) {
+        TrailerTest towed = trailer == null ? null : TrailerTest.of(trailer);
+        FrameTest test = towed != null ? null : FrameKind.of(design).test();
+        if (!(towed != null ? towed.isSound() : test.isSound())) {
             return false;
         }
-        Item tube = tube(design.metal);
+        int tubing = towed != null ? towed.tubing : test.tubing;
+        Item tube = tube(towed != null ? trailer.metal : design.metal);
         if (!player.hasInfiniteMaterials()) {
-            if (player.getInventory().countItem(tube) < test.tubing) {
+            if (player.getInventory().countItem(tube) < tubing) {
                 return false;
             }
-            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(tube), test.tubing, player.inventoryMenu.getCraftSlots());
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(tube), tubing, player.inventoryMenu.getCraftSlots());
         }
-        ItemStack frame = frame(design, false);
+        ItemStack frame = towed != null ? frame(trailer, false) : frame(design, false);
         frame.onCraftedBy(player.level(), player, 1);
         player.getInventory().placeItemBackInInventory(frame);
-        CarAdvancements.award(player, "frame_drawn");
+        CarAdvancements.award(player, towed != null ? "trailer_drawn" : "frame_drawn");
         sound(ModSounds.GRIND.get(), 0.7F, 1.0F);
         if (level instanceof ServerLevel server) {
             Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(0.0, 0.95, 0.0);
@@ -195,6 +235,9 @@ public final class FrameTableBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("Design", design.code());
+        if (trailer != null) {
+            tag.putString("Trailer", trailer.code());
+        }
     }
 
     @Override
@@ -202,6 +245,7 @@ public final class FrameTableBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         FrameDesign saved = FrameDesign.of(tag.getString("Design"));
         design = saved == null ? fresh() : saved;
+        trailer = tag.contains("Trailer") ? TrailerDesign.of(tag.getString("Trailer")) : null;
     }
 
     @Override

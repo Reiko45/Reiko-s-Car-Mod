@@ -54,18 +54,24 @@ public enum TrailerTemplate {
         this.axles = axles;
         List<List<Dot>> all = new ArrayList<>();
         for (String line : lines) {
-            List<Dot> dots = new ArrayList<>();
-            String[] words = line.split(" ");
-            for (int i = 0; i + 1 < words.length; i += 2) {
-                boolean smooth = words[i + 1].endsWith("~");
-                dots.add(new Dot(Math.round(Float.parseFloat(words[i]) * 2.0F), Math.round(Float.parseFloat(words[i + 1].replace("~", "")) * 2.0F), smooth));
-            }
+            List<Dot> dots = line(line);
             if (dots.size() == 1) {
                 dots.add(new Dot(length * 2, dots.getFirst().at(), false));
             }
             all.add(List.copyOf(dots));
         }
         this.lines = List.copyOf(all);
+    }
+
+    /** Dots written out as above. */
+    public static List<Dot> line(String line) {
+        List<Dot> dots = new ArrayList<>();
+        String[] words = line.split(" ");
+        for (int i = 0; i + 1 < words.length; i += 2) {
+            boolean smooth = words[i + 1].endsWith("~");
+            dots.add(new Dot(Math.round(Float.parseFloat(words[i]) * 2.0F), Math.round(Float.parseFloat(words[i + 1].replace("~", "")) * 2.0F), smooth));
+        }
+        return dots;
     }
 
     public String id() {

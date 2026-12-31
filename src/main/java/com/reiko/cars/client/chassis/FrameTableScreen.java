@@ -16,6 +16,7 @@ import com.reiko.cars.chassis.FrameTemplate;
 import com.reiko.cars.chassis.FrameTest;
 import com.reiko.cars.chassis.FrameTest.Fault;
 import com.reiko.cars.chassis.Mount;
+import com.reiko.cars.chassis.TrailerDesign;
 import com.reiko.cars.client.chassis.FrameView.From;
 import com.reiko.cars.client.chassis.FrameView.Hit;
 import com.reiko.cars.client.machining.Ink;
@@ -182,8 +183,20 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
 
     public FrameTableScreen(FrameTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 410, 226);
-        take(menu.design());
+        take(menu.lastFrame != null ? menu.lastFrame : menu.design());
         startFrom();
+    }
+
+    /** One that goes on with {@code now}, after there was a trailer on it. */
+    static FrameTableScreen with(FrameTableMenu menu, Inventory inventory, Component title, FrameDesign now) {
+        menu.lastFrame = now;
+        return new FrameTableScreen(menu, inventory, title);
+    }
+
+    /** Puts this away for one that's about trailers: the one that was being drawn before, or {@code now}. */
+    private void trailers(@Nullable TrailerDesign now) {
+        menu.lastFrame = design;
+        minecraft.setScreen(TrailerTableScreen.with(menu, minecraft.player.getInventory(), title, now));
     }
 
     /** Has what "Lay It Out" would lay out be what's there already, if that's one of those. */
@@ -457,6 +470,10 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             }
             case BODY -> {
                 row("kind", () -> Component.translatable("gui.reikocars.frame_table.kind." + (design.isBike() ? "bike" : "car")), by -> {
+                    if (design.isBike() == by > 0) { // (cars, motorcycles, trailers)
+                        trailers(null);
+                        return;
+                    }
                     // (Whatever it was before it was one of these, if it's only just been changed; or one to start with.)
                     boolean bike = design.isBike();
                     if (other == null || other.isBike() == bike) {
@@ -958,6 +975,11 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         if (shared == null) {
             // A blueprint's code has the frame of the car on it.
             Blueprint blueprint = Blueprint.read(code).blueprint();
+            TrailerDesign trailer = blueprint == null ? TrailerDesign.shared(code) : blueprint.build().work().form().trailer();
+            if (trailer != null) {
+                trailers(trailer);
+                return;
+            }
             shared = blueprint == null ? null : blueprint.build().work().form().design();
         }
         if (shared == null) {

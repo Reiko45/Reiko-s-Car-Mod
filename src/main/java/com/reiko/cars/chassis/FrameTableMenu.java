@@ -26,20 +26,29 @@ public final class FrameTableMenu extends AbstractContainerMenu {
     private final ServerPlayer viewer;
     private final BlockPos pos;
     private final Inventory inventory;
-    /** What was on it when the screen was opened. */
+    /** What was on it when the screen was opened: if there's a trailer, that's what's being drawn. */
     private final FrameDesign design;
+    @Nullable
+    private final TrailerDesign trailer;
+    /** On the client, what was being drawn of the other sort before the screen was changed over to a trailer, or from one. */
+    @Nullable
+    public FrameDesign lastFrame;
+    @Nullable
+    public TrailerDesign lastTrailer;
 
     public FrameTableMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, null, null, buf.readBlockPos(), FrameDesign.STREAM_CODEC.decode(buf));
+        this(containerId, inventory, null, null, buf.readBlockPos(), FrameDesign.STREAM_CODEC.decode(buf), buf.readBoolean() ? TrailerDesign.STREAM_CODEC.decode(buf) : null);
     }
 
-    private FrameTableMenu(int containerId, Inventory inventory, @Nullable FrameTableBlockEntity table, @Nullable ServerPlayer viewer, BlockPos pos, FrameDesign design) {
+    private FrameTableMenu(int containerId, Inventory inventory, @Nullable FrameTableBlockEntity table, @Nullable ServerPlayer viewer, BlockPos pos, FrameDesign design,
+            @Nullable TrailerDesign trailer) {
         super(ModMenus.FRAME_TABLE.get(), containerId);
         this.table = table;
         this.viewer = viewer;
         this.pos = pos;
         this.inventory = inventory;
         this.design = design;
+        this.trailer = trailer;
         // Out of sight: they're only here so the client keeps hearing what the player's carrying.
         for (int slot = 0; slot < inventory.items.size(); slot++) {
             addSlot(new Slot(inventory, slot, -10_000, -10_000));
@@ -50,12 +59,16 @@ public final class FrameTableMenu extends AbstractContainerMenu {
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, player, table), TITLE), buf -> {
             buf.writeBlockPos(table.getBlockPos());
             FrameDesign.STREAM_CODEC.encode(buf, table.design());
+            buf.writeBoolean(table.trailer() != null);
+            if (table.trailer() != null) {
+                TrailerDesign.STREAM_CODEC.encode(buf, table.trailer());
+            }
         });
     }
 
     public static FrameTableMenu create(int containerId, ServerPlayer player, FrameTableBlockEntity table) {
         table.arrive(player);
-        return new FrameTableMenu(containerId, player.getInventory(), table, player, table.getBlockPos(), table.design());
+        return new FrameTableMenu(containerId, player.getInventory(), table, player, table.getBlockPos(), table.design(), table.trailer());
     }
 
     boolean isAt(FrameTableBlockEntity which) {
@@ -70,6 +83,12 @@ public final class FrameTableMenu extends AbstractContainerMenu {
         return design;
     }
 
+    /** The trailer that's drawn up on it, or null if it's a car or a motorcycle. */
+    @Nullable
+    public TrailerDesign trailer() {
+        return trailer;
+    }
+
     /** How many tubes of {@code metal} the player has on them. */
     public int carried(FrameDesign.Metal metal) {
         return inventory.countItem(FrameTableBlockEntity.tube(metal));
@@ -80,7 +99,11 @@ public final class FrameTableMenu extends AbstractContainerMenu {
         if (table == null || player != viewer || !stillValid(player)) {
             return;
         }
-        table.set(action.design());
+        if (action.trailer() != null) {
+            table.set(action.trailer());
+        } else {
+            table.set(action.design());
+        }
         if (action.cut()) {
             table.cut(player);
             broadcastChanges();

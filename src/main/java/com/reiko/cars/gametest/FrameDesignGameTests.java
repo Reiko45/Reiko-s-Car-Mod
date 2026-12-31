@@ -462,14 +462,14 @@ public final class FrameDesignGameTests {
         });
     }
 
-    /** Has {@code player} look at a joint from wherever they can see it, going round the car. */
-    static void look(ServerPlayer player, CustomCar car, int joint) {
+    /** Has {@code player} look at a joint from wherever they can see it, going round what it's on. */
+    static void look(ServerPlayer player, com.reiko.cars.custom.Workpiece car, int joint) {
         for (Seams.Cell cell : Seams.of(car.layout(), Seam.JOINTS)) {
             if (cell.index() != joint) {
                 continue;
             }
             for (Seams.Bit bit : cell.bits()) {
-                Vec3 at = com.reiko.cars.custom.PartPicker.Spot.of(car).toWorld(bit.at(0.5F));
+                Vec3 at = car.spot().toWorld(bit.at(0.5F));
                 for (int turn = 0; turn < 16; turn++) {
                     for (double up : new double[] {0.5, 1.4, -0.2}) {
                         stand(player, at.add(Math.cos(turn * Math.PI / 8.0) * 1.3, up, Math.sin(turn * Math.PI / 8.0) * 1.3), at);

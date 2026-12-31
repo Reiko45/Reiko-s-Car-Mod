@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_paper",
+  "display": {
+    "icon": {
+      "id": "reikocars:box_trailer"
+    },
+    "title": {
+      "translate": "advancements.reikocars.paper_trail.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.paper_trail.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trailer_blueprint": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "trailer_blueprint"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "trailer_blueprint"
+    ]
+  ]
+}

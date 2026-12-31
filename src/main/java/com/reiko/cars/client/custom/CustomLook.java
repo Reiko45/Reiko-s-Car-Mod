@@ -343,7 +343,8 @@ public final class CustomLook {
         List<String> order = new ArrayList<>(pictures.keySet());
         order.sort(Comparator.comparingInt((String key) -> -pictures.get(key).height));
         long area = pictures.values().stream().mapToLong(picture -> (picture.width + 2L) * (picture.height + 2L)).sum();
-        int width = area > 420_000 ? 1024 : area > 100_000 ? 768 : 560;
+        int widest = pictures.values().stream().mapToInt(picture -> picture.width + 2).max().orElse(0); // (a long trailer's frame can be wider than that)
+        int width = Math.max(widest, area > 420_000 ? 1024 : area > 100_000 ? 768 : 560);
         Map<String, int[]> places = new HashMap<>();
         int x = 0;
         int y = 0;

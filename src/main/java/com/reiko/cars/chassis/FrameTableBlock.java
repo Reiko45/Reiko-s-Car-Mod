@@ -80,7 +80,8 @@ public final class FrameTableBlock extends HorizontalDirectionalBlock implements
     @Override
     protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         FrameDesign design = FrameTableBlockEntity.of(held);
-        if (design == null || !(level.getBlockEntity(pos) instanceof FrameTableBlockEntity table)) {
+        TrailerDesign trailer = FrameTableBlockEntity.trailer(held);
+        if (design == null && trailer == null || !(level.getBlockEntity(pos) instanceof FrameTableBlockEntity table)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer serverPlayer) {
@@ -88,7 +89,11 @@ public final class FrameTableBlock extends HorizontalDirectionalBlock implements
             if (why != null) {
                 player.displayClientMessage(why, true);
             } else {
-                table.takeUp(serverPlayer, held, design);
+                if (trailer != null) {
+                    table.takeUp(serverPlayer, held, trailer);
+                } else {
+                    table.takeUp(serverPlayer, held, design);
+                }
                 FrameTableMenu.open(serverPlayer, table);
             }
         }

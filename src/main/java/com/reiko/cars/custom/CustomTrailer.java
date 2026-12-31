@@ -57,6 +57,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
 
     /** What a finished trailer weighs with something in it, which is what pulling one is worked out from. */
     private static final double ORDINARY = 3000.0;
+    /** What's a lot to put on one, in kilograms. */
+    private static final int HEAVY_LOAD = 5000;
     /** Pixels between one vehicle on the deck and the next. */
     private static final float GAP = 2.0F;
     /** How much wider than the deck a vehicle can be, in pixels: its sides stick out over the trailer's fenders. */
@@ -442,7 +444,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     /** (What it does says more than what it's built on.) */
     @Override
     protected Component getTypeName() {
-        return trailerType().isImplement() ? kindName() : super.getTypeName();
+        return trailerType().isImplement() || build().work().form().trailer() != null ? kindName() : super.getTypeName();
     }
 
     /** An empty frame's called what its item is; with anything on it, it's somebody's own trailer. */
@@ -527,6 +529,14 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
                     tellDriver(overloadedText());
                     if (tractor.getControllingPassenger() instanceof ServerPlayer driver) {
                         com.reiko.cars.advancement.CarAdvancements.award(driver, "overloaded");
+                    }
+                }
+                if (frame().test() != null && tractor.getControllingPassenger() instanceof ServerPlayer driver) {
+                    if (!isOverloaded() && load() >= HEAVY_LOAD) {
+                        com.reiko.cars.advancement.CarAdvancements.award(driver, "own_trailer_load");
+                    }
+                    if (frame().test().has(com.reiko.cars.chassis.TrailerTest.Fault.What.SWAYS)) {
+                        com.reiko.cars.advancement.CarAdvancements.award(driver, "own_trailer_sways");
                     }
                 }
                 shakeLoose();

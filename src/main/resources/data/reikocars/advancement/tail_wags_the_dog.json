@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:it_holds",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.reikocars.tail_wags_the_dog.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.tail_wags_the_dog.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_trailer_sways": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_trailer_sways"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_trailer_sways"
+    ]
+  ]
+}

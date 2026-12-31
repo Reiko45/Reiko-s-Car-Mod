@@ -72,7 +72,7 @@ public final class CustomTrailerGameTests {
     }
 
     /** A trailer on {@code type}'s frame in the yard, its middle at ({@code x}, {@code z}), facing south as {@link CarGameTests#vehicle} does. */
-    private static CustomTrailer trailer(GameTestHelper helper, TrailerType type, Build build, double x, double z) {
+    static CustomTrailer trailer(GameTestHelper helper, TrailerType type, Build build, double x, double z) {
         CustomTrailer trailer = (CustomTrailer) ModEntities.trailer(type).create(helper.getLevel());
         Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
         trailer.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
@@ -81,19 +81,19 @@ public final class CustomTrailerGameTests {
         return trailer;
     }
 
-    private static CustomTrailer example(GameTestHelper helper, String id, double x, double z) {
+    static CustomTrailer example(GameTestHelper helper, String id, double x, double z) {
         ExampleTrailers.Example example = ExampleTrailers.get(id);
         return trailer(helper, example.type(), example.build(), x, z);
     }
 
     /** {@code trailer}, stood behind {@code tractor} with its coupler where it's hitched. */
-    private static void bringUp(CustomTrailer trailer, CarEntity tractor) {
+    static void bringUp(CustomTrailer trailer, CarEntity tractor) {
         TrailerType type = trailer.trailerType();
-        Vec3 at = tractor.hitchPoint(type).subtract(tractor.forward().scale(type.couplerForward()));
+        Vec3 at = tractor.hitchPoint(type).subtract(tractor.forward().scale(trailer.couplerForward()));
         trailer.moveTo(at.x, tractor.getY(), at.z, tractor.getYRot(), 0.0F);
     }
 
-    private static CustomCar truck(GameTestHelper helper, CarType frame, double x, double z, String... more) {
+    static CustomCar truck(GameTestHelper helper, CarType frame, double x, double z, String... more) {
         CustomCar truck = (CustomCar) vehicle(helper, frame, x, z);
         Build build = Examples.of(frame);
         for (String part : more) {
@@ -124,43 +124,48 @@ public final class CustomTrailerGameTests {
         player.setGameMode(GameType.SURVIVAL);
         run(helper, () -> leave(helper, player), () -> {
             for (ExampleTrailers.Example example : ExampleTrailers.ALL) {
-                Build wanted = example.build();
-                CustomTrailer trailer = trailer(helper, example.type(), Build.EMPTY, 4.5, 4.5);
-                trailer.setOwner(player);
-                check(helper, !trailer.canBeTowed() && trailer.cargoRows() == 0, "a bare frame goes nowhere, and holds nothing");
-                List<PartSlot> left = new ArrayList<>(wanted.slots());
-                while (!left.isEmpty()) {
-                    int before = left.size();
-                    for (PartSlot slot : List.copyOf(left)) {
-                        if (trailer.refusal(slot, wanted.get(slot)) == null) {
-                            fit(helper, player, trailer, slot, CustomPartItem.stack(wanted.get(slot)));
-                            left.remove(slot);
-                        }
-                    }
-                    if (left.size() == before) {
-                        PartSlot stuck = left.getFirst();
-                        helper.fail(example.id() + ": " + stuck.id() + " won't go on: " + trailer.refusal(stuck, wanted.get(stuck)).getString());
-                    }
-                }
-                check(helper, trailer.problems().isEmpty() && trailer.canBeTowed(), example.id() + " rolls: " + trailer.problems());
-                TrailerStats stats = trailer.stats();
-                check(helper, stats.payload > 300.0, example.id() + " bears something: " + stats.payload);
-                check(helper, stats.rows > 0 || stats.buckets > 0 || stats.pens > 0 || stats.deck > 0.0F, example.id() + " is of use");
-                for (int round = 0; round < 12 && !trailer.build().isEmpty(); round++) {
-                    for (PartSlot slot : List.copyOf(trailer.build().slots())) {
-                        for (int i = 0; i < 8 && trailer.build().has(slot) && trailer.stuck(slot) == null; i++) {
-                            Assembly.loosen(player, trailer, slot);
-                        }
-                    }
-                }
-                check(helper, trailer.build().isEmpty(), example.id() + " comes apart: " + trailer.build());
-                trailer.discard();
-                player.getInventory().clearContent();
+                builds(helper, player, example);
             }
         });
         check(helper, AdvancementGameTests.earned(player, "hitch_it_yourself"), "which is an achievement");
         leave(helper, player);
         helper.succeed();
+    }
+
+    /** Has {@code player} put {@code example} together on its frame, part by part, and take it apart again. */
+    static void builds(GameTestHelper helper, ServerPlayer player, ExampleTrailers.Example example) {
+        Build wanted = example.build();
+        CustomTrailer trailer = trailer(helper, example.type(), Build.EMPTY.withWork(wanted.work()), 4.5, 4.5);
+        trailer.setOwner(player);
+        check(helper, !trailer.canBeTowed() && trailer.cargoRows() == 0, "a bare frame goes nowhere, and holds nothing");
+        List<PartSlot> left = new ArrayList<>(wanted.slots());
+        while (!left.isEmpty()) {
+            int before = left.size();
+            for (PartSlot slot : List.copyOf(left)) {
+                if (trailer.refusal(slot, wanted.get(slot)) == null) {
+                    fit(helper, player, trailer, slot, CustomPartItem.stack(wanted.get(slot)));
+                    left.remove(slot);
+                }
+            }
+            if (left.size() == before) {
+                PartSlot stuck = left.getFirst();
+                helper.fail(example.id() + ": " + stuck.id() + " won't go on: " + trailer.refusal(stuck, wanted.get(stuck)).getString());
+            }
+        }
+        check(helper, trailer.problems().isEmpty() && trailer.canBeTowed(), example.id() + " rolls: " + trailer.problems());
+        TrailerStats stats = trailer.stats();
+        check(helper, stats.payload > 300.0, example.id() + " bears something: " + stats.payload);
+        check(helper, stats.rows > 0 || stats.buckets > 0 || stats.pens > 0 || stats.deck > 0.0F, example.id() + " is of use");
+        for (int round = 0; round < 12 && !trailer.build().isEmpty(); round++) {
+            for (PartSlot slot : List.copyOf(trailer.build().slots())) {
+                for (int i = 0; i < 8 && trailer.build().has(slot) && trailer.stuck(slot) == null; i++) {
+                    Assembly.loosen(player, trailer, slot);
+                }
+            }
+        }
+        check(helper, trailer.build().isEmpty(), example.id() + " comes apart: " + trailer.build());
+        trailer.discard();
+        player.getInventory().clearContent();
     }
 
     /** The frames' sizes are in two places, and every part that goes on one has a shape for it. */
@@ -454,7 +459,7 @@ public final class CustomTrailerGameTests {
     @GameTest(template = EMPTY)
     public static void exampleTrailersAreItems(GameTestHelper helper) {
         List<ItemStack> all = ExampleTrailers.all();
-        check(helper, all.size() == ExampleTrailers.ALL.size() && frames().stream().allMatch(type -> all.stream().anyMatch(stack -> stack.is(ModItems.trailer(type)))),
+        check(helper, all.size() == ExampleTrailers.ALL.size() + ExampleTrailers.OWN.size() && frames().stream().allMatch(type -> all.stream().anyMatch(stack -> stack.is(ModItems.trailer(type)))),
                 "one at least of every frame");
         helper.succeed();
     }
