@@ -68,6 +68,7 @@ public final class ModNetwork {
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);
         registrar.playToServer(CraneHookPayload.TYPE, CraneHookPayload.STREAM_CODEC, ModNetwork::handleCraneHook);
         registrar.playToServer(CollectionActionPayload.TYPE, CollectionActionPayload.STREAM_CODEC, ModNetwork::handleCollectionAction);
+        registrar.playToServer(FirstBuildPayload.TYPE, FirstBuildPayload.STREAM_CODEC, ModNetwork::handleFirstBuild);
         registrar.playToServer(PlanPayload.TYPE, PlanPayload.STREAM_CODEC, ModNetwork::handlePlan);
         registrar.playToServer(BlueprintPayload.TYPE, BlueprintPayload.STREAM_CODEC, ModNetwork::handleBlueprint);
         registrar.playToServer(BadgeDesignPayload.TYPE, BadgeDesignPayload.STREAM_CODEC, ModNetwork::handleBadgeDesign);
@@ -928,6 +929,12 @@ public final class ModNetwork {
     private static void handleCollectionAction(CollectionActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
             com.reiko.cars.keyrack.KeyRackBlockEntity.act(player, payload);
+        }
+    }
+
+    private static void handleFirstBuild(FirstBuildPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+            com.reiko.cars.guide.FirstBuilds.handle(player, payload);
         }
     }
 

@@ -153,7 +153,7 @@ public final class CarGameTests {
             // the sort of screens that are told more than their number.)
             @Override
             public boolean contains(Object channel) {
-                return channel instanceof ResourceLocation id && (id.toString().equals("neoforge:advanced_open_screen") || java.util.Set.of(com.reiko.cars.weather.Outside.TERRAIN_AND_WEATHER,
+                return channel instanceof ResourceLocation id && (id.toString().equals("neoforge:advanced_open_screen") || id.toString().equals("neoforge:sync_attachments") || java.util.Set.of(com.reiko.cars.weather.Outside.TERRAIN_AND_WEATHER,
                         com.reiko.cars.weather.Outside.SERENE_SEASONS, "glitchcore").contains(id.getNamespace())) || super.contains(channel);
             }
         });

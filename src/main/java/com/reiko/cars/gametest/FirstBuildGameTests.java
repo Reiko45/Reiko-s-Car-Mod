@@ -1,0 +1,289 @@
+package com.reiko.cars.gametest;
+
+import static com.reiko.cars.gametest.CarGameTests.check;
+import static com.reiko.cars.gametest.CarGameTests.join;
+import static com.reiko.cars.gametest.CarGameTests.leave;
+
+import com.reiko.cars.ReikoCars;
+import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Blueprint;
+import com.reiko.cars.custom.BlueprintItem;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.BuildStats;
+import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.PartRecipe;
+import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.PartsBenchMenu;
+import com.reiko.cars.custom.ShoppingList;
+import com.reiko.cars.guide.BuildSteps;
+import com.reiko.cars.guide.FirstBuild;
+import com.reiko.cars.guide.FirstBuilds;
+import com.reiko.cars.guide.Starters;
+import com.reiko.cars.key.CarKeys;
+import com.reiko.cars.network.CustomCarActionPayload;
+import com.reiko.cars.plan.Planner;
+import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.tuning.Livery;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Being walked through a build, and what the planner has the server do. */
+@GameTestHolder(ReikoCars.MODID)
+@PrefixGameTestTemplate(false)
+public final class FirstBuildGameTests {
+    private static final String EMPTY = "empty";
+
+    private FirstBuildGameTests() {
+    }
+
+    /** Whatever's to be built, there's a chapter for each part of it, and everything goes on when its turn comes. */
+    @GameTest(template = EMPTY)
+    public static void firstBuildsHaveAnOrder(GameTestHelper helper) {
+        List<Blueprint> plans = new ArrayList<>();
+        Starters.all().forEach(each -> plans.add(each.plan("")));
+        java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown())
+                .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
+        int most = 0;
+        for (Blueprint plan : plans) {
+            FrameKind frame = Planner.frame(plan.frame(), plan.build());
+            Build on = Build.EMPTY.withWork(plan.build().work());
+            List<BuildSteps.Part> parts = BuildSteps.parts(plan);
+            for (BuildSteps.Part part : parts) {
+                for (PartSlot slot : part.slots()) {
+                    Component no = Assembly.refusal(frame, on, slot, plan.build().get(slot));
+                    check(helper, no == null, plan.frame().id() + " " + plan.name() + ": " + slot + " in " + part.chapter() + ": " + (no == null ? "" : no.getString()));
+                    on = on.with(slot, plan.build().get(slot));
+                }
+            }
+            check(helper, on.size() == plan.build().size(), "all of it");
+            most = Math.max(most, parts.size());
+        }
+        ReikoCars.LOGGER.info("{} builds, {} chapters at most", plans.size(), most);
+        check(helper, most <= 14, "and no back and forth: " + most);
+        helper.succeed();
+    }
+
+    /** The cars to begin with drive, with brakes, and take no more than somebody new has. */
+    @GameTest(template = EMPTY)
+    public static void startersAreModest(GameTestHelper helper) {
+        for (Starters.Starter each : Starters.all()) {
+            BuildStats stats = new BuildStats(FrameKind.of(each.type()), each.build());
+            check(helper, stats.canRun() && each.build().has(PartSlot.BRAKES_RL) && each.build().has(PartSlot.EXHAUST) && each.build().has(PartSlot.HEADLIGHTS), each.id() + ": " + stats.problems);
+            StringBuilder out = new StringBuilder();
+            ShoppingList.of(each.plan(""), null, List.of()).materials(PartRecipe.sorted(helper.getLevel().getRecipeManager()))
+                    .forEach(material -> out.append(material.count()).append(' ').append(material.getItems()[0].getHoverName().getString()).append(", "));
+            ReikoCars.LOGGER.info("{}: {} parts, class {}, {} blocks a second; {}", each.id(), each.build().size(), stats.letter(), Math.round(stats.topSpeed * 20), out);
+            check(helper, !out.toString().contains("Diamond") && !out.toString().contains("Netherite"), each.id() + " takes nothing dear: " + out);
+        }
+        helper.succeed();
+    }
+
+    /** Somebody who does as they're told, and nothing else, ends up with a car: every one there is to begin with. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void doingAsToldBuildsACar(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            for (Starters.Starter each : Starters.all()) {
+                build(helper, player, each.plan("First"), each.id());
+            }
+            check(helper, FirstBuild.of(player).built() == Starters.all().size() && !FirstBuild.of(player).isOn(), "all built: " + FirstBuild.of(player));
+        } finally {
+            helper.killAllEntities();
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /** Takes {@code stack} in hand, and puts what was in it away. */
+    private static void hold(ServerPlayer player, ItemStack stack) {
+        ItemStack before = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        if (!before.isEmpty() && !before.is(ModItems.CAR_WRENCH.get())) {
+            player.getInventory().add(before);
+        }
+    }
+
+    private static CustomCar put(GameTestHelper helper, CarType type, Build build, Vec3 at) {
+        CustomCar car = (CustomCar) com.reiko.cars.registry.ModEntities.car(type).create(helper.getLevel());
+        Vec3 spot = helper.absoluteVec(at);
+        car.moveTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+        car.setBuild(build);
+        helper.getLevel().addFreshEntity(car);
+        return car;
+    }
+
+    private static void build(GameTestHelper helper, ServerPlayer player, Blueprint plan, String id) {
+        BlockPos bench = new BlockPos(1, 1, 1);
+        helper.destroyBlock(bench);
+        helper.killAllEntities();
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
+        player.getInventory().clearContent();
+        FirstBuilds.start(player, plan);
+        CustomCar car = null;
+        boolean over = false;
+        List<String> told = new ArrayList<>();
+        int makes = 0;
+        for (int turns = 0; turns < 2000; turns++) {
+            FirstBuild guide = FirstBuild.of(player);
+            check(helper, guide.isOn(), id + " isn't over: " + told);
+            car = BuildSteps.car(player, guide);
+            BuildSteps.Now now = BuildSteps.now(player, guide, car);
+            if (now == null) {
+                FirstBuilds.look(player);
+                over = !FirstBuild.of(player).isOn();
+                break;
+            }
+            String line = now.chapter() + " " + now.task();
+            if (told.isEmpty() || !told.getLast().equals(line)) {
+                told.add(line);
+            }
+            switch (now.task()) {
+                case BENCH -> helper.setBlock(bench, ModBlocks.PARTS_BENCH.get());
+                case WRENCH -> player.getInventory().setItem(35, new ItemStack(ModItems.CAR_WRENCH.get()));
+                case FRAME, MAKE -> {
+                    makes++;
+                    // what this step takes, and no more than that
+                    var recipes = PartRecipe.sorted(player.level().getRecipeManager());
+                    for (BuildSteps.Need need : now.needs()) {
+                        int recipe = FirstBuilds.recipe(recipes, need, plan);
+                        check(helper, recipe >= 0, "the bench makes " + need.stack());
+                        for (int i = need.have(); i < need.needed(); i++) {
+                            recipes.get(recipe).value().materials(FirstBuilds.grade(plan, need)).forEach(material -> player.getInventory().add(material.getItems()[0].copyWithCount(material.count())));
+                        }
+                    }
+                    player.containerMenu = new PartsBenchMenu(7, player.getInventory(), ContainerLevelAccess.create(player.level(), helper.absolutePos(bench)));
+                    FirstBuilds.make(player, guide);
+                    player.containerMenu = player.inventoryMenu;
+                    BuildSteps.Now after = BuildSteps.now(player, guide, car);
+                    check(helper, after.task() != now.task(), id + ": all of it made: " + now + ", then " + after);
+                }
+                case PUT_DOWN -> {
+                    ItemStack frame = player.getInventory().items.stream().filter(stack -> stack.is(ModItems.car(plan.frame()))).findFirst().orElseThrow();
+                    frame.shrink(1);
+                    car = put(helper, plan.frame(), Build.EMPTY, new Vec3(3.5, 1.0, 3.5));
+                    car.setOwner(player);
+                    FirstBuilds.look(player);
+                    check(helper, car.getUUID().equals(FirstBuild.of(player).car()), "it's the one they put down");
+                }
+                case FIT -> {
+                    check(helper, now.why() == null, id + ": " + now.slot() + " " + (now.why() == null ? "" : now.why().getString()));
+                    ItemStack stack = player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow();
+                    hold(player, stack.split(1));
+                    Assembly.act(player, car, CustomCarActionPayload.FIT, now.slot());
+                    check(helper, car.build().has(now.slot()), id + ": " + now.slot() + " went on");
+                }
+                case TIGHTEN -> {
+                    int before = car.build().get(now.slot()).bolts();
+                    hold(player, new ItemStack(ModItems.CAR_WRENCH.get()));
+                    Assembly.act(player, car, CustomCarActionPayload.TIGHTEN, now.slot());
+                    check(helper, car.build().get(now.slot()).bolts() > before, id + ": " + now.slot() + " turned");
+                }
+                case KEY -> {
+                    car.setLockCode(CarKeys.newCode());
+                    player.getInventory().add(CarKeys.keyFor(car));
+                }
+                case FUEL -> car.setFuel(20.0);
+                case DRIVE -> car.setOdometer(BuildSteps.DRIVE + 1.0);
+                case GO_BACK, MEND -> check(helper, false, id + " needn't " + line);
+            }
+        }
+        check(helper, over && car != null && car.stats().canRun() && car.build().size() == plan.build().size(), id + " is all there: " + told);
+        ReikoCars.LOGGER.info("{}: {} trips to the bench: {}", id, makes, told);
+        check(helper, makes == 1 + BuildSteps.parts(plan).size(), id + " goes to the bench once a chapter: " + told);
+    }
+
+    /** It's kept, and puts itself right: when they've picked the car up, and when they've put on something else than what was planned. */
+    @GameTest(template = EMPTY)
+    public static void firstBuildsKeepUp(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.moveTo(helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
+            Blueprint plan = Starters.all().get(1).plan("Mine");
+            FirstBuilds.start(player, plan);
+            CustomCar car = put(helper, plan.frame(), plan.build().without(PartSlot.INTAKE), new Vec3(3.5, 1.0, 3.5));
+            car.setOwner(player);
+            FirstBuilds.look(player);
+            FirstBuild guide = FirstBuild.of(player);
+            Tag tag = FirstBuild.CODEC.encodeStart(NbtOps.INSTANCE, guide).getOrThrow();
+            check(helper, FirstBuild.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().equals(guide) && guide.car().equals(car.getUUID()), "it comes back the same: " + tag);
+            BuildSteps.Now now = BuildSteps.now(player, guide, car);
+            check(helper, now.task() == BuildSteps.Task.MAKE && now.chapter() == BuildSteps.Chapter.ENGINE && now.needs().size() == 1, "it wants its intake: " + now);
+            player.getInventory().add(CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get("intake_cold_air")));
+            now = BuildSteps.now(player, guide, car);
+            check(helper, now.task() == BuildSteps.Task.FIT && now.slot() == PartSlot.INTAKE, "another one will do: " + now);
+            car.setBuild(plan.build().with(PartSlot.INTAKE, com.reiko.cars.custom.Fitted.tight(com.reiko.cars.custom.CustomParts.get("intake_cold_air"))));
+            car.setFuel(0.0);
+            now = BuildSteps.now(player, guide, car);
+            check(helper, now.task() == BuildSteps.Task.KEY || now.task() == BuildSteps.Task.FUEL, "and then it's done: " + now);
+            car.discard();
+            FirstBuilds.look(player);
+            check(helper, FirstBuild.of(player).car() == null && FirstBuild.of(player).isOn(), "gone: " + FirstBuild.of(player));
+            player.getInventory().add(new ItemStack(ModItems.car(plan.frame())));
+            check(helper, BuildSteps.now(player, FirstBuild.of(player), null).task() == BuildSteps.Task.PUT_DOWN, "there's another frame to put down");
+        } finally {
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /** What's planned gets drawn on a blank blueprint, and takes one; or over the one in hand; and nothing's drawn on nothing. */
+    @GameTest(template = EMPTY)
+    public static void plansGetDrawn(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            Blueprint plan = Starters.all().getFirst().plan("Kart");
+            check(helper, !BlueprintItem.plan(player, null, plan.code()), "with no paper, there's no drawing");
+            check(helper, !BlueprintItem.plan(player, null, "nonsense"), "nor is there of nonsense");
+            player.getInventory().add(new ItemStack(ModItems.BLUEPRINT.get(), 2));
+            check(helper, BlueprintItem.plan(player, null, plan.code()), "drawn");
+            check(helper, player.getInventory().items.stream().filter(BlueprintItem::isBlank).mapToInt(ItemStack::getCount).sum() == 1, "that took one");
+            ItemStack drawn = player.getInventory().items.stream().filter(stack -> BlueprintItem.of(stack) != null).findFirst().orElseThrow();
+            check(helper, BlueprintItem.of(drawn).build().size() == plan.build().size() && BlueprintItem.of(drawn).name().equals("Kart"), "all of it's on there");
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, drawn);
+            Blueprint other = Starters.all().get(1).plan("Runabout");
+            check(helper, BlueprintItem.plan(player, InteractionHand.MAIN_HAND, other.code()) && BlueprintItem.of(player.getMainHandItem()).name().equals("Runabout"), "and drawn over");
+            check(helper, !BlueprintItem.plan(player, InteractionHand.OFF_HAND, other.code()), "but not on an empty hand");
+        } finally {
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /** A car that's moved to another frame takes along what fits, and still drives. */
+    @GameTest(template = EMPTY)
+    public static void plansChangeFrames(GameTestHelper helper) {
+        List<CarType> cars = java.util.Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !FrameKind.of(type).bike && !FrameKind.of(type).farm).toList();
+        for (CarType from : List.of(CarType.COMPACT_FRAME, CarType.PICKUP_FRAME, CarType.SPORT_FRAME)) {
+            for (CarType to : cars) {
+                Planner.Try moved = Planner.move(from, to, Examples.of(from));
+                check(helper, moved.fits() && Planner.wants(FrameKind.of(to), moved.build()).isEmpty(), from.id() + " to " + to.id() + " wants " + Planner.wants(FrameKind.of(to), moved.build()));
+                check(helper, moved.build().size() >= 20, from.id() + " to " + to.id() + ": " + moved.build().size());
+            }
+        }
+        helper.succeed();
+    }
+}

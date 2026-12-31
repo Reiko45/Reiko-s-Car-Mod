@@ -352,8 +352,12 @@ public final class Planner {
         slots.addAll(frame.slots); // (twice over: a cab's glass wants its roof on first)
         for (PartSlot slot : slots) {
             Fitted there = example.get(slot);
-            if (there == null || build.has(slot) || slot.kind.group != PartKind.Group.EXTERIOR && slot.kind.group != PartKind.Group.INTERIOR || slot == PartSlot.SPOILER || slot == PartSlot.ROOF_EXTRA
-                    || slot == PartSlot.ROLL_CAGE) {
+            boolean goes = switch (slot.kind) {
+                case BRAKE, ALTERNATOR, RADIATOR, EXHAUST -> true; // (it'd drive without, for as long as that lasts)
+                case SPOILER, ROOF_EXTRA, CAGE -> false;
+                default -> slot.kind.group == PartKind.Group.EXTERIOR || slot.kind.group == PartKind.Group.INTERIOR;
+            };
+            if (there == null || build.has(slot) || !goes) {
                 continue;
             }
             Try tried = fit(frame, build, List.of(slot), there.part(), there.grade(), color);
@@ -369,7 +373,8 @@ public final class Planner {
     /** Whether there's anything {@link #dress} would do. */
     public static boolean isUndressed(FrameKind frame, Build build) {
         Build example = Examples.of(frame.type);
-        return List.of(PartSlot.FRONT_END, PartSlot.REAR_BODY, PartSlot.WINDSHIELD, PartSlot.HOOD, PartSlot.DOOR_FL, PartSlot.HEADLIGHTS, PartSlot.TAILLIGHTS, PartSlot.FENDERS).stream()
+        return List.of(PartSlot.FRONT_END, PartSlot.REAR_BODY, PartSlot.WINDSHIELD, PartSlot.HOOD, PartSlot.DOOR_FL, PartSlot.HEADLIGHTS, PartSlot.TAILLIGHTS, PartSlot.FENDERS,
+                PartSlot.BRAKES_RL, PartSlot.EXHAUST).stream()
                 .anyMatch(slot -> example.has(slot) && !build.has(slot) && frame.has(slot));
     }
 
