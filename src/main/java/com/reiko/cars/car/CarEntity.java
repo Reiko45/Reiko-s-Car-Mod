@@ -914,6 +914,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return 1.0;
     }
 
+    /** The same, of one from there: {@code angle} is 0 from in front, and a quarter turn from the left. */
+    protected double crashShare(double angle) {
+        return crashShare();
+    }
+
     /** Called on the server after a crash that did it damage. */
     protected void crashed(double impact, double angle) {
     }
@@ -1382,7 +1387,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         com.reiko.cars.drift.Drifting.crashed(this);
         com.reiko.cars.car.CarDamage whole = condition.damage();
-        double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare();
+        double damage = CarsConfig.get(CarsConfig.CRASH_DAMAGE) * crashShare(angle);
         if (damage > 0.0) {
             CarCondition before = condition;
             CarCondition after = condition.afterCrash(impact, damage);

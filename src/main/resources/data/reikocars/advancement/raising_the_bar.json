@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:cage_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.raising_the_bar.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.raising_the_bar.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_cage": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_cage"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_cage"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:raising_the_bar",
+  "display": {
+    "icon": {
+      "id": "reikocars:cage_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dead_square.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dead_square.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dead_square": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dead_square"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dead_square"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

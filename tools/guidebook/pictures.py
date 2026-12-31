@@ -337,6 +337,11 @@ CROPS = {
     'seat_weld': ('seats_make_welded_1weld', 60, 68, 660, 350),
     'seat_cover': ('seats_make_welded_5cover', 270, 84, 806, 346),
     'seat_love': ('seats_in_love_seat', 90, 0, 730, 480),
+    'own_cages': ('cages_screen_near', 40, 38, 440, 322),  # -Pshowcase=cages:screens,make,cars -PwindowSize=854x480
+    'cage_rally': ('cages_screen_side', 40, 38, 440, 322),
+    'cage_bend': ('cages_make_2pump', 100, 90, 480, 410),
+    'cage_weld': ('cages_make_5weld', 180, 70, 610, 390),
+    'cage_gilded': ('cages_in_gilded_cage', 190, 100, 790, 480),
     'own_box': ('box_screen_box', 40, 38, 444, 324),  # -Pshowcase=speakerbox:screens,make,cars -PwindowSize=854x480
     'own_box_trunk': ('box_screen_trunk', 40, 38, 444, 324),
     'own_box_curve': ('box_screen_hear', 40, 38, 444, 324),

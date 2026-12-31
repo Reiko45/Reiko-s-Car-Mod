@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/cage_bench",
+    "particle": "reikocars:block/cage_bench"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.0,
+        0.0
+      ],
+      "scale": [
+        0.488,
+        0.488,
+        0.488
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.13,
+        0.0
+      ],
+      "scale": [
+        0.203,
+        0.203,
+        0.203
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.0,
+        0.0
+      ],
+      "scale": [
+        0.465,
+        0.465,
+        0.465
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.16,
+        -1.27
+      ],
+      "scale": [
+        0.305,
+        0.305,
+        0.305
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.4,
+        0.0
+      ],
+      "scale": [
+        0.325,
+        0.325,
+        0.325
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.4,
+        0.0
+      ],
+      "scale": [
+        0.325,
+        0.325,
+        0.325
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/cage_bench.obj",
+  "render_type": "minecraft:cutout"
+}

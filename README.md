@@ -41,6 +41,7 @@ has **six or eight wheels**, and steer with all of them: round in a tight circle
 space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler** you've sized and soldered at a **Cooling Bench** to match your engine's heat.
 Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
 sound, and choose the rooms, the packing and the pipe inside your own **mufflers** at a **Muffler Bench** until it sounds just the way you like. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
+Bend, notch and weld your own **roll cage** at a **Cage Bench**, bar by bar inside the cabin it's for, and see which bars would bend first in a crash.
 Weld the frame of your own **seats** at a **Seat Bench**, carve the foam, and stretch a cover over them that you've sewn yourself. Build a **speaker box** at a **Speaker Bench** that fills
 your trunk to the last inch, and tune its port to the note you want to feel in your seat.
 Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
@@ -1021,7 +1022,7 @@ diamond gears).
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
 | Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof, Padded Top, Hand-Shaped Roof |
 | Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps, Rig Steps |
-| Roll Cages | Roll Bar, Half Cage, Full Roll Cage, Rally Cage, Padded Show Cage |
+| Roll Cages | Roll Bar, Half Cage, Full Roll Cage, Rally Cage, Padded Show Cage, Handmade Roll Cage |
 | Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear, Coupe Rear, Turtle-Deck Rear |
 | Trunk Lids | Hand-Shaped Trunk Lid (every rear that has a trunk comes with a plain one) |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights, Blue Dot Taillights, Triple Taillights, Lantern Taillights |
@@ -3228,7 +3229,8 @@ dashboard's top, the steering wheel, the roof's lining, a shifter's boot and the
   go dark with the engine off. The brass ones tell the time of day and which way you're headed.
 - **Mirror hangers** swing as you pull away, brake and turn. They need a windshield with a mirror, so not a low one or Aero Screens, and
   neither do Pillar Pods go up those. Dice, the air freshener and beads can be dyed.
-- **Roll cages** keep a color of their own when the whole car's painted: dye the cage by itself. More tubes take more of a crash.
+- **Roll cages** keep a color of their own when the whole car's painted: dye the cage by itself. More tubes take more of a crash, or you can
+  [bend and weld your own](#a-roll-cage-of-your-own).
 
 ### Sound systems
 
@@ -3471,6 +3473,39 @@ A steady hand makes better ones, as far as your rank in [the machine shop](#the-
 - They weigh what they'd weigh: 22 kg for a thin one in an aluminum shell, three times that for a trucker's on springs.
 
 **Copy** gives a code for a design (`RKS1-...`) to share. Three cars in the creative menu have them: Hot Seat, Love Seat and Seat of Power.
+
+### A roll cage of your own
+
+At a **Cage Bench** you draw a roll cage right inside the cabin it's for, and make it by hand. Park a custom car next to the bench and it's measured for that one; or pick any of the fourteen cabins there are, from a micro car's to a
+coach's. There are twelve to start from. They go in custom cars, trucks and buses, wherever a ready-made one would.
+
+| Tool | What it does |
+| --- | --- |
+| Move | Drag a joint to move it. Drag the middle of a bar to pull a bend into it. Click a bar to pick it, and make it a thick main bar or a thin brace, on one side or both |
+| Bar | Drag from one place to another to weld in a brace. It snaps to joints and bars. To start one from nothing, look from the side, the top or the front |
+| Erase | Click a bar to take it out, or a bend to straighten it |
+
+What's welded to a bar moves along with it. Drag anywhere else to turn the car round, scroll to get closer, and **Ctrl+Z** takes back the last change. The gray shapes are people: bars can't go through them, or through the steering wheel.
+
+**What it'd stand:** the bench works out what a crash does to every bar. Green ones have plenty left, and red ones bend. Four gauges show how much it keeps off from **ahead**, from the **side**, from **behind**, and when the car's
+**rolling**. Point at one, and the bars show what that kind of crash does to them.
+
+- Bars across the doors stop most of what comes from the side, braces running down to the back what comes from behind, and hoops and crosses what comes from above.
+- **Steel** is cheap and heavy. **Chromoly** is twice as strong, so thinner bars will do. **Alloy** weighs a third as much and bends sooner. Plates in the corners make joints stiffer.
+- **Padding** is kinder to heads, and **nets** in the front windows keep arms in. A bare bar right by a head is worse than none, unless you're in a harness.
+
+**Making it** takes three steps:
+
+1. **Bend** the bars. Slide the tube till its mark is over the die and click, then pump: hold for a stroke, let go for the next. Go a little past the green line, because tubes spring back, and chromoly most of all.
+2. **Notch** the ends, so they fit around the bars they're welded to. Tip the saw to the green line, click, and hold to cut. Let up before it grabs.
+3. **Weld** it. Hold on a joint till its ring is full. Each weld pulls the whole cage to its own side, so do one across from it next.
+
+A steady hand makes a better one, as far as your rank in [the machine shop](#the-machine-shop) allows, and the better it's made, the more it keeps off.
+
+**In a crash**, one of your own only keeps off what its bars are in the way of: a car with good door bars and nothing up front is as soft in front as it ever was. A strong roof also stands up to a **monster truck**. In a cabin it wasn't bent
+for, it's 15% weaker, and if a bar would go through somebody there, it doesn't go in at all.
+
+**Copy** gives a code for a design (`RCC1-...`) to share. Three cars in the creative menu have them: Gilded Cage, Monkey Bars and Rib Cage.
 
 ### The dash screen
 
@@ -4470,7 +4505,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 385 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 390 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4679,6 +4714,11 @@ before it (or the one before that) is done.
 | Dressed to Match | Cover the seats you make in a roll you sewed yourself | Take a Seat |
 | Bear Hug (goal) | Make seats that hold you 75% or better; 25 experience | Take a Seat |
 | Couch Potato | Make seats with 85% comfort or more | Take a Seat |
+| Raising the Bar | Bend and weld a roll cage of your own at a Cage Bench | Some Assembly Required |
+| Fair and Square (challenge) | Make a roll cage that comes out 95 out of 100 or better; 50 experience | Raising the Bar |
+| From All Sides (goal) | Make a roll cage that keeps off 75% or more from ahead, both sides, behind and above; 25 experience | Raising the Bar |
+| Skin and Bones (goal) | Make a chromoly or alloy roll cage of 32 kg or less that keeps off 75% or more, taking all sides together; 25 experience | Raising the Bar |
+| Cage Match (goal) | Live through a hard crash, hit where a handmade roll cage keeps off 60% or more; 25 experience | Raising the Bar |
 | Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
 | Boing | Wind a pair of springs of your own at a Spring Bench | Some Assembly Required |
 | Shock Therapy | Fill and bleed a pair of shocks of your own at a Spring Bench | Boing |
@@ -4934,6 +4974,7 @@ optional `min`, so a datapack can add its own.
 | Body Kit Bench | shears, blaze powder, iron ingot on top, iron ingot, anvil, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Carving Bench | leather, string, iron gear on top, iron ingot, log, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Cage Bench | piston, flint and steel, redstone dust on top, iron ingot, block of iron, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Seat Bench | leather, shears, wool on top, iron ingot, block of iron, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Speaker Bench | wool, note block, iron gear on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Motorcycle Bench | iron ingot, sand, iron ingot on top, blast furnace, iron block, water bucket across the middle, planks, crafting table, planks along the bottom |
@@ -5496,6 +5537,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
+./gradlew runClient -Pshowcase=cages      # the Cage Bench and its screens, bars pulled about with the mouse, a cage made by hand from the first bend to the last weld, all twelve to start from, three cars that have them, eight more with the roof off, and sitting in them (or cages:bench,screens,drag,make,wall,cars,others,sit,guide)
 ./gradlew runClient -Pshowcase=seats      # the Seat Bench and its screens, a seat made by hand from the first weld to the last clip, all thirteen to start from, three cars that have them, seven more with the roof off, and sitting in them (or seats:bench,screens,make,glue,wall,close,cars,others,sit,guide)
 ./gradlew runClient -Pshowcase=speakerbox # the Speaker Bench and its screens, boxes built by hand, all ten to start from, the four cars that have one showing off by day and at night, and one in the back of six cars (or speakerbox:bench,screens,clicks,make,sealed,slot,clear,slowly,wall,cars,night,trunks)
 ./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
@@ -5829,6 +5871,7 @@ tools/shining/            writes the names, texts and recipes of the plating mac
 tools/composite/          writes the names, texts, recipes and block states of the Layup Table, the Autoclave, the cloths and the Patch Kit, and draws their icons (assets.py); their sounds are tools/sounds/composites.py, and the machines' models tools/models/compositeshop.py
 tools/axles/              writes the words about more axles and steering with all wheels (assets.py); the parts are in tools/custom/axlelist.py, and their shapes in tools/models/custom_axles.py
 tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
+tools/cages/              writes the Cage Bench's names, texts, recipe and block states (assets.py), and how big every cabin is inside (cabins.py: run it again for a new one); the part is in tools/custom/partslist.py, a cage's shape is made by cage/CageShapes.java, and the sounds are in tools/sounds/cages.py
 tools/seats/              writes the Seat Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by seats/SeatShapes.java, and the sounds are in tools/sounds/seats.py
 tools/speaker/            writes the Speaker Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by speaker/BoxShapes.java, the bench is tools/models/speakerbench.py, and the sounds are in tools/sounds/speaker.py
 tools/electric/hand.py    writes the Winding Bench's and the Cell Bench's names, texts, recipes and block states; their shapes are in tools/models/handbenches.py, their sounds in tools/sounds/hand.py, and what goes on an electric motorcycle in tools/models/bike_electric.py

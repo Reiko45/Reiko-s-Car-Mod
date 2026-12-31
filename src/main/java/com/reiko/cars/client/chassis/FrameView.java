@@ -27,9 +27,9 @@ import org.joml.Vector3f;
  * How a frame looks on a Frame Table's screen: from straight ahead, from its side, from above, or turned any way there is; and what of it is
  * under the mouse. There's no perspective in any of them, as on a drawing. Lengths are a car's pixels: x to its right, y up, z to its back.
  */
-final class FrameView {
+public final class FrameView {
     /** Where it's looked at from. */
-    enum From {
+    public enum From {
         SIDE(270.0F, 0.0F), TOP(270.0F, 90.0F), FRONT(180.0F, 0.0F), FREE(232.0F, 24.0F);
 
         final float yaw;
@@ -54,7 +54,7 @@ final class FrameView {
         }
     }
 
-    static final net.minecraft.resources.ResourceLocation WHITE = ReikoCars.id("textures/misc/white.png");
+    public static final net.minecraft.resources.ResourceLocation WHITE = ReikoCars.id("textures/misc/white.png");
     /** How near the mouse has to be to a joint and to a tube, on the screen. */
     private static final float NEAR_JOINT = 5.0F;
     private static final float NEAR_TUBE = 3.5F;
@@ -63,11 +63,11 @@ final class FrameView {
     private static final float BODY = 60.0F;
     private static final int FADE = 135;
     private static final float TUBES = 230.0F;
-    static final float OVER = 335.0F;
+    public static final float OVER = 335.0F;
     /** How much of the depth there is that is kept: enough to say what's in front of what. */
     private static final float FLAT = 0.09F;
 
-    From from = From.FREE;
+    public From from = From.FREE;
     float yaw = From.FREE.yaw;
     float pitch = From.FREE.pitch;
     /** Against as big as fits, and how far it's been pushed aside. */
@@ -83,7 +83,7 @@ final class FrameView {
     private final PoseStack turned = new PoseStack();
     private final Matrix4f back = new Matrix4f();
 
-    void look(From from) {
+    public void look(From from) {
         this.from = from;
         this.yaw = from.yaw;
         this.pitch = from.pitch;
@@ -92,18 +92,18 @@ final class FrameView {
         panY = 0.0F;
     }
 
-    void turn(float byYaw, float byPitch) {
+    public void turn(float byYaw, float byPitch) {
         yaw += byYaw;
         pitch = Mth.clamp(pitch + byPitch, -30.0F, 90.0F);
     }
 
-    void push(float x, float y) {
+    public void push(float x, float y) {
         panX += x;
         panY += y;
     }
 
     /** Bigger or smaller about where the mouse is. */
-    void zoom(float by, double mouseX, double mouseY) {
+    public void zoom(float by, double mouseX, double mouseY) {
         float was = zoom;
         zoom = Mth.clamp(zoom * by, 0.6F, 8.0F);
         float cx = (x0 + x1) / 2.0F + panX;
@@ -112,7 +112,7 @@ final class FrameView {
         panY += (float) (mouseY - cy) * (1.0F - zoom / was);
     }
 
-    float scale() {
+    public float scale() {
         return scale;
     }
 
@@ -123,13 +123,18 @@ final class FrameView {
 
     /** The same for anything that goes from {@code nose} to {@code tail}, as far as {@code width} to each side and up to {@code roof}, with that much {@code over} it. */
     void frame(float nose, float tail, float width, float roof, float over, float x0, float y0, float x1, float y1) {
+        frame(nose, tail, width, 0.0F, roof, over, x0, y0, x1, y1);
+    }
+
+    /** The same, of what there is from {@code floor} up. */
+    public void frame(float nose, float tail, float width, float floor, float roof, float over, float x0, float y0, float x1, float y1) {
         this.x0 = x0;
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
         float long_ = tail - nose + 5.0F;
         float wide = width * 2.0F + 6.0F;
-        float high = roof + over;
+        float high = roof - floor + over;
         float across = from == From.FRONT ? wide : long_;
         float up = from == From.TOP ? wide : from == From.FREE ? high + wide * 0.35F : high;
         scale = Math.min((x1 - x0) / across, (y1 - y0) / up) * zoom;
@@ -142,21 +147,21 @@ final class FrameView {
         turned.mulPose(Axis.ZP.rotation((float) Math.PI));
         turned.mulPose(Axis.XP.rotationDegrees(-pitch));
         turned.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        turned.translate(0.0F, -roof / 2.0F, -(nose + tail) / 2.0F);
+        turned.translate(0.0F, -(floor + roof) / 2.0F, -(nose + tail) / 2.0F);
         turned.last().pose().invert(back);
     }
 
     /** Where a point of the car is on the screen, and how near (more is nearer). */
-    Vector3f onScreen(float x, float y, float z) {
+    public Vector3f onScreen(float x, float y, float z) {
         return turned.last().pose().transformPosition(new Vector3f(x, y, z));
     }
 
-    Vector3f onScreen(float[] at) {
+    public Vector3f onScreen(float[] at) {
         return onScreen(at[0], at[1], at[2]);
     }
 
     /** Which of the car's three ways is most nearly straight away from whoever's looking: 0 across it, 1 up, 2 along it. */
-    int away() {
+    public int away() {
         Vector3f way = back.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
         float x = Math.abs(way.x);
         float y = Math.abs(way.y);
@@ -165,7 +170,7 @@ final class FrameView {
     }
 
     /** What point of the car is under the mouse, of those that are as far {@link #away} as {@code through}. */
-    float[] under(double mouseX, double mouseY, float[] through) {
+    public float[] under(double mouseX, double mouseY, float[] through) {
         Vector3f a = back.transformPosition(new Vector3f((float) mouseX, (float) mouseY, 0.0F));
         Vector3f way = back.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
         int axis = away();
@@ -229,7 +234,8 @@ final class FrameView {
 
     // ---------------------------------------------------------------- drawing
 
-    private PoseStack pose(GuiGraphics graphics, float near) {
+    /** What to draw with so it comes out where it is, {@code near} that much in front. */
+    public PoseStack pose(GuiGraphics graphics, float near) {
         PoseStack out = new PoseStack();
         out.last().pose().set(graphics.pose().last().pose()).translate(0.0F, 0.0F, near).scale(1.0F, 1.0F, FLAT).mul(turned.last().pose());
         out.last().normal().set(turned.last().normal());
@@ -237,7 +243,7 @@ final class FrameView {
     }
 
     /** Lines on the floor, or on the paper: one to a block, all the way across. */
-    void grid(GuiGraphics graphics, int color, int strong) {
+    public void grid(GuiGraphics graphics, int color, int strong) {
         if (from == From.FREE) {
             for (int i = -3; i <= 3; i++) {
                 line(graphics, new float[] {i * 16.0F, 0.0F, -64.0F}, new float[] {i * 16.0F, 0.0F, 64.0F}, 0.6F, i == 0 ? strong : color);
@@ -262,7 +268,7 @@ final class FrameView {
         }
     }
 
-    void line(GuiGraphics graphics, float[] a, float[] b, float wide, int color) {
+    public void line(GuiGraphics graphics, float[] a, float[] b, float wide, int color) {
         Vector3f p = onScreen(a);
         Vector3f q = onScreen(b);
         com.reiko.cars.client.machining.Ink.line(graphics, p.x, p.y, q.x, q.y, wide, color);
@@ -274,7 +280,7 @@ final class FrameView {
     }
 
     /** Anything with {@code build} on it, {@code back} further back than it'd be. */
-    void body(GuiGraphics graphics, CustomLook look, Build build, int color, float back, int paper, int fade) {
+    public void body(GuiGraphics graphics, CustomLook look, Build build, int color, float back, int paper, int fade) {
         PoseStack pose = pose(graphics, BODY);
         pose.translate(0.0F, 0.0F, back);
         pose.scale(16.0F, 16.0F, 16.0F);
@@ -332,6 +338,22 @@ final class FrameView {
         Lighting.setupFor3DItems();
     }
 
+    /** Whatever tubes {@code draws} wants, {@code near} that much in front. */
+    public void layer(GuiGraphics graphics, float near, java.util.function.Consumer<Tubes> draws) {
+        PoseStack pose = pose(graphics, near);
+        graphics.flush();
+        Lighting.setupForEntityInInventory();
+        VertexConsumer to = graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        draws.accept((a, b, half, color) -> tube(pose, to, a, b, half, SIDES, color));
+        graphics.flush();
+        Lighting.setupFor3DItems();
+    }
+
+    /** Somewhere to draw round tubes. */
+    public interface Tubes {
+        void tube(float[] a, float[] b, float half, int color);
+    }
+
     /** One tube that isn't there yet. */
     void tube(GuiGraphics graphics, float[] a, float[] b, float half, boolean square, int color) {
         Lighting.setupForEntityInInventory();
@@ -340,7 +362,7 @@ final class FrameView {
         Lighting.setupFor3DItems();
     }
 
-    static void tube(PoseStack pose, VertexConsumer to, float[] a, float[] b, float half, int sides, int color) {
+    public static void tube(PoseStack pose, VertexConsumer to, float[] a, float[] b, float half, int sides, int color) {
         Vector3f way = new Vector3f(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
         float long_ = way.length();
         if (long_ < 1.0E-3F) {

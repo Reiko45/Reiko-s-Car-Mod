@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:raising_the_bar",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_bars"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cage_match.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cage_match.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "saved_by_the_cage": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "saved_by_the_cage"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "saved_by_the_cage"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

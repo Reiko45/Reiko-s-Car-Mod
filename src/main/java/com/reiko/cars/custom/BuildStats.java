@@ -159,6 +159,11 @@ public final class BuildStats {
     private final boolean drivesRear;
     /** The share of a crash's damage that still gets through. */
     public final double crashShare;
+    /** The cage somebody made that's in it, and what it's worth in there, or null if there's none of those: and all that keeps a crash off it but for that. */
+    @Nullable
+    public final com.reiko.cars.cage.CageFit cage;
+    private final double held;
+    private final double tough;
     public final int storageRows;
     /** The most rows of storage there can be in anything. */
     public static final int MOST_ROWS = 12;
@@ -431,7 +436,10 @@ public final class BuildStats {
         this.drawbar = frame.farm ? wheelPower * holds(build, combine, four) : 0.0;
         // (A frame that's round whoever's in it keeps a good deal of a crash off them; one that isn't strong enough folds up.)
         // (Nor do panels all alike: strong ones hold it off, and flimsy ones let it in.)
-        this.crashShare = Math.max(0.35, (1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded))) * (1.0 - sums.tough()));
+        this.cage = com.reiko.cars.cage.CageFit.of(frame, build);
+        this.held = sums.armor - (cage == null ? 0.0 : build.part(PartSlot.ROLL_CAGE).stat("armor")) + (test == null ? 0.0 : test.saves(welded));
+        this.tough = sums.tough();
+        this.crashShare = Math.max(0.35, (1.0 - held - (cage == null ? 0.0 : cage.armor())) * (1.0 - tough));
         this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) || build.has(PartSlot.PARTS_DRAWERS) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType.isHaulerFrame();
@@ -452,6 +460,11 @@ public final class BuildStats {
         this.problems = problems(frame, build);
         this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
                 : frame.farm ? (int) Math.round(45.0 * topSpeed / 0.5 + 55.0 * Math.pow(drawbar / 110.0, 0.6)) : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
+    }
+
+    /** The share of a crash's damage that gets through from there: a cage somebody made keeps off what its bars are in the way of. */
+    public double crashShare(double angle) {
+        return cage == null ? crashShare : Math.max(0.35, (1.0 - held - cage.armor(angle)) * (1.0 - tough));
     }
 
     /** What its engine sounds like with {@code steps} of the packing in its muffler burnt out, of {@link com.reiko.cars.mufflers.MufflerDesign#STEPS}. */

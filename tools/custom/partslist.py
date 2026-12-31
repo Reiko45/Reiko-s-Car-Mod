@@ -1252,6 +1252,7 @@ PARTS |= {
     "wheel_handmade": ("Handmade Steering Wheel", 2, "4 planks, 2 leather, 2 iron", dict(), "Carved, wrapped and stitched by hand at a Carving Bench. The buttons on it do what somebody wanted them to."),
     "shifter_handmade": ("Handmade Shifter", 1, "2 planks, 1 leather, 1 iron", dict(), "A knob turned by hand at a Carving Bench, on a lever just as long as somebody wanted it."),
     "seat_handmade": ("Handmade Seats", 36, "4 iron, 6 leather, 2 wool", dict(turn=.008, rough=.005), "Welded, carved and covered by hand at a Seat Bench, and just the shape somebody wanted."),
+    "cage_handmade": ("Handmade Roll Cage", 45, "14 bars, 2 iron", dict(armor=.26, turn=.02, paint=0xC92A2A), "Bent, notched and welded by hand at a Cage Bench, out of bars somebody drew themselves."),
     "dash_engine_turned": ("Engine-Turned Dashboard", 13, "5 iron, 2 glass, 1 redstone, 1 nugget", dict(), "Bright metal, swirled all over with a wire brush, and a dial for everything."),
     "ornament_ram": ("Ram Ornament", 1, "2 iron, 2 nugget", dict(), "Head down, horns first."),
     "ornament_lady": ("Winged Lady Ornament", 1, "2 iron, 1 feather", dict(), "Leaning into the wind. She's never once looked back."),
@@ -1345,7 +1346,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "sub_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade", "windings_handmade", "rotor_handmade", "module_handmade")
+           "wheel_handmade", "shifter_handmade", "sub_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade", "cage_handmade", "windings_handmade", "rotor_handmade", "module_handmade")
 
 
 def kind(id):

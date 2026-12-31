@@ -1878,6 +1878,11 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return stats().crashShare;
     }
 
+    @Override
+    protected double crashShare(double angle) {
+        return stats().crashShare(angle);
+    }
+
     // ---- whether it goes ----
 
     @Override
@@ -3735,7 +3740,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                         PartSlot.EXHAUST)
                 : left > 0.0 ? List.of(PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.MIRRORS, PartSlot.SKIRTS)
                 : List.of(PartSlot.DOOR_FR, PartSlot.DOOR_RR, PartSlot.MIRRORS, PartSlot.SKIRTS);
-        double hard = impact * (0.4 + 0.6 * stats().crashShare);
+        double hard = impact * (0.4 + 0.6 * stats().crashShare(angle));
         for (PartSlot slot : hit) {
             Fitted fitted = build().get(slot);
             if (fitted == null || random.nextDouble() > (hard - 0.25) * 1.2) {

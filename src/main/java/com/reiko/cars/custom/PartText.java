@@ -395,6 +395,13 @@ public final class PartText {
             line(out, "seat_holds", Math.round(seats.hold() * 100.0F));
             line(out, "seat_soft", Math.round(seats.comfort() * 100.0F));
         }
+        if (part.design() instanceof com.reiko.cars.cage.CageDesign cage) {
+            com.reiko.cars.cage.CageTest test = cage.test();
+            line(out, "cage_made_of", cage.metal().displayName(), Component.translatable("cage.reikocars.mm", com.reiko.cars.cage.CageDesign.SIZES[cage.get(com.reiko.cars.cage.Pick.SIZE)]));
+            line(out, "cage_guards", percent(test, com.reiko.cars.cage.CageTest.Hit.FRONT), percent(test, com.reiko.cars.cage.CageTest.Hit.SIDE));
+            line(out, "cage_guards_more", percent(test, com.reiko.cars.cage.CageTest.Hit.REAR), percent(test, com.reiko.cars.cage.CageTest.Hit.ROOF));
+            line(out, "cage_cabin", cage.room().displayName());
+        }
         if (part.design() instanceof com.reiko.cars.speaker.BoxDesign box) {
             line(out, "box_size", box.across(), box.high(), box.back());
             line(out, "box_speakers", box.cones(), com.reiko.cars.speaker.BoxChoice.SIZE.says(box.get(com.reiko.cars.speaker.BoxChoice.SIZE)), box.model().displayName());
@@ -1147,6 +1154,10 @@ public final class PartText {
 
     private static void line(List<Component> out, String name, Object... values) {
         out.add(Component.translatable("part_stat.reikocars." + name, values));
+    }
+
+    private static int percent(com.reiko.cars.cage.CageTest test, com.reiko.cars.cage.CageTest.Hit hit) {
+        return Math.round(test.guard(hit) * 100.0F);
     }
 
     /** A share more or less: "+5% power". */

@@ -291,6 +291,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.seats.SeatDesign>> SEAT_DESIGN = COMPONENTS.registerComponentType("seat_design",
             builder -> builder.persistent(com.reiko.cars.seats.SeatDesign.CODEC).networkSynchronized(com.reiko.cars.seats.SeatDesign.STREAM_CODEC).cacheEncoding());
 
+    /** What somebody's drawn up for a roll cage they've made; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.cage.CageDesign>> CAGE_DESIGN = COMPONENTS.registerComponentType("cage_design",
+            builder -> builder.persistent(com.reiko.cars.cage.CageDesign.CODEC).networkSynchronized(com.reiko.cars.cage.CageDesign.STREAM_CODEC).cacheEncoding());
+
     /** What somebody's drawn up for an engine block they've cast; missing means a plain one. */
     public static final Supplier<DataComponentType<com.reiko.cars.casting.BlockDesign>> BLOCK_DESIGN = COMPONENTS.registerComponentType("block_design",
             builder -> builder.persistent(com.reiko.cars.casting.BlockDesign.CODEC).networkSynchronized(com.reiko.cars.casting.BlockDesign.STREAM_CODEC));

@@ -164,6 +164,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.seats.SeatBenchBlock> SEAT_BENCH = BLOCKS.register("seat_bench",
             () -> new com.reiko.cars.seats.SeatBenchBlock(wheelTool(MapColor.COLOR_BROWN).lightLevel(state -> state.getValue(com.reiko.cars.seats.SeatBenchBlock.LIT) ? 11 : 0)));
 
+    /** Where roll cages are drawn up, bent, notched and welded. */
+    public static final DeferredBlock<com.reiko.cars.cage.CageBenchBlock> CAGE_BENCH = BLOCKS.register("cage_bench",
+            () -> new com.reiko.cars.cage.CageBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.cage.CageBenchBlock.LIT) ? 11 : 0)));
+
     /** Where speaker boxes are drawn up, sawn out, glued, screwed and tuned. */
     public static final DeferredBlock<com.reiko.cars.speaker.SpeakerBenchBlock> SPEAKER_BENCH = BLOCKS.register("speaker_bench",
             () -> new com.reiko.cars.speaker.SpeakerBenchBlock(wheelTool(MapColor.COLOR_BLACK).lightLevel(state -> state.getValue(com.reiko.cars.speaker.SpeakerBenchBlock.LIT) ? 9 : 0)));

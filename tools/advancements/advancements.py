@@ -240,6 +240,12 @@ ADVANCEMENTS = [
     ('dressed_to_match', 'take_a_seat', 'reikocars:upholstery', 'Dressed to Match', 'Cover the seats you make in a roll you sewed yourself', 'own_roll', 0, 'task', 0),
     ('bear_hug', 'take_a_seat', 'minecraft:honeycomb', 'Bear Hug', 'Make seats that hold you 75% or better', 'bear_hug', 0, 'goal', 25),
     ('couch_potato', 'take_a_seat', 'minecraft:baked_potato', 'Couch Potato', 'Make seats with 85% comfort or more', 'couch_potato', 0, 'task', 0),
+    # Roll cages of people's own.
+    ('raising_the_bar', 'some_assembly', 'reikocars:cage_bench', 'Raising the Bar', 'Bend and weld a roll cage of your own at a Cage Bench', 'own_cage', 0, 'task', 0),
+    ('dead_square', 'raising_the_bar', 'reikocars:cage_handmade', 'Fair and Square', 'Make a roll cage that comes out 95 out of 100 or better', 'dead_square', 0, 'challenge', 50),
+    ('all_four_sides', 'raising_the_bar', 'minecraft:shield', 'From All Sides', 'Make a roll cage that keeps off 75% or more from ahead, both sides, behind and above', 'all_four_sides', 0, 'goal', 25),
+    ('light_and_strong', 'raising_the_bar', 'minecraft:feather', 'Skin and Bones', 'Make a chromoly or alloy roll cage of 32 kg or less that keeps off 75% or more, taking all sides together', 'light_and_strong', 0, 'goal', 25),
+    ('cage_match', 'raising_the_bar', 'minecraft:iron_bars', 'Cage Match', 'Live through a hard crash, hit where a handmade roll cage keeps off 60% or more', 'saved_by_the_cage', 0, 'goal', 25),
     ('lined_up', 'some_assembly', 'reikocars:alignment_rack', 'Straight and Narrow', 'Set a car up on an Alignment Rack', 'lined_up', 0, 'task', 0),
     ('on_rails', 'lined_up', 'reikocars:shocks_race', 'On Rails', 'Pick a car\'s springs and shocks yourself, and line it up to corner 5% harder than it did', 'on_rails', 0, 'goal', 50),
     ('even_tires', 'lined_up', 'reikocars:tire_pyrometer', 'Read the Rubber', 'Read a warm tire that\'s just as hot at both edges, on a car that\'s set up to corner', 'even_tires', 0,

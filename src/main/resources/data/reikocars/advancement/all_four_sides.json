@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:raising_the_bar",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_four_sides.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_four_sides.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all_four_sides": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "all_four_sides"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "all_four_sides"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
