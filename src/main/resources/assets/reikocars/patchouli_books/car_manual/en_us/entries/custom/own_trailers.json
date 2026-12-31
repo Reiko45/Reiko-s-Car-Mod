@@ -1,0 +1,72 @@
+{
+  "name": "A Trailer of Your Own",
+  "icon": "reikocars:tandem_trailer_frame",
+  "category": "reikocars:custom",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Frame Table$() does trailers too. Click the arrow by $(l)Kind$() till it says $(l)Trailer$(), or use a trailer's blueprint on it.$(br2)You draw how it runs: its $(l)edge$() from above, and its $(l)floor$() and its $(l)roof$() from the side. Every deck, side, roof, gate and fender at the Parts Bench bends to fit."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_trailer_draw.png"
+      ],
+      "border": true,
+      "text": "Yellow's the floor, and blue's the roof."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Start$() with one of nine and press $(l)Lay It Out$(): a teardrop, a V-nose, a drop center and more. Or press $(l)Surprise$().$(br2)$(l)The tools:$()$(li)$(l)Move$(): drag a dot, a line, a wheel, or the arrows at each end$(li)$(l)Dot$(): puts one more on a line$(li)$(l)Bend$(): makes a dot round, or a corner$(li)$(l)Rub out$()$(br2)Side and Top are for drawing. $(l)3D$() is for looking."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Hitch:$() a $(l)tow ball$(), a $(l)gooseneck$() that goes up over a pickup's bed, or a $(l)fifth wheel$() under its front.$(br2)$(l)Axles:$() one to four, with wheels as big as you like. $(l)Beside$() the bed, the floor can be low. $(l)Under$() it, the bed can be as wide as the road allows, and have double tires.$(br2)$(l)Metal:$() four sizes of rail, three metals, and powder coat in any dye's color."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_trailer_top.png"
+      ],
+      "border": true,
+      "text": "From above: its edge, and its axles."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Test$() shows how much of a load hangs on the hitch. Keep it in the green.$(br2)$(l)Too little$(), and the trailer sways behind you. $(l)Too much$(), and it carries less. $(l)Balance It$() moves the axles to the right place, and $(l)Make It Fit$() mends whatever else is wrong.$(br2)Long beds on thin rails bend. Thicker ones bear more, and weigh more."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_trailer_test.png"
+      ],
+      "border": true,
+      "text": "Eighteen percent. Just right."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Press $(l)Cut the Tubes$(), set the frame down and weld every joint: they glow till they're done. $(l:custom/welding)Cutting and Welding$(/l) says how. Then $(l:custom/trailers)build it up$(/l) as you would any trailer.$(br2)What you drew is what you get. A tall roof holds more, a pointed front is easier to pull, and what you load stands on the floor however it slopes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_trailer_weld.png"
+      ],
+      "border": true,
+      "text": "Seven to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Copy$() and $(l)Paste$() share a design. A $(l:custom/blueprints)Blueprint$(/l) keeps the whole trailer, with its parts and its paint. Any custom trailer goes on one now, drawn or not.$(br2)Changed your mind? Use the bare frame on the table, and it comes apart into tubes again."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_trailers.png"
+      ],
+      "border": true,
+      "text": "Six that somebody's drawn already."
+    }
+  ]
+}

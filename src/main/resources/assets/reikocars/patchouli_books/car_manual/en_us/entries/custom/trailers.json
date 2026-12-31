@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(l)custom trailer$() goes together as a $(l:custom/building)custom car$(/l) does. The frames and parts are on the Trailers tab of the $(item)Parts Bench$(). Put a frame down, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car."
+      "text": "A $(l)custom trailer$() goes together as a $(l:custom/building)custom car$(/l) does. The frames and parts are on the Trailers tab of the $(item)Parts Bench$(). Put a frame down, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car. Or $(l:custom/own_trailers)draw a frame of your own$(/l)."
     },
     {
       "type": "patchouli:image",

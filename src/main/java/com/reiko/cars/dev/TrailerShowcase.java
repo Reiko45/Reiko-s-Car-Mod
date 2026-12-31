@@ -221,7 +221,7 @@ final class TrailerShowcase {
 
     /** The six of them on one picture. */
     private static int hero(int t) {
-        double[][] at = {{-3.6, -7.5, 200.0}, {2.6, -5.0, 205.0}, {8.4, -6.5, 210.0}, {-9.5, 1.5, 205.0}, {0.5, 5.5, 205.0}, {12.5, 4.5, 210.0}};
+        double[][] at = {{4.2, -6.2, 226.0}, {-0.4, -4.2, 222.0}, {-4.2, -7.2, 214.0}, {9.6, -0.6, 236.0}, {3.4, 3.6, 236.0}, {-7.4, 1.8, 222.0}};
         String[] ids = {"raindrop", "arrowhead", "slipper", "low_tide", "downhill", "big_ask"};
         at(t, mc -> server(mc, player -> {
             clear(player.serverLevel());
@@ -230,7 +230,7 @@ final class TrailerShowcase {
                 put(player.serverLevel(), one, one.build(), at[i][0], at[i][1], (float) at[i][2]);
             }
         }));
-        at(t + 1, mc -> aim(mc, 1.5, -59.8, -1.0, -1.5, 7.5, -15.5));
+        at(t + 1, mc -> aim(mc, 0.6, -59.0, -3.0, 0.4, 3.9, -10.0));
         at(t + 34, mc -> shot(mc, "owntrailers_40_hero"));
         return t + 36;
     }
@@ -317,7 +317,7 @@ final class TrailerShowcase {
     }
 
     private static int guide(int t) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             int page = i * 2;
             at(t, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/own_trailers"), page));
             at(t + 6, mc -> shot(mc, "owntrailers_60_guide_" + page));

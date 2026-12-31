@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click $(k:key.use) on your car with a blank one to draw it.$(br2)Click $(k:key.use) in the air to unroll it. Its $(l)shopping list$() ticks off what's on the car you're building and what you're carrying. $(l)Materials$() adds up what the rest takes."
+      "text": "A $(item)Blueprint$() is a custom car or trailer on paper: its frame, its parts, its paint. Click $(k:key.use) on yours with a blank one to draw it.$(br2)Click $(k:key.use) in the air to unroll it. Its $(l)shopping list$() ticks off what's on the one you're building and what you're carrying. $(l)Materials$() adds up what the rest takes."
     },
     {
       "type": "patchouli:crafting",

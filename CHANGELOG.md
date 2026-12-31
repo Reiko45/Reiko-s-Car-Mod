@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Draw your own trailer.** The Frame Table does trailers now: set **Kind** to Trailer, and draw its **edge** from above and its **floor** and **roof** from the side, as straight or as round as you like.
+  - Start with one of nine: a teardrop, a V-nose, a drop center, a step deck, a wedge and more. Or press Surprise.
+  - **Every trailer part bends to fit:** decks, sides, roofs, gates, fenders, lights and wheels, whatever you draw.
+  - Hitch it to a **tow ball**, reach over a pickup's bed with a **gooseneck**, or put it on a **fifth wheel**. One to four **axles**, beside the bed or under it, with wheels in four sizes, single or double.
+  - **The test** says what it bears and how much of its load hangs on the hitch. Too little and it sways, too much and it carries less. **Balance It** and **Make It Fit** put it right for you.
+  - Cut the tubes, weld every joint, and build it like any other. A taller one holds more, a pointed front is easier to pull, and cars, cargo and animals stand on the floor however it slopes.
+  - Codes to share them (`RCT1-...`).
+- **Blueprints of trailers.** Right-click any custom trailer or field tool with a blank blueprint, drawn frame or not. Its shopping list, its codes and the Parts Bench's Blueprint page all work as they do for cars.
+- **Six finished trailers** in the creative menu, drawn from the frame up: Raindrop, Arrowhead, Slipper, Downhill, Low Tide and Big Ask.
+- Five advancements (from Bring It Along to The Tail Wags the Dog) and an entry in the Car Manual.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

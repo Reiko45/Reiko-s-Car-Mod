@@ -597,7 +597,7 @@ entry('trailers', 'semis', 'Semi Trailers', 'reikocars:box_trailer', [
 entry('trailers', 'tow_ball', 'The Tow Ball', 'reikocars:pickup_truck', [
     text('The pickups, the Off-Roader, the Minivan and the Farm Tractor have a $(l)tow ball$(). They pull the $(item)Camper$() and the '
          '$(item)Livestock Trailer$().$(br2)Put the trailer down, back up to its tongue so the ball is under the coupler, '
-         'and press ' + K('hitch') + '. Press it again to unhitch.$(br2)You can ' + L('custom/trailers', 'build your own trailer') + ', too.'),
+         'and press ' + K('hitch') + '. Press it again to unhitch.$(br2)You can ' + L('custom/trailers', 'build your own trailer') + ', or even ' + L('custom/own_trailers', 'draw one') + '.'),
     image('pickup_camper', 'A camper on a pickup\'s ball: it swings round behind on bends.'),
 ], sort=1)
 
@@ -785,7 +785,7 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
 
 entry('custom', 'own_frame', 'A Frame of Your Own', 'reikocars:frame_table', [
     text(f'Every frame at the Parts Bench is somebody else\'s idea. At a {I("frame_table")} you draw $(l)your own$(): where the tubes run, how long, wide, low and tall '
-         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does ' + L('custom/own_bikes', 'motorcycles') + ' too.'),
+         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does ' + L('custom/own_bikes', 'motorcycles') + ' and ' + L('custom/own_trailers', 'trailers') + ' too.'),
     craft('frame_table'),
     craft('steel_tube', 'chromoly_tube'),
     image('own_frame_draw', 'White squares are joints. The body\'s there to go by.'),
@@ -1680,8 +1680,8 @@ entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
 ], sort=8)
 
 entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
-    text(f'A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click {USE} on your car with a blank one to '
-         f'draw it.$(br2)Click {USE} in the air to unroll it. Its $(l)shopping list$() ticks off what\'s on the car you\'re building '
+    text(f'A $(item)Blueprint$() is a custom car or trailer on paper: its frame, its parts, its paint. Click {USE} on yours with a blank one to '
+         f'draw it.$(br2)Click {USE} in the air to unroll it. Its $(l)shopping list$() ticks off what\'s on the one you\'re building '
          'and what you\'re carrying. $(l)Materials$() adds up what the rest takes.'),
     craft('blueprint'),
     image('blueprint', 'What\'s still to get comes first.'),
@@ -2463,7 +2463,7 @@ entry('custom', 'toy_frames', 'Off-Road Frames', 'reikocars:sandrail_frame', [
 entry('custom', 'trailers', 'Building a Trailer', 'reikocars:tandem_trailer_frame', [
     text(f'A $(l)custom trailer$() goes together as a ' + L('custom/building', 'custom car') + ' does. The frames and parts are on the Trailers tab '
          f'of the {I("parts_bench")}. Put a frame down, hold a part up to it, click {USE} where the ghost\'s green, and do its bolts up.$(br2)'
-         'There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car.'),
+         'There are $(l)6 frames$() and 64 parts, and it takes the same rims and tires as a car. Or ' + L('custom/own_trailers', 'draw a frame of your own') + '.'),
     image('trailer_stages', 'From a bare frame to a stock trailer.'),
     text('$(l)To roll,$() it needs a $(l)coupler$(), a $(l)jack$() or legs, and an $(l)axle$() (the big frames two) with a rim and a tire at each end. '
          'The panel lists what\'s left, and says when it\'s $(l)Ready for the road$().$(br2)Then lay a $(l)deck$(), and put on it what you '
@@ -2476,6 +2476,26 @@ entry('custom', 'trailers', 'Building a Trailer', 'reikocars:tandem_trailer_fram
          'Loose bolts shake looser, and what they hold falls off.'),
     image('trailer_load', 'A roadster on a tandem.'),
 ], sort=14)
+
+entry('custom', 'own_trailers', 'A Trailer of Your Own', 'reikocars:tandem_trailer_frame', [
+    text(f'A {I("frame_table")} does trailers too. Click the arrow by $(l)Kind$() till it says $(l)Trailer$(), or use a trailer\'s blueprint on it.$(br2)You draw how it runs: its $(l)edge$() from above, and its $(l)floor$() and its $(l)roof$() '
+         'from the side. Every deck, side, roof, gate and fender at the Parts Bench bends to fit.'),
+    image('own_trailer_draw', 'Yellow\'s the floor, and blue\'s the roof.'),
+    text('$(l)Start$() with one of nine and press $(l)Lay It Out$(): a teardrop, a V-nose, a drop center and more. Or press $(l)Surprise$().$(br2)$(l)The tools:$()$(li)$(l)Move$(): drag a dot, a line, a wheel, or the arrows at each end$(li)$(l)Dot$(): '
+         'puts one more on a line$(li)$(l)Bend$(): makes a dot round, or a corner$(li)$(l)Rub out$()$(br2)Side and Top are for drawing. $(l)3D$() is for looking.'),
+    text('$(l)Hitch:$() a $(l)tow ball$(), a $(l)gooseneck$() that goes up over a pickup\'s bed, or a $(l)fifth wheel$() under its front.$(br2)$(l)Axles:$() one to four, with wheels as big as you like. $(l)Beside$() the bed, the floor can be low. $(l)Under$() it, '
+         'the bed can be as wide as the road allows, and have double tires.$(br2)$(l)Metal:$() four sizes of rail, three metals, and powder coat in any dye\'s color.'),
+    image('own_trailer_top', 'From above: its edge, and its axles.'),
+    text('$(l)Test$() shows how much of a load hangs on the hitch. Keep it in the green.$(br2)$(l)Too little$(), and the trailer sways behind you. $(l)Too much$(), and it carries less. $(l)Balance It$() moves the axles to the right place, and $(l)Make It Fit$() '
+         'mends whatever else is wrong.$(br2)Long beds on thin rails bend. Thicker ones bear more, and weigh more.'),
+    image('own_trailer_test', 'Eighteen percent. Just right.'),
+    text('Press $(l)Cut the Tubes$(), set the frame down and weld every joint: they glow till they\'re done. ' + L('custom/welding', 'Cutting and Welding') + ' says how. Then ' + L('custom/trailers', 'build it up') + ' as you would any trailer.$(br2)What you drew is what you get. '
+         'A tall roof holds more, a pointed front is easier to pull, and what you load stands on the floor however it slopes.'),
+    image('own_trailer_weld', 'Seven to go.'),
+    text('$(l)Copy$() and $(l)Paste$() share a design. A ' + L('custom/blueprints', 'Blueprint') + ' keeps the whole trailer, with its parts and its paint. Any custom trailer goes on one now, drawn or not.$(br2)Changed your mind? Use the bare frame on the table, and it comes apart '
+         'into tubes again.'),
+    image('own_trailers', 'Six that somebody\'s drawn already.'),
+], sort=15)
 
 entry('custom', 'trailer_parts', 'What Trailers Carry', 'reikocars:side_box', [
     text(f'$(l)Things:$() click {USE} on it to open it. A bare deck holds a little, rails and stakes more, and a grain body or a closed one the '

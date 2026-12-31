@@ -266,6 +266,11 @@ CROPS = {
     'own_frame_draw': ('frames_03_tubes_3d', 70, 72, 570, 388),  # -Pshowcase=frames:screens,weld,hero -PwindowSize=854x480
     'own_frame_test': ('frames_03_twist', 70, 72, 570, 388),
     'own_frame_weld': ('frames_08_welded', 200, 110, 640, 370),
+    'own_trailer_draw': ('owntrailers_01_screen', 70, 48, 570, 348),  # -Pshowcase=owntrailers:hero,weld,screens -PwindowSize=854x480
+    'own_trailer_top': ('owntrailers_04_screen', 70, 48, 570, 348),
+    'own_trailer_test': ('owntrailers_05_screen', 70, 48, 570, 348),
+    'own_trailer_weld': ('owntrailers_22_aimed', 180, 20, 560, 320),
+    'own_trailers': ('owntrailers_40_hero', 100, 30, 754, 460),
     'own_frame_cars': ('frames_12_tall_order', 180, 92, 690, 402),
     'own_rim': ('wheels_foundry_3mesh', 95, 48, 375, 292),  # -Pshowcase=wheels:foundry,press,mount,balance,cars -PwindowSize=854x480
     'pour_rim': ('wheels_foundry_5pouring', 115, 52, 450, 352),

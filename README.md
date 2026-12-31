@@ -46,7 +46,7 @@ and how big they are, melt the metal, pour it and bore it. And when that's still
 spray up to three stages of it.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
-tubes and weld every joint.
+tubes and weld every joint. It does motorcycles and **trailers** too.
 
 No two have to look alike: **cut one up** with a grinder and **weld** it back together with the roof lower, the frame longer, or the
 back half of another car. Doors open as wings or scissors, tops fold away and headlights pop up; the engine sounds like the parts
@@ -1246,7 +1246,8 @@ There's one of each ready-made in the creative menu, and some turn up as wrecks.
 ### Custom trailers
 
 A **custom trailer** goes together the way a custom car does: the frames and parts are on the Parts Bench's **Trailers** tab, and
-they go on by hand, with the same green ghosts, bolts and wrench. Its rims and tires are a car's.
+they go on by hand, with the same green ghosts, bolts and wrench. Its rims and tires are a car's. You can also [draw a frame of your own](#trailers-of-your-own),
+and put any custom trailer or field tool on a [blueprint](#blueprints).
 
 | Frame | Deck | Axles | Goes on | |
 | --- | --- | --- | --- | --- |
@@ -1744,7 +1745,7 @@ data pack can add other mods' crops. What the plow turns up is the loot table `r
 
 ### Frames of your own
 
-The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own. (It does [motorcycles](#motorcycles-of-your-own) too: set **Kind** to Bike on the Body page.)
+The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own. (It does [motorcycles](#motorcycles-of-your-own) and [trailers](#trailers-of-your-own) too: set **Kind** to Bike or Trailer on the Body page.)
 
 1. Craft **Steel Tube**, **Chromoly Tube** or **Alloy Tube**, and right-click the table.
 2. **Body:** pick a nose, a cabin and a tail, each off any of a dozen cars, and which end the engine goes. **Sizes** has 13 sliders for how long, wide, low and tall each bit of it is. The panels
@@ -1828,6 +1829,34 @@ others. **Drag the dots** to shape it, drag the motorcycle to turn it, scroll to
 - **Copy** gives a code to share (`RKM1-...` for a tank, `RKZ1-...` for handlebars). The [Build Planner](#the-build-planner) has all sixteen ready ones to try on.
 
 **Six finished motorcycles** in the creative menu are drawn from the frame up: Long Goodbye, Street Sweeper, Board Walk, Pocket Rocket, Fat Chance and Mule.
+
+### Trailers of your own
+
+The [Frame Table](#frames-of-your-own) draws trailers too: set **Kind** to Trailer, or use a trailer's blueprint or bare drawn frame on the table. A trailer is three lines. Its **edge** you draw from above, its **floor** and its **roof** from
+the side, each with up to 8 dots that are round or corners. Every deck, side, top, gate, fender and wheel in the Parts Bench's [trailer pages](#custom-trailers) bends to fit whatever you come up with.
+
+1. **Shape:** start with one of nine (Utility, Bike, V-Nose, Teardrop, Deck-Over, Drop Center, Step Deck, Wedge, Heavy Haul), or press **Surprise**. Pick what it hitches to, how long it is, and how far ahead its hitch is.
+2. **Axles:** one to four of them, how big the wheels are, and whether those are beside the bed, so its floor can be low, or under it, so it can be as wide as the road allows and have double tires.
+3. **Metal:** four sizes of rail, the same three metals as a car's frame, and powder coat in any of 16 colors.
+4. **Test:** what it bears, what it weighs, and how much of its load hangs on the hitch. **Balance It** moves the axles to the right place, and **Make It Fit** mends whatever else is wrong and changes as little as it can.
+5. **Cut the Tubes**, put the frame down, and weld the joints that glow with the [Welder](#cutting-and-welding). Then it's built up like any other trailer.
+
+| Tool | What it does |
+| --- | --- |
+| Move | Drags a dot, a whole line, a wheel, or the arrows at the hitch and the tail |
+| Dot | Puts another dot on a line |
+| Bend | Makes a dot round, or a corner |
+| Rub out | Takes a dot out |
+
+- **The mouse and keys** are the Frame Table's: 1 to 4 for the side, top, front and 3D, scroll to come closer, Shift for finer steps, Delete, Ctrl+Z and Ctrl+Y.
+- **The hitch:** a tow ball, a gooseneck that goes up over a pickup's bed, or a fifth wheel under the front. It goes on whatever ordinary trailers with that hitch go on.
+- **The balance matters.** With too little weight on the hitch, a trailer sways behind you. With too much, it carries less. One that would fall on its tail, drag on the road or not fit on it can't be cut at all.
+- **What you draw is what you get.** A taller roof and a longer bed hold more. A pointed or round front is easier to pull. Vehicles and animals stand on the floor, however it slopes. Thin rails bend under a long bed, and poor welds bear less.
+- **Codes:** Copy and Paste share a design (`RCT1-...`). A [blueprint](#blueprints)'s code works too.
+- **Second thoughts:** a bare frame used on the table comes apart into tubes again, as a car's does.
+
+**Six finished trailers** in the creative menu are on drawn frames: Raindrop, a teardrop to take away for the weekend; Arrowhead, a V-nosed workshop; Slipper, a low one for a motorcycle; Downhill, a sloping car hauler; Low Tide, a
+gooseneck with a hollow in its bed; and Big Ask, with four axles and sixteen tires.
 
 ### Cutting and welding
 
@@ -3360,9 +3389,9 @@ Body Sections in, lower a roof and **weld** it all up. And what nobody can make 
 
 ### Blueprints
 
-A **blueprint** is a custom car on paper: its frame, every part and grade, its paint and its livery.
+A **blueprint** is a custom car, or a custom trailer or field tool, on paper: its frame, every part and grade, its paint and its livery.
 
-- **Draw one:** right-click your car with a blank blueprint. Give it a name on its screen.
+- **Draw one:** right-click yours with a blank blueprint. Give it a name on its screen.
 - **Build from it:** right-click with it to see the car and its **shopping list**: what's on the car you're building
   already (the nearest one on the same frame, or the one you click with it), what you're carrying, and what's still to
   get. Its **Materials** tab adds up what it takes to make the rest. While you carry it, the **Parts Bench** has a
@@ -4152,7 +4181,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 339 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 344 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4378,6 +4407,10 @@ before it (or the one before that) is done.
 | That's a Wrap | Put a wrap on a car | Reiko's Cars |
 | Hitch It Yourself (goal) | Build a trailer from the frame up, ready for the road | Some Assembly Required |
 | What Could Go Wrong? | Set off with more on a trailer than it can bear | Hitch It Yourself |
+| Bring It Along | Draw a trailer of your own at a Frame Table and cut the tubes for it | Back of a Napkin |
+| It Holds! (goal) | Weld every joint of a trailer you drew; 25 experience | Bring It Along |
+| Beast of Burden (goal) | Haul 5,000 kg on a trailer you drew, and don't overload it; 50 experience | It Holds! |
+| The Tail Wags the Dog | Tow a trailer you drew with too little weight on its hitch | It Holds! |
 | Reeled In | Winch a car or a trailer in from 8 blocks off | Some Assembly Required |
 | Snow Day | Plow the snow off a good stretch of road | Some Assembly Required |
 | Flattened | Drive a monster truck, or a tank, over a car | Some Assembly Required |
@@ -4475,6 +4508,7 @@ before it (or the one before that) is done.
 | But It's a Dry Heat (challenge) | Go flat out for 40 seconds in the heat of the desert with a radiator you built, and stay cool; 100 experience | Keep Your Cool |
 | Cold Blooded (challenge) | Keep 1,000 horsepower cool for 40 seconds flat out with a radiator you built; 100 experience | Keep Your Cool |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
+| Paper Trail | Draw a blueprint of a trailer | On Paper |
 | Drawing Board | Plan a car in the Build Planner, and draw it on a blueprint | On Paper |
 | One Step at a Time | Build a car with the First Build showing you how, and drive it 100 blocks; 50 experience | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
@@ -5119,6 +5153,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
 ./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
 ./gradlew runClient -Pshowcase=ownbikes   # motorcycles of your own: the Frame Table's and the Motorcycle Bench's screens, welding a frame, making a tank and handlebars, the finished ones standing and being ridden (or ownbikes:screens,ordinary,mixes,bare,bench,parts,make,drawn,ride,looks,weld,hero,guide)
+./gradlew runClient -Pshowcase=owntrailers  # trailers of your own: the Frame Table's screen, welding a frame, the finished ones standing, towed and loaded, one on a blueprint (or owntrailers:screens,table,weld,hero,lineup,bare,templates,towed,loaded,paper,guide)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
@@ -5339,7 +5374,7 @@ src/main/java/com/reiko/cars/
 ├── crash/                what a crash does besides the dents: where a car touched what it hit (Contact, Hit), cracks and how they run (Crack), both cars in it (Crashes), seat belts (Belt), airbags (Airbags), and what happens to the people inside (Occupants). client/crash draws the belts and the bags
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
-├── chassis/              frames of players' own: what's drawn (FrameDesign), changing it (Drafting), ways to start (FrameTemplate), what has to be held up (Mount), how strong it is (FrameTest), its tubes' shapes (FrameShape), and the Frame Table. The body over one is custom/Shell; a motorcycle's is custom/BikeShell, and how it stands custom/BikeStance; client/chassis has the screen
+├── chassis/              frames of players' own: what's drawn (FrameDesign), changing it (Drafting), ways to start (FrameTemplate), what has to be held up (Mount), how strong it is (FrameTest), its tubes' shapes (FrameShape), and the Frame Table. The same for trailers (TrailerDesign, TrailerTemplate, TrailerTest, TrailerShape); how parts bend to fit one is custom/TrailerShell. The body over one is custom/Shell; a motorcycle's is custom/BikeShell, and how it stands custom/BikeStance; client/chassis has the screen
 ├── bikeparts/            gas tanks and handlebars of players' own: what's drawn (TankDesign, BarsDesign, and what they share, BikePartDesign), their shapes (BikePartShapes, made as they're needed; Way is a line bent through points), making them (TankWork and BarsWork: run on the client, and again on the server from what was done), and the Motorcycle Bench; client/bikeparts has the screen, and client/custom/RiderPose has riders reach for the bars
 ├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
