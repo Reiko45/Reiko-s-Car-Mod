@@ -957,7 +957,7 @@ entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
-         'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can ' + L('custom/turbos', 'build a turbo') + ' too.'),
+         'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can build ' + L('custom/turbos', 'a turbo') + ' or ' + L('custom/superchargers', 'a supercharger') + ' too.'),
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
          'front is light and good in snow, rear gets away harder, and all four pull hardest but weigh the most.'),
@@ -1052,6 +1052,42 @@ entry('custom', 'choosing_a_turbo', 'Choosing a Turbo', 'reikocars:turbo_bench',
          'out, with a hiss.$(li)$(l)Anti-lag:$() keeps it spinning, with bangs, flames and 35% more fuel.'),
     text(f'$(l)What goes wrong:$() too much boost for the pipes, and a $(l)hose pops off$(). Tighten them with a {I("car_wrench")}.$(br2)A small wheel asked for too much air spins too fast, and '
          '$(l)bursts$(). With no intercooler in the way, the engine eats the bits. The panel warns you. Fit a bigger one, or turn it down.'),
+], sort=4)
+
+entry('custom', 'superchargers', 'Superchargers', 'reikocars:blowercase_big', [
+    text(f'A turbo waits for exhaust. A supercharger\'s turned by the engine itself, with a belt, so it\'s there $(l)as soon as you put your foot down$(). It takes some power to turn, too.$(br2)Build your own on an '
+         f'{I("engine_stand")}. Start with a $(l)supercharger case$(), from the Superchargers page of the ' + L('custom/parts_bench', 'Parts Bench') + '.'),
+    image('blower_stages', 'From a bare case to a whole supercharger.'),
+    text('$(l)In this order:$() the $(l)bearings$(), the $(l)rotors$(), the $(l)timing gears$() that keep those from ever touching, the $(l)drive snout$() that turns them, the $(l)manifold$() underneath, and a '
+         '$(l)bypass$() or a burst panel, if you like.$(br2)A $(l)centrifugal head$() is built like a turbo: it takes a compressor wheel and a cover instead of rotors.'),
+    text('$(l)In the car$() it goes on like any supercharger, and then wants:$(li)A $(l)crank pulley$()$(li)A $(l)blower pulley$()$(li)A $(l)belt$() round the two$(br2)No belt, no boost. A centrifugal head wants $(l)charge pipes$() '
+         'as well, and can have an intercooler.$(br2)The belt and pulleys come off before the engine does.'),
+    image('blower_front', 'With the front of the car off, you can see what turns what.'),
+    craft('blower_bench'),
+    text(f'$(l)Cutting rotors:$() hold a pair and click {USE} on a {I("blower_bench")}. Choose how long they are, how many $(l)lobes$() they have, and how far they\'re $(l)twisted$(). It says how big an engine that\'s good for.'
+         '$(br2)It takes an iron ingot each time. A case only takes rotors of some lengths.'),
+    image('blower_fit', 'The needle says how much room there is, just there.'),
+    text('$(l)Fitting them:$() fresh from the cutter, they\'re close, with high spots. $(l)Scroll$() to turn them and watch the needle. Where it\'s tight, $(l)click$() to grind a bit off, or right-click for less.'
+         '$(br2)$(l)All round$() takes a little off everywhere. When it\'s even, press $(l)Done$(). There\'s no putting metal back, except by cutting them again.'),
+    text('$(l)How close?$() Air slips back through the gap, most of all at low revs. But metal $(l)grows$() when it\'s hot, and more boost is more heat. If rotors have no room left, they rub, or $(l)seize$().$(br2)'
+         'Around 5 thousandths of an inch is close, and 8 does for most. $(l)Coated$() rotors can touch and come to no harm.'),
+], sort=4)
+
+entry('custom', 'choosing_a_supercharger', 'Pulleys and Boost', 'reikocars:crankpulley_billet', [
+    text('$(l)Which case?$()$(li)$(l)Compact$(): small engines, to 3 liters$(li)$(l)Big$(): V8s, and it stands up through the hood$(li)$(l)Twin-screw$(): cooler air, more power for the same boost$(li)$(l)Centrifugal$(): '
+         'little at low revs, and more and more the faster the engine turns$(br2)Longer rotors move more air, and take more turning.'),
+    text(f'$(l)Pulleys set the boost.$() Hold one and click {USE} on a {I("blower_bench")} to turn it to size.$(li)Bigger on the $(l)crankshaft$(): more boost$(li)Bigger on the $(l)supercharger$(): less$(br2)Six inches turning '
+         'four is one and a half times engine speed. There\'s no dial for it, on the Dyno or anywhere else.'),
+    image('blower_pulley', 'Eight inches on the crankshaft is a lot.'),
+    text('$(l)The belt$() only carries so many horsepower, and a small pulley gives it less to hold on to.$(li)$(l)Ribbed$() belts squeal and $(l)slip$(). You lose boost, but nothing breaks right away.$(li)$(l)Toothed$() '
+         'belts never slip. They $(l)snap$().$(br2)Gritted pulleys hold on better.'),
+    image('blower_dyno', 'Green is the boost: nearly all of it, all the way.'),
+    text('$(l)Lobes and twist:$() two lobes move the most air, and four the smoothest. A bit of twist helps. Too much, and the air gets straight through.$(br2)Screws are another matter: the more $(l)twist$(), the more boost '
+         'they like.$(br2)The $(l)Dyno$() and the car\'s panel tell you how you did.'),
+    text('$(l)What goes wrong:$()$(li)Too much for the $(l)snout$(), and its shaft shears off$(li)Too fast, and the $(l)bearings$() go$(li)Too close, and the $(l)rotors$() seize$(li)An engine that knocks can $(l)backfire$() '
+         'up through it. A $(l)burst panel$() gives way instead of the rotors$(br2)The panel warns you about all of them.'),
+    text('$(l)Heat:$() it squeezes air right on top of a hot engine. A $(l)cooled manifold$() has water in it, and the $(l)ice tank$() is better still. Cooler air makes more power, knocks less, and lets rotors run closer.$(br2)More boost '
+         'wants a stronger engine: see ' + L('custom/engines', 'Building an Engine') + '.'),
 ], sort=4)
 
 entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [

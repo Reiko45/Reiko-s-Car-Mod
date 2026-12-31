@@ -1,0 +1,60 @@
+{
+  "name": "Superchargers",
+  "icon": "reikocars:blowercase_big",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A turbo waits for exhaust. A supercharger's turned by the engine itself, with a belt, so it's there $(l)as soon as you put your foot down$(). It takes some power to turn, too.$(br2)Build your own on an $(item)Engine Stand$(). Start with a $(l)supercharger case$(), from the Superchargers page of the $(l:custom/parts_bench)Parts Bench$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blower_stages.png"
+      ],
+      "border": true,
+      "text": "From a bare case to a whole supercharger."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In this order:$() the $(l)bearings$(), the $(l)rotors$(), the $(l)timing gears$() that keep those from ever touching, the $(l)drive snout$() that turns them, the $(l)manifold$() underneath, and a $(l)bypass$() or a burst panel, if you like.$(br2)A $(l)centrifugal head$() is built like a turbo: it takes a compressor wheel and a cover instead of rotors."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)In the car$() it goes on like any supercharger, and then wants:$(li)A $(l)crank pulley$()$(li)A $(l)blower pulley$()$(li)A $(l)belt$() round the two$(br2)No belt, no boost. A centrifugal head wants $(l)charge pipes$() as well, and can have an intercooler.$(br2)The belt and pulleys come off before the engine does."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blower_front.png"
+      ],
+      "border": true,
+      "text": "With the front of the car off, you can see what turns what."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:blower_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Cutting rotors:$() hold a pair and click $(k:key.use) on a $(item)Blower Bench$(). Choose how long they are, how many $(l)lobes$() they have, and how far they're $(l)twisted$(). It says how big an engine that's good for.$(br2)It takes an iron ingot each time. A case only takes rotors of some lengths."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blower_fit.png"
+      ],
+      "border": true,
+      "text": "The needle says how much room there is, just there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Fitting them:$() fresh from the cutter, they're close, with high spots. $(l)Scroll$() to turn them and watch the needle. Where it's tight, $(l)click$() to grind a bit off, or right-click for less.$(br2)$(l)All round$() takes a little off everywhere. When it's even, press $(l)Done$(). There's no putting metal back, except by cutting them again."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How close?$() Air slips back through the gap, most of all at low revs. But metal $(l)grows$() when it's hot, and more boost is more heat. If rotors have no room left, they rub, or $(l)seize$().$(br2)Around 5 thousandths of an inch is close, and 8 does for most. $(l)Coated$() rotors can touch and come to no harm."
+    }
+  ]
+}
