@@ -113,13 +113,9 @@ public final class FrameShape {
         this.cap = m.patch("cap", 8, 8, (x, y) -> shade(mix(light, dark, 0.4F), 0.94F + 0.08F * hash(x, y, 5)));
         for (int i = 0; i < welds.length; i++) {
             int quality = i;
-            welds[i] = m.patch("weld" + i, 64, 4, (x, y) -> weld(quality, x, y, light));
+            welds[i] = m.patch("weld" + i, 64, 4, (x, y) -> weld(quality, x, y, light, bare));
         }
-        this.tint = m.patch("tint", 32, 6, (x, y) -> {
-            // Straw nearest the weld, then purple, then blue, and gone.
-            int[] bands = {0xB59A62, 0xA98A5C, 0x8C6F86, 0x6F7FAE, 0x8E9BB4, light};
-            return shade(mix(bands[y], raw(metal, x, y), metal == Metal.ALLOY ? 0.8F : 0.38F), 0.97F + 0.06F * hash(x, y, 6));
-        });
+        this.tint = m.patch("tint", 32, 6, (x, y) -> tint(metal, x, y, light));
         this.floor = m.patch("floor", SHEET, SHEET, (x, y) -> pressed(0x8A8F97, x, y));
         this.under = m.patch("under", SHEET, SHEET, (x, y) -> shade(0x2B2C30, 0.88F + 0.2F * hash(x / 2, y / 2, 8)));
         this.wall = m.patch("wall", SHEET, SHEET, (x, y) -> riveted(0x9DA2AA, x, y));
@@ -133,7 +129,7 @@ public final class FrameShape {
     // ---------------------------------------------------------------- how it's painted
 
     /** Tube as it comes from the mill. */
-    private static int raw(Metal metal, int x, int y) {
+    static int raw(Metal metal, int x, int y) {
         float streak = hash(x / 9, y, 11) * 0.6F + hash(x / 3, y, 12) * 0.4F;
         float cloud = hash(x / 14, y / 3, 13);
         int is = mix(metal.dark, metal.light, switch (metal) {
@@ -146,7 +142,7 @@ public final class FrameShape {
     }
 
     /** A weld, bead after bead like a row of coins lying over one another; {@code coat} is what color the frame is, if that covers it. */
-    private int weld(int quality, int x, int y, int coat) {
+    static int weld(int quality, int x, int y, int coat, boolean bare) {
         float step = quality == Metalwork.POOR ? 5.0F + 2.0F * hash(x / 9, 0, 21) : 4.0F;
         float in = (x + (quality <= Metalwork.FAIR && quality > Metalwork.CUT ? y * 0.6F * hash(x / 7, 1, 22) : y == 0 || y == 3 ? 0.8F : 0.0F)) % step / step;
         float light = 0.78F + 0.42F * in + (quality == Metalwork.POOR ? 0.3F * hash(x, y, 23) - 0.2F : 0.06F * hash(x, y, 24));
@@ -161,6 +157,12 @@ public final class FrameShape {
             default -> 0xB9BCC2;
         };
         return shade(is, light);
+    }
+
+    /** What the heat's done to bare metal beside a weld: straw nearest it, then purple, then blue, and gone. */
+    static int tint(Metal metal, int x, int y, int light) {
+        int[] bands = {0xB59A62, 0xA98A5C, 0x8C6F86, 0x6F7FAE, 0x8E9BB4, light};
+        return shade(mix(bands[y], raw(metal, x, y), metal == Metal.ALLOY ? 0.8F : 0.38F), 0.97F + 0.06F * hash(x, y, 6));
     }
 
     /** Sheet metal with ribs pressed in it. */

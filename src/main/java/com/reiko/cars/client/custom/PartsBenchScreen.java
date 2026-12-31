@@ -650,7 +650,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
                     Component.translatable(frame.rearEngine ? "item.reikocars.frame.engine_back" : "item.reikocars.frame.engine_front"));
         }
         if (stack.getItem() instanceof CustomTrailerItem trailer) {
-            TrailerFrame frame = TrailerFrame.of(trailer.trailerType());
+            TrailerFrame frame = TrailerFrame.of(trailer.trailerType(), com.reiko.cars.custom.CustomCarItem.build(stack));
             if (trailer.trailerType().isImplement()) {
                 return List.of(Component.translatable("custom_trailer.reikocars.frame." + trailer.trailerType().id()),
                         Component.translatable(trailer.trailerType().isCarried() ? "custom_trailer.reikocars.frame.arms" : "custom_trailer.reikocars.frame.drawbar"));

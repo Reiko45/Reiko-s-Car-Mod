@@ -127,7 +127,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     // ---- what's on it ----
 
     public TrailerFrame frame() {
-        return TrailerFrame.of(trailerType());
+        return TrailerFrame.of(trailerType(), build());
     }
 
     @Override

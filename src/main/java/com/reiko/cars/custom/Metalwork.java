@@ -5,6 +5,8 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.chassis.FrameDesign;
+import com.reiko.cars.chassis.TrailerDesign;
+import com.reiko.cars.chassis.TrailerTest;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.Locale;
@@ -71,10 +73,15 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
     /**
      * A car's shape: how many pixels its roof's been lowered (its own, and that of the half behind the cut), how much longer it's
      * been made, which half it is, and what sort of frame the back half came off, or null if it's always been one car. If its frame's to
-     * somebody's own design, that's {@code design}, and {@code rearDesign} is the one its back half came off, if that had one.
+     * somebody's own design, that's {@code design}, and {@code rearDesign} is the one its back half came off, if that had one. A trailer has
+     * none of that, but it can be to somebody's own design too: {@code trailer}.
      */
-    public record Form(int chop, int rearChop, int stretch, Half half, @Nullable CarType rear, @Nullable FrameDesign design, @Nullable FrameDesign rearDesign) {
+    public record Form(int chop, int rearChop, int stretch, Half half, @Nullable CarType rear, @Nullable FrameDesign design, @Nullable FrameDesign rearDesign, @Nullable TrailerDesign trailer) {
         public static final Form PLAIN = new Form(0, 0, 0, Half.WHOLE, null);
+
+        public Form(int chop, int rearChop, int stretch, Half half, @Nullable CarType rear, @Nullable FrameDesign design, @Nullable FrameDesign rearDesign) {
+            this(chop, rearChop, stretch, half, rear, design, rearDesign, null);
+        }
 
         public Form(int chop, int rearChop, int stretch, Half half, @Nullable CarType rear) {
             this(chop, rearChop, stretch, half, rear, null, null);
@@ -83,6 +90,11 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
         /** A whole car on a frame to {@code design}, or on an ordinary one if that's null. */
         public static Form of(@Nullable FrameDesign design) {
             return design == null ? PLAIN : new Form(0, 0, 0, Half.WHOLE, null, design, null);
+        }
+
+        /** The same for a trailer. */
+        public static Form of(@Nullable TrailerDesign trailer) {
+            return trailer == null ? PLAIN : new Form(0, 0, 0, Half.WHOLE, null, null, null, trailer);
         }
 
         /** Whether a grinder's never been at it: it's as its frame was made. */
@@ -105,11 +117,11 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
         }
 
         public Form chopped(int by) {
-            return new Form(by, by, stretch, half, rear, design, rearDesign);
+            return new Form(by, by, stretch, half, rear, design, rearDesign, trailer);
         }
 
         public Form stretched(int by) {
-            return new Form(chop, rearChop, by, half, rear, design, rearDesign);
+            return new Form(chop, rearChop, by, half, rear, design, rearDesign, trailer);
         }
 
         /** How far the front of its roof is down, or on the back half of a car, the back of it. */
@@ -133,6 +145,11 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
         return new Metalwork(Form.of(design), 0L, 0L, joints.toString());
     }
 
+    /** The same for a trailer's frame. */
+    public static Metalwork of(TrailerDesign design, boolean done) {
+        return new Metalwork(Form.of(design), 0L, 0L, String.valueOf((char) ('a' + (done ? PERFECT : CUT))).repeat(TrailerTest.of(design).welds.size()));
+    }
+
     private static final Codec<CarType> FRAME = Codec.STRING.comapFlatMap(id -> Arrays.stream(CarType.values()).filter(type -> type.isCustom() && !type.isLittle() && type.id().equals(id))
             .findFirst().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "No frame called " + id)), CarType::id);
 
@@ -146,9 +163,10 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
             Codec.LONG.optionalFieldOf("middle", 0L).forGetter(Metalwork::middle),
             FrameDesign.CODEC.optionalFieldOf("design").forGetter(work -> Optional.ofNullable(work.form.design)),
             FrameDesign.CODEC.optionalFieldOf("rear_design").forGetter(work -> Optional.ofNullable(work.form.rearDesign)),
-            Codec.STRING.optionalFieldOf("joints", "").forGetter(Metalwork::joints)
-    ).apply(instance, (chop, rearChop, stretch, half, rear, roof, middle, design, rearDesign, joints) ->
-            new Metalwork(new Form(chop, rearChop, stretch, half, rear.orElse(null), design.orElse(null), rearDesign.orElse(null)), roof, middle, joints)));
+            Codec.STRING.optionalFieldOf("joints", "").forGetter(Metalwork::joints),
+            TrailerDesign.CODEC.optionalFieldOf("trailer").forGetter(work -> Optional.ofNullable(work.form.trailer))
+    ).apply(instance, (chop, rearChop, stretch, half, rear, roof, middle, design, rearDesign, joints, trailer) ->
+            new Metalwork(new Form(chop, rearChop, stretch, half, rear.orElse(null), design.orElse(null), rearDesign.orElse(null), trailer.orElse(null)), roof, middle, joints)));
 
     public static final StreamCodec<ByteBuf, Metalwork> STREAM_CODEC = StreamCodec.of((buffer, work) -> {
         ByteBufCodecs.BOOL.encode(buffer, work.isNone());
@@ -157,12 +175,15 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
             buffer.writeByte(form.chop).writeByte(form.rearChop).writeByte(form.stretch).writeByte(form.half.ordinal());
             buffer.writeByte(form.rear == null ? -1 : form.rear.ordinal());
             buffer.writeLong(work.roof).writeLong(work.middle);
-            buffer.writeByte((form.design == null ? 0 : 1) | (form.rearDesign == null ? 0 : 2));
+            buffer.writeByte((form.design == null ? 0 : 1) | (form.rearDesign == null ? 0 : 2) | (form.trailer == null ? 0 : 4));
             if (form.design != null) {
                 FrameDesign.STREAM_CODEC.encode(buffer, form.design);
             }
             if (form.rearDesign != null) {
                 FrameDesign.STREAM_CODEC.encode(buffer, form.rearDesign);
+            }
+            if (form.trailer != null) {
+                TrailerDesign.STREAM_CODEC.encode(buffer, form.trailer);
             }
             ByteBufCodecs.STRING_UTF8.encode(buffer, work.joints);
         }
@@ -180,7 +201,8 @@ public record Metalwork(Form form, long roof, long middle, String joints) {
         int designs = buffer.readByte();
         FrameDesign design = (designs & 1) == 0 ? null : FrameDesign.STREAM_CODEC.decode(buffer);
         FrameDesign rearDesign = (designs & 2) == 0 ? null : FrameDesign.STREAM_CODEC.decode(buffer);
-        return new Metalwork(new Form(chop, rearChop, stretch, half, rear < 0 || rear >= CarType.values().length ? null : CarType.values()[rear], design, rearDesign), roof, middle,
+        TrailerDesign trailer = (designs & 4) == 0 ? null : TrailerDesign.STREAM_CODEC.decode(buffer);
+        return new Metalwork(new Form(chop, rearChop, stretch, half, rear < 0 || rear >= CarType.values().length ? null : CarType.values()[rear], design, rearDesign, trailer), roof, middle,
                 ByteBufCodecs.STRING_UTF8.decode(buffer));
     });
 

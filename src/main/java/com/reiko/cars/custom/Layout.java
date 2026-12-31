@@ -354,6 +354,10 @@ public final class Layout {
         this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = this.reach = 0.0F;
         this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
+        PartMesh own = trailer.own(build.work().joints());
+        if (own != null) {
+            pieces.add(new Piece(null, null, null, own, 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
+        }
         for (Place place : trailer.places("frame")) {
             pieces.add(piece(null, null, trailer.type.isImplement() ? "farm_imp_frame" : "trailer_frame", place, Rides.BODY, 0, 0, 0));
         }
@@ -1190,7 +1194,7 @@ public final class Layout {
                 }
             }
             // Fenders come as long as the row of axles they go over, and a tarp goes over the top of what's under it.
-            Place at = slot == PartSlot.TRAILER_FENDERS ? new Place(place.model() + "_" + trailer.axlesUnder(build), place.x(), place.y(), place.z(), false, false) : place;
+            Place at = slot == PartSlot.TRAILER_FENDERS ? place.as(place.model() + "_" + trailer.axlesUnder(build)) : place;
             float up = slot == PartSlot.TRAILER_TOP && build.has(PartSlot.SIDES) && build.part(PartSlot.SIDES).stat("heap") > 0.0F ? trailer.heap : 0.0F;
             out.add(piece(slot, fitted, part.shape(), at, Rides.BODY, 0, up, 0));
         }

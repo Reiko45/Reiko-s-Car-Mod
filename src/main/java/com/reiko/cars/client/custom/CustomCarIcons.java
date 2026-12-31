@@ -81,11 +81,11 @@ public final class CustomCarIcons {
         }
 
         float height() {
-            return car != null ? car.height : new TrailerStats(TrailerFrame.of(trailer), build).height;
+            return car != null ? car.height : new TrailerStats(TrailerFrame.of(trailer, build), build).height;
         }
 
         float middle() {
-            return car != null ? (frame().nose + frame().tail) / 32.0F : (TrailerFrame.of(trailer).nose + TrailerFrame.of(trailer).tail) / 32.0F;
+            return car != null ? (frame().nose + frame().tail) / 32.0F : (TrailerFrame.of(trailer, build).nose + TrailerFrame.of(trailer, build).tail) / 32.0F;
         }
     }
 

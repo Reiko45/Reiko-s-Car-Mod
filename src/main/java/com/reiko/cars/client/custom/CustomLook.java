@@ -177,7 +177,7 @@ public final class CustomLook {
             List<Integer> key = new ArrayList<>();
             key.add(-2 - type.ordinal());
             add(key, build);
-            look = made(key, () -> Layout.of(TrailerFrame.of(type), build), Rust.CLEAN);
+            look = made(key, () -> Layout.of(TrailerFrame.of(type, build), build), Rust.CLEAN);
             OF.put(build, look);
         }
         look.lastUsed = Util.getMillis();

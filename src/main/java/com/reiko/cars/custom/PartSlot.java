@@ -331,7 +331,9 @@ public enum PartSlot {
     IMPELLER(PartKind.IMPELLER, false),
     THERMOSTAT(PartKind.THERMOSTAT, false),
     COOLANT_HOSES(PartKind.COOLANT_HOSES, false),
-    OIL_COOLER(PartKind.OIL_COOLER, false);
+    OIL_COOLER(PartKind.OIL_COOLER, false),
+    /** On a trailer of somebody's own that has that many. (Its wheels are in the slots a car's fourth axle's are.) */
+    AXLE_4(PartKind.AXLE, true);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
