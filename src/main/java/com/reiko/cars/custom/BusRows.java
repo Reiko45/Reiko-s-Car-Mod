@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A bus's body with a few more rows of seats in it than it came with, or a few less: one window's worth of its sides, its roof and all the rest
- * is there that many more times, just ahead of its last window, or that many are gone from there. So however long a bus is, its windows are as
+ * is there that many more times, just ahead of its last one, or that many are gone from there. So however long a bus is, its windows are as
  * wide as they were.
  */
 final class BusRows {
@@ -27,12 +27,13 @@ final class BusRows {
 
     /** How many more rows. */
     final int rows;
-    /** The one window that's there again, back from the cowl; where they're let in, or end if they're taken out, and where they start then; and how long that one is. */
+    /** The one window that's there again, back from the cowl; where they're let in, or where what's taken out ends and starts; and how long that one is. */
     final float from;
-    final float to;
     final float at;
     final float gone;
     final float pitch;
+    /** The end of the last window: a bed's behind it. */
+    private final float back;
     /** How much longer it is for it. */
     final float more;
     private final float cowl;
@@ -43,11 +44,11 @@ final class BusRows {
         // (The last is at the very back; the one before is where the last window that's as wide as the others ends.)
         this.cowl = json.get("cowl").getAsFloat();
         this.rows = rows;
-        this.at = posts[posts.length - 2] - cowl;
+        this.back = posts[posts.length - 2] - cowl;
+        this.at = posts[posts.length - 3] - cowl;
         this.from = posts[posts.length - 4] - cowl;
-        this.to = posts[posts.length - 3] - cowl;
-        this.pitch = to - from;
-        this.gone = rows >= 0 ? at : posts[posts.length - 2 + rows] - cowl;
+        this.pitch = at - from;
+        this.gone = rows >= 0 ? at : posts[posts.length - 3 + rows] - cowl;
         this.more = rows >= 0 ? rows * pitch : gone - at;
     }
 
@@ -80,7 +81,7 @@ final class BusRows {
                 JsonArray place = each.getAsJsonArray();
                 float z = place.get(3).getAsFloat() - by.cowl;
                 // (All that's in there with a kitchen stays with it, but for the bed, which is behind the window that's let in.)
-                place.set(3, new com.google.gson.JsonPrimitive(by.shifted(z) + by.cowl));
+                place.set(3, new com.google.gson.JsonPrimitive((LIVING.contains(name) && z < by.back ? z : by.shifted(z)) + by.cowl));
             }
         }
         by.passengers(json, out);
@@ -96,7 +97,7 @@ final class BusRows {
                     posts.add(post + i * pitch);
                 }
             }
-            if (z < gone + 0.01F || z > at + 0.01F || rows >= 0) {
+            if (z < gone - 0.01F || z > at - 0.01F || rows >= 0) {
                 posts.add(shifted(z) + cowl);
             }
         }
@@ -184,14 +185,14 @@ final class BusRows {
 
             @Override
             public float[] point(float x, float y, float z) {
-                return new float[] {x, y, shifted(z + ahead) - ahead};
+                return new float[] {x, y, (stays && z + ahead < back ? z + ahead : shifted(z + ahead)) - ahead};
             }
         };
     }
 
     /** All of it further back, if that's where it was. */
     private PartMesh moved(PartMesh mesh, float ahead) {
-        if (mesh.middle(2) + ahead < at) {
+        if (mesh.middle(2) + ahead < back) {
             return mesh;
         }
         PartMesh.Maker out = new PartMesh.Maker(mesh);
@@ -206,7 +207,7 @@ final class BusRows {
     }
 
     private PartMesh longer(PartMesh mesh) {
-        if (mesh.max[2] < at - 0.2F) {
+        if (mesh.max[2] < gone + 0.2F) {
             return mesh;
         }
         PartMesh.Maker out = new PartMesh.Maker(mesh);
@@ -222,7 +223,7 @@ final class BusRows {
             if (rows > 0) {
                 put(out, piece, face, part(whole, least, most, -1000.0F, at), 0.0F, false);
                 put(out, piece, face, part(whole, least, most, at, 1000.0F), more, false);
-                List<Bodywork.Corner> again = part(whole, least, most, from, to);
+                List<Bodywork.Corner> again = part(whole, least, most, from, at);
                 for (int i = 0; i < rows; i++) {
                     put(out, piece, face, again, at - from + i * pitch, true);
                 }

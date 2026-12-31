@@ -57,4 +57,24 @@ public final class OwnRigGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void zzPieces(GameTestHelper helper) {
+        for (com.reiko.cars.custom.Examples.Wild each : com.reiko.cars.custom.Examples.rigs()) {
+            FrameKind frame = FrameKind.of(each.build().work().form().design());
+            System.out.printf("LOOK %s nose %.1f cowl %.1f bulkhead %.1f tail %.1f axles %.1f %.1f doorway %s posts %s%n", each.id(), frame.nose, frame.cowl, frame.bulkhead, frame.tail, frame.frontAxle, frame.rearAxle, "", java.util.Arrays.stream(frame.posts()).map(each2 -> each2[2]).toList());
+            for (com.reiko.cars.custom.PartSlot slot : each.build().slots()) {
+                com.reiko.cars.custom.CustomPart part = each.build().part(slot);
+                if (part == null || !List.of("hood", "door", "roof", "rear", "fender", "windshield", "skirts").stream().anyMatch(part.id()::contains)) {
+                    continue;
+                }
+                for (com.reiko.cars.custom.Layout.Piece piece : com.reiko.cars.custom.Layout.of(frame, each.build()).pieces(slot, part)) {
+                    float a = piece.raw(0.0F, 0.0F, piece.mesh.min[2])[2];
+                    float b = piece.raw(0.0F, 0.0F, piece.mesh.max[2])[2];
+                    System.out.printf("LOOK    %s %s z %.1f to %.1f, y %.1f to %.1f, x %.1f to %.1f%n", slot.id(), part.id(), a, b, piece.raw(0.0F, piece.mesh.min[1], 0.0F)[1], piece.raw(0.0F, piece.mesh.max[1], 0.0F)[1], piece.raw(piece.mesh.min[0], 0.0F, 0.0F)[0], piece.raw(piece.mesh.max[0], 0.0F, 0.0F)[0]);
+                }
+            }
+        }
+        helper.succeed();
+    }
 }
