@@ -138,6 +138,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final EntityDataAccessor<Long> DATA_RENTAL_UNTIL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<String> DATA_PLATE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> DATA_UNLICENSED = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Its valet keys, as clients know them: see {@link com.reiko.cars.key.Valets}. */
+    private static final EntityDataAccessor<net.minecraft.nbt.CompoundTag> DATA_VALETS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> DATA_UPGRADES = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIVERY = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<com.reiko.cars.badge.Badges> DATA_BADGES = SynchedEntityData.defineId(CarEntity.class,
@@ -167,6 +169,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     private static final byte FLASH_EVENT = 101;
     /** It's hit something, with a dashcam running: whoever's in it has that to save. */
     private static final byte DASHCAM_EVENT = 102;
+    private static final byte LIGHT_UP_EVENT = 103;
+    private static final int LIT_UP = 300;
+    /** How near you have to be to get at what's in its trunk, once its key's opened it, in blocks. */
+    private static final double TRUNK_REACH = 8.0;
     /** Whose seat belts are done up: a bit for each seat. */
     private static final EntityDataAccessor<Integer> DATA_BELTS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CarCondition> DATA_CONDITION = SynchedEntityData.defineId(CarEntity.class, ModDataSerializers.CONDITION);
@@ -331,8 +337,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
     /** How long the truck it's hanging from has been out of sight, in ticks. */
     private int unhooked;
     private int flashTicks;
+    private int litTicks;
     /** A bus's or taxi's fares, on the server. */
     private final CarFares fares = new CarFares(this);
+    private final com.reiko.cars.key.Valets valets = new com.reiko.cars.key.Valets(this);
     /** A city bus's route, bell and villager passengers, on the server. */
     private final com.reiko.cars.bus.BusLine busLine = new com.reiko.cars.bus.BusLine(this);
     /** The light its headlights and beacons cast in the dark, on the server. */
@@ -387,6 +395,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         builder.define(DATA_RENTAL_UNTIL, 0L);
         builder.define(DATA_PLATE, "");
         builder.define(DATA_UNLICENSED, false);
+        builder.define(DATA_VALETS, new CompoundTag());
         builder.define(DATA_UPGRADES, 0);
         builder.define(DATA_LIVERY, 0);
         builder.define(DATA_BADGES, com.reiko.cars.badge.Badges.NONE);
@@ -1988,6 +1997,11 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether {@code player} can open it when it's locked: its owner, an admin, or someone with its key. */
     private boolean opens(Player player) {
+        return opensAll(player) || valets.opens(player);
+    }
+
+    /** The same, but not with nothing more than a valet key. */
+    private boolean opensAll(Player player) {
         return isOwner(player) || player.hasPermissions(2) || CarKeys.holds(player, lockCode()) || rentedBy(player);
     }
 
@@ -2017,7 +2031,56 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     @Override
     public void setLockCode(long code) {
+        if (lockCode() != 0L && lockCode() != code) {
+            valets.clear(); // (they've the same teeth as the rest of its keys, so they don't turn any more)
+        }
         entityData.set(DATA_LOCK_CODE, code);
+    }
+
+    /** The valet keys that are out for it. */
+    public com.reiko.cars.key.Valets valets() {
+        return valets;
+    }
+
+    /** What clients are told about those. */
+    public CompoundTag valetTag() {
+        return entityData.get(DATA_VALETS);
+    }
+
+    public void setValetTag(CompoundTag tag) {
+        entityData.set(DATA_VALETS, tag);
+    }
+
+    /** Whether {@code player} can't go into its trunk or its glovebox, having come by nothing better than a valet key: they're told. */
+    public boolean isShutTo(ServerPlayer player) {
+        if (owner() == null || valets.opensTrunk(player, opensAll(player))) {
+            return false;
+        }
+        player.displayClientMessage(Component.translatable("key.reikocars.valet.no_trunk"), true);
+        playSound(ModSounds.LOCK.get(), 0.5F, 0.6F);
+        return true;
+    }
+
+    /** Whether it'll start for {@code driver}, who may have any key to it, or need none. */
+    private boolean turnsFor(Player driver) {
+        boolean free = startsWithout(driver) && (valets.isEmpty() || canManage(driver)) || CarKeys.holds(driver, lockCode()) || rentedBy(driver);
+        return level().isClientSide ? free || valets.opens(driver) : valets.drive(driver, valets.usedBy(driver, free)) || free;
+    }
+
+    // Whose key it is that's sticking, and till when.
+    @Nullable
+    private UUID turning;
+    private int turnsAt;
+
+    /** Whether {@code driver} has a key in it that's so roughly cut it takes some turning. */
+    private boolean sticks(Player driver) {
+        if (driver.getUUID().equals(turning)) {
+            return tickCount < turnsAt;
+        }
+        turning = driver.getUUID();
+        int sticks = startsWithout(driver) ? 0 : CarKeys.sticks(driver, this);
+        turnsAt = tickCount + sticks;
+        return sticks > 0;
     }
 
     @Override
@@ -2083,6 +2146,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setTheft(STOLEN, stolen);
     }
 
+    /** On the server: {@code key}'s in its ignition now, or none is. */
+    protected void turnedWith(ItemStack key) {
+    }
+
     /** From how far off its key works, in blocks. */
     public double fobRange() {
         return CarKeys.FOB_RANGE;
@@ -2093,8 +2160,14 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         boolean keyed = getControllingPassenger() instanceof Player driver
                 && (isImpounded() ? holdsImpounded(driver)
                         : rental != null && driver.getUUID().equals(rental.renter()) ? rentedBy(driver) // out of time, out of luck
-                        : startsWithout(driver) || CarKeys.holds(driver, lockCode()) || rentedBy(driver));
+                        : turnsFor(driver));
         if (!level().isClientSide) {
+            if (getControllingPassenger() instanceof Player driver) {
+                keyed &= !keyed || entityData.get(DATA_KEYED) || !sticks(driver);
+            } else {
+                turning = null;
+                valets.drive(null, null);
+            }
             if (isHotwired()) {
                 if (getControllingPassenger() instanceof Player driver && driver.getUUID().equals(hotwirer)) {
                     keyed = true;
@@ -2108,6 +2181,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 entityData.set(DATA_UNLICENSED, unlicensed);
             }
             keyed &= !unlicensed;
+            turnedWith(keyed && getControllingPassenger() instanceof Player driver && !isHotwired() ? CarKeys.turning(driver, this) : ItemStack.EMPTY);
         }
         boolean was = entityData.get(DATA_KEYED);
         if (keyed != was) {
@@ -2206,10 +2280,35 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         level().broadcastEntityEvent(this, FLASH_EVENT);
     }
 
+    /** Its lights come on for a bit, so whoever has its key can see where they're going; or go off again. */
+    public void lightUp() {
+        level().broadcastEntityEvent(this, LIGHT_UP_EVENT);
+    }
+
+    /** Whether there's anything at the back for a key to open. */
+    public boolean hasTrunk() {
+        return storageRows() > 0;
+    }
+
+    /** Its trunk, by a button on its key, from {@code away} blocks off; says why not, if it can't be. */
+    @Nullable
+    public Component openTrunk(ServerPlayer player, double away) {
+        if (!hasTrunk()) {
+            return Component.translatable("key.reikocars.no_trunk");
+        }
+        if (away > TRUNK_REACH) {
+            return Component.translatable("key.reikocars.trunk_far");
+        }
+        openBed(player);
+        return null;
+    }
+
     @Override
     public void handleEntityEvent(byte id) {
         if (id == FLASH_EVENT) {
             flashTicks = 12;
+        } else if (id == LIGHT_UP_EVENT) {
+            litTicks = litTicks > 0 ? 0 : LIT_UP;
         } else if (id == DASHCAM_EVENT) {
             com.reiko.cars.dash.DashInbox.crash.accept(this);
         } else {
@@ -2219,7 +2318,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether the lights are on for a key's flash. Client-side. */
     public boolean lightsFlashing() {
-        return flashTicks > 0 && (flashTicks / 3) % 2 == 1;
+        return litTicks > 0 || flashTicks > 0 && (flashTicks / 3) % 2 == 1;
     }
 
     /** Who may break the car to pick it up or repaint it: its owner, an admin, or anyone if nobody owns it. */
@@ -2408,6 +2507,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (garagedAgainst(player)) {
             return refuse(player, Component.translatable("car.reikocars.garaged", ownerName));
         }
+        if (!level().isClientSide && getControllingPassenger() != null && !opensAll(player) && !valets.takesRiders()) {
+            return refuse(player, Component.translatable("key.reikocars.valet.no_riders"));
+        }
         if (!level().isClientSide) {
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
@@ -2445,6 +2547,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Shows them what's kept in it. */
     protected void openBed(ServerPlayer player) {
+        if (isShutTo(player)) {
+            return;
+        }
         Component title = Component.translatable(storageKey());
         int rows = storageRows();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> chest(id, inventory, bed, rows), title));
@@ -2508,7 +2613,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
      */
     @Override
     public boolean toggleLock(ServerPlayer player) {
-        if (owner() == null || !(canManage(player) || CarKeys.holds(player, lockCode()))) {
+        boolean real = canManage(player) || CarKeys.holds(player, lockCode());
+        if (owner() == null || !(real || valets.opens(player))) {
             return false;
         }
         if (alarmOn()) {
@@ -2521,6 +2627,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         setStolen(false);
         setLocked(!isLocked());
+        valets.unlockedBy(player, real);
         TrailerEntity trailer = trailer();
         if (trailer != null && (trailer.canManage(player) || CarKeys.holds(player, trailer.lockCode()))) {
             trailer.setLocked(isLocked()); // the rig locks as one
@@ -2673,7 +2780,8 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (!level().isClientSide && !hadDriver && getControllingPassenger() instanceof Player driver) {
             if (!updateKey(false)) {
                 playSound(ModSounds.LOCK.get(), 0.4F, 0.6F); // no key: nothing happens
-                tellDriver(unlicensed() ? Component.translatable("license.reikocars.cant_drive") : noKeyMessage(driver));
+                tellDriver(unlicensed() ? Component.translatable("license.reikocars.cant_drive") : driver.getUUID().equals(turning) && tickCount < turnsAt ? Component.translatable("key.reikocars.sticks")
+                        : noKeyMessage(driver));
             } else if (!canRun()) {
                 playSound(ModSounds.LOCK.get(), 0.4F, 0.8F);
                 tellDriver(cantRunMessage());
@@ -2808,6 +2916,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         float yawBefore = getYRot();
         if (flashTicks > 0) {
             flashTicks--;
+        }
+        if (litTicks > 0) {
+            litTicks--;
         }
         drumSpinO = drumSpin;
         if (type == CarType.CEMENT_MIXER && isEngineRunning()) {
@@ -3076,7 +3187,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
             top = Math.min(top, com.reiko.cars.axles.SteerMode.CRABS * speedScale);
         }
-        double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires * footing.pull();
+        double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires * footing.pull() * valets.power();
         double brakes = braking() * tuned.braking() * wear.braking() * tires * footing.grip();
         if (machine == null && towed() != null) {
             top *= Towing.LOADED_SPEED; // a car on the back: slower, and slower to get going
@@ -3113,7 +3224,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 driver.displayClientMessage(Component.translatable("fire.reikocars.ladder_blocks_driving"), true);
             }
         }
-        if (goesSideways(accel, brakes, top, grip, tires, engine)) {
+        if (goesSideways(accel, brakes, Math.min(top, valets.pace()), grip, tires, engine)) {
             return;
         }
         standing = mode.isOnTheSpot() ? standing + 1 : 0;
@@ -3159,7 +3270,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
                 coastWork += rolling - Math.abs(speed);
             }
         }
-        speed = governed(before, speed);
+        speed = valets.governed(before, governed(before, speed));
         if (onGround()) {
             speed = footing.work(before, speed, grip);
         }
@@ -4277,6 +4388,9 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (lockCode() != 0L) {
             stack.set(ModDataComponents.LOCK.get(), lockCode()); // so the keys still fit when it's put down again
         }
+        if (!valets.all().isEmpty()) {
+            stack.set(ModDataComponents.VALETS.get(), valets.all());
+        }
         if (color() != type.defaultColor) {
             Paint.put(stack, color());
         }
@@ -4414,6 +4528,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (lockCode() != 0L) {
             tag.putLong("LockCode", lockCode());
         }
+        valets.save(tag);
         fares.save(tag);
         busLine.save(tag);
         if (isForSale()) {
@@ -4535,6 +4650,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
         ownerName = tag.getString("OwnerName");
         setLockCode(tag.getLong("LockCode"));
+        valets.load(tag);
         fares.load(tag);
         busLine.load(tag);
         setSalePrice(tag.contains("SalePrice") ? tag.getLong("SalePrice") : -1L);

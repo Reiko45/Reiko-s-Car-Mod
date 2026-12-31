@@ -215,8 +215,32 @@ def lane(p):
     p.line((22, 8), (9, 56), wide=5).line((42, 8), (55, 56), wide=5).box(24, 34, 40, 50, 4).box(26, 28, 38, 38, 3)
 
 
+def door(p):
+    """A car's door, open."""
+    p.poly((14, 30), (30, 9), (47, 9), (47, 55), (14, 55)).poly((22, 29), (33, 15), (41, 15), (41, 29), cut=True).box(33, 36, 42, 40, 1, True).line((53, 14), (53, 50), wide=4)
+
+
+def trunk(p):
+    """The car from its side, its trunk up."""
+    p.poly((5, 40), (16, 36), (24, 25), (39, 25), (46, 36), (57, 37), (59, 49), (5, 49)).dot(18, 50, 7).dot(46, 50, 7).dot(18, 50, 3, True).dot(46, 50, 3, True)
+    p.poly((22, 35), (27, 29), (37, 29), (41, 35), cut=True).line((45, 33), (57, 15), wide=5)
+
+
+def top(p):
+    """The car from its side, its top on its way down."""
+    p.poly((4, 38), (17, 35), (44, 35), (57, 37), (59, 49), (5, 49)).dot(18, 50, 7).dot(46, 50, 7).dot(18, 50, 3, True).dot(46, 50, 3, True).line((18, 35), (26, 23), wide=4)
+    p.arc(40, 34, 20, 215, 320, 4.5).poly((52, 12), (61, 24), (47, 25))
+
+
+def lights(p):
+    """A headlight, and what comes out of it."""
+    p.dot(24, 32, 18).box(24, 10, 44, 54, cut=True).box(23, 14, 28, 50, 2)
+    for i in range(4):
+        p.line((35, 16 + i * 10.5), (57, 13 + i * 12.5), wide=5)
+
+
 ICONS = [lock, unlock, power, bell, find, map_, phone, music, camera, shield, play, pause, next_, previous, shuffle, plus, minus, compass, pin, star, hang_up, trash, back,
-         car, arrow, record, talk, add_call, sound, disc, flag, wheel, park, call_car, lane]
+         car, arrow, record, talk, add_call, sound, disc, flag, wheel, park, call_car, lane, door, trunk, top, lights]
 
 TONES = {"k": (30, 32, 37), "K": (54, 57, 64), "d": (88, 93, 102), "a": (134, 140, 150), "h": (184, 190, 198), "w": (232, 236, 240),
          "b": (92, 58, 36), "B": (128, 84, 52), "n": (62, 38, 24), "y": (226, 178, 70)}

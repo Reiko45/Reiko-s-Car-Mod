@@ -289,10 +289,35 @@ the engine won't turn over and the dashboard says **NO KEY**.
 - **Lost a key?** Changing the locks makes every other key stop fitting: the owner **sneak + right-clicks** the car
   twice with one of its keys, and only that key fits from then on. (Lost every key? Cut a new one from a blank first.)
 - Picking a car up keeps its locks, so its keys still fit when you put it down again.
+- A key can also be [a lot more than that](#keys-and-fobs-of-your-own): cut by hand, with a fob you design yourself, or a valet key for a friend.
 - **Trailers** take keys too, cut the same way: a key lets someone open, hitch and lock a locked trailer.
 
 A server can set `driving.requireKeys` to `false`, so cars start without keys and keys only share locked cars.
 Cars from before 1.12.0 have no keys yet: cut one before driving.
+
+### Keys and fobs of your own
+
+At a **Key Bench** (two Blank Keys, flint, iron, redstone, planks and a crafting table) you cut a key by hand, for any of your cars, trucks, motorcycles or
+trailers within 64 blocks, and design the fob that goes with it. The key turns round on the screen in 3D as you work.
+
+- **Car:** which car it's for, and its teeth. Cut a spare like the keys it has, or drag the seven notches to a **pattern of your own**. That changes the locks,
+  so the car's old keys stop working.
+- **Fob:** start from one of 12 finished keys or 14 shapes, then pull the edge around. Put on up to eight **buttons**, emblems, your own **badge**, letters and
+  gemstones, and drag them where you want them. There are 12 kinds of buttons: lock, panic, find, start, the ones that send for the car, and four that only handmade
+  keys have, for the **doors**, the **trunk**, the **top** and the **lights**. What you leave off, it can't do.
+- **Look:** paint, vinyl, leather, suede, wood, carbon and more, a rim, metals for the blade and the ring, and a **keychain**, from fuzzy dice to an eight ball.
+- The blade can be fixed, fold out like a switchblade, hide inside the fob, or hang on a ring next to it. An old-fashioned key has no fob at all.
+- **Cutting it:** hold the mouse button to press the wheel into each notch, and let go at the yellow line. Then brush off the burrs. The better it's cut, the
+  **farther off it works**; a rough one sticks for a moment when you start the car, and one that's too far out won't turn at all.
+- Sneak and right-click the air with it, and **its own fob** comes up. Click its buttons.
+- You see it in your hand, on the Key Rack, and **in the ignition** of a custom car while you drive, with the keychain swinging. Copy a design's code to share it.
+
+**Valet keys** are for lending a car. On the **Limits** tab, say how fast it goes for them, how much of its power they get, how far they can take it, how long
+they have, whether they can open the trunk or take passengers, and whose name is on it.
+
+- Past the distance the car slows to a crawl until they turn back, and you get a message that says where it is. When the time's up, it stops starting.
+- From your own key's fob, **Valet Keys** lists the ones you've given out (up to eight for a car) and who's driving. Change the limits, give them more time, or cancel one, from
+  anywhere. A valet key can't cut keys, change the locks or start the car from outside.
 
 ## Turn signals, hazards and alarms
 
@@ -3836,7 +3861,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 293 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 298 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 

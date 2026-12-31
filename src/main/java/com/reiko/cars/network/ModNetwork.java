@@ -69,6 +69,16 @@ public final class ModNetwork {
                 menu.act(player, payload);
             }
         });
+        registrar.playToServer(KeyMakingPayload.TYPE, KeyMakingPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.key.KeyMenu menu) {
+                menu.act(player, payload);
+            }
+        });
+        registrar.playToServer(ValetPayload.TYPE, ValetPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+                com.reiko.cars.key.ValetDesk.receive(player, payload);
+            }
+        });
         registrar.playToServer(DashTouchPayload.TYPE, DashTouchPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
                 car.ownDash().touch(player, payload.index());
@@ -145,6 +155,8 @@ public final class ModNetwork {
         registrar.playToClient(PhoneTextPayload.TYPE, PhoneTextPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.text.accept(payload));
         registrar.playToClient(ContactsPayload.TYPE, ContactsPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.contacts.accept(payload));
         registrar.playToClient(PlacePayload.TYPE, PlacePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.dash.DashInbox.place.accept(payload));
+        registrar.playToClient(KeyCarsPayload.TYPE, KeyCarsPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.key.KeyBenchNews.cars.accept(payload));
+        registrar.playToClient(ValetsPayload.TYPE, ValetsPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.key.KeyBenchNews.valets.accept(payload));
         registrar.playToClient(FobPayload.TYPE, FobPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.fob.accept(payload));
         registrar.playToClient(LockPickPayload.TYPE, LockPickPayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.lock.accept(payload));
         registrar.playToClient(HotwirePayload.TYPE, HotwirePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.wires.accept(payload));

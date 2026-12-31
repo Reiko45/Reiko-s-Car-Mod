@@ -2,6 +2,17 @@ package com.reiko.cars.client.security;
 
 import com.reiko.cars.client.dash.Icon;
 import com.reiko.cars.client.dash.Strokes;
+import com.reiko.cars.client.key.KeyModel;
+import com.reiko.cars.client.key.KeyView;
+import com.reiko.cars.client.key.KeyWords;
+import com.reiko.cars.client.key.ValetScreen;
+import com.reiko.cars.key.FobButton;
+import com.reiko.cars.key.KeyDesign;
+import com.reiko.cars.key.KeyThing;
+import com.reiko.cars.key.KeyWork;
+import com.reiko.cars.key.Keychain;
+import com.reiko.cars.key.Limits;
+import com.reiko.cars.key.Valet;
 import com.reiko.cars.network.FobPayload;
 import com.reiko.cars.network.SecurityPayload;
 import com.reiko.cars.security.CarSecurity;
@@ -17,17 +28,20 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A car's key, held up close: its buttons, and a little screen that says how the car is. What there is under that goes by what's in the car: a
- * switch to hide, an engine to cut off, and what its dashcam saw.
+ * switch to hide, an engine to cut off, and what its dashcam saw. A key somebody's made at a Key Bench looks the way they made it, with its buttons where they put them.
  */
 public final class FobScreen extends Screen {
-    private static final int WIDE = 262;
+    private static final int BESIDE = 170;
     private static final int HIGH = 190;
-    private static final int FOB = 84;
+    /** How wide a key that nobody's made is. */
+    private static final int PLAIN = 84;
     private static final int GREEN = 0xFF9BE8A8;
     private static final int DIM = 0xFF5E9169;
     private static final int RED = 0xFFFF6B5E;
@@ -69,7 +83,15 @@ public final class FobScreen extends Screen {
     private Button cut;
     private Button hide;
     private Button forget;
+    private Button valets;
     private int scroll;
+    /** What it is if it's been made by hand, and how it's held up: how big, how far down its middle is, and how it's turned just now. */
+    @Nullable
+    private KeyWork work;
+    private float point;
+    private float middle;
+    private float yaw;
+    private int pushed = -1;
 
     public FobScreen(FobPayload state) {
         super(Component.translatable("gui.reikocars.fob.title"));
@@ -87,8 +109,23 @@ public final class FobScreen extends Screen {
         return false;
     }
 
+    /** How wide the key is, and all of it. */
+    private int fob() {
+        return work == null ? PLAIN : Math.max(PLAIN, Math.round(2.0F * reach(work.design()) * point) + 10);
+    }
+
+    /** How far to either side of its middle a fob goes, in points. */
+    private static float reach(KeyDesign design) {
+        float[] bounds = design.bounds();
+        return Math.max(KeyDesign.MID_X - bounds[2], bounds[3] - KeyDesign.MID_X);
+    }
+
+    private int wide() {
+        return fob() + 8 + BESIDE;
+    }
+
     private int left() {
-        return (width - WIDE) / 2;
+        return (width - wide()) / 2;
     }
 
     private int top() {
@@ -97,13 +134,24 @@ public final class FobScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = left() + FOB + 8;
+        work = minecraft.player == null ? null : KeyWork.of(minecraft.player.getItemInHand(state.hand() == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+        if (work != null) {
+            // As big as there's room for: from the tip of its blade, which can go a bit over the top of the rest, to whatever hangs on it.
+            KeyDesign design = work.design();
+            float over = KeyModel.top(design);
+            float under = (design.charm == Keychain.NONE || design.join == KeyDesign.Join.RING ? 6.0F : 32.0F) - KeyModel.bottom(design);
+            point = Mth.clamp(Math.min(height - 14.0F, 236.0F) / (over + under), 1.25F, 1.9F);
+            middle = Math.max(8.0F - top() + Math.min(over, 92.0F) * point, HIGH / 2.0F - 6.0F - (under - over) / 2.0F * point);
+        }
+        int x = left() + fob() + 8;
         int y = top();
-        cut = addRenderableWidget(Button.builder(Component.empty(), button -> send(SecurityPayload.CUT, state.is(FobPayload.CUT) ? 0 : 1)).bounds(x, y + 86, WIDE - FOB - 8, 16)
+        cut = addRenderableWidget(Button.builder(Component.empty(), button -> send(SecurityPayload.CUT, state.is(FobPayload.CUT) ? 0 : 1)).bounds(x, y + 86, BESIDE, 16)
                 .tooltip(Tooltip.create(Component.translatable("gui.reikocars.fob.cut.about"))).build());
-        hide = addRenderableWidget(Button.builder(Component.empty(), button -> send(SecurityPayload.HIDE, (state.hidden() + 1) % CarSecurity.PLACES)).bounds(x, y + 86, WIDE - FOB - 8, 16)
+        hide = addRenderableWidget(Button.builder(Component.empty(), button -> send(SecurityPayload.HIDE, (state.hidden() + 1) % CarSecurity.PLACES)).bounds(x, y + 86, BESIDE, 16)
                 .tooltip(Tooltip.create(Component.translatable("gui.reikocars.fob.hide.about"))).build());
-        forget = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.fob.forget"), button -> send(SecurityPayload.FORGET, 0)).bounds(left() + WIDE - 46, y + HIGH - 14, 46, 14).build());
+        forget = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.fob.forget"), button -> send(SecurityPayload.FORGET, 0)).bounds(left() + wide() - 46, y + HIGH - 14, 46, 14).build());
+        valets = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.key.valets"), button -> minecraft.setScreen(new ValetScreen(this))).bounds(x, y + HIGH - 14, 84, 14)
+                .tooltip(Tooltip.create(Component.translatable("gui.reikocars.key.valets.hint"))).build());
         show();
     }
 
@@ -111,7 +159,8 @@ public final class FobScreen extends Screen {
         if (cut == null) {
             return;
         }
-        cut.visible = state.is(FobPayload.TRACKER);
+        valets.visible = state.is(FobPayload.MANAGES) && state.valet().isEmpty();
+        cut.visible = state.is(FobPayload.TRACKER) && state.valet().isEmpty();
         cut.setMessage(Component.translatable(state.is(FobPayload.CUT) ? "gui.reikocars.fob.uncut" : "gui.reikocars.fob.cut"));
         hide.visible = state.is(FobPayload.SWITCH);
         hide.setMessage(Component.translatable("gui.reikocars.fob.hide", place(state.hidden())));
@@ -135,6 +184,7 @@ public final class FobScreen extends Screen {
         }
         if (downFor > 0 && --downFor == 0) {
             down = null;
+            pushed = -1;
         }
         if (minecraft.player == null || !minecraft.player.isAlive()) {
             onClose();
@@ -166,8 +216,83 @@ public final class FobScreen extends Screen {
         return has(Press.COME) || has(Press.AHEAD) || has(Press.PARK);
     }
 
+    /** Which of the buttons somebody's put on it themselves is there, or -1. */
+    private int made(double mouseX, double mouseY) {
+        if (work == null) {
+            return -1;
+        }
+        float x = (float) (mouseX - left() - fob() / 2.0F) / point + KeyDesign.MID_X;
+        float y = (float) (mouseY - top() - middle) / point + KeyDesign.MID_Y;
+        List<KeyThing> things = work.design().things;
+        for (int i = things.size() - 1; i >= 0; i--) {
+            if (things.get(i).kind() == KeyThing.Kind.BUTTON && things.get(i).inside(x, y) > -0.8F) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether the car has what {@code button} is for, and this key can have it. */
+    private boolean has(FobButton button) {
+        if (state.valet().isPresent() && (!button.isForValets() || button == FobButton.TRUNK && !state.valet().get().limits().trunk())) {
+            return false;
+        }
+        return switch (button) {
+            case LOCK, PANIC, FIND, LIGHTS -> true;
+            case START -> state.is(FobPayload.STARTER);
+            case COME -> state.is(FobPayload.COMES);
+            case AHEAD, BACK -> state.is(FobPayload.ROLLS);
+            case PARK -> state.is(FobPayload.PARKS);
+            case DOOR -> state.is(FobPayload.HAS_DOOR);
+            case TRUNK -> state.is(FobPayload.HAS_TRUNK);
+            case TOP -> state.is(FobPayload.HAS_TOP);
+        };
+    }
+
+    private boolean works(FobButton button) {
+        return has(button) && switch (button) {
+            case LOCK, PANIC, DOOR, TRUNK, TOP, LIGHTS -> state.is(FobPayload.IN_REACH);
+            case START -> state.is(FobPayload.CAN_START);
+            case FIND -> state.is(FobPayload.FOUND);
+            case COME, AHEAD, BACK, PARK -> state.is(FobPayload.CAN_SEND);
+        };
+    }
+
+    /** What {@code button} would do now. */
+    private Component does(FobButton button) {
+        if (state.is(FobPayload.FOUND) && !has(button)) {
+            return Component.translatable(state.valet().isPresent() ? "key.reikocars.valet.wont" : "gui.reikocars.fob.has_none", button.displayName());
+        }
+        return Component.translatable("gui.reikocars.fob." + switch (button) {
+            case LOCK -> state.is(FobPayload.LOCKED) ? "unlock" : "lock";
+            case PANIC -> state.is(FobPayload.ALARM) ? "quiet" : "panic";
+            case START -> state.is(FobPayload.ALONE) ? "stop" : "start";
+            case COME, AHEAD, BACK, PARK -> state.is(FobPayload.SENT) ? "stay" : button.name().toLowerCase(java.util.Locale.ROOT);
+            default -> button.name().toLowerCase(java.util.Locale.ROOT);
+        });
+    }
+
+    /** For pictures: pushes the button that does {@code job}, if there is one. */
+    public void push(FobButton job) {
+        for (int i = 0; work != null && i < work.design().things.size(); i++) {
+            KeyThing thing = work.design().things.get(i);
+            if (thing.kind() == KeyThing.Kind.BUTTON && thing.job() == job) {
+                push(i);
+                return;
+            }
+        }
+    }
+
+    private void push(int thing) {
+        FobButton job = work.design().things.get(thing).job();
+        pushed = thing;
+        downFor = 4;
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(com.reiko.cars.registry.ModSounds.SCREEN_TAP.get(), works(job) ? 1.0F : 0.7F, 1.0F));
+        send(job.action, 0);
+    }
+
     private Press over(double mouseX, double mouseY) {
-        for (Press press : Press.values()) {
+        for (Press press : work != null ? new Press[0] : Press.values()) {
             if (has(press) && Mth.square(mouseX - left() - press.x) + Mth.square(mouseY - top() - press.y) < Mth.square(press.radius())) {
                 return press;
             }
@@ -177,6 +302,11 @@ public final class FobScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int made = button == 0 ? made(mouseX, mouseY) : -1;
+        if (made >= 0) {
+            push(made);
+            return true;
+        }
         Press press = button == 0 ? over(mouseX, mouseY) : null;
         if (press != null) {
             down = press;
@@ -197,9 +327,21 @@ public final class FobScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        fob(graphics, mouseX, mouseY);
+        if (work != null) {
+            own(graphics, mouseX, mouseY, partialTick);
+        } else {
+            fob(graphics, mouseX, mouseY);
+        }
         glass(graphics);
-        seen(graphics);
+        if (state.valet().isPresent()) {
+            held(graphics, state.valet().get());
+        } else {
+            seen(graphics);
+        }
+        int made = made(mouseX, mouseY);
+        if (made >= 0) {
+            graphics.renderTooltip(font, does(work.design().things.get(made).job()), mouseX, mouseY);
+        }
         Press over = over(mouseX, mouseY);
         if (over != null) {
             String key = "gui.reikocars.fob." + switch (over) {
@@ -210,6 +352,58 @@ public final class FobScreen extends Screen {
                 case COME, AHEAD, BACK, PARK -> state.is(FobPayload.SENT) ? "stay" : over.name().toLowerCase(java.util.Locale.ROOT);
             };
             graphics.renderTooltip(font, Component.translatable(key), mouseX, mouseY);
+        }
+    }
+
+    /** One that's been made by hand, the way it was made. It sways a bit, but not under somebody's thumb. */
+    private void own(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        float cx = left() + fob() / 2.0F;
+        float cy = top() + middle;
+        boolean near = Math.abs(mouseX - cx) < reach(work.design()) * point + 6.0F && Math.abs(mouseY - cy) < 46.0F * point;
+        yaw = Mth.lerp(0.12F, yaw, near ? 0.0F : 20.0F * Mth.sin((ticks + partialTick) * 0.06F));
+        KeyView.draw(graphics, work.design(), new KeyView.Dress(work.blade(), work.badge().orElse(null), state.color()), cx, cy, point, yaw, 0.0F, 0.0F, KeyModel.Hang.DOWN,
+                new KeyModel.Press(pushed, pushed >= 0 ? 1.0F : 0.0F));
+        int over = made(mouseX, mouseY);
+        if (over < 0 && pushed < 0) {
+            return;
+        }
+        // Lit all round where the thumb is: green if anything will come of it.
+        KeyThing thing = work.design().things.get(pushed >= 0 ? pushed : over);
+        int color = works(thing.job()) ? pushed >= 0 ? 0xFFB6FFC4 : 0xD0FFFFFF : 0xD0FF8A7A;
+        float bx = cx + (thing.midX() - KeyDesign.MID_X) * point;
+        float by = cy + (thing.midY() - KeyDesign.MID_Y) * point;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, KeyView.OVER);
+        if (thing.isRound()) {
+            Strokes.ring(graphics, bx, by, thing.w() / 2.0F * point + 1.5F, 1.4F, color);
+        } else {
+            float w = thing.w() / 2.0F * point + 1.5F;
+            float h = thing.h() / 2.0F * point + 1.5F;
+            Strokes.line(graphics, bx - w, by - h, bx + w, by - h, 1.4F, color);
+            Strokes.line(graphics, bx - w, by + h, bx + w, by + h, 1.4F, color);
+            Strokes.line(graphics, bx - w, by - h, bx - w, by + h, 1.4F, color);
+            Strokes.line(graphics, bx + w, by - h, bx + w, by + h, 1.4F, color);
+        }
+        graphics.pose().popPose();
+    }
+
+    /** What whoever has a valet key is held to. */
+    private void held(GuiGraphics graphics, Valet valet) {
+        int x = left() + fob() + 8;
+        int y = top() + 88;
+        Strokes.box(graphics, x, y, BESIDE, HIGH - 88, 4, 0xC0101418);
+        graphics.drawString(font, font.plainSubstrByWidth(valet.title().getString(), BESIDE - 12), x + 6, y + 6, 0xFFFFD27A, false);
+        Limits limits = valet.limits();
+        long left = valet.left(minecraft.level.getGameTime());
+        Component time = left == Long.MAX_VALUE ? KeyWords.time(limits) : left <= 0L ? Component.translatable("gui.reikocars.key.time_up")
+                : Component.translatable("gui.reikocars.key.time_left", com.reiko.cars.rental.RentalService.timeLeft(left));
+        Component[][] lines = {{Component.translatable("gui.reikocars.key.row.pace"), KeyWords.pace(limits)}, {Component.translatable("gui.reikocars.key.row.far"), KeyWords.far(limits)},
+                {Component.translatable("gui.reikocars.key.row.time"), time}, {Component.translatable("gui.reikocars.key.row.power"), KeyWords.power(limits)},
+                {Component.translatable("gui.reikocars.key.row.trunk"), KeyWords.whether(limits.trunk())}, {Component.translatable("gui.reikocars.key.row.riders"), KeyWords.whether(limits.riders())}};
+        for (int i = 0; i < lines.length; i++) {
+            int row = y + 21 + i * 12;
+            graphics.drawString(font, lines[i][0], x + 6, row, 0xFF98A1AD, false);
+            graphics.drawString(font, lines[i][1], x + BESIDE - 6 - font.width(lines[i][1]), row, i == 2 && left < 2400L ? RED : 0xFFE4E8EE, false);
         }
     }
 
@@ -226,11 +420,11 @@ public final class FobScreen extends Screen {
         }
         graphics.fill((int) x + 40, (int) y + 1, (int) x + 42, (int) y + 30, 0xFF9AA0A8);
         // The body.
-        Strokes.box(graphics, x, y + 26, FOB, HIGH - 34, 22, 0xFF0F1216);
-        Strokes.box(graphics, x + 2, y + 28, FOB - 4, HIGH - 38, 20, 0xFF2A2F36);
-        Strokes.box(graphics, x + 5, y + 31, FOB - 10, 48, 17, 0xFF343A43);
-        Strokes.box(graphics, x + 2, y + 116, FOB - 4, 5, 0, 0xFF000000 | state.color());
-        Strokes.box(graphics, x + 2, y + 116, FOB - 4, 1, 0, 0x50FFFFFF);
+        Strokes.box(graphics, x, y + 26, PLAIN, HIGH - 34, 22, 0xFF0F1216);
+        Strokes.box(graphics, x + 2, y + 28, PLAIN - 4, HIGH - 38, 20, 0xFF2A2F36);
+        Strokes.box(graphics, x + 5, y + 31, PLAIN - 10, 48, 17, 0xFF343A43);
+        Strokes.box(graphics, x + 2, y + 116, PLAIN - 4, 5, 0, 0xFF000000 | state.color());
+        Strokes.box(graphics, x + 2, y + 116, PLAIN - 4, 1, 0, 0x50FFFFFF);
         boolean sends = sends();
         for (Press press : Press.values()) {
             boolean there = has(press);
@@ -253,11 +447,11 @@ public final class FobScreen extends Screen {
             }
         }
         // A lamp that blinks when anything's sent.
-        Strokes.circle(graphics, x + FOB / 2.0F, y + (sends ? 148 : 130), 2.4F, down != null && works(down) ? 0xFFFF5A48 : 0xFF5A1E18);
+        Strokes.circle(graphics, x + PLAIN / 2.0F, y + (sends ? 148 : 130), 2.4F, down != null && works(down) ? 0xFFFF5A48 : 0xFF5A1E18);
         Component make = Component.literal("REIKO");
-        graphics.drawString(font, make, (int) x + (FOB - font.width(make)) / 2, (int) y + (sends ? 156 : 142), 0xFF8B929C, false);
+        graphics.drawString(font, make, (int) x + (PLAIN - font.width(make)) / 2, (int) y + (sends ? 156 : 142), 0xFF8B929C, false);
         // The ring it's on.
-        Strokes.ring(graphics, x + FOB / 2.0F, y + HIGH - 9, 8, 2.2F, 0xFF9AA0A8);
+        Strokes.ring(graphics, x + PLAIN / 2.0F, y + HIGH - 9, 8, 2.2F, 0xFF9AA0A8);
     }
 
     /** One of the small ones; they're lit while it's on its way. */
@@ -282,9 +476,9 @@ public final class FobScreen extends Screen {
 
     /** Its little screen. */
     private void glass(GuiGraphics graphics) {
-        int x = left() + FOB + 8;
+        int x = left() + fob() + 8;
         int y = top();
-        int wide = WIDE - FOB - 8;
+        int wide = BESIDE;
         Strokes.box(graphics, x, y, wide, 82, 5, 0xFF0B0E11);
         Strokes.box(graphics, x + 2, y + 2, wide - 4, 78, 4, 0xFF13241A);
         String name = font.plainSubstrByWidth(state.name().getString(), wide - 16 - (state.plate().isEmpty() ? 0 : font.width(state.plate()) + 12));
@@ -344,10 +538,10 @@ public final class FobScreen extends Screen {
 
     /** What its dashcam saw while it was parked, the last of it first. */
     private void seen(GuiGraphics graphics) {
-        int x = left() + FOB + 8;
+        int x = left() + fob() + 8;
         int y = top() + (state.is(FobPayload.TRACKER) || state.is(FobPayload.SWITCH) ? 108 : 88);
-        int wide = WIDE - FOB - 8;
-        int bottom = top() + HIGH;
+        int wide = BESIDE;
+        int bottom = top() + HIGH - (valets.visible && !forget.visible ? 2 : 0);
         if (!state.is(FobPayload.CAMERA)) {
             List<FormattedCharSequence> hint = font.split(Component.translatable("gui.reikocars.fob.hint"), wide);
             for (int i = 0; i < hint.size(); i++) {

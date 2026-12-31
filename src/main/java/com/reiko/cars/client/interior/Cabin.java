@@ -93,7 +93,7 @@ public final class Cabin implements Needles.Reading {
         long now = minecraft.level.getGameTime();
         for (CustomCar car : minecraft.level.getEntitiesOfClass(CustomCar.class, minecraft.player.getBoundingBox().inflate(NEAR))) {
             Build build = car.build();
-            if (build.has(PartSlot.DASHBOARD) || build.has(PartSlot.GAUGES) || build.has(PartSlot.SHIFTER) || build.has(PartSlot.CHARM)) {
+            if (build.has(PartSlot.DASHBOARD) || build.has(PartSlot.GAUGES) || build.has(PartSlot.SHIFTER) || build.has(PartSlot.CHARM) || build.has(PartSlot.STEERING_WHEEL)) {
                 ALL.computeIfAbsent(car, it -> new Cabin()).tick(car, now);
             }
         }

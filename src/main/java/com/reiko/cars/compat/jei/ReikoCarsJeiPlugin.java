@@ -146,6 +146,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.BRAKE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.brakes.BrakeDesign.PART)),
                 ModBlocks.DASH_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART)),
                 ModBlocks.HEADER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART)),
+                ModBlocks.KEY_BENCH, ModItems.CAR_KEY,
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,
                 ModItems.customPart(CustomParts.get(LampDesign.HEADLIGHTS)), ModItems.customPart(CustomParts.get(LampDesign.TAILLIGHTS)))) {
             ItemStack stack = new ItemStack(thing);

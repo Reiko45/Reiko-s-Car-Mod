@@ -130,6 +130,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.brakes.BrakeBenchBlock> BRAKE_BENCH = BLOCKS.register("brake_bench",
             () -> new com.reiko.cars.brakes.BrakeBenchBlock(wheelTool(MapColor.COLOR_RED).lightLevel(state -> state.getValue(com.reiko.cars.brakes.BrakeBenchBlock.LIT) ? 11 : 0)));
 
+    /** Where keys are cut, and their fobs drawn up. */
+    public static final DeferredBlock<com.reiko.cars.key.KeyBenchBlock> KEY_BENCH = BLOCKS.register("key_bench",
+            () -> new com.reiko.cars.key.KeyBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.key.KeyBenchBlock.LIT) ? 9 : 0)));
+
     /** Where dashboards are drawn up, cut out and wired. */
     public static final DeferredBlock<com.reiko.cars.dashboard.DashBenchBlock> DASH_BENCH = BLOCKS.register("dash_bench",
             () -> new com.reiko.cars.dashboard.DashBenchBlock(wheelTool(MapColor.COLOR_BROWN).lightLevel(state -> state.getValue(com.reiko.cars.dashboard.DashBenchBlock.LIT) ? 10 : 0)));

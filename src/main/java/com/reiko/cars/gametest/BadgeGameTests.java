@@ -49,7 +49,7 @@ public final class BadgeGameTests {
     }
 
     /** A disc of {@code ink} with a bar across it. */
-    private static Badge badge(String name, char ink) {
+    static Badge badge(String name, char ink) {
         Canvas canvas = new Canvas("");
         for (int y = 0; y < Badge.SIZE; y++) {
             for (int x = 0; x < Badge.SIZE; x++) {

@@ -252,7 +252,7 @@ WORDS = [
     ("first_build.reikocars.weld", "Weld it shut: hold the Welder on each cut, with Welding Rods on you, and let go before it gets too hot."),
     ("first_build.reikocars.weld.joints", "The frame's only tacked together. Weld every joint: hold the Welder on it, with Welding Rods on you, and let go before it gets too hot."),
     ("first_build.reikocars.mend", "It won't go like this:"),
-    ("first_build.reikocars.key", "Cut a key: craft a Blank Key, then hold %2$s and press %1$s on the car with it."),
+    ("first_build.reikocars.key", "Cut a key: craft a Blank Key, then hold %2$s and press %1$s on the car with it. (Later on, you can design your own at a Key Bench.)"),
     ("first_build.reikocars.fuel", "Fill it up. It takes %s: from a pump, or pour a bucket of it in."),
     ("first_build.reikocars.fuel.electric", "Charge it up, at a Home Charger or a Charging Station."),
     ("first_build.reikocars.drive", "Get in and take it for a drive! %2$s of %1$s blocks"),

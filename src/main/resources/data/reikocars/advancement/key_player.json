@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:off_the_lot",
+  "display": {
+    "icon": {
+      "id": "reikocars:key_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.key_player.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.key_player.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_key": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_key"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_key"
+    ]
+  ]
+}

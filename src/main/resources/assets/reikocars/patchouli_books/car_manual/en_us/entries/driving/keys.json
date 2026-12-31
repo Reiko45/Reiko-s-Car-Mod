@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A key lets whoever carries it start and drive the car, get in when it's locked, open its trunk and lock or unlock it. Right-click with a key to lock its car from up to 32 blocks away.$(br2)$(l)Lost one?$() Sneak and right-click the car twice with one of its keys: only that key fits from then on. Trailers take keys too.$(br2)Its other buttons, and alarms: $(l:custom/security)Alarms and Locks$(/l)."
+      "text": "A key lets whoever carries it start and drive the car, get in when it's locked, open its trunk and lock or unlock it. Right-click with a key to lock its car from up to 32 blocks away.$(br2)$(l)Lost one?$() Sneak and right-click the car twice with one of its keys: only that key fits from then on. Trailers take keys too.$(br2)Its other buttons, and alarms: $(l:custom/security)Alarms and Locks$(/l).$(br2)Design one: $(l:driving/own_keys)Your Own Keys$(/l)."
     }
   ]
 }

@@ -1,0 +1,52 @@
+{
+  "name": "Your Own Keys",
+  "icon": "reikocars:key_bench",
+  "category": "reikocars:driving",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Key Bench$() you cut a key by hand, for any car of yours within 64 blocks, and design its fob.$(br)$(li)$(l)Car:$() which one it's for, and its teeth$(li)$(l)Fob:$() its shape, and what's on it$(li)$(l)Look:$() colors, metals and a keychain$(li)$(l)Limits:$() for $(l:driving/valet_keys)a friend's key$(/l)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:key_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_key_fob.png"
+      ],
+      "border": true,
+      "text": "Pull its edge to any shape you like."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Teeth:$() the same as the car's other keys, or drag the seven notches to your own pattern. That $(l)changes the locks$(): old keys stop working.$(br2)$(l)Cutting:$() hold the button to press the wheel in, and let go at the yellow line. Then brush the burrs off."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_key_cut.png"
+      ],
+      "border": true,
+      "text": "What's still red has to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A well-cut key works $(l)from farther away$(). A rough one sticks when you start the car. Your rank in $(l:custom/machine_shop)the Machine Shop$(/l) decides how good yours can get.$(br2)The blade can be fixed, fold out, hide in the fob or hang on a ring beside it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Buttons:$() up to eight, of 12 kinds. $(l)Doors$(), $(l)trunk$(), $(l)top$() and $(l)lights$() are only on handmade keys. What you leave off, it can't do: with no lock button, it only locks from close by.$(br2)Sneak and click $(k:key.use) at the air with it to push them."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_key_ignition.png"
+      ],
+      "border": true,
+      "text": "It swings in the turns."
+    }
+  ]
+}

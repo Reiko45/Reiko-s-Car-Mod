@@ -62,7 +62,7 @@ public final class Fob {
         }
         CarEntity nearest = null;
         double best = Double.MAX_VALUE;
-        for (CarEntity car : player.level().getEntitiesOfClass(CarEntity.class, player.getBoundingBox().inflate(160.0), car -> car.lockCode() == code)) {
+        for (CarEntity car : player.level().getEntitiesOfClass(CarEntity.class, player.getBoundingBox().inflate(160.0), car -> CarKeys.isFor(car, code))) {
             if (car.distanceToSqr(player) < best) {
                 best = car.distanceToSqr(player);
                 nearest = car;
@@ -73,7 +73,7 @@ public final class Fob {
         }
         for (ServerLevel level : player.server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (entity instanceof CarEntity car && car.lockCode() == code) {
+                if (entity instanceof CarEntity car && CarKeys.isFor(car, code)) {
                     return car;
                 }
             }
@@ -91,7 +91,8 @@ public final class Fob {
         }
         CarEntity car = find(player, code);
         if (car != null && payload.action() != SecurityPayload.ASK) {
-            Component no = act(player, car, payload.action(), Math.round(payload.value()));
+            Component no = refuses(player, key, car, payload.action());
+            no = no != null ? no : act(player, car, CarKeys.reach(key, car), payload.action(), Math.round(payload.value()));
             if (no != null) {
                 player.displayClientMessage(no, true);
             }
@@ -99,12 +100,37 @@ public final class Fob {
         tell(player, hand, key, car, false);
     }
 
+    /** Why {@code key} won't do that, whoever's got it: there's no button on it for that, or it's only a valet key. Null if it will. */
+    @Nullable
+    public static Component refuses(ServerPlayer player, ItemStack key, CarEntity car, int action) {
+        com.reiko.cars.key.KeyWork work = com.reiko.cars.key.KeyWork.of(key);
+        com.reiko.cars.key.FobButton button = com.reiko.cars.key.FobButton.of(action);
+        if (button != null && button.isSpecial() && (work == null || !work.design().does(button)) || button != null && work != null && button != com.reiko.cars.key.FobButton.LOCK && !work.design().does(button)) {
+            return Component.translatable("key.reikocars.no_button");
+        }
+        com.reiko.cars.key.Valet valet = car.valets().get(CarKeys.codeOf(key));
+        if (valet == null) {
+            return null;
+        }
+        if (valet.isOver(car.level().getGameTime())) {
+            return Component.translatable("key.reikocars.valet.over", valet.title());
+        }
+        return !valet.limits().lets(player) ? Component.translatable("key.reikocars.valet.only", valet.limits().only())
+                : button == null || !button.isForValets() || button == com.reiko.cars.key.FobButton.TRUNK && !valet.limits().trunk() ? Component.translatable("key.reikocars.valet.wont") : null;
+    }
+
     /** Does what a button does; says why not if it doesn't. */
     @Nullable
     public static Component act(ServerPlayer player, CarEntity car, int action, int value) {
+        return act(player, car, car.fobRange(), action, value);
+    }
+
+    /** The same, for a key that works from {@code reach} blocks off. */
+    @Nullable
+    public static Component act(ServerPlayer player, CarEntity car, double reach, int action, int value) {
         CarSecurity security = car instanceof CustomCar custom ? custom.security() : null;
         double away = car.level() == player.level() ? Math.sqrt(car.distanceToSqr(player)) : Double.MAX_VALUE;
-        boolean inReach = away <= car.fobRange();
+        boolean inReach = away <= reach;
         if (action == SecurityPayload.CUT) {
             if (security != null && security.kind(PartSlot.IMMOBILIZER) == CarSecurity.TRACKER) {
                 security.cut(player, value != 0);
@@ -146,7 +172,7 @@ public final class Fob {
             return car instanceof CustomCar custom ? custom.assists().errand().send(player, errand) : null;
         }
         if (!inReach) {
-            return Component.translatable("key.reikocars.out_of_range", car.kindName(), (int) car.fobRange());
+            return Component.translatable("key.reikocars.out_of_range", car.kindName(), (int) reach);
         }
         if (action == SecurityPayload.LOCK) {
             car.toggleLock(player);
@@ -157,6 +183,13 @@ public final class Fob {
             } else {
                 CarSignals.panic(car);
             }
+        } else if (action == SecurityPayload.LIGHTS) {
+            car.lightUp();
+        } else if (action == SecurityPayload.DOOR || action == SecurityPayload.TOP) {
+            return car instanceof CustomCar custom && custom.openings().byKey(player, action == SecurityPayload.TOP) ? null
+                    : Component.translatable(action == SecurityPayload.TOP ? "key.reikocars.no_top" : "key.reikocars.no_door");
+        } else if (action == SecurityPayload.TRUNK) {
+            return car.openTrunk(player, away);
         }
         return null;
     }
@@ -189,9 +222,9 @@ public final class Fob {
         double away = car == null || car.level() != player.level() ? Double.MAX_VALUE : Math.sqrt(car.distanceToSqr(player));
         CarSecurity security = car instanceof CustomCar custom ? custom.security() : null;
         boolean tracker = security != null && security.kind(PartSlot.IMMOBILIZER) == CarSecurity.TRACKER;
-        boolean inReach = car != null && away <= car.fobRange();
+        boolean inReach = car != null && away <= CarKeys.reach(key, car);
         if (car == null || !inReach && !tracker && away > Math.max(Math.max(FINDS, calls(car)), starts(car))) {
-            return new FobPayload(in, opens, name, "", color, 0, BlockPos.ZERO, "", 0, (int) CarKeys.FOB_RANGE, 0, 0, 0, -1, List.of());
+            return new FobPayload(in, opens, name, "", color, 0, BlockPos.ZERO, "", 0, (int) CarKeys.reach(key, player), 0, 0, 0, -1, List.of(), java.util.Optional.empty());
         }
         int flags = FobPayload.FOUND;
         int starts = starts(car);
@@ -240,9 +273,19 @@ public final class Fob {
         if (car instanceof CustomCar custom && custom.assists().errand().isOn()) {
             flags |= FobPayload.SENT | ((custom.assistFlags() & CarAssists.WAITING) != 0 ? FobPayload.WAITS : 0);
         }
+        com.reiko.cars.key.Valet valet = car.valets().get(CarKeys.codeOf(key));
+        if (car.owner() != null && car.canManage(player)) {
+            flags |= FobPayload.MANAGES;
+        }
+        if (car instanceof CustomCar custom) {
+            flags |= (custom.openings().has(com.reiko.cars.custom.Leaf.Opens.DOOR_FL) ? FobPayload.HAS_DOOR : 0) | (custom.openings().has(com.reiko.cars.custom.Leaf.Opens.TOP) ? FobPayload.HAS_TOP : 0);
+        }
+        if (car.hasTrunk()) {
+            flags |= FobPayload.HAS_TRUNK;
+        }
         int hidden = -1;
         List<Incident> seen = List.of();
-        if (security != null && inReach && car.canManage(player)) {
+        if (security != null && inReach && valet == null && car.canManage(player)) {
             if (security.kind(PartSlot.IMMOBILIZER) == CarSecurity.KILL_SWITCH) {
                 flags |= FobPayload.SWITCH;
                 hidden = security.hidden();
@@ -255,6 +298,6 @@ public final class Fob {
         int minutes = security == null ? 0 : Mth.ceil(security.remoteTicks() / 1200.0F);
         int fuel = Math.round(100.0F * car.fuelFraction());
         return new FobPayload(in, opens, name, car.plate(), color, flags, car.blockPosition(), car.level().dimension().location().toString(),
-                away == Double.MAX_VALUE ? -1 : (int) away, (int) car.fobRange(), starts, minutes, Mth.clamp(fuel, 0, 100), hidden, seen);
+                away == Double.MAX_VALUE ? -1 : (int) away, (int) CarKeys.reach(key, car), starts, minutes, Mth.clamp(fuel, 0, 100), hidden, seen, java.util.Optional.ofNullable(valet));
     }
 }

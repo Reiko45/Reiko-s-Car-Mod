@@ -7,7 +7,7 @@ import static com.reiko.cars.glass.ShapeMaker.shade;
 import com.reiko.cars.wheels.WheelLetters;
 
 /** What everything on a dashboard of somebody's own is painted with, a texel at a time: leather's grain, timber's, the faces of dials. */
-final class DashPaint {
+public final class DashPaint {
     /** What the car's own paint goes over. */
     private static final int PRIMED = 0xF0F0F2;
 
@@ -26,7 +26,7 @@ final class DashPaint {
     }
 
     /** {@code finish} in {@code color} at a place on the board, {@code light} times as light as it is: no color but the car's own shows through what's painted. */
-    static int finish(Finish finish, DashColor color, float x, float y, float light) {
+    public static int finish(Finish finish, DashColor color, float x, float y, float light) {
         int rgb = finish == Finish.PAINTED ? PRIMED : color.rgb;
         int i = (int) Math.floor(x * 2.0F);
         int j = (int) Math.floor(y * 2.0F);

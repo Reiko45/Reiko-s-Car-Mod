@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:key_player",
+  "display": {
+    "icon": {
+      "id": "reikocars:car_key"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_a_scratch.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_a_scratch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "valet_key": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "valet_key"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "valet_key"
+    ]
+  ]
+}

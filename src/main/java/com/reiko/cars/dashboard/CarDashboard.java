@@ -116,6 +116,9 @@ public final class CarDashboard {
                 sound(index, ModSounds.SWITCH_CLICK.get(), 0.3F, shut ? 0.62F : 0.72F);
             }
             case GLOVEBOX -> {
+                if (car.isShutTo(player)) {
+                    return;
+                }
                 player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new ChestMenu(MenuType.GENERIC_9x1, id, inventory, glovebox, 1),
                         Component.translatable("container.reikocars.glovebox")));
                 CarAdvancements.award(player, "glovebox");

@@ -1941,5 +1941,14 @@
       }
     ],
     "subtitle": "subtitles.reikocars.blower_bench.turn"
+  },
+  "key.wheel": {
+    "sounds": [
+      {
+        "name": "reikocars:key_wheel",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.key.wheel"
   }
 }

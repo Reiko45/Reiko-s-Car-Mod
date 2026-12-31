@@ -310,6 +310,8 @@ public final class DevShowcase {
             DevShowcaseCampers.script();
         } else if (MODE.startsWith("ownboard")) {
             DashboardShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("ownkeys")) {
+            KeysShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("dash")) {
             DevShowcaseDash.script();
         } else if (MODE.startsWith("assist")) {

@@ -136,7 +136,7 @@ public record Logbook(double blocks, Totals totals, List<Owner> owners, List<Dri
         TUNED(Topic.WORK), WELDED(Topic.WORK), DYNO(Topic.WORK, Unit.COUNT),
         // What it's been through.
         BROKEN_INTO(Topic.ROAD), STOLEN(Topic.ROAD),
-        CRASH(Topic.ROAD, Unit.SPEED), FLATTENED(Topic.ROAD), BLOWN(Topic.ROAD), BROKE(Topic.ROAD), SNAPPED(Topic.ROAD), RACE(Topic.ROAD), DRIFT(Topic.ROAD, Unit.COUNT), MILES(Topic.ROAD, Unit.DISTANCE),
+        CRASH(Topic.ROAD, Unit.SPEED), FLATTENED(Topic.ROAD), BLOWN(Topic.ROAD), BROKE(Topic.ROAD), SNAPPED(Topic.ROAD), RACE(Topic.ROAD), DRIFT(Topic.ROAD, Unit.COUNT), MILES(Topic.ROAD, Unit.DISTANCE), VALET(Topic.ROAD),
         // What its owner's written in it.
         NOTE(Topic.NOTES);
 
@@ -161,7 +161,7 @@ public record Logbook(double blocks, Totals totals, List<Owner> owners, List<Dri
 
         /** Whether it's the first to go when there's no room left for another line. */
         boolean isSmall() {
-            return this == PARTS || this == STRIPPED || this == PAINT || this == DRIFT || this == CRASH || this == TUNED || this == PLATE || this == RENTED;
+            return this == PARTS || this == STRIPPED || this == PAINT || this == DRIFT || this == CRASH || this == TUNED || this == PLATE || this == RENTED || this == VALET;
         }
     }
 

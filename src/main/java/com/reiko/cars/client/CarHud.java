@@ -193,8 +193,13 @@ public final class CarHud implements LayeredDraw.Layer {
         if (unitX + font.width(unitLabel) < warningX - 2 || warning == null) {
             graphics.drawString(font, unitLabel, unitX, y + 12, 0xB0B0B0, false);
         }
-        if (car.displaySpeed() < -0.01 && !sideways && !car.shiftsByHand() && !car.steerMode().isOnTheSpot()) {
+        boolean reversing = car.displaySpeed() < -0.01 && !sideways && !car.shiftsByHand() && !car.steerMode().isOnTheSpot();
+        if (reversing) {
             graphics.drawString(font, "R", x + WIDTH - 12, y + 6, 0xFFD54F, false);
+        }
+        if (warning == null && car.valets().line(com.reiko.cars.client.key.KeyWords::speed) instanceof Component held) {
+            // What whoever's driving with a valet key is held to.
+            graphics.drawString(font, held, x + WIDTH - (reversing ? 16 : 6) - font.width(held), y + 4, 0xFFFFB74D, false);
         }
         long meter = car.meterCents();
         int statusX = x + WIDTH - 6;

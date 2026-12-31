@@ -11,12 +11,12 @@ public enum Icon {
     CAMERA, SHIELD, PLAY, PAUSE, NEXT, PREVIOUS, SHUFFLE, PLUS,
     MINUS, COMPASS, PIN, STAR, HANG_UP, TRASH, BACK, CAR,
     ARROW, RECORD, TALK, ADD_CALL, SOUND, DISC, FLAG, WHEEL,
-    PARK, CALL_CAR, LANE;
+    PARK, CALL_CAR, LANE, DOOR, TRUNK, TOP, LIGHTS;
 
-    private static final ResourceLocation SHEET = ReikoCars.id("textures/gui/dash_icons.png");
-    private static final int ACROSS = 8;
+    public static final ResourceLocation SHEET = ReikoCars.id("textures/gui/dash_icons.png");
+    public static final int ACROSS = 8;
     private static final int DOWN = 5;
-    private static final int SIZE = 64;
+    public static final int SIZE = 64;
 
     /** {@code size} across, its top left corner there. */
     public void draw(GuiGraphics graphics, float x, float y, float size, int color) {

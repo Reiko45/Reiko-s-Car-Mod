@@ -158,6 +158,7 @@ public class CarItem extends Item {
             car.setCondition(conditionOf(stack));
             car.setColor(colorOf(stack, type));
             car.setLockCode(stack.getOrDefault(ModDataComponents.LOCK.get(), 0L)); // the keys cut for it still fit
+            car.valets().putDown(stack.getOrDefault(ModDataComponents.VALETS.get(), List.of()));
             car.setOwner(player);
             car.setPolicy(stack.get(ModDataComponents.INSURANCE.get())); // cover only counts while it's still the policyholder's
             car.setLocked(CarsConfig.get(CarsConfig.LOCK_NEW_CARS));

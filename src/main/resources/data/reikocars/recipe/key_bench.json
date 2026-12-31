@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "K": {
+      "item": "reikocars:blank_key"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "pattern": [
+    "KFK",
+    "IRI",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:key_bench"
+  }
+}

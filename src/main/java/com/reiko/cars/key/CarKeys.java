@@ -30,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 public final class CarKeys {
     /** How far away a key locks and unlocks its vehicle, in blocks. */
     public static final double FOB_RANGE = 32.0;
+    /** How near you have to be for one with no buttons on it. */
+    public static final double BY_HAND = 5.0;
     /** How long the owner has to confirm changing the locks, in ticks. */
     private static final int REKEY_CONFIRM = 100;
     /** Who asked to change which vehicle's locks, and when. */
@@ -77,6 +79,44 @@ public final class CarKeys {
         ItemStack key = new ItemStack(ModItems.CAR_KEY.get());
         key.set(ModDataComponents.CAR_KEY.get(), new CarKey(vehicle.lockCode(), vehicle.nameKey(), vehicle.color(), vehicle.ownerName()));
         return key;
+    }
+
+    /** The key {@code driver} uses for {@code car}: one that turns easily before one that sticks, and one that's cut by hand before one that isn't. Empty if they have none. */
+    public static ItemStack turning(Player driver, com.reiko.cars.car.CarEntity car) {
+        ItemStack best = ItemStack.EMPTY;
+        int least = Integer.MAX_VALUE;
+        Inventory inventory = driver.getInventory();
+        for (List<ItemStack> list : List.of(inventory.items, inventory.offhand)) {
+            for (ItemStack stack : list) {
+                if (fits(stack, car.lockCode()) || car.valets().has(codeOf(stack))) {
+                    KeyWork work = KeyWork.of(stack);
+                    int trouble = work == null ? 1 : work.sticks() * 2;
+                    if (trouble < least) {
+                        least = trouble;
+                        best = stack;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** How long the key {@code driver} uses for {@code car} takes to turn, in ticks. */
+    public static int sticks(Player driver, com.reiko.cars.car.CarEntity car) {
+        KeyWork work = KeyWork.of(turning(driver, car));
+        return work == null ? 0 : work.sticks();
+    }
+
+    /** From how far off {@code key} works {@code vehicle}, in blocks. */
+    public static double reach(ItemStack key, Entity vehicle) {
+        double reach = vehicle instanceof com.reiko.cars.car.CarEntity car ? car.fobRange() : FOB_RANGE;
+        KeyWork work = KeyWork.of(key);
+        return work == null ? reach : work.reach(reach);
+    }
+
+    /** Whether {@code code}'s in a key to {@code vehicle}: its own lock's, or a valet key's. */
+    public static boolean isFor(Keyed vehicle, long code) {
+        return code != 0L && (vehicle.lockCode() == code || vehicle instanceof com.reiko.cars.car.CarEntity car && car.valets().has(code));
     }
 
     public static long newCode() {
@@ -127,6 +167,10 @@ public final class CarKeys {
             player.displayClientMessage(Component.translatable("key.reikocars.cut", vehicle.kindName()), true);
             return InteractionResult.CONSUME;
         }
+        if (vehicle instanceof com.reiko.cars.car.CarEntity car && car.valets().has(codeOf(held))) {
+            player.displayClientMessage(Component.translatable("key.reikocars.valet.is_one"), true);
+            return InteractionResult.CONSUME;
+        }
         if (!fits(held, vehicle.lockCode())) {
             player.displayClientMessage(Component.translatable("key.reikocars.doesnt_fit", vehicle.kindName()), true);
             return InteractionResult.CONSUME;
@@ -147,7 +191,7 @@ public final class CarKeys {
 
     /** Changes {@code vehicle}'s locks: {@code key} gets the new lock, and every other key stops fitting. */
     public static void rekey(Keyed vehicle, ItemStack key) {
-        long code = newCode();
+        long code = key.has(ModDataComponents.KEY_WORK.get()) ? Teeth.lock(Teeth.of(codeOf(key))) : newCode(); // (one that's been cut by hand keeps its teeth)
         vehicle.setLockCode(code);
         CarKey data = key.get(ModDataComponents.CAR_KEY.get());
         if (data != null) {
@@ -160,10 +204,10 @@ public final class CarKeys {
         long code = codeOf(key);
         Keyed nearest = null;
         double best = Double.MAX_VALUE;
-        for (Entity entity : player.level().getEntities((Entity) null, player.getBoundingBox().inflate(com.reiko.cars.security.CarSecurity.LONG_FOB),
-                entity -> entity instanceof Keyed keyed && code != 0L && keyed.lockCode() == code)) {
+        for (Entity entity : player.level().getEntities((Entity) null, player.getBoundingBox().inflate(com.reiko.cars.security.CarSecurity.LONG_FOB * 1.5),
+                entity -> entity instanceof Keyed keyed && isFor(keyed, code))) {
             double distance = entity.distanceToSqr(player);
-            double reach = entity instanceof com.reiko.cars.car.CarEntity car ? car.fobRange() : FOB_RANGE;
+            double reach = reach(key, entity);
             if (distance <= best && distance <= reach * reach) {
                 best = distance;
                 nearest = (Keyed) entity;
@@ -172,7 +216,8 @@ public final class CarKeys {
         CarKey data = key.get(ModDataComponents.CAR_KEY.get());
         Component name = data == null ? Component.empty() : Component.translatable(data.vehicle());
         if (nearest == null) {
-            player.displayClientMessage(Component.translatable("key.reikocars.out_of_range", name, (int) FOB_RANGE), true);
+            KeyWork work = KeyWork.of(key);
+            player.displayClientMessage(Component.translatable("key.reikocars.out_of_range", name, (int) (work == null ? FOB_RANGE : work.reach(FOB_RANGE))), true);
             return;
         }
         nearest.toggleLock(player);

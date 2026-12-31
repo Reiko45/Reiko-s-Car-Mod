@@ -60,6 +60,14 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<CarKey>> CAR_KEY = COMPONENTS.registerComponentType("car_key",
             builder -> builder.persistent(CarKey.CODEC).networkSynchronized(CarKey.STREAM_CODEC));
 
+    /** What a key somebody's made themselves is like. */
+    public static final Supplier<DataComponentType<com.reiko.cars.key.KeyWork>> KEY_WORK = COMPONENTS.registerComponentType("key_work",
+            builder -> builder.persistent(com.reiko.cars.key.KeyWork.CODEC).networkSynchronized(com.reiko.cars.key.KeyWork.STREAM_CODEC).cacheEncoding());
+
+    /** The valet keys that are out for a picked-up car. */
+    public static final Supplier<DataComponentType<java.util.List<com.reiko.cars.key.Valet>>> VALETS = COMPONENTS.registerComponentType("valets",
+            builder -> builder.persistent(com.reiko.cars.key.Valet.CODEC.listOf()).networkSynchronized(com.reiko.cars.key.Valet.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
     /** A picked-up car's or trailer's lock, so the keys cut for it still fit when it's put down again. */
     public static final Supplier<DataComponentType<Long>> LOCK = COMPONENTS.registerComponentType("lock",
             builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));

@@ -37,6 +37,11 @@ public record SecurityPayload(int action, int index, float value) implements Cus
     public static final int AHEAD = 31;
     public static final int BACK = 32;
     public static final int GO_PARK = 33;
+    /** Only on a key that's been made with a button for it: opens the driver's door, the trunk or the top, or shuts it again; and lights its lights for a bit. */
+    public static final int DOOR = 34;
+    public static final int TRUNK = 35;
+    public static final int TOP = 36;
+    public static final int LIGHTS = 37;
 
     public static final Type<SecurityPayload> TYPE = new Type<>(ReikoCars.id("security"));
     public static final StreamCodec<ByteBuf, SecurityPayload> STREAM_CODEC = StreamCodec.composite(

@@ -113,6 +113,8 @@ public final class ReikoCarsClient {
         modBus.addListener(ReikoCarsClient::registerLayers);
         com.reiko.cars.client.dash.DashClient.listen();
         com.reiko.cars.security.SecurityInbox.fob = com.reiko.cars.client.security.FobScreen::receive;
+        com.reiko.cars.key.KeyBenchNews.cars = com.reiko.cars.client.key.KeyScreen::receive;
+        com.reiko.cars.key.KeyBenchNews.valets = com.reiko.cars.client.key.ValetScreen::receive;
         com.reiko.cars.security.SecurityInbox.lock = com.reiko.cars.client.security.LockPickScreen::receive;
         com.reiko.cars.security.SecurityInbox.wires = com.reiko.cars.client.security.HotwireScreen::receive;
         modBus.addListener(ReikoCarsClient::registerRenderers);
@@ -334,6 +336,7 @@ public final class ReikoCarsClient {
         event.<com.reiko.cars.wheels.WheelMenu, com.reiko.cars.client.wheels.WheelScreen<?>>register(ModMenus.WHEEL_SHOP.get(), com.reiko.cars.client.wheels.WheelScreen::of);
         event.register(ModMenus.BRAKE_BENCH.get(), com.reiko.cars.client.brakes.BrakeScreen::new);
         event.register(ModMenus.DASH_BENCH.get(), com.reiko.cars.client.dashboard.DashScreen::new);
+        event.register(ModMenus.KEY_BENCH.get(), com.reiko.cars.client.key.KeyScreen::new);
         event.register(ModMenus.HEADER_BENCH.get(), com.reiko.cars.client.headers.HeaderScreen::new);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
         event.<com.reiko.cars.composite.CompositeMenu, com.reiko.cars.client.composite.CompositeScreen>register(ModMenus.COMPOSITES.get(), com.reiko.cars.client.composite.CompositeScreen::of);
@@ -441,6 +444,7 @@ public final class ReikoCarsClient {
 
     private static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(com.reiko.cars.client.badge.BadgeItemRenderer.EXTENSIONS, ModItems.BADGE.get());
+        event.registerItem(com.reiko.cars.client.key.KeyItemRenderer.EXTENSIONS, ModItems.CAR_KEY.get());
         event.registerItem(com.reiko.cars.client.wrap.WrapItemRenderer.EXTENSIONS, ModItems.CAR_WRAP.get());
         event.registerItem(com.reiko.cars.client.glass.GlassItemRenderer.EXTENSIONS, ModItems.WINDOW_GLASS.get());
         event.registerItem(com.reiko.cars.client.custom.WeldingHud.POSE, ModItems.ANGLE_GRINDER.get(), ModItems.WELDER.get());
@@ -494,6 +498,8 @@ public final class ReikoCarsClient {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.BLUEPRINT.get(), ReikoCars.id("drawn"), (stack, level, entity, seed) -> BlueprintItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.JERRY_CAN.get(), ReikoCars.id("load"), com.reiko.cars.client.expedition.CansView::look);
+            ItemProperties.register(ModItems.CAR_KEY.get(), ReikoCars.id("handmade"),
+                    (stack, level, entity, seed) -> com.reiko.cars.key.KeyWork.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.BADGE.get(), ReikoCars.id("drawn"),
                     (stack, level, entity, seed) -> com.reiko.cars.badge.BadgeItem.of(stack) == null ? 0.0F : 1.0F);
             ItemProperties.register(ModItems.UPHOLSTERY.get(), ReikoCars.id("stitch"),

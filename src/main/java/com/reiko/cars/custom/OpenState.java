@@ -191,6 +191,24 @@ public final class OpenState implements Leaf.Openings {
         }
     }
 
+    /** The driver's door, or the {@code top}, from afar, by a button on its key; false if there isn't one that opens. */
+    public boolean byKey(ServerPlayer player, boolean top) {
+        if (!has(top ? Opens.TOP : Opens.DOOR_FL)) {
+            return false;
+        }
+        if (top) {
+            moveTop(player);
+        } else {
+            swing(player, Opens.DOOR_FL);
+        }
+        return true;
+    }
+
+    /** The door at the back, the same way. */
+    public void backByKey(ServerPlayer player) {
+        openBack(player);
+    }
+
     /** Somebody lifts the hood, or lets it down. */
     public void hood(boolean up) {
         if (has(Opens.HOOD) && up != isOpen(Opens.HOOD) && !(up && car.isMoving())) {

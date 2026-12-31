@@ -145,6 +145,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Integer> DATA_SHOP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<com.reiko.cars.workshop.Rigging> DATA_RIGGING = SynchedEntityData.defineId(CustomCar.class, com.reiko.cars.registry.ModDataSerializers.RIGGING);
 
+    /** The key in its ignition while somebody drives it with one that's been cut by hand, or nothing. */
+    private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> DATA_KEY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.ITEM_STACK);
+
     /** An engine that's been left alone, one that's getting hot, and one that's too hot to pull properly. */
     public static final float COLD = 20.0F;
     public static final float HOT = 104.0F;
@@ -299,6 +302,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_AXLES, (byte) 0);
         builder.define(DATA_SHOP, 0);
         builder.define(DATA_RIGGING, com.reiko.cars.workshop.Rigging.STOWED);
+        builder.define(DATA_KEY, net.minecraft.world.item.ItemStack.EMPTY);
     }
 
     // ---- what's on it ----
@@ -1552,6 +1556,25 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return isShowing() && build().has(PartSlot.SUBWOOFER);
     }
 
+    @Override
+    public boolean hasTrunk() {
+        return super.hasTrunk() || hasSomethingToShow() || open.hasBackDoor();
+    }
+
+    @Override
+    @Nullable
+    public Component openTrunk(ServerPlayer player, double away) {
+        if (!hasSomethingToShow() && !open.hasBackDoor() || isShutTo(player)) {
+            return super.openTrunk(player, away);
+        }
+        if (hasSomethingToShow()) {
+            setShowing(player, !isShowing());
+        } else {
+            open.backByKey(player);
+        }
+        return null;
+    }
+
     /** Opens it up to be looked at and listened to, or puts it all away. Whether anything came of it. */
     public boolean setShowing(ServerPlayer player, boolean on) {
         if (on == isShowing()) {
@@ -1918,6 +1941,28 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         setInput(pedals.gas, pedals.back, pedals.left, pedals.right, pedals.brake);
     }
 
+    /** What's in its ignition, to be looked at: a key somebody's cut by hand, that they're driving it with. */
+    public net.minecraft.world.item.ItemStack keyInIgnition() {
+        return entityData.get(DATA_KEY);
+    }
+
+    @Override
+    protected void turnedWith(net.minecraft.world.item.ItemStack key) {
+        net.minecraft.world.item.ItemStack shown = net.minecraft.world.item.ItemStack.EMPTY;
+        if (com.reiko.cars.key.KeyWork.of(key) != null) {
+            // (Everybody near sees this, so it's got nothing on it about which locks it opens.)
+            shown = new net.minecraft.world.item.ItemStack(com.reiko.cars.registry.ModItems.CAR_KEY.get());
+            shown.set(ModDataComponents.KEY_WORK.get(), key.get(ModDataComponents.KEY_WORK.get()));
+            com.reiko.cars.key.CarKey its = key.get(ModDataComponents.CAR_KEY.get());
+            if (its != null) {
+                shown.set(ModDataComponents.CAR_KEY.get(), its.withCode(0L));
+            }
+        }
+        if (!net.minecraft.world.item.ItemStack.matches(shown, entityData.get(DATA_KEY))) {
+            entityData.set(DATA_KEY, shown);
+        }
+    }
+
     @Override
     public double fobRange() {
         return security.fobRange();
@@ -2172,6 +2217,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     }
 
     public void openStorage(ServerPlayer player) {
+        if (isShutTo(player)) {
+            return;
+        }
         if (workshop.isShop()) {
             if (build().has(PartSlot.PARTS_DRAWERS)) {
                 com.reiko.cars.workshop.DrawersMenu.open(player, this);

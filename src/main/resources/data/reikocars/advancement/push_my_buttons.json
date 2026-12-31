@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:key_player",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_button"
+    },
+    "title": {
+      "translate": "advancements.reikocars.push_my_buttons.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.push_my_buttons.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all_buttons": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "all_buttons"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "all_buttons"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

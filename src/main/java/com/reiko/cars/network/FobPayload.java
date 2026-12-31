@@ -16,7 +16,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * which car it is, unless there's a tracker in it.
  */
 public record FobPayload(int hand, boolean opens, Component name, String plate, int color, int flags, BlockPos at, String level, int away, int reach, int starts,
-        int minutes, int fuel, int hidden, List<Incident> seen) implements CustomPacketPayload {
+        int minutes, int fuel, int hidden, List<Incident> seen, java.util.Optional<com.reiko.cars.key.Valet> valet) implements CustomPacketPayload {
     /** It's been found; it's within the key's reach, and near enough to start; locked, its alarm going off, its engine running, and by itself. */
     public static final int FOUND = 1;
     public static final int IN_REACH = 1 << 1;
@@ -41,6 +41,11 @@ public record FobPayload(int hand, boolean opens, Component name, String plate, 
     public static final int CAN_SEND = 1 << 17;
     public static final int SENT = 1 << 18;
     public static final int WAITS = 1 << 19;
+    /** Whoever's holding it can say what its valet keys do; and there's a door, a trunk and a top that can be opened from here. */
+    public static final int MANAGES = 1 << 20;
+    public static final int HAS_DOOR = 1 << 21;
+    public static final int HAS_TRUNK = 1 << 22;
+    public static final int HAS_TOP = 1 << 23;
 
     public static final Type<FobPayload> TYPE = new Type<>(ReikoCars.id("fob"));
     public static final StreamCodec<RegistryFriendlyByteBuf, FobPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {
@@ -59,9 +64,10 @@ public record FobPayload(int hand, boolean opens, Component name, String plate, 
         buffer.writeByte(payload.fuel);
         buffer.writeByte(payload.hidden);
         Incident.STREAM_CODEC.apply(ByteBufCodecs.list(32)).encode(buffer, payload.seen);
+        ByteBufCodecs.optional(com.reiko.cars.key.Valet.STREAM_CODEC).encode(buffer, payload.valet);
     }, buffer -> new FobPayload(buffer.readByte(), buffer.readBoolean(), ComponentSerialization.STREAM_CODEC.decode(buffer), buffer.readUtf(64), buffer.readInt(),
             buffer.readVarInt(), buffer.readBlockPos(), buffer.readUtf(128), buffer.readVarInt() - 1, buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-            buffer.readByte(), buffer.readByte(), Incident.STREAM_CODEC.apply(ByteBufCodecs.list(32)).decode(buffer)));
+            buffer.readByte(), buffer.readByte(), Incident.STREAM_CODEC.apply(ByteBufCodecs.list(32)).decode(buffer), ByteBufCodecs.optional(com.reiko.cars.key.Valet.STREAM_CODEC).decode(buffer)));
 
     public boolean is(int flag) {
         return (flags & flag) != 0;

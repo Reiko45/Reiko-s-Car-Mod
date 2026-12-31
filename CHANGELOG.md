@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.94.0
+
+- **Cut your own car keys.** At the new **Key Bench**, press the wheel into the blade notch by notch, let go at the line, and brush off the burrs. The better you cut it, the farther away it works.
+  A rough one sticks when you start the car, and one that's too far out won't turn.
+  - Cut a spare like the keys your car has, or **make up a pattern of your own** with seven notches. That changes the car's locks.
+- **Design the fob.** Start from one of 12 keys, pull its edge to any shape, and put buttons, emblems, your own badge, letters and gemstones where you want them. Cover it in leather, wood, carbon or your car's
+  own paint, and hang something on the ring: fuzzy dice, an eight ball, a rubber duck, a creeper.
+  - The blade can be fixed, **fold out like a switchblade**, hide in the fob, or hang on a ring next to it.
+  - Four new buttons that only handmade keys have: doors, trunk, top and lights.
+  - Sneak and right-click the air, and your own fob comes up, with your own buttons to click.
+  - It shows in your hand, on the Key Rack, and **in the ignition of a custom car** while you drive it, with the keychain swinging in the turns.
+  - Copy a design as a code to share it. What the blade is cut to isn't in the code.
+- **Valet keys**, for lending your car to a friend. Say how fast it goes, how much power it has, how far they can take it, how long they have, whether they can open the trunk or take passengers, and whose name is on it.
+  - Too far away, the car slows to a crawl until they turn back, and you're told where it is.
+  - Your own key lists the valet keys you've given out and who's driving. Change one, give them more time, or cancel it, from anywhere.
+- Five advancements (from Key Player to Not a Scratch, Please) and two entries in the Car Manual.
+
 ## 1.93.0
 
 - **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.

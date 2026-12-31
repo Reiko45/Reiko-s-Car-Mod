@@ -58,6 +58,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.DEEP_MUD.get());
                 output.accept(ModItems.MAILBOX.get());
                 output.accept(ModItems.BLANK_KEY.get());
+                output.accept(ModItems.KEY_BENCH.get());
                 output.accept(ModItems.DEALERSHIP.get());
                 output.accept(ModItems.RENTAL_DESK.get());
                 output.accept(ModItems.IMPOUND_OFFICE.get());

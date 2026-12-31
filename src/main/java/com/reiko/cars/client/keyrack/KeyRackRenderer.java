@@ -47,6 +47,12 @@ public final class KeyRackRenderer implements BlockEntityRenderer<KeyRackBlockEn
             pose.pushPose();
             pose.translate(x, y, -0.37F);
             pose.mulPose(Axis.ZP.rotationDegrees((hook * 37 % 9 - 4) * 1.6F)); // (none of them hangs quite straight)
+            com.reiko.cars.key.KeyWork work = com.reiko.cars.key.KeyWork.of(key);
+            if (work != null) {
+                com.reiko.cars.client.key.KeyItemRenderer.hung(key, work, pose, buffers, light, overlay);
+                pose.popPose();
+                continue;
+            }
             pose.translate(0.0F, -SIZE * 0.36F, 0.0F);
             pose.mulPose(Axis.ZP.rotationDegrees(-45.0F));
             pose.scale(SIZE, SIZE, SIZE);

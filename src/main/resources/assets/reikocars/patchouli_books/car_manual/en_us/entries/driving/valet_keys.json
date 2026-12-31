@@ -1,0 +1,36 @@
+{
+  "name": "Valet Keys",
+  "icon": "reikocars:car_key",
+  "category": "reikocars:driving",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a $(l:driving/own_keys)Key Bench$(/l). You decide:$(li)how fast it goes and how much power it has$(li)how far they can take it, and how long they have$(li)the trunk and passengers$(li)whose key it is"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/valet_limits.png"
+      ],
+      "border": true,
+      "text": "Off to the store and back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Too far:$() the car slows to a crawl until they turn back, and you're told where it is.$(br2)$(l)Time's up:$() it won't start any more. The clock starts when they first start it.$(br2)It can't cut keys, change the locks or start the car from outside."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/valet_list.png"
+      ],
+      "border": true,
+      "text": "Who has a key, and who's driving."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak and click $(k:key.use) at the air with $(l)your own$() key, then press $(l)Valet Keys$(). Change what one can do, give them $(l)More Time$(), measure how far $(l)From Here$(), or $(l)Cancel$() it. It works from anywhere, for up to eight keys for each car.$(br2)To see what it's like, drive with it in your hand."
+    }
+  ]
+}

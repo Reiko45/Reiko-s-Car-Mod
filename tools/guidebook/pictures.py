@@ -283,6 +283,11 @@ CROPS = {
     'own_brakes': ('brakes_wall', 205, 68, 660, 270),  # -Pshowcase=brakes:wall,make,glow,drive -PwindowSize=854x480
     'brake_bench': ('brakes_make_1', 64, 48, 436, 302),
     'dash_bench': ('ownboard_screen_5try', 40, 0, 440, 400),  # -Pshowcase=ownboard:screen,make,seats -PwindowSize=854x480
+    'own_key_fob': ('ownkeys_screen_1fob', 30, 6, 480, 436),  # -Pshowcase=ownkeys:screen,make,valet,ignition -PwindowSize=854x480
+    'own_key_cut': ('ownkeys_make_1cutting', 100, 34, 560, 422),
+    'own_key_ignition': ('ownkeys_ignition_sweetheart', 95, 5, 565, 445),
+    'valet_limits': ('ownkeys_screen_3limits', 300, 0, 830, 480),
+    'valet_list': ('ownkeys_valet_list', 90, 54, 764, 426),
     'dash_wires': ('ownboard_make_2wire', 300, 20, 700, 420),
     'dash_seat': ('ownboard_seat_after_dark', 310, 70, 720, 480),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),

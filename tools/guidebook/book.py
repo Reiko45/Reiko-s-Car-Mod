@@ -242,7 +242,33 @@ entry('driving', 'keys', 'Car Keys', 'reikocars:car_key', [
     craft('blank_key'),
     text('A key lets whoever carries it start and drive the car, get in when it\'s locked, open its trunk and lock or unlock it. '
          'Right-click with a key to lock its car from up to 32 blocks away.$(br2)$(l)Lost one?$() Sneak and right-click the car twice '
-         'with one of its keys: only that key fits from then on. Trailers take keys too.$(br2)Its other buttons, and alarms: ' + L('custom/security', 'Alarms and Locks') + '.'),
+         'with one of its keys: only that key fits from then on. Trailers take keys too.$(br2)Its other buttons, and alarms: ' + L('custom/security', 'Alarms and Locks') + '.$(br2)Design one: ' + L('driving/own_keys', 'Your Own Keys') + '.'),
+], sort=1)
+
+entry('driving', 'own_keys', 'Your Own Keys', 'reikocars:key_bench', [
+    text(f'At a {I("key_bench")} you cut a key by hand, for any car of yours within 64 blocks, and design its fob.$(br)$(li)$(l)Car:$() which one it\'s for, and its teeth$(li)$(l)Fob:$() its shape, and what\'s on it$(li)$(l)Look:$() '
+         'colors, metals and a keychain$(li)$(l)Limits:$() for ' + L('driving/valet_keys', 'a friend\'s key')),
+    craft('key_bench'),
+    image('own_key_fob', 'Pull its edge to any shape you like.'),
+    text('$(l)Teeth:$() the same as the car\'s other keys, or drag the seven notches to your own pattern. That $(l)changes the locks$(): old keys stop working.$(br2)$(l)Cutting:$() hold the button to press the wheel in, and let '
+         'go at the yellow line. Then brush the burrs off.'),
+    image('own_key_cut', 'What\'s still red has to go.'),
+    text('A well-cut key works $(l)from farther away$(). A rough one sticks when you start the car. Your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' decides how good yours can get.$(br2)The blade can be fixed, '
+         'fold out, hide in the fob or hang on a ring beside it.'),
+    text(f'$(l)Buttons:$() up to eight, of 12 kinds. $(l)Doors$(), $(l)trunk$(), $(l)top$() and $(l)lights$() are only on handmade keys. What you leave off, it can\'t do: with no lock button, it only locks from close by.$(br2)Sneak and '
+         f'click {USE} at the air with it to push them.'),
+    image('own_key_ignition', 'It swings in the turns.'),
+], sort=1)
+
+entry('driving', 'valet_keys', 'Valet Keys', 'reikocars:car_key', [
+    text('To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a ' + L('driving/own_keys', 'Key Bench') + '. You decide:$(li)how fast it goes and how much power it has$(li)how far they can take it, and '
+         'how long they have$(li)the trunk and passengers$(li)whose key it is'),
+    image('valet_limits', 'Off to the store and back.'),
+    text('$(l)Too far:$() the car slows to a crawl until they turn back, and you\'re told where it is.$(br2)$(l)Time\'s up:$() it won\'t start any more. The clock starts when they first start it.$(br2)It can\'t cut keys, change '
+         'the locks or start the car from outside.'),
+    image('valet_list', 'Who has a key, and who\'s driving.'),
+    text(f'Sneak and click {USE} at the air with $(l)your own$() key, then press $(l)Valet Keys$(). Change what one can do, give them $(l)More Time$(), measure how far $(l)From Here$(), or $(l)Cancel$() it. It works from anywhere, for '
+         'up to eight keys for each car.$(br2)To see what it\'s like, drive with it in your hand.'),
 ], sort=1)
 
 entry('driving', 'signals', 'Signals and Alarms', 'minecraft:redstone_torch', [

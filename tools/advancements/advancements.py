@@ -55,6 +55,11 @@ ADVANCEMENTS = [
     # Owning cars
     ('off_the_lot', 'root', 'reikocars:dealership', 'Off the Lot', 'Buy a car from a dealership or from its owner', 'buy_car', 0, 'task', 0),
     ('fleet_owner', 'off_the_lot', 'reikocars:car_key', 'Fleet Owner', 'Own five cars at once', 'fleet', 5, 'goal', 0),
+    ('key_player', 'off_the_lot', 'reikocars:key_bench', 'Key Player', 'Cut a key of your own at a Key Bench', 'own_key', 0, 'task', 0),
+    ('turns_like_butter', 'key_player', 'reikocars:blank_key', 'It Turns Like Butter', 'Cut a key so well that it\'s precision work', 'locksmith', 0, 'goal', 50),
+    ('push_my_buttons', 'key_player', 'minecraft:stone_button', 'Push My Buttons', 'Cut a key with eight buttons on its fob', 'all_buttons', 0, 'goal', 25),
+    ('under_lock_and_key', 'key_player', 'minecraft:iron_door', 'Under Lock and Key', 'Give a car locks with a pattern you made up yourself', 'own_lock', 0, 'task', 0),
+    ('not_a_scratch', 'key_player', 'reikocars:car_key', 'Not a Scratch, Please', 'Cut a valet key, to lend a car to a friend', 'valet_key', 0, 'task', 0),
     ('for_the_record', 'off_the_lot', 'reikocars:logbook', 'For the Record', "Read a car's Logbook", 'logbook', 0, 'task', 0),
     ('high_mileage', 'for_the_record', 'reikocars:taxi', 'High Mileage', 'Be at the wheel as a car gets to 100 miles', 'miles', 100, 'challenge', 100),
     ('top_shelf', 'off_the_lot', 'reikocars:storage_lift', 'Top Shelf', 'Put a car up on a Storage Lift', 'storage_lift', 0, 'task', 0),
