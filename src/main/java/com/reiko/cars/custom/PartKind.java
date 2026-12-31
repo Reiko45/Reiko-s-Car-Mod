@@ -218,7 +218,9 @@ public enum PartKind {
     WORKBENCH(Group.WORKSHOP, 4, false),
     SHOP_POWER(Group.WORKSHOP, 4, false),
     FLUIDS(Group.WORKSHOP, 4, false),
-    WORK_LIGHT(Group.WORKSHOP, 2, false);
+    WORK_LIGHT(Group.WORKSHOP, 2, false),
+    // Pipes that are bent and welded by hand, from the engine to the exhaust: see the headers package.
+    HEADERS(Group.MECHANICAL, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {

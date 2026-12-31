@@ -268,7 +268,9 @@ public enum PartSlot {
     WORKBENCH(PartKind.WORKBENCH, false),
     SHOP_POWER(PartKind.SHOP_POWER, false),
     FLUIDS(PartKind.FLUIDS, false),
-    WORK_LIGHT(PartKind.WORK_LIGHT, false);
+    WORK_LIGHT(PartKind.WORK_LIGHT, false),
+    // On the side of the engine, or both sides: see the headers package.
+    HEADERS(PartKind.HEADERS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -395,7 +397,7 @@ public enum PartSlot {
             case BRAKES_FL, BRAKES_FR, RIM_FL, RIM_FR -> List.of(FRONT_SUSPENSION);
             case BRAKES_RL, BRAKES_RR, RIM_RL, RIM_RR -> List.of(REAR_SUSPENSION);
             case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
-            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION -> List.of(ENGINE);
+            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION, HEADERS -> List.of(ENGINE);
             case CHARGE_PIPES -> List.of(BOOST);
             case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
             case FUEL_PUMP -> List.of(FUEL_TANK);
@@ -448,7 +450,7 @@ public enum PartSlot {
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF -> List.of(HOOD);
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, HEADERS -> List.of(HOOD);
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
             default -> List.of();
         };

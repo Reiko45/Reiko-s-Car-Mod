@@ -1,0 +1,36 @@
+{
+  "name": "What Pipes Do",
+  "icon": "reikocars:headers_handmade",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How long:$() long pipes pull at $(l)low revs$(), short ones at $(l)high revs$(). The curve at the bench shows what yours add, and a yellow line where they work best.$(br2)$(l)How wide:$() narrow ones choke the engine up high. Too wide, and it's lazy down low.$(br2)$(l)How even:$() pipes all of one length add the most."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/header_shapes.png"
+      ],
+      "border": true,
+      "text": "Six designs for the same engine."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How it sounds:$() even pipes howl. Uneven ones make it $(l)lope$(), like an old flat four. Longer ones are deeper, titanium rings, and wrapping hushes it a little.$(br2)$(l)Joined in pairs$(), they help over more of the revs, but add less at the best of it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/headers_on.png"
+      ],
+      "border": true,
+      "text": "A bundle of snakes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)For a turbo:$() pick $(l)Turbo$() under Lead to. Short, narrow, $(l)wrapped$() pipes keep the heat in, and it wakes up sooner. See $(l:custom/turbos)Building a Turbo$(/l).$(br2)$(l)Finish:$() wrap or ceramic keeps the engine bay cooler. Ceramic takes any color. Bare pipes turn blue and gold where they're hot."
+    }
+  ]
+}

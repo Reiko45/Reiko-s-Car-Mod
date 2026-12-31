@@ -32,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
 public final class DynoBlockEntity extends BlockEntity {
     /** How far from the console its rollers can be, in blocks. */
     public static final int REACH = 6;
+    /** How much headers of somebody's own have to add at their best to be in full song. */
+    private static final double SONG = 0.08;
     /** How far from the middle of a set of rollers an axle can be and still be on them. */
     private static final double ON = 1.3;
     /** A run, in ticks: the engine starts and ticks over, goes all the way up its revs, and comes back down. */
@@ -283,6 +285,9 @@ public final class DynoBlockEntity extends BlockEntity {
             CarAdvancements.award(player, "dyno");
             if (!run.knocked() && com.reiko.cars.tune.Managed.gained(car) >= 0.04) {
                 CarAdvancements.award(player, "dialed_in");
+            }
+            if (car.stats().engine.headers() != null && car.stats().engine.headers().best(run.redline())[0] >= SONG) {
+                CarAdvancements.award(player, "full_song");
             }
             CarAdvancements.reach(player, "dyno_power", run.power()[Math.max(0, run.peakPower())]);
         }

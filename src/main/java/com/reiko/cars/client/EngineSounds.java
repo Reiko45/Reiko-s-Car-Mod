@@ -33,7 +33,7 @@ public final class EngineSounds {
     }
 
     /** One car's engine. */
-    static final class Playing {
+    static final class Playing implements EngineLayer.Source {
         final CustomCar car;
         final ExhaustNote note;
         final EngineVoice voice;
@@ -111,18 +111,26 @@ public final class EngineSounds {
             shift += (SOUND / (SOUND - nears) - shift) * 0.3;
         }
 
-        boolean isDone() {
+        @Override
+        public boolean isDone() {
             return level < 0.004F && (leaving || age > 40);
         }
 
-        float volume(EngineLayer layer) {
+        @Override
+        public double[] place() {
+            return new double[] {x, y, z};
+        }
+
+        @Override
+        public float volume(EngineLayer layer) {
             if (layer.index == loops.revs.length) {
                 return (float) (loud * over * (0.45 + 0.9 * voice.open()));
             }
             return (float) (loud * EngineVoice.share(loops.revs, layer.index, rpm) * (1.0 - 0.5 * over * (0.4 + 0.6 * voice.open())));
         }
 
-        float pitch(EngineLayer layer) {
+        @Override
+        public float pitch(EngineLayer layer) {
             double made = layer.index == loops.revs.length ? voice.redline() * 0.62 : loops.revs[layer.index];
             return (float) Mth.clamp(rpm / made * shift, 0.5, 2.0);
         }

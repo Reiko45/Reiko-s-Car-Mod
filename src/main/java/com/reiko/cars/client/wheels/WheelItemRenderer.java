@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws rims, tires and brakes of people's own, and wheels that have been put together, as items and in the machines that make them. */
+/** Draws rims, tires, brakes and exhaust headers of people's own, and wheels that have been put together, as items and in the machines that make them. */
 public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** What the items' extensions hand out. (It can't be made until the game's further on.) */
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
@@ -39,7 +39,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static final float ACROSS = 12.0F;
 
     /** A size that each sort comes in. */
-    private static final java.util.function.Function<CustomPart, String> MODEL_OF = part -> part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
+    private static final java.util.function.Function<CustomPart, String> MODEL_OF = part -> part.kind() == PartKind.HEADERS ? com.reiko.cars.headers.HeaderShapes.MODEL : part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
 
     private WheelItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -60,7 +60,16 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
         } else if (part.kind() == PartKind.BRAKE) {
             scale *= 1.7F; // (and a brake smaller still)
         }
-        pose.scale(scale, scale, scale);
+        if (part.kind() == PartKind.HEADERS) { // (long and low, and not about their own middle)
+            PartMesh mesh = PartMesh.of(part.shape(), MODEL_OF.apply(part));
+            float[] size = {mesh.max[0] - mesh.min[0], mesh.max[1] - mesh.min[1], mesh.max[2] - mesh.min[2]};
+            scale = 1.2F / Math.max(size[2] + size[0] * 0.5F, size[1] * 1.3F);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
+            pose.scale(scale, scale, scale);
+            pose.translate(-(mesh.min[0] + mesh.max[0]) / 2.0F, -(mesh.min[1] + mesh.max[1]) / 2.0F, -(mesh.min[2] + mesh.max[2]) / 2.0F);
+        } else {
+            pose.scale(scale, scale, scale);
+        }
         int rust = 0xFF000000 | Rust.tint(CustomPartItem.rust(stack));
         draw(part, MODEL_OF.apply(part), CustomPartItem.color(stack), rust, CustomPartItem.fitted(stack, 0), pose, buffers, light, overlay);
         if (tire != null) {

@@ -231,6 +231,11 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> BRAKE_CLICK = register("brakes.click");
     public static final Supplier<SoundEvent> BRAKE_SHUDDER = register("brakes.shudder");
     public static final Supplier<SoundEvent> BRAKE_FADE = register("brakes.fade");
+    // Making headers: the bender's ratchet as it's pulled, and a pipe let go of; the torch, and burning through.
+    public static final Supplier<SoundEvent> HEADER_BEND = register("headers.bend");
+    public static final Supplier<SoundEvent> HEADER_CLUNK = register("headers.clunk");
+    public static final Supplier<SoundEvent> HEADER_TORCH = register("headers.torch");
+    public static final Supplier<SoundEvent> HEADER_BURN = register("headers.burn");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

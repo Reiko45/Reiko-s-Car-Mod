@@ -126,6 +126,13 @@ ADVANCEMENTS = [
     ('sinking_feeling', 'cherry_red', 'minecraft:magma_cream', 'That Sinking Feeling', 'Ask so much of your brakes that they fade', 'brake_fade', 0, 'task', 0),
     ('flat_as_a_pancake', 'cherry_red', 'reikocars:lathe', 'Flat as a Pancake', 'Turn a warped disc flat again at a Brake Bench', 'skimmed_disc', 0, 'goal', 25),
     ('fair_share', 'stop_right_there', 'reikocars:bias_knob', 'Fair Share', 'Set the balance between front and rear brakes just right, on a car with two of your own', 'brake_balance', 0, 'goal', 50),
+    # Exhaust headers of people's own.
+    ('round_the_bend', 'some_assembly', 'reikocars:header_bench', 'Round the Bend', 'Bend and weld exhaust headers of your own at a Header Bench', 'own_headers', 0, 'task', 0),
+    ('bundle_of_snakes', 'round_the_bend', 'reikocars:headers_handmade', 'Bundle of Snakes', 'Make twisty headers with every pipe within half an inch of the same length', 'bundle_of_snakes', 0, 'goal',
+     25),
+    ('potato_potato', 'round_the_bend', 'minecraft:potato', 'Potato, Potato', 'Make headers with one pipe 9 inches longer than another, just for the sound', 'lopsided_pipes', 0, 'task', 0),
+    ('under_wraps', 'round_the_bend', 'minecraft:string', 'Under Wraps', 'Put wrapped headers of your own between an engine and its turbo', 'wrapped_turbo', 0, 'task', 0),
+    ('full_song', 'round_the_bend', 'reikocars:dyno', 'In Full Song', 'Put a car on the Dyno whose own headers add 8% power or more', 'full_song', 0, 'goal', 50),
     ('lined_up', 'some_assembly', 'reikocars:alignment_rack', 'Straight and Narrow', 'Set a car up on an Alignment Rack', 'lined_up', 0, 'task', 0),
     ('on_rails', 'lined_up', 'reikocars:shocks_race', 'On Rails', 'Pick a car\'s springs and shocks yourself, and line it up to corner 5% harder than it did', 'on_rails', 0, 'goal', 50),
     ('even_tires', 'lined_up', 'reikocars:tire_pyrometer', 'Read the Rubber', 'Read a warm tire that\'s just as hot at both edges, on a car that\'s set up to corner', 'even_tires', 0,

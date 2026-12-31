@@ -14,6 +14,8 @@ import java.util.Random;
  */
 public final class EngineSynth {
     public static final int RATE = 32000;
+    /** How much further each cylinder's puff has to go than the first, of the most any does. */
+    private static final double[] FURTHER = {0.0, 0.75, 0.3, 1.0, 0.55, 0.1, 0.9, 0.4};
     /** About how long a loop is, in seconds: long enough that you can't tell it's one. */
     private static final double SECONDS = 1.7;
     private static final double OVERRUN_SECONDS = 2.8;
@@ -87,6 +89,11 @@ public final class EngineSynth {
                     late += 0.05 * lumpy * random.nextGaussian();
                 }
                 double at = (cycle + firing.angles[i] / 720.0 + late * firing.beats() / 24.0) * length / cycles;
+                if (voice.uneven() > 0.0) { // it's further out by some pipes than by others, and there's less left of it when it gets there
+                    double further = voice.uneven() * FURTHER[i % FURTHER.length];
+                    at += further / 480.0 * RATE;
+                    strength *= 1.0 - 0.55 * further;
+                }
                 puff(banks[firing.banks[i]], at, Math.max(0.0, strength), slow);
             }
         }

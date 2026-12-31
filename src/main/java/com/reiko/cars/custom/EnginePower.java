@@ -113,6 +113,10 @@ public final class EnginePower {
     private final double most;
     private final double extra;
     private final int blows;
+    /** What headers that somebody's made do for it at each speed it turns at, or null if it hasn't any; and how well those are made. */
+    @Nullable
+    private final com.reiko.cars.headers.HeaderFlow headers;
+    private final double headersMade;
     /** How hot its boost is, against an ordinary turbo's with nothing to cool it; and what there is to knock for, with the exhaust backing up. */
     private final double hot;
     private final double backs;
@@ -247,6 +251,9 @@ public final class EnginePower {
         this.flat = flat;
         this.fall = 1.0 / ((1.0 - flat) * (3.0 - flat));
         this.peak = rpm * shift;
+        com.reiko.cars.headers.HeaderDesign pipes = part == null || electric ? null : HeaderPipes.of(build);
+        this.headers = pipes == null ? null : pipes.flow(part.stat("litres", 2.0F), peak);
+        this.headersMade = pipes == null ? 1.0 : build.get(PartSlot.HEADERS).quality();
         this.safeRevs = part == null ? 0.0 : electric && !built ? rpm : rpm * revs;
         this.redline = safeRevs * (managed == null ? 1.0 : managed.limit());
         this.corner = corner;
@@ -263,7 +270,7 @@ public final class EnginePower {
         this.coolSpark = part == null || electric || diesel ? Double.NaN : 0.45 + 0.09 * squeeze - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0);
         double whole = part == null ? 0.0 : part.stat("hp") * quality * makes;
         double alone = whole * (managed == null ? tuned : 1.0);
-        this.turbo = blower == null ? null : Turbos.curve(engine, build, managed, turning -> alone * plain(turning / peak, this.flat, fall) * (1.0 + extra), redline, PSI);
+        this.turbo = blower == null ? null : Turbos.curve(engine, build, managed, turning -> alone * plain(turning / peak, this.flat, fall) * (1.0 + extra + headed(turning)), redline, PSI);
         if (turbo != null) {
             this.boost = turbo.boost;
             this.hot = 0.35 + 0.65 * turbo.warm;
@@ -286,9 +293,9 @@ public final class EnginePower {
             this.goodFor = part == null || electric ? 0.0 : Math.max(0.0, strong * (1.0 + boost) / pressure - 1.0) * perShare();
             this.most = whole * tuned * (1.0 - 0.6 * knocking);
             this.worstRpm = Math.min(peak, redline);
-            this.peakRpm = turbo == null ? Math.min(peak, redline) : bestRevs();
+            this.peakRpm = turbo == null && headers == null ? Math.min(peak, redline) : bestRevs();
             this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture);
-            this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
+            this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking) * keepsCool(pipes);
         } else {
             // At every speed it turns at with the pedal down: the worst of them is what it's judged by.
             this.most = whole;
@@ -317,11 +324,31 @@ public final class EnginePower {
             this.worstRpm = at;
             this.peakRpm = bestAt;
             this.burn = burns * (1.0 - 0.015 * squeeze) * managed.burns();
-            this.heat = Math.max(0.5, warms) * managed.runsHot();
+            this.heat = Math.max(0.5, warms) * managed.runsHot() * keepsCool(pipes);
         }
         this.horsepower = part == null ? 0.0 : power(peakRpm);
         this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * Math.max(0.0, knock - 1.0) + 10.0 * Math.max(0.0, redline / Math.max(1.0, safeRevs) - 1.0));
-        this.spread = turbo != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+        this.spread = (turbo != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS)) * spreadHeaded();
+    }
+
+    /** How hot everything round it runs, with what headers let out: what's wrapped up or coated keeps it in the pipes. */
+    private static double keepsCool(@Nullable com.reiko.cars.headers.HeaderDesign headers) {
+        return headers == null ? 1.0 : 1.0 - 0.07 * (1.0 - headers.warm());
+    }
+
+    /** What headers of somebody's own add at {@code rpm}, as a share of what the engine makes by itself: better made, they add more, and are no more in the way. */
+    private double headed(double rpm) {
+        if (headers == null) {
+            return 0.0;
+        }
+        double gain = headers.gain(rpm);
+        return gain > 0.0 ? gain * headersMade : gain / Math.max(0.5, headersMade);
+    }
+
+    /** What the headers on it do, or null if it hasn't any of somebody's own. */
+    @Nullable
+    public com.reiko.cars.headers.HeaderFlow headers() {
+        return headers;
     }
 
     /** What a blower's set to, against how it came: by the dial on it, or by a computer that sees to that. */
@@ -435,9 +462,33 @@ public final class EnginePower {
     /** Its power turning at {@code r} of the revs that peaks at, against what the engine itself makes there. */
     private double shape(double r, double flat, double fall) {
         if (turbo != null) {
-            return plain(r, flat, fall) * (1.0 + extra + turbo.worthAt(r * peak)) * turbo.leavesAt(r * peak);
+            return plain(r, flat, fall) * (1.0 + extra + headed(r * peak) + turbo.worthAt(r * peak)) * turbo.leavesAt(r * peak);
         }
-        return plain(r, flat, fall) * (1.0 + extra + boost * blown(r));
+        return plain(r, flat, fall) * (1.0 + extra + headed(r * peak) + boost * blown(r));
+    }
+
+    /** What that'd be with ready-made pipes on it. */
+    private double unheaded(double r, double flat, double fall) {
+        return turbo != null || headers == null ? shape(r, flat, fall) : plain(r, flat, fall) * (1.0 + extra + boost * (blows == 3 ? spools(r) : blown(r)));
+    }
+
+    /** How much more there is over all the revs it's driven at than what headers do for it at its best would say: long pipes help where it isn't, and short ones only there. */
+    private double spreadHeaded() {
+        if (headers == null || turbo != null) { // (for a turbo that's built up by hand, that's in what's been worked out already)
+            return 1.0;
+        }
+        double has = 0.0;
+        double most = 0.0;
+        double had = 0.0;
+        double hadMost = 0.0;
+        for (int i = 0; i <= 14; i++) {
+            double r = redline / peak * (0.3 + 0.05 * i);
+            has += shape(r, flat, fall);
+            most = Math.max(most, shape(r, flat, fall));
+            had += unheaded(r, flat, fall);
+            hadMost = Math.max(hadMost, unheaded(r, flat, fall));
+        }
+        return Mth.clamp(has / most / (had / hadMost), 0.9, 1.12);
     }
 
     /** The same with nothing bolted to it. */
@@ -454,7 +505,7 @@ public final class EnginePower {
         return switch (blows) {
             case 1 -> 1.0; // geared to the crank: all of it, always
             case 2 -> Math.min(1.0, r); // the same, but it's a fan
-            default -> spools(r); // a turbo has to spool up
+            default -> spools(headers == null ? r : r / headers.wakes); // a turbo has to spool up
         };
     }
 
@@ -503,9 +554,9 @@ public final class EnginePower {
     private double spread(double flat, double fall, double revs) {
         double sum = 0.0;
         for (int i = 0; i <= 10; i++) {
-            sum += shape(revs * (0.5 + 0.05 * i), flat, fall);
+            sum += unheaded(revs * (0.5 + 0.05 * i), flat, fall);
         }
-        return sum / 11.0 / shape(Math.min(1.0, revs), flat, fall);
+        return sum / 11.0 / unheaded(Math.min(1.0, revs), flat, fall);
     }
 
     /** The same with a turbo that's been built by hand, against the same boost from an ordinary one: what wakes up late has less of it to drive with. */

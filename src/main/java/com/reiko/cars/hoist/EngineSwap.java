@@ -28,7 +28,7 @@ public record EngineSwap(Build load, float condition, com.reiko.cars.service.Ser
     }
 
     /** What comes out with an engine, if it's on it. */
-    public static final List<PartSlot> ON_ENGINE = List.of(PartSlot.INTAKE, PartSlot.BOOST, PartSlot.IGNITION, PartSlot.ALTERNATOR, PartSlot.TRANSMISSION);
+    public static final List<PartSlot> ON_ENGINE = List.of(PartSlot.INTAKE, PartSlot.BOOST, PartSlot.IGNITION, PartSlot.ALTERNATOR, PartSlot.TRANSMISSION, PartSlot.HEADERS);
 
     public boolean isEmpty() {
         return !load.has(PartSlot.ENGINE);

@@ -109,7 +109,7 @@ public final class Restomod implements Workpiece {
     /** What's in {@code build} that a car with these places didn't come with, by name: its engine, its springs and its wheels. */
     public static List<Component> changes(FrameKind frame, Build build) {
         List<Component> out = new ArrayList<>();
-        for (PartSlot slot : new PartSlot[] {PartSlot.ENGINE, PartSlot.BOOST, PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION, PartSlot.FRONT_SPRINGS, PartSlot.REAR_SPRINGS, PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS, PartSlot.RIM_FL, PartSlot.RIM_RL,
+        for (PartSlot slot : new PartSlot[] {PartSlot.ENGINE, PartSlot.BOOST, PartSlot.HEADERS, PartSlot.FRONT_SUSPENSION, PartSlot.REAR_SUSPENSION, PartSlot.FRONT_SPRINGS, PartSlot.REAR_SPRINGS, PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS, PartSlot.RIM_FL, PartSlot.RIM_RL,
                 PartSlot.TIRE_FL, PartSlot.TIRE_RL}) {
             Fitted fitted = build.get(slot);
             if (fitted != null && !fitted.withBolts(slot.kind.bolts).equals(frame.stock.get(slot))) {
@@ -198,7 +198,7 @@ public final class Restomod implements Workpiece {
 
     private static boolean isUnderHood(PartSlot slot) {
         return switch (slot) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR -> true;
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, HEADERS -> true;
             default -> false;
         };
     }

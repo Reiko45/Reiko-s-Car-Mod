@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "R": {
+      "tag": "c:rods/blaze"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "pattern": [
+    "LRI",
+    "FBI",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:header_bench"
+  }
+}

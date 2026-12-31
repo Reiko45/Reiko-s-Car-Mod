@@ -255,6 +255,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.brakes.BrakeDesign>> BRAKE_DESIGN = COMPONENTS.registerComponentType("brake_design",
             builder -> builder.persistent(com.reiko.cars.brakes.BrakeDesign.CODEC).networkSynchronized(com.reiko.cars.brakes.BrakeDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for exhaust headers they've made; missing means plain ones. */
+    public static final Supplier<DataComponentType<com.reiko.cars.headers.HeaderDesign>> HEADER_DESIGN = COMPONENTS.registerComponentType("header_design",
+            builder -> builder.persistent(com.reiko.cars.headers.HeaderDesign.CODEC).networkSynchronized(com.reiko.cars.headers.HeaderDesign.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

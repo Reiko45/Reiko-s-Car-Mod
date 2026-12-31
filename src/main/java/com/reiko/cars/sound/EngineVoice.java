@@ -21,19 +21,21 @@ package com.reiko.cars.sound;
  * @param intake  how much you hear it breathe in, 0 to 1
  * @param clatter how much its valves (or a diesel's injectors) tick, 0 to 1
  * @param dead    how many of its beats don't come, because nothing's firing in there
+ * @param uneven  how much further some of them have to go than others before the pipes meet, in meters: it's that which makes some engines burble
  */
 public record EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep,
-                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead) {
+                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead,
+                          double uneven) {
     /** One that fires on every cylinder. */
     public EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep, double rasp, double chop,
                        double whistle, Blower blower, double boost, double intake, double clatter) {
-        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0);
+        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0, 0.0);
     }
 
     /** The same engine with {@code share} of its cylinders doing nothing. */
     public EngineVoice missing(double share) {
         int beats = share <= 0.0 ? 0 : (int) Math.clamp(Math.round(share * firing.beats()), 1, firing.beats());
-        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats);
+        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats, uneven);
     }
 
     /** Whether beat {@code i} is one of those that don't come. */
@@ -123,6 +125,7 @@ public record EngineVoice(Firing firing, double litre, double idle, double redli
         boost = blower == Blower.NONE ? 0.0 : round(clamp(boost), 0.05);
         intake = round(clamp(intake), 0.05);
         clatter = round(clamp(clatter), 0.05);
+        uneven = round(Math.max(0.0, Math.min(1.0, uneven)), 0.02);
     }
 
     private static double round(double value, double to) {

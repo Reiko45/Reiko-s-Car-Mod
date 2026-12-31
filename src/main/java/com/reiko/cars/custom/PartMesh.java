@@ -357,6 +357,9 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.brakes.BrakeDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.brakes.BrakeShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.headers.HeaderDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.headers.HeaderShapes.of(part, model);
+            }
             return com.reiko.cars.wheels.WheelShapes.of(part, model);
         }
         return LOADED.computeIfAbsent(part + "/" + model, key -> {

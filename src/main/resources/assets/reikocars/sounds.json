@@ -1734,5 +1734,41 @@
       }
     ],
     "subtitle": "subtitles.reikocars.shop.crane"
+  },
+  "headers.bend": {
+    "sounds": [
+      {
+        "name": "reikocars:header_bend",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.headers.bend"
+  },
+  "headers.clunk": {
+    "sounds": [
+      {
+        "name": "reikocars:header_clunk",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.headers.clunk"
+  },
+  "headers.torch": {
+    "sounds": [
+      {
+        "name": "reikocars:header_torch",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.headers.torch"
+  },
+  "headers.burn": {
+    "sounds": [
+      {
+        "name": "reikocars:header_burn",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.headers.burn"
   }
 }

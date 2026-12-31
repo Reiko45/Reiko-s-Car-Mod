@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:round_the_bend",
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "advancements.reikocars.under_wraps.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.under_wraps.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wrapped_turbo": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "wrapped_turbo"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wrapped_turbo"
+    ]
+  ]
+}

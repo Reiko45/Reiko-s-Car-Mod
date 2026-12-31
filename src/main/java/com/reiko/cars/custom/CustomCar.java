@@ -619,7 +619,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** What's on it, but for a hood that's up, for getting at {@code slot}: most of what's bolted to an engine can come off and go on with it like that. */
     private Build reachedBy(PartSlot slot) {
-        boolean small = slot == PartSlot.INTAKE || slot == PartSlot.BOOST || slot == PartSlot.IGNITION || slot == PartSlot.ALTERNATOR || slot == PartSlot.CHARGE_PIPES || slot == PartSlot.BLOW_OFF;
+        boolean small = slot == PartSlot.INTAKE || slot == PartSlot.BOOST || slot == PartSlot.IGNITION || slot == PartSlot.ALTERNATOR || slot == PartSlot.CHARGE_PIPES || slot == PartSlot.BLOW_OFF
+                || slot == PartSlot.HEADERS;
         return small && open.isOpen(Leaf.Opens.HOOD) ? build().without(PartSlot.HOOD) : build();
     }
 

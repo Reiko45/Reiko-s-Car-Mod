@@ -54,8 +54,14 @@ public final class TurboShapes {
         return (float) Math.pow(mm / 50.0, 0.75);
     }
 
-    private static float end(CustomPart core) {
+    /** How far behind the middle of {@code core} its turbine is. */
+    static float end(CustomPart core) {
         return core.is("turbocore_heavy") ? HEAVY_END : END;
+    }
+
+    /** How big what the exhaust goes through is, against one round an ordinary wheel. */
+    static float turbine(Fitted turbo) {
+        return wheel(turbo, PartSlot.TURBINE_WHEEL);
     }
 
     private static float wheel(Fitted turbo, PartSlot slot) {
