@@ -3,6 +3,7 @@ package com.reiko.cars.plan;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.AxleRoom;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomPart;
@@ -13,6 +14,7 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.tune.EngineTune;
@@ -87,6 +89,9 @@ public final class Planner {
             if (slots.size() == 1) {
                 return frame.slotName(first());
             }
+            if (first().extraAxle() != null) {
+                return Component.translatable("plan.reikocars.extra_" + kind.id(), first().corner() / 2 + 1);
+            }
             String end = switch (kind) {
                 case BRAKE, RIM, TIRE, DOOR -> slots.stream().allMatch(Planner::isFront) ? "front_" : slots.stream().noneMatch(Planner::isFront) ? "rear_" : "";
                 default -> "";
@@ -112,15 +117,18 @@ public final class Planner {
         return slot.corner() >= 0 ? slot.corner() < 2 : slot == PartSlot.DOOR_FL || slot == PartSlot.DOOR_FR || slot == PartSlot.FRONT_SUSPENSION || slot == PartSlot.FRONT_SPRINGS || slot == PartSlot.FRONT_SHOCKS;
     }
 
-    /** Every place on {@code frame}, those that go in pairs together, in the order of the Parts Bench's pages. */
-    public static List<Row> rows(FrameKind frame) {
+    /**
+     * Every place there is on {@code frame} with {@code build} on it, those that go in pairs together, in the order of the Parts Bench's pages. (There's one for
+     * one more axle than it has, if there's room for that or could be; and an axle has places on it once it's there.)
+     */
+    public static List<Row> rows(FrameKind frame, Build build) {
         List<Row> out = new ArrayList<>();
         Set<PartSlot> done = EnumSet.noneOf(PartSlot.class);
-        List<PartSlot> all = java.util.Arrays.stream(PartSlot.values()).filter(frame::has).filter(slot -> !slot.isInside())
+        List<PartSlot> all = java.util.Arrays.stream(PartSlot.values()).filter(slot -> isThere(frame, build, slot)).filter(slot -> !slot.isInside())
                 .sorted(java.util.Comparator.comparing((PartSlot slot) -> slot.kind.group).thenComparing(slot -> slot.kind)).toList();
         for (PartSlot slot : all) {
             if (!done.contains(slot)) {
-                List<PartSlot> pair = pair(slot).stream().filter(frame::has).toList();
+                List<PartSlot> pair = pair(slot).stream().filter(other -> isThere(frame, build, other)).toList();
                 done.addAll(pair);
                 out.add(new Row(slot.kind, pair));
             }
@@ -128,10 +136,26 @@ public final class Planner {
         return out;
     }
 
+    /** Whether {@code slot} is a place that something can be planned for, as {@code build} stands. */
+    public static boolean isThere(FrameKind frame, Build build, PartSlot slot) {
+        if (slot.extraAxle() != null) {
+            return frame.has(slot) && build.has(slot.extraAxle());
+        }
+        int n = PartSlot.EXTRA_AXLES.indexOf(slot);
+        return n < 0 ? frame.has(slot) : AxleRoom.suits(frame) && (build.has(slot) || (n == 0 || build.has(PartSlot.EXTRA_AXLES.get(n - 1))) && (frame.has(slot) || AxleRoom.wants(frame, n) > 0));
+    }
+
+    /** The row that {@code slot} is in, or null if there's no such place. */
+    @Nullable
+    public static Row row(FrameKind frame, Build build, PartSlot slot) {
+        return rows(frame, build).stream().filter(row -> row.slots.contains(slot)).findFirst().orElse(null);
+    }
+
     /** What's planned with {@code slot}: the same thing on the other side, or a battery case's other modules. */
     private static List<PartSlot> pair(PartSlot slot) {
         return switch (slot.kind) {
-            case BRAKE, RIM, TIRE, DOOR -> PartSlot.of(slot.kind).stream().filter(other -> other.corner() < 4 && isFront(other) == isFront(slot)).toList();
+            case BRAKE, RIM, TIRE -> PartSlot.of(slot.kind).stream().filter(other -> other.corner() / 2 == slot.corner() / 2).toList();
+            case DOOR -> PartSlot.of(slot.kind).stream().filter(other -> isFront(other) == isFront(slot)).toList();
             case ROLLERS, TRACK, PACK_MODULE -> PartSlot.of(slot.kind);
             default -> List.of(slot);
         };
@@ -145,10 +169,68 @@ public final class Planner {
         };
     }
 
-    /** Where {@code part} goes, if it's picked for {@code row}: there, and if it's to be {@code alike} at both ends, at the other end too, wherever it fits. */
-    public static List<PartSlot> places(FrameKind frame, Row row, CustomPart part, boolean alike) {
-        List<PartSlot> all = alike && isAtBothEnds(row.kind) ? PartSlot.of(row.kind) : row.slots;
-        return all.stream().filter(slot -> frame.takes(slot, part)).toList();
+    /** The places {@code row} stands for: its own, and if it's to be {@code alike} at both ends (and on every axle between them), all the others like it. */
+    public static List<PartSlot> alike(FrameKind frame, Build build, Row row, boolean alike) {
+        return !alike || !isAtBothEnds(row.kind) ? row.slots : PartSlot.of(row.kind).stream().filter(slot -> isThere(frame, build, slot)).toList();
+    }
+
+    /** Where {@code part} goes, if it's picked for {@code row}: there, and if it's to be {@code alike}, at the other end too, wherever it fits. */
+    public static List<PartSlot> places(FrameKind frame, Build build, Row row, CustomPart part, boolean alike) {
+        return alike(frame, build, row, alike).stream().filter(slot -> frame.takes(slot, part) || slot.kind == PartKind.EXTRA_AXLE && part.kind() == PartKind.EXTRA_AXLE).toList();
+    }
+
+    // ---- how long it is ----
+
+    /** {@code build} on a frame {@code sections} Body Sections longer than it is (or shorter); or null if it doesn't get that long, or an axle would have nowhere to be. */
+    @Nullable
+    public static Build longer(FrameKind frame, Build build, int sections) {
+        Metalwork work = build.work();
+        int stretch = work.form().stretch() + sections * Metalwork.SECTION;
+        if (!frame.comesApart() || stretch < 0 || stretch > Metalwork.LONGEST) {
+            return null;
+        }
+        Build out = build.withWork(work.withForm(work.form().stretched(stretch)));
+        FrameKind then = frame(frame.type, out);
+        float[] places = AxleRoom.places(then, out);
+        for (int i = 0; i < places.length; i++) {
+            if (build.has(PartSlot.EXTRA_AXLES.get(i)) && Float.isNaN(places[i])) {
+                return null;
+            }
+        }
+        return out;
+    }
+
+    /** How many sections longer than it has to be it'll make a car, at most, to have an axle clear of everything else. */
+    private static final int SPARE = 3;
+
+    /**
+     * {@code build} with {@code axle} in {@code slot} (and nothing on that yet): where it'd go by itself, or else wherever nothing's in its way; and on a
+     * longer frame, if that's what it takes. Null if there's nowhere.
+     */
+    @Nullable
+    private static Build withAxle(FrameKind frame, Build build, PartSlot slot, Fitted axle) {
+        int least = frame.has(slot) ? 0 : Math.ceilDiv(AxleRoom.wants(frame, PartSlot.EXTRA_AXLES.indexOf(slot)), Metalwork.SECTION);
+        if (least == 0 && !frame.has(slot)) {
+            return null;
+        }
+        for (int more = least; more <= least + SPARE; more++) {
+            Build on = more == 0 ? build : longer(frame, build, more);
+            if (on == null) {
+                break;
+            }
+            FrameKind now = frame(frame.type, on);
+            Set<Integer> settings = new LinkedHashSet<>(List.of(axle.setting(), 0));
+            for (int off = 2; off <= now.tail - now.frontAxle; off += 2) { // (nearer to the back wheels first)
+                settings.add(AxleRoom.at(now, on, slot, now.rearAxle - off));
+                settings.add(AxleRoom.at(now, on, slot, now.rearAxle + off));
+            }
+            for (int setting : settings) {
+                if (Assembly.refusal(now, on, slot, axle.withSetting(setting)) == null) {
+                    return on.with(slot, axle.withSetting(setting));
+                }
+            }
+        }
+        return null;
     }
 
     // ---- putting something on ----
@@ -190,6 +272,23 @@ public final class Planner {
         if (wanted.isEmpty()) {
             return new Try(build, List.of(), List.of(), Component.translatable("plan.reikocars.nowhere"));
         }
+        for (PartSlot slot : PartSlot.EXTRA_AXLES) { // (it goes wherever there's room for it, and the car's made as long as that takes)
+            if (wanted.containsKey(slot)) {
+                Fitted axle = wanted.get(slot);
+                Build with = withAxle(frame, build.without(slot), slot, axle.setting() == 0 && build.has(slot) ? axle.withSetting(build.get(slot).setting()) : axle);
+                if (with == null) {
+                    return new Try(build, List.of(), List.of(), Component.translatable("plan.reikocars.no_axle_room", axle.part().displayName()));
+                }
+                Map<PartSlot, Fitted> placed = new EnumMap<>(wanted);
+                placed.put(slot, with.get(slot));
+                Try out = fitted(frame(frame.type, with), build.has(slot) ? with : with.without(slot), placed);
+                return out.fits() ? out : new Try(build, List.of(), List.of(), out.no);
+            }
+        }
+        return fitted(frame, build, wanted);
+    }
+
+    private static Try fitted(FrameKind frame, Build build, Map<PartSlot, Fitted> wanted) {
         Component other = otherSort(build, wanted);
         if (other != null) {
             return new Try(build, List.of(), List.of(), other);
@@ -209,7 +308,9 @@ public final class Planner {
         if (!out.fits()) {
             return out;
         }
-        out = joined(frame, new Try(wired(out.build), out.added, out.dropped, null));
+        out = joined(frame, new Try(wired(out.build), out.added, out.dropped, null), idle(out.build));
+        // (An axle that's new gets brakes too, if the back one has them. It'd drive without.)
+        out = joined(frame, out, PartSlot.of(PartKind.BRAKE).stream().filter(slot -> slot.extraAxle() != null && wanted.containsKey(slot.extraAxle()) && !build.has(slot.extraAxle()) && build.has(behind(slot))).toList());
         Set<PartSlot> before = wants(frame, build);
         Try mended = mend(frame, out, slot -> !before.contains(slot) && !wanted.containsKey(slot));
         if (wanted.containsKey(PartSlot.FRONT_SUSPENSION) && !wanted.containsKey(PartSlot.DRIVETRAIN)
@@ -244,8 +345,8 @@ public final class Planner {
     }
 
     /** {@code tried} with the plainest part in each of those, if there's room for it: pipes for a turbo, or pulleys and a belt for a supercharger. */
-    private static Try joined(FrameKind frame, Try tried) {
-        for (PartSlot slot : idle(tried.build)) {
+    private static Try joined(FrameKind frame, Try tried, List<PartSlot> idle) {
+        for (PartSlot slot : idle) {
             Build build = tried.build;
             Fitted part = frame.has(slot) ? everyday(frame, build, slot) : null;
             Try with = part == null ? tried : put(new Frame(frame), Map.of(slot, part), build, need -> null);
@@ -342,7 +443,19 @@ public final class Planner {
     @Nullable
     public static Fitted everyday(FrameKind frame, Build build, PartSlot slot) {
         List<CustomPart> all = candidates(frame, build, slot);
-        return all.isEmpty() ? null : usual(frame, slot, all.getFirst());
+        return all.isEmpty() ? null : usual(frame, build, slot, all.getFirst());
+    }
+
+    /** What's in the same place on the back axle as {@code slot} is on one of the extra ones; or null if it's on neither. */
+    @Nullable
+    private static PartSlot behind(PartSlot slot) {
+        return slot.extraAxle() == null ? null : PartSlot.of(slot.kind).stream().filter(other -> other.corner() == 2 + slot.corner() % 2).findFirst().orElseThrow();
+    }
+
+    /** {@code part} as it'd be in {@code slot} of {@code build}: on an extra axle, just as it is on the back one. */
+    private static Fitted usual(FrameKind frame, Build build, PartSlot slot, CustomPart part) {
+        Fitted like = behind(slot) == null ? null : build.get(behind(slot));
+        return like != null && like.part().equals(part) ? like : usual(frame, slot, part);
     }
 
     private static Fitted usual(FrameKind frame, PartSlot slot, CustomPart part) {
@@ -355,7 +468,10 @@ public final class Planner {
         CustomPart engine = build.part(PartSlot.ENGINE);
         boolean electric = engine != null && Engines.isMotor(engine);
         Set<CustomPart> out = new LinkedHashSet<>();
-        Fitted example = Examples.of(frame.type).get(slot);
+        if (behind(slot) != null && build.has(behind(slot))) {
+            out.add(build.part(behind(slot)));
+        }
+        Fitted example = Examples.of(frame.type).get(behind(slot) != null ? behind(slot) : slot);
         List<CustomPart> ordinary = Examples.ordinary(frame);
         // (What's plain on a car isn't up to a truck; and at the back of a motorcycle, or of anything small, it's what it's sold with.)
         boolean own = frame.type.isHeavyFrame() || frame.type == CarType.MONSTER_FRAME || frame.toy != null || frame.farm;
@@ -447,16 +563,16 @@ public final class Planner {
                 continue;
             }
             // (Four tires, not one at a time.)
-            List<PartSlot> alike = PartSlot.of(slot.kind).stream().filter(other -> other.corner() >= 0 && other.corner() < 4 && frame.has(other)).toList();
+            List<PartSlot> alike = PartSlot.of(slot.kind).stream().filter(other -> other.corner() >= 0 && frame.has(other)).toList();
             for (CustomPart part : candidates(frame, build, slot).stream().limit(MOST_FIXES).toList()) {
                 Map<PartSlot, Fitted> wanted = new EnumMap<>(PartSlot.class);
                 Set<PartSlot> wants = wants(frame, build);
                 for (PartSlot other : alike) {
                     if (wants.contains(other) && minding.test(other) && frame.takes(other, part)) {
-                        wanted.put(other, usual(frame, other, part));
+                        wanted.put(other, usual(frame, build, other, part));
                     }
                 }
-                wanted.putIfAbsent(slot, usual(frame, slot, part));
+                wanted.putIfAbsent(slot, usual(frame, build, slot, part));
                 Build now = build;
                 Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, now, need));
                 if (fixed.clean() && !wants(frame, fixed.build).contains(slot) && !(slot == PartSlot.DRIVETRAIN && !wants(frame, build).containsAll(wants(frame, fixed.build)))) {
@@ -647,7 +763,14 @@ public final class Planner {
     private record Frame(FrameKind frame) implements Bench {
         @Override
         public List<PartSlot> slots() {
-            return frame.slots;
+            if (PartSlot.EXTRA_AXLES.stream().noneMatch(frame::has)) {
+                return frame.slots;
+            }
+            // (The frame's own list goes by what it has at any length: what there's only room for on this one comes after.)
+            List<PartSlot> all = new ArrayList<>(frame.slots);
+            java.util.Arrays.stream(PartSlot.values()).filter(slot -> slot.isExtra() && frame.has(slot) && !all.contains(slot)).sorted(java.util.Comparator.comparing((PartSlot slot) -> slot.kind == PartKind.TIRE)
+                    .thenComparing(slot -> slot.kind != PartKind.EXTRA_AXLE)).forEach(all::add);
+            return all;
         }
 
         @Override

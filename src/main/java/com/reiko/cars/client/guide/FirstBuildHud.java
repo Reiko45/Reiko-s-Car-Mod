@@ -15,6 +15,7 @@ import com.reiko.cars.guide.BuildSteps;
 import com.reiko.cars.guide.BuildSteps.Task;
 import com.reiko.cars.guide.FirstBuild;
 import com.reiko.cars.guide.FirstBuilds;
+import com.reiko.cars.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -251,6 +252,8 @@ public final class FirstBuildHud {
             case MOUNT, FIT_IN -> at.task().line(at.part().part().displayName(), use);
             case TIGHTEN_IN -> at.task().line(at.part().part().displayName(), use, at.part().bolts(), at.part().part().kind().bolts);
             case TAKE_OFF -> at.task().line(Engines.name(at.part()), use, sneak);
+            case LET_IN -> at.task().line(use, at.needs().stream().filter(need -> need.stack().is(ModItems.BODY_SECTION.get())).mapToInt(BuildSteps.Need::needed).sum());
+            case LOWER_ROOF -> at.task().line(use, car == null || guide.plan() == null ? 0 : com.reiko.cars.welding.Welding.centimeters(guide.plan().build().work().form().chop() - car.build().work().form().chop()));
             case TIGHTEN -> at.task().line(at.part().part().displayName(), use, at.part().bolts(), at.part().part().kind().bolts);
             case FUEL -> Component.translatable(car != null && car.isElectric() ? "first_build.reikocars.fuel.electric" : "first_build.reikocars.fuel", car == null ? "" : car.fuelType().displayName());
             case DRIVE -> at.task().line(BuildSteps.DRIVE, car == null ? 0 : (int) car.odometer());

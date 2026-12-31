@@ -94,9 +94,9 @@ public final class Mounting {
     /** Why {@code tire} won't go in {@code slot}, on the rim that's there, or null. And a big disc wants a rim with room in it, whichever of them's there first. */
     @Nullable
     public static Component refusal(Build build, PartSlot slot, CustomPart tire) {
-        if ((slot.kind == PartKind.BRAKE || slot.kind == PartKind.RIM) && slot.corner() < 4) {
-            CustomPart brake = slot.kind == PartKind.BRAKE ? tire : build.part(PartSlot.BRAKES.get(slot.corner()));
-            CustomPart around = slot.kind == PartKind.RIM ? tire : build.part(PartSlot.RIMS.get(slot.corner()));
+        if ((slot.kind == PartKind.BRAKE || slot.kind == PartKind.RIM) && slot.corner() >= 0) {
+            CustomPart brake = slot.kind == PartKind.BRAKE ? tire : build.part(PartSlot.ALL_BRAKES.get(slot.corner()));
+            CustomPart around = slot.kind == PartKind.RIM ? tire : build.part(PartSlot.ALL_RIMS.get(slot.corner()));
             if (brake != null && around != null && brake.design() instanceof com.reiko.cars.brakes.BrakeDesign disc && !disc.fits(around)) {
                 return Component.translatable("brakes.reikocars.too_big", disc.across(), around.displayName());
             }

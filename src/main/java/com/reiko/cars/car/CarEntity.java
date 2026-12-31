@@ -3072,6 +3072,10 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             top = machine.limit(top);
         }
         top *= workPace() * footing.pace();
+        com.reiko.cars.axles.SteerMode mode = steerMode();
+        if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
+            top = Math.min(top, com.reiko.cars.axles.SteerMode.CRABS * speedScale);
+        }
         double accel = acceleration() * tuned.acceleration() * speedScale * wear.power() * tires * footing.pull();
         double brakes = braking() * tuned.braking() * wear.braking() * tires * footing.grip();
         if (machine == null && towed() != null) {
@@ -3112,6 +3116,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         if (goesSideways(accel, brakes, top, grip, tires, engine)) {
             return;
         }
+        standing = mode.isOnTheSpot() ? standing + 1 : 0;
+        if (mode.isOnTheSpot()) {
+            goesOnTheSpot(mode, engine && !anchored, grip, speedScale);
+            return;
+        }
+        sidling = 0.0;
         double before = speed;
         brakesNow = brakes * grip;
         topNow = top;
@@ -3170,6 +3180,13 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double turnFactor = Mth.clamp(pace / 0.15, 0.0, 1.0) * (1.0 - 0.35 * Math.min(1.0, pace / Math.max(0.05, topSpeed())));
         float turn = (float) (steering * steersLocked() * turnRate() * setup.turns(pace, topSpeed()) * tuned.turning() * footing.turn() * turnFactor * Math.signum(speed) * (onGround() ? 1.0 : 0.2)
                 * (0.75 + 0.25 * tires)); // bald tires don't bite into the turn
+        if (mode == com.reiko.cars.axles.SteerMode.CIRCLE) {
+            turn *= (float) circles(pace);
+        } else if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
+            turn = 0.0F; // (it goes off to the side of where it's pointed, and doesn't turn at all)
+        }
+        crabbing += ((mode == com.reiko.cars.axles.SteerMode.CRAB ? steering * (float) allTurn() * Mth.DEG_TO_RAD : 0.0F) - crabbing) * 0.3F;
+        crabbing = mode != com.reiko.cars.axles.SteerMode.CRAB && Math.abs(crabbing) < 0.002F ? 0.0F : crabbing;
         if (steersByTracks()) {
             // On tracks it turns on the spot, one forward and one back.
             turn = engine && onGround() ? (float) (steering * turnRate() * tuned.turning() * (speed < -0.01 ? -1.0 : 1.0)) : 0.0F;
@@ -3196,7 +3213,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         setYRot(getYRot() - turn);
         pivotShift = pivotBack() != 0.0 ? pivotBefore.subtract(forward().scale(-pivotBack())) : Vec3.ZERO;
 
-        Vec3 forward = forward();
+        Vec3 forward = heading();
         Vec3 current = getDeltaMovement();
         double vy = isNoGravity() ? 0.0 : (current.y - 0.08) * 0.98;
         if (isInWater()) {
@@ -3206,6 +3223,56 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         double vx = Mth.lerp(onGround() ? grip : 0.02, current.x, forward.x * speed);
         double vz = Mth.lerp(onGround() ? grip : 0.02, current.z, forward.z * speed);
         setDeltaMovement(vx, vy, vz);
+    }
+
+    // ---- with every wheel turning: see the axles package ----
+
+    /** How far off to the side of where it's pointed its wheels all take it, in radians: positive to its left. */
+    private float crabbing;
+    /** How fast it's going sideways, in blocks a tick, or round where it stands, in degrees: to its left. And how long its wheels have been turned for that, in ticks. */
+    private double sidling;
+    private int standing;
+    /** Ticks its wheels take to swing round to where they go nowhere. */
+    private static final int SWINGS = 12;
+
+    /** What all of its wheels do when it's steered. */
+    public com.reiko.cars.axles.SteerMode steerMode() {
+        return com.reiko.cars.axles.SteerMode.ROAD;
+    }
+
+    /** How far all of its wheels turn together, in degrees, on one that can. */
+    protected double allTurn() {
+        return 0.0;
+    }
+
+    /** How much sooner it comes round at {@code pace} with its back wheels turned against its front ones. */
+    protected double circles(double pace) {
+        return 1.0;
+    }
+
+    /** Which way its wheels take it: where it's pointed, but for one that's crabbing. */
+    private Vec3 heading() {
+        return crabbing == 0.0F ? forward() : forward().scale(Mth.cos(crabbing)).add(left().scale(Mth.sin(crabbing)));
+    }
+
+    /** A tick of it going straight out sideways, or round where it stands, by its steering alone. */
+    private void goesOnTheSpot(com.reiko.cars.axles.SteerMode mode, boolean engine, double grip, double speedScale) {
+        boolean spins = mode == com.reiko.cars.axles.SteerMode.SPIN;
+        float way = (inputLeft ? 1.0F : 0.0F) - (inputRight ? 1.0F : 0.0F);
+        boolean goes = engine && way != 0.0F && !inputBrake && onGround() && standing > SWINGS;
+        double most = spins ? com.reiko.cars.axles.SteerMode.SPINS : com.reiko.cars.axles.SteerMode.SIDLES * speedScale;
+        sidling = approach(sidling, goes ? way * most : 0.0, most * (goes ? 0.09 : 0.16) * Math.max(0.2, grip));
+        steering += -steering * 0.4F;
+        speed = approach(speed, 0.0, 0.04);
+        crabbing = 0.0F;
+        pivotShift = Vec3.ZERO;
+        if (spins) {
+            setYRot((float) (getYRot() - sidling));
+        }
+        Vec3 along = forward().scale(speed).add(spins ? Vec3.ZERO : left().scale(sidling));
+        Vec3 current = getDeltaMovement();
+        double holds = onGround() ? grip : 0.02;
+        setDeltaMovement(Mth.lerp(holds, current.x, along.x), isNoGravity() ? 0.0 : (current.y - 0.08) * 0.98, Mth.lerp(holds, current.z, along.z));
     }
 
     /** How much speed sideways the tires of a slide take off in a tick, on a dry road; and that share of it off the road. */
@@ -3223,7 +3290,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** Whether its tires can let go at all: not pulling or carrying anything, nor as a machine. */
     public boolean canSlide() {
-        return isOnTires() && machine == null && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed()
+        return isOnTires() && steerMode() == com.reiko.cars.axles.SteerMode.ROAD && machine == null && !type.isPaver() && trailer() == null && towed() == null && !isHeld() && !ladderDeployed()
                 && !footing.isDeep() && !footing.isLow() && CarsConfig.get(CarsConfig.DRIFTING);
     }
 
@@ -3753,11 +3820,29 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
     }
 
+    /** What its wheels are doing when they don't all point where it does: they still roll the way they go, and it isn't sliding. */
+    private void rollsAlong(com.reiko.cars.axles.SteerMode mode) {
+        if (!isControlledByLocalInstance()) { // (somebody else's: by the way it's going)
+            double most = mode == com.reiko.cars.axles.SteerMode.CRAB ? allTurn() * Mth.DEG_TO_RAD : 0.0;
+            double going = Math.hypot(measuredSpeed, sideSpeed) < 0.02 ? 0.0 : Math.atan(sideSpeed / (Math.abs(measuredSpeed) < 1.0E-3 ? 1.0E-3 : measuredSpeed));
+            crabbing += (float) ((Mth.clamp(going, -most, most) - crabbing) * 0.3);
+            crabbing = most == 0.0 && Math.abs(crabbing) < 0.002F ? 0.0F : crabbing;
+        }
+        double way = mode == com.reiko.cars.axles.SteerMode.SIDEWAYS ? Mth.HALF_PI : crabbing;
+        double ahead = measuredSpeed * Math.cos(way) + sideSpeed * Math.sin(way);
+        sideSpeed = sideSpeed * Math.cos(way) - measuredSpeed * Math.sin(way);
+        measuredSpeed = ahead;
+    }
+
     private void clientTick() {
         smokeFromEngine();
         Vec3 delta = position().subtract(xo, yo, zo);
         measuredSpeed = delta.dot(forward());
         sideSpeed = delta.dot(left());
+        com.reiko.cars.axles.SteerMode mode = steerMode();
+        if (mode != com.reiko.cars.axles.SteerMode.ROAD || crabbing != 0.0F) {
+            rollsAlong(mode);
+        }
         int tires = tires();
         boolean spinning = (tires & TIRES_SPINNING) != 0;
         boolean burns = isBurningRubber();
@@ -3771,9 +3856,16 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         float target;
         if (isControlledByLocalInstance()) {
             target = Mth.clamp(steering + helmed(), -1.0F, 1.0F) * 0.5F;
+        } else if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
+            target = crabbing;
         } else {
             // Other players' cars: guess the steering from how fast the car is turning.
             target = Math.abs(measuredSpeed) < 0.01 ? steerAngle : (float) Mth.clamp(-deltaRotation / turnRate() * 0.5F, -0.5F, 0.5F);
+        }
+        if (mode.isOnTheSpot()) {
+            target = 0.0F;
+        } else if (mode == com.reiko.cars.axles.SteerMode.CRAB && isControlledByLocalInstance()) {
+            target = steering * (float) allTurn() * Mth.DEG_TO_RAD;
         }
         double slip = slipAngle();
         if (Math.abs(slip) > 8.0 && Math.abs(slip) < 100.0 && !burns) {
@@ -3999,6 +4091,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
 
     /** And its back ones', the same way: 0 on all but the few that steer with them. */
     public float rearSteerAngle(float partialTick) {
+        com.reiko.cars.axles.SteerMode mode = steerMode();
+        if (mode != com.reiko.cars.axles.SteerMode.ROAD) {
+            double most = allTurn() / 28.6;
+            return mode == com.reiko.cars.axles.SteerMode.CRAB ? steerAngle(partialTick) : mode.isOnTheSpot() ? 0.0F
+                    : steerAngle(partialTick) * (float) (-most * Math.max(0.0, 1.0 - Math.abs(measuredSpeed) / com.reiko.cars.axles.SteerMode.CIRCLES));
+        }
         double share = handling().rearShare(Math.abs(measuredSpeed));
         return share == 0.0 ? 0.0F : steerAngle(partialTick) * (float) share;
     }

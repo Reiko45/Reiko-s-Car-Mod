@@ -256,7 +256,7 @@ public final class HandTools {
             Spot spot = car.spot();
             PartSlot slot = car.slotFor(part, spot.toModel(eye), spot.turn(way));
             Component far = slot == null ? null : car.outOfReach(player, slot, true);
-            Component no = far != null ? far : car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, CustomPartItem.fitted(held, 0));
+            Component no = far != null ? far : car.refusal(slot == null ? PartSlot.of(part.kind()).getFirst() : slot, Assembly.aimed(car, slot, CustomPartItem.fitted(held, 0), eye, way));
             no = no != null ? no : com.reiko.cars.wheels.Mounting.byHand(player, held);
             return new Target(car, CustomCarActionPayload.FIT, slot, part, no, 0, 1);
         }
@@ -662,7 +662,8 @@ public final class HandTools {
             float pulse = 0.5F + 0.12F * (float) Math.sin((minecraft.level.getGameTime() % 1000 + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.25);
             int color = (int) (pulse * 255.0F) << 24 | (at.no == null ? 0x9CFFB4 : 0xFF6A5A);
             MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-            List<Piece> ghost = new ArrayList<>(layout.pieces(at.slot, CustomPartItem.fitted(minecraft.player.getMainHandItem(), 0)));
+            List<Piece> ghost = new ArrayList<>(layout.pieces(at.slot, Assembly.aimed(at.car, at.slot, CustomPartItem.fitted(minecraft.player.getMainHandItem(), 0), minecraft.player.getEyePosition(event.getPartialTick().getGameTimeDeltaPartialTick(false)),
+                    minecraft.player.getViewVector(event.getPartialTick().getGameTimeDeltaPartialTick(false)))));
             Fitted tire = com.reiko.cars.wheels.Mounting.tire(minecraft.player.getMainHandItem());
             if (tire != null) {
                 ghost.addAll(layout.pieces(at.slot.wheelmate(), tire));

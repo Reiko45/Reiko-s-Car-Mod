@@ -234,7 +234,7 @@ public final class PlannerScreen extends Screen {
     /** Has the place {@code slot} picked, and the page it's on open; {@code in} for one inside what's there: for the dev showcase, too. */
     public void show(PartSlot slot, @Nullable PartSlot in) {
         page = Page.PARTS;
-        choose(new Pick(What.PART, Planner.rows(frame()).stream().filter(row -> row.slots().contains(slot)).findFirst().map(Planner.Row::first).orElse(slot), in));
+        choose(new Pick(What.PART, java.util.Optional.ofNullable(Planner.row(frame(), plan.build(), slot)).map(Planner.Row::first).orElse(slot), in));
         rebuildWidgets();
         reveal();
     }
@@ -439,7 +439,7 @@ public final class PlannerScreen extends Screen {
         switch (shelf) {
             case IDEAS -> {
                 for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
-                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.dashed(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
+                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.dashed(), Examples.axled(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
                     each.forEach(idea -> {
                         String key = "plan.reikocars.idea." + idea.id();
                         String name = net.minecraft.client.resources.language.I18n.exists(key) ? net.minecraft.client.resources.language.I18n.get(key) : "";
@@ -502,8 +502,8 @@ public final class PlannerScreen extends Screen {
             tries.clear();
             refresh();
         });
-        less = small("plan.reikocars.less", x + 134, y, 12, 12, button -> change(with(Planner.modules(plan.build(), false))));
-        more = small("plan.reikocars.more", x + 147, y, 12, 12, button -> change(with(Planner.modules(plan.build(), true))));
+        less = small("plan.reikocars.less", x + 134, y, 12, 12, button -> more(false));
+        more = small("plan.reikocars.more", x + 147, y, 12, 12, button -> more(true));
         body = small("plan.reikocars.body", figuresX() - 4 - 31, top + TOP + 2, 30, 12, button -> undressed = !undressed);
         finish = addRenderableWidget(Button.builder(Component.empty(), button -> finish()).bounds(figuresX(), pickY() - 19, figureWidth, 14).build());
     }
@@ -562,9 +562,9 @@ public final class PlannerScreen extends Screen {
         if (page != Page.PARTS) {
             return;
         }
-        if (pick.what == What.PART && (!frame().has(pick.slot) || pick.in != null && (!plan.build().has(pick.slot) || !plan.build().part(pick.slot).takesParts()
+        if (pick.what == What.PART && (!isThere(pick.slot) || pick.in != null && (!plan.build().has(pick.slot) || !plan.build().part(pick.slot).takesParts()
                 || !Engines.slots(plan.build().part(pick.slot)).contains(pick.in)))) {
-            pick = pick.in != null && frame().has(pick.slot) ? new Pick(What.PART, pick.slot, null) : Pick.FRAME;
+            pick = pick.in != null && isThere(pick.slot) ? new Pick(What.PART, pick.slot, null) : Pick.FRAME;
         }
         layOut();
         findOptions();
@@ -576,8 +576,12 @@ public final class PlannerScreen extends Screen {
         off.visible = pick.what == What.PART && there != null && !painting;
         color.visible = pick.what == What.PART && pick.in == null && there != null && isPainted(there);
         both.visible = pick.what == What.PART && pick.in == null && !painting && Planner.isAtBothEnds(pick.slot.kind)
-                && row().slots().size() < PartSlot.of(pick.slot.kind).stream().filter(frame()::has).count();
-        less.visible = more.visible = pick.what == What.PART && pick.slot.kind == PartKind.PACK_MODULE && there != null;
+                && row().slots().size() < PartSlot.of(pick.slot.kind).stream().filter(PlannerScreen::isThere).count();
+        less.visible = more.visible = pick.what == What.PART && pick.slot.kind == PartKind.PACK_MODULE && there != null || pick.what == What.FRAME && frame().comesApart();
+        less.active = pick.what != What.FRAME || Planner.longer(frame(), plan.build(), -1) != null;
+        more.active = pick.what != What.FRAME || Planner.longer(frame(), plan.build(), 1) != null;
+        less.setTooltip(Tooltip.create(Component.translatable(pick.what == What.FRAME ? "plan.reikocars.shorter.hint" : "plan.reikocars.less.hint")));
+        more.setTooltip(Tooltip.create(Component.translatable(pick.what == What.FRAME ? "plan.reikocars.longer.hint" : "plan.reikocars.more.hint")));
         boolean goes = stats.canRun();
         finish.visible = !goes || Planner.isUndressed(frame(), plan.build());
         finish.setMessage(Component.translatable(goes ? "plan.reikocars.dress" : "plan.reikocars.finish"));
@@ -590,7 +594,19 @@ public final class PlannerScreen extends Screen {
     }
 
     private Planner.Row row() {
-        return Planner.rows(frame()).stream().filter(row -> row.slots().contains(pick.slot)).findFirst().orElseThrow();
+        return java.util.Objects.requireNonNull(Planner.row(frame(), plan.build(), pick.slot));
+    }
+
+    private static boolean isThere(PartSlot slot) {
+        return Planner.isThere(frame(), plan.build(), slot);
+    }
+
+    /** One more or less of what's picked: battery modules, or Body Sections in the middle of the frame. */
+    private void more(boolean more) {
+        Build build = pick.what == What.FRAME ? Planner.longer(frame(), plan.build(), more ? 1 : -1) : Planner.modules(plan.build(), more);
+        if (build != null) {
+            change(with(build));
+        }
     }
 
     private PartKind kind() {
@@ -621,7 +637,7 @@ public final class PlannerScreen extends Screen {
         add(new Line(Pick.FRAME, Component.translatable("plan.reikocars.frame"), null, false, false, 0, LINE));
         add(new Line(Pick.PAINT, Component.translatable("plan.reikocars.paint"), null, false, false, 0, LINE));
         PartKind.Group group = null;
-        for (Planner.Row row : Planner.rows(frame)) {
+        for (Planner.Row row : Planner.rows(frame, plan.build())) {
             if (row.kind().group != group) {
                 group = row.kind().group;
                 add(new Line(null, group.displayName(), null, false, false, 0, LINE));
@@ -671,7 +687,7 @@ public final class PlannerScreen extends Screen {
             all.removeIf(part -> neverInside(engine.withInside(others), pick.in, part));
         } else {
             List<PartSlot> slots = row().slots();
-            all.removeIf(part -> slots.stream().noneMatch(slot -> frame.takes(slot, part)));
+            all.removeIf(part -> slots.stream().noneMatch(slot -> frame.takes(slot, part) || slot.kind == PartKind.EXTRA_AXLE));
         }
         options.addAll(all);
         optionScroll = Mth.clamp(optionScroll, 0.0F, maxOptionScroll());
@@ -689,7 +705,7 @@ public final class PlannerScreen extends Screen {
     private Planner.Try tried(Object option) {
         return tries.computeIfAbsent(option, key -> key instanceof CarType type ? Planner.move(plan.frame(), type, plan.build())
                 : pick.in != null ? Planner.fitInside(frame(), plan.build(), pick.slot, pick.in, (CustomPart) key, grade)
-                : Planner.fit(frame(), plan.build(), Planner.places(frame(), row(), (CustomPart) key, alike), (CustomPart) key, grade, plan.color()));
+                : Planner.fit(frame(), plan.build(), Planner.places(frame(), plan.build(), row(), (CustomPart) key, alike), (CustomPart) key, grade, plan.color()));
     }
 
     // ---- what the buttons do ----
@@ -753,7 +769,7 @@ public final class PlannerScreen extends Screen {
 
     private void takeOff() {
         Planner.Try tried = pick.in != null ? Planner.withoutInside(plan.build(), pick.slot, pick.in)
-                : Planner.without(frame(), plan.build(), alike && Planner.isAtBothEnds(pick.slot.kind) ? PartSlot.of(pick.slot.kind) : row().slots());
+                : Planner.without(frame(), plan.build(), Planner.alike(frame(), plan.build(), row(), alike));
         change(with(tried.build()));
         tell(tried);
     }
@@ -770,7 +786,7 @@ public final class PlannerScreen extends Screen {
             return;
         }
         Build build = plan.build();
-        for (PartSlot slot : alike && Planner.isAtBothEnds(pick.slot.kind) ? PartSlot.of(pick.slot.kind) : row().slots()) {
+        for (PartSlot slot : Planner.alike(frame(), plan.build(), row(), alike)) {
             build = build.has(slot) ? build.with(slot, build.get(slot).withColor(build.part(slot).isLight() ? Paint.rgb(paint) : paint)) : build;
         }
         change(with(build));
@@ -963,8 +979,9 @@ public final class PlannerScreen extends Screen {
             int argb = (int) (there ? 14 + 22 * beat : 34 + 40 * beat) << 24 | (tried != null ? 0x59FF8C : there ? 0xFFD257 : 0x7FC4FF);
             FrameKind frame = Planner.frame(shown.frame(), shown.build());
             Blueprint on = shown;
-            if (pick.slot != null && frame.has(pick.slot)) {
-                PlanPicture.mark(graphics, shown, build, Planner.rows(frame).stream().filter(row -> row.slots().contains(pick.slot)).findFirst().orElseThrow().slots(),
+            Planner.Row marked = pick.slot != null && frame.has(pick.slot) ? Planner.row(frame, shown.build(), pick.slot) : null;
+            if (marked != null) {
+                PlanPicture.mark(graphics, shown, build, marked.slots(),
                         slot -> on.build().has(slot) ? on.build().get(slot) : Planner.everyday(frame, on.build(), slot), argb, view);
             }
         }
@@ -1561,9 +1578,9 @@ public final class PlannerScreen extends Screen {
         if (turning && moved < 3.0 && page == Page.PARTS && isOverPicture(mouseX, mouseY)) {
             Build build = undressed ? undress(plan.build()) : plan.build();
             PartSlot at = PlanPicture.at(plan, build, view(pickX(), top + TOP, figuresX() - 5 - pickX(), pickY() - 5 - top - TOP), mouseX, mouseY);
-            if (at != null && frame().has(at)) {
+            if (at != null && isThere(at)) {
                 click();
-                choose(new Pick(What.PART, Planner.rows(frame()).stream().filter(row -> row.slots().contains(at)).findFirst().orElseThrow().first(), null));
+                choose(new Pick(What.PART, java.util.Objects.requireNonNull(Planner.row(frame(), plan.build(), at)).first(), null));
                 reveal();
             }
         }

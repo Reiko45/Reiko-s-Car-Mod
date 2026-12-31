@@ -391,6 +391,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.assist.AssistKeys.KEYS.forEach(event::register);
         event.register(com.reiko.cars.client.brakes.BrakeClient.KEY);
         event.register(com.reiko.cars.client.plan.PlannerScreen.KEY);
+        com.reiko.cars.client.axles.AxleKeys.KEYS.forEach(event::register);
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -414,6 +415,7 @@ public final class ReikoCarsClient {
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("off_road_panel"), new com.reiko.cars.client.offroad.OffRoadHud());
+        event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("axle_panel"), new com.reiko.cars.client.axles.AxleHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("first_build"), com.reiko.cars.client.guide.FirstBuildHud::draw);
@@ -609,6 +611,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.client.dashboard.DashHands.tick(minecraft);
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
+        com.reiko.cars.client.axles.AxleKeys.tick(minecraft);
         com.reiko.cars.client.climate.ClimateKeys.tick(minecraft);
         com.reiko.cars.client.crash.SeatBelts.tick(minecraft);
         com.reiko.cars.client.crash.Jolt.tick();

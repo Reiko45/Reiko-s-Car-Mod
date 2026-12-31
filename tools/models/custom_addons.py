@@ -492,8 +492,8 @@ def lightbar_lanterns(m):
 
 # ---------------------------------------------------------------- where it all goes
 
-TRUCKS = ("pickup_frame", "off_road_frame", "hauler_frame", "van_frame")
-FIFTH = {"pickup_frame": 1.0, "hauler_frame": 7.0}  # how far behind the back axle a fifth wheel's pin is
+TRUCKS = ("pickup_frame", "off_road_frame", "hauler_frame", "multi_axle_frame", "van_frame")
+FIFTH = {"pickup_frame": 1.0, "hauler_frame": 7.0, "multi_axle_frame": -8.0}  # how far behind the back axle a fifth wheel's pin is
 
 
 def places(f):

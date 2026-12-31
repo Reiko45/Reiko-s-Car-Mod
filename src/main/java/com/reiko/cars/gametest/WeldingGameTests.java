@@ -116,7 +116,11 @@ public final class WeldingGameTests {
                         }
                     }
                 }
-                BuildStats stats = new BuildStats(frame, Examples.of(type).withWork(work));
+                Build car = Examples.of(type).withWork(work);
+                for (PartSlot axle : PartSlot.EXTRA_AXLES) { // (there's no room for more than two under some of them any more)
+                    car = frame.has(axle) ? car : car.without(axle);
+                }
+                BuildStats stats = new BuildStats(frame, car);
                 check(helper, Double.isFinite(stats.score) && (stats.canRun() || FrameKind.of(type).single), type.id() + work.form() + " runs: " + stats.problems);
             }
         }
@@ -196,6 +200,9 @@ public final class WeldingGameTests {
                 Build build = Examples.of(type).without(PartSlot.ROOF_EXTRA);
                 if (build.part(PartSlot.FUEL_TANK).isPack()) {
                     build = build.with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("tank_standard")));
+                }
+                for (PartSlot slot : PartSlot.values()) {
+                    build = slot.isExtra() ? build.without(slot) : build; // (axles past the second come off first)
                 }
                 build = all(type, build, Seam.MIDDLE, Metalwork.CUT);
                 CustomCar car = car(helper, type, build, 4.5, 12.0);

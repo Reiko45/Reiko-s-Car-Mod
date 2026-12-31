@@ -62,6 +62,9 @@ public final class Assembly {
             return Component.translatable("custom.reikocars.for_tractors", part.displayName());
         }
         if (!frame.takes(slot, part)) {
+            if (part.kind() == PartKind.EXTRA_AXLE && AxleRoom.suits(frame)) {
+                return AxleRoom.refusal(frame, build, slot, fitted);
+            }
             if (frame.unfit(part) != null) {
                 return frame.unfit(part);
             }
@@ -82,6 +85,10 @@ public final class Assembly {
         PartSlot way = inTheWay(frame, build, slot);
         if (way != null) {
             return Component.translatable("custom.reikocars.in_the_way", frame.slotName(way));
+        }
+        PartSlot axle = AxleRoom.inTheWay(frame, build, slot, fitted);
+        if (axle != null) {
+            return Component.translatable("custom.reikocars.in_the_way", frame.slotName(axle));
         }
         if (frame.farm && slot != PartSlot.ENGINE) {
             return onTractor(frame, build, slot, part);
@@ -389,7 +396,15 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(Tracks.rollers(slot.corner() % 2)));
                 }
             }
+            case EXTRA_AXLE_1, EXTRA_AXLE_2 -> {
+                return AxleRoom.refusal(frame, build, slot, fitted);
+            }
             case ROLLERS_LEFT, ROLLERS_RIGHT -> {
+                for (PartSlot extra : PartSlot.EXTRA_AXLES) {
+                    if (build.has(extra)) {
+                        return Component.translatable("custom.reikocars.in_the_way", frame.slotName(extra));
+                    }
+                }
                 int side = Tracks.side(slot);
                 CustomPart other = build.part(Tracks.rollers(1 - side));
                 if (other != null && other != part) {
@@ -745,6 +760,9 @@ public final class Assembly {
      */
     @Nullable
     public static PartSlot slotFor(Layout layout, CustomPart part, Vec3 from, Vec3 way) {
+        if (part.kind() == PartKind.EXTRA_AXLE) { // (they go wherever they're held, one after the other)
+            return !AxleRoom.suits(layout.frame) ? null : layout.build.has(PartSlot.EXTRA_AXLE_1) ? PartSlot.EXTRA_AXLE_2 : PartSlot.EXTRA_AXLE_1;
+        }
         PartSlot best = null;
         double bestScore = Double.MAX_VALUE;
         for (PartSlot slot : PartSlot.of(part.kind())) {
@@ -853,6 +871,15 @@ public final class Assembly {
         return fitted != null && fitted.shape() != null && !fitted.shape().strokes.isEmpty();
     }
 
+    /** {@code fitted} as it'd go in {@code slot} for somebody at {@code eye} who's looking along {@code way}: an axle past the second goes on wherever along the frame it's held. */
+    public static Fitted aimed(Workpiece car, @Nullable PartSlot slot, Fitted fitted, Vec3 eye, Vec3 way) {
+        if (slot == null || slot.kind != PartKind.EXTRA_AXLE || !(car instanceof CustomCar) || !AxleRoom.suits(car.layout().frame)) {
+            return fitted;
+        }
+        PartPicker.Spot spot = car.spot();
+        return fitted.withSetting(AxleRoom.aimed(car.layout(), slot, fitted.part(), spot.toModel(eye), spot.turn(way)));
+    }
+
     /** Puts the part in {@code held} on it, using it up: finger tight, or done up tight in creative. */
     public static boolean fit(Player player, Workpiece car, ItemStack held, PartSlot slot) {
         CustomPart part = CustomPartItem.of(held);
@@ -860,7 +887,7 @@ public final class Assembly {
             return false;
         }
         boolean creative = player.hasInfiniteMaterials();
-        Fitted fitted = CustomPartItem.fitted(held, creative ? part.kind().bolts : 0);
+        Fitted fitted = aimed(car, slot, CustomPartItem.fitted(held, creative ? part.kind().bolts : 0), player.getEyePosition(), player.getLookAngle());
         Component no = car.refusal(slot, fitted);
         if (no == null) {
             no = Mounting.byHand(player, held);
@@ -906,7 +933,7 @@ public final class Assembly {
                     condition = condition.with(Part.OIL, 1.0F);
                 }
             }
-            case TIRE -> condition = condition.with(Part.TIRES, share(car, PartSlot.TIRES, condition.tires(), worn));
+            case TIRE -> condition = condition.with(Part.TIRES, share(car, PartSlot.ALL_TIRES, condition.tires(), worn));
             case TANK -> car.setFuel(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case PACK_MODULE -> car.setFuel(car.fuel() + stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case HYBRID_PACK, GENERATOR -> car.electricDrive().setReserve(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
@@ -937,12 +964,13 @@ public final class Assembly {
 
     /** What's in {@code slot} as an item, with its wear and whatever's in it. */
     public static ItemStack asItem(CustomCar car, PartSlot slot) {
-        ItemStack stack = CustomPartItem.stack(car.build().get(slot));
+        Fitted off = car.build().get(slot);
+        ItemStack stack = CustomPartItem.stack(slot.kind == PartKind.EXTRA_AXLE ? off.withSetting(0) : off); // (where along the frame it was is nothing to do with it any more)
         CarCondition condition = car.condition();
         float worn = switch (slot.kind) {
             case ENGINE -> condition.engine();
             case TIRE -> condition.tires();
-            case BRAKE -> car.service().pad(slot.corner());
+            case BRAKE -> car.service().pad(slot.corner() < 4 ? slot.corner() : 2 + slot.corner() % 2); // (an axle past the second brakes with the back one)
             default -> 1.0F;
         };
         if (worn < 0.995F) {
@@ -1060,8 +1088,8 @@ public final class Assembly {
     static List<ItemStack> takeOff(CustomCar car, PartSlot slot) {
         List<ItemStack> out = new ArrayList<>();
         Fitted on = car.build().get(slot);
-        if (slot.kind == PartKind.RIM && car.build().has(PartSlot.TIRES.get(slot.corner()))) {
-            out.addAll(takeOff(car, PartSlot.TIRES.get(slot.corner())));
+        if (slot.kind == PartKind.RIM && car.build().has(PartSlot.ALL_TIRES.get(slot.corner()))) {
+            out.addAll(takeOff(car, PartSlot.ALL_TIRES.get(slot.corner())));
         }
         out.add(asItem(car, slot));
         double left = slot.kind == PartKind.PACK_MODULE ? car.fuel() - charge(car, slot) : -1.0;
@@ -1074,7 +1102,7 @@ public final class Assembly {
         if (slot == PartSlot.ENGINE) {
             condition = condition.with(Part.ENGINE, 1.0F).with(Part.OIL, 1.0F);
             car.setHeat(CustomCar.COLD);
-        } else if (slot.kind == PartKind.TIRE && PartSlot.TIRES.stream().noneMatch(car.build()::has)) {
+        } else if (slot.kind == PartKind.TIRE && PartSlot.ALL_TIRES.stream().noneMatch(car.build()::has)) {
             condition = condition.with(Part.TIRES, 1.0F);
         }
         car.setCondition(condition);

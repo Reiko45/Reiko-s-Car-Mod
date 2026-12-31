@@ -283,6 +283,11 @@ CROPS = {
     'dash_seat': ('ownboard_seat_after_dark', 310, 70, 720, 480),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
     'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
+    'axle_fit': ('axles_under_drive_steer_portal', 260, 90, 640, 330),  # -Pshowcase=axles:frames,cars,crab,park -PwindowSize=854x480
+    'axle_eight': ('axles_car_eight_legs', 180, 60, 640, 400),
+    'axle_six': ('axles_car_six_shooter', 150, 90, 640, 420),
+    'crab_walk': ('axles_crab_front_eight_legs', 260, 90, 640, 400),
+    'park_sideways': ('axles_park_out', 80, 130, 650, 390),
     'own_glass': ('glass_hero_wagon', 285, 70, 685, 450),
     'glass_bench': ('glass_glassbench_3etching', 64, 48, 436, 302),
     'cut_window': ('glass_hands_2cutting', 130, 20, 465, 355),

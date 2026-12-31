@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.axles.Axles;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
@@ -54,7 +55,9 @@ public final class BuildStats {
         /** The tubes of a frame of somebody's own design are only tacked together at some of its joints. */
         JOINTS_TACKED,
         /** A tool that's turned by the tractor needs a tongue with a shaft along it; and a drive to all four wheels, a front axle that's driven. */
-        NEEDS_SHAFT, NEEDS_DRIVEN_AXLE
+        NEEDS_SHAFT, NEEDS_DRIVEN_AXLE,
+        /** There isn't room under it any more for an axle that's on it. */
+        NO_ROOM
     }
 
     /** What it's all on. */
@@ -84,6 +87,8 @@ public final class BuildStats {
     public final double turnRate;
     /** What its springs, its sway bars and the way its wheels are lined up do to the way it drives. */
     public final Handling handling;
+    /** What it has more of than two axles, and which of its wheels turn. */
+    public final Axles axles;
     /** How well its welds hold it straight: 1, or a little less if they're not very good. */
     public final double stiffness;
     public final double grip;
@@ -237,6 +242,7 @@ public final class BuildStats {
 
         // ---- going, stopping and turning ----
         this.handling = Handling.of(frame, build, mass);
+        this.axles = new Axles(frame, build);
         double tireGrip = 0.0;
         double wears = 0.0;
         double wet = 0.0;
@@ -244,16 +250,21 @@ public final class BuildStats {
         double snow = Math.max(stat(build, PartSlot.DRIVETRAIN, "snow"), across ? 0.12 : 0.0);
         double studs = 0.0;
         double rough = sums.rough;
-        for (PartSlot tire : PartSlot.TIRES) {
-            CustomPart part = Tracks.underneath(build, tire.corner());
-            if (part != null && frame.standsOn(tire.corner())) {
-                tireGrip += part.stat("grip", 1.0F) * TireDesign.made(build.get(tire)) / frame.wheels;
-                wears += TireDesign.wears(build.get(tire)) / frame.wheels;
-                wet += part.stat("wet") / frame.wheels;
-                snow += part.stat("snow") / frame.wheels;
-                studs += part.stat("studs") / frame.wheels;
+        int stands = frame.wheels + 2 * axles.count;
+        for (PartSlot tire : PartSlot.ALL_TIRES) {
+            boolean extra = tire.isExtra();
+            CustomPart part = extra ? build.part(tire) : Tracks.underneath(build, tire.corner());
+            if (part != null && (extra ? axles.get(tire.corner() / 2 - 2) != null : frame.standsOn(tire.corner()))) {
+                tireGrip += part.stat("grip", 1.0F) * TireDesign.made(build.get(tire)) / stands;
+                wears += TireDesign.wears(build.get(tire)) / stands;
+                wet += part.stat("wet") / stands;
+                snow += part.stat("snow") / stands;
+                studs += part.stat("studs") / stands;
             }
         }
+        // (Six tires, or eight, hold on a little better than four, and each of them has less to do.)
+        tireGrip *= 1.0 + 0.03 * axles.count;
+        wears *= (double) frame.wheels / stands;
         this.grip = tireGrip * (1.0 + sums.grip) * (frame.single && !bike ? 0.94 : 1.0); // three tires hold on a little less than four
         this.shake = Balance.shakes(build);
         this.wears = (wears <= 0.0 ? 1.0 : wears) * Balance.wears(build) * handling.wears;
@@ -293,7 +304,8 @@ public final class BuildStats {
         this.topSpeed = flat * wild.pace;
         CustomPart turns = build.part(PartSlot.DRIVETRAIN);
         double traction = Math.min(1.0, (stat(build, PartSlot.DRIVETRAIN, "traction") + (train.hasAxle() ? build.get(PartSlot.DIFFERENTIAL).stat("traction") : good(build, PartSlot.DIFFERENTIAL, "traction")))
-                * (frame.rearEngine && !(turns != null && turns.isFrontDrive()) ? 1.1 : 1.0));
+                * (frame.rearEngine && !(turns != null && turns.isFrontDrive()) ? 1.1 : 1.0)
+                + 0.12 * driven(axles, turns != null && !turns.isFrontDrive()));
         // (Against its own weight a motorcycle has far more power than a car. Not all of that gets to the road.)
         double hauls = 1.0 / Math.pow(mass / (bike ? 750.0 : 1300.0), 0.9);
         double geared = (train.hasBox() ? train.pulls(powerSpeed, tops, makes)
@@ -317,9 +329,9 @@ public final class BuildStats {
         }
         this.spare = holds / Math.max(pull, 1.0E-4);
         Fitted shifts = build.get(PartSlot.TRANSMISSION);
-        boolean stands = PartSlot.RIMS.stream().allMatch(slot -> !frame.standsOn(slot.corner()) || Tracks.isHeldUp(build, slot.corner()));
-        this.front = stands ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
-        this.back = stands ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
+        boolean standing = PartSlot.RIMS.stream().allMatch(slot -> !frame.standsOn(slot.corner()) || Tracks.isHeldUp(build, slot.corner()));
+        this.front = standing ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
+        this.back = standing ? moves(build, PartSlot.REAR_SUSPENSION) : Stance.End.FIXED;
         this.punch = 1.0F + stat(build, PartSlot.PUMPS, "punch");
         this.pumpThirst = build.has(PartSlot.PUMPS) ? stat(build, PartSlot.PUMPS, "thirst") : 1.0F;
         this.gears = shifts == null ? 0 : (int) shifts.part().stat("speeds");
@@ -333,6 +345,9 @@ public final class BuildStats {
         for (int i = 0; i < 4; i++) {
             // (On two wheels, it's the front one that stops you. A kart's or a snowmobile's one brake does it all.)
             brakes += good(build, PartSlot.BRAKES.get(i), "brake") * (frame.farm ? 0.5 : frame.toy == FrameKind.Toy.KART || frame.toy == FrameKind.Toy.SLED ? 0.85 : frame.isMotorcycle() ? i < 2 ? 0.65 : 0.35 : i < 2 || frame.single ? 0.3 : 0.2);
+        }
+        for (int i = 4; i < 8; i++) { // (each of the rest has less to do)
+            brakes += axles.get(i / 2 - 2) == null ? 0.0 : good(build, PartSlot.ALL_BRAKES.get(i), "brake") * 0.05;
         }
         this.braking = 0.006 + 0.034 * brakes * Math.pow(1300.0 / mass, bike ? 0.1 : 0.3) * Math.max(0.3, grip) * handling.straight;
         this.stopping = new com.reiko.cars.brakes.Stopping(frame, build);
@@ -390,7 +405,7 @@ public final class BuildStats {
         this.crashShare = Math.max(0.35, (1.0 - sums.armor - (test == null ? 0.0 : test.saves(welded))) * (1.0 - sums.tough()));
         this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) || build.has(PartSlot.PARTS_DRAWERS) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
-        boolean hauler = rig || frame.rearType == com.reiko.cars.car.CarType.HAULER_FRAME;
+        boolean hauler = rig || frame.rearType.isHaulerFrame();
         this.towBall = hauler || build.has(PartSlot.REAR_BODY, "tail_quad_utility") || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
@@ -458,7 +473,7 @@ public final class BuildStats {
                 if (part.kind() != PartKind.RADIATOR) {
                     cool += part.stat("cool");
                 }
-                if (part.kind() == PartKind.RIM) {
+                if (part.kind() == PartKind.RIM && !slot.isExtra()) {
                     spin += part.stat("spin") / 4.0; // (a light wheel's quicker to get going than a heavy one)
                 }
                 for (Fitted in : fitted.inside().fitted()) {
@@ -483,6 +498,15 @@ public final class BuildStats {
         }
         heavy += stat(build, PartSlot.FRONT_BUMPER, "weight") * 2.0;
         return Mth.clamp(0.35 + 0.55 * bite + (four ? 0.2 : 0.0) + stat(build, PartSlot.REAR_SUSPENSION, "hubs") + Math.min(0.2, 0.05 * heavy) + stat(build, PartSlot.DIFFERENTIAL, "bites"), 0.1, 1.5);
+    }
+
+    /** How many of the axles past its second the engine turns, in a car whose {@code back} wheels it does. */
+    private static int driven(Axles axles, boolean back) {
+        int out = 0;
+        for (int i = 0; i < AxleRoom.MOST; i++) {
+            out += axles.isDriven(i, back) ? 1 : 0;
+        }
+        return out;
     }
 
     private static Stance.End moves(Build build, PartSlot slot) {
@@ -517,7 +541,8 @@ public final class BuildStats {
         boolean diesel = engine != null && engine.stat("fuel") == 1.0F;
         for (PartSlot slot : PartSlot.values()) {
             Fitted fitted = build.get(slot);
-            boolean needed = slot.core || switch (slot.kind) {
+            // (An axle past the second needs nothing until it's there; and then it needs its wheels.)
+            boolean needed = slot.isExtra() ? slot.kind == PartKind.EXTRA_AXLE ? fitted != null : slot.kind != PartKind.BRAKE && build.has(slot.extraAxle()) : slot.core || switch (slot.kind) {
                 case RIM, TIRE -> !Tracks.covers(build, slot.corner());
                 case ROLLERS, TRACK -> frame.toy != null || Tracks.any(build); // (it's all a snowmobile has)
                 case BATTERY, PUMP, INTAKE -> !electric;
@@ -526,6 +551,9 @@ public final class BuildStats {
                 default -> false;
             };
             if (!needed || !frame.has(slot)) {
+                if (slot.kind == PartKind.EXTRA_AXLE && fitted != null) { // (there was, before somebody cut it short)
+                    out.add(new Problem(fitted.part().displayName(), slot, Reason.NO_ROOM));
+                }
                 continue;
             }
             if (fitted == null) {
@@ -534,7 +562,9 @@ public final class BuildStats {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_PACK : Reason.NEEDS_TANK));
             } else if (engine != null && slot == PartSlot.TRANSMISSION && fitted.part().isSingleSpeed() != electric) {
                 out.add(new Problem(frame.slotName(slot), slot, electric ? Reason.NEEDS_SINGLE : Reason.NEEDS_GEARS));
-            } else if ((slot.core || slot.suspension() != null) && !fitted.isTight()) {
+            } else if (slot.kind == PartKind.EXTRA_AXLE && Float.isNaN(AxleRoom.places(frame, build)[PartSlot.EXTRA_AXLES.indexOf(slot)])) {
+                out.add(new Problem(fitted.part().displayName(), slot, Reason.NO_ROOM));
+            } else if ((slot.core || slot.suspension() != null || slot.isExtra()) && !fitted.isTight()) {
                 out.add(new Problem(frame.slotName(slot), slot, Reason.LOOSE));
             } else if (slot == PartSlot.FUEL_TANK && electric && fitted.part().stat("modules") > 0.0F && PartSlot.MODULES.stream().noneMatch(build::has)) {
                 out.add(new Problem(fitted.part().displayName(), PartSlot.MODULE_1, Reason.EMPTY_PACK));
@@ -588,6 +618,9 @@ public final class BuildStats {
         }
         if (drawbar > 0.0 && score > 0) {
             out.add(Component.translatable("custom.reikocars.drawbar", Math.round(drawbar)));
+        }
+        if (axles.count > 0) {
+            out.add(Component.translatable("custom.reikocars.wheels", axles.wheels(frame, drivesFront, drivesRear)));
         }
         if (score > 0) {
             CarsClientConfig.SpeedUnit unit = CarsClientConfig.speedUnit();

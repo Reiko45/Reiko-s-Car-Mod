@@ -1,0 +1,41 @@
+{
+  "name": "Six Wheels, or Eight",
+  "icon": "reikocars:xaxle_drive",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An $(l)extra axle$() goes on anywhere along a frame there's room. Hold it up to the car, and click $(k:key.use) where you want it. The body gets arches by itself. Then give it rims, tires and brakes. A car can have two.$(br2)Easiest is the $(item)Multi-Axle Truck Frame$(): it's made for them."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/axle_fit.png"
+      ],
+      "border": true,
+      "text": "Two on, waiting for wheels."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Too short?$() Most frames are. The panel says how many $(item)Body Sections$() to $(l:custom/welding)weld in$(/l). Or draw one longer on a $(l:custom/own_frame)Frame Table$(/l).$(br2)More axles carry, tow, grip and brake better, and sink less into mud. They're heavy, and those that don't steer drag a bit in corners."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Tag Axle$(): only carries$(li)$(item)Lift Axle$(): $(k:key.reikocars.lift_axles) picks it up$(li)$(item)Self-Steering Axle$(): follows round corners$(li)$(item)Tandem Drive Axle$(): pushes$(li)$(item)Steering Drive Axle$(): pushes and steers$(li)$(item)Walking Beam Axle$(): for rough ground$(li)$(item)Portal Drive Axle$(): for rocks; steers$(li)$(item)Wishbone Axle$(): for speed"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/axle_eight.png",
+        "reikocars:textures/gui/guide/axle_six.png"
+      ],
+      "border": true,
+      "text": "Eight wheels, and six."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A $(l)lift axle$() that's up saves fuel, and the car turns sharper. It carries nothing until you let it down again with $(k:key.reikocars.lift_axles).$(br2)Axles drive only with $(l)rear$() or $(l)four-wheel drive$()."
+    }
+  ]
+}

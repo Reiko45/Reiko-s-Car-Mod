@@ -56,7 +56,7 @@ public final class Layout {
         /** The part as it's fitted; null for a frame, or for one that isn't on yet. */
         @Nullable
         public final Fitted fitted;
-        /** The wheel it's part of (0 front left, 1 front right, 2 rear left, 3 rear right, 4 and 5 on a third axle), or -1. */
+        /** The wheel it's part of (0 front left, 1 front right, 2 rear left, 3 rear right, 4 and 5 on a third axle, 6 and 7 on a fourth), or -1. */
         public final int wheel;
         /** Whether it rolls with that wheel (a brake only steers with it). */
         public final boolean rolls;
@@ -119,6 +119,13 @@ public final class Layout {
         /** The same part made into {@code mesh}, which is already where it goes, the right way round. */
         Piece with(PartMesh mesh) {
             Piece out = new Piece(this, mesh, 0.0F, 0.0F, 0.0F, true);
+            out.still = still;
+            return out;
+        }
+
+        /** The same part, where it was, made into {@code mesh}, which is a bit of what it was. */
+        Piece shaped(PartMesh mesh) {
+            Piece out = new Piece(this, mesh, x, y, z, false);
             out.still = still;
             return out;
         }
@@ -212,12 +219,20 @@ public final class Layout {
     /** On a car that's been cut about: its parts as they'd be on the frame each half came off, before they're bent to fit; or null. */
     @Nullable
     private final Layout[] halves;
+    /** How far back each axle past its second is, as the frame's drawn; NaN for none. See {@link AxleRoom}. */
+    private final float[] extraAxles;
 
-    private Layout(FrameKind plain, Build build) {
+    private Layout(FrameKind plain, Build whole) {
+        // (Half of one that's been cut about has none of its own: they go on the car, once that's together.)
+        this(plain, whole, false);
+    }
+
+    private Layout(FrameKind plain, Build build, boolean isPart) {
         FrameKind frame = plain.shaped(build.work());
         this.frame = frame;
-        this.halves = frame.bodywork == null ? null : new Layout[] {new Layout(frame.bodywork.front, build.withWork(new Metalwork(frame.bodywork.front.form, 0L, 0L, build.work().joints()))),
-                new Layout(frame.bodywork.rear, build.withWork(new Metalwork(frame.bodywork.rear.form, 0L, 0L, frame.bodywork.rear == frame.bodywork.front ? build.work().joints() : "")))};
+        this.extraAxles = isPart ? NONE : AxleRoom.places(frame, build);
+        this.halves = frame.bodywork == null ? null : new Layout[] {new Layout(frame.bodywork.front, build.withWork(new Metalwork(frame.bodywork.front.form, 0L, 0L, build.work().joints())), true),
+                new Layout(frame.bodywork.rear, build.withWork(new Metalwork(frame.bodywork.rear.form, 0L, 0L, frame.bodywork.rear == frame.bodywork.front ? build.work().joints() : "")), true)};
         this.trailer = null;
         this.engine = null;
         this.build = build;
@@ -275,12 +290,24 @@ public final class Layout {
         if (livedIn) { // (the seats in the back have gone)
             pieces.removeIf(piece -> piece.slot == PartSlot.SEATS && Room.isGone(frame, build, middle(piece)[2]));
         }
-        this.pieces = List.copyOf(pieces);
+        this.pieces = List.copyOf(hasExtraAxles() ? WheelArches.cut(this, pieces) : pieces);
         this.leaves = new Leaves(this);
+    }
+
+    private static final float[] NONE = {Float.NaN, Float.NaN};
+
+    /** How far back the {@code n}th axle past its second is (from 0), as the frame's drawn; NaN if it hasn't one, or there's no room for it any more. */
+    public float extraAxle(int n) {
+        return extraAxles[n];
+    }
+
+    public boolean hasExtraAxles() {
+        return !Float.isNaN(extraAxles[0]) || !Float.isNaN(extraAxles[1]);
     }
 
     private Layout(Fitted engine) {
         this.halves = null;
+        this.extraAxles = NONE;
         this.frame = null;
         this.trailer = null;
         this.engine = engine;
@@ -309,6 +336,7 @@ public final class Layout {
 
     private Layout(TrailerFrame trailer, Build build) {
         this.halves = null;
+        this.extraAxles = NONE;
         this.frame = null;
         this.trailer = trailer;
         this.engine = null;
@@ -423,6 +451,10 @@ public final class Layout {
         }
         if (slot == PartSlot.ROOF_EXTRA && Tents.isTent(part)) {
             Tents.pieces(out, frame, build, fitted);
+            return out;
+        }
+        if (slot.isExtra()) {
+            onExtraAxle(out, slot, part, fitted);
             return out;
         }
         if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK && part.kind() != PartKind.FUEL_LINES) {
@@ -866,6 +898,32 @@ public final class Layout {
             default -> all(out, slot, fitted, part.shape(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    /** An axle past the second, or what's on one: the same as what's at the back, but further along. */
+    private void onExtraAxle(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
+        boolean axle = part.kind() == PartKind.EXTRA_AXLE;
+        int n = axle ? slot.ordinal() - PartSlot.EXTRA_AXLE_1.ordinal() : slot.corner() / 2 - 2;
+        // (One that's only being held up to the car goes by where it'd be.)
+        float z = axle && build.get(slot) != fitted ? AxleRoom.places(frame, build.with(slot, fitted))[n] : extraAxles[n];
+        if (Float.isNaN(z)) {
+            return;
+        }
+        if (axle) {
+            Place at = frame.places(PartSlot.REAR_SUSPENSION.id()).getFirst();
+            out.add(piece(slot, fitted, part.id(), new Place(at.model(), at.x(), at.y(), z, false, false), Rides.REAR_AXLE, 0, 0, 0));
+            return;
+        }
+        List<Place> behind = frame.places((part.kind() == PartKind.BRAKE ? PartSlot.BRAKES : part.kind() == PartKind.RIM ? PartSlot.RIMS : PartSlot.TIRES).get(2 + slot.corner() % 2).id());
+        CustomPart rim = part.kind() == PartKind.BRAKE ? build.part(PartSlot.ALL_RIMS.get(slot.corner())) : null;
+        Place wheel = frame.places(PartSlot.RIMS.get(2 + slot.corner() % 2).id()).getFirst();
+        float in = rim != null && rim.design() instanceof com.reiko.cars.wheels.RimDesign deep ? com.reiko.cars.wheels.WheelShapes.inset(deep, wheel.model()) : 0.0F;
+        for (Place place : behind) {
+            if (place.z() == behind.getFirst().z()) { // (on a frame that has a pair of axles there already, just the one's)
+                String model = part.design() instanceof com.reiko.cars.brakes.BrakeDesign ? wheel.model() : place.model();
+                out.add(piece(slot, fitted, part.shape(), new Place(model, place.x(), place.y(), z, place.mirrored(), place.turned()), Rides.REAR_AXLE, side(slot.corner()) * (wide - in), 0, 0));
+            }
+        }
     }
 
     /** How much further out than its own tire's width the second of a pair of wheels is. (The same as {@code DUAL} in farm_dims.py.) */
@@ -1315,6 +1373,11 @@ public final class Layout {
         return new Piece(null, null, null, mesh, place.x(), place.y(), place.z(), place, Rides.BODY, -1, false);
     }
 
+    /** {@code mesh}, that comes with what's in {@code slot}, where {@code place} is. */
+    static Piece piece(PartSlot slot, Fitted fitted, PartMesh mesh, Place place, Rides rides) {
+        return new Piece(slot, slot, fitted, mesh, place.x(), place.y(), place.z(), place, rides, -1, false);
+    }
+
     /** What's all over the car, brought together to be looked at by itself, as it is in its picture in the inventory; empty for what isn't. */
     public static List<Piece> gathered(CustomPart part) {
         List<Place> places = new ArrayList<>();
@@ -1423,7 +1486,7 @@ public final class Layout {
 
     /** Whether a bit of what's under a car (its springs, its axle) would come up through the floor of the room that's in the back. */
     private boolean isUnderfoot(Piece piece, int face) {
-        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.REAR_SPRINGS && piece.slot != PartSlot.REAR_SHOCKS && piece.slot != PartSlot.SWAY_BARS && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
+        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.REAR_SPRINGS && piece.slot != PartSlot.REAR_SHOCKS && piece.slot != PartSlot.SWAY_BARS && (piece.slot == null || piece.slot.kind != PartKind.EXTRA_AXLE) && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
             return false;
         }
         List<Place> floor = Room.places(frame, build, "home_front");
@@ -1467,6 +1530,11 @@ public final class Layout {
             // The top of a spring is held by the body, and its foot by the arms, which only have what it's bolted to up there with it.
             float foot = piece.slot.kind == PartKind.SUSPENSION ? 0.5F * piece.mesh.max[1] : 0.0F;
             out[1] += (piece.rides == Rides.FRONT_AXLE ? frontSprung : rearSprung) * Math.clamp((y - foot) / Math.max(1.0F, piece.mesh.max[1] - foot), 0.0F, 1.0F);
+        }
+        if (y > 0.0F && piece.slot != null && piece.slot.kind == PartKind.EXTRA_AXLE && piece.rides == Rides.REAR_AXLE) { // (the same, for one that comes with its own)
+            float foot = 0.4F * piece.mesh.max[1];
+            float along = Math.clamp((piece.z - frame.frontAxle) / Math.max(1.0F, frame.rearAxle - frame.frontAxle), 0.0F, 1.0F);
+            out[1] += (frontSprung + (rearSprung - frontSprung) * along) * Math.clamp((y - foot) / Math.max(1.0F, piece.mesh.max[1] - foot), 0.0F, 1.0F);
         }
         out[1] += switch (piece.rides) {
             case BODY -> rise(out[2]);
@@ -1607,6 +1675,10 @@ public final class Layout {
         if (loop != null) {
             return new float[] {side(wheel) * loop.x, loop.hub, wheel < 2 ? frame.frontAxle : frame.rearAxle};
         }
+        if (wheel >= 4) {
+            float z = extraAxles[wheel / 2 - 2];
+            return new float[] {side(wheel) * (frame.rearTrack + wide), frame.rearWheel, Float.isNaN(z) ? frame.rearAxle : z};
+        }
         return new float[] {side(wheel) * ((wheel < 2 ? frame.farm && isTight() ? frame.tight : frame.track : frame.rearTrack) + wide), wheel < 2 ? frame.frontWheel : frame.rearWheel, wheel < 2 ? frame.frontAxle - reach : frame.rearAxle};
     }
 
@@ -1642,6 +1714,9 @@ public final class Layout {
         }
         if (frame != null && frame.isMotorcycle() && wheel == 2 && inBits && !build.has(PartSlot.KICKSTAND)) {
             return true;
+        }
+        if (wheel >= 4) { // (the axles it came with hold it up)
+            return false;
         }
         return frame != null && frame.standsOn(wheel) && !Tracks.isHeldUp(build, wheel);
     }

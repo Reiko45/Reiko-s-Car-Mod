@@ -62,6 +62,10 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     public static final int UNLOAD = 64;
     public static final int GUIDE = 65;
 
+    /** What all of its wheels do when it's steered: the next way there is. And its lift axles, up or down. */
+    public static final int STEER_MODE = 70;
+    public static final int LIFT_AXLES = 71;
+
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =
             ByteBufCodecs.VAR_INT.map(CarActionPayload::new, CarActionPayload::action);

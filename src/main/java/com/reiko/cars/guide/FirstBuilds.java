@@ -137,7 +137,7 @@ public final class FirstBuilds {
     public static int recipe(List<RecipeHolder<PartRecipe>> recipes, BuildSteps.Need need, Blueprint plan) {
         CustomPart part = CustomPartItem.of(need.stack());
         for (ShoppingList.Line line : ShoppingList.of(plan, null, List.of()).lines()) {
-            if (part == null ? line.part() == null : part.listed().equals(line.part())) {
+            if (part == null ? line.isFrame() : part.listed().equals(line.part())) {
                 return line.recipeIndex(recipes);
             }
         }

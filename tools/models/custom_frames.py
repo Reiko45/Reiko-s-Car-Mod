@@ -456,23 +456,25 @@ def buggy(m, f):
         m.box("trim", q * 4.4 - 0.7, s.rail + 2.2, f.engine - 0.7, q * 4.4 + 0.7, s.rail + 3.8, f.engine + 0.7, M.rubber, name="engine_mount_rubber")
 
 
-def ladder_path(f, x, x2=None):
+def ladder_path(f, x, x2=None, high=None):
+    """`high` is where its rails are up over the back axle from, if that isn't just ahead of it."""
     s, (za, zb) = f.size, f.axles
     x2 = x2 or x
     y, up = s.rail + 1.2, s.r + 2.4
-    return [(f.nose + 1.0, up - 0.4, x), (za + 1.0, up - 0.4, x), (za + 7.6, y, x), (zb - 9.0, y, x2), (zb - 3.6, up + 0.6, x2), (f.tail - 1.4, up + 0.6, x2)]
+    high = zb - 3.6 if high is None else high
+    return [(f.nose + 1.0, up - 0.4, x), (za + 1.0, up - 0.4, x), (za + 7.6, y, x), (high - 5.4, y, x2), (high, up + 0.6, x2), (f.tail - 1.4, up + 0.6, x2)]
 
 
-def ladder(m, f, mat, x=6.6, hw=0.9, hh=1.25, rungs=5, plate=(104, 107, 113)):
+def ladder(m, f, mat, x=6.6, hw=0.9, hh=1.25, rungs=5, plate=(104, 107, 113), path=None):
     """A truck's: two deep rails with crossmembers between, like a ladder."""
     s = f.size
     y, up = s.rail + 1.2, s.r + 2.4
     za, zb = f.axles
-    path = ladder_path(f, x)
+    path = path or ladder_path(f, x)
     rails(m, path, hw, hh, mat)
     for i in range(rungs):
         z = f.nose + 5.2 + (f.tail - f.nose - 8.0) * i / (rungs - 1)
-        h = y if za + 7 < z < zb - 9 else up + (0.6 if z > 0 else -0.4)
+        h = y if za + 7 < z < path[3][0] else up + (0.6 if z > 0 else -0.4)
         m.box("trim", -x, h - 0.8, z - 0.7, x, h + 0.8, z + 0.7, mat, name="cross_member")
         for q in (-1, 1):
             m.box("trim", q * (x - 1.4) - 0.7, h - 0.95, z - 1.0, q * (x - 1.4) + 0.7, h + 0.95, z + 1.0, mat, name="gusset")
@@ -548,6 +550,27 @@ def hauler(m, f):
     m.box("trim", -0.8, up - 2.4, zt + 1.0, 0.8, up - 1.7, zt + 3.6, M.iron, name="hitch_bar")
     m.ring("trim", (0, up - 1.0, zt + 2.8), 0, 0.75, 0.7, 8, M.chrome, 1, "ball_hitch", "hitch")
     bed_mounts(m, f, x, up, 6, mat)
+
+
+def multi_axle(m, f):
+    """A hauler's, but its rails go up over the axles right behind the cab, and stay up all the way to the tail: any of them can be anywhere."""
+    mat = coated((44, 50, 58), 0.08, holes=5.0)
+    x, y, up = ladder(m, f, mat, x=6.8, hw=0.95, hh=1.5, rungs=9, path=ladder_path(f, 6.8, high=f.bulk + 1.0))
+    s, zt = f.size, f.tail
+    inner = coated((150, 58, 40), 0.07)
+    rails(m, [(z, yy + 0.1, xx - 1.55) for z, yy, xx in ladder_path(f, x, high=f.bulk + 1.0)][3:], 0.45, 1.15, inner)
+    # a row of holes to hang an axle by, on a strip along the outside of each rail
+    for q in (-1, 1):
+        m.box("trim", q * (x + 1.1) - 0.18, up - 0.5, f.bulk + 2.0, q * (x + 1.1) + 0.18, up + 0.9, zt - 3.0, inner, name="axle_strip", split=13)
+        z = f.bulk + 3.4
+        while z < zt - 4:
+            bolt(m, q * (x + 1.4), up + 0.2, z, 0, 0.3)
+            z += 3.0
+    m.box("trim", -x, up - 2.2, zt - 3.4, x, up - 0.8, zt - 1.8, mat, name="hitch_beam")
+    m.box("trim", -1.1, up - 2.6, zt - 3.6, 1.1, up - 0.8, zt + 1.2, inner, name="hitch")
+    m.box("trim", -0.8, up - 2.4, zt + 1.0, 0.8, up - 1.7, zt + 3.6, M.iron, name="hitch_bar")
+    m.ring("trim", (0, up - 1.0, zt + 2.8), 0, 0.75, 0.7, 8, M.chrome, 1, "ball_hitch", "hitch")
+    bed_mounts(m, f, x, up, 9, mat)
 
 
 def monster(m, f):
@@ -903,7 +926,7 @@ def cinder_blocks(m):
 
 
 FRAMES = {"micro_frame": micro, "compact_frame": compact, "midsize_frame": midsize, "cruiser_frame": cruiser, "sport_frame": sport, "hot_rod_frame": hot_rod,
-          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster, "highboy_frame": highboy, "lowrider_frame": lowrider,
+          "buggy_frame": buggy, "limo_frame": limo, "pickup_frame": pickup, "off_road_frame": off_road, "monster_frame": monster, "hauler_frame": hauler, "multi_axle_frame": multi_axle, "van_frame": van, "trike_frame": trike, "roadster_frame": roadster, "highboy_frame": highboy, "lowrider_frame": lowrider,
           "day_cab_frame": day_cab, "long_nose_frame": long_nose, "cabover_frame": cabover, "school_bus_frame": school_bus, "coach_frame": coach}
 
 

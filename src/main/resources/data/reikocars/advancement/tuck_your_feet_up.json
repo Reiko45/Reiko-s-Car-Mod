@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:more_is_more",
+  "display": {
+    "icon": {
+      "id": "reikocars:xaxle_lift"
+    },
+    "title": {
+      "translate": "advancements.reikocars.tuck_your_feet_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.tuck_your_feet_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lift_axle": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "lift_axle"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "lift_axle"
+    ]
+  ]
+}

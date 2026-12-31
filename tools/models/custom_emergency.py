@@ -231,7 +231,7 @@ def siren_hand(m):
 
 # ---------------------------------------------------------------- the back of a work truck: zero is the bulkhead
 
-TRUCKS = ("l22", "l31", "l38", "h38", "h62", "h68")  # which rears are long enough for the big bodies
+TRUCKS = ("l22", "l31", "l38", "l49", "h38", "h62", "h68")  # which rears are long enough for the big bodies
 SHORT = ("l22", "l31", "l38", "h38")  # and which not too long for an ambulance
 ROLL = ("h62", "h68")  # and which can carry a car
 NO_SKID = ("t19", "b30", "b38")

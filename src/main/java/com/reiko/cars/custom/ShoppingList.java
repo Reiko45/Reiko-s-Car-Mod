@@ -28,11 +28,17 @@ public record ShoppingList(List<Line> lines) {
      *
      * @param part  the part, or null for the frame
      * @param design what the frame's to be like, if it's one of somebody's own
+     * @param sections whether it's Body Sections, to make the frame longer (and {@code part} is null)
      * @param grade the least it's to be made to: a better one will do
      */
-    public record Line(@Nullable CustomPart part, CarType frame, @Nullable FrameDesign design, Grade grade, int needed, int fitted, int carried) {
+    public record Line(@Nullable CustomPart part, CarType frame, @Nullable FrameDesign design, boolean sections, Grade grade, int needed, int fitted, int carried) {
         Line(CustomPart part, CarType frame, Grade grade, int needed, int fitted, int carried) {
-            this(part, frame, null, grade, needed, fitted, carried);
+            this(part, frame, null, false, grade, needed, fitted, carried);
+        }
+
+        /** Whether it's what everything else goes on. */
+        public boolean isFrame() {
+            return part == null && !sections;
         }
 
         /** How many are neither on the car nor in the player's pockets. */
@@ -45,7 +51,7 @@ public record ShoppingList(List<Line> lines) {
         }
 
         public ItemStack stack() {
-            return design != null ? FrameTableBlockEntity.frame(design, false) : part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
+            return sections ? new ItemStack(ModItems.BODY_SECTION.get()) : design != null ? FrameTableBlockEntity.frame(design, false) : part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
         }
 
         public Component name() {
@@ -54,7 +60,7 @@ public record ShoppingList(List<Line> lines) {
 
         /** Which of {@code recipes} makes it, or -1 if a data pack's taken that away or it's made on a Frame Table. */
         public int recipeIndex(List<RecipeHolder<PartRecipe>> recipes) {
-            if (design != null) {
+            if (design != null || sections) { // (those are crafted)
                 return -1;
             }
             for (int i = 0; i < recipes.size(); i++) {
@@ -82,6 +88,12 @@ public record ShoppingList(List<Line> lines) {
         if (rear != null) { // it's half of another one
             Metalwork.Form is = started ? on.build().work().form() : null;
             lines.add(frame(rear, form.rearDesign(), started && is.rear() == rear && isSame(is.rearDesign(), form.rearDesign()), carried));
+        }
+        int sections = form.stretch() / Metalwork.SECTION;
+        if (sections > 0) {
+            int in = started ? Math.min(sections, on.build().work().form().stretch() / Metalwork.SECTION) : 0;
+            lines.add(new Line(null, blueprint.frame(), null, true, Grade.STOCK, sections, in,
+                    Math.min(sections - in, carried.stream().filter(stack -> stack.is(ModItems.BODY_SECTION.get())).mapToInt(ItemStack::getCount).sum())));
         }
         // How many of each, and how many of those are on it.
         for (PartSlot slot : blueprint.build().slots()) {
@@ -116,7 +128,7 @@ public record ShoppingList(List<Line> lines) {
     }
 
     private static Line frame(CarType type, @Nullable FrameDesign design, boolean there, List<ItemStack> carried) {
-        return new Line(null, type, design, Grade.STOCK, 1, there ? 1 : 0, there ? 0
+        return new Line(null, type, design, false, Grade.STOCK, 1, there ? 1 : 0, there ? 0
                 : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == type && isSame(CustomCarItem.build(stack).work().form().design(), design)).count());
     }
 

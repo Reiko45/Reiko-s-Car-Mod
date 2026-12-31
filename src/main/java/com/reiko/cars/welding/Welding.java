@@ -60,7 +60,7 @@ public final class Welding {
     }
 
     /** What there's no half of: it goes from one end of a car to the other. In the order it comes off. */
-    private static final PartSlot[] LONG = {PartSlot.ROOF_EXTRA, PartSlot.TRACK_LEFT, PartSlot.TRACK_RIGHT, PartSlot.ROLLERS_LEFT, PartSlot.ROLLERS_RIGHT};
+    private static final PartSlot[] LONG = {PartSlot.ROOF_EXTRA, PartSlot.TRACK_LEFT, PartSlot.TRACK_RIGHT, PartSlot.ROLLERS_LEFT, PartSlot.ROLLERS_RIGHT, PartSlot.EXTRA_AXLE_1, PartSlot.EXTRA_AXLE_2};
 
     /** Why {@code car}, which is cut right through, can't be pulled apart; or null if it can. */
     @Nullable
@@ -69,9 +69,24 @@ public final class Welding {
         return build.has(PartSlot.ROOF_EXTRA) ? Component.translatable("custom.reikocars.weld.take_off", build.part(PartSlot.ROOF_EXTRA).displayName())
                 : build.has(PartSlot.ROLLERS_LEFT) || build.has(PartSlot.ROLLERS_RIGHT) ? Component.translatable("custom.reikocars.weld.take_off",
                         build.part(build.has(PartSlot.ROLLERS_LEFT) ? PartSlot.ROLLERS_LEFT : PartSlot.ROLLERS_RIGHT).displayName())
+                : build.has(PartSlot.EXTRA_AXLE_1) || build.has(PartSlot.EXTRA_AXLE_2) ? Component.translatable("custom.reikocars.weld.take_off",
+                        build.part(build.has(PartSlot.EXTRA_AXLE_1) ? PartSlot.EXTRA_AXLE_1 : PartSlot.EXTRA_AXLE_2).displayName())
                 : isPack(build) ? Component.translatable("custom.reikocars.weld.take_off", build.part(PartSlot.FUEL_TANK).displayName())
                 : isBusy(car) ? Component.translatable("custom.reikocars.weld.unhitch")
                 : !car.bed().isEmpty() ? Component.translatable("custom.reikocars.weld.empty_trunk") : null;
+    }
+
+    /** Why a piece can't come out of the middle of {@code car} again: it's what makes room for one of its axles. Null if it can. */
+    @Nullable
+    static Component cantShorten(CustomCar car) {
+        Metalwork work = car.build().work();
+        FrameKind shorter = car.frame().uncut().shaped(work.withForm(work.form().stretched(work.form().stretch() - Metalwork.SECTION)));
+        for (PartSlot axle : new PartSlot[] {PartSlot.EXTRA_AXLE_2, PartSlot.EXTRA_AXLE_1}) {
+            if (car.build().has(axle) && Float.isNaN(com.reiko.cars.custom.AxleRoom.places(shorter, car.build())[PartSlot.EXTRA_AXLES.indexOf(axle)])) {
+                return Component.translatable("custom.reikocars.weld.take_off", car.build().part(axle).displayName());
+            }
+        }
+        return null;
     }
 
     private static boolean isBusy(CustomCar car) {
@@ -132,6 +147,9 @@ public final class Welding {
         Build whole = build.withWork(Metalwork.NONE);
         for (PartSlot slot : LONG) {
             whole = whole.without(slot);
+        }
+        for (PartSlot slot : PartSlot.values()) {
+            whole = slot.isExtra() ? whole.without(slot) : whole; // (and what's on its axles past the second)
         }
         Set<PartSlot> ahead = on(kind, whole, Half.FRONT);
         Set<PartSlot> there = half == Half.FRONT ? ahead : on(kind, whole, Half.REAR);

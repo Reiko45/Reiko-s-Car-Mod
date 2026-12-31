@@ -15,6 +15,7 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.plan.Planner;
@@ -40,8 +41,8 @@ public final class PlannerGameTests {
 
     private static Planner.Try fit(CarType type, Build build, PartSlot slot, String part) {
         FrameKind frame = Planner.frame(type, build);
-        Planner.Row row = Planner.rows(frame).stream().filter(each -> each.slots().contains(slot)).findFirst().orElseThrow();
-        return Planner.fit(frame, build, Planner.places(frame, row, CustomParts.get(part), true), CustomParts.get(part), Grade.STOCK, 0x336699);
+        Planner.Row row = java.util.Objects.requireNonNull(Planner.row(frame, build, slot), type.id() + " has no " + slot);
+        return Planner.fit(frame, build, Planner.places(frame, build, row, CustomParts.get(part), true), CustomParts.get(part), Grade.STOCK, 0x336699);
     }
 
     /** Every part of it, by name. */
@@ -78,7 +79,7 @@ public final class PlannerGameTests {
     public static void plansGoTogetherByHand(GameTestHelper helper) {
         frames().forEach(type -> checkOrder(helper, type, Examples.of(type)));
         List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(),
-                Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
+                Examples.driven(), Examples.fed(), Examples.dashed(), Examples.axled(), Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
         helper.succeed();
     }
 
@@ -112,9 +113,9 @@ public final class PlannerGameTests {
         for (CarType type : SORTS) {
             FrameKind frame = FrameKind.of(type);
             Build build = Examples.of(type);
-            for (Planner.Row row : Planner.rows(frame)) {
+            for (Planner.Row row : Planner.rows(frame, build)) {
                 for (CustomPart part : CustomParts.of(row.kind())) {
-                    List<PartSlot> places = part.isHandmade() ? List.of() : Planner.places(frame, row, part, true);
+                    List<PartSlot> places = part.isHandmade() ? List.of() : Planner.places(frame, build, row, part, true);
                     if (places.isEmpty()) {
                         continue;
                     }
@@ -129,7 +130,7 @@ public final class PlannerGameTests {
                         continue;
                     }
                     check(helper, places.stream().allMatch(slot -> got.build().has(slot, part.id())), type.id() + " has its " + part);
-                    check(helper, Planner.wants(frame, got.build()).isEmpty(), type.id() + " with " + part + " wants " + Planner.wants(frame, got.build()));
+                    check(helper, Planner.wants(Planner.frame(type, got.build()), got.build()).isEmpty(), type.id() + " with " + part + " wants " + Planner.wants(Planner.frame(type, got.build()), got.build()));
                 }
             }
         }
@@ -157,8 +158,8 @@ public final class PlannerGameTests {
         // Four of them at once, or the front ones only.
         Planner.Try rims = fit(type, build, PartSlot.RIM_FL, "rim_wire");
         check(helper, PartSlot.RIMS.stream().allMatch(slot -> rims.build().has(slot, "rim_wire")) && rims.clean(), "four new rims, and the tires stay on");
-        Planner.Row front = Planner.rows(frame).stream().filter(row -> row.slots().contains(PartSlot.RIM_FL)).findFirst().orElseThrow();
-        check(helper, Planner.places(frame, front, CustomParts.get("rim_wire"), false).equals(List.of(PartSlot.RIM_FL, PartSlot.RIM_FR)), "the front ones only");
+        Planner.Row front = Planner.rows(frame, build).stream().filter(row -> row.slots().contains(PartSlot.RIM_FL)).findFirst().orElseThrow();
+        check(helper, Planner.places(frame, build, front, CustomParts.get("rim_wire"), false).equals(List.of(PartSlot.RIM_FL, PartSlot.RIM_FR)), "the front ones only");
         // On nothing at all, it brings what it stands on.
         Planner.Try tire = fit(type, Build.EMPTY, PartSlot.TIRE_FL, "tire_standard");
         check(helper, tire.fits() && tire.build().has(PartSlot.RIM_RR) && tire.build().has(PartSlot.FRONT_SUSPENSION) && !tire.added().isEmpty(), "tires bring their rims, and what those hang on: " + says(tire));
@@ -220,6 +221,41 @@ public final class PlannerGameTests {
         Planner.Try open = Planner.withoutInside(pistons.build(), PartSlot.ENGINE, PartSlot.CRANKSHAFT);
         check(helper, !open.build().get(PartSlot.ENGINE).inside().has(PartSlot.PISTONS) && !new BuildStats(frame, open.build()).canRun(), "no crankshaft, no pistons");
         check(helper, new BuildStats(frame, Planner.finish(frame, open.build()).build()).canRun(), "finished again");
+        helper.succeed();
+    }
+
+    /** One more axle comes with its wheels and brakes, like the ones at the back, and makes the car longer if there's no room for it as it is. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void plansGrowAxles(GameTestHelper helper) {
+        for (CarType type : List.of(CarType.PICKUP_FRAME, CarType.MIDSIZE_FRAME, CarType.VAN_FRAME, CarType.LONG_NOSE_FRAME, CarType.SCHOOL_BUS_FRAME)) {
+            Build build = Examples.of(type);
+            FrameKind plain = Planner.frame(type, build);
+            check(helper, !Planner.isThere(plain, build, PartSlot.RIM_3L) && Planner.isThere(plain, build, PartSlot.EXTRA_AXLE_1) && !Planner.isThere(plain, build, PartSlot.EXTRA_AXLE_2), type.id() + " takes one at a time");
+            Planner.Try one = fit(type, build, PartSlot.EXTRA_AXLE_1, "xaxle_drive");
+            check(helper, one.fits(), type.id() + " takes another axle: " + says(one));
+            FrameKind frame = Planner.frame(type, one.build());
+            check(helper, new BuildStats(FrameKind.of(type), one.build()).canRun() && Planner.wants(frame, one.build()).isEmpty(), type.id() + " runs with it: " + Planner.wants(frame, one.build()));
+            for (PartSlot[] same : new PartSlot[][] {{PartSlot.RIM_3L, PartSlot.RIM_RL}, {PartSlot.RIM_3R, PartSlot.RIM_RR}, {PartSlot.TIRE_3L, PartSlot.TIRE_RL}, {PartSlot.TIRE_3R, PartSlot.TIRE_RR},
+                    {PartSlot.BRAKES_3L, PartSlot.BRAKES_RL}, {PartSlot.BRAKES_3R, PartSlot.BRAKES_RR}}) {
+                check(helper, one.build().has(same[0]) && one.build().part(same[0]).equals(one.build().part(same[1])), type.id() + "'s " + same[0] + " is like its " + same[1] + ": " + says(one));
+            }
+            check(helper, frame.stretch() == 0 == plain.has(PartSlot.EXTRA_AXLE_1) && frame.stretch() % Metalwork.SECTION == 0, type.id() + " is " + frame.stretch() + " longer");
+            check(helper, frame.stretch() == 0 || Planner.longer(frame, one.build(), -1) == null, type.id() + " can't be any shorter than that");
+            checkOrder(helper, type, one.build());
+            // All of its rims at once, or that axle's.
+            Planner.Try rims = fit(type, one.build(), PartSlot.RIM_3L, "rim_steel");
+            check(helper, !frame.takes(PartSlot.RIM_3L, CustomParts.get("rim_steel")) || rims.fits() && rims.build().has(PartSlot.RIM_3R, "rim_steel") && rims.build().has(PartSlot.RIM_FL, "rim_steel"), type.id() + "'s six rims: " + says(rims));
+            Planner.Row third = Planner.row(frame, one.build(), PartSlot.RIM_3R);
+            check(helper, third.slots().equals(List.of(PartSlot.RIM_3L, PartSlot.RIM_3R)) && third.name(frame).getString().contains("3"), "a row of its own: " + third.name(frame).getString());
+            Planner.Try two = fit(type, one.build(), PartSlot.EXTRA_AXLE_2, "xaxle_tag");
+            ReikoCars.LOGGER.info("{}: {} longer for one axle, {} for two{}", type.id(), frame.stretch(), Planner.frame(type, two.build()).stretch(), two.fits() ? "" : " (" + two.no().getString() + ")");
+            check(helper, two.fits() ? two.build().has(PartSlot.TIRE_4R) && new BuildStats(FrameKind.of(type), two.build()).canRun() : two.build().equals(one.build()), type.id() + " with two: " + says(two));
+            Planner.Try off = Planner.without(frame, one.build(), List.of(PartSlot.EXTRA_AXLE_1));
+            check(helper, off.build().slots().stream().noneMatch(PartSlot::isExtra) && off.dropped().size() == 6 && new BuildStats(FrameKind.of(type), off.build()).canRun(), type.id() + " loses all that was on it: " + says(off));
+        }
+        for (CarType type : List.of(CarType.SUPERBIKE_FRAME, CarType.TRIKE_FRAME, CarType.QUAD_FRAME, CarType.UTILITY_TRACTOR_FRAME)) {
+            check(helper, Planner.row(FrameKind.of(type), Examples.of(type), PartSlot.EXTRA_AXLE_1) == null, "not on a " + type.id());
+        }
         helper.succeed();
     }
 }

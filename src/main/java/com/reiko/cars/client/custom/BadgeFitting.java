@@ -23,11 +23,11 @@ final class BadgeFitting {
 
     static BadgeSpots of(Layout layout, PlateMounts.Mount[] plates) {
         BadgeFitting fitting = new BadgeFitting(layout);
-        float[][] caps = new float[4][];
+        float[][] caps = new float[8][];
         if (layout.frame == null) {
             return new BadgeSpots(null, caps, plates);
         }
-        for (int wheel = 0; wheel < 4 && !layout.frame.isMotorcycle() && !layout.frame.type.isSled(); wheel++) {
+        for (int wheel = 0; wheel < 8 && !layout.frame.isMotorcycle() && !layout.frame.type.isSled(); wheel++) {
             caps[wheel] = fitting.cap(wheel);
         }
         return new BadgeSpots(layout.frame.isMotorcycle() ? fitting.tank() : fitting.nose(), caps, plates);
@@ -84,7 +84,7 @@ final class BadgeFitting {
     @Nullable
     private float[] cap(int wheel) {
         float[] hub = layout.hub(wheel);
-        PartSlot rim = PartSlot.RIMS.get(wheel);
+        PartSlot rim = PartSlot.ALL_RIMS.get(wheel);
         float[] box = hub[0] == 0.0F ? null : box(rim, false);
         if (box == null) {
             return null;

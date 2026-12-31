@@ -72,6 +72,16 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   in the Car Manual.
 - Cars with the dashboards there were before are as they were.
 
+## axles
+
+- **Six wheels, or eight.** Hold an **extra axle** up to a custom car's frame and it goes on wherever there's room, with arches cut round its wheels, and takes rims, tires and brakes of its own. Up to two on a car.
+  - Eight to choose from: axles that only carry, that drive, that steer, that follow round corners by themselves, that rock over rocks, and one that **lifts off the road** when you don't need it (**Right Shift**).
+  - They carry and tow, grip and brake better, sink less into mud, and get more power to the road. The panel says what the car is now: 6x4, 8x8 and so on.
+  - The new **Multi-Axle Truck Frame** has room for both. A few others have some, and the rest once you've welded in a few Body Sections; the panel says how many.
+- **Steering with all the wheels:** Crab Steering, All-Wheel Rig Steering and Corner Modules. **Backspace** goes from **Road** to **Circle** (round in much less room) to **Crab** (off at an angle, still facing ahead).
+  Corner Modules also go straight **Sideways**, into a space no longer than the car, and **Spin** on the spot. A small plan of the car shows where every wheel points.
+- Eight finished cars in the creative menu, from a six-wheeled pickup to a tiny electric car that parks sideways, five advancements (from More Is More to Parking Wizard) and two entries in the Car Manual.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a

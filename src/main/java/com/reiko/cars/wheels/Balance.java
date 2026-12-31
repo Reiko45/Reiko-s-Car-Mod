@@ -70,18 +70,18 @@ public final class Balance {
     /** How fast {@code build}'s tires wear for how its wheels are balanced: a shaking one scrubs, and one that's just right lasts. */
     public static double wears(Build build) {
         boolean all = true;
-        for (PartSlot slot : PartSlot.RIMS) {
+        for (PartSlot slot : PartSlot.ALL_RIMS) {
             Fitted rim = build.get(slot);
             all &= rim == null || isMounted(rim) && grams(rim) <= GOOD;
         }
-        return all && PartSlot.RIMS.stream().anyMatch(build::has) ? 0.9 : 1.0 + 0.8 * shakes(build);
+        return all && PartSlot.ALL_RIMS.stream().anyMatch(build::has) ? 0.9 : 1.0 + 0.8 * shakes(build);
     }
 
     /** How much {@code build}'s wheels shake it, all together; the front ones the most, with the steering on them. */
     public static double shakes(Build build) {
         double most = 0.0;
         double all = 0.0;
-        for (PartSlot slot : PartSlot.RIMS) {
+        for (PartSlot slot : PartSlot.ALL_RIMS) {
             double here = shakes(grams(build.get(slot))) * (slot.corner() < 2 ? 1.0 : 0.6);
             most = Math.max(most, here);
             all += here;

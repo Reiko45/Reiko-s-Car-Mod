@@ -1,0 +1,35 @@
+{
+  "parent": "reikocars:more_is_more",
+  "display": {
+    "icon": {
+      "id": "reikocars:xaxle_portal"
+    },
+    "title": {
+      "translate": "advancements.reikocars.eight_is_enough.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.eight_is_enough.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "extra_axles": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "extra_axles",
+        "min": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "extra_axles"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -315,7 +315,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     /** Whether {@code line}'s something that step takes. */
     private static boolean isNow(ShoppingList.Line line) {
         return makesStep() && com.reiko.cars.client.guide.FirstBuildHud.now().needs().stream().anyMatch(need -> !need.met()
-                && (line.part() == null ? CustomPartItem.of(need.stack()) == null : line.part().equals(CustomPartItem.of(need.stack()))));
+                && (line.part() == null ? line.isFrame() && CustomPartItem.of(need.stack()) == null : line.part().equals(CustomPartItem.of(need.stack()))));
     }
 
     private void pick(Cell cell) {

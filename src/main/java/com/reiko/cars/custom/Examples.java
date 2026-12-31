@@ -82,6 +82,7 @@ public final class Examples {
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
+    private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -128,6 +129,9 @@ public final class Examples {
                 + "front_boxy grille_billet lights_quad bumper_front_plow hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed "
                 + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain "
                 + "shifter_eight charm_beads trim=leather/biscuits/2A4F7A/C9CED6/F2F4F8");
+        add(CarType.MULTI_AXLE_FRAME, 0xC9572B, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy "
+                + "front_boxy grille_bars lights_quad bumper_front_steel hood_louvered fenders_flared door_plain windshield_visor roof_hard cab_markers rear_flatbed "
+                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain shifter_truck xaxle_drive");
         add(CarType.TRIKE_FRAME, 0xD9480F, "engine_flat4 front_oval grille_closed lights_led bumper_front_sport hood_louvered fenders_cycle door_tube "
                 + "windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_tube mirror_race exhaust_straight tips_megaphone rim_ten_spoke "
                 + "tire_sport seat_race wheel_sport drive_rear_carbon suspension_coilover underglow_chase#FF8A1E shifter_short gauges_tach");
@@ -496,6 +500,30 @@ public final class Examples {
                 com.reiko.cars.dashboard.DashPreset.TRAIL_BOSS.design.draft().named("Long Way Home").done(),
                 List.of(circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS), circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        axled("six_shooter", CarType.PICKUP_FRAME, 0x8C3A1F, "stretch=16 xaxle_drive engine_big_v8 intake_cold_air pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_heavy drive_four diff_locking "
+                + "suspension_heavy brake_sport front_boxy grille_punched lights_quad bumper_front_steel hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_bed taillights_block "
+                + "bumper_rear_steel skirts_steps mirror_truck roofext_lightbar rim_beadlock#C9CED6 tire_all_terrain seat_lowback shifter_truck charm_horseshoe tank_long_range trim=leather/pleats/3A2418/8C3A1F/E9D9B8");
+        axled("eight_legs", CarType.MULTI_AXLE_FRAME, 0x5B6B4C, "xaxle_portal xaxle_portal steering_heavy_all engine_diesel_i6 turbo_twin transmission_heavy radiator_large pump_mechanical battery_heavy drive_four "
+                + "diff_locking suspension_lift front_boxy grille_bars lights_rally bumper_front_steel hood_louvered fenders_flared door_armored windshield_split roof_hard cab_markers rear_camper "
+                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_rack rim_steel tire_mud tank_long_range seat_bomber shifter_truck charm_creeper snorkel_ram winch_electric");
+        axled("hermit_crab", CarType.OFF_ROAD_FRAME, 0xD8572A, "steering_crab engine_diesel_i4 turbo_single transmission_heavy radiator_large pump_mechanical drive_four diff_locking suspension_lift front_round grille_split lights_round "
+                + "bumper_front_tube hood_flat fenders_wide door_tube windshield_low roof_open cage_rally#2A2C31 rear_bed taillights_round bumper_rear_tube skirts_rock mirror_truck rim_beadlock#F0E6D2 "
+                + "tire_mud seat_crate shifter_truck gauges_under winch_rope");
+        axled("parallel_parker", CarType.MICRO_FRAME, 0x35A7C4, "steering_corner engine_electric transmission_single pack_small front_bug grille_closed lights_round bumper_front_smooth hood_flat fenders_smooth door_two_tone "
+                + "windshield_clear roof_glass rear_round taillights_round bumper_rear_smooth skirts_plain mirror_door rim_turbofan#F2F2EE seat_cloth dash_digital charm_spruce trim=cloth/ribs/E8EEF0/35A7C4/2A3A44");
+        axled("grand_entrance", CarType.LIMO_FRAME, 0xF1EFE8, "stretch=36 xaxle_tag engine_v8 radiator_large transmission_auto8 suspension_air front_boxy grille_waterfall lights_quad bumper_front_chrome hood_flat "
+                + "fenders_smooth door_plain windshield_tinted roof_vinyl rear_notchback taillights_fin bumper_rear_chrome skirts_boards mirror_chrome rim_wire tire_whitewall seat_tuck wheel_wood "
+                + "dash_wood tank_long_range shifter_column charm_disco underglow_chase#C9A24B trim=velvet/buttons/6A1030/6A1030/E6C770");
+        axled("half_dozen", CarType.SPORT_FRAME, 0x2B3A8F, "stretch=12 xaxle_sport@-22 steering_quick engine_v12 intake_stock pump_high_flow radiator_race exhaust_titanium transmission_sequential diff_limited suspension_coilover "
+                + "brake_ceramic front_wedge grille_closed lights_popup bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_glass rear_fastback taillights_bar bumper_rear_sport "
+                + "skirts_sport spoiler_gt mirror_race rim_forged#D9B45A tire_slick seat_sport wheel_sport dash_race shifter_gated trim=leather/diamonds/E9E4D4/E9E4D4/2B3A8F");
+        axled("empty_run_home", CarType.LONG_NOSE_FRAME, 0x5C1F2B, RIG + "xaxle_lift engine_long_v8 exhaust_mitre_stacks front_rig grille_rig lights_stacked bumper_front_texas hood_butterfly fenders_sweep door_rig "
+                + "windshield_visor roof_hard cab_markers roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_chrome skirts_rig mirror_west_coast rim_ten_hole#D4D8DE "
+                + "tank_saddle seat_air_ride wheel_rig dash_rig shifter_truck charm_dice trim=leather/biscuits/5C1F2B/D8C9A0/D8C9A0");
+        axled("one_more_time", CarType.MONSTER_FRAME, 0x7A2FBF, "stretch=36 xaxle_beam steering_heavy_all engine_big_v8 supercharger_roots intake_stacks transmission_heavy pump_high_flow radiator_race exhaust_straight tips_megaphone "
+                + "drive_four diff_locking tank_long_range suspension_monster brake_sport front_retro grille_egg_crate lights_quad bumper_front_tube hood_cutout fenders_wide door_two_tone windshield_visor "
+                + "roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_show roofext_lightbar rim_monster#F2C318 tire_monster seat_race wheel_sport dash_race shifter_pistol "
+                + "gauges_tach charm_beads trim=scales/hexes/2A1040/7A2FBF/F2C318");
         blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
                         + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
                         + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
@@ -957,6 +985,19 @@ public final class Examples {
         BRAKED.add(new Wild(id, type, color, build.with(PartSlot.BRAKE_BALANCE, control.withSetting(control.setting() + off)), Wiring.NONE));
     }
 
+    private static void axled(String id, CarType type, int color, String parts) {
+        AXLED.add(new Wild(id, type, color, build(type, color, parts), Wiring.NONE));
+    }
+
+    /** Eight with more wheels than anybody needs, or that turn more of them: six that push, eight that walk sideways, and one that parks where nothing else will. */
+    public static List<Wild> axled() {
+        return List.copyOf(AXLED);
+    }
+
+    public static Wild axled(String id) {
+        return AXLED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
     /** Three that stop on discs somebody turned: on a track, down a mountain, and outside a theater. */
     public static List<Wild> braked() {
         return List.copyOf(BRAKED);
@@ -1055,12 +1096,14 @@ public final class Examples {
     }
 
     private static Build build(FrameKind frame, int color, String parts) {
-        // (One with a color of its own has it after a #.)
+        // (One with a color of its own has it after a #; and an axle past the second how far it is behind the back one, after an @.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
         List<CustomPart> front = new ArrayList<>(); // (what only the front wheels have, after a "front:")
         Upholstery cover = null;
+        List<Fitted> axles = new ArrayList<>();
         int chop = 0;
+        int stretch = 0;
         for (String name : parts.split(" ")) {
             if (name.startsWith("trim=")) { // everything inside it, covered: fabric, pattern, and its three colors
                 String[] trim = name.substring(5).split("/");
@@ -1069,6 +1112,17 @@ public final class Examples {
             }
             if (name.startsWith("chop=")) { // this much out of its roof, front and back
                 chop = Integer.parseInt(name.substring(5));
+                continue;
+            }
+            if (name.startsWith("stretch=")) { // this much let into its middle
+                stretch = Integer.parseInt(name.substring(8));
+                frame = frame.shaped(new Metalwork(Metalwork.Form.PLAIN.stretched(stretch), 0L, 0L));
+                continue;
+            }
+            if (name.startsWith("xaxle_")) {
+                String[] at = name.split("@");
+                CustomPart axle = CustomParts.get(at[0]);
+                axles.add(Fitted.tight(axle).withColor(axle.factoryColor()).withSetting(at.length > 1 ? Integer.parseInt(at[1]) : 0));
                 continue;
             }
             if (name.startsWith("front:")) {
@@ -1082,6 +1136,7 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
+        FrameKind on = frame;
         for (CustomPart part : ordinary(frame)) {
             if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork() && isFrontAxle(other) == isFrontAxle(part))) {
                 all.add(part);
@@ -1099,16 +1154,19 @@ public final class Examples {
         }
         EnumMap<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);
         int room = all.stream().mapToInt(part -> (int) part.stat("modules")).max().orElse(0);
+        for (int i = 0; i < axles.size(); i++) {
+            build.put(PartSlot.EXTRA_AXLES.get(i), axles.get(i));
+        }
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (frame.takes(slot, part) && !(PartSlot.MODULES.contains(slot) && PartSlot.MODULES.indexOf(slot) >= room)) {
+                if (on.takes(slot, part) && !(slot.isExtra() && !build.containsKey(slot.extraAxle())) && !(PartSlot.MODULES.contains(slot) && PartSlot.MODULES.indexOf(slot) >= room)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) || CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)).withCover(cover));
                 }
             }
         }
         for (CustomPart part : front) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (slot.corner() < 2 && frame.takes(slot, part)) {
+                if (slot.corner() < 2 && on.takes(slot, part)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)));
                 }
             }
@@ -1122,7 +1180,7 @@ public final class Examples {
             }
         }
         Build made = Build.of(build);
-        return chop == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop), 0L, 0L));
+        return chop == 0 && stretch == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop).stretched(stretch), 0L, 0L));
     }
 
     private static boolean isFrontAxle(CustomPart part) {

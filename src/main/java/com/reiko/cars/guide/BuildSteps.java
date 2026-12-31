@@ -13,6 +13,7 @@ import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.ShoppingList;
@@ -21,6 +22,7 @@ import com.reiko.cars.key.CarKeys;
 import com.reiko.cars.plan.Planner;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.welding.Seams;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -55,7 +57,7 @@ public final class BuildSteps {
 
         static Chapter of(PartSlot slot) {
             return switch (slot.kind) {
-                case SUSPENSION, SPRINGS, SHOCKS, SWAY_BAR, STEERING, BRAKE, BRAKE_BALANCE, HYDRAULIC_PUMPS, AXLE -> GEAR;
+                case SUSPENSION, SPRINGS, SHOCKS, SWAY_BAR, STEERING, BRAKE, BRAKE_BALANCE, HYDRAULIC_PUMPS, AXLE, EXTRA_AXLE -> GEAR;
                 case RIM, TIRE -> WHEELS;
                 case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, NITROUS, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> ENGINE;
                 case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, EXHAUST, MUFFLER, EXHAUST_TIPS -> DRIVE;
@@ -75,6 +77,15 @@ public final class BuildSteps {
         PUT_DOWN,
         /** Go back to the car: it's out of sight. */
         GO_BACK,
+        /** Cut it right through behind the front doors, to make it longer. */
+        CUT_THROUGH,
+        /** Let Body Sections in there. */
+        LET_IN,
+        /** Cut through what holds the roof up, to lower it. */
+        CUT_ROOF,
+        LOWER_ROOF,
+        /** Close what's been cut. */
+        WELD,
         /** Make what this chapter's short of. */
         MAKE,
         /** Put on what's been made. */
@@ -215,6 +226,10 @@ public final class BuildSteps {
         }
         Build on = car.build();
         int done = (int) plan.build().slots().stream().filter(slot -> on.has(slot) && on.get(slot).isTight()).count();
+        Now longer = reshape(player, plan, car, Metalwork.Seam.MIDDLE, Chapter.START, done, of); // (while there's nothing on it yet to cut through)
+        if (longer != null) {
+            return longer;
+        }
         for (Part part : parts(plan)) {
             List<PartSlot> open = part.slots.stream().filter(slot -> !on.has(slot) && car.frame().has(slot)).toList();
             for (PartSlot slot : open) {
@@ -240,6 +255,10 @@ public final class BuildSteps {
         if (loose != null) {
             return loose;
         }
+        Now lower = reshape(player, plan, car, Metalwork.Seam.ROOF, Chapter.BODY, done, of); // (and that when there's a roof)
+        if (lower != null) {
+            return lower;
+        }
         if (!car.stats().canRun()) {
             return new Now(Task.MEND, Chapter.ROAD, List.of(), car.stats().problems.getFirst().slot(), null, BuildStats.message(car.stats().problems), done, of);
         }
@@ -254,8 +273,8 @@ public final class BuildSteps {
 
     /** Before there's a car: what it takes to have a frame on the ground. */
     private static Now begin(Player player, FirstBuild guide, Blueprint plan, int of) {
-        ItemStack frame = ShoppingList.of(plan, null, List.of()).lines().stream().filter(line -> line.part() == null).findFirst().orElseThrow().stack();
-        boolean carried = ShoppingList.of(plan, null, player.getInventory().items).lines().stream().filter(line -> line.part() == null).allMatch(line -> line.missing() == 0);
+        ItemStack frame = ShoppingList.of(plan, null, List.of()).lines().stream().filter(ShoppingList.Line::isFrame).findFirst().orElseThrow().stack();
+        boolean carried = ShoppingList.of(plan, null, player.getInventory().items).lines().stream().filter(ShoppingList.Line::isFrame).allMatch(line -> line.missing() == 0);
         if (carried) {
             return new Now(Task.PUT_DOWN, Chapter.START, List.of(new Need(frame, 1, 1)), null, null, null, 0, of);
         }
@@ -270,6 +289,39 @@ public final class BuildSteps {
             return new Now(Task.WRENCH, Chapter.START, List.of(need(player, new ItemStack(ModItems.CAR_WRENCH.get()), 1)), null, null, null, 0, of);
         }
         return new Now(Task.FRAME, Chapter.START, List.of(new Need(frame, 0, 1)), null, null, null, 0, of);
+    }
+
+    // ---- cutting and welding ----
+
+    /** What's next for {@code car} to be as long as it's planned to be, or its roof as low; or null if it is, and it's all in one piece there. */
+    @Nullable
+    private static Now reshape(Player player, Blueprint plan, CustomCar car, Metalwork.Seam seam, Chapter chapter, int done, int of) {
+        Metalwork.Form is = car.build().work().form();
+        Metalwork.Form planned = plan.build().work().form();
+        if (is.half() != Metalwork.Half.WHOLE || !car.frame().comesApart()) {
+            return null;
+        }
+        boolean roof = seam == Metalwork.Seam.ROOF;
+        List<Integer> cells = Seams.indexes(car.frame(), car.build(), seam);
+        int more = roof ? planned.chop() - is.chop() : planned.stretch() - is.stretch();
+        int open = (int) cells.stream().filter(cell -> car.build().work().cell(seam, cell) == Metalwork.CUT).count();
+        if (cells.isEmpty() || more <= 0 && open == 0) {
+            return null;
+        }
+        List<Need> needs = new ArrayList<>();
+        Task task = more <= 0 ? Task.WELD : open < cells.size() ? roof ? Task.CUT_ROOF : Task.CUT_THROUGH : roof ? Task.LOWER_ROOF : Task.LET_IN;
+        if (more > 0) {
+            if (task != Task.LET_IN) {
+                needs.add(need(player, new ItemStack(ModItems.ANGLE_GRINDER.get()), 1));
+            }
+            if (!roof) {
+                needs.add(need(player, new ItemStack(ModItems.BODY_SECTION.get()), Math.ceilDiv(more, Metalwork.SECTION)));
+            }
+        }
+        needs.add(need(player, new ItemStack(ModItems.WELDER.get()), 1));
+        needs.add(need(player, new ItemStack(ModItems.WELDING_ROD.get()), more > 0 ? cells.size() : open));
+        needs.sort(Comparator.comparing(Need::met));
+        return new Now(task, chapter, List.copyOf(needs), null, null, null, done, of);
     }
 
     // ---- what's built up on a stand ----

@@ -16,6 +16,8 @@ import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.PartRecipe;
+import com.reiko.cars.custom.Metalwork;
+import com.reiko.cars.custom.Metalwork.Seam;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartsBenchMenu;
 import com.reiko.cars.custom.ShoppingList;
@@ -28,6 +30,7 @@ import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.plan.Planner;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.welding.Seams;
 import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +64,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.dashed())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.dashed(), Examples.axled())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {
@@ -199,6 +202,18 @@ public final class FirstBuildGameTests {
                     Assembly.act(player, car, CustomCarActionPayload.TIGHTEN, now.slot());
                     check(helper, car.build().get(now.slot()).bolts() > before, id + ": " + now.slot() + " turned");
                 }
+                case CUT_THROUGH, CUT_ROOF -> {
+                    Seam seam = now.task() == BuildSteps.Task.CUT_ROOF ? Seam.ROOF : Seam.MIDDLE;
+                    check(helper, now.needs().stream().anyMatch(need -> need.stack().is(ModItems.ANGLE_GRINDER.get())) && now.needs().stream().anyMatch(need -> need.stack().is(ModItems.WELDING_ROD.get()) && need.needed() > 1), id + " says what it takes: " + now.needs());
+                    check(helper, !Seams.isThrough(car, seam) && car.build().size() < (seam == Seam.MIDDLE ? 1 : plan.build().size() + 1), id + " is cut first thing");
+                    car.setBuild(car.build().withWork(car.build().work().with(seam, Seams.indexes(car.frame(), car.build(), seam), Metalwork.CUT)));
+                }
+                case LET_IN -> car.setBuild(java.util.Objects.requireNonNull(com.reiko.cars.plan.Planner.longer(car.frame(), car.build(), 1)));
+                case LOWER_ROOF -> car.setBuild(car.build().withWork(car.build().work().withForm(car.build().work().form().chopped(car.build().work().form().chop() + 1))));
+                case WELD -> {
+                    Seam seam = Seams.isOpen(car.frame(), car.build(), Seam.MIDDLE) ? Seam.MIDDLE : Seam.ROOF;
+                    car.setBuild(car.build().withWork(car.build().work().with(seam, Seams.indexes(car.frame(), car.build(), seam), Metalwork.GOOD)));
+                }
                 case STAND -> helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.ENGINE_STAND.get());
                 case MOUNT -> {
                     ItemStack stack = player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow();
@@ -248,6 +263,29 @@ public final class FirstBuildGameTests {
                 build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
                 helper.destroyBlock(new BlockPos(1, 1, 3));
             }
+        } finally {
+            helper.killAllEntities();
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /** A car that's longer than its frame comes, or lower, gets cut and welded when it's told; and an axle it's made longer for finds its place. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void doingAsToldCutsAndWelds(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            Examples.Wild chopped = Examples.rods().stream().filter(each -> each.build().work().form().chop() > 0).findFirst().orElseThrow();
+            for (Examples.Wild each : List.of(Examples.axled("six_shooter"), Examples.axled("eight_legs"), chopped)) {
+                Blueprint plan = new Blueprint(each.id(), "", each.type(), each.build(), each.color(), Livery.PLAIN);
+                build(helper, player, plan, each.id());
+                CustomCar car = BuildSteps.car(player, new FirstBuild(plan, null, null, false, 0));
+                check(helper, car != null && car.build().work().form().equals(each.build().work().form()), each.id() + " is cut to size");
+                check(helper, com.reiko.cars.custom.ShoppingList.of(plan, car, List.of()).missing() == 0, each.id() + " has all that's on the list");
+            }
+            var list = com.reiko.cars.custom.ShoppingList.of(new Blueprint("", "", CarType.PICKUP_FRAME, Examples.axled("six_shooter").build(), 0, Livery.PLAIN), null, List.of(new ItemStack(ModItems.BODY_SECTION.get(), 3)));
+            check(helper, list.lines().stream().anyMatch(line -> line.sections() && line.needed() == 4 && line.carried() == 3 && line.missing() == 1), "four sections on the list: " + list.lines().getFirst());
         } finally {
             helper.killAllEntities();
             leave(helper, player);

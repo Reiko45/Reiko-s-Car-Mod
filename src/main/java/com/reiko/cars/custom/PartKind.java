@@ -245,7 +245,9 @@ public enum PartKind {
     PUMP_ROTOR(Group.FUEL, 1, true),
     PUMP_MOTOR(Group.FUEL, 2, true),
     STRAINER(Group.FUEL, 1, true),
-    FUEL_LINES(Group.FUEL, 4, false);
+    FUEL_LINES(Group.FUEL, 4, false),
+    /** An axle more than the two a car comes with: see the axles package. */
+    EXTRA_AXLE(Group.MECHANICAL, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {
