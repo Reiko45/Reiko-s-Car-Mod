@@ -1,0 +1,60 @@
+{
+  "name": "Jets and Purges",
+  "icon": "reikocars:purge_tower",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Foot down,$() $(k:key.reikocars.nitrous) sprays. The lines are full of gas at first, so it bogs for a moment.$(br2)$(l)Foot off the gas,$() the same key $(l)purges$(), if there's a purge kit. Do it on the line, and then it hits at once."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_purge.png"
+      ],
+      "border": true,
+      "text": "A Lit Cowl Purge, dyed blue."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Jets:$() blue is nitrous, red is fuel. Too much fuel is wasted. $(4)Too little melts pistons.$()$(br2)Open the hood and click $(k:key.use) on the car with a $(item)Jet Kit$(). $(l)Match the fuel$() works out the red one. With carburetors, it's a lot bigger than with injection."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_kit.png"
+      ],
+      "border": true,
+      "text": "Three stages, all mixed right."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Controllers:$() a button sprays everything at once. A $(l)stage controller$() waits for the revs you set, and brings in one stage after another. A $(l)progressive$() one opens each of them gently, which is kinder to your tires.$(br2)From a standstill, it's mostly smoke. Spray once you're rolling."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Warm bottles$() push harder. 32°C (90°F) is just right. Spraying chills them: a $(l)blanket$() helps, and a $(l)heater$() puts it right again.$(br2)Too hot, and the $(l)safety disc$() lets it all out. Nylon lines burst sooner than that."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)How much?$() Every engine takes only so much, and forged insides take a lot more. The car's panel says so before a piston does.$(br2)At low revs it can't take much at all: the puddle goes off with a $(l)bang$(). Give it a controller that waits."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What holds it back:$() the panel says what's too small: the nozzle, a solenoid, the valve, the lines, or the fuel pump.$(br2)The clutch counts too. More than the gearbox carries, and it only slips."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_dyno.png"
+      ],
+      "border": true,
+      "text": "Violet is with the nitrous on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:custom/dyno)The Dyno$(/l) draws what it makes with the nitrous on, stage by stage.$(br2)Nitrous of your own doesn't go on motorcycles, off-road toys or tractors."
+    }
+  ]
+}

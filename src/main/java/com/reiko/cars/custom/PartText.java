@@ -4,6 +4,7 @@ import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.fuel.FuelText;
+import com.reiko.cars.nitrous.NitrousText;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.gears.Teeth;
 import com.reiko.cars.tune.EngineTune;
@@ -78,6 +79,9 @@ public final class PartText {
         }
         if (built.part().isFuelCase()) {
             return FuelText.built(built);
+        }
+        if (built.part().isNitrousCase()) {
+            return NitrousText.built(built);
         }
         List<Component> out = new ArrayList<>();
         GearTrain train = new GearTrain(Build.EMPTY.with(PartSlot.of(built.part().kind()).getFirst(), built));
@@ -463,13 +467,14 @@ public final class PartText {
         TurboText.stats(out, part, good);
         BlowerText.stats(out, part, good);
         FuelText.stats(out, part, good);
+        NitrousText.stats(out, part);
         setup(out, part, good);
         axles(out, part);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null && !FuelText.isMeasured(part)) {
+        } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null && !FuelText.isMeasured(part) && !NitrousText.isMeasured(part)) {
             line(out, part.isTurboCore() ? "adjusts_boost" : "adjusts");
         }
         if (part.stat("spare") > 0) {

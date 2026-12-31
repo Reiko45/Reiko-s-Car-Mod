@@ -46,7 +46,7 @@ public final class Assembly {
         CustomPart part = fitted.part();
         if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
             return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo"
-                    : part.group() == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel." + FuelSystems.goesIn(part) : part.group() == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
+                    : part.group() == PartKind.Group.NITROUS ? "custom.reikocars.goes_in_nitrous." + com.reiko.cars.nitrous.NitrousSystems.goesIn(part) : part.group() == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel." + FuelSystems.goesIn(part) : part.group() == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -73,6 +73,10 @@ public final class Assembly {
         if (build.has(slot)) {
             return Component.translatable("custom.reikocars.taken", frame.slotName(slot), build.part(slot).displayName());
         }
+        Component nitrous = com.reiko.cars.nitrous.NitrousSystems.refusal(build, part); // (before anybody goes looking for an intake for an electric motor)
+        if (nitrous != null) {
+            return nitrous;
+        }
         for (PartSlot need : frame.needs(slot)) {
             if (!build.has(need)) {
                 return Component.translatable("custom.reikocars.needs_first", frame.slotName(need));
@@ -94,6 +98,15 @@ public final class Assembly {
             return onTractor(frame, build, slot, part);
         }
         switch (slot) {
+            case NITROUS, NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3 -> {
+                List<BuildStats.Problem> left = part.isNitrousCase() ? Engines.problems(fitted) : List.of();
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+                if (part.isOwnBottle() && com.reiko.cars.nitrous.BottleShape.of(fitted).refusal(frame, part) != null) {
+                    return com.reiko.cars.nitrous.BottleShape.of(fitted).refusal(frame, part);
+                }
+            }
             case ENGINE -> {
                 if (!frame.hasRoomFor(part)) {
                     if (part.design() instanceof com.reiko.cars.casting.BlockDesign cast && cast.roomAcross() <= frame.bay) {
@@ -958,7 +971,7 @@ public final class Assembly {
             case PACK_MODULE -> car.setFuel(car.fuel() + stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case HYBRID_PACK, GENERATOR -> car.electricDrive().setReserve(stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0));
             case BATTERY -> car.setCharge(stack.getOrDefault(ModDataComponents.CHARGE.get(), 1.0F));
-            case NITROUS -> car.setNitrous(stack.getOrDefault(ModDataComponents.NITROUS.get(), 1.0F));
+            case NITROUS -> car.setNitrous(CustomPartItem.nitrousIn(stack)); // (what you've rolled yourself has nothing in it yet)
             // New glass and new lamps: nothing's cracked in them yet.
             case WINDSHIELD -> condition = condition.withDamage(condition.damage().withWindow(CarDamage.WINDSHIELD, CarDamage.WHOLE));
             case REAR -> condition = condition.withDamage(condition.damage().withWindow(CarDamage.BACK_WINDOW, CarDamage.WHOLE));
@@ -1024,7 +1037,7 @@ public final class Assembly {
                 }
             }
             case NITROUS -> {
-                if (car.nitrous() < 0.995F) {
+                if (car.nitrous() < 0.995F || CustomPartItem.of(stack).isOwnBottle()) {
                     stack.set(ModDataComponents.NITROUS.get(), car.nitrous());
                 }
             }

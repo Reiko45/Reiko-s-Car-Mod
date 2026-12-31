@@ -593,6 +593,7 @@ def places(f):
     import custom_expedition
     import custom_workshop
     import custom_campers
+    import custom_nitrous
     import custom_crash
     import custom_sound
     import custom_weather
@@ -600,7 +601,7 @@ def places(f):
     import custom_rods
     import custom_security
     import custom_wiring
-    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_assist.places(f) | custom_brakes.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f) | custom_workshop.places(f)
+    return out | custom_campers.places(f) | custom_addons.places(f) | custom_wild.places(f) | custom_sound.places(f) | custom_wiring.places(f) | custom_rods.places(f) | custom_weather.places(f) | custom_emergency.places(f) | custom_security.places(f) | custom_assist.places(f) | custom_brakes.places(f) | custom_electric.places(f) | custom_crash.places(f) | custom_expedition.places(f) | custom_workshop.places(f) | custom_nitrous.places(f)
 
 
 def on_engine(engine, slot, part, blown):

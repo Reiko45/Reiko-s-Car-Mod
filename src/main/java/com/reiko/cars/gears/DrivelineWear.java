@@ -98,7 +98,7 @@ public final class DrivelineWear {
 
     /** The horsepower its engine's putting into it, flat out. */
     private double power() {
-        return car.stats().horsepower * car.condition().power() * car.symptoms().power * (car.isBoosting() ? NITROUS : 1.0);
+        return car.stats().horsepower * car.condition().power() * car.symptoms().power * (!car.isBoosting() ? 1.0 : car.spraying().isOwn() ? car.spraying().gives() : NITROUS);
     }
 
     /** The gear it's in, from 1, as near as can be told: a box that shifts itself is in whichever pulls best. */

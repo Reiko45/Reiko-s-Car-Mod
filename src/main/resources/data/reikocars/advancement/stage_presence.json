@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hold_on_tight",
+  "display": {
+    "icon": {
+      "id": "reikocars:nosstage_fogger"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stage_presence.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stage_presence.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stage_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stage_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stage_builder"
+    ]
+  ]
+}

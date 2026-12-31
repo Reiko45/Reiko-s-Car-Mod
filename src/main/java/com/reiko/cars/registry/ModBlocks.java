@@ -276,6 +276,13 @@ public final class ModBlocks {
                     .strength(2.5F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+    /** Rolls bottles for nitrous and pumps them up to see if they hold; and makes jets and lines for it. */
+    public static final DeferredBlock<com.reiko.cars.nitrous.NitrousBenchBlock> NITROUS_BENCH = BLOCKS.register("nitrous_bench",
+            () -> new com.reiko.cars.nitrous.NitrousBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** Makes what goes in a fuel system to the size somebody wants, matches injectors, and dunks tanks to see if they leak. */
     public static final DeferredBlock<com.reiko.cars.fuel.FuelBenchBlock> FUEL_BENCH = BLOCKS.register("fuel_bench",
             () -> new com.reiko.cars.fuel.FuelBenchBlock(BlockBehaviour.Properties.of()

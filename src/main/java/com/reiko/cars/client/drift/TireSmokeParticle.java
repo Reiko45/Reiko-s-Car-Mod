@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
@@ -15,6 +16,7 @@ public final class TireSmokeParticle extends SoftParticle {
     private float thick;
     private float turning;
     private double floor;
+    private boolean lit;
 
     private TireSmokeParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites) {
         super(level, x, y, z);
@@ -49,6 +51,17 @@ public final class TireSmokeParticle extends SoftParticle {
         this.gravity = -rises;
         this.floor = y - floor;
         return this;
+    }
+
+    /** With a light in it, so it's as bright at night. */
+    public TireSmokeParticle lit() {
+        lit = true;
+        return this;
+    }
+
+    @Override
+    protected int getLightColor(float partialTick) {
+        return lit ? LightTexture.FULL_BRIGHT : super.getLightColor(partialTick);
     }
 
     @Override

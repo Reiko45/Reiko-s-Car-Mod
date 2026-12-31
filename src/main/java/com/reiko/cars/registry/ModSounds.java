@@ -75,6 +75,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FUEL_COUGH = register("fuel.cough");
     public static final Supplier<SoundEvent> FUEL_STARVES = register("fuel.starves");
     public static final Supplier<SoundEvent> FUEL_PUMP = register("fuel.pump");
+    /** A Nitrous Bench rolling a bottle, a stroke of its test pump, and a disc that's had too much; a solenoid, nitrous going in, and a purge; an engine choking on it; and a bottle or a line letting go. */
+    public static final Supplier<SoundEvent> NITROUS_BENCH_ROLL = register("nitrous_bench.roll");
+    public static final Supplier<SoundEvent> NITROUS_BENCH_PUMP = register("nitrous_bench.pump");
+    public static final Supplier<SoundEvent> NITROUS_SOLENOID = register("nitrous.solenoid");
+    public static final Supplier<SoundEvent> NITROUS_SPRAY = register("nitrous.spray");
+    public static final Supplier<SoundEvent> NITROUS_PURGE = register("nitrous.purge");
+    public static final Supplier<SoundEvent> NITROUS_BACKFIRE = register("nitrous.backfire");
+    public static final Supplier<SoundEvent> NITROUS_BURST = register("nitrous.burst");
     /** A Turbo Bench cutting something to size, and a touch of its grinder. */
     public static final Supplier<SoundEvent> TURBO_BENCH_CUT = register("turbo_bench.cut");
     public static final Supplier<SoundEvent> TURBO_BENCH_GRIND = register("turbo_bench.grind");

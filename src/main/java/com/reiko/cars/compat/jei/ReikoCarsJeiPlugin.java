@@ -141,7 +141,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModItems.FUSE, ModItems.WIRE_STRIPPERS, ModItems.LOCK_PICKS,
                 ModItems.BODY_HAMMER, ModItems.BODY_FILLER, ModItems.SANDING_BLOCK, ModItems.TOUCH_UP_PAINT, ModBlocks.SEWING_MACHINE, ModItems.UPHOLSTERY,
                 ModItems.SCAN_TOOL, ModItems.SOCKET_WRENCH, ModItems.DRAIN_PAN, ModItems.USED_OIL,
-                ModBlocks.GEAR_CUTTER, ModBlocks.TURBO_BENCH, ModBlocks.BLOWER_BENCH, ModBlocks.FUEL_BENCH, ModItems.JET_KIT, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
+                ModBlocks.GEAR_CUTTER, ModBlocks.TURBO_BENCH, ModBlocks.BLOWER_BENCH, ModBlocks.FUEL_BENCH, ModBlocks.NITROUS_BENCH, ModItems.JET_KIT, ModItems.TUNING_LAPTOP, ModItems.PLUG_IN_HARNESS,
                 ModBlocks.SHEET_BENCH, ModItems.AIRBAG_CHARGE, ModBlocks.FRAME_TABLE, ModBlocks.ALIGNMENT_RACK, ModBlocks.TURN_PLATE, ModItems.TIRE_PYROMETER,
                 ModBlocks.BUFFING_WHEEL, ModBlocks.PLATING_TANK, ModBlocks.ENGRAVERS_BENCH, ModItems.POLISHING_COMPOUND,
                 ModBlocks.LAYUP_TABLE, ModBlocks.AUTOCLAVE, ModItems.FIBERGLASS_CLOTH, ModItems.CARBON_CLOTH, ModItems.ARAMID_CLOTH, ModItems.HONEYCOMB_CORE, ModItems.EPOXY_RESIN,

@@ -190,6 +190,11 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             key(graphics, x0 + 76, y0 + 5, DynoGraph.BOOST, "psi");
         }
         int next = x0 + (blown ? 106 : 76);
+        if (run.mostSprayed() > 0.0F) {
+            String nitrous = Component.translatable("gui.reikocars.dyno.sprayed").getString();
+            key(graphics, next, y0 + 5, DynoGraph.SPRAYED, nitrous);
+            next += 17 + font.width(nitrous);
+        }
         if (run.rich().length > 0) {
             String mixture = Component.translatable("gui.reikocars.dyno.mixture").getString();
             key(graphics, next, y0 + 5, 0xFF000000 | com.reiko.cars.fuel.Plug.TAN.color, mixture);

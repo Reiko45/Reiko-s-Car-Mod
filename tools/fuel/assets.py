@@ -18,8 +18,8 @@ DATA = os.path.join(RES, "data/reikocars")
 WORDS = [
     ("block.reikocars.fuel_bench", "Fuel Bench"),
     ("item.reikocars.jet_kit", "Jet Kit"),
-    ("item.reikocars.jet_kit.use1", "With the hood open, right-click a car with carburetors you built"),
-    ("item.reikocars.jet_kit.use2", "Read its spark plugs, and swap the jets until they come out tan"),
+    ("item.reikocars.jet_kit.use1", "With the hood open, right-click a car with carburetors or nitrous you built"),
+    ("item.reikocars.jet_kit.use2", "Swap the jets until the spark plugs come out tan, or choose how much nitrous it gets"),
     ("part_group.reikocars.fuel", "Fuel Systems"),
     ("part_slot.reikocars.throats", "Throats"),
     ("part_slot.reikocars.float_bowl", "Float Bowl"),
@@ -230,7 +230,7 @@ WORDS = [
     ("gui.reikocars.fuel_bench.sloshes.some", "Slops about a little"),
     ("gui.reikocars.fuel_bench.sloshes.none", "Hardly slops at all"),
     # The jets.
-    ("jets.reikocars.none", "There's no carburetor on this that you could change the jets of"),
+    ("jets.reikocars.none", "There are no jets on this that you could change"),
     ("gui.reikocars.jet_kit.title", "Jets in the %s"),
     ("gui.reikocars.jet_kit.fit", "Fit them"),
     ("gui.reikocars.jet_kit.jet.0", "Idle jet"),
@@ -262,7 +262,7 @@ WORDS = [
     ("subtitles.reikocars.fuel.starves", "Engine stumbles"),
     ("subtitles.reikocars.fuel.pump", "Fuel pump hums"),
     ("jei.reikocars.about.fuel_bench", "Hold throats, a throttle, injectors, a pressure regulator, a pump's rotor, fuel lines or a tank and right-click it to make that to your own size. Big throats and throttles feed more power at the top, small ones pull better low down. Injectors that have been drilled want matching: run them, and turn each until the tubes fill level. A tank that's been welded has holes in it somewhere: click where the bubbles come out."),
-    ("jei.reikocars.about.jet_kit", "Open the hood of a car with carburetors you built and right-click it with this. The color of the spark plugs says how it runs at low revs, half way up and flat out: white is too little fuel, sooty is too much, and tan is right."),
+    ("jei.reikocars.about.jet_kit", "Open the hood of a car with carburetors you built and right-click it with this. The color of the spark plugs says how it runs at low revs, half way up and flat out: white is too little fuel, sooty is too much, and tan is right. Swap the jets until all three are tan. On a car with nitrous you built, it changes the jets of each stage and what the controller does."),
 ]
 
 # How far off each is heard, in blocks.

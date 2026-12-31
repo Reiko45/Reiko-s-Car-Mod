@@ -37,6 +37,7 @@ import com.reiko.cars.gears.GearCutting;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.gears.Teeth;
 import com.reiko.cars.logbook.Logbook;
+import com.reiko.cars.nitrous.NitrousSystems;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.tuning.Livery;
@@ -130,13 +131,14 @@ public final class GearGameTests {
             EngineStandBlockEntity stand = stand(helper);
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, cases().size() == 33, "five gearboxes, four drivelines, three axles, three turbos, four superchargers, five carburetors, five injections and four pumps: " + cases().size());
+            check(helper, cases().size() == 40, "five gearboxes, four drivelines, three axles, three turbos, four superchargers, five carburetors, five injections, four pumps, three nitrous bottles and four stages: " + cases().size());
             for (CustomPart part : cases()) {
                 Fitted wanted = Engines.stock(part, Grade.STOCK);
                 check(helper, stand.refusal(item(part.id())) == null, "the stand takes a " + part.id());
                 stand.put(item(part.id()));
                 check(helper, !Engines.isFinished(stand.engine()) && !Engines.problems(stand.engine()).isEmpty(), "a bare " + part.id());
                 List<PartSlot> left = new ArrayList<>(Engines.slots(part));
+                left.removeIf(NitrousSystems::isExtra); // (a bottle does without a warmer)
                 while (!left.isEmpty()) {
                     int before = left.size();
                     for (PartSlot slot : List.copyOf(left)) {

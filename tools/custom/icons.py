@@ -76,6 +76,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "blowerpulley": (-38, 14), "blowerbelt": (-34, 18), "ecu": (152, 14),
          "carb": (-38, 26), "throats": (-36, 34), "floatbowl": (-34, 24), "jets": (-34, 18), "squirter": (-34, 22), "airhorn": (-36, 24), "injection": (38, 28), "throttle": (-36, 32), "injector": (-28, 14),
          "fuelrail": (-52, 24), "regulator": (-150, 22), "pumpbody": (-48, 20), "pumprotor": (-34, 16), "pumpmotor": (-146, 20), "strainer": (-42, 18), "fuelline": (-38, 34), "fueltank": (-40, 24),
+         "nosbottle": (-142, 22), "bottlevalve": (-146, 18), "siphon": (-124, 22), "bottlewarmer": (-52, 26), "nosline": (-44, 30), "nosstage": (-40, 24), "nosstage_plate": (-44, 34), "nosstage_direct": (-50, 28),
+         "nossolenoid": (-40, 22), "gassolenoid": (-40, 22), "nosjets": (-40, 30), "noscontrol": (-160, 18), "purge": (-38, 18),
          "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
@@ -134,6 +136,16 @@ def fed(id):
     return out + [("throttle_cable", "front", (0, 1.02, -3.46), (1.16, 1.16, 1)), ("airhorn_cleaner", "front", (0, 1.02, -4.01), (1.16, 1.16, 1))]
 
 
+def sprayed(id):
+    """A bottle or a stage of nitrous with what goes on one, where com.reiko.cars.custom.NitrousShapes puts that on a stand."""
+    kind = id.split("_")[1]
+    if id.startswith("nosbottle_"):
+        return [(id, "one", (0, 0, 0)), ("bottlevalve_highflow", "one", (0, 0, -4.0)), ("bottlewarmer_blanket", "one", (0, 0, 0))]
+    x, y = {"plate": (0.12, -0.17), "direct": (1.02, 0.45)}.get(kind, (0.42, 0.18))
+    out = [(id, "one", (0, 0, 0)), ("nossolenoid_big", "one", (1.5, -0.2, -0.52)), ("nosjets_brass", "dry" if kind == "dry" else "in", (x, y, 0))]
+    return out if kind == "dry" else out + [("gassolenoid_brass", "one", (1.5, -0.2, 0.52))]
+
+
 def built(id):
     """A block with an engine's worth of parts on it; or a case, with what shows of what's in it."""
     import custom
@@ -170,6 +182,8 @@ def built(id):
             m.pos = m.pos * np.array(how[0] if how else 1.0)
             pieces.append((m, at, bool(how[1:] and how[1])))
         return custom.together(pieces)
+    if kind in ("nosbottle", "nosstage"):
+        return custom.together([(load(part, variant), at) for part, variant, at in sprayed(id)])
     if kind in BUILT_CASES:
         size = "x%d" % P.PARTS[id][3].get("speeds", 0)
         parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A dyno's graph on a screen: horsepower and torque up the side, on one scale of numbers, over the revs along the bottom. The run
  * before is drawn behind in the same two colors, dimmed. With something blowing into it, there's how hard as well: along the bottom, on a scale of its own;
- * and with a carburetor that somebody's built, what color its plugs are, along the top.
+ * and with a carburetor that somebody's built, what color its plugs are, along the top; and with nitrous that somebody's built, a third line for how much there'd be with that on.
  */
 final class DynoGraph {
     static final int SURFACE = 0xFF14171C;
@@ -25,6 +25,7 @@ final class DynoGraph {
     static final int TORQUE_BEFORE = 0xFF6E3A25;
     static final int CRITICAL = 0xFFFF5A4A;
     static final int BOOST = 0xFF2FA08C;
+    static final int SPRAYED = 0xFFB07CF0;
     /** How much of the graph the most boost there was comes up to. */
     private static final float BOOST_SHARE = 0.26F;
 
@@ -85,6 +86,7 @@ final class DynoGraph {
         boost(graphics, run, progress, revs);
         mixture(graphics, run, progress, revs);
         curve(graphics, run, false, progress, most, revs, TORQUE, 2);
+        sprayed(graphics, run, progress, most, revs);
         curve(graphics, run, true, progress, most, revs, POWER, 2);
         knock(graphics, run, progress, revs);
         if (mouseX >= x0 && mouseX <= x1 && mouseY >= y0 && mouseY <= y1) {
@@ -126,6 +128,32 @@ final class DynoGraph {
             graphics.fill(x, high, x + 1, low + thick, color);
             last = y;
         }
+    }
+
+    /** What there'd be with the nitrous on, wherever that's more than without it: with a shade from the one line to the other. */
+    private void sprayed(GuiGraphics graphics, DynoRun run, double progress, float most, float revs) {
+        if (run.mostSprayed() <= 0.0F) {
+            return;
+        }
+        int last = -1;
+        for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
+            float rpm = (x - x0) * revs / (x1 - x0);
+            int without = y(at(run, rpm, true), most);
+            int y = Math.min(without, y(sprayed(run, rpm), most));
+            int from = last < 0 ? y : Math.min(y, last + (last < y ? 1 : 0));
+            int to = last < 0 ? y : Math.max(y, last - (last > y ? 1 : 0));
+            graphics.fill(x, y, x + 1, without, 0x28B07CF0);
+            if (y < without || last >= 0 && last < without) {
+                graphics.fill(x, from, x + 1, to + 2, SPRAYED);
+            }
+            last = y;
+        }
+    }
+
+    private static float sprayed(DynoRun run, float rpm) {
+        float point = rpm / run.redline() * (DynoRun.POINTS - 1);
+        int i = Mth.clamp((int) point, run.first(), DynoRun.POINTS - 2);
+        return Mth.lerp(Mth.clamp(point - i, 0.0F, 1.0F), run.sprayed()[i], run.sprayed()[i + 1]);
     }
 
     /** What boost there was, as a line of its own with a shade under it. */
@@ -185,6 +213,10 @@ final class DynoGraph {
         List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(List.of(net.minecraft.network.chat.Component.literal(com.reiko.cars.custom.PartText.rpm(rpm) + " rpm"),
                 net.minecraft.network.chat.Component.literal(Math.round(power) + " hp").withColor(0x7FB4F2),
                 net.minecraft.network.chat.Component.literal(Math.round(torque) + " Nm").withColor(0xF08E63)));
+        if (run.mostSprayed() > 0.0F && sprayed(run, rpm) > power + 1.0F) {
+            dot(graphics, mouseX, y(sprayed(run, rpm), most), SPRAYED);
+            lines.add(2, net.minecraft.network.chat.Component.translatable("gui.reikocars.dyno.sprayed_at", Math.round(sprayed(run, rpm))).withColor(0xCDA8FF));
+        }
         if (run.mostBoost() >= 0.5F) {
             lines.add(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT, "%.1f psi", boost(run, rpm))).withColor(0x6FD3C2));
         }

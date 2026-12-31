@@ -597,7 +597,7 @@ public final class Shell {
     private static final Set<String> REAR = Set.of("taillights", "fenders_rear", "tent_posts", "fire_pump", "gun_midship", "gun_skid", "spoiler", "jet", "water_drive", "twin_drive", "paddle_drive",
             "smoke_maker", "tow_gear", "fifth_wheel", "fuel_pump", "fuel_tank", "nitrous", "generator", "rollback", "differential", "customer_box", "vent_box", "food_sign_box", "camp_chairs_box",
             "water_tank_in", "water_tank_flat", "assist_axle_rear", "assist_hubs_rear", "brakes_rl", "brakes_rr", "rim_rl", "rim_rr", "tire_rl", "tire_rr");
-    private static final List<String> FRONTS = List.of("front_", "ornament", "siren", "sensors_bumper_front");
+    private static final List<String> FRONTS = List.of("front_", "ornament", "siren", "sensors_bumper_front", "purge");
     private static final List<String> REARS = List.of("rear_", "sensors_bumper_rear", "can_", "drawers", "crane", "parts_drawers", "workbench", "shop_power", "fluids", "work_light", "rescue", "pumps_rear", "subwoofer_", "amplifier_", "speaker_wall", "bed", "kitchen", "cupboards", "nook", "counter",
             "menu_", "awning", "home_", "customer", "vent", "food_sign", "camp_chairs");
     /** What goes from one end to the other. */

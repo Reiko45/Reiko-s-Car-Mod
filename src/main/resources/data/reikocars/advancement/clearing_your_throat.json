@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:homebrew",
+  "display": {
+    "icon": {
+      "id": "reikocars:purge_tower"
+    },
+    "title": {
+      "translate": "advancements.reikocars.clearing_your_throat.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.clearing_your_throat.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "purged": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "purged"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "purged"
+    ]
+  ]
+}

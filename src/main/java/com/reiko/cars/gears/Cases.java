@@ -11,6 +11,7 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.fuel.FuelSystems;
+import com.reiko.cars.nitrous.NitrousSystems;
 import com.reiko.cars.turbo.Turbos;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * what holds it, with a transfer case if it goes to all four; and an axle in its housing. They go together on an Engine Stand by the same
  * rules an engine does, and {@link com.reiko.cars.custom.Engines} asks here about anything that isn't one. So does a turbo, round its core, and a
  * supercharger in its case: what's different about those is in {@link Turbos} and {@link Blowers}. And so do carburetors, fuel injection and fuel pumps, in their bodies: see {@link FuelSystems}.
+ * And bottles of nitrous, and what sprays it: {@link NitrousSystems}.
  *
  * <p>A gearbox does without some of its gears: one that isn't there just can't be used. It needs everything else.
  */
@@ -50,12 +52,12 @@ public final class Cases {
                 || !part.isBike() && (part.kind() == PartKind.INTAKE || part.kind() == PartKind.PUMP));
     }
 
-    /** Where in a car the thing is that has {@code slot} in it: its engine, its gearbox, its driveline, its axle, its turbo or supercharger, its intake or its fuel pump. */
+    /** Where in a car the thing is that has {@code slot} in it: its engine, its gearbox, its driveline, its axle, its turbo or supercharger, its intake, its fuel pump or its nitrous. */
     public static PartSlot home(PartSlot slot) {
         return switch (slot) {
             case PROP_SHAFT, JOINTS, TRANSFER_CASE -> PartSlot.DRIVETRAIN;
             case CARRIER, RING_PINION, AXLE_SHAFTS, DIFF_COVER -> PartSlot.DIFFERENTIAL;
-            default -> FuelSystems.home(slot) != null ? FuelSystems.home(slot) : slot.kind.group == PartKind.Group.GEARS ? PartSlot.TRANSMISSION : slot.kind.goesInCase() ? PartSlot.BOOST : PartSlot.ENGINE;
+            default -> NitrousSystems.home(slot) != null ? NitrousSystems.home(slot) : FuelSystems.home(slot) != null ? FuelSystems.home(slot) : slot.kind.group == PartKind.Group.GEARS ? PartSlot.TRANSMISSION : slot.kind.goesInCase() ? PartSlot.BOOST : PartSlot.ENGINE;
         };
     }
 
@@ -66,6 +68,9 @@ public final class Cases {
         }
         if (part.isFuelCase()) {
             return FuelSystems.slots(part);
+        }
+        if (part.isNitrousCase()) {
+            return NitrousSystems.slots(part);
         }
         if (part.kind() == PartKind.DIFFERENTIAL) {
             return AXLE;
@@ -83,6 +88,9 @@ public final class Cases {
     public static List<PartSlot> needs(CustomPart part, PartSlot slot) {
         if (part.isBlowerCase()) {
             return Blowers.needs(part, slot);
+        }
+        if (part.isNitrousCase()) {
+            return NitrousSystems.needs(slot);
         }
         return part.isFuelCase() ? FuelSystems.needs(part, slot) : switch (slot) {
             case GEAR_SHAFTS -> List.of(PartSlot.GEAR_BEARINGS);
@@ -145,7 +153,7 @@ public final class Cases {
             Fitted fitted = built.inside().get(slot);
             if (fitted != null && !fitted.isTight()) {
                 out.add(new BuildStats.Problem(slot.displayName(), slot, BuildStats.Reason.LOOSE));
-            } else if (fitted == null && slot.kind != PartKind.GEAR_PAIR && slot != PartSlot.BLOWER_BYPASS) { // (that's only nice to have)
+            } else if (fitted == null && slot.kind != PartKind.GEAR_PAIR && slot != PartSlot.BLOWER_BYPASS && !NitrousSystems.isExtra(slot)) { // (those are only nice to have)
                 out.add(new BuildStats.Problem(slot.displayName(), slot, BuildStats.Reason.MISSING));
             }
             geared |= fitted != null && slot.kind == PartKind.GEAR_PAIR;
@@ -160,11 +168,15 @@ public final class Cases {
     public static Fitted with(CustomPart part, Grade grade, CustomPart... parts) {
         Build inside = Build.EMPTY;
         for (PartSlot slot : slots(part)) {
-            CustomPart in = CustomParts.get(slot.kind == PartKind.GEAR_PAIR ? "gear_helical" : part.isTurboCore() ? Turbos.STOCK.get(slot) : part.isBlowerCase() ? Blowers.STOCK.get(slot) : part.isFuelCase() ? FuelSystems.stock(part, slot) : STOCK.get(slot));
+            CustomPart in = CustomParts.get(slot.kind == PartKind.GEAR_PAIR ? "gear_helical" : part.isTurboCore() ? Turbos.STOCK.get(slot) : part.isBlowerCase() ? Blowers.STOCK.get(slot) : part.isFuelCase() ? FuelSystems.stock(part, slot)
+                    : part.isNitrousCase() ? NitrousSystems.stock(slot) : STOCK.get(slot));
             for (CustomPart other : parts) {
                 if (other.kind() == slot.kind) {
                     in = other;
                 }
+            }
+            if (NitrousSystems.isExtra(slot) && !List.of(parts).contains(in)) {
+                continue; // (nothing keeps those warm unless somebody asks for it)
             }
             inside = inside.with(slot, new Fitted(in, grade, slot.kind.bolts, in.factoryColor()));
         }

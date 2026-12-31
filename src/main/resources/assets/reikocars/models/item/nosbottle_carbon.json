@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/nosbottle_carbon_paint",
+    "layer1": "reikocars:item/part/nosbottle_carbon_rest"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/nosbottle_carbon_built"
+    }
+  ]
+}

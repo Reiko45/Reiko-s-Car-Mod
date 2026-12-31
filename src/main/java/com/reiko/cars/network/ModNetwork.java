@@ -113,6 +113,8 @@ public final class ModNetwork {
         registrar.playToServer(TurboBenchPayload.TYPE, TurboBenchPayload.STREAM_CODEC, ModNetwork::handleTurboBench);
         registrar.playToServer(BlowerBenchPayload.TYPE, BlowerBenchPayload.STREAM_CODEC, ModNetwork::handleBlowerBench);
         registrar.playToServer(FuelBenchPayload.TYPE, FuelBenchPayload.STREAM_CODEC, ModNetwork::handleFuelBench);
+        registrar.playToServer(NitrousBenchPayload.TYPE, NitrousBenchPayload.STREAM_CODEC, ModNetwork::handleNitrousBench);
+        registrar.playToServer(NitrousKitPayload.TYPE, NitrousKitPayload.STREAM_CODEC, ModNetwork::handleNitrousKit);
         registrar.playToServer(JetKitPayload.TYPE, JetKitPayload.STREAM_CODEC, ModNetwork::handleJetKit);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
@@ -771,9 +773,13 @@ public final class ModNetwork {
             case CarActionPayload.SIGNAL_RIGHT -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.RIGHT);
             case CarActionPayload.HAZARDS -> com.reiko.cars.car.CarSignals.toggle(player, car, com.reiko.cars.car.CarSignals.HAZARDS);
             case CarActionPayload.RADIO -> com.reiko.cars.radio.RadioMenu.open(player, car);
-            case CarActionPayload.NITROUS_ON, CarActionPayload.NITROUS_OFF -> {
+            case CarActionPayload.NITROUS_ON, CarActionPayload.NITROUS_OFF, CarActionPayload.NITROUS_PURGE -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
-                    custom.holdNitrous(payload.action() == CarActionPayload.NITROUS_ON);
+                    if (payload.action() == CarActionPayload.NITROUS_PURGE) {
+                        custom.purgeNitrous();
+                    } else {
+                        custom.holdNitrous(payload.action() == CarActionPayload.NITROUS_ON);
+                    }
                 }
             }
             case CarActionPayload.WINCH -> {
@@ -1099,6 +1105,22 @@ public final class ModNetwork {
             } else {
                 com.reiko.cars.fuel.FuelBenching.match(player, payload.pos(), payload.goes());
             }
+        }
+    }
+
+    private static void handleNitrousBench(NitrousBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            if (payload.setting() > 0) {
+                com.reiko.cars.nitrous.NitrousBenching.make(player, payload.pos(), payload.setting());
+            } else {
+                com.reiko.cars.nitrous.NitrousBenching.test(player, payload.pos(), payload.goes());
+            }
+        }
+    }
+
+    private static void handleNitrousKit(NitrousKitPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.nitrous.NitrousKit.fit(player, car, payload.numbers());
         }
     }
 

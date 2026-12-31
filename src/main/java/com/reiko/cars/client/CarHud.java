@@ -372,13 +372,18 @@ public final class CarHud implements LayeredDraw.Layer {
             drawGauge(graphics, BATTERY, x + each, y, each - 4, charge, charge < 0.2F ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : 0xFFFDD835);
         }
         if (nitrous) {
-            drawGauge(graphics, BOTTLE, x + each * (gauges - (blown ? 2 : 1)), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
+            drawGauge(graphics, BOTTLE, x + each * (gauges - (blown ? 2 : 1)), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : car.spraying().isOwn() ? pressed(car.spraying().psi()) : 0xFF42A5F5);
         }
         if (blown) {
             float share = (float) (driven ? car.blower().share() : car.turbo().share());
             boolean over = share > 0.8F && (driven ? car.blower().isStraining() : stats.engine.turbo.spin > 1.0); // (faster than its wheels ought to go)
             drawGauge(graphics, SNAIL, x + each * (gauges - 1), y, each - 4, share, over ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : share > 0.85F ? 0xFF4DD0E1 : 0xFF90A4AE);
         }
+    }
+
+    /** What color goes with so much pressure in a bottle: pale if it's too cold to be much use, blue if it's right, and orange and red as it gets too hot. */
+    private static int pressed(double psi) {
+        return psi < 700.0 ? 0xFFB3E5FC : psi < 1150.0 ? 0xFF42A5F5 : psi < 1500.0 ? 0xFFFF9800 : 0xFFFF3B30;
     }
 
     /** What gear it's in, and its revs: green while they'd pull well, red past the redline, and all of it flashing when it's time to shift up. */
@@ -518,7 +523,14 @@ public final class CarHud implements LayeredDraw.Layer {
             }
         }
         if (driving && car instanceof com.reiko.cars.custom.CustomCar custom && custom.stats().nitrous > 0) {
-            hints.add(custom.nitrous() > 0.0F ? new Hint(Component.translatable("hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
+            com.reiko.cars.nitrous.Spraying spraying = custom.spraying();
+            Component doing = spraying.isOwn() && custom.nitrous() > 0.0F ? com.reiko.cars.nitrous.NitrousText.doing(spraying) : null;
+            if (spraying.isOwn() && custom.nitrous() > 0.0F) { // (how it stands with it, and what it's up to)
+                Component stands = Component.translatable("hud.reikocars.nitrous.stands", Math.round(spraying.psi() / 10.0) * 10L, Math.round(spraying.prime() * 100.0));
+                hints.add(new Hint(doing == null ? stands : Component.empty().append(stands).append("  ").append(doing), spraying.isFiring() ? spraying.isSpinning() ? 0xFFFFB74D : 0xFF42A5F5
+                        : pressed(spraying.psi())));
+            }
+            hints.add(custom.nitrous() > 0.0F ? new Hint(Component.translatable(spraying.isOwn() && custom.stats().spray.purges ? "hud.reikocars.nitrous.purge" : "hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
                     custom.isBoosting() ? 0xFF42A5F5 : 0xC0FFFFFF) : new Hint(Component.translatable("hud.reikocars.nitrous_empty"), 0xC0FFFFFF));
         }
         if (driving && car instanceof com.reiko.cars.custom.CustomCar truck) {

@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "minecraft:wool",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:bottlewarmer_blanket"
+  }
+}

@@ -67,6 +67,11 @@ public record Showing(PartSlot slot, Layout layout) {
             under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.INTAKE, Engines.stock(CustomParts.get("carb_four"), Grade.STOCK))
                     .with(PartSlot.FUEL_PUMP, Fitted.tight(CustomParts.get("pump_electric"))).with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("fueltank_aluminum")));
         }
+        if (group == PartKind.Group.NITROUS && !slot.isInside() || slot == PartSlot.NITROUS && part.isOwnBottle()) { // (the lines go from the bottles to every stage there is; and a stage bolts on under what's fed)
+            under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8"))).with(PartSlot.INTAKE, Engines.stock(CustomParts.get("carb_four"), Grade.STOCK))
+                    .with(PartSlot.NITROUS, Engines.stock(CustomParts.get("nosbottle_aluminum"), Grade.STOCK)).with(PartSlot.NITROUS_STAGE_1, Engines.stock(CustomParts.get("nosstage_plate"), Grade.STOCK))
+                    .with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get("dash_basic"))).without(slot);
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;

@@ -308,6 +308,8 @@ public final class DevShowcase {
             BlowerShowcase.script();
         } else if (MODE.startsWith("fuel")) {
             FuelShowcase.script();
+        } else if (MODE.startsWith("nitrous")) {
+            NitrousShowcase.script();
         } else if (MODE.startsWith("gears")) {
             DevShowcaseGears.script();
         } else if (MODE.startsWith("campers")) {

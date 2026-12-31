@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:hold_on_tight",
+  "display": {
+    "icon": {
+      "id": "reikocars:nosbottle_steel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_bottled_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_bottled_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bottle_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "bottle_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bottle_builder"
+    ]
+  ]
+}

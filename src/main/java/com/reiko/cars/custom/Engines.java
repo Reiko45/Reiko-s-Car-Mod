@@ -358,7 +358,7 @@ public final class Engines {
      * Something in {@code car}'s engine lets go, for {@code risk}'s reasons if there are any to know of: in one that's been built by hand, that part is scrap; one in one
      * piece is finished, and so is one whose block has cracked. A computer that was running it has it written down.
      */
-    static void blow(CarEntity car, Workpiece on, EnginePower power, @Nullable EnginePower.Risk risk) {
+    public static void blow(CarEntity car, Workpiece on, EnginePower power, @Nullable EnginePower.Risk risk) {
         Fitted engine = on.build().get(PartSlot.ENGINE);
         if (engine == null) {
             return;

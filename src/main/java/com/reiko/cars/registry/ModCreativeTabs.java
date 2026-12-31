@@ -178,6 +178,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.TURBO_BENCH.get());
                 output.accept(ModItems.BLOWER_BENCH.get());
                 output.accept(ModItems.FUEL_BENCH.get());
+                output.accept(ModItems.NITROUS_BENCH.get());
                 output.accept(ModItems.JET_KIT.get());
                 output.accept(ModItems.TUNING_LAPTOP.get());
                 output.accept(ModItems.PLUG_IN_HARNESS.get());
@@ -304,6 +305,7 @@ public final class ModCreativeTabs {
                 Examples.blown().forEach(each -> output.accept(each.stack()));
                 Examples.driven().forEach(each -> output.accept(each.stack()));
                 Examples.fed().forEach(each -> output.accept(each.stack()));
+                Examples.sprayed().forEach(each -> output.accept(each.stack()));
                 Examples.piped().forEach(each -> output.accept(each.stack()));
                 Examples.cast().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));

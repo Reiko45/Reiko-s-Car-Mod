@@ -65,6 +65,8 @@ public record CarActionPayload(int action) implements CustomPacketPayload {
     /** What all of its wheels do when it's steered: the next way there is. And its lift axles, up or down. */
     public static final int STEER_MODE = 70;
     public static final int LIFT_AXLES = 71;
+    /** A custom car's nitrous key, held with no foot on the gas: to blow the lines clear, on one that can. */
+    public static final int NITROUS_PURGE = 74;
 
     public static final Type<CarActionPayload> TYPE = new Type<>(ReikoCars.id("car_action"));
     public static final StreamCodec<ByteBuf, CarActionPayload> STREAM_CODEC =

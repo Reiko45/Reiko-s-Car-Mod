@@ -193,6 +193,13 @@ CROPS = {
     'fuel_welding': ('fuel_04_welding', 121, 0, 731, 480),
     'fuel_jets': ('fuel_05_jets', 125, 20, 727, 458),
     'fuel_dyno': ('fuel_10_dyno_before', 91, 0, 511, 420),
+    'nitrous_bottles': ('nitrous_02_bottles', 130, 190, 450, 350, 458, 205, 778, 365),  # -Pshowcase=nitrous:stands,bench,kit,purge,dyno
+    'nitrous_stages': ('nitrous_02_stages', 46, 180, 406, 360, 446, 180, 806, 360),
+    'nitrous_roll': ('nitrous_04_roll', 121, 0, 731, 480),
+    'nitrous_pump': ('nitrous_04_pumping', 121, 0, 731, 480),
+    'nitrous_purge': ('nitrous_08_purge_lit', 230, 0, 590, 360),
+    'nitrous_kit': ('nitrous_05_kit', 100, 22, 752, 458),
+    'nitrous_dyno': ('nitrous_11_dyno_clear', 91, 0, 511, 420),
     'tuning_wires': ('gears_03_wires', 85, 18, 769, 460),
     'tuning_spark': ('gears_04_spark', 85, 18, 769, 460),
     'engine_stages': ('engine_09_stages', 8, 190, 282, 300, 293, 190, 567, 300, 580, 190, 854, 300),

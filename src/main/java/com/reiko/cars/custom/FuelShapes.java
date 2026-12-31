@@ -52,13 +52,13 @@ public final class FuelShapes {
     // ---- the cylinders it feeds ----
 
     /** Where each cylinder of an engine is, and how long that is for a manifold; on a stand, it's as if for an ordinary four. */
-    private record Cylinders(List<float[]> at, List<Float> rows, float longer) {
+    record Cylinders(List<float[]> at, List<Float> rows, float longer) {
         boolean isWide() {
             return rows.size() > 1;
         }
     }
 
-    private static Cylinders cylinders(@Nullable CustomPart engine) {
+    static Cylinders cylinders(@Nullable CustomPart engine) {
         EngineSize size = engine == null ? null : FrameKind.engine(engine);
         float half = size == null ? MADE_FOR : size.half();
         int count = engine == null ? 4 : Math.max(1, (int) engine.stat("cylinders", 4.0F));
@@ -364,7 +364,7 @@ public final class FuelShapes {
     }
 
     /** {@code mesh}, that many times as big each way about its own zero. */
-    private static PartMesh shaped(PartMesh mesh, float x, float y, float z) {
+    static PartMesh shaped(PartMesh mesh, float x, float y, float z) {
         if (Math.abs(x - 1.0F) + Math.abs(y - 1.0F) + Math.abs(z - 1.0F) < 1.0E-3F) {
             return mesh;
         }

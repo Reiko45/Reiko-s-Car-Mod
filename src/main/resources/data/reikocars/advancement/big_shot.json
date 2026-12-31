@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:three_course_meal",
+  "display": {
+    "icon": {
+      "id": "reikocars:nosstage_direct"
+    },
+    "title": {
+      "translate": "advancements.reikocars.big_shot.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.big_shot.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "big_shot": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "big_shot"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "big_shot"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

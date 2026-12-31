@@ -3495,7 +3495,12 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         }
         boolean gas = inputForward && isEngineRunning();
         return ((inputBrake || locksRear()) && !burning && onGround() && groundSpeed() > STANDING ? TIRES_LOCKED : 0) | (locksFront() && onGround() ? TIRES_FRONT : 0)
-                | (burning || footing.isSpinning() || slide.isLoose() && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
+                | (burning || footing.isSpinning() || (slide.isLoose() || spinsUp()) && gas && !inputBrake && onGround() ? TIRES_SPINNING : 0);
+    }
+
+    /** Whether its engine is, at the moment, more than its tires can put down. */
+    protected boolean spinsUp() {
+        return false;
     }
 
     /** From the driver's client: see {@link #tires()}. */

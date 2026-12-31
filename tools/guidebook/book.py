@@ -1096,7 +1096,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
          'the engine wears out fast. The desert makes it worse: see ' + L('custom/climate', 'Heat and Cold') + '.$(br2)$(l)Battery:$() it runs the engine\'s electrics, and the $(l)alternator$() charges it. If '
          'it goes flat, rub $(item)Redstone Dust$() on the car.'),
     text(f'$(l)Nitrous:$() hold {K("nitrous")} for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the '
-         'bottle back up with $(item)Blaze Powder$().$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank '
+         'bottle back up with $(item)Blaze Powder$(). Or ' + L('custom/nitrous', 'build your own') + '.$(br2)$(l)Electric:$() fit a motor, a $(l)battery pack$() where the fuel tank '
          'goes, and a single-speed drive. Or have ' + L('custom/hybrids', 'both') + '. More in ' + L('custom/electric', 'Packs and Motors') + '.'),
     image('custom_nitrous', 'On the nitrous, with the gauges for heat, battery and the bottle.'),
     text('$(l)Front and back$() are set up separately: springs, brakes, rims and tires can all be different. Soft springs and mud '
@@ -1260,6 +1260,42 @@ entry('custom', 'matching_fuel', 'Jets and Injectors', 'reikocars:jet_kit', [
     image('fuel_dyno', 'The bar on top is the plugs.'),
     text('On ' + L('custom/dyno', 'the Dyno') + ', the bar along the top is the color of the plugs, all the way up.$(br2)' + L('custom/computers', 'An engine computer') + ' does the mixture for injection. It has no say in what '
          'carburetors do.$(br2)Built intakes don\'t go on motorcycles, off-road toys or tractors.'),
+], sort=4)
+
+entry('custom', 'nitrous', 'Nitrous by Hand', 'reikocars:nosbottle_steel', [
+    text(f'A Nitrous Kit comes in one piece, and works as it always has. Build your own, and you decide how much, and when.$(br2)The parts are on the Nitrous page of the ' + L('custom/parts_bench', 'Parts Bench')
+         + f'. Bottles and stages go together on an {I("engine_stand")}.'),
+    image('nitrous_bottles', 'One, two or three, side by side.'),
+    text('$(l)A bottle:$() a $(l)siphon tube$(), then a $(l)valve$(), and a $(l)blanket$() or a $(l)heater$() if you like.$(br2)$(l)A stage:$() a nozzle or a plate, a $(l)nitrous solenoid$(), a $(l)fuel solenoid$(), and '
+         '$(l)jets$() last. A dry nozzle has no fuel.'),
+    image('nitrous_stages', 'Plate, fogger, direct port, dry.'),
+    text('$(l)On the car:$() the bottles, a $(l)line$() forward, up to three stages on the intake, and a $(l)controller$() on the dashboard. A $(l)purge kit$() if you want clouds.$(br2)Your own bottles come empty. Rub '
+         '$(item)Blaze Powder$() on the car: each one is 2.5 lb.'),
+    craft('nitrous_bench'),
+    text(f'$(l)Your own sizes:$() hold a bottle, jets, a line or a controller, and click {USE} on a {I("nitrous_bench")}.$(br2)Bottles can be as wide and as long as there\'s room for behind the seats. The bench says how long '
+         'they last, and how much $(item)Blaze Powder$() fills them.'),
+    image('nitrous_roll', 'Ten pounds, in one.'),
+    text('$(l)Test$() a bottle once you\'ve rolled it. Hold the mouse on the pump and let go before the needle\'s in the green: it runs on a bit. Top it up if you stopped short.$(br2)Right on $(l)1,800 psi$(), and it holds '
+         'a bit more of everything. Too far, and the test disc pops: start over.'),
+    image('nitrous_pump', 'Let go about here.'),
+], sort=4)
+
+entry('custom', 'spraying', 'Jets and Purges', 'reikocars:purge_tower', [
+    text(f'$(l)Foot down,$() {K("nitrous")} sprays. The lines are full of gas at first, so it bogs for a moment.$(br2)$(l)Foot off the gas,$() the same key $(l)purges$(), if there\'s a purge kit. Do it on the line, and then it hits at '
+         'once.'),
+    image('nitrous_purge', 'A Lit Cowl Purge, dyed blue.'),
+    text(f'$(l)Jets:$() blue is nitrous, red is fuel. Too much fuel is wasted. $(4)Too little melts pistons.$()$(br2)Open the hood and click {USE} on the car with a {I("jet_kit")}. $(l)Match the fuel$() works out the red one. '
+         'With carburetors, it\'s a lot bigger than with injection.'),
+    image('nitrous_kit', 'Three stages, all mixed right.'),
+    text('$(l)Controllers:$() a button sprays everything at once. A $(l)stage controller$() waits for the revs you set, and brings in one stage after another. A $(l)progressive$() one opens each of them gently, which is kinder to '
+         'your tires.$(br2)From a standstill, it\'s mostly smoke. Spray once you\'re rolling.'),
+    text('$(l)Warm bottles$() push harder. 32\u00b0C (90\u00b0F) is just right. Spraying chills them: a $(l)blanket$() helps, and a $(l)heater$() puts it right again.$(br2)Too hot, and the $(l)safety disc$() lets it all out. '
+         'Nylon lines burst sooner than that.'),
+    text('$(l)How much?$() Every engine takes only so much, and forged insides take a lot more. The car\'s panel says so before a piston does.$(br2)At low revs it can\'t take much at all: the puddle goes off with a '
+         '$(l)bang$(). Give it a controller that waits.'),
+    text('$(l)What holds it back:$() the panel says what\'s too small: the nozzle, a solenoid, the valve, the lines, or the fuel pump.$(br2)The clutch counts too. More than the gearbox carries, and it only slips.'),
+    image('nitrous_dyno', 'Violet is with the nitrous on.'),
+    text(L('custom/dyno', 'The Dyno') + ' draws what it makes with the nitrous on, stage by stage.$(br2)Nitrous of your own doesn\'t go on motorcycles, off-road toys or tractors.'),
 ], sort=4)
 
 entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [

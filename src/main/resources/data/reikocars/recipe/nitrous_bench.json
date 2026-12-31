@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "L": {
+      "tag": "c:dyes/blue"
+    }
+  },
+  "pattern": [
+    "GLG",
+    "CPC",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:nitrous_bench"
+  }
+}

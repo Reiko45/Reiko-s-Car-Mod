@@ -982,7 +982,7 @@ diamond gears).
 | Alternators | Alternator, High-Output Alternator |
 | Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator, Desert Radiator |
 | Batteries | Car Battery, Heavy-Duty Battery, Lithium Battery |
-| Nitrous | Nitrous Kit, Twin Nitrous Kit |
+| Nitrous | Nitrous Kit, Twin Nitrous Kit, or [bottles, stages and lines of your own](#building-nitrous) |
 | Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack, Saddle Tanks, Square Saddle Tanks |
 | Fuel Pumps | Mechanical Fuel Pump, Electric Fuel Pump, High-Flow Fuel Pump |
 | Transmissions | 3-Speed Automatic, 8-Speed Automatic, 4-Speed Manual, 5-Speed Manual, 6-Speed Manual, Sequential Gearbox, Heavy-Duty Transmission, CVT, Single-Speed Drive, 13-Speed Road Gearbox, Bus Automatic |
@@ -1063,7 +1063,7 @@ diamond gears).
   The desert makes it worse, and a boiling radiator runs dry: see [Heat and coolant](#heat-and-coolant).
 - **Battery:** it runs the engine's electrics and the **alternator** charges it. If it's flat, rub **redstone dust** on
   the car.
-- **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**.
+- **Nitrous:** hold **Left Alt** (it's a key binding) for a hard shove. Fill the bottle back up with **blaze powder**. You can [build it yourself](#building-nitrous), too, and then it purges.
 - **Electric builds:** a motor, a **battery pack** where the tank goes, and a **Single-Speed Drive**. Charge it at a
   Charging Station, or at home. There are [hybrids](#electric-and-hybrid-builds) too.
 - **Widebody kits:** Riveted, Box, Time Attack and Trophy Truck, each a set of fenders, bumpers and skirts. The fenders
@@ -2430,6 +2430,59 @@ Midsize with injection for a turbo straight six (783 hp), and a Long-Nose Rig wi
 
 `customCars.fuelLeaks` turns the leaking off, and `customCars.fuelStarvation` the stumbling and the running dry in corners. Fuel systems can't be built for ready-made cars, motorcycles, off-road toys or tractors, and
 cars from before 1.88.0 drive exactly as they did.
+
+### Building nitrous
+
+A Nitrous Kit comes in one piece, and works as it always has. Build your own to choose how much, and when: **bottles and stages** go together from parts on an [Engine Stand](#building-an-engine), and the lines, the controller
+and the purge go straight on the car. There are 32 parts, on the bench's **Nitrous** page.
+
+| Parts, in the order they go in | |
+| --- | --- |
+| Nitrous Bottles | Steel Nitrous Bottle, Aluminum Nitrous Bottle (about half the weight), Carbon-Wrapped Bottle (lightest, and it stands the most heat) |
+| Siphon Tubes | Straight Siphon Tube (can't reach the last 22% when you're pulling hard), Bent Siphon Tube (9%), Swinging Pickup (2%) |
+| Bottle Valves | Brass Bottle Valve (300 hp), High-Flow Bottle Valve (700 hp), Remote Bottle Valve (520 hp, and it shuts by itself if a line bursts) |
+| Bottle Warmers | Bottle Blanket, Bottle Heater. You can do without |
+| Nozzles and Plates | Dry Nozzle (130 hp, no fuel of its own: for injection, and all a diesel takes), Fogger Nozzle (200 hp), Spray Plate (375 hp), Direct Port Nozzles (700 hp, one for every cylinder) |
+| Solenoids and Jets | Small, Big and Race Nitrous Solenoids (160, 360 and 750 hp), Brass and Race Fuel Solenoids (230 and 750 hp), Brass Nitrous Jets, Flared Steel Jets (4% more of it burns) |
+| Nitrous Lines | Nylon Nitrous Line (bursts when the bottle's hot), Braided Nitrous Line, Hard Nitrous Line (fills fastest) |
+| Nitrous Controllers | Nitrous Button (all at once), Stage Controller, Progressive Controller |
+| Purge Kits | Cowl Purge, Fender Purge, Purge Stacks, Lit Cowl Purge (dye it any color). You can do without |
+
+It takes bottles, a line, at least one stage and a controller to spray. A car takes up to **three stages**. One you've built comes **empty**: rub **blaze powder** on the car, 2.5 lb at a time.
+
+**Your own sizes.** Hold a bottle and right-click a **Nitrous Bench** with it. Choose how many side by side (up to four), how wide and how long. The bench says how much goes in, how long that lasts and what it weighs, and what
+there's room for if your car's parked nearby. Then **test it**: hold the mouse on the pump, and let go before the needle gets to the green, because it runs on. Go past, and the test disc pops and you start over. One that's
+stopped **right on 1,800 psi** takes 6% more pressure and holds 4% more nitrous. One nobody's tested lets go sooner when it's hot.
+
+**Jets.** The same bench drills them. The blue number is nitrous and the red one's fuel, in thousandths of an inch: 100 hp from one nozzle is a 52. Carburetors push their fuel much less hard than injection does, so they want a far
+bigger fuel jet for the same nitrous. Too much fuel is only wasted. **Too little melts pistons.** To change them on the car, open its hood and right-click it with a **Jet Kit**: *Match the fuel* works out the fuel jet for you.
+
+**Lines** come in five sizes, from -3 (190 hp) to -10 (2,100 hp). Thick ones take longer to fill.
+
+**The controller** waits for the revs you set and stops at the revs you set, and brings the second and third stages in after a time of their own. A progressive one opens each stage bit by bit. Set it at the bench, or with the Jet Kit.
+
+**Spraying and purging.** It's the same key as ever (**Left Alt**):
+
+- **Foot down**, it sprays. The lines are full of gas to begin with, so the engine bogs for a moment before it comes.
+- **Foot off the gas**, it purges, if there's a purge kit: two clouds shoot up, the lines fill, and the next time it hits at once.
+- The bottle's little gauge on the dashboard goes white when it's too cold to push hard, and red when it's too hot. Next to it, it says the pressure, how full the lines are, and what it's adding.
+- **32°C is best.** Spraying chills the bottle, and so does the weather. A blanket keeps it warm, and a heater puts it back at 32 for as long as the battery lasts. It pushes harder when it's hotter, which also makes the mixture leaner.
+- What your tires can't hold only makes smoke, and that's most of it from a standstill. Spray once you're rolling.
+
+**What goes wrong.** The panel says what a car's nitrous comes to and what's the matter with it, before you find out on the road:
+
+- **Every engine takes only so much.** Forged pistons, rods and cranks take a lot more. Beyond that something goes: a piston, a rod or a gasket.
+- **Not below** the revs the panel says. An engine that's hardly turning gets a puddle of it, and coughs it back out through the intake with a bang.
+- **The clutch slips** if it all comes to more than the gearbox carries.
+- **Bottles** let everything go through their safety disc when they get too hot, and **lines** burst if the pressure's more than they hold.
+- A **dry nozzle** needs injectors and a pump with fuel to spare.
+
+The [Dyno](#the-dyno) draws what it makes with the nitrous on in violet, on top of what it makes without.
+
+**Four finished cars** in the creative menu have it: a beige Midsize with a plate hidden under its intake (445 hp, and 130 more), a white Compact with a fogger that comes in gently and a blue light in its purge (294, and 75 more), a
+purple Long Cruiser with three stages one after another (562, and 470 more), and a diesel Pickup with a dry nozzle (538, and 100 more).
+
+`customCars.nitrousFailures` turns the breaking off. Nitrous can't be built for ready-made cars, motorcycles, off-road toys or tractors, and cars from before 1.94.0 drive exactly as they did.
 
 ### Headers of your own
 
@@ -3990,7 +4043,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 315 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 325 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4288,6 +4341,16 @@ before it (or the one before that) is done.
 | Fair Shares (challenge) | Match a set of injectors as well as anybody could; 50 experience | Made to Measure |
 | Not a Drop (challenge) | Weld up a tank without missing a hole, or wasting a dab; 50 experience | Made to Measure |
 | Well to Wheel (goal) | Put your foot down in a car that gets its fuel from a tank, a pump and an intake that were all built by hand; 50 experience | Pumped |
+| All Bottled Up | Put a nitrous bottle together on an Engine Stand | Hold On Tight |
+| The Proof Is in the Pumping (challenge) | Pump up a bottle you rolled yourself, and stop right on the mark; 50 experience | All Bottled Up |
+| Let Off Some Steam | Get a nitrous bottle so hot that its safety disc gives way | All Bottled Up |
+| Stage Presence | Put a nitrous stage together on an Engine Stand | Hold On Tight |
+| Home Brew (goal) | Spray nitrous that you built by hand | Stage Presence |
+| Ahem | Clear your nitrous lines in a big white cloud | Home Brew |
+| Three-Course Meal (goal) | Have three stages of nitrous spraying at once; 50 experience | Home Brew |
+| Big Shot (challenge) | Spray 500 horsepower of nitrous, and live; 100 experience | Three-Course Meal |
+| Gesundheit | Spray too much nitrous into an engine that's hardly turning | Home Brew |
+| Meltdown | Break an engine with nitrous | Home Brew |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Drawing Board | Plan a car in the Build Planner, and draw it on a blueprint | On Paper |
 | One Step at a Time | Build a car with the First Build showing you how, and drive it 100 blocks; 50 experience | Some Assembly Required |
@@ -4310,7 +4373,7 @@ in `data/reikocars/advancement`, written by `tools/advancements/advancements.py`
 `reikocars:car`, for an event (`drive`, `trip`, `fuel`, `charge`, `out_of_fuel`, `buy_car`, `fleet`, `garage`,
 `logbook`, `miles`, `storage_lift`, `car_stack`, `key_rack`, `license`, `plate`, `camera`, `wash`, `crash`, `buckled_up`, `saved_by_the_belt`, `airbag`, `through_the_glass`, `off_a_bike`, `repair`, `tune`, `race_win`, `hitch`, `semi`, `camper`, `job`,
 `job_taxi_ride`, `job_bus_stop`, `delivery`, `job_tow`, `pave`, `dig`, `crane`, `first_part`, `built_by_hand`,
-`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `rooftop_tent`, `tailgate_cooking`, `roof_shower`, `jerry_can`, `river_crossing`, `hydrolocked`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
+`built_bike`, `wheelie`, `built_trailer`, `overloaded`, `winched`, `plowed`, `own_rig`, `sleeper_cab`, `train_horn`, `own_bus`, `van_life`, `home_cooking`, `camped`, `food_truck`, `first_sale`, `rooftop_tent`, `tailgate_cooking`, `roof_shower`, `jerry_can`, `river_crossing`, `hydrolocked`, `cut_through`, `chopped`, `stretched`, `two_halves`, `perfect_welds`, `snapped`, `rust_bucket`, `class_points`, `nitrous`, `bottle_builder`, `proof_tested`, `bottle_pops`, `stage_builder`, `own_nitrous`, `purged`, `three_stages`, `big_shot`, `nitrous_cough`, `nitrous_melt`, `all_the_gears`, `money_shift`, `hop`, `three_wheel`, `part_fell_off`, `engine_builder`,
 `paint`, `all_chrome`, `paint_` and a finish's name (`paint_candy`),
 `blown_engine`, `gearbox_builder`, `driveline_builder`, `axle_builder`, `own_ratio`, `own_final`, `stripped_gear`, `snapped_driveline`,
 `wired_engine`, `wrote_map`, `engine_knocked`, `dialed_in`, `dyno`, `dyno_power`, `lined_up`, `on_rails`, `even_tires`, `stanced`, `machined`, `own_work`, `masterpiece`, `machinist`, `panel_shaped`, `one_of_one`, `blueprint`, `flames`, `strip`,
@@ -4389,6 +4452,7 @@ optional `min`, so a datapack can add its own.
 | Turbo Bench | iron gear, blue dye, grindstone on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
 | Blower Bench | iron gear, red dye, iron gear on top, copper ingot, grindstone, copper ingot across the middle, redstone, iron block, iron ingot below |
 | Fuel Bench | glass pane, red dye, iron gear on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
+| Nitrous Bench | iron gear, blue dye, iron gear on top, copper ingot, piston, copper ingot across the middle, iron ingot, iron block, iron ingot below |
 | Jet Kit | gold nugget, copper ingot, gold nugget on top, copper ingot, iron ingot, copper ingot across the middle, leather along the bottom |
 | Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
 | Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
@@ -4786,6 +4850,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.drivelineFailures` | `true` | Whether gears, shafts and axles in a gearbox, a driveline or an axle built by hand may break if they're asked for more than they take |
 | `customCars.turboFailures` | `true` | Whether hoses may come off charge pipes with too much boost in them, and a turbo built by hand may burst if its wheels are spun too fast |
 | `customCars.superchargerFailures` | `true` | Whether a supercharger built by hand may break when it's asked for too much: belts, shafts, bearings and rotors, and backfires through it |
+| `customCars.nitrousFailures` | `true` | Whether nitrous built by hand may break things when there's too much of it: melted pistons, backfires, bottles and lines that let go. Kits that come in one piece never do |
 | `customCars.fuelLeaks` | `true` | Whether a tank with holes left in it, or a fuel line with too much pressure in it, leaks on the road |
 | `customCars.fuelStarvation` | `true` | Whether carburetors built by hand stumble and run dry in hard corners, and a tank built by hand lets its pump suck air when it's nearly empty |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
@@ -4885,6 +4950,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=turbo      # a turbo at every stage, the Turbo Bench and its screens, the finished cars with one, the bench's Turbos page, a drive, one under every frame's hood, the dyno (or turbo:stands,bench,cars,parts,drive,frames,dyno,plated)
 ./gradlew runClient -Pshowcase=blower     # a supercharger at every stage, the Blower Bench and its screens, the finished cars with one, the bench's Superchargers page, a drive, one on every frame, the dyno (or blower:stands,bench,cars,parts,drive,frames,dyno)
 ./gradlew runClient -Pshowcase=fuel       # carburetors, injection and pumps on stands, the Fuel Bench and its screens, the Jet Kit, the finished cars that have them, the same without their bodies, the bench's Fuel Systems page, a drive, some on every frame, the dyno (or fuel:stands,bench,jets,cars,under,parts,drive,frames,dyno)
+./gradlew runClient -Pshowcase=nitrous    # bottles and stages on stands, the Nitrous Bench and its screens, the Jet Kit's page for it, the finished cars that have it, the same without their bodies, every purge, the parts, the frames, the dyno and a drive (or nitrous:cars,purge for just those)
 ./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
@@ -5161,6 +5227,7 @@ src/main/java/com/reiko/cars/
 ├── turbo/                turbos built by hand: how they go together (Turbos), what's made to size and how it's balanced (Sizes, Balancer), what one is (TurboSpec), what's between it and the engine (Plumbing), what an engine makes of it all the way up (TurboCurve), how fast it comes up (Spool), what blows (Blown), and the Turbo Bench; all but the last two have next to nothing of the game in them
 ├── blower/               superchargers built by hand: how they go together and what turns them (Blowers, Pulleys), how rotors are cut and fitted (RotorCut, RotorFit), what one is (BlowerSpec), what an engine makes of it all the way up (BlowerCurve), what it does and what breaks as you drive (Driven), and the Blower Bench. client/blower has the bench's screen
 ├── fuel/                 fuel systems built by hand: how they go together and what they let by (FuelSystems), what's made to size (FuelSizes, TankShape), jets (Jets, Plug, Jetting, the Jet Kit), matching injectors and finding holes (Matcher, Welder), what an engine makes of it all the way up (FuelCurve), how it gets on in a car that's being driven (Supply), and the Fuel Bench
+├── nitrous/              nitrous built by hand: how it goes together (NitrousSystems), what's made to size (BottleShape, LineSize, StageJets, ShotPlan), what it all comes to (NitrousSpec), what it does in a car that's being driven and what breaks (Spraying), testing bottles (ProofTest), and the Nitrous Bench and the Jet Kit's second page
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── plating/              buffing, plating and engraving custom cars' parts: what's on a part (Plating, Engraving, EngravingPattern) and which take it (Platable), the three machines (PlatingShop, PlatingShopBlock, PlatingMenu) and what's done at them, stepped the same on both sides (Buffing, Dipping, Graving); how it's drawn is in client/plating
 ├── care/                 looking after paint by hand: what's been done to a car's (Care), where its paint is (Skin: 48 patches, from data/reikocars/care/skins.json or a custom car's own parts), what the tools do (Detailing), and the hand they're in (CareToolItem, CareHands); how it's drawn is in client/care
@@ -5224,6 +5291,7 @@ tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and w
 tools/turbo/              writes the turbos' names and texts, and the Turbo Bench's files and recipe (assets.py); their sounds are tools/sounds/turbo.py
 tools/blower/             writes the superchargers' names and texts, and the Blower Bench's files and recipe (assets.py); their sounds are tools/sounds/blower.py
 tools/fuel/               writes the fuel systems' names and texts, and the Fuel Bench's and the Jet Kit's files and recipes (assets.py); their sounds are tools/sounds/fuel.py
+tools/nitrous/            writes the nitrous parts' names and texts, and the Nitrous Bench's files and recipe (assets.py); their sounds are tools/sounds/nitrous.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/dashboard/          writes the Dashboard Bench's names, texts, recipe and block states (assets.py) and draws the little pictures on switches and warning lights (icons.py); the bench is tools/models/dashbench.py, its sounds tools/sounds/dash.py
 tools/bodykit/            writes the Body Kit Bench's names, texts, recipe, loot table and block states (assets.py); the parts are in tools/custom/bodykitlist.py, the bench is tools/models/kitbench.py, its sounds tools/sounds/kit.py
