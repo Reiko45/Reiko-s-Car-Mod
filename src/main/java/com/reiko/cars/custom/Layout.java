@@ -291,7 +291,8 @@ public final class Layout {
         this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
         for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
-            pieces.add(piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, unit.z()));
+            pieces.add(engine.part().isBlowerCase() ? new Piece(null, null, engine, BlowerShapes.shell(engine), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false)
+                    : piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, unit.z()));
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
@@ -388,6 +389,10 @@ public final class Layout {
                 }
                 return out;
             }
+            if (engine != null && engine.part().isBlowerCase()) {
+                out.add(new Piece(slot, slot, fitted, BlowerShapes.inside(engine, slot, fitted, 0.0F), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
+                return out;
+            }
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
             return out;
         }
@@ -431,8 +436,12 @@ public final class Layout {
                 CustomPart engine = build.part(PartSlot.ENGINE);
                 if (engine != null) {
                     Place at = frame.places("engine").getFirst();
-                    float[] offset = onEngine(FrameKind.engine(engine), part, build.has(PartSlot.BOOST, "supercharger_roots"));
+                    float[] offset = onEngine(FrameKind.engine(engine), part, com.reiko.cars.blower.Blowers.raises(build.part(PartSlot.BOOST)));
                     float turn = at.turned() ? -1.0F : 1.0F;
+                    if (part.isBlowerCase()) {
+                        blower(out, slot, fitted, FrameKind.engine(engine), at);
+                        break;
+                    }
                     if (part.isTurboCore()) {
                         turbo(out, slot, fitted, engine, new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, false, at.turned()));
                         break;
@@ -441,6 +450,24 @@ public final class Layout {
                     if (part.isCase()) {
                         Place behind = new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, at.mirrored(), at.turned());
                         out.addAll(outside(slot, fitted, behind, Rides.BODY));
+                    }
+                }
+            }
+            // Out in front of the engine, and round what's there.
+            case CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    FrameKind.EngineSize size = FrameKind.engine(engine);
+                    if (slot == PartSlot.BLOWER_BELT) {
+                        PartMesh belt = BlowerShapes.belt(build, fitted, size);
+                        if (belt != null) {
+                            out.add(new Piece(slot, slot, fitted, belt, at.x(), at.y(), at.z(), at, Rides.BODY, -1, false));
+                        }
+                    } else {
+                        float turn = at.turned() ? -1.0F : 1.0F;
+                        float[] middle = BlowerShapes.pulley(build, size, slot == PartSlot.CRANK_PULLEY);
+                        out.add(new Piece(slot, slot, fitted, BlowerShapes.pulley(build, fitted), at.x() + middle[0] * turn, at.y() + middle[1], at.z() + middle[2] * turn, at, Rides.BODY, -1, false));
                     }
                 }
             }
@@ -1101,6 +1128,26 @@ public final class Layout {
         }
     }
 
+    /** A supercharger that's been built by hand, on an engine that's {@code size} with its foot at {@code at}, with what can be seen of what's in it. */
+    private void blower(List<Piece> out, PartSlot slot, Fitted built, FrameKind.EngineSize size, Place at) {
+        float turn = at.turned() ? -1.0F : 1.0F;
+        float[] from = BlowerShapes.at(built, size);
+        Place here = new Place(at.model(), at.x() + from[0] * turn, at.y() + from[1], at.z() + from[2] * turn, false, at.turned());
+        out.add(new Piece(slot, slot, built, BlowerShapes.shell(built), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false));
+        for (PartSlot in : built.inside().slots()) {
+            boolean hidden = switch (in) {
+                case BLOWER_ROTORS -> build.has(PartSlot.INTAKE);
+                case BLOWER_GEARS -> built.inside().has(PartSlot.BLOWER_NOSE);
+                default -> false;
+            };
+            if (!hidden) {
+                Fitted part = built.inside().get(in);
+                float snout = in == PartSlot.BLOWER_NOSE ? BlowerShapes.snout(build, built, size) : 0.0F;
+                out.add(new Piece(slot, in, part, BlowerShapes.inside(built, in, part, snout), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false));
+            }
+        }
+    }
+
     /** Where a core's turbos are on an Engine Stand: one behind the other, with their shaft in line with what it turns over on. */
     private static List<TurboShapes.Unit> onStand(Fitted core) {
         List<TurboShapes.Unit> units = TurboShapes.units(core, null);
@@ -1132,9 +1179,9 @@ public final class Layout {
     }
 
     /** What's bolted to an engine, from the engine's foot. (The same sums as {@code on_engine} in custom_dims.py.) */
-    private static float[] onEngine(FrameKind.EngineSize engine, CustomPart part, boolean blown) {
+    private static float[] onEngine(FrameKind.EngineSize engine, CustomPart part, float raised) {
         return switch (part.kind()) {
-            case INTAKE -> new float[] {0, engine.top() + (blown ? 3.2F : 0.0F), 0};
+            case INTAKE -> new float[] {0, engine.top() + raised, 0};
             case BOOST -> part.is("supercharger_roots") ? new float[] {0, engine.top(), 0}
                     : part.is("supercharger_centrifugal") ? new float[] {engine.side() - 2.4F, engine.top() - 2.4F, 3.4F - engine.half()}
                     : new float[] {engine.side(), engine.port(), 0.6F};

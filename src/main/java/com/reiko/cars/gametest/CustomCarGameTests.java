@@ -464,10 +464,13 @@ public final class CustomCarGameTests {
             Layout gasoline = Layout.of(frame, whole);
             Layout electric = Layout.of(frame, whole.with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("pack_floor"))));
             Layout blown = Layout.of(frame, whole.with(PartSlot.BOOST, Fitted.tight(CustomParts.get("turbo_single"))).with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_rubber"))));
+            Layout belted = Layout.of(frame, whole.with(PartSlot.BOOST, com.reiko.cars.gears.Cases.with(CustomParts.get("blowercase_compact"), Grade.STOCK)).with(PartSlot.CRANK_PULLEY, Fitted.tight(CustomParts.get("crankpulley_steel")))
+                    .with(PartSlot.BLOWER_PULLEY, Fitted.tight(CustomParts.get("blowerpulley_steel"))));
             for (CustomPart part : CustomParts.ALL) {
                 // (What goes in a battery case wants one there to go in.)
                 Layout layout = part.kind() == PartKind.PACK_MODULE || part.kind() == PartKind.PACK_MANAGER || part.kind() == PartKind.PACK_COOLER ? electric
-                        : part.kind().group == PartKind.Group.TURBO ? blown : gasoline; // (and pipes go from a turbo)
+                        : part.kind().group == PartKind.Group.TURBO ? blown // (and pipes go from a turbo)
+                        : part.kind() == PartKind.BLOWER_BELT ? belted : gasoline; // (and a belt goes round two pulleys)
                 for (PartSlot slot : PartSlot.of(part.kind())) {
                     if (slot.isInside()) {
                         continue; // (that's in an engine: see EngineGameTests)

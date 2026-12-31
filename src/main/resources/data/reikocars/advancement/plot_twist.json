@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:no_lag",
+  "display": {
+    "icon": {
+      "id": "reikocars:blower_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.plot_twist.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.plot_twist.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_rotors": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_rotors"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_rotors"
+    ]
+  ]
+}

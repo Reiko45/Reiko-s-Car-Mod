@@ -354,7 +354,8 @@ public final class CarHud implements LayeredDraw.Layer {
         com.reiko.cars.custom.BuildStats stats = car.stats();
         boolean battery = !car.isElectric() && stats.battery > 0.0 && com.reiko.cars.config.CarsConfig.get(com.reiko.cars.config.CarsConfig.CAR_BATTERIES);
         boolean nitrous = stats.nitrous > 0;
-        boolean blown = stats.engine.turbo != null; // (one that's been built by hand, and takes its time)
+        boolean driven = stats.engine.supercharger != null;
+        boolean blown = stats.engine.turbo != null || driven; // (one that's been built by hand, and takes its time)
         int gauges = 1 + (battery ? 1 : 0) + (nitrous ? 1 : 0) + (blown ? 1 : 0);
         int each = (WIDTH - 10 + 4) / gauges;
         float heat = car.heat();
@@ -369,8 +370,8 @@ public final class CarHud implements LayeredDraw.Layer {
             drawGauge(graphics, BOTTLE, x + each * (gauges - (blown ? 2 : 1)), y, each - 4, car.nitrous(), car.isBoosting() && flash ? 0xFFFFFFFF : 0xFF42A5F5);
         }
         if (blown) {
-            float share = (float) car.turbo().share();
-            boolean over = stats.engine.turbo.spin > 1.0 && share > 0.8F; // (faster than its wheels ought to go)
+            float share = (float) (driven ? car.blower().share() : car.turbo().share());
+            boolean over = share > 0.8F && (driven ? car.blower().isStraining() : stats.engine.turbo.spin > 1.0); // (faster than its wheels ought to go)
             drawGauge(graphics, SNAIL, x + each * (gauges - 1), y, each - 4, share, over ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : share > 0.85F ? 0xFF4DD0E1 : 0xFF90A4AE);
         }
     }

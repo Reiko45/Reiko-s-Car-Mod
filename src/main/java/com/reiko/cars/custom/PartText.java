@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.gears.GearTrain;
@@ -63,10 +64,13 @@ public final class PartText {
         return out;
     }
 
-    /** What a gearbox, a driveline, an axle or a turbo that's finished does, and what it's good for. */
+    /** What a gearbox, a driveline, an axle, a turbo or a supercharger that's finished does, and what it's good for. */
     public static List<Component> geared(Fitted built) {
         if (built.part().isTurboCore()) {
             return TurboText.built(built);
+        }
+        if (built.part().isBlowerCase()) {
+            return BlowerText.built(built);
         }
         List<Component> out = new ArrayList<>();
         GearTrain train = new GearTrain(Build.EMPTY.with(PartSlot.of(built.part().kind()).getFirst(), built));
@@ -137,7 +141,7 @@ public final class PartText {
         if (part.stat("holds") > 0) {
             line(out, part.isCase() ? "case_holds" : "holds_hp", Math.round(part.stat("holds") * good));
         }
-        if (part.stat("bites") > 0) {
+        if (part.stat("bites") > 0 && part.group() == PartKind.Group.GEARS) { // (a pulley has it too, for its belt)
             line(out, "clutch_holds", Math.round(part.stat("bites") * good));
         }
         if (part.stat("clamps") > 1) {
@@ -410,12 +414,13 @@ public final class PartText {
         weather(out, part);
         train(out, part, good);
         TurboText.stats(out, part, good);
+        BlowerText.stats(out, part, good);
         setup(out, part, good);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null) {
+        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null) {
             line(out, part.isTurboCore() ? "adjusts_boost" : "adjusts");
         }
         if (part.stat("spare") > 0) {

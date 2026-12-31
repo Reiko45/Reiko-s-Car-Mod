@@ -74,19 +74,19 @@ public record Plumbing(double inches, double bursts, double best, double core, d
     // ---- the air itself ----
 
     /** How warm it is outside, in kelvin. */
-    static final double AIR = 300.0;
+    public static final double AIR = 300.0;
     /** The air outside presses this hard, in psi. */
-    static final double SEA = 14.7;
+    public static final double SEA = 14.7;
     /** How well an ordinary blower does its work: the rest of what it takes goes to heating the air. */
     public static final double ORDINARY = 0.74;
 
     /** How much squeezing it to {@code psi} heats the air by, in degrees, for a wheel that does it as well as {@code well}. */
-    static double heats(double psi, double well) {
+    public static double heats(double psi, double well) {
         return AIR * squeezed(psi) / well;
     }
 
     /** The work there is in squeezing it to {@code psi}, as a share of the heat that was in it. */
-    static double squeezed(double psi) {
+    public static double squeezed(double psi) {
         return Math.pow(1.0 + Math.max(0.0, psi) / SEA, 0.286) - 1.0;
     }
 

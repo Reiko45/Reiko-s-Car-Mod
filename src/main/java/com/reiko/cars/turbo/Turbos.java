@@ -1,5 +1,6 @@
 package com.reiko.cars.turbo;
 
+import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Engines;
@@ -65,7 +66,7 @@ public final class Turbos {
     /** Whether the pipes from a blower to the engine have come off, or were never done up. (Ones in one piece can do without.) */
     public static boolean leaks(Build build) {
         Fitted pipes = build.get(PartSlot.CHARGE_PIPES);
-        return pipes == null ? isBuilt(build.get(PartSlot.BOOST)) : !pipes.isTight();
+        return pipes == null ? isBuilt(build.get(PartSlot.BOOST)) || build.has(PartSlot.BOOST) && Blowers.isHead(build.part(PartSlot.BOOST)) : !pipes.isTight();
     }
 
     /** Whether there's a turbo on {@code build} that's been built by hand, and nothing's keeping it from making boost. */

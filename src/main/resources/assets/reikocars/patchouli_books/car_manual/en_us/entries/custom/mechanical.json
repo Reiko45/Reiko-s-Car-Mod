@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Engine:$() 17 to choose from, in five sizes, or $(l:custom/engines)build your own$(/l). It has to fit the frame's engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can $(l:custom/turbos)build a turbo$(/l) too."
+      "text": "$(l)Engine:$() 17 to choose from, in five sizes, or $(l:custom/engines)build your own$(/l). It has to fit the frame's engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can build $(l:custom/turbos)a turbo$(/l) or $(l:custom/superchargers)a supercharger$(/l) too."
     },
     {
       "type": "patchouli:text",

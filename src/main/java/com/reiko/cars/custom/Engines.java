@@ -91,7 +91,7 @@ public final class Engines {
     /** What must be in {@code block} before {@code slot}'s part can be. */
     public static List<PartSlot> needs(CustomPart block, PartSlot slot) {
         if (block.isCase()) {
-            return Cases.needs(slot);
+            return Cases.needs(block, slot);
         }
         if (isMotor(block)) {
             return slot == PartSlot.ROTOR || slot == PartSlot.INVERTER ? List.of(PartSlot.STATOR) : List.of();

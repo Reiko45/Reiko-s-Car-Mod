@@ -218,7 +218,19 @@ public enum PartKind {
     WORKBENCH(Group.WORKSHOP, 4, false),
     SHOP_POWER(Group.WORKSHOP, 4, false),
     FLUIDS(Group.WORKSHOP, 4, false),
-    WORK_LIGHT(Group.WORKSHOP, 2, false);
+    WORK_LIGHT(Group.WORKSHOP, 2, false),
+    // What a supercharger's built up from, on the same stand again; and what turns one, on the car: a pulley on the end of the engine's crankshaft, one on the
+    // blower, and a belt round them both. See the blower package. (Its case is a BOOST too.)
+    BLOWER_BEARINGS(Group.BLOWER, 2, true),
+    BLOWER_ROTORS(Group.BLOWER, 2, true),
+    BLOWER_GEARS(Group.BLOWER, 2, true),
+    BLOWER_NOSE(Group.BLOWER, 4, true),
+    BLOWER_BASE(Group.BLOWER, 4, true),
+    BLOWER_BYPASS(Group.BLOWER, 2, false),
+    CRANK_PULLEY(Group.BLOWER, 3, false),
+    BLOWER_PULLEY(Group.BLOWER, 3, false),
+    /** (What's done up on that is its tensioner.) */
+    BLOWER_BELT(Group.BLOWER, 1, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -240,7 +252,9 @@ public enum PartKind {
         /** Turbos that are built up by hand, and the way from one to the engine. */
         TURBO,
         /** What makes a truck a workshop on wheels: the bodies it's built on, and all that goes on those. */
-        WORKSHOP;
+        WORKSHOP,
+        /** Superchargers that are built up by hand, and the pulleys and belts that turn them. */
+        BLOWER;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -283,9 +297,10 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
     }
 
-    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle or a turbo. */
+    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo or a supercharger. */
     public boolean goesInCase() {
-        return group == Group.GEARS || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF;
+        return group == Group.GEARS || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF
+                || group == Group.BLOWER && this != CRANK_PULLEY && this != BLOWER_PULLEY && this != BLOWER_BELT;
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
@@ -297,7 +312,7 @@ public enum PartKind {
                 && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN
                 && this != SNORKEL && this != WATER_TANK && this != DRAWERS
-                && this != GUIDANCE && this != BAGGER && this != WORK_LIGHT && group != Group.ASSISTS;
+                && this != GUIDANCE && this != BAGGER && this != WORK_LIGHT && this != BLOWER_BELT && group != Group.ASSISTS;
     }
 
     static PartKind byId(String id) {

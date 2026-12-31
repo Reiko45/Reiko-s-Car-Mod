@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/diamond",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:blowerpulley_gritted"
+  }
+}

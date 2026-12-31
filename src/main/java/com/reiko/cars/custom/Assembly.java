@@ -43,7 +43,7 @@ public final class Assembly {
     public static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
         if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
-            return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
+            return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo" : part.group() == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -154,8 +154,17 @@ public final class Assembly {
                 }
             }
             case CHARGE_PIPES -> {
-                if (build.has(PartSlot.BOOST, "supercharger_roots")) {
+                if (com.reiko.cars.blower.Blowers.isOnTop(build.part(PartSlot.BOOST))) {
                     return Component.translatable("custom.reikocars.no_pipes", build.part(PartSlot.BOOST).displayName());
+                }
+            }
+            // (What comes in one piece has its own belt, and a turbo wants none.)
+            case CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> {
+                if (Engines.isMotor(build.part(PartSlot.ENGINE))) {
+                    return Component.translatable("custom.reikocars.no_belt_on_motors", part.displayName());
+                }
+                if (build.has(PartSlot.BOOST) && !build.part(PartSlot.BOOST).isBlowerCase()) {
+                    return Component.translatable("custom.reikocars.only_hand_built", part.displayName(), build.part(PartSlot.BOOST).displayName());
                 }
             }
             case MUFFLER -> {
@@ -643,9 +652,11 @@ public final class Assembly {
         }
         FrameKind.Place at = frame.places("engine").getFirst();
         CustomPart intake = build.part(PartSlot.INTAKE);
-        float top = at.y() + FrameKind.engine(engine).top() + (build.has(PartSlot.BOOST, "supercharger_roots") ? 3.2F : 0.0F)
+        float top = at.y() + FrameKind.engine(engine).top() + com.reiko.cars.blower.Blowers.raises(build.part(PartSlot.BOOST))
                 + (intake == null ? 0.0F : intake.stat("high"));
-        return top - (frame.hoodAt(at.z()) - 0.4F + hood.stat("room"));
+        // (what's on a supercharger built by hand is wider than a scoop is, so it can't use all the room in there)
+        float room = build.has(PartSlot.BOOST) && build.part(PartSlot.BOOST).isBlowerCase() ? hood.stat("room") * 0.6F : hood.stat("room");
+        return top - (frame.hoodAt(at.z()) - 0.4F + room);
     }
 
     /** Why what's in {@code slot} can't come off, or null if it can. */

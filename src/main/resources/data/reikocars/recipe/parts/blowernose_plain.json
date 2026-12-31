@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:blowernose_plain"
+  }
+}

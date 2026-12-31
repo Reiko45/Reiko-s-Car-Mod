@@ -1,0 +1,48 @@
+{
+  "name": "Pulleys and Boost",
+  "icon": "reikocars:crankpulley_billet",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Which case?$()$(li)$(l)Compact$(): small engines, to 3 liters$(li)$(l)Big$(): V8s, and it stands up through the hood$(li)$(l)Twin-screw$(): cooler air, more power for the same boost$(li)$(l)Centrifugal$(): little at low revs, and more and more the faster the engine turns$(br2)Longer rotors move more air, and take more turning."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pulleys set the boost.$() Hold one and click $(k:key.use) on a $(item)Blower Bench$() to turn it to size.$(li)Bigger on the $(l)crankshaft$(): more boost$(li)Bigger on the $(l)supercharger$(): less$(br2)Six inches turning four is one and a half times engine speed. There's no dial for it, on the Dyno or anywhere else."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blower_pulley.png"
+      ],
+      "border": true,
+      "text": "Eight inches on the crankshaft is a lot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The belt$() only carries so many horsepower, and a small pulley gives it less to hold on to.$(li)$(l)Ribbed$() belts squeal and $(l)slip$(). You lose boost, but nothing breaks right away.$(li)$(l)Toothed$() belts never slip. They $(l)snap$().$(br2)Gritted pulleys hold on better."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/blower_dyno.png"
+      ],
+      "border": true,
+      "text": "Green is the boost: nearly all of it, all the way."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lobes and twist:$() two lobes move the most air, and four the smoothest. A bit of twist helps. Too much, and the air gets straight through.$(br2)Screws are another matter: the more $(l)twist$(), the more boost they like.$(br2)The $(l)Dyno$() and the car's panel tell you how you did."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What goes wrong:$()$(li)Too much for the $(l)snout$(), and its shaft shears off$(li)Too fast, and the $(l)bearings$() go$(li)Too close, and the $(l)rotors$() seize$(li)An engine that knocks can $(l)backfire$() up through it. A $(l)burst panel$() gives way instead of the rotors$(br2)The panel warns you about all of them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Heat:$() it squeezes air right on top of a hot engine. A $(l)cooled manifold$() has water in it, and the $(l)ice tank$() is better still. Cooler air makes more power, knocks less, and lets rotors run closer.$(br2)More boost wants a stronger engine: see $(l:custom/engines)Building an Engine$(/l)."
+    }
+  ]
+}

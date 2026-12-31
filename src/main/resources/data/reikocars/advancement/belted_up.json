@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:no_lag",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerbelt_wide"
+    },
+    "title": {
+      "translate": "advancements.reikocars.belted_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.belted_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "belted_up": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "belted_up"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "belted_up"
+    ]
+  ]
+}

@@ -330,7 +330,7 @@ public final class Wrecks {
             case SHIFTER, GAUGES, CHARM, CLIMATE, WIPERS, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING,
                     ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SNORKEL, CAN_RACK, WATER_TANK, DRAWERS, BAGGER,
-                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE, CHARGE_PIPES, INTERCOOLER, BLOW_OFF,
+                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT,
                     CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
@@ -361,7 +361,7 @@ public final class Wrecks {
 
     /** Whether it's of a sort they had back then: not electric. (Nor a panel somebody shaped by hand, nor a turbo they built up: nobody throws those out.) */
     private static boolean isOld(CustomPart part) {
-        return !part.isElectric() && !com.reiko.cars.turbo.Turbos.isPart(part) && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
+        return !part.isElectric() && !com.reiko.cars.turbo.Turbos.isPart(part) && !com.reiko.cars.blower.Blowers.isPart(part) && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> !part.isCase();
             case UNDERGLOW, ENGINE_COMPUTER -> false;

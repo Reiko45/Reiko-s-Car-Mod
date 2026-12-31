@@ -9,7 +9,7 @@ import java.util.function.DoubleUnaryOperator;
  *
  * <p>(Nothing of the game's in here, so it can be tried out by itself.)
  */
-public final class TurboCurve {
+public final class TurboCurve implements BoostCurve {
     private static final int STEPS = 60;
     /** How fast air comes off a wheel's edge, against how fast the edge goes. */
     private static final double SLIPS = 0.85;
@@ -142,17 +142,40 @@ public final class TurboCurve {
         return of[i] + (of[i + 1] - of[i]) * (at - i);
     }
 
+    @Override
+    public double mostPsi() {
+        return most;
+    }
+
+    @Override
+    public double mostWorth() {
+        return boost;
+    }
+
+    @Override
+    public double warmth() {
+        return warm;
+    }
+
+    @Override
+    public double backsUp() {
+        return chokes;
+    }
+
     /** The boost there is at {@code rpm} once it's had time to get there, in psi. */
+    @Override
     public double psiAt(double rpm) {
         return at(psi, rpm);
     }
 
     /** What that's worth, as a share of what the engine makes without it. */
+    @Override
     public double worthAt(double rpm) {
         return at(worth, rpm);
     }
 
     /** What's left of the engine's power at {@code rpm}, after pushing the exhaust out past the wheel. */
+    @Override
     public double leavesAt(double rpm) {
         return at(backs, rpm);
     }

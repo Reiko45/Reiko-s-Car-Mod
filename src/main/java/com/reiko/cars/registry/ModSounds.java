@@ -68,6 +68,15 @@ public final class ModSounds {
     /** A Turbo Bench cutting something to size, and a touch of its grinder. */
     public static final Supplier<SoundEvent> TURBO_BENCH_CUT = register("turbo_bench.cut");
     public static final Supplier<SoundEvent> TURBO_BENCH_GRIND = register("turbo_bench.grind");
+    /** A supercharger's belt slipping, and letting go; its clutch; its rotors touching, and seizing; an engine coughing up through it; and making a pair of rotors. */
+    public static final Supplier<SoundEvent> BLOWER_SQUEAL = register("blower.squeal");
+    public static final Supplier<SoundEvent> BLOWER_BELT_SNAP = register("blower.belt_snap");
+    public static final Supplier<SoundEvent> BLOWER_CLUTCH = register("blower.clutch");
+    public static final Supplier<SoundEvent> BLOWER_SCRAPE = register("blower.scrape");
+    public static final Supplier<SoundEvent> BLOWER_SEIZE = register("blower.seize");
+    public static final Supplier<SoundEvent> BLOWER_BACKFIRE = register("blower.backfire");
+    public static final Supplier<SoundEvent> BLOWER_BENCH_CUT = register("blower_bench.cut");
+    public static final Supplier<SoundEvent> BLOWER_BENCH_TURN = register("blower_bench.turn");
     /** A lathe or milling machine running, and the noise of it cutting metal, looped. */
     public static final Supplier<SoundEvent> MACHINE_RUN = register("machine.run");
     public static final Supplier<SoundEvent> MACHINE_CUT = register("machine.cut");

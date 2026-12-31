@@ -100,7 +100,7 @@ public final class TurboShapes {
     }
 
     /** {@code mesh}, {@code across} times as big about a shaft along z, from {@code from} along that, and then moved along it. */
-    private static PartMesh sized(PartMesh mesh, float across, float from, float moved) {
+    static PartMesh sized(PartMesh mesh, float across, float from, float moved) {
         if (Math.abs(across - 1.0F) < 1.0E-3F && moved == 0.0F) {
             return mesh;
         }
@@ -229,6 +229,14 @@ public final class TurboShapes {
             if (other != null) {
                 ways.add(List.of(other, new float[] {other[0], high, other[2]}));
             }
+        } else if (blower.part().isBlowerCase()) { // (its cover's a turbo's, the other way round, and there's a belt to get past)
+            float big = BlowerShapes.cover(blower);
+            float[] zero = BlowerShapes.at(blower, size);
+            float[] first = {zero[0] - MOUTH_X * big, zero[1] + MOUTH_Y * big, zero[2] + END + MOUTH_Z * big};
+            ahead = Math.min(ahead, BlowerShapes.plane(build, size) - 0.9F - r);
+            high = first[1] + 0.45F + r;
+            hot.add(first);
+            hot.add(new float[] {first[0], high, first[2]});
         } else if (blower.part().is("supercharger_centrifugal")) {
             hot.add(new float[] {size.side() + 1.3F, size.top() - 0.3F, 1.2F - size.half()});
             high = size.top() + 0.9F + r;
@@ -508,7 +516,7 @@ public final class TurboShapes {
     }
 
     /** Which corner of a square of skin is the one to the right, or not, and at the back, or not. */
-    private static int corner(PartMesh skin, int face, boolean right, boolean behind) {
+    static int corner(PartMesh skin, int face, boolean right, boolean behind) {
         for (int i = 0; i < 4; i++) {
             float x = skin.corners[face * 12 + i * 3];
             float z = skin.corners[face * 12 + i * 3 + 2];
@@ -520,7 +528,7 @@ public final class TurboShapes {
     }
 
     /** Which face of a skin is its square number {@code kind}: they're made one behind another. */
-    private static int square(PartMesh skin, int kind) {
+    static int square(PartMesh skin, int kind) {
         for (int face = 0; face < skin.faces; face++) {
             float z = (skin.corners[face * 12 + 2] + skin.corners[face * 12 + 8]) / 2.0F;
             if (skin.normals[face * 3 + 1] > 0.5F && Math.abs(z - (kind * 5.0F + 2.0F)) < 1.0F) {

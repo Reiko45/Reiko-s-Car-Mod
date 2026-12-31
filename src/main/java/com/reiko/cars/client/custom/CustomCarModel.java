@@ -153,6 +153,11 @@ final class CustomCarModel extends CarModel {
     /** The pieces that move on their own. */
     private final List<Mover> movers = new java.util.ArrayList<>();
     private Moves moves = Moves.STILL;
+    /** The belt round a supercharger's pulleys, about the engine's foot: once for each step it goes round in. Null if there isn't one. */
+    @Nullable
+    private Faces[] belt;
+    private float[] beltAt;
+    private boolean beltBuried;
     /** What's on something that opens, as {@link #body} is: a door, a top's folds, headlights that pop up. */
     private final Map<Leaf, Faces[][]> leaves = new LinkedHashMap<>();
     /** Where each of those is this frame, from where it's made: null in it if it's out of sight. (And whether that's been worked out yet.) */
@@ -179,6 +184,11 @@ final class CustomCarModel extends CarModel {
         /** Whether {@code lamp}, which is one, is lit up. */
         default boolean isLit(Mover lamp) {
             return false;
+        }
+
+        /** How many times round the engine's crankshaft has gone, for the belt on the front of it. */
+        default double crank() {
+            return 0.0;
         }
 
         /** How far open {@code what} is, 0 to 1. */
@@ -376,6 +386,10 @@ final class CustomCarModel extends CarModel {
             addToTrack(piece, sheets);
             return;
         }
+        if (piece.slot == PartSlot.BLOWER_BELT) {
+            addBelt(piece, sheets);
+            return;
+        }
         PartMesh mesh = piece.mesh;
         float[] hub = piece.wheel >= 0 ? layout.hub(piece.wheel) : new float[3];
         int own = piece.own == null ? FRAME : piece.own.ordinal();
@@ -462,6 +476,52 @@ final class CustomCarModel extends CarModel {
                 }
             }
         }
+    }
+
+    /** A belt that goes round a supercharger's pulleys: all it does is have its marks somewhere else on it each time. */
+    private void addBelt(Piece piece, CustomLook.Sheets sheets) {
+        PartMesh[] steps = com.reiko.cars.custom.BlowerShapes.turning(piece.mesh);
+        belt = new Faces[steps.length];
+        beltAt = layout.point(piece, 0.0F, 0.0F, 0.0F);
+        beltBuried = isBuried(layout, piece.slot);
+        CustomLook.Sheet sheet = sheets.of(piece, CustomLook.Finish.PLAIN);
+        float[] face = new float[32];
+        // (An engine that's in backwards has it the other way round.)
+        float way = layout.point(piece, 1.0F, 0.0F, 0.0F)[0] < beltAt[0] ? -1.0F : 1.0F;
+        for (int step = 0; step < steps.length; step++) {
+            PartMesh mesh = steps[step];
+            belt[step] = new Faces();
+            for (int i = 0; i < mesh.faces; i++) {
+                for (int c = 0; c < 4; c++) {
+                    float[] at = layout.point(piece, mesh.corners[i * 12 + c * 3], mesh.corners[i * 12 + c * 3 + 1], mesh.corners[i * 12 + c * 3 + 2]);
+                    vertex(face, c, at[0] - beltAt[0], at[1] - beltAt[1], at[2] - beltAt[2], sheet.u(mesh.uvs[i * 8 + c * 2]), sheet.v(mesh.uvs[i * 8 + c * 2 + 1]),
+                            mesh.normals[i * 3] * way, mesh.normals[i * 3 + 1], mesh.normals[i * 3 + 2] * way, true);
+                }
+                belt[step].add(face, piece.own.ordinal());
+            }
+        }
+    }
+
+    private void drawBelt(PoseStack poseStack, VertexConsumer consumer, int light, int overlay) {
+        if (belt == null || beltBuried && !nearer) {
+            return;
+        }
+        poseStack.pushPose();
+        if (onEngine(poseStack)) {
+            poseStack.translate(-beltAt[0] / 16.0F, 1.5F - beltAt[1] / 16.0F, beltAt[2] / 16.0F);
+            write(belt[com.reiko.cars.custom.BlowerShapes.step(layout.build, moves.crank()) % belt.length], poseStack.last(), consumer, light, overlay, -1);
+        }
+        poseStack.popPose();
+    }
+
+    /** Puts {@code pose} where the engine is this frame, for what turns on the front of it; false if that's out of sight. */
+    private boolean onEngine(PoseStack pose) {
+        Leaf engine = layout.engineLeaf();
+        return engine == null || open(engine, pose);
+    }
+
+    private static boolean isPulley(PartSlot slot) {
+        return slot == PartSlot.CRANK_PULLEY || slot == PartSlot.BLOWER_PULLEY;
     }
 
     /** Puts by face {@code i} of a brake, which is {@code face} by now, if it's one that glows. */
@@ -640,7 +700,7 @@ final class CustomCarModel extends CarModel {
     /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
     private static boolean isBuried(Layout layout, PartSlot slot) {
         return layout.frame != null && !layout.frame.bike && switch (slot) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, CHARGE_PIPES, INTERCOOLER, BLOW_OFF -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
                     && layout.build.has(PartSlot.SEATS);
@@ -725,10 +785,14 @@ final class CustomCarModel extends CarModel {
                 continue;
             }
             Faces faces = paint ? mover.paint : mover.rest;
-            if (faces.count == 0) {
+            if (faces.count == 0 || isPulley(mover.slot) && !nearer && isBuried(layout, mover.slot)) {
                 continue;
             }
             poseStack.pushPose();
+            if (isPulley(mover.slot) && !onEngine(poseStack)) {
+                poseStack.popPose();
+                continue;
+            }
             poseStack.translate(-mover.hinge[0] / 16.0F, 1.5F - mover.hinge[1] / 16.0F, mover.hinge[2] / 16.0F);
             if (moves.pose(mover, poseStack)) {
                 if (paint && lit) {
@@ -1007,6 +1071,7 @@ final class CustomCarModel extends CarModel {
         pass(ROOM, poseStack, consumer, indoors(light), overlay, -1);
         if (wheelConsumer != CarWreck.SINK) {
             drawMovers(poseStack, wheelConsumer, light, overlay, false, false);
+            drawBelt(poseStack, wheelConsumer, light, overlay);
         }
         onWheels(poseStack, (wheel, turning) -> {
             Faces[] faces = wheels[wheel][turning ? 0 : 1];

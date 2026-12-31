@@ -274,7 +274,7 @@ public final class DynoBlockEntity extends BlockEntity {
             finish(run.cut(revs, true));
             return;
         }
-        if (ticks >= WARM && ticks < WARM + SWEEP && revs > 0.45 && car.turbo().strain(0.022 * revs * revs)) {
+        if (ticks >= WARM && ticks < WARM + SWEEP && revs > 0.45 && (car.turbo().strain(0.022 * revs * revs) || car.blower().strain(0.022 * revs * revs))) {
             finish(run.cut(revs, true));
             return;
         }

@@ -130,6 +130,11 @@ public record Operation(String id, Machine machine, Look look) {
             case COMPRESSOR_WHEEL -> List.of(lathe("hubs", Look.TURN), mill("blades", Look.CURVE), lathe("balance", Look.FACE));
             case TURBINE_HOUSING -> List.of(mill("rail", Look.FACE), mill("volute", Look.CURVE), mill("ports", Look.PORT));
             case WASTEGATE -> List.of(lathe("valves", Look.TURN), mill("housing", Look.CURVE));
+            case BLOWER_BEARINGS -> List.of(lathe("face", Look.FACE), lathe("races", Look.TEETH));
+            case BLOWER_ROTORS -> List.of(lathe("shafts", Look.TURN), mill("lobes", Look.CURVE), lathe("balance", Look.FACE));
+            case BLOWER_GEARS -> List.of(lathe("hubs", Look.TURN), mill("gears", Look.TEETH));
+            case BLOWER_NOSE -> List.of(lathe("shaft", Look.TURN), mill("bearings", Look.BORE), mill("keyway", Look.SLOT));
+            case BLOWER_BASE -> List.of(mill("deck", Look.FACE), mill("ports", Look.PORT));
             case INTERCOOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));

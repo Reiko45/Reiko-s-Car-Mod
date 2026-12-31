@@ -20,6 +20,7 @@ import com.reiko.cars.custom.TrailerFrame;
 import com.reiko.cars.tuning.Livery;
 import com.reiko.economy.client.screen.ShopScreenBase;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -49,8 +50,8 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int LIST_X = 8;
     /** The groups' tabs, in so many rows. */
     private static final int TABS_Y = 18;
-    private static final int TAB_ROW = 14;
-    private static final int TAB_ROWS = 3;
+    private static final int TAB_ROW = 13;
+    private static final int TAB_ROWS = 4;
     /** What a tab needs besides its name's width, for the name to stand still. */
     private static final int TAB_EDGE = 5;
     private static final int LIST_Y = TABS_Y + TAB_ROWS * TAB_ROW + 5;
@@ -61,14 +62,14 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     private static final int LIST_WIDTH = COLUMNS * CELL + 2;
     private static final int RIGHT_X = LIST_X + LIST_WIDTH + 13;
     private static final int RIGHT_WIDTH = WIDTH - 9 - RIGHT_X;
-    private static final int PREVIEW_BOTTOM = LIST_Y + 54;
+    private static final int PREVIEW_BOTTOM = LIST_Y + 46;
     private static final int GRADES_Y = PREVIEW_BOTTOM + 15;
     private static final int MATERIALS_Y = HEIGHT - 46;
     private static final int GOLD = 0xFFFFC83D;
 
     // What was picked last, for the next time it's opened.
     /** The pages for cars, the ones for motorcycles, the ones for off-road toys, and the ones for tractors and what they pull. */
-    private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.TURBO, PartKind.Group.GEARS, PartKind.Group.WHEELS,
+    private static final List<PartKind.Group> CAR_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.MECHANICAL, PartKind.Group.ENGINE, PartKind.Group.TURBO, PartKind.Group.BLOWER, PartKind.Group.GEARS, PartKind.Group.WHEELS,
             PartKind.Group.EXTERIOR, PartKind.Group.INTERIOR, PartKind.Group.TRAILER, PartKind.Group.ADDONS, PartKind.Group.WILD, PartKind.Group.WIRING,
             PartKind.Group.EMERGENCY, PartKind.Group.ELECTRIC, PartKind.Group.CAMPER, PartKind.Group.SECURITY, PartKind.Group.ASSISTS, PartKind.Group.EXPEDITION, PartKind.Group.WORKSHOP);
     private static final List<PartKind.Group> BIKE_PAGES = List.of(PartKind.Group.FRAMES, PartKind.Group.BIKE, PartKind.Group.BIKE_BODY);
@@ -147,7 +148,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         List<PartKind.Group> pages = pages();
         tabs = new Button[pages.size()];
         if (side != PartRecipe.Side.CARS) {
-            addTabRow(pages, 0, tabs.length, TABS_Y + TAB_ROW / 2, (TAB_ROWS - 1) * TAB_ROW - 1);
+            addTabRow(pages, 0, tabs.length, TABS_Y + (TAB_ROWS - 2) * TAB_ROW / 2, 2 * TAB_ROW - 1);
         } else {
             int[] breaks = evenly(pages);
             for (int row = 0; row < TAB_ROWS; row++) {
@@ -225,16 +226,26 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         for (int i = 0; i < groups.size(); i++) {
             upTo[i + 1] = upTo[i] + font.width(groups.get(i).displayName()) + TAB_EDGE;
         }
-        int[] best = {0, 1, 2, groups.size()};
-        int widest = Integer.MAX_VALUE;
-        for (int i = 1; i < groups.size() - 1; i++) {
-            for (int j = i + 1; j < groups.size(); j++) {
-                int wide = Math.max(upTo[i], Math.max(upTo[j] - upTo[i], upTo[groups.size()] - upTo[j]));
-                if (wide < widest) {
-                    widest = wide;
-                    best = new int[] {0, i, j, groups.size()};
+        // What it comes to at best (the widest rows counting for the most) to have so many of them in so many rows, and where the last of those begins.
+        double[][] worst = new double[TAB_ROWS + 1][groups.size() + 1];
+        int[][] last = new int[TAB_ROWS + 1][groups.size() + 1];
+        Arrays.fill(worst[0], 1, groups.size() + 1, Double.MAX_VALUE);
+        for (int row = 1; row <= TAB_ROWS; row++) {
+            for (int to = 0; to <= groups.size(); to++) {
+                worst[row][to] = Double.MAX_VALUE;
+                for (int from = 0; from <= to; from++) {
+                    double wide = worst[row - 1][from] + Math.pow(upTo[to] - upTo[from], 4.0);
+                    if (wide < worst[row][to]) {
+                        worst[row][to] = wide;
+                        last[row][to] = from;
+                    }
                 }
             }
+        }
+        int[] best = new int[TAB_ROWS + 1];
+        best[TAB_ROWS] = groups.size();
+        for (int row = TAB_ROWS; row > 0; row--) {
+            best[row - 1] = last[row][best[row]];
         }
         return best;
     }

@@ -21,19 +21,26 @@ package com.reiko.cars.sound;
  * @param intake  how much you hear it breathe in, 0 to 1
  * @param clatter how much its valves (or a diesel's injectors) tick, 0 to 1
  * @param dead    how many of its beats don't come, because nothing's firing in there
+ * @param whirl   for a supercharger that's been built by hand, how many times it hums for each turn of the engine; 0 for any other
+ * @param howl    and how loud it is about it, 1 for one like any other
  */
 public record EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep,
-                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead) {
+                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead, double whirl, double howl) {
     /** One that fires on every cylinder. */
     public EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep, double rasp, double chop,
                        double whistle, Blower blower, double boost, double intake, double clatter) {
-        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0);
+        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0, 0.0, 1.0);
+    }
+
+    /** The same engine with a supercharger that hums {@code whirl} times for each turn of it, and is as loud as {@code howl}. */
+    public EngineVoice humming(double whirl, double howl) {
+        return new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, dead, whirl, howl);
     }
 
     /** The same engine with {@code share} of its cylinders doing nothing. */
     public EngineVoice missing(double share) {
         int beats = share <= 0.0 ? 0 : (int) Math.clamp(Math.round(share * firing.beats()), 1, firing.beats());
-        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats);
+        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats, whirl, howl);
     }
 
     /** Whether beat {@code i} is one of those that don't come. */

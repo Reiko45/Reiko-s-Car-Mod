@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:belted_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerbypass_panel"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cheap_insurance.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cheap_insurance.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cheap_insurance": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cheap_insurance"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cheap_insurance"
+    ]
+  ]
+}

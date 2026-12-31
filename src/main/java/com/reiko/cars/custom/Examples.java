@@ -8,6 +8,8 @@ import static com.reiko.cars.chassis.FrameTemplate.LADDER;
 import static com.reiko.cars.chassis.FrameTemplate.PERIMETER;
 import static com.reiko.cars.chassis.FrameTemplate.SPACE;
 
+import com.reiko.cars.blower.Blowers;
+import com.reiko.cars.blower.RotorCut;
 import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
@@ -70,6 +72,7 @@ public final class Examples {
     private static final List<Wild> HOMES = new ArrayList<>();
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> BLOWN = new ArrayList<>();
+    private static final List<Wild> DRIVEN = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
@@ -496,6 +499,34 @@ public final class Examples {
                 engine("block_long_v8", Grade.SPORT, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
                 Turbos.sized(geared("turbocore_heavy", Grade.SPORT, "turbobearings_journal turbinewheel_nickel compwheel_billet turbinehousing_open compcover_plain wastegate_external"), 96, 99,
                         Sizes.Balanced.GOOD, 16), "chargepipe_steel", 4.0, "intercooler_truck", 3.0, "");
+        driven("right_now", CarType.PICKUP_FRAME, 0x2F8F83, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual5 suspension_lowered steering_quick brake_sport "
+                        + "front_retro grille_bars lights_round bumper_front_chrome hood_scoop fenders_pontoon door_two_tone windshield_visor roof_hard rear_bed taillights_round bumper_rear_chrome "
+                        + "skirts_boards mirror_chrome rim_five_spoke#E9E4D4 tire_highway seat_lowback wheel_sport dash_wood shifter_short gauges_pillar trim=plaid/plain/2A2C31/2F8F83/E9E4D4",
+                engine("block_i4", Grade.SPORT, 0x2F8F83, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve"),
+                Blowers.cut(geared("blowercase_compact", Grade.SPORT, "blowerbearings_angular blowerrotors_coated blowergears_helical blowernose_clutch blowerbase_cooled blowerbypass_vacuum"),
+                        new RotorCut(6.0, RotorCut.Lobes.FOUR, 160, 5, RotorCut.Even.DEAD)), "crankpulley_steel", 6.0, "blowerpulley_steel", 4.6, "blowerbelt_wide");
+        driven("blowhard", CarType.CRUISER_FRAME, 0x5A0F1C, "intake_scoop pump_high_flow radiator_race ignition_race exhaust_side transmission_heavy diff_locking suspension_coilover "
+                        + "brake_ceramic front_retro grille_bars lights_quad bumper_front_chrome hood_cutout fenders_flared door_two_tone windshield_tinted roof_hard rear_fastback taillights_tall "
+                        + "bumper_rear_chrome skirts_sport spoiler_lip mirror_chrome rim_muscle tire_slick seat_leather cage_bar wheel_wood dash_wood shifter_pistol gauges_triple "
+                        + "trim=leather/ribs/1D1F24/1D1F24/5A0F1C",
+                engine("block_big_v8", Grade.RACE, 0x2C2D31, "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport covers_chrome oil_pan_deep"),
+                Blowers.cut(geared("blowercase_big", Grade.RACE, "blowerbearings_angular blowerrotors_billet blowergears_straight blowernose_heavy blowerbase_plain blowerbypass_panel"),
+                        new RotorCut(14.0, RotorCut.Lobes.THREE, 80, 9, RotorCut.Even.DEAD)), "crankpulley_billet", 7.0, "blowerpulley_billet", 5.0, "blowerbelt_race");
+        driven("cold_snap", CarType.SPORT_FRAME, 0x9FC9E8, "intake_cold_air pump_high_flow radiator_race exhaust_titanium tips_titanium transmission_sequential diff_limited suspension_coilover "
+                        + "steering_quick brake_ceramic front_shark grille_mesh lights_swept bumper_front_sport hood_cutout fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback "
+                        + "taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged#2A2C31 tire_sport seat_race wheel_sport dash_race shifter_gated gauges_pillar "
+                        + "trim=suede/diamonds/1D1F24/1D1F24/9FC9E8",
+                engine("block_v8", Grade.RACE, 0x3A6EA5, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve valves_titanium covers_finned oil_pan_deep"),
+                Blowers.cut(geared("blowercase_screw", Grade.RACE, "blowerbearings_ceramic blowerrotors_billet blowergears_hardened blowernose_heavy blowerbase_race blowerbypass_race"),
+                        new RotorCut(10.0, RotorCut.Lobes.FOUR_SIX, 200, 7, RotorCut.Even.DEAD)), "crankpulley_gritted", 6.5, "blowerpulley_gritted", 4.0, "blowerbelt_toothed");
+        driven("whistle_stop", CarType.MIDSIZE_FRAME, 0xE8E2D0, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_cannon transmission_manual6 diff_limited suspension_coilover "
+                        + "steering_quick brake_sport front_wedge grille_mesh lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_hard rear_notchback "
+                        + "taillights_smoked bumper_rear_sport skirts_sport spoiler_lip mirror_race rim_mesh#C9A24B tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar "
+                        + "trim=leather/ribs/6E4A2C/6E4A2C/E8E2D0",
+                engine("block_i6", Grade.SPORT, 0x2A2C31, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve cam_sport"),
+                Blowers.sized(geared("blowercase_head", Grade.SPORT, "blowerbearings_angular blowergears_hardened compwheel_billet compcover_ported blowernose_heavy"), 72, Sizes.Balanced.DEAD),
+                "crankpulley_billet", 6.5, "blowerpulley_gritted", 4.0, "blowerbelt_wide", Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_aluminum")), 2.75),
+                Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 3.5), Fitted.tight(CustomParts.get("blowoff_vented")));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -777,6 +808,24 @@ public final class Examples {
 
     public static Wild blown(String id) {
         return BLOWN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with an {@code engine} and a {@code blower} built up by hand, {@code belt} round two pulleys turned to a size, in inches, and what {@code more} there is on it. */
+    private static void driven(String id, CarType type, int color, String parts, Fitted engine, Fitted blower, String crank, double crankInches, String pulley, double inches, String belt, Fitted... more) {
+        Build build = Blowers.driven(build(type, color, parts).with(PartSlot.ENGINE, engine).with(PartSlot.BOOST, blower), crank, crankInches, pulley, inches, belt);
+        for (Fitted each : more) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        DRIVEN.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** Superchargers built up by hand, one of each sort: to go to work with, to make the neighbors move, to run cold, and to pull harder the faster it goes. */
+    public static List<Wild> driven() {
+        return List.copyOf(DRIVEN);
+    }
+
+    public static Wild driven(String id) {
+        return DRIVEN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** An axle's wheels, both sides alike: camber in tenths of a degree, toe in twentieths, and caster in halves over the usual. */

@@ -65,7 +65,7 @@ public final class BuildStats {
     /** The part that's holding the power back, if one is: the fuel pump or the transmission. */
     @Nullable
     public final PartSlot limitedBy;
-    /** What there is to say about its turbo, if somebody's built that or what's round it. */
+    /** What there is to say about its turbo or its supercharger, if somebody's built that or what's round it. */
     private final List<Component> blown;
     /** The most horsepower the pump and the transmission let through. */
     public final double passes;
@@ -343,7 +343,7 @@ public final class BuildStats {
         this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12) * handling.cornering;
 
-        this.blown = TurboText.onCar(build, this.engine);
+        this.blown = com.reiko.cars.blower.Blowers.isBuilt(build.get(PartSlot.BOOST)) ? com.reiko.cars.blower.BlowerText.onCar(build, this.engine) : TurboText.onCar(build, this.engine);
 
         // ---- fuel, heat and electrics ----
         boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)

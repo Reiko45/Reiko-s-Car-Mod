@@ -95,19 +95,19 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                     composite.orElse(null))));
 
     static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
-        buffer.writeByte(fitted.setting);
+        VarInt.write(buffer, fitted.setting);
         write(buffer, fitted);
     }, buffer -> {
-        int setting = buffer.readByte();
+        int setting = VarInt.read(buffer);
         return read(buffer, Build.EMPTY, setting);
     });
 
     public static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
-        buffer.writeByte(fitted.setting);
+        VarInt.write(buffer, fitted.setting);
         Build.INNER_STREAM_CODEC.encode(buffer, fitted.inside);
         write(buffer, fitted);
     }, buffer -> {
-        int setting = buffer.readByte();
+        int setting = VarInt.read(buffer);
         return read(buffer, Build.INNER_STREAM_CODEC.decode(buffer), setting);
     });
 
